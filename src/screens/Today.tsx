@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import type { FocusSession, PlanStep, Today } from '../../shared/types'
-import { Page, Row } from '../components/Page'
+import type { FocusSession, PlanStep, Today, TrackSummary, Week } from '../../shared/types'
+import { Card, Page, PageHeader } from '../components/Page'
 import { Failure, InlineError, Loading } from '../components/bits'
 import { api, errMsg } from '../lib/api'
 import { lsGet, lsSet, useApi, useTitle } from '../lib/hooks'
@@ -28,6 +28,8 @@ function stepTitle(s: PlanStep) {
 export function TodayScreen() {
   useTitle('Hôm nay')
   const { data, error, loading, reload } = useApi<Today>('/today')
+  const tracks = useApi<TrackSummary[]>('/tracks')
+  const week = useApi<Week>('/week')
   const nav = useNavigate()
   const [busy, setBusy] = useState<string | null>(null)
   const [actionErr, setActionErr] = useState<string | null>(null)
@@ -100,34 +102,116 @@ export function TodayScreen() {
     }
   }
 
-  const weekLine =
-    data.week.days > 0
-      ? `Tuần này bạn học ${data.week.days} buổi, tổng ${minutesText(data.week.minutes)}.`
-      : 'Tuần này chưa có buổi học nào.'
+
+  const DAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
+  const perDay = DAYS.map((_, i) => (week.data ? week.data.rows.reduce((n, r) => n + (r.minutes[i] ?? 0), 0) : 0))
+  const maxDay = Math.max(1, ...perDay)
+  const dueTotal = (tracks.data ?? []).reduce((n, t) => n + t.due, 0)
+
+  const progressOf = (t: TrackSummary) => {
+    if (t.lessons_total > 0) {
+      return { done: t.lessons_mastered, total: t.lessons_total, unit: 'bài', started: t.lessons_mastered + t.lessons_learning > 0 }
+    }
+    const studied = Math.max(0, t.cards - t.new_available)
+    return { done: studied, total: t.cards, unit: 'thẻ', started: studied > 0 }
+  }
+  const trackRows = [...(tracks.data ?? [])]
+    .map((t) => ({ t, p: progressOf(t) }))
+    .sort((a, b) => Number(b.p.started) - Number(a.p.started) || b.t.due - a.t.due)
+
+  const rail = (
+    <>
+      <Card>
+        <div className="stat">
+          <span className="stat__n">{tracks.data ? dueTotal : '…'}</span>
+          <span className="stat__label">thẻ đến hạn ôn hôm nay</span>
+        </div>
+        {dueTotal > 0 && (
+          <p style={{ marginTop: 'var(--s3)' }}>
+            <Link className="btn btn--wide" to="/review">
+              Ôn ngay
+            </Link>
+          </p>
+        )}
+      </Card>
+
+      <Card>
+        <div className="section-title" style={{ margin: 0 }}>
+          <span>Tuần này</span>
+          <span className="small muted">{data.week.minutes ? minutesText(data.week.minutes) : 'chưa học'}</span>
+        </div>
+        <div className="week-bars" role="img" aria-label={`Số phút học mỗi ngày: ${DAYS.map((d, i) => `${d} ${perDay[i]} phút`).join(', ')}`}>
+          {DAYS.map((d, i) => (
+            <div key={d} className={'week-bars__col' + (i === data.weekday - 1 ? ' week-bars__col--today' : '')}>
+              <div className="week-bars__bar" style={{ height: `${Math.round((perDay[i] / maxDay) * 100)}%` }} />
+              <span>{d}</span>
+            </div>
+          ))}
+        </div>
+        <p className="small muted" style={{ marginTop: 'var(--s3)' }}>
+          {data.week.days > 0 ? `${data.week.days} buổi học trong tuần.` : 'Tuần này chưa có buổi học nào.'}{' '}
+          <Link to="/week">{data.weekday === 7 ? 'Nhìn lại tuần này' : 'Mở trang Nhìn lại'}</Link>
+        </p>
+      </Card>
+
+      {data.goal ? (
+        <Card>
+          <div className="stat">
+            <span className="stat__n">{data.goal.days_left >= 0 ? data.goal.days_left : 0}</span>
+            <span className="stat__label">
+              ngày nữa đến {data.goal.title} ({dayMonthYear(parseDay(data.goal.target_date))})
+            </span>
+          </div>
+        </Card>
+      ) : (
+        <Card>
+          <p className="small muted">
+            Chưa đặt hạn thi nào. <Link to="/tracks">Đặt ngày thi trong Lộ trình</Link> để app ưu tiên đúng môn.
+          </p>
+        </Card>
+      )}
+
+      {data.open_note && (
+        <Card>
+          <div className="section-title" style={{ margin: 0 }}>
+            <span>Ghi chú còn dở</span>
+            <span className="small muted">{agoText(data.open_note.updated_at)}</span>
+          </div>
+          <div className="mini-list">
+            <Link to={`/notes/${data.open_note.id}`}>
+              {data.open_note.title || 'Không có tiêu đề'}
+              <small>{firstLine(data.open_note.body) || 'Chưa có nội dung.'}</small>
+            </Link>
+          </div>
+        </Card>
+      )}
+    </>
+  )
 
   return (
-    <Page>
-      <Row m={<span className="today-date">{weekdayName(day)} {dayMonth(day)}</span>} className="today-head">
-        <h1 className="lead today-lead">{active.length ? `Tối nay, khoảng ${minutesText(total)}` : 'Tối nay không còn việc nào trong kế hoạch'}</h1>
-      </Row>
+    <Page rail={rail}>
+      <PageHeader
+        sub={`${weekdayName(day)}, ${dayMonth(day)}`}
+        title={active.length ? `Tối nay, khoảng ${minutesText(total)}` : 'Tối nay không còn việc nào trong kế hoạch'}
+      />
 
       {data.active_session && (
-        <Row m={`hết giờ ${clock(data.active_session.ends_at)}`} gap>
-          <div className="stack">
-            <p>
-              Bạn đang có một phiên học dở{data.active_session.lesson_title ? `: ${data.active_session.lesson_title}` : ''}.
-            </p>
+        <Card className="card--notice">
+          <p>
+            Bạn đang có một phiên học dở{data.active_session.lesson_title ? `: ${data.active_session.lesson_title}` : ''}. Hết giờ lúc {clock(data.active_session.ends_at)}.
+          </p>
+          <p style={{ marginTop: 'var(--s3)' }}>
             <Link className="btn btn--primary" to={`/focus/${data.active_session.id}`}>
               Quay lại phiên học
             </Link>
-          </div>
-        </Row>
+          </p>
+        </Card>
       )}
 
       {!data.has_content && (
-        <Row gap>
+        <Card>
           <div className="stack measure">
-            <p>Vở còn trống: chưa có thẻ, câu hỏi hay bài học nào.</p>
+            <p>Chưa có thẻ, câu hỏi hay bài học nào.</p>
             <p className="muted">
               Thêm lộ trình đầu tiên ở trang Lộ trình, hoặc nạp nội dung có sẵn bằng lệnh <code>npm run seed:local</code>.
             </p>
@@ -135,94 +219,75 @@ export function TodayScreen() {
               Mở trang Lộ trình
             </Link>
           </div>
-        </Row>
+        </Card>
       )}
 
-      {actionErr && (
-        <Row m="Lỗi" mClass="m--red">
-          <InlineError error={actionErr} />
-        </Row>
-      )}
+      {actionErr && <InlineError error={actionErr} />}
 
-      <ol className="plan" aria-label="Kế hoạch tối nay">
-        {active.map(({ key, step }, i) => {
-          const primary = i === 0 && !data.active_session
-          return (
-            <Row as="li" key={key} m={minutesText(step.minutes)} className="plan-step" gap={i === 0}>
-              <div className="plan-step__grid">
-                <span className="plan-step__n" aria-hidden="true">
-                  {i + 1}
-                </span>
-                <div className="stack">
+      {active.length > 0 && (
+        <>
+          <h2 className="section-title">Phiên tối nay</h2>
+          <ol className="plan" aria-label="Kế hoạch tối nay">
+            {active.map(({ key, step }, i) => {
+              const primary = i === 0 && !data.active_session
+              return (
+                <li key={key} className={'plan-card' + (primary ? ' plan-card--first' : '')}>
+                  <span className="plan-card__kind">{step.kind === 'review' ? 'Ôn thẻ' : step.kind === 'lesson' ? 'Bài học' : 'Test ngắn'}</span>
                   <h2>{stepTitle(step)}</h2>
                   {step.kind === 'review' && step.by_track.length > 0 && (
-                    <p className="muted ui">{step.by_track.map((t) => `${t.count} ${t.name}`).join(', ')}</p>
+                    <p className="plan-card__sub">{step.by_track.map((t) => `${t.count} ${t.name}`).join(', ')}</p>
                   )}
                   {step.kind === 'lesson' && (
-                    <p className="muted ui">
+                    <p className="plan-card__sub">
                       {step.track_name}, chương {step.chapter_position}: {step.chapter_title}
                     </p>
                   )}
                   {step.kind === 'test' && (
-                    <p className="muted ui">{step.last ? `Lần trước đúng ${step.last.correct}/${step.last.total}` : 'Chưa làm phần này lần nào'}</p>
+                    <p className="plan-card__sub">{step.last ? `Lần trước đúng ${step.last.correct}/${step.last.total}` : 'Chưa làm phần này lần nào'}</p>
                   )}
-                  <div className="inline">
+                  <div className="plan-card__foot">
+                    <span className="plan-card__min">{minutesText(step.minutes)}</span>
                     {step.kind === 'review' && (
-                      <Link className={'btn btn--wide-mobile' + (primary ? ' btn--primary' : '')} to="/review">
+                      <Link className={'btn' + (primary ? ' btn--primary' : '')} to="/review">
                         {step.due ? `Ôn ${step.due + step.new_cards} thẻ` : `Học ${step.new_cards} thẻ mới`}
                       </Link>
                     )}
                     {step.kind === 'lesson' && (
-                      <button
-                        type="button"
-                        className={'btn btn--wide-mobile' + (primary ? ' btn--primary' : '')}
-                        onClick={() => startLesson(step.lesson.id)}
-                        disabled={busy !== null}
-                      >
+                      <button type="button" className={'btn' + (primary ? ' btn--primary' : '')} onClick={() => startLesson(step.lesson.id)} disabled={busy !== null}>
                         {busy === 'lesson' ? 'Đang mở phiên học…' : `Bắt đầu ${data.session_minutes} phút`}
                       </button>
                     )}
                     {step.kind === 'test' && (
-                      <button
-                        type="button"
-                        className={'btn btn--wide-mobile' + (primary ? ' btn--primary' : '')}
-                        onClick={() => startTest(step)}
-                        disabled={busy !== null}
-                      >
+                      <button type="button" className={'btn' + (primary ? ' btn--primary' : '')} onClick={() => startTest(step)} disabled={busy !== null}>
                         {busy === 'test' ? 'Đang soạn đề…' : `Làm test ${step.count} câu`}
                       </button>
                     )}
-                  </div>
-                  {step.kind === 'review' && step.by_track.length > 1 && (
-                    <ul className="inline ui">
-                      {step.by_track.map((t) => (
-                        <li key={t.track_id}>
-                          <Link to={`/review?track=${encodeURIComponent(t.track_id)}`}>
-                            Chỉ ôn {t.name} ({t.count})
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  <div className="inline plan-step__tools">
-                    {active.length > 1 && i < active.length - 1 && (
-                      <button type="button" className="btn btn--quiet small" onClick={() => later(key)}>
-                        Để sau cùng
+                    <div className="plan-card__tools">
+                      {step.kind === 'review' && step.by_track.length > 1 && (
+                        <Link className="btn btn--quiet" to={`/review?track=${encodeURIComponent(step.by_track[0].track_id)}`}>
+                          Chỉ ôn {step.by_track[0].name}
+                        </Link>
+                      )}
+                      {active.length > 1 && i < active.length - 1 && (
+                        <button type="button" className="btn btn--quiet" onClick={() => later(key)}>
+                          Để sau cùng
+                        </button>
+                      )}
+                      <button type="button" className="btn btn--quiet" onClick={() => skip(key)}>
+                        Bỏ qua tối nay
                       </button>
-                    )}
-                    <button type="button" className="btn btn--quiet small" onClick={() => skip(key)}>
-                      Bỏ qua tối nay
-                    </button>
+                    </div>
                   </div>
-                </div>
-              </div>
-            </Row>
-          )
-        })}
-      </ol>
+                </li>
+              )
+            })}
+          </ol>
+        </>
+      )}
 
       {skipped.length > 0 && (
-        <Row m="Đã bỏ qua" gap>
+        <>
+          <h2 className="section-title">Đã bỏ qua tối nay</h2>
           <ul className="stack ui">
             {skipped.map(({ key, step }) => (
               <li key={key} className="inline">
@@ -233,52 +298,42 @@ export function TodayScreen() {
               </li>
             ))}
           </ul>
-        </Row>
+        </>
       )}
 
-      {data.open_note && (
-        <Row m={`sửa ${agoText(data.open_note.updated_at)}`} gap>
-          <div className="stack measure">
-            <h2>Ghi chú còn dở</h2>
-            <p>
-              {data.open_note.title ? <strong>{data.open_note.title}. </strong> : null}
-              {firstLine(data.open_note.body) || 'Chưa có nội dung.'}
-            </p>
-            <Link to={`/notes/${data.open_note.id}`}>Viết tiếp ghi chú này</Link>
-          </div>
-        </Row>
+      <div className="section-title">
+        <h2>Lộ trình</h2>
+        <Link className="small" to="/tracks">
+          Xem tất cả
+        </Link>
+      </div>
+      {tracks.error && <p className="red ui">{tracks.error}</p>}
+      {!tracks.data && !tracks.error && <p className="muted ui">Đang lấy các lộ trình…</p>}
+      {tracks.data && (
+        <ul className="track-list">
+          {trackRows.map(({ t, p }) => {
+            const share = p.total ? Math.round((p.done / p.total) * 100) : 0
+            const state = p.total > 0 && p.done >= p.total ? { label: 'Đã xong', cls: ' chip--ok' } : p.started ? { label: 'Đang học', cls: ' chip--ok' } : { label: 'Mới', cls: '' }
+            return (
+              <li key={t.id} className="track-row">
+                <div>
+                  <Link className="track-row__name" to={`/tracks/${t.id}`}>
+                    {t.name}
+                  </Link>
+                  <div className="track-row__meta">
+                    {p.done}/{p.total} {p.unit}
+                    {t.due ? `, ${t.due} thẻ đến hạn` : ''}
+                  </div>
+                </div>
+                <div className="bar" role="progressbar" aria-label={`Tiến độ ${t.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={share}>
+                  <span style={{ width: `${share}%` }} />
+                </div>
+                <span className={'chip' + state.cls}>{state.label}</span>
+              </li>
+            )
+          })}
+        </ul>
       )}
-
-      <Row
-        gap
-        m={
-          data.goal ? (
-            <span className="today-goal">
-              Hạn: {data.goal.title}
-              <br />
-              <strong>{dayMonthYear(parseDay(data.goal.target_date))}</strong>, còn {data.goal.days_left} ngày
-            </span>
-          ) : null
-        }
-      >
-        <div className="stack measure">
-          <p>{weekLine}</p>
-          <p className="muted ui">
-            {data.weekday === 7 ? (
-              <Link to="/week">Nhìn lại tuần này</Link>
-            ) : (
-              <>
-                Nhìn lại tuần vào Chủ nhật, hoặc <Link to="/week">mở trang Nhìn lại</Link> bất cứ lúc nào.
-              </>
-            )}
-          </p>
-          {!data.goal && (
-            <p className="muted ui">
-              Chưa đặt hạn thi nào. <Link to="/tracks">Đặt ngày thi trong Lộ trình</Link> để app ưu tiên đúng môn.
-            </p>
-          )}
-        </div>
-      </Row>
     </Page>
   )
 }

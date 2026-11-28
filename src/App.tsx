@@ -13,6 +13,7 @@ import { NotesScreen, NoteEditorScreen } from './screens/Notes'
 import { ReviewScreen } from './screens/Review'
 import { ExamScreen } from './screens/Exam'
 import { WeekScreen } from './screens/Week'
+import { TestsScreen } from './screens/Tests'
 import { SettingsScreen } from './screens/Settings'
 import { NotFound } from './screens/NotFound'
 
@@ -63,6 +64,7 @@ export function App() {
       <Route path="/review" element={<ReviewScreen />} />
       <Route path="/exam/:id" element={<ExamScreen />} />
       <Route path="/week" element={<WeekScreen />} />
+      <Route path="/tests" element={<TestsScreen />} />
       <Route
         path="/settings"
         element={

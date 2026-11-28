@@ -195,7 +195,7 @@ export function ReviewScreen() {
   const now = Date.now()
 
   return (
-    <Page>
+    <Page bare topEnd={<Link to="/">Thoát về Hôm nay</Link>}>
       <Row m={<span>còn {queue.length} thẻ</span>}>{filter}</Row>
 
       <Row m={<span>{card.track_name}</span>} gap>

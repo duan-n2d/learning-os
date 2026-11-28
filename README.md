@@ -5,12 +5,13 @@
 A personal study desk on the web. Open it in the evening and it tells you what to review, what to learn next, and how long it will take.
 Built for learning languages (English, French, Chinese), data engineering, and preparing for the Databricks certification:
 
-- **Today** — the app plans tonight's session (due flashcards → next lesson on your path → a short test on your weakest exam domain) and estimates the minutes.
+- **Today** — a standard app shell (sidebar, main column, side rail). The app plans tonight's session (due flashcards → next lesson on your path → a short test on your weakest exam domain) and estimates the minutes.
 - **Focus session** — one 25-minute block with the lesson guide, links to the material, and an auto-saving scratch note.
 - **Learning path** — chapters and lessons per track, marked as in progress or mastered.
 - **Notes** — long-form notes linked to lessons; turn a note into flashcards with AI.
 - **Review** — flashcards scheduled with FSRS-7, read aloud, Chinese characters in a 田 practice grid, pinyin, IPA and Sino-Vietnamese readings.
 - **Short tests** (graded per question) and **timed mock exams** weighted by the exam blueprint; wrong answers become flashcards; AI grades written answers.
+- **Tests** — one page to start a short test or a mock exam for any track.
 - **Weekly review** — a timetable of minutes per subject plus three reflection questions. No streaks, no badges.
 
 The app's interface is in Vietnamese; the code, docs and content format are in English.
@@ -83,5 +84,5 @@ Check the Databricks domain weights and pass mark against the current official e
 
 ## License
 [MIT](LICENSE) for the code and content.
-Fonts keep their own licenses (SIL Open Font License 1.1, texts in [public/fonts/](public/fonts/)):
-"Vo Text" is a subset of SIL's Andika, renamed because "Andika" is a Reserved Font Name; LXGW WenKai Screen is used as published for web delivery.
+Fonts keep their own licenses (SIL Open Font License 1.1): Be Vietnam Pro is used as published through `@fontsource`;
+"Vo Text" (IPA fallback) is a subset of SIL's Andika, renamed because "Andika" is a Reserved Font Name; LXGW WenKai Screen is used as published for web delivery. License texts for the self-hosted files are in [public/fonts/](public/fonts/).

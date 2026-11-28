@@ -1,64 +1,60 @@
-/* Design tokens: see docs/DESIGN.md, Bước 2. Never hard-code colours outside this file. */
+/* Design tokens: see docs/DESIGN.md. Never hard-code colours outside this file. */
 
+/* "Vo Text" (a subset of SIL Andika) stays as the fallback face for IPA symbols such as θ,
+   which Be Vietnam Pro does not contain. */
 @font-face {
   font-family: 'Vo Text';
   src: url('/fonts/vo-text-regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0000-024F, U+0250-036F, U+0391-03C9, U+1D00-1DBF, U+1E00-1EFF, U+2000-206F, U+20AB, U+20AC, U+2122, U+2190-2193, U+2212, U+2713;
+  unicode-range: U+0250-036F, U+0391-03C9, U+1D00-1DBF;
 }
 @font-face {
   font-family: 'Vo Text';
   src: url('/fonts/vo-text-bold.woff2') format('woff2');
-  font-weight: 700;
+  font-weight: 500 700;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0000-024F, U+0250-036F, U+0391-03C9, U+1D00-1DBF, U+1E00-1EFF, U+2000-206F, U+20AB, U+20AC, U+2122, U+2190-2193, U+2212, U+2713;
-}
-@font-face {
-  font-family: 'Vo Text';
-  src: url('/fonts/vo-text-italic.woff2') format('woff2');
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-  unicode-range: U+0000-024F, U+0250-036F, U+0391-03C9, U+1D00-1DBF, U+1E00-1EFF, U+2000-206F, U+20AB, U+20AC, U+2122, U+2190-2193, U+2212, U+2713;
+  unicode-range: U+0250-036F, U+0391-03C9, U+1D00-1DBF;
 }
 
 :root {
-  /* Giấy vở */
-  --paper: #F6F7FB;
-  --paper-card: #FFFFFF;
-  /* Than chì */
-  --ink: #25233A;
-  --ink-muted: #5C5A72;
-  /* Mực tím */
-  --tim: #4B2E9E;
-  --tim-wash: #ECE8F8;
-  --on-tim: #FFFFFF;
-  /* Lề đỏ (nét) + Bút đỏ (chữ) */
-  --le: #D3445A;
-  --red: #AD1F33;
-  /* Dòng kẻ */
-  --rule: #CFD3EA;
-  --rule-strong: #7F84AD;
+  /* Surfaces */
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #fafbfc;
+  --sidebar: #ffffff;
+  /* Text */
+  --text: #181c27;
+  --text-2: #586075;
+  /* The single accent: actions and the current location */
+  --accent: #3552d9;
+  --accent-wash: #eaeefd;
+  --on-accent: #ffffff;
+  /* Status colours: used only to say what state something is in */
+  --success: #19794a;
+  --success-wash: #e3f4ea;
+  --danger: #b0233a;
+  --danger-wash: #fbe8ec;
+  --warn: #8a5a00;
+  --warn-wash: #fbf0d9;
+  /* Lines */
+  --border: #e3e6ec;
+  --border-strong: #b9bfcc;
 
-  --card-shadow: 0 1px 0 rgba(37, 35, 58, 0.08), 0 8px 20px -10px rgba(37, 35, 58, 0.35);
-  --card-border: transparent;
-
-  --font-text: 'Vo Text', 'LXGW WenKai Screen', 'Segoe UI', 'Noto Sans', sans-serif;
+  --font-text: 'Be Vietnam Pro', 'Vo Text', 'Segoe UI', 'Noto Sans', sans-serif;
   --font-han: 'LXGW WenKai Screen', 'KaiTi', 'STKaiti', 'Kaiti SC', 'Noto Sans SC', 'Microsoft YaHei', 'PingFang SC', sans-serif;
   --font-code: ui-monospace, 'Cascadia Code', Consolas, 'SF Mono', monospace;
 
   --t-small: 0.8125rem;
   --t-ui: 0.9375rem;
-  --t-body: 1.0625rem;
-  --t-lead: 1.3125rem;
-  --t-h: 1.5rem;
+  --t-body: 1rem;
+  --t-lead: 1.25rem;
+  --t-h: 1.625rem;
   --t-word: 2.25rem;
   --t-han: 4.5rem;
 
-  /* ô li = 4px, ô lớn = 16px */
   --s1: 4px;
   --s2: 8px;
   --s3: 12px;
@@ -69,56 +65,56 @@
   --s8: 64px;
   --s9: 96px;
 
-  --r-control: 3px;
-  --r-card: 10px;
+  --r-control: 8px;
+  --r-card: 12px;
 
-  --margin-w: 168px;
-  --gutter: 32px;
-  --measure: 34em;
-  --line-w: 2px;
+  --sidebar-w: 248px;
+  --rail-w: 300px;
+  --measure: 40em;
 
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --paper: #1C1A30;
-    --paper-card: #25233F;
-    --ink: #E8E6F4;
-    --ink-muted: #ABA8C6;
-    --tim: #B4A3F2;
-    --tim-wash: #2E2950;
-    --on-tim: #1C1A30;
-    --le: #E27A8B;
-    --red: #F1949F;
-    --rule: #3A375C;
-    --rule-strong: #77739F;
-    --card-shadow: none;
-    --card-border: #3A375C;
+    --bg: #0f1218;
+    --surface: #171b24;
+    --surface-2: #1c212c;
+    --sidebar: #131720;
+    --text: #e8eaf0;
+    --text-2: #a3aabb;
+    --accent: #93a6ff;
+    --accent-wash: #232a4a;
+    --on-accent: #0f1218;
+    --success: #6fd09c;
+    --success-wash: #16301f;
+    --danger: #f28b9a;
+    --danger-wash: #35171d;
+    --warn: #e9bd5f;
+    --warn-wash: #33280f;
+    --border: #272d3a;
+    --border-strong: #566078;
     color-scheme: dark;
   }
 }
 
 :root[data-theme='dark'] {
-  --paper: #1C1A30;
-  --paper-card: #25233F;
-  --ink: #E8E6F4;
-  --ink-muted: #ABA8C6;
-  --tim: #B4A3F2;
-  --tim-wash: #2E2950;
-  --on-tim: #1C1A30;
-  --le: #E27A8B;
-  --red: #F1949F;
-  --rule: #3A375C;
-  --rule-strong: #77739F;
-  --card-shadow: none;
-  --card-border: #3A375C;
+  --bg: #0f1218;
+  --surface: #171b24;
+  --surface-2: #1c212c;
+  --sidebar: #131720;
+  --text: #e8eaf0;
+  --text-2: #a3aabb;
+  --accent: #93a6ff;
+  --accent-wash: #232a4a;
+  --on-accent: #0f1218;
+  --success: #6fd09c;
+  --success-wash: #16301f;
+  --danger: #f28b9a;
+  --danger-wash: #35171d;
+  --warn: #e9bd5f;
+  --warn-wash: #33280f;
+  --border: #272d3a;
+  --border-strong: #566078;
   color-scheme: dark;
-}
-
-@media (max-width: 640px) {
-  :root {
-    --margin-w: 0px;
-    --gutter: 0px;
-  }
 }

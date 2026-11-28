@@ -1,66 +1,150 @@
 import type { ReactNode } from 'react'
 import { NavLink } from 'react-router'
 
-const LINKS: [string, string][] = [
-  ['/', 'Hôm nay'],
-  ['/tracks', 'Lộ trình'],
-  ['/notes', 'Ghi chú'],
-  ['/review', 'Ôn tập'],
-  ['/week', 'Nhìn lại'],
+type IconName = 'home' | 'route' | 'notes' | 'cards' | 'test' | 'week' | 'settings'
+
+const ICONS: Record<IconName, string> = {
+  home: 'M3 10.5 12 3l9 7.5M5 9.5V20h5v-6h4v6h5V9.5',
+  route: 'M6 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm12 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM8 6h6.5a3.5 3.5 0 0 1 0 7h-5a3.5 3.5 0 0 0 0 7H16',
+  notes: 'M6 3h9l4 4v14H6V3Zm8 0v5h5M9 13h7M9 17h5',
+  cards: 'M4 8h13v11H4V8Zm3-3h13v11M7 12h6',
+  test: 'M9 3h6l1 2h3v16H5V5h3l1-2Zm-1 11 2.5 2.5L16 11',
+  week: 'M4 5h16v15H4V5Zm0 5h16M8 3v4m8-4v4M8 14h2m4 0h2M8 17h2',
+  settings:
+    'M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm7.4-3.5-.1-1.4 1.8-1.4-1.8-3.1-2.1.8a7 7 0 0 0-1.2-.7L15.6 4h-3.6l-.4 2.2a7 7 0 0 0-1.2.7l-2.1-.8L6.5 9.2l1.8 1.4a7 7 0 0 0 0 2.8l-1.8 1.4 1.8 3.1 2.1-.8a7 7 0 0 0 1.2.7l.4 2.2h3.6l.4-2.2a7 7 0 0 0 1.2-.7l2.1.8 1.8-3.1-1.8-1.4c.1-.5.1-.9.1-1.4Z',
+}
+
+export function Icon({ name }: { name: IconName }) {
+  return (
+    <svg
+      className="icon"
+      viewBox="0 0 24 24"
+      width="18"
+      height="18"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={ICONS[name]} />
+    </svg>
+  )
+}
+
+interface NavItem {
+  to: string
+  label: string
+  icon: IconName
+}
+
+const GROUPS: { title: string; items: NavItem[] }[] = [
+  {
+    title: 'Học',
+    items: [
+      { to: '/', label: 'Hôm nay', icon: 'home' },
+      { to: '/tracks', label: 'Lộ trình', icon: 'route' },
+      { to: '/notes', label: 'Ghi chú', icon: 'notes' },
+      { to: '/review', label: 'Ôn tập', icon: 'cards' },
+    ],
+  },
+  { title: 'Kiểm tra', items: [{ to: '/tests', label: 'Bài ngắn và thi thử', icon: 'test' }] },
+  { title: 'Tổng kết', items: [{ to: '/week', label: 'Nhìn lại', icon: 'week' }] },
+]
+
+const TABS: NavItem[] = [
+  { to: '/', label: 'Hôm nay', icon: 'home' },
+  { to: '/tracks', label: 'Lộ trình', icon: 'route' },
+  { to: '/review', label: 'Ôn tập', icon: 'cards' },
+  { to: '/tests', label: 'Kiểm tra', icon: 'test' },
+  { to: '/settings', label: 'Cài đặt', icon: 'settings' },
 ]
 
 interface PageProps {
   children: ReactNode
-  /** Focus mode: no navigation. */
+  /** Focus mode (study session, exam, flashcards): no sidebar, no rail. */
   bare?: boolean
-  /** Staged moment: the margin line is ruled from top to bottom. */
-  ruling?: boolean
-  /** 0..1 — purple ink soaking down the margin line (focus timer, exam clock). */
+  /** 0..1: elapsed share of the session or exam clock, drawn as a thin bar at the top. */
   ink?: number | null
-  /** Margin text next to the navigation row (desktop). */
-  topMargin?: ReactNode
-  /** Right-aligned control in the top row (bare pages). */
+  /** Right-aligned control in the top bar (bare pages). */
   topEnd?: ReactNode
+  /** Secondary column on wide screens (stats, notes). Stacks under the main column on small ones. */
+  rail?: ReactNode
+  /** Accepted for old call sites; the shell no longer draws a ruled line. */
+  ruling?: boolean
+  topMargin?: ReactNode
 }
 
-export function Page({ children, bare, ruling, ink, topMargin, topEnd }: PageProps) {
+export function Page({ children, bare, ink, topEnd, rail }: PageProps) {
   return (
-    <div className={'page' + (ruling ? ' page--ruling' : '')}>
+    <div className={'shell' + (bare ? ' shell--bare' : '')}>
       <a className="skip-link" href="#main">
         Bỏ qua điều hướng
       </a>
-      <div className="page__line" aria-hidden="true">
-        {ink != null && <div className="page__ink" style={{ height: `${Math.min(1, Math.max(0, ink)) * 100}%` }} />}
-      </div>
-      <header className="row nav-row">
-        <div className="m">{topMargin}</div>
-        <div className="b">
-          {bare ? (
-            <div className="nav">{topEnd && <span className="nav__end">{topEnd}</span>}</div>
-          ) : (
-            <nav className="nav" aria-label="Điều hướng chính">
-              {LINKS.map(([to, label]) => (
-                <NavLink key={to} to={to} end={to === '/'}>
-                  {label}
-                </NavLink>
-              ))}
-              <NavLink className="nav__end" to="/settings">
-                Cài đặt
-              </NavLink>
-            </nav>
-          )}
+      {!bare && (
+        <aside className="sidebar">
+          <div className="sidebar__brand">learning-os</div>
+          <nav className="sidebar__nav" aria-label="Điều hướng chính">
+            {GROUPS.map((g) => (
+              <div className="sidebar__group" key={g.title}>
+                <div className="sidebar__title">{g.title}</div>
+                {g.items.map((it) => (
+                  <NavLink key={it.to} to={it.to} end={it.to === '/'} className="sidebar__link">
+                    <Icon name={it.icon} />
+                    {it.label}
+                  </NavLink>
+                ))}
+              </div>
+            ))}
+            <NavLink to="/settings" className="sidebar__link sidebar__settings">
+              <Icon name="settings" />
+              Cài đặt
+            </NavLink>
+          </nav>
+        </aside>
+      )}
+      <div className="shell__main">
+        {bare && (
+          <header className="barebar">
+            {ink != null && (
+              <div className="barebar__track" aria-hidden="true">
+                <div className="barebar__fill" style={{ width: `${Math.min(1, Math.max(0, ink)) * 100}%` }} />
+              </div>
+            )}
+            <div className="barebar__row">{topEnd && <span className="barebar__end">{topEnd}</span>}</div>
+          </header>
+        )}
+        <div className={'content' + (rail ? ' content--rail' : '') + (bare ? ' content--bare' : '')}>
+          <main id="main" className="content__main">
+            {children}
+          </main>
+          {rail && <aside className="rail">{rail}</aside>}
         </div>
-      </header>
-      <main id="main">{children}</main>
+      </div>
       {!bare && (
         <nav className="tabbar" aria-label="Điều hướng chính (di động)">
-          {LINKS.map(([to, label]) => (
-            <NavLink key={to} to={to} end={to === '/'}>
-              {label}
+          {TABS.map((it) => (
+            <NavLink key={it.to} to={it.to} end={it.to === '/'}>
+              <Icon name={it.icon} />
+              {it.label}
             </NavLink>
           ))}
         </nav>
       )}
+    </div>
+  )
+}
+
+/** Page title block: title on the left, actions on the right. */
+export function PageHeader({ title, sub, actions }: { title: ReactNode; sub?: ReactNode; actions?: ReactNode }) {
+  return (
+    <div className="page-head">
+      <div>
+        {sub && <p className="page-head__sub">{sub}</p>}
+        <h1>{title}</h1>
+      </div>
+      {actions && <div className="page-head__actions">{actions}</div>}
     </div>
   )
 }
@@ -76,13 +160,19 @@ interface RowProps {
   label?: string
 }
 
-/** One line of the notebook page: margin cell ("khi nào") + body cell ("cái gì"). */
+/** A block of content with an optional small caption above it (kept from the earlier layout so screens did not need rewriting). */
 export function Row({ m, children, className, mClass, gap, as = 'div', id, label }: RowProps) {
   const Tag = as
   return (
     <Tag className={'row' + (gap ? ' row--gap' : '') + (className ? ' ' + className : '')} id={id} aria-label={label}>
-      <div className={'m' + (mClass ? ' ' + mClass : '')}>{m}</div>
+      {m ? <div className={'m' + (mClass ? ' ' + mClass : '')}>{m}</div> : null}
       <div className="b">{children}</div>
     </Tag>
   )
+}
+
+/** A bordered panel for the main column or the rail. */
+export function Card({ children, className, as = 'div' }: { children: ReactNode; className?: string; as?: 'div' | 'section' | 'li' | 'article' }) {
+  const Tag = as
+  return <Tag className={'card' + (className ? ' ' + className : '')}>{children}</Tag>
 }
