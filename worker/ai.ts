@@ -261,21 +261,71 @@ export async function complete<T>(
   throw new HttpError(
     502,
     errors.length
-      ? `AI không trả lời được. ${errors.join(' | ')}`
+      ? `AI chưa trả lời được. Bấm thử lại; nếu vẫn lỗi, vào Cài đặt dán key miễn phí của Gemini hoặc Groq để có model tốt hơn. Chi tiết: ${errors.join(' | ')}`
       : 'Chưa có nhà cung cấp AI nào dùng được. Vào Cài đặt, dán key miễn phí của Gemini hoặc Groq rồi bấm Kiểm tra.',
   )
 }
 
 /** Extract the first JSON object/array from model output (handles ``` fences and chatter). */
 export function extractJson(text: string): unknown {
-  const fence = text.match(/```(?:json)?\s*([\s\S]*?)```/i)
+  const fence = text.match(/```(?:json)?\s*([\s\S]*?)(?:```|$)/i)
   const body = fence ? fence[1] : text
   const starts = [body.indexOf('{'), body.indexOf('[')].filter((i) => i >= 0)
   if (!starts.length) throw new Error('Không thấy JSON trong phản hồi')
   const start = Math.min(...starts)
   const end = Math.max(body.lastIndexOf('}'), body.lastIndexOf(']'))
-  if (end <= start) throw new Error('JSON không đầy đủ')
-  return JSON.parse(body.slice(start, end + 1))
+  if (end > start) {
+    try {
+      return JSON.parse(body.slice(start, end + 1))
+    } catch {
+      // fall through to salvage
+    }
+  }
+  const items = salvageObjects(body.slice(start))
+  if (!items.length) throw new Error('JSON hỏng, không cứu được mục nào')
+  return items
+}
+
+/**
+ * Small free models sometimes emit one broken item (an unescaped quote) or stop mid-array.
+ * Collect every innermost-list object `{...}` that parses on its own and drop the rest.
+ */
+function salvageObjects(s: string): unknown[] {
+  const out: unknown[] = []
+  // Skip a wrapper object such as {"cards": [ ... ]}: start scanning inside the first array.
+  const arr = s.indexOf('[')
+  let i = arr >= 0 ? arr + 1 : 0
+  while (i < s.length) {
+    const open = s.indexOf('{', i)
+    if (open < 0) break
+    let depth = 0
+    let inStr = false
+    let esc = false
+    let close = -1
+    for (let j = open; j < s.length; j++) {
+      const ch = s[j]
+      if (inStr) {
+        if (esc) esc = false
+        else if (ch === '\\') esc = true
+        else if (ch === '"') inStr = false
+        continue
+      }
+      if (ch === '"') inStr = true
+      else if (ch === '{') depth++
+      else if (ch === '}' && --depth === 0) {
+        close = j
+        break
+      }
+    }
+    if (close < 0) break
+    try {
+      out.push(JSON.parse(s.slice(open, close + 1)))
+    } catch {
+      // broken item: skip it
+    }
+    i = close + 1
+  }
+  return out
 }
 
 export const asText = (text: string) => {
@@ -307,7 +357,35 @@ export interface GenCard {
   tags: string[]
 }
 
+const CARD_BATCH = 8
+
+/** Free models break JSON on long outputs, so ask for at most CARD_BATCH cards per call. */
 export async function generateCards(
+  env: Env,
+  a: { track: TrackCtx; deckName: string; topic: string; notes: string; count: number; existing: string[] },
+): Promise<GenCard[]> {
+  const all: GenCard[] = []
+  const existing = [...a.existing]
+  let lastError: unknown = null
+  for (let round = 0; all.length < a.count && round < Math.ceil(a.count / CARD_BATCH) + 1; round++) {
+    const want = Math.min(CARD_BATCH, a.count - all.length)
+    try {
+      const got = await generateCardBatch(env, { ...a, count: want, existing })
+      for (const c of got) {
+        all.push(c)
+        existing.push(c.front)
+      }
+    } catch (e) {
+      lastError = e
+      if (!all.length) throw e
+      break
+    }
+  }
+  if (!all.length && lastError) throw lastError
+  return all.slice(0, a.count)
+}
+
+async function generateCardBatch(
   env: Env,
   a: { track: TrackCtx; deckName: string; topic: string; notes: string; count: number; existing: string[] },
 ): Promise<GenCard[]> {
@@ -362,7 +440,7 @@ export async function generateCards(
       if (!cards.length) throw new Error('Không có thẻ hợp lệ')
       return { cards }
     },
-    { maxTokens: 4096, temperature: 0.5 },
+    { maxTokens: 3000, temperature: 0.5 },
   )
   return out.cards.slice(0, a.count)
 }

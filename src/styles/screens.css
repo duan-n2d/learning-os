@@ -753,3 +753,43 @@
     min-height: 44px;
   }
 }
+
+/* ---------- AI compose (track page) ---------- */
+
+.ai-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7em;
+  gap: var(--s4) var(--s4);
+  max-width: var(--measure);
+  align-items: end;
+}
+
+.ai-form__wide {
+  grid-column: 1 / -1;
+}
+
+.ai-form__count .input {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ai-form__pair {
+  display: grid;
+  grid-template-columns: 7em 7em;
+  gap: var(--s4);
+}
+
+.ai-form:has(.ai-form__pair) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.ai-form__wide:empty {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .ai-form,
+  .ai-form:has(.ai-form__pair) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

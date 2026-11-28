@@ -132,6 +132,9 @@ kbd {
 .page {
   --page-left: var(--s8);
   position: relative;
+  /* One notebook page, centred on wide screens instead of hugging the left edge. */
+  max-width: calc(var(--page-left) + var(--margin-w) + var(--gutter) + 40em + var(--s9));
+  margin-inline: auto;
   min-height: 100vh;
   min-height: 100dvh;
   padding: var(--s5) var(--s4) var(--s9) var(--page-left);

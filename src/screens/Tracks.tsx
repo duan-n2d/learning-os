@@ -612,24 +612,16 @@ function AiCompose({ detail, onDone }: { detail: TrackDetail; onDone: () => void
   const note = (where: 'cards' | 'questions') =>
     msg && msg.where === where ? <p className={msg.kind === 'err' ? 'red ui' : 'tim ui'} role="status">{msg.text}</p> : null
 
+  const cardSecs = Math.ceil(cardForm.count / 8) * 20
+
   return (
     <>
-      <Row m="thẻ">
+      <Row m={<span>Thẻ ghi nhớ</span>}>
         {decks.length === 0 ? (
           <p className="muted measure">Cần ít nhất một bộ thẻ để AI thêm thẻ vào.</p>
         ) : (
-          <form className="stack measure" onSubmit={makeCards}>
-            <label className="field">
-              <span>Thêm vào bộ</span>
-              <select className="select" value={cardForm.deck} onChange={(e) => setCardForm({ ...cardForm, deck: e.target.value })}>
-                {decks.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="field">
+          <form className="ai-form" onSubmit={makeCards}>
+            <label className="field ai-form__wide">
               <span>Chủ đề</span>
               <input
                 className="input"
@@ -640,25 +632,40 @@ function AiCompose({ detail, onDone }: { detail: TrackDetail; onDone: () => void
               />
             </label>
             <label className="field">
-              <span>Số thẻ</span>
-              <input className="input input--short" type="number" min={1} max={30} value={cardForm.count} onChange={(e) => setCardForm({ ...cardForm, count: Number(e.target.value) })} />
+              <span>Thêm vào bộ</span>
+              <select className="select" value={cardForm.deck} onChange={(e) => setCardForm({ ...cardForm, deck: e.target.value })}>
+                {decks.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name}
+                  </option>
+                ))}
+              </select>
             </label>
-            <div className="inline">
-              <button className="btn" type="submit" disabled={busy !== null}>
+            <label className="field ai-form__count">
+              <span>Số thẻ</span>
+              <input className="input" type="number" min={1} max={30} value={cardForm.count} onChange={(e) => setCardForm({ ...cardForm, count: Number(e.target.value) })} />
+            </label>
+            <div className="ai-form__wide inline">
+              <button className="btn btn--primary" type="submit" disabled={busy !== null}>
                 {busy === 'cards' ? 'AI đang soạn thẻ…' : `Soạn ${cardForm.count} thẻ`}
               </button>
+              <span className="small muted">{busy === 'cards' ? `Chờ khoảng ${cardSecs} giây, đừng đóng trang.` : 'Thẻ mới vào hàng chờ học, bạn sửa hoặc xoá được trong bộ thẻ.'}</span>
             </div>
-            {note('cards')}
+            <div className="ai-form__wide">{note('cards')}</div>
           </form>
         )}
       </Row>
-      <Row m="câu hỏi" gap>
+      <Row m={<span>Câu hỏi thi</span>} gap>
         {domains.length === 0 ? (
           <p className="muted measure">Track này chưa có phần thi (domain) nào để AI soạn câu hỏi theo.</p>
         ) : (
-          <form className="stack measure" onSubmit={makeQuestions}>
+          <form className="ai-form" onSubmit={makeQuestions}>
+            <label className="field ai-form__wide">
+              <span>Chủ đề (tuỳ chọn)</span>
+              <input className="input" value={qForm.topic} onChange={(e) => setQForm({ ...qForm, topic: e.target.value })} placeholder="Để trống thì AI rải đều trong phần thi" />
+            </label>
             <label className="field">
-              <span>Phần</span>
+              <span>Phần thi</span>
               <select className="select" value={qForm.domain} onChange={(e) => setQForm({ ...qForm, domain: e.target.value })}>
                 {domains.map((d) => (
                   <option key={d.id} value={d.id}>
@@ -667,14 +674,10 @@ function AiCompose({ detail, onDone }: { detail: TrackDetail; onDone: () => void
                 ))}
               </select>
             </label>
-            <label className="field">
-              <span>Chủ đề (tuỳ chọn)</span>
-              <input className="input" value={qForm.topic} onChange={(e) => setQForm({ ...qForm, topic: e.target.value })} />
-            </label>
-            <div className="inline">
-              <label className="field">
+            <div className="ai-form__pair">
+              <label className="field ai-form__count">
                 <span>Số câu</span>
-                <input className="input input--short" type="number" min={1} max={15} value={qForm.count} onChange={(e) => setQForm({ ...qForm, count: Number(e.target.value) })} />
+                <input className="input" type="number" min={1} max={15} value={qForm.count} onChange={(e) => setQForm({ ...qForm, count: Number(e.target.value) })} />
               </label>
               <label className="field">
                 <span>Độ khó</span>
@@ -685,12 +688,13 @@ function AiCompose({ detail, onDone }: { detail: TrackDetail; onDone: () => void
                 </select>
               </label>
             </div>
-            <div className="inline">
-              <button className="btn" type="submit" disabled={busy !== null}>
+            <div className="ai-form__wide inline">
+              <button className="btn btn--primary" type="submit" disabled={busy !== null}>
                 {busy === 'questions' ? 'AI đang soạn câu hỏi…' : `Soạn ${qForm.count} câu hỏi`}
               </button>
+              <span className="small muted">Câu hỏi mới vào ngân hàng câu hỏi và xuất hiện trong test.</span>
             </div>
-            {note('questions')}
+            <div className="ai-form__wide">{note('questions')}</div>
           </form>
         )}
       </Row>
