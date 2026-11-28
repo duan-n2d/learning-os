@@ -359,29 +359,40 @@ export interface GenCard {
 
 const CARD_BATCH = 8
 
-/** Free models break JSON on long outputs, so ask for at most CARD_BATCH cards per call. */
+/**
+ * Free models break JSON on long outputs, so ask for at most CARD_BATCH cards per call.
+ * Batches run in parallel (Workers AI is slow); each gets a different slice of the topic, then duplicates are dropped.
+ */
 export async function generateCards(
   env: Env,
   a: { track: TrackCtx; deckName: string; topic: string; notes: string; count: number; existing: string[] },
 ): Promise<GenCard[]> {
+  const n = Math.ceil(a.count / CARD_BATCH)
+  const topic = a.topic || '(continue the deck at a sensible next step)'
+  const results = await Promise.allSettled(
+    Array.from({ length: n }, (_, i) =>
+      generateCardBatch(env, {
+        ...a,
+        count: Math.min(CARD_BATCH, a.count - i * CARD_BATCH),
+        topic: n > 1 ? `${topic} (part ${i + 1} of ${n}: split the topic into ${n} distinct sub-areas and cover only sub-area ${i + 1})` : topic,
+      }),
+    ),
+  )
+  const seen = new Set(a.existing.map((f) => f.toLowerCase()))
   const all: GenCard[] = []
-  const existing = [...a.existing]
-  let lastError: unknown = null
-  for (let round = 0; all.length < a.count && round < Math.ceil(a.count / CARD_BATCH) + 1; round++) {
-    const want = Math.min(CARD_BATCH, a.count - all.length)
-    try {
-      const got = await generateCardBatch(env, { ...a, count: want, existing })
-      for (const c of got) {
-        all.push(c)
-        existing.push(c.front)
-      }
-    } catch (e) {
-      lastError = e
-      if (!all.length) throw e
-      break
+  for (const r of results) {
+    if (r.status !== 'fulfilled') continue
+    for (const c of r.value) {
+      const k = c.front.toLowerCase()
+      if (seen.has(k)) continue
+      seen.add(k)
+      all.push(c)
     }
   }
-  if (!all.length && lastError) throw lastError
+  if (!all.length) {
+    const failed = results.find((r): r is PromiseRejectedResult => r.status === 'rejected')
+    throw failed?.reason ?? new HttpError(502, 'AI không soạn được thẻ mới nào (có thể trùng hết với thẻ đã có). Thử chủ đề khác.')
+  }
   return all.slice(0, a.count)
 }
 

@@ -612,7 +612,7 @@ function AiCompose({ detail, onDone }: { detail: TrackDetail; onDone: () => void
   const note = (where: 'cards' | 'questions') =>
     msg && msg.where === where ? <p className={msg.kind === 'err' ? 'red ui' : 'tim ui'} role="status">{msg.text}</p> : null
 
-  const cardSecs = Math.ceil(cardForm.count / 8) * 20
+  const cardSecs = cardForm.count > 8 ? 60 : 40
 
   return (
     <>
