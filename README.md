@@ -82,4 +82,6 @@ The certification questions in this repo are original, written against the publi
 Check the Databricks domain weights and pass mark against the current official exam guide.
 
 ## License
-No license has been chosen yet; all rights reserved by the author until one is added.
+[MIT](LICENSE) for the code and content.
+Fonts keep their own licenses (SIL Open Font License 1.1, texts in [public/fonts/](public/fonts/)):
+"Vo Text" is a subset of SIL's Andika, renamed because "Andika" is a Reserved Font Name; LXGW WenKai Screen is used as published for web delivery.

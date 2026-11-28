@@ -76,3 +76,8 @@ Viết YAML trong `content/tracks/<track>/` (xem [content/README.md](content/REA
 Thẻ và câu hỏi do bạn hoặc AI thêm trong app nằm trong D1, không bị ghi đè khi nạp lại nội dung.
 
 Câu hỏi chứng chỉ trong repo là câu tự soạn theo đề cương công khai, không phải đề thi thật. Tỷ trọng domain và điểm đạt của Databricks cần đối chiếu với exam guide chính thức hiện hành.
+
+## Giấy phép
+[MIT](LICENSE) cho code và nội dung.
+Font giữ giấy phép riêng (SIL Open Font License 1.1, văn bản trong [public/fonts/](public/fonts/)):
+"Vo Text" là bản subset của Andika (SIL), đổi tên vì "Andika" là Reserved Font Name; LXGW WenKai Screen dùng nguyên bản cho web.
