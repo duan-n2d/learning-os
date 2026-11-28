@@ -1,78 +1,88 @@
 # API — learning-os
 
-Mọi endpoint nằm dưới `/api`, nhận/trả JSON. Kiểu dữ liệu trong [`shared/types.ts`](../shared/types.ts).
-Trừ `/api/health`, mọi request cần header `Authorization: Bearer <APP_TOKEN>`. Sai token → `401 {error}`.
-Lỗi luôn có dạng `{ "error": "<câu tiếng Việt nói rõ chuyện gì và cách sửa>" }` với status 4xx/5xx.
+All endpoints live under `/api` and speak JSON. Types are in [`shared/types.ts`](../shared/types.ts).
+Every request except `/api/health` needs `Authorization: Bearer <APP_TOKEN>`; a wrong token returns `401 {error}`.
+Errors are always `{ "error": "<message>" }` with a 4xx/5xx status. Messages are in Vietnamese (the app's UI language)
+and say what happened and how to fix it.
 
-## Hôm nay
-| Method | Path | Trả về |
+## Today
+| Method | Path | Returns |
 |---|---|---|
-| GET | `/today` | `Today`: kế hoạch tối nay do app tự xếp (`plan`: review → lesson → test), tổng phút, ghi chú còn dở, phiên đang mở, hạn thi gần nhất, tổng tuần |
-| GET | `/auth/check` | `{ok:true}` để kiểm tra token |
+| GET | `/today` | `Today`: tonight's plan built by the app (`plan`: review → lesson → test), total minutes, latest unfinished note, open session, nearest exam date, this week's totals |
+| GET | `/auth/check` | `{ok: true}` — validates the token |
 
-## Ôn tập (flashcard, FSRS)
-| GET | `/review/queue?track=&deck=&limit=&extra_new=` | `{cards: ReviewCard[], due_total, new_left}`. `ReviewCard.preview[1..4]` = thời điểm (ms) gặp lại nếu chấm mức đó |
+## Review (flashcards, FSRS)
+| Method | Path | Returns |
 |---|---|---|
-| POST | `/review/:cardId` `{rating: 1..4, duration_ms}` | `{due, state, preview}`. Nếu `due` < bây giờ + 20 phút, client đưa thẻ lại cuối hàng trong phiên |
-| POST | `/cards/:id/reset` | Thẻ thành thẻ mới |
+| GET | `/review/queue?track=&deck=&limit=&extra_new=` | `{cards: ReviewCard[], due_total, new_left}`. `ReviewCard.preview[1..4]` = next due time (ms) for each rating |
+| POST | `/review/:cardId` `{rating: 1..4, duration_ms}` | `{due, state, preview}`. If `due` is within 20 minutes, the client re-queues the card in the same session |
+| POST | `/cards/:id/reset` | Makes the card new again |
 
-Mức 1..4 = Quên mất / Nhớ lờ mờ / Nhớ ra / Thuộc rồi.
+Ratings 1..4 are shown as Quên mất / Nhớ lờ mờ / Nhớ ra / Thuộc rồi (Forgot / Vague / Recalled / Know it).
 
-## Lộ trình
-| GET | `/tracks` | `TrackSummary[]` (số thẻ, đến hạn, thẻ mới, số câu hỏi) |
+## Learning path
+| Method | Path | Returns |
 |---|---|---|
-| GET | `/tracks/:id` | `TrackDetail`: bộ thẻ, domain (số câu, lượt làm, số đúng), 10 bài test gần nhất |
-| GET | `/tracks/:id/path` | `TrackPath`: chương → bài (trạng thái, số ghi chú), `current_lesson_id` (dấu trang) |
+| GET | `/tracks` | `TrackSummary[]` (cards, due, new, question count) |
+| GET | `/tracks/:id` | `TrackDetail`: decks, domains (questions, attempts, correct), last 10 tests |
+| GET | `/tracks/:id/path` | `TrackPath`: chapters → lessons (status, note count), `current_lesson_id` (the bookmark) |
 | GET | `/lessons/:id` | `Lesson` + `chapter_title`, `chapter_position` |
-| PUT | `/lessons/:id/progress` `{status: todo|learning|mastered}` | |
-| POST/PUT/DELETE | `/tracks`, `/tracks/:id` | Tạo/sửa/xoá track (`exam` = blueprint) |
+| PUT | `/lessons/:id/progress` `{status: todo\|learning\|mastered}` | |
+| POST/PUT/DELETE | `/tracks`, `/tracks/:id` | Create, edit or delete a track (`exam` = blueprint) |
 
-## Phiên học tập trung
-| POST | `/focus` `{lesson_id?, track_id?, minutes?}` | `FocusSession` (mặc định `settings.session_minutes`). Đóng phiên đang mở nếu có. Bài `todo` → `learning` |
+## Focus sessions
+| Method | Path | Returns |
 |---|---|---|
-| GET | `/focus/:id` | `FocusSession` kèm `lesson`, `note` (ghi nhanh của phiên), `server_now` để đồng bộ đồng hồ |
-| POST | `/focus/:id/extend` `{minutes: 10}` | Học thêm |
-| POST | `/focus/:id/end` `{mastered?: boolean}` | Kết thúc (tự tính `ended_early`); `mastered` đánh dấu bài đã nắm |
+| POST | `/focus` `{lesson_id?, track_id?, minutes?}` | `FocusSession` (default length `settings.session_minutes`). Closes any open session. A `todo` lesson becomes `learning` |
+| GET | `/focus/:id` | `FocusSession` with `lesson`, `note` (the session's quick note) and `server_now` for clock sync |
+| POST | `/focus/:id/extend` `{minutes: 10}` | Adds time |
+| POST | `/focus/:id/end` `{mastered?: boolean}` | Ends the session (`ended_early` is computed); `mastered` marks the lesson mastered |
 
-Hết giờ = `started_at + (planned_min + extra_min) * 60000`.
+End time = `started_at + (planned_min + extra_min) * 60000`.
 
-## Ghi chú
-| GET | `/notes?track=&lesson=&q=` | `Note[]` mới sửa trước |
+## Notes
+| Method | Path | Returns |
 |---|---|---|
+| GET | `/notes?track=&lesson=&q=` | `Note[]`, most recently edited first |
 | GET | `/notes/:id` | `Note` |
-| POST | `/notes` `{track_id?, lesson_id?, session_id?, kind: quick|long, title, body}` | `Note` |
-| PUT | `/notes/:id` `{title?, body?, kind?, lesson_id?, track_id?}` | `Note` (autosave: debounce phía client) |
+| POST | `/notes` `{track_id?, lesson_id?, session_id?, kind: quick\|long, title, body}` | `Note` |
+| PUT | `/notes/:id` `{title?, body?, kind?, lesson_id?, track_id?}` | `Note` (the client debounces autosave) |
 | DELETE | `/notes/:id` | |
 
-## Nhìn lại tuần
-| GET | `/week?start=YYYY-MM-DD` | `Week`: lưới track × 7 ngày (phút), tổng tuần, câu trả lời phản tư, `prev`/`next` |
+## Weekly review
+| Method | Path | Returns |
 |---|---|---|
+| GET | `/week?start=YYYY-MM-DD` | `Week`: track × 7-day grid (minutes), week totals, reflection answers, `prev`/`next` |
 | PUT | `/week/:monday` `{answers: {fast, stuck, next}}` | |
 
-## Bài test / thi
-| POST | `/exams` `{track_id, mode: short|long, count?, domain?}` | `{id}` |
+Weeks start on Monday in the learner's time zone (`TZ_OFFSET_MIN`, default UTC+7).
+
+## Tests and mock exams
+| Method | Path | Returns |
 |---|---|---|
-| GET | `/exams/:id` | `Exam`. Đáp án chỉ có khi đã nộp (hoặc test ngắn: câu đã chấm). `deadline`, `server_now` cho đồng hồ |
-| POST | `/exams/:id/check/:qid` `{response}` | Test ngắn: `CheckResult` chấm ngay |
-| PUT | `/exams/:id/answers/:qid` `{response?, flagged?}` | Thi dài: lưu câu trả lời / đánh dấu xem lại |
-| POST | `/exams/:id/submit` | `Exam` đã chấm, `result` (pct, passed, domains, mistakes_added) |
-| POST | `/exams/:id/regrade/:qid` | Chấm lại bài viết |
+| POST | `/exams` `{track_id, mode: short\|long, count?, domain?}` | `{id}` |
+| GET | `/exams/:id` | `Exam`. Answers are included only after submission (short tests: per graded question). `deadline` and `server_now` drive the timer |
+| POST | `/exams/:id/check/:qid` `{response}` | Short test: grades one question now (`CheckResult`) |
+| PUT | `/exams/:id/answers/:qid` `{response?, flagged?}` | Mock exam: saves an answer or a review flag |
+| POST | `/exams/:id/submit` | Graded `Exam` with `result` (pct, passed, domains, mistakes_added) |
+| POST | `/exams/:id/regrade/:qid` | Re-grades an essay |
 | GET | `/exams?track=` | `ExamSummary[]` |
 
-`response`: single = số; multi = mảng số; text/essay = chuỗi.
+`response`: single = number; multi = array of numbers; text/essay = string.
 
-## Thẻ, câu hỏi, mục tiêu, AI, cài đặt
-| GET/POST/PUT/DELETE | `/decks`, `/decks/:id`, `/cards`, `/cards/:id` | Quản lý thẻ (`han_viet` cho thẻ tiếng Trung) |
+## Cards, questions, goals, AI, settings
+| Method | Path | Returns |
 |---|---|---|
+| GET/POST/PUT/DELETE | `/decks`, `/decks/:id`, `/cards`, `/cards/:id` | Manage decks and cards (`han_viet` for Chinese cards) |
 | GET | `/tracks/:id/questions?domain=` | `BankQuestion[]` |
-| POST/DELETE | `/questions`, `/questions/:id` | |
-| GET/POST/DELETE | `/goals`, `/goals/:id` `{track_id, title, target_date}` | `Goal[]` (có `days_left`) |
-| POST | `/ai/cards` `{deck_id, topic, notes, count}` | AI soạn thẻ (có thể dùng ghi chú làm `notes`) |
-| POST | `/ai/questions` `{track_id, domain, count, difficulty, topic}` | AI soạn câu hỏi |
-| POST | `/ai/explain` `{card_id | question_id + user_answer | context, question?}` | `{text}` markdown |
-| GET | `/ai/status` | `AiStatus`: nhà cung cấp theo thứ tự thử, model, nguồn key, 4 ký tự cuối của key |
-| PUT | `/ai/providers/:id` `{api_key?, model?, clear_key?}` | Lưu key (mã hoá AES-GCM trong D1, không bao giờ trả ra) / model |
-| POST | `/ai/providers/:id/test` | `AiTestResult`: gọi thử một câu ngắn |
-| PUT | `/ai/order` `{order: string[]}` | Thứ tự thử nhà cung cấp |
+| POST/DELETE | `/questions`, `/questions/:id` | Add or retire a question (soft delete keeps history) |
+| GET/POST/DELETE | `/goals`, `/goals/:id` `{track_id, title, target_date}` | `Goal[]` (with `days_left`) |
+| POST | `/ai/cards` `{deck_id, topic, notes, count}` | AI writes cards (pass a note as `notes`) |
+| POST | `/ai/questions` `{track_id, domain, count, difficulty, topic}` | AI writes questions |
+| POST | `/ai/explain` `{card_id \| question_id + user_answer \| context, question?}` | `{text}` in Markdown |
+| GET | `/ai/status` | `AiStatus`: providers in try order, model, key source, last 4 characters of the key |
+| PUT | `/ai/providers/:id` `{api_key?, model?, clear_key?}` | Saves a key (AES-GCM encrypted in D1, never returned) or a model |
+| POST | `/ai/providers/:id/test` | `AiTestResult`: one short test call |
+| PUT | `/ai/order` `{order: string[]}` | Provider try order |
 | GET/PUT | `/settings` | `Settings` (`new_per_day`, `session_minutes`, `theme`, `desired_retention`) |
-| GET/POST | `/export`, `/import` | Sao lưu / khôi phục toàn bộ |
+| GET/POST | `/export`, `/import` | Full backup / restore (AI keys excluded) |

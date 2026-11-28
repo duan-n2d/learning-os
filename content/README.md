@@ -1,32 +1,37 @@
-# Nội dung (content/)
+# Content (content/)
 
-Mỗi track là một thư mục `content/tracks/<track-id>/`. `npm run seed` đọc toàn bộ và đổ vào D1
-(`INSERT OR IGNORE`, id sinh từ nội dung nên chạy lại không bị trùng).
+Each track is a folder `content/tracks/<track-id>/`. `npm run seed:local` / `seed:remote` reads all of it and loads it into D1.
+IDs are derived from the content, so reloading updates rows instead of duplicating them, and cards or questions added in the app are kept.
+`npm run validate` checks every file without touching the database.
 
 ```
 content/tracks/<track-id>/
   track.yaml
+  path.yaml                 # learning path (chapters → lessons)
   decks/<deck-id>.yaml
   questions/<domain-id>.yaml
 ```
 
+The learner is Vietnamese, so meanings and explanations in the seed content are written in Vietnamese.
+Field names, structure and comments below are what matter for contributors.
+
 ## track.yaml
 
 ```yaml
-id: en                     # chữ thường, a-z0-9-
+id: en                     # lowercase a-z0-9-
 kind: language             # language | tech | cert
-name: English — IELTS 7.0+
-description: Từ vựng học thuật, ngữ pháp, viết Task 2.
-lang: en-US                # giọng đọc TTS (en-US, fr-FR, zh-CN). Bỏ trống cho tech/cert.
-exam:                      # blueprint cho bài thi dài
-  title: English mock test
-  questions: 30            # số câu
+name: IELTS 7.0+
+description: Academic vocabulary, grammar, Writing Task 2.
+lang: en-US                # text-to-speech voice (en-US, fr-FR, zh-CN). Omit for tech/cert tracks.
+exam:                      # blueprint for the timed mock exam
+  title: Thi thử IELTS
+  questions: 30            # number of questions
   minutes: 45
   pass_pct: 70
-  domains:                 # id phải khớp tên file trong questions/
+  domains:                 # each id must match a file in questions/
     - id: grammar
       name: Grammar
-      weight: 40           # trọng số tương đối
+      weight: 40           # relative weight
     - id: vocabulary
       name: Vocabulary
       weight: 40
@@ -43,36 +48,36 @@ name: Academic vocabulary 1
 description: AWL sublist 1
 cards:
   - front: analyse
-    back: phân tích
-    reading: /ˈæn.əl.aɪz/     # IPA, pinyin… (tuỳ chọn)
+    back: phân tích            # meaning in Vietnamese
+    reading: /ˈæn.əl.aɪz/      # IPA, pinyin… (optional)
     example: We analysed the data from three surveys.
     tags: [awl, verb]
 ```
 
-Thẻ tiếng Trung có thêm trường `han_viet` (âm Hán Việt, vd `HỌC SINH`) thay vì viết vào `back`.
+Chinese cards add `han_viet` (the Sino-Vietnamese reading in upper case, e.g. `HỌC SINH`) instead of putting it in `back`.
 
-## path.yaml (lộ trình chương–bài)
+## path.yaml (learning path)
 
-Bài học **không chứa nội dung bài giảng**: chỉ có hướng dẫn ngắn, câu hỏi định hướng và link tài liệu ngoài.
-Mỗi bài là một phiên học tập trung (mặc định 25 phút).
+Lessons **do not contain lecture material**: only a short guide, guiding questions and links to external resources.
+Each lesson is one focus session (25 minutes by default).
 
 ```yaml
 chapters:
-  - id: spark                 # duy nhất trong track
+  - id: spark                 # unique within the track
     title: Xử lý dữ liệu với Spark
     lessons:
-      - id: spark-shuffle     # duy nhất trong track
+      - id: spark-shuffle     # unique within the track
         title: Shuffle và partition
         minutes: 25
         guide: |
           Đọc mục "Shuffle operations", rồi trả lời vào ô ghi nhanh:
           - Wide transformation nào gây shuffle?
           - Vì sao reduceByKey rẻ hơn groupByKey?
-        resources:
-          - title: Spark RDD Programming Guide, mục Shuffle operations
+        resources:            # https only; every URL in the repo was checked to return 200
+          - title: Spark RDD Programming Guide, Shuffle operations
             url: https://spark.apache.org/docs/latest/rdd-programming-guide.html#shuffle-operations
-        deck: de-sql-spark    # bộ thẻ liên quan (tuỳ chọn)
-        domain: processing    # domain thi liên quan (tuỳ chọn)
+        deck: de-sql-spark    # related deck (optional)
+        domain: processing    # related exam domain (optional)
 ```
 
 ## questions/<domain-id>.yaml
@@ -80,26 +85,28 @@ chapters:
 ```yaml
 domain: grammar
 questions:
-  - type: single             # một đáp án đúng; answer = chỉ số (bắt đầu từ 0)
-    difficulty: 1            # 1 dễ · 2 vừa · 3 khó
+  - type: single             # one correct option; answer = 0-based index
+    difficulty: 1            # 1 easy · 2 medium · 3 hard
     stem: She ___ in Hanoi since 2019.
     options: [lives, has lived, is living, lived]
     answer: 1
     explanation: "since + mốc thời gian → hiện tại hoàn thành."
-  - type: multi              # nhiều đáp án đúng; answer = danh sách chỉ số
+  - type: multi              # several correct options; answer = list of indices
     stem: ...
     options: [...]
     answer: [0, 2]
     explanation: ...
-  - type: text               # điền; answer = danh sách đáp án chấp nhận (so khớp không phân biệt hoa thường/dấu câu)
+  - type: text               # fill-in; answer = accepted answers (case and punctuation insensitive)
     stem: "Past participle of 'write': ___"
     answer: [written]
     explanation: ...
-  - type: essay              # viết; answer = rubric để AI chấm thang 10
+  - type: essay              # writing task; answer = rubric the AI grades against (out of 10)
     stem: "Some people think... Discuss both views (250 words)."
     answer: "Task response, coherence, lexical resource, grammar range & accuracy."
     explanation: Gợi ý dàn ý...
 ```
 
-Quy tắc soạn: nội dung tự viết, đúng sự thật, giải thích bằng tiếng Việt; câu hỏi chứng chỉ bám đề cương công khai,
-không chép đề thi thật.
+## Writing rules
+- Original content only, factually correct; if unsure about a fact, leave it out.
+- Single-choice questions need exactly one defensible answer; vary the position of the correct option.
+- Certification questions follow the public exam outline and must never reproduce real or leaked exam items.

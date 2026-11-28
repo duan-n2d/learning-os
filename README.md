@@ -1,75 +1,85 @@
 # learning-os
 
-Bàn học cá nhân chạy trên web: mỗi tối mở ra là biết nên ôn gì, học gì, trong bao lâu.
-Học ngoại ngữ (Anh, Pháp, Trung), kiến thức data engineering và ôn chứng chỉ Databricks, với:
+**English** · [Tiếng Việt](README.vi.md)
 
-- **Hôm nay**: app tự xếp kế hoạch tối nay (ôn thẻ đến hạn → bài tiếp theo của lộ trình → test ngắn domain yếu nhất) và ước tính số phút.
-- **Phiên học tập trung** 25 phút: hướng dẫn bài, link tài liệu, ô ghi nhanh tự lưu.
-- **Lộ trình** chương–bài cho từng track, đánh dấu đang học / đã nắm.
-- **Ghi chú** dài, gắn với bài học; nhờ AI tạo thẻ từ ghi chú.
-- **Ôn tập** flashcard theo FSRS-7, đọc to, chữ Hán trong ô 田, pinyin, IPA, âm Hán Việt.
-- **Test ngắn** (chấm từng câu) và **thi thử** có giờ theo blueprint của kỳ thi; câu sai tự thành thẻ ôn; AI chấm bài viết.
-- **Nhìn lại tuần**: thời khoá biểu số phút theo môn và ba câu hỏi phản tư.
+A personal study desk on the web. Open it in the evening and it tells you what to review, what to learn next, and how long it will take.
+Built for learning languages (English, French, Chinese), data engineering, and preparing for the Databricks certification:
 
-Kế hoạch: [docs/PLAN.md](docs/PLAN.md) · Thiết kế: [docs/DESIGN.md](docs/DESIGN.md) · API: [docs/API.md](docs/API.md) · Soạn nội dung: [content/README.md](content/README.md)
+- **Today** — the app plans tonight's session (due flashcards → next lesson on your path → a short test on your weakest exam domain) and estimates the minutes.
+- **Focus session** — one 25-minute block with the lesson guide, links to the material, and an auto-saving scratch note.
+- **Learning path** — chapters and lessons per track, marked as in progress or mastered.
+- **Notes** — long-form notes linked to lessons; turn a note into flashcards with AI.
+- **Review** — flashcards scheduled with FSRS-7, read aloud, Chinese characters in a 田 practice grid, pinyin, IPA and Sino-Vietnamese readings.
+- **Short tests** (graded per question) and **timed mock exams** weighted by the exam blueprint; wrong answers become flashcards; AI grades written answers.
+- **Weekly review** — a timetable of minutes per subject plus three reflection questions. No streaks, no badges.
 
-## Kiến trúc (toàn bộ dùng gói miễn phí)
+The app's interface is in Vietnamese; the code, docs and content format are in English.
 
-| Phần | Dùng |
+Plan: [docs/PLAN.md](docs/PLAN.md) · Design: [docs/DESIGN.md](docs/DESIGN.md) · API: [docs/API.md](docs/API.md) · Writing content: [content/README.md](content/README.md)
+
+## Architecture (free tiers only)
+
+| Part | Built with |
 |---|---|
-| Giao diện | React 19 + Vite, CSS thuần theo token |
-| API | Cloudflare Worker (Hono), phục vụ luôn file tĩnh |
+| UI | React 19 + Vite, plain CSS with design tokens |
+| API | Cloudflare Worker (Hono), which also serves the static app |
 | Database | Cloudflare D1 (SQLite) |
-| AI | Gemini / Groq / OpenRouter (free tier, có key thì dùng) → Workers AI (không cần key); lỗi thì tự chuyển nhà cung cấp |
-| Backup | GitHub Actions hằng tuần → Hugging Face dataset private |
+| AI | Gemini / Groq / OpenRouter free tiers when a key is set → Cloudflare Workers AI (no key needed); falls back to the next provider on error |
+| Backup | Weekly GitHub Action → private Hugging Face dataset |
 
-## Chạy trên máy
+## Run locally
 
-Cần Node 22+.
+Requires Node 22+.
 
 ```bash
 npm install
-cp .dev.vars.example .dev.vars        # đặt APP_TOKEN, tuỳ chọn GEMINI_API_KEY / GROQ_API_KEY
+cp .dev.vars.example .dev.vars        # set APP_TOKEN; optionally GEMINI_API_KEY / GROQ_API_KEY
 npm run db:migrate:local
 npm run seed:local
-npm run dev                           # API :8787 + giao diện Vite
+npm run dev                           # API on :8787 + Vite dev server
 ```
 
-Mở địa chỉ Vite in ra, nhập `APP_TOKEN` trong `.dev.vars`.
-Chế độ local không có Workers AI (cần đăng nhập Cloudflare); AI chạy nếu có key Gemini/Groq/OpenRouter. Muốn thử Workers AI: `npx wrangler login` rồi `npm run dev:remote-ai`.
+Open the URL Vite prints and sign in with the `APP_TOKEN` from `.dev.vars`.
+Local mode has no Workers AI (it needs a Cloudflare login); AI works if a Gemini, Groq or OpenRouter key is set.
+To try Workers AI locally: `npx wrangler login`, then `npm run dev:remote-ai`.
 
-Kiểm tra: `npm run typecheck`, `npm run validate` (kiểm tra YAML nội dung), `npm run build`.
+Checks: `npm run typecheck`, `npm run validate` (content YAML), `npm run build`.
 
-## Deploy lên Cloudflare
+## Deploy to Cloudflare
 
 1. `npx wrangler login`
-2. `npx wrangler d1 create learning_os` → chép `database_id` vào `wrangler.jsonc` (mục `d1_databases` ở trên cùng).
-3. `npx wrangler secret put APP_TOKEN` (chuỗi dài, ngẫu nhiên — đây là mật khẩu vào app).
-   Tuỳ chọn: `npx wrangler secret put GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY` (+ đặt `OPENROUTER_MODEL` trong `vars`).
-4. `npm run db:migrate:remote && npm run seed:remote && npm run deploy`
+2. `npx wrangler d1 create learning_os` and copy the `database_id` into `wrangler.jsonc` (the top-level `d1_databases` entry).
+3. `npx wrangler secret put APP_TOKEN` — a long random string; it is the password to the app.
+4. `npm run build && npm run deploy:full` (applies migrations, loads content, deploys the Worker).
 
-Deploy tự động: thêm secrets `CLOUDFLARE_API_TOKEN` (quyền Workers Scripts + D1 Edit) và `CLOUDFLARE_ACCOUNT_ID` vào repo GitHub;
-mỗi lần push `main`, workflow [deploy.yml](.github/workflows/deploy.yml) kiểm tra nội dung, typecheck, migrate, nạp nội dung và deploy.
+**Continuous deployment:** add the repository secrets `CLOUDFLARE_API_TOKEN` (permissions: Workers Scripts Edit + D1 Edit) and `CLOUDFLARE_ACCOUNT_ID`.
+On every push to `main`, [deploy.yml](.github/workflows/deploy.yml) validates content, typechecks and builds; the deploy job then migrates D1, loads content and deploys.
+Without `CLOUDFLARE_API_TOKEN` the deploy job is skipped and only the checks run.
 
-Muốn đăng nhập bằng email thay vì token: bật Cloudflare Access (free tới 50 người) cho domain của Worker.
+To sign in with email instead of a token, put Cloudflare Access (free for up to 50 users) in front of the Worker's domain.
 
-### Backup sang Hugging Face (tuỳ chọn)
-Đặt repository variable `BACKUP_ENABLED=true` và secrets `APP_URL`, `APP_TOKEN`, `HF_TOKEN` (quyền write), `HF_DATASET` (vd `ten-ban/learning-os-backup`).
-Workflow [backup.yml](.github/workflows/backup.yml) chạy mỗi thứ Hai 03:00 giờ Việt Nam, tạo dataset **private** nếu chưa có và từ chối upload nếu dataset đang public.
-Khôi phục: gửi file JSON tới `POST /api/import`.
+### Free AI keys
+Easiest: open **Cài đặt** (Settings) in the app, paste a Gemini key (https://aistudio.google.com/apikey) or Groq key (https://console.groq.com/keys) and press **Kiểm tra** (Test).
+Keys are encrypted with AES-GCM (key derived from `APP_TOKEN`) before they are stored in D1. They are never returned to the browser and are excluded from exports and backups.
+Changing `APP_TOKEN` makes stored keys unreadable; enter them again.
+Keys can also be set with `wrangler secret put GEMINI_API_KEY`; a key entered in the app takes precedence.
 
-### Key AI miễn phí
-Cách dễ nhất: mở **Cài đặt** trong app, dán key Gemini (https://aistudio.google.com/apikey) hoặc Groq (https://console.groq.com/keys), bấm **Kiểm tra**.
-Key được mã hoá AES-GCM (khoá suy ra từ `APP_TOKEN`) trước khi lưu vào D1, không bao giờ trả về trình duyệt và không có trong file export/backup.
-Đổi `APP_TOKEN` thì key cũ không giải mã được nữa: nhập lại key.
-Cũng có thể đặt bằng `wrangler secret put GEMINI_API_KEY`; key nhập trong app được ưu tiên.
+### AI models
+Set in `vars` in `wrangler.jsonc` or per provider in Settings: `GEMINI_MODEL` (default `gemini-flash-latest`), `GROQ_MODEL` (`openai/gpt-oss-120b`),
+`WORKERS_AI_MODEL` (`@cf/google/gemma-4-26b-a4b-it`), and the try order `AI_PROVIDERS`.
+Free models are renamed and retired often. When AI calls fail, check `GET /api/ai/status`, the Settings test button, or `npx wrangler ai models list`.
 
-### Model AI
-Đặt trong `vars` của `wrangler.jsonc`: `GEMINI_MODEL` (mặc định `gemini-flash-latest`), `GROQ_MODEL` (`openai/gpt-oss-120b`),
-`WORKERS_AI_MODEL` (`@cf/google/gemma-4-26b-a4b-it`), thứ tự thử `AI_PROVIDERS`. Nhà cung cấp hay đổi/ngừng model miễn phí: khi AI báo lỗi, xem `GET /api/ai/status` và cập nhật tên model.
+### Backup to Hugging Face (optional)
+Set the repository variable `BACKUP_ENABLED=true` and the secrets `APP_URL`, `APP_TOKEN`, `HF_TOKEN` (write access) and `HF_DATASET` (e.g. `your-name/learning-os-backup`).
+[backup.yml](.github/workflows/backup.yml) runs every Monday at 03:00 Vietnam time, creates the dataset as **private** if it doesn't exist, and refuses to upload if the dataset is public.
+Restore by posting the JSON file to `POST /api/import`.
 
-## Thêm nội dung
-Viết YAML trong `content/tracks/<track>/` (xem [content/README.md](content/README.md)), chạy `npm run validate`, rồi `npm run seed:local` hoặc push lên `main`.
-Thẻ và câu hỏi do bạn hoặc AI thêm trong app nằm trong D1, không bị ghi đè khi nạp lại nội dung.
+## Adding content
+Write YAML under `content/tracks/<track>/` (see [content/README.md](content/README.md)), run `npm run validate`, then `npm run seed:local` or push to `main`.
+Cards and questions you or the AI add in the app live in D1 and are not overwritten when content is reloaded.
 
-Câu hỏi chứng chỉ trong repo là câu tự soạn theo đề cương công khai, không phải đề thi thật. Tỷ trọng domain và điểm đạt của Databricks cần đối chiếu với exam guide chính thức hiện hành.
+The certification questions in this repo are original, written against the public exam outline; they are not real exam items.
+Check the Databricks domain weights and pass mark against the current official exam guide.
+
+## License
+No license has been chosen yet; all rights reserved by the author until one is added.

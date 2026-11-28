@@ -1,113 +1,114 @@
-# learning-os — Kế hoạch
+# learning-os — Plan
 
-Một web học cá nhân dùng mỗi ngày: ngoại ngữ (Anh, Pháp, Trung), tech stack, chứng chỉ.
-Có flashcard ôn tập ngắt quãng (FSRS), bài test ngắn và bài thi dài có giờ, AI sinh nội dung và chấm bài.
-Toàn bộ chạy trên gói miễn phí.
+A personal web app for daily study: languages (English, French, Chinese), a tech stack (data engineering) and a certification (Databricks).
+Spaced-repetition flashcards (FSRS), a learning path with 25-minute focus sessions, notes, short tests and timed mock exams,
+AI that writes cards and questions and grades answers, and a weekly review. Everything runs on free tiers.
 
-## 1. Kiến trúc
+## 1. Architecture
 
 ```
-Trình duyệt (React SPA, PWA)
+Browser (React SPA)
    │  fetch /api/*  (Bearer token)
    ▼
-Cloudflare Worker (Hono)  ── phục vụ luôn file tĩnh của SPA
-   ├── D1 (SQLite)          ← database chính
-   ├── Workers AI binding   ← AI miễn phí (10.000 neurons/ngày)
-   └── fetch → Gemini / Groq / OpenRouter (free tier, OpenAI-compatible)
-GitHub Actions (tuần) → GET /api/export → Hugging Face private dataset (backup)
+Cloudflare Worker (Hono) ── also serves the SPA's static files
+   ├── D1 (SQLite)          ← main database
+   ├── Workers AI binding   ← free AI (10,000 neurons/day)
+   └── fetch → Gemini / Groq / OpenRouter (free tiers, OpenAI-compatible)
+GitHub Actions (weekly) → GET /api/export → private Hugging Face dataset (backup)
 ```
 
-| Thành phần | Lựa chọn | Hạn mức free (kiểm tra lại trên trang Cloudflare) |
+| Component | Choice | Free allowance (check Cloudflare's current pricing pages) |
 |---|---|---|
-| Hosting + API | Cloudflare Workers + Static Assets | 100.000 request/ngày |
-| Database | Cloudflare D1 | 5 GB, 5 triệu row đọc/ngày, 100.000 row ghi/ngày |
-| AI mặc định | Workers AI | 10.000 neurons/ngày |
-| AI thêm | Gemini API, Groq, OpenRouter `:free` | Theo từng nhà cung cấp |
-| Backup | Hugging Face dataset (private) | Miễn phí |
-| CI/CD | GitHub Actions | Miễn phí cho repo public; 2.000 phút/tháng cho private |
+| Hosting + API | Cloudflare Workers + Static Assets | 100,000 requests/day |
+| Database | Cloudflare D1 | 5 GB, 5M rows read/day, 100k rows written/day |
+| Default AI | Workers AI | 10,000 neurons/day |
+| Extra AI | Gemini API, Groq, OpenRouter `:free` models | Per provider |
+| Backup | Hugging Face dataset (private) | Free |
+| CI/CD | GitHub Actions | Free for public repos |
 
-**Vì sao chọn D1 thay vì MongoDB Atlas / HF dataset làm DB chính:**
-D1 nằm cùng chỗ với Worker (không cần driver TCP, không cần connection string), có SQL để thống kê theo domain và theo ngày,
-và gói free đủ cho một người dùng nhiều năm. HF dataset hợp với vai trò backup/xuất dữ liệu hơn là DB đọc ghi liên tục.
+**Why D1 rather than MongoDB Atlas or a Hugging Face dataset as the main store:**
+D1 sits next to the Worker (no TCP driver, no connection string), has SQL for per-domain and per-day statistics,
+and its free tier covers one learner for years. A Hugging Face dataset fits backup/export better than constant reads and writes.
 
-## 2. Mô hình dữ liệu
+## 2. Data model
 
-| Bảng | Nội dung |
+| Table | Holds |
 |---|---|
-| `tracks` | Một lĩnh vực học: `language` / `tech` / `cert`, kèm blueprint bài thi dài (domain + trọng số) |
-| `decks`, `cards` | Bộ thẻ và thẻ (mặt trước, mặt sau, ví dụ, phiên âm/pinyin, tag) |
-| `card_state` | Trạng thái FSRS của từng thẻ (`due`, `state`, JSON đầy đủ của ts-fsrs) |
-| `review_log` | Mỗi lần chấm thẻ (rating, thời gian) — để thống kê và tối ưu FSRS sau này |
-| `questions` | Ngân hàng câu hỏi: `single`, `multi`, `text`, `essay`; theo domain và độ khó |
-| `exams`, `exam_answers` | Mỗi bài test/thi, câu trả lời, điểm, nhận xét AI |
-| `study_days` | Tổng hợp theo ngày (giờ Việt Nam) → streak, heatmap |
-| `ai_log` | Mỗi lần gọi AI: nhà cung cấp, model, thành công hay lỗi |
-| `settings` | Giới hạn thẻ mới/ngày, mục tiêu… |
+| `tracks` | A subject: `language` / `tech` / `cert`, with the mock-exam blueprint (domains + weights) |
+| `decks`, `cards` | Flashcard decks and cards (front, back, example, IPA/pinyin, Sino-Vietnamese reading, tags) |
+| `card_state` | FSRS state per card (`due`, `state`, full ts-fsrs JSON) |
+| `review_log` | Every rating with duration — statistics, time estimates, future FSRS parameter fitting |
+| `questions` | Question bank: `single`, `multi`, `text`, `essay`; by domain and difficulty |
+| `exams`, `exam_answers` | Each test, answers, scores, AI feedback |
+| `chapters`, `lessons`, `lesson_progress` | Learning path: lessons are a short guide + external links; todo / learning / mastered |
+| `focus_sessions` | 25-minute sessions (planned, extended, ended early) |
+| `notes` | Quick notes from sessions and long notes, optionally linked to a lesson |
+| `weekly_reflections` | Answers to the three weekly questions |
+| `goals` | Exam dates per track — used to prioritise tonight's plan |
+| `ai_log` | Every AI call: provider, model, success or error |
+| `settings` | New cards per day, session length, theme, AI keys (encrypted) and models |
 
-## 3. Tính năng
+## 3. Features
 
-### Flashcard
-- Thuật toán FSRS (thư viện `ts-fsrs`), 4 mức: Again / Hard / Good / Easy, hiện trước khoảng ôn tiếp theo.
-- Giới hạn thẻ mới mỗi ngày (mặc định 15), ôn thẻ đến hạn trước.
-- Phát âm bằng Web Speech API (en-US, fr-FR, zh-CN), hiện phiên âm/pinyin.
-- Phím tắt: Space lật thẻ, 1–4 chấm điểm.
-- Nút "Hỏi AI" giải thích thẻ (ngữ pháp, cách dùng, mẹo nhớ).
+### Today
+The app builds tonight's plan itself; the learner can postpone or skip a step:
+1. **Review** — due cards plus today's new cards, with a time estimate from past review durations.
+2. **Next lesson** — from the track with the nearest exam date, otherwise the track studied least recently.
+3. **Short test** — 10 questions on the weakest domain (smoothed accuracy), skipped if that track was tested today.
 
-### Bài test
-| | Test ngắn | Thi dài (mô phỏng thi thật) |
+It also shows the latest unfinished note, the nearest exam date, and one sentence about this week ("3 sessions, 2 h 10 min").
+Streaks and activity heatmaps were removed deliberately (see [DESIGN.md](DESIGN.md)).
+
+### Flashcards
+- FSRS-7 (`ts-fsrs`), four self-ratings with the next interval shown on each button.
+- Daily limit for new cards; due cards first; cards relearned within 20 minutes come back in the same session.
+- Read aloud with the Web Speech API (en-US, fr-FR, zh-CN); IPA, pinyin, Sino-Vietnamese reading; hanzi in a 田 grid.
+- Keyboard: Space flips, 1–4 rates. "Ask AI" explains a card.
+
+### Tests
+| | Short test | Mock exam |
 |---|---|---|
-| Số câu | 10 (chọn được) | Theo blueprint của track (vd 45 câu) |
-| Thời gian | Không giới hạn | Có đồng hồ, hết giờ tự nộp |
-| Phản hồi | Ngay sau mỗi câu | Chỉ sau khi nộp bài |
-| Chọn câu | Ưu tiên câu chưa làm và câu từng sai | Phân bổ theo trọng số domain |
-| Đáp án | — | Server không gửi đáp án xuống trình duyệt trước khi nộp |
-| Kết quả | Điểm | Điểm, đạt/không đạt, điểm từng domain, xem lại từng câu |
+| Questions | 10 (adjustable) | From the track blueprint (e.g. 45) |
+| Time | Untimed | Countdown; auto-submits at zero |
+| Feedback | After each question | Only after submitting |
+| Selection | Past mistakes first, then unseen | Weighted by domain |
+| Answers | — | Never sent to the browser before submission |
+| Result | Score | Score, pass/fail, score per domain, review of every question |
 
-- Loại câu: một đáp án, nhiều đáp án, điền đáp án (so khớp chuẩn hoá, sai thì AI chấm ngữ nghĩa), viết luận (AI chấm theo rubric, thang 10).
-- Câu làm sai tự thành flashcard trong bộ "Lỗi sai · <track>".
-- Đánh dấu câu để xem lại (flag) khi thi dài.
+- Types: single choice, multiple choice, fill-in (normalised match, then AI checks meaning), essay (AI grades against a rubric, out of 10).
+- Wrong answers become flashcards in the track's "Câu làm sai" (mistakes) deck.
+- Flag questions for review during mock exams.
 
 ### AI
-| Việc | Endpoint |
+| Task | Endpoint |
 |---|---|
-| Sinh flashcard theo chủ đề hoặc từ ghi chú | `POST /api/ai/cards` |
-| Sinh câu hỏi trắc nghiệm theo domain + độ khó | `POST /api/ai/questions` |
-| Giải thích thẻ / câu hỏi / vì sao trả lời sai | `POST /api/ai/explain` |
-| Chấm câu điền và bài viết | Tự gọi khi nộp bài |
+| Write flashcards from a topic or from notes | `POST /api/ai/cards` |
+| Write exam-style questions by domain and difficulty | `POST /api/ai/questions` |
+| Explain a card, a question, or why an answer was wrong | `POST /api/ai/explain` |
+| Grade fill-in answers and essays | Called on submission |
 
-Chuỗi fallback theo `AI_PROVIDERS` (mặc định `gemini,groq,openrouter,workers`): nhà cung cấp nào chưa có key thì bỏ qua,
-gọi lỗi thì chuyển sang nhà cung cấp tiếp theo. Workers AI luôn có sẵn, không cần key.
-Model đặt bằng biến môi trường để đổi khi nhà cung cấp ngừng model cũ.
+Providers are tried in order (default `gemini,groq,openrouter,workers`); providers without a key are skipped and failures fall through to the next one.
+Keys and models can be entered in the app's Settings; Workers AI needs no key.
 
-### Trang
-| Đường dẫn | Mục đích |
-|---|---|
-| `/` Today | Streak, heatmap 20 tuần, số thẻ đến hạn theo track, nút bắt đầu |
-| `/review` | Phiên ôn flashcard (lọc theo track được) |
-| `/tracks`, `/tracks/:id` | Bộ thẻ, ngân hàng câu hỏi theo domain, độ chính xác theo domain, AI sinh nội dung, bắt đầu test |
-| `/decks/:id` | Xem, thêm, sửa, xoá thẻ |
-| `/exam/:id`, `/exam/:id/result` | Làm bài, xem kết quả |
-| `/history` | Lịch sử bài test |
-| `/settings` | Giới hạn thẻ mới, trạng thái AI, xuất JSON |
+## 4. Security
+- Single learner: an `APP_TOKEN` Worker secret; the browser stores it and sends it as `Authorization: Bearer`.
+- Cloudflare Access (free up to 50 users) can sit in front of the domain for email login.
+- AI keys live only in Worker secrets or encrypted in D1; they never reach the browser and are excluded from exports.
+- Certification questions are written from public exam outlines, never from leaked exam content.
 
-## 4. Bảo mật
-- Một người dùng: secret `APP_TOKEN` (Worker secret). Trình duyệt lưu token, gửi qua header `Authorization`.
-- Có thể đặt thêm Cloudflare Access (free tới 50 user) trước domain để đăng nhập bằng email.
-- Key AI chỉ nằm trong Worker secrets, không bao giờ xuống trình duyệt.
-- Câu hỏi chứng chỉ tự soạn theo đề cương công khai, không dùng đề thi rò rỉ (vi phạm NDA của kỳ thi).
+## 5. Content
+Source content is YAML in `content/` (see [content/README.md](../content/README.md)); `npm run seed:*` loads it into D1.
+Cards and questions created by the learner or by AI live in D1 and are backed up through `/api/export`.
 
-## 5. Nội dung
-Nội dung gốc viết bằng YAML trong `content/` (xem `content/README.md`), `npm run seed` đổ vào D1.
-Thẻ/câu hỏi do AI sinh và do bạn tự thêm nằm trong D1, sao lưu qua `/api/export`.
+Starting tracks: `en` (IELTS 7.0+), `fr` (A1–A2, DELF A2), `zh` (HSK 1–2), `data-eng` (data engineering), `databricks-de` (certification).
 
-Track khởi đầu: `en` (IELTS), `fr` (A1–A2), `zh` (HSK 1–2), `data-eng` (tech), `databricks-de` (chứng chỉ).
-
-## 6. Lộ trình
-| Giai đoạn | Nội dung | Trạng thái |
+## 6. Roadmap
+| Stage | Scope | Status |
 |---|---|---|
-| M1 | Worker + D1 schema + auth + seed | Làm trong bản đầu |
-| M2 | Flashcard FSRS, Today, streak/heatmap | Làm trong bản đầu |
-| M3 | Test ngắn, thi dài có giờ, chấm, kết quả theo domain, lỗi sai → thẻ | Làm trong bản đầu |
-| M4 | AI: sinh thẻ, sinh câu hỏi, giải thích, chấm bài | Làm trong bản đầu |
-| M5 | Deploy GitHub Actions, backup HF dataset | Làm trong bản đầu |
-| Sau | Luyện nghe/nói (Whisper trên Workers AI), tối ưu tham số FSRS từ review_log, PWA offline, nhắc học qua email/Telegram | Chưa làm |
+| M1 | Worker, D1 schema, auth, content loader | Done |
+| M2 | FSRS flashcards, Today plan | Done |
+| M3 | Short tests, timed mock exams, grading, per-domain results, mistakes → cards | Done |
+| M4 | AI: write cards and questions, explain, grade; keys entered in the app | Done |
+| M5 | Learning path, focus sessions, notes, weekly review | Done |
+| M6 | Deploy (Cloudflare), CI (GitHub Actions), Hugging Face backup | Done |
+| Later | Listening/speaking practice (Whisper on Workers AI), FSRS parameter fitting from `review_log`, offline PWA, study reminders | Not started |

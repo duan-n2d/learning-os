@@ -1,4 +1,4 @@
-"""Build self-hosted Andika woff2 files for learning-os (see docs/DESIGN.md, "Chữ").
+"""Build self-hosted Andika woff2 files for learning-os (see docs/DESIGN.md, typography section).
 
 Why: the Fontsource subsets of Andika drop θ (U+03B8, used in English IPA), so we subset
 the original TTFs from github.com/google/fonts ourselves.
