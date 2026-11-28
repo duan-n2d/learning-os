@@ -66,7 +66,7 @@ Cũng có thể đặt bằng `wrangler secret put GEMINI_API_KEY`; key nhập t
 
 ### Model AI
 Đặt trong `vars` của `wrangler.jsonc`: `GEMINI_MODEL` (mặc định `gemini-flash-latest`), `GROQ_MODEL` (`openai/gpt-oss-120b`),
-`WORKERS_AI_MODEL` (`@cf/qwen/qwen3-30b-a3b-fp8`), thứ tự thử `AI_PROVIDERS`. Nhà cung cấp hay đổi/ngừng model miễn phí: khi AI báo lỗi, xem `GET /api/ai/status` và cập nhật tên model.
+`WORKERS_AI_MODEL` (`@cf/google/gemma-4-26b-a4b-it`), thứ tự thử `AI_PROVIDERS`. Nhà cung cấp hay đổi/ngừng model miễn phí: khi AI báo lỗi, xem `GET /api/ai/status` và cập nhật tên model.
 
 ## Thêm nội dung
 Viết YAML trong `content/tracks/<track>/` (xem [content/README.md](content/README.md)), chạy `npm run validate`, rồi `npm run seed:local` hoặc push lên `main`.

@@ -43,7 +43,7 @@ export const PROVIDERS: Record<string, ProviderDef> = {
   workers: {
     label: 'Cloudflare Workers AI',
     envModel: (e) => e.WORKERS_AI_MODEL,
-    defaultModel: '@cf/qwen/qwen3-30b-a3b-fp8',
+    defaultModel: '@cf/google/gemma-4-26b-a4b-it',
     signup: 'https://developers.cloudflare.com/workers-ai/',
   },
 }
@@ -168,7 +168,7 @@ export async function testProvider(env: Env, id: string): Promise<AiTestResult> 
     return { ok: false, ms: 0, model: p.model, error: id === 'workers' ? 'Workers AI chỉ có khi app chạy trên Cloudflare.' : 'Chưa có key hoặc model.' }
   const t0 = Date.now()
   try {
-    const reply = stripThinking(await callProvider(env, p, [{ role: 'user', content: 'Reply with exactly: OK' }], 64, 0))
+    const reply = stripThinking(await callProvider(env, p, [{ role: 'user', content: 'Reply with exactly: OK' }], 512, 0))
     await log(env, 'test', p.id, p.model, true, Date.now() - t0)
     return { ok: true, ms: Date.now() - t0, model: p.model, reply: reply.slice(0, 80) }
   } catch (e) {
@@ -302,6 +302,7 @@ export interface GenCard {
   front: string
   back: string
   reading: string | null
+  han_viet: string | null
   example: string | null
   tags: string[]
 }
@@ -313,8 +314,9 @@ export async function generateCards(
   const langHint =
     a.track.kind === 'language'
       ? `This is a ${a.track.lang ?? 'language'} course. front = the target-language word/phrase (French nouns with article; Chinese in simplified hanzi). ` +
-        'back = Vietnamese meaning (+ part of speech; for Chinese add Hán Việt reading when helpful). ' +
+        'back = Vietnamese meaning (+ part of speech). ' +
         'reading = IPA for English/French, pinyin with tone marks for Chinese. ' +
+        'han_viet = for Chinese only, the Sino-Vietnamese reading in UPPERCASE (e.g. "HỌC SINH"), otherwise null; do NOT put it in back. ' +
         'example = one natural target-language sentence followed by its Vietnamese translation in parentheses (Chinese: hanzi, then pinyin, then Vietnamese).'
       : 'front = a precise question or term. back = a concise, correct answer (technical terms in English, explanation may be Vietnamese). ' +
         'reading = null. example = a short concrete example or scenario, or null.'
@@ -325,7 +327,7 @@ export async function generateCards(
     a.notes ? `Learner notes to turn into cards:\n"""${a.notes.slice(0, 6000)}"""` : '',
     `Create ${a.count} NEW flashcards. ${langHint}`,
     a.existing.length ? `Do NOT duplicate these existing fronts: ${a.existing.slice(0, 200).join(' | ')}` : '',
-    'Return ONLY JSON: {"cards":[{"front":"","back":"","reading":null,"example":null,"tags":[]}]}',
+    'Return ONLY JSON: {"cards":[{"front":"","back":"","reading":null,"han_viet":null,"example":null,"tags":[]}]}',
   ]
     .filter(Boolean)
     .join('\n\n')
@@ -352,6 +354,7 @@ export async function generateCards(
           front: front.slice(0, 500),
           back: back.slice(0, 2000),
           reading: typeof c.reading === 'string' && c.reading.trim() ? c.reading.trim().slice(0, 300) : null,
+          han_viet: typeof c.han_viet === 'string' && c.han_viet.trim() ? c.han_viet.trim().toUpperCase().slice(0, 200) : null,
           example: typeof c.example === 'string' && c.example.trim() ? c.example.trim().slice(0, 1000) : null,
           tags: Array.isArray(c.tags) ? c.tags.filter((t): t is string => typeof t === 'string').slice(0, 8) : [],
         })
