@@ -1,0 +1,249 @@
+chapters:
+  - id: modeling
+    title: Mô hình hoá dữ liệu
+    lessons:
+      - id: dimensional-basics
+        title: Star schema, grain và loại fact
+        minutes: 25
+        guide: |
+          Đọc lướt danh mục kỹ thuật dimensional modeling của Kimball, tập trung vào các mục về grain, fact table và dimension. Ghi nhanh câu trả lời:
+          - Bốn bước thiết kế dimensional theo thứ tự là gì?
+          - Fact semi-additive khác additive ở điểm nào? Cho một ví dụ từ dữ liệu công ty bạn.
+          - Khi nào cần conformed dimension?
+        resources:
+          - title: Kimball Group — Dimensional Modeling Techniques
+            url: https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/
+        deck: de-core-concepts
+        domain: modeling
+      - id: scd
+        title: Slowly Changing Dimensions
+        minutes: 25
+        guide: |
+          Đọc mục SCD Type 2, sau đó phác thảo dim_customer SCD2 cho một bảng thật bạn đang quản lý.
+          - Những cột nào cần thêm để quản lý version?
+          - Fact join với dimension SCD2 bằng khoá nào, và vì sao không dùng natural key?
+        resources:
+          - title: Kimball Group — Type 2 Slowly Changing Dimension
+            url: https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-2/
+        deck: de-core-concepts
+        domain: modeling
+      - id: cdc
+        title: OLTP → OLAP bằng Change Data Capture
+        minutes: 25
+        guide: |
+          Đọc trang Features của Debezium. Ghi nhanh:
+          - Log-based CDC bắt được những gì mà polling theo updated_at bỏ sót?
+          - Snapshot ban đầu và streaming thay đổi phối hợp với nhau thế nào?
+        resources:
+          - title: Debezium — Features
+            url: https://debezium.io/documentation/reference/stable/features.html
+        deck: de-core-concepts
+        domain: processing
+  - id: sql
+    title: SQL phân tích
+    lessons:
+      - id: window-functions
+        title: Window functions và frame
+        minutes: 25
+        guide: |
+          Đọc tutorial window function của PostgreSQL rồi đối chiếu cú pháp ở trang Spark SQL. Tự viết lại truy vấn lấy bản ghi mới nhất cho mỗi khoá.
+          - Frame mặc định khi có ORDER BY là gì, và vì sao các dòng bằng nhau nhận cùng giá trị lũy kế?
+          - ROW_NUMBER, RANK, DENSE_RANK khác nhau thế nào khi có giá trị bằng nhau?
+        resources:
+          - title: PostgreSQL Tutorial — Window Functions
+            url: https://www.postgresql.org/docs/current/tutorial-window.html
+          - title: Spark SQL — Window Functions
+            url: https://spark.apache.org/docs/latest/sql-ref-syntax-qry-select-window.html
+        deck: de-sql-spark
+        domain: sql
+      - id: null-subquery
+        title: Subquery, NULL và bẫy NOT IN
+        minutes: 25
+        guide: |
+          Đọc phần IN / NOT IN / EXISTS trong tài liệu subquery của PostgreSQL. Tự dựng một ví dụ có NULL và chạy thử.
+          - Vì sao NOT IN trả 0 dòng khi subquery có NULL?
+          - Viết lại bằng NOT EXISTS hoặc LEFT ANTI JOIN như thế nào?
+        resources:
+          - title: PostgreSQL — Subquery Expressions
+            url: https://www.postgresql.org/docs/current/functions-subquery.html
+        deck: de-sql-spark
+        domain: sql
+  - id: storage
+    title: Định dạng file và table format
+    lessons:
+      - id: parquet
+        title: Parquet từ bên trong
+        minutes: 25
+        guide: |
+          Đọc mô tả file format của Parquet và trang Parquet data source của Spark.
+          - Row group, column chunk, page là gì?
+          - Thống kê nào trong footer cho phép bỏ qua row group khi lọc?
+        resources:
+          - title: Apache Parquet — File Format
+            url: https://parquet.apache.org/docs/file-format/
+          - title: Spark SQL — Parquet Files
+            url: https://spark.apache.org/docs/latest/sql-data-sources-parquet.html
+        deck: de-core-concepts
+        domain: storage-formats
+      - id: avro-orc
+        title: Avro và ORC — khi nào dùng
+        minutes: 25
+        guide: |
+          Đọc lướt phần giới thiệu Avro và ORC. Lập bảng so sánh 3 cột: Parquet, Avro, ORC.
+          - Avro xử lý schema evolution thế nào (field mới, default value)?
+          - Vì sao Avro hợp với Kafka còn Parquet hợp với analytics?
+        resources:
+          - title: Apache Avro Documentation
+            url: https://avro.apache.org/docs/
+          - title: Apache ORC Documentation
+            url: https://orc.apache.org/docs/
+        deck: de-core-concepts
+        domain: storage-formats
+      - id: delta-lake
+        title: Delta Lake — transaction log, MERGE, VACUUM
+        minutes: 25
+        guide: |
+          Đọc trang batch read/write và utility (history, vacuum, optimize) của Delta Lake.
+          - Reader biết file nào thuộc version hiện tại bằng cách nào?
+          - VACUUM ảnh hưởng tới time travel ra sao?
+          - Compaction giải quyết vấn đề gì?
+        resources:
+          - title: Delta Lake — Table batch reads and writes
+            url: https://docs.delta.io/delta-batch/
+          - title: Delta Lake — Table utility commands
+            url: https://docs.delta.io/delta-utility/
+        deck: de-core-concepts
+        domain: storage-formats
+      - id: iceberg
+        title: Apache Iceberg — hidden partitioning
+        minutes: 25
+        guide: |
+          Đọc trang Partitioning của Iceberg, lướt phần overview của spec.
+          - Hidden partitioning khác partition kiểu Hive ở đâu?
+          - Partition evolution cho phép làm gì mà không phải ghi lại dữ liệu cũ?
+        resources:
+          - title: Iceberg — Partitioning
+            url: https://iceberg.apache.org/docs/latest/partitioning/
+          - title: Iceberg Table Spec
+            url: https://iceberg.apache.org/spec/
+        deck: de-core-concepts
+        domain: storage-formats
+  - id: processing
+    title: Xử lý batch và streaming
+    lessons:
+      - id: spark-shuffle
+        title: Shuffle và partition
+        minutes: 25
+        guide: |
+          Đọc mục Shuffle operations, rồi trả lời vào ô ghi nhanh:
+          - Wide transformation nào gây shuffle?
+          - Shuffle tốn kém ở những tài nguyên nào (đĩa, mạng, serialization)?
+        resources:
+          - title: Spark RDD Programming Guide — Shuffle operations
+            url: https://spark.apache.org/docs/latest/rdd-programming-guide.html#shuffle-operations
+        deck: de-sql-spark
+        domain: processing
+      - id: spark-tuning
+        title: Join strategy, AQE và đọc query plan
+        minutes: 25
+        guide: |
+          Đọc trang Performance Tuning (join hints, AQE) và trang EXPLAIN. Chạy explain() cho một job thật của bạn.
+          - Khi nào Spark chọn broadcast join? Ngưỡng nào điều khiển?
+          - AQE xử lý skew join và coalesce partition thế nào?
+          - Node Exchange trong plan nghĩa là gì?
+        resources:
+          - title: Spark SQL — Performance Tuning
+            url: https://spark.apache.org/docs/latest/sql-performance-tuning.html
+          - title: Spark SQL — EXPLAIN
+            url: https://spark.apache.org/docs/latest/sql-ref-syntax-qry-explain.html
+        deck: de-sql-spark
+        domain: sql
+      - id: streaming-watermark
+        title: Event time, window và watermark
+        minutes: 25
+        guide: |
+          Đọc phần window operations on event time và handling late data / watermarking.
+          - Watermark được tính thế nào và dùng để làm gì?
+          - Dữ liệu đến muộn hơn watermark thì sao?
+          - Tumbling, sliding, session window khác nhau ra sao?
+        resources:
+          - title: Structured Streaming — APIs on DataFrames and Datasets
+            url: https://spark.apache.org/docs/latest/streaming/apis-on-dataframes-and-datasets.html
+          - title: Structured Streaming Programming Guide
+            url: https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html
+        deck: de-core-concepts
+        domain: processing
+      - id: exactly-once
+        title: Delivery semantics và ghi idempotent
+        minutes: 25
+        guide: |
+          Đọc mục Message Delivery Semantics của Kafka, sau đó đọc phần MERGE (upsert) của Delta Lake.
+          - At-least-once + sink idempotent dẫn tới exactly-once hiệu lực như thế nào?
+          - Nguồn của MERGE phải thoả điều kiện gì?
+        resources:
+          - title: Apache Kafka — Message Delivery Semantics
+            url: https://kafka.apache.org/documentation/#semantics
+          - title: Delta Lake — Table deletes, updates, and merges
+            url: https://docs.delta.io/delta-update/
+        deck: de-core-concepts
+        domain: processing
+  - id: orchestration
+    title: Orchestration và data quality
+    lessons:
+      - id: airflow-dags
+        title: Airflow — DAG, DAG run, data interval
+        minutes: 25
+        guide: |
+          Đọc trang DAGs và DAG Runs.
+          - Data interval và logical date của một run hằng ngày là gì?
+          - Catchup và backfill khác nhau thế nào?
+        resources:
+          - title: Airflow — DAGs
+            url: https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html
+          - title: Airflow — DAG Runs
+            url: https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html
+        deck: de-sql-spark
+        domain: orchestration-quality
+      - id: airflow-practices
+        title: XCom, sensor và best practices
+        minutes: 25
+        guide: |
+          Đọc trang XComs, Sensors và mục Best Practices.
+          - Vì sao không truyền dữ liệu lớn qua XCom?
+          - Mode reschedule của sensor giải quyết vấn đề gì?
+          - Một task "idempotent" trong Airflow cần thoả điều gì?
+        resources:
+          - title: Airflow — XComs
+            url: https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/xcoms.html
+          - title: Airflow — Sensors
+            url: https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/sensors.html
+          - title: Airflow — Best Practices
+            url: https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html
+        deck: de-sql-spark
+        domain: orchestration-quality
+      - id: dbt-incremental
+        title: dbt incremental models
+        minutes: 25
+        guide: |
+          Đọc trang Incremental models. Viết nháp một model incremental có unique_key cho một bảng bạn đang build.
+          - is_incremental() trả về true khi nào?
+          - Chọn incremental_strategy nào cho adapter bạn đang dùng?
+        resources:
+          - title: dbt — Configure incremental models
+            url: https://docs.getdbt.com/docs/build/incremental-models
+        deck: de-sql-spark
+        domain: orchestration-quality
+      - id: dbt-snapshots-tests
+        title: dbt snapshots và data tests
+        minutes: 25
+        guide: |
+          Đọc trang Snapshots và Data tests.
+          - Snapshot ghi lịch sử theo kiểu SCD nào, với những cột meta nào?
+          - Bốn generic test dựng sẵn là gì? Test nào bạn nên thêm cho bảng fact của mình?
+        resources:
+          - title: dbt — Snapshots
+            url: https://docs.getdbt.com/docs/build/snapshots
+          - title: dbt — Data tests
+            url: https://docs.getdbt.com/docs/build/data-tests
+        deck: de-sql-spark
+        domain: orchestration-quality

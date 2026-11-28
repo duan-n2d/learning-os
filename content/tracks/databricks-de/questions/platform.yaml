@@ -1,0 +1,123 @@
+domain: platform
+questions:
+  - type: single
+    difficulty: 1
+    stem: "A company currently copies data from its data lake into a separate data warehouse for BI, and keeps another copy for ML. Which statement best describes how a data lakehouse addresses this?"
+    options:
+      - "It replaces cloud object storage with a proprietary database engine."
+      - "It stores BI data and ML data in two different, optimized file formats."
+      - "It keeps a single copy of data in open formats on cloud object storage and adds ACID transactions, governance and performance so BI, SQL and ML workloads can share it."
+      - "It requires all data to be loaded into memory before it can be queried."
+    answer: 2
+    explanation: "Lakehouse = một bản dữ liệu trên object storage ở định dạng mở (Delta Lake) + ACID, governance, hiệu năng kiểu warehouse cho mọi workload. Nó không thay object storage bằng database độc quyền."
+  - type: single
+    difficulty: 2
+    stem: "In a workspace that uses classic (non-serverless) compute, where do the cluster VMs that process customer data run?"
+    options:
+      - "In the compute plane inside the customer's own cloud account"
+      - "In the Databricks control plane alongside the web application"
+      - "On the user's local machine through Databricks Connect"
+      - "Inside the Unity Catalog metastore"
+    answer: 0
+    explanation: "Với classic compute, compute plane nằm trong tài khoản cloud của khách hàng. Control plane chứa web app, job scheduler, quản lý cluster — không xử lý dữ liệu. (Serverless compute thì chạy trong tài khoản của Databricks.)"
+  - type: single
+    difficulty: 1
+    stem: "A nightly production notebook is scheduled as a job but runs on a long-lived all-purpose cluster that the team also uses interactively. The team wants to reduce cost and avoid interference. What should they do?"
+    options:
+      - "Increase the auto-termination time of the all-purpose cluster"
+      - "Run the notebook manually every night"
+      - "Convert the notebook to a SQL query and run it on a dashboard"
+      - "Configure the job task to use jobs compute (or serverless compute for jobs) that is created for the run and terminated afterwards"
+    answer: 3
+    explanation: "Jobs compute có đơn giá DBU thấp hơn all-purpose, được tạo riêng cho lần chạy và tự huỷ khi xong, không bị ảnh hưởng bởi người dùng tương tác."
+  - type: single
+    difficulty: 1
+    stem: "What is Photon?"
+    options:
+      - "A file format that replaces Parquet in Delta tables"
+      - "A native vectorized query engine, compatible with Apache Spark APIs, that speeds up SQL and DataFrame workloads without code changes"
+      - "A library for training deep learning models"
+      - "The Unity Catalog lineage service"
+    answer: 1
+    explanation: "Photon là engine vectorized viết bằng C++, tương thích Spark API — không cần sửa code. Nó không phải định dạng file."
+  - type: single
+    difficulty: 1
+    stem: "Business analysts need to run ad-hoc SQL queries and power BI dashboards on Delta tables. Which compute resource is designed for this?"
+    options:
+      - "A single-node all-purpose cluster with ML runtime"
+      - "Jobs compute"
+      - "A SQL warehouse"
+      - "A Lakeflow Declarative Pipeline"
+    answer: 2
+    explanation: "SQL warehouse là compute tối ưu cho truy vấn SQL, dashboard và kết nối BI (JDBC/ODBC). Jobs compute dành cho job tự động; pipeline dùng để xây bảng, không phục vụ truy vấn ad-hoc."
+  - type: single
+    difficulty: 2
+    stem: "A team wants interactive notebooks and jobs to start in seconds without configuring cluster sizes, instance types or Databricks Runtime versions. Which option meets this need?"
+    options:
+      - "Serverless compute"
+      - "An all-purpose cluster with a cluster policy"
+      - "Instance pools with idle instances"
+      - "A larger driver node"
+    answer: 0
+    explanation: "Serverless compute do Databricks quản lý, khởi động nhanh, không phải cấu hình hạ tầng. Instance pool chỉ giảm thời gian khởi động một phần và vẫn phải cấu hình cluster."
+  - type: single
+    difficulty: 1
+    stem: "How is a Delta Lake table physically stored?"
+    options:
+      - "As a single proprietary binary file per table"
+      - "As Parquet data files plus a transaction log in the _delta_log directory"
+      - "As CSV files with a JSON schema file"
+      - "As rows inside the workspace's control-plane database"
+    answer: 1
+    explanation: "Delta = file dữ liệu Parquet + transaction log (_delta_log) ghi lại các commit. Đây là định dạng mở, không phải file độc quyền."
+  - type: single
+    difficulty: 1
+    stem: "A data engineer wants to version-control notebooks in GitHub, create a feature branch, commit and pull changes directly from the Databricks workspace. Which feature should they use?"
+    options:
+      - "DBFS"
+      - "Delta Sharing"
+      - "Notebook revision history only"
+      - "Databricks Git folders (formerly Repos)"
+    answer: 3
+    explanation: "Git folders tích hợp Git (clone, branch, commit, push, pull) ngay trong workspace. Revision history của notebook không phải Git và không hỗ trợ branch."
+  - type: multi
+    difficulty: 1
+    stem: "Which of the following are capabilities of Delta Lake? (Choose all that apply.)"
+    options:
+      - "ACID transactions on cloud object storage"
+      - "Time travel to query earlier versions of a table"
+      - "A closed format that only Databricks can read"
+      - "Schema enforcement on write"
+      - "A requirement to run a dedicated database server"
+    answer: [0, 1, 3]
+    explanation: "Delta Lake cung cấp ACID, time travel, schema enforcement. Delta là định dạng mã nguồn mở (nhiều engine đọc được) và chạy trên object storage, không cần database server riêng."
+  - type: single
+    difficulty: 2
+    stem: "Several analysts must share one cluster, and Unity Catalog permissions must be enforced per user with user isolation. Which access mode should the cluster use?"
+    options:
+      - "No isolation shared"
+      - "Standard (formerly Shared) access mode"
+      - "Any mode — Unity Catalog permissions are enforced the same way regardless of access mode"
+      - "Single-node mode"
+    answer: 1
+    explanation: "Standard access mode cho nhiều người dùng chung với cô lập người dùng và hỗ trợ Unity Catalog. 'No isolation shared' là legacy, không hỗ trợ UC; single-node là kích thước cluster chứ không phải access mode."
+  - type: single
+    difficulty: 1
+    stem: "In the medallion architecture, which layer should hold raw data ingested from source systems with minimal transformation, preserving history for reprocessing?"
+    options:
+      - "Bronze"
+      - "Silver"
+      - "Gold"
+      - "Platinum"
+    answer: 0
+    explanation: "Bronze chứa dữ liệu thô gần nguyên trạng; silver là dữ liệu đã làm sạch/chuẩn hoá; gold là bảng tổng hợp phục vụ nghiệp vụ. Không có lớp 'platinum' trong mô hình chuẩn."
+  - type: single
+    difficulty: 2
+    stem: "A team does not want to schedule OPTIMIZE and VACUUM manually for their Unity Catalog managed tables. Which feature can run these maintenance operations automatically?"
+    options:
+      - "Delta Sharing"
+      - "Auto Loader file notification mode"
+      - "Predictive optimization"
+      - "Change Data Feed"
+    answer: 2
+    explanation: "Predictive optimization tự động chạy các thao tác bảo trì như OPTIMIZE và VACUUM cho bảng managed trong Unity Catalog. Các lựa chọn khác phục vụ chia sẻ, ingest và đọc thay đổi."

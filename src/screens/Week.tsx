@@ -1,0 +1,182 @@
+import { useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router'
+import type { Week } from '../../shared/types'
+import { Page, Row } from '../components/Page'
+import { Failure, InlineError, Loading } from '../components/bits'
+import { api, errMsg } from '../lib/api'
+import { useApi, useDebounced, useTitle } from '../lib/hooks'
+import { clock, dayMonth, minutesText, parseDay, WEEKDAY_SHORT } from '../lib/format'
+
+type Answers = { fast: string; stuck: string; next: string }
+const QUESTIONS: { k: keyof Answers; q: string }[] = [
+  { k: 'fast', q: 'Tuần này điều gì vào đầu nhanh nhất?' },
+  { k: 'stuck', q: 'Chỗ nào còn vướng?' },
+  { k: 'next', q: 'Tuần sau bỏ bớt hoặc thêm gì?' },
+]
+
+export function WeekScreen() {
+  useTitle('Nhìn lại tuần')
+  const [params, setParams] = useSearchParams()
+  const start = params.get('start')
+  const { data, error, loading, reload } = useApi<Week>(`/week${start ? `?start=${start}` : ''}`)
+  const [answers, setAnswers] = useState<Answers>({ fast: '', stuck: '', next: '' })
+  const [save, setSave] = useState<{ kind: 'idle' | 'saving' | 'saved' | 'error'; at?: number; msg?: string }>({ kind: 'idle' })
+  const forWeek = useRef<string | null>(null)
+
+  useEffect(() => {
+    if (!data || forWeek.current === data.week_start) return
+    forWeek.current = data.week_start
+    setAnswers({ fast: data.answers.fast ?? '', stuck: data.answers.stuck ?? '', next: data.answers.next ?? '' })
+    setSave(data.updated_at ? { kind: 'saved', at: data.updated_at } : { kind: 'idle' })
+  }, [data])
+
+  async function persist() {
+    if (!data) return
+    setSave({ kind: 'saving' })
+    try {
+      await api(`/week/${data.week_start}`, { method: 'PUT', body: { answers } })
+      setSave({ kind: 'saved', at: Date.now() })
+    } catch (e) {
+      setSave({ kind: 'error', msg: errMsg(e) })
+    }
+  }
+  const autosave = useDebounced(() => void persist(), 1000)
+
+  if (loading && !data) {
+    return (
+      <Page>
+        <Loading>Đang mở thời khoá biểu tuần…</Loading>
+      </Page>
+    )
+  }
+  if (error || !data) {
+    return (
+      <Page>
+        <Failure error={error ?? 'Chưa lấy được số liệu tuần.'} retry={reload} />
+      </Page>
+    )
+  }
+
+  const s = parseDay(data.week_start)
+  const e = parseDay(data.week_end)
+  const t = data.totals
+  const dayTotals = Array.from({ length: 7 }, (_, i) => data.rows.reduce((n, r) => n + (r.minutes[i] ?? 0), 0))
+  const hasAnswers = answers.fast || answers.stuck || answers.next
+
+  function go(to: string | null) {
+    autosave.flush()
+    const p = new URLSearchParams()
+    if (to) p.set('start', to)
+    setParams(p)
+  }
+
+  return (
+    <Page>
+      <Row
+        m={
+          <span>
+            {dayMonth(s)} đến {dayMonth(e)}
+          </span>
+        }
+      >
+        <div className="stack">
+          <h1>Nhìn lại tuần</h1>
+          <p className="measure">
+            {t.days
+              ? `Bạn học ${t.days} buổi, tổng ${minutesText(t.minutes)}; ôn ${t.cards} lượt thẻ, nắm thêm ${t.lessons_mastered} bài, làm ${t.answers} câu hỏi.`
+              : 'Tuần này chưa có buổi học nào được ghi lại.'}
+          </p>
+          <div className="inline ui">
+            <button type="button" className="btn btn--quiet" onClick={() => go(data.prev)}>
+              Tuần trước
+            </button>
+            {data.next && (
+              <button type="button" className="btn btn--quiet" onClick={() => go(data.next)}>
+                Tuần sau
+              </button>
+            )}
+          </div>
+        </div>
+      </Row>
+
+      <Row gap m="phút học">
+        {data.rows.length === 0 ? (
+          <p className="muted measure">Thời khoá biểu trống. Mỗi phiên học, lượt ôn thẻ và bài test sẽ được ghi vào đây theo từng ngày.</p>
+        ) : (
+          <div className="tbl-wrap">
+            <table className="tbl timetable">
+              <caption className="visually-hidden">Số phút học theo ngày và track</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Track</th>
+                  {WEEKDAY_SHORT.map((d) => (
+                    <th key={d} scope="col" className="num">
+                      {d}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {data.rows.map((r) => (
+                  <tr key={r.track_id}>
+                    <th scope="row">{r.name}</th>
+                    {r.minutes.map((m, i) => (
+                      <td key={i} className="num">
+                        {m ? Math.round(m) : ''}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th scope="row">Cả ngày</th>
+                  {dayTotals.map((m, i) => (
+                    <td key={i} className="num">
+                      {m ? Math.round(m) : ''}
+                    </td>
+                  ))}
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        )}
+      </Row>
+
+      <Row gap m={hasAnswers ? null : 'khoảng 5 phút'}>
+        <h2>Ba câu hỏi cho tuần này</h2>
+      </Row>
+      {QUESTIONS.map(({ k, q }) => (
+        <Row key={k}>
+          <label className="field reflect">
+            <span>{q}</span>
+            <textarea
+              className="textarea textarea--tim"
+              rows={3}
+              value={answers[k]}
+              onChange={(ev) => {
+                setAnswers((a) => ({ ...a, [k]: ev.target.value }))
+                setSave({ kind: 'idle' })
+                autosave.queue()
+              }}
+              onBlur={autosave.flush}
+            />
+          </label>
+        </Row>
+      ))}
+      <Row>
+        <div className="stack measure">
+          <div className="inline">
+            <button type="button" className="btn btn--primary" onClick={() => void persist()} disabled={save.kind === 'saving'}>
+              {save.kind === 'saved' ? 'Đã lưu câu trả lời' : 'Lưu câu trả lời'}
+            </button>
+            <span className="status" role="status">
+              {save.kind === 'saving' ? 'Đang lưu…' : save.kind === 'saved' && save.at ? `Lưu lúc ${clock(save.at)}` : 'Tự lưu khi bạn gõ.'}
+            </span>
+          </div>
+          {save.kind === 'error' && <InlineError error={`Chưa lưu được: ${save.msg} Câu trả lời vẫn còn trong ô; bấm Lưu câu trả lời khi có mạng.`} />}
+        </div>
+      </Row>
+    </Page>
+  )
+}

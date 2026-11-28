@@ -1,0 +1,158 @@
+#!/usr/bin/env node
+// Validate content/tracks/**.yaml and load it into D1.
+//   node scripts/seed.mjs --check    validate only
+//   node scripts/seed.mjs --local    apply to the local dev database
+//   node scripts/seed.mjs --remote   apply to the Cloudflare D1 database
+import { createHash } from 'node:crypto'
+import { execFileSync } from 'node:child_process'
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join, basename } from 'node:path'
+import { parse } from 'yaml'
+
+const ROOT = join(import.meta.dirname, '..')
+const TRACKS = join(ROOT, 'content', 'tracks')
+const mode = process.argv.includes('--remote') ? 'remote' : process.argv.includes('--local') ? 'local' : 'check'
+
+const errors = []
+const err = (file, msg) => errors.push(`${file}: ${msg}`)
+const hash = (...parts) => createHash('sha1').update(parts.join('\u0000')).digest('hex').slice(0, 16)
+const q = (v) => (v == null ? 'NULL' : typeof v === 'number' ? String(v) : `'${String(v).replace(/'/g, "''")}'`)
+const yamlFiles = (dir) => (existsSync(dir) ? readdirSync(dir).filter((f) => /\.ya?ml$/.test(f)).sort() : [])
+
+const sql = []
+const now = Date.now()
+let nTracks = 0, nDecks = 0, nCards = 0, nQuestions = 0, nLessons = 0
+
+for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true }).filter((d) => d.isDirectory()) : []) {
+  const base = join(TRACKS, dir.name)
+  const trackFile = join(base, 'track.yaml')
+  if (!existsSync(trackFile)) { err(dir.name, 'thiếu track.yaml'); continue }
+  let t
+  try { t = parse(readFileSync(trackFile, 'utf8')) } catch (e) { err(trackFile, e.message); continue }
+  if (!t?.id || !/^[a-z0-9-]+$/.test(t.id)) err(trackFile, 'id phải là a-z0-9-')
+  if (!['language', 'tech', 'cert'].includes(t?.kind)) err(trackFile, 'kind phải là language | tech | cert')
+  if (!t?.name) err(trackFile, 'thiếu name')
+  const domainIds = new Set((t?.exam?.domains ?? []).map((d) => d.id))
+  const exam = t?.exam
+    ? {
+        title: String(t.exam.title ?? `Thi thử: ${t.name}`),
+        questions: Number(t.exam.questions ?? 40),
+        minutes: Number(t.exam.minutes ?? 60),
+        pass_pct: Number(t.exam.pass_pct ?? 70),
+        domains: (t.exam.domains ?? []).map((d) => ({ id: String(d.id), name: String(d.name ?? d.id), weight: Number(d.weight ?? 1) })),
+      }
+    : null
+  sql.push(
+    `INSERT INTO tracks (id, kind, name, description, lang, exam, source, created_at) VALUES (${q(t.id)}, ${q(t.kind)}, ${q(t.name)}, ${q(t.description ?? '')}, ${q(t.lang ?? null)}, ${q(exam ? JSON.stringify(exam) : null)}, 'seed', ${now + nTracks})
+     ON CONFLICT(id) DO UPDATE SET kind = excluded.kind, name = excluded.name, description = excluded.description, lang = excluded.lang, exam = excluded.exam;`,
+  )
+  nTracks++
+
+  for (const f of yamlFiles(join(base, 'decks'))) {
+    const file = join(base, 'decks', f)
+    let d
+    try { d = parse(readFileSync(file, 'utf8')) } catch (e) { err(file, e.message); continue }
+    if (!d?.id) { err(file, 'thiếu id'); continue }
+    sql.push(
+      `INSERT INTO decks (id, track_id, name, description, source, created_at) VALUES (${q(d.id)}, ${q(t.id)}, ${q(d.name ?? d.id)}, ${q(d.description ?? '')}, 'seed', ${now + nDecks})
+       ON CONFLICT(id) DO UPDATE SET name = excluded.name, description = excluded.description;`,
+    )
+    nDecks++
+    const fronts = new Set()
+    ;(d.cards ?? []).forEach((c, i) => {
+      if (!c?.front || !c?.back) return err(file, `thẻ #${i + 1} thiếu front/back`)
+      const front = String(c.front).trim()
+      if (fronts.has(front)) return err(file, `thẻ trùng mặt trước: ${front}`)
+      fronts.add(front)
+      const id = `s_${hash(d.id, front)}`
+      const tags = JSON.stringify(Array.isArray(c.tags) ? c.tags.map(String) : [])
+      sql.push(
+        `INSERT INTO cards (id, deck_id, front, back, reading, han_viet, example, tags, position, source, created_at) VALUES (${q(id)}, ${q(d.id)}, ${q(front)}, ${q(String(c.back).trim())}, ${q(c.reading ?? null)}, ${q(c.han_viet ?? null)}, ${q(c.example ?? null)}, ${q(tags)}, ${i}, 'seed', ${now})
+         ON CONFLICT(id) DO UPDATE SET back = excluded.back, reading = excluded.reading, han_viet = excluded.han_viet, example = excluded.example, tags = excluded.tags, position = excluded.position;`,
+      )
+      nCards++
+    })
+  }
+
+  const pathFile = join(base, 'path.yaml')
+  if (existsSync(pathFile)) {
+    let p
+    try { p = parse(readFileSync(pathFile, 'utf8')) } catch (e) { err(pathFile, e.message); p = null }
+    const lessonIds = new Set()
+    ;(p?.chapters ?? []).forEach((ch, ci) => {
+      if (!ch?.id || !ch?.title) return err(pathFile, `chương #${ci + 1} thiếu id/title`)
+      const chId = `${t.id}--${ch.id}`
+      sql.push(
+        `INSERT INTO chapters (id, track_id, position, title) VALUES (${q(chId)}, ${q(t.id)}, ${ci + 1}, ${q(ch.title)})
+         ON CONFLICT(id) DO UPDATE SET position = excluded.position, title = excluded.title;`,
+      )
+      ;(ch.lessons ?? []).forEach((l, li) => {
+        const where = `${pathFile} ${ch.id} bài #${li + 1}`
+        if (!l?.id || !l?.title) return err(where, 'thiếu id/title')
+        if (lessonIds.has(l.id)) return err(where, `trùng id bài: ${l.id}`)
+        lessonIds.add(l.id)
+        const resources = (l.resources ?? []).map((r) => ({ title: String(r?.title ?? ''), url: String(r?.url ?? '') }))
+        for (const r of resources) if (!/^https:\/\//.test(r.url) || !r.title) err(where, `tài liệu cần title và url https: ${r.url}`)
+        if (l.domain && domainIds.size && !domainIds.has(l.domain)) err(where, `domain "${l.domain}" không có trong exam.domains`)
+        sql.push(
+          `INSERT INTO lessons (id, chapter_id, track_id, position, title, minutes, guide, resources, deck_id, domain) VALUES (${q(`${t.id}--${l.id}`)}, ${q(chId)}, ${q(t.id)}, ${li + 1}, ${q(l.title)}, ${Number(l.minutes ?? 25)}, ${q(l.guide ?? '')}, ${q(JSON.stringify(resources))}, ${q(l.deck ?? null)}, ${q(l.domain ?? null)})
+           ON CONFLICT(id) DO UPDATE SET chapter_id = excluded.chapter_id, position = excluded.position, title = excluded.title, minutes = excluded.minutes, guide = excluded.guide, resources = excluded.resources, deck_id = excluded.deck_id, domain = excluded.domain;`,
+        )
+        nLessons++
+      })
+    })
+  }
+
+  for (const f of yamlFiles(join(base, 'questions'))) {
+    const file = join(base, 'questions', f)
+    let doc
+    try { doc = parse(readFileSync(file, 'utf8')) } catch (e) { err(file, e.message); continue }
+    const domain = String(doc?.domain ?? basename(f).replace(/\.ya?ml$/, ''))
+    if (domain !== basename(f).replace(/\.ya?ml$/, '')) err(file, `domain "${domain}" khác tên file`)
+    if (domainIds.size && !domainIds.has(domain)) err(file, `domain "${domain}" không có trong exam.domains của track`)
+    ;(doc?.questions ?? []).forEach((x, i) => {
+      const where = `${file} câu #${i + 1}`
+      if (!x?.stem) return err(where, 'thiếu stem')
+      const opts = Array.isArray(x.options) ? x.options.map(String) : null
+      switch (x.type) {
+        case 'single':
+          if (!opts || opts.length < 2) return err(where, 'single cần ≥ 2 options')
+          if (!Number.isInteger(x.answer) || x.answer < 0 || x.answer >= opts.length) return err(where, 'answer phải là chỉ số hợp lệ')
+          break
+        case 'multi':
+          if (!opts || opts.length < 2) return err(where, 'multi cần ≥ 2 options')
+          if (!Array.isArray(x.answer) || !x.answer.length || x.answer.some((a) => !Number.isInteger(a) || a < 0 || a >= opts.length))
+            return err(where, 'answer phải là danh sách chỉ số hợp lệ')
+          break
+        case 'text':
+          if (!Array.isArray(x.answer) || !x.answer.length) return err(where, 'text cần answer là danh sách đáp án chấp nhận')
+          break
+        case 'essay':
+          if (typeof x.answer !== 'string') return err(where, 'essay cần answer là rubric (chuỗi)')
+          break
+        default:
+          return err(where, `type không hợp lệ: ${x.type}`)
+      }
+      const answer = x.type === 'multi' ? [...new Set(x.answer)].sort((a, b) => a - b) : x.type === 'text' ? x.answer.map(String) : x.answer
+      const id = `s_${hash(t.id, domain, String(x.stem).trim())}`
+      sql.push(
+        `INSERT INTO questions (id, track_id, domain, type, stem, options, answer, explanation, difficulty, source, created_at) VALUES (${q(id)}, ${q(t.id)}, ${q(domain)}, ${q(x.type)}, ${q(String(x.stem).trim())}, ${q(opts ? JSON.stringify(opts) : null)}, ${q(JSON.stringify(answer))}, ${q(x.explanation ?? '')}, ${Number(x.difficulty ?? 2)}, 'seed', ${now})
+         ON CONFLICT(id) DO UPDATE SET type = excluded.type, options = excluded.options, answer = excluded.answer, explanation = excluded.explanation, difficulty = excluded.difficulty;`,
+      )
+      nQuestions++
+    })
+  }
+}
+
+console.log(`${nTracks} tracks, ${nDecks} bộ thẻ, ${nCards} thẻ, ${nQuestions} câu hỏi, ${nLessons} bài học`)
+if (errors.length) {
+  console.error(`\n${errors.length} lỗi:\n- ${errors.join('\n- ')}`)
+  process.exit(1)
+}
+if (mode === 'check') process.exit(0)
+
+const out = join(ROOT, '.seed.sql')
+writeFileSync(out, sql.join('\n') + '\n')
+const wrangler = join(ROOT, 'node_modules', 'wrangler', 'bin', 'wrangler.js')
+execFileSync(process.execPath, [wrangler, 'd1', 'execute', 'learning_os', `--${mode}`, '--file', out, '--yes', ...(mode === 'local' ? ['--env', 'local'] : [])], { stdio: 'inherit', cwd: ROOT })
+console.log(`Đã nạp nội dung vào D1 (${mode}).`)

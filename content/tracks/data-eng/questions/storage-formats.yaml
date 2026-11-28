@@ -1,0 +1,62 @@
+domain: storage-formats
+questions:
+  - type: single
+    difficulty: 1
+    stem: "Bảng sự kiện có 200 cột, các truy vấn dashboard thường chỉ đọc 3–5 cột và lọc theo khoảng ngày. Định dạng lưu trữ nào phù hợp nhất?"
+    options: ["CSV", "JSON Lines", "Apache Avro", "Apache Parquet"]
+    answer: 3
+    explanation: "Parquet là định dạng cột: chỉ đọc các cột cần (column pruning), nén tốt và có thống kê min/max để bỏ qua row group. Avro là định dạng theo dòng — phải đọc cả bản ghi."
+  - type: single
+    difficulty: 2
+    stem: "Bạn cần serialize message ghi vào Kafka: ghi từng bản ghi, schema thay đổi thường xuyên (thêm field), consumer cũ vẫn phải đọc được. Lựa chọn phù hợp nhất?"
+    options: ["Apache Avro kèm Schema Registry", "Parquet", "ORC", "CSV có header"]
+    answer: 0
+    explanation: "Avro là row-based, gọn, có quy tắc schema evolution rõ ràng (field mới có default), thường dùng với Schema Registry để quản lý tương thích. Parquet/ORC tối ưu cho file phân tích theo lô, không hợp cho từng message."
+  - type: single
+    difficulty: 2
+    stem: "Một job streaming ghi micro-batch mỗi 30 giây, sau 1 tháng bảng có hàng trăm nghìn file ~50KB và truy vấn chậm dần. Cách xử lý đúng nhất?"
+    options: ["Tăng tần suất micro-batch lên mỗi 5 giây", "Partition thêm theo user_id", "Chạy compaction định kỳ để gộp file nhỏ thành file lớn (và cân nhắc optimized write/auto compaction)", "Chuyển dữ liệu sang JSON"]
+    answer: 2
+    explanation: "Đây là small files problem; compaction (vd OPTIMIZE trong Delta, rewrite_data_files trong Iceberg) gộp file, giảm chi phí mở file và metadata. Tăng tần suất batch hay partition theo cột cardinality cao chỉ làm tệ hơn."
+  - type: single
+    difficulty: 2
+    stem: "Bảng clickstream 5 TB/ngày, có 50 triệu user. Truy vấn thường lọc theo ngày, đôi khi lọc theo user_id. Chiến lược partition nào hợp lý nhất?"
+    options: ["Partition theo user_id", "Partition theo event_date; dùng clustering/Z-order (hoặc sort) theo user_id trong partition", "Partition theo (event_date, user_id)", "Không partition, không clustering"]
+    answer: 1
+    explanation: "Cột cardinality thấp và hay lọc (ngày) hợp làm partition. user_id có 50 triệu giá trị → partition theo nó tạo vô số thư mục/file nhỏ; thay vào đó dùng clustering để data skipping."
+  - type: single
+    difficulty: 2
+    stem: "Truy vấn WHERE amount > 1000 trên file Parquet chạy nhanh vì nhiều row group bị bỏ qua mà không cần đọc. Cơ chế nào cho phép điều này?"
+    options: ["Bloom filter trên tên file", "Parquet lưu dữ liệu đã sort sẵn theo mọi cột", "Index B-tree bên trong file Parquet", "Thống kê min/max của từng column chunk trong row group (predicate pushdown)"]
+    answer: 3
+    explanation: "Footer Parquet lưu thống kê min/max theo column chunk; nếu max(amount) của row group ≤ 1000 thì bỏ qua cả row group. Parquet không có B-tree và không tự sort mọi cột."
+  - type: multi
+    difficulty: 2
+    stem: "Open table format như Delta Lake và Apache Iceberg cung cấp những tính năng nào? (chọn tất cả)"
+    options: ["Giao dịch ACID trên object storage", "Time travel tới snapshot/version cũ", "Tự động bắt buộc (enforce) ràng buộc primary key như OLTP database", "Schema evolution có kiểm soát"]
+    answer: [0, 1, 3]
+    explanation: "Cả hai cung cấp ACID, time travel và schema evolution. Chúng không enforce uniqueness của primary key — trùng lặp phải xử lý bằng MERGE/dedup trong pipeline."
+  - type: single
+    difficulty: 3
+    stem: "Bảng Iceberg được partition bằng transform days(event_ts). Người dùng chỉ viết WHERE event_ts >= '2024-05-01'. Điều gì xảy ra?"
+    options: ["Iceberg dùng hidden partitioning: suy ra partition từ điều kiện trên event_ts và vẫn prune được", "Không prune được vì người dùng không lọc trên cột partition riêng", "Truy vấn lỗi vì phải lọc theo event_date", "Iceberg buộc phải quét toàn bộ metadata của mọi file"]
+    answer: 0
+    explanation: "Hidden partitioning của Iceberg lưu quan hệ transform (days/hours/bucket…) trong metadata nên lọc trên cột nguồn vẫn được pruning; người dùng không cần biết cột partition vật lý như kiểu Hive."
+  - type: multi
+    difficulty: 1
+    stem: "Những định dạng nào là định dạng lưu trữ theo cột (columnar)? (chọn tất cả)"
+    options: ["Parquet", "ORC", "Avro", "CSV"]
+    answer: [0, 1]
+    explanation: "Parquet và ORC là columnar. Avro và CSV lưu theo dòng."
+  - type: single
+    difficulty: 2
+    stem: "Spark đọc một file events.csv.gz dung lượng 20 GB và chỉ chạy 1 task cho bước đọc, rất chậm. Nguyên nhân chính?"
+    options: ["CSV không được Spark hỗ trợ", "spark.sql.shuffle.partitions đang là 200", "Gzip không phải codec splittable nên cả file phải do một task giải nén tuần tự", "File thiếu header"]
+    answer: 2
+    explanation: "File nén gzip nguyên khối không chia nhỏ được để nhiều task đọc song song. Cách khắc phục: chia nhỏ file nguồn, dùng codec splittable (bzip2) hoặc chuyển sang Parquet (nén theo page/row group bên trong nên vẫn chia được)."
+  - type: single
+    difficulty: 2
+    stem: "Trong Delta Lake, điều gì quyết định những file Parquet nào thuộc về version hiện tại của bảng?"
+    options: ["Tất cả file Parquet đang có trong thư mục bảng", "Transaction log _delta_log (các commit JSON và checkpoint Parquet) liệt kê file được add/remove", "Hive metastore lưu danh sách file", "File mới nhất theo thời gian sửa đổi"]
+    answer: 1
+    explanation: "Reader dựng snapshot từ _delta_log: file nào đã add mà chưa remove thuộc version đó. Thư mục có thể chứa file cũ (chờ VACUUM) hoặc file của ghi thất bại — không được đọc trực tiếp."

@@ -1,0 +1,124 @@
+id: de-core-concepts
+name: Core data engineering concepts
+description: 40 khái niệm cốt lõi — modeling, CDC, SCD, file/table format, delivery semantics, streaming.
+cards:
+  - front: OLTP vs OLAP
+    back: "OLTP: nhiều giao dịch nhỏ (insert/update theo dòng), độ trễ thấp, schema chuẩn hoá (3NF), lưu theo dòng — vd PostgreSQL cho app. OLAP: truy vấn phân tích quét nhiều dòng, aggregate, schema denormalized (star), lưu theo cột — vd BigQuery, Snowflake, Databricks SQL."
+    tags: [modeling, fundamentals]
+  - front: Change Data Capture (CDC) là gì? Log-based khác query-based thế nào?
+    back: "CDC = bắt các thay đổi insert/update/delete ở nguồn để đồng bộ xuống đích. Log-based đọc transaction log (WAL/binlog, vd Debezium): bắt được cả DELETE, ít tải lên DB nguồn. Query-based poll theo cột updated_at: đơn giản nhưng bỏ sót hard delete và các thay đổi trung gian giữa hai lần poll."
+    tags: [cdc, ingestion]
+  - front: SCD Type 1
+    back: "Ghi đè giá trị cũ bằng giá trị mới — không giữ lịch sử. Dùng khi sửa lỗi dữ liệu hoặc thuộc tính không cần phân tích theo lịch sử."
+    tags: [scd, modeling]
+  - front: SCD Type 2
+    back: "Mỗi lần thuộc tính thay đổi thì đóng bản ghi cũ và thêm bản ghi mới (version mới) với surrogate key mới + cột hiệu lực (valid_from, valid_to, is_current). Giữ đầy đủ lịch sử để fact join đúng phiên bản tại thời điểm xảy ra."
+    tags: [scd, modeling]
+  - front: SCD Type 3
+    back: "Thêm cột lưu giá trị trước đó (vd previous_region) trên cùng một dòng — chỉ giữ được lịch sử giới hạn (thường 1 mức thay đổi)."
+    tags: [scd, modeling]
+  - front: Idempotent pipeline
+    back: "Chạy lại một lần chạy (cùng input/cùng khoảng thời gian) nhiều lần vẫn cho cùng kết quả, không nhân bản dữ liệu. Kỹ thuật: overwrite partition theo ngày chạy, MERGE/upsert theo khoá, khoá dedup; tránh append mù và tránh dùng now() để quyết định dữ liệu."
+    tags: [reliability, processing]
+  - front: Partitioning và partition pruning
+    back: "Partitioning chia dữ liệu vật lý theo giá trị cột (vd thư mục date=2024-05-01/). Khi truy vấn lọc theo cột partition, engine chỉ đọc các partition khớp (pruning) → giảm I/O. Chọn cột có cardinality thấp–vừa và hay dùng để lọc."
+    tags: [storage, performance]
+  - front: Small files problem
+    back: "Quá nhiều file nhỏ (vài KB–MB) làm tăng chi phí metadata/listing, mở file, lập kế hoạch truy vấn → chậm. Nguyên nhân: streaming micro-batch, over-partitioning. Khắc phục: compaction (gộp file), giảm số partition, auto-optimize/optimized writes."
+    tags: [storage, performance]
+  - front: Apache Parquet
+    back: "Định dạng file cột (columnar): file chia thành row group → column chunk → page; có thống kê min/max, nén và encoding theo cột (dictionary, RLE). Tốt cho analytics đọc ít cột; hỗ trợ predicate pushdown và column pruning."
+    tags: [file-format]
+  - front: Apache Avro
+    back: "Định dạng theo dòng (row-based), schema lưu cùng file (JSON schema), hỗ trợ schema evolution tốt (default value cho field mới). Hợp cho ghi tuần tự, message Kafka (thường kèm Schema Registry), landing zone."
+    tags: [file-format]
+  - front: Apache ORC
+    back: "Định dạng cột ra đời trong hệ sinh thái Hive; file chia thành stripe, có index/thống kê nhẹ và hỗ trợ ACID của Hive. Ưu thế tương tự Parquet; Parquet phổ biến hơn trong Spark/lakehouse."
+    tags: [file-format]
+  - front: Khi nào chọn định dạng theo dòng thay vì theo cột?
+    back: "Theo dòng (Avro, JSON, CSV): ghi từng bản ghi, đọc nguyên bản ghi, streaming/serialization. Theo cột (Parquet, ORC): truy vấn phân tích quét nhiều dòng nhưng ít cột, cần nén cao và bỏ qua dữ liệu theo thống kê."
+    tags: [file-format]
+  - front: Predicate pushdown
+    back: "Đẩy điều kiện lọc xuống tầng đọc/nguồn dữ liệu để bỏ qua dữ liệu không cần từ sớm — vd dùng min/max của row group Parquet để bỏ cả row group, hoặc đẩy WHERE xuống JDBC source."
+    tags: [performance, storage]
+  - front: Open table format (Delta Lake, Apache Iceberg, Apache Hudi) bổ sung gì cho data lake?
+    back: "Lớp metadata/transaction log trên file Parquet: giao dịch ACID trên object storage, snapshot isolation, time travel, schema enforcement & evolution, MERGE/UPDATE/DELETE, thống kê để data skipping."
+    tags: [table-format, lakehouse]
+  - front: Time travel
+    back: "Truy vấn bảng tại một version/thời điểm trong quá khứ nhờ snapshot giữ trong metadata (vd Delta VERSION AS OF / TIMESTAMP AS OF; Iceberg snapshot). Bị giới hạn bởi chính sách retention/vacuum/expire snapshots."
+    tags: [table-format]
+  - front: Schema enforcement vs schema evolution
+    back: "Enforcement: từ chối ghi dữ liệu không khớp schema bảng (sai kiểu, cột lạ). Evolution: cho phép thay đổi schema có kiểm soát — vd thêm cột mới khi ghi (Delta mergeSchema), hay rename/reorder cột (Iceberg theo field ID)."
+    tags: [table-format, schema]
+  - front: Star schema
+    back: "Một fact table ở trung tâm (measures + foreign key) nối trực tiếp với các dimension table denormalized. Ít join, dễ hiểu cho BI, hiệu năng truy vấn tốt."
+    tags: [modeling, dimensional]
+  - front: Snowflake schema
+    back: "Biến thể của star schema trong đó dimension được chuẩn hoá thành nhiều bảng con (vd product → category → department). Giảm trùng lặp nhưng thêm join, khó dùng hơn cho BI."
+    tags: [modeling, dimensional]
+  - front: Grain của fact table
+    back: "Định nghĩa chính xác một dòng trong fact đại diện cho cái gì (vd 'một dòng sản phẩm trong một đơn hàng'). Phải khai báo grain trước khi chọn dimension và measure; trộn grain gây đếm sai."
+    tags: [modeling, dimensional]
+  - front: Additive, semi-additive, non-additive facts
+    back: "Additive: cộng được theo mọi dimension (revenue, quantity). Semi-additive: cộng được theo một số dimension nhưng không theo thời gian (số dư tài khoản, tồn kho). Non-additive: không cộng được (tỷ lệ, đơn giá) — phải lưu tử/mẫu số rồi tính lại."
+    tags: [modeling, dimensional]
+  - front: Surrogate key vs natural key
+    back: "Natural key đến từ nghiệp vụ/nguồn (customer_code). Surrogate key là khoá nhân tạo do kho dữ liệu sinh ra (số tự tăng hoặc hash). Cần surrogate key cho SCD2 vì một natural key có nhiều version, và để tách khỏi thay đổi ở hệ thống nguồn."
+    tags: [modeling, dimensional]
+  - front: Conformed dimension
+    back: "Dimension dùng chung (cùng khoá, cùng thuộc tính, cùng ý nghĩa) giữa nhiều fact/data mart — vd dim_date, dim_customer — cho phép drill-across so sánh số liệu giữa các quy trình nghiệp vụ."
+    tags: [modeling, dimensional]
+  - front: Factless fact table
+    back: "Fact table không có measure số, chỉ ghi nhận sự kiện hoặc độ phủ bằng các foreign key — vd điểm danh sinh viên (student, class, date). Phân tích bằng COUNT."
+    tags: [modeling, dimensional]
+  - front: Data contract
+    back: "Thoả thuận có thể kiểm tra tự động giữa producer và consumer về schema, kiểu dữ liệu, ngữ nghĩa, SLA độ tươi, quy tắc chất lượng và chính sách thay đổi (versioning). Thường được kiểm tra trong CI để chặn breaking change trước khi deploy."
+    tags: [governance, quality]
+  - front: At-most-once / at-least-once / exactly-once
+    back: "At-most-once: có thể mất message, không trùng. At-least-once: không mất nhưng có thể trùng (retry). Exactly-once: mỗi message có hiệu lực đúng một lần với kết quả ở đích."
+    tags: [streaming, semantics]
+  - front: Exactly-once end-to-end đạt được thế nào trong thực tế?
+    back: "Kết hợp nguồn có thể replay (offset, vd Kafka) + checkpoint trạng thái/offset + sink idempotent hoặc transactional (ghi và commit offset nguyên tử, hoặc upsert theo khoá). Về bản chất là at-least-once delivery + xử lý idempotent."
+    tags: [streaming, semantics]
+  - front: Event time vs processing time
+    back: "Event time: thời điểm sự kiện xảy ra (timestamp trong dữ liệu). Processing time: thời điểm hệ thống xử lý nó. Báo cáo nghiệp vụ nên dựa trên event time; dữ liệu có thể đến muộn hoặc sai thứ tự."
+    tags: [streaming]
+  - front: Watermark (streaming)
+    back: "Ngưỡng event time mà hệ thống coi là 'đã nhận gần đủ dữ liệu trước mốc này'. Thường = max event time đã thấy − độ trễ cho phép. Dùng để đóng window, xuất kết quả và dọn state; dữ liệu đến muộn hơn watermark có thể bị bỏ qua."
+    tags: [streaming]
+  - front: Tumbling, sliding (hopping) và session window
+    back: "Tumbling: cửa sổ cố định, không chồng lấn (mỗi 5 phút). Sliding/hopping: kích thước cố định, trượt theo bước nhỏ hơn nên chồng lấn (10 phút, trượt 5 phút). Session: gom sự kiện theo hoạt động, đóng khi có khoảng lặng vượt gap."
+    tags: [streaming]
+  - front: ETL vs ELT
+    back: "ETL: biến đổi trước khi nạp vào kho (engine riêng). ELT: nạp dữ liệu thô vào warehouse/lakehouse rồi biến đổi bằng sức mạnh tính toán của nó (SQL, dbt). ELT giữ được dữ liệu thô để xử lý lại."
+    tags: [architecture]
+  - front: Medallion architecture (bronze / silver / gold)
+    back: "Bronze: dữ liệu thô gần như nguyên trạng từ nguồn (append, giữ lịch sử). Silver: đã làm sạch, chuẩn hoá kiểu, dedup, join/conform. Gold: bảng tổng hợp/mô hình phục vụ nghiệp vụ, BI, ML."
+    tags: [architecture, lakehouse]
+  - front: Data lake vs data warehouse vs lakehouse
+    back: "Lake: lưu mọi loại file giá rẻ trên object storage, schema-on-read, thiếu ACID. Warehouse: dữ liệu có cấu trúc, ACID, tối ưu SQL/BI nhưng hệ đóng hơn. Lakehouse: open table format trên object storage để có ACID, governance, hiệu năng kiểu warehouse trên dữ liệu ở lake."
+    tags: [architecture, lakehouse]
+  - front: Backfill
+    back: "Chạy lại pipeline cho các khoảng thời gian trong quá khứ (dữ liệu bị thiếu, logic thay đổi, bảng mới). Yêu cầu pipeline được tham số hoá theo khoảng thời gian và idempotent."
+    tags: [orchestration, reliability]
+  - front: MERGE (upsert)
+    back: "Câu lệnh gộp: khớp bản ghi nguồn với đích theo khoá; WHEN MATCHED → UPDATE/DELETE, WHEN NOT MATCHED → INSERT. Dùng cho CDC, SCD, dedup. Nguồn phải không có nhiều dòng khớp cùng một dòng đích (nếu không sẽ lỗi hoặc kết quả không xác định)."
+    tags: [sql, table-format]
+  - front: Compaction
+    back: "Gộp nhiều file nhỏ thành ít file lớn hơn (thường hàng trăm MB–1GB) để tăng tốc đọc; trong table format là thao tác rewrite có transaction (vd Delta OPTIMIZE, Iceberg rewrite_data_files). File cũ chỉ bị xoá vật lý sau vacuum/expire."
+    tags: [storage, performance]
+  - front: Z-ordering / clustering dữ liệu
+    back: "Sắp xếp/bố trí dữ liệu để các giá trị gần nhau của một hoặc nhiều cột nằm chung file → thống kê min/max hẹp → data skipping hiệu quả khi lọc theo các cột đó (kể cả cột cardinality cao, không hợp để partition)."
+    tags: [storage, performance]
+  - front: Data lineage
+    back: "Thông tin dữ liệu đến từ đâu, qua những biến đổi nào, tới bảng/báo cáo nào (mức bảng hoặc mức cột). Dùng cho phân tích ảnh hưởng khi thay đổi, debug và tuân thủ."
+    tags: [governance]
+  - front: Các chiều (dimension) của data quality
+    back: "Completeness (đủ), Uniqueness (không trùng), Validity (đúng định dạng/miền giá trị), Accuracy (đúng với thực tế), Consistency (nhất quán giữa hệ thống), Timeliness/Freshness (đúng hạn)."
+    tags: [quality]
+  - front: Lambda vs Kappa architecture
+    back: "Lambda: hai đường song song — batch layer (chính xác, xử lý lại toàn bộ) + speed layer (streaming, độ trễ thấp) — phải duy trì hai codebase. Kappa: chỉ một đường streaming; xử lý lại bằng cách replay log (vd Kafka) qua cùng một code."
+    tags: [architecture, streaming]
+  - front: Dead letter queue (DLQ)
+    back: "Nơi chứa các bản ghi lỗi (parse lỗi, vi phạm schema/quy tắc) để pipeline tiếp tục chạy với dữ liệu hợp lệ; bản ghi lỗi được theo dõi, sửa và xử lý lại sau."
+    tags: [reliability, quality]

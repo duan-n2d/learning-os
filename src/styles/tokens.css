@@ -1,0 +1,124 @@
+/* Design tokens: see docs/DESIGN.md, Bước 2. Never hard-code colours outside this file. */
+
+@font-face {
+  font-family: 'Andika';
+  src: url('/fonts/andika-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-024F, U+0250-036F, U+0391-03C9, U+1D00-1DBF, U+1E00-1EFF, U+2000-206F, U+20AB, U+20AC, U+2122, U+2190-2193, U+2212, U+2713;
+}
+@font-face {
+  font-family: 'Andika';
+  src: url('/fonts/andika-bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-024F, U+0250-036F, U+0391-03C9, U+1D00-1DBF, U+1E00-1EFF, U+2000-206F, U+20AB, U+20AC, U+2122, U+2190-2193, U+2212, U+2713;
+}
+@font-face {
+  font-family: 'Andika';
+  src: url('/fonts/andika-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0000-024F, U+0250-036F, U+0391-03C9, U+1D00-1DBF, U+1E00-1EFF, U+2000-206F, U+20AB, U+20AC, U+2122, U+2190-2193, U+2212, U+2713;
+}
+
+:root {
+  /* Giấy vở */
+  --paper: #F6F7FB;
+  --paper-card: #FFFFFF;
+  /* Than chì */
+  --ink: #25233A;
+  --ink-muted: #5C5A72;
+  /* Mực tím */
+  --tim: #4B2E9E;
+  --tim-wash: #ECE8F8;
+  --on-tim: #FFFFFF;
+  /* Lề đỏ (nét) + Bút đỏ (chữ) */
+  --le: #D3445A;
+  --red: #AD1F33;
+  /* Dòng kẻ */
+  --rule: #CFD3EA;
+  --rule-strong: #7F84AD;
+
+  --card-shadow: 0 1px 0 rgba(37, 35, 58, 0.08), 0 8px 20px -10px rgba(37, 35, 58, 0.35);
+  --card-border: transparent;
+
+  --font-text: 'Andika', 'LXGW WenKai Screen', 'Segoe UI', 'Noto Sans', sans-serif;
+  --font-han: 'LXGW WenKai Screen', 'KaiTi', 'STKaiti', 'Kaiti SC', 'Noto Sans SC', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  --font-code: ui-monospace, 'Cascadia Code', Consolas, 'SF Mono', monospace;
+
+  --t-small: 0.8125rem;
+  --t-ui: 0.9375rem;
+  --t-body: 1.0625rem;
+  --t-lead: 1.3125rem;
+  --t-h: 1.5rem;
+  --t-word: 2.25rem;
+  --t-han: 4.5rem;
+
+  /* ô li = 4px, ô lớn = 16px */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+  --s9: 96px;
+
+  --r-control: 3px;
+  --r-card: 10px;
+
+  --margin-w: 168px;
+  --gutter: 32px;
+  --measure: 34em;
+  --line-w: 2px;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --paper: #1C1A30;
+    --paper-card: #25233F;
+    --ink: #E8E6F4;
+    --ink-muted: #ABA8C6;
+    --tim: #B4A3F2;
+    --tim-wash: #2E2950;
+    --on-tim: #1C1A30;
+    --le: #E27A8B;
+    --red: #F1949F;
+    --rule: #3A375C;
+    --rule-strong: #77739F;
+    --card-shadow: none;
+    --card-border: #3A375C;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --paper: #1C1A30;
+  --paper-card: #25233F;
+  --ink: #E8E6F4;
+  --ink-muted: #ABA8C6;
+  --tim: #B4A3F2;
+  --tim-wash: #2E2950;
+  --on-tim: #1C1A30;
+  --le: #E27A8B;
+  --red: #F1949F;
+  --rule: #3A375C;
+  --rule-strong: #77739F;
+  --card-shadow: none;
+  --card-border: #3A375C;
+  color-scheme: dark;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --margin-w: 0px;
+    --gutter: 0px;
+  }
+}

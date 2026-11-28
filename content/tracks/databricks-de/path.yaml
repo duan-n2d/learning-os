@@ -1,0 +1,292 @@
+chapters:
+  - id: platform
+    title: Databricks Intelligence Platform
+    lessons:
+      - id: exam-and-lakehouse
+        title: Đề cương thi và kiến trúc lakehouse
+        minutes: 25
+        guide: |
+          Mở trang chứng chỉ, ghi lại danh sách domain và tỷ trọng hiện tại (đối chiếu với blueprint trong app). Sau đó đọc trang lakehouse và kiến trúc tổng quan.
+          - Control plane và compute plane gồm những gì?
+          - Serverless compute chạy ở tài khoản cloud nào?
+        resources:
+          - title: Databricks Certified Data Engineer Associate
+            url: https://www.databricks.com/learn/certification/data-engineer-associate
+          - title: What is a data lakehouse?
+            url: https://docs.databricks.com/aws/en/lakehouse/
+          - title: High-level architecture
+            url: https://docs.databricks.com/aws/en/getting-started/high-level-architecture
+        deck: dbx-key-facts
+        domain: platform
+      - id: compute
+        title: Các loại compute
+        minutes: 25
+        guide: |
+          Đọc trang Compute, Serverless, SQL warehouse và Photon.
+          - All-purpose và jobs compute khác nhau về chi phí và vòng đời thế nào?
+          - Workload nào nên dùng SQL warehouse?
+          - Photon cần sửa code không?
+        resources:
+          - title: Compute
+            url: https://docs.databricks.com/aws/en/compute/
+          - title: Serverless compute
+            url: https://docs.databricks.com/aws/en/compute/serverless/
+          - title: Photon
+            url: https://docs.databricks.com/aws/en/compute/photon
+        deck: dbx-key-facts
+        domain: platform
+      - id: medallion-git
+        title: Medallion architecture và Git folders
+        minutes: 25
+        guide: |
+          Đọc trang medallion và Git folders.
+          - Mỗi lớp bronze/silver/gold chứa dữ liệu ở mức xử lý nào?
+          - Git folders hỗ trợ những thao tác Git nào trong workspace?
+        resources:
+          - title: Medallion lakehouse architecture
+            url: https://docs.databricks.com/aws/en/lakehouse/medallion
+          - title: Git folders
+            url: https://docs.databricks.com/aws/en/repos/
+        deck: dbx-key-facts
+        domain: platform
+  - id: ingestion
+    title: Development and Ingestion
+    lessons:
+      - id: auto-loader
+        title: Auto Loader
+        minutes: 25
+        guide: |
+          Đọc trang tổng quan Auto Loader.
+          - Directory listing và file notification khác nhau thế nào?
+          - Checkpoint giúp Auto Loader xử lý mỗi file đúng một lần ra sao?
+        resources:
+          - title: What is Auto Loader?
+            url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/
+        deck: dbx-key-facts
+        domain: ingestion
+      - id: auto-loader-schema
+        title: Schema inference và evolution
+        minutes: 25
+        guide: |
+          Đọc trang schema inference & evolution.
+          - Mode addNewColumns hành xử thế nào khi gặp cột mới?
+          - Cột _rescued_data chứa gì?
+          - Vì sao CSV/JSON mặc định suy ra STRING?
+        resources:
+          - title: Configure schema inference and evolution in Auto Loader
+            url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/schema
+        deck: dbx-key-facts
+        domain: ingestion
+      - id: copy-into-read-files
+        title: COPY INTO và read_files
+        minutes: 25
+        guide: |
+          Đọc trang COPY INTO và hàm read_files.
+          - Vì sao COPY INTO idempotent?
+          - Khi nào chọn COPY INTO thay vì Auto Loader?
+        resources:
+          - title: Get started using COPY INTO
+            url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/copy-into/
+          - title: read_files table-valued function
+            url: https://docs.databricks.com/aws/en/sql/language-manual/functions/read_files
+        deck: dbx-key-facts
+        domain: ingestion
+      - id: triggers-checkpoints
+        title: Trigger và checkpoint trong Structured Streaming
+        minutes: 25
+        guide: |
+          Đọc trang triggers và checkpoints.
+          - availableNow khác processingTime thế nào về chi phí compute?
+          - Điều gì xảy ra nếu hai stream dùng chung checkpoint?
+        resources:
+          - title: Configure Structured Streaming trigger intervals
+            url: https://docs.databricks.com/aws/en/structured-streaming/triggers
+          - title: Structured Streaming checkpoints
+            url: https://docs.databricks.com/aws/en/structured-streaming/checkpoints
+        deck: dbx-key-facts
+        domain: ingestion
+  - id: processing
+    title: Data Processing & Transformations
+    lessons:
+      - id: delta-basics
+        title: Delta Lake, history và time travel
+        minutes: 25
+        guide: |
+          Đọc trang Delta Lake và table history.
+          - DESCRIBE HISTORY và DESCRIBE DETAIL trả về gì?
+          - Cú pháp VERSION AS OF / RESTORE là gì?
+        resources:
+          - title: What is Delta Lake?
+            url: https://docs.databricks.com/aws/en/delta/
+          - title: Work with table history
+            url: https://docs.databricks.com/aws/en/tables/history
+        deck: dbx-key-facts
+        domain: processing
+      - id: merge-cdf
+        title: MERGE và Change Data Feed
+        minutes: 25
+        guide: |
+          Đọc trang MERGE và Change Data Feed.
+          - WHEN NOT MATCHED và WHEN NOT MATCHED BY SOURCE khác nhau ra sao?
+          - _change_type có những giá trị nào?
+        resources:
+          - title: Upsert into a Delta Lake table using merge
+            url: https://docs.databricks.com/aws/en/delta/merge
+          - title: Change data feed
+            url: https://docs.databricks.com/aws/en/tables/features/change-data-feed
+        deck: dbx-key-facts
+        domain: processing
+      - id: table-maintenance
+        title: OPTIMIZE, VACUUM, liquid clustering
+        minutes: 25
+        guide: |
+          Đọc ba trang dưới đây.
+          - Retention mặc định của VACUUM là bao lâu?
+          - Liquid clustering thay thế những gì, và có dùng chung với ZORDER được không?
+        resources:
+          - title: VACUUM
+            url: https://docs.databricks.com/aws/en/tables/operations/vacuum
+          - title: OPTIMIZE
+            url: https://docs.databricks.com/aws/en/tables/operations/optimize
+          - title: Liquid clustering
+            url: https://docs.databricks.com/aws/en/tables/clustering
+        deck: dbx-key-facts
+        domain: processing
+      - id: complex-types
+        title: Dữ liệu lồng nhau và higher-order functions
+        minutes: 25
+        guide: |
+          Đọc trang higher-order functions và hàm explode, thử trên một bảng có cột ARRAY.
+          - filter và transform khác nhau thế nào?
+          - Khi nào cần explode thay vì dùng higher-order function?
+        resources:
+          - title: Higher-order functions
+            url: https://docs.databricks.com/aws/en/semi-structured/higher-order-functions
+          - title: explode function
+            url: https://docs.databricks.com/aws/en/sql/language-manual/functions/explode
+        deck: dbx-key-facts
+        domain: processing
+  - id: productionizing
+    title: Productionizing Data Pipelines
+    lessons:
+      - id: declarative-pipelines
+        title: Lakeflow Declarative Pipelines
+        minutes: 25
+        guide: |
+          Đọc trang tổng quan pipeline.
+          - Streaming table và materialized view dùng khi nào?
+          - Development mode và production mode khác nhau thế nào?
+        resources:
+          - title: Lakeflow Declarative Pipelines
+            url: https://docs.databricks.com/aws/en/ldp
+        deck: dbx-key-facts
+        domain: productionizing
+      - id: expectations-cdc
+        title: Expectations và AUTO CDC
+        minutes: 25
+        guide: |
+          Đọc trang expectations và CDC.
+          - Ba hành vi khi vi phạm expectation là gì?
+          - SEQUENCE BY giải quyết vấn đề gì với SCD Type 2?
+        resources:
+          - title: Manage data quality with pipeline expectations
+            url: https://docs.databricks.com/aws/en/ldp/expectations
+          - title: AUTO CDC APIs
+            url: https://docs.databricks.com/aws/en/ldp/cdc
+        deck: dbx-key-facts
+        domain: productionizing
+      - id: jobs
+        title: Lakeflow Jobs
+        minutes: 25
+        guide: |
+          Đọc trang Jobs, repair run và task values.
+          - Cấu hình depends_on thế nào để hai task chạy song song rồi hội tụ?
+          - Repair run chạy lại những task nào?
+          - Task values truyền dữ liệu gì giữa các task?
+        resources:
+          - title: Lakeflow Jobs
+            url: https://docs.databricks.com/aws/en/jobs/
+          - title: Troubleshoot and repair job failures
+            url: https://docs.databricks.com/aws/en/jobs/repair-job-failures
+          - title: Use task values to pass information between tasks
+            url: https://docs.databricks.com/aws/en/jobs/task-values
+        deck: dbx-key-facts
+        domain: productionizing
+      - id: bundles-triggers
+        title: File arrival trigger và Asset Bundles
+        minutes: 25
+        guide: |
+          Đọc hai trang dưới đây.
+          - File arrival trigger theo dõi loại đường dẫn nào?
+          - Bundle mô tả những tài nguyên nào và triển khai sang nhiều môi trường thế nào?
+          - Lệnh CLI nào dùng để validate và deploy?
+        resources:
+          - title: Trigger jobs when new files arrive
+            url: https://docs.databricks.com/aws/en/jobs/file-arrival-triggers
+          - title: What are Databricks Asset Bundles?
+            url: https://docs.databricks.com/aws/en/dev-tools/bundles/
+        deck: dbx-key-facts
+        domain: productionizing
+  - id: governance
+    title: Data Governance & Quality
+    lessons:
+      - id: unity-catalog
+        title: Unity Catalog và phân quyền
+        minutes: 25
+        guide: |
+          Đọc trang Unity Catalog và quản lý privileges.
+          - Quyền tối thiểu để SELECT một bảng là gì?
+          - Quyền cấp ở schema có áp dụng cho bảng tạo sau đó không?
+        resources:
+          - title: What is Unity Catalog?
+            url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/
+          - title: Manage privileges in Unity Catalog
+            url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/manage-privileges/
+        deck: dbx-key-facts
+        domain: governance
+      - id: storage-volumes
+        title: External location, volume và constraint
+        minutes: 25
+        guide: |
+          Đọc ba trang dưới đây.
+          - External location gồm những thành phần nào?
+          - Volume dùng cho loại dữ liệu nào?
+          - CHECK constraint được kiểm tra khi nào?
+        resources:
+          - title: Connect to cloud object storage using Unity Catalog
+            url: https://docs.databricks.com/aws/en/connect/unity-catalog/cloud-storage/
+          - title: What are Unity Catalog volumes?
+            url: https://docs.databricks.com/aws/en/volumes/
+          - title: Constraints on Databricks
+            url: https://docs.databricks.com/aws/en/tables/constraints
+        deck: dbx-key-facts
+        domain: governance
+      - id: masks-lineage-audit
+        title: Row filter, column mask, lineage và audit
+        minutes: 25
+        guide: |
+          Đọc ba trang dưới đây.
+          - Row filter và column mask khác nhau thế nào?
+          - Lineage được thu thập ở mức nào?
+          - Bảng hệ thống nào ghi lại ai đã đọc dữ liệu?
+        resources:
+          - title: Row filters and column masks
+            url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/filters-and-masks
+          - title: Data lineage in Unity Catalog
+            url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-lineage
+          - title: Audit log system table reference
+            url: https://docs.databricks.com/aws/en/admin/system-tables/audit-logs
+        deck: dbx-key-facts
+        domain: governance
+      - id: delta-sharing
+        title: Delta Sharing
+        minutes: 25
+        guide: |
+          Đọc trang Delta Sharing.
+          - Open sharing và Databricks-to-Databricks khác nhau ở yêu cầu phía người nhận thế nào?
+          - Chia sẻ có sao chép dữ liệu không?
+        resources:
+          - title: What is Delta Sharing?
+            url: https://docs.databricks.com/aws/en/opensharing
+        deck: dbx-key-facts
+        domain: governance

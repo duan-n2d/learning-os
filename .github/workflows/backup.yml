@@ -1,0 +1,25 @@
+name: Backup to Hugging Face
+
+on:
+  schedule:
+    - cron: '0 20 * * 0' # Sunday 20:00 UTC = Monday 03:00 Vietnam
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    # Needs secrets APP_URL (https://learning-os.<you>.workers.dev), APP_TOKEN, HF_TOKEN (write),
+    # and HF_DATASET (e.g. your-name/learning-os-backup — created as PRIVATE if missing).
+    if: ${{ vars.BACKUP_ENABLED == 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install "huggingface_hub>=0.25"
+      - run: python scripts/backup_hf.py
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          APP_TOKEN: ${{ secrets.APP_TOKEN }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_DATASET: ${{ secrets.HF_DATASET }}

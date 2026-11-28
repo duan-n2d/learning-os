@@ -1,0 +1,62 @@
+domain: processing
+questions:
+  - type: single
+    difficulty: 2
+    stem: "Consumer đọc Kafka với at-least-once delivery (có thể nhận trùng khi retry). Ghi vào bảng orders. Cách hiệu quả nhất để kết quả cuối cùng 'exactly-once'?"
+    options: ["Tắt retry ở consumer", "Tăng số partition Kafka", "Commit offset trước khi xử lý message", "Ghi idempotent: MERGE/upsert theo order_id (hoặc event_id) thay vì append"]
+    answer: 3
+    explanation: "Exactly-once hiệu lực = at-least-once + sink idempotent. Upsert theo khoá khiến bản ghi trùng không tạo thêm dòng. Tắt retry hoặc commit offset trước xử lý chuyển sang at-most-once — có thể mất dữ liệu."
+  - type: single
+    difficulty: 2
+    stem: "Job streaming tính tổng theo cửa sổ 5 phút trên event time, watermark = max event time − 10 phút. Một sự kiện đến trễ 25 phút so với event time của nó. Điều gì nhiều khả năng xảy ra?"
+    options: ["Bị coi là quá muộn so với watermark — có thể bị bỏ qua, không cập nhật kết quả cửa sổ đã đóng", "Được cộng vào cửa sổ đúng của nó như bình thường", "Job dừng với lỗi", "Được gán vào cửa sổ hiện tại theo processing time"]
+    answer: 0
+    explanation: "Sau khi watermark vượt qua cuối cửa sổ, state của cửa sổ bị dọn và kết quả được chốt; dữ liệu muộn hơn ngưỡng không còn được đảm bảo xử lý (Spark sẽ drop). Engine không tự chuyển nó sang processing time."
+  - type: single
+    difficulty: 1
+    stem: "Báo cáo 'số đơn hàng theo giờ' phải phản ánh thời điểm khách đặt hàng, kể cả khi ứng dụng mobile gửi dữ liệu trễ vài giờ do mất mạng. Nên nhóm theo thời gian nào?"
+    options: ["Processing time", "Ingestion time của Kafka", "Event time (thời điểm đặt hàng trong payload)", "Thời gian ghi file vào data lake"]
+    answer: 2
+    explanation: "Event time phản ánh thời điểm thực của nghiệp vụ. Processing/ingestion time bị lệch khi dữ liệu đến muộn."
+  - type: single
+    difficulty: 2
+    stem: "Job batch hằng ngày INSERT (append) dữ liệu của ngày D vào bảng đích. Hôm nay job lỗi giữa chừng và được chạy lại, gây trùng dữ liệu. Cách sửa căn cơ nhất?"
+    options: ["Thêm SELECT DISTINCT ở dashboard", "Không bao giờ chạy lại job", "Thiết kế job idempotent: ghi đè đúng partition D (dynamic partition overwrite / replaceWhere) hoặc MERGE theo khoá", "Thêm cột ingestion_time"]
+    answer: 2
+    explanation: "Ghi đè partition của chính ngày chạy hoặc MERGE đảm bảo chạy lại bao nhiêu lần cũng cùng kết quả. DISTINCT ở dashboard chỉ che triệu chứng; thêm ingestion_time không ngăn trùng."
+  - type: single
+    difficulty: 2
+    stem: "Bạn đồng bộ bảng customers từ MySQL bằng query 'SELECT * WHERE updated_at > last_run'. Loại thay đổi nào sẽ bị BỎ SÓT?"
+    options: ["Bản ghi mới được insert", "Bản ghi bị xoá cứng (hard delete)", "Bản ghi bị update có cập nhật updated_at", "Bản ghi có giá trị NULL ở cột khác"]
+    answer: 1
+    explanation: "Dòng đã bị DELETE không còn trong bảng để query thấy. Log-based CDC (đọc binlog, vd Debezium) bắt được delete. (Query-based cũng bỏ sót thay đổi nếu ứng dụng quên cập nhật updated_at.)"
+  - type: single
+    difficulty: 2
+    stem: "Cần gom các click của một người dùng thành 'phiên', phiên kết thúc khi người dùng không hoạt động quá 30 phút. Loại window phù hợp?"
+    options: ["Tumbling window 30 phút", "Sliding window 30 phút, bước 5 phút", "Session window với gap 30 phút", "Global window"]
+    answer: 2
+    explanation: "Session window có độ dài động, đóng khi khoảng lặng vượt gap — đúng định nghĩa phiên. Tumbling cắt phiên theo mốc đồng hồ cố định."
+  - type: single
+    difficulty: 3
+    stem: "Đơn hàng (fact) của khách C123 đến trước khi bản ghi khách hàng C123 xuất hiện trong dim_customer (early-arriving fact). Cách xử lý phổ biến giữ được tính toàn vẹn?"
+    options: ["Bỏ đơn hàng", "Gán đơn vào khách hàng ngẫu nhiên", "Dừng toàn bộ pipeline cho tới khi có dữ liệu khách", "Tạo bản ghi 'inferred member' (placeholder) cho C123 trong dimension để fact trỏ vào, rồi cập nhật thuộc tính khi dữ liệu khách hàng đến"]
+    answer: 3
+    explanation: "Inferred/placeholder member giữ fact không bị mất và join vẫn hợp lệ; khi dữ liệu thật đến thì cập nhật dòng đó. Bỏ hoặc chặn pipeline làm mất/trễ dữ liệu."
+  - type: single
+    difficulty: 2
+    stem: "Đặc điểm cốt lõi của kiến trúc Kappa so với Lambda là gì?"
+    options: ["Kappa chỉ có một đường xử lý streaming; xử lý lại bằng cách replay log sự kiện qua cùng code", "Kappa có hai codebase batch và streaming", "Kappa không hỗ trợ xử lý lại dữ liệu lịch sử", "Kappa chỉ dùng được với dữ liệu dạng file"]
+    answer: 0
+    explanation: "Lambda duy trì batch layer + speed layer (hai bộ logic). Kappa hợp nhất về streaming, reprocess bằng cách đọc lại log (vd Kafka với retention đủ dài)."
+  - type: single
+    difficulty: 1
+    stem: "Pipeline ingest JSON từ đối tác, khoảng 0,1% bản ghi bị lỗi định dạng làm cả job thất bại mỗi ngày. Cách thiết kế tốt hơn?"
+    options: ["Bỏ qua lỗi và không lưu lại gì", "Tách bản ghi lỗi sang dead letter queue/bảng quarantine kèm lý do, tiếp tục xử lý bản ghi hợp lệ và cảnh báo khi tỷ lệ lỗi vượt ngưỡng", "Tắt kiểm tra schema", "Chạy lại job đến khi thành công"]
+    answer: 1
+    explanation: "DLQ/quarantine giữ pipeline chạy, không mất bản ghi lỗi (có thể sửa và xử lý lại) và vẫn giám sát được chất lượng. Bỏ qua im lặng hay tắt kiểm tra làm dữ liệu sai lọt vào."
+  - type: multi
+    difficulty: 2
+    stem: "Những cách nào giúp một job batch theo ngày trở nên idempotent? (chọn tất cả)"
+    options: ["Append dữ liệu kèm run_id mới mỗi lần chạy", "MERGE vào bảng đích theo business key", "Ghi đè partition tương ứng với ngày được xử lý", "Dùng current_timestamp() lúc chạy làm cột partition"]
+    answer: [1, 2]
+    explanation: "MERGE theo khoá và overwrite đúng partition cho kết quả giống nhau khi chạy lại. Append với run_id mới hay partition theo thời điểm chạy đều tạo dữ liệu mới mỗi lần → trùng."

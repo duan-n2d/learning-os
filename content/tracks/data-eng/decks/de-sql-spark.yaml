@@ -1,0 +1,94 @@
+id: de-sql-spark
+name: SQL, Spark, dbt & Airflow
+description: 30 thẻ về window function, query plan, cơ chế Spark (shuffle, join, skew, AQE, cache), dbt incremental và khái niệm Airflow.
+cards:
+  - front: ROW_NUMBER vs RANK vs DENSE_RANK (với giá trị bằng nhau)
+    back: "Điểm 100, 90, 90, 80 → ROW_NUMBER: 1,2,3,4 (luôn duy nhất, thứ tự giữa các dòng bằng nhau không xác định nếu ORDER BY không đủ). RANK: 1,2,2,4 (nhảy hạng). DENSE_RANK: 1,2,2,3 (không nhảy hạng)."
+    tags: [sql, window]
+  - front: LAG / LEAD
+    back: "Lấy giá trị của dòng trước (LAG) / sau (LEAD) trong cùng partition theo ORDER BY, có offset và giá trị mặc định: LAG(revenue, 1, 0) OVER (PARTITION BY shop ORDER BY dt). Dùng tính thay đổi ngày-qua-ngày, phát hiện khoảng trống."
+    tags: [sql, window]
+  - front: Frame mặc định của SUM(x) OVER (ORDER BY dt) là gì? Bẫy nào?
+    back: "Theo chuẩn SQL (PostgreSQL, Spark SQL…): RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW — các dòng có cùng dt (peer) được cộng cùng lúc nên nhận cùng một giá trị lũy kế. Muốn lũy kế từng dòng: ghi rõ ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW và ORDER BY đủ duy nhất."
+    tags: [sql, window]
+  - front: Mẫu SQL lấy bản ghi mới nhất cho mỗi khoá (dedup)
+    back: "SELECT * FROM (SELECT t.*, ROW_NUMBER() OVER (PARTITION BY id ORDER BY updated_at DESC) AS rn FROM t) WHERE rn = 1. Trong Databricks/Snowflake/BigQuery có thể dùng QUALIFY rn = 1 hoặc QUALIFY ROW_NUMBER() OVER (...) = 1."
+    tags: [sql, window, dedup]
+  - front: Thứ tự thực thi logic của câu SELECT
+    back: "FROM/JOIN → WHERE → GROUP BY → HAVING → window functions → SELECT (tính biểu thức, alias) → DISTINCT → ORDER BY → LIMIT. Vì vậy WHERE không dùng được alias hay window function của SELECT."
+    tags: [sql]
+  - front: WHERE vs HAVING
+    back: "WHERE lọc dòng trước khi GROUP BY (không dùng được aggregate). HAVING lọc nhóm sau khi aggregate (HAVING SUM(amount) > 1000). Điều kiện không cần aggregate nên đặt ở WHERE để giảm dữ liệu sớm."
+    tags: [sql]
+  - front: COUNT(*) vs COUNT(col) vs COUNT(DISTINCT col)
+    back: "COUNT(*) đếm mọi dòng. COUNT(col) bỏ qua dòng có col là NULL. COUNT(DISTINCT col) đếm giá trị khác nhau, không tính NULL."
+    tags: [sql, null]
+  - front: Bẫy NOT IN với subquery chứa NULL
+    back: "x NOT IN (SELECT y …) mà y có NULL → điều kiện thành UNKNOWN cho mọi x không khớp → trả về 0 dòng. Dùng NOT EXISTS hoặc LEFT ANTI JOIN, hoặc lọc y IS NOT NULL."
+    tags: [sql, null]
+  - front: LEFT JOIN rồi lọc cột bảng phải trong WHERE
+    back: "WHERE r.status = 'x' loại các dòng không khớp (r.status là NULL) → kết quả như INNER JOIN. Muốn giữ dòng bên trái, đặt điều kiện vào mệnh đề ON."
+    tags: [sql, join]
+  - front: Spark — transformation vs action, lazy evaluation
+    back: "Transformation (select, filter, join, groupBy…) chỉ xây kế hoạch, không chạy ngay. Action (count, collect, show, write…) mới kích hoạt job. Nhờ lazy, Catalyst tối ưu toàn bộ kế hoạch trước khi thực thi."
+    tags: [spark]
+  - front: Narrow vs wide transformation
+    back: "Narrow: mỗi partition đầu ra chỉ phụ thuộc một partition đầu vào (map, filter, select) — không cần di chuyển dữ liệu qua mạng. Wide: cần dữ liệu từ nhiều partition (groupBy, join không broadcast, distinct, repartition) → shuffle và tạo ranh giới stage."
+    tags: [spark]
+  - front: Shuffle trong Spark là gì? Số partition mặc định?
+    back: "Phân phối lại dữ liệu giữa executor theo khoá (ghi shuffle file ra đĩa rồi đọc qua mạng) — tốn I/O, mạng, serialization. spark.sql.shuffle.partitions mặc định = 200; AQE có thể tự gộp (coalesce) partition sau shuffle."
+    tags: [spark, performance]
+  - front: Job, stage, task trong Spark
+    back: "Mỗi action tạo một (hoặc vài) job. Job chia thành stage tại các ranh giới shuffle. Mỗi stage gồm nhiều task — mỗi task xử lý một partition trên một core của executor."
+    tags: [spark]
+  - front: Driver vs executor; vì sao collect() nguy hiểm?
+    back: "Driver lập kế hoạch và điều phối; executor chạy task và giữ dữ liệu cache. collect()/toPandas() kéo toàn bộ dữ liệu về driver → dễ OOM driver với dữ liệu lớn. Dùng limit/take, ghi ra bảng, hoặc aggregate trước."
+    tags: [spark]
+  - front: Đọc query plan — node Exchange nghĩa là gì?
+    back: "Trong physical plan (df.explain() / EXPLAIN), Exchange = shuffle (hashpartitioning, rangepartitioning…) hoặc BroadcastExchange = broadcast. Đếm/giảm số Exchange là cách chính để tối ưu. explain(mode='formatted') cho bản dễ đọc."
+    tags: [spark, query-plan]
+  - front: Data skew — triệu chứng và cách xử lý
+    back: "Triệu chứng: vài task chạy lâu hơn hẳn phần còn lại (long tail), spill nhiều, OOM trên một executor. Xử lý: bật AQE skew join (tách partition lệch), broadcast bảng nhỏ, salting khoá nóng, lọc/xử lý riêng khoá NULL hay khoá nóng."
+    tags: [spark, performance, skew]
+  - front: Broadcast hash join
+    back: "Gửi bản sao bảng nhỏ tới mọi executor để join cục bộ — bảng lớn không phải shuffle. Tự động khi bảng ước lượng nhỏ hơn spark.sql.autoBroadcastJoinThreshold (mặc định 10MB); ép bằng hint broadcast(df) / /*+ BROADCAST(t) */. Bảng quá lớn → OOM."
+    tags: [spark, join, performance]
+  - front: Sort-merge join
+    back: "Chiến lược join mặc định cho hai bảng lớn với equi-join: shuffle cả hai theo khoá join, sort từng partition rồi merge. Tốn shuffle nhưng mở rộng tốt; bị ảnh hưởng mạnh bởi skew."
+    tags: [spark, join]
+  - front: Adaptive Query Execution (AQE)
+    back: "Tối ưu lại kế hoạch lúc chạy dựa trên thống kê thực tế sau mỗi stage shuffle: gộp partition shuffle nhỏ, đổi sort-merge join sang broadcast join khi một bên hoá ra nhỏ, tách partition bị skew trong join. Bật mặc định từ Spark 3.2 (spark.sql.adaptive.enabled)."
+    tags: [spark, performance, aqe]
+  - front: cache() vs persist()
+    back: "cache() = persist() với storage level mặc định (DataFrame/Dataset: MEMORY_AND_DISK; RDD: MEMORY_ONLY). persist(level) cho chọn level khác. Cache cũng lazy — chỉ được nạp khi có action. Chỉ cache dữ liệu dùng lại nhiều lần; nhớ unpersist()."
+    tags: [spark, caching]
+  - front: repartition(n) vs coalesce(n)
+    back: "repartition: full shuffle, tăng hoặc giảm số partition, phân phối đều (có thể theo cột). coalesce: chỉ giảm số partition bằng cách gộp partition sẵn có, không full shuffle — rẻ hơn nhưng có thể lệch kích thước."
+    tags: [spark, performance]
+  - front: Vì sao Python UDF thường chậm? Thay bằng gì?
+    back: "Mỗi dòng phải serialize giữa JVM và Python worker, và Catalyst không tối ưu được bên trong UDF (không pushdown). Ưu tiên built-in functions của Spark SQL; nếu cần Python thì dùng pandas UDF (vectorized, qua Apache Arrow)."
+    tags: [spark, performance]
+  - front: dbt incremental model — cơ chế cơ bản
+    back: "materialized='incremental': lần đầu (hoặc --full-refresh) build toàn bộ bảng; các lần sau chỉ xử lý dữ liệu mới. Lọc trong khối {% if is_incremental() %} … where updated_at > (select max(updated_at) from {{ this }}) {% endif %}. unique_key để merge/upsert thay vì chỉ append."
+    tags: [dbt, incremental]
+  - front: is_incremental() trả về true khi nào?
+    back: "Khi đồng thời: model có materialized='incremental', bảng đích đã tồn tại trong warehouse, và không chạy với cờ --full-refresh."
+    tags: [dbt, incremental]
+  - front: Các incremental_strategy trong dbt
+    back: "append, merge, delete+insert, insert_overwrite (và microbatch ở bản mới). Strategy khả dụng và mặc định phụ thuộc adapter (vd Databricks/Spark hỗ trợ merge và insert_overwrite; BigQuery hỗ trợ merge và insert_overwrite)."
+    tags: [dbt, incremental]
+  - front: dbt snapshot
+    back: "Cơ chế ghi lại lịch sử thay đổi của bảng nguồn mutable theo kiểu SCD Type 2: thêm dbt_valid_from, dbt_valid_to, dbt_scd_id, dbt_updated_at. Strategy timestamp (theo cột updated_at) hoặc check (so sánh các cột)."
+    tags: [dbt, scd]
+  - front: dbt ref() và source()
+    back: "ref('model') tham chiếu model khác → dbt dựng DAG phụ thuộc và resolve đúng schema/database theo môi trường. source('src','table') tham chiếu bảng thô khai báo trong YAML → có lineage và kiểm tra freshness của nguồn."
+    tags: [dbt]
+  - front: Airflow — DAG, task, operator, sensor
+    back: "DAG: đồ thị có hướng không chu trình định nghĩa workflow và lịch. Task: một nút trong DAG, là instance của operator. Operator: mẫu công việc (BashOperator, PythonOperator, SQL operators…). Sensor: operator đặc biệt chờ một điều kiện (file xuất hiện, partition sẵn sàng)."
+    tags: [airflow]
+  - front: Airflow — data interval và logical date
+    back: "Mỗi DAG run gắn với một data interval; logical date (trước đây gọi là execution_date) là mốc đại diện của run, với timetable theo interval là ĐẦU interval. Run cho interval [T, T+1 ngày) chỉ được kích hoạt sau khi interval kết thúc. Task nên lọc dữ liệu theo data_interval_start/end thay vì now()."
+    tags: [airflow, scheduling]
+  - front: Airflow XCom — dùng cho gì, không nên dùng cho gì?
+    back: "XCom trao đổi lượng metadata nhỏ giữa các task (đường dẫn file, id, số dòng) và được lưu trong metadata DB (trừ khi cấu hình custom backend). Không truyền DataFrame/dữ liệu lớn qua XCom — ghi ra storage rồi truyền đường dẫn."
+    tags: [airflow]

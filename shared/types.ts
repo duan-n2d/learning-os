@@ -1,0 +1,291 @@
+// Types shared by the Worker API and the React client.
+
+export type TrackKind = 'language' | 'tech' | 'cert'
+export type QuestionType = 'single' | 'multi' | 'text' | 'essay'
+export type ExamMode = 'short' | 'long'
+
+export interface ExamDomain { id: string; name: string; weight: number }
+export interface ExamBlueprint {
+  title: string
+  questions: number
+  minutes: number
+  pass_pct: number
+  domains: ExamDomain[]
+}
+
+export interface Track {
+  id: string
+  kind: TrackKind
+  name: string
+  description: string
+  lang: string | null
+  exam: ExamBlueprint | null
+}
+
+export interface TrackSummary extends Track {
+  cards: number
+  due: number
+  new_available: number
+  questions: number
+}
+
+export interface DeckSummary {
+  id: string
+  track_id: string
+  name: string
+  description: string
+  cards: number
+  due: number
+  new_cards: number
+}
+
+export interface Card {
+  id: string
+  deck_id: string
+  front: string
+  back: string
+  reading: string | null
+  han_viet: string | null
+  example: string | null
+  tags: string[]
+  source: string
+  suspended: boolean
+  due: number | null
+  state: number | null
+}
+
+export interface ReviewCard extends Card {
+  track_id: string
+  track_name: string
+  lang: string | null
+  /** Next due time (ms) for ratings 1..4 */
+  preview: Record<1 | 2 | 3 | 4, number>
+}
+
+export interface DomainStat {
+  id: string
+  name: string
+  questions: number
+  attempts: number
+  correct: number
+}
+
+export interface TrackDetail {
+  track: Track
+  decks: DeckSummary[]
+  domains: DomainStat[]
+  exams: ExamSummary[]
+}
+
+export interface AiProvider {
+  id: string                       // gemini | groq | openrouter | workers
+  label: string
+  model: string                    // model in use
+  default_model: string
+  configured: boolean              // usable now (key + model, or Workers AI binding present)
+  key_source: 'env' | 'app' | null // where the key comes from; 'app' = entered in Settings
+  key_hint: string | null          // last 4 chars, e.g. "…a1B2"; the key itself is never returned
+  signup_url: string               // where to get a free key
+}
+
+export interface AiStatus {
+  providers: AiProvider[]          // in the order they are tried
+  calls_today: number
+  errors_today: number
+  workers_available: boolean
+}
+
+export interface AiTestResult { ok: boolean; ms: number; model: string; reply?: string; error?: string }
+
+/** Question as shown to the learner (answer hidden until graded). */
+export interface ExamQuestion {
+  id: string
+  domain: string
+  type: QuestionType
+  stem: string
+  options: string[] | null
+  difficulty: number
+  // Present only after grading
+  answer?: unknown
+  explanation?: string
+}
+
+export interface ExamAnswer {
+  question_id: string
+  response: unknown
+  flagged: boolean
+  correct: boolean | null
+  score: number | null
+  feedback: string | null
+}
+
+export interface ExamResult {
+  pct: number
+  passed: boolean
+  domains: { id: string; name: string; score: number; max: number }[]
+  mistakes_added: number
+}
+
+export interface Exam {
+  id: string
+  track_id: string
+  track_name: string
+  lang: string | null
+  mode: ExamMode
+  title: string
+  time_limit_s: number | null
+  pass_pct: number
+  started_at: number
+  submitted_at: number | null
+  deadline: number | null
+  server_now: number
+  questions: ExamQuestion[]
+  answers: ExamAnswer[]
+  score: number | null
+  max_score: number | null
+  result: ExamResult | null
+  domain_names: Record<string, string>
+}
+
+export interface ExamSummary {
+  id: string
+  track_id: string
+  track_name: string
+  mode: ExamMode
+  title: string
+  started_at: number
+  submitted_at: number | null
+  score: number | null
+  max_score: number | null
+  pct: number | null
+  passed: boolean | null
+  count: number
+}
+
+export interface CheckResult {
+  correct: boolean | null
+  score: number | null
+  feedback: string | null
+  answer: unknown
+  explanation: string
+}
+
+export interface BankQuestion {
+  id: string
+  domain: string
+  type: QuestionType
+  stem: string
+  options: string[] | null
+  answer: unknown
+  explanation: string
+  difficulty: number
+  source: string
+  attempts: number
+  correct: number
+}
+
+export type Theme = 'system' | 'light' | 'dark'
+
+export interface Settings {
+  new_per_day: number
+  desired_retention: number
+  session_minutes: number
+  theme: Theme
+}
+
+// ---------- Learning path ----------
+export type LessonStatus = 'todo' | 'learning' | 'mastered'
+
+export interface Resource { title: string; url: string }
+
+export interface Lesson {
+  id: string
+  chapter_id: string
+  track_id: string
+  position: number
+  title: string
+  minutes: number
+  guide: string
+  resources: Resource[]
+  deck_id: string | null
+  domain: string | null
+  status: LessonStatus
+  mastered_at: number | null
+  notes: number
+}
+
+export interface Chapter { id: string; position: number; title: string; lessons: Lesson[] }
+
+export interface TrackPath {
+  track: Track
+  chapters: Chapter[]
+  current_lesson_id: string | null
+}
+
+// ---------- Notes ----------
+export interface Note {
+  id: string
+  track_id: string | null
+  lesson_id: string | null
+  session_id: string | null
+  kind: 'quick' | 'long'
+  title: string
+  body: string
+  created_at: number
+  updated_at: number
+  lesson_title: string | null
+  track_name: string | null
+}
+
+// ---------- Focus sessions ----------
+export interface FocusSession {
+  id: string
+  track_id: string | null
+  lesson_id: string | null
+  planned_min: number
+  extra_min: number
+  started_at: number
+  ended_at: number | null
+  ended_early: boolean
+  server_now: number
+  lesson: Lesson | null
+  track_name: string | null
+  chapter_title: string | null
+  note: Note | null
+}
+
+// ---------- Goals ----------
+export interface Goal { id: string; track_id: string | null; title: string; target_date: string; days_left: number }
+
+// ---------- Today ----------
+export type PlanStep =
+  | { kind: 'review'; minutes: number; due: number; new_cards: number; by_track: { track_id: string; name: string; count: number }[] }
+  | { kind: 'lesson'; minutes: number; lesson: Lesson; track_name: string; chapter_title: string; chapter_position: number }
+  | { kind: 'test'; minutes: number; track_id: string; track_name: string; domain: string; domain_name: string; count: number; last: { correct: number; total: number } | null }
+
+export interface Today {
+  date: string           // YYYY-MM-DD
+  weekday: number        // 1 = Monday … 7 = Sunday
+  minutes: number        // estimated total for tonight's plan
+  plan: PlanStep[]
+  open_note: Note | null
+  active_session: { id: string; lesson_title: string | null; ends_at: number } | null
+  goal: Goal | null
+  week: { days: number; minutes: number }
+  session_minutes: number
+  has_content: boolean
+}
+
+// ---------- Weekly review ----------
+export interface WeekRow { track_id: string; name: string; minutes: number[] } // 7 entries, Monday first
+
+export interface Week {
+  week_start: string
+  week_end: string
+  prev: string
+  next: string | null
+  rows: WeekRow[]
+  totals: { minutes: number; days: number; cards: number; lessons_mastered: number; answers: number }
+  answers: { fast?: string; stuck?: string; next?: string }
+  updated_at: number | null
+}

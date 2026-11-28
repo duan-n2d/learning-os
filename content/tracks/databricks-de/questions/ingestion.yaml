@@ -1,0 +1,137 @@
+domain: ingestion
+questions:
+  - type: single
+    difficulty: 2
+    stem: "Millions of small JSON files land continuously in a cloud storage path. The team needs scalable, incremental ingestion into a Delta table that processes each file exactly once and can infer and evolve the schema. Which approach is most appropriate?"
+    options:
+      - "Run CREATE OR REPLACE TABLE ... AS SELECT over the whole directory every hour"
+      - "Use COPY INTO on a schedule"
+      - "Use Auto Loader (cloudFiles) with a checkpoint and schema location"
+      - "Read the directory with spark.read.json and append the result each hour"
+    answer: 2
+    explanation: "Auto Loader được thiết kế cho lượng file rất lớn, tăng dần, exactly-once qua checkpoint và có suy luận/tiến hoá schema. COPY INTO cũng idempotent nhưng phù hợp lượng file nhỏ hơn (cỡ nghìn file); đọc lại cả thư mục thì gây trùng hoặc tốn kém."
+  - type: single
+    difficulty: 1
+    stem: "A data engineer runs the same COPY INTO command twice against the same source directory, and no new files have arrived between runs. What happens on the second run?"
+    options:
+      - "The files that were already loaded are skipped, so no duplicate rows are added"
+      - "All rows are loaded again, creating duplicates"
+      - "The command fails because the files were already loaded"
+      - "The target table is truncated and reloaded"
+    answer: 0
+    explanation: "COPY INTO idempotent: nó ghi nhớ file đã nạp và bỏ qua khi chạy lại (trừ khi đặt COPY_OPTIONS ('force' = 'true')). Không lỗi và không truncate bảng."
+  - type: single
+    difficulty: 2
+    stem: "Which Auto Loader option tells Auto Loader where to store the inferred schema so that it can track schema changes across stream restarts?"
+    options:
+      - "checkpointLocation on the writer only"
+      - "cloudFiles.format"
+      - "cloudFiles.useNotifications"
+      - "cloudFiles.schemaLocation"
+    answer: 3
+    explanation: "cloudFiles.schemaLocation lưu schema đã suy luận và các phiên bản tiến hoá của nó (thường đặt cùng thư mục với checkpoint). cloudFiles.format chỉ định định dạng file nguồn; useNotifications bật chế độ file notification."
+  - type: single
+    difficulty: 3
+    stem: "An Auto Loader stream was started without a user-provided schema (default schema evolution mode). A new column appears in incoming files. What is the expected behavior?"
+    options:
+      - "The new column is silently dropped and the stream continues"
+      - "The stream stops with an error after updating the stored schema; when the stream is restarted, the new column is included"
+      - "The whole target table is rewritten with the new schema automatically without stopping"
+      - "The new column's values go only to the _rescued_data column forever"
+    answer: 1
+    explanation: "Chế độ mặc định addNewColumns: stream dừng với lỗi (UnknownFieldException) sau khi cập nhật schema ở schemaLocation; khởi động lại (thường do job retry) thì cột mới được thêm. Đưa vào _rescued_data là hành vi của mode 'rescue'."
+  - type: single
+    difficulty: 2
+    stem: "Auto Loader ingests JSON using schema inference with cloudFiles.inferColumnTypes = true, and the column amount was inferred as DOUBLE. Later, some records contain amount = \"N/A\". With default settings, where does Auto Loader keep that value?"
+    options:
+      - "It fails the stream immediately"
+      - "It converts the value to NULL and discards it"
+      - "In the _rescued_data column"
+      - "In a separate dead-letter Delta table created automatically"
+    answer: 2
+    explanation: "_rescued_data giữ lại dữ liệu không khớp schema (sai kiểu, cột lạ, khác hoa thường) dưới dạng JSON để không mất dữ liệu. Auto Loader không tự tạo bảng dead-letter riêng."
+  - type: single
+    difficulty: 2
+    stem: "Auto Loader infers the schema of CSV files, and every column comes out as STRING. What change makes Auto Loader infer numeric and date types?"
+    options:
+      - "Set cloudFiles.inferColumnTypes to true (optionally add cloudFiles.schemaHints)"
+      - "Switch to file notification mode"
+      - "Use trigger(availableNow=True)"
+      - "Increase spark.sql.shuffle.partitions"
+    answer: 0
+    explanation: "Với định dạng không mang kiểu (CSV, JSON, XML), Auto Loader mặc định suy mọi cột là STRING; bật cloudFiles.inferColumnTypes để suy kiểu, schemaHints để ép kiểu từng cột. Trigger và chế độ phát hiện file không ảnh hưởng suy luận kiểu."
+  - type: single
+    difficulty: 2
+    stem: "A streaming ingestion job should run once per hour from a scheduled job, process all data that has arrived since the last run (possibly in several micro-batches), and then stop so the compute can shut down. Which trigger should be used?"
+    options:
+      - "trigger(processingTime='1 hour')"
+      - "trigger(availableNow=True)"
+      - "trigger(continuous='1 second')"
+      - "No trigger, using the default"
+    answer: 1
+    explanation: "availableNow xử lý hết dữ liệu đang có rồi tự dừng — phù hợp chạy theo lịch. processingTime giữ stream chạy liên tục (compute luôn bật); mặc định cũng chạy liên tục micro-batch."
+  - type: single
+    difficulty: 1
+    stem: "What is the purpose of the checkpointLocation option when writing a Structured Streaming query to a Delta table?"
+    options:
+      - "It stores a backup copy of the target table"
+      - "It defines where Auto Loader stores the inferred schema only"
+      - "It sets the location of the target table"
+      - "It stores the stream's progress (offsets) and state so it can recover from failures with exactly-once guarantees"
+    answer: 3
+    explanation: "Checkpoint lưu offset/tiến độ và state để khôi phục sau lỗi, đảm bảo exactly-once với sink Delta. Mỗi stream cần một checkpoint riêng; nó không phải bản sao dữ liệu."
+  - type: single
+    difficulty: 3
+    stem: "An Auto Loader stream monitors a very large directory receiving a high volume of new files, and directory listing has become slow and costly. Which Auto Loader configuration addresses this?"
+    options:
+      - "Disable the checkpoint"
+      - "Use COPY INTO with the force option"
+      - "File notification mode, which uses cloud notification and queue services to discover new files"
+      - "Set cloudFiles.inferColumnTypes to false"
+    answer: 2
+    explanation: "File notification mode nhận sự kiện file mới qua dịch vụ thông báo/hàng đợi của cloud thay vì liệt kê thư mục — hiệu quả với thư mục lớn. Tắt checkpoint làm mất exactly-once."
+  - type: text
+    difficulty: 1
+    stem: "Fill in the blank to read files with Auto Loader in Python: spark.readStream.format(\"___\").option(\"cloudFiles.format\", \"json\")"
+    answer: ["cloudFiles"]
+    explanation: "Auto Loader là source 'cloudFiles' của Structured Streaming; định dạng file thật được chỉ định bằng option cloudFiles.format."
+  - type: single
+    difficulty: 2
+    stem: "New CSV files sometimes contain extra columns. A data engineer loads them with COPY INTO and wants the target Delta table schema to evolve to include the new columns. Which option should be added?"
+    options:
+      - "COPY_OPTIONS ('mergeSchema' = 'true')"
+      - "FORMAT_OPTIONS ('header' = 'false')"
+      - "COPY_OPTIONS ('force' = 'true')"
+      - "PATTERN = '*.csv'"
+    answer: 0
+    explanation: "mergeSchema trong COPY_OPTIONS cho phép tiến hoá schema bảng đích. 'force' = 'true' chỉ buộc nạp lại cả file đã nạp (phá tính idempotent), không đổi schema."
+  - type: single
+    difficulty: 1
+    stem: "What does the following SQL do? SELECT * FROM read_files('/Volumes/main/raw/landing/orders/', format => 'csv', header => true)"
+    options:
+      - "Creates a permanent managed table from the CSV files"
+      - "Queries the CSV files in the volume path directly as a table-valued function without creating a table"
+      - "Starts a continuous streaming query"
+      - "Copies the files into DBFS"
+    answer: 1
+    explanation: "read_files là table-valued function đọc file trực tiếp (kèm suy luận schema). Muốn tạo bảng thì bọc trong CREATE TABLE ... AS SELECT hoặc dùng trong streaming table."
+  - type: multi
+    difficulty: 2
+    stem: "Which of the following ingest new files INCREMENTALLY, without reprocessing files that were already loaded? (Choose all that apply.)"
+    options:
+      - "Auto Loader"
+      - "COPY INTO"
+      - "A nightly CREATE OR REPLACE TABLE ... AS SELECT over all files in the directory"
+      - "A streaming table in a Lakeflow Declarative Pipeline that reads files with Auto Loader"
+    answer: [0, 1, 3]
+    explanation: "Auto Loader, COPY INTO và streaming table (dùng Auto Loader bên dưới) đều theo dõi file đã xử lý. CREATE OR REPLACE TABLE AS SELECT đọc lại toàn bộ thư mục mỗi lần — full reload."
+  - type: single
+    difficulty: 2
+    stem: "A notebook run as a job task must receive a run_date parameter. Inside the notebook, how is the parameter value typically read?"
+    options:
+      - "spark.conf.get('run_date') — job parameters are always Spark configs"
+      - "os.environ['run_date']"
+      - "It cannot be read; notebooks do not accept parameters"
+      - "dbutils.widgets.get('run_date')"
+    answer: 3
+    explanation: "Tham số job/task được truyền vào notebook dưới dạng widget, đọc bằng dbutils.widgets.get. Chúng không tự trở thành Spark config hay biến môi trường."

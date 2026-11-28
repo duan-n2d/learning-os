@@ -1,0 +1,62 @@
+domain: modeling
+questions:
+  - type: single
+    difficulty: 2
+    stem: "Khách hàng có thể chuyển nhà. Bộ phận phân tích cần báo cáo doanh số theo tỉnh/thành NƠI KHÁCH Ở TẠI THỜI ĐIỂM MUA, kể cả cho các đơn trong quá khứ. dim_customer nên xử lý thay đổi địa chỉ theo kiểu nào?"
+    options: ["SCD Type 1 — ghi đè địa chỉ", "SCD Type 2 — thêm version mới với surrogate key và khoảng hiệu lực", "SCD Type 3 — thêm cột previous_address", "SCD Type 0 — không bao giờ cập nhật"]
+    answer: 1
+    explanation: "Cần biết địa chỉ tại đúng thời điểm của từng đơn (có thể đổi nhiều lần) → SCD2: fact trỏ tới surrogate key của version hiệu lực lúc giao dịch. Type 1 làm mọi đơn cũ 'chuyển' theo địa chỉ mới; Type 3 chỉ giữ được 1 mức lịch sử."
+  - type: single
+    difficulty: 2
+    stem: "Theo quy trình thiết kế dimensional của Kimball, sau khi chọn quy trình nghiệp vụ (business process), bước TIẾP THEO là gì?"
+    options: ["Xác định các dimension", "Xác định các fact/measure", "Khai báo grain của fact table", "Thiết kế bảng tổng hợp (aggregate)"]
+    answer: 2
+    explanation: "4 bước Kimball: chọn business process → khai báo grain → xác định dimension → xác định fact. Grain phải chốt trước vì nó quyết định dimension và measure nào hợp lệ."
+  - type: single
+    difficulty: 2
+    stem: "Bảng fact_account_balance lưu số dư cuối ngày của mỗi tài khoản. Phép tính nào cho kết quả SAI về nghiệp vụ?"
+    options: ["Tổng số dư của tất cả tài khoản trong một ngày", "Số dư trung bình theo ngày của một tài khoản trong tháng", "Cộng số dư cuối ngày của một tài khoản qua 30 ngày để ra 'số dư tháng'", "Số dư cuối kỳ = số dư của ngày cuối cùng trong tháng"]
+    answer: 2
+    explanation: "Số dư là semi-additive: cộng được theo tài khoản (cùng một thời điểm) nhưng KHÔNG cộng theo thời gian. Theo thời gian phải dùng giá trị cuối kỳ, trung bình, min/max."
+  - type: multi
+    difficulty: 1
+    stem: "Trong star schema bán lẻ, những cột nào thường thuộc về bảng dimension (không phải fact)? (chọn tất cả)"
+    options: ["customer_segment", "sales_amount", "product_category", "quantity", "store_city"]
+    answer: [0, 2, 4]
+    explanation: "Thuộc tính mô tả dùng để lọc/nhóm (segment, category, city) nằm ở dimension. sales_amount, quantity là measure số học ở fact."
+  - type: single
+    difficulty: 2
+    stem: "Vì sao dim_customer kiểu SCD Type 2 cần surrogate key thay vì dùng thẳng customer_id từ hệ thống nguồn làm khoá chính?"
+    options: ["Vì surrogate key giúp nén dữ liệu tốt hơn", "Vì customer_id luôn là chuỗi nên không thể join", "Vì BI tool không đọc được khoá tự nhiên", "Vì một customer_id có nhiều version (nhiều dòng), nên customer_id không còn duy nhất trong dimension"]
+    answer: 3
+    explanation: "SCD2 tạo nhiều dòng cho cùng một khách; cần khoá duy nhất cho từng version để fact trỏ chính xác. Nén hay kiểu dữ liệu không phải lý do chính."
+  - type: single
+    difficulty: 1
+    stem: "Phát biểu nào đúng khi so sánh star schema với snowflake schema?"
+    options: ["Star schema có dimension denormalized nên truy vấn cần ít join hơn", "Snowflake schema luôn nhanh hơn vì ít dữ liệu trùng lặp", "Star schema không có fact table", "Snowflake schema không thể dùng surrogate key"]
+    answer: 0
+    explanation: "Star: mỗi dimension là một bảng phẳng nối trực tiếp với fact → ít join, dễ dùng cho BI. Snowflake chuẩn hoá dimension thành nhiều bảng → bớt trùng lặp nhưng thêm join, không mặc nhiên nhanh hơn."
+  - type: single
+    difficulty: 2
+    stem: "Team backend đổi tên cột user_id thành account_id trong bảng events mà không báo trước, làm hỏng 15 pipeline phía sau. Biện pháp PHÒNG NGỪA phù hợp nhất là gì?"
+    options: ["Tăng số lần retry của pipeline", "Chuyển toàn bộ bảng sang định dạng CSV", "Cho phép mọi pipeline tự động bỏ qua cột bị thiếu", "Thiết lập data contract (schema, ngữ nghĩa, chính sách versioning) và kiểm tra tự động trong CI của producer để chặn breaking change"]
+    answer: 3
+    explanation: "Data contract biến kỳ vọng của consumer thành ràng buộc kiểm tra được ở phía producer, phát hiện breaking change trước khi deploy. Retry không sửa được lỗi schema; bỏ qua cột thiếu sẽ làm sai dữ liệu một cách im lặng."
+  - type: single
+    difficulty: 2
+    stem: "Công ty có fact_sales và fact_returns. Muốn tính tỷ lệ trả hàng theo từng sản phẩm và tháng bằng cách 'drill across' hai fact. Điều kiện quan trọng nhất là gì?"
+    options: ["Hai fact phải có cùng số dòng", "Hai fact phải nằm chung một bảng vật lý", "Hai fact dùng conformed dimension (cùng dim_product, dim_date với cùng khoá và ý nghĩa)", "Dimension phải ở dạng snowflake"]
+    answer: 2
+    explanation: "Conformed dimension đảm bảo 'sản phẩm' và 'tháng' có cùng định nghĩa ở cả hai fact, nên có thể aggregate riêng từng fact rồi ghép kết quả theo các thuộc tính chung."
+  - type: single
+    difficulty: 2
+    stem: "Trường học muốn ghi nhận sinh viên nào tham dự buổi học nào, vào ngày nào — không có số liệu đo lường nào khác. Đây là loại bảng gì?"
+    options: ["Factless fact table", "Junk dimension", "SCD Type 3 dimension", "Bridge table"]
+    answer: 0
+    explanation: "Factless fact chỉ gồm các foreign key ghi nhận sự kiện (student, class, date); phân tích bằng COUNT. Junk dimension là gom các cờ/thuộc tính rời rạc; bridge table dùng cho quan hệ nhiều-nhiều."
+  - type: multi
+    difficulty: 1
+    stem: "Đặc điểm nào là của hệ thống OLAP (phân tích) chứ không phải OLTP? (chọn tất cả)"
+    options: ["Lưu trữ theo cột", "Hàng nghìn giao dịch insert/update nhỏ mỗi giây với độ trễ mili-giây", "Truy vấn quét hàng triệu dòng để aggregate", "Schema chuẩn hoá 3NF để đảm bảo tính toàn vẹn khi ghi"]
+    answer: [0, 2]
+    explanation: "OLAP: columnar, truy vấn quét lớn và aggregate. Giao dịch nhỏ tần suất cao và schema 3NF tối ưu cho ghi là đặc trưng OLTP."

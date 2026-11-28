@@ -1,0 +1,124 @@
+id: dbx-key-facts
+name: Databricks key facts
+description: 40 sự kiện quan trọng cho kỳ thi DE Associate — platform, Delta Lake, Auto Loader/COPY INTO, Lakeflow (DLT, Jobs), Unity Catalog.
+cards:
+  - front: Data lakehouse là gì?
+    back: "Kiến trúc lưu dữ liệu một lần trên cloud object storage ở định dạng mở (Delta Lake/Parquet) nhưng có ACID, schema enforcement, governance và hiệu năng như warehouse — phục vụ chung cho BI, SQL, streaming và ML trên cùng một bản dữ liệu."
+    tags: [platform]
+  - front: Control plane vs compute plane
+    back: "Control plane (do Databricks quản lý): web UI, notebook, job scheduler, quản lý cluster, metadata. Compute plane: nơi dữ liệu được xử lý — classic compute chạy trong tài khoản cloud của khách hàng; serverless compute chạy trong tài khoản cloud của Databricks."
+    tags: [platform, architecture]
+  - front: All-purpose compute vs jobs compute
+    back: "All-purpose: tạo thủ công, dùng chung để phát triển/tương tác qua notebook, có thể restart. Jobs compute: do job scheduler tạo khi chạy job và tự huỷ khi job xong — đơn giá DBU rẻ hơn, phù hợp production."
+    tags: [platform, compute]
+  - front: Serverless compute
+    back: "Databricks quản lý hạ tầng, khởi động gần như tức thì, tự co giãn; không phải cấu hình cluster. Có cho notebook, Jobs, Lakeflow Declarative Pipelines và SQL warehouse."
+    tags: [platform, compute]
+  - front: SQL warehouse
+    back: "Tài nguyên compute tối ưu cho truy vấn SQL, dashboard và công cụ BI (qua JDBC/ODBC). Có loại serverless, pro và classic; dùng Photon."
+    tags: [platform, compute]
+  - front: Photon
+    back: "Query engine vectorized viết bằng C++, tương thích API Apache Spark/Spark SQL — tăng tốc truy vấn SQL/DataFrame mà không cần sửa code."
+    tags: [platform, performance]
+  - front: Access mode của compute với Unity Catalog
+    back: "Standard (trước đây gọi là Shared): nhiều người dùng chung, có cô lập người dùng. Dedicated (trước đây Single user): gán cho một người dùng hoặc một nhóm. Cả hai hỗ trợ Unity Catalog; 'No isolation shared' là chế độ legacy không dùng được UC."
+    tags: [platform, compute, unity-catalog]
+  - front: Bảng Delta được lưu vật lý như thế nào?
+    back: "Các file dữ liệu Parquet + thư mục transaction log _delta_log (commit JSON theo thứ tự version, định kỳ có checkpoint Parquet). Log quyết định file nào thuộc version nào."
+    tags: [delta]
+  - front: DESCRIBE HISTORY vs DESCRIBE DETAIL
+    back: "DESCRIBE HISTORY t: lịch sử các version — version, timestamp, user, operation (WRITE, MERGE, OPTIMIZE…), operationMetrics. DESCRIBE DETAIL t: thông tin bảng hiện tại — format, location, numFiles, sizeInBytes, partitionColumns/clustering."
+    tags: [delta]
+  - front: Time travel trong Delta
+    back: "SELECT * FROM t VERSION AS OF 5 / TIMESTAMP AS OF '2024-05-01'. Khôi phục: RESTORE TABLE t TO VERSION AS OF 5. Chỉ truy cập được các version mà file dữ liệu chưa bị VACUUM xoá."
+    tags: [delta, time-travel]
+  - front: VACUUM
+    back: "Xoá vật lý các file không còn được version hiện tại tham chiếu và cũ hơn ngưỡng retention (mặc định 7 ngày = 168 giờ). Sau VACUUM, không time travel được về các version cần những file đã xoá."
+    tags: [delta, maintenance]
+  - front: OPTIMIZE và ZORDER BY
+    back: "OPTIMIZE gộp file nhỏ thành file lớn hơn (compaction). ZORDER BY (cột) sắp xếp đồng vị trí dữ liệu theo cột hay lọc để tăng data skipping. Cả hai là thao tác ghi có transaction, không đổi dữ liệu logic."
+    tags: [delta, performance]
+  - front: Liquid clustering
+    back: "Khai báo CLUSTER BY (cột) khi tạo/ALTER bảng; thay thế partitioning và ZORDER, có thể đổi cột clustering mà không phải ghi lại toàn bộ dữ liệu cũ; dữ liệu được cluster dần khi chạy OPTIMIZE. Không dùng chung với PARTITIONED BY hay ZORDER trên cùng bảng."
+    tags: [delta, performance]
+  - front: Managed table vs external table
+    back: "Managed: Databricks/Unity Catalog quản lý cả metadata và vị trí lưu dữ liệu; DROP TABLE xoá cả dữ liệu. External: dữ liệu ở LOCATION do bạn chỉ định (qua external location); DROP TABLE chỉ xoá metadata, file vẫn còn."
+    tags: [delta, unity-catalog]
+  - front: CREATE OR REPLACE TABLE vs INSERT OVERWRITE
+    back: "Cả hai thay thế dữ liệu một cách nguyên tử và vẫn giữ lịch sử version. CREATE OR REPLACE TABLE có thể đổi schema/định nghĩa bảng. INSERT OVERWRITE chỉ ghi đè dữ liệu, giữ nguyên định nghĩa bảng, và thất bại nếu schema dữ liệu mới không khớp bảng (khi không bật schema evolution)."
+    tags: [delta, sql]
+  - front: MERGE INTO
+    back: "Upsert theo điều kiện khớp: WHEN MATCHED THEN UPDATE/DELETE, WHEN NOT MATCHED THEN INSERT, WHEN NOT MATCHED BY SOURCE THEN DELETE/UPDATE. Lỗi nếu nhiều dòng nguồn khớp cùng một dòng đích → phải dedup nguồn trước."
+    tags: [delta, sql]
+  - front: Change Data Feed (CDF)
+    back: "Bật bằng TBLPROPERTIES (delta.enableChangeDataFeed = true). Đọc thay đổi theo version/timestamp bằng table_changes('t', start) hoặc readChangeFeed. Cột _change_type: insert, update_preimage, update_postimage, delete; kèm _commit_version, _commit_timestamp."
+    tags: [delta, cdc]
+  - front: COPY INTO
+    back: "Lệnh SQL nạp file từ cloud storage/volume vào bảng Delta. Idempotent: file đã nạp sẽ bị bỏ qua khi chạy lại. Phù hợp lượng file vừa phải (cỡ nghìn file); schema evolution bằng COPY_OPTIONS ('mergeSchema' = 'true')."
+    tags: [ingestion, copy-into]
+  - front: Auto Loader
+    back: "Structured Streaming source format 'cloudFiles': nạp tăng dần file mới đến, mở rộng tới hàng triệu file, lưu trạng thái file đã xử lý trong checkpoint (exactly-once). Hỗ trợ suy luận và tiến hoá schema qua cloudFiles.schemaLocation."
+    tags: [ingestion, auto-loader]
+  - front: Auto Loader — directory listing vs file notification
+    back: "Directory listing (mặc định): liệt kê thư mục để tìm file mới, không cần quyền thêm. File notification: dùng dịch vụ thông báo/hàng đợi của cloud để phát hiện file mới — hiệu quả hơn với thư mục rất lớn/lượng file cao."
+    tags: [ingestion, auto-loader]
+  - front: Auto Loader schema evolution modes
+    back: "addNewColumns (mặc định khi không cung cấp schema): gặp cột mới thì stream dừng với lỗi, schema được cập nhật, chạy lại sẽ có cột mới. rescue: không đổi schema, dữ liệu lạ vào _rescued_data. failOnNewColumns: dừng cho đến khi sửa schema. none: bỏ qua cột mới."
+    tags: [ingestion, auto-loader, schema]
+  - front: Cột _rescued_data
+    back: "Cột Auto Loader thêm vào để chứa dữ liệu không khớp schema (sai kiểu, cột không có trong schema, khác hoa thường) dưới dạng JSON — tránh mất dữ liệu thay vì làm null hoặc làm hỏng job."
+    tags: [ingestion, auto-loader]
+  - front: Auto Loader suy luận kiểu cho JSON/CSV
+    back: "Mặc định suy mọi cột thành STRING với định dạng không tự mô tả kiểu (JSON, CSV, XML). Bật cloudFiles.inferColumnTypes = true để suy kiểu chính xác; có thể ép kiểu bằng cloudFiles.schemaHints."
+    tags: [ingestion, auto-loader, schema]
+  - front: trigger(availableNow=True)
+    back: "Xử lý toàn bộ dữ liệu đang có (có thể chia nhiều micro-batch) rồi tự dừng — chạy streaming như một job batch tăng dần theo lịch. Thay thế cho trigger(once=True) (đã deprecated). processingTime='1 minute' thì chạy liên tục theo chu kỳ."
+    tags: [streaming]
+  - front: Checkpoint location trong Structured Streaming
+    back: "Lưu offset/tiến độ và state của stream để khôi phục sau lỗi và đảm bảo exactly-once với sink Delta. Mỗi stream phải có checkpoint riêng; xoá checkpoint thì stream xử lý lại từ đầu."
+    tags: [streaming]
+  - front: Lakeflow Declarative Pipelines (trước đây Delta Live Tables)
+    back: "Framework khai báo (SQL/Python) để định nghĩa bảng và luồng dữ liệu; hệ thống tự suy dependency, điều phối, quản lý compute, retry, theo dõi chất lượng bằng expectations và ghi event log."
+    tags: [lakeflow, dlt]
+  - front: Streaming table vs materialized view (trong pipeline)
+    back: "Streaming table: xử lý tăng dần nguồn append-only, mỗi bản ghi đầu vào xử lý một lần — hợp ingest (Auto Loader, Kafka). Materialized view: kết quả truy vấn được tính trước và refresh để luôn đúng với nguồn — hợp transform/aggregate, join phức tạp."
+    tags: [lakeflow, dlt]
+  - front: Expectations trong Lakeflow Declarative Pipelines
+    back: "CONSTRAINT name EXPECT (điều kiện): mặc định giữ bản ghi vi phạm, ghi metric. ON VIOLATION DROP ROW: loại bản ghi vi phạm. ON VIOLATION FAIL UPDATE: dừng update của pipeline ngay khi có vi phạm."
+    tags: [lakeflow, dlt, quality]
+  - front: Development vs production mode của pipeline
+    back: "Development: tái sử dụng compute giữa các lần chạy để lặp nhanh, tắt tự động retry. Production: khởi động lại compute khi có lỗi có thể khôi phục và tự retry."
+    tags: [lakeflow, dlt]
+  - front: Triggered vs continuous pipeline
+    back: "Triggered: mỗi update xử lý dữ liệu đang có rồi dừng compute (chạy theo lịch hoặc thủ công) — rẻ hơn. Continuous: chạy liên tục, xử lý dữ liệu ngay khi đến — độ trễ thấp, compute luôn bật."
+    tags: [lakeflow, dlt]
+  - front: APPLY CHANGES / AUTO CDC trong pipeline
+    back: "API xử lý luồng CDC: chỉ định KEYS, SEQUENCE BY (cột thứ tự để xử lý bản ghi đến sai thứ tự), APPLY AS DELETE WHEN, và STORED AS SCD TYPE 1 hoặc SCD TYPE 2 cho bảng đích."
+    tags: [lakeflow, dlt, cdc]
+  - front: Lakeflow Jobs (Workflows) — thành phần chính
+    back: "Job gồm nhiều task (notebook, Python script, SQL, pipeline, dbt, JAR, Run Job…) với depends_on tạo DAG; mỗi task có compute, retry, timeout; job có trigger (lịch cron, file arrival, table update, continuous) và notification."
+    tags: [jobs]
+  - front: Repair run
+    back: "Chạy lại chỉ các task thất bại (và các task phụ thuộc chúng) trong một job run, không chạy lại task đã thành công — tiết kiệm thời gian và chi phí."
+    tags: [jobs]
+  - front: Task values
+    back: "dbutils.jobs.taskValues.set(key, value) trong task trước và dbutils.jobs.taskValues.get(taskKey=…, key=…) trong task sau để truyền giá trị nhỏ giữa các task trong cùng job run."
+    tags: [jobs]
+  - front: Databricks Asset Bundles
+    back: "Định nghĩa job, pipeline và tài nguyên khác dưới dạng code (YAML + source) trong repo; triển khai lên nhiều môi trường (dev/staging/prod) bằng Databricks CLI: databricks bundle validate / deploy / run — nền tảng CI/CD."
+    tags: [devops, jobs]
+  - front: Unity Catalog — namespace và metastore
+    back: "Namespace 3 cấp: catalog.schema.object (table, view, volume, function, model). Metastore là container cấp cao nhất (thường một metastore mỗi region) gắn với các workspace; quản trị tập trung quyền, lineage, audit."
+    tags: [unity-catalog]
+  - front: Quyền tối thiểu để SELECT một bảng trong Unity Catalog
+    back: "USE CATALOG trên catalog + USE SCHEMA trên schema + SELECT trên bảng (hoặc SELECT được kế thừa từ schema/catalog). Quyền cấp ở catalog/schema được kế thừa xuống mọi object hiện tại và tương lai bên trong."
+    tags: [unity-catalog, security]
+  - front: Row filter và column mask
+    back: "Gắn hàm SQL (UDF) vào bảng: row filter quyết định dòng nào người dùng thấy; column mask trả giá trị che (vd ẩn email) tuỳ người truy vấn — thường dùng is_account_group_member('group'). Là lựa chọn thay cho việc tạo dynamic view riêng."
+    tags: [unity-catalog, security]
+  - front: External location, storage credential và volume
+    back: "Storage credential: danh tính cloud (IAM role/managed identity) để truy cập storage. External location: kết hợp credential + đường dẫn cloud, được phân quyền (READ FILES, CREATE EXTERNAL TABLE…). Volume: object UC quản lý file không dạng bảng, truy cập qua /Volumes/catalog/schema/volume/…"
+    tags: [unity-catalog, storage]
+  - front: Delta Sharing
+    back: "Giao thức mở để chia sẻ dữ liệu trực tiếp (không sao chép) cho bên ngoài. Databricks-to-Databricks: người nhận có workspace bật Unity Catalog. Open sharing: người nhận dùng bất kỳ client hỗ trợ (pandas, Spark, Power BI…) với file credential/token."
+    tags: [unity-catalog, sharing]
