@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from 'react'
-import { marked } from 'marked'
-import DOMPurify from 'dompurify'
+import { useNavigate } from 'react-router'
 import { Row } from './Page'
+import { renderMarkdown } from '../lib/markdown'
 
 /** Loading line: the margin line is already there; the body says what is being fetched. */
 export function Loading({ children }: { children: ReactNode }) {
@@ -40,11 +40,24 @@ export function InlineError({ error }: { error: string | null }) {
   )
 }
 
-marked.setOptions({ gfm: true, breaks: true })
-
-export function Markdown({ text, className = 'prose' }: { text: string; className?: string }) {
-  const html = useMemo(() => DOMPurify.sanitize(marked.parse(text, { async: false }) as string), [text])
-  return <div className={className} dangerouslySetInnerHTML={{ __html: html }} />
+/** Markdown block. Links that start with "/" move inside the app instead of reloading the page. */
+export function Markdown({ text, className = 'prose', breaks = true }: { text: string; className?: string; breaks?: boolean }) {
+  const nav = useNavigate()
+  const html = useMemo(() => renderMarkdown(text, breaks).html, [text, breaks])
+  return (
+    <div
+      className={className}
+      dangerouslySetInnerHTML={{ __html: html }}
+      onClick={(e) => {
+        const a = (e.target as HTMLElement).closest('a')
+        const href = a?.getAttribute('href')
+        if (href && href.startsWith('/') && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+          e.preventDefault()
+          nav(href)
+        }
+      }}
+    />
+  )
 }
 
 /** Each Chinese character in its own 田字格 practice square. */

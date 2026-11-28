@@ -60,3 +60,63 @@ questions:
     options: ["Append dữ liệu kèm run_id mới mỗi lần chạy", "MERGE vào bảng đích theo business key", "Ghi đè partition tương ứng với ngày được xử lý", "Dùng current_timestamp() lúc chạy làm cột partition"]
     answer: [1, 2]
     explanation: "MERGE theo khoá và overwrite đúng partition cho kết quả giống nhau khi chạy lại. Append với run_id mới hay partition theo thời điểm chạy đều tạo dữ liệu mới mỗi lần → trùng."
+  - type: single
+    difficulty: 3
+    stem: "Job Flink bị lỗi giữa chừng và tự khởi động lại từ checkpoint gần nhất. Điều gì giúp state đếm không bị sai lệch?"
+    options: ["Checkpoint chứa state và vị trí đọc nguồn nhất quán, nên job phát lại từ đúng offset tương ứng", "Flink bỏ qua dữ liệu trong lúc lỗi", "State được tính lại từ đầu mỗi lần", "Phải xoá state và chạy backfill"]
+    answer: 0
+    explanation: "Checkpoint nhất quán gồm state và offset nguồn tại cùng một mốc, nên sau khôi phục xử lý lại phần sau checkpoint cho kết quả đúng (cùng sink idempotent/transactional để không trùng đầu ra)."
+  - type: single
+    difficulty: 2
+    stem: "Một topic Kafka có 6 partition và một consumer group có 10 consumer. Có bao nhiêu consumer thực sự nhận dữ liệu?"
+    options: ["10", "6", "1", "16"]
+    answer: 1
+    explanation: "Mỗi partition được gán cho tối đa một consumer trong nhóm nên chỉ 6 consumer hoạt động, 4 consumer rảnh. Muốn song song hơn cần thêm partition."
+  - type: single
+    difficulty: 2
+    stem: "Event đến trễ 20 phút, trong khi watermark cho phép trễ 5 phút và cửa sổ đã đóng, không có allowed lateness. Mặc định xảy ra gì?"
+    options: ["Cửa sổ tự mở lại và tính lại", "Event bị coi là trễ và thường bị bỏ (hoặc đưa vào side output)", "Event được xử lý theo processing time", "Job dừng với lỗi"]
+    answer: 1
+    explanation: "Sau khi watermark vượt cuối cửa sổ, event quá hạn là late data, mặc định bị loại hoặc có thể chuyển side output. Muốn cập nhật cần allowed lateness hoặc tăng độ trễ watermark."
+  - type: single
+    difficulty: 3
+    stem: "Pipeline streaming đếm đơn hàng theo cửa sổ tumbling 1 giờ nhưng chưa biết nguồn có thể trễ bao lâu. Đánh đổi khi tăng độ trễ cho phép của watermark là gì?"
+    options: ["Kết quả chính xác hơn với dữ liệu trễ nhưng cửa sổ phát kết quả muộn hơn", "Kết quả nhanh hơn và chính xác hơn", "Không ảnh hưởng gì tới độ trễ", "Giảm bộ nhớ state"]
+    answer: 0
+    explanation: "Watermark lớn chờ lâu hơn nên bắt được nhiều bản ghi trễ nhưng phát kết quả chậm và giữ state lâu hơn. Nhỏ thì nhanh nhưng bỏ nhiều bản ghi trễ."
+  - type: single
+    difficulty: 2
+    stem: "Sink của job streaming là bảng upsert theo khoá và nguồn là at-least-once, có thể gửi trùng. Cách đơn giản nhất để có kết quả như exactly-once là gì?"
+    options: ["Giảm số partition xuống 1", "Tắt retry ở producer", "Thêm sleep trước khi ghi", "Làm sink idempotent (upsert theo khoá) để bản trùng không đổi kết quả"]
+    answer: 3
+    explanation: "At-least-once cộng ghi idempotent cho hiệu quả exactly-once. Tắt retry biến thành at-most-once (mất dữ liệu); 1 partition chỉ làm chậm."
+  - type: single
+    difficulty: 1
+    stem: "Cần gộp các click thành phiên: một phiên kết thúc khi người dùng không hoạt động 30 phút. Loại cửa sổ nào phù hợp?"
+    options: ["Tumbling 30 phút", "Session window với gap 30 phút", "Sliding 30 phút bước 1 phút", "Global window không có trigger"]
+    answer: 1
+    explanation: "Session window kích thước động theo khoảng im lặng (gap). Tumbling/sliding có kích thước cố định nên cắt phiên sai."
+  - type: single
+    difficulty: 2
+    stem: "Bạn cần làm giàu mỗi event đơn hàng bằng thông tin khách hàng (bảng thay đổi chậm, kích thước vừa). Cách nào hợp lý nhất?"
+    options: ["Join stream-stream với cửa sổ 1 năm", "Gọi API khách hàng cho từng event không cache", "Giữ bảng khách hàng làm state/compacted topic (hoặc broadcast) và join stream-table", "Đọc toàn bộ file CSV mỗi event"]
+    answer: 2
+    explanation: "Stream-table join (state từ compacted topic hoặc broadcast state) rẻ và nhanh. Join stream-stream cửa sổ dài tốn state; gọi API mỗi event gây chậm và quá tải."
+  - type: multi
+    difficulty: 3
+    stem: "Dashboard realtime hiển thị consumer lag tăng đều suốt buổi sáng. Nguyên nhân nào sau đây có thể dẫn tới lag tăng? (chọn nhiều)"
+    options: ["Producer tăng tốc độ ghi vượt khả năng xử lý", "Một xử lý chậm (gọi DB từng bản ghi) trong consumer", "Rebalance liên tục do consumer bị timeout", "Retention của topic tăng"]
+    answer: [0,1,2]
+    explanation: "Lag tăng khi tốc độ vào lớn hơn tốc độ xử lý: producer tăng, consumer chậm, hoặc rebalance liên tục làm gián đoạn. Retention chỉ ảnh hưởng thời gian giữ dữ liệu, không ảnh hưởng tốc độ đọc."
+  - type: single
+    difficulty: 2
+    stem: "Spark Structured Streaming khởi động lại sau lỗi. Điều gì cần có để tiếp tục đúng chỗ thay vì xử lý lại từ đầu?"
+    options: ["Chỉ cần cùng tên query", "checkpointLocation ổn định trên storage bền", "Xoá thư mục output", "Đặt trigger nhỏ hơn"]
+    answer: 1
+    explanation: "Offset đã xử lý và state được lưu trong checkpointLocation; khởi động lại với cùng đường dẫn sẽ tiếp tục. Mất/đổi checkpoint sẽ bắt đầu lại."
+  - type: single
+    difficulty: 3
+    stem: "Cần tính lại 6 tháng lịch sử sau khi sửa logic, nhưng topic Kafka chỉ giữ 7 ngày. Hướng nào khả thi?"
+    options: ["Reset offset về earliest để lấy lại 6 tháng", "Dùng bản sao dữ liệu thô đã lưu ở lakehouse/object storage (bronze) để chạy backfill batch", "Tăng retention hiện tại, dữ liệu cũ sẽ trở lại", "Chạy lại job streaming với watermark lớn hơn"]
+    answer: 1
+    explanation: "Cần lưu dữ liệu thô bền hơn log Kafka (bronze); khi retention đã xoá thì không thể lấy lại từ Kafka. Tăng retention chỉ tác dụng với dữ liệu về sau."

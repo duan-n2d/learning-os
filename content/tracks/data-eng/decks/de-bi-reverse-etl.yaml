@@ -1,0 +1,97 @@
+id: de-bi-reverse-etl
+name: "BI, semantic layer và reverse ETL"
+description: "Semantic layer, headless BI, dashboard, reverse ETL."
+cards:
+  - front: "Semantic layer là gì?"
+    back: "Lớp định nghĩa nghiệp vụ nằm giữa dữ liệu thô và công cụ tiêu thụ: định nghĩa metric (doanh thu, MAU), dimension, quan hệ join một lần ở một chỗ. Mọi dashboard/API/AI dùng cùng định nghĩa nên số liệu khớp nhau."
+    tags: ["bi", "reverse-etl"]
+  - front: "Headless BI"
+    back: "Semantic layer tách khỏi giao diện: metric được định nghĩa bằng code và truy vấn qua API/SQL (Cube, MetricFlow/dbt Semantic Layer), cho nhiều công cụ BI, app và notebook dùng chung. \"Headless\" vì không gắn với một UI nào."
+    tags: ["bi", "reverse-etl"]
+  - front: "Vấn đề \"nhiều phiên bản sự thật\" mà semantic layer giải quyết"
+    back: "Mỗi dashboard tự viết SQL tính doanh thu với bộ lọc khác nhau nên số lệch nhau. Định nghĩa metric tập trung một lần, mọi nơi gọi lại thay vì viết lại."
+    tags: ["bi", "reverse-etl"]
+  - front: "Metric, measure và dimension"
+    back: "Measure: giá trị cộng được từ cột (SUM(amount)). Metric: chỉ số nghiệp vụ dựng từ measure, có thể là tỉ lệ hoặc phái sinh (doanh thu thuần / số đơn). Dimension: thuộc tính để cắt lát (vùng, ngày, kênh)."
+    tags: ["bi", "reverse-etl"]
+  - front: "Metric tỉ lệ (ratio) và cách tổng hợp đúng"
+    back: "Không lấy trung bình của các tỉ lệ con. Tính tử số và mẫu số tổng hợp riêng rồi chia. Vd conversion = tổng đơn / tổng phiên; trung bình các conversion theo ngày sai khi lượng phiên khác nhau."
+    tags: ["bi", "reverse-etl"]
+  - front: "Semi-additive measure trong BI"
+    back: "Số dư tài khoản cộng được theo tài khoản nhưng không cộng theo thời gian (tổng cuối kỳ hoặc trung bình). Semantic layer cần biết cách tổng hợp riêng cho chiều thời gian, nếu không SUM sẽ ra số vô nghĩa."
+    tags: ["bi", "reverse-etl"]
+  - front: "Import mode vs DirectQuery/live connection"
+    back: "Import: nạp dữ liệu vào bộ nhớ công cụ BI, nhanh, nhưng cần refresh và có giới hạn dung lượng. Live/DirectQuery: truy vấn warehouse mỗi lần, dữ liệu tươi và lớn, nhưng phụ thuộc hiệu năng và chi phí warehouse."
+    tags: ["bi", "reverse-etl"]
+  - front: "Extract vs live trong Tableau"
+    back: "Extract: bản chụp dữ liệu (.hyper) lên lịch refresh, nhanh. Live: truy vấn nguồn trực tiếp. Chọn extract cho dashboard nặng và ít cần realtime, live khi cần dữ liệu mới nhất và nguồn đủ mạnh."
+    tags: ["bi", "reverse-etl"]
+  - front: "Aggregate table / pre-aggregation"
+    back: "Tính sẵn và lưu kết quả tổng hợp (theo ngày × vùng) để dashboard đọc bảng nhỏ thay vì quét fact lớn. Đổi chi phí lưu và độ phức tạp lấy tốc độ. Cube và nhiều công cụ BI có sẵn cơ chế này."
+    tags: ["bi", "reverse-etl"]
+  - front: "Dashboard chậm — chẩn đoán từ đâu?"
+    back: "Xem truy vấn thật sinh ra (một visual có thể gọi nhiều query), kiểm tra quét toàn bảng, join nặng, thiếu partition/cluster, thiếu aggregate; giảm số visual và filter nặng; cache; chuyển sang bảng mart đã tổng hợp."
+    tags: ["bi", "reverse-etl"]
+  - front: "Row-level security trong công cụ BI"
+    back: "Lọc dữ liệu theo người xem (vd quản lý chỉ thấy vùng của mình) bằng role hoặc bảng mapping người dùng-vùng trong công cụ BI hoặc đẩy xuống warehouse. Đặt ở nguồn an toàn hơn vì mọi công cụ khác cũng bị áp."
+    tags: ["bi", "reverse-etl"]
+  - front: "Self-service BI — điều kiện để thành công"
+    back: "Dữ liệu đã làm sạch và có mô tả, metric được chứng nhận, semantic layer nhất quán, quyền rõ ràng, đào tạo người dùng. Không có nền tảng này, self-service sinh ra nhiều bản số lệch nhau."
+    tags: ["bi", "reverse-etl"]
+  - front: "Certified dataset trong BI"
+    back: "Tập dữ liệu/dashboard do owner duyệt và gắn nhãn chứng nhận là nguồn tin cậy. Người dùng ưu tiên dùng nó thay vì tự nối bảng, giảm số liệu mâu thuẫn."
+    tags: ["bi", "reverse-etl"]
+  - front: "Grain mismatch gây sai số trong dashboard"
+    back: "Join hai bảng khác grain (đơn hàng và dòng đơn hàng) làm giá trị ở mức đơn bị nhân lên (fan-out) khi SUM. Cần thống nhất grain hoặc tổng hợp từng bảng trước khi join, hoặc dùng COUNT DISTINCT cẩn thận."
+    tags: ["bi", "reverse-etl"]
+  - front: "Date dimension trong BI"
+    back: "Bảng lịch riêng (ngày, tuần, tháng, quý, cờ cuối tuần/ngày lễ, năm tài chính) để lọc và nhóm thời gian nhất quán, và để hiển thị cả ngày không có dữ liệu (không bị mất ngày trống)."
+    tags: ["bi", "reverse-etl"]
+  - front: "Reverse ETL"
+    back: "Đưa dữ liệu đã tính trong warehouse ngược về công cụ nghiệp vụ (CRM, quảng cáo, support) để đội kinh doanh hành động: ví dụ đồng bộ điểm khách hàng lên Salesforce. Công cụ: Hightouch, Census; hoặc tự code."
+    tags: ["bi", "reverse-etl"]
+  - front: "Reverse ETL khác ETL ở điểm nào?"
+    back: "ETL/ELT đưa dữ liệu từ hệ thống nguồn VÀO warehouse để phân tích. Reverse ETL đưa dữ liệu RA từ warehouse tới hệ thống vận hành. Warehouse trở thành nguồn sự thật cho dữ liệu khách hàng đã mô hình hoá."
+    tags: ["bi", "reverse-etl"]
+  - front: "Reverse ETL — sync mode"
+    back: "Insert-only, upsert theo khoá, mirror (đồng bộ cả xoá). Chọn theo hành vi của đích: nhiều CRM không muốn xoá bản ghi nên dùng upsert và cờ thay vì xoá thật."
+    tags: ["bi", "reverse-etl"]
+  - front: "Idempotency và dedup khi đồng bộ về hệ thống đích"
+    back: "Dùng khoá ổn định (customer_id) để upsert, tránh insert trùng. API đích có giới hạn tốc độ nên cần batch, retry có backoff, và chỉ gửi bản ghi thay đổi (diff) thay vì toàn bộ mỗi lần."
+    tags: ["bi", "reverse-etl"]
+  - front: "Gửi dữ liệu thay đổi (diff) thay vì toàn bộ"
+    back: "So snapshot hiện tại với lần đồng bộ trước và chỉ gửi dòng mới/đổi/xoá. Giảm lượng gọi API, chi phí và nguy cơ chạm giới hạn rate limit của đích."
+    tags: ["bi", "reverse-etl"]
+  - front: "Rủi ro lớn của reverse ETL"
+    back: "Dữ liệu sai đi thẳng tới khách hàng hoặc hệ thống vận hành (vd email sai segment). Cần data quality test trước khi đồng bộ, giới hạn thay đổi bất thường, có thể dừng nhanh, và kiểm soát PII gửi đi."
+    tags: ["bi", "reverse-etl"]
+  - front: "Audience/segment được xây trong warehouse"
+    back: "Định nghĩa nhóm khách hàng bằng SQL trên dữ liệu đã hợp nhất (customer 360) rồi đồng bộ sang công cụ marketing. Ưu điểm: dùng toàn bộ dữ liệu của warehouse, một định nghĩa duy nhất cho nhiều kênh."
+    tags: ["bi", "reverse-etl"]
+  - front: "Customer 360"
+    back: "Hồ sơ khách hàng hợp nhất từ nhiều nguồn (CRM, web, app, giao dịch) qua entity resolution thành một bản ghi cho mỗi khách. Là nền của segmentation, cá nhân hoá và reverse ETL."
+    tags: ["bi", "reverse-etl"]
+  - front: "Operational analytics"
+    back: "Dùng dữ liệu phân tích để ra quyết định hoặc kích hoạt hành động trong quy trình vận hành hằng ngày (điểm lead cho sales, cảnh báo churn cho support), chứ không chỉ xem dashboard."
+    tags: ["bi", "reverse-etl"]
+  - front: "Embedded analytics"
+    back: "Nhúng biểu đồ/dashboard vào sản phẩm hoặc cổng của khách hàng. Cần cô lập dữ liệu theo tenant (RLS), hiệu năng ổn định và cấp quyền qua token; thường qua API của semantic layer hoặc iframe có chữ ký."
+    tags: ["bi", "reverse-etl"]
+  - front: "Metric tree"
+    back: "Cây phân rã một chỉ số mục tiêu thành các thành phần (doanh thu = số đơn × giá trị đơn trung bình; số đơn = phiên × conversion). Giúp tìm nguyên nhân khi chỉ số đổi và gắn hành động với từng nhánh."
+    tags: ["bi", "reverse-etl"]
+  - front: "Goodhart's law trong chỉ số"
+    back: "Khi một chỉ số trở thành mục tiêu, nó không còn là thước đo tốt nữa, vì người ta tối ưu chính chỉ số đó. Vd thưởng theo số vé đóng khiến vé bị đóng sớm. Dùng bộ chỉ số cân bằng và theo dõi tác dụng phụ."
+    tags: ["bi", "reverse-etl"]
+  - front: "Data storytelling vs dashboard"
+    back: "Dashboard cho theo dõi chỉ số đã biết. Data storytelling dẫn dắt người xem tới một kết luận và hành động bằng bối cảnh, so sánh và điểm nhấn. Chọn biểu đồ theo câu hỏi cần trả lời chứ không theo vẻ ngoài."
+    tags: ["bi", "reverse-etl"]
+  - front: "Chọn biểu đồ cho từng loại câu hỏi"
+    back: "Xu hướng theo thời gian: line. So sánh giữa nhóm: bar. Cấu thành: stacked bar (hạn chế pie). Phân bố: histogram/box. Tương quan: scatter. Tránh 3D và trục cắt cụt gây hiểu sai."
+    tags: ["bi", "reverse-etl"]
+  - front: "Kiểm tra số liệu dashboard trước khi công bố"
+    back: "Đối chiếu tổng với nguồn kế toán/hệ thống gốc, kiểm tra grain và bộ lọc mặc định, so với kỳ trước xem biến động bất thường, và thử vài giá trị biên. Số sai làm mất niềm tin lâu hơn việc chậm."
+    tags: ["bi", "reverse-etl"]
+  - front: "Slowly changing dimension ảnh hưởng báo cáo thế nào?"
+    back: "Với SCD Type 2, join fact với phiên bản dimension đúng thời điểm cho báo cáo lịch sử chính xác (doanh thu theo vùng lúc đó). Nếu join vào bản hiện tại, số liệu quá khứ sẽ bị dịch sang vùng mới của khách."
+    tags: ["bi", "reverse-etl"]

@@ -1,0 +1,97 @@
+id: de-metadata-governance
+name: "Metadata, lineage, governance và data product"
+description: "Catalog, lineage, governance, data mesh, data product."
+cards:
+  - front: "Data catalog"
+    back: "Kho tìm kiếm tài sản dữ liệu: bảng, cột, dashboard, kèm mô tả, chủ sở hữu, tag, mức nhạy cảm, lineage, thống kê dùng. Giúp người dùng tìm và tin tưởng dữ liệu mà không cần hỏi từng người. Vd DataHub, OpenMetadata, Unity Catalog, Glue Data Catalog."
+    tags: ["governance", "metadata"]
+  - front: "Technical, business và operational metadata"
+    back: "Technical: schema, kiểu, vị trí, partition. Business: mô tả, thuật ngữ, owner, phân loại. Operational: lần chạy, freshness, số dòng, người truy vấn. Catalog tốt gộp cả ba."
+    tags: ["governance", "metadata"]
+  - front: "Active vs passive metadata"
+    back: "Passive: lưu để tra cứu, con người đọc. Active: metadata được hệ thống dùng để hành động tự động, vd tag PII kích hoạt masking, owner nhận cảnh báo, lineage chặn deploy phá vỡ."
+    tags: ["governance", "metadata"]
+  - front: "Business glossary"
+    back: "Từ điển thuật ngữ nghiệp vụ có định nghĩa thống nhất (vd \"khách hàng active\") liên kết với cột/bảng. Giải quyết việc mỗi đội hiểu một kiểu và là nền cho metric nhất quán."
+    tags: ["governance", "metadata"]
+  - front: "Hive Metastore"
+    back: "Dịch vụ lưu metadata bảng (tên, schema, partition, vị trí file) cho Hive/Spark/Trino. Nhiều lakehouse vẫn dùng nó (hoặc Glue) làm catalog; Iceberg còn có catalog REST, Nessie. Catalog chỉ biết vị trí metadata, dữ liệu nằm ở object storage."
+    tags: ["governance", "metadata"]
+  - front: "Iceberg catalog dùng để làm gì?"
+    back: "Giữ con trỏ tới file metadata hiện tại của từng bảng và cập nhật nó một cách nguyên tử khi commit. Nhờ vậy nhiều engine cùng thấy một trạng thái bảng nhất quán. Loại: Hive, Glue, JDBC, REST, Nessie."
+    tags: ["governance", "metadata"]
+  - front: "Unity Catalog"
+    back: "Lớp governance của Databricks: namespace ba tầng catalog.schema.table, quyền truy cập tập trung, lineage mức cột, audit, và áp dụng cho bảng, volume, model. Một chỗ quản lý quyền cho mọi workspace."
+    tags: ["governance", "metadata"]
+  - front: "Column-level lineage so với table-level lineage"
+    back: "Table-level: bảng A sinh ra bảng B. Column-level: cột nào của B sinh từ cột nào của A và biến đổi gì. Column-level cần để phân tích tác động đổi cột và truy vết dữ liệu nhạy cảm."
+    tags: ["governance", "metadata"]
+  - front: "OpenLineage"
+    back: "Chuẩn mở mô tả sự kiện lineage (job, run, dataset, facet) mà các công cụ (Airflow, Spark, dbt, Flink) gửi tới backend như Marquez/DataHub. Tránh mỗi công cụ một định dạng riêng."
+    tags: ["governance", "metadata"]
+  - front: "Lineage dùng cho những tình huống nào?"
+    back: "Impact analysis (đổi cột này làm hỏng gì), root cause (số sai bắt nguồn từ đâu), kiểm toán/tuân thủ (dữ liệu cá nhân đi đâu), và dọn dẹp (bảng không ai dùng)."
+    tags: ["governance", "metadata"]
+  - front: "Parse-based vs runtime lineage"
+    back: "Parse-based: phân tích SQL/code để suy ra phụ thuộc, không cần chạy nhưng sai với SQL động. Runtime: thu sự kiện khi job chạy thật, chính xác hơn về những gì đã xảy ra nhưng chỉ thấy đường đã chạy."
+    tags: ["governance", "metadata"]
+  - front: "Data steward và data owner"
+    back: "Owner chịu trách nhiệm cuối về một tập dữ liệu (chất lượng, quyền, vòng đời). Steward thực thi hằng ngày: duy trì định nghĩa, xử lý vấn đề chất lượng. Phải có tên người hoặc đội cụ thể trong catalog."
+    tags: ["governance", "metadata"]
+  - front: "Data governance"
+    back: "Hệ thống vai trò, chính sách, quy trình để dữ liệu dùng đúng, an toàn, chất lượng và tuân thủ. Không chỉ là công cụ: gồm quyền sở hữu, tiêu chuẩn, phân loại và cơ chế thực thi."
+    tags: ["governance", "metadata"]
+  - front: "Centralized, federated governance"
+    back: "Centralized: một đội quản mọi chính sách, nhất quán nhưng nghẽn cổ chai. Federated: chính sách chung do trung tâm đặt, từng domain tự thực thi và sở hữu dữ liệu; cân bằng kiểm soát và tốc độ, hợp với data mesh."
+    tags: ["governance", "metadata"]
+  - front: "Data mesh — bốn nguyên tắc"
+    back: "Domain ownership (đội domain sở hữu dữ liệu của mình), data as a product, self-serve data platform, federated computational governance (chính sách tự động hoá, thực thi bằng code)."
+    tags: ["governance", "metadata"]
+  - front: "Data product là gì?"
+    back: "Tập dữ liệu được đối xử như sản phẩm: có owner, tài liệu, giao diện ổn định (schema/contract), SLA chất lượng, khả năng khám phá và hỗ trợ. Người dùng là khách hàng của nó."
+    tags: ["governance", "metadata"]
+  - front: "Đặc tính của một data product tốt"
+    back: "Discoverable, addressable, trustworthy (có SLO), self-describing, interoperable, secure. Mỗi tính chất tương ứng yêu cầu cụ thể: có trong catalog, địa chỉ ổn định, đo được chất lượng, có schema và mô tả, dùng chuẩn chung, có kiểm soát truy cập."
+    tags: ["governance", "metadata"]
+  - front: "Data classification"
+    back: "Gán nhãn mức nhạy cảm cho dữ liệu (vd public, internal, confidential, restricted) và loại (PII, tài chính). Là đầu vào để quyết định quyền truy cập, mã hoá, masking, thời hạn giữ."
+    tags: ["governance", "metadata"]
+  - front: "Tag-based policy"
+    back: "Chính sách gắn vào tag thay vì từng cột: gắn tag pii lên cột, và policy \"chỉ nhóm X thấy rõ cột có tag pii\" tự áp lên mọi cột đã gắn. Giảm công việc thủ công và nhất quán khi thêm bảng mới."
+    tags: ["governance", "metadata"]
+  - front: "Retention policy và vòng đời dữ liệu"
+    back: "Quy định giữ dữ liệu bao lâu rồi xoá hoặc lưu trữ lạnh: theo yêu cầu pháp lý và nghiệp vụ. Giảm chi phí và rủi ro lộ. Triển khai bằng lifecycle rule của object storage, partition expiration, VACUUM."
+    tags: ["governance", "metadata"]
+  - front: "Data lifecycle stages"
+    back: "Tạo/ingest → lưu trữ → sử dụng → chia sẻ → lưu trữ lạnh (archive) → huỷ. Governance cần xác định kiểm soát cho mỗi giai đoạn, nhất là khâu xoá thật sự."
+    tags: ["governance", "metadata"]
+  - front: "Data certification / endorsement"
+    back: "Dấu xác nhận một tập dữ liệu hoặc dashboard đã được owner kiểm duyệt là nguồn tin cậy (certified, gold). Người dùng ưu tiên dữ liệu có chứng nhận thay vì bảng tự tạo không rõ nguồn."
+    tags: ["governance", "metadata"]
+  - front: "Shadow IT / shadow data"
+    back: "Bảng, file, dashboard do cá nhân tự tạo ngoài kiểm soát: bảng Excel xuất từ warehouse, bản copy không ai quản. Rủi ro về quyền, phiên bản và số liệu lệch; catalog và truy cập tập trung giúp giảm."
+    tags: ["governance", "metadata"]
+  - front: "Metadata-driven pipeline"
+    back: "Pipeline đọc cấu hình (YAML/bảng) mô tả nguồn, đích, biến đổi thay vì code riêng cho từng bảng. Thêm nguồn mới chỉ cần thêm dòng cấu hình; dễ chuẩn hoá nhưng cần kiểm soát độ phức tạp của framework."
+    tags: ["governance", "metadata"]
+  - front: "Discoverability metrics của catalog"
+    back: "Đo mức dùng: tỉ lệ bảng có mô tả và owner, số tìm kiếm không ra kết quả, thời gian tới dữ liệu đầu tiên. Catalog không ai cập nhật nhanh chóng lỗi thời nên cần quy trình duy trì."
+    tags: ["governance", "metadata"]
+  - front: "Audit log dữ liệu"
+    back: "Ghi lại ai truy cập hoặc thay đổi dữ liệu/quyền, khi nào, từ đâu. Phục vụ điều tra sự cố, kiểm toán tuân thủ, phát hiện truy cập bất thường. Phải bất biến và được giữ đủ lâu."
+    tags: ["governance", "metadata"]
+  - front: "Master data management (MDM)"
+    back: "Quản lý tập trung các thực thể cốt lõi (khách hàng, sản phẩm) để có một bản ghi vàng (golden record) thống nhất giữa các hệ thống, gồm khớp trùng (matching), hợp nhất (survivorship) và đồng bộ ngược."
+    tags: ["governance", "metadata"]
+  - front: "Entity resolution"
+    back: "Nhận ra các bản ghi khác nhau cùng chỉ một thực thể thật (vd \"Nguyen A\" ở CRM và \"A. Nguyễn\" ở app). Dùng quy tắc xác định (match theo email/SĐT) hoặc xác suất (similarity, ML); là lõi của MDM và customer 360."
+    tags: ["governance", "metadata"]
+  - front: "Data mesh có hợp với mọi tổ chức không?"
+    back: "Không. Cần nhiều domain đủ trưởng thành, đội có kỹ năng kỹ thuật dữ liệu và nền tảng self-serve. Tổ chức nhỏ thường hiệu quả hơn với nền tảng tập trung; áp dụng sớm tạo nhiều trùng lặp và phân mảnh."
+    tags: ["governance", "metadata"]
+  - front: "Semantic versioning cho schema/dataset"
+    back: "MAJOR: thay đổi phá vỡ, MINOR: thêm tương thích ngược, PATCH: sửa lỗi không đổi giao diện. Giúp consumer đánh giá rủi ro khi nâng version của data product."
+    tags: ["governance", "metadata"]
+  - front: "Deprecation process cho bảng/cột"
+    back: "Thông báo trước, đánh dấu deprecated trong catalog, dùng lineage tìm consumer, chạy song song bản cũ-mới trong thời gian chuyển tiếp, theo dõi truy cập còn lại rồi mới xoá. Tránh phá dashboard của người khác."
+    tags: ["governance", "metadata"]

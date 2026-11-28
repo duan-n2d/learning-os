@@ -1,0 +1,73 @@
+id: dp600-warehouse-tsql
+name: "Warehouse và T-SQL"
+description: "Fabric Warehouse, T-SQL được hỗ trợ và không hỗ trợ, ingestion, constraints, bảo mật, snapshot và clone."
+cards:
+  - front: "Fabric Warehouse lưu dữ liệu ở đâu?"
+    back: "Trong OneLake dưới dạng Delta Parquet; engine SQL phân tán (không có index, không chỉnh distribution như Synapse dedicated pool)."
+  - front: "Warehouse hỗ trợ transaction thế nào?"
+    back: "Hỗ trợ ACID multi-table transaction với snapshot isolation (đây là điểm khác biệt chính so với lakehouse)."
+  - front: "Mức cô lập (isolation level) của Warehouse"
+    back: "Chỉ snapshot isolation; không SET TRANSACTION ISOLATION LEVEL."
+  - front: "Những thứ KHÔNG hỗ trợ trong Warehouse (theo T-SQL surface area)"
+    back: "Triggers, synonyms, materialized views, recursive queries, CREATE USER, SET ROWCOUNT, FOR XML, multi-column stats tạo tay, vector type; BULK LOAD không dùng (bcp là preview)."
+  - front: "Những thứ ĐÃ hỗ trợ trong Warehouse"
+    back: "Tables, views, stored procedures, functions, MERGE, TRUNCATE TABLE, #temp tables theo session, identity columns, CTE (nested CTE là preview), GROUP BY ALL, QUALIFY."
+  - front: "PRIMARY KEY, UNIQUE, FOREIGN KEY trong Warehouse"
+    back: "Chỉ hỗ trợ với NOT ENFORCED (chỉ là metadata hỗ trợ optimizer/công cụ); engine không kiểm tra ràng buộc, nên ETL phải tự bảo đảm tính duy nhất."
+    example: "ALTER TABLE dbo.dim_customer ADD CONSTRAINT pk_cust PRIMARY KEY NONCLUSTERED (CustomerKey) NOT ENFORCED;"
+  - front: "CTAS trong Warehouse"
+    back: "CREATE TABLE AS SELECT: tạo bảng mới từ kết quả truy vấn, thao tác nạp/biến đổi nhanh theo lô, hay dùng để xây bảng dimension/fact."
+    example: "CREATE TABLE gold.fact_sales AS SELECT d.DateKey, SUM(s.Amount) AS Amount FROM silver.sales s JOIN gold.dim_date d ON s.OrderDate = d.Date GROUP BY d.DateKey;"
+  - front: "COPY INTO"
+    back: "Lệnh nạp nhanh file Parquet/CSV từ ADLS Gen2/Blob vào bảng warehouse (đường nạp bulk chính, đồng thời pipeline Copy dùng nó phía sau)."
+    example: |
+      COPY INTO dbo.stage_orders FROM 'https://acct.dfs.core.windows.net/raw/orders/*.parquet' WITH (FILE_TYPE='PARQUET');
+  - front: "Cross-database query trong Fabric"
+    back: "Truy vấn nhiều warehouse/lakehouse cùng workspace bằng tên 3 phần database.schema.table, không cần copy dữ liệu."
+    example: |
+      SELECT * FROM LH_Silver.dbo.orders o JOIN WH_Gold.dbo.dim_customer c ON o.cid = c.CustomerID;
+  - front: "Warehouse khác SQL analytics endpoint ở chỗ nào?"
+    back: "Warehouse đọc/ghi đầy đủ DML/DDL; SQL analytics endpoint của lakehouse (và mirrored DB) chỉ đọc dữ liệu Delta, ghi qua Spark. Cả hai cùng engine truy vấn."
+  - front: "Zero-copy clone"
+    back: "CREATE TABLE ... AS CLONE OF tạo bản sao metadata của bảng tại thời điểm hiện tại hoặc quá khứ, không nhân bản dữ liệu; dùng cho test/backup."
+    example: "CREATE TABLE dbo.fact_sales_bak AS CLONE OF dbo.fact_sales;"
+  - front: "Time travel trong Warehouse"
+    back: "Truy vấn dữ liệu tại thời điểm trong quá khứ bằng OPTION (FOR TIMESTAMP AS OF ...), trong thời hạn retention (mặc định 30 ngày lịch)."
+    example: |
+      SELECT * FROM dbo.fact_sales OPTION (FOR TIMESTAMP AS OF '2026-11-01T00:00:00');
+  - front: "Warehouse snapshot"
+    back: "Ảnh chụp chỉ đọc của warehouse tại một thời điểm, dùng cho báo cáo ổn định khi ETL đang chạy."
+  - front: "Data masking trong Warehouse"
+    back: "Dynamic Data Masking che dữ liệu nhạy cảm tại truy vấn (default, email, random, partial) mà không đổi dữ liệu gốc; user có UNMASK thấy nguyên bản."
+    example: "ALTER TABLE dbo.dim_customer ALTER COLUMN Email ADD MASKED WITH (FUNCTION = 'email()');"
+  - front: "Row-level security trong Warehouse"
+    back: "Tạo inline table-valued function làm predicate và SECURITY POLICY với FILTER/BLOCK predicate."
+    example: |
+      |
+        CREATE FUNCTION sec.fn_region(@Region AS varchar(20))
+        RETURNS TABLE WITH SCHEMABINDING AS
+        RETURN SELECT 1 AS ok WHERE @Region = USER_NAME();
+        CREATE SECURITY POLICY sec.p ADD FILTER PREDICATE sec.fn_region(Region) ON dbo.sales WITH (STATE = ON);
+  - front: "Column-level security trong Warehouse"
+    back: "Dùng GRANT SELECT chỉ trên các cột được phép (hoặc DENY SELECT cột) cho user/role."
+    example: "GRANT SELECT ON dbo.dim_customer (CustomerKey, Name) TO [analyst@contoso.com];"
+  - front: "Kiểu dữ liệu nào KHÔNG được hỗ trợ cho bảng Warehouse?"
+    back: "nchar/nvarchar (dùng char/varchar với UTF-8 collation), datetime/smalldatetime (dùng datetime2), datetimeoffset, money/smallmoney (dùng decimal), tinyint (dùng smallint), text/ntext, image, json, xml, geography/geometry. varchar(max) và varbinary(max) hỗ trợ tới 16 MB; datetime2/time tối đa 6 chữ số phần thập phân."
+  - front: "Collation mặc định của Warehouse"
+    back: "Latin1_General_100_BIN2_UTF8 (phân biệt hoa thường). Bảng lakehouse expose qua SQL analytics endpoint cũng dùng collation này cho cột chuỗi."
+  - front: "Time travel trong Warehouse cần quyền gì?"
+    back: "Mọi workspace role (kể cả Viewer) đều query được; RLS, CLS, DDM vẫn được áp. Timestamp theo UTC, tối đa 3 chữ số fractional seconds, retention cấu hình 1 đến 120 ngày (mặc định 30)."
+  - front: "Cách nạp dữ liệu vào Warehouse"
+    back: "COPY INTO, pipeline Copy activity, Dataflow Gen2, INSERT...SELECT/CTAS từ lakehouse (cross-database), và mirroring."
+  - front: "Stored procedure trong Warehouse dùng làm gì trong ETL?"
+    back: "Đóng gói logic biến đổi (truncate-insert, MERGE SCD), gọi từ pipeline bằng Stored procedure activity, chạy trong transaction."
+  - front: "Query insights views"
+    back: "Các view hệ thống (queryinsights.exec_requests_history, frequently_run_queries, long_running_queries) lưu lịch sử truy vấn để phân tích hiệu năng."
+  - front: "Automatic statistics trong Warehouse"
+    back: "Engine tự tạo và cập nhật thống kê một cột; có thể tạo thủ công CREATE STATISTICS một cột khi cần."
+  - front: "sp_rename dùng để làm gì trong Warehouse?"
+    back: "Đổi tên cột của bảng người dùng (không đổi trực tiếp bằng ALTER COLUMN)."
+  - front: "ALTER TABLE nào được hỗ trợ trong Warehouse?"
+    back: "ADD cột nullable, DROP COLUMN, ADD/DROP constraint NOT ENFORCED; ALTER COLUMN ở mức preview. Các thao tác khác bị chặn."
+  - front: "Khi nào chọn Warehouse thay vì lakehouse?"
+    back: "Cần T-SQL DML đầy đủ, multi-table transaction, nhóm làm việc chủ yếu SQL, dữ liệu có cấu trúc; chấp nhận không dùng Spark trực tiếp để ghi."

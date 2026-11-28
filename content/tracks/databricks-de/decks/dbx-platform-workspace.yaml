@@ -1,0 +1,85 @@
+id: dbx-platform-workspace
+name: Nền tảng Databricks và workspace
+description: Workspace, notebook, cluster, DBFS và volume, Databricks SQL, Delta Sharing, Marketplace, kiến trúc, serverless.
+cards:
+  - front: Workspace Databricks là gì?
+    back: "Môi trường làm việc gồm notebook, thư mục, job, pipeline, cluster, SQL warehouse, dashboard... Nhiều workspace có thể dùng chung một Unity Catalog metastore ở cấp account."
+    tags: [platform]
+  - front: Account console vs workspace
+    back: "Account console quản trị cấp tổ chức: workspace, metastore, user/group, billing. Workspace là nơi người dùng làm việc với dữ liệu và compute."
+    tags: [platform]
+  - front: Databricks Intelligence Platform — các thành phần
+    back: "Gồm lakehouse dữ liệu (Delta Lake + Unity Catalog) làm nền, cùng các dịch vụ: data engineering (Jobs, Lakeflow), Databricks SQL, data science/ML, AI/BI và Mosaic AI."
+    tags: [platform]
+  - front: Notebook — ngôn ngữ và magic commands
+    back: "Notebook hỗ trợ Python, SQL, Scala, R trong cùng notebook; đổi ngôn ngữ cho một cell bằng %python, %sql, %scala, %r; %md viết markdown, %sh chạy shell trên driver, %run chạy notebook khác."
+    tags: [notebooks]
+  - front: Ngôn ngữ mặc định của notebook và chuyển cell
+    back: "Mỗi notebook có một ngôn ngữ mặc định; cell có thể override bằng magic command. Biến Python không tự dùng được trong cell SQL trừ khi qua temp view hoặc widget/parameter marker."
+    tags: [notebooks]
+  - front: dbutils — các module chính
+    back: "dbutils.fs (file), dbutils.widgets (tham số), dbutils.secrets, dbutils.notebook, dbutils.jobs (task values), dbutils.library. Chỉ chạy được trong Databricks (notebook/job)."
+    example: |
+      dbutils.fs.ls("/Volumes/main/raw/landing/")
+      dbutils.widgets.text("env", "dev")
+    tags: [notebooks]
+  - front: display() vs show()
+    back: "display() render bảng tương tác/biểu đồ trong notebook Databricks; df.show() in text. display chỉ có trong notebook Databricks."
+    tags: [notebooks]
+  - front: Widgets trong notebook
+    back: "Tạo tham số cho notebook: text, dropdown, combobox, multiselect. Dùng dbutils.widgets.get; job truyền tham số vào cùng tên widget."
+    tags: [notebooks]
+  - front: Driver và worker
+    back: "Driver chạy chương trình chính, lập kế hoạch và điều phối; worker (executor) thực thi task trên partition. collect() kéo dữ liệu về driver nên dễ làm tràn bộ nhớ driver."
+    tags: [compute, spark]
+  - front: Cluster mode — single node vs multi node
+    back: "Single node: chỉ driver, không worker — hợp phát triển nhỏ/ML nhẹ. Multi node: một driver và nhiều worker cho xử lý phân tán."
+    tags: [compute]
+  - front: Auto-termination và chi phí cluster
+    back: "Đặt thời gian không hoạt động để cluster tự tắt; tránh để all-purpose cluster chạy qua đêm. Chọn jobs compute hoặc serverless cho workload định kỳ."
+    tags: [compute, cost]
+  - front: Instance profile / cloud credential cho cluster
+    back: "Với classic compute cũ, instance profile gắn IAM role vào cluster để truy cập storage. Với Unity Catalog nên dùng storage credential + external location thay vì quyền trên cluster."
+    tags: [compute, security]
+  - front: DBFS là gì
+    back: "Databricks File System: lớp trừu tượng file system trên object storage; đường dẫn dbfs:/. DBFS root và mount là kiểu cũ; dữ liệu mới nên dùng Unity Catalog (bảng, volume)."
+    tags: [storage]
+  - front: Đường dẫn file — dbfs:/, /Volumes, file:/
+    back: "/Volumes/<catalog>/<schema>/<volume>/... cho volume UC. dbfs:/ cho DBFS. file:/ trỏ tới file system cục bộ của driver (tạm thời, không chia sẻ với worker)."
+    tags: [storage]
+  - front: Databricks SQL
+    back: "Dịch vụ SQL analytics: SQL editor, dashboard, alert, SQL warehouse, truy cập JDBC/ODBC cho BI tool. Truy vấn trực tiếp bảng Delta trong Unity Catalog."
+    tags: [dbsql]
+  - front: SQL warehouse — kích thước và scaling
+    back: "Cỡ T-shirt (2X-Small... ) quyết định tài nguyên mỗi cluster; scaling theo số cluster min/max xử lý nhiều truy vấn đồng thời. Serverless warehouse khởi động rất nhanh; auto stop tiết kiệm chi phí."
+    tags: [dbsql]
+  - front: Dashboard và alert trong Databricks SQL
+    back: "Dashboard trực quan hoá kết quả truy vấn, có thể làm mới theo lịch. Alert chạy truy vấn định kỳ và gửi thông báo khi giá trị vượt điều kiện."
+    tags: [dbsql]
+  - front: Query history và Query profile
+    back: "Query history liệt kê truy vấn đã chạy (người chạy, thời lượng, trạng thái). Query profile hiển thị kế hoạch thực thi, thời gian từng operator để tìm nút thắt như shuffle, scan."
+    tags: [dbsql, performance]
+  - front: Genie và AI/BI (khái niệm)
+    back: "AI/BI gồm dashboard và Genie, giao diện hỏi đáp dữ liệu bằng ngôn ngữ tự nhiên dựa trên metadata của Unity Catalog. Mức hiểu biết cần cho kỳ thi: chỉ nhận ra vai trò, không đi sâu."
+    tags: [platform, ai-bi]
+  - front: Databricks Marketplace
+    back: "Chợ trao đổi dữ liệu, notebook, model; dữ liệu được chia sẻ qua Delta Sharing nên người dùng có thể truy cập mà không cần sao chép."
+    tags: [sharing]
+  - front: Open sharing vs Databricks-to-Databricks sharing
+    back: "Open sharing: người nhận không cần Databricks, dùng credential file/token qua giao thức mở. D2D: người nhận có workspace gắn Unity Catalog, không cần token và quản trị trong UC."
+    tags: [sharing]
+  - front: Predictive optimization
+    back: "Tính năng tự chạy bảo trì (OPTIMIZE, VACUUM, ANALYZE) cho bảng managed trong Unity Catalog dựa trên lợi ích dự đoán, giảm việc lên lịch thủ công."
+    tags: [platform, delta]
+  - front: Photon bật ở đâu
+    back: "Bật bằng lựa chọn runtime Photon trên cluster (và mặc định trên SQL warehouse, serverless). Tăng tốc SQL/DataFrame, tính phí DBU cao hơn nhưng thường rẻ hơn tổng thể nhờ chạy nhanh."
+    tags: [compute, performance]
+  - front: Delta Lake là open source — UniForm
+    back: "Delta Lake mã nguồn mở (Linux Foundation). Delta UniForm cho bảng Delta tạo metadata Iceberg/Hudi để engine khác đọc được mà không cần chuyển đổi dữ liệu."
+    tags: [delta, platform]
+  - front: Cost chính trên Databricks — DBU và hạ tầng cloud
+    back: "Chi phí = DBU (đơn vị xử lý của Databricks, giá theo loại compute) + hạ tầng cloud (VM, storage) cho classic compute. Serverless gộp thành giá theo DBU. Theo dõi bằng system.billing.usage và tag."
+    tags: [cost]
+  - front: Mô hình responsibility của serverless
+    back: "Databricks quản lý compute plane (cấu hình, vá lỗi, co giãn) trong tài khoản cloud của Databricks; khách hàng không phải chọn instance, version runtime hay quản lý cluster."
+    tags: [compute, serverless]

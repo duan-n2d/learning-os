@@ -1,0 +1,74 @@
+domain: governance-security
+questions:
+  - type: single
+    difficulty: 2
+    stem: "Mỗi quản lý vùng chỉ được thấy đơn hàng của vùng mình trên cùng một bảng. Cơ chế nào phù hợp?"
+    options: ["Column-level security", "Dynamic masking cột region", "Row-level security (row access policy theo người dùng)", "Mã hoá bảng"]
+    answer: 2
+    explanation: "RLS lọc dòng theo người dùng. CLS giới hạn cột; masking che giá trị; mã hoá không phân quyền theo người xem."
+  - type: single
+    difficulty: 1
+    stem: "Analyst cần thấy cột email nhưng chỉ dạng che (a***@x.com), còn nhóm CRM thấy đầy đủ. Giải pháp phù hợp?"
+    options: ["Tạo hai bảng sao thủ công", "Dynamic data masking theo role", "Xoá cột email", "Mã hoá cột bằng khoá chung cho tất cả"]
+    answer: 1
+    explanation: "Dynamic masking quyết định theo vai trò lúc truy vấn trên cùng một bảng. Bản sao thủ công lệch và khó quản lý."
+  - type: single
+    difficulty: 3
+    stem: "Vì sao envelope encryption được dùng rộng rãi với KMS?"
+    options: ["KMS trực tiếp mã hoá mọi byte dữ liệu lớn", "Không cần khoá chủ", "Dữ liệu mã hoá bằng data key; chỉ data key nhỏ được KMS mã hoá, nên xoay khoá chủ và gọi KMS rẻ", "Khoá lưu cùng dữ liệu dạng rõ"]
+    answer: 2
+    explanation: "Data key mã hoá dữ liệu cục bộ; KMS bảo vệ data key bằng master key, nhờ vậy ít lời gọi KMS và xoay khoá chủ không cần mã hoá lại toàn bộ."
+  - type: single
+    difficulty: 3
+    stem: "Người dùng yêu cầu xoá dữ liệu cá nhân nhưng dữ liệu nằm trong nhiều bản sao và backup. Kỹ thuật nào giúp làm dữ liệu không còn đọc được?"
+    options: ["Đổi tên bảng", "Crypto-shredding: huỷ khoá mã hoá riêng của người đó", "Thêm bản ghi mới ghi chú đã xoá", "Chuyển dữ liệu sang tier lưu trữ lạnh"]
+    answer: 1
+    explanation: "Huỷ khoá làm mọi bản mã (kể cả backup) không giải mã được. Đổi tên/tier lạnh không xoá dữ liệu."
+  - type: single
+    difficulty: 2
+    stem: "Bạn băm SĐT bằng SHA-256 không salt rồi coi như đã ẩn danh. Rủi ro chính?"
+    options: ["Không có rủi ro", "SHA-256 không băm được số", "Không gian SĐT nhỏ nên có thể dò ngược bằng cách băm mọi số khả dĩ", "Hash luôn có thể giải mã"]
+    answer: 2
+    explanation: "Số điện thoại có ít khả năng nên tấn công vét cạn tạo bảng ngược; cần salt/pepper hoặc tokenization, và dữ liệu băm vẫn là pseudonymized."
+  - type: single
+    difficulty: 2
+    stem: "Job ETL cần ghi vào schema staging của nó. Cách cấp quyền theo least privilege?"
+    options: ["Cấp quyền owner toàn bộ database", "Dùng tài khoản admin cho tiện", "Dùng service account riêng chỉ có quyền ghi trên schema staging", "Dùng chung tài khoản cá nhân của kỹ sư"]
+    answer: 2
+    explanation: "Quyền tối thiểu cho danh tính máy riêng giúp giới hạn thiệt hại và dễ kiểm toán. Tài khoản chung/admin vi phạm nguyên tắc."
+  - type: single
+    difficulty: 1
+    stem: "Một access key AWS bị commit lên repo công khai 10 phút rồi xoá commit. Hành động đúng?"
+    options: ["Không cần làm gì vì commit đã xoá", "Coi như đã lộ: vô hiệu/xoay key ngay, kiểm tra audit log và quét secret trong CI", "Chỉ đổi tên repo", "Đợi xem có ai dùng không"]
+    answer: 1
+    explanation: "Bot quét secret rất nhanh; xoá commit không thu hồi quyền của key. Phải xoay và kiểm tra lịch sử sử dụng."
+  - type: single
+    difficulty: 2
+    stem: "Đội muốn mọi cột gắn tag pii tự động bị che với người ngoài nhóm Privacy mà không cấu hình từng bảng. Cách làm?"
+    options: ["Viết view riêng cho từng bảng", "Dựa vào mô tả cột", "Chính sách theo tag (tag-based masking policy) gắn vào tag pii", "Gửi email nhắc nhân viên"]
+    answer: 2
+    explanation: "Policy gắn vào tag áp cho mọi cột được gắn tag, kể cả bảng mới, nhất quán và ít thao tác thủ công."
+  - type: single
+    difficulty: 3
+    stem: "Pseudonymization khác anonymization ở điểm nào?"
+    options: ["Hai khái niệm giống hệt nhau", "Pseudonymization là xoá vĩnh viễn, anonymization thì không", "Pseudonymization thay định danh bằng mã nhưng có thể nối lại với khoá phụ nên vẫn là dữ liệu cá nhân; anonymization không thể định danh lại", "Anonymization chỉ dùng cho dữ liệu ảnh"]
+    answer: 2
+    explanation: "Pseudonym vẫn tái liên kết được nên chịu quy định bảo vệ dữ liệu; anonymization đúng nghĩa thì không."
+  - type: single
+    difficulty: 2
+    stem: "Trong data mesh, \"federated computational governance\" nghĩa là gì?"
+    options: ["Một đội trung tâm duyệt từng truy vấn", "Mỗi domain tự đặt luật riêng hoàn toàn", "Không có quy định nào", "Chính sách chung do liên đội đặt ra và được thực thi tự động bằng code trong nền tảng"]
+    answer: 3
+    explanation: "Chuẩn chung, thực thi tự động, domain vận hành. Trung tâm duyệt tay gây nghẽn; mỗi domain tự do làm mất tương tác chung."
+  - type: single
+    difficulty: 1
+    stem: "Bạn định xoá cột customer_segment trong bảng gold. Làm sao biết dashboard nào bị ảnh hưởng?"
+    options: ["Hỏi từng người trong công ty", "Dùng column-level lineage trong catalog để xem tài sản downstream phụ thuộc cột", "Xoá rồi xem ai phàn nàn", "Chỉ kiểm tra tên bảng"]
+    answer: 1
+    explanation: "Lineage mức cột cho impact analysis chính xác trước khi đổi. Xoá rồi chờ phản hồi gây sự cố."
+  - type: multi
+    difficulty: 3
+    stem: "Những trường nào có thể là quasi-identifier (định danh gián tiếp)? (chọn nhiều)"
+    options: ["Ngày sinh", "Mã bưu chính", "Giới tính", "Hằng số 1 ghi trong mọi dòng"]
+    answer: [0,1,2]
+    explanation: "Từng trường không định danh nhưng kết hợp ngày sinh, mã bưu chính, giới tính có thể nhận ra một người. Hằng số không mang thông tin."

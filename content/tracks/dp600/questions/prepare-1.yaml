@@ -1,0 +1,122 @@
+domain: prepare
+questions:
+  - type: single
+    difficulty: 1
+    stem: "Công ty có dữ liệu bán hàng trong bucket Amazon S3 và muốn truy vấn bằng Spark trong lakehouse Fabric mà không sao chép dữ liệu. Cách phù hợp nhất?"
+    options:
+      - "Dùng Copy activity hằng đêm để copy toàn bộ về OneLake"
+      - "Dùng mirroring cho S3"
+      - "Tạo shortcut tới S3 trong lakehouse"
+      - "Tạo Dataflow Gen2 với destination Warehouse"
+    answer: 2
+    explanation: "Shortcut cho phép tham chiếu dữ liệu ngoài (S3, ADLS, GCS) như thư mục trong OneLake mà không copy. Copy và dataflow tạo bản sao; mirroring dành cho cơ sở dữ liệu như Azure SQL, Cosmos DB, Snowflake chứ không cho bucket S3."
+  - type: single
+    difficulty: 2
+    stem: "Bạn tạo shortcut vào thư mục chứa file Parquet thuần (không có _delta_log) dưới Tables của lakehouse. Kết quả?"
+    options:
+      - "Tự thành bảng Delta và hiện trong SQL endpoint"
+      - "Shortcut bị lỗi và tự xóa"
+      - "Fabric tự thêm _delta_log"
+      - "Shortcut không được nhận như bảng; dữ liệu cần ở Files hoặc phải chuyển thành Delta"
+    answer: 3
+    explanation: "Dưới Tables, shortcut chỉ thành bảng khi trỏ tới thư mục Delta hợp lệ. Parquet thuần nên đặt ở Files rồi chuyển thành Delta (Load to table/Spark). Fabric không tự tạo log."
+  - type: single
+    difficulty: 2
+    stem: "Người dùng B được cấp quyền đọc lakehouse nơi có shortcut nội bộ tới lakehouse khác (cùng tenant). B không có quyền ở lakehouse đích. Khi B đọc qua shortcut, điều gì xảy ra theo mặc định?"
+    options:
+      - "Bị từ chối vì quyền được kiểm tra theo danh tính của B trên dữ liệu đích (passthrough)"
+      - "Đọc được dữ liệu nhưng bị che"
+      - "Đọc được vì shortcut luôn dùng quyền của người tạo"
+      - "Fabric tự cấp quyền cho B"
+    answer: 0
+    explanation: "Shortcut OneLake nội bộ kiểm tra quyền theo người gọi trên đích. Shortcut ngoài (S3/ADLS) mới dùng credential của connection khi tạo."
+  - type: single
+    difficulty: 2
+    stem: "Một nhóm muốn có dữ liệu từ Azure SQL Database gần thời gian thực trong OneLake dạng Delta, ít công vận hành, dùng được cho Direct Lake. Chọn gì?"
+    options:
+      - "Mirroring cho Azure SQL Database"
+      - "Dataflow Gen2 với incremental refresh"
+      - "Notebook đọc JDBC mỗi phút"
+      - "Pipeline Copy theo lịch 1 giờ"
+    answer: 0
+    explanation: "Mirroring sao chép liên tục vào OneLake dạng Delta, không cần tự xây ETL. Copy/dataflow/notebook là batch và tự vận hành nhiều hơn."
+  - type: single
+    difficulty: 2
+    stem: "Một dự án có file CSV lớn từ SFTP, cần làm sạch, ghép nhiều nguồn, logic Python phức tạp và ML feature. Công cụ chính nên chọn?"
+    options:
+      - "Visual query editor"
+      - "Notebook (PySpark) trong pipeline"
+      - "Dataflow Gen2"
+      - "Eventstream"
+    answer: 1
+    explanation: "Dữ liệu lớn, logic phức tạp, ML phù hợp notebook Spark. Dataflow Gen2 hợp low-code cho analyst; eventstream dành cho streaming; visual query editor chỉ để truy vấn."
+  - type: single
+    difficulty: 2
+    stem: "Team BI (không viết code) cần nạp 15 file Excel từ SharePoint, sửa kiểu dữ liệu, unpivot và ghi vào lakehouse theo lịch. Công cụ phù hợp nhất?"
+    options:
+      - "Spark job definition"
+      - "Notebook Scala"
+      - "Dataflow Gen2"
+      - "Eventhouse"
+    answer: 2
+    explanation: "Dataflow Gen2 là công cụ low-code với Power Query, có nguồn SharePoint/Excel và destination lakehouse. Spark job/Scala yêu cầu code; Eventhouse không phải công cụ nạp low-code cho Excel."
+  - type: single
+    difficulty: 2
+    stem: "Pipeline cần lặp qua danh sách 40 bảng lấy từ một bảng cấu hình, mỗi bảng chạy một Copy activity. Cấu trúc nào đúng?"
+    options:
+      - "Một Copy activity với wildcard"
+      - "Switch activity với 40 nhánh"
+      - "40 Copy activity cố định"
+      - "Lookup đọc bảng cấu hình, ForEach lặp, bên trong Copy dùng @item() để tham số hóa"
+    answer: 3
+    explanation: "Mẫu metadata-driven dùng Lookup + ForEach + Copy tham số. 40 activity cố định khó bảo trì; wildcard chỉ hợp file, không hợp bảng khác nguồn; Switch quá cồng kềnh."
+  - type: single
+    difficulty: 2
+    stem: "Pipeline chạy mỗi khi một file mới đến ADLS Gen2. Loại trigger nào?"
+    options:
+      - "Tumbling window trigger"
+      - "Chạy thủ công"
+      - "Event-based trigger (storage events qua Real-Time hub/Activator)"
+      - "Schedule trigger mỗi phút"
+    answer: 2
+    explanation: "Event-based trigger phản ứng với sự kiện file mới. Schedule polling lãng phí và chậm hơn; chạy thủ công không tự động."
+  - type: single
+    difficulty: 3
+    stem: "Một Dataflow Gen2 nạp 200 triệu dòng từ Azure SQL, mất hơn 2 giờ và query folding bị mất ở bước thêm cột Index. Cải thiện hợp lý nhất?"
+    options:
+      - "Đổi destination sang CSV"
+      - "Chuyển các bước lọc/aggregate lên trước bước làm mất folding, bỏ Index hoặc tính ở nguồn; xét staging/Fast Copy và incremental refresh"
+      - "Bật Table.Buffer sau mỗi bước"
+      - "Tăng số cột để chia nhỏ"
+    answer: 1
+    explanation: "Giữ folding càng lâu càng tốt bằng cách lọc/aggregate sớm và loại bước phá folding; Table.Buffer còn chặn folding. Chia cột và đổi định dạng không giải quyết nghẽn."
+  - type: single
+    difficulty: 2
+    stem: "Một cột Amount trong Power Query là text (\"1,200.50\"). Cần đổi sang số thập phân để SUM. Thao tác đúng?"
+    options:
+      - "Table.ReplaceValue sang null"
+      - "Table.Distinct"
+      - "Table.UnpivotOtherColumns"
+      - "Table.TransformColumnTypes với type number (có culture phù hợp nếu cần)"
+    answer: 3
+    explanation: "Đổi kiểu bằng TransformColumnTypes. Các hàm còn lại làm việc khác (thay giá trị, bỏ trùng, unpivot)."
+  - type: single
+    difficulty: 2
+    stem: "Cần tìm khách hàng chưa phát sinh đơn hàng trong Power Query. Loại merge nào?"
+    options:
+      - "Left anti"
+      - "Left outer"
+      - "Full outer"
+      - "Inner"
+    answer: 0
+    explanation: "Left anti trả về dòng bảng trái không có khớp ở bảng phải. Left outer giữ tất cả dòng trái nhưng không loại bỏ khách đã có đơn; inner chỉ lấy khớp."
+  - type: single
+    difficulty: 2
+    stem: "Bảng nguồn có nhiều dòng trùng CustomerID; cần giữ bản ghi có UpdatedAt mới nhất. Trong T-SQL của warehouse, cách phổ biến nhất?"
+    options:
+      - "SELECT DISTINCT *"
+      - "ROW_NUMBER() OVER (PARTITION BY CustomerID ORDER BY UpdatedAt DESC) rồi lọc rn = 1"
+      - "GROUP BY toàn bộ cột"
+      - "TRUNCATE TABLE"
+    answer: 1
+    explanation: "ROW_NUMBER theo partition và sắp xếp giảm dần giữ bản ghi mới nhất. DISTINCT chỉ bỏ dòng trùng hoàn toàn; GROUP BY toàn cột tương tự; TRUNCATE xóa hết."

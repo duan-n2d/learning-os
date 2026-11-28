@@ -14,6 +14,8 @@ import { ReviewScreen } from './screens/Review'
 import { ExamScreen } from './screens/Exam'
 import { WeekScreen } from './screens/Week'
 import { TestsScreen } from './screens/Tests'
+import { ArticleScreen, LibraryScreen } from './screens/Library'
+import { UploadsScreen } from './screens/Uploads'
 import { SettingsScreen } from './screens/Settings'
 import { NotFound } from './screens/NotFound'
 
@@ -65,6 +67,9 @@ export function App() {
       <Route path="/exam/:id" element={<ExamScreen />} />
       <Route path="/week" element={<WeekScreen />} />
       <Route path="/tests" element={<TestsScreen />} />
+      <Route path="/library" element={<LibraryScreen />} />
+      <Route path="/library/:track/:slug" element={<ArticleScreen />} />
+      <Route path="/uploads" element={<UploadsScreen />} />
       <Route
         path="/settings"
         element={

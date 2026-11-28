@@ -374,9 +374,13 @@ function LessonLine({
               <ul className="stack ui">
                 {l.resources.map((r) => (
                   <li key={r.url}>
-                    <a href={r.url} target="_blank" rel="noreferrer">
-                      {r.title}
-                    </a>
+                    {r.url.startsWith('/') ? (
+                      <Link to={r.url}>{r.title}</Link>
+                    ) : (
+                      <a href={r.url} target="_blank" rel="noreferrer">
+                        {r.title}
+                      </a>
+                    )}
                   </li>
                 ))}
               </ul>

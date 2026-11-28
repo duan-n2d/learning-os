@@ -1,0 +1,232 @@
+domain: prepare
+questions:
+  - type: single
+    difficulty: 2
+    stem: "Cần một kho dữ liệu có transaction nhiều bảng (ACID multi-table) và T-SQL DML đầy đủ cho team SQL. Chọn item nào?"
+    options:
+      - "KQL database"
+      - "Eventhouse"
+      - "Warehouse"
+      - "Lakehouse"
+    answer: 2
+    explanation: "Warehouse hỗ trợ multi-table transaction và T-SQL DML (INSERT, UPDATE, DELETE, MERGE). Lakehouse chỉ ACID trên từng bảng Delta và SQL endpoint chỉ đọc; Eventhouse/KQL dành cho streaming."
+  - type: single
+    difficulty: 1
+    stem: "Một analyst chạy INSERT trên bảng ở SQL analytics endpoint của lakehouse và nhận lỗi. Lý do?"
+    options:
+      - "Bảng đang bị khóa bởi VACUUM"
+      - "Thiếu license Pro"
+      - "T-SQL không hỗ trợ INSERT ở Fabric"
+      - "SQL analytics endpoint của lakehouse chỉ đọc cho bảng; ghi dữ liệu phải qua Spark, pipeline hoặc dataflow"
+    answer: 3
+    explanation: "Endpoint của lakehouse chỉ cho phép SELECT và tạo view/function/proc. Warehouse mới hỗ trợ INSERT/UPDATE/DELETE."
+  - type: single
+    difficulty: 2
+    stem: "Bạn cần nạp nhanh hàng trăm file Parquet từ ADLS Gen2 vào bảng staging trong Warehouse. Lệnh phù hợp nhất?"
+    options:
+      - "COPY INTO"
+      - "BULK INSERT"
+      - "INSERT INTO ... VALUES theo từng file"
+      - "SELECT INTO #temp"
+    answer: 0
+    explanation: "COPY INTO là đường nạp bulk chính vào Warehouse. BULK LOAD không dùng được; INSERT VALUES chậm; #temp không phải bảng đích."
+  - type: single
+    difficulty: 2
+    stem: "Trong Fabric Warehouse bạn tạo PRIMARY KEY trên bảng dim_customer. Điều đúng?"
+    options:
+      - "Ràng buộc chỉ được tạo với NOT ENFORCED; engine không kiểm tra tính duy nhất"
+      - "Không thể tạo primary key"
+      - "Chỉ tạo được khi bảng rỗng"
+      - "Engine tự từ chối dòng trùng khóa"
+    answer: 0
+    explanation: "Primary key, unique, foreign key trong Warehouse chỉ hỗ trợ NOT ENFORCED (metadata); ETL phải tự đảm bảo duy nhất."
+  - type: single
+    difficulty: 2
+    stem: "Công cụ nào sau KHÔNG được Fabric Warehouse hỗ trợ?"
+    options:
+      - "Stored procedure"
+      - "Trigger"
+      - "MERGE"
+      - "Temp table theo session (#temp)"
+    answer: 1
+    explanation: "Trigger không được hỗ trợ (cùng synonyms, materialized views, recursive queries). Stored procedure, MERGE và #temp đều hỗ trợ."
+  - type: single
+    difficulty: 2
+    stem: "Cột tên khách hàng chứa tiếng Việt có dấu cần lưu trong bảng Warehouse. Kiểu dữ liệu nào?"
+    options:
+      - "nchar(100)"
+      - "text"
+      - "varchar(100) với collation UTF-8 mặc định"
+      - "nvarchar(100)"
+    answer: 2
+    explanation: "Warehouse không hỗ trợ nchar/nvarchar/text; dùng varchar với collation UTF-8 (mặc định Latin1_General_100_BIN2_UTF8) để lưu Unicode, có thể tốn byte hơn."
+  - type: single
+    difficulty: 2
+    stem: "Cần so sánh số liệu doanh thu hôm qua với dữ liệu warehouse cách đây 7 ngày mà không restore. Cách nào?"
+    options:
+      - "Dùng Eventstream"
+      - "Tạo bảng backup mỗi ngày bằng SELECT INTO"
+      - "VACUUM với RETAIN 0 HOURS"
+      - "Time travel với OPTION (FOR TIMESTAMP AS OF ...)"
+    answer: 3
+    explanation: "Warehouse hỗ trợ time travel theo timestamp trong thời hạn retention (mặc định 30 ngày). Backup thủ công không cần; VACUUM áp cho Delta lakehouse."
+  - type: single
+    difficulty: 3
+    stem: "Team muốn tạo bản sao nhanh của bảng fact để thử nghiệm ETL mà không nhân đôi dữ liệu. Cách tốt nhất trong Warehouse?"
+    options:
+      - "Tạo shortcut"
+      - "CTAS toàn bộ bảng"
+      - "CREATE TABLE ... AS CLONE OF (zero-copy clone)"
+      - "COPY INTO lại từ nguồn"
+    answer: 2
+    explanation: "Zero-copy clone chỉ sao chép metadata, không nhân đôi file dữ liệu. CTAS và COPY INTO tạo bản sao vật lý."
+  - type: single
+    difficulty: 2
+    stem: "Truy vấn T-SQL cần join bảng ở Lakehouse LH_Silver với bảng ở Warehouse WH_Gold trong cùng workspace. Cách đúng?"
+    options:
+      - "Chỉ làm được bằng Spark"
+      - "Cross-database query bằng tên ba phần database.schema.table"
+      - "Phải tạo linked server"
+      - "Phải copy bảng lakehouse vào warehouse trước"
+    answer: 1
+    explanation: "Fabric hỗ trợ cross-database query trong cùng workspace bằng tên ba phần. Không cần copy hay linked server."
+  - type: single
+    difficulty: 2
+    stem: "Khi nào nên chọn Eventhouse (KQL database) thay vì lakehouse?"
+    options:
+      - "Cần Spark MLlib"
+      - "Dữ liệu batch hằng ngày vài GB"
+      - "Cần multi-table transaction"
+      - "Dữ liệu telemetry streaming khối lượng lớn cần truy vấn thời gian thực, time-series"
+    answer: 3
+    explanation: "Eventhouse tối ưu cho streaming/time-series độ trễ thấp. Batch hằng ngày hợp lakehouse/warehouse; multi-table transaction thuộc Warehouse."
+  - type: single
+    difficulty: 2
+    stem: "Thiết kế star schema cho bán hàng. Bảng nào là fact?"
+    options:
+      - "sales_line (mỗi dòng một sản phẩm trong hóa đơn, có Quantity, Amount và khóa ngoại)"
+      - "dim_product"
+      - "dim_customer"
+      - "dim_date"
+    answer: 0
+    explanation: "Fact chứa số đo và khóa ngoại tới dimension ở một grain xác định. Các bảng dim_ chứa thuộc tính mô tả."
+  - type: single
+    difficulty: 2
+    stem: "Dimension khách hàng cần giữ lịch sử thay đổi địa chỉ để phân tích theo địa chỉ tại thời điểm mua. Kỹ thuật?"
+    options:
+      - "SCD Type 1 (ghi đè)"
+      - "SCD Type 2 (thêm dòng mới với ngày hiệu lực và surrogate key mới)"
+      - "Lưu địa chỉ trong fact"
+      - "Xóa dimension và tạo lại mỗi đêm"
+    answer: 1
+    explanation: "SCD2 giữ lịch sử bằng dòng mới và surrogate key. SCD1 ghi đè làm mất lịch sử; tái tạo mỗi đêm cũng mất."
+  - type: single
+    difficulty: 2
+    stem: "Có ba bảng nguồn product, subcategory, category chuẩn hóa. Để phục vụ semantic model, nên làm gì?"
+    options:
+      - "Giữ nguyên ba bảng và thêm quan hệ chuỗi"
+      - "Chuyển tất cả vào fact"
+      - "Denormalize thành một dimension Product chứa cả subcategory và category (star schema)"
+      - "Dùng DirectQuery"
+    answer: 2
+    explanation: "Star schema ưu tiên dimension phẳng để lọc đơn giản và hiệu năng tốt. Snowflake chuỗi phức tạp hơn; đưa vào fact làm phình dữ liệu."
+  - type: single
+    difficulty: 2
+    stem: "Cột OrderDateTime có độ chi tiết giây làm bảng fact Import rất lớn. Cách giảm kích thước phù hợp?"
+    options:
+      - "Bật auto date/time"
+      - "Tăng số quan hệ"
+      - "Chuyển sang kiểu text"
+      - "Tách thành Date (khóa ngày) và Time (giờ/phút) hoặc chỉ giữ độ chi tiết cần thiết"
+    answer: 3
+    explanation: "Giảm cardinality cột datetime bằng cách tách hoặc làm tròn. Kiểu text không giảm cardinality; auto date/time tạo thêm bảng ẩn."
+  - type: single
+    difficulty: 2
+    stem: "Bảng Delta trong lakehouse có hàng chục nghìn file nhỏ sau nhiều lần append. Truy vấn chậm. Hành động đầu tiên?"
+    options:
+      - "Chạy OPTIMIZE (có thể kèm V-Order) để gộp file"
+      - "Tăng số partition"
+      - "VACUUM với RETAIN 0 HOURS"
+      - "Xóa shortcut"
+    answer: 0
+    explanation: "OPTIMIZE gộp file nhỏ thành file lớn. VACUUM chỉ xóa file cũ không được tham chiếu; thêm partition làm nhiều file nhỏ hơn."
+  - type: single
+    difficulty: 2
+    stem: "Mặc định VACUUM trong Delta giữ file cũ bao lâu?"
+    options:
+      - "7 ngày (168 giờ)"
+      - "90 ngày"
+      - "24 giờ"
+      - "30 ngày"
+    answer: 0
+    explanation: "Retention mặc định của VACUUM là 7 ngày. Warehouse time travel mới mặc định 30 ngày."
+  - type: multi
+    difficulty: 2
+    stem: "Chọn HAI điều đúng về lakehouse trong Fabric."
+    options:
+      - "Có thể đọc bảng bằng Spark SQL và truy vấn qua SQL analytics endpoint"
+      - "Lakehouse hỗ trợ transaction nhiều bảng"
+      - "Bảng trong Tables lưu dạng Delta"
+      - "SQL analytics endpoint hỗ trợ UPDATE bảng"
+    answer: [0, 2]
+    explanation: "Bảng lakehouse là Delta và được cả Spark lẫn SQL endpoint đọc. Endpoint chỉ đọc; ACID chỉ trên từng bảng."
+  - type: single
+    difficulty: 3
+    stem: "Một bảng Delta trong lakehouse có cột kiểu struct. Khi tạo semantic model Direct Lake, kết quả?"
+    options:
+      - "Chỉ cảnh báo"
+      - "Direct Lake không hỗ trợ kiểu Delta phức tạp; cần chuyển thành kiểu đơn giản/string trước"
+      - "Model tự chuyển sang Import"
+      - "Tự động flatten struct"
+    answer: 1
+    explanation: "Direct Lake không hỗ trợ cột complex (struct, array, map). Cần chuẩn hóa ở tầng lakehouse."
+  - type: single
+    difficulty: 2
+    stem: "Bạn dùng PySpark upsert vào bảng silver.customer theo cột id. API đúng?"
+    options:
+      - "df.write.mode(\"append\")"
+      - "df.write.mode(\"overwrite\")"
+      - "DeltaTable.merge(...).whenMatchedUpdateAll().whenNotMatchedInsertAll().execute()"
+      - "spark.sql(\"DELETE FROM silver.customer\")"
+    answer: 2
+    explanation: "merge thực hiện upsert theo điều kiện. Append tạo bản ghi trùng; overwrite mất dữ liệu cũ; DELETE chỉ xóa."
+  - type: single
+    difficulty: 2
+    stem: "Cần cập nhật schema khi dữ liệu mới có thêm cột, ghi append vào Delta. Option cần thêm?"
+    options:
+      - "optimizeWrite = true"
+      - "inferSchema = true"
+      - "overwriteSchema = true"
+      - "mergeSchema = true"
+    answer: 3
+    explanation: "mergeSchema cho phép thêm cột mới khi append. overwriteSchema dùng với overwrite; inferSchema cho đọc CSV; optimizeWrite gộp file khi ghi."
+  - type: single
+    difficulty: 2
+    stem: "Notebook xử lý bảng 500 triệu dòng, cuối cùng gọi df.toPandas() trước khi lọc và bị hết bộ nhớ. Khắc phục?"
+    options:
+      - "Tắt V-Order"
+      - "Tăng số cell"
+      - "Aggregate/lọc trong Spark trước, chỉ toPandas() kết quả nhỏ"
+      - "Chuyển sang CSV"
+    answer: 2
+    explanation: "toPandas kéo dữ liệu về driver; xử lý lớn nên ở Spark. Các lựa chọn khác không giải quyết bộ nhớ."
+  - type: single
+    difficulty: 2
+    stem: "Pipeline gọi notebook và cần truyền ngày xử lý. Cách chuẩn?"
+    options:
+      - "Ghi vào tên notebook"
+      - "Đánh dấu cell tham số (parameter cell) và truyền giá trị qua Notebook activity"
+      - "Sửa tay mã notebook mỗi ngày"
+      - "Dùng Wait activity"
+    answer: 1
+    explanation: "Parameter cell nhận giá trị từ pipeline khi chạy. Các cách khác không tự động."
+  - type: text
+    difficulty: 2
+    stem: "Lệnh Delta gộp file nhỏ thành file lớn là ___ ."
+    answer: ["OPTIMIZE"]
+    explanation: "OPTIMIZE thực hiện compaction (bin-packing), VACUUM dọn file cũ."
+  - type: text
+    difficulty: 2
+    stem: "Kiểu ràng buộc nào chỉ cho phép NOT ENFORCED trong Fabric Warehouse: PRIMARY KEY, UNIQUE và ___ KEY."
+    answer: ["FOREIGN", "FOREIGN KEY"]
+    explanation: "Foreign key cũng chỉ NOT ENFORCED trong Warehouse."

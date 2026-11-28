@@ -131,3 +131,113 @@ questions:
       - "External location"
     answer: [0, 1, 2, 4]
     explanation: "Catalog, schema, volume và external location đều là securable của Unity Catalog (cùng table, view, function, model, storage credential, connection, share…). Ô notebook không phải object của UC."
+  - type: single
+    difficulty: 2
+    stem: "A group is granted SELECT on the schema main.sales. A new table main.sales.returns is created afterwards. Can the group query it?"
+    options:
+      - "No, SELECT must be re-granted on every new table"
+      - "Yes, privileges granted on a schema are inherited by current and future tables, provided the group also has USE CATALOG and USE SCHEMA"
+      - "Yes, but only after running REFRESH on the schema"
+      - "No, SELECT can only be granted on tables"
+    answer: 1
+    explanation: "Quyền cấp trên schema được kế thừa cho cả object hiện có và tạo sau; vẫn cần USE CATALOG/USE SCHEMA ở cấp cha."
+  - type: single
+    difficulty: 2
+    stem: "Why should privileges in Unity Catalog usually be granted to groups instead of individual users?"
+    options:
+      - "Users cannot be granted privileges at all"
+      - "Group membership is managed centrally, so access changes without editing every grant"
+      - "Groups bypass audit logging"
+      - "Groups make queries run faster"
+    answer: 1
+    explanation: "Cấp cho group giúp quản trị dễ: thêm/bớt thành viên không phải sửa từng GRANT. User vẫn có thể được cấp quyền nhưng khó bảo trì."
+  - type: single
+    difficulty: 2
+    stem: "The owner of table main.hr.salaries leaves the company and the account is removed. What is the recommended practice to avoid this problem?"
+    options:
+      - "Make a group or service principal the owner of important objects"
+      - "Never create tables in Unity Catalog"
+      - "Give ALL PRIVILEGES to every user"
+      - "Store the table in DBFS root"
+    answer: 0
+    explanation: "Đặt owner là group hoặc service principal để quyền quản trị không phụ thuộc cá nhân. Cấp ALL PRIVILEGES cho mọi người là sai nguyên tắc least privilege."
+  - type: single
+    difficulty: 2
+    stem: "Which privilege is required to let a user create an external table at s3://bucket/landing, given an existing external location that covers that path?"
+    options:
+      - "CREATE EXTERNAL TABLE on the external location (plus CREATE TABLE on the schema)"
+      - "CREATE VOLUME on the metastore"
+      - "USE CONNECTION on the credential"
+      - "MODIFY on the catalog"
+    answer: 0
+    explanation: "Tạo external table cần CREATE EXTERNAL TABLE trên external location và CREATE TABLE trên schema đích. Các quyền còn lại không liên quan."
+  - type: single
+    difficulty: 3
+    stem: "Which object stores the cloud identity (for example an IAM role) that Unity Catalog uses to access a storage path?"
+    options:
+      - "Metastore admin"
+      - "Storage credential"
+      - "Volume"
+      - "Share"
+    answer: 1
+    explanation: "Storage credential chứa danh tính cloud để UC truy cập storage; external location ghép credential với một đường dẫn cụ thể."
+  - type: single
+    difficulty: 2
+    stem: "A compliance team wants every query on a customers table to return only rows for the user's own region without changing the queries. Which feature fits best?"
+    options:
+      - "Column mask"
+      - "Row filter"
+      - "Time travel"
+      - "Change Data Feed"
+    answer: 1
+    explanation: "Row filter lọc dòng theo người truy vấn một cách trong suốt. Column mask chỉ đổi giá trị cột, không loại dòng."
+  - type: single
+    difficulty: 2
+    stem: "A data engineer must find which columns of downstream tables are derived from the column raw.crm.customers.email. Which Unity Catalog capability helps?"
+    options:
+      - "Column-level lineage"
+      - "VACUUM"
+      - "Auto Loader schema hints"
+      - "Photon"
+    answer: 0
+    explanation: "UC thu thập lineage đến mức cột, xem ở Catalog Explorer hoặc system.access.column_lineage."
+  - type: single
+    difficulty: 1
+    stem: "Which Delta table constraint is actually enforced on write in Databricks?"
+    options:
+      - "PRIMARY KEY uniqueness"
+      - "FOREIGN KEY referential integrity"
+      - "CHECK constraint"
+      - "UNIQUE across partitions"
+    answer: 2
+    explanation: "NOT NULL và CHECK được enforce; PRIMARY KEY/FOREIGN KEY chỉ mang tính thông tin."
+  - type: multi
+    difficulty: 2
+    stem: "Which actions help restrict who can see personal data (PII) in a Unity Catalog table? (Choose all that apply.)"
+    options:
+      - "Apply a column mask to the PII column"
+      - "Grant SELECT only to the groups that need the data"
+      - "Run VACUUM with RETAIN 0 HOURS"
+      - "Use a row filter when access depends on the viewer's region"
+    answer: [0, 1, 3]
+    explanation: "Mask, grant tối thiểu và row filter đều giới hạn truy cập. VACUUM chỉ dọn file cũ, không phải công cụ kiểm soát truy cập."
+  - type: single
+    difficulty: 2
+    stem: "A security analyst needs a queryable audit trail of who accessed which tables. Where should they look?"
+    options:
+      - "The system.access.audit table"
+      - "The _delta_log folder of the table"
+      - "Notebook revision history"
+      - "The cluster event log"
+    answer: 0
+    explanation: "system.access.audit chứa audit log của account/workspace/Unity Catalog. _delta_log chỉ ghi các thao tác ghi trên bảng, không ghi mọi lượt đọc."
+  - type: single
+    difficulty: 3
+    stem: "Dropping a managed table in Unity Catalog by mistake: which statement is correct shortly afterwards?"
+    options:
+      - "The data is gone immediately and cannot be recovered"
+      - "The table can be restored with UNDROP TABLE within a retention window"
+      - "Only external tables can be dropped"
+      - "Time travel automatically recreates the table"
+    answer: 1
+    explanation: "Managed table bị drop được giữ trong khoảng thời gian (khoảng 7 ngày) cho phép UNDROP TABLE. Time travel không tự tạo lại bảng đã drop."

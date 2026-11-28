@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { NavLink } from 'react-router'
 
-type IconName = 'home' | 'route' | 'notes' | 'cards' | 'test' | 'week' | 'settings'
+type IconName = 'home' | 'route' | 'notes' | 'cards' | 'test' | 'week' | 'settings' | 'library' | 'upload'
 
 const ICONS: Record<IconName, string> = {
   home: 'M3 10.5 12 3l9 7.5M5 9.5V20h5v-6h4v6h5V9.5',
@@ -10,6 +10,8 @@ const ICONS: Record<IconName, string> = {
   cards: 'M4 8h13v11H4V8Zm3-3h13v11M7 12h6',
   test: 'M9 3h6l1 2h3v16H5V5h3l1-2Zm-1 11 2.5 2.5L16 11',
   week: 'M4 5h16v15H4V5Zm0 5h16M8 3v4m8-4v4M8 14h2m4 0h2M8 17h2',
+  library: 'M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2V5Zm2 13h13v3H6M9 7h6',
+  upload: 'M12 16V4m0 0L7 9m5-5 5 5M5 20h14',
   settings:
     'M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm7.4-3.5-.1-1.4 1.8-1.4-1.8-3.1-2.1.8a7 7 0 0 0-1.2-.7L15.6 4h-3.6l-.4 2.2a7 7 0 0 0-1.2.7l-2.1-.8L6.5 9.2l1.8 1.4a7 7 0 0 0 0 2.8l-1.8 1.4 1.8 3.1 2.1-.8a7 7 0 0 0 1.2.7l.4 2.2h3.6l.4-2.2a7 7 0 0 0 1.2-.7l2.1.8 1.8-3.1-1.8-1.4c.1-.5.1-.9.1-1.4Z',
 }
@@ -45,6 +47,7 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
     items: [
       { to: '/', label: 'Hôm nay', icon: 'home' },
       { to: '/tracks', label: 'Lộ trình', icon: 'route' },
+      { to: '/library', label: 'Thư viện', icon: 'library' },
       { to: '/notes', label: 'Ghi chú', icon: 'notes' },
       { to: '/review', label: 'Ôn tập', icon: 'cards' },
     ],
@@ -56,6 +59,7 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
 const TABS: NavItem[] = [
   { to: '/', label: 'Hôm nay', icon: 'home' },
   { to: '/tracks', label: 'Lộ trình', icon: 'route' },
+  { to: '/library', label: 'Thư viện', icon: 'library' },
   { to: '/review', label: 'Ôn tập', icon: 'cards' },
   { to: '/tests', label: 'Kiểm tra', icon: 'test' },
   { to: '/settings', label: 'Cài đặt', icon: 'settings' },
@@ -97,7 +101,11 @@ export function Page({ children, bare, ink, topEnd, rail }: PageProps) {
                 ))}
               </div>
             ))}
-            <NavLink to="/settings" className="sidebar__link sidebar__settings">
+            <NavLink to="/uploads" className="sidebar__link sidebar__settings">
+              <Icon name="upload" />
+              Nhập nội dung
+            </NavLink>
+            <NavLink to="/settings" className="sidebar__link">
               <Icon name="settings" />
               Cài đặt
             </NavLink>

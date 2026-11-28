@@ -1,0 +1,307 @@
+domain: semantic
+questions:
+  - type: single
+    difficulty: 2
+    stem: "Gold layer là lakehouse có bảng Delta tới 2 tỷ dòng. Cần semantic model có hiệu năng gần Import, không muốn refresh sao chép toàn bộ dữ liệu và dùng capacity F64. Storage mode phù hợp nhất?"
+    options:
+      - "Direct Lake"
+      - "DirectQuery tới SQL analytics endpoint"
+      - "Import với refresh hằng giờ"
+      - "Dual"
+    answer: 0
+    explanation: "Direct Lake nạp cột cần thiết từ Delta/OneLake vào VertiPaq khi truy vấn, hiệu năng gần Import và refresh chỉ là framing (metadata). DirectQuery chậm hơn; Import sao chép toàn bộ dữ liệu; Dual là chế độ cho bảng dimension trong composite."
+  - type: single
+    difficulty: 2
+    stem: "Direct Lake semantic model dựa trên SQL analytics endpoint của lakehouse và một bảng là SQL view. Điều gì xảy ra với truy vấn tới view khi DirectLakeBehavior = Automatic?"
+    options:
+      - "Fallback sang DirectQuery"
+      - "Truy vấn lỗi ngay"
+      - "Model tự chuyển sang Import"
+      - "View được nạp như Delta table"
+    answer: 0
+    explanation: "Direct Lake on SQL endpoint fallback DirectQuery khi nguồn là SQL view (non-materialized). Chỉ khi đặt DirectLakeOnly mới lỗi. Direct Lake on OneLake thì không hỗ trợ tạo bảng từ non-materialized view."
+  - type: single
+    difficulty: 2
+    stem: "Cần đảm bảo Direct Lake model không bao giờ chạy DirectQuery để phát hiện sớm vi phạm hiệu năng. Thiết lập nào?"
+    options:
+      - "Tắt auto date/time"
+      - "DirectLakeBehavior = DirectLakeOnly"
+      - "DirectLakeBehavior = DirectQueryOnly"
+      - "DirectLakeBehavior = Automatic"
+    answer: 1
+    explanation: "DirectLakeOnly tắt fallback: truy vấn lỗi nếu không thể dùng Direct Lake. Automatic cho phép fallback; DirectQueryOnly luôn DirectQuery."
+  - type: single
+    difficulty: 3
+    stem: "Team muốn tạo một Direct Lake model kết hợp bảng Delta từ hai lakehouse khác nhau và một bảng Import từ SQL Server, không fallback DirectQuery. Lựa chọn?"
+    options:
+      - "Dual cho tất cả"
+      - "DirectQuery cho tất cả"
+      - "Direct Lake on OneLake (composite với Import)"
+      - "Direct Lake on SQL analytics endpoint"
+    answer: 2
+    explanation: "Direct Lake on OneLake dùng nhiều nguồn Fabric, composite với Import và không fallback DirectQuery. Direct Lake on SQL endpoint chỉ một nguồn và không trộn Direct Lake với DirectQuery/Dual trong cùng model."
+  - type: single
+    difficulty: 2
+    stem: "Một Direct Lake on SQL endpoint model chạy chậm vì fallback do bảng vượt guardrail số file Parquet của SKU. Hành động ưu tiên?"
+    options:
+      - "Đổi sang nvarchar"
+      - "Tắt RLS"
+      - "Mua license Pro"
+      - "OPTIMIZE bảng Delta để giảm số file (và kiểm tra V-Order), hoặc nâng SKU nếu vẫn vượt"
+    answer: 3
+    explanation: "Giảm số file/row group bằng OPTIMIZE/compaction giúp nằm trong guardrail; nâng SKU là phương án cuối. Pro license không liên quan."
+  - type: single
+    difficulty: 2
+    stem: "Bảng sales có hai cột ngày OrderDate và ShipDate cùng nối tới bảng Date. Cần measure doanh thu theo ShipDate nhưng quan hệ ShipDate là inactive. Dùng gì?"
+    options:
+      - "CALCULATE([Sales], ALL('Date'))"
+      - "Tạo thêm quan hệ many-to-many"
+      - "CALCULATE([Sales], USERELATIONSHIP(Sales[ShipDate], 'Date'[Date]))"
+      - "TREATAS với OrderDate"
+    answer: 2
+    explanation: "USERELATIONSHIP kích hoạt quan hệ inactive trong CALCULATE. ALL xóa filter; TREATAS và many-to-many không cần thiết."
+  - type: single
+    difficulty: 2
+    stem: "Hai bảng fact Sales và Budget cần cùng lọc theo Product mà không có cột khóa duy nhất ở Budget. Giải pháp thiết kế tốt nhất?"
+    options:
+      - "Gộp Sales và Budget thành một bảng"
+      - "Bảng dimension Product dùng chung với quan hệ one-to-many tới từng fact (conformed dimension)"
+      - "Dùng LOOKUPVALUE trong mọi measure"
+      - "Quan hệ Both giữa Sales và Budget"
+    answer: 1
+    explanation: "Dimension dùng chung (conformed) là chuẩn star schema đa fact. Quan hệ Both gây mơ hồ; gộp bảng phá grain."
+  - type: single
+    difficulty: 2
+    stem: "Bảng Customer có quan hệ many-to-many với bảng Account (một khách có nhiều tài khoản và ngược lại). Cách thiết kế rõ ràng nhất?"
+    options:
+      - "Xóa quan hệ và dùng CONTAINS"
+      - "Quan hệ one-to-one"
+      - "Nhân bản bảng Customer cho mỗi account"
+      - "Bridge table (CustomerAccount) với hai quan hệ one-to-many tới hai bảng"
+    answer: 3
+    explanation: "Bridge table giải quyết many-to-many và kiểm soát hướng lọc. Các cách khác không phản ánh đúng quan hệ."
+  - type: single
+    difficulty: 2
+    stem: "Measure Sales YTD cho kết quả sai: không lũy kế đúng theo ngày. Bảng Date chỉ có ngày có giao dịch (thiếu ngày không phát sinh). Nguyên nhân?"
+    options:
+      - "Date table không liên tục và chưa đúng chuẩn; cần bảng ngày đầy đủ, đánh dấu Mark as date table"
+      - "Quan hệ Both"
+      - "Measure dùng SUM"
+      - "Chưa bật auto date/time"
+    answer: 0
+    explanation: "Time intelligence cần date table liên tục và được mark. Thiếu ngày làm hàm như DATESYTD hoạt động sai."
+  - type: single
+    difficulty: 2
+    stem: "Cần một measure DAX tính tỷ trọng doanh thu của từng Category trên tổng toàn bộ category, bỏ qua filter Category hiện tại nhưng giữ các filter khác. Biểu thức?"
+    options:
+      - "DIVIDE([Sales], COUNTROWS('Product'))"
+      - "DIVIDE([Sales], CALCULATE([Sales], REMOVEFILTERS('Product'[Category])))"
+      - "DIVIDE([Sales], [Sales])"
+      - "DIVIDE([Sales], CALCULATE([Sales], ALL('Product')))"
+    answer: 1
+    explanation: "Xóa filter chỉ trên cột Category và giữ filter khác. ALL('Product') xóa mọi filter của bảng Product (kể cả Color...), nên không đúng yêu cầu \"giữ các filter khác\"."
+  - type: single
+    difficulty: 3
+    stem: "Measure sau chạy chậm: Revenue Red = CALCULATE([Revenue], FILTER(Sales, RELATED('Product'[Color]) = \"Red\")). Cách cải thiện?"
+    options:
+      - "Thêm VAR trống"
+      - "Đổi CALCULATE thành SUMX"
+      - "Dùng filter cột: CALCULATE([Revenue], 'Product'[Color] = \"Red\")"
+      - "Thêm ALL('Sales')"
+    answer: 2
+    explanation: "Boolean filter trên cột được tối ưu thành filter cột, không duyệt từng dòng fact. FILTER(Sales...) duyệt cả bảng fact."
+  - type: single
+    difficulty: 2
+    stem: "Dùng iterator nào để tính tổng doanh thu = Quantity x UnitPrice cho từng dòng?"
+    options:
+      - "CALCULATE(SUM(Sales[Quantity]))"
+      - "SUM(Sales[Quantity] * Sales[UnitPrice])"
+      - "COUNTX(Sales, Sales[Quantity])"
+      - "SUMX(Sales, Sales[Quantity] * Sales[UnitPrice])"
+    answer: 3
+    explanation: "SUMX duyệt từng dòng và tổng hợp biểu thức. SUM chỉ nhận một cột, không nhận biểu thức nhiều cột."
+  - type: single
+    difficulty: 2
+    stem: "Measure YoY % cần tránh tính lại SAMEPERIODLASTYEAR hai lần và dễ đọc. Cách tốt?"
+    options:
+      - "Dùng VAR để lưu giá trị hiện tại và năm trước rồi DIVIDE trong RETURN"
+      - "Dùng IF lồng nhau"
+      - "Lặp lại biểu thức trong tử và mẫu"
+      - "Dùng calculated column"
+    answer: 0
+    explanation: "Biến tính một lần và tái dùng, tăng hiệu năng và dễ đọc."
+  - type: multi
+    difficulty: 2
+    stem: "Chọn HAI yêu cầu của bảng Date để time intelligence hoạt động đúng."
+    options:
+      - "Phải là bảng Direct Lake"
+      - "Được đánh dấu Mark as date table (hoặc quan hệ đúng trên cột Date)"
+      - "Cột Date liên tục, mỗi ngày một lần, không thiếu ngày"
+      - "Cột Date kiểu text"
+    answer: [1, 2]
+    explanation: "Cần ngày liên tục, duy nhất, đúng kiểu date và được đánh dấu. Text sai kiểu; không bắt buộc Direct Lake."
+  - type: single
+    difficulty: 2
+    stem: "Báo cáo cần nhiều measure (Sales, Profit, Qty) với biến thể YTD, PY, YoY mà không nhân bản 3x4 measure. Giải pháp?"
+    options:
+      - "Calculation group với calculation item dùng SELECTEDMEASURE()"
+      - "Field parameter"
+      - "Bảng tổng hợp aggregations"
+      - "Tạo thêm 9 measure"
+    answer: 0
+    explanation: "Calculation group áp một logic cho nhiều measure. Field parameter chọn measure/cột hiển thị, không biến đổi logic."
+  - type: single
+    difficulty: 2
+    stem: "Người dùng muốn tự chọn measure (Sales/Profit/Qty) hiển thị trên trục của visual bằng slicer. Tính năng?"
+    options:
+      - "Perspective"
+      - "Field parameter"
+      - "Calculation group"
+      - "OLS"
+    answer: 1
+    explanation: "Field parameter tạo bảng để slicer chọn field động. Calculation group đổi cách tính của measure."
+  - type: single
+    difficulty: 2
+    stem: "Công thức calculation item \"PY\": CALCULATE(SELECTEDMEASURE(), SAMEPERIODLASTYEAR('Date'[Date])). Điều gì xảy ra khi khách đặt Sales trong visual cùng calculation group này?"
+    options:
+      - "Lỗi vì SELECTEDMEASURE không hợp lệ"
+      - "Hiển thị Sales hiện tại"
+      - "Hiển thị Sales của năm trước"
+      - "Hiển thị tổng mọi năm"
+    answer: 2
+    explanation: "SELECTEDMEASURE trả measure đang được dùng trong visual, được tính lại với filter năm trước."
+  - type: single
+    difficulty: 2
+    stem: "Bảng fact 800 triệu dòng Import, refresh toàn bộ mất 6 giờ, dữ liệu cũ hiếm thay đổi. Giải pháp?"
+    options:
+      - "Tăng schedule refresh lên 10 lần/ngày"
+      - "Chuyển tất cả sang calculated column"
+      - "Bật many-to-many"
+      - "Incremental refresh với RangeStart/RangeEnd, chỉ refresh phần dữ liệu gần đây và giữ lịch sử"
+    answer: 3
+    explanation: "Incremental refresh partition theo thời gian và chỉ refresh partition gần nhất. Refresh nhiều lần hơn làm tệ thêm."
+  - type: single
+    difficulty: 2
+    stem: "Tham số RangeStart và RangeEnd trong incremental refresh phải có kiểu dữ liệu nào?"
+    options:
+      - "Whole number"
+      - "Text"
+      - "Date/Time"
+      - "Decimal"
+    answer: 2
+    explanation: "RangeStart/RangeEnd phải là kiểu Date/Time (datetime) và dùng để lọc cột ngày."
+  - type: single
+    difficulty: 3
+    stem: "Incremental refresh đã cấu hình, nhưng mỗi lần refresh vẫn kéo toàn bộ bảng nguồn về rồi lọc. Nguyên nhân hay gặp?"
+    options:
+      - "RangeStart quá lớn"
+      - "Query không fold (bộ lọc theo RangeStart/RangeEnd không được đẩy về nguồn)"
+      - "Model dùng star schema"
+      - "Cột ngày là date"
+    answer: 1
+    explanation: "Không có query folding thì lọc diễn ra sau khi kéo dữ liệu; mất lợi ích. Cần đảm bảo bộ lọc fold."
+  - type: single
+    difficulty: 2
+    stem: "Model Composite có fact 5 tỷ dòng ở DirectQuery và dashboard tổng hợp cấp tháng cần nhanh. Giải pháp?"
+    options:
+      - "Tăng cross-filter Both"
+      - "Tắt RLS"
+      - "Chuyển fact sang calculated table"
+      - "User-defined aggregations: bảng tổng hợp Import ánh xạ tới fact DirectQuery"
+    answer: 3
+    explanation: "Aggregations trả lời truy vấn cấp cao từ bảng agg Import và chỉ xuống DirectQuery khi cần chi tiết."
+  - type: single
+    difficulty: 3
+    stem: "Có semantic model Import 25 GB dự kiến tăng lên và cần refresh theo partition qua XMLA. Tính năng nào cần bật?"
+    options:
+      - "Large semantic model storage format"
+      - "DirectLakeOnly"
+      - "Auto date/time"
+      - "Perspectives"
+    answer: 0
+    explanation: "Large format phù hợp model lớn và hỗ trợ partition/refresh qua XMLA. Các lựa chọn khác không liên quan kích thước."
+  - type: single
+    difficulty: 2
+    stem: "Nhóm muốn giảm kích thước model Import 3 GB đang dùng nhiều RAM. Hành động nào ít hiệu quả nhất?"
+    options:
+      - "Giảm cardinality cột datetime"
+      - "Thêm calculated column tính sẵn cho mọi measure"
+      - "Tắt auto date/time"
+      - "Xóa cột không dùng"
+    answer: 1
+    explanation: "Calculated column tốn RAM; nên tính ở nguồn hoặc dùng measure. Ba lựa chọn còn lại giảm kích thước."
+  - type: single
+    difficulty: 2
+    stem: "Báo cáo có visual chậm. Cần xem thời gian DAX query và thời gian render từng visual trong Desktop. Công cụ?"
+    options:
+      - "OneLake catalog"
+      - "Tabular Editor"
+      - "Performance Analyzer"
+      - "ALM Toolkit"
+    answer: 2
+    explanation: "Performance Analyzer ghi thời gian DAX query/visual display. Tabular Editor sửa model; ALM Toolkit so sánh model."
+  - type: single
+    difficulty: 3
+    stem: "Trong DAX Studio, Server Timings cho thấy phần lớn thời gian ở Formula Engine và có nhiều vòng lặp SUMX lồng nhau. Hướng tối ưu?"
+    options:
+      - "Tăng số phân vùng Delta"
+      - "Thêm quan hệ Both"
+      - "Tắt V-Order"
+      - "Đơn giản hóa biểu thức, dùng biến, giảm iterator lồng nhau và đẩy logic về Storage Engine"
+    answer: 3
+    explanation: "FE đơn luồng nên logic phức tạp chậm; chuyển phần việc sang SE bằng filter cột, tránh iterator lồng."
+  - type: single
+    difficulty: 2
+    stem: "Excel PivotTable (MDX client) kết nối Direct Lake model và không thấy user-defined hierarchy của bảng Direct Lake. Lý do?"
+    options:
+      - "Direct Lake table không hỗ trợ user-defined hierarchy với MDX clients; Import table thì có"
+      - "Excel không hỗ trợ semantic model"
+      - "Cần bật Large format"
+      - "Model đang tắt XMLA"
+    answer: 0
+    explanation: "Theo giới hạn Direct Lake: hierarchy do người dùng định nghĩa trên bảng Direct Lake không hỗ trợ ở MDX clients."
+  - type: single
+    difficulty: 2
+    stem: "Khi một Direct Lake semantic model nhận dữ liệu Delta mới, thao tác refresh làm gì?"
+    options:
+      - "Cập nhật metadata (framing) để trỏ tới phiên bản file Delta mới nhất"
+      - "Xóa cache và nạp lại Import"
+      - "Chạy OPTIMIZE"
+      - "Copy toàn bộ dữ liệu vào VertiPaq"
+    answer: 0
+    explanation: "Refresh Direct Lake là framing, rất nhanh và chỉ phân tích metadata mới nhất."
+  - type: single
+    difficulty: 3
+    stem: "Direct Lake model dùng cloud connection kiểu SSO. Nhiều người dùng cuối cùng cần RLS của semantic model. Khuyến nghị?"
+    options:
+      - "Dùng gateway on-premises"
+      - "Dùng fixed identity cloud connection cho model có RLS"
+      - "Chuyển sang Dual"
+      - "Tắt RLS"
+    answer: 1
+    explanation: "Docs khuyến nghị fixed identity cho Direct Lake với semantic model RLS. Gateway không được hỗ trợ với Direct Lake."
+  - type: single
+    difficulty: 2
+    stem: "Direct Lake semantic model có thể được tạo ở đâu?"
+    options:
+      - "My workspace trong Power BI Pro"
+      - "Workspace Pro không có capacity"
+      - "Workspace thuộc capacity Fabric (F SKU/Trial/P SKU) cùng region với nguồn dữ liệu"
+      - "Bất kỳ workspace nào"
+    answer: 2
+    explanation: "Direct Lake cần capacity Fabric, không hỗ trợ My workspace, và workspace model phải cùng region với nguồn."
+  - type: text
+    difficulty: 2
+    stem: "Hàm DAX kích hoạt quan hệ inactive trong CALCULATE: ___ ."
+    answer: ["USERELATIONSHIP"]
+    explanation: "USERELATIONSHIP chỉ định quan hệ dùng cho lần tính đó."
+  - type: text
+    difficulty: 2
+    stem: "Hàm DAX trả về giá trị của measure đang được đánh giá bên trong calculation item: ___ ()."
+    answer: ["SELECTEDMEASURE"]
+    explanation: "SELECTEDMEASURE đại diện measure trong ngữ cảnh."
+  - type: text
+    difficulty: 3
+    stem: "Hàm DAX dịch tập ngày đi một khoảng (ví dụ -1 tháng) để so sánh kỳ trước: ___ ."
+    answer: ["DATEADD"]
+    explanation: "DATEADD(Date, n, interval) dịch tập ngày."

@@ -1,0 +1,83 @@
+id: dp600-rti-kql
+name: "Real-Time Intelligence và KQL cơ bản"
+description: "Eventhouse, KQL database, eventstream, KQL operators, OneLake availability, Real-Time hub, Activator."
+cards:
+  - front: "Real-Time Intelligence (RTI) gồm những thành phần nào?"
+    back: "Real-Time hub, Eventstream, Eventhouse (KQL database), KQL queryset, Real-Time dashboard và Activator."
+  - front: "Eventhouse là gì?"
+    back: "Item chứa một hoặc nhiều KQL database, tối ưu cho dữ liệu time-series/streaming khối lượng lớn, truy vấn bằng KQL (và T-SQL một phần)."
+  - front: "Eventstream"
+    back: "Nạp, biến đổi nhẹ và định tuyến sự kiện thời gian thực (Event Hubs, Kafka, custom app) tới các đích như Eventhouse, lakehouse, Activator."
+  - front: "Khi nào chọn Eventhouse thay vì lakehouse?"
+    back: "Dữ liệu streaming/log/telemetry độ trễ thấp, truy vấn ad hoc nhanh trên dữ liệu append lớn, cần time-series analytics. Lakehouse hợp batch và Spark."
+  - front: "OneLake availability của KQL database"
+    back: "Bật để dữ liệu KQL được expose dạng Delta trong OneLake; dùng được bởi Spark, SQL endpoint, Direct Lake mà không copy thủ công."
+  - front: "KQL cơ bản: where và project"
+    back: "where lọc dòng; project chọn/đổi tên/tính cột."
+    example: |
+      |
+        Events
+        | where Timestamp > ago(1h) and Level == "Error"
+        | project Timestamp, Source, Message
+  - front: "KQL: summarize"
+    back: "Tổng hợp theo nhóm với hàm count(), sum(), avg(), dcount(), percentile()."
+    example: |
+      |
+        Events
+        | summarize ErrorCount = count() by Source
+  - front: "KQL: bin() và time series"
+    back: "bin(Timestamp, 5m) làm tròn thời gian về bucket để nhóm theo khoảng."
+    example: |
+      |
+        Events
+        | summarize count() by bin(Timestamp, 5m)
+        | render timechart
+  - front: "KQL: extend"
+    back: "Thêm cột tính toán mới vào kết quả mà không bỏ cột cũ."
+    example: "Sales | extend Total = Qty * Price"
+  - front: "KQL: top và take"
+    back: "take N lấy N dòng bất kỳ (nhanh); top N by cột lấy N dòng lớn nhất theo thứ tự."
+    example: "Sales | top 10 by Amount desc"
+  - front: "KQL: join"
+    back: "join kind=inner/leftouter/... giữa hai bảng theo khóa; bảng nhỏ nên đặt bên phải."
+    example: "Orders | join kind=leftouter Customers on CustomerId"
+  - front: "KQL: toán tử sắp xếp"
+    back: "sort by hoặc order by cột asc/desc."
+  - front: "KQL: lọc chuỗi"
+    back: "has (token, nhanh), contains (chuỗi con, chậm hơn), startswith, ==; has thường ưu tiên vì tận dụng index."
+  - front: "KQL: ago() và between"
+    back: "ago(1d) trả về thời điểm cách đây 1 ngày; between (a .. b) lọc khoảng."
+  - front: "KQL: render"
+    back: "Vẽ biểu đồ ngay từ kết quả (timechart, barchart, piechart,...); dùng trong queryset và dashboard."
+  - front: "KQL: let"
+    back: "Khai báo biến hoặc bảng tạm trong query."
+    example: |
+      |
+        let threshold = 100;
+        Sales | where Amount > threshold
+  - front: "KQL: mv-expand và parse_json"
+    back: "parse_json chuyển chuỗi JSON thành dynamic; mv-expand tách mảng thành nhiều dòng."
+  - front: "Update policy trong KQL database"
+    back: "Tự chạy một query trên dữ liệu mới nạp vào bảng nguồn và ghi kết quả vào bảng đích; dùng để biến đổi khi ingest."
+  - front: "Materialized view trong KQL database"
+    back: "View tổng hợp được duy trì tự động trên bảng nguồn (arg_max, sum theo nhóm), truy vấn nhanh các số liệu mới nhất."
+  - front: "Retention và caching policy"
+    back: "Retention: thời gian giữ dữ liệu. Caching: lượng dữ liệu gần đây giữ ở hot cache (SSD) để truy vấn nhanh."
+  - front: "Kết nối eventhouse với semantic model"
+    back: "DirectQuery tới KQL database (hỗ trợ KQL) hoặc Direct Lake on OneLake khi bật OneLake availability."
+  - front: "Real-Time dashboard"
+    back: "Dashboard cập nhật tự động trên KQL query, tile là truy vấn KQL, refresh tối thiểu vài giây."
+  - front: "Activator"
+    back: "Giám sát dữ liệu (eventstream, KQL, Power BI) và kích hoạt hành động khi điều kiện đúng: gửi email/Teams, chạy Fabric item."
+  - front: "Queryset"
+    back: "Item lưu tập truy vấn KQL (hoặc SQL) tới eventhouse để chia sẻ và tái sử dụng."
+  - front: "Real-Time hub: các loại luồng có thể khám phá"
+    back: "Data streams (eventstream), Microsoft sources (Azure Event Hubs, IoT Hub, ...), Fabric events (workspace/OneLake events) và Azure events."
+  - front: "arg_max dùng để làm gì trong KQL?"
+    back: "Lấy dòng có giá trị lớn nhất của một cột theo nhóm, thường dùng để lấy bản ghi mới nhất của mỗi key."
+    example: |
+      |
+        Devices
+        | summarize arg_max(Timestamp, *) by DeviceId
+  - front: "Sự khác nhau giữa KQL và SQL cú pháp"
+    back: "KQL đọc theo pipeline từ trái sang phải (bảng | toán tử | toán tử), không có SELECT ... FROM; chữ hoa chữ thường phân biệt với tên bảng/cột và hàm."

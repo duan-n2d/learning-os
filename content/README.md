@@ -110,3 +110,37 @@ questions:
 - Original content only, factually correct; if unsure about a fact, leave it out.
 - Single-choice questions need exactly one defensible answer; vary the position of the correct option.
 - Certification questions follow the public exam outline and must never reproduce real or leaked exam items.
+
+## library/<slug>.md (reading library)
+
+Reading material that lives inside the app: grammar guides, vocabulary notes, concept explainers, exam strategy.
+One Markdown file per article, with front matter. The article id is `<track-id>/<slug>` where `<slug>` is the file name without `.md`.
+
+```markdown
+---
+title: Passé composé với avoir và être      # required
+summary: Khi nào dùng avoir, khi nào dùng être, và cách chia phân từ quá khứ.   # one sentence, shown in lists
+category: Ngữ pháp                          # free text, groups articles in the list: Ngữ pháp | Từ vựng | Chiến lược | Khái niệm | Dự án ...
+level: A2                                   # optional: A1, A2, B1, 5.5-6.5, beginner, intermediate ...
+minutes: 8                                  # optional estimated reading time
+order: 3                                    # optional sort key inside its category
+tags: [passé composé, động từ]              # optional
+---
+
+# Passé composé
+
+Body in Markdown (GitHub flavour): headings, lists, tables, code blocks, bold, blockquotes.
+```
+
+Guidelines:
+- Write the explanation in Vietnamese; examples in the target language, each followed by a Vietnamese translation.
+- 400 to 900 words. Start with when to use it, then the rule, then examples, then common mistakes. A table for conjugations or case endings is welcome.
+- Original text only. Do not copy from textbooks or websites.
+- Link to related articles in the same track with `[text](/library/<track-id>/<slug>)`.
+- Facts must be correct. If unsure, leave it out.
+
+## Quality bar for decks and questions
+- Every card has a correct, concise `back` in Vietnamese and a natural `example` (target language + Vietnamese translation in parentheses).
+- `front` is unique across the whole track (the validator rejects duplicates); check existing decks first.
+- Group decks by topic or by grammar point, 25 to 60 cards each, and name them so the learner knows what is inside.
+- Questions: 4 options with exactly one clearly best answer, or `multi`, or `text` for fill-in. Write a Vietnamese `explanation` that says why the answer is right and why the strongest distractor is wrong. Vary the position of the right answer.

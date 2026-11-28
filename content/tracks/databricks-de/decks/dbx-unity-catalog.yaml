@@ -1,0 +1,124 @@
+id: dbx-unity-catalog
+name: Unity Catalog và governance
+description: Metastore, securable objects, grants, ownership, volumes, external locations, lineage, system tables, row filter/column mask.
+cards:
+  - front: Metastore trong Unity Catalog
+    back: "Container cấp cao nhất cho metadata và quyền. Mỗi region của account thường có một metastore, gắn (assign) cho nhiều workspace; nhờ đó nhiều workspace dùng chung một mô hình governance."
+    tags: [unity-catalog]
+  - front: Hệ phân cấp securable objects
+    back: "Metastore → Catalog → Schema → (Table, View, Volume, Function, Model). Ngoài ra có securable cấp metastore: storage credential, external location, connection, share, recipient."
+    tags: [unity-catalog]
+  - front: Ba cấp tên (three-level namespace)
+    back: "catalog.schema.table. Có thể đặt mặc định bằng USE CATALOG và USE SCHEMA để chỉ cần viết tên ngắn."
+    example: |
+      USE CATALOG main;
+      USE SCHEMA sales;
+      SELECT * FROM orders;   -- main.sales.orders
+    tags: [unity-catalog]
+  - front: Quyền USE CATALOG và USE SCHEMA
+    back: "Là quyền 'đi qua' container: không cho đọc dữ liệu nhưng bắt buộc có thì mới dùng được object bên trong (kèm quyền như SELECT trên chính object đó)."
+    tags: [unity-catalog, grants]
+  - front: Kế thừa quyền (privilege inheritance)
+    back: "Quyền cấp trên catalog hoặc schema tự áp dụng cho mọi object con hiện có và tương lai. Ví dụ GRANT SELECT ON SCHEMA áp dụng cho mọi bảng trong schema."
+    example: |
+      GRANT SELECT ON SCHEMA main.sales TO `analysts`;
+    tags: [unity-catalog, grants]
+  - front: GRANT, REVOKE, SHOW GRANTS
+    back: "GRANT cấp quyền, REVOKE thu hồi, SHOW GRANTS ON <object> xem quyền hiện có. Principal là user, service principal hoặc group (khuyến nghị cấp cho group)."
+    example: |
+      GRANT SELECT ON TABLE main.sales.orders TO `analysts`;
+      REVOKE SELECT ON TABLE main.sales.orders FROM `analysts`;
+      SHOW GRANTS ON TABLE main.sales.orders;
+    tags: [unity-catalog, grants]
+  - front: Object ownership
+    back: "Mỗi securable có một owner (user, service principal hoặc group) có toàn quyền và được cấp quyền cho người khác. Đổi owner bằng ALTER ... OWNER TO. Nên đặt owner là group để không phụ thuộc cá nhân."
+    example: |
+      ALTER TABLE main.sales.orders OWNER TO `data-platform`;
+    tags: [unity-catalog, grants]
+  - front: Quyền MODIFY, CREATE TABLE, ALL PRIVILEGES
+    back: "MODIFY cho INSERT/UPDATE/DELETE trên bảng. CREATE TABLE (trên schema) cho tạo bảng. ALL PRIVILEGES gộp mọi quyền áp dụng được trên object (và con của nó) — chỉ dùng khi thật cần."
+    tags: [unity-catalog, grants]
+  - front: Managed table và managed storage location
+    back: "Managed table lưu trong managed storage của metastore/catalog/schema; Unity Catalog quản lý vòng đời file (xoá bảng thì xoá dữ liệu sau thời gian giữ). Có thể chỉ định MANAGED LOCATION ở cấp catalog hoặc schema."
+    example: |
+      CREATE CATALOG finance MANAGED LOCATION 's3://bucket/finance';
+    tags: [unity-catalog, storage]
+  - front: Storage credential
+    back: "Securable lưu danh tính truy cập cloud (IAM role, managed identity, service account) cho phép Unity Catalog đọc/ghi object storage. Không dùng trực tiếp trong đường dẫn; được gắn với external location."
+    tags: [unity-catalog, storage]
+  - front: External location
+    back: "Cặp storage credential + đường dẫn cloud (vd s3://bucket/path). Cấp quyền READ FILES / WRITE FILES / CREATE EXTERNAL TABLE trên nó để kiểm soát ai truy cập đường dẫn đó."
+    example: |
+      GRANT CREATE EXTERNAL TABLE ON EXTERNAL LOCATION raw_loc TO `data-eng`;
+    tags: [unity-catalog, storage]
+  - front: Volume managed vs external
+    back: "Volume quản trị file không có cấu trúc bảng, truy cập bằng /Volumes/catalog/schema/volume/path. Managed volume lưu ở managed storage; external volume trỏ vào một external location có sẵn."
+    example: |
+      CREATE VOLUME main.raw.landing;
+      dbutils.fs.ls("/Volumes/main/raw/landing/")
+    tags: [unity-catalog, volumes]
+  - front: Quyền READ VOLUME và WRITE VOLUME
+    back: "Cần READ VOLUME để đọc file, WRITE VOLUME để ghi/xoá file trong volume (cộng USE CATALOG, USE SCHEMA ở các cấp cha)."
+    example: |
+      GRANT READ VOLUME ON VOLUME main.raw.landing TO `analysts`;
+    tags: [unity-catalog, volumes]
+  - front: Vì sao nên dùng volume thay vì DBFS root hoặc mount?
+    back: "Volume được Unity Catalog quản trị (quyền, audit, lineage) và hoạt động trên mọi compute hỗ trợ UC; DBFS root/mount không có governance chi tiết và mount là mô hình cũ không khuyến nghị."
+    tags: [unity-catalog, volumes]
+  - front: Hive metastore (legacy) vs Unity Catalog
+    back: "Hive metastore cục bộ theo workspace (catalog hive_metastore), quyền yếu hơn. Unity Catalog quản trị tập trung ở cấp account: quyền chi tiết, lineage, audit, chia sẻ nhiều workspace. Có thể nâng cấp bảng bằng SYNC hoặc UCX."
+    tags: [unity-catalog]
+  - front: Information schema
+    back: "Mỗi catalog có schema information_schema chứa view metadata (tables, columns, table_privileges...) để truy vấn bằng SQL. system.information_schema cho toàn metastore."
+    example: |
+      SELECT table_name FROM main.information_schema.tables
+      WHERE table_schema = 'sales';
+    tags: [unity-catalog, metadata]
+  - front: System tables
+    back: "Schema system do Databricks cung cấp (read-only) gồm system.access.audit, system.access.table_lineage, system.billing.usage, system.compute... dùng để audit, lineage, theo dõi chi phí. Cần được cấp quyền truy cập."
+    tags: [unity-catalog, audit]
+  - front: Lineage trong Unity Catalog
+    back: "Tự động thu thập lineage mức bảng và cột từ query chạy trên compute hỗ trợ UC (SQL, Python, Scala, R), cả notebook, job, dashboard. Xem ở Catalog Explorer hoặc system.access.table_lineage / column_lineage."
+    tags: [unity-catalog, lineage]
+  - front: Row filter
+    back: "Hàm SQL trả BOOLEAN gắn vào bảng để ẩn các dòng người dùng không được xem, tự áp dụng mỗi khi truy vấn. Dựa vào danh tính (vd is_account_group_member)."
+    example: |
+      CREATE FUNCTION us_only(region STRING)
+        RETURN IF(is_account_group_member('admins'), TRUE, region = 'US');
+      ALTER TABLE sales SET ROW FILTER us_only ON (region);
+    tags: [unity-catalog, security]
+  - front: Column mask
+    back: "Hàm SQL gắn vào cột để trả về giá trị đã che (vd '***') tuỳ người xem; kiểu trả về phải khớp cột. Khác row filter: giữ nguyên số dòng, chỉ đổi giá trị cột."
+    example: |
+      ALTER TABLE customers ALTER COLUMN email SET MASK mask_email;
+    tags: [unity-catalog, security]
+  - front: Dynamic view
+    back: "View dùng hàm như is_account_group_member() hoặc current_user() để trả dữ liệu khác nhau theo người xem. Cách cũ để làm row/column security; row filter và column mask là cách được ưu tiên hiện nay."
+    tags: [unity-catalog, security]
+  - front: Tag trong Unity Catalog
+    back: "Tag là cặp key-value gắn vào catalog/schema/table/column để phân loại (vd pii=true) và tìm kiếm/governance. Gắn bằng ALTER ... SET TAGS hoặc Catalog Explorer."
+    example: |
+      ALTER TABLE customers ALTER COLUMN email SET TAGS ('pii' = 'true');
+    tags: [unity-catalog, governance]
+  - front: Service principal
+    back: "Danh tính không phải người dùng, dùng cho tự động hoá (job, CI/CD) để không phụ thuộc tài khoản cá nhân. Được cấp quyền như user/group và có thể làm owner/run-as của job."
+    tags: [unity-catalog, identity]
+  - front: Account-level group vs workspace-local group
+    back: "Với Unity Catalog nên dùng group cấp account (đồng bộ từ IdP qua SCIM) để cấp quyền; group cục bộ workspace không dùng được để cấp quyền trên securable của UC."
+    tags: [unity-catalog, identity]
+  - front: Workspace-catalog binding
+    back: "Giới hạn một catalog chỉ truy cập được từ một số workspace nhất định (isolated mode) — vd catalog production không truy cập từ workspace dev."
+    tags: [unity-catalog, isolation]
+  - front: Delta Sharing — provider và recipient
+    back: "Provider tạo share (tập bảng/volume/view) và cấp cho recipient. Recipient dùng Databricks có Unity Catalog nhận qua Databricks-to-Databricks; bên khác dùng open sharing với token/credential file. Dữ liệu không bị sao chép."
+    example: |
+      CREATE SHARE retail_share;
+      ALTER SHARE retail_share ADD TABLE main.sales.orders;
+      GRANT SELECT ON SHARE retail_share TO RECIPIENT partner_a;
+    tags: [unity-catalog, sharing]
+  - front: Lakehouse Federation
+    back: "Truy vấn trực tiếp cơ sở dữ liệu ngoài (MySQL, PostgreSQL, SQL Server, Snowflake...) qua connection và foreign catalog trong Unity Catalog mà không cần ingest; quyền quản trị bằng UC."
+    tags: [unity-catalog, federation]
+  - front: Data quality monitoring ở mức bảng
+    back: "Ngoài constraint/expectations, Databricks có data quality monitoring và system tables để theo dõi độ tươi, đầy đủ của dữ liệu. Ở kỳ thi cần nhớ nguyên tắc: kiểm tra chất lượng chạy trong pipeline (expectations) và constraint trên bảng."
+    tags: [unity-catalog, quality]

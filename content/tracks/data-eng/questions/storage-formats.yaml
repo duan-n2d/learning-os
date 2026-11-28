@@ -60,3 +60,63 @@ questions:
     options: ["Tất cả file Parquet đang có trong thư mục bảng", "Transaction log _delta_log (các commit JSON và checkpoint Parquet) liệt kê file được add/remove", "Hive metastore lưu danh sách file", "File mới nhất theo thời gian sửa đổi"]
     answer: 1
     explanation: "Reader dựng snapshot từ _delta_log: file nào đã add mà chưa remove thuộc version đó. Thư mục có thể chứa file cũ (chờ VACUUM) hoặc file của ghi thất bại — không được đọc trực tiếp."
+  - type: single
+    difficulty: 2
+    stem: "Bảng Iceberg dùng partition transform days(event_ts). Analyst viết WHERE event_ts >= '2025-03-01' AND event_ts < '2025-03-02'. Điều gì xảy ra?"
+    options: ["Iceberg suy ra partition từ điều kiện trên event_ts nhờ hidden partitioning nên chỉ đọc partition ngày đó", "Phải thêm cột event_date vào câu truy vấn mới pruning được", "Quét toàn bảng vì cột partition không xuất hiện trong WHERE", "Lỗi vì không được lọc theo cột gốc"]
+    answer: 0
+    explanation: "Iceberg lưu transform trong metadata, người dùng lọc theo cột gốc là đủ để engine prune; khác Hive style phải lọc đúng cột partition vật lý."
+  - type: single
+    difficulty: 2
+    stem: "Bạn chạy VACUUM với retention 0 giờ trên bảng Delta để tiết kiệm chỗ. Hệ quả có thể xảy ra là gì?"
+    options: ["Chỉ xoá file tạm, không ảnh hưởng gì", "Time travel về version cũ và các reader đang chạy có thể lỗi vì file đã bị xoá", "Bảng tự động được nén lại thành ít file hơn", "Dữ liệu hiện tại bị mất"]
+    answer: 1
+    explanation: "VACUUM xoá file không còn được version hiện tại tham chiếu; retention quá ngắn làm mất khả năng time travel và làm hỏng truy vấn/streaming đang đọc snapshot cũ. Dữ liệu hiện tại vẫn còn; VACUUM không compaction (OPTIMIZE mới làm)."
+  - type: single
+    difficulty: 3
+    stem: "Bảng cần nhận UPDATE/DELETE rất thường xuyên từ CDC, ưu tiên độ trễ ghi thấp; đọc có thể chấp nhận hơi chậm hơn. Chiến lược nào phù hợp?"
+    options: ["Merge-on-read: ghi delete/delta file nhỏ, hợp nhất khi đọc hoặc compaction nền", "Copy-on-write: viết lại cả file Parquet mỗi lần cập nhật", "Ghi đè toàn bộ bảng mỗi giờ", "Chuyển sang CSV để sửa file dễ hơn"]
+    answer: 0
+    explanation: "Merge-on-read giảm chi phí ghi (không viết lại file lớn), đổi lại đọc phải gộp và cần compaction. Copy-on-write ưu tiên đọc nhanh nhưng ghi nặng khi update nhiều; CSV không cải thiện gì."
+  - type: single
+    difficulty: 1
+    stem: "Với Kafka, vì sao Avro (có Schema Registry) thường hợp hơn Parquet để serialize từng message?"
+    options: ["Avro nén tốt hơn Parquet với mọi dữ liệu", "Avro theo dòng, ghi từng bản ghi được và hỗ trợ schema evolution rõ ràng; Parquet là định dạng cột cho file lớn", "Parquet không có schema", "Avro là định dạng cột"]
+    answer: 1
+    explanation: "Message là bản ghi đơn lẻ nên cần định dạng theo dòng, ghi nhanh và có tiến hoá schema qua registry. Parquet tối ưu đọc cột trên khối dữ liệu lớn."
+  - type: single
+    difficulty: 3
+    stem: "Bảng sự kiện partition theo user_id có 80 triệu user. Vấn đề chính là gì?"
+    options: ["Không có vấn đề, partition càng nhiều càng nhanh", "Quá nhiều partition nhỏ → hàng triệu file/thư mục, metadata khổng lồ, truy vấn và listing chậm", "Parquet không hỗ trợ partition", "Chỉ ảnh hưởng khi ghi, đọc không đổi"]
+    answer: 1
+    explanation: "Partition theo cột cardinality cao tạo small files và metadata nặng. Nên partition theo ngày và dùng clustering/bucketing cho user_id."
+  - type: single
+    difficulty: 2
+    stem: "Iceberg có nhiều snapshot cũ và file không còn được tham chiếu làm tốn dung lượng. Thao tác bảo trì nào xử lý?"
+    options: ["Chỉ xoá bucket thủ công", "Chạy lại CREATE TABLE", "expire_snapshots và xoá orphan files định kỳ", "Tăng số partition"]
+    answer: 2
+    explanation: "Expire snapshots loại snapshot cũ, remove_orphan_files dọn file mồ côi; làm vậy cân bằng chi phí lưu trữ và thời gian time travel. Xoá thủ công dễ làm hỏng bảng."
+  - type: single
+    difficulty: 3
+    stem: "Hai job Spark cùng MERGE vào một bảng Delta, chúng cập nhật các file khác nhau. Điều gì xảy ra theo cơ chế concurrency của Delta?"
+    options: ["Cả hai commit được nếu không xung đột file; nếu xung đột, một bên bị lỗi và cần retry (optimistic concurrency)", "Bảng bị khoá, job thứ hai chờ vô hạn", "Dữ liệu của cả hai bị ghi đè ngẫu nhiên", "Delta không hỗ trợ ghi đồng thời"]
+    answer: 0
+    explanation: "Delta dùng optimistic concurrency trên transaction log: commit thành công nếu không xung đột; nếu có, bên sau lỗi và retry. Phân vùng điều kiện MERGE giúp giảm xung đột."
+  - type: single
+    difficulty: 2
+    stem: "CSV so với Parquet cho dữ liệu trao đổi nội bộ lớn: lý do nào đúng cho việc chọn Parquet?"
+    options: ["CSV nhỏ hơn và đọc được bằng mắt", "Parquet có kiểu dữ liệu và schema trong file, nén cột và cho phép đọc chỉ vài cột", "Parquet cho phép sửa từng dòng tại chỗ", "CSV hỗ trợ predicate pushdown tốt hơn"]
+    answer: 1
+    explanation: "Parquet tự mô tả, nén và đọc cột chọn lọc, giảm I/O. Cả hai không sửa tại chỗ; CSV không có thống kê để pushdown."
+  - type: multi
+    difficulty: 3
+    stem: "Phát biểu nào về compaction (gộp file nhỏ) là đúng? (chọn nhiều)"
+    options: ["Giảm số file và chi phí metadata/listing", "Có thể kết hợp sắp xếp dữ liệu (Z-order/sort) để data skipping tốt hơn", "Làm mất dữ liệu cũ vì ghi đè vĩnh viễn", "Với bảng table format, tạo ra snapshot mới nên reader cũ vẫn thấy dữ liệu nhất quán"]
+    answer: [0,1,3]
+    explanation: "Compaction viết lại file nhỏ thành file lớn, có thể sắp xếp lại, và trong Delta/Iceberg là một commit mới (file cũ vẫn tồn tại cho tới khi vacuum/expire). Nó không làm mất dữ liệu."
+  - type: single
+    difficulty: 2
+    stem: "Bảng Parquet được ghi với các row group, mỗi cột có min/max. Truy vấn WHERE customer_id = 42 sẽ nhanh nhất khi nào?"
+    options: ["Khi dữ liệu được sắp theo customer_id nên min/max của mỗi row group hẹp và engine bỏ qua được nhiều row group", "Khi dữ liệu xáo trộn hoàn toàn ngẫu nhiên", "Khi file được nén gzip thay vì snappy", "Khi bảng có nhiều cột hơn"]
+    answer: 0
+    explanation: "Data skipping dựa vào thống kê min/max; sắp xếp theo cột lọc làm khoảng giá trị mỗi row group hẹp. Dữ liệu ngẫu nhiên khiến mọi row group có thể chứa giá trị 42 nên không bỏ qua được gì."

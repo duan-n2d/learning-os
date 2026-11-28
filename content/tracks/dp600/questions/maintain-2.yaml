@@ -1,0 +1,177 @@
+domain: maintain
+questions:
+  - type: single
+    difficulty: 2
+    stem: "Fabric capacity F32 được dùng chung cho nhiều workspace. Công ty muốn người xem chỉ có license Free vẫn xem được report Power BI. Điều kiện đúng?"
+    options:
+      - "Chỉ cần nâng lên F32 Reserved"
+      - "Chỉ cần gắn sensitivity label Public"
+      - "Chỉ cần bật Direct Lake"
+      - "Capacity phải là F64 trở lên (hoặc Premium P SKU)"
+    answer: 3
+    explanation: "Người xem Free chỉ xem được nội dung Power BI trong workspace thuộc capacity F64 trở lên (hoặc P SKU). Reserved là hình thức thanh toán, không đổi ngưỡng; Direct Lake và label không liên quan license người xem."
+  - type: single
+    difficulty: 2
+    stem: "Một workspace cần cấu hình Git integration với Azure DevOps. Nhưng commit từ workspace lên repo bị từ chối. Nguyên nhân phù hợp nhất trong các lựa chọn?"
+    options:
+      - "Người dùng không có quyền ghi vào branch/repo trên Azure DevOps (quyền Git và quyền workspace là hai lớp riêng)"
+      - "Workspace thuộc capacity F2"
+      - "Item đang ở storage mode Import"
+      - "Report chưa có sensitivity label"
+    answer: 0
+    explanation: "Commit cần quyền workspace đủ để thao tác Git và quyền ghi trên repo/branch ở nhà cung cấp Git. Storage mode, SKU nhỏ hoặc label không quyết định khả năng commit."
+  - type: single
+    difficulty: 2
+    stem: "Một dataflow Gen2, lakehouse và semantic model được chuẩn bị đổi tên cột nguồn. Team muốn một danh sách hạ lưu gồm cả workspace khác để thông báo chủ sở hữu. Làm gì?"
+    options:
+      - "Mở Capacity Metrics app"
+      - "Dùng impact analysis (lineage) trên item nguồn"
+      - "Đọc audit log của tenant"
+      - "Chạy Best Practice Analyzer"
+    answer: 1
+    explanation: "Impact analysis liệt kê item phụ thuộc hạ lưu kể cả workspace khác và cho phép thông báo chủ sở hữu. Audit log cho hoạt động người dùng; Capacity Metrics cho CU; BPA phân tích model."
+  - type: multi
+    difficulty: 3
+    stem: "Chọn HAI thông tin đúng về deployment pipelines của Fabric."
+    options:
+      - "Deployment rules giúp đổi data source hoặc parameter theo stage"
+      - "Chỉ dùng được với Power BI report, không dùng với lakehouse"
+      - "Có thể tùy chỉnh số stage từ 2 đến 10"
+      - "Deployment pipeline thay thế hoàn toàn Git integration"
+    answer: [0, 2]
+    explanation: "Số stage tùy chỉnh được (2 đến 10) và rules đổi cấu hình theo môi trường. Pipeline không thay thế Git (hai việc khác nhau, thường kết hợp) và hỗ trợ nhiều loại item Fabric ngoài Power BI."
+  - type: single
+    difficulty: 3
+    stem: "Một nhóm muốn truy cập file Parquet trong lakehouse bằng Spark nhưng chỉ hai thư mục trong Files, không phải toàn bộ lakehouse, đồng thời không cấp role Contributor. Cơ chế phù hợp?"
+    options:
+      - "Cấp ReadAll cho cả lakehouse"
+      - "Tạo SECURITY POLICY trong SQL endpoint"
+      - "OneLake security với data access role giới hạn thư mục"
+      - "Cấp Viewer trên workspace"
+    answer: 2
+    explanation: "OneLake data access roles giới hạn quyền đọc đến thư mục/bảng cụ thể khi truy cập qua OneLake. ReadAll mở toàn bộ; Viewer không đọc file qua Spark; SECURITY POLICY chỉ áp cho T-SQL."
+  - type: single
+    difficulty: 2
+    stem: "Admin cần tránh việc người dùng export dữ liệu và làm mất nhãn bảo vệ. Giải pháp nào bảo vệ dữ liệu khi file được export từ Power BI sang Excel?"
+    options:
+      - "Workspace identity"
+      - "Dynamic data masking"
+      - "Endorsement Certified"
+      - "Sensitivity label (có mã hóa) tự áp lên file export"
+    answer: 3
+    explanation: "Sensitivity label từ Purview đi theo dữ liệu khi export và có thể mã hóa/hạn chế quyền. Endorsement chỉ là dấu tin cậy; DDM là Warehouse; workspace identity là danh tính truy cập nguồn."
+  - type: single
+    difficulty: 2
+    stem: "Pipeline Fabric cần đọc ADLS Gen2 có firewall chặn truy cập công cộng, không muốn lưu secret. Dùng cách nào?"
+    options:
+      - "Workspace identity với trusted workspace access (resource instance rule)"
+      - "Dùng account key trong pipeline"
+      - "Dùng sensitivity label"
+      - "Mở firewall cho toàn bộ IP Azure"
+    answer: 0
+    explanation: "Trusted workspace access dùng workspace identity và resource instance rule để vào ADLS có firewall mà không cần secret. Mở rộng firewall hoặc lưu key làm giảm bảo mật."
+  - type: single
+    difficulty: 2
+    stem: "Một report ở môi trường Test không hiển thị dữ liệu mới sau khi deployment pipeline deploy semantic model từ Dev. Kiểm tra đầu tiên hợp lý nhất?"
+    options:
+      - "Kiểm tra deployment rule/parameter và refresh semantic model ở stage Test (deploy không mang dữ liệu Import)"
+      - "Xóa deployment pipeline và tạo lại"
+      - "Gắn endorsement Promoted"
+      - "Đổi capacity sang F2"
+    answer: 0
+    explanation: "Deploy chuyển metadata, không chuyển dữ liệu Import; stage Test cần cấu hình nguồn (rules) và refresh riêng. Xóa pipeline, đổi SKU, endorsement không giải quyết."
+  - type: single
+    difficulty: 2
+    stem: "Bạn dùng Semantic Link Labs trong notebook. Mục đích phù hợp nhất?"
+    options:
+      - "Thay thế Eventstream"
+      - "Chạy BPA, đọc/quản trị metadata semantic model và thao tác TOM hàng loạt bằng Python"
+      - "Tạo bảng Delta từ CSV"
+      - "Cấp quyền workspace"
+    answer: 1
+    explanation: "Semantic Link Labs mở rộng Semantic Link: BPA, quản trị model, thao tác TOM. Không phải công cụ nạp dữ liệu hay cấp quyền."
+  - type: single
+    difficulty: 3
+    stem: "Nhóm data dùng Direct Lake model gắn một lakehouse. Sau deployment sang Prod, model vẫn trỏ về lakehouse Dev. Thiết kế nào xử lý đúng với Direct Lake on OneLake?"
+    options:
+      - "Dùng data source rules trong deployment pipeline"
+      - "Sửa tay connection ở Prod mỗi lần"
+      - "Dùng M parameters với parameter rules để đổi nguồn theo stage"
+      - "Tắt Direct Lake ở Prod"
+    answer: 2
+    explanation: "Với Direct Lake on OneLake, data source rules không được hỗ trợ; dùng M parameters và parameter rules. Sửa tay dễ lỗi; tắt Direct Lake đổi kiến trúc."
+  - type: single
+    difficulty: 2
+    stem: "Khi nào cần quyền Build trên semantic model?"
+    options:
+      - "Để xem report đã publish"
+      - "Để chia sẻ item cho người khác"
+      - "Để refresh model"
+      - "Để tạo report mới hoặc dùng Analyze in Excel dựa trên model"
+    answer: 3
+    explanation: "Build cho phép tạo nội dung mới dựa trên model (report, Excel). Xem report cần Read/app; chia sẻ cần Reshare; refresh cần quyền ghi."
+  - type: single
+    difficulty: 2
+    stem: "Team yêu cầu mỗi tối kiểm tra pipeline nào chạy lâu bất thường trong 7 ngày. Nơi hợp lý?"
+    options:
+      - "OneLake file explorer"
+      - "Lineage view"
+      - "Monitoring hub (lọc theo item, thời lượng, trạng thái) hoặc workspace monitoring để truy vấn log"
+      - "Deployment pipeline history"
+    answer: 2
+    explanation: "Monitoring hub cho thời lượng/trạng thái, workspace monitoring cho log truy vấn chi tiết bằng KQL. Deployment history là lịch sử deploy; lineage là phụ thuộc."
+  - type: single
+    difficulty: 2
+    stem: "Một lakehouse chứa dữ liệu PII. Compliance yêu cầu theo dõi ai đã mở hoặc export dữ liệu. Nguồn thông tin phù hợp?"
+    options:
+      - "Deployment rules"
+      - "Audit log (Microsoft Purview) cho hoạt động của Fabric"
+      - "Capacity Metrics app"
+      - "Query insights"
+    answer: 1
+    explanation: "Audit log ghi hoạt động người dùng (xem, share, export...). Capacity Metrics là hiệu năng, query insights là truy vấn warehouse."
+  - type: multi
+    difficulty: 2
+    stem: "Chọn HAI khẳng định đúng về workspace roles."
+    options:
+      - "Viewer có thể đọc file OneLake bằng Spark"
+      - "Contributor có thể thêm Admin"
+      - "Người có nhiều role qua nhiều nhóm nhận mức quyền cao nhất"
+      - "Service principal có thể được gán role workspace"
+    answer: [2, 3]
+    explanation: "Quyền là hợp (cao nhất); service principal gán role được cho API. Viewer không có ReadAll; Contributor không quản lý thành viên."
+  - type: single
+    difficulty: 2
+    stem: "Dataflow Gen2 và notebook cùng cần đọc secret kết nối mà không để password trong code. Cách đúng?"
+    options:
+      - "Đặt password trong tên bảng"
+      - "Gửi password qua email nhóm"
+      - "Lưu password trong biến notebook"
+      - "Dùng connection đã quản lý hoặc Azure Key Vault (notebookutils.credentials) thay vì hard-code"
+    answer: 3
+    explanation: "Quản lý secret bằng connection/Key Vault giảm rủi ro lộ. Hard-code hay chia sẻ qua email là bad practice."
+  - type: single
+    difficulty: 3
+    stem: "Admin muốn mọi item mới trong một domain tự mang sensitivity label tối thiểu và người dùng không thể gỡ label khi chưa có lý do. Cấu hình nào?"
+    options:
+      - "Mandatory labeling và default label trong chính sách Purview kèm yêu cầu lý do khi hạ label"
+      - "Workspace identity"
+      - "Endorsement Master data"
+      - "Deployment rule"
+    answer: 0
+    explanation: "Chính sách label (mandatory, default, justification) do Purview quản lý. Endorsement, rule, identity không áp label."
+  - type: single
+    difficulty: 2
+    stem: "Một lakehouse được mirror từ Azure SQL. Admin lo chi phí lưu trữ và compute cho replication. Điều đúng?"
+    options:
+      - "Mirroring luôn tính phí theo hàng"
+      - "Compute dùng để replicate dữ liệu vào OneLake không tính vào CU; truy vấn dữ liệu mirror vẫn tốn CU; lưu trữ miễn phí tới hạn mức theo SKU"
+      - "Compute replicate tốn CU của capacity"
+      - "Mirroring chỉ chạy khi có người xem report"
+    answer: 1
+    explanation: "Theo mô hình tính phí mirroring, compute để replicate không tốn CU, lưu trữ được miễn phí tới hạn mức theo SKU, còn truy vấn thì tính CU thường."
+  - type: text
+    difficulty: 2
+    stem: "Tên trạng thái endorsement dành cho nội dung được reviewer được ủy quyền xác nhận là ___ ."
+    answer: ["Certified"]
+    explanation: "Certified cần reviewer được admin chỉ định; Promoted do chủ item gắn."

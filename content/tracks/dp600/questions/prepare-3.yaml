@@ -1,0 +1,222 @@
+domain: prepare
+questions:
+  - type: single
+    difficulty: 2
+    stem: "Cần lấy bản ghi mới nhất của mỗi thiết bị từ bảng Devices (Timestamp, DeviceId, Temp) trong KQL. Truy vấn phù hợp?"
+    options:
+      - "Devices | take 1"
+      - "Devices | top 1 by Timestamp"
+      - "Devices | sort by DeviceId"
+      - "Devices | summarize arg_max(Timestamp, *) by DeviceId"
+    answer: 3
+    explanation: "arg_max theo nhóm trả về dòng có Timestamp lớn nhất cho mỗi DeviceId. top 1 chỉ lấy một dòng toàn bảng; sort và take không nhóm."
+  - type: single
+    difficulty: 2
+    stem: "KQL: đếm số lỗi mỗi 5 phút trong 1 giờ qua từ bảng Logs(Timestamp, Level). Truy vấn đúng?"
+    options:
+      - "Logs | where Timestamp > ago(1h) and Level == \"Error\" | summarize count() by bin(Timestamp, 5m)"
+      - "SELECT COUNT(*) FROM Logs GROUP BY Timestamp"
+      - "Logs | where Timestamp < ago(1h) | count"
+      - "Logs | summarize bin(Timestamp, 5m) by count()"
+    answer: 0
+    explanation: "where lọc rồi summarize count() by bin(). Phương án 2 lọc sai chiều thời gian; phương án 3 sai cú pháp; phương án 4 là SQL, không phải KQL."
+  - type: single
+    difficulty: 2
+    stem: "Dữ liệu cảm biến streaming vào Eventhouse. Team muốn Spark và Direct Lake đọc được cùng dữ liệu đó mà không viết ETL. Cần làm gì?"
+    options:
+      - "Chuyển dữ liệu sang CSV"
+      - "Bật OneLake availability cho KQL database"
+      - "Tạo Copy activity mỗi giờ"
+      - "Tạo shortcut tới eventstream"
+    answer: 1
+    explanation: "OneLake availability expose dữ liệu KQL dạng Delta trong OneLake để Spark, SQL endpoint, Direct Lake dùng. Copy thủ công tạo bản sao; shortcut không trỏ tới eventstream."
+  - type: single
+    difficulty: 2
+    stem: "Nguồn dữ liệu là Kafka-style stream cần biến đổi nhẹ rồi ghi vào cả Eventhouse và lakehouse. Item chính?"
+    options:
+      - "Deployment pipeline"
+      - "Spark job definition"
+      - "Eventstream"
+      - "Dataflow Gen2"
+    answer: 2
+    explanation: "Eventstream nạp, biến đổi nhẹ và định tuyến luồng sự kiện tới nhiều đích. Dataflow Gen2 là batch."
+  - type: single
+    difficulty: 1
+    stem: "Nơi nào trong Fabric để khám phá item dữ liệu theo từ khóa, loại và endorsement trong toàn tenant?"
+    options:
+      - "Capacity Metrics"
+      - "Monitoring hub"
+      - "Deployment pipeline"
+      - "OneLake catalog"
+    answer: 3
+    explanation: "OneLake catalog có tab Explore để tìm và lọc item. Các lựa chọn khác phục vụ vận hành/triển khai."
+  - type: single
+    difficulty: 1
+    stem: "Real-Time hub dùng để làm gì?"
+    options:
+      - "Khám phá và kết nối các luồng sự kiện/streaming trong tenant"
+      - "Quản lý quyền workspace"
+      - "Tạo semantic model"
+      - "Chạy notebook"
+    answer: 0
+    explanation: "Real-Time hub là nơi trung tâm cho data streams, Azure/Fabric events. Không phải để phân quyền hay tạo model."
+  - type: single
+    difficulty: 2
+    stem: "Cần chọn, lọc và nhóm dữ liệu bằng giao diện kéo thả không viết code, rồi chuyển thành T-SQL khi cần. Công cụ nào?"
+    options:
+      - "Visual query editor trong Warehouse/SQL endpoint"
+      - "KQL queryset"
+      - "Notebook"
+      - "Eventstream"
+    answer: 0
+    explanation: "Visual query editor tạo truy vấn bằng UI trên warehouse hoặc SQL endpoint và hiển thị SQL tương ứng. Các công cụ còn lại không phải giao diện kéo thả truy vấn SQL."
+  - type: single
+    difficulty: 2
+    stem: "Tính tổng doanh thu theo năm và tháng trong T-SQL, kèm dòng tổng cộng cho mỗi năm. Cú pháp phù hợp?"
+    options:
+      - "GROUP BY Year, Month"
+      - "GROUP BY ROLLUP (Year, Month)"
+      - "PIVOT Year"
+      - "ORDER BY ROLLUP"
+    answer: 1
+    explanation: "ROLLUP thêm dòng subtotal theo cấp. GROUP BY thường không có tổng phụ; ORDER BY và PIVOT sai mục đích."
+  - type: single
+    difficulty: 3
+    stem: "Cần thay giá trị NULL trong Discount bằng 0 khi chọn dữ liệu từ warehouse. Biểu thức T-SQL phù hợp?"
+    options:
+      - "NULLIF(Discount, 0)"
+      - "CAST(Discount AS NULL)"
+      - "COALESCE(Discount, 0)"
+      - "ISNUMERIC(Discount)"
+    answer: 2
+    explanation: "COALESCE (hoặc ISNULL) thay NULL bằng giá trị. NULLIF làm ngược lại (trả NULL khi bằng giá trị); ISNUMERIC kiểm tra số; CAST AS NULL không hợp lệ."
+  - type: single
+    difficulty: 2
+    stem: "Một cột Region trong Power Query có khoảng trắng thừa và chữ hoa/thường không đồng nhất. Làm gì?"
+    options:
+      - "Pivot column"
+      - "Remove Duplicates"
+      - "Group By"
+      - "Transform: Trim và Capitalize/Uppercase bằng Table.TransformColumns"
+    answer: 3
+    explanation: "Chuẩn hóa chuỗi bằng Text.Trim/Text.Upper/Text.Proper. Remove duplicates xử lý dòng, không sửa giá trị."
+  - type: single
+    difficulty: 2
+    stem: "Bạn cần viết DAX query để thử một measure trước khi lưu vào model. Cách phù hợp (trong DAX query view hoặc DAX Studio)?"
+    options:
+      - "Dùng COPY INTO"
+      - "Dùng Table.Group"
+      - "DEFINE MEASURE ... EVALUATE SUMMARIZECOLUMNS(...)"
+      - "Tạo calculated column trực tiếp"
+    answer: 2
+    explanation: "DEFINE khai báo measure cục bộ cho query, EVALUATE trả bảng. Các lựa chọn khác không thuộc DAX query."
+  - type: single
+    difficulty: 2
+    stem: "Cần tính doanh thu theo Category từ DAX query. Biểu thức nào đúng?"
+    options:
+      - "Table.Group(Sales, {\"Category\"}, ...)"
+      - "EVALUATE SUMMARIZECOLUMNS('Product'[Category], \"Rev\", SUM(Sales[Amount]))"
+      - "SELECT Category, SUM(Amount) FROM Sales GROUP BY Category"
+      - "Sales | summarize sum(Amount) by Category"
+    answer: 1
+    explanation: "Phương án 2 là DAX query. 1 là SQL, 3 là KQL, 4 là M."
+  - type: single
+    difficulty: 2
+    stem: "Notebook cần đọc bảng gold.sales ở lakehouse thuộc workspace khác. Cách nhanh và rõ ràng nhất?"
+    options:
+      - "Xuất CSV và upload"
+      - "Tạo bản sao bằng Dataflow mỗi ngày"
+      - "Chuyển workspace sang capacity khác"
+      - "Tạo shortcut tới bảng đó trong lakehouse hiện tại hoặc dùng đường dẫn ABFS đầy đủ"
+    answer: 3
+    explanation: "Shortcut hoặc ABFS cho truy cập không copy. Các lựa chọn khác tạo bản sao hoặc không cần thiết."
+  - type: single
+    difficulty: 2
+    stem: "Pipeline Copy nạp dữ liệu từ Oracle on-premises vào lakehouse. Điều kiện bắt buộc?"
+    options:
+      - "Kết nối qua on-premises data gateway (hoặc VNet gateway) trong connection"
+      - "Mirroring Oracle"
+      - "Shortcut S3"
+      - "Direct Lake"
+    answer: 0
+    explanation: "Nguồn on-premises cần gateway cho connection. Mirroring/Direct Lake/shortcut S3 không áp dụng."
+  - type: single
+    difficulty: 2
+    stem: "Dataflow Gen2 chạy refresh tạo dữ liệu lặp mỗi lần vì destination đặt \"Append\". Muốn bảng đích luôn phản ánh đúng kết quả mới nhất. Cấu hình?"
+    options:
+      - "Giữ Append và xóa tay"
+      - "Đặt update method là Replace"
+      - "Tắt staging"
+      - "Đổi nguồn sang CSV"
+    answer: 1
+    explanation: "Replace ghi lại toàn bộ bảng đích mỗi lần refresh; Append chồng dữ liệu."
+  - type: single
+    difficulty: 2
+    stem: "Nhóm cần bảng ngày (dim_date) cho Warehouse. Cách phổ biến nhất?"
+    options:
+      - "Chờ report tạo auto date/time"
+      - "Dùng shortcut tới S3"
+      - "Sinh bảng ngày bằng T-SQL/Spark hoặc Power Query một lần và nạp vào dimension"
+      - "Dùng Eventstream"
+    answer: 2
+    explanation: "Date dimension nên được sinh tường minh. Auto date/time là ẩn trong model, không phải bảng Warehouse."
+  - type: multi
+    difficulty: 2
+    stem: "Chọn HAI công cụ có thể ghi dữ liệu vào bảng Delta của lakehouse."
+    options:
+      - "Visual query editor của SQL endpoint"
+      - "SQL analytics endpoint (INSERT)"
+      - "Notebook PySpark"
+      - "Pipeline Copy activity"
+    answer: [2, 3]
+    explanation: "Spark và pipeline Copy ghi được vào lakehouse. SQL endpoint của lakehouse chỉ đọc."
+  - type: multi
+    difficulty: 3
+    stem: "Chọn HAI hành vi đúng của Power Query khi một bước làm mất query folding."
+    options:
+      - "Các bước sau đó được xử lý bởi mashup engine của Power Query"
+      - "Toàn bộ query tự chuyển sang DirectQuery"
+      - "Nguồn dữ liệu bị xóa"
+      - "Có thể tối ưu bằng cách đưa các bước có thể fold (lọc, chọn cột) lên trước"
+    answer: [0, 3]
+    explanation: "Sau bước phá folding, xử lý diễn ra local; nên đặt các bước foldable trước. Không có chuyển sang DirectQuery."
+  - type: single
+    difficulty: 2
+    stem: "Cần tải một file CSV 10 GB mỗi đêm vào bảng Delta, chỉ copy cơ bản không biến đổi. Lựa chọn hiệu quả nhất?"
+    options:
+      - "DAX query"
+      - "Dataflow Gen2 nhiều bước M"
+      - "Eventstream"
+      - "Pipeline Copy activity"
+    answer: 3
+    explanation: "Copy activity tối ưu cho sao chép khối lượng lớn không biến đổi. Dataflow phù hợp khi cần biến đổi."
+  - type: single
+    difficulty: 2
+    stem: "Fabric Warehouse có bảng fact lớn cần truy vấn tổng hợp thường xuyên. Hành động nào KHÔNG khả dụng vì không được hỗ trợ?"
+    options:
+      - "Tạo materialized view"
+      - "Tạo stored procedure"
+      - "Tạo view"
+      - "CTAS bảng tổng hợp"
+    answer: 0
+    explanation: "Materialized views chưa được hỗ trợ trong Warehouse; dùng CTAS/bảng tổng hợp hoặc view thường."
+  - type: single
+    difficulty: 2
+    stem: "Bảng nguồn có cột JSON dạng chuỗi trong lakehouse. Trong PySpark muốn tách thành cột. Hàm?"
+    options:
+      - "from_json() với schema tường minh"
+      - "fillna()"
+      - "groupBy()"
+      - "explode()"
+    answer: 0
+    explanation: "from_json parse chuỗi JSON thành struct theo schema; explode tách mảng."
+  - type: text
+    difficulty: 2
+    stem: "Hàm DAX nào lấy giá trị của người dùng đăng nhập (UPN) để dùng trong RLS động? ___ ()"
+    answer: ["USERPRINCIPALNAME"]
+    explanation: "USERPRINCIPALNAME() trả UPN (email) và ổn định hơn USERNAME()."
+  - type: text
+    difficulty: 3
+    stem: "Điền vào KQL: Events | ___ ErrorCount = count() by Source (toán tử để tổng hợp theo nhóm)."
+    answer: ["summarize"]
+    explanation: "summarize là toán tử tổng hợp trong KQL."

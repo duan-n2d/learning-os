@@ -60,3 +60,63 @@ questions:
     options: ["Chỉ chạy một run cho ngày hôm nay", "Scheduler tạo run cho từng interval bị bỏ lỡ từ start_date đến nay (khoảng 180 run), giới hạn bởi max_active_runs", "DAG lỗi vì start_date ở quá khứ", "Airflow tự gộp 6 tháng thành một run duy nhất"]
     answer: 1
     explanation: "catchup=True khiến scheduler 'đuổi kịp' mọi interval chưa chạy. Nếu không muốn, đặt catchup=False (nên đặt tường minh vì giá trị mặc định khác nhau giữa các phiên bản/cấu hình)."
+  - type: single
+    difficulty: 3
+    stem: "Bạn muốn người dùng chỉ thấy dữ liệu đã qua kiểm tra chất lượng. Mẫu nào phù hợp?"
+    options: ["Ghi thẳng vào bảng production rồi chạy test sau", "Ghi vào staging, chạy kiểm tra, chỉ publish (swap/merge) khi pass — Write-Audit-Publish", "Chạy test trên dashboard bằng mắt", "Tắt test để pipeline luôn xanh"]
+    answer: 1
+    explanation: "WAP đảm bảo dữ liệu chưa kiểm tra không bao giờ tới người dùng. Ghi trước test sau để lộ dữ liệu xấu trong lúc chờ."
+  - type: single
+    difficulty: 2
+    stem: "Sensor trong Airflow poke mỗi 60 giây trong 6 giờ và chiếm worker slot suốt thời gian chờ. Cải thiện hợp lý là gì?"
+    options: ["Giảm poke_interval xuống 1 giây", "Thêm nhiều retry", "Dùng mode=reschedule hoặc deferrable operator để không giữ slot khi chờ", "Chạy sensor ở đầu DAG và bỏ timeout"]
+    answer: 2
+    explanation: "Reschedule giải phóng slot giữa các lần kiểm tra; deferrable dùng triggerer bất đồng bộ. Giảm interval chỉ tăng tải."
+  - type: single
+    difficulty: 2
+    stem: "Test not_null trên cột phụ ngày càng có vài bản ghi lỗi nhưng không ảnh hưởng báo cáo quan trọng. Cách cấu hình hợp lý?"
+    options: ["Đặt severity warn để theo dõi mà không chặn pipeline", "Xoá test", "Đặt error và chặn mọi pipeline", "Bỏ qua cột đó khỏi bảng"]
+    answer: 0
+    explanation: "Phân loại theo tác hại: test cảnh báo cho vấn đề nhẹ, test chặn cho vấn đề nghiêm trọng. Xoá test mất tín hiệu; chặn mọi thứ gây báo động giả."
+  - type: single
+    difficulty: 3
+    stem: "Producer muốn đổi tên cột amount thành total_amount trong bảng có data contract. Cách an toàn nhất?"
+    options: ["Đổi ngay vì chỉ là tên", "Thêm cột mới total_amount song song, thông báo, chờ consumer chuyển, rồi mới bỏ cột cũ", "Xoá cột cũ và để consumer tự phát hiện lỗi", "Đổi kiểu dữ liệu cùng lúc"]
+    answer: 1
+    explanation: "Đổi tên là thay đổi phá vỡ; expand-contract (thêm mới, song song, bỏ cũ sau khi consumer chuyển) giữ tương thích. Đổi ngay làm hỏng truy vấn."
+  - type: single
+    difficulty: 2
+    stem: "Sáng nay số dòng của bảng orders chỉ bằng 40% mức bình thường nhưng mọi test not_null, unique đều pass. Test nào thiếu?"
+    options: ["Test accepted_values", "Test relationships", "Kiểm tra volume/row count so với baseline và freshness", "Test regex cho email"]
+    answer: 2
+    explanation: "Not_null/unique không phát hiện thiếu dòng. Cần volume anomaly check và freshness để bắt extract lỗi hoặc mất dữ liệu."
+  - type: single
+    difficulty: 1
+    stem: "Backfill 365 ngày cho DAG ngày với catchup, nguồn API chỉ chịu được vài request song song. Cấu hình nào cần chú ý?"
+    options: ["Tăng max_active_runs lên 365", "Bỏ retry", "Giới hạn max_active_runs hoặc dùng pool để giới hạn song song", "Đặt start_date là hôm nay"]
+    answer: 2
+    explanation: "Giới hạn đồng thời bằng max_active_runs/pool để không quá tải nguồn. Mở 365 run cùng lúc dễ bị rate limit hoặc đánh sập nguồn."
+  - type: single
+    difficulty: 3
+    stem: "DAG Airflow gọi API và đọc DB ngay ở top-level file. Hậu quả?"
+    options: ["Chạy nhanh hơn", "Scheduler gọi code đó mỗi lần parse DAG nên làm chậm scheduler và tạo tải không cần thiết", "Task tự động idempotent", "Không ảnh hưởng gì"]
+    answer: 1
+    explanation: "Top-level code chạy mỗi lần parse (thường mỗi vài chục giây) nên gây tải. Logic nặng phải nằm trong hàm task."
+  - type: single
+    difficulty: 2
+    stem: "Điểm khác biệt chính giữa asset của Dagster và task của Airflow?"
+    options: ["Asset là bản ghi nhật ký còn task là dữ liệu", "Asset chỉ chạy trên Kubernetes", "Asset khai báo dữ liệu cần có và phụ thuộc giữa dữ liệu, còn task khai báo bước thực thi", "Airflow không có phụ thuộc"]
+    answer: 2
+    explanation: "Dagster nhìn theo dữ liệu (asset, stale, lineage), Airflow theo bước thực thi. Cả hai đều có phụ thuộc; không giới hạn Kubernetes."
+  - type: single
+    difficulty: 2
+    stem: "Đội nhận 200 cảnh báo/ngày, phần lớn là retry thành công, nên bỏ qua cảnh báo thật. Cải thiện tốt nhất?"
+    options: ["Tắt toàn bộ cảnh báo", "Cảnh báo theo tác động (SLA, thất bại cuối cùng), gộp theo nguyên nhân, có owner và runbook", "Gửi mọi cảnh báo vào kênh chung lớn hơn", "Tăng số retry lên 20"]
+    answer: 1
+    explanation: "Giảm alert fatigue bằng cảnh báo theo tác động và có người chịu trách nhiệm. Tắt hết mất an toàn; thêm kênh không giải quyết."
+  - type: multi
+    difficulty: 3
+    stem: "Những thực hành nào giúp task orchestration idempotent? (chọn nhiều)"
+    options: ["Ghi đè/partition theo logical date thay vì append mù", "Dùng MERGE theo khoá nghiệp vụ", "Dùng now() để chọn khoảng dữ liệu cần xử lý", "Ghi ra vị trí tạm rồi swap nguyên tử"]
+    answer: [0,1,3]
+    explanation: "Overwrite theo logical date, MERGE theo khoá và ghi nguyên tử cho kết quả giống nhau khi chạy lại. now() làm kết quả phụ thuộc thời điểm chạy nên backfill/retry cho ra dữ liệu khác."

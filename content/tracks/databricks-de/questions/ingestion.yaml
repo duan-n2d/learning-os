@@ -135,3 +135,123 @@ questions:
       - "dbutils.widgets.get('run_date')"
     answer: 3
     explanation: "Tham số job/task được truyền vào notebook dưới dạng widget, đọc bằng dbutils.widgets.get. Chúng không tự trở thành Spark config hay biến môi trường."
+  - type: single
+    difficulty: 2
+    stem: "An Auto Loader job must process all files currently in the landing folder, then stop so the cluster can shut down, while still remembering which files were processed. Which trigger should be used?"
+    options:
+      - "trigger(processingTime='0 seconds') with no checkpoint"
+      - "trigger(availableNow=True) with a checkpointLocation"
+      - "trigger(continuous='1 second')"
+      - "No trigger and rely on a manual stop"
+    answer: 1
+    explanation: "availableNow xử lý hết dữ liệu sẵn có rồi dừng; checkpoint ghi nhớ file đã xử lý nên lần chạy sau chỉ lấy file mới."
+  - type: single
+    difficulty: 2
+    stem: "Auto Loader reads JSON and a new field appears in incoming files. The team wants the stream to keep running with the existing schema and capture the new field without failing. Which schema evolution mode fits?"
+    options:
+      - "failOnNewColumns"
+      - "rescue"
+      - "addNewColumns"
+      - "none, with no rescued data column"
+    answer: 1
+    explanation: "Mode rescue giữ nguyên schema và đưa dữ liệu thừa vào cột _rescued_data, stream không dừng. addNewColumns làm stream dừng để cập nhật schema; failOnNewColumns báo lỗi."
+  - type: single
+    difficulty: 1
+    stem: "What does COPY INTO do when it is run again on a folder where some files were already loaded?"
+    options:
+      - "It reloads all files and creates duplicates"
+      - "It skips files that were already loaded, loading only new files"
+      - "It deletes the old files first"
+      - "It fails with an error"
+    answer: 1
+    explanation: "COPY INTO idempotent: theo dõi file đã nạp và bỏ qua chúng, trừ khi dùng force=true."
+  - type: single
+    difficulty: 2
+    stem: "A SQL-only team wants incremental ingestion of new JSON files from a volume into a managed table, refreshed on a schedule, with minimal code. Which is the best fit?"
+    options:
+      - "A streaming table created with SELECT * FROM STREAM read_files(...)"
+      - "A temporary view over read_files"
+      - "A CREATE TABLE AS SELECT run by hand each time"
+      - "A Python UDF that lists the folder"
+    answer: 0
+    explanation: "Streaming table với STREAM read_files xử lý incremental, chỉ lấy file mới mỗi lần refresh. CTAS/temp view đọc lại hết hoặc không lưu."
+  - type: single
+    difficulty: 2
+    stem: "In a Lakeflow Declarative Pipeline, which code produces a streaming table?"
+    options:
+      - "A function decorated with @dp.table that returns spark.read.table('src')"
+      - "A function decorated with @dp.table that returns spark.readStream.table('src')"
+      - "A function with no decorator returning a DataFrame"
+      - "A call to df.collect()"
+    answer: 1
+    explanation: "Hàm trả về streaming DataFrame (readStream) tạo streaming table; trả batch DataFrame tạo materialized view. Không có decorator thì không phải dataset của pipeline."
+  - type: single
+    difficulty: 2
+    stem: "A pipeline expectation should keep invalid rows out of the target table but let the update continue. Which clause is needed?"
+    options:
+      - "EXPECT (cond)"
+      - "EXPECT (cond) ON VIOLATION DROP ROW"
+      - "EXPECT (cond) ON VIOLATION FAIL UPDATE"
+      - "CHECK (cond)"
+    answer: 1
+    explanation: "DROP ROW loại dòng vi phạm nhưng pipeline tiếp tục. EXPECT thuần chỉ ghi metric (dòng vẫn vào bảng); FAIL UPDATE dừng cả update."
+  - type: single
+    difficulty: 3
+    stem: "A CDC feed can deliver changes out of order. Which setting in a pipeline's AUTO CDC / APPLY CHANGES flow lets it apply the correct latest change per key?"
+    options:
+      - "SEQUENCE BY a column that orders changes"
+      - "trigger(once=True)"
+      - "cloudFiles.maxFilesPerTrigger"
+      - "mergeSchema"
+    answer: 0
+    explanation: "SEQUENCE BY (sequence_by) chỉ cột thứ tự để xử lý bản ghi đến trễ/đảo thứ tự đúng cách. Các tuỳ chọn còn lại không liên quan CDC."
+  - type: single
+    difficulty: 3
+    stem: "After fixing a bug in the transformation logic of a streaming table in a pipeline, the team wants to reprocess all source data into it from scratch. What should they run?"
+    options:
+      - "A normal refresh"
+      - "A full refresh of that table"
+      - "VACUUM with RETAIN 0 HOURS"
+      - "OPTIMIZE ZORDER BY"
+    answer: 1
+    explanation: "Full refresh xoá dữ liệu/checkpoint của bảng và xử lý lại toàn bộ nguồn. Refresh thường chỉ xử lý dữ liệu mới."
+  - type: multi
+    difficulty: 2
+    stem: "Which are reasons to prefer Auto Loader over COPY INTO for ingestion? (Choose all that apply.)"
+    options:
+      - "Millions of files are expected in the source folder"
+      - "Schema evolution and a rescued data column are needed"
+      - "The team wants to avoid checkpoints entirely"
+      - "Streaming-style, scalable file discovery is required"
+    answer: [0, 1, 3]
+    explanation: "Auto Loader mạnh ở quy mô file lớn, schema evolution và rescued data, file discovery hiệu quả. Nó vẫn cần checkpoint."
+  - type: single
+    difficulty: 2
+    stem: "Which Auto Loader option makes JSON and CSV columns be inferred as real data types (int, timestamp) instead of STRING?"
+    options:
+      - "cloudFiles.inferColumnTypes = true"
+      - "cloudFiles.useNotifications = true"
+      - "mergeSchema = true"
+      - "cloudFiles.maxBytesPerTrigger"
+    answer: 0
+    explanation: "inferColumnTypes=true bật suy luận kiểu cho JSON/CSV. Mặc định chúng là STRING."
+  - type: single
+    difficulty: 2
+    stem: "An engineer wants to record which source file each bronze row came from. What is the simplest approach when reading with Auto Loader?"
+    options:
+      - "Select the hidden _metadata column, for example _metadata.file_path"
+      - "Parse the Spark UI logs"
+      - "Read the _delta_log folder of the source"
+      - "Add the file name manually after the write"
+    answer: 0
+    explanation: "Cột _metadata cung cấp file_path, file_name, file_modification_time để lưu nguồn gốc dòng dữ liệu."
+  - type: single
+    difficulty: 2
+    stem: "An Auto Loader stream in directory listing mode is slow because the source folder has an enormous number of files. What is a recommended fix?"
+    options:
+      - "Switch to file notification mode (cloudFiles.useNotifications)"
+      - "Delete the checkpoint every run"
+      - "Use COPY INTO with force"
+      - "Convert the files to CSV"
+    answer: 0
+    explanation: "File notification dùng sự kiện từ cloud để phát hiện file mới nên hiệu quả hơn khi thư mục rất lớn; cần quyền tạo hạ tầng thông báo."

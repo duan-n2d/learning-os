@@ -292,3 +292,54 @@ export interface Week {
   answers: { fast?: string; stuck?: string; next?: string }
   updated_at: number | null
 }
+
+// ---------- Reading library ----------
+export type ArticleSource = 'seed' | 'upload' | 'user'
+
+export interface ArticleSummary {
+  id: string             // <track_id>/<slug>
+  track_id: string
+  track_name: string
+  slug: string
+  title: string
+  summary: string
+  category: string
+  level: string | null
+  minutes: number | null
+  position: number
+  tags: string[]
+  source: ArticleSource
+  read: boolean
+  updated_at: number
+}
+
+export interface Article extends ArticleSummary {
+  body: string
+  prev: { id: string; title: string } | null
+  next: { id: string; title: string } | null
+}
+
+// ---------- Uploaded content ----------
+export type UploadKind = 'cards' | 'questions' | 'article'
+
+export interface ImportRecord {
+  id: string
+  filename: string
+  kind: UploadKind
+  format: string
+  size: number
+  counts: { added?: number; skipped?: number; decks_created?: number }
+  created_at: number
+}
+
+export interface UploadPreview {
+  kind: UploadKind
+  format: string
+  total: number           // items found in the file
+  valid: number           // items that can be added
+  duplicates: number      // already in the track, will be skipped
+  warnings: string[]
+  errors: string[]
+  sample: { title: string; detail: string }[]
+  needs: { track: boolean; deck: boolean; domain: boolean }
+}

@@ -1,0 +1,140 @@
+id: dbx-delta-lake
+name: Delta Lake chuyên sâu
+description: ACID, transaction log, time travel, OPTIMIZE, VACUUM, clustering, MERGE, CDF, constraints, schema evolution.
+cards:
+  - front: ACID trong Delta Lake nghĩa là gì?
+    back: "Atomicity (commit tất cả hoặc không gì), Consistency (dữ liệu luôn hợp lệ theo schema/constraint), Isolation (reader không thấy ghi dở dang, dùng optimistic concurrency), Durability (commit đã ghi vào log trên object storage thì không mất)."
+    tags: [delta, acid]
+  - front: Delta transaction log (_delta_log)
+    back: "Thư mục chứa các commit JSON đánh số tăng dần mô tả add/remove file, metadata, protocol; cứ khoảng 10 commit lại có checkpoint Parquet để đọc state nhanh. Đây là nguồn sự thật về bảng."
+    tags: [delta, log]
+  - front: Optimistic concurrency control trong Delta
+    back: "Mỗi writer đọc snapshot, ghi file mới rồi cố commit version kế tiếp. Nếu có commit xung đột xảy ra trước, writer nhận lỗi ConcurrentModificationException (vd ConcurrentAppendException) và phải thử lại; ghi không xung đột (khác partition/file) vẫn thành công."
+    tags: [delta, concurrency]
+  - front: Schema enforcement
+    back: "Delta từ chối ghi nếu schema DataFrame không khớp schema bảng (thừa cột, sai kiểu không ép được). Bảo vệ chất lượng dữ liệu; muốn đổi schema phải bật evolution một cách tường minh."
+    tags: [delta, schema]
+  - front: Schema evolution với mergeSchema
+    back: "Khi append dữ liệu có cột mới, thêm option mergeSchema=true (hoặc ALTER TABLE ADD COLUMN) để Delta thêm cột vào schema."
+    example: |
+      (df.write.format("delta")
+         .mode("append")
+         .option("mergeSchema", "true")
+         .saveAsTable("main.sales.orders"))
+    tags: [delta, schema]
+  - front: overwriteSchema
+    back: "Option dùng cùng mode overwrite để thay hẳn schema của bảng bằng schema DataFrame (kể cả đổi kiểu cột). Khác mergeSchema chỉ thêm cột."
+    example: |
+      df.write.mode("overwrite").option("overwriteSchema","true").saveAsTable("t")
+    tags: [delta, schema]
+  - front: Time travel bằng version và timestamp
+    back: "Đọc bản cũ bằng VERSION AS OF n hoặc TIMESTAMP AS OF; trong PySpark dùng option versionAsOf / timestampAsOf. Phụ thuộc retention của log và file chưa bị VACUUM."
+    example: |
+      SELECT * FROM main.sales.orders VERSION AS OF 12;
+      df = spark.read.option("timestampAsOf","2025-01-01").table("main.sales.orders")
+    tags: [delta, time-travel]
+  - front: RESTORE TABLE
+    back: "Đưa bảng về một version/timestamp cũ bằng cách tạo một commit mới (không xoá lịch sử). Thất bại nếu file của version đó đã bị VACUUM."
+    example: |
+      RESTORE TABLE main.sales.orders TO VERSION AS OF 41;
+    tags: [delta, time-travel]
+  - front: delta.logRetentionDuration vs delta.deletedFileRetentionDuration
+    back: "logRetentionDuration (mặc định 30 ngày): giữ bao lâu lịch sử log để time travel. deletedFileRetentionDuration (mặc định 7 ngày): file đã bị remove phải cũ hơn ngưỡng này mới được VACUUM xoá. Cần cả hai đủ dài để time travel xa."
+    tags: [delta, retention]
+  - front: VACUUM DRY RUN
+    back: "Liệt kê các file sẽ bị xoá mà chưa xoá gì. Dùng để kiểm tra trước khi chạy VACUUM thật."
+    example: |
+      VACUUM main.sales.orders DRY RUN;
+      VACUUM main.sales.orders RETAIN 168 HOURS;
+    tags: [delta, maintenance]
+  - front: Vì sao không nên VACUUM với retention dưới 7 ngày?
+    back: "Reader/stream chạy lâu hoặc time travel có thể còn cần file cũ; xoá sớm gây lỗi file not found. Delta chặn retention ngắn trừ khi tắt retentionDurationCheck.enabled (không khuyến nghị)."
+    tags: [delta, maintenance]
+  - front: Small file problem
+    back: "Nhiều file Parquet rất nhỏ (do streaming/ghi thường xuyên) làm đọc chậm vì quá nhiều metadata và I/O. Giải pháp: OPTIMIZE, optimized writes, auto compaction, hoặc predictive optimization."
+    tags: [delta, performance]
+  - front: Optimized writes và auto compaction
+    back: "Optimized writes: shuffle để mỗi lần ghi tạo ít file lớn hơn. Auto compaction: sau khi ghi tự gộp file nhỏ. Bật bằng table property delta.autoOptimize.optimizeWrite / delta.autoOptimize.autoCompact."
+    example: |
+      ALTER TABLE t SET TBLPROPERTIES (
+        delta.autoOptimize.optimizeWrite = true,
+        delta.autoOptimize.autoCompact = true);
+    tags: [delta, performance]
+  - front: Data skipping và file statistics
+    back: "Delta lưu min/max, null count của các cột đầu tiên (mặc định 32 cột) cho từng file. Truy vấn có filter dùng stats để bỏ qua file không thể chứa kết quả. Z-ORDER/clustering làm stats chặt hơn."
+    tags: [delta, performance]
+  - front: Partitioning vs liquid clustering — khi nào dùng?
+    back: "Partitioning phù hợp cột cardinality thấp và bảng rất lớn. Liquid clustering (CLUSTER BY) linh hoạt: đổi cột clustering không cần viết lại toàn bộ dữ liệu cũ, được khuyến nghị thay partition + ZORDER cho bảng mới."
+    tags: [delta, clustering]
+  - front: CREATE TABLE ... CLUSTER BY
+    back: "Khai báo liquid clustering khi tạo bảng. Đổi cột bằng ALTER TABLE ... CLUSTER BY (...). Dữ liệu được gom theo cột khi chạy OPTIMIZE. Không dùng chung với PARTITIONED BY hay ZORDER."
+    example: |
+      CREATE TABLE main.sales.events (id BIGINT, ts TIMESTAMP, country STRING)
+      CLUSTER BY (country, ts);
+      ALTER TABLE main.sales.events CLUSTER BY (id);
+    tags: [delta, clustering]
+  - front: Automatic liquid clustering (CLUSTER BY AUTO)
+    back: "Cho bảng managed Unity Catalog, Databricks tự chọn và đổi cột clustering dựa trên workload truy vấn (cần predictive optimization)."
+    example: |
+      CREATE TABLE main.sales.t (id BIGINT, ts TIMESTAMP) CLUSTER BY AUTO;
+    tags: [delta, clustering]
+  - front: ZORDER BY có nhược điểm gì so với liquid clustering?
+    back: "Phải chọn cột từ trước, đổi cột khó (phải viết lại), mỗi lần OPTIMIZE tốn kém hơn, và không dùng chung được với liquid clustering."
+    tags: [delta, clustering]
+  - front: MERGE INTO — các mệnh đề
+    back: "WHEN MATCHED [AND cond] THEN UPDATE/DELETE; WHEN NOT MATCHED [BY TARGET] THEN INSERT; WHEN NOT MATCHED BY SOURCE THEN UPDATE/DELETE (xử lý dòng chỉ có ở đích). Có thể nhiều mệnh đề, đánh giá theo thứ tự."
+    example: |
+      MERGE INTO tgt t USING src s ON t.id = s.id
+      WHEN MATCHED AND s.op = 'D' THEN DELETE
+      WHEN MATCHED THEN UPDATE SET *
+      WHEN NOT MATCHED THEN INSERT *;
+    tags: [delta, merge]
+  - front: MERGE dùng cho upsert (SCD Type 1)
+    back: "UPDATE khi khớp khoá, INSERT khi chưa có; ghi đè giá trị cũ, không giữ lịch sử. Mỗi dòng đích chỉ được khớp tối đa một dòng nguồn, nên nguồn phải dedupe theo khoá trước."
+    tags: [delta, merge]
+  - front: Insert-only merge để dedupe
+    back: "MERGE chỉ có WHEN NOT MATCHED THEN INSERT giúp thêm bản ghi mới mà bỏ qua bản đã có — cách chống trùng khi ingest, thường dùng trong foreachBatch."
+    tags: [delta, merge]
+  - front: Change Data Feed — bật và đọc
+    back: "Bật bằng TBLPROPERTIES (delta.enableChangeDataFeed = true). Đọc bằng table_changes('t', start, end) hoặc option readChangeFeed=true. Chỉ ghi nhận thay đổi từ sau khi bật."
+    example: |
+      SELECT * FROM table_changes('main.sales.orders', 5, 8);
+      spark.read.option("readChangeFeed","true").option("startingVersion",5).table("main.sales.orders")
+    tags: [delta, cdf]
+  - front: Cột metadata của CDF
+    back: "_change_type (insert, update_preimage, update_postimage, delete), _commit_version, _commit_timestamp. Update sinh hai dòng: preimage (giá trị cũ) và postimage (giá trị mới)."
+    tags: [delta, cdf]
+  - front: NOT NULL và CHECK constraint
+    back: "NOT NULL cấm giá trị null; CHECK thêm điều kiện boolean cho mọi dòng. Ghi vi phạm làm cả transaction thất bại. Khi thêm constraint, dữ liệu hiện có phải thoả điều kiện."
+    example: |
+      ALTER TABLE orders ADD CONSTRAINT positive_qty CHECK (quantity > 0);
+      ALTER TABLE orders ALTER COLUMN id SET NOT NULL;
+    tags: [delta, constraints]
+  - front: PRIMARY KEY / FOREIGN KEY trên Databricks
+    back: "Là constraint mang tính thông tin (informational) trong Unity Catalog, không được enforce. Chỉ NOT NULL và CHECK mới được enforce."
+    tags: [delta, constraints]
+  - front: Generated columns và identity columns
+    back: "Generated column: giá trị tính từ biểu thức của cột khác (GENERATED ALWAYS AS). Identity column: GENERATED ALWAYS/BY DEFAULT AS IDENTITY tạo số duy nhất, tăng dần nhưng không đảm bảo liên tục."
+    example: |
+      CREATE TABLE t (id BIGINT GENERATED ALWAYS AS IDENTITY,
+                      ts TIMESTAMP,
+                      d DATE GENERATED ALWAYS AS (CAST(ts AS DATE)));
+    tags: [delta, schema]
+  - front: CTAS vs DEEP CLONE vs SHALLOW CLONE
+    back: "CTAS tạo bảng mới từ truy vấn (không giữ lịch sử). DEEP CLONE copy cả dữ liệu và metadata, độc lập nguồn. SHALLOW CLONE chỉ copy metadata, trỏ tới file nguồn — rẻ, hợp để test."
+    example: |
+      CREATE TABLE dev.sales.orders SHALLOW CLONE prod.sales.orders;
+    tags: [delta, clone]
+  - front: CONVERT TO DELTA
+    back: "Chuyển thư mục Parquet thành bảng Delta tại chỗ bằng cách ghi transaction log, không viết lại dữ liệu. Với dữ liệu partition phải khai báo cột partition."
+    example: |
+      CONVERT TO DELTA parquet.`/Volumes/main/raw/files/sales`;
+    tags: [delta, migration]
+  - front: Deletion vectors
+    back: "Đánh dấu dòng bị xoá/sửa bằng vector thay vì viết lại cả file Parquet, làm DELETE/UPDATE/MERGE nhanh hơn. Dòng thực sự bị loại khi file được viết lại (vd OPTIMIZE)."
+    tags: [delta, performance]
+  - front: DROP TABLE với managed table Unity Catalog
+    back: "Metadata bị xoá nhưng dữ liệu managed được giữ một thời gian (khoảng 7 ngày) cho phép UNDROP TABLE, sau đó mới bị xoá. Với external table, DROP chỉ xoá metadata, file vẫn ở storage."
+    example: |
+      UNDROP TABLE main.sales.orders;
+    tags: [delta, managed]

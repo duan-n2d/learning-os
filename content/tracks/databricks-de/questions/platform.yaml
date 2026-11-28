@@ -121,3 +121,113 @@ questions:
       - "Change Data Feed"
     answer: 2
     explanation: "Predictive optimization tự động chạy các thao tác bảo trì như OPTIMIZE và VACUUM cho bảng managed trong Unity Catalog. Các lựa chọn khác phục vụ chia sẻ, ingest và đọc thay đổi."
+  - type: single
+    difficulty: 1
+    stem: "A data engineer wants a single governance model (permissions, lineage, audit) shared by several Databricks workspaces in the same cloud region. What provides this?"
+    options:
+      - "A separate Hive metastore in each workspace"
+      - "One Unity Catalog metastore assigned to all of those workspaces"
+      - "DBFS mounts configured identically in every workspace"
+      - "Cluster policies copied between workspaces"
+    answer: 1
+    explanation: "Unity Catalog metastore gắn vào nhiều workspace cho phép quản trị quyền, lineage và audit tập trung. Hive metastore là cục bộ từng workspace; mount và cluster policy không cung cấp governance dữ liệu."
+  - type: single
+    difficulty: 2
+    stem: "A job on a classic multi-node cluster calls collect() on a 200 GB DataFrame and fails with an out-of-memory error. Which component ran out of memory?"
+    options:
+      - "The driver node"
+      - "Every executor equally"
+      - "The cloud object storage"
+      - "The SQL warehouse"
+    answer: 0
+    explanation: "collect() kéo toàn bộ dữ liệu về driver nên driver hết bộ nhớ. Cách xử lý: giữ dữ liệu phân tán, dùng write/limit/aggregate thay vì collect."
+  - type: single
+    difficulty: 1
+    stem: "In a notebook whose default language is Python, how can one cell be run as SQL?"
+    options:
+      - "Start the cell with the %sql magic command"
+      - "Rename the notebook with a .sql extension"
+      - "Wrap the SQL in a Python print() call"
+      - "It is not possible to mix languages in a notebook"
+    answer: 0
+    explanation: "Magic command %sql (cũng %scala, %r, %python) đổi ngôn ngữ cho từng cell. Notebook có thể trộn nhiều ngôn ngữ."
+  - type: single
+    difficulty: 2
+    stem: "A team stores raw PDF files and wants them governed by Unity Catalog permissions and accessible on any UC-enabled compute with a path like /Volumes/... Which should they use?"
+    options:
+      - "A DBFS root folder"
+      - "A Unity Catalog volume"
+      - "A managed Delta table with a BINARY column only"
+      - "A cluster-scoped init script"
+    answer: 1
+    explanation: "Volume là securable của UC để quản trị file phi cấu trúc, truy cập qua /Volumes/catalog/schema/volume. DBFS root không có governance chi tiết."
+  - type: single
+    difficulty: 2
+    stem: "Which statement about Delta UniForm is correct?"
+    options:
+      - "It converts Delta tables into CSV files"
+      - "It lets a Delta table also expose Iceberg metadata so other engines can read it"
+      - "It encrypts Delta tables at rest"
+      - "It replaces the Delta transaction log"
+    answer: 1
+    explanation: "UniForm tạo metadata Iceberg (hoặc Hudi) bên cạnh Delta để engine khác đọc cùng bộ file dữ liệu. Nó không thay transaction log và không liên quan mã hoá."
+  - type: single
+    difficulty: 2
+    stem: "A manager asks how to see which jobs consumed the most DBUs last month, across the account. Where can the data engineer query this?"
+    options:
+      - "The system.billing.usage system table"
+      - "The Delta transaction log of each table"
+      - "The dbutils.fs.ls output"
+      - "Auto Loader's checkpoint folder"
+    answer: 0
+    explanation: "system.billing.usage ghi mức tiêu thụ DBU kèm metadata (job, cluster, tag). Các lựa chọn khác không chứa dữ liệu billing."
+  - type: multi
+    difficulty: 2
+    stem: "Which are benefits of serverless compute for jobs and notebooks? (Choose all that apply.)"
+    options:
+      - "No need to choose instance types or manage clusters"
+      - "Very fast start-up compared with provisioning a new classic cluster"
+      - "Compute runs inside the customer's own cloud account"
+      - "Automatic scaling managed by Databricks"
+    answer: [0, 1, 3]
+    explanation: "Serverless do Databricks quản lý, khởi động nhanh, tự co giãn. Compute serverless chạy trong tài khoản cloud của Databricks, không phải của khách hàng."
+  - type: single
+    difficulty: 1
+    stem: "Which Databricks workload type is MOST appropriate for BI tools connecting over JDBC/ODBC to run SQL on lakehouse tables?"
+    options:
+      - "A single-node ML cluster"
+      - "A SQL warehouse"
+      - "A Git folder"
+      - "A Delta Live Tables pipeline in development mode"
+    answer: 1
+    explanation: "SQL warehouse được tối ưu cho SQL/BI và hỗ trợ JDBC/ODBC. Các lựa chọn khác không phải endpoint cho BI."
+  - type: single
+    difficulty: 3
+    stem: "A Databricks notebook writes a temporary file with open('/tmp/out.csv','w') in Python and then a Spark job running on workers tries to read it as file:/tmp/out.csv. What is the likely result?"
+    options:
+      - "It works because /tmp is shared across all nodes"
+      - "It fails or misses data because the file exists only on the driver's local disk"
+      - "Spark automatically uploads it to Unity Catalog"
+      - "It works only in a SQL warehouse"
+    answer: 1
+    explanation: "Python open() ghi vào file system cục bộ của driver; worker không thấy file đó. Nên ghi vào volume hoặc cloud storage dùng chung."
+  - type: single
+    difficulty: 2
+    stem: "A company wants the lowest-maintenance way to keep Unity Catalog managed tables compacted and vacuumed. Which option fits?"
+    options:
+      - "Schedule OPTIMIZE and VACUUM jobs manually for every table"
+      - "Enable predictive optimization on the managed tables"
+      - "Convert every table to external tables"
+      - "Use COPY INTO with FORCE"
+    answer: 1
+    explanation: "Predictive optimization tự chạy bảo trì cho managed table. Lịch thủ công vẫn chạy được nhưng tốn công; external table không được hưởng tính năng này."
+  - type: single
+    difficulty: 2
+    stem: "What is the main difference between open sharing and Databricks-to-Databricks Delta Sharing?"
+    options:
+      - "Open sharing copies the data; D2D never does"
+      - "Open sharing works for recipients without Databricks using a credential file; D2D needs the recipient to have a Unity Catalog-enabled workspace"
+      - "D2D can only share files, not tables"
+      - "Open sharing requires the recipient to be in the same cloud region"
+    answer: 1
+    explanation: "Open sharing dùng credential/token cho người nhận bất kỳ; D2D yêu cầu người nhận có workspace gắn UC. Cả hai đều không sao chép dữ liệu."

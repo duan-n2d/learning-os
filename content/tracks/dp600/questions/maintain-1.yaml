@@ -1,0 +1,202 @@
+domain: maintain
+questions:
+  - type: single
+    difficulty: 1
+    stem: "Contoso có lakehouse \"Sales\" trong một workspace Fabric. Một analyst chỉ cần chạy truy vấn T-SQL trên SQL analytics endpoint, không được đọc file thô, không chạy Spark và không được sửa item. Cách cấp quyền nào đúng nhất?"
+    options:
+      - "Chia sẻ lakehouse với quyền Read và ReadData (không cấp ReadAll)"
+      - "Gán role Admin rồi thu hồi sau khi dùng"
+      - "Gán role Contributor trên workspace"
+      - "Gán role Member trên workspace"
+    answer: 0
+    explanation: "Read + ReadData cho phép kết nối SQL endpoint và đọc bằng T-SQL mà không có ReadAll nên không đọc được file OneLake hay Spark. Contributor, Member, Admin đều có quyền ghi và ReadAll nên vượt nhu cầu (vi phạm least privilege); gán Admin tạm thời là cách làm sai nguyên tắc."
+  - type: single
+    difficulty: 2
+    stem: "Người dùng có role Viewer chỉ được thấy dữ liệu khu vực của mình khi truy vấn bảng trong Fabric Warehouse bằng T-SQL. Giải pháp phù hợp nhất?"
+    options:
+      - "Áp sensitivity label Confidential lên warehouse"
+      - "Tạo inline table-valued function làm predicate và SECURITY POLICY với FILTER PREDICATE trên bảng"
+      - "Chỉ cấp quyền Read trên warehouse để ẩn bớt dòng"
+      - "Tạo role RLS trong default semantic model và gán Viewer vào role"
+    answer: 1
+    explanation: "RLS trong Warehouse dùng T-SQL security policy với filter predicate và áp cho truy vấn T-SQL. RLS của semantic model chỉ bảo vệ truy vấn DAX qua model, không chặn T-SQL; quyền Read không lọc dòng; sensitivity label chỉ phân loại/bảo vệ file chứ không lọc dữ liệu."
+  - type: single
+    difficulty: 2
+    stem: "Một semantic model có role RLS \"SalesEU\" lọc theo bảng Region. Nhân viên A là Contributor trên workspace chứa model và vẫn thấy dữ liệu của mọi khu vực khi mở report. Nguyên nhân phù hợp nhất?"
+    options:
+      - "RLS chỉ hoạt động với Import, không với Direct Lake"
+      - "Cần bật cross-filter Both để RLS hoạt động"
+      - "RLS không áp cho người có quyền ghi (Admin, Member, Contributor) trên workspace chứa model"
+      - "Role chưa được publish nên không có hiệu lực"
+    answer: 2
+    explanation: "Người dùng có quyền ghi trên workspace chứa semantic model bỏ qua RLS; RLS chỉ áp cho Viewer và người chỉ có Read/Build. Direct Lake vẫn dùng được RLS của semantic model; cross-filter Both liên quan lan truyền filter, không phải điều kiện kích hoạt RLS."
+  - type: single
+    difficulty: 2
+    stem: "Cần ẩn cột \"Salary\" khỏi một nhóm người dùng sao cho cột không xuất hiện cả trong field list của report Power BI dựa trên semantic model. Tính năng nào?"
+    options:
+      - "Row-level security"
+      - "Perspective chứa các cột còn lại"
+      - "Dynamic data masking"
+      - "Object-level security đặt trên cột"
+    answer: 3
+    explanation: "OLS ẩn bảng/cột khỏi role nhất định, đối tượng không hiện trong field list và truy vấn tới nó bị từ chối. DDM chỉ che giá trị ở Warehouse; RLS lọc dòng, không ẩn cột; perspective chỉ là cách trình bày, không phải ranh giới bảo mật."
+  - type: single
+    difficulty: 2
+    stem: "Team muốn tạo OLS cho một bảng trong semantic model. Công cụ nào thường dùng để cấu hình (không có UI gốc trong Power BI Desktop)?"
+    options:
+      - "Power Query Editor"
+      - "Performance Analyzer"
+      - "Tabular Editor kết nối qua XMLA hoặc Desktop"
+      - "DAX Studio"
+    answer: 2
+    explanation: "OLS được thiết lập qua metadata tabular (TOM), phổ biến nhất bằng Tabular Editor. DAX Studio dùng để chạy/phân tích DAX; Power Query dùng để biến đổi dữ liệu; Performance Analyzer đo hiệu năng visual."
+  - type: single
+    difficulty: 2
+    stem: "Bạn muốn gắn nhãn \"Certified\" cho một semantic model dùng chung toàn công ty. Điều kiện nào đúng?"
+    options:
+      - "Certified tự động có khi model được refresh thành công 30 ngày liên tiếp"
+      - "Người dùng thuộc nhóm được admin chỉ định làm certifier mới certify được"
+      - "Chỉ Fabric admin mới certify được"
+      - "Bất kỳ người dùng có quyền edit đều có thể certify"
+    answer: 1
+    explanation: "Certification yêu cầu reviewer được Fabric admin cho phép (nhóm chỉ định) và bật certification trong tenant settings. Promoted mới là loại người sở hữu/người có quyền ghi tự gắn; không có cơ chế tự động theo số ngày refresh."
+  - type: multi
+    difficulty: 2
+    stem: "Chọn HAI khẳng định đúng về endorsement trong Fabric."
+    options:
+      - "Master data chỉ áp cho item chứa dữ liệu như lakehouse hoặc warehouse"
+      - "Promoted cần admin duyệt trước khi hiển thị"
+      - "Endorsement mã hóa nội dung item"
+      - "Endorsement giúp item được lọc/tìm thấy dễ hơn trong OneLake catalog"
+    answer: [0, 3]
+    explanation: "Master data dành cho item dữ liệu; endorsement hiện badge và là bộ lọc khi khám phá nội dung. Promoted do chủ item tự gắn, không cần duyệt; endorsement không mã hóa gì (đó là việc của sensitivity label)."
+  - type: single
+    difficulty: 2
+    stem: "Một report được tạo từ semantic model đã gắn sensitivity label \"Confidential\". Điều gì xảy ra theo mặc định khi tạo report mới từ model?"
+    options:
+      - "Report tự nhận label thấp nhất trong tenant"
+      - "Label bị xóa vì report là item khác"
+      - "Report không có label cho tới khi admin gắn"
+      - "Label được kế thừa xuống report mới (downstream inheritance)"
+    answer: 3
+    explanation: "Với downstream inheritance, item dẫn xuất kế thừa label từ nguồn khi tạo. Không bị xóa, và không hạ xuống nhãn thấp nhất; admin vẫn có thể yêu cầu label bắt buộc nhưng kế thừa là hành vi mặc định."
+  - type: single
+    difficulty: 2
+    stem: "Team cần xác định report nào sẽ bị ảnh hưởng nếu đổi tên cột trong một bảng lakehouse trước khi thực hiện. Dùng tính năng nào?"
+    options:
+      - "Impact analysis / lineage view của item"
+      - "Capacity Metrics app"
+      - "Query insights"
+      - "Monitoring hub"
+    answer: 0
+    explanation: "Impact analysis cho thấy các item hạ lưu phụ thuộc vào lakehouse (semantic model, report, dataflow) để đánh giá tác động. Monitoring hub xem lịch sử chạy, Capacity Metrics xem tiêu thụ CU, query insights xem truy vấn warehouse."
+  - type: single
+    difficulty: 1
+    stem: "Chỉ role nào của workspace mới kết nối workspace với một Git repository?"
+    options:
+      - "Member"
+      - "Admin"
+      - "Viewer"
+      - "Contributor"
+    answer: 1
+    explanation: "Chỉ Admin của workspace cấu hình kết nối Git. Member/Contributor làm việc với nội dung đã kết nối (tùy quyền), Viewer chỉ xem."
+  - type: single
+    difficulty: 2
+    stem: "Team BI muốn mỗi developer sửa semantic model độc lập mà không ảnh hưởng người khác, rồi gộp qua code review. Mô hình phù hợp nhất với Fabric Git integration?"
+    options:
+      - "Xuất file PBIX và gửi qua email"
+      - "Tất cả dev cùng sửa trực tiếp trong một workspace gắn nhánh main"
+      - "Mỗi dev branch out ra workspace riêng gắn feature branch, tạo pull request vào nhánh chính"
+      - "Dùng deployment pipeline giữa workspace của từng dev"
+    answer: 2
+    explanation: "Workflow chuẩn: feature branch + workspace riêng, merge bằng pull request. Cùng sửa một workspace gây xung đột; deployment pipeline là để đưa nội dung qua môi trường chứ không thay cho nhánh/PR; PBIX qua email không có kiểm soát phiên bản."
+  - type: single
+    difficulty: 2
+    stem: "Một đội dùng Power BI Desktop và muốn lưu semantic model và report thành file văn bản để diff trong Git. Định dạng nào?"
+    options:
+      - "PBIT"
+      - "PBIX"
+      - "PBIDS"
+      - "PBIP (Power BI Project) với TMDL"
+    answer: 3
+    explanation: "PBIP lưu dự án thành thư mục file văn bản (.SemanticModel, .Report), TMDL là định dạng mô hình dễ diff. PBIX là nhị phân; PBIT là template không dữ liệu; PBIDS chỉ chứa thông tin kết nối nguồn."
+  - type: single
+    difficulty: 2
+    stem: "Pipeline triển khai có 3 stage Dev, Test, Prod. Ở Test và Prod, semantic model phải trỏ tới database khác nhau mà không sửa tay sau mỗi lần deploy. Dùng gì?"
+    options:
+      - "Deployment rules (data source hoặc parameter rules) trên stage đích"
+      - "Tạo bản sao model cho mỗi môi trường"
+      - "Dùng Performance Analyzer"
+      - "Gán sensitivity label khác nhau cho từng stage"
+    answer: 0
+    explanation: "Deployment rules tự thay data source/parameter khi deploy. Nhân bản model làm mất quản lý tập trung; Performance Analyzer và sensitivity label không đổi kết nối."
+  - type: single
+    difficulty: 2
+    stem: "Cần deploy thay đổi metadata của semantic model từ máy dev lên model đã publish mà không ghi đè partition và dữ liệu đã refresh. Công cụ nào hợp nhất?"
+    options:
+      - "ALM Toolkit hoặc Tabular Editor deploy qua XMLA chỉ phần metadata"
+      - "Dataflow Gen2"
+      - "Re-publish từ PBIX"
+      - "Copy activity trong pipeline"
+    answer: 0
+    explanation: "Công cụ so sánh/deploy qua XMLA (ALM Toolkit, Tabular Editor) cho phép chỉ đẩy thay đổi metadata và giữ partition. Publish lại PBIX sẽ ghi đè model và dữ liệu; Dataflow/Copy không deploy model."
+  - type: single
+    difficulty: 2
+    stem: "Tabular Editor kết nối XMLA tới semantic model để deploy nhưng báo lỗi không ghi được. Nguyên nhân khả dĩ nhất?"
+    options:
+      - "Workspace không có Git"
+      - "XMLA endpoint của capacity đang ở chế độ Read Only"
+      - "Semantic model đang ở storage mode Import"
+      - "Người dùng chưa có sensitivity label"
+    answer: 1
+    explanation: "Ghi qua XMLA cần capacity bật Read Write. Storage mode Import vẫn deploy được; Git không liên quan; sensitivity label không quyết định quyền ghi."
+  - type: single
+    difficulty: 3
+    stem: "Một tenant muốn tăng tốc review chất lượng nhiều semantic model (cột không dùng, auto date/time, tên không chuẩn). Cách tự động hóa tốt nhất?"
+    options:
+      - "Bật throttling trong Capacity Metrics"
+      - "Dùng Monitoring hub để quét metadata"
+      - "Chạy Best Practice Analyzer (Tabular Editor hoặc Semantic Link Labs trong notebook) với bộ rule chung"
+      - "Đọc thủ công từng model trong Desktop"
+    answer: 2
+    explanation: "BPA là bộ rule quét model theo best practice và chạy tự động qua notebook/CLI. Monitoring hub xem hoạt động chạy chứ không phân tích model; Capacity Metrics chỉ đo tiêu thụ."
+  - type: single
+    difficulty: 2
+    stem: "Refresh theo lịch của một semantic model Import thất bại lúc 2 giờ sáng. Nơi nhanh nhất để xem trạng thái và lỗi gần đây của nhiều item trong tenant?"
+    options:
+      - "Deployment pipeline compare view"
+      - "Sensitivity label report"
+      - "OneLake catalog"
+      - "Monitoring hub"
+    answer: 3
+    explanation: "Monitoring hub liệt kê hoạt động và trạng thái refresh/pipeline/notebook với chi tiết lỗi. OneLake catalog để khám phá item; compare view so nội dung giữa stage; sensitivity label không liên quan."
+  - type: single
+    difficulty: 2
+    stem: "Capacity F64 liên tục bị trễ khi nhiều người mở report và các job Spark chạy cùng lúc. Admin muốn biết item nào tốn CU nhất theo thời gian. Dùng gì?"
+    options:
+      - "Performance Analyzer"
+      - "Query insights của warehouse"
+      - "Fabric Capacity Metrics app"
+      - "Git integration"
+    answer: 2
+    explanation: "Capacity Metrics app hiển thị sử dụng CU, throttling và hoạt động nặng theo item. Query insights chỉ cho warehouse, Performance Analyzer cho một report ở Desktop."
+  - type: single
+    difficulty: 3
+    stem: "Báo cáo Direct Lake của một lakehouse có SQL analytics endpoint bật RLS cho một nhóm. Admin muốn tránh dữ liệu trả về sai và vẫn bảo vệ theo từng người. Phương án đúng?"
+    options:
+      - "Chuyển model sang DirectQuery rồi bỏ role"
+      - "Định nghĩa RLS trong semantic model (nên dùng fixed identity connection), vì SQL RLS không áp với Direct Lake on OneLake"
+      - "Tắt mọi RLS để tránh lỗi"
+      - "Dựa vào SQL RLS vì Direct Lake on OneLake luôn áp SQL RLS"
+    answer: 1
+    explanation: "Direct Lake on OneLake đọc file Delta nên không áp SQL RLS; bảo mật nên đặt trong semantic model (RLS/OLS) và khuyến nghị fixed identity. Tắt RLS làm lộ dữ liệu; DirectQuery không phải yêu cầu."
+  - type: text
+    difficulty: 2
+    stem: "Tên role workspace thấp nhất của Fabric chỉ được xem nội dung và đọc qua SQL endpoint (không ghi) là ___ ."
+    answer: ["Viewer"]
+    explanation: "Viewer chỉ xem, kết nối SQL analytics endpoint (ReadData) và xem kết quả chạy; không ReadAll, không ghi."
+  - type: text
+    difficulty: 2
+    stem: "Quyền item cho phép đọc file trong OneLake và dùng Spark trên lakehouse tên là ___ (một từ ghép viết liền)."
+    answer: ["ReadAll"]
+    explanation: "ReadAll cho truy cập dữ liệu qua OneLake API/Spark; ReadData chỉ cho truy vấn T-SQL qua SQL endpoint."

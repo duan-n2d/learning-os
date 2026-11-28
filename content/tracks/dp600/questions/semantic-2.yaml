@@ -1,0 +1,72 @@
+domain: semantic
+questions:
+  - type: single
+    difficulty: 2
+    stem: "Một nhóm có semantic model Import dùng dimension Product và fact Sales ở DirectQuery trong composite model. Dimension nên đặt storage mode nào để join hiệu quả với cả hai phía?"
+    options:
+      - "DirectQuery"
+      - "Import cho mọi trường hợp"
+      - "Direct Lake"
+      - "Dual"
+    answer: 3
+    explanation: "Dual cho phép bảng hoạt động như Import hoặc DirectQuery tùy truy vấn, giúp join hiệu quả khi lọc từ bảng Import hoặc DirectQuery. Direct Lake không trộn với DirectQuery trong Direct Lake on SQL."
+  - type: single
+    difficulty: 2
+    stem: "Bạn cần chuyển một calculation item để định dạng số theo ngữ cảnh (ví dụ hiển thị triệu cho Sales nhưng % cho tỷ lệ) mà không đổi kiểu dữ liệu. Tính năng?"
+    options:
+      - "Perspective"
+      - "OLS"
+      - "Dynamic format string"
+      - "Field parameter"
+    answer: 2
+    explanation: "Dynamic format string dùng biểu thức DAX trả về chuỗi định dạng, không đổi giá trị. Perspective chỉ nhóm hiển thị."
+  - type: single
+    difficulty: 3
+    stem: "Một measure Rank dùng RANKX(ALL('Product'[Name]), [Sales]) trả kết quả đồng hạng liên tiếp bị nhảy số (1, 2, 2, 4). Cần hạng liên tục (1, 2, 2, 3). Điều chỉnh?"
+    options:
+      - "Đổi ALL thành ALLEXCEPT"
+      - "Thêm tham số ties = Dense"
+      - "Dùng COUNTROWS"
+      - "Đổi sang DESC"
+    answer: 1
+    explanation: "Tham số ties Dense cho hạng liền kề; mặc định Skip tạo khoảng trống."
+  - type: single
+    difficulty: 2
+    stem: "Measure cần trả giá trị của cột Year chỉ khi có đúng một năm được chọn trong slicer, ngược lại hiển thị \"Nhiều năm\". Hàm phù hợp?"
+    options:
+      - "COUNTROWS('Date')"
+      - "VALUES('Date'[Year])"
+      - "ALL('Date'[Year])"
+      - "SELECTEDVALUE('Date'[Year], \"Nhiều năm\")"
+    answer: 3
+    explanation: "SELECTEDVALUE trả giá trị nếu một giá trị duy nhất, ngược lại giá trị thay thế. VALUES trả bảng, gây lỗi khi nhiều giá trị."
+  - type: single
+    difficulty: 3
+    stem: "Bạn viết calculated column trong bảng Customer: Total = SUM(Sales[Amount]). Mỗi khách đều hiển thị cùng một tổng toàn bộ doanh thu. Cách sửa đúng?"
+    options:
+      - "Bọc bằng CALCULATE (hoặc gọi measure) để context transition biến row context thành filter"
+      - "Đổi sang measure DISTINCTCOUNT"
+      - "Đổi quan hệ sang Both"
+      - "Thêm DIVIDE"
+    answer: 0
+    explanation: "SUM đơn thuần không chuyển row context của calculated column thành filter nên trả tổng toàn bảng. CALCULATE kích hoạt context transition lọc theo khách hiện tại."
+  - type: single
+    difficulty: 2
+    stem: "Người dùng muốn một semantic model dùng chung cho nhiều report và quản lý tập trung bởi IT. Mô hình phù hợp?"
+    options:
+      - "Xuất dữ liệu ra Excel"
+      - "Semantic model chia sẻ (certified/promoted) và report kết nối live"
+      - "Mỗi report có model riêng trong PBIX"
+      - "Tạo calculated table trong từng report"
+    answer: 1
+    explanation: "Shared semantic model với live connection giúp một nguồn sự thật, giảm trùng lặp và dễ governance."
+  - type: multi
+    difficulty: 3
+    stem: "Chọn HAI khẳng định đúng về Direct Lake on OneLake so với on SQL analytics endpoint."
+    options:
+      - "Direct Lake on OneLake cần gateway"
+      - "Direct Lake on OneLake không fallback sang DirectQuery qua SQL endpoint"
+      - "Direct Lake on OneLake có thể dùng nhiều Fabric item làm nguồn trong một model"
+      - "Direct Lake on OneLake luôn áp SQL RLS của endpoint"
+    answer: [1, 2]
+    explanation: "OneLake: không fallback, nhiều nguồn. Nó không áp SQL RLS (đọc file Delta) và không hỗ trợ gateway."

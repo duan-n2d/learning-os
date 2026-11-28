@@ -86,3 +86,24 @@ Weeks start on Monday in the learner's time zone (`TZ_OFFSET_MIN`, default UTC+7
 | PUT | `/ai/order` `{order: string[]}` | Provider try order |
 | GET/PUT | `/settings` | `Settings` (`new_per_day`, `session_minutes`, `theme`, `desired_retention`) |
 | GET/POST | `/export`, `/import` | Full backup / restore (AI keys excluded) |
+
+## Library (reading articles)
+| Method | Path | Returns |
+|---|---|---|
+| GET | `/library?q=` | `ArticleSummary[]` grouped by the client; `q` searches title, summary and body |
+| GET | `/library/:track/:slug` | `Article` with Markdown `body`, `prev`/`next` in the same category |
+| PUT | `/library/:track/:slug/read` `{read: boolean}` | Marks an article read or unread |
+| POST | `/library` `{track_id, title, body, category?, summary?, level?, tags?}` | Creates an article written in the app (`source: user`) |
+| PUT/DELETE | `/library/:track/:slug` | Edit or delete. Only for `upload` and `user` articles; `seed` articles come from `content/` |
+
+## Uploads (your own files)
+The browser reads the file and posts its text; nothing is stored as a file. Every row added by one upload carries its import id.
+
+| Method | Path | Returns |
+|---|---|---|
+| POST | `/uploads/preview` `{filename, content, kind?, track_id?, deck_id?, new_deck?, domain?}` | `UploadPreview`: detected kind, counts, duplicates, warnings, errors, sample rows |
+| POST | `/uploads` (same body) | `{id, kind, counts}`. Cards, questions or one article are added; duplicates of existing fronts or stems are skipped |
+| GET | `/uploads` | `ImportRecord[]`, newest first |
+| DELETE | `/uploads/:id` | Removes everything that upload added (questions are retired, not erased, to keep exam history) |
+
+Formats: CSV/TSV (cards), YAML/JSON (cards or questions, same shape as `content/`), Markdown/TXT (article). Limit 1 MB per upload.

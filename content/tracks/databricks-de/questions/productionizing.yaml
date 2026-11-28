@@ -135,3 +135,113 @@ questions:
       - "Timeouts for tasks or the job"
     answer: [0, 1, 3]
     explanation: "Jobs hỗ trợ retry, notification và timeout. Jobs không tự rollback dữ liệu Delta — cần thiết kế idempotent hoặc dùng RESTORE khi cần."
+  - type: single
+    difficulty: 2
+    stem: "A cleanup task must run after a job's processing tasks whether they succeeded or failed. Which setting achieves this?"
+    options:
+      - "Run if condition: All done"
+      - "Run if condition: All succeeded"
+      - "Retries set to 0"
+      - "Max concurrent runs set to 5"
+    answer: 0
+    explanation: "'All done' chạy khi các task phụ thuộc đã kết thúc bất kể kết quả. Mặc định 'All succeeded' sẽ bỏ qua task nếu có task trước lỗi."
+  - type: single
+    difficulty: 2
+    stem: "A job is scheduled hourly but one run sometimes takes 90 minutes. With default settings (max concurrent runs = 1), what happens to the next scheduled run while the long run is active?"
+    options:
+      - "It starts immediately in parallel"
+      - "It is skipped (or queued if queueing is enabled)"
+      - "It cancels the running one"
+      - "The job is deleted"
+    answer: 1
+    explanation: "Mặc định chỉ một run đồng thời; run mới bị bỏ qua hoặc xếp hàng nếu bật queue."
+  - type: single
+    difficulty: 2
+    stem: "Task ingest computes a row count and task validate must use it within the same run. How should the value be passed?"
+    options:
+      - "Write it to a global Python variable"
+      - "dbutils.jobs.taskValues.set in ingest and taskValues.get in validate"
+      - "Use dbutils.notebook.run for both tasks"
+      - "Set an environment variable on the cluster"
+    answer: 1
+    explanation: "Task values là cơ chế chính thức truyền giá trị nhỏ giữa các task trong cùng run; biến toàn cục không chia sẻ giữa task."
+  - type: single
+    difficulty: 1
+    stem: "Which command validates a Databricks Asset Bundle configuration without deploying anything?"
+    options:
+      - "databricks bundle deploy"
+      - "databricks bundle validate"
+      - "databricks bundle destroy"
+      - "databricks bundle run"
+    answer: 1
+    explanation: "bundle validate kiểm tra cấu hình databricks.yml. deploy triển khai, destroy gỡ, run chạy tài nguyên."
+  - type: single
+    difficulty: 2
+    stem: "In databricks.yml, how are different environments such as dev and prod defined?"
+    options:
+      - "As separate Git repositories only"
+      - "As entries under the targets mapping"
+      - "As cluster tags"
+      - "As notebook widgets"
+    answer: 1
+    explanation: "Khối targets chứa các môi trường (dev, staging, prod) với workspace, mode và override riêng."
+  - type: single
+    difficulty: 2
+    stem: "Why is a service principal recommended as the run-as identity for production jobs?"
+    options:
+      - "It gives unlimited privileges by default"
+      - "The job keeps working independent of any employee's account and permissions"
+      - "Service principals do not need Unity Catalog grants"
+      - "It disables audit logging"
+    answer: 1
+    explanation: "Service principal tách job khỏi tài khoản cá nhân (nghỉ việc, đổi quyền). Nó vẫn cần được cấp quyền tường minh."
+  - type: single
+    difficulty: 2
+    stem: "A team wants a job to start when new files arrive in a Unity Catalog volume, without polling code. Which feature fits?"
+    options:
+      - "A file arrival trigger on the job"
+      - "A cron schedule every second"
+      - "dbutils.notebook.exit"
+      - "A cluster init script"
+    answer: 0
+    explanation: "File arrival trigger khởi động job khi có file mới ở location được cấu hình."
+  - type: multi
+    difficulty: 2
+    stem: "Which practices fit a production CI/CD flow with Databricks Asset Bundles? (Choose all that apply.)"
+    options:
+      - "Keep bundle configuration and notebooks in Git"
+      - "Deploy to staging and test before promoting to prod"
+      - "Edit production notebooks directly in the workspace UI"
+      - "Deploy with a service principal from the CI system"
+    answer: [0, 1, 3]
+    explanation: "Code trong Git, deploy qua nhiều môi trường và dùng service principal là thực hành tốt. Sửa trực tiếp trên production phá vòng review/CI."
+  - type: single
+    difficulty: 3
+    stem: "A notebook A defines helper functions. Another notebook needs to use those functions directly in its own session. Which command is appropriate?"
+    options:
+      - "%run ./A"
+      - "dbutils.notebook.run('./A', 60) and import the result"
+      - "%sh ./A"
+      - "dbutils.fs.cp('./A', '.')"
+    answer: 0
+    explanation: "%run chạy notebook khác trong cùng context nên hàm và biến dùng được. dbutils.notebook.run chạy như job riêng, chỉ trả chuỗi kết quả."
+  - type: single
+    difficulty: 2
+    stem: "A transient network error makes a task fail occasionally, and a rerun usually succeeds. What is the best configuration to reduce manual work?"
+    options:
+      - "Configure task retries with a delay"
+      - "Disable the job schedule"
+      - "Increase the number of drivers"
+      - "Use a full refresh"
+    answer: 0
+    explanation: "Retry policy tự chạy lại task lỗi thoáng qua. Repair run dùng cho trường hợp đã thất bại cuối cùng và cần can thiệp thủ công."
+  - type: single
+    difficulty: 2
+    stem: "Which setup is typically cheapest and cleanest for a nightly production job on classic compute?"
+    options:
+      - "An always-on all-purpose cluster shared with analysts"
+      - "A job cluster created for the run and terminated automatically afterwards"
+      - "A single-node cluster that is never terminated"
+      - "A SQL warehouse kept running 24/7"
+    answer: 1
+    explanation: "Job cluster chỉ tồn tại trong thời gian chạy và đơn giá DBU thấp hơn all-purpose. Cluster luôn bật gây lãng phí."

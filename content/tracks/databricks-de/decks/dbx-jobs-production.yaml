@@ -1,0 +1,115 @@
+id: dbx-jobs-production
+name: Jobs, Bundles và productionizing
+description: Lakeflow Jobs, task dependencies, retry/repair, trigger, parameters, Asset Bundles, Git folders, compute cho production, quyền.
+cards:
+  - front: Job, task và run
+    back: "Job là đơn vị điều phối gồm một hay nhiều task (notebook, Python script, SQL, pipeline, dbt, JAR, job khác...). Mỗi lần thực thi job là một run; mỗi task trong run cũng có trạng thái riêng."
+    tags: [jobs]
+  - front: Task dependencies và DAG
+    back: "Khai báo phụ thuộc bằng depends_on để tạo DAG; task chạy khi các phụ thuộc đạt điều kiện (mặc định tất cả thành công). Task độc lập chạy song song."
+    tags: [jobs]
+  - front: Run if conditions
+    back: "Điều kiện chạy task theo kết quả task phụ thuộc: All succeeded (mặc định), At least one succeeded, None failed, All done, At least one failed, All failed. Dùng cho bước dọn dẹp/thông báo."
+    tags: [jobs]
+  - front: If/else condition task và For each task
+    back: "If/else condition: rẽ nhánh theo biểu thức so sánh (vd giá trị task value). For each: lặp một task qua danh sách input (song song được, chỉ định concurrency)."
+    tags: [jobs]
+  - front: Task parameters và job parameters
+    back: "Job parameters áp dụng toàn job và tham chiếu bằng {{job.parameters.name}}; notebook nhận qua widgets (dbutils.widgets.get). Dynamic value reference như {{job.start_time.iso_date}} hoặc {{task.name}}."
+    example: |
+      run_date = dbutils.widgets.get("run_date")
+    tags: [jobs, parameters]
+  - front: Task values (taskValues)
+    back: "Truyền giá trị nhỏ giữa các task trong cùng run: dbutils.jobs.taskValues.set(key, value) ở task trước và get(taskKey, key) ở task sau; hoặc tham chiếu {{tasks.<name>.values.<key>}}."
+    example: |
+      dbutils.jobs.taskValues.set(key="rows", value=1234)
+      n = dbutils.jobs.taskValues.get(taskKey="ingest", key="rows", debugValue=0)
+    tags: [jobs]
+  - front: Retry policy của task
+    back: "Cấu hình số lần retry, khoảng cách giữa các lần và có retry khi timeout không. Hợp với lỗi thoáng qua (mạng, throttle). Khác với repair run, retry diễn ra tự động trong cùng run."
+    tags: [jobs, reliability]
+  - front: Repair run
+    back: "Sau khi run lỗi, chạy lại chỉ các task thất bại và task phụ thuộc, giữ kết quả task đã thành công. Tiết kiệm thời gian/compute so với chạy lại cả job."
+    tags: [jobs, reliability]
+  - front: Timeout, max concurrent runs, queue
+    back: "Timeout huỷ run quá lâu. Max concurrent runs mặc định 1: run mới bị bỏ qua/xếp hàng nếu run trước chưa xong. Bật queueing để xếp hàng thay vì bỏ qua."
+    tags: [jobs]
+  - front: Job triggers — schedule, file arrival, table update, continuous
+    back: "Scheduled (cron/periodic), file arrival (có file mới trong volume/external location), table update (khi bảng nguồn Delta đổi), continuous (luôn chạy, khởi động lại khi xong), và manual/API."
+    tags: [jobs, trigger]
+  - front: Thông báo và alert của job
+    back: "Cấu hình thông báo email, Slack, webhook... khi start, success, failure, hoặc duration vượt ngưỡng; có thể đặt ở job và từng task."
+    tags: [jobs, monitoring]
+  - front: Run as (danh tính chạy job)
+    back: "Job chạy bằng danh tính user hoặc service principal được chọn (run as); production nên dùng service principal để quyền ổn định và không phụ thuộc người rời công ty."
+    tags: [jobs, permissions]
+  - front: Quyền trên job — CAN VIEW, CAN MANAGE RUN, IS OWNER, CAN MANAGE
+    back: "CAN VIEW xem; CAN MANAGE RUN chạy/huỷ/repair; IS OWNER là chủ; CAN MANAGE sửa cấu hình và quyền. Cấp theo nguyên tắc least privilege."
+    tags: [jobs, permissions]
+  - front: Job compute vs serverless compute cho job
+    back: "Jobs compute (classic): cluster tạo cho run và tự huỷ, cấu hình được; reuse được giữa các task trong job (job cluster). Serverless: không cấu hình, khởi động nhanh, trả theo sử dụng."
+    tags: [jobs, compute]
+  - front: Notebook workflows — dbutils.notebook.run vs %run
+    back: "%run nhúng notebook khác vào cùng context (biến, hàm dùng chung). dbutils.notebook.run chạy notebook như job con, truyền tham số, trả chuỗi kết quả qua dbutils.notebook.exit."
+    tags: [jobs, notebooks]
+  - front: Databricks Asset Bundles (DABs)
+    back: "Framework infrastructure-as-code: mô tả job, pipeline, notebook, cấu hình bằng YAML (databricks.yml) để version control, test, deploy qua CLI lên nhiều môi trường. Phù hợp CI/CD."
+    tags: [bundles]
+  - front: databricks.yml — các khối chính
+    back: "bundle (tên), include (file cấu hình khác), variables, resources (jobs, pipelines...), targets (dev, staging, prod với mode, workspace, override)."
+    example: |
+      bundle:
+        name: etl_project
+      resources:
+        jobs:
+          daily_etl:
+            name: daily_etl
+            tasks:
+              - task_key: ingest
+                notebook_task:
+                  notebook_path: ../src/ingest.py
+      targets:
+        dev:
+          mode: development
+          default: true
+        prod:
+          mode: production
+    tags: [bundles]
+  - front: Lệnh bundle CLI cơ bản
+    back: "databricks bundle init (tạo từ template), validate (kiểm tra cấu hình), deploy -t <target>, run <job> -t <target>, destroy (gỡ tài nguyên đã deploy)."
+    example: |
+      databricks bundle validate
+      databricks bundle deploy -t dev
+      databricks bundle run daily_etl -t dev
+    tags: [bundles]
+  - front: Bundle target mode development vs production
+    back: "development: thêm tiền tố [dev user] cho tài nguyên, tạm dừng schedule, hợp để test cá nhân. production: không đổi tên, yêu cầu cấu hình chặt (vd run_as, root path) để deploy ổn định."
+    tags: [bundles]
+  - front: CI/CD cơ bản với Databricks
+    back: "Commit code lên Git → pipeline CI (GitHub Actions, Azure DevOps...) chạy lint/unit test → deploy bundle lên staging → test tích hợp → promote lên prod bằng service principal."
+    tags: [bundles, cicd]
+  - front: Git folders (Repos)
+    back: "Tích hợp Git trong workspace: clone repo, tạo branch, commit, push, pull, đổi branch, giải quyết xung đột. Hỗ trợ GitHub, GitLab, Azure DevOps, Bitbucket. Job có thể chạy trực tiếp từ nhánh/tag của remote."
+    tags: [git]
+  - front: Git folder — quy ước làm việc nhóm
+    back: "Mỗi dev làm trên Git folder riêng (feature branch), tạo pull request, review rồi merge vào main; production chạy từ nhánh chính đã review chứ không sửa trực tiếp trong workspace."
+    tags: [git]
+  - front: Cluster pool và autoscaling
+    back: "Pool giữ sẵn instance idle để cluster khởi động nhanh. Autoscaling co giãn số worker trong khoảng min–max theo tải; auto-termination tắt cluster sau thời gian không dùng để tiết kiệm."
+    tags: [compute]
+  - front: Databricks Runtime và cập nhật
+    back: "Runtime gồm Spark, Delta, thư viện. Chọn bản LTS (long-term support) cho production để ổn định. Photon bật thêm trên runtime hỗ trợ."
+    tags: [compute]
+  - front: Thư viện cho compute
+    back: "Cài thư viện ở mức cluster, job task (libraries), hoặc notebook-scoped bằng %pip install. Notebook-scoped chỉ ảnh hưởng session notebook đó."
+    example: |
+      %pip install requests==2.32.3
+    tags: [compute, libraries]
+  - front: Secrets và dbutils.secrets
+    back: "Lưu mật khẩu/token trong secret scope; lấy bằng dbutils.secrets.get(scope, key). Giá trị bị redacted trong output notebook. Không hardcode credential trong code."
+    example: |
+      pwd = dbutils.secrets.get(scope="prod", key="db_password")
+    tags: [security]
+  - front: Giám sát job — Jobs UI, system tables, API
+    back: "Xem lịch sử run, thời gian, lỗi trong Jobs UI; system.lakeflow (jobs, job_run_timeline...) để phân tích; REST API/SDK để tự động hoá. Gắn tag để theo dõi chi phí."
+    tags: [jobs, monitoring]

@@ -1,0 +1,539 @@
+chapters:
+  - id: w1
+    title: "Tuần 1 - Nền tảng Fabric, lưu trữ và nạp dữ liệu"
+    lessons:
+      - id: exam-fabric-overview
+        title: "Đề cương DP-600 và kiến trúc Fabric"
+        minutes: 25
+        guide: |
+          Đọc study guide, ghi lại 3 domain và tỷ trọng. Sau đó đọc tổng quan Fabric và licensing.
+          - Prepare data chiếm bao nhiêu % và gồm 3 nhóm kỹ năng nào?
+          - Capacity F SKU, Trial và Power BI Pro/PPU khác nhau thế nào?
+          - Workload nào dùng chung OneLake?
+        resources:
+          - title: "Study guide Exam DP-600"
+            url: https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/dp-600
+          - title: "Microsoft Fabric overview"
+            url: https://learn.microsoft.com/en-us/fabric/fundamentals/microsoft-fabric-overview
+          - title: "Microsoft Fabric concepts and licenses"
+            url: https://learn.microsoft.com/en-us/fabric/enterprise/licenses
+          - title: "Bài viết trong app: Fabric architecture và licensing"
+            url: /library/dp600/fabric-architecture-licensing
+        deck: dp600-onelake-workspaces
+        domain: maintain
+      - id: workspaces-onelake
+        title: "Workspace, OneLake và shortcuts"
+        minutes: 25
+        guide: |
+          Đọc OneLake overview và Shortcuts.
+          - OneLake khác ADLS Gen2 thông thường ở điểm nào (một tenant, một OneLake)?
+          - Shortcut có copy dữ liệu không? Quyền được kiểm tra theo ai?
+          - Workspace gắn với capacity thế nào, đổi capacity ảnh hưởng gì?
+        resources:
+          - title: "OneLake overview"
+            url: https://learn.microsoft.com/en-us/fabric/onelake/onelake-overview
+          - title: "OneLake shortcuts"
+            url: https://learn.microsoft.com/en-us/fabric/onelake/onelake-shortcuts
+          - title: "Workspaces"
+            url: https://learn.microsoft.com/en-us/fabric/fundamentals/workspaces
+          - title: "Bài viết trong app: OneLake và shortcuts"
+            url: /library/dp600/onelake-shortcuts
+        deck: dp600-onelake-workspaces
+        domain: prepare
+      - id: lakehouse-delta
+        title: "Lakehouse và Delta tables"
+        minutes: 25
+        guide: |
+          Đọc Lakehouse overview và Delta tables.
+          - Lakehouse có những phần nào (Tables, Files, SQL analytics endpoint, default semantic model)?
+          - Managed table khác unmanaged/shortcut thế nào?
+          - SQL analytics endpoint cho phép ghi dữ liệu không?
+        resources:
+          - title: "What is a lakehouse?"
+            url: https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-overview
+          - title: "Lakehouse and Delta Lake tables"
+            url: https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-and-delta-tables
+          - title: "Load data into a lakehouse"
+            url: https://learn.microsoft.com/en-us/fabric/data-engineering/load-data-lakehouse
+          - title: "Bài viết trong app: Lakehouse vs Warehouse vs Eventhouse"
+            url: /library/dp600/lakehouse-warehouse-eventhouse
+        deck: dp600-lakehouse-delta
+        domain: prepare
+      - id: warehouse-tsql
+        title: "Warehouse và T-SQL"
+        minutes: 25
+        guide: |
+          Đọc T-SQL surface area và data types của Warehouse.
+          - Tính năng T-SQL nào KHÔNG được hỗ trợ (triggers, materialized views, ...)?
+          - PRIMARY KEY/FOREIGN KEY trong Warehouse có được enforce không?
+          - Khác biệt giữa Warehouse và SQL analytics endpoint của lakehouse?
+        resources:
+          - title: "T-SQL surface area"
+            url: https://learn.microsoft.com/en-us/fabric/data-warehouse/tsql-surface-area
+          - title: "Data types in Warehouse"
+            url: https://learn.microsoft.com/en-us/fabric/data-warehouse/data-types
+          - title: "What is data warehousing in Fabric?"
+            url: https://learn.microsoft.com/en-us/fabric/data-warehouse/data-warehousing
+          - title: "Bài viết trong app: T-SQL trong Warehouse"
+            url: /library/dp600/tsql-warehouse
+        deck: dp600-warehouse-tsql
+        domain: prepare
+      - id: choose-data-store
+        title: "Chọn data store và decision guide"
+        minutes: 25
+        guide: |
+          Đọc decision guide chọn data store, so sánh lakehouse/warehouse/eventhouse.
+          - Khi nào bắt buộc chọn Warehouse (multi-table transaction, T-SQL DML đầy đủ)?
+          - Khi nào chọn Eventhouse?
+          - Một kịch bản có cả data engineer dùng Spark và analyst dùng SQL, chọn gì?
+        resources:
+          - title: "Fabric decision guide: choose a data store"
+            url: https://learn.microsoft.com/en-us/fabric/fundamentals/decision-guide-data-store
+          - title: "Lakehouse vs warehouse decision guide"
+            url: https://learn.microsoft.com/en-us/fabric/fundamentals/decision-guide-lakehouse-warehouse
+          - title: "Bài viết trong app: Lakehouse vs Warehouse vs Eventhouse"
+            url: /library/dp600/lakehouse-warehouse-eventhouse
+        deck: dp600-lakehouse-delta
+        domain: prepare
+      - id: dataflows-gen2
+        title: "Dataflows Gen2 và nạp dữ liệu low-code"
+        minutes: 25
+        guide: |
+          Đọc Dataflows Gen2 overview và so sánh pipeline/dataflow/Spark.
+          - Destination của Dataflow Gen2 gồm những loại nào?
+          - Khi nào chọn Dataflow Gen2, khi nào chọn pipeline Copy hay notebook?
+          - Staging là gì và ảnh hưởng hiệu năng ra sao?
+        resources:
+          - title: "Dataflow Gen2 overview"
+            url: https://learn.microsoft.com/en-us/fabric/data-factory/dataflows-gen2-overview
+          - title: "Decision guide: pipeline, dataflow, Spark"
+            url: https://learn.microsoft.com/en-us/fabric/fundamentals/decision-guide-pipeline-dataflow-spark
+          - title: "Dataflow Gen2 performance best practices"
+            url: https://learn.microsoft.com/en-us/fabric/data-factory/dataflow-gen2-performance-best-practices
+          - title: "Bài viết trong app: Dataflows Gen2 vs pipelines vs notebooks"
+            url: /library/dp600/dataflows-pipelines-notebooks
+        deck: dp600-dataflows-powerquery
+        domain: prepare
+      - id: pipelines-mirroring
+        title: "Pipelines, mirroring và Real-Time hub"
+        minutes: 25
+        guide: |
+          Đọc Data Factory overview, Copy activity và Mirroring.
+          - Pipeline có những activity điều khiển nào (ForEach, If, Lookup)?
+          - Mirroring khác Copy activity thế nào về độ trễ và chi phí?
+          - Real-Time hub dùng để làm gì?
+        resources:
+          - title: "Data Factory in Fabric overview"
+            url: https://learn.microsoft.com/en-us/fabric/data-factory/data-factory-overview
+          - title: "Copy activity"
+            url: https://learn.microsoft.com/en-us/fabric/data-factory/copy-data-activity
+          - title: "Mirroring overview"
+            url: https://learn.microsoft.com/en-us/fabric/mirroring/overview
+          - title: "Real-Time hub overview"
+            url: https://learn.microsoft.com/en-us/fabric/real-time-hub/real-time-hub-overview
+          - title: "Bài viết trong app: Dataflows Gen2 vs pipelines vs notebooks"
+            url: /library/dp600/dataflows-pipelines-notebooks
+        deck: dp600-pipelines-notebooks
+        domain: prepare
+  - id: w2
+    title: "Tuần 2 - Biến đổi dữ liệu, star schema và semantic model"
+    lessons:
+      - id: notebooks-pyspark
+        title: "Notebooks và PySpark cơ bản"
+        minutes: 25
+        guide: |
+          Đọc How to use notebooks và Spark compute.
+          - Starter pool và custom pool khác nhau thế nào?
+          - Viết đoạn PySpark đọc bảng, filter, groupBy, ghi Delta.
+          - notebookutils dùng làm gì?
+        resources:
+          - title: "How to use Fabric notebooks"
+            url: https://learn.microsoft.com/en-us/fabric/data-engineering/how-to-use-notebook
+          - title: "Apache Spark compute in Fabric"
+            url: https://learn.microsoft.com/en-us/fabric/data-engineering/spark-compute
+          - title: "Lakehouse tutorial: data preparation"
+            url: https://learn.microsoft.com/en-us/fabric/data-engineering/tutorial-lakehouse-data-preparation
+          - title: "Bài viết trong app: PySpark essentials"
+            url: /library/dp600/pyspark-essentials
+        deck: dp600-pipelines-notebooks
+        domain: prepare
+      - id: power-query-m
+        title: "Power Query M"
+        minutes: 25
+        guide: |
+          Đọc Power Query M language reference phần let/in, functions và types.
+          - Query folding là gì, bước nào làm mất folding?
+          - Merge queries có những join kind nào?
+          - Cách đổi kiểu dữ liệu, thay null, remove duplicates bằng M.
+        resources:
+          - title: "Power Query M reference"
+            url: https://learn.microsoft.com/en-us/powerquery-m/
+          - title: "Dataflow Gen2 overview"
+            url: https://learn.microsoft.com/en-us/fabric/data-factory/dataflows-gen2-overview
+          - title: "Bài viết trong app: Power Query M essentials"
+            url: /library/dp600/power-query-m-essentials
+        deck: dp600-dataflows-powerquery
+        domain: prepare
+      - id: tsql-transform
+        title: "T-SQL: views, functions, stored procedures, MERGE"
+        minutes: 25
+        guide: |
+          Đọc tài liệu truy vấn và nạp dữ liệu vào Warehouse.
+          - CTAS, INSERT...SELECT, COPY INTO dùng khi nào?
+          - Tạo view, TVF, stored procedure ở SQL analytics endpoint có được không?
+          - Xử lý duplicate bằng ROW_NUMBER, null bằng COALESCE/ISNULL.
+        resources:
+          - title: "Ingest data into Warehouse"
+            url: https://learn.microsoft.com/en-us/fabric/data-warehouse/ingest-data
+          - title: "Query the Warehouse"
+            url: https://learn.microsoft.com/en-us/fabric/data-warehouse/query-warehouse
+          - title: "T-SQL surface area"
+            url: https://learn.microsoft.com/en-us/fabric/data-warehouse/tsql-surface-area
+          - title: "Bài viết trong app: T-SQL trong Warehouse"
+            url: /library/dp600/tsql-warehouse
+        deck: dp600-warehouse-tsql
+        domain: prepare
+      - id: kql-basics
+        title: "KQL và Real-Time Intelligence"
+        minutes: 25
+        guide: |
+          Đọc Real-Time Intelligence overview và KQL overview.
+          - Eventhouse, KQL database, eventstream khác nhau thế nào?
+          - Viết KQL: where, summarize, extend, project, top, render.
+          - OneLake availability của Eventhouse để làm gì?
+        resources:
+          - title: "Real-Time Intelligence overview"
+            url: https://learn.microsoft.com/en-us/fabric/real-time-intelligence/overview
+          - title: "Eventhouse"
+            url: https://learn.microsoft.com/en-us/fabric/real-time-intelligence/eventhouse
+          - title: "Eventstreams overview"
+            url: https://learn.microsoft.com/en-us/fabric/real-time-intelligence/event-streams/overview
+          - title: "Kusto Query Language"
+            url: https://learn.microsoft.com/en-us/kusto/query/
+          - title: "Bài viết trong app: KQL và Real-Time Intelligence"
+            url: /library/dp600/kql-real-time-intelligence
+        deck: dp600-rti-kql
+        domain: prepare
+      - id: star-schema
+        title: "Star schema và denormalize"
+        minutes: 25
+        guide: |
+          Đọc hướng dẫn star schema của Power BI và dimensional modeling trong Warehouse.
+          - Fact và dimension khác nhau thế nào, grain là gì?
+          - Surrogate key, SCD type 1/2 nên chọn khi nào?
+          - Khi nào denormalize, khi nào giữ snowflake?
+        resources:
+          - title: "Understand star schema"
+            url: https://learn.microsoft.com/en-us/power-bi/guidance/star-schema
+          - title: "Dimensional modeling in Warehouse"
+            url: https://learn.microsoft.com/en-us/fabric/data-warehouse/dimensional-modeling-overview
+          - title: "Bài viết trong app: Thiết kế star schema"
+            url: /library/dp600/star-schema-design
+        deck: dp600-semantic-model-design
+        domain: prepare
+      - id: semantic-storage-modes
+        title: "Semantic model: storage modes và Direct Lake"
+        minutes: 25
+        guide: |
+          Đọc Direct Lake overview và storage mode.
+          - Import, DirectQuery, Dual, Direct Lake khác nhau thế nào?
+          - Direct Lake on OneLake khác on SQL endpoint ở fallback ra sao?
+          - Framing là gì?
+        resources:
+          - title: "Direct Lake overview"
+            url: https://learn.microsoft.com/en-us/fabric/fundamentals/direct-lake-overview
+          - title: "How Direct Lake works"
+            url: https://learn.microsoft.com/en-us/fabric/fundamentals/direct-lake-how-it-works
+          - title: "Storage mode in Power BI Desktop"
+            url: https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-storage-mode
+          - title: "Bài viết trong app: Storage modes và Direct Lake"
+            url: /library/dp600/semantic-storage-modes-direct-lake
+        deck: dp600-semantic-model-design
+        domain: semantic
+      - id: relationships-composite
+        title: "Relationships, many-to-many, composite model"
+        minutes: 25
+        guide: |
+          Đọc many-to-many relationships và composite models.
+          - Cardinality, cross-filter direction, active/inactive relationship.
+          - Bridge table giải quyết bài toán gì?
+          - Composite model gồm những storage mode nào, rủi ro hiệu năng?
+        resources:
+          - title: "Many-to-many relationships"
+            url: https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-many-to-many-relationships
+          - title: "Composite models"
+            url: https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-composite-models
+          - title: "Large semantic model storage format"
+            url: https://learn.microsoft.com/en-us/power-bi/enterprise/service-premium-large-models
+          - title: "Bài viết trong app: Thiết kế star schema"
+            url: /library/dp600/star-schema-design
+        deck: dp600-semantic-model-design
+        domain: semantic
+  - id: w3
+    title: "Tuần 3 - DAX, tính toán nâng cao và bảo mật"
+    lessons:
+      - id: dax-filter-context
+        title: "DAX: filter context và CALCULATE"
+        minutes: 25
+        guide: |
+          Đọc CALCULATE và các hàm filter.
+          - Row context khác filter context thế nào, context transition là gì?
+          - ALL, ALLEXCEPT, REMOVEFILTERS, KEEPFILTERS khác nhau ra sao?
+          - Vì sao tránh FILTER(table) làm đối số của CALCULATE?
+        resources:
+          - title: "CALCULATE function"
+            url: https://learn.microsoft.com/en-us/dax/calculate-function-dax
+          - title: "DAX reference"
+            url: https://learn.microsoft.com/en-us/dax/
+          - title: "Bài viết trong app: DAX filter context và CALCULATE"
+            url: /library/dp600/dax-filter-context-calculate
+        deck: dp600-dax
+        domain: semantic
+      - id: dax-iterators-variables
+        title: "DAX: iterators, variables, windowing"
+        minutes: 25
+        guide: |
+          Đọc DAX variables và iterator functions.
+          - SUMX/AVERAGEX/RANKX khác SUM/AVERAGE ở đâu?
+          - VAR/RETURN giúp hiệu năng và dễ đọc thế nào?
+          - Window functions (OFFSET, INDEX, WINDOW) dùng khi nào?
+        resources:
+          - title: "Use variables to improve DAX"
+            url: https://learn.microsoft.com/en-us/dax/best-practices/dax-variables
+          - title: "DAX reference"
+            url: https://learn.microsoft.com/en-us/dax/
+          - title: "Bài viết trong app: DAX filter context và CALCULATE"
+            url: /library/dp600/dax-filter-context-calculate
+        deck: dp600-dax
+        domain: semantic
+      - id: dax-time-intelligence
+        title: "DAX time intelligence"
+        minutes: 25
+        guide: |
+          Đọc time intelligence functions.
+          - Cần date table đánh dấu thế nào?
+          - TOTALYTD, SAMEPERIODLASTYEAR, DATEADD, DATESINPERIOD khác nhau ra sao?
+          - Viết measure YoY %.
+        resources:
+          - title: "Time intelligence functions"
+            url: https://learn.microsoft.com/en-us/dax/time-intelligence-functions-dax
+          - title: "Bài viết trong app: DAX time intelligence"
+            url: /library/dp600/dax-time-intelligence
+        deck: dp600-dax
+        domain: semantic
+      - id: calculation-groups
+        title: "Calculation groups, dynamic format string, field parameters"
+        minutes: 25
+        guide: |
+          Đọc calculation groups và field parameters.
+          - Calculation item dùng SELECTEDMEASURE() như thế nào?
+          - Công cụ nào tạo calculation group (Desktop, Tabular Editor)?
+          - Field parameter khác calculation group ra sao?
+        resources:
+          - title: "Calculation groups"
+            url: https://learn.microsoft.com/en-us/power-bi/transform-model/calculation-groups
+          - title: "Field parameters"
+            url: https://learn.microsoft.com/en-us/power-bi/create-reports/power-bi-field-parameters
+          - title: "Bài viết trong app: Calculation groups"
+            url: /library/dp600/calculation-groups
+        deck: dp600-semantic-model-design
+        domain: semantic
+      - id: incremental-aggregations
+        title: "Incremental refresh và aggregations"
+        minutes: 25
+        guide: |
+          Đọc incremental refresh và aggregations.
+          - RangeStart/RangeEnd là gì, yêu cầu kiểu dữ liệu?
+          - Hybrid table/real-time partition là gì?
+          - User-defined aggregations hoạt động thế nào, bảng agg dùng storage mode nào?
+        resources:
+          - title: "Incremental refresh overview"
+            url: https://learn.microsoft.com/en-us/power-bi/connect-data/incremental-refresh-overview
+          - title: "User-defined aggregations"
+            url: https://learn.microsoft.com/en-us/power-bi/transform-model/aggregations-advanced
+          - title: "Bài viết trong app: Incremental refresh và aggregations"
+            url: /library/dp600/incremental-refresh-aggregations
+        deck: dp600-semantic-model-design
+        domain: semantic
+      - id: security-workspace-item
+        title: "Bảo mật: workspace roles và item permissions"
+        minutes: 25
+        guide: |
+          Đọc permission model và workspace roles.
+          - Admin/Member/Contributor/Viewer khác nhau thế nào?
+          - Share item cấp quyền gì (Read, ReadData, ReadAll, Build)?
+          - Viewer có thể đọc OneLake files qua Spark không?
+        resources:
+          - title: "Fabric permission model"
+            url: https://learn.microsoft.com/en-us/fabric/security/permission-model
+          - title: "Roles in workspaces"
+            url: https://learn.microsoft.com/en-us/fabric/fundamentals/roles-workspaces
+          - title: "Fabric security overview"
+            url: https://learn.microsoft.com/en-us/fabric/security/security-overview
+          - title: "Bài viết trong app: Workspace roles và item permissions"
+            url: /library/dp600/workspace-roles-item-permissions
+        deck: dp600-security-governance
+        domain: maintain
+      - id: security-rls-ols-cls
+        title: "RLS, OLS, CLS, OneLake security"
+        minutes: 25
+        guide: |
+          Đọc RLS/CLS trong Warehouse, RLS trong semantic model, OLS và OneLake data access roles.
+          - RLS trong semantic model áp cho role nào, Admin/Member/Contributor có bị lọc không?
+          - CLS trong warehouse dùng GRANT/DENY cột thế nào?
+          - OneLake data access roles bảo vệ gì?
+        resources:
+          - title: "Row-level security in Warehouse"
+            url: https://learn.microsoft.com/en-us/fabric/data-warehouse/row-level-security
+          - title: "Column-level security in Warehouse"
+            url: https://learn.microsoft.com/en-us/fabric/data-warehouse/column-level-security
+          - title: "RLS in semantic models"
+            url: https://learn.microsoft.com/en-us/fabric/security/service-admin-row-level-security
+          - title: "OLS in semantic models"
+            url: https://learn.microsoft.com/en-us/fabric/security/service-admin-object-level-security
+          - title: "OneLake data access roles"
+            url: https://learn.microsoft.com/en-us/fabric/onelake/security/get-started-data-access-roles
+          - title: "Bài viết trong app: RLS, OLS, CLS"
+            url: /library/dp600/rls-ols-cls
+        deck: dp600-security-governance
+        domain: maintain
+  - id: w4
+    title: "Tuần 4 - Vòng đời, hiệu năng, ôn tập và thi thử"
+    lessons:
+      - id: labels-endorsement
+        title: "Sensitivity labels, endorsement, impact analysis"
+        minutes: 25
+        guide: |
+          Đọc sensitivity labels, endorsement và impact analysis.
+          - Label được kế thừa downstream thế nào?
+          - Promoted, Certified, Master data khác nhau ra sao, ai được certify?
+          - Impact analysis dùng để làm gì?
+        resources:
+          - title: "Sensitivity labels"
+            url: https://learn.microsoft.com/en-us/power-bi/enterprise/service-security-sensitivity-label-overview
+          - title: "Endorsement overview"
+            url: https://learn.microsoft.com/en-us/fabric/governance/endorsement-overview
+          - title: "Impact analysis"
+            url: https://learn.microsoft.com/en-us/fabric/governance/impact-analysis
+          - title: "Bài viết trong app: Sensitivity labels và endorsement"
+            url: /library/dp600/sensitivity-labels-endorsement
+        deck: dp600-security-governance
+        domain: maintain
+      - id: git-deployment
+        title: "Git integration, PBIP và deployment pipelines"
+        minutes: 25
+        guide: |
+          Đọc Git integration, Power BI projects và deployment pipelines.
+          - Workspace kết nối Git cần quyền gì, Azure DevOps hay GitHub?
+          - PBIP gồm những thư mục nào (.SemanticModel, .Report)?
+          - Deployment rules dùng để làm gì?
+        resources:
+          - title: "Git integration"
+            url: https://learn.microsoft.com/en-us/fabric/cicd/git-integration/intro-to-git-integration
+          - title: "Deployment pipelines"
+            url: https://learn.microsoft.com/en-us/fabric/cicd/deployment-pipelines/intro-to-deployment-pipelines
+          - title: "Deployment process"
+            url: https://learn.microsoft.com/en-us/fabric/cicd/deployment-pipelines/understand-the-deployment-process
+          - title: "Power BI Desktop projects"
+            url: https://learn.microsoft.com/en-us/power-bi/developer/projects/projects-overview
+          - title: "Bài viết trong app: Git integration và deployment pipelines"
+            url: /library/dp600/git-deployment-pipelines
+        deck: dp600-lifecycle-devops
+        domain: maintain
+      - id: xmla-tools
+        title: "XMLA endpoint và công cụ ngoài"
+        minutes: 25
+        guide: |
+          Đọc connect tools qua XMLA và external tools.
+          - XMLA read-only vs read-write bật ở đâu?
+          - Tabular Editor, DAX Studio, ALM Toolkit, Best Practice Analyzer dùng để làm gì?
+          - Tại sao một số thao tác chỉ làm được qua XMLA?
+        resources:
+          - title: "Semantic model connectivity with XMLA endpoint"
+            url: https://learn.microsoft.com/en-us/power-bi/enterprise/service-premium-connect-tools
+          - title: "External tools in Power BI Desktop"
+            url: https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-external-tools
+          - title: "Bài viết trong app: XMLA endpoint và external tools"
+            url: /library/dp600/xmla-external-tools
+        deck: dp600-lifecycle-devops
+        domain: maintain
+      - id: performance
+        title: "Hiệu năng: V-Order, OPTIMIZE, fallback, query plan"
+        minutes: 25
+        guide: |
+          Đọc V-Order/OPTIMIZE, table maintenance và Direct Lake storage.
+          - V-Order, OPTIMIZE, VACUUM làm gì, retention mặc định?
+          - Nguyên nhân Direct Lake on SQL endpoint fallback DirectQuery?
+          - Query insights và Performance Analyzer giúp gì?
+        resources:
+          - title: "Delta optimization and V-Order"
+            url: https://learn.microsoft.com/en-us/fabric/data-engineering/delta-optimization-and-v-order
+          - title: "Lakehouse table maintenance"
+            url: https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-table-maintenance
+          - title: "Direct Lake and Delta storage"
+            url: https://learn.microsoft.com/en-us/fabric/fundamentals/direct-lake-understand-storage
+          - title: "Query insights"
+            url: https://learn.microsoft.com/en-us/fabric/data-warehouse/query-insights
+          - title: "Optimization guidance for Power BI"
+            url: https://learn.microsoft.com/en-us/power-bi/guidance/power-bi-optimization
+          - title: "Bài viết trong app: Performance tuning"
+            url: /library/dp600/performance-tuning
+        deck: dp600-performance-monitoring
+        domain: semantic
+      - id: monitoring-capacity
+        title: "Monitoring hub và Capacity Metrics app"
+        minutes: 25
+        guide: |
+          Đọc Monitoring hub và Capacity Metrics app.
+          - Throttling, smoothing, interactive vs background operations là gì?
+          - Capacity Metrics app xem được gì?
+          - Tìm refresh lỗi ở đâu?
+        resources:
+          - title: "Monitoring hub"
+            url: https://learn.microsoft.com/en-us/fabric/admin/monitoring-hub
+          - title: "Capacity Metrics app"
+            url: https://learn.microsoft.com/en-us/fabric/enterprise/metrics-app
+          - title: "Pipeline runs"
+            url: https://learn.microsoft.com/en-us/fabric/data-factory/pipeline-runs
+          - title: "Bài viết trong app: Monitoring và capacity"
+            url: /library/dp600/monitoring-capacity
+        deck: dp600-performance-monitoring
+        domain: maintain
+      - id: final-review
+        title: "Ôn tập tổng hợp và chiến lược thi"
+        minutes: 25
+        guide: |
+          Quét lại các deck có tỷ lệ nhớ thấp và các câu sai trong chế độ luyện tập.
+          - Liệt kê 10 điểm hay nhầm nhất của bạn.
+          - Đọc lại bài chiến lược thi và kế hoạch 4 tuần.
+        resources:
+          - title: "Study guide Exam DP-600"
+            url: https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/dp-600
+          - title: "Exam DP-600 page"
+            url: https://learn.microsoft.com/en-us/credentials/certifications/exams/dp-600/
+          - title: "Bài viết trong app: Chiến lược thi và kế hoạch 4 tuần"
+            url: /library/dp600/exam-strategy-4-week-plan
+      - id: mock-exam-1
+        title: "Thi thử lần 1"
+        minutes: 25
+        guide: |
+          Làm bài thi thử trong app: 40 câu, 100 phút, trong một lần ngồi liên tục. Sau đó xem lại từng câu sai, ghi domain yếu.
+          - Domain nào dưới 70%?
+          - Câu nào sai vì đọc vội, câu nào do thiếu kiến thức?
+        resources:
+          - title: "Exam DP-600 page"
+            url: https://learn.microsoft.com/en-us/credentials/certifications/exams/dp-600/
+          - title: "Bài viết trong app: Chiến lược thi và kế hoạch 4 tuần"
+            url: /library/dp600/exam-strategy-4-week-plan
+      - id: mock-exam-2
+        title: "Thi thử lần 2 và rà soát lỗ hổng"
+        minutes: 25
+        guide: |
+          Làm lại thi thử, tập trung quản lý thời gian (khoảng 2,5 phút/câu). Rà soát các câu sai còn lại và đọc lại bài viết liên quan.
+          - Điểm có tăng so với lần 1 không?
+          - Còn chủ đề nào cần học nốt trước ngày 26/12?
+        resources:
+          - title: "Study guide Exam DP-600"
+            url: https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/dp-600
+          - title: "Bài viết trong app: Chiến lược thi và kế hoạch 4 tuần"
+            url: /library/dp600/exam-strategy-4-week-plan

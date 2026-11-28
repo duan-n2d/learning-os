@@ -213,9 +213,15 @@ export function FocusScreen() {
                   <ul className="stack ui">
                     {lesson.resources.map((r) => (
                       <li key={r.url}>
-                        <a href={r.url} target="_blank" rel="noreferrer">
-                          {r.title}
-                        </a>{' '}
+                        {r.url.startsWith('/') ? (
+                          <Link to={r.url} target="_blank">
+                            {r.title}
+                          </Link>
+                        ) : (
+                          <a href={r.url} target="_blank" rel="noreferrer">
+                            {r.title}
+                          </a>
+                        )}{' '}
                         <span className="muted small">(mở tab mới)</span>
                       </li>
                     ))}

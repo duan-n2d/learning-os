@@ -11,6 +11,8 @@ Built for learning languages (English, French, Chinese), data engineering, and p
 - **Notes** — long-form notes linked to lessons; turn a note into flashcards with AI.
 - **Review** — flashcards scheduled with FSRS-7, read aloud, Chinese characters in a 田 practice grid, pinyin, IPA and Sino-Vietnamese readings.
 - **Short tests** (graded per question) and **timed mock exams** weighted by the exam blueprint; wrong answers become flashcards; AI grades written answers.
+- **Library** — reading articles (grammar guides, concept explainers, exam strategy) in Markdown, searchable, with a table of contents, read/unread tracking and "make flashcards from this article" with AI. The data-engineering articles are synced from [learning-data-platform](https://github.com/duan-n2d/learning-data-platform) with `node scripts/sync-knowledge.mjs`.
+- **Import** — upload your own CSV/YAML/JSON/Markdown or paste text; preview first, then import. Each upload can be removed as a unit.
 - **Tests** — one page to start a short test or a mock exam for any track.
 - **Weekly review** — a timetable of minutes per subject plus three reflection questions. No streaks, no badges.
 
@@ -76,8 +78,9 @@ Set the repository variable `BACKUP_ENABLED=true` and the secrets `APP_URL`, `AP
 Restore by posting the JSON file to `POST /api/import`.
 
 ## Adding content
-Write YAML under `content/tracks/<track>/` (see [content/README.md](content/README.md)), run `npm run validate`, then `npm run seed:local` or push to `main`.
-Cards and questions you or the AI add in the app live in D1 and are not overwritten when content is reloaded.
+Write YAML and Markdown under `content/tracks/<track>/` (decks, questions, path, library; see [content/README.md](content/README.md)), run `npm run validate`, then `npm run seed:local` or push to `main`.
+Cards, questions and articles you, the AI or an upload add in the app live in D1 and are not overwritten when content is reloaded.
+To add content without Git, use the **Nhập nội dung** page in the app.
 
 The certification questions in this repo are original, written against the public exam outline; they are not real exam items.
 Check the Databricks domain weights and pass mark against the current official exam guide.

@@ -160,3 +160,123 @@ questions:
       - "The view is automatically converted to a table"
     answer: 0
     explanation: "Temp view chỉ tồn tại trong session đã tạo nó; mỗi notebook có SparkSession riêng. Muốn dùng chung thì tạo view hoặc bảng thật trong Unity Catalog."
+  - type: single
+    difficulty: 2
+    stem: "Which query returns only the orders that have NO matching customer in the customers table?"
+    options:
+      - "SELECT * FROM orders o INNER JOIN customers c ON o.cid = c.id"
+      - "SELECT o.* FROM orders o LEFT SEMI JOIN customers c ON o.cid = c.id"
+      - "SELECT o.* FROM orders o LEFT ANTI JOIN customers c ON o.cid = c.id"
+      - "SELECT * FROM orders o CROSS JOIN customers c"
+    answer: 2
+    explanation: "LEFT ANTI JOIN giữ dòng bên trái không có khớp bên phải. LEFT SEMI giữ dòng có khớp (ngược lại)."
+  - type: single
+    difficulty: 2
+    stem: "A table events(id, updated_at, ...) has several rows per id. Which query keeps only the latest row per id?"
+    options:
+      - "SELECT DISTINCT * FROM events"
+      - "SELECT * FROM events QUALIFY ROW_NUMBER() OVER (PARTITION BY id ORDER BY updated_at DESC) = 1"
+      - "SELECT id, MAX(updated_at) FROM events"
+      - "SELECT * FROM events ORDER BY updated_at LIMIT 1"
+    answer: 1
+    explanation: "row_number() theo từng id sắp xếp giảm dần rồi lọc =1 giữ bản mới nhất mỗi khoá. DISTINCT chỉ loại dòng trùng hoàn toàn."
+  - type: single
+    difficulty: 2
+    stem: "Given the ranks of scores 100, 100, 90, which function returns 1, 1, 2?"
+    options:
+      - "row_number()"
+      - "rank()"
+      - "dense_rank()"
+      - "ntile(2)"
+    answer: 2
+    explanation: "dense_rank đồng hạng nhưng không nhảy số (1,1,2). rank cho 1,1,3; row_number cho 1,2,3."
+  - type: single
+    difficulty: 2
+    stem: "A column prices is ARRAY<DOUBLE>. Which expression produces an array with every price increased by 10% without exploding rows?"
+    options:
+      - "explode(prices) * 1.1"
+      - "transform(prices, p -> p * 1.1)"
+      - "filter(prices, p -> p * 1.1)"
+      - "prices * 1.1"
+    answer: 1
+    explanation: "transform là higher-order function áp lambda lên từng phần tử và trả array mới. filter chỉ lọc theo điều kiện boolean."
+  - type: single
+    difficulty: 3
+    stem: "A streaming aggregation counts events per 5-minute event-time window. Late events must be accepted for up to 10 minutes and old state should be dropped afterwards. What is required?"
+    options:
+      - "withWatermark('event_time', '10 minutes') before the windowed groupBy"
+      - "trigger(availableNow=True)"
+      - "outputMode('complete') only"
+      - "A broadcast hint"
+    answer: 0
+    explanation: "Watermark xác định độ trễ tối đa chấp nhận và cho phép dọn state cũ. Các lựa chọn khác không giới hạn state."
+  - type: single
+    difficulty: 2
+    stem: "A foreachBatch function MERGEs each micro-batch into a Delta table. Why should this logic be idempotent?"
+    options:
+      - "Because Delta forbids repeated MERGEs"
+      - "Because a micro-batch can be re-executed after a failure and restart"
+      - "Because foreachBatch runs only once per day"
+      - "Because MERGE ignores the key"
+    answer: 1
+    explanation: "Sau lỗi và restart, Spark có thể chạy lại cùng batch; logic idempotent (vd MERGE theo khoá) tránh sinh dữ liệu trùng."
+  - type: single
+    difficulty: 2
+    stem: "Which join hint avoids shuffling a large fact table when the dimension table is small?"
+    options:
+      - "broadcast(dim)"
+      - "repartition(1)"
+      - "coalesce(1)"
+      - "cache(fact)"
+    answer: 0
+    explanation: "Broadcast gửi bảng nhỏ tới mọi executor để join không shuffle bảng lớn."
+  - type: multi
+    difficulty: 2
+    stem: "Which of these are wide transformations that usually trigger a shuffle? (Choose all that apply.)"
+    options:
+      - "groupBy().agg()"
+      - "filter()"
+      - "join() on two large DataFrames"
+      - "select()"
+    answer: [0, 2]
+    explanation: "groupBy/agg và join giữa hai bảng lớn cần shuffle. filter và select là narrow transformation."
+  - type: single
+    difficulty: 2
+    stem: "Which statement describes the silver layer of the medallion architecture?"
+    options:
+      - "Raw ingested data kept exactly as received"
+      - "Cleaned, deduplicated and conformed data, often joined across sources"
+      - "Business-level aggregates built for dashboards"
+      - "Temporary spill files"
+    answer: 1
+    explanation: "Silver làm sạch, dedupe, chuẩn hoá và kết hợp dữ liệu. Raw là bronze, aggregate nghiệp vụ là gold."
+  - type: single
+    difficulty: 3
+    stem: "A stream reads a Delta source table. An upstream job runs UPDATE on that source and the stream fails. What is an appropriate approach?"
+    options:
+      - "Delete the checkpoint and ignore data consistency"
+      - "Use skipChangeCommits to ignore such commits, or read the source's Change Data Feed to capture updates"
+      - "Switch the source to CSV"
+      - "Increase the cluster size"
+    answer: 1
+    explanation: "Nguồn Delta streaming mặc định yêu cầu append-only. Có thể bỏ qua commit thay đổi bằng skipChangeCommits hoặc đọc CDF để xử lý update/delete."
+  - type: single
+    difficulty: 1
+    stem: "In PySpark, which expression adds a column total equal to qty times price?"
+    options:
+      - "df.withColumn('total', F.col('qty') * F.col('price'))"
+      - "df.add('total', qty * price)"
+      - "df.select(total = qty * price)"
+      - "df['total'] == qty * price"
+    answer: 0
+    explanation: "withColumn(name, Column expression) thêm cột mới; các cú pháp còn lại không hợp lệ."
+  - type: single
+    difficulty: 2
+    stem: "A table has a column tags of type ARRAY<STRING>. Which query returns one row per tag?"
+    options:
+      - "SELECT id, explode(tags) AS tag FROM t"
+      - "SELECT id, collect_list(tags) FROM t GROUP BY id"
+      - "SELECT id, tags[*] FROM t"
+      - "SELECT id, flatten(tags) FROM t"
+    answer: 0
+    explanation: "explode biến mỗi phần tử mảng thành một dòng. collect_list làm ngược lại (gom thành mảng)."

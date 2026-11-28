@@ -1,0 +1,152 @@
+id: dbx-ingestion-pipelines
+name: Ingestion và Lakeflow Declarative Pipelines
+description: Auto Loader, COPY INTO, read_files, streaming table, materialized view, expectations, AUTO CDC, cấu hình pipeline.
+cards:
+  - front: Cú pháp Auto Loader cơ bản trong PySpark
+    back: "spark.readStream.format('cloudFiles') với option cloudFiles.format; writeStream cần checkpointLocation. Schema location lưu schema suy ra."
+    example: |
+      (spark.readStream.format("cloudFiles")
+         .option("cloudFiles.format", "json")
+         .option("cloudFiles.schemaLocation", "/Volumes/main/raw/chk/schema")
+         .load("/Volumes/main/raw/landing/")
+         .writeStream
+         .option("checkpointLocation", "/Volumes/main/raw/chk/orders")
+         .toTable("main.bronze.orders"))
+    tags: [ingestion, auto-loader]
+  - front: cloudFiles.schemaLocation vs checkpointLocation
+    back: "schemaLocation: nơi Auto Loader lưu schema đã suy ra và lịch sử evolution. checkpointLocation: nơi stream lưu tiến độ (file đã xử lý, offset). Có thể dùng cùng thư mục nếu muốn, nhưng là hai khái niệm khác nhau."
+    tags: [ingestion, auto-loader]
+  - front: cloudFiles.inferColumnTypes
+    back: "Mặc định JSON/CSV được suy ra thành STRING. Đặt cloudFiles.inferColumnTypes=true để Auto Loader suy ra kiểu thật (int, double, timestamp...). Parquet/Avro vốn đã có kiểu."
+    tags: [ingestion, auto-loader]
+  - front: cloudFiles.schemaHints
+    back: "Chỉ định kiểu cho một số cột cụ thể, phần còn lại vẫn suy ra tự động. Dạng 'col1 INT, col2 DATE'."
+    example: |
+      .option("cloudFiles.schemaHints", "amount DECIMAL(10,2), ts TIMESTAMP")
+    tags: [ingestion, auto-loader]
+  - front: cloudFiles.schemaEvolutionMode
+    back: "addNewColumns (mặc định khi không cung cấp schema): stream dừng một lần khi gặp cột mới rồi cập nhật schema; restart là chạy tiếp. rescue: giữ schema, cột mới vào _rescued_data. failOnNewColumns: lỗi. none: bỏ qua cột mới."
+    tags: [ingestion, auto-loader]
+  - front: cloudFiles.maxFilesPerTrigger và maxBytesPerTrigger
+    back: "Giới hạn số file/số byte mỗi micro-batch để kiểm soát kích thước batch và tải bộ nhớ. maxBytesPerTrigger là giới hạn mềm."
+    tags: [ingestion, auto-loader]
+  - front: Auto Loader backfill
+    back: "Khi dùng file notification, nên bật cloudFiles.backfillInterval để quét định kỳ đảm bảo không sót file do sự kiện bị mất. Directory listing không cần vì luôn liệt kê đầy đủ."
+    tags: [ingestion, auto-loader]
+  - front: Auto Loader với Trigger.AvailableNow
+    back: "Xử lý hết các file hiện có (chia nhiều batch) rồi dừng — kiểu incremental batch chạy theo lịch Job, giữ exactly-once nhờ checkpoint và tiết kiệm hơn chạy liên tục."
+    example: |
+      .writeStream.trigger(availableNow=True).option("checkpointLocation", chk).toTable("t")
+    tags: [ingestion, auto-loader]
+  - front: cloudFiles.useNotifications
+    back: "Bật file notification mode: Auto Loader tự tạo hạ tầng sự kiện (SNS/SQS, Event Grid, Pub/Sub) để biết file mới, hiệu quả cho thư mục rất lớn. Cần quyền tạo tài nguyên cloud."
+    tags: [ingestion, auto-loader]
+  - front: Thêm cột metadata file khi đọc (_metadata)
+    back: "Cột ẩn _metadata có file_path, file_name, file_size, file_modification_time. Chọn tường minh để lưu nguồn gốc dòng dữ liệu."
+    example: |
+      spark.readStream.format("cloudFiles").option("cloudFiles.format","csv")
+        .load(path).select("*", "_metadata.file_path")
+    tags: [ingestion, metadata]
+  - front: COPY INTO — tính idempotent và nguồn
+    back: "COPY INTO nạp file từ đường dẫn vào bảng Delta và bỏ qua file đã nạp (theo dõi trong metadata của bảng), nên chạy lại an toàn. Hợp với nguồn có hàng nghìn file; hàng triệu file nên dùng Auto Loader."
+    example: |
+      COPY INTO main.bronze.events
+      FROM '/Volumes/main/raw/landing/events'
+      FILEFORMAT = JSON
+      COPY_OPTIONS ('mergeSchema' = 'true');
+    tags: [ingestion, copy-into]
+  - front: COPY INTO với FORCE
+    back: "COPY_OPTIONS ('force'='true') nạp lại cả các file đã nạp trước đó (có thể sinh dữ liệu trùng). Mặc định là false."
+    tags: [ingestion, copy-into]
+  - front: COPY INTO — FORMAT_OPTIONS và transform khi nạp
+    back: "FORMAT_OPTIONS chỉnh cách đọc (header, delimiter, inferSchema...). Có thể SELECT ... FROM nguồn để chọn/ép kiểu cột ngay lúc nạp."
+    example: |
+      COPY INTO main.bronze.sales
+      FROM (SELECT id::INT, amount::DOUBLE FROM '/Volumes/main/raw/sales')
+      FILEFORMAT = CSV
+      FORMAT_OPTIONS ('header' = 'true');
+    tags: [ingestion, copy-into]
+  - front: read_files (table-valued function)
+    back: "Đọc trực tiếp file trong volume/cloud storage bằng SQL, tự suy schema; hỗ trợ CSV, JSON, Parquet, Avro, text, binaryFile... Dùng cho truy vấn ad-hoc hoặc làm nguồn trong CTAS/streaming table."
+    example: |
+      SELECT * FROM read_files('/Volumes/main/raw/landing/', format => 'json');
+    tags: [ingestion, sql]
+  - front: CREATE STREAMING TABLE ... AS SELECT
+    back: "Tạo streaming table xử lý incremental từ nguồn append-only, dùng trong Databricks SQL hoặc pipeline; từ khoá STREAM bắt buộc để đọc nguồn dạng streaming. Mỗi lần refresh chỉ xử lý dữ liệu mới."
+    example: |
+      CREATE OR REFRESH STREAMING TABLE bronze_orders AS
+      SELECT * FROM STREAM read_files('/Volumes/main/raw/orders', format => 'json');
+    tags: [ingestion, streaming-table]
+  - front: Materialized view
+    back: "Kết quả truy vấn được lưu và cập nhật theo lịch hoặc theo lần refresh pipeline; engine cố gắng cập nhật incremental. Hợp cho transform/aggregate silver-gold mà không cần tự viết logic streaming."
+    example: |
+      CREATE MATERIALIZED VIEW daily_sales AS
+      SELECT order_date, SUM(amount) total FROM silver_orders GROUP BY order_date;
+    tags: [pipelines, materialized-view]
+  - front: Khai báo dataset trong pipeline bằng Python
+    back: "Dùng decorator @dp.table / @dp.materialized_view (trước đây @dlt.table) trên hàm trả DataFrame; hàm streaming trả spark.readStream... tạo streaming table, hàm batch tạo materialized view. Tên hàm là tên dataset."
+    example: |
+      from pyspark import pipelines as dp
+
+      @dp.table
+      def bronze_orders():
+          return (spark.readStream.format("cloudFiles")
+                  .option("cloudFiles.format", "json").load("/Volumes/main/raw/orders"))
+    tags: [pipelines, python]
+  - front: Cú pháp tham chiếu dataset trong pipeline
+    back: "Trong SQL tham chiếu dataset khác bằng tên (dùng STREAM(name) khi đọc streaming); Python dùng spark.read.table / spark.readStream.table. Pipeline tự suy ra DAG phụ thuộc, không cần khai báo thứ tự."
+    tags: [pipelines]
+  - front: Expectation EXPECT (warn)
+    back: "CONSTRAINT name EXPECT (cond): dòng vi phạm vẫn được ghi, chỉ ghi nhận số liệu vi phạm vào event log/UI."
+    example: |
+      CONSTRAINT valid_id EXPECT (id IS NOT NULL)
+    tags: [pipelines, expectations]
+  - front: Expectation ON VIOLATION DROP ROW
+    back: "Loại dòng vi phạm khỏi bảng đích, pipeline tiếp tục; số dòng bị drop được ghi vào metrics."
+    example: |
+      CONSTRAINT valid_ts EXPECT (ts IS NOT NULL) ON VIOLATION DROP ROW
+    tags: [pipelines, expectations]
+  - front: Expectation ON VIOLATION FAIL UPDATE
+    back: "Dừng cả update ngay khi có dòng vi phạm và rollback; phải sửa dữ liệu/logic rồi chạy lại. Dùng cho điều kiện bắt buộc tuyệt đối."
+    example: |
+      CONSTRAINT no_negative EXPECT (amount >= 0) ON VIOLATION FAIL UPDATE
+    tags: [pipelines, expectations]
+  - front: Expectations trong Python
+    back: "Decorator @dp.expect (warn), @dp.expect_or_drop, @dp.expect_or_fail; nhiều điều kiện dùng @dp.expect_all, expect_all_or_drop, expect_all_or_fail với dict."
+    example: |
+      @dp.table
+      @dp.expect_or_drop("valid_id", "id IS NOT NULL")
+      def silver_orders():
+          return spark.read.table("bronze_orders")
+    tags: [pipelines, expectations]
+  - front: Event log của pipeline
+    back: "Bảng ghi sự kiện của pipeline: audit, data quality (số dòng pass/fail expectation), lineage, trạng thái. Truy vấn bằng hàm event_log() hoặc bảng event log được publish."
+    example: |
+      SELECT * FROM event_log(TABLE(main.bronze.orders)) WHERE event_type = 'flow_progress';
+    tags: [pipelines, monitoring]
+  - front: AUTO CDC INTO (APPLY CHANGES) — tham số chính
+    back: "Khai báo target, source, keys, sequence_by (cột thứ tự để xử lý bản ghi đến trễ/lộn xộn), apply_as_deletes, stored_as_scd_type (1 hoặc 2), except_column_list."
+    example: |
+      CREATE OR REFRESH STREAMING TABLE customers;
+      CREATE FLOW f AS AUTO CDC INTO customers
+      FROM STREAM(cdc_feed)
+      KEYS (customer_id)
+      APPLY AS DELETE WHEN op = 'DELETE'
+      SEQUENCE BY seq_ts
+      STORED AS SCD TYPE 2;
+    tags: [pipelines, cdc]
+  - front: SCD Type 1 vs Type 2 trong pipeline
+    back: "Type 1: ghi đè giá trị cũ, không lưu lịch sử. Type 2: giữ lịch sử bằng các cột __START_AT và __END_AT cho mỗi phiên bản của khoá."
+    tags: [pipelines, cdc]
+  - front: Pipeline target và mô hình publish
+    back: "Pipeline ghi dataset vào catalog và schema đích (default) trong Unity Catalog; mọi dataset trở thành bảng/view trong schema đó và được quản trị bằng UC."
+    tags: [pipelines]
+  - front: "Pipeline update: full refresh vs refresh thường"
+    back: "Refresh thường xử lý incremental dữ liệu mới. Full refresh xoá và tính lại toàn bộ dataset từ nguồn (với streaming table: xoá checkpoint và xử lý lại). Có thể chọn full refresh cho một số bảng."
+    tags: [pipelines]
+  - front: "Pipeline compute: serverless và chế độ"
+    back: "Pipeline hiện chạy được trên serverless compute (khuyến nghị) hoặc classic với cấu hình cluster/autoscaling. Triggered dừng sau khi xong update; continuous chạy liên tục độ trễ thấp."
+    tags: [pipelines, compute]
+  - front: Khi nào dùng Auto Loader thay vì COPY INTO?
+    back: "Auto Loader: số file rất lớn (hàng triệu), cần schema evolution, rescued data, độ tin cậy streaming. COPY INTO: SQL đơn giản, số file nhỏ hơn, idempotent, tải ad-hoc. Hiện streaming table với read_files là cách SQL khuyến nghị cho ingest incremental."
+    tags: [ingestion]

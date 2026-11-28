@@ -1,0 +1,118 @@
+id: de-query-engines-sql
+name: "Query engine, window function và tối ưu SQL"
+description: "MPP, Trino, optimizer, window function, tối ưu truy vấn."
+cards:
+  - front: "Trino/Presto là gì?"
+    back: "Query engine phân tán MPP chạy SQL trên nhiều nguồn (S3/Hive/Iceberg, DB) qua connector, tách tính toán khỏi lưu trữ. Truy vấn tương tác nhanh, xử lý trong bộ nhớ theo pipeline, không phù hợp job batch rất dài cần phục hồi từng bước (trừ chế độ fault-tolerant)."
+    tags: ["sql", "performance"]
+  - front: "Federated query"
+    back: "Một truy vấn đọc và join dữ liệu từ nhiều hệ thống khác nhau (Postgres và S3) mà không cần nạp trước. Tiện cho khám phá, nhưng hiệu năng bị giới hạn bởi hệ thống chậm nhất và chi phí chuyển dữ liệu qua mạng."
+    tags: ["sql", "performance"]
+  - front: "MPP architecture"
+    back: "Massively Parallel Processing: chia dữ liệu và truy vấn ra nhiều node xử lý song song, mỗi node làm phần của mình rồi gộp kết quả. Nền tảng của Redshift, Snowflake, Trino, BigQuery."
+    tags: ["sql", "performance"]
+  - front: "Tách compute và storage"
+    back: "Lưu dữ liệu ở object storage rẻ, bật/tắt và scale cluster tính toán độc lập. Lợi: trả tiền theo dùng, nhiều workload dùng chung dữ liệu không tranh nhau. Đổi lại: đọc qua mạng, cần cache và file layout tốt."
+    tags: ["sql", "performance"]
+  - front: "Columnar execution và vectorization"
+    back: "Engine xử lý theo lô giá trị của một cột (vector) thay vì từng dòng, tận dụng cache CPU và lệnh SIMD. Cùng với lưu trữ cột, đây là lý do truy vấn analytics nhanh hơn nhiều so với engine xử lý từng dòng."
+    tags: ["sql", "performance"]
+  - front: "Cost-based optimizer (CBO)"
+    back: "Optimizer ước lượng chi phí các kế hoạch dựa trên thống kê (số dòng, số giá trị khác nhau, min/max) để chọn thứ tự join và kiểu join tốt. Thống kê cũ hoặc thiếu dẫn tới kế hoạch tệ; chạy ANALYZE/cập nhật stats."
+    tags: ["sql", "performance"]
+  - front: "Predicate pushdown vs projection pushdown"
+    back: "Predicate pushdown: đẩy điều kiện lọc xuống tầng đọc để bỏ qua row group/file. Projection pushdown (column pruning): chỉ đọc cột cần. Cả hai giảm I/O; SELECT * làm mất lợi ích thứ hai."
+    tags: ["sql", "performance"]
+  - front: "Partition pruning không hoạt động — nguyên nhân thường gặp"
+    back: "Lọc trên cột partition bị bọc hàm (DATE(ts) = ...), so sánh sai kiểu, hoặc điều kiện không đi tới partition column. Viết lọc trực tiếp trên cột partition (range trên ts hoặc cột date) và kiểm tra plan."
+    tags: ["sql", "performance"]
+  - front: "Statistics và data skipping"
+    back: "File Parquet/Iceberg/Delta lưu min/max theo cột; engine bỏ qua file không thể chứa giá trị cần tìm. Hiệu quả khi dữ liệu được sắp theo cột lọc (clustering/Z-order), kém khi giá trị phân tán đều ở mọi file."
+    tags: ["sql", "performance"]
+  - front: "Join order và build side"
+    back: "Với hash join, bên nhỏ được dùng để dựng bảng băm (build) và bên lớn quét qua (probe). Đặt bên nhỏ làm build tiết kiệm bộ nhớ; optimizer thường tự chọn nhưng thống kê sai có thể làm ngược."
+    tags: ["sql", "performance"]
+  - front: "Broadcast vs shuffle (partitioned) join"
+    back: "Broadcast: gửi bảng nhỏ tới mọi node, không cần xáo bảng lớn. Shuffle/partitioned: băm cả hai bảng theo khoá join và gửi qua mạng, dùng khi cả hai lớn. Broadcast bảng quá lớn gây hết bộ nhớ."
+    tags: ["sql", "performance"]
+  - front: "Spill to disk"
+    back: "Khi bộ nhớ không đủ cho join/sort/aggregate, engine ghi dữ liệu trung gian ra đĩa. Chạy được nhưng chậm hơn rõ rệt; dấu hiệu cần giảm dữ liệu sớm hơn (lọc, aggregate trước), tăng bộ nhớ hoặc xử lý skew."
+    tags: ["sql", "performance"]
+  - front: "Materialized view"
+    back: "View lưu sẵn kết quả truy vấn và được cập nhật (tự động hoặc theo lịch) khi dữ liệu nguồn đổi. Đổi chi phí lưu và refresh lấy tốc độ đọc; optimizer có thể tự viết lại truy vấn để dùng nó."
+    tags: ["sql", "performance"]
+  - front: "Result cache"
+    back: "Lưu kết quả của truy vấn giống hệt khi dữ liệu nguồn chưa đổi; lần sau trả ngay không tốn compute. Bị vô hiệu khi dữ liệu đổi hoặc câu lệnh có hàm không xác định (CURRENT_TIMESTAMP, RANDOM)."
+    tags: ["sql", "performance"]
+  - front: "Approximate aggregate"
+    back: "Hàm xấp xỉ như APPROX_COUNT_DISTINCT (HyperLogLog) cho kết quả gần đúng với sai số nhỏ nhưng nhanh và ít bộ nhớ hơn COUNT(DISTINCT) chính xác. Dùng khi chấp nhận sai số vài phần trăm."
+    tags: ["sql", "performance"]
+  - front: "BigQuery — partition và cluster"
+    back: "Partition chia bảng theo ngày/khoảng số nguyên để quét ít dữ liệu (tính tiền theo byte quét). Cluster sắp xếp theo tối đa vài cột để lọc và join nhanh hơn trong partition. Kết hợp cả hai cho bảng lớn."
+    tags: ["sql", "performance"]
+  - front: "Snowflake — micro-partition và clustering key"
+    back: "Snowflake tự chia bảng thành micro-partition có metadata min/max; truy vấn bỏ qua micro-partition không liên quan. Clustering key giúp bảng lớn giữ dữ liệu được sắp theo cột lọc, đổi lại tốn chi phí tái cluster."
+    tags: ["sql", "performance"]
+  - front: "Warehouse sizing và concurrency"
+    back: "Cỡ lớn hơn giúp một truy vấn nặng nhanh hơn; nhiều cụm/warehouse nhỏ giúp phục vụ nhiều truy vấn đồng thời mà không xếp hàng. Tách warehouse theo workload (ETL, BI, ad hoc) để chúng không tranh nhau."
+    tags: ["sql", "performance"]
+  - front: "Window function là gì?"
+    back: "Hàm tính trên một tập dòng liên quan tới dòng hiện tại (cửa sổ) nhưng KHÔNG gộp dòng như GROUP BY. Cú pháp: hàm() OVER (PARTITION BY ... ORDER BY ... frame). Dùng cho xếp hạng, tổng luỹ kế, so sánh với dòng trước."
+    tags: ["sql", "performance"]
+  - front: "PARTITION BY khác GROUP BY thế nào?"
+    back: "GROUP BY thu các dòng thành một dòng mỗi nhóm. PARTITION BY chia cửa sổ nhưng giữ nguyên mọi dòng, thêm cột kết quả. Vd SUM(amount) OVER (PARTITION BY shop_id) cho tổng theo shop trên từng dòng đơn."
+    tags: ["sql", "performance"]
+  - front: "ROWS vs RANGE trong frame"
+    back: "ROWS đếm theo vị trí dòng vật lý. RANGE theo giá trị của cột ORDER BY nên các dòng bằng nhau (peer) được tính chung. Với tổng luỹ kế có giá trị trùng, RANGE (mặc định) cho cùng tổng ở các dòng đó, ROWS thì tăng dần từng dòng."
+    tags: ["sql", "performance"]
+  - front: "Moving average 7 ngày bằng window"
+    back: "AVG(revenue) OVER (ORDER BY dt ROWS BETWEEN 6 PRECEDING AND CURRENT ROW). Lưu ý chỉ đúng nếu mỗi ngày đúng một dòng; thiếu ngày thì cần join với bảng lịch hoặc dùng RANGE theo khoảng thời gian."
+    tags: ["sql", "performance"]
+  - front: "NTILE(n)"
+    back: "Chia các dòng đã sắp xếp thành n nhóm gần bằng nhau và đánh số nhóm 1..n. Dùng để chia phân vị (quartile, decile). Nếu số dòng không chia hết, các nhóm đầu có thêm một dòng."
+    tags: ["sql", "performance"]
+  - front: "FIRST_VALUE, LAST_VALUE và bẫy frame"
+    back: "FIRST_VALUE lấy giá trị đầu cửa sổ. LAST_VALUE với frame mặc định (tới CURRENT ROW) chỉ trả về giá trị dòng hiện tại, nên cần khai báo ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING để lấy giá trị cuối thật sự."
+    tags: ["sql", "performance"]
+  - front: "Tìm khoảng trống liên tiếp (gaps and islands)"
+    back: "Đánh số ROW_NUMBER theo thứ tự rồi trừ khỏi giá trị/ngày: các dòng liên tiếp có hiệu (nhóm) bằng nhau, GROUP BY nhóm đó để ra từng \"đảo\". Dùng cho chuỗi ngày hoạt động liên tục."
+    tags: ["sql", "performance"]
+  - front: "Sessionization bằng LAG"
+    back: "Dùng LAG(ts) để tính khoảng cách tới sự kiện trước, đánh cờ phiên mới khi khoảng cách > 30 phút, rồi SUM cờ OVER (ORDER BY ts) làm session_id. Hai tầng window lồng bằng subquery/CTE."
+    tags: ["sql", "performance"]
+  - front: "Top-N mỗi nhóm"
+    back: "ROW_NUMBER() OVER (PARTITION BY nhóm ORDER BY tiêu_chí DESC) trong subquery rồi lọc rn <= N. Dùng RANK/DENSE_RANK nếu muốn giữ các giá trị hoà; QUALIFY (Snowflake, BigQuery) cho phép lọc trực tiếp không cần subquery."
+    tags: ["sql", "performance"]
+  - front: "Window function không dùng được ở đâu?"
+    back: "Không dùng trực tiếp trong WHERE, GROUP BY hay HAVING vì chạy sau các bước đó. Muốn lọc theo kết quả window phải bọc subquery/CTE hoặc dùng QUALIFY nếu engine hỗ trợ."
+    tags: ["sql", "performance"]
+  - front: "Running total theo nhóm"
+    back: "SUM(amount) OVER (PARTITION BY customer_id ORDER BY order_date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW). Nên ghi frame rõ ràng và thêm khoá phân biệt vào ORDER BY để kết quả xác định."
+    tags: ["sql", "performance"]
+  - front: "CTE vs subquery vs temp table"
+    back: "CTE tăng khả năng đọc và tái dùng trong một câu lệnh; nhiều engine tối ưu như subquery, một số có thể materialize. Temp table lưu kết quả thật, hợp khi dùng nhiều lần hoặc cần index/thống kê. Không CTE nào tự động nhanh hơn."
+    tags: ["sql", "performance"]
+  - front: "EXISTS vs IN vs JOIN"
+    back: "EXISTS dừng khi tìm thấy khớp, an toàn với NULL, hợp kiểm tra tồn tại. IN với subquery chứa NULL có bẫy khi NOT IN. JOIN có thể nhân dòng nếu quan hệ một-nhiều. Optimizer hiện đại thường biến đổi chúng thành semi-join tương đương."
+    tags: ["sql", "performance"]
+  - front: "Anti-join an toàn"
+    back: "Tìm bản ghi không có khớp: NOT EXISTS hoặc LEFT JOIN ... WHERE b.key IS NULL. Tránh NOT IN khi cột phía subquery có thể NULL vì cho kết quả rỗng ngoài ý muốn."
+    tags: ["sql", "performance"]
+  - front: "SARGable predicate"
+    back: "Điều kiện cho phép dùng index/pruning: cột để trần ở một phía (ts >= '2025-01-01' AND ts < '2025-02-01'). Bọc cột trong hàm (YEAR(ts)=2025, LOWER(col)=...) thường làm mất khả năng dùng index hoặc partition pruning."
+    tags: ["sql", "performance"]
+  - front: "Tránh SELECT * trong truy vấn analytics"
+    back: "Với lưu trữ cột, mỗi cột đọc thêm tốn I/O và tiền (BigQuery tính theo byte quét). Chỉ chọn cột cần; SELECT * cũng làm hỏng khi schema nguồn đổi."
+    tags: ["sql", "performance"]
+  - front: "UNION vs UNION ALL"
+    back: "UNION loại bỏ trùng (cần sort/hash, tốn kém). UNION ALL giữ tất cả, nhanh hơn. Dùng UNION ALL khi chắc không trùng hoặc không cần khử trùng."
+    tags: ["sql", "performance"]
+  - front: "Đọc EXPLAIN — cần để ý gì?"
+    back: "Thứ tự join và kiểu join, số dòng ước lượng so với thực tế (chênh lớn = thống kê sai), full scan so với pruning, các bước shuffle/sort đắt, và dữ liệu đọc thực tế. Dùng EXPLAIN ANALYZE để có số đo thật."
+    tags: ["sql", "performance"]
+  - front: "Cardinality estimation sai gây hậu quả gì?"
+    back: "Optimizer chọn kế hoạch tệ: nested loop thay vì hash join, broadcast bảng lớn, ít parallelism. Khắc phục: cập nhật thống kê, thêm thống kê nhiều cột, viết lại truy vấn hoặc dùng hint khi cần."
+    tags: ["sql", "performance"]
+  - front: "Chọn kiểu dữ liệu trong bảng phân tích"
+    back: "Dùng kiểu nhỏ và đúng nghĩa: DATE thay vì chuỗi, INT thay vì chuỗi số, DECIMAL cho tiền (không dùng FLOAT). Kiểu đúng giúp nén tốt, so sánh nhanh, pruning chính xác và tránh sai số làm tròn."
+    tags: ["sql", "performance"]

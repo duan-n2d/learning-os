@@ -21,7 +21,11 @@ const yamlFiles = (dir) => (existsSync(dir) ? readdirSync(dir).filter((f) => /\.
 
 const sql = []
 const now = Date.now()
-let nTracks = 0, nDecks = 0, nCards = 0, nQuestions = 0, nLessons = 0
+let nTracks = 0, nDecks = 0, nCards = 0, nQuestions = 0, nLessons = 0, nArticles = 0
+const articleIds = new Set()
+const linkChecks = [] // { where, target } internal /library/... links to verify once every track is read
+const POSITIONAL = /tất cả|cả hai|cả [a-d]|không đáp án nào|không phương án nào|all of the above|none of the above|both [a-d]|[a-d] (và|and|&) [a-d]|[a-d], [a-d]/i
+const mdFiles = (dir) => (existsSync(dir) ? readdirSync(dir).filter((f) => /\.md$/.test(f)).sort() : [])
 
 for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true }).filter((d) => d.isDirectory()) : []) {
   const base = join(TRACKS, dir.name)
@@ -74,6 +78,35 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
     })
   }
 
+  const kept = []
+  for (const f of mdFiles(join(base, 'library'))) {
+    const file = join(base, 'library', f)
+    const slug = f.replace(/\.md$/, '')
+    if (!/^[a-z0-9-]+$/.test(slug)) { err(file, 'file name must be a-z0-9- (it becomes the article id)'); continue }
+    const raw = readFileSync(file, 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n')
+    const m = raw.match(/^---\n([\s\S]*?)\n---\n?/)
+    let meta = {}
+    if (m) { try { meta = parse(m[1]) ?? {} } catch (e) { err(file, `front matter: ${e.message}`); continue } }
+    const body = (m ? raw.slice(m[0].length) : raw).trim()
+    const h1 = body.match(/^#\s+(.+)$/m)
+    const title = String(meta.title ?? (h1 ? h1[1] : '')).trim()
+    if (!title) { err(file, 'missing title (front matter or a # heading)'); continue }
+    if (body.length < 200) { err(file, 'article body is too short'); continue }
+    const id = `${t.id}/${slug}`
+    articleIds.add(id)
+    kept.push(id)
+    for (const l of body.matchAll(/\]\(\/library\/([a-z0-9-]+\/[a-z0-9-]+)(?:#[^)]*)?\)/g)) linkChecks.push({ where: file, target: l[1] })
+    const minutes = Number(meta.minutes) > 0 ? Number(meta.minutes) : Math.max(1, Math.round(body.split(/\s+/).length / 180))
+    const tags = JSON.stringify(Array.isArray(meta.tags) ? meta.tags.map(String) : [])
+    sql.push(
+      `INSERT INTO articles (id, track_id, slug, title, summary, category, level, minutes, position, tags, body, source, created_at, updated_at) VALUES (${q(id)}, ${q(t.id)}, ${q(slug)}, ${q(title)}, ${q(String(meta.summary ?? meta.description ?? ''))}, ${q(String(meta.category ?? ''))}, ${q(meta.level == null ? null : String(meta.level))}, ${minutes}, ${Number(meta.order ?? 0) || 0}, ${q(tags)}, ${q(body)}, 'seed', ${now}, ${now})
+       ON CONFLICT(id) DO UPDATE SET title = excluded.title, summary = excluded.summary, category = excluded.category, level = excluded.level, minutes = excluded.minutes, position = excluded.position, tags = excluded.tags, body = excluded.body, updated_at = excluded.updated_at WHERE articles.source = 'seed';`,
+    )
+    nArticles++
+  }
+  // Articles removed from the repo disappear from the app; uploaded and user-written ones are never touched.
+  sql.push(`DELETE FROM articles WHERE track_id = ${q(t.id)} AND source = 'seed'${kept.length ? ` AND id NOT IN (${kept.map(q).join(', ')})` : ''};`)
+
   const pathFile = join(base, 'path.yaml')
   if (existsSync(pathFile)) {
     let p
@@ -92,7 +125,10 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
         if (lessonIds.has(l.id)) return err(where, `duplicate lesson id: ${l.id}`)
         lessonIds.add(l.id)
         const resources = (l.resources ?? []).map((r) => ({ title: String(r?.title ?? ''), url: String(r?.url ?? '') }))
-        for (const r of resources) if (!/^https:\/\//.test(r.url) || !r.title) err(where, `resource needs a title and an https url: ${r.url}`)
+        for (const r of resources) {
+          if (/^\/library\/[a-z0-9-]+\/[a-z0-9-]+$/.test(r.url) && r.title) linkChecks.push({ where, target: r.url.slice('/library/'.length) })
+          else if (!/^https:\/\//.test(r.url) || !r.title) err(where, `resource needs a title and an https url or a /library/<track>/<slug> link: ${r.url}`)
+        }
         if (l.domain && domainIds.size && !domainIds.has(l.domain)) err(where, `domain "${l.domain}" is not in exam.domains`)
         sql.push(
           `INSERT INTO lessons (id, chapter_id, track_id, position, title, minutes, guide, resources, deck_id, domain) VALUES (${q(`${t.id}--${l.id}`)}, ${q(chId)}, ${q(t.id)}, ${li + 1}, ${q(l.title)}, ${Number(l.minutes ?? 25)}, ${q(l.guide ?? '')}, ${q(JSON.stringify(resources))}, ${q(l.deck ?? null)}, ${q(l.domain ?? null)})
@@ -108,7 +144,6 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
     let doc
     try { doc = parse(readFileSync(file, 'utf8')) } catch (e) { err(file, e.message); continue }
     const domain = String(doc?.domain ?? basename(f).replace(/\.ya?ml$/, ''))
-    if (domain !== basename(f).replace(/\.ya?ml$/, '')) err(file, `domain "${domain}" does not match the file name`)
     if (domainIds.size && !domainIds.has(domain)) err(file, `domain "${domain}" is not in the track's exam.domains`)
     ;(doc?.questions ?? []).forEach((x, i) => {
       const where = `${file} question #${i + 1}`
@@ -133,8 +168,22 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
         default:
           return err(where, `invalid type: ${x.type}`)
       }
-      const answer = x.type === 'multi' ? [...new Set(x.answer)].sort((a, b) => a - b) : x.type === 'text' ? x.answer.map(String) : x.answer
+      let answer = x.type === 'multi' ? [...new Set(x.answer)].sort((a, b) => a - b) : x.type === 'text' ? x.answer.map(String) : x.answer
       const id = `s_${hash(t.id, domain, String(x.stem).trim())}`
+      // Writers tend to put the right answer in the same few slots, so options are permuted with a seed taken from the
+      // question id (stable across reloads). Questions whose options point at each other ("cả A và B") keep their order.
+      if (opts && (x.type === 'single' || x.type === 'multi') && !POSITIONAL.test(opts.join(' | '))) {
+        const order = opts.map((_, i) => i)
+        let seed = parseInt(id.slice(2, 10), 16) || 1
+        const rnd = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296)
+        for (let i = order.length - 1; i > 0; i--) {
+          const j = Math.floor(rnd() * (i + 1))
+          ;[order[i], order[j]] = [order[j], order[i]]
+        }
+        const pos = (old) => order.indexOf(old)
+        opts.splice(0, opts.length, ...order.map((i) => opts[i]))
+        answer = x.type === 'multi' ? answer.map(pos).sort((a, b) => a - b) : pos(answer)
+      }
       sql.push(
         `INSERT INTO questions (id, track_id, domain, type, stem, options, answer, explanation, difficulty, source, created_at) VALUES (${q(id)}, ${q(t.id)}, ${q(domain)}, ${q(x.type)}, ${q(String(x.stem).trim())}, ${q(opts ? JSON.stringify(opts) : null)}, ${q(JSON.stringify(answer))}, ${q(x.explanation ?? '')}, ${Number(x.difficulty ?? 2)}, 'seed', ${now})
          ON CONFLICT(id) DO UPDATE SET type = excluded.type, options = excluded.options, answer = excluded.answer, explanation = excluded.explanation, difficulty = excluded.difficulty;`,
@@ -144,7 +193,8 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
   }
 }
 
-console.log(`${nTracks} tracks, ${nDecks} decks, ${nCards} cards, ${nQuestions} questions, ${nLessons} lessons`)
+for (const { where, target } of linkChecks) if (!articleIds.has(target)) err(where, `links to /library/${target}, which does not exist`)
+console.log(`${nTracks} tracks, ${nDecks} decks, ${nCards} cards, ${nQuestions} questions, ${nLessons} lessons, ${nArticles} articles`)
 if (errors.length) {
   console.error(`\n${errors.length} error(s):\n- ${errors.join('\n- ')}`)
   process.exit(1)

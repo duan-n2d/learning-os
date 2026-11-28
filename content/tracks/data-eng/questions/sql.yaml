@@ -74,3 +74,63 @@ questions:
     options: ["Dữ liệu được broadcast tới mọi executor", "Dữ liệu được cache vào bộ nhớ", "Có một shuffle phân phối lại dữ liệu theo hash của customer_id thành 200 partition", "Spark đang đọc file Parquet"]
     answer: 2
     explanation: "Exchange = ranh giới shuffle; 200 là giá trị mặc định của spark.sql.shuffle.partitions. Broadcast hiển thị là BroadcastExchange."
+  - type: single
+    difficulty: 3
+    stem: "SELECT dt, LAST_VALUE(price) OVER (PARTITION BY sku ORDER BY dt) FROM prices trả về giá trị của chính dòng hiện tại thay vì giá cuối cùng. Vì sao và sửa thế nào?"
+    options: ["Frame mặc định kết thúc ở CURRENT ROW; thêm ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING", "Thiếu GROUP BY sku", "LAST_VALUE chỉ chạy với ORDER BY DESC bắt buộc", "Phải dùng MAX(price) OVER thay mọi trường hợp"]
+    answer: 0
+    explanation: "Khi có ORDER BY, frame mặc định là RANGE UNBOUNDED PRECEDING tới CURRENT ROW nên giá trị cuối trong frame là dòng hiện tại. Mở rộng frame tới UNBOUNDED FOLLOWING."
+  - type: single
+    difficulty: 2
+    stem: "Tính trung bình doanh thu 7 ngày gần nhất (gồm hôm nay), mỗi ngày đúng một dòng. Biểu thức đúng?"
+    options: ["AVG(rev) OVER (ORDER BY dt ROWS BETWEEN 7 PRECEDING AND CURRENT ROW)", "AVG(rev) OVER (ORDER BY dt)", "AVG(rev) OVER (ORDER BY dt ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)", "AVG(rev) OVER (PARTITION BY dt)"]
+    answer: 2
+    explanation: "6 dòng trước cộng dòng hiện tại là 7 dòng. 7 PRECEDING thành 8 ngày; không frame thì là trung bình luỹ kế."
+  - type: single
+    difficulty: 3
+    stem: "Hai đơn cùng order_date có amount 100 và 50. SUM(amount) OVER (ORDER BY order_date) (frame mặc định) cho mỗi dòng của ngày đó giá trị nào?"
+    options: ["100 và 150", "150 và 150 vì RANGE gộp các dòng cùng giá trị ORDER BY", "100 và 50", "NULL"]
+    answer: 1
+    explanation: "Frame mặc định là RANGE nên các dòng peer (cùng order_date) được tính chung, cả hai thấy tổng 150. Muốn tăng dần từng dòng dùng ROWS và ORDER BY thêm khoá phân biệt."
+  - type: single
+    difficulty: 2
+    stem: "Điều kiện nào có thể dùng partition pruning/index tốt nhất cho bảng partition theo ngày?"
+    options: ["WHERE YEAR(ts) = 2025 AND MONTH(ts) = 3", "WHERE CAST(ts AS STRING) LIKE '2025-03%'", "WHERE ts >= '2025-03-01' AND ts < '2025-04-01'", "WHERE LOWER(ts_text) = '2025-03'"]
+    answer: 2
+    explanation: "Khoảng nửa mở trên cột để trần (SARGable) cho phép pruning. Bọc hàm hoặc cast làm engine khó/không loại partition được."
+  - type: single
+    difficulty: 1
+    stem: "SELECT * FROM t WHERE ROW_NUMBER() OVER (PARTITION BY k ORDER BY d) = 1 báo lỗi. Cách đúng?"
+    options: ["Đổi WHERE thành HAVING", "Đặt window trong subquery/CTE rồi lọc ở ngoài (hoặc dùng QUALIFY nếu hỗ trợ)", "Thêm GROUP BY k", "Dùng DISTINCT"]
+    answer: 1
+    explanation: "Window function được tính sau WHERE nên không dùng được trong WHERE; phải bọc subquery/CTE hoặc QUALIFY. HAVING cũng chạy trước window."
+  - type: single
+    difficulty: 3
+    stem: "orders (1 dòng/đơn) join order_items (nhiều dòng/đơn); truy vấn SUM(o.shipping_fee) cho ra tổng lớn bất thường. Nguyên nhân?"
+    options: ["Thiếu index", "Cột shipping_fee có NULL", "Fan-out: mỗi đơn bị nhân theo số dòng sản phẩm nên phí ship bị cộng lặp", "Dùng INNER JOIN thay vì LEFT"]
+    answer: 2
+    explanation: "Join một-nhiều nhân dòng ở phía \"một\". Tổng hợp trước ở từng bảng hoặc tính phí ship trước khi join."
+  - type: single
+    difficulty: 3
+    stem: "Tìm các đợt đăng nhập liên tiếp theo ngày của từng user (gaps and islands). Kỹ thuật phổ biến?"
+    options: ["Trừ ROW_NUMBER() OVER (PARTITION BY user ORDER BY dt) khỏi dt; các dòng liên tiếp có hiệu giống nhau", "Dùng NTILE", "Dùng COUNT(DISTINCT)", "Dùng UNION"]
+    answer: 0
+    explanation: "Với ngày liên tiếp, dt trừ số thứ tự không đổi trong cùng một chuỗi liên tục; nhóm theo hiệu đó tạo từng chuỗi."
+  - type: single
+    difficulty: 1
+    stem: "Hai truy vấn ghép kết quả từ hai bảng đã được biết là không trùng nhau. Chọn gì cho hiệu năng?"
+    options: ["UNION", "UNION ALL", "INTERSECT", "EXCEPT"]
+    answer: 1
+    explanation: "UNION ALL không khử trùng nên tránh sort/hash tốn kém; UNION chỉ cần khi thật sự muốn loại trùng."
+  - type: single
+    difficulty: 2
+    stem: "Cần số người dùng duy nhất xấp xỉ trên hàng tỷ dòng, chấp nhận sai số 1-2%, ưu tiên tốc độ. Hàm nào phù hợp?"
+    options: ["COUNT(*)", "SUM(DISTINCT id)", "APPROX_COUNT_DISTINCT (HyperLogLog)", "ROW_NUMBER()"]
+    answer: 2
+    explanation: "HyperLogLog cho ước lượng distinct count nhanh, ít bộ nhớ. COUNT(*) đếm dòng chứ không phải distinct."
+  - type: multi
+    difficulty: 3
+    stem: "Những nguyên nhân nào làm mất partition pruning/data skipping? (chọn nhiều)"
+    options: ["Bọc cột partition trong hàm (DATE(ts)=...)", "So sánh khác kiểu làm engine phải cast cột", "Lọc trực tiếp bằng khoảng trên cột partition", "Dùng SELECT *"]
+    answer: [0,1]
+    explanation: "Hàm hoặc cast trên cột partition thường vô hiệu hoá pruning. Lọc khoảng trực tiếp là cách đúng; SELECT * ảnh hưởng đọc cột chứ không phải pruning partition."

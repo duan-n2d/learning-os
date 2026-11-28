@@ -1,0 +1,74 @@
+domain: streaming-cdc
+questions:
+  - type: single
+    difficulty: 2
+    stem: "Một event Debezium có op = 'd'. Dữ liệu nào thường có trong event này?"
+    options: ["before chứa trạng thái dòng bị xoá, after là null", "after chứa dòng mới, before null", "Cả before và after đều null", "Chỉ có ts_ms"]
+    answer: 0
+    explanation: "Với delete, before mang trạng thái dòng trước khi xoá (đủ cột nếu cấu hình nguồn cho phép) và after rỗng. Với create, ngược lại."
+  - type: single
+    difficulty: 3
+    stem: "Connector Debezium Postgres dừng 3 ngày, đĩa máy nguồn đầy dần. Nguyên nhân khả dĩ nhất?"
+    options: ["Kafka retention", "Replication slot giữ WAL chưa được consumer xác nhận", "Schema Registry đầy", "Debezium tự copy bảng"]
+    answer: 1
+    explanation: "Slot giữ lại WAL cho tới khi consumer confirm nên khi connector dừng, WAL tăng. Cần cảnh báo lag slot hoặc xoá slot khi bỏ connector."
+  - type: single
+    difficulty: 1
+    stem: "Service cần cập nhật DB và phát event 'OrderCreated' lên Kafka một cách nhất quán, tránh dual-write. Giải pháp phù hợp?"
+    options: ["Ghi DB, rồi gọi producer Kafka trong code ngay sau đó", "Ghi dòng event vào bảng outbox cùng transaction với dữ liệu, CDC đọc outbox phát lên Kafka", "Ghi Kafka trước, DB sau", "Chạy hai thao tác song song bằng hai thread"]
+    answer: 1
+    explanation: "Outbox làm cả hai thay đổi nằm trong một transaction DB; CDC sau đó phát event đáng tin cậy. Hai ghi riêng rẽ có thể một cái thành công, một cái lỗi."
+  - type: single
+    difficulty: 2
+    stem: "Topic CDC được bật log compaction. Điều gì cho phép Kafka xoá hẳn một khoá khi dòng bị xoá ở nguồn?"
+    options: ["Event có op = 'c'", "Giảm retention.ms", "Tombstone: message cùng key với value null", "Tăng số partition"]
+    answer: 2
+    explanation: "Tombstone báo cho compaction xoá khoá đó. Retention xoá theo tuổi, không theo ý nghĩa của key."
+  - type: single
+    difficulty: 2
+    stem: "Pipeline query-based CDC chạy mỗi 5 phút với WHERE updated_at > last_run. Hạn chế nào đúng?"
+    options: ["Bắt được cả hard delete", "Không thể chạy trên Postgres", "Bỏ sót hard delete và các thay đổi trung gian giữa hai lần poll", "Luôn nhanh hơn log-based"]
+    answer: 2
+    explanation: "Query-based chỉ thấy trạng thái tại lúc poll, không thấy bản ghi đã bị xoá. Log-based đọc transaction log nên đủ thay đổi."
+  - type: single
+    difficulty: 3
+    stem: "Các thay đổi của cùng một khách phải được xử lý đúng thứ tự trong topic Kafka nhiều partition. Cách chọn key nào đúng?"
+    options: ["Key = timestamp", "Không dùng key để cân bằng tải", "Key ngẫu nhiên mỗi message", "Key = primary key của dòng"]
+    answer: 3
+    explanation: "Cùng key luôn vào cùng partition và thứ tự được giữ trong partition. Không key/ngẫu nhiên thì các thay đổi của một dòng rải nhiều partition và có thể bị đảo thứ tự."
+  - type: single
+    difficulty: 3
+    stem: "Đích lakehouse nhận event CDC có thể đến trùng và sai thứ tự. Cách MERGE an toàn nhất?"
+    options: ["Append mọi event vào bảng cuối", "Chỉ giữ event đầu tiên nhận được", "Xoá bảng và nạp lại mỗi ngày", "Với mỗi khoá lấy event mới nhất theo vị trí log/ts rồi upsert hoặc delete theo op"]
+    answer: 3
+    explanation: "Chọn bản mới nhất theo thứ tự log (LSN/ts_ms) cho mỗi khoá rồi áp dụng cho kết quả xác định và idempotent. Append làm bảng thành nhật ký chứ không phải trạng thái hiện tại."
+  - type: single
+    difficulty: 2
+    stem: "Producer thêm cột nullable vào bảng nguồn, Schema Registry ở chế độ BACKWARD. Điều gì đúng?"
+    options: ["Schema mới thường tương thích nếu cột mới có default/nullable nên consumer cũ vẫn chạy", "Luôn là breaking change", "Phải dừng toàn bộ consumer", "Registry sẽ tự xoá schema cũ"]
+    answer: 0
+    explanation: "Thêm trường có default/nullable là thay đổi tương thích. Đổi tên/xoá/đổi kiểu mới thường vi phạm."
+  - type: single
+    difficulty: 3
+    stem: "Flink ghi vào Kafka với exactly-once. Consumer phía sau cần cấu hình gì để không thấy dữ liệu chưa commit?"
+    options: ["acks=0", "isolation.level=read_committed", "auto.offset.reset=earliest", "enable.auto.commit=false"]
+    answer: 1
+    explanation: "Sink ghi theo transaction; chỉ read_committed bỏ qua dữ liệu thuộc transaction chưa commit hoặc đã abort."
+  - type: single
+    difficulty: 2
+    stem: "Topic trạng thái cần giữ bản mới nhất của mỗi key để dựng lại bảng và không cần giữ lịch sử đầy đủ. Cấu hình phù hợp?"
+    options: ["cleanup.policy=compact", "cleanup.policy=delete với retention 1 giờ", "acks=0", "replication.factor=1"]
+    answer: 0
+    explanation: "Compaction giữ ít nhất giá trị mới nhất mỗi key. Delete theo thời gian có thể xoá cả bản mới nhất nếu key lâu không đổi."
+  - type: single
+    difficulty: 2
+    stem: "Debezium vừa được thêm bảng mới cần nạp dữ liệu lịch sử mà không dừng streaming các bảng khác. Cách phù hợp?"
+    options: ["Xoá connector và tạo lại từ đầu", "Dùng incremental snapshot kích hoạt bằng signal", "Copy file bằng tay vào Kafka", "Tắt binlog"]
+    answer: 1
+    explanation: "Incremental snapshot đọc bảng theo chunk song song với streaming. Tạo lại connector gây snapshot lại tất cả."
+  - type: multi
+    difficulty: 3
+    stem: "Những thông tin nào có trong phần source/metadata của event Debezium giúp xử lý ở đích? (chọn nhiều)"
+    options: ["Vị trí log (LSN/binlog position) để sắp thứ tự", "Tên DB và bảng nguồn", "Mật khẩu kết nối của DB nguồn", "Thời điểm thay đổi ở nguồn"]
+    answer: [0,1,3]
+    explanation: "Source chứa vị trí log, DB/bảng, timestamp giúp sắp xếp và định tuyến. Mật khẩu không bao giờ nằm trong event."

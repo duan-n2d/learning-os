@@ -1,0 +1,112 @@
+domain: prepare
+questions:
+  - type: single
+    difficulty: 2
+    stem: "Một semantic model Import hiện có muốn đưa dữ liệu của các bảng vào OneLake dạng Delta để notebook và SQL endpoint dùng chung, không phải thiết kế lại pipeline. Tính năng nào phù hợp?"
+    options:
+      - "Mirroring cho semantic model"
+      - "OneLake integration cho semantic model Import"
+      - "Tạo shortcut tới file PBIX"
+      - "Eventstream tới model"
+    answer: 1
+    explanation: "OneLake integration tự ghi dữ liệu bảng Import thành Delta trong OneLake, cho phép dùng với lakehouse (qua shortcut), SQL, notebook. Mirroring dành cho cơ sở dữ liệu nguồn; PBIX không có shortcut."
+  - type: single
+    difficulty: 2
+    stem: "Có bảng orders và customers. Cần tạo bảng tổng hợp doanh thu theo quốc gia trong Warehouse và lưu thành bảng mới để dùng lại. Cách ngắn gọn nhất?"
+    options:
+      - "Tạo trigger"
+      - "INSERT từng dòng bằng vòng lặp"
+      - "CREATE TABLE ... AS SELECT với JOIN và GROUP BY (CTAS)"
+      - "UPDATE bảng nguồn thêm cột"
+    answer: 2
+    explanation: "CTAS tạo bảng mới từ truy vấn join/aggregate. Vòng lặp chậm; UPDATE sai mục đích; trigger không được hỗ trợ."
+  - type: single
+    difficulty: 2
+    stem: "Một dataflow cần nối bảng Orders với bảng Customers giữ mọi đơn hàng kể cả khi không có thông tin khách. Loại join?"
+    options:
+      - "Full outer"
+      - "Inner"
+      - "Right anti"
+      - "Left outer (Orders là bảng trái)"
+    answer: 3
+    explanation: "Left outer giữ mọi dòng Orders. Inner loại đơn không khớp; right anti trả dòng bảng phải không khớp; full outer giữ cả hai phía (thừa với nhu cầu)."
+  - type: single
+    difficulty: 2
+    stem: "Một cột Quantity có giá trị NULL cho các dòng chưa nhập. Cần loại các dòng này khỏi bảng fact trước khi nạp. Cách thích hợp trong PySpark?"
+    options:
+      - "df.distinct()"
+      - "df.limit(0)"
+      - "df.filter(F.col(\"Quantity\").isNotNull())"
+      - "df.fillna(0)"
+    answer: 2
+    explanation: "Lọc bỏ null bằng isNotNull. fillna thay giá trị (không loại dòng); distinct bỏ trùng; limit(0) trả bảng rỗng."
+  - type: single
+    difficulty: 2
+    stem: "Nhiều file CSV trong thư mục Files/raw/orders/ cùng schema cần gộp và ghi thành bảng Delta. Cách ít code nhất trong notebook?"
+    options:
+      - "Dùng COPY INTO trong lakehouse"
+      - "spark.read.option(\"header\", True).csv(\"Files/raw/orders/\") rồi write saveAsTable"
+      - "Dùng KQL"
+      - "Đọc từng file bằng vòng lặp pandas"
+    answer: 1
+    explanation: "Spark đọc cả thư mục trong một lệnh và ghi Delta. Vòng lặp pandas chậm; KQL không dùng cho việc này; COPY INTO là lệnh của Warehouse."
+  - type: single
+    difficulty: 3
+    stem: "Team data cần kiểm tra chất lượng: tỷ lệ NULL của từng cột trong bảng Delta lớn. Cách hiệu quả trong notebook?"
+    options:
+      - "Duyệt từng dòng bằng vòng for"
+      - "Dùng OPTIMIZE"
+      - "toPandas rồi isnull().sum()"
+      - "Dùng df.agg với F.count(F.when(F.col(c).isNull(), c)) cho từng cột"
+    answer: 3
+    explanation: "Aggregation phân tán trong Spark là cách mở rộng được. toPandas kéo hết về driver; vòng for không tận dụng Spark."
+  - type: single
+    difficulty: 2
+    stem: "Fact table có khóa CustomerKey và nguồn có thể giao dữ liệu có khách chưa tồn tại trong dim_customer. Cách xử lý chuẩn trong ETL?"
+    options:
+      - "Dùng dòng \"Unknown\" (surrogate key mặc định) trong dimension và gán cho dòng không khớp, đồng thời ghi nhận để xử lý"
+      - "Tạo foreign key ENFORCED"
+      - "Xóa dòng fact"
+      - "Bỏ qua và để NULL im lặng"
+    answer: 0
+    explanation: "Late-arriving dimension xử lý bằng dòng Unknown để giữ tính toàn vẹn báo cáo. Foreign key trong Warehouse không enforce được."
+  - type: single
+    difficulty: 2
+    stem: "Cần tổng hợp dữ liệu bán hàng theo cửa hàng và ngày để giảm kích thước trước khi nạp vào model Import. Nơi hợp lý nhất để tổng hợp?"
+    options:
+      - "Trong visual của report"
+      - "Ở tầng lakehouse/warehouse (T-SQL hoặc PySpark) hoặc Power Query trước khi nạp"
+      - "Trong calculated column"
+      - "Trong Direct Lake fallback"
+    answer: 1
+    explanation: "Aggregate sớm ở nguồn giảm dữ liệu đưa vào model. Calculated column làm model lớn hơn."
+  - type: multi
+    difficulty: 2
+    stem: "Chọn HAI công cụ có thể thực hiện merge/join bảng trong Fabric mà không viết code Python."
+    options:
+      - "OneLake catalog"
+      - "T-SQL JOIN trong Warehouse"
+      - "Dataflow Gen2 (Merge queries)"
+      - "Eventstream"
+    answer: [1, 2]
+    explanation: "Dataflow Gen2 và T-SQL JOIN. Eventstream định tuyến sự kiện; OneLake catalog chỉ khám phá item."
+  - type: single
+    difficulty: 2
+    stem: "Nhóm cần lọc để chỉ giữ đơn hàng 90 ngày gần nhất khi truy vấn KQL. Biểu thức?"
+    options:
+      - "Orders | where OrderDate == 90d"
+      - "Orders | take 90"
+      - "Orders | where OrderDate > ago(90d)"
+      - "Orders | top 90 by OrderDate asc"
+    answer: 2
+    explanation: "ago(90d) cho thời điểm cách đây 90 ngày. Phương án khác không lọc theo khoảng thời gian."
+  - type: single
+    difficulty: 2
+    stem: "Dữ liệu sales nằm cả ở lakehouse (Spark) và nhóm SQL muốn dùng quyền T-SQL, view và stored procedure trên chính các bảng đó mà không copy. Cách?"
+    options:
+      - "Chạy Eventstream"
+      - "Chuyển lakehouse thành warehouse bằng nút Convert"
+      - "Xuất CSV sang warehouse"
+      - "Dùng SQL analytics endpoint của lakehouse để tạo view, function, stored procedure (chỉ đọc bảng) hoặc tạo warehouse đọc qua cross-database/shortcut"
+    answer: 3
+    explanation: "SQL analytics endpoint cho phép view/function/proc trên bảng Delta; warehouse có thể truy vấn chéo. Không có nút convert; copy CSV không cần thiết."

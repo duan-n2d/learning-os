@@ -1,0 +1,138 @@
+id: dbx-spark-processing
+name: Spark SQL, PySpark và Structured Streaming
+description: Transformations, joins, window functions, higher-order functions, medallion, trigger, checkpoint, watermark.
+cards:
+  - front: Transformation vs action trong Spark
+    back: "Transformation (select, filter, join, groupBy) lazy: chỉ xây kế hoạch. Action (count, collect, show, write) mới kích hoạt thực thi. Lazy evaluation cho phép Catalyst tối ưu cả kế hoạch."
+    tags: [spark]
+  - front: Narrow vs wide transformation
+    back: "Narrow (filter, select, map): mỗi partition đầu ra phụ thuộc một partition đầu vào, không shuffle. Wide (groupBy, join, distinct, orderBy): cần shuffle dữ liệu giữa các node nên tốn kém."
+    tags: [spark]
+  - front: Các loại join trong Spark SQL
+    back: "INNER, LEFT/RIGHT/FULL OUTER, LEFT SEMI (chỉ giữ dòng trái có khớp, chỉ cột trái), LEFT ANTI (dòng trái không có khớp), CROSS."
+    example: |
+      SELECT o.* FROM orders o LEFT ANTI JOIN customers c ON o.cid = c.id;  -- đơn mồ côi
+    tags: [sql, join]
+  - front: Broadcast join
+    back: "Gửi bảng nhỏ tới mọi executor để join không shuffle bảng lớn. Spark tự chọn khi bảng dưới spark.sql.autoBroadcastJoinThreshold; ép bằng hint broadcast."
+    example: |
+      from pyspark.sql.functions import broadcast
+      big.join(broadcast(small), "key")
+    tags: [spark, join]
+  - front: Window function — cú pháp
+    back: "func() OVER (PARTITION BY ... ORDER BY ... [frame]). Tính trên nhóm dòng liên quan mà không gộp dòng như GROUP BY. Có ranking (row_number, rank, dense_rank), value (lag, lead, first_value) và aggregate."
+    example: |
+      SELECT *, ROW_NUMBER() OVER (PARTITION BY cid ORDER BY ts DESC) AS rn
+      FROM orders;
+    tags: [sql, window]
+  - front: row_number vs rank vs dense_rank
+    back: "row_number: số thứ tự duy nhất 1,2,3. rank: đồng hạng cùng số rồi nhảy cách (1,1,3). dense_rank: đồng hạng nhưng không nhảy (1,1,2)."
+    tags: [sql, window]
+  - front: Dedupe giữ bản ghi mới nhất theo khoá
+    back: "Dùng row_number() theo PARTITION BY khoá ORDER BY thời gian DESC rồi lọc rn = 1; hoặc QUALIFY trong Databricks SQL."
+    example: |
+      SELECT * FROM events
+      QUALIFY ROW_NUMBER() OVER (PARTITION BY id ORDER BY updated_at DESC) = 1;
+    tags: [sql, window]
+  - front: lag và lead
+    back: "lag(col, n) lấy giá trị n dòng trước, lead(col, n) n dòng sau trong cửa sổ đã sắp xếp; thường để so sánh kỳ trước (tăng trưởng)."
+    example: |
+      SELECT month, revenue, revenue - LAG(revenue) OVER (ORDER BY month) AS delta FROM m;
+    tags: [sql, window]
+  - front: dropDuplicates vs distinct
+    back: "distinct loại dòng trùng trên mọi cột. dropDuplicates(['a','b']) chỉ xét tập cột chỉ định (giữ một dòng bất kỳ). Muốn giữ dòng cụ thể phải dùng window."
+    tags: [pyspark]
+  - front: withColumn, select, selectExpr
+    back: "withColumn thêm/thay một cột; select chọn/biến đổi nhiều cột; selectExpr nhận biểu thức SQL dạng chuỗi. Các hàm lấy từ pyspark.sql.functions."
+    example: |
+      from pyspark.sql import functions as F
+      df.withColumn("total", F.col("qty") * F.col("price")).selectExpr("id", "upper(name) AS name")
+    tags: [pyspark]
+  - front: groupBy + agg
+    back: "groupBy trả GroupedData; agg nhận nhiều hàm gộp (sum, avg, count, countDistinct, collect_list) kèm alias."
+    example: |
+      df.groupBy("country").agg(F.sum("amount").alias("rev"), F.countDistinct("cid").alias("cust"))
+    tags: [pyspark]
+  - front: Xử lý null — coalesce, na.fill, ifnull
+    back: "coalesce(a,b,...) trả giá trị không null đầu tiên. df.na.fill / fillna điền giá trị mặc định, na.drop bỏ dòng có null. So sánh với null dùng IS NULL, không dùng = NULL."
+    tags: [sql, pyspark]
+  - front: CASE WHEN và when/otherwise
+    back: "Biểu thức điều kiện: SQL dùng CASE WHEN ... THEN ... ELSE ... END; PySpark dùng F.when(cond, v).otherwise(v2)."
+    example: |
+      df.withColumn("tier", F.when(F.col("amt") > 1000, "high").otherwise("low"))
+    tags: [sql, pyspark]
+  - front: explode và posexplode
+    back: "Biến mỗi phần tử của array/map thành một dòng. posexplode kèm vị trí. explode_outer giữ dòng khi mảng null/rỗng."
+    example: |
+      SELECT id, explode(items) AS item FROM orders;
+    tags: [sql, complex-types]
+  - front: Truy cập struct, array, map
+    back: "Struct dùng dấu chấm (addr.city); array dùng chỉ số bắt đầu từ 0 (arr[0]); map dùng m['key']. Cú pháp JSON string: col:field.sub (variant/JSON path) hoặc get_json_object, from_json."
+    tags: [sql, complex-types]
+  - front: from_json và schema_of_json
+    back: "from_json(col, schema) parse chuỗi JSON thành struct; schema_of_json('{...}') suy schema từ mẫu; sau đó dùng col.* để tách cột."
+    example: |
+      SELECT payload.* FROM (SELECT from_json(raw, 'id INT, name STRING') AS payload FROM bronze);
+    tags: [sql, complex-types]
+  - front: Higher-order functions — transform, filter, exists, aggregate
+    back: "Hàm bậc cao áp dụng lambda lên array không cần explode: transform (map từng phần tử), filter (lọc), exists (có phần tử thoả), forall, aggregate/reduce."
+    example: |
+      SELECT transform(prices, p -> p * 1.1) AS gross,
+             filter(tags, t -> t LIKE 'a%') AS a_tags,
+             exists(prices, p -> p > 100) AS has_big
+      FROM products;
+    tags: [sql, higher-order]
+  - front: PIVOT trong Spark SQL
+    back: "Xoay giá trị một cột thành nhiều cột với hàm gộp; cần liệt kê giá trị cố định trong IN. UNPIVOT làm ngược lại."
+    example: |
+      SELECT * FROM sales PIVOT (SUM(revenue) FOR month IN ('Jan','Feb','Mar'));
+    tags: [sql]
+  - front: Temporary view vs global temp view vs view thường
+    back: "Temp view: chỉ trong SparkSession hiện tại. Global temp view: trong schema global_temp, chia sẻ giữa các session cùng application. View thường: lưu trong catalog, dùng lâu dài."
+    tags: [sql]
+  - front: CTE và subquery
+    back: "WITH name AS (SELECT ...) định nghĩa truy vấn tạm đặt tên dùng nhiều lần trong cùng statement; giúp đọc dễ, không lưu vật lý."
+    tags: [sql]
+  - front: UDF vs built-in function
+    back: "Built-in (Catalyst/Photon tối ưu được) nhanh hơn Python UDF (tuần tự hoá, chạy ngoài JVM). Dùng UDF khi không có hàm tương đương; Pandas UDF vectorized nhanh hơn UDF thường; SQL UDF trong UC là lựa chọn quản trị được."
+    tags: [pyspark]
+  - front: Medallion — bronze, silver, gold
+    back: "Bronze: dữ liệu thô, giữ nguyên + metadata nạp. Silver: làm sạch, dedupe, conform, join. Gold: tổng hợp theo nghiệp vụ cho BI/ML. Chất lượng tăng dần qua từng lớp."
+    tags: [medallion]
+  - front: Vì sao bronze nên giữ dữ liệu thô nguyên trạng?
+    back: "Cho phép replay/xử lý lại khi logic silver đổi hoặc có lỗi, audit nguồn gốc, và tách ingest khỏi transform. Thường lưu cột nguồn và thời gian nạp."
+    tags: [medallion]
+  - front: readStream/writeStream và Delta làm nguồn streaming
+    back: "Bảng Delta đọc được như nguồn stream (spark.readStream.table) và làm sink. Mỗi version commit append là dữ liệu mới; nguồn Delta mặc định yêu cầu nguồn append-only (cập nhật/xoá cần skipChangeCommits hoặc CDF)."
+    tags: [streaming]
+  - front: outputMode — append, update, complete
+    back: "append: chỉ dòng mới (kết quả cuối cùng cho dòng). update: dòng đổi từ lần trước. complete: toàn bộ kết quả mỗi batch (dùng với aggregation). Ghi Delta thường dùng append hoặc complete."
+    tags: [streaming]
+  - front: Trigger types
+    back: "Mặc định micro-batch ngay khi xong batch trước; processingTime='1 minute' theo chu kỳ; availableNow=True xử lý hết dữ liệu đang có rồi dừng; once=True (cũ, deprecated). Continuous với độ trễ ms là thử nghiệm."
+    example: |
+      .writeStream.trigger(processingTime="1 minute")
+    tags: [streaming]
+  - front: Watermark và stateful aggregation
+    back: "withWatermark('event_time', '10 minutes') cho Spark biết bao lâu coi dữ liệu trễ còn chấp nhận được để giữ state và loại state cũ; cần cho window aggregation và dedupe stream theo event time."
+    example: |
+      (df.withWatermark("ts", "10 minutes")
+         .groupBy(F.window("ts", "5 minutes"), "k").count())
+    tags: [streaming]
+  - front: foreachBatch
+    back: "Chạy hàm tuỳ ý trên mỗi micro-batch DataFrame (vd MERGE vào bảng đích, ghi nhiều sink). Cần thiết kế idempotent vì batch có thể chạy lại sau lỗi."
+    example: |
+      def upsert(batch_df, batch_id):
+          batch_df.createOrReplaceTempView("b")
+          batch_df.sparkSession.sql("MERGE INTO tgt USING b ON tgt.id=b.id WHEN MATCHED THEN UPDATE SET * WHEN NOT MATCHED THEN INSERT *")
+      df.writeStream.foreachBatch(upsert).option("checkpointLocation", chk).start()
+    tags: [streaming, merge]
+  - front: Exactly-once trong Structured Streaming + Delta
+    back: "Nhờ checkpoint (offset + commit log) và sink Delta idempotent (ghi theo batch id), kết quả không trùng/mất khi restart. Đổi query nghiêm trọng thường cần checkpoint mới."
+    tags: [streaming]
+  - front: Stream-static join và stream-stream join
+    back: "Stream-static: stream join với bảng tĩnh (lookup), bảng tĩnh được đọc lại mỗi batch. Stream-stream: cần watermark và điều kiện thời gian để giới hạn state."
+    tags: [streaming, join]
+  - front: Cấu hình shuffle partitions và AQE
+    back: "spark.sql.shuffle.partitions quyết định số partition sau shuffle (mặc định 200). Adaptive Query Execution (AQE) có thể gộp partition nhỏ, chuyển join strategy và xử lý skew lúc runtime."
+    tags: [spark, performance]

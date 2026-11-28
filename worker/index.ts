@@ -3,6 +3,8 @@ import type { Card, DeckSummary, DomainStat, ExamBlueprint, Track, TrackDetail, 
 import { aiStatus, saveOrder, saveProvider, testProvider, explain, generateCards, generateQuestions, validateQuestion, type TrackCtx } from './ai'
 import { checkAnswer, createExam, getExam, listExams, regradeEssay, saveAnswer, submitExam } from './exam'
 import { planApi } from './plan'
+import { libraryApi } from './library'
+import { uploadsApi } from './uploads'
 import { buildQueue, resetCard, reviewCard } from './srs'
 import { type Env, HttpError, clampInt, getSettings, optStr, parseJson, slug, str, uid } from './util'
 
@@ -33,6 +35,8 @@ app.use('*', async (c, next) => {
 
 app.get('/auth/check', (c) => c.json({ ok: true }))
 app.route('/', planApi)
+app.route('/', libraryApi)
+app.route('/', uploadsApi)
 
 async function body<T = Record<string, unknown>>(c: { req: { json(): Promise<unknown> } }): Promise<T> {
   try {
@@ -487,7 +491,7 @@ app.put('/settings', async (c) => {
   return c.json(await getSettings(c.env))
 })
 
-const TABLES = ['tracks', 'decks', 'cards', 'card_state', 'review_log', 'questions', 'exams', 'exam_answers', 'chapters', 'lessons', 'lesson_progress', 'focus_sessions', 'notes', 'weekly_reflections', 'goals', 'settings'] as const
+const TABLES = ['tracks', 'decks', 'cards', 'card_state', 'review_log', 'questions', 'exams', 'exam_answers', 'chapters', 'lessons', 'lesson_progress', 'focus_sessions', 'notes', 'weekly_reflections', 'goals', 'imports', 'articles', 'article_progress', 'settings'] as const
 
 app.get('/export', async (c) => {
   const out: Record<string, unknown[]> = {}

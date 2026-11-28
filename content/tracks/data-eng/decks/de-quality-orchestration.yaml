@@ -1,0 +1,106 @@
+id: de-quality-orchestration
+name: "Data quality, contract và orchestration"
+description: "Test chất lượng, data contract, Airflow/Dagster/Prefect, idempotency, backfill."
+cards:
+  - front: "Completeness, uniqueness, validity — ví dụ kiểm tra cụ thể"
+    back: "Completeness: order_id không NULL (not_null). Uniqueness: order_id không trùng (unique). Validity: status chỉ thuộc tập cho phép (accepted_values) hoặc đúng regex/khoảng. Mỗi chiều ứng với một loại assertion đo được."
+    tags: ["quality", "orchestration"]
+  - front: "Freshness vs timeliness test"
+    back: "Freshness: dữ liệu mới nhất cách hiện tại bao lâu (max(updated_at) so với now). Cảnh báo khi vượt SLA, vd bảng orders phải mới trong 2 giờ. Bắt được pipeline chết âm thầm mà test giá trị không thấy."
+    tags: ["quality", "orchestration"]
+  - front: "Volume anomaly / row count check"
+    back: "So số dòng với baseline (hôm qua, cùng thứ tuần trước, ±3 độ lệch chuẩn). Giảm đột ngột thường là extract lỗi hoặc join mất dữ liệu; tăng gấp đôi thường là nhân bản. Rẻ và hiệu quả như lớp kiểm tra đầu tiên."
+    tags: ["quality", "orchestration"]
+  - front: "Referential integrity test"
+    back: "Kiểm tra mọi khoá ngoại ở fact đều tồn tại ở dimension (vd dbt relationships). Vi phạm = orphan record, làm mất dòng khi INNER JOIN hoặc cần dòng \"Unknown\" ở dimension."
+    tags: ["quality", "orchestration"]
+  - front: "Reconciliation test"
+    back: "So kết quả giữa hai nguồn/tầng (nguồn vs warehouse, silver vs gold): tổng doanh thu, số dòng, checksum. Bắt mất mát hoặc nhân bản dữ liệu mà test từng bảng riêng lẻ không thấy."
+    tags: ["quality", "orchestration"]
+  - front: "Fail hard vs warn (severity của test)"
+    back: "Test chặn (error) dừng pipeline khi lỗi nghiêm trọng, ví dụ khoá chính trùng ở bảng gold. Test cảnh báo (warn) ghi nhận nhưng cho chạy tiếp, ví dụ tỉ lệ NULL tăng nhẹ. Phân loại theo tác hại tới downstream để tránh báo động giả."
+    tags: ["quality", "orchestration"]
+  - front: "Write-Audit-Publish (WAP)"
+    back: "Ghi dữ liệu vào vùng staging/nhánh, chạy kiểm tra chất lượng (audit), chỉ khi pass mới publish (swap/merge) cho người dùng thấy. Người dùng không bao giờ đọc dữ liệu chưa kiểm tra. Triển khai bằng branch Iceberg, swap table, hoặc partition exchange."
+    tags: ["quality", "orchestration"]
+  - front: "Quarantine table"
+    back: "Bản ghi vi phạm quy tắc được tách sang bảng riêng cùng lý do lỗi, phần sạch tiếp tục đi. Cho phép sửa và nạp lại sau mà không chặn cả pipeline."
+    tags: ["quality", "orchestration"]
+  - front: "Data contract gồm những thành phần nào?"
+    back: "Schema (tên, kiểu, nullable), ngữ nghĩa (mô tả, đơn vị), SLA (freshness, availability), chất lượng (rule), chủ sở hữu, quy tắc thay đổi/phiên bản, mức phân loại dữ liệu. Là thoả thuận giữa producer và consumer, kiểm tra tự động trong CI."
+    tags: ["quality", "orchestration"]
+  - front: "Breaking vs non-breaking change trong data contract"
+    back: "Non-breaking: thêm cột nullable, thêm giá trị mới có tài liệu. Breaking: xoá/đổi tên cột, đổi kiểu, đổi ý nghĩa, siết nullability. Breaking cần version mới, thời gian chuyển tiếp và thông báo consumer."
+    tags: ["quality", "orchestration"]
+  - front: "Shift-left data quality"
+    back: "Đưa kiểm tra về gần nguồn: contract và validation ở producer, test trong CI trước merge, thay vì chỉ phát hiện lỗi ở dashboard. Lỗi rẻ hơn khi sửa sớm và trách nhiệm thuộc đúng đội tạo dữ liệu."
+    tags: ["quality", "orchestration"]
+  - front: "Data observability khác data testing thế nào?"
+    back: "Testing: bạn viết rule cho điều đã biết. Observability: giám sát liên tục freshness, volume, schema, distribution để phát hiện bất thường chưa lường trước, kèm lineage để truy nguyên nhân và tác động."
+    tags: ["quality", "orchestration"]
+  - front: "Data SLA, SLO, SLI"
+    back: "SLI: chỉ số đo được (độ trễ dữ liệu). SLO: mục tiêu nội bộ (95% ngày bảng ready trước 7h). SLA: cam kết với bên dùng, có hậu quả nếu vi phạm. Dùng để biến kỳ vọng mơ hồ thành thứ đo và cảnh báo được."
+    tags: ["quality", "orchestration"]
+  - front: "Orchestrator làm gì và KHÔNG nên làm gì?"
+    back: "Lên lịch, quản lý phụ thuộc, retry, theo dõi, cảnh báo, backfill. Không nên chứa tính toán nặng: để việc đó cho engine (Spark, warehouse); orchestrator chỉ điều phối và truyền metadata nhỏ."
+    tags: ["quality", "orchestration"]
+  - front: "Airflow vs Dagster vs Prefect — khác biệt triết lý"
+    back: "Airflow: tập trung task và DAG theo lịch, hệ sinh thái operator rộng. Dagster: tập trung asset (dữ liệu tạo ra), có kiểu, test cục bộ và lineage asset sẵn. Prefect: Python-native, dùng decorator flow/task, linh hoạt động, ít nghi thức. Chọn theo mô hình tư duy và vận hành của đội."
+    tags: ["quality", "orchestration"]
+  - front: "Dagster software-defined asset"
+    back: "Khai báo một dữ liệu cần có (bảng, file, model) kèm hàm tạo ra nó và phụ thuộc vào asset khác. Dagster dựng đồ thị từ asset, biết asset nào cũ (stale) và cho materialize lại có chọn lọc."
+    tags: ["quality", "orchestration"]
+  - front: "Dagster — op, job, asset, resource"
+    back: "Op: đơn vị tính toán; job: đồ thị op chạy được; asset: dữ liệu được khai báo; resource: kết nối ngoài được tiêm vào (DB, API) giúp test bằng mock. Tách logic khỏi hạ tầng."
+    tags: ["quality", "orchestration"]
+  - front: "Prefect — flow, task, deployment"
+    back: "Flow là hàm Python chính (decorator @flow), task là bước nhỏ (@task) có retry/cache. Deployment gói flow kèm lịch và hạ tầng chạy; worker lấy run từ work pool để thực thi."
+    tags: ["quality", "orchestration"]
+  - front: "Airflow — pool, concurrency, max_active_runs"
+    back: "Pool giới hạn số task dùng chung một tài nguyên (vd 5 kết nối DB). max_active_runs giới hạn số run đồng thời của một DAG; concurrency/parallelism giới hạn task chạy song song. Tránh quá tải nguồn khi backfill."
+    tags: ["quality", "orchestration"]
+  - front: "Airflow — trigger rule"
+    back: "Mặc định all_success: chạy khi mọi upstream thành công. Ví dụ khác: all_done (chạy bất kể kết quả, hợp cho cleanup), one_failed (cho nhánh báo lỗi), none_failed_min_one_success (sau branch/skip)."
+    tags: ["quality", "orchestration"]
+  - front: "Airflow — deferrable operator"
+    back: "Giải phóng worker slot khi chờ: task giao việc chờ cho triggerer (asyncio) rồi tạm dừng; xong mới quay lại worker. Tiết kiệm tài nguyên cho sensor/chờ job dài so với sensor poke giữ slot."
+    tags: ["quality", "orchestration"]
+  - front: "Airflow — dataset (asset) scheduling"
+    back: "DAG consumer chạy khi các dataset nó phụ thuộc được producer cập nhật, thay vì theo giờ cố định. Giảm phụ thuộc thời gian và thể hiện luồng dữ liệu giữa các DAG; nay được gọi là asset trong bản mới."
+    tags: ["quality", "orchestration"]
+  - front: "Idempotency trong orchestration"
+    back: "Mỗi task phải chạy lại an toàn: ghi đè theo partition của logical date, dùng MERGE/khoá dedup, không dùng thời gian hiện tại để chọn dữ liệu. Là điều kiện để retry và backfill không nhân bản."
+    tags: ["quality", "orchestration"]
+  - front: "Atomicity của task"
+    back: "Task hoặc hoàn tất hết hoặc không để lại kết quả dở dang. Ghi ra vị trí tạm rồi rename/swap, hoặc dùng transaction, để retry giữa chừng không để lại dữ liệu nửa vời."
+    tags: ["quality", "orchestration"]
+  - front: "Backfill an toàn — checklist"
+    back: "Xác định khoảng ngày, kiểm task idempotent, giới hạn song song (max_active_runs, pool) để không đè nguồn, chạy thử một ngày, kiểm kết quả, rồi chạy cả khoảng. Cần cả với downstream phụ thuộc."
+    tags: ["quality", "orchestration"]
+  - front: "catchup/backfill khác nhau thế nào (Airflow)?"
+    back: "catchup=True: scheduler tự tạo các run cho khoảng từ start_date tới nay mà chưa chạy. Backfill: người dùng chủ động yêu cầu chạy lại một khoảng (CLI/UI), kể cả đã chạy trước đó. Một cái tự động, một cái có chủ đích."
+    tags: ["quality", "orchestration"]
+  - front: "Retry với exponential backoff"
+    back: "Tăng dần thời gian chờ giữa các lần thử (1, 2, 4, 8 phút...) để dịch vụ lỗi kịp hồi phục và tránh dồn tải. Chỉ retry lỗi tạm thời (timeout, 5xx); lỗi logic/dữ liệu cần dừng và báo."
+    tags: ["quality", "orchestration"]
+  - front: "Thiết kế cảnh báo pipeline để tránh alert fatigue"
+    back: "Cảnh báo theo tác động (SLA bị vi phạm), gộp theo nguyên nhân gốc, có chủ sở hữu và runbook, phân mức. Không báo mọi retry thành công. Quá nhiều cảnh báo khiến cảnh báo thật bị bỏ qua."
+    tags: ["quality", "orchestration"]
+  - front: "Dynamic task mapping (Airflow)"
+    back: "Tạo số lượng task lúc runtime từ kết quả task trước (expand), vd một task cho mỗi file mới. Thay cho vòng lặp tạo task cố định lúc parse DAG; mỗi mapped task có retry và trạng thái riêng."
+    tags: ["quality", "orchestration"]
+  - front: "DAG parse time và top-level code"
+    back: "Scheduler parse file DAG thường xuyên, nên code ở top level (gọi API, đọc DB, import nặng) làm chậm toàn hệ thống. Đặt logic nặng bên trong task, giữ phần định nghĩa DAG nhẹ."
+    tags: ["quality", "orchestration"]
+  - front: "Event-driven vs schedule-driven pipeline"
+    back: "Schedule: chạy theo giờ, đơn giản nhưng có thể chạy khi chưa có dữ liệu hoặc trễ. Event-driven: chạy khi sự kiện xảy ra (file đến, asset cập nhật), giảm độ trễ và chạy không cần thiết, nhưng cần xử lý trùng và thứ tự."
+    tags: ["quality", "orchestration"]
+  - front: "Orchestration vs choreography"
+    back: "Orchestration: một bộ điều phối trung tâm định nghĩa thứ tự (Airflow). Choreography: các thành phần phản ứng với event của nhau, không có trung tâm (pub/sub). Orchestration dễ quan sát, choreography ít phụ thuộc nhưng khó theo dõi luồng tổng."
+    tags: ["quality", "orchestration"]
+  - front: "Exactly-once effect bằng at-least-once + idempotency"
+    back: "Hệ thống chỉ đảm bảo gửi ít nhất một lần, nên consumer làm cho việc xử lý trùng vô hại (upsert theo khoá, dedup theo ID). Kết quả quan sát được như exactly-once mà không cần giao thức phân tán đắt đỏ."
+    tags: ["quality", "orchestration"]
+  - front: "Đo độ tin cậy pipeline"
+    back: "Theo dõi tỷ lệ run thành công, thời gian hoàn tất so với SLA, thời gian phát hiện (MTTD) và thời gian khôi phục (MTTR). Dùng để ưu tiên cải thiện thay vì chỉ chữa cháy từng lần."
+    tags: ["quality", "orchestration"]
