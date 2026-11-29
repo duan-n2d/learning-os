@@ -25,7 +25,7 @@ Dữ liệu nằm ở OneLake; **compute** của mọi workload chạy trên cap
 
 ## Capacity và SKU
 
-- **F SKU** (F2 đến F2048) mua qua Azure, tính tiền theo giờ hoặc mua reserved. Có thể pause/resume và scale lên xuống.
+- **F SKU** (F2 đến F8192) mua qua Azure, tính tiền theo giờ hoặc mua reserved. Có thể pause/resume và scale lên xuống.
 - **P SKU** (Power BI Premium) đang bị loại dần, dự án mới nên dùng F SKU.
 - **Trial** dùng thử Fabric đầy đủ trong thời gian giới hạn.
 - Đơn vị đo là **Capacity Unit (CU)**; hoạt động *interactive* (truy vấn report) và *background* (refresh, Spark, pipeline) được smoothing khác nhau. Xem thêm [Monitoring và capacity](/library/dp600/monitoring-capacity).

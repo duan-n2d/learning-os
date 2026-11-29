@@ -48,7 +48,7 @@ Badge hiển thị trên item, và bạn có thể lọc theo endorsement trong 
 
 ## Khám phá nội dung: OneLake catalog
 
-OneLake catalog có tab **Explore** để tìm item theo từ khóa, loại, owner, endorsement, và tab **Govern** cho tổng quan quản trị. Real-Time hub dùng để khám phá luồng streaming. Xem [OneLake và shortcuts](/library/dp600/onelake-shortcuts).
+OneLake catalog có tab **Explore** để tìm item theo từ khóa, loại, owner, endorsement, tab **Govern** cho tổng quan quản trị, và tab **Secure** để xem/quản lý workspace role và OneLake security role. Real-Time hub dùng để khám phá luồng streaming. Xem [OneLake và shortcuts](/library/dp600/onelake-shortcuts).
 
 ## Phân biệt nhanh
 

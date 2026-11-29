@@ -1,7 +1,7 @@
 ---
 title: Lakeflow Declarative Pipelines
 summary: Streaming table, materialized view, expectations, AUTO CDC và chế độ chạy pipeline (trước đây là Delta Live Tables).
-category: Productionizing
+category: Jobs and CI/CD
 level: intermediate
 minutes: 9
 order: 1
@@ -91,7 +91,7 @@ SCD Type 1 ghi đè giá trị; Type 2 giữ lịch sử với `__START_AT` và 
 
 - **Triggered**: chạy một update rồi dừng, theo lịch hoặc thủ công. Rẻ hơn khi độ tươi vài giờ là đủ.
 - **Continuous**: chạy liên tục, độ trễ thấp, chi phí cao hơn.
-- **Development mode**: tái sử dụng compute và không retry tự động để lặp nhanh; **production mode** khởi động lại khi lỗi.
+- **Hành vi chạy**: update chạy thủ công từ UI/editor (pipeline triggered) tái sử dụng compute và tắt retry để lặp nhanh, trước đây gọi là development mode; update chạy bởi Job/API và mọi pipeline continuous tự retry và khởi động lại compute khi có lỗi có thể khôi phục, tương ứng production mode cũ.
 - **Refresh vs full refresh**: refresh thường chỉ xử lý dữ liệu mới; full refresh tính lại từ đầu (với streaming table là xoá checkpoint và xử lý lại toàn bộ nguồn).
 
 Pipeline có thể chạy trên serverless compute, và kết quả được publish vào catalog/schema đích trong Unity Catalog nên dùng được quyền và lineage chuẩn.

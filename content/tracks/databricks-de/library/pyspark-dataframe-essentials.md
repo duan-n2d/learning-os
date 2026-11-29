@@ -1,7 +1,7 @@
 ---
 title: PySpark DataFrame essentials
 summary: Đọc, biến đổi, gộp, window và ghi DataFrame bằng PySpark; lazy evaluation, shuffle và những lỗi hiệu năng phổ biến.
-category: Data Processing
+category: Data Transformation and Modeling
 level: intermediate
 minutes: 9
 order: 3

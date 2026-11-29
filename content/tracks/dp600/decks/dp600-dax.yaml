@@ -25,7 +25,6 @@ cards:
   - front: "Variables VAR/RETURN"
     back: "Khai báo biến tính một lần, dùng lại nhiều lần; biến đánh giá theo context tại chỗ khai báo. Tăng hiệu năng, dễ đọc, dễ debug."
     example: |
-      |
         YoY % =
         VAR cur = [Sales]
         VAR prev = CALCULATE([Sales], SAMEPERIODLASTYEAR('Date'[Date]))
@@ -35,7 +34,7 @@ cards:
   - front: "SAMEPERIODLASTYEAR"
     back: "Trả về bảng ngày lùi một năm so với các ngày trong context hiện tại; cần cột Date liên tục từ date table."
   - front: "TOTALYTD"
-    back: "Tính biểu thức lũy kế từ đầu năm đến ngày cuối trong context; tham số thứ ba là ngày kết thúc năm tài chính."
+    back: "Tính biểu thức lũy kế từ đầu năm đến ngày cuối trong context; tham số tùy chọn cuối cùng (year_end_date, sau filter) là ngày kết thúc năm tài chính, vd \"6/30\"."
     example: "Sales YTD = TOTALYTD([Sales], 'Date'[Date])"
   - front: "DATEADD"
     back: "Dịch tập ngày đi n interval (DAY, MONTH, QUARTER, YEAR); dùng cho so sánh kỳ trước."
@@ -75,7 +74,6 @@ cards:
   - front: "DAX query: EVALUATE, DEFINE"
     back: "EVALUATE trả về một bảng; DEFINE khai báo MEASURE/VAR cục bộ cho truy vấn. Dùng trong DAX query view và DAX Studio để thử nghiệm."
     example: |
-      |
         DEFINE MEASURE Sales[Total] = SUM(Sales[Amount])
         EVALUATE SUMMARIZECOLUMNS('Date'[Year], "T", [Total])
   - front: "BLANK trong DAX"

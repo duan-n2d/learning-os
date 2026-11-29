@@ -15,20 +15,17 @@ cards:
   - front: "KQL cơ bản: where và project"
     back: "where lọc dòng; project chọn/đổi tên/tính cột."
     example: |
-      |
         Events
         | where Timestamp > ago(1h) and Level == "Error"
         | project Timestamp, Source, Message
   - front: "KQL: summarize"
     back: "Tổng hợp theo nhóm với hàm count(), sum(), avg(), dcount(), percentile()."
     example: |
-      |
         Events
         | summarize ErrorCount = count() by Source
   - front: "KQL: bin() và time series"
     back: "bin(Timestamp, 5m) làm tròn thời gian về bucket để nhóm theo khoảng."
     example: |
-      |
         Events
         | summarize count() by bin(Timestamp, 5m)
         | render timechart
@@ -39,7 +36,7 @@ cards:
     back: "take N lấy N dòng bất kỳ (nhanh); top N by cột lấy N dòng lớn nhất theo thứ tự."
     example: "Sales | top 10 by Amount desc"
   - front: "KQL: join"
-    back: "join kind=inner/leftouter/... giữa hai bảng theo khóa; bảng nhỏ nên đặt bên phải."
+    back: "join kind=inner/leftouter/... giữa hai bảng theo khóa; để tối ưu hiệu năng nên đặt bảng nhỏ hơn ở bên trái (join mặc định là innerunique)."
     example: "Orders | join kind=leftouter Customers on CustomerId"
   - front: "KQL: toán tử sắp xếp"
     back: "sort by hoặc order by cột asc/desc."
@@ -52,7 +49,6 @@ cards:
   - front: "KQL: let"
     back: "Khai báo biến hoặc bảng tạm trong query."
     example: |
-      |
         let threshold = 100;
         Sales | where Amount > threshold
   - front: "KQL: mv-expand và parse_json"
@@ -66,7 +62,7 @@ cards:
   - front: "Kết nối eventhouse với semantic model"
     back: "DirectQuery tới KQL database (hỗ trợ KQL) hoặc Direct Lake on OneLake khi bật OneLake availability."
   - front: "Real-Time dashboard"
-    back: "Dashboard cập nhật tự động trên KQL query, tile là truy vấn KQL, refresh tối thiểu vài giây."
+    back: "Dashboard trực quan hóa dữ liệu streaming và lịch sử, mỗi tile là một truy vấn KQL; có auto refresh theo chu kỳ hoặc live refresh khi có dữ liệu mới được nạp."
   - front: "Activator"
     back: "Giám sát dữ liệu (eventstream, KQL, Power BI) và kích hoạt hành động khi điều kiện đúng: gửi email/Teams, chạy Fabric item."
   - front: "Queryset"
@@ -76,7 +72,6 @@ cards:
   - front: "arg_max dùng để làm gì trong KQL?"
     back: "Lấy dòng có giá trị lớn nhất của một cột theo nhóm, thường dùng để lấy bản ghi mới nhất của mỗi key."
     example: |
-      |
         Devices
         | summarize arg_max(Timestamp, *) by DeviceId
   - front: "Sự khác nhau giữa KQL và SQL cú pháp"

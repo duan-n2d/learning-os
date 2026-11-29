@@ -1,6 +1,7 @@
 domain: platform
 questions:
   - type: single
+    domain: platform
     difficulty: 1
     stem: "A company currently copies data from its data lake into a separate data warehouse for BI, and keeps another copy for ML. Which statement best describes how a data lakehouse addresses this?"
     options:
@@ -11,6 +12,7 @@ questions:
     answer: 2
     explanation: "Lakehouse = một bản dữ liệu trên object storage ở định dạng mở (Delta Lake) + ACID, governance, hiệu năng kiểu warehouse cho mọi workload. Nó không thay object storage bằng database độc quyền."
   - type: single
+    domain: platform
     difficulty: 2
     stem: "In a workspace that uses classic (non-serverless) compute, where do the cluster VMs that process customer data run?"
     options:
@@ -21,6 +23,7 @@ questions:
     answer: 0
     explanation: "Với classic compute, compute plane nằm trong tài khoản cloud của khách hàng. Control plane chứa web app, job scheduler, quản lý cluster — không xử lý dữ liệu. (Serverless compute thì chạy trong tài khoản của Databricks.)"
   - type: single
+    domain: platform
     difficulty: 1
     stem: "A nightly production notebook is scheduled as a job but runs on a long-lived all-purpose cluster that the team also uses interactively. The team wants to reduce cost and avoid interference. What should they do?"
     options:
@@ -31,6 +34,7 @@ questions:
     answer: 3
     explanation: "Jobs compute có đơn giá DBU thấp hơn all-purpose, được tạo riêng cho lần chạy và tự huỷ khi xong, không bị ảnh hưởng bởi người dùng tương tác."
   - type: single
+    domain: platform
     difficulty: 1
     stem: "What is Photon?"
     options:
@@ -41,6 +45,7 @@ questions:
     answer: 1
     explanation: "Photon là engine vectorized viết bằng C++, tương thích Spark API — không cần sửa code. Nó không phải định dạng file."
   - type: single
+    domain: platform
     difficulty: 1
     stem: "Business analysts need to run ad-hoc SQL queries and power BI dashboards on Delta tables. Which compute resource is designed for this?"
     options:
@@ -51,6 +56,7 @@ questions:
     answer: 2
     explanation: "SQL warehouse là compute tối ưu cho truy vấn SQL, dashboard và kết nối BI (JDBC/ODBC). Jobs compute dành cho job tự động; pipeline dùng để xây bảng, không phục vụ truy vấn ad-hoc."
   - type: single
+    domain: platform
     difficulty: 2
     stem: "A team wants interactive notebooks and jobs to start in seconds without configuring cluster sizes, instance types or Databricks Runtime versions. Which option meets this need?"
     options:
@@ -61,6 +67,7 @@ questions:
     answer: 0
     explanation: "Serverless compute do Databricks quản lý, khởi động nhanh, không phải cấu hình hạ tầng. Instance pool chỉ giảm thời gian khởi động một phần và vẫn phải cấu hình cluster."
   - type: single
+    domain: platform
     difficulty: 1
     stem: "How is a Delta Lake table physically stored?"
     options:
@@ -71,6 +78,7 @@ questions:
     answer: 1
     explanation: "Delta = file dữ liệu Parquet + transaction log (_delta_log) ghi lại các commit. Đây là định dạng mở, không phải file độc quyền."
   - type: single
+    domain: cicd
     difficulty: 1
     stem: "A data engineer wants to version-control notebooks in GitHub, create a feature branch, commit and pull changes directly from the Databricks workspace. Which feature should they use?"
     options:
@@ -81,6 +89,7 @@ questions:
     answer: 3
     explanation: "Git folders tích hợp Git (clone, branch, commit, push, pull) ngay trong workspace. Revision history của notebook không phải Git và không hỗ trợ branch."
   - type: multi
+    domain: platform
     difficulty: 1
     stem: "Which of the following are capabilities of Delta Lake? (Choose all that apply.)"
     options:
@@ -92,6 +101,7 @@ questions:
     answer: [0, 1, 3]
     explanation: "Delta Lake cung cấp ACID, time travel, schema enforcement. Delta là định dạng mã nguồn mở (nhiều engine đọc được) và chạy trên object storage, không cần database server riêng."
   - type: single
+    domain: platform
     difficulty: 2
     stem: "Several analysts must share one cluster, and Unity Catalog permissions must be enforced per user with user isolation. Which access mode should the cluster use?"
     options:
@@ -102,6 +112,7 @@ questions:
     answer: 1
     explanation: "Standard access mode cho nhiều người dùng chung với cô lập người dùng và hỗ trợ Unity Catalog. 'No isolation shared' là legacy, không hỗ trợ UC; single-node là kích thước cluster chứ không phải access mode."
   - type: single
+    domain: platform
     difficulty: 1
     stem: "In the medallion architecture, which layer should hold raw data ingested from source systems with minimal transformation, preserving history for reprocessing?"
     options:
@@ -112,6 +123,7 @@ questions:
     answer: 0
     explanation: "Bronze chứa dữ liệu thô gần nguyên trạng; silver là dữ liệu đã làm sạch/chuẩn hoá; gold là bảng tổng hợp phục vụ nghiệp vụ. Không có lớp 'platinum' trong mô hình chuẩn."
   - type: single
+    domain: troubleshooting
     difficulty: 2
     stem: "A team does not want to schedule OPTIMIZE and VACUUM manually for their Unity Catalog managed tables. Which feature can run these maintenance operations automatically?"
     options:
@@ -122,6 +134,7 @@ questions:
     answer: 2
     explanation: "Predictive optimization tự động chạy các thao tác bảo trì như OPTIMIZE và VACUUM cho bảng managed trong Unity Catalog. Các lựa chọn khác phục vụ chia sẻ, ingest và đọc thay đổi."
   - type: single
+    domain: governance
     difficulty: 1
     stem: "A data engineer wants a single governance model (permissions, lineage, audit) shared by several Databricks workspaces in the same cloud region. What provides this?"
     options:
@@ -132,6 +145,7 @@ questions:
     answer: 1
     explanation: "Unity Catalog metastore gắn vào nhiều workspace cho phép quản trị quyền, lineage và audit tập trung. Hive metastore là cục bộ từng workspace; mount và cluster policy không cung cấp governance dữ liệu."
   - type: single
+    domain: troubleshooting
     difficulty: 2
     stem: "A job on a classic multi-node cluster calls collect() on a 200 GB DataFrame and fails with an out-of-memory error. Which component ran out of memory?"
     options:
@@ -142,6 +156,7 @@ questions:
     answer: 0
     explanation: "collect() kéo toàn bộ dữ liệu về driver nên driver hết bộ nhớ. Cách xử lý: giữ dữ liệu phân tán, dùng write/limit/aggregate thay vì collect."
   - type: single
+    domain: platform
     difficulty: 1
     stem: "In a notebook whose default language is Python, how can one cell be run as SQL?"
     options:
@@ -152,6 +167,7 @@ questions:
     answer: 0
     explanation: "Magic command %sql (cũng %scala, %r, %python) đổi ngôn ngữ cho từng cell. Notebook có thể trộn nhiều ngôn ngữ."
   - type: single
+    domain: governance
     difficulty: 2
     stem: "A team stores raw PDF files and wants them governed by Unity Catalog permissions and accessible on any UC-enabled compute with a path like /Volumes/... Which should they use?"
     options:
@@ -162,6 +178,7 @@ questions:
     answer: 1
     explanation: "Volume là securable của UC để quản trị file phi cấu trúc, truy cập qua /Volumes/catalog/schema/volume. DBFS root không có governance chi tiết."
   - type: single
+    domain: platform
     difficulty: 2
     stem: "Which statement about Delta UniForm is correct?"
     options:
@@ -170,8 +187,9 @@ questions:
       - "It encrypts Delta tables at rest"
       - "It replaces the Delta transaction log"
     answer: 1
-    explanation: "UniForm tạo metadata Iceberg (hoặc Hudi) bên cạnh Delta để engine khác đọc cùng bộ file dữ liệu. Nó không thay transaction log và không liên quan mã hoá."
+    explanation: "UniForm tạo metadata Iceberg bên cạnh Delta để engine khác đọc cùng bộ file dữ liệu. Nó không thay transaction log và không liên quan mã hoá."
   - type: single
+    domain: troubleshooting
     difficulty: 2
     stem: "A manager asks how to see which jobs consumed the most DBUs last month, across the account. Where can the data engineer query this?"
     options:
@@ -182,6 +200,7 @@ questions:
     answer: 0
     explanation: "system.billing.usage ghi mức tiêu thụ DBU kèm metadata (job, cluster, tag). Các lựa chọn khác không chứa dữ liệu billing."
   - type: multi
+    domain: platform
     difficulty: 2
     stem: "Which are benefits of serverless compute for jobs and notebooks? (Choose all that apply.)"
     options:
@@ -192,6 +211,7 @@ questions:
     answer: [0, 1, 3]
     explanation: "Serverless do Databricks quản lý, khởi động nhanh, tự co giãn. Compute serverless chạy trong tài khoản cloud của Databricks, không phải của khách hàng."
   - type: single
+    domain: platform
     difficulty: 1
     stem: "Which Databricks workload type is MOST appropriate for BI tools connecting over JDBC/ODBC to run SQL on lakehouse tables?"
     options:
@@ -202,6 +222,7 @@ questions:
     answer: 1
     explanation: "SQL warehouse được tối ưu cho SQL/BI và hỗ trợ JDBC/ODBC. Các lựa chọn khác không phải endpoint cho BI."
   - type: single
+    domain: platform
     difficulty: 3
     stem: "A Databricks notebook writes a temporary file with open('/tmp/out.csv','w') in Python and then a Spark job running on workers tries to read it as file:/tmp/out.csv. What is the likely result?"
     options:
@@ -212,6 +233,7 @@ questions:
     answer: 1
     explanation: "Python open() ghi vào file system cục bộ của driver; worker không thấy file đó. Nên ghi vào volume hoặc cloud storage dùng chung."
   - type: single
+    domain: troubleshooting
     difficulty: 2
     stem: "A company wants the lowest-maintenance way to keep Unity Catalog managed tables compacted and vacuumed. Which option fits?"
     options:
@@ -222,6 +244,7 @@ questions:
     answer: 1
     explanation: "Predictive optimization tự chạy bảo trì cho managed table. Lịch thủ công vẫn chạy được nhưng tốn công; external table không được hưởng tính năng này."
   - type: single
+    domain: governance
     difficulty: 2
     stem: "What is the main difference between open sharing and Databricks-to-Databricks Delta Sharing?"
     options:

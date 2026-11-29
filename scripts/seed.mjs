@@ -143,11 +143,14 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
     const file = join(base, 'questions', f)
     let doc
     try { doc = parse(readFileSync(file, 'utf8')) } catch (e) { err(file, e.message); continue }
-    const domain = String(doc?.domain ?? basename(f).replace(/\.ya?ml$/, ''))
-    if (domainIds.size && !domainIds.has(domain)) err(file, `domain "${domain}" is not in the track's exam.domains`)
+    // The file-level domain is only the default and the id anchor (so ids stay stable when a question is re-tagged);
+    // a question may carry its own `domain:` that is the one validated and stored.
+    const fileDomain = String(doc?.domain ?? basename(f).replace(/\.ya?ml$/, ''))
     ;(doc?.questions ?? []).forEach((x, i) => {
       const where = `${file} question #${i + 1}`
       if (!x?.stem) return err(where, 'missing stem')
+      const domain = String(x.domain ?? fileDomain)
+      if (domainIds.size && !domainIds.has(domain)) return err(where, `domain "${domain}" is not in the track's exam.domains`)
       const opts = Array.isArray(x.options) ? x.options.map(String) : null
       switch (x.type) {
         case 'single':
@@ -169,7 +172,7 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
           return err(where, `invalid type: ${x.type}`)
       }
       let answer = x.type === 'multi' ? [...new Set(x.answer)].sort((a, b) => a - b) : x.type === 'text' ? x.answer.map(String) : x.answer
-      const id = `s_${hash(t.id, domain, String(x.stem).trim())}`
+      const id = `s_${hash(t.id, fileDomain, String(x.stem).trim())}`
       // Writers tend to put the right answer in the same few slots, so options are permuted with a seed taken from the
       // question id (stable across reloads). Questions whose options point at each other ("cả A và B") keep their order.
       if (opts && (x.type === 'single' || x.type === 'multi') && !POSITIONAL.test(opts.join(' | '))) {
@@ -186,7 +189,7 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
       }
       sql.push(
         `INSERT INTO questions (id, track_id, domain, type, stem, options, answer, explanation, difficulty, source, created_at) VALUES (${q(id)}, ${q(t.id)}, ${q(domain)}, ${q(x.type)}, ${q(String(x.stem).trim())}, ${q(opts ? JSON.stringify(opts) : null)}, ${q(JSON.stringify(answer))}, ${q(x.explanation ?? '')}, ${Number(x.difficulty ?? 2)}, 'seed', ${now})
-         ON CONFLICT(id) DO UPDATE SET type = excluded.type, options = excluded.options, answer = excluded.answer, explanation = excluded.explanation, difficulty = excluded.difficulty;`,
+         ON CONFLICT(id) DO UPDATE SET domain = excluded.domain, type = excluded.type, options = excluded.options, answer = excluded.answer, explanation = excluded.explanation, difficulty = excluded.difficulty;`,
       )
       nQuestions++
     })

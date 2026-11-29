@@ -6,7 +6,7 @@ chapters:
         title: Đề cương thi và kiến trúc lakehouse
         minutes: 25
         guide: |
-          Mở trang chứng chỉ, ghi lại danh sách domain và tỷ trọng hiện tại (đối chiếu với blueprint trong app). Sau đó đọc trang lakehouse và kiến trúc tổng quan.
+          Mở trang chứng chỉ, ghi lại danh sách domain và tỷ trọng hiện tại (7 domain của exam guide chính thức cũng là blueprint trong app). Sau đó đọc trang lakehouse và kiến trúc tổng quan.
           - Control plane và compute plane gồm những gì?
           - Serverless compute chạy ở tài khoản cloud nào?
         resources:
@@ -56,7 +56,7 @@ chapters:
         deck: dbx-key-facts
         domain: platform
   - id: ingestion
-    title: Development and Ingestion
+    title: Data Ingestion and Loading
     lessons:
       - id: auto-loader
         title: Auto Loader
@@ -118,7 +118,7 @@ chapters:
         deck: dbx-key-facts
         domain: ingestion
   - id: processing
-    title: Data Processing & Transformations
+    title: Data Transformation and Modeling
     lessons:
       - id: delta-basics
         title: Delta Lake, history và time travel
@@ -135,7 +135,7 @@ chapters:
           - title: "Bài đọc: Delta Lake essentials"
             url: /library/databricks-de/delta-lake-essentials
         deck: dbx-key-facts
-        domain: processing
+        domain: transformation
       - id: merge-cdf
         title: MERGE và Change Data Feed
         minutes: 25
@@ -151,7 +151,7 @@ chapters:
           - title: "Bài đọc: Delta Lake essentials"
             url: /library/databricks-de/delta-lake-essentials
         deck: dbx-key-facts
-        domain: processing
+        domain: transformation
       - id: table-maintenance
         title: OPTIMIZE, VACUUM, liquid clustering
         minutes: 25
@@ -169,7 +169,7 @@ chapters:
           - title: "Bài đọc: Delta Lake essentials"
             url: /library/databricks-de/delta-lake-essentials
         deck: dbx-key-facts
-        domain: processing
+        domain: transformation
       - id: complex-types
         title: Dữ liệu lồng nhau và higher-order functions
         minutes: 25
@@ -187,9 +187,9 @@ chapters:
           - title: "Bài đọc: PySpark DataFrame essentials"
             url: /library/databricks-de/pyspark-dataframe-essentials
         deck: dbx-key-facts
-        domain: processing
+        domain: transformation
   - id: productionizing
-    title: Productionizing Data Pipelines
+    title: Pipelines, Jobs and CI/CD
     lessons:
       - id: declarative-pipelines
         title: Lakeflow Declarative Pipelines
@@ -197,14 +197,14 @@ chapters:
         guide: |
           Đọc trang tổng quan pipeline.
           - Streaming table và materialized view dùng khi nào?
-          - Development mode và production mode khác nhau thế nào?
+          - Update chạy thủ công từ editor (trước đây gọi là development mode) và update chạy bằng job/API (production mode) khác nhau thế nào?
         resources:
           - title: Lakeflow Declarative Pipelines
             url: https://docs.databricks.com/aws/en/ldp
           - title: "Bài đọc: Lakeflow Declarative Pipelines"
             url: /library/databricks-de/lakeflow-declarative-pipelines
         deck: dbx-key-facts
-        domain: productionizing
+        domain: jobs
       - id: expectations-cdc
         title: Expectations và AUTO CDC
         minutes: 25
@@ -218,7 +218,7 @@ chapters:
           - title: AUTO CDC APIs
             url: https://docs.databricks.com/aws/en/ldp/cdc
         deck: dbx-key-facts
-        domain: productionizing
+        domain: transformation
       - id: jobs
         title: Lakeflow Jobs
         minutes: 25
@@ -237,7 +237,7 @@ chapters:
           - title: "Bài đọc: Jobs và Workflows"
             url: /library/databricks-de/jobs-and-workflows
         deck: dbx-key-facts
-        domain: productionizing
+        domain: jobs
       - id: bundles-triggers
         title: File arrival trigger và Asset Bundles
         minutes: 25
@@ -254,9 +254,9 @@ chapters:
           - title: "Bài đọc: Asset Bundles và CI/CD"
             url: /library/databricks-de/asset-bundles-and-cicd
         deck: dbx-key-facts
-        domain: productionizing
+        domain: cicd
   - id: governance
-    title: Data Governance & Quality
+    title: Governance and Security
     lessons:
       - id: unity-catalog
         title: Unity Catalog và phân quyền

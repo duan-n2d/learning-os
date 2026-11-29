@@ -87,7 +87,7 @@ cards:
     back: "CONSTRAINT name EXPECT (điều kiện): mặc định giữ bản ghi vi phạm, ghi metric. ON VIOLATION DROP ROW: loại bản ghi vi phạm. ON VIOLATION FAIL UPDATE: dừng update của pipeline ngay khi có vi phạm."
     tags: [lakeflow, dlt, quality]
   - front: Development vs production mode của pipeline
-    back: "Development: tái sử dụng compute giữa các lần chạy để lặp nhanh, tắt tự động retry. Production: khởi động lại compute khi có lỗi có thể khôi phục và tự retry."
+    back: "Development (nay là hành vi update chạy thủ công từ UI/editor): tái sử dụng compute giữa các lần chạy để lặp nhanh, tắt tự động retry. Production (nay là hành vi của update do Job/API hoặc pipeline continuous): khởi động lại compute khi có lỗi có thể khôi phục và tự retry."
     tags: [lakeflow, dlt]
   - front: Triggered vs continuous pipeline
     back: "Triggered: mỗi update xử lý dữ liệu đang có rồi dừng compute (chạy theo lịch hoặc thủ công) — rẻ hơn. Continuous: chạy liên tục, xử lý dữ liệu ngay khi đến — độ trễ thấp, compute luôn bật."

@@ -1,7 +1,7 @@
 ---
 title: Auto Loader và COPY INTO
 summary: Hai cách nạp file incremental vào Delta, schema evolution, rescued data, trigger và khi nào chọn cái nào.
-category: Development and Ingestion
+category: Data Ingestion and Loading
 level: beginner
 minutes: 9
 order: 1

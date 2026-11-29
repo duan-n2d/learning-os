@@ -73,7 +73,7 @@ CALCULATE (
 Sales FY YTD = TOTALYTD ( [Sales], 'Date'[Date], "6/30" )   -- năm tài chính kết thúc 30/6
 ```
 
-Tham số thứ ba của `TOTALYTD` là ngày kết thúc năm tài chính.
+Cú pháp đầy đủ là `TOTALYTD(<expr>, <dates> [, <filter>] [, <year_end_date>])`: `year_end_date` là tham số tùy chọn cuối cùng (sau filter), nhận ngày kết thúc năm tài chính; ví dụ trên truyền chuỗi ngày ngay sau `dates`.
 
 ## Biến thể và calculation group
 

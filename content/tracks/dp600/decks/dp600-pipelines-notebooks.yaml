@@ -35,7 +35,6 @@ cards:
   - front: "Đọc bảng lakehouse mặc định bằng PySpark"
     back: "Notebook gắn default lakehouse có thể dùng spark.read.table hoặc spark.sql với tên bảng."
     example: |
-      |
         df = spark.read.table("silver.orders")
         df.filter("Amount > 0").groupBy("Region").sum("Amount").show()
   - front: "Ghi DataFrame thành bảng Delta"

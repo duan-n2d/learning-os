@@ -1,7 +1,7 @@
 ---
 title: Structured Streaming cơ bản
 summary: readStream/writeStream, trigger, checkpoint, output mode, watermark và foreachBatch với Delta.
-category: Data Processing
+category: Data Transformation and Modeling
 level: intermediate
 minutes: 8
 order: 4

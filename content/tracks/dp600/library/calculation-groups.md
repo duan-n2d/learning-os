@@ -38,9 +38,9 @@ RETURN DIVIDE ( cur - prev, prev )
 
 ### Quy tắc cần nhớ
 
-- Tạo bằng Power BI Desktop (model view, hỗ trợ trực tiếp) hoặc Tabular Editor. Trên service, tạo/sửa qua XMLA/công cụ ngoài. Xem [XMLA endpoint và external tools](/library/dp600/xmla-external-tools).
+- Tạo bằng Power BI Desktop (model view hoặc TMDL view) hoặc Tabular Editor/công cụ XMLA. Xem [XMLA endpoint và external tools](/library/dp600/xmla-external-tools).
 - Khi nhiều calculation group cùng áp, **precedence** quyết định thứ tự đánh giá.
-- Model có calculation group yêu cầu tắt tính năng "discourage implicit measures" (implicit measure bị chặn).
+- Model có calculation group phải bật thuộc tính "discourage implicit measures" (Power BI sẽ hỏi bật khi tạo; implicit measure bị chặn vì calculation item chỉ áp cho explicit measure).
 - Direct Lake: calculation group được hỗ trợ (chúng tạo calculated table ngầm), kể cả với Direct Lake on SQL endpoint.
 - Biểu thức format cho từng item có thể dùng **format string expression**.
 
@@ -88,7 +88,7 @@ Perspective là tập con hiển thị của model (không phải bảo mật). 
 1. Nhân bản measure thay vì dùng calculation group.
 2. Dùng calculation group khi người dùng chỉ muốn đổi measure trên trục (đây là field parameter).
 3. Mong dynamic format string đổi giá trị số.
-4. Quên rằng implicit measure bị chặn khi có calculation group.
+4. Quên rằng implicit measure bị chặn (discourage implicit measures bắt buộc bật) khi có calculation group.
 5. Nhầm perspective với bảo mật.
 
 ## Mẹo làm bài

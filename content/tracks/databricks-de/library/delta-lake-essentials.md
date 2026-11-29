@@ -1,7 +1,7 @@
 ---
 title: Delta Lake essentials
 summary: Transaction log, time travel, bảo trì bằng OPTIMIZE/VACUUM, clustering, MERGE, Change Data Feed và constraint.
-category: Data Processing
+category: Data Transformation and Modeling
 level: beginner
 minutes: 10
 order: 1

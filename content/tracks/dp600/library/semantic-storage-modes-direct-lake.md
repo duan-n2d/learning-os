@@ -28,7 +28,7 @@ Model có bảng ở nhiều storage mode gọi là **composite model**. Quan h�
 1. Dữ liệu nằm ở bảng Delta trong OneLake (lakehouse, warehouse, mirrored database...).
 2. Khi truy vấn, engine VertiPaq nạp các **cột cần dùng** từ file Parquet (transcoding).
 3. **Refresh = framing**: chỉ đọc metadata của phiên bản Delta mới nhất và cập nhật tham chiếu file; mất vài giây, không copy dữ liệu.
-4. **Automatic updates** (tùy chọn) tự reframe khi nguồn đổi.
+4. **Automatic updates** (setting "Keep your Direct Lake data up to date", bật mặc định) tự reframe các bảng có thay đổi ở nguồn; tắt nếu cần chờ ETL xong rồi mới refresh thủ công/theo lịch/qua API.
 
 Direct Lake hợp với gold layer của medallion, dữ liệu rất lớn và khi bạn muốn tránh sao chép toàn bộ như Import.
 

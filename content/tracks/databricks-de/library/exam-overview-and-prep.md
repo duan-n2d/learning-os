@@ -1,6 +1,6 @@
 ---
 title: Kỳ thi Databricks DE Associate và cách ôn tập
-summary: Cấu trúc đề, năm domain, kế hoạch ôn 4 tuần và những bẫy thường gặp khi làm câu hỏi tình huống.
+summary: Cấu trúc đề, bảy domain chính thức, kế hoạch ôn 4 tuần và những bẫy thường gặp khi làm câu hỏi tình huống.
 category: Chiến lược
 level: beginner
 minutes: 8
@@ -12,19 +12,21 @@ tags: [exam, kế hoạch ôn, domain]
 
 ## Kỳ thi kiểm tra điều gì
 
-Chứng chỉ Data Engineer Associate kiểm tra khả năng làm các việc cơ bản của một data engineer trên Databricks Data Intelligence Platform: nạp dữ liệu, biến đổi bằng Spark SQL hoặc PySpark, quản lý bảng Delta, chạy pipeline theo lịch và quản trị dữ liệu bằng Unity Catalog. Đề là trắc nghiệm, khoảng 45 câu trong 90 phút, thường không có tài liệu tham khảo. Hãy đối chiếu số câu, thời gian và trọng số domain với [exam guide chính thức](https://www.databricks.com/learn/certification/data-engineer-associate) trước khi thi, vì Databricks cập nhật đề cương theo từng năm.
+Chứng chỉ Data Engineer Associate kiểm tra khả năng làm các việc cơ bản của một data engineer trên Databricks Data Intelligence Platform: nạp dữ liệu, biến đổi bằng Spark SQL hoặc PySpark, quản lý bảng Delta, chạy pipeline theo lịch và quản trị dữ liệu bằng Unity Catalog. Đề là trắc nghiệm gồm 45 câu tính điểm (có thể kèm thêm câu không tính điểm) trong 90 phút, lệ phí 200 USD, thi có giám sát và không được dùng tài liệu; chứng chỉ có hiệu lực 2 năm. Hãy đối chiếu số câu, thời gian và trọng số domain với [exam guide chính thức](https://www.databricks.com/learn/certification/data-engineer-associate) trước khi thi, vì Databricks cập nhật đề cương theo từng năm.
 
-Blueprint trong app này chia thành năm domain:
+Exam guide chính thức hiện chia thành bảy domain: Databricks Intelligence Platform (6%), Data Ingestion and Loading (21%), Data Transformation and Modeling (22%), Working with Lakeflow Jobs (16%), Implementing CI/CD (10%), Troubleshooting, Monitoring, and Optimization (10%), Governance and Security (15%). Blueprint trong app dùng đúng bảy domain này, với trọng số lấy từ exam guide chính thức:
 
-| Domain | Nội dung chính |
-|---|---|
-| Platform | Lakehouse, compute, serverless, Photon, Git folders |
-| Development and Ingestion | Auto Loader, COPY INTO, schema, notebook, DBUtils |
-| Data Processing and Transformations | Spark SQL, PySpark, Delta, medallion, streaming |
-| Productionizing Pipelines | Jobs, Lakeflow Declarative Pipelines, bundles |
-| Governance and Quality | Unity Catalog, quyền, lineage, Delta Sharing |
+| Domain | Trọng số | Nội dung chính |
+|---|---|---|
+| Databricks Intelligence Platform | 6% | Lakehouse, compute, serverless, Photon, kiến trúc |
+| Data Ingestion and Loading | 21% | Auto Loader, COPY INTO, read_files, streaming source, schema |
+| Data Transformation and Modeling | 22% | Spark SQL, PySpark, Delta, MERGE, medallion, CDC |
+| Working with Lakeflow Jobs | 16% | Jobs, task, schedule, repair run, Lakeflow pipelines |
+| Implementing CI/CD | 10% | Asset Bundles, Git folders, Databricks CLI, kiểm thử |
+| Troubleshooting, Monitoring, and Optimization | 10% | Spark UI, OPTIMIZE/VACUUM, hiệu năng, chẩn đoán lỗi job |
+| Governance and Security | 15% | Unity Catalog, quyền, lineage, Delta Sharing |
 
-Hai domain chiếm nhiều điểm nhất là ingestion và processing, nên đừng dành quá nhiều thời gian cho phần platform thuần lý thuyết.
+Theo exam guide chính thức, hai domain chiếm nhiều điểm nhất là ingestion và transformation, nên đừng dành quá nhiều thời gian cho phần platform thuần lý thuyết.
 
 ## Kế hoạch ôn 4 tuần
 
@@ -62,7 +64,7 @@ WHEN NOT MATCHED THEN INSERT *;
 
 ## Quản lý thời gian
 
-Với 90 phút cho khoảng 45 câu, bạn có chừng hai phút mỗi câu. Đi qua toàn bộ đề một lượt, đánh dấu những câu chưa chắc rồi quay lại. Không bỏ trống câu nào vì thường không bị trừ điểm khi sai. Dùng app để luyện đúng nhịp này: bật chế độ thi thử có đếm giờ, sau đó dùng tính năng ôn lại thẻ để củng cố phần sai.
+Với 90 phút cho 45 câu, bạn có chừng hai phút mỗi câu. Đi qua toàn bộ đề một lượt, đánh dấu những câu chưa chắc rồi quay lại. Không bỏ trống câu nào vì thường không bị trừ điểm khi sai. Dùng app để luyện đúng nhịp này: bật chế độ thi thử có đếm giờ, sau đó dùng tính năng ôn lại thẻ để củng cố phần sai.
 
 ## Lỗi ôn tập thường gặp
 

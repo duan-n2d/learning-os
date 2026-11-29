@@ -43,7 +43,6 @@ cards:
   - front: "Row-level security trong Warehouse"
     back: "Tạo inline table-valued function làm predicate và SECURITY POLICY với FILTER/BLOCK predicate."
     example: |
-      |
         CREATE FUNCTION sec.fn_region(@Region AS varchar(20))
         RETURNS TABLE WITH SCHEMABINDING AS
         RETURN SELECT 1 AS ok WHERE @Region = USER_NAME();

@@ -1,7 +1,7 @@
 ---
 title: Spark SQL cheat sheet
 summary: Các mẫu SQL hay gặp trong đề thi - join, window, dedupe, kiểu phức tạp, higher-order function, PIVOT, MERGE.
-category: Data Processing
+category: Data Transformation and Modeling
 level: intermediate
 minutes: 9
 order: 2

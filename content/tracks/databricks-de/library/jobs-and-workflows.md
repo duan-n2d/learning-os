@@ -1,7 +1,7 @@
 ---
 title: Jobs và Workflows (Lakeflow Jobs)
 summary: Task, dependency, run if, parameter, task values, retry và repair run, trigger, quyền và danh tính chạy job.
-category: Productionizing
+category: Jobs and CI/CD
 level: intermediate
 minutes: 9
 order: 2

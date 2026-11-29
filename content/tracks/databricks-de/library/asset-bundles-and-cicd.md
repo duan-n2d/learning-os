@@ -1,7 +1,7 @@
 ---
 title: Databricks Asset Bundles và CI/CD
 summary: Mô tả job và pipeline bằng YAML, deploy theo target dev/prod bằng CLI, Git folders và luồng CI/CD cơ bản.
-category: Productionizing
+category: Jobs and CI/CD
 level: intermediate
 minutes: 8
 order: 3

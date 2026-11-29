@@ -32,7 +32,7 @@ Chuỗi kết nối workspace: `powerbi://api.powerbi.com/v1.0/<tenant>/<workspa
 
 ## Không truy cập được qua XMLA
 
-Model live-connection tới Analysis Services hoặc model khác, push dataset, Excel workbook model, và **default semantic model** của lakehouse/warehouse (không sửa được bằng XMLA).
+Model live-connection tới Analysis Services hoặc model khác, push dataset, Excel workbook model, và **default semantic model** cũ của lakehouse/warehouse (không sửa được bằng XMLA; Microsoft đã ngừng tự tạo default semantic model từ 05/09/2025).
 
 ## Công cụ
 
@@ -77,7 +77,7 @@ DAX Studio, Performance Analyzer và query insights được trình bày trong [
 
 1. Dùng Tabular Editor ghi model khi XMLA đang read-only.
 2. Publish lại PBIX để "đổi metadata" làm mất partition và dữ liệu.
-3. Mong sửa default semantic model của lakehouse bằng XMLA.
+3. Mong sửa default semantic model cũ của lakehouse bằng XMLA.
 4. Nghĩ DAX Studio cần quyền ghi.
 5. Cố đặt credentials bằng TMSL.
 

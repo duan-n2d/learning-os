@@ -7,7 +7,7 @@ cards:
   - front: "Khác biệt chính giữa Dataflow Gen1 và Gen2"
     back: "Gen2 có data destination, tích hợp pipeline, chạy trên engine Fabric (staging lakehouse/warehouse), hỗ trợ CI/CD và Git; Gen1 chỉ lưu vào Power BI storage (CSV/CDM) của dataflow."
   - front: "Data destination của Dataflow Gen2 gồm những gì?"
-    back: "Fabric Lakehouse, Warehouse, KQL database, Azure SQL database, Azure Data Explorer, Azure Synapse, SharePoint, ...; chọn cách cập nhật Append hoặc Replace."
+    back: "Fabric Lakehouse (Tables/Files), Warehouse, KQL database, Fabric SQL database, Azure SQL database, Azure Data Explorer, ADLS Gen2, Snowflake, PostgreSQL, SharePoint Files (S3 và BigQuery ở mức preview); chọn cách cập nhật Append hoặc Replace (KQL database và Azure Data Explorer không hỗ trợ Replace)."
   - front: "Update method Append vs Replace của destination"
     back: "Append: thêm dòng mới vào bảng đích sau mỗi lần refresh. Replace: xóa dữ liệu cũ và ghi lại toàn bộ kết quả."
   - front: "Staging trong Dataflow Gen2"
@@ -21,7 +21,6 @@ cards:
   - front: "Cấu trúc cơ bản của một query M"
     back: "Biểu thức let ... in; mỗi bước gán một tên và bước sau dùng kết quả bước trước; in trả về bước cuối."
     example: |
-      |
         let
           Source = Sql.Database("srv", "db"),
           Orders = Source{[Schema="dbo", Item="Orders"]}[Data],

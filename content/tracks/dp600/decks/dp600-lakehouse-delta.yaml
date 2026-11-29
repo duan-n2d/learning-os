@@ -3,7 +3,7 @@ name: "Lakehouse và Delta"
 description: "Cấu trúc lakehouse, Delta Lake, bảo trì bảng, medallion, SQL analytics endpoint, load data."
 cards:
   - front: "Một lakehouse Fabric tự tạo ra những thành phần nào?"
-    back: "Lakehouse (Tables + Files), SQL analytics endpoint (chỉ đọc T-SQL trên bảng Delta) và một default semantic model (tùy cấu hình workspace)."
+    back: "Lakehouse (Tables + Files), SQL analytics endpoint (chỉ đọc T-SQL trên bảng Delta) (không còn tự tạo default semantic model từ 05/09/2025; tạo semantic model riêng khi cần)."
   - front: "Định dạng bảng mặc định của lakehouse Fabric?"
     back: "Delta Lake (Parquet + transaction log _delta_log). Bảng không phải Delta (CSV, Parquet thuần) trong Tables sẽ không được SQL analytics endpoint và semantic model nhận đúng."
   - front: "Delta Lake đem lại những gì so với Parquet thuần?"
@@ -25,7 +25,6 @@ cards:
   - front: "Time travel trong Delta"
     back: "Đọc bảng tại phiên bản hoặc thời điểm cũ, dựa trên transaction log và file chưa bị VACUUM."
     example: |
-      |
         SELECT * FROM sales.fact_orders VERSION AS OF 12;
         -- PySpark: spark.read.option("versionAsOf", 12).table("sales.fact_orders")
   - front: "V-Order là gì?"
@@ -37,7 +36,6 @@ cards:
   - front: "Lệnh upsert bảng Delta bằng PySpark"
     back: "Dùng DeltaTable.merge với điều kiện join, whenMatchedUpdate/whenNotMatchedInsert."
     example: |
-      |
         from delta.tables import DeltaTable
         tgt = DeltaTable.forName(spark, "silver.customer")
         (tgt.alias("t").merge(src.alias("s"), "t.id = s.id")
