@@ -4,7 +4,7 @@ import type { LearnLesson, LearnSummary } from '../../shared/types'
 import { Card, Page, PageHeader } from '../components/Page'
 import { Diagram, visibleAt } from '../components/Diagram'
 import { Failure, Loading, Markdown } from '../components/bits'
-import { api } from '../lib/api'
+import { api, errMsg } from '../lib/api'
 import { useApi, useTitle } from '../lib/hooks'
 
 const LEVEL: Record<string, string> = { beginner: 'Cơ bản', intermediate: 'Trung cấp', advanced: 'Nâng cao' }
@@ -143,20 +143,25 @@ export function LearnScreen() {
 export function LessonScreen() {
   const { track, slug } = useParams()
   const id = `${track}/${slug}`
-  const { data: lesson, error, loading, reload } = useApi<LearnLesson>(`/learn/${id}`)
-  const { data: all } = useApi<LearnSummary[]>(track ? `/learn?track=${encodeURIComponent(track)}` : null)
+  const { data: lesson, error, loading, reload, setData } = useApi<LearnLesson>(`/learn/${id}`)
+  const { data: all, reload: reloadAll } = useApi<LearnSummary[]>(track ? `/learn?track=${encodeURIComponent(track)}` : null)
   useTitle(lesson?.title ?? 'Bài học')
 
   const [step, setStep] = useState(0)
   const [checked, setChecked] = useState<number[]>([])
   const [picked, setPicked] = useState<Record<number, number>>({})
   const [replay, setReplay] = useState(0)
+  const [saving, setSaving] = useState(false)
+  const [saved, setSaved] = useState(false)
+  const [saveErr, setSaveErr] = useState<string | null>(null)
 
   useEffect(() => {
     if (!lesson) return
     setStep(lesson.started && !lesson.done ? Math.min(lesson.step, lesson.steps - 1) : 0)
     setChecked(lesson.checked)
     setPicked({})
+    setSaved(false)
+    setSaveErr(null)
   }, [lesson?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const n = lesson?.stepList.length ?? 0
@@ -183,11 +188,25 @@ export function LessonScreen() {
     [lesson, last, n, save],
   )
 
-  const finish = useCallback(() => {
-    const score = hasQuiz && lesson ? Math.round((lesson.check.filter((c, i) => picked[i] === c.answer).length / lesson.check.length) * 100) : null
-    save({ step: Math.max(0, n - 1), done: true, quiz_score: score })
-    reload()
-  }, [hasQuiz, lesson, n, picked, reload, save])
+  const finish = useCallback(async () => {
+    if (!lesson || saving) return
+    const allAnswered = hasQuiz && Object.keys(picked).length === lesson.check.length
+    const score = allAnswered ? Math.round((lesson.check.filter((c, i) => picked[i] === c.answer).length / lesson.check.length) * 100) : null
+    setSaving(true)
+    setSaved(false)
+    setSaveErr(null)
+    try {
+      await api(`/learn/${id}/progress`, { method: 'PUT', body: { step: Math.max(0, n - 1), done: true, quiz_score: score } })
+      // Update the screen from what we just saved instead of re-fetching, which could race with the write.
+      setData((l) => (l ? { ...l, done: true, started: true, step: Math.max(0, n - 1), quiz_score: score ?? l.quiz_score } : l))
+      setSaved(true)
+      reloadAll()
+    } catch (e) {
+      setSaveErr(errMsg(e))
+    } finally {
+      setSaving(false)
+    }
+  }, [hasQuiz, id, lesson, n, picked, reloadAll, saving, setData])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -296,11 +315,17 @@ export function LessonScreen() {
               {step + 1 < n ? `Tiếp: ${lesson.stepList[step + 1].title}` : 'Kiểm tra nhanh'}
             </button>
           ) : (
-            <button type="button" className="btn btn--primary" onClick={finish} disabled={hasQuiz && score == null}>
-              {lesson.done ? 'Lưu lại' : 'Hoàn thành bài'}
+            <button type="button" className="btn btn--primary" onClick={() => void finish()} disabled={saving || (hasQuiz && score == null && !lesson.done)}>
+              {saving ? 'Đang lưu…' : saved ? 'Đã lưu ✓' : lesson.done ? 'Lưu lại' : 'Hoàn thành bài'}
             </button>
           )}
         </div>
+        {saveErr && (
+          <p className="red ui" role="alert">
+            Chưa lưu được: {saveErr} Bấm lại để thử lần nữa.
+          </p>
+        )}
+        {quizStage && hasQuiz && score == null && !lesson.done && <p className="small muted">Trả lời hết các câu để bấm Hoàn thành bài.</p>}
         <p className="small muted kbd">← → đổi bước · R chạy lại</p>
       </Card>
 
