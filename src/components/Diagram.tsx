@@ -54,6 +54,42 @@ export function Diagram({ nodes, edges, show, flow, focus, label }: Props) {
   const focusSet = new Set(focus)
   const maxY = Math.max(...nodes.map((n) => n.y), 40) + 8
 
+  // Edge labels sit in a top layer; one that would land on another label is moved up or down until it is clear.
+  const tagPlaces = useMemo(() => {
+    const out: { id: string; label: string; cx: number; cy: number; lw: number }[] = []
+    for (const e of edges) {
+      const a = byId.get(e.from)
+      const b = byId.get(e.to)
+      if (!e.label || !a || !b || !show.has(a.id) || !show.has(b.id)) continue
+      const p = edgePoint(a, widthOf(a.label), b.x, b.y, 0.8)
+      const q = edgePoint(b, widthOf(b.label), a.x, a.y, 1.2)
+      const lw = e.label.length * 1.15 + 2.4
+      const len = Math.hypot(q.x - p.x, q.y - p.y)
+      const vertical = Math.abs(q.y - p.y) > Math.abs(q.x - p.x)
+      const clampX = (x: number) => Math.min(100 - lw / 2 - 0.5, Math.max(lw / 2 + 0.5, x))
+      const clash = (x: number, y: number) => out.some((o) => Math.abs(o.cx - x) < (o.lw + lw) / 2 + 0.5 && Math.abs(o.cy - y) < 4)
+      let cx = clampX((p.x + q.x) / 2)
+      let cy = (p.y + q.y) / 2
+      if (vertical && len < 9) cx = clampX(cx + lw / 2 + 2.5)
+      else if (!vertical && len < lw + 3) cy = Math.min(a.y - heightOf(a.label) / 2, b.y - heightOf(b.label) / 2) - 3
+      else if (clash(cx, cy)) {
+        // slide the label along its own arrow to a free spot
+        for (const t of [0.7, 0.3, 0.85, 0.15]) {
+          const x = clampX(p.x + (q.x - p.x) * t)
+          const y = p.y + (q.y - p.y) * t
+          if (!clash(x, y)) {
+            cx = x
+            cy = y
+            break
+          }
+        }
+      }
+      for (let k = 0; k < 6 && clash(cx, cy); k++) cy += k % 2 === 0 ? -4.2 * (k + 1) : 4.2 * (k + 1)
+      out.push({ id: e.id, label: e.label, cx, cy, lw })
+    }
+    return out
+  }, [edges, byId, show])
+
   return (
     <svg className="diagram" viewBox={`0 0 100 ${Math.min(60, Math.max(40, maxY))}`} role="img" aria-label={label} preserveAspectRatio="xMidYMid meet">
       <defs>
@@ -107,32 +143,14 @@ export function Diagram({ nodes, edges, show, flow, focus, label }: Props) {
         )
       })}
 
-      {edges.map((e) => {
-        const a = byId.get(e.from)
-        const b = byId.get(e.to)
-        if (!e.label || !a || !b || !show.has(a.id) || !show.has(b.id)) return null
-        const p = edgePoint(a, widthOf(a.label), b.x, b.y, 0.8)
-        const q = edgePoint(b, widthOf(b.label), a.x, a.y, 1.2)
-        const lw = e.label.length * 1.15 + 2.4
-        const len = Math.hypot(q.x - p.x, q.y - p.y)
-        const vertical = Math.abs(q.y - p.y) > Math.abs(q.x - p.x)
-        let cx = (p.x + q.x) / 2
-        let cy = (p.y + q.y) / 2
-        if (vertical) {
-          if (len < 9) cx += lw / 2 + 2.5
-        } else if (len < lw + 3) {
-          cy = Math.min(a.y - heightOf(a.label) / 2, b.y - heightOf(b.label) / 2) - 3
-        }
-        cx = Math.min(100 - lw / 2 - 0.5, Math.max(lw / 2 + 0.5, cx))
-        return (
-          <g key={'t' + e.id} className="diagram__tagbox">
-            <rect x={cx - lw / 2} y={cy - 2.3} width={lw} height={3.6} rx="1" className="diagram__tagbg" />
-            <text x={cx} y={cy + 0.2} className="diagram__tag" textAnchor="middle">
-              {e.label}
-            </text>
-          </g>
-        )
-      })}
+      {tagPlaces.map((t) => (
+        <g key={'t' + t.id} className="diagram__tagbox">
+          <rect x={t.cx - t.lw / 2} y={t.cy - 2.3} width={t.lw} height={3.6} rx="1" className="diagram__tagbg" />
+          <text x={t.cx} y={t.cy + 0.2} className="diagram__tag" textAnchor="middle">
+            {t.label}
+          </text>
+        </g>
+      ))}
     </svg>
   )
 }

@@ -27,6 +27,8 @@ export interface TrackSummary extends Track {
   due: number
   new_available: number
   questions: number
+  learn_total: number
+  learn_done: number
   lessons_total: number
   lessons_mastered: number
   lessons_learning: number

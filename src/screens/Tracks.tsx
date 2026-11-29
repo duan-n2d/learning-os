@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import type { FocusSession, Goal, Lesson, LessonStatus, Settings, TrackDetail, TrackKind, TrackPath, TrackSummary } from '../../shared/types'
-import { Page, Row } from '../components/Page'
+import { Page, PageHeader, Row } from '../components/Page'
 import { Failure, InlineError, Loading, Markdown } from '../components/bits'
 import { api, errMsg } from '../lib/api'
 import { useApi, useTitle } from '../lib/hooks'
@@ -36,9 +36,7 @@ export function TracksScreen() {
 
   return (
     <Page>
-      <Row>
-        <h1>Lộ trình</h1>
-      </Row>
+      <PageHeader title="Lộ trình" sub="Mỗi khoá có thẻ ghi nhớ, câu hỏi, lộ trình đọc và bài học từng bước." />
       {loading && !data && <Loading>Đang mở mục lục các track…</Loading>}
       {error && <Failure error={error} retry={reload} />}
       {data && data.length === 0 && (
@@ -49,24 +47,67 @@ export function TracksScreen() {
           </p>
         </Row>
       )}
-      {data && (
-        <ul>
-          {data.map((t, i) => (
-            <Row as="li" key={t.id} gap={i === 0} m={t.due ? <span>{t.due} thẻ đến hạn</span> : <span>{KIND[t.kind]}</span>}>
-              <div className="stack measure track-item">
-                <h2>
-                  <Link to={`/tracks/${t.id}`}>{t.name}</Link>
-                </h2>
-                <p className="muted ui">{t.description}</p>
-                <p className="small muted">
-                  {t.cards} thẻ, {t.questions} câu hỏi
-                  {t.exam ? `, thi thử ${t.exam.questions} câu trong ${t.exam.minutes} phút` : ''}
-                </p>
-              </div>
-            </Row>
-          ))}
-        </ul>
-      )}
+      {data &&
+        (['language', 'cert', 'tech'] as TrackKind[]).map((k) => {
+          const list = data.filter((t) => t.kind === k)
+          if (!list.length) return null
+          return (
+            <section key={k} className="lib-cat">
+              <h2 className="lib-cat__title">{KIND[k]}</h2>
+              <ul className="track-grid">
+                {list.map((t) => {
+                  const pathDone = t.lessons_total ? (t.lessons_mastered / t.lessons_total) * 100 : 0
+                  return (
+                    <li key={t.id} className="track-card">
+                      <div className="track-card__head">
+                        <h3>
+                          <Link to={`/tracks/${t.id}`}>{t.name}</Link>
+                        </h3>
+                        {t.due > 0 && <span className="pill pill--ok">{t.due} thẻ đến hạn</span>}
+                      </div>
+                      <p className="muted ui track-card__desc">{t.description}</p>
+                      <div className="chips chips--tight">
+                        <span className="pill">{t.cards} thẻ</span>
+                        <span className="pill">{t.questions} câu hỏi</span>
+                        {t.learn_total > 0 && (
+                          <span className="pill">
+                            {t.learn_done}/{t.learn_total} bài từng bước
+                          </span>
+                        )}
+                        {t.exam && <span className="pill">thi thử {t.exam.questions} câu</span>}
+                      </div>
+                      {t.lessons_total > 0 && (
+                        <>
+                          <div className="pbar" aria-hidden="true">
+                            <div className="pbar__fill" style={{ width: `${pathDone}%` }} />
+                          </div>
+                          <p className="small muted">
+                            Lộ trình đọc: {t.lessons_mastered}/{t.lessons_total} bài đã nắm
+                          </p>
+                        </>
+                      )}
+                      <div className="inline">
+                        <Link className="btn btn--primary" to={`/tracks/${t.id}`}>
+                          Mở khoá
+                        </Link>
+                        {t.learn_total > 0 && (
+                          <Link className="btn" to={`/learn?track=${t.id}`}>
+                            Bài học từng bước
+                          </Link>
+                        )}
+                        {t.due > 0 && (
+                          <Link className="btn btn--quiet" to={`/review?track=${t.id}`}>
+                            Ôn thẻ
+                          </Link>
+                        )}
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
+            </section>
+          )
+        })}
       {data && (
         <Row gap>
           {adding ? (
