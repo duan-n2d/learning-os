@@ -1,0 +1,119 @@
+id: zh-comparisons-de
+chapter: Ngữ pháp HSK 2
+order: 11
+title: So sánh 比 / 没有 / 一样 và bổ ngữ mức độ 得
+level: intermediate
+minutes: 12
+summary: So sánh hơn, kém, bằng, và nói hành động làm tốt hay dở bằng V + 得 + tính từ.
+learn:
+  - Mẫu A 比 B + tính từ, và lỗi thêm 很
+  - A 没有 B + tính từ, A 跟 B 一样
+  - Thêm mức chênh lệch bằng 一点儿 / số lượng
+  - V + 得 + tính từ và cách xử lý khi có tân ngữ
+diagram:
+  nodes:
+    - { id: a, label: "A", kind: user, x: 8, y: 30 }
+    - { id: bi, label: "比", kind: service, x: 28, y: 30 }
+    - { id: b, label: "B", kind: user, x: 48, y: 30 }
+    - { id: adj, label: "形容词", kind: cache, x: 70, y: 30 }
+    - { id: diff, label: "差距 chênh lệch", kind: generic, x: 92, y: 30 }
+    - { id: gen, label: "更 / 还", kind: queue, x: 70, y: 8 }
+    - { id: mei, label: "没有", kind: queue, x: 28, y: 8 }
+    - { id: yang, label: "跟...一样", kind: queue, x: 28, y: 52 }
+    - { id: dverb, label: "动词", kind: service, x: 48, y: 52 }
+    - { id: de, label: "得", kind: queue, x: 70, y: 52 }
+  edges:
+    - { id: e1, from: a, to: bi }
+    - { id: e2, from: bi, to: b }
+    - { id: e3, from: b, to: adj }
+    - { id: e4, from: gen, to: adj, label: "thay 很" }
+    - { id: e5, from: adj, to: diff, label: "+ 一点儿" }
+    - { id: e6, from: mei, to: bi, label: "thay 比" }
+    - { id: e7, from: yang, to: bi, label: "thay 比" }
+    - { id: e8, from: dverb, to: de }
+    - { id: e9, from: de, to: adj, label: "mức độ" }
+steps:
+  - title: A 比 B + tính từ
+    tag: idea
+    body: |
+      他比我高。 Tā bǐ wǒ gāo. (Anh ấy cao hơn tôi.)
+      今天比昨天冷。 Jīntiān bǐ zuótiān lěng. (Hôm nay lạnh hơn hôm qua.)
+      So với tiếng Việt "A cao hơn B", chữ 比 đứng trước B, tính từ ở cuối.
+    key: A 比 B + tính từ, không cần chữ "hơn".
+    show: [a, bi, b, adj]
+    flow: [e1, e2, e3]
+    focus: [bi]
+  - title: Lỗi hay gặp, thêm 很
+    tag: problem
+    body: |
+      Trong câu 比, không dùng 很 trước tính từ. ✗ 他比我很高。
+      Muốn nhấn mạnh dùng 更 hoặc 还: 他比我更高。 Tā bǐ wǒ gèng gāo. (Anh ấy cao hơn tôi nữa.)
+    show: [a, bi, b, adj, gen]
+    flow: [e4]
+    focus: [gen]
+  - title: Nói chênh lệch bao nhiêu
+    tag: how
+    body: |
+      Đặt mức chênh sau tính từ: 他比我高一点儿。 Tā bǐ wǒ gāo yìdiǎnr. (Anh ấy cao hơn tôi một chút.)
+      他比我高五厘米。 Tā bǐ wǒ gāo wǔ límǐ. (Anh ấy cao hơn tôi 5 cm.)
+    show: [a, bi, b, adj, gen, diff]
+    flow: [e5]
+    focus: [diff]
+  - title: 没有, kém hơn
+    tag: how
+    body: |
+      A 没有 B + tính từ = A không bằng B.
+      他没有我高。 Tā méiyǒu wǒ gāo. (Anh ấy không cao bằng tôi.)
+      Đây là dạng phủ định tự nhiên của "hơn", khác với 不比 có nghĩa hơi khác.
+    show: [a, bi, b, adj, gen, diff, mei]
+    flow: [e6]
+    focus: [mei]
+  - title: 一样, bằng nhau
+    tag: how
+    body: |
+      A 跟 B 一样 + tính từ.
+      我跟他一样高。 Wǒ gēn tā yíyàng gāo. (Tôi cao bằng anh ấy.)
+      这个跟那个不一样。 Zhège gēn nàge bù yíyàng. (Cái này không giống cái kia.)
+      Xem [So sánh](/library/zh/bi-comparisons).
+    show: [a, bi, b, adj, gen, diff, mei, yang]
+    flow: [e7]
+    focus: [yang]
+  - title: 得, cách một hành động được làm
+    tag: idea
+    body: |
+      V + 得 + (很) + tính từ mô tả hành động làm tốt hay dở.
+      他说得很好。 Tā shuō de hěn hǎo. (Anh ấy nói rất tốt.)
+      我跑得不快。 Wǒ pǎo de bù kuài. (Tôi chạy không nhanh.)
+      Phủ định đặt trước tính từ, không phải trước động từ.
+    show: [a, bi, b, adj, gen, diff, mei, yang, dverb, de]
+    flow: [e8, e9]
+    focus: [de]
+  - title: Lỗi hay gặp, có tân ngữ
+    tag: problem
+    body: |
+      ✗ 他说汉语得很好。 Cách đúng, lặp động từ: 他说汉语说得很好。 Tā shuō Hànyǔ shuō de hěn hǎo. (Anh ấy nói tiếng Hán rất tốt.)
+      Hoặc đưa tân ngữ lên đầu: 汉语他说得很好。
+      Phân biệt 得 de với 的 de và 地 de, xem [结构助词 的/得/地](/library/zh/de-structural-particles).
+    show: [a, bi, b, adj, gen, diff, mei, yang, dverb, de]
+    focus: [dverb, de]
+  - title: Kết hợp và tổng kết
+    tag: recap
+    body: |
+      他说得比我好。 Tā shuō de bǐ wǒ hǎo. (Anh ấy nói giỏi hơn tôi.)
+      Hỏi: 他说得好吗？ Tā shuō de hǎo ma? (Anh ấy nói có tốt không?)
+      Nhớ ba mẫu: 比 (hơn), 没有 (kém), 一样 (bằng), cộng V + 得 + adj cho mức độ hành động.
+    show: [a, bi, b, adj, gen, diff, mei, yang, dverb, de]
+    flow: [e1, e2, e3, e8, e9]
+check:
+  - q: "Câu nào đúng?"
+    options: ["他比我很高。", "他比我更高。", "他很比我高。", "他高比我。"]
+    answer: 1
+    why: "Trong câu 比 không dùng 很; muốn nhấn mạnh dùng 更 hoặc 还."
+  - q: "'Anh ấy không cao bằng tôi' là câu nào?"
+    options: ["他没有我高。", "他不有我高。", "他比我不高很。", "他没我有高。"]
+    answer: 0
+    why: "A 没有 B + tính từ diễn đạt A kém B."
+  - q: "'Anh ấy nói tiếng Hán rất tốt' có tân ngữ, câu đúng là?"
+    options: ["他说汉语得很好。", "他说汉语说得很好。", "他得说汉语很好。", "他说得汉语很好。"]
+    answer: 1
+    why: "Khi có tân ngữ, lặp động từ: V + O + V + 得 + adj, hoặc đưa tân ngữ lên đầu."

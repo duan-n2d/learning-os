@@ -21,7 +21,7 @@ const yamlFiles = (dir) => (existsSync(dir) ? readdirSync(dir).filter((f) => /\.
 
 const sql = []
 const now = Date.now()
-let nTracks = 0, nDecks = 0, nCards = 0, nQuestions = 0, nLessons = 0, nArticles = 0, nLearn = 0
+let nTracks = 0, nDecks = 0, nCards = 0, nQuestions = 0, nLessons = 0, nArticles = 0, nLearn = 0, nPlans = 0
 const articleIds = new Set()
 const linkChecks = [] // { where, target } internal /library/... links to verify once every track is read
 const POSITIONAL = /tất cả|cả hai|cả [a-d]|không đáp án nào|không phương án nào|all of the above|none of the above|both [a-d]|[a-d] (và|and|&) [a-d]|[a-d], [a-d]/i
@@ -168,6 +168,36 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
   }
   sql.push(`DELETE FROM learn_lessons WHERE track_id = ${q(t.id)} AND source = 'seed'${learnKept.length ? ` AND id NOT IN (${learnKept.map(q).join(', ')})` : ''};`)
 
+  // 30-day plan: content/tracks/<track>/month.yaml (format in content/README.md).
+  const monthFile = join(base, 'month.yaml')
+  if (existsSync(monthFile)) {
+    let M
+    try { M = parse(readFileSync(monthFile, 'utf8')) } catch (e) { err(monthFile, e.message); M = null }
+    if (M) {
+      const slugs = new Set(learnKept.map((id) => id.split('/')[1]))
+      const deckIds = new Set()
+      for (const f of yamlFiles(join(base, 'decks'))) { try { deckIds.add(parse(readFileSync(join(base, 'decks', f), 'utf8'))?.id) } catch {} }
+      const T = M.targets ?? {}
+      for (const k of ['words', 'mastered', 'lessons', 'quiz_pct', 'mock_pct', 'active_days']) if (!(Number(T[k]) > 0)) err(monthFile, `targets.${k} must be a positive number`)
+      if (!Array.isArray(M.weeks) || M.weeks.length < 1) err(monthFile, 'weeks must be a list')
+      if (!Array.isArray(M.outcomes) || M.outcomes.length < 3) err(monthFile, 'outcomes needs at least 3 items')
+      for (const [i, w] of (M.weeks ?? []).entries()) {
+        if (!w?.title || !w?.goal) err(monthFile, `week ${i + 1}: needs title and goal`)
+        for (const s of w?.lessons ?? []) if (!slugs.has(s)) err(monthFile, `week ${i + 1}: unknown step lesson ${s}`)
+        for (const d of w?.decks ?? []) if (!deckIds.has(d)) err(monthFile, `week ${i + 1}: unknown deck ${d}`)
+      }
+      const plan = {
+        title: String(M.title ?? `${t.name} — 30 ngày đầu`),
+        daily_minutes: Number(M.daily_minutes) > 0 ? Number(M.daily_minutes) : 30,
+        targets: Object.fromEntries(['words', 'mastered', 'lessons', 'quiz_pct', 'mock_pct', 'active_days'].map((k) => [k, Number(T[k]) || 0])),
+        outcomes: (M.outcomes ?? []).map(String),
+        weeks: (M.weeks ?? []).map((w) => ({ title: String(w.title ?? ''), goal: String(w.goal ?? ''), lessons: (w.lessons ?? []).map(String), decks: (w.decks ?? []).map(String), daily: (w.daily ?? []).map(String), checkpoint: String(w.checkpoint ?? '') })),
+      }
+      sql.push(`INSERT INTO track_plans (track_id, data) VALUES (${q(t.id)}, ${q(JSON.stringify(plan))}) ON CONFLICT(track_id) DO UPDATE SET data = excluded.data;`)
+      nPlans++
+    }
+  } else sql.push(`DELETE FROM track_plans WHERE track_id = ${q(t.id)};`)
+
   const pathFile = join(base, 'path.yaml')
   if (existsSync(pathFile)) {
     let p
@@ -258,7 +288,7 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
 }
 
 for (const { where, target } of linkChecks) if (!articleIds.has(target)) err(where, `links to /library/${target}, which does not exist`)
-console.log(`${nTracks} tracks, ${nDecks} decks, ${nCards} cards, ${nQuestions} questions, ${nLessons} lessons, ${nArticles} articles, ${nLearn} step lessons`)
+console.log(`${nTracks} tracks, ${nDecks} decks, ${nCards} cards, ${nQuestions} questions, ${nLessons} lessons, ${nArticles} articles, ${nLearn} step lessons, ${nPlans} 30-day plans`)
 if (errors.length) {
   console.error(`\n${errors.length} error(s):\n- ${errors.join('\n- ')}`)
   process.exit(1)

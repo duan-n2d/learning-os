@@ -1,0 +1,117 @@
+id: zh-modal-verbs
+chapter: Ngữ pháp HSK 2
+order: 10
+title: Động từ năng nguyện 想 / 要 / 会 / 能 / 可以
+level: intermediate
+minutes: 12
+summary: Phân biệt muốn, cần, biết làm, có thể, được phép; "có thể" tiếng Việt tương ứng với ba từ khác nhau.
+learn:
+  - Công thức chủ ngữ + năng nguyện + động từ
+  - 想 và 要 khác nhau, 不想 và 不要 khác nhau
+  - 会 (biết, sẽ), 能 (đủ khả năng, điều kiện), 可以 (được phép)
+  - Vị trí 不 và 很 với động từ năng nguyện
+diagram:
+  nodes:
+    - { id: subj, label: "主语", kind: user, x: 8, y: 30 }
+    - { id: neg, label: "不", kind: queue, x: 28, y: 30 }
+    - { id: modal, label: "能愿动词", kind: service, x: 50, y: 30 }
+    - { id: verb, label: "动词", kind: service, x: 72, y: 30 }
+    - { id: obj, label: "宾语", kind: storage, x: 92, y: 30 }
+    - { id: xiang, label: "想 muốn", kind: cache, x: 28, y: 8 }
+    - { id: yao, label: "要 cần / sẽ", kind: cache, x: 50, y: 8 }
+    - { id: hui, label: "会 biết / sẽ", kind: cache, x: 50, y: 52 }
+    - { id: neng, label: "能 có thể", kind: cache, x: 72, y: 52 }
+    - { id: keyi, label: "可以 được phép", kind: cache, x: 92, y: 52 }
+  edges:
+    - { id: e1, from: subj, to: neg }
+    - { id: e2, from: neg, to: modal }
+    - { id: e3, from: modal, to: verb }
+    - { id: e4, from: verb, to: obj }
+    - { id: e5, from: xiang, to: modal }
+    - { id: e6, from: yao, to: modal }
+    - { id: e7, from: hui, to: modal }
+    - { id: e8, from: neng, to: modal }
+    - { id: e9, from: keyi, to: modal }
+steps:
+  - title: Công thức chung
+    tag: idea
+    body: |
+      Chủ ngữ + (不) + động từ năng nguyện + động từ chính + tân ngữ.
+      我想喝水。 Wǒ xiǎng hē shuǐ. (Tôi muốn uống nước.)
+      Động từ năng nguyện đứng ngay trước động từ chính, không chia, không thêm 了 vào giữa.
+    key: Năng nguyện đứng trước động từ chính, 不 đứng trước năng nguyện.
+    show: [subj, neg, modal, verb, obj]
+    flow: [e1, e2, e3, e4]
+    focus: [modal]
+  - title: 想, muốn và nhớ
+    tag: how
+    body: |
+      想 xiǎng + động từ = muốn làm: 我想去北京。 Wǒ xiǎng qù Běijīng. (Tôi muốn đến Bắc Kinh.)
+      想 + người/nơi = nhớ: 我想家。 Wǒ xiǎng jiā. (Tôi nhớ nhà.)
+      Thêm 很 để nhấn mạnh: 我很想去。 (Tôi rất muốn đi.)
+    show: [subj, neg, modal, verb, obj, xiang]
+    flow: [e5]
+    focus: [xiang]
+  - title: 要, cần/sẽ, và lỗi phủ định
+    tag: problem
+    body: |
+      要 yào: muốn có (我要一杯咖啡。 Wǒ yào yì bēi kāfēi. Tôi lấy một cốc cà phê) hoặc dự định (我要去北京。).
+      Phủ định "không muốn" là 不想, không phải 不要. 不要 nghĩa là "đừng": 你不要去。 Nǐ bú yào qù. (Bạn đừng đi.)
+      Vậy: 我不想去 (tôi không muốn đi) và 不要去 (đừng đi).
+    show: [subj, neg, modal, verb, obj, xiang, yao]
+    flow: [e6]
+    focus: [yao]
+  - title: 会, biết làm
+    tag: how
+    body: |
+      会 huì: kỹ năng đã học. 我会说汉语。 Wǒ huì shuō Hànyǔ. (Tôi biết nói tiếng Hán.) 他会游泳。 (Anh ấy biết bơi.)
+      会 cũng dự đoán tương lai: 明天会下雨。 Míngtiān huì xià yǔ. (Ngày mai sẽ mưa.)
+      Phủ định: 我不会做饭。 (Tôi không biết nấu ăn.)
+    show: [subj, neg, modal, verb, obj, xiang, yao, hui]
+    flow: [e7]
+    focus: [hui]
+  - title: 能, đủ khả năng hoặc điều kiện cho phép
+    tag: how
+    body: |
+      能 néng: có điều kiện làm được. 我今天能来。 Wǒ jīntiān néng lái. (Hôm nay tôi đến được.)
+      我感冒了，不能去。 Wǒ gǎnmào le, bù néng qù. (Tôi bị cảm nên không đi được.)
+      Hỏi nhờ: 你能帮我吗？ Nǐ néng bāng wǒ ma? (Bạn giúp tôi được không?)
+    show: [subj, neg, modal, verb, obj, xiang, yao, hui, neng]
+    flow: [e8]
+    focus: [neng]
+  - title: 可以, được phép
+    tag: how
+    body: |
+      可以 kěyǐ: được phép. 这儿可以坐吗？ Zhèr kěyǐ zuò ma? (Ngồi đây được không?) 可以。 (Được.)
+      Cấm: 这里不能吃东西。 Zhèlǐ bù néng chī dōngxi. (Ở đây không được ăn.) Từ chối thẳng cũng có thể nói 不可以。
+    show: [subj, neg, modal, verb, obj, xiang, yao, hui, neng, keyi]
+    flow: [e9]
+    focus: [keyi]
+  - title: 会 hay 能, "có thể" của tiếng Việt
+    tag: tradeoff
+    body: |
+      Tiếng Việt chỉ có "có thể" nên dễ lẫn.
+      我会游泳。 Wǒ huì yóuyǒng. (Tôi biết bơi, kỹ năng.)
+      我今天不能游泳。 Wǒ jīntiān bù néng yóuyǒng. (Hôm nay tôi không bơi được, vì ốm hay không có hồ.)
+      Quy tắc: hỏi "có học chưa" thì 会; hỏi "hoàn cảnh cho phép không" thì 能.
+    show: [subj, neg, modal, verb, obj, xiang, yao, hui, neng, keyi]
+    focus: [hui, neng]
+  - title: Hỏi và tổng kết
+    tag: recap
+    body: |
+      Hỏi bằng 吗 hoặc V不V ở năng nguyện: 你会不会说汉语？ Nǐ huì bu huì shuō Hànyǔ? 你想不想去？ Nǐ xiǎng bu xiǎng qù? (Bạn có muốn đi không?)
+      Muốn nói trôi chảy cần luyện đủ năm từ: 想 muốn, 要 cần, 会 biết, 能 có thể (hoàn cảnh), 可以 được phép.
+    show: [subj, neg, modal, verb, obj, xiang, yao, hui, neng, keyi]
+check:
+  - q: "'Tôi không muốn đi' nói thế nào?"
+    options: ["我不要去。", "我不想去。", "我没想去。", "我想不去。"]
+    answer: 1
+    why: "不想 = không muốn. 不要 = đừng, mang nghĩa cấm hoặc khuyên."
+  - q: "'Tôi biết nói tiếng Hán' dùng từ nào?"
+    options: ["我能说汉语 (hoàn cảnh)", "我会说汉语", "我可以说汉语 (được phép)", "我要说汉语"]
+    answer: 1
+    why: "Kỹ năng đã học dùng 会. 能 nhấn hoàn cảnh, 可以 nhấn được phép."
+  - q: "'Ở đây ngồi được không?' (xin phép) dùng từ nào?"
+    options: ["这儿会坐吗？", "这儿可以坐吗？", "这儿想坐吗？", "这儿要坐吗？"]
+    answer: 1
+    why: "Xin phép dùng 可以 (hoặc 能)."

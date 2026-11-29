@@ -1,0 +1,110 @@
+id: zh-write-message
+chapter: Ngữ pháp HSK 2
+order: 12
+title: Viết một tin nhắn ngắn ở mức HSK 2
+level: intermediate
+minutes: 12
+summary: Ghép các mẫu đã học thành tin nhắn 3 đến 5 câu có lời chào, thời gian, nơi chốn, lý do và lời đề nghị.
+learn:
+  - Bố cục tin nhắn, từ chào đến kết
+  - Thời gian, nơi chốn, động từ đúng thứ tự
+  - 因为...所以..., 但是 và 一起
+  - Tự kiểm tra bài viết bằng danh sách lỗi hay gặp
+diagram:
+  nodes:
+    - { id: greet, label: "称呼 chào", kind: user, x: 8, y: 10 }
+    - { id: time, label: "时间 khi nào", kind: queue, x: 32, y: 10 }
+    - { id: place, label: "地点 ở đâu", kind: queue, x: 56, y: 10 }
+    - { id: event, label: "事情 làm gì", kind: service, x: 80, y: 10 }
+    - { id: why, label: "原因 lý do", kind: cache, x: 80, y: 32 }
+    - { id: ask, label: "请求 đề nghị", kind: cache, x: 56, y: 32 }
+    - { id: end, label: "结尾 kết", kind: generic, x: 32, y: 32 }
+  edges:
+    - { id: e1, from: greet, to: time }
+    - { id: e2, from: time, to: place }
+    - { id: e3, from: place, to: event }
+    - { id: e4, from: event, to: why }
+    - { id: e5, from: why, to: ask }
+    - { id: e6, from: ask, to: end }
+steps:
+  - title: Bố cục một tin nhắn
+    tag: idea
+    body: |
+      Mẫu tin nhắn mời bạn đi mua đồ:
+      小王，你好！明天下午三点我在学校门口等你。我们一起去商店买东西，好吗？谢谢！
+      Xiǎo Wáng, nǐ hǎo! Míngtiān xiàwǔ sān diǎn wǒ zài xuéxiào ménkǒu děng nǐ. Wǒmen yìqǐ qù shāngdiàn mǎi dōngxi, hǎo ma? Xièxie!
+      (Tiểu Vương, chào bạn! Chiều mai lúc 3 giờ tôi đợi bạn ở cổng trường. Chúng ta cùng đi cửa hàng mua đồ nhé? Cảm ơn!)
+    key: Chào, khi nào, ở đâu, làm gì, hỏi lại, cảm ơn.
+    show: [greet, time, place, event]
+    flow: [e1, e2, e3]
+    focus: [greet]
+  - title: Mở đầu bằng lời chào
+    tag: how
+    body: |
+      Gọi tên rồi chào: 小王，你好！ Xiǎo Wáng, nǐ hǎo! Với người lớn tuổi hoặc lịch sự hơn dùng 您好 **nín hǎo**.
+      小 + họ là cách gọi thân mật với bạn cùng tuổi hoặc ít tuổi hơn. Với thầy cô: 王老师，您好！
+    show: [greet, time, place, event]
+    focus: [greet]
+  - title: Thời gian trước tiên
+    tag: problem
+    body: |
+      Từ chỉ thời gian đứng sau chủ ngữ (hoặc đầu câu), trước động từ.
+      明天下午三点我在学校门口等你。
+      ✗ 我在学校门口等你明天下午三点。 Đây là lỗi thứ tự phổ biến nhất của người Việt.
+    show: [greet, time, place, event]
+    flow: [e1]
+    focus: [time]
+  - title: Nơi chốn bằng 在
+    tag: how
+    body: |
+      在 + nơi chốn đứng trước động từ: 我在家等你。 Wǒ zài jiā děng nǐ. (Tôi đợi bạn ở nhà.)
+      Nói đi đâu làm gì: 我们去商店买衣服。 Wǒmen qù shāngdiàn mǎi yīfu. (Chúng ta đi cửa hàng mua quần áo.)
+    show: [greet, time, place, event]
+    flow: [e2]
+    focus: [place]
+  - title: Sự việc và 一起
+    tag: how
+    body: |
+      一起 yìqǐ (cùng nhau) đứng trước động từ: 我们一起去吧。 Wǒmen yìqǐ qù ba. (Chúng ta cùng đi nhé.)
+      Thêm 吧 để đề nghị nhẹ nhàng. Ví dụ muốn kể kế hoạch: 我想买一件衣服。 Wǒ xiǎng mǎi yí jiàn yīfu. (Tôi muốn mua một cái áo.)
+    show: [greet, time, place, event]
+    flow: [e3]
+    focus: [event]
+  - title: Lý do với 因为...所以...
+    tag: how
+    body: |
+      因为明天下雨，所以我不去。 Yīnwèi míngtiān xià yǔ, suǒyǐ wǒ bú qù. (Vì mai mưa nên tôi không đi.)
+      Trái ý dùng 但是 dànshì: 我想去，但是我没有时间。 Wǒ xiǎng qù, dànshì wǒ méiyǒu shíjiān. (Tôi muốn đi nhưng không có thời gian.)
+      Tiếng Trung cần cả hai vế như "vì... nên...", nhưng lược một vế cũng được trong văn nói.
+    show: [greet, time, place, event, why]
+    flow: [e4]
+    focus: [why]
+  - title: Lời đề nghị và trả lời
+    tag: how
+    body: |
+      Kết thúc bằng câu hỏi để người nhận hồi âm: 你能来吗？ Nǐ néng lái ma? (Bạn đến được không?) 可以吗？ 好吗？
+      Trả lời: 好的，没问题。 Hǎo de, méi wèntí. (Được, không vấn đề gì.) 对不起，我不能去。 Duìbuqǐ, wǒ bù néng qù. (Xin lỗi, tôi không đi được.)
+    show: [greet, time, place, event, why, ask]
+    flow: [e5]
+    focus: [ask]
+  - title: Kết và danh sách tự kiểm tra
+    tag: recap
+    body: |
+      Kết: 谢谢！ 再见！ 明天见！ Míngtiān jiàn! (Mai gặp!)
+      Tự kiểm tra trước khi gửi: (1) thời gian trước nơi chốn trước động từ; (2) có lượng từ sau số; (3) tính từ có 很; (4) 了 chỉ dùng khi hoàn thành; (5) 吗 cuối câu hỏi có/không.
+    show: [greet, time, place, event, why, ask, end]
+    flow: [e6]
+    focus: [end]
+check:
+  - q: "Câu nào có thứ tự đúng?"
+    options: ["我在学校等你明天三点。", "明天三点我在学校等你。", "我等你在学校明天三点。", "在学校我明天三点等你。"]
+    answer: 1
+    why: "Thời gian, nơi chốn đều đứng trước động từ: thời gian rồi 在 + nơi chốn rồi động từ."
+  - q: "Cách nói 'Tôi muốn đi nhưng không có thời gian' đúng là?"
+    options: ["我想去，但是我没有时间。", "我想去，因为我没有时间。", "我想去，所以我没有时间。", "我想去但是没有有时间。"]
+    answer: 0
+    why: "但是 diễn đạt ý trái. 因为 và 所以 diễn đạt lý do và kết quả."
+  - q: "'Chúng ta cùng đi cửa hàng nhé' đúng là?"
+    options: ["我们去一起商店。", "我们一起去商店吧。", "我们商店一起去。", "一起我们商店去。"]
+    answer: 1
+    why: "一起 đứng trước động từ; 吧 cuối câu để đề nghị."

@@ -1,0 +1,228 @@
+id: verbes-er-questions
+chapter: A1 — Nền tảng
+order: 5
+title: Động từ -er và cách đặt câu hỏi
+level: beginner
+minutes: 13
+summary: Chia động từ nhóm -er và hỏi bằng ngữ điệu, est-ce que hoặc đảo ngữ.
+learn:
+  - Gốc + đuôi -e, -es, -e, -ons, -ez, -ent
+  - Lược âm j' và đổi chính tả manger, commencer
+  - "Ba mức câu hỏi: ngữ điệu, est-ce que, đảo ngữ"
+  - Từ hỏi où, quand, comment, pourquoi
+diagram:
+  nodes:
+    - id: s
+      label: Chủ ngữ
+      kind: user
+      x: 8
+      y: 30
+    - id: rad
+      label: Gốc từ
+      kind: generic
+      x: 32
+      y: 8
+    - id: ter
+      label: Đuôi -e -es -ons
+      kind: generic
+      x: 32
+      y: 52
+    - id: v
+      label: Động từ
+      kind: service
+      x: 58
+      y: 30
+    - id: q1
+      label: Ngữ điệu
+      kind: cache
+      x: 90
+      y: 8
+    - id: q2
+      label: Est-ce que
+      kind: cache
+      x: 90
+      y: 30
+    - id: q3
+      label: Đảo ngữ
+      kind: cache
+      x: 90
+      y: 52
+  edges:
+    - id: e1
+      from: s
+      to: v
+    - id: e2
+      from: rad
+      to: v
+      label: parl-
+    - id: e3
+      from: ter
+      to: v
+      label: -e, -es...
+    - id: e4
+      from: v
+      to: q1
+    - id: e5
+      from: v
+      to: q2
+    - id: e6
+      from: v
+      to: q3
+steps:
+  - title: Tiếng Việt không chia động từ
+    tag: problem
+    body: |
+      Tiếng Việt: "tôi nói, bạn nói, họ nói" giữ nguyên "nói". Tiếng Pháp phải đổi đuôi theo chủ ngữ: "je parle, nous parlons, ils parlent".
+      Quên đổi đuôi là lỗi phổ biến nhất của người mới.
+    show:
+      - s
+      - v
+    focus:
+      - v
+    note: je parle, nous parlons
+  - title: Gốc cộng đuôi
+    tag: how
+    body: |
+      Bỏ -er để có gốc: parler → parl-. Thêm đuôi: je parle, tu parles, il parle, nous parlons, vous parlez, ils parlent.
+      Ba dạng parle, parles, parlent nghe giống hệt nhau, chỉ khác chữ viết.
+    show:
+      - s
+      - rad
+      - ter
+      - v
+    flow:
+      - e1
+      - e2
+      - e3
+    focus:
+      - ter
+    note: parle = parles = parlent (nghe)
+  - title: Lược âm và chính tả
+    tag: tradeoff
+    body: |
+      Trước nguyên âm, je thành j': "J'habite à Hà Nội" (Tôi sống ở Hà Nội).
+      Có biến thể ở nous: manger → nous mangeons (giữ âm /ʒ/ mềm), commencer → nous commençons.
+    show:
+      - s
+      - rad
+      - ter
+      - v
+    flow:
+      - e3
+    focus:
+      - ter
+    note: mangeons, commençons
+  - title: Hỏi bằng ngữ điệu
+    tag: how
+    body: |
+      Cách đơn giản nhất: giữ nguyên câu khẳng định, lên giọng cuối câu. "Tu parles français ?" (Bạn nói tiếng Pháp à?).
+      Thông dụng khi nói với bạn bè, ít dùng trong bài viết trang trọng.
+    show:
+      - s
+      - rad
+      - ter
+      - v
+      - q1
+    flow:
+      - e4
+    focus:
+      - q1
+    note: Tu parles français ?
+  - title: Est-ce que
+    tag: how
+    body: |
+      Đặt "est-ce que" trước câu khẳng định: "Est-ce que tu habites à Hà Nội ?" (Bạn sống ở Hà Nội à?).
+      Trước nguyên âm: "Est-ce qu'il travaille ?" (Anh ấy có làm việc không?). Dạng này an toàn ở cả nói và viết.
+    show:
+      - s
+      - rad
+      - ter
+      - v
+      - q1
+      - q2
+    flow:
+      - e5
+    focus:
+      - q2
+    note: Est-ce que tu habites ... ?
+  - title: Đảo ngữ cho văn phong lịch sự
+    tag: how
+    body: |
+      Đảo động từ lên trước chủ ngữ, nối bằng dấu gạch: "Parlez-vous français ?" (Bạn có nói tiếng Pháp không?), "Habites-tu ici ?"
+      Với il/elle và động từ tận cùng nguyên âm, thêm -t-: "Parle-t-il anglais ?" (Anh ấy có nói tiếng Anh không?).
+    show:
+      - s
+      - rad
+      - ter
+      - v
+      - q1
+      - q2
+      - q3
+    flow:
+      - e6
+    focus:
+      - q3
+    note: Parle-t-il anglais ?
+  - title: Từ để hỏi
+    tag: how
+    body: |
+      Đặt từ hỏi ở đầu: "Où habites-tu ?" (Bạn sống ở đâu?), "Comment vous appelez-vous ?" (Bạn tên gì?), "Pourquoi est-ce que tu étudies le français ?" (Vì sao bạn học tiếng Pháp?).
+      Từ hỏi gồm où, quand, comment, pourquoi, combien. Chúng đi cùng cả ba kiểu câu hỏi trên.
+    show:
+      - s
+      - rad
+      - ter
+      - v
+      - q1
+      - q2
+      - q3
+    flow:
+      - e5
+      - e6
+    focus:
+      - v
+    note: Où habites-tu ?
+  - title: Ghép lại
+    tag: recap
+    body: |
+      Một động từ -er, ba kiểu hỏi: "Tu aimes danser ?", "Est-ce que tu aimes danser ?", "Aimes-tu danser ?" (Bạn thích nhảy không?).
+      Xem thêm [động từ -er](/library/fr/verbes-er) và [câu hỏi](/library/fr/questions).
+    show:
+      - s
+      - rad
+      - ter
+      - v
+      - q1
+      - q2
+      - q3
+    flow:
+      - e4
+      - e5
+      - e6
+    focus:
+      - q2
+check:
+  - q: Chia "manger" với nous.
+    options:
+      - nous mange
+      - nous mangons
+      - nous mangeons
+      - nous mangez
+    answer: 2
+    why: Giữ e sau g để âm /ʒ/ không đổi thành /g/. Đáp án 2 mất e nên đọc sai.
+  - q: Đảo ngữ đúng của "Il parle anglais" là?
+    options:
+      - Parle-t-il anglais ?
+      - Parles-il anglais ?
+      - Est-ce parle il anglais ?
+      - Parle il anglais ?
+    answer: 0
+    why: Il + động từ tận cùng nguyên âm cần -t- nối, nên "Parle-t-il". Đáp án 3 viết sai est-ce que.
+  - q: Kiểu hỏi nào lịch sự nhất để viết thư?
+    options:
+      - Vous parlez français ?
+      - Tu parles français ?
+      - Est-ce que vous parlez français ?
+      - Parlez-vous français ?
+    answer: 3
+    why: Đảo ngữ với vous là kiểu trang trọng nhất. Ngữ điệu thuần chỉ hợp khi nói thân mật.

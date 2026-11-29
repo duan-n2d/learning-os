@@ -1,0 +1,111 @@
+id: zh-svo-shi-you
+chapter: Câu cơ bản
+order: 4
+title: Câu cơ bản S-V-O, 是 và 有
+level: beginner
+minutes: 10
+summary: Xây câu đơn giản chủ-vị-tân, dùng 是 (là) và 有 (có) đúng chỗ, và phủ định bằng 不 / 没.
+learn:
+  - Thứ tự chủ ngữ, động từ, tân ngữ giống tiếng Việt
+  - Động từ không chia theo ngôi hay thì
+  - 是 nối danh từ, không nối tính từ
+  - 不 và 没 phủ định khác nhau
+diagram:
+  nodes:
+    - { id: subj, label: "主语 chủ ngữ", kind: user, x: 10, y: 30 }
+    - { id: verb, label: "动词 động từ", kind: service, x: 38, y: 30 }
+    - { id: obj, label: "宾语 tân ngữ", kind: storage, x: 66, y: 30 }
+    - { id: neg, label: "不 / 没", kind: queue, x: 38, y: 8 }
+    - { id: shi, label: "是 là", kind: generic, x: 14, y: 52 }
+    - { id: you, label: "有 có", kind: generic, x: 38, y: 52 }
+    - { id: adj, label: "很 + tính từ", kind: cache, x: 64, y: 52 }
+  edges:
+    - { id: e1, from: subj, to: verb, label: "làm gì" }
+    - { id: e2, from: verb, to: obj, label: "tác động" }
+    - { id: e3, from: neg, to: verb, label: "đứng trước" }
+    - { id: e4, from: shi, to: verb, label: "A 是 B" }
+    - { id: e5, from: you, to: verb, label: "sở hữu" }
+    - { id: e6, from: adj, to: verb, label: "thay động từ" }
+steps:
+  - title: Khung S-V-O giống tiếng Việt
+    tag: idea
+    body: |
+      Câu cơ bản: chủ ngữ + động từ + tân ngữ.
+      我学汉语。 Wǒ xué Hànyǔ. (Tôi học tiếng Hán.)
+      他喝茶。 Tā hē chá. (Anh ấy uống trà.)
+    key: Thứ tự cơ bản giống tiếng Việt, chỉ cần bỏ thói quen thêm "đã, đang, sẽ".
+    show: [subj, verb, obj]
+    flow: [e1, e2]
+    focus: [verb]
+  - title: Động từ không chia
+    tag: how
+    body: |
+      Động từ giữ nguyên dạng với mọi ngôi và mọi thời gian: 我去, 你去, 他去; 昨天我去 (hôm qua tôi đi), 明天我去 (ngày mai tôi đi).
+      Thời gian được nói bằng từ chỉ thời gian hoặc trợ từ, không đổi hình thức động từ.
+    show: [subj, verb, obj]
+    focus: [verb]
+    note: "我去 / 你去 / 他去"
+  - title: 是 nối hai danh từ
+    tag: how
+    body: |
+      A 是 B nghĩa là "A là B".
+      我是越南人。 Wǒ shì Yuènán rén. (Tôi là người Việt Nam.)
+      他是老师。 Tā shì lǎoshī. (Anh ấy là giáo viên.)
+    show: [subj, verb, obj, shi]
+    flow: [e4]
+    focus: [shi]
+  - title: Lỗi hay gặp, 是 + tính từ
+    tag: problem
+    body: |
+      Tiếng Việt nói "tôi là rất bận" nghe lạ, và tiếng Trung cũng vậy. Tính từ đứng một mình làm vị ngữ, thường kèm 很.
+      ✗ 我是忙。 → ✓ 我很忙。 Wǒ hěn máng. (Tôi bận.)
+      她很高兴。 Tā hěn gāoxìng. (Cô ấy vui.)
+    show: [subj, verb, obj, shi, adj]
+    flow: [e6]
+    focus: [adj]
+    note: "很 ở đây gần như mất nghĩa 'rất'"
+  - title: 有 nghĩa là có, sở hữu
+    tag: how
+    body: |
+      我有一个哥哥。 Wǒ yǒu yí ge gēge. (Tôi có một anh trai.)
+      我有时间。 Wǒ yǒu shíjiān. (Tôi có thời gian.)
+      有 cũng dùng để nói tồn tại, bài 在/去/来 sẽ quay lại.
+    show: [subj, verb, obj, shi, adj, you]
+    flow: [e5]
+    focus: [you]
+  - title: Phủ định, 不 và 没
+    tag: problem
+    body: |
+      是 phủ định bằng 不: 我不是学生。 Wǒ bú shì xuésheng. (Tôi không phải học sinh.)
+      有 phủ định bằng 没 (không phải 不): 我没有钱。 Wǒ méi yǒu qián. (Tôi không có tiền.)
+      ✗ 我不有钱。 Các động từ thường: 我不去 (tôi không đi) dùng 不, sẽ rõ hơn ở bài trạng từ.
+    show: [subj, verb, obj, neg, shi, adj, you]
+    flow: [e3]
+    focus: [neg]
+  - title: Số nhiều với 们 và đại từ
+    tag: how
+    body: |
+      我 (tôi), 你 (bạn), 他 (anh ấy), 她 (cô ấy). Thêm 们 để thành số nhiều: 我们 **wǒmen**, 你们 **nǐmen**, 他们 **tāmen**.
+      我们是朋友。 Wǒmen shì péngyou. (Chúng tôi là bạn.)
+    show: [subj, verb, obj, neg, shi, adj, you]
+    focus: [subj]
+  - title: Ghép lại
+    tag: recap
+    body: |
+      他是我的老师，他没有孩子。 Tā shì wǒ de lǎoshī, tā méi yǒu háizi. (Thầy ấy là giáo viên của tôi, thầy không có con.)
+      Xem thêm ở [Trật tự từ](/library/zh/word-order).
+    show: [subj, verb, obj, neg, shi, adj, you]
+    flow: [e1, e2, e4, e5]
+check:
+  - q: "Câu nào đúng?"
+    options: ["我是很忙。", "我很忙。", "我忙很。", "我是忙很。"]
+    answer: 1
+    why: "Tính từ làm vị ngữ trực tiếp, thường thêm 很; không dùng 是 trước tính từ."
+  - q: "Phủ định của 我有钱 là gì?"
+    options: ["我不有钱。", "我没有钱。", "我有不钱。", "我不是钱。"]
+    answer: 1
+    why: "有 phủ định bằng 没: 我没有钱 (tôi không có tiền)."
+  - q: "'Chúng tôi' là gì?"
+    options: ["我们", "我他", "我的", "们我"]
+    answer: 0
+    why: "们 thêm sau đại từ để tạo số nhiều: 我们, 你们, 他们."

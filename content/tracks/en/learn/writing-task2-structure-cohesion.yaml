@@ -1,0 +1,95 @@
+id: writing-task2-structure-cohesion
+chapter: Writing
+order: 6
+title: Writing Task 2, cấu trúc bài luận và liên kết
+level: intermediate
+minutes: 12
+summary: Chọn dàn bài theo dạng đề, giữ lập trường nhất quán và dùng liên kết một cách tự nhiên thay vì lạm dụng.
+learn:
+  - Nhận dạng dạng đề và chọn dàn bài
+  - Vai trò từng đoạn
+  - Giữ lập trường nhất quán
+  - Liên kết không máy móc
+diagram:
+  nodes:
+    - { id: prompt, label: Phân tích đề, kind: client, x: 8, y: 30 }
+    - { id: intro, label: Mở bài, kind: service, x: 30, y: 30 }
+    - { id: b1, label: Thân 1, kind: db, x: 52, y: 12 }
+    - { id: b2, label: Thân 2, kind: db, x: 52, y: 48 }
+    - { id: concl, label: Kết bài, kind: cache, x: 76, y: 30 }
+    - { id: check, label: Rà soát, kind: queue, x: 94, y: 30 }
+  edges:
+    - { id: e1, from: prompt, to: intro }
+    - { id: e2, from: intro, to: b1 }
+    - { id: e3, from: intro, to: b2 }
+    - { id: e4, from: b1, to: concl }
+    - { id: e5, from: b2, to: concl }
+    - { id: e6, from: concl, to: check }
+steps:
+  - title: Phân tích đề trước khi viết
+    tag: how
+    body: |
+      Dành 3-5 phút. Xác định dạng đề (opinion, discussion, problem-solution, two-part) và gạch các phần phải trả lời. Thiếu một phần là mất điểm Task Response.
+      Ví dụ đề "Discuss both views and give your opinion" (Thảo luận cả hai quan điểm và nêu ý kiến) bắt buộc có cả hai view lẫn ý kiến riêng.
+    show: [prompt]
+    focus: [prompt]
+  - title: Mở bài hai câu
+    tag: how
+    body: |
+      Câu 1 paraphrase đề, câu 2 nêu quan điểm hoặc thông báo cách bài triển khai.
+      Ví dụ: "Some people believe that university education should be free. I partly agree, as free access benefits society, but some costs should still be shared." (Một số người cho rằng đại học nên miễn phí. Tôi đồng ý một phần...)
+    show: [prompt, intro]
+    flow: [e1]
+    focus: [intro]
+  - title: Hai đoạn thân, mỗi đoạn một ý chính
+    tag: idea
+    body: |
+      Mỗi đoạn có một ý chính ở câu đầu, theo sau là giải thích và ví dụ. Hai ý chính nên khác nhau, đừng lặp lại cùng ý bằng chữ khác.
+      Đoạn dài khoảng 90-110 từ là hợp lý cho bài 250-280 từ.
+    show: [prompt, intro, b1, b2]
+    flow: [e2, e3]
+    focus: [b1, b2]
+  - title: Kết bài ngắn, đúng lập trường
+    tag: how
+    body: |
+      Một hai câu tóm lại quan điểm đã nêu ở mở bài, không thêm ý mới.
+      Ví dụ: "In conclusion, while some costs are unavoidable, higher education should be largely subsidised." (Tóm lại, dù một số chi phí không tránh được, giáo dục đại học nên được trợ cấp phần lớn.)
+    show: [prompt, intro, b1, b2, concl]
+    flow: [e4, e5]
+    focus: [concl]
+  - title: Lập trường nhất quán là một phần của Task Response
+    tag: problem
+    body: |
+      Nếu mở bài nói "I partly agree" mà thân bài lại bênh vực một phía hoàn toàn, giám khảo thấy bài không nhất quán.
+      Viết một câu lập trường rõ trong mở bài rồi nhìn lại nó ở cuối bài.
+    show: [intro, b1, b2, concl]
+    focus: [intro, concl]
+    key: Quan điểm ở mở bài và kết bài phải khớp nhau.
+  - title: Liên kết tự nhiên, không máy móc
+    tag: tradeoff
+    body: |
+      Lạm dụng "Firstly, Secondly, Moreover, In addition" ở đầu mỗi câu là dấu hiệu thuộc lòng. Hãy liên kết bằng logic: đại từ, từ thay thế, cụm như "This results in..." hay "A further consequence is...".
+      Xem [Linking devices](/library/en/linking-devices) và [Cấu trúc Task 2](/library/en/writing-task2-structure).
+    show: [intro, b1, b2, concl]
+    focus: [b1, b2]
+  - title: Rà soát 3 phút cuối
+    tag: recap
+    body: |
+      Kiểm tra theo thứ tự: đủ phần của đề, ít nhất 250 từ, mỗi đoạn một ý chính, mạo từ a/an/the, thì nhất quán, chính tả.
+      Người Việt hay sót mạo từ và số nhiều: "many student" nên là "many students".
+    show: [prompt, intro, b1, b2, concl, check]
+    flow: [e6]
+    focus: [check]
+check:
+  - q: Đề "Discuss both views and give your opinion". Thiếu phần nào bị mất điểm Task Response?
+    options: ["Không có ý kiến riêng", "Chỉ thiếu ví dụ", "Dùng ít liên từ", "Viết 260 từ"]
+    answer: 0
+    why: Đề yêu cầu cả hai quan điểm và ý kiến riêng. Bỏ một phần bắt buộc làm Task Response yếu đi.
+  - q: Dấu hiệu nào cho thấy lạm dụng liên kết?
+    options: ["Dùng đại từ thay thế", "Mỗi câu mở đầu bằng Moreover, Furthermore, In addition", "Dùng ví dụ cụ thể", "Có kết bài"]
+    answer: 1
+    why: Liên từ ở đầu mỗi câu nghe như công thức; liên kết tốt dựa vào logic và từ thay thế.
+  - q: Kết bài nên làm gì?
+    options: ["Thêm một ý hoàn toàn mới", "Tóm quan điểm nhất quán với mở bài", "Xin lỗi vì bài ngắn", "Đổi lập trường"]
+    answer: 1
+    why: Kết bài khẳng định lại lập trường và các ý chính, không đưa ý mới chưa phát triển.

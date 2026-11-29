@@ -1,0 +1,93 @@
+id: listening-maps-mcq-traps
+chapter: Listening
+order: 4
+title: Listening, bẫy map và multiple choice
+level: intermediate
+minutes: 11
+summary: Cách đọc trước câu hỏi, theo dõi người nói đổi ý và tránh các bẫy phổ biến ở Map labelling và Multiple choice.
+learn:
+  - Dùng thời gian đọc trước để đoán nội dung
+  - Bẫy sửa lời trong multiple choice
+  - Từ chỉ phương hướng trong map
+  - Quản lý lỗi chính tả khi chép đáp án
+diagram:
+  nodes:
+    - { id: preview, label: Đọc trước, kind: client, x: 10, y: 30 }
+    - { id: listen, label: Nghe, kind: service, x: 34, y: 30 }
+    - { id: trap, label: Bẫy đổi ý, kind: queue, x: 58, y: 12 }
+    - { id: map, label: Map, kind: storage, x: 58, y: 48 }
+    - { id: answer, label: Đáp án, kind: cache, x: 86, y: 30 }
+  edges:
+    - { id: e1, from: preview, to: listen }
+    - { id: e2, from: listen, to: trap, label: MCQ }
+    - { id: e3, from: listen, to: map, label: Map }
+    - { id: e4, from: trap, to: answer }
+    - { id: e5, from: map, to: answer }
+steps:
+  - title: Dùng thời gian đọc trước
+    tag: how
+    body: |
+      Trước mỗi phần bạn có thời gian đọc câu hỏi. Gạch từ khoá, đoán loại thông tin cần nghe: số, tên, địa điểm, tính từ.
+      Bài nghe theo đúng thứ tự câu hỏi, nên bạn biết mình đang ở đâu.
+    show: [preview]
+    focus: [preview]
+  - title: Nghe theo mạch, không nghe từng từ
+    tag: how
+    body: |
+      Giữ mắt ở câu đang nghe. Khi người nói chuyển sang chủ đề kế tiếp, bạn chuyển sang câu tiếp theo.
+      Lỡ một câu thì bỏ, đừng để nó làm mất ba câu sau.
+    show: [preview, listen]
+    flow: [e1]
+    focus: [listen]
+  - title: Bẫy trong multiple choice
+    tag: problem
+    body: |
+      Người nói thường nhắc cả ba bốn lựa chọn rồi mới chốt. Ví dụ "I thought of taking the train, but it's too slow, so I'll go by coach." (Tôi định đi tàu, nhưng chậm quá nên tôi sẽ đi xe khách.)
+      Từ "train" nghe rõ nhưng đáp án là coach.
+    show: [preview, listen, trap]
+    flow: [e2]
+    focus: [trap]
+    key: Đáp án là điều người nói chốt cuối cùng, không phải điều nói đầu tiên.
+  - title: Tín hiệu đổi ý
+    tag: how
+    body: |
+      Cẩn thận với but, actually, however, in fact, on second thought. Chúng báo hiệu thông tin trước đó bị sửa.
+      Ghi nhanh cả hai ý, rồi chọn ý sau khi nghe hết câu.
+    show: [preview, listen, trap]
+    focus: [trap]
+  - title: Map labelling và từ chỉ phương hướng
+    tag: how
+    body: |
+      Học các cụm opposite, next to, between, to the left of, at the far end, just past, behind. Xác định điểm xuất phát trên bản đồ (entrance) rồi đi theo lời chỉ đường.
+      Ví dụ "Go past the café and it's on your right, opposite the library." (Đi qua quán cà phê, nó ở bên phải, đối diện thư viện.)
+    show: [preview, listen, map]
+    flow: [e3]
+    focus: [map]
+  - title: Chép đáp án đúng chính tả
+    tag: tradeoff
+    body: |
+      Trong bài chép thông tin, sai chính tả hoặc thiếu số nhiều là mất điểm: "Wednesday", "accommodation", "February" là các từ hay sai.
+      Có 10 phút chuyển đáp án sang phiếu, hãy dùng để kiểm tra chính tả và đơn vị.
+    show: [preview, listen, trap, map, answer]
+    flow: [e4, e5]
+    focus: [answer]
+    note: Đáp án sai chính tả bị tính là sai
+  - title: Tóm tắt
+    tag: recap
+    body: |
+      Đọc trước, nghe theo mạch, chờ người nói chốt, hiểu từ chỉ hướng và kiểm tra chính tả.
+      Luyện mỗi ngày 10 phút nghe có chép lại để tai quen tốc độ nói thật.
+    focus: [answer]
+check:
+  - q: Trong multiple choice, người nói nhắc "train" trước rồi nói "but too slow, so coach". Đáp án?
+    options: ["Train", "Coach", "Cả hai", "Không có"]
+    answer: 1
+    why: Người nói đã đổi ý bằng "but", và điều được chốt là coach. Từ nghe đầu tiên thường là bẫy.
+  - q: Thời gian chuyển đáp án sang phiếu trong Listening Academic là?
+    options: ["Không có", "5 phút", "10 phút", "30 phút"]
+    answer: 2
+    why: Listening gồm 30 phút nghe và 10 phút chuyển đáp án sang phiếu.
+  - q: Từ nào báo hiệu người nói có thể sửa lại ý trước đó?
+    options: ["and", "actually", "because", "also"]
+    answer: 1
+    why: Actually, but, however, in fact thường mở đầu một sự điều chỉnh, và đáp án nằm sau tín hiệu đó.

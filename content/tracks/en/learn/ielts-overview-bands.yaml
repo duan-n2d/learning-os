@@ -1,0 +1,93 @@
+id: ielts-overview-bands
+chapter: Nền tảng IELTS
+order: 1
+title: Cấu trúc bài thi và band descriptors
+level: beginner
+minutes: 12
+summary: Nắm bốn phần thi, cách tính overall band và khác biệt cụ thể giữa band 6.5 và 7.0 để biết mình đang luyện cái gì.
+learn:
+  - Bốn phần thi và thời gian từng phần
+  - Overall band được tính thế nào
+  - Band 6.5 khác band 7.0 ở đâu
+  - Biến mục tiêu 7.0 thành việc làm hằng ngày
+diagram:
+  nodes:
+    - { id: listen, label: Listening, kind: client, x: 12, y: 8 }
+    - { id: read, label: Reading, kind: client, x: 12, y: 22 }
+    - { id: write, label: Writing, kind: client, x: 12, y: 36 }
+    - { id: speak, label: Speaking, kind: client, x: 12, y: 50 }
+    - { id: overall, label: Overall band, kind: service, x: 52, y: 29 }
+    - { id: plan, label: Kế hoạch 30 ngày, kind: generic, x: 88, y: 29 }
+  edges:
+    - { id: e1, from: listen, to: overall }
+    - { id: e2, from: read, to: overall }
+    - { id: e3, from: write, to: overall }
+    - { id: e4, from: speak, to: overall }
+    - { id: e5, from: overall, to: plan, label: mục tiêu 7.0 }
+steps:
+  - title: Bốn phần, bốn loại kỹ năng
+    tag: idea
+    body: |
+      IELTS Academic có 4 phần. Listening 30 phút nghe cộng 10 phút chép đáp án sang phiếu; Reading 60 phút; Writing 60 phút (Task 1 ít nhất 150 từ, Task 2 ít nhất 250 từ); Speaking 11-14 phút.
+      Listening và Reading mỗi phần 40 câu.
+    show: [listen, read, write, speak]
+    focus: [listen, read]
+  - title: Writing và Speaking do người chấm
+    tag: how
+    body: |
+      Listening và Reading chấm theo số câu đúng nên bạn đo được tiến bộ bằng đề thử.
+      Writing chấm theo bốn tiêu chí: Task Response (Task 1 là Task Achievement), Coherence and Cohesion, Lexical Resource, Grammatical Range and Accuracy, viết tắt TR/CC/LR/GRA.
+    show: [listen, read, write, speak]
+    focus: [write, speak]
+    note: Speaking cũng chấm theo bốn tiêu chí riêng
+  - title: Overall band là trung bình bốn kỹ năng
+    tag: how
+    body: |
+      Điểm tổng là trung bình cộng bốn band, làm tròn đến 0.5 gần nhất.
+      Ví dụ 7.0, 7.0, 6.5, 6.0 có trung bình 6.625 và được làm tròn lên 6.5. Vì vậy một kỹ năng yếu kéo cả tổng, bạn không thể bỏ rơi Writing.
+    show: [listen, read, write, speak, overall]
+    flow: [e1, e2, e3, e4]
+    focus: [overall]
+  - title: Band 6.5 và 7.0 khác nhau ở độ chủ động
+    tag: problem
+    body: |
+      Band 6 là "competent", band 7 là "good user". Ở Writing, band 7 dùng nhiều cấu trúc phức với độ linh hoạt và khá nhiều câu không lỗi, còn band 6 hay viết đúng nhưng đơn điệu hoặc lỗi nhiều khi câu dài.
+      Ví dụ band 6: "Technology is good. It helps people." (Công nghệ tốt. Nó giúp con người.) Band 7: "Technology, while not without drawbacks, has made information far more accessible." (Công nghệ, dù không thiếu mặt hạn chế, đã khiến thông tin dễ tiếp cận hơn nhiều.)
+    show: [write, overall]
+    focus: [write]
+  - title: Lỗi điển hình của người Việt kéo band xuống
+    tag: tradeoff
+    body: |
+      Ba lỗi hay gặp là thiếu mạo từ ("She is student" thay vì "She is a student"), lẫn thì trong cùng đoạn, và thuộc lòng đoạn mẫu rồi nhét vào mọi đề.
+      Giám khảo nhận ra đoạn học thuộc và không tính nó như bằng chứng của khả năng thật.
+    show: [write, overall]
+    focus: [write]
+    note: Xem thêm [Lỗi thường gặp của người Việt](/library/en/vietnamese-learner-mistakes)
+  - title: Từ mục tiêu đến thói quen hằng ngày
+    tag: how
+    body: |
+      Mục tiêu 7.0 trong một tháng không phải là bạn "đủ giỏi" mà là có hệ thống: từ vựng mỗi ngày, một kỹ thuật làm bài mỗi buổi, một bài viết mỗi vài ngày.
+      Kế hoạch 30 ngày chia các kỹ năng theo tuần để mỗi tuần có một đầu ra kiểm tra được.
+    show: [listen, read, write, speak, overall, plan]
+    flow: [e5]
+    focus: [plan]
+  - title: Tóm tắt
+    tag: recap
+    body: |
+      Biết rõ 4 phần, hiểu overall là trung bình làm tròn 0.5, và biết band 7 nghĩa là linh hoạt và chính xác hơn band 6.5.
+      Bước tiếp theo là học kỹ thuật cho từng dạng bài.
+    key: Overall band = trung bình bốn kỹ năng, làm tròn 0.5.
+    focus: [overall, plan]
+check:
+  - q: Overall band được tính thế nào?
+    options: ["Lấy band thấp nhất", "Trung bình bốn kỹ năng, làm tròn đến 0.5", "Chỉ tính Listening và Reading", "Writing nhân đôi"]
+    answer: 1
+    why: Điểm tổng là trung bình cộng bốn band rồi làm tròn đến 0.5, nên một kỹ năng yếu vẫn kéo tổng xuống.
+  - q: Writing Task 2 yêu cầu tối thiểu bao nhiêu từ?
+    options: ["150", "200", "250", "300"]
+    answer: 2
+    why: Task 2 ít nhất 250 từ, Task 1 ít nhất 150 từ. Viết thiếu bị trừ điểm Task Response.
+  - q: Học thuộc một đoạn mẫu rồi dùng cho mọi đề có vấn đề gì?
+    options: ["Không vấn đề, rất an toàn", "Giám khảo nhận ra và đoạn đó không phản ánh khả năng thật, lại dễ lạc đề", "Chỉ bị trừ ở Speaking", "Làm bài quá dài"]
+    answer: 1
+    why: Đoạn học thuộc thường không khớp đề nên lạc đề (Task Response) và không chứng minh được khả năng dùng ngôn ngữ linh hoạt.

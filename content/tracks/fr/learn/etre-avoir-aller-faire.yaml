@@ -1,0 +1,215 @@
+id: etre-avoir-aller-faire
+chapter: A1 — Nền tảng
+order: 4
+title: "Bốn động từ nền: être, avoir, aller, faire"
+level: beginner
+minutes: 12
+summary: Chia thuộc bốn động từ dùng nhiều nhất và biết dùng chúng cho nghề nghiệp, tuổi, di chuyển và hành động.
+learn:
+  - Chia être, avoir, aller, faire ở hiện tại
+  - être cho nghề, tính chất; avoir cho tuổi, sở hữu
+  - "Ba dạng vous bất quy tắc: êtes, faites, dites"
+  - "Mẹo: ils/elles sont, ont, vont, font đều tận cùng -ont"
+diagram:
+  nodes:
+    - id: s
+      label: Chủ ngữ
+      kind: user
+      x: 8
+      y: 30
+    - id: et
+      label: être
+      kind: service
+      x: 38
+      y: 6
+    - id: av
+      label: avoir
+      kind: service
+      x: 38
+      y: 22
+    - id: al
+      label: aller
+      kind: service
+      x: 38
+      y: 38
+    - id: fa
+      label: faire
+      kind: service
+      x: 38
+      y: 54
+    - id: use
+      label: Dùng để
+      kind: generic
+      x: 80
+      y: 30
+  edges:
+    - id: e1
+      from: s
+      to: et
+    - id: e2
+      from: s
+      to: av
+    - id: e3
+      from: s
+      to: al
+    - id: e4
+      from: s
+      to: fa
+    - id: e5
+      from: et
+      to: use
+      label: nghề, tính chất
+    - id: e6
+      from: av
+      to: use
+      label: tuổi, sở hữu
+    - id: e7
+      from: al
+      to: use
+      label: đi, tương lai gần
+    - id: e8
+      from: fa
+      to: use
+      label: làm, thời tiết
+steps:
+  - title: "être: là, thì"
+    tag: how
+    body: |
+      Chia: je suis, tu es, il/elle est, nous sommes, vous êtes, ils/elles sont. "Je suis vietnamien" (Tôi là người Việt).
+      Nghề nghiệp không cần mạo từ: "Elle est médecin" (Cô ấy là bác sĩ).
+    show:
+      - s
+      - et
+    flow:
+      - e1
+    focus:
+      - et
+    note: Elle est médecin
+  - title: "avoir: có"
+    tag: how
+    body: |
+      Chia: j'ai, tu as, il a, nous avons, vous avez, ils ont. "J'ai un frère" (Tôi có một người anh/em trai).
+      Tuổi dùng avoir: "J'ai trente ans" (Tôi 30 tuổi). Nói "Je suis trente ans" là lỗi vì người Việt hay dịch từ "là".
+    show:
+      - s
+      - et
+      - av
+    flow:
+      - e2
+      - e6
+    focus:
+      - av
+    note: J'ai trente ans, không phải Je suis
+  - title: "aller: đi"
+    tag: how
+    body: |
+      Chia: je vais, tu vas, il va, nous allons, vous allez, ils vont. "Nous allons à Huế" (Chúng tôi đi Huế).
+      Aller còn dùng cho tương lai gần: "Je vais manger" (Tôi sắp ăn), sẽ học ở bài sau.
+    show:
+      - s
+      - et
+      - av
+      - al
+    flow:
+      - e3
+      - e7
+    focus:
+      - al
+    note: Nous allons à Huế
+  - title: "faire: làm"
+    tag: how
+    body: |
+      Chia: je fais, tu fais, il fait, nous faisons, vous faites, ils font. "Je fais du sport" (Tôi chơi thể thao).
+      Thời tiết cũng dùng faire: "Il fait beau" (Trời đẹp), "Il fait froid" (Trời lạnh).
+    show:
+      - s
+      - et
+      - av
+      - al
+      - fa
+    flow:
+      - e4
+      - e8
+    focus:
+      - fa
+    note: Il fait beau
+  - title: vous có ngoại lệ
+    tag: tradeoff
+    body: |
+      Hầu hết động từ có vous tận cùng -ez, nhưng ba ngoại lệ: "vous êtes" (bạn là), "vous faites" (bạn làm), "vous dites" (bạn nói).
+      Học thuộc ba dạng này sớm, vì chúng xuất hiện rất nhiều trong hội thoại lịch sự.
+    show:
+      - s
+      - et
+      - av
+      - al
+      - fa
+    flow:
+      - e1
+      - e4
+    focus:
+      - fa
+    note: êtes, faites, dites
+  - title: Mẹo cho ngôi ils/elles
+    tag: idea
+    body: |
+      Cả bốn đều tận cùng -ont: ils sont, ils ont, ils vont, ils font. "Ils vont à l'école" (Chúng đi học).
+      Chú ý thêm: "ils ont" có liaison /ilzɔ̃/ còn "ils sont" /ilsɔ̃/ thì không, đó là cách nghe phân biệt.
+    show:
+      - s
+      - et
+      - av
+      - al
+      - fa
+    flow:
+      - e1
+      - e2
+      - e3
+      - e4
+    focus:
+      - s
+    note: ils sont ≠ ils ont
+  - title: Ghép lại
+    tag: recap
+    body: |
+      "Tu es étudiant, tu as un chat, tu vas au cours et tu fais tes devoirs" (Bạn là sinh viên, có một con mèo, đi học và làm bài tập).
+      Nghề, tuổi, đi, làm: mỗi động từ một vai. Xem thêm [bốn động từ nền tảng](/library/fr/etre-avoir-aller-faire).
+    show:
+      - s
+      - et
+      - av
+      - al
+      - fa
+      - use
+    flow:
+      - e5
+      - e6
+      - e7
+      - e8
+    focus:
+      - use
+check:
+  - q: '"Tôi 20 tuổi" nói thế nào?'
+    options:
+      - Je suis vingt ans.
+      - J'ai vingt ans.
+      - Je fais vingt ans.
+      - Je vais vingt ans.
+    answer: 1
+    why: Tuổi dùng avoir. Dịch từng chữ "là" sang être là lỗi của người Việt.
+  - q: 'Chọn dạng đúng: "Vous ___ ce soir ?" (faire)'
+    options:
+      - faisent
+      - fais
+      - faisez
+      - faites
+    answer: 3
+    why: Vous faites là dạng bất quy tắc, không có -ez. Đáp án 3 là lỗi phổ biến do áp quy tắc -er.
+  - q: '"Ils ___ à Paris" (aller).'
+    options:
+      - vont
+      - allent
+      - vais
+      - allez
+    answer: 0
+    why: Aller ngôi ils là vont. Nhóm -ont gồm sont, ont, vont, font.

@@ -1,0 +1,93 @@
+id: speaking-part2-story
+chapter: Speaking
+order: 11
+title: Speaking Part 2, cấu trúc câu chuyện 2 phút
+level: intermediate
+minutes: 11
+summary: Dùng khung Context, Event, Detail, Feeling, Reflection để nói liền mạch gần hai phút mà không cạn ý.
+learn:
+  - Dùng một phút chuẩn bị hiệu quả
+  - Khung năm phần của câu chuyện
+  - Kiểm soát thì khi kể chuyện
+  - Xử lý khi cạn ý
+diagram:
+  nodes:
+    - { id: prep, label: 1 phút chuẩn bị, kind: client, x: 8, y: 30 }
+    - { id: context, label: Context, kind: service, x: 26, y: 12 }
+    - { id: event, label: Event, kind: service, x: 46, y: 30 }
+    - { id: detail, label: Detail, kind: db, x: 64, y: 12 }
+    - { id: feel, label: Feeling, kind: cache, x: 82, y: 30 }
+    - { id: reflect, label: Reflection, kind: storage, x: 92, y: 52 }
+  edges:
+    - { id: e1, from: prep, to: context }
+    - { id: e2, from: context, to: event }
+    - { id: e3, from: event, to: detail }
+    - { id: e4, from: detail, to: feel }
+    - { id: e5, from: feel, to: reflect }
+steps:
+  - title: Một phút chuẩn bị, chỉ ghi từ khoá
+    tag: how
+    body: |
+      Đề ví dụ: "Describe a memorable trip" (Mô tả một chuyến đi đáng nhớ). Ghi 5-6 từ khoá: where, who, what happened, how I felt, why memorable.
+      Đừng viết cả câu, bạn sẽ không đủ thời gian và đọc nghe cứng.
+    show: [prep]
+    focus: [prep]
+  - title: Context, mở đầu rõ bối cảnh
+    tag: how
+    body: |
+      Nói chuyện gì, khi nào, với ai. "I'd like to talk about a trip to Da Lat that I took with my cousins two summers ago." (Tôi muốn kể về chuyến đi Đà Lạt với anh chị em họ vào hè hai năm trước.)
+      Dùng quá khứ đơn nhất quán từ đây.
+    show: [prep, context]
+    flow: [e1]
+    focus: [context]
+  - title: Event, điều chính đã xảy ra
+    tag: how
+    body: |
+      Kể sự kiện trung tâm theo thứ tự: "We set off early, but halfway there our bus broke down." (Chúng tôi xuất phát sớm, nhưng đi nửa đường thì xe hỏng.)
+      Dùng liên từ thời gian như after that, by the time, eventually.
+    show: [prep, context, event]
+    flow: [e2]
+    focus: [event]
+  - title: Detail, chi tiết giác quan
+    tag: how
+    body: |
+      Thêm hình ảnh, âm thanh, mùi: "The air smelled of pine, and the lake was perfectly still." (Không khí thơm mùi thông, mặt hồ lặng như tờ.)
+      Chi tiết giúp bạn có thêm 30-40 giây mà không cần thêm sự kiện.
+    show: [context, event, detail]
+    flow: [e3]
+    focus: [detail]
+    key: Thêm chi tiết giác quan thay vì kể thêm sự kiện.
+  - title: Feeling và Reflection
+    tag: idea
+    body: |
+      Nói cảm xúc và điều học được: "I felt anxious at first, but looking back, it taught me to stay calm when plans change." (Lúc đầu tôi lo, nhưng nhìn lại, nó dạy tôi bình tĩnh khi kế hoạch thay đổi.)
+      Phần kết này cho thấy khả năng diễn đạt trừu tượng, hữu ích cho Lexical Resource.
+    show: [event, detail, feel, reflect]
+    flow: [e4, e5]
+    focus: [feel, reflect]
+  - title: Lỗi thì và lỗi cạn ý
+    tag: problem
+    body: |
+      Người Việt hay đang kể quá khứ rồi chuyển sang hiện tại: "We went there and then I feel happy" sai, cần "felt". Khi cạn ý, đừng im lặng; thêm "What I remember most is..." hay "Another thing worth mentioning is...".
+      Mục tiêu là nói gần 2 phút, giám khảo sẽ dừng bạn khi hết giờ.
+    show: [prep, context, event, detail, feel, reflect]
+    focus: [event, feel]
+  - title: Tóm tắt
+    tag: recap
+    body: |
+      Context, Event, Detail, Feeling, Reflection. Luyện với đồng hồ, ghi âm và nghe lại để bắt lỗi thì và ngập ngừng.
+      Một khung dùng được cho nhiều đề: người, nơi chốn, vật, sự kiện.
+    focus: [context, event, detail, feel, reflect]
+check:
+  - q: Trong một phút chuẩn bị bạn nên làm gì?
+    options: ["Viết cả bài", "Ghi 5-6 từ khoá theo thẻ gợi ý", "Ngồi im", "Học thuộc đoạn mẫu"]
+    answer: 1
+    why: Từ khoá đủ làm điểm tựa; viết cả bài làm bạn đọc cứng và không kịp thời gian.
+  - q: Kể chuyện đã xảy ra, câu nào đúng?
+    options: ["Yesterday I go to the park", "Yesterday I went to the park", "Yesterday I am going to the park", "Yesterday I have gone to the park"]
+    answer: 1
+    why: Mốc quá khứ rõ ràng dùng quá khứ đơn. Không chuyển sang hiện tại giữa câu chuyện.
+  - q: Khi cạn ý nên làm gì?
+    options: ["Im lặng chờ", "Thêm chi tiết giác quan hoặc cảm xúc, dùng cụm nối như what I remember most is", "Dừng nói", "Đổi chủ đề"]
+    answer: 1
+    why: Thêm chi tiết và phản ánh giúp kéo dài tự nhiên mà vẫn đúng đề, thay vì im lặng.

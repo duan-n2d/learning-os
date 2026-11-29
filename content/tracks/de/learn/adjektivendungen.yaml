@@ -1,0 +1,109 @@
+id: adjektivendungen
+chapter: "A2 · Câu phức và viết"
+order: 13
+title: "Adjektivendungen: đuôi tính từ cơ bản"
+level: intermediate
+minutes: 10
+summary: Biết khi nào tính từ không có đuôi và thêm -e, -en, -er, -es đúng sau der-Wort và ein-Wort.
+learn:
+  - Tính từ sau sein không có đuôi
+  - Bảng đuôi sau der/die/das
+  - Bảng đuôi sau ein/kein/mein
+  - Dativ và số nhiều gần như luôn là -en
+diagram:
+  nodes:
+    - { id: adj, label: "Adjektiv", kind: user, x: 8, y: 30 }
+    - { id: pradi, label: "sau sein: không đuôi", kind: generic, x: 8, y: 52 }
+    - { id: derw, label: "der / die / das", kind: client, x: 36, y: 8 }
+    - { id: einw, label: "ein / kein / mein", kind: client, x: 36, y: 32 }
+    - { id: e, label: "-e", kind: cache, x: 68, y: 8 }
+    - { id: en, label: "-en", kind: cache, x: 68, y: 26 }
+    - { id: er, label: "-er / -es", kind: cache, x: 68, y: 44 }
+    - { id: nomen, label: "Nomen", kind: db, x: 90, y: 30 }
+  edges:
+    - { id: e1, from: adj, to: pradi }
+    - { id: e2, from: adj, to: derw }
+    - { id: e3, from: adj, to: einw }
+    - { id: e4, from: derw, to: e, label: "Nom., Akk. f/n" }
+    - { id: e5, from: derw, to: en, label: "còn lại" }
+    - { id: e6, from: einw, to: er, label: "Nom. m, n" }
+    - { id: e7, from: einw, to: en, label: "Akk. m, Dativ" }
+    - { id: e8, from: e, to: nomen }
+    - { id: e9, from: en, to: nomen }
+    - { id: e10, from: er, to: nomen }
+steps:
+  - title: "Sau sein: không có đuôi"
+    tag: idea
+    body: |
+      Tính từ đứng một mình sau **sein, werden, bleiben** thì giữ nguyên: **Das Auto ist neu**, **Die Wohnung ist groß** (Căn hộ lớn).
+      Chỉ khi đứng **trước danh từ** thì mới có đuôi.
+    key: "Trước danh từ → đuôi. Sau sein → không đuôi."
+    show: [adj, pradi]
+    flow: [e1]
+    focus: [pradi]
+    note: "Das Auto ist neu."
+  - title: "Sau der/die/das (xác định)"
+    tag: how
+    body: |
+      Mạo từ đã mang giống, nên tính từ chỉ thêm **-e** hoặc **-en**. Nominativ: **der neue Hund, die neue Lampe, das neue Auto.** Akkusativ giống đực: **den neuen Hund**; cái và trung vẫn **-e**: **die neue Lampe, das neue Auto.**
+      Số nhiều và Dativ: **-en**: **die neuen Autos**, **mit dem neuen Auto**, **mit der neuen Lampe.**
+    show: [adj, pradi, derw, e, en]
+    flow: [e2, e4, e5]
+    focus: [derw, e, en]
+    note: "den neuen Hund"
+  - title: "Sau ein/kein/mein (không xác định)"
+    tag: how
+    body: |
+      Ở Nominativ, ein không đủ chỉ giống nên tính từ gánh: giống đực **-er** (**ein neuer Hund**), giống trung **-es** (**ein neues Auto**), giống cái **-e** (**eine neue Lampe**).
+      Akkusativ: giống đực **-en**: **Ich kaufe einen neuen Hund**; cái và trung vẫn như Nominativ: **Ich kaufe ein neues Auto.**
+    key: "ein neuer Hund · ein neues Auto · eine neue Lampe"
+    show: [adj, pradi, derw, einw, e, en, er]
+    flow: [e3, e6, e7]
+    focus: [einw, er]
+    note: "ein neues Auto"
+  - title: "Dativ và số nhiều: gần như luôn -en"
+    tag: how
+    body: |
+      Dativ: **mit einem neuen Auto, mit einer neuen Lampe, mit meinen neuen Freunden.** Số nhiều sau mạo từ xác định: **die kleinen Kinder** (những đứa trẻ nhỏ).
+      Nếu phân vân, chọn **-en** thì thường đúng nhất.
+    show: [adj, pradi, derw, einw, e, en, er, nomen]
+    flow: [e9]
+    focus: [en]
+    note: "mit meinen neuen Freunden"
+  - title: "Lỗi quen thuộc: ein neue Auto"
+    tag: problem
+    body: |
+      Sai: **Ich habe ein neue Auto** (thiếu đuôi **-es**). Đúng: **Ich habe ein neues Auto.** Sai nữa: **Ich habe eine neuen Tasche**; đúng: **Ich habe eine neue Tasche** (Tôi có một chiếc túi mới).
+      Kiểm tra giống của danh từ trước khi chọn đuôi, và nhớ ein + giống đực/trung ở Nominativ cần tính từ mang đuôi.
+    key: "ein neues Auto: cần -es vì ein không đổi."
+    show: [adj, pradi, derw, einw, e, en, er, nomen]
+    focus: [er, einw]
+    note: "ein neues Auto, nicht ein neue Auto"
+  - title: "Ví dụ trọn vẹn"
+    tag: how
+    body: |
+      **Ich habe einen kleinen Bruder und eine große Schwester. Mein Bruder hat ein neues Fahrrad.** (Tôi có một em trai nhỏ và một chị gái lớn. Em tôi có một chiếc xe đạp mới.)
+      **Heute trage ich die blaue Jacke und die schwarzen Schuhe.**
+    show: [adj, pradi, derw, einw, e, en, er, nomen]
+    flow: [e8, e9, e10]
+    focus: [nomen]
+  - title: "Tóm tắt"
+    tag: recap
+    body: |
+      Sau sein: không đuôi. Sau der/die/das: -e hoặc -en. Sau ein: -er, -es, -e, -en. Dativ và số nhiều: -en.
+      Đọc thêm [Đuôi tính từ](/library/de/adjective-endings).
+    show: [adj, pradi, derw, einw, e, en, er, nomen]
+    focus: [e, en, er]
+check:
+  - q: "Điền: \"Das ist ein ___ Auto.\" (neu)"
+    options: ["neue", "neuer", "neues", "neuen"]
+    answer: 2
+    why: "Auto là giống trung, sau ein ở Nominativ → neues."
+  - q: "Điền: \"Ich kaufe einen ___ Mantel.\" (warm, giống đực)"
+    options: ["warmer", "warmen", "warme", "warmes"]
+    answer: 1
+    why: "Akkusativ giống đực sau einen → -en: einen warmen Mantel."
+  - q: "Điền: \"Die Wohnung ist ___.\" (groß)"
+    options: ["große", "großen", "groß", "großer"]
+    answer: 2
+    why: "Sau sein thì tính từ không có đuôi."

@@ -1,0 +1,97 @@
+id: reading-skim-scan-tfng
+chapter: Reading
+order: 2
+title: Skimming, scanning và True/False/Not Given
+level: intermediate
+minutes: 12
+summary: Đọc nhanh để nắm khung bài, tìm đúng chỗ chứa đáp án, và phân biệt False với Not Given bằng một quy trình cố định.
+learn:
+  - Skimming để nắm cấu trúc đoạn văn
+  - Scanning bằng từ khoá và paraphrase
+  - Quy trình quyết định True, False hay Not Given
+  - Bẫy khi đọc suy luận quá đà
+diagram:
+  nodes:
+    - { id: skim, label: Skim tiêu đề, kind: client, x: 10, y: 30 }
+    - { id: q, label: Đọc câu hỏi, kind: client, x: 32, y: 30 }
+    - { id: scan, label: Scan từ khoá, kind: service, x: 54, y: 30 }
+    - { id: compare, label: So nghĩa, kind: service, x: 74, y: 30 }
+    - { id: t, label: "Đúng (True)", kind: cache, x: 92, y: 8 }
+    - { id: f, label: "Sai (False)", kind: db, x: 92, y: 30 }
+    - { id: ng, label: Not Given, kind: queue, x: 92, y: 52 }
+  edges:
+    - { id: e1, from: skim, to: q }
+    - { id: e2, from: q, to: scan, label: từ khoá }
+    - { id: e3, from: scan, to: compare }
+    - { id: e4, from: compare, to: t, label: cùng nghĩa }
+    - { id: e5, from: compare, to: f, label: ngược nghĩa }
+    - { id: e6, from: compare, to: ng, label: không nhắc }
+steps:
+  - title: Skim trong 1-2 phút
+    tag: how
+    body: |
+      Đọc tiêu đề, câu đầu và câu cuối mỗi đoạn để biết bài nói về gì và mỗi đoạn làm gì.
+      Đừng đọc từng chữ, bạn chỉ cần bản đồ của bài.
+    show: [skim]
+    focus: [skim]
+  - title: Gạch từ khoá trong câu hỏi
+    tag: how
+    body: |
+      Với câu "Most urban commuters now prefer cycling to driving" (Hầu hết người đi làm ở đô thị giờ thích đạp xe hơn lái xe), từ khoá là urban commuters, prefer, cycling, driving.
+      Tên riêng, số và năm dễ tìm nhất, ưu tiên chúng khi scan.
+    show: [skim, q]
+    flow: [e1]
+    focus: [q]
+  - title: Scan theo từ khoá và paraphrase
+    tag: how
+    body: |
+      Bài đọc hiếm khi lặp nguyên từ: "prefer" có thể là "opt for" hay "favour", "commuters" là "people travelling to work".
+      Hãy tìm cả từ đồng nghĩa, không chỉ từ gốc.
+    show: [skim, q, scan]
+    flow: [e2]
+    focus: [scan]
+    key: Tìm ý, đừng tìm đúng chữ.
+  - title: So nghĩa câu hỏi với câu trong bài
+    tag: how
+    body: |
+      Khi đã thấy đoạn liên quan, đọc cả câu rồi so ý với câu hỏi, chú ý các từ giới hạn như all, most, only, always, never.
+      "Some commuters cycle" (Một số người đạp xe) khác với "Most commuters prefer cycling".
+    show: [skim, q, scan, compare]
+    flow: [e3]
+    focus: [compare]
+  - title: True là cùng nghĩa, False là ngược nghĩa
+    tag: idea
+    body: |
+      True khi bài xác nhận đúng ý câu hỏi (có thể bằng từ khác). False khi bài nói điều trái ngược trực tiếp, ví dụ bài viết "fewer than half cycle" (chưa đến một nửa đạp xe) còn câu hỏi nói "most prefer cycling".
+    show: [compare, t, f]
+    flow: [e4, e5]
+    focus: [t, f]
+  - title: Not Given là bài không cho thông tin đó
+    tag: problem
+    body: |
+      Nếu bài chỉ nói người ta đi làm bằng xe đạp mà không nói họ "thích" hơn lái xe, đáp án là Not Given, không phải False.
+      Lỗi phổ biến của người Việt là dùng kiến thức bên ngoài và suy ra "chắc là đúng".
+    show: [compare, t, f, ng]
+    flow: [e6]
+    focus: [ng]
+    note: Chỉ dùng thông tin trong bài
+  - title: Mẹo kiểm tra nhanh
+    tag: recap
+    body: |
+      Tự hỏi hai câu: bài có nhắc đến ý này không? Nếu có, bài đồng ý hay phản bác? Chưa tìm được chỗ liên quan sau khoảng một phút thì đánh dấu, làm câu khác rồi quay lại.
+      Đọc thêm [Các dạng câu hỏi Reading](/library/en/reading-question-types).
+    key: Không có trong bài thì là Not Given, dù bạn nghĩ nó đúng.
+    focus: [t, f, ng]
+check:
+  - q: Bài viết "Uniform is compulsory in most schools in the region". Câu hỏi "Uniform is compulsory in all schools in the region". Đáp án?
+    options: ["True", "False", "Not Given", "Không xác định được"]
+    answer: 1
+    why: '"Most" hàm ý không phải tất cả, mâu thuẫn trực tiếp với "all", nên là False. Chú ý các từ giới hạn all, most, some.'
+  - q: Bài viết "Fewer than half of commuters cycle". Câu hỏi "Most commuters prefer cycling". Đáp án?
+    options: ["True", "False", "Not Given", "Cần đọc thêm"]
+    answer: 1
+    why: Chưa đến một nửa đạp xe mâu thuẫn trực tiếp với "most", nên là False.
+  - q: Khi scan, bạn nên tìm gì?
+    options: ["Đúng từng chữ trong câu hỏi", "Từ khoá và cả từ đồng nghĩa/paraphrase", "Chỉ đoạn đầu", "Chỉ động từ"]
+    answer: 1
+    why: Bài đọc IELTS thường paraphrase câu hỏi, nên chỉ tìm đúng chữ sẽ bỏ sót đáp án.

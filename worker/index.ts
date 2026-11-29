@@ -7,6 +7,7 @@ import { libraryApi } from './library'
 import { uploadsApi } from './uploads'
 import { wordsApi } from './words'
 import { learnApi } from './learn'
+import { monthApi } from './month'
 import { buildQueue, resetCard, reviewCard } from './srs'
 import { type Env, HttpError, clampInt, getSettings, optStr, parseJson, slug, str, uid } from './util'
 
@@ -41,6 +42,7 @@ app.route('/', libraryApi)
 app.route('/', uploadsApi)
 app.route('/', wordsApi)
 app.route('/', learnApi)
+app.route('/', monthApi)
 
 async function body<T = Record<string, unknown>>(c: { req: { json(): Promise<unknown> } }): Promise<T> {
   try {
@@ -75,6 +77,7 @@ async function trackSummaries(env: Env): Promise<TrackSummary[]> {
           WHERE d.track_id = t.id AND c.suspended = 0 AND cs.card_id IS NULL) AS new_available,
        (SELECT count(*) FROM questions q WHERE q.track_id = t.id AND q.active = 1) AS questions,
        (SELECT count(*) FROM learn_lessons ll WHERE ll.track_id = t.id) AS learn_total,
+       (SELECT count(*) FROM track_plans tp WHERE tp.track_id = t.id) AS has_plan,
        (SELECT count(*) FROM learn_lessons ll JOIN learn_progress lp ON lp.lesson_id = ll.id WHERE ll.track_id = t.id AND lp.done = 1) AS learn_done,
        (SELECT count(*) FROM lessons l WHERE l.track_id = t.id) AS lessons_total,
        (SELECT count(*) FROM lessons l JOIN lesson_progress lp ON lp.lesson_id = l.id
@@ -85,7 +88,7 @@ async function trackSummaries(env: Env): Promise<TrackSummary[]> {
      ORDER BY CASE t.kind WHEN 'language' THEN 0 WHEN 'tech' THEN 1 ELSE 2 END, t.created_at, t.name`,
   )
     .bind(now)
-    .all<TrackRow & { cards: number; due: number; new_available: number; questions: number; learn_total: number; learn_done: number; lessons_total: number; lessons_mastered: number; lessons_learning: number }>()
+    .all<TrackRow & { cards: number; due: number; new_available: number; questions: number; learn_total: number; has_plan: number; learn_done: number; lessons_total: number; lessons_mastered: number; lessons_learning: number }>()
   return r.results.map((t) => ({
     ...toTrack(t),
     cards: t.cards,
@@ -93,6 +96,7 @@ async function trackSummaries(env: Env): Promise<TrackSummary[]> {
     new_available: t.new_available,
     questions: t.questions,
     learn_total: t.learn_total,
+    has_plan: t.has_plan > 0,
     learn_done: t.learn_done,
     lessons_total: t.lessons_total,
     lessons_mastered: t.lessons_mastered,

@@ -1,0 +1,208 @@
+id: phonetique-liaison
+chapter: A1 — Nền tảng
+order: 1
+title: "Phát âm: âm câm, nguyên âm mũi và liaison"
+level: beginner
+minutes: 12
+summary: Hiểu vì sao chữ viết tiếng Pháp khác âm đọc, và nắm ba quy tắc giúp bạn đọc đúng ngay từ đầu.
+learn:
+  - Phụ âm cuối thường câm, trừ nhóm c, r, f, l
+  - Bốn nhóm nguyên âm mũi an/en, on, in, un
+  - "Enchaînement và liaison: khi nào nối, khi nào cấm"
+  - "Lỗi hay gặp của người Việt: đọc rõ phụ âm cuối"
+diagram:
+  nodes:
+    - id: w
+      label: Chữ viết
+      kind: generic
+      x: 10
+      y: 30
+    - id: mute
+      label: Âm cuối câm
+      kind: service
+      x: 38
+      y: 10
+    - id: nas
+      label: Nguyên âm mũi
+      kind: service
+      x: 38
+      y: 50
+    - id: liai
+      label: Liaison
+      kind: lb
+      x: 66
+      y: 10
+    - id: enc
+      label: Enchaînement
+      kind: cache
+      x: 66
+      y: 50
+    - id: voice
+      label: Âm nói
+      kind: client
+      x: 90
+      y: 30
+  edges:
+    - id: e1
+      from: w
+      to: mute
+      label: petit, grand
+    - id: e2
+      from: w
+      to: nas
+      label: on, an, in
+    - id: e3
+      from: mute
+      to: liai
+      label: + nguyên âm
+    - id: e4
+      from: mute
+      to: enc
+      label: phụ âm đọc
+    - id: e5
+      from: liai
+      to: voice
+      label: z, t, n
+    - id: e6
+      from: enc
+      to: voice
+      label: nối âm
+    - id: e7
+      from: nas
+      to: voice
+      label: mũi
+steps:
+  - title: Chữ viết khác âm đọc
+    tag: problem
+    body: |
+      Tiếng Pháp viết nhiều chữ cái không đọc. "Petit" (nhỏ) đọc là /pəti/, không có âm "t" cuối. "Il est grand" (Anh ấy cao) cũng không đọc "d".
+      Người Việt quen đọc rõ phụ âm cuối nên hay đọc thừa.
+    key: Phụ âm cuối cứ nghi ngờ là câm.
+    show:
+      - w
+      - mute
+    flow:
+      - e1
+    focus:
+      - mute
+    note: Phụ âm cuối thường câm
+  - title: "Ngoại lệ: c, r, f, l"
+    tag: idea
+    body: |
+      Nhóm c, r, f, l ở cuối từ thường được đọc (mẹo CaReFuL). Ví dụ: "sac" (cái túi), "bonjour" (xin chào), "bref" (tóm lại), "il" (anh ấy).
+      Đây chỉ là xu hướng, không phải luật tuyệt đối. Hãy nghe và lặp lại từng từ mới.
+    show:
+      - w
+      - mute
+    focus:
+      - mute
+    note: sac, bonjour, bref, il
+  - title: Nguyên âm mũi
+    tag: how
+    body: |
+      Khi n hoặc m đứng sau nguyên âm và không có nguyên âm theo sau, hơi đi qua mũi và n/m không đọc như phụ âm. "Enfant" (đứa trẻ) /ɑ̃fɑ̃/, "bon" (tốt) /bɔ̃/, "vin" (rượu vang) /vɛ̃/.
+      Đối chiếu: "bon" /bɔ̃/ nhưng "bonne" /bɔn/ (giống cái) vì có e nên n được đọc.
+    key: Có e sau n thì n được đọc lại.
+    show:
+      - w
+      - mute
+      - nas
+    flow:
+      - e2
+    focus:
+      - nas
+    note: bon / bonne khác âm
+  - title: "Enchaînement: nối phụ âm đã đọc"
+    tag: how
+    body: |
+      Phụ âm cuối đã đọc sẽ trượt sang nguyên âm đầu của từ sau. "Elle aime" (Cô ấy yêu) đọc liền như /ɛ.lɛm/. "Il a" (Anh ấy có) như /i.la/.
+      Đây là cách nói tự nhiên, không phải lỗi, và không cần quy tắc đặc biệt.
+    show:
+      - w
+      - mute
+      - nas
+      - enc
+    flow:
+      - e4
+      - e6
+    focus:
+      - enc
+    note: elle aime → /ɛlɛm/
+  - title: Liaison bắt buộc
+    tag: how
+    body: |
+      Phụ âm câm được đọc lại khi từ sau bắt đầu bằng nguyên âm và hai từ gắn chặt về nghĩa. "Les amis" (những người bạn) /lezami/, "vous avez" (bạn có) /vuzave/, "ils ont" (họ có).
+      s và x đọc thành /z/, d đọc thành /t/: "un grand homme" (một người đàn ông to lớn) /œ̃ ɡʁɑ̃t‿ɔm/.
+    key: Liaison gần như bắt buộc giữa mạo từ, đại từ, và danh từ hoặc động từ theo sau.
+    show:
+      - w
+      - mute
+      - nas
+      - enc
+      - liai
+    flow:
+      - e3
+      - e5
+    focus:
+      - liai
+    note: les amis /lezami/
+  - title: Khi nào cấm liaison
+    tag: tradeoff
+    body: |
+      Không nối sau "et" (và): "un garçon et une fille" (một cậu bé và một cô bé) đọc "et" rõ ràng /e/ rồi mới tiếp.
+      Cũng không nối trước "h aspiré": "les haricots" (đậu) không phải /lezaʁiko/. Với "h muet" thì vẫn nối: "les hommes" (những người đàn ông) /lezɔm/.
+    show:
+      - w
+      - mute
+      - nas
+      - enc
+      - liai
+    flow:
+      - e3
+    focus:
+      - liai
+    note: "et: cấm; h aspiré: cấm"
+  - title: Ghép lại
+    tag: recap
+    body: |
+      "Ils ont un enfant" (Họ có một đứa con) đọc: ils‿ont un‿enfant, với liaison /z/ và /n/, đồng thời "enfant" là nguyên âm mũi.
+      Khi nghe một câu, hãy tách ba việc: âm nào câm, nguyên âm mũi nào, chỗ nào nối. Chi tiết xem [bài đọc phát âm](/library/fr/prononciation-liaison-nasales).
+    show:
+      - w
+      - mute
+      - nas
+      - enc
+      - liai
+      - voice
+    flow:
+      - e5
+      - e6
+      - e7
+    focus:
+      - voice
+    note: ils‿ont un‿enfant
+check:
+  - q: Từ "petit" (nhỏ) đọc thế nào?
+    options:
+      - /pəʁi/
+      - /pətit/ đọc rõ t cuối
+      - /pəti/ t cuối câm
+      - /pətɛ̃/ nguyên âm mũi
+    answer: 2
+    why: Phụ âm t cuối thường câm. Người Việt hay đọc thừa phụ âm cuối nên cần nhớ kỹ.
+  - q: '"Les amis" (những người bạn) đọc thế nào?'
+    options:
+      - /lezami/ nối âm /z/
+      - /letami/ nối âm /t/
+      - /lesami/ nối âm /s/
+      - /leami/ không nối
+    answer: 0
+    why: Giữa mạo từ và danh từ có liaison, s chuyển thành /z/. Không nối sẽ nghe như hai từ rời.
+  - q: Cụm nào KHÔNG được liaison?
+    options:
+      - un ami
+      - vous avez
+      - les hommes
+      - les haricots
+    answer: 3
+    why: '"Haricot" có h aspiré nên cấm liaison. "Les hommes" dùng h muet nên vẫn nối.'

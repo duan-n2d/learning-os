@@ -1,0 +1,211 @@
+id: ecrire-message-delf-a2
+chapter: A2 — Mở rộng
+order: 12
+title: Viết tin nhắn hoặc email DELF A2
+level: intermediate
+minutes: 14
+summary: Dựng một tin nhắn 60 đến 80 từ theo khung chào, mục đích, chi tiết, đề nghị, kết thư.
+learn:
+  - Khung năm phần của một tin nhắn A2
+  - Câu mở đầu và kết thân mật, lịch sự
+  - Dùng passé composé và futur proche đúng chỗ
+  - Danh sách tự soát lỗi trước khi nộp
+diagram:
+  nodes:
+    - id: ouv
+      label: Chào
+      kind: user
+      x: 8
+      y: 30
+    - id: but
+      label: Mục đích
+      kind: service
+      x: 30
+      y: 8
+    - id: det
+      label: Chi tiết
+      kind: service
+      x: 30
+      y: 52
+    - id: dem
+      label: Đề nghị / hỏi
+      kind: lb
+      x: 58
+      y: 30
+    - id: clo
+      label: Kết thư
+      kind: cache
+      x: 82
+      y: 8
+    - id: sig
+      label: Ký tên
+      kind: generic
+      x: 90
+      y: 50
+  edges:
+    - id: e1
+      from: ouv
+      to: but
+    - id: e2
+      from: but
+      to: det
+    - id: e3
+      from: det
+      to: dem
+    - id: e4
+      from: dem
+      to: clo
+    - id: e5
+      from: clo
+      to: sig
+steps:
+  - title: Đề bài cần gì
+    tag: problem
+    body: |
+      Ở trình độ A2, bài viết là một tin nhắn hoặc email ngắn, khoảng 60 đến 80 từ (theo mẫu đề trong app), ví dụ mời, cảm ơn, xin lỗi hoặc kể lại một việc.
+      Điểm không chỉ ở ngữ pháp mà ở việc làm đủ yêu cầu của đề.
+    show:
+      - ouv
+      - but
+      - det
+      - dem
+      - clo
+      - sig
+    focus:
+      - but
+    note: 60-80 từ, làm đủ yêu cầu
+  - title: Mở đầu
+    tag: how
+    body: |
+      Thân mật: "Salut Marie," hoặc "Chère Marie,". Lịch sự: "Bonjour Madame,".
+      Chọn đúng mức, vì đề thường nói người nhận là bạn hay người lạ. Nhớ dấu phẩy sau lời chào.
+    show:
+      - ouv
+    focus:
+      - ouv
+    note: Salut Marie, / Bonjour Madame,
+  - title: Nêu mục đích ngay
+    tag: how
+    body: |
+      Câu đầu nói lý do viết: "Je t'écris pour te remercier" (Mình viết để cảm ơn bạn), "Je voudrais t'inviter à mon anniversaire" (Mình muốn mời bạn dự sinh nhật).
+      Cấu trúc "pour + nguyên mẫu" giúp câu gọn và đúng.
+    show:
+      - ouv
+      - but
+    flow:
+      - e1
+    focus:
+      - but
+    note: Je t'écris pour te remercier
+  - title: Chi tiết với passé composé
+    tag: how
+    body: |
+      Kể việc đã làm: "Samedi dernier, nous avons dîné au restaurant et nous avons beaucoup ri" (Thứ bảy tuần trước chúng tôi ăn tối ở nhà hàng và cười rất nhiều).
+      Kiểm tra từng động từ: avoir hay être, phân từ đúng, hoà hợp nếu dùng être.
+    show:
+      - ouv
+      - but
+      - det
+    flow:
+      - e2
+    focus:
+      - det
+    note: nous avons dîné, nous sommes allés
+  - title: Đề nghị và câu hỏi
+    tag: how
+    body: |
+      Hỏi hoặc đề nghị: "Peux-tu m'envoyer l'adresse ?" (Bạn gửi mình địa chỉ được không?), "On se retrouve à 19 h ?" (Mình gặp nhau lúc 19 giờ nhé?), "Je vais préparer un gâteau" (Mình sẽ làm bánh).
+      Dùng futur proche cho kế hoạch.
+    show:
+      - ouv
+      - but
+      - det
+      - dem
+    flow:
+      - e3
+    focus:
+      - dem
+    note: Peux-tu m'envoyer l'adresse ?
+  - title: Kết thư và nối ý
+    tag: how
+    body: |
+      Thân mật: "À bientôt !", "Bises". Lịch sự: "Cordialement", "Merci d'avance".
+      Nối ý bằng d'abord, ensuite, puis, mais, parce que, donc để bài mạch lạc thay vì nhiều câu rời.
+    show:
+      - ouv
+      - but
+      - det
+      - dem
+      - clo
+      - sig
+    flow:
+      - e4
+      - e5
+    focus:
+      - clo
+    note: À bientôt ! / Cordialement
+  - title: Tự soát lỗi
+    tag: tradeoff
+    body: |
+      Trước khi nộp, soát bốn điểm: giống và số (une grande maison), avoir hoặc être (je suis allé), dấu (é, è, à, ç), và đếm từ.
+      Lỗi người Việt hay mắc: thiếu mạo từ, thiếu -s số nhiều, nhầm "en Viêt Nam" thay vì "au Viêt Nam".
+    show:
+      - ouv
+      - but
+      - det
+      - dem
+      - clo
+      - sig
+    flow:
+      - e1
+      - e2
+      - e3
+      - e4
+    focus:
+      - sig
+    note: Giống, số, avoir/être, dấu
+  - title: Ghép lại thành bài mẫu
+    tag: recap
+    body: |
+      "Salut Marie, je t'écris pour te remercier de ton invitation. Samedi dernier, nous avons bien mangé et nous avons beaucoup ri. Peux-tu m'envoyer les photos ? Je vais organiser un dîner le mois prochain. À bientôt, Linh" (Cảm ơn lời mời, kể lại buổi tối, nhờ gửi ảnh, kế hoạch, lời kết).
+      Hãy viết lại bằng đề riêng của bạn. Chiến lược chi tiết có trong [bài DELF A2](/library/fr/delf-a2-strategie).
+    show:
+      - ouv
+      - but
+      - det
+      - dem
+      - clo
+      - sig
+    flow:
+      - e1
+      - e2
+      - e3
+      - e4
+      - e5
+    focus:
+      - sig
+check:
+  - q: Câu nào nêu mục đích đúng trong tin nhắn bạn bè?
+    options:
+      - Je t'écris pour te remercier.
+      - Je écrire pour merci.
+      - Je t'écris pour remercier tu.
+      - Je t'écris à te remercier.
+    answer: 0
+    why: Cấu trúc "pour + nguyên mẫu" và đại từ te đứng trước nguyên mẫu. Các đáp án khác sai cấu trúc.
+  - q: Cách kết thư lịch sự gửi người lạ?
+    options:
+      - Cordialement
+      - Salut
+      - Bises
+      - À bientôt !
+    answer: 0
+    why: Cordialement dùng trong email trang trọng. Bises là kết thân mật chỉ dùng với bạn bè.
+  - q: Câu nào kể việc đã làm đúng?
+    options:
+      - Hier, je suis mangé.
+      - Hier, j'ai mangé au restaurant.
+      - Hier, je mange au restaurant.
+      - Hier, j'ai manger au restaurant.
+    answer: 1
+    why: Passé composé của manger dùng avoir và phân từ mangé. Đáp án 4 nhầm nguyên mẫu với phân từ.

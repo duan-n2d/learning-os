@@ -1,0 +1,114 @@
+id: zh-numbers-measure
+chapter: Câu cơ bản
+order: 6
+title: Số, ngày giờ, tiền và lượng từ
+level: beginner
+minutes: 12
+summary: Đọc và nói số, ngày tháng, giờ, tiền; dùng lượng từ sau số và đặt từ chỉ thời gian trước động từ.
+learn:
+  - Số 1 đến 100 và khác nhau giữa 二 và 两
+  - Mẫu số + lượng từ + danh từ
+  - Ngày tháng (lớn đến nhỏ), thứ, giờ
+  - Tiền 块 / 毛 và từ chỉ thời gian đứng trước động từ
+diagram:
+  nodes:
+    - { id: num, label: "数字 số", kind: generic, x: 10, y: 30 }
+    - { id: mw, label: "量词 lượng từ", kind: service, x: 36, y: 30 }
+    - { id: noun, label: "名词 danh từ", kind: storage, x: 62, y: 30 }
+    - { id: liang, label: "两 (2)", kind: queue, x: 10, y: 8 }
+    - { id: dem, label: "这 / 那 / 几", kind: queue, x: 10, y: 52 }
+    - { id: date, label: "日期 ngày", kind: cache, x: 36, y: 8 }
+    - { id: clock, label: "钟点 giờ", kind: cache, x: 62, y: 8 }
+    - { id: money, label: "钱 tiền", kind: cache, x: 36, y: 52 }
+  edges:
+    - { id: e1, from: num, to: mw, label: "số + lượng từ" }
+    - { id: e2, from: mw, to: noun, label: "+ danh từ" }
+    - { id: e3, from: liang, to: mw, label: "2 thành 两" }
+    - { id: e4, from: dem, to: mw, label: "chỉ định" }
+    - { id: e5, from: num, to: date, label: "年月日" }
+    - { id: e6, from: num, to: clock, label: "点 分" }
+    - { id: e7, from: num, to: money, label: "块 毛" }
+steps:
+  - title: Số 1 đến 100
+    tag: how
+    body: |
+      一 yī, 二 èr, 三 sān, 四 sì, 五 wǔ, 六 liù, 七 qī, 八 bā, 九 jiǔ, 十 shí.
+      Ghép: 十一 **shíyī** (11), 二十 **èrshí** (20), 二十五 **èrshíwǔ** (25), 一百 **yìbǎi** (100).
+      Quy tắc nhân: chục đứng sau số chục: 三十 = 3 × 10.
+    show: [num]
+    focus: [num]
+    note: "11 = 十一, 25 = 二十五"
+  - title: Số + lượng từ + danh từ
+    tag: idea
+    body: |
+      Sau số, danh từ cần lượng từ: 三个人 **sān ge rén** (ba người), 一本书 **yì běn shū** (một quyển sách), 两杯茶 **liǎng bēi chá** (hai cốc trà).
+      Tiếng Việt cũng có "cái, con, chiếc" nhưng đôi khi bỏ được. Tiếng Trung ở trình độ này nên luôn thêm lượng từ.
+    key: Số + lượng từ + danh từ, không bỏ lượng từ.
+    show: [num, mw, noun]
+    flow: [e1, e2]
+    focus: [mw]
+  - title: 二 hay 两?
+    tag: problem
+    body: |
+      Trước lượng từ, "hai" nói là 两 **liǎng**: 两个人 (hai người), 两本书 (hai quyển sách). ✗ 二个人.
+      二 dùng khi đọc số (2, 12, 22) và số thứ tự: 十二个 **shí'èr ge**, 二十二 **èrshí'èr**.
+    show: [num, mw, noun, liang]
+    flow: [e3]
+    focus: [liang]
+  - title: Lượng từ thường gặp
+    tag: how
+    body: |
+      个 ge (chung), 本 běn (sách), 杯 bēi (cốc), 张 zhāng (vật phẳng: giấy, vé), 只 zhī (con vật nhỏ), 件 jiàn (áo, việc), 口 kǒu (thành viên gia đình), 条 tiáo (vật dài: cá, đường).
+      Chỉ định: 这个 **zhè ge** (cái này), 那本书 **nà běn shū** (quyển sách kia), 几个人 **jǐ ge rén** (mấy người).
+      Danh sách đầy đủ ở [Lượng từ](/library/zh/measure-words).
+    show: [num, mw, noun, liang, dem]
+    flow: [e4]
+    focus: [dem]
+  - title: Ngày tháng, đọc từ lớn đến nhỏ
+    tag: problem
+    body: |
+      Tiếng Việt nói "ngày 29 tháng 11 năm 2026" (nhỏ đến lớn). Tiếng Trung đảo lại: năm, tháng, ngày.
+      十一月二十九号 **shíyī yuè èrshíjiǔ hào** (ngày 29 tháng 11). Nói năm: 二〇二六年 **èr líng èr liù nián** (đọc từng chữ số).
+      Hỏi: 今天几月几号？ Jīntiān jǐ yuè jǐ hào? Thứ: 星期一 **xīngqī yī** (thứ Hai) ... 星期天 **xīngqītiān** (Chủ nhật). 今天星期几？ (Hôm nay thứ mấy?)
+    show: [num, mw, noun, liang, dem, date]
+    flow: [e5]
+    focus: [date]
+  - title: Giờ
+    tag: how
+    body: |
+      现在三点。 Xiànzài sān diǎn. (Bây giờ 3 giờ.) 3:10 là 三点十分; 3:15 là 三点一刻 **yí kè**; 3:30 là 三点半 **bàn**.
+      2 giờ là 两点 **liǎng diǎn** (không dùng 二点). 2:55 có thể nói 差五分三点 **chà wǔ fēn sān diǎn** (3 giờ kém 5).
+    show: [num, mw, noun, liang, dem, date, clock]
+    flow: [e6]
+    focus: [clock]
+  - title: Thời gian đứng trước động từ
+    tag: problem
+    body: |
+      Người Việt hay đặt thời gian ở cuối câu ("tôi đi học ngày mai"). Tiếng Trung luôn đặt từ chỉ thời gian trước động từ, sau chủ ngữ.
+      我明天去学校。 Wǒ míngtiān qù xuéxiào. (Ngày mai tôi đi học.)
+      我七点起床。 Wǒ qī diǎn qǐchuáng. (Tôi dậy lúc 7 giờ.)
+      ✗ 我去学校明天。
+    show: [num, mw, noun, liang, dem, date, clock]
+    focus: [clock, date]
+  - title: Tiền
+    tag: how
+    body: |
+      Ngôn ngữ nói: 块 **kuài** (đồng), 毛 **máo** (hào). 5 đồng: 五块. 3 đồng 5: 三块五 **sān kuài wǔ**. 15 đồng: 十五块.
+      Hỏi giá: 这个多少钱？ Zhège duōshao qián? (Cái này bao nhiêu tiền?) Đáp: 这个三十块。 (Cái này 30 đồng.)
+      Xem thêm [Số và tiền](/library/zh/numbers-and-money), [Thời gian và ngày tháng](/library/zh/time-and-dates).
+    show: [num, mw, noun, liang, dem, date, clock, money]
+    flow: [e7]
+    focus: [money]
+check:
+  - q: "'Hai người' nói thế nào?"
+    options: ["二个人", "两个人", "二人个", "两人个"]
+    answer: 1
+    why: "Trước lượng từ dùng 两. 二 dùng khi đọc số hoặc số thứ tự."
+  - q: "Cách nói đúng 'ngày 5 tháng 3'?"
+    options: ["五号三月", "三月五号", "三五月号", "五三号月"]
+    answer: 1
+    why: "Tiếng Trung nói từ đơn vị lớn đến nhỏ: tháng rồi ngày, ngược với tiếng Việt."
+  - q: "'Một quyển sách' dùng lượng từ nào?"
+    options: ["杯", "张", "本", "只"]
+    answer: 2
+    why: "本 là lượng từ cho sách, vở: 一本书."

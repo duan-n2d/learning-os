@@ -1,0 +1,94 @@
+id: speaking-parts-frameworks
+chapter: Speaking
+order: 10
+title: Speaking Part 1, 2, 3 và khung trả lời
+level: intermediate
+minutes: 12
+summary: Mỗi phần Speaking có một khung trả lời riêng. Học khung để nói trôi chảy, mạch lạc mà không học vẹt.
+learn:
+  - Ba phần của Speaking và mục đích từng phần
+  - Khung trả lời ngắn cho Part 1
+  - Khung mở rộng và so sánh cho Part 3
+  - Tránh trả lời học thuộc
+diagram:
+  nodes:
+    - { id: p1, label: Part 1, kind: client, x: 10, y: 30 }
+    - { id: p2, label: Part 2, kind: service, x: 38, y: 30 }
+    - { id: p3, label: Part 3, kind: db, x: 66, y: 30 }
+    - { id: f1, label: Answer + Reason, kind: cache, x: 10, y: 52 }
+    - { id: f3, label: Opinion + Reason + Ex, kind: cache, x: 82, y: 52 }
+    - { id: score, label: Fluency + Range, kind: storage, x: 90, y: 10 }
+  edges:
+    - { id: e1, from: p1, to: p2 }
+    - { id: e2, from: p2, to: p3 }
+    - { id: e3, from: p1, to: f1 }
+    - { id: e4, from: p3, to: f3 }
+    - { id: e5, from: p3, to: score }
+steps:
+  - title: Ba phần trong 11-14 phút
+    tag: idea
+    body: |
+      Part 1 là câu hỏi quen thuộc về bản thân (quê, công việc, sở thích), Part 2 là bài nói một mình theo thẻ gợi ý, Part 3 là thảo luận trừu tượng hơn liên quan Part 2.
+      Giám khảo chấm Fluency and Coherence, Lexical Resource, Grammatical Range and Accuracy, Pronunciation.
+    show: [p1, p2, p3]
+    flow: [e1, e2]
+    focus: [p1, p2, p3]
+  - title: Part 1, trả lời trực tiếp rồi thêm lý do
+    tag: how
+    body: |
+      Câu hỏi "Do you enjoy cooking?" Đừng chỉ nói "Yes". Hãy nói "Yes, I do. I find it relaxing after a long day, and I like trying new recipes." (Có. Tôi thấy thư giãn sau một ngày dài, và thích thử công thức mới.)
+      Khoảng 2-3 câu là đủ, không kể dài.
+    show: [p1, f1]
+    flow: [e3]
+    focus: [f1]
+  - title: Part 1, tránh học thuộc và trả lời cụt
+    tag: problem
+    body: |
+      Trả lời một từ cho thấy thiếu mở rộng, còn câu trả lời thuộc lòng nghe đều đều, sai ngữ điệu và thường lạc câu hỏi.
+      Giám khảo có thể đổi câu hỏi để kiểm tra; bài học thuộc sẽ lộ ngay.
+    show: [p1, f1]
+    focus: [p1]
+    key: Nói như đang trò chuyện, không phải đọc thuộc.
+  - title: Part 2 là một câu chuyện có đầu cuối
+    tag: how
+    body: |
+      Bạn có 1 phút chuẩn bị và nói khoảng 1-2 phút. Ghi 5-6 từ khoá theo gợi ý trên thẻ, rồi nói liền mạch.
+      Chi tiết khung kể chuyện ở bài tiếp theo.
+    show: [p1, p2]
+    flow: [e1]
+    focus: [p2]
+  - title: Part 3, khung Opinion, Reason, Example
+    tag: how
+    body: |
+      Câu hỏi "Why do some people prefer working from home?" Trả lời: "I think it is mainly because of flexibility. For example, parents can adjust their schedules around childcare." (Tôi nghĩ chủ yếu vì sự linh hoạt. Ví dụ, phụ huynh có thể sắp lịch quanh việc chăm con.)
+      Part 3 cần ý kiến và lý do rõ, ít kể chuyện cá nhân.
+    show: [p1, p2, p3, f3]
+    flow: [e2, e4]
+    focus: [p3, f3]
+  - title: Mở rộng và so sánh khi cần
+    tag: how
+    body: |
+      Với câu hỏi so sánh "How is it different from the past?" dùng "In the past... whereas nowadays...". Khi chưa chắc, mua thời gian bằng "That's an interesting question, let me think...".
+      Cụm mở đầu tự nhiên giúp Fluency hơn việc im lặng.
+    show: [p3, f3, score]
+    flow: [e5]
+    focus: [score]
+  - title: Tóm tắt
+    tag: recap
+    body: |
+      Part 1: trả lời cộng lý do. Part 2: kể có cấu trúc. Part 3: ý kiến, lý do, ví dụ. Nói tự nhiên, sai nhỏ vẫn tốt hơn im lặng hoặc học thuộc.
+      Xem [Speaking Part 1-3](/library/en/speaking-parts-1-3).
+    focus: [p1, p2, p3]
+check:
+  - q: Câu trả lời tốt cho Part 1 "Do you like reading?" là?
+    options: ["Yes.", "Yes, I do. I read mostly novels before bed because it helps me unwind.", "A long five-minute story", "I do not know"]
+    answer: 1
+    why: Trả lời trực tiếp rồi thêm lý do 1-2 câu là độ dài phù hợp cho Part 1.
+  - q: Vì sao học thuộc câu trả lời là rủi ro?
+    options: ["Giám khảo không quan tâm", "Nghe đều đều, dễ lạc câu hỏi và lộ khi giám khảo đổi hướng", "Giúp điểm Pronunciation cao nhất", "Không rủi ro"]
+    answer: 1
+    why: Câu thuộc lòng thường không khớp câu hỏi và thiếu tự nhiên, làm Fluency và Coherence bị đánh giá thấp.
+  - q: Khung phù hợp cho Part 3 là?
+    options: ["Chỉ kể chuyện", "Opinion, Reason, Example", "Chỉ trả lời Yes/No", "Đọc lại thẻ Part 2"]
+    answer: 1
+    why: Part 3 là thảo luận trừu tượng, cần nêu ý kiến, giải thích lý do và minh hoạ bằng ví dụ.

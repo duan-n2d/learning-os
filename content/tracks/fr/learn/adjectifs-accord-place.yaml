@@ -1,0 +1,198 @@
+id: adjectifs-accord-place
+chapter: A1 — Nền tảng
+order: 7
+title: "Tính từ: hoà hợp và vị trí"
+level: beginner
+minutes: 12
+summary: Cho tính từ hoà hợp giống và số với danh từ, và biết khi nào đặt trước hay sau danh từ.
+learn:
+  - Tính từ hoà hợp giống và số với danh từ
+  - "Giống cái: thêm -e và các dạng bất quy tắc"
+  - Phần lớn đặt sau danh từ
+  - "Nhóm BAGS đặt trước: beau, âge, bon, grand"
+diagram:
+  nodes:
+    - id: gen
+      label: Giống
+      kind: service
+      x: 10
+      y: 10
+    - id: plu
+      label: Số
+      kind: service
+      x: 10
+      y: 50
+    - id: noun
+      label: Danh từ
+      kind: db
+      x: 36
+      y: 30
+    - id: adj
+      label: Tính từ
+      kind: lb
+      x: 62
+      y: 30
+    - id: bef
+      label: Đứng trước
+      kind: cache
+      x: 90
+      y: 10
+    - id: aft
+      label: Đứng sau
+      kind: cache
+      x: 90
+      y: 50
+  edges:
+    - id: e1
+      from: noun
+      to: adj
+      label: hoà hợp
+    - id: e2
+      from: gen
+      to: adj
+      label: + e
+    - id: e3
+      from: plu
+      to: adj
+      label: + s
+    - id: e4
+      from: adj
+      to: bef
+      label: BAGS
+    - id: e5
+      from: adj
+      to: aft
+      label: đa số
+steps:
+  - title: Tính từ phải biến đổi
+    tag: problem
+    body: |
+      Tiếng Việt: "ngôi nhà nhỏ", "những chiếc xe đỏ" không đổi dạng. Tiếng Pháp: "une petite maison" (ngôi nhà nhỏ), "des voitures rouges" (những chiếc xe đỏ).
+      Tính từ đổi theo giống và số của danh từ nó bổ nghĩa, và đây là chỗ người Việt hay quên.
+    show:
+      - noun
+      - adj
+    flow:
+      - e1
+    focus:
+      - adj
+    note: une petite maison
+  - title: Giống cái thêm -e
+    tag: how
+    body: |
+      Thông thường: grand → grande, petit → petite, français → française. Nếu đã tận cùng -e thì giữ nguyên: "un homme jeune / une femme jeune" (một người đàn ông / phụ nữ trẻ), "rouge".
+      Chữ cuối câm của giống đực được đọc lại ở giống cái: petit /pəti/ → petite /pətit/.
+    show:
+      - gen
+      - noun
+      - adj
+    flow:
+      - e2
+    focus:
+      - gen
+    note: grand → grande, jeune = jeune
+  - title: Dạng bất quy tắc
+    tag: tradeoff
+    body: |
+      Một số cặp cần học thuộc: beau / belle (đẹp), nouveau / nouvelle (mới), vieux / vieille (già, cũ), blanc / blanche (trắng), heureux / heureuse (vui), bon / bonne (tốt).
+      Trước nguyên âm, giống đực có dạng riêng: "un bel homme" (một người đàn ông đẹp).
+    show:
+      - gen
+      - noun
+      - adj
+    flow:
+      - e2
+    focus:
+      - adj
+    note: beau/belle, bon/bonne
+  - title: Số nhiều thêm -s
+    tag: how
+    body: |
+      Thêm -s: "des voitures rouges". Tính từ đã tận cùng -s hoặc -x giữ nguyên: "un garçon heureux → des garçons heureux" (những cậu bé vui). Dạng beau thành beaux, nouveau thành nouveaux.
+      Âm không đổi nhưng chính tả phải đúng.
+    show:
+      - gen
+      - plu
+      - noun
+      - adj
+    flow:
+      - e3
+    focus:
+      - plu
+    note: heureux = heureux (số nhiều)
+  - title: Đa số đứng sau danh từ
+    tag: how
+    body: |
+      Giống tiếng Việt, đa số tính từ đứng sau: "une voiture rouge" (xe đỏ), "un film intéressant" (bộ phim hay), "un étudiant vietnamien".
+      Màu sắc, quốc tịch và tính từ dài luôn đứng sau. Đây là nhóm lớn nhất.
+    show:
+      - gen
+      - plu
+      - noun
+      - adj
+      - aft
+    flow:
+      - e5
+    focus:
+      - aft
+    note: un film intéressant
+  - title: Nhóm BAGS đứng trước
+    tag: tradeoff
+    body: |
+      Một số tính từ ngắn, rất thông dụng đứng trước: Beauté, Âge, Bonté, Grandeur (đẹp, tuổi, tốt, kích thước).
+      "Un petit garçon" (cậu bé), "une belle ville" (thành phố đẹp), "un vieux pont" (cây cầu cũ), "un bon repas" (bữa ăn ngon). Người Việt hay đặt sau theo thói quen và viết sai.
+    show:
+      - gen
+      - plu
+      - noun
+      - adj
+      - bef
+      - aft
+    flow:
+      - e4
+    focus:
+      - bef
+    note: petit, belle, vieux, bon
+  - title: Ghép lại
+    tag: recap
+    body: |
+      "Elle a une grande maison blanche" (Cô ấy có một ngôi nhà lớn màu trắng): grande đứng trước vì là kích thước, blanche đứng sau vì là màu.
+      Kiểm ba việc: giống, số, vị trí. Xem thêm [giống và số](/library/fr/genre-et-nombre).
+    show:
+      - gen
+      - plu
+      - noun
+      - adj
+      - bef
+      - aft
+    flow:
+      - e1
+      - e4
+      - e5
+    focus:
+      - adj
+check:
+  - q: Chọn câu đúng.
+    options:
+      - Une petite voiture
+      - Un petite voiture
+      - Une voiture petite
+      - Une voiture petit
+    answer: 0
+    why: Petit thuộc nhóm BAGS nên đứng trước, và phải hoà hợp giống cái thành petite.
+  - q: '"Những chàng trai vui" là?'
+    options:
+      - des garçons heureuxs
+      - des garçons heureuses
+      - des garçons heureux
+      - des garçon heureux
+    answer: 2
+    why: Heureux đã tận cùng x nên số nhiều không đổi, danh từ vẫn phải có -s.
+  - q: Giống cái của "blanc" là?
+    options:
+      - blanche
+      - blanque
+      - blanc
+      - blance
+    answer: 0
+    why: Blanc có giống cái bất quy tắc là blanche. Cần học thuộc.

@@ -1,0 +1,109 @@
+id: nebensaetze
+chapter: "A2 · Câu phức và viết"
+order: 12
+title: "Nebensätze: weil, dass, wenn, ob"
+level: intermediate
+minutes: 10
+summary: Nối hai câu bằng liên từ phụ thuộc và đẩy động từ chia về cuối mệnh đề phụ.
+learn:
+  - Hauptsatz và Nebensatz, dấu phẩy
+  - weil, dass, wenn, ob: động từ chia ở cuối
+  - Nebensatz đứng đầu câu thì động từ chính theo ngay
+  - So sánh với denn, deshalb, aber
+diagram:
+  nodes:
+    - { id: haupt, label: "Hauptsatz", kind: user, x: 8, y: 30 }
+    - { id: komma, label: "dấu phẩy", kind: generic, x: 30, y: 30 }
+    - { id: konj, label: "weil, dass, wenn, ob", kind: lb, x: 52, y: 12 }
+    - { id: nebensatz, label: "Nebensatz", kind: service, x: 62, y: 38 }
+    - { id: verbend, label: "Verb ở cuối", kind: db, x: 90, y: 38 }
+    - { id: vorne, label: "Nebensatz đứng đầu", kind: cache, x: 30, y: 54 }
+  edges:
+    - { id: e1, from: haupt, to: komma }
+    - { id: e2, from: komma, to: konj }
+    - { id: e3, from: konj, to: nebensatz }
+    - { id: e4, from: nebensatz, to: verbend, label: "Verb ở cuối" }
+    - { id: e5, from: nebensatz, to: vorne, label: "đảo" }
+steps:
+  - title: "Hai mệnh đề, một câu"
+    tag: idea
+    body: |
+      Hauptsatz đứng được một mình, Nebensatz cần một Hauptsatz và bắt đầu bằng liên từ: **Ich bleibe zu Hause, weil ich krank bin** (Tôi ở nhà vì tôi bị ốm).
+      Luôn có **dấu phẩy** trước liên từ phụ thuộc.
+    show: [haupt, komma, konj]
+    flow: [e1, e2]
+    focus: [komma]
+    note: "Ich bleibe zu Hause, weil ich krank bin."
+  - title: "weil: động từ chia về cuối"
+    tag: how
+    body: |
+      Trong Nebensatz, động từ chia đứng **cuối cùng**: **weil ich müde bin** (không phải weil ich bin müde), **weil er viel arbeitet**, **weil sie keine Zeit hat.**
+      Chủ ngữ ngay sau liên từ, rồi các thành phần khác, động từ ở cuối.
+    key: "Nebensatz: liên từ - chủ ngữ - ... - động từ chia."
+    show: [haupt, komma, konj, nebensatz, verbend]
+    flow: [e3, e4]
+    focus: [verbend]
+    note: "weil ich müde bin"
+  - title: "dass, wenn, ob"
+    tag: how
+    body: |
+      **dass** (rằng): **Ich glaube, dass er kommt.** **wenn** (khi, nếu): **Wenn es regnet, bleibe ich zu Hause.** **ob** (liệu rằng): **Ich weiß nicht, ob er heute kommt.**
+      Cả ba đều đẩy động từ chia về cuối.
+    show: [haupt, komma, konj, nebensatz, verbend]
+    focus: [konj]
+    note: "Ich weiß nicht, ob er kommt."
+  - title: "Lỗi quen thuộc: weil ich bin müde"
+    tag: problem
+    body: |
+      Người Việt hay giữ thứ tự câu chính: **Ich bleibe zu Hause, weil ich bin krank** (sai). Đúng: **..., weil ich krank bin.**
+      Thực ra người bản xứ đôi khi nói thế trong khẩu ngữ, nhưng ở bài thi thì luôn phải viết đúng theo quy tắc.
+    key: "weil + chủ ngữ + ... + động từ."
+    show: [haupt, komma, konj, nebensatz, verbend]
+    focus: [verbend, nebensatz]
+    note: "weil ich krank bin"
+  - title: "Động từ phức trong Nebensatz"
+    tag: how
+    body: |
+      Modalverb: **..., weil ich arbeiten muss** (động từ chia **muss** ở cuối cùng). Động từ tách: **..., weil ich früh aufstehe** (tiền tố dính lại). Perfekt: **..., weil ich Pizza gegessen habe** (trợ động từ ở cuối cùng).
+      Quy tắc chung: động từ **chia** luôn là từ cuối.
+    show: [haupt, komma, konj, nebensatz, verbend]
+    focus: [verbend]
+    note: "weil ich arbeiten muss"
+  - title: "Nebensatz đứng đầu: đảo ngữ"
+    tag: how
+    body: |
+      Nebensatz đứng đầu chiếm ô 1, nên động từ của Hauptsatz ngay sau dấu phẩy ở ô 2: **Weil ich krank bin, bleibe ich zu Hause.** **Wenn du Zeit hast, ruf mich an** (dạng mệnh lệnh cũng được).
+      Đây là một dạng V2 quen thuộc: cả mệnh đề phụ chỉ là một "ô".
+    key: "Nebensatz + ô 1 → động từ chính ngay sau dấu phẩy."
+    show: [haupt, komma, konj, nebensatz, verbend, vorne]
+    flow: [e5]
+    focus: [vorne]
+    note: "Weil ich krank bin, bleibe ich."
+  - title: "denn, deshalb, aber: khác với weil"
+    tag: tradeoff
+    body: |
+      **denn** và **aber** nối hai Hauptsatz, không đổi thứ tự: **Ich bleibe zu Hause, denn ich bin krank.** **deshalb** chiếm ô 1: **Ich bin krank, deshalb bleibe ich zu Hause.**
+      Cùng nghĩa "vì", nhưng weil thì động từ về cuối, denn thì không.
+    show: [haupt, komma, konj, nebensatz, verbend, vorne]
+    focus: [konj]
+    note: "denn ich bin ≠ weil ich bin"
+  - title: "Tóm tắt"
+    tag: recap
+    body: |
+      Có dấu phẩy, liên từ, chủ ngữ, động từ chia ở cuối. Thử nối: **Ich lerne Deutsch, weil ich in Deutschland arbeiten möchte.**
+      Đọc thêm [Mệnh đề phụ](/library/de/subordinate-clauses).
+    show: [haupt, komma, konj, nebensatz, verbend, vorne]
+    focus: [konj, verbend]
+check:
+  - q: "Câu đúng là?"
+    options: ["Ich lerne Deutsch, weil ich will in Berlin arbeiten.", "Ich lerne Deutsch, weil ich in Berlin arbeiten will.", "Ich lerne Deutsch, weil will ich in Berlin arbeiten.", "Ich lerne Deutsch weil, ich in Berlin will arbeiten."]
+    answer: 1
+    why: "Trong Nebensatz, động từ chia (will) ở cuối cùng, sau động từ nguyên mẫu arbeiten."
+  - q: "\"Weil ich müde bin, ___ ich früh ins Bett.\""
+    options: ["ich gehe", "gehe", "gehe ich", "ich bin gehe"]
+    answer: 2
+    why: "Nebensatz chiếm ô 1, nên động từ chính ở ô 2: gehe ich."
+  - q: "Từ nào KHÔNG đẩy động từ về cuối câu?"
+    options: ["dass", "wenn", "ob", "denn"]
+    answer: 3
+    why: "Denn là liên từ nối hai Hauptsatz, động từ ở ô 2 như bình thường."

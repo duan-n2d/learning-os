@@ -1,0 +1,121 @@
+id: zh-aspect-le-guo-zai
+chapter: Ngữ pháp HSK 2
+order: 9
+title: Thể động từ 了 / 过 / 在...呢
+level: intermediate
+minutes: 12
+summary: Diễn đạt đã xong, từng làm, đang làm. Tiếng Trung không chia thì, và 了 không đơn thuần là quá khứ.
+learn:
+  - Tiếng Trung dùng trợ từ để chỉ "thể" thay vì chia thì
+  - 了 cho việc đã hoàn thành hoặc tình huống mới
+  - 过 cho kinh nghiệm, 在...呢 cho đang diễn ra
+  - Khi KHÔNG dùng 了 và cách phủ định bằng 没
+diagram:
+  nodes:
+    - { id: verb, label: "动词 động từ", kind: service, x: 8, y: 30 }
+    - { id: le, label: "了", kind: queue, x: 34, y: 8 }
+    - { id: guo, label: "过", kind: queue, x: 34, y: 30 }
+    - { id: zai, label: "在 ... 呢", kind: queue, x: 34, y: 52 }
+    - { id: done, label: "完成 xong", kind: cache, x: 62, y: 8 }
+    - { id: exp, label: "经历 từng", kind: cache, x: 62, y: 30 }
+    - { id: prog, label: "进行 đang", kind: cache, x: 62, y: 52 }
+    - { id: neg, label: "没 (有)", kind: generic, x: 88, y: 30 }
+  edges:
+    - { id: e1, from: verb, to: le, label: "V + 了" }
+    - { id: e2, from: verb, to: guo, label: "V + 过" }
+    - { id: e3, from: verb, to: zai, label: "在 + V" }
+    - { id: e4, from: le, to: done }
+    - { id: e5, from: guo, to: exp }
+    - { id: e6, from: zai, to: prog }
+    - { id: e7, from: neg, to: exp, label: "没去过" }
+    - { id: e8, from: neg, to: done, label: "没去, bỏ 了" }
+steps:
+  - title: Không chia thì, dùng "thể"
+    tag: idea
+    body: |
+      Động từ không đổi hình thức. Ta thêm 了 (xong), 过 (từng), 在 (đang) để nói hành động ở giai đoạn nào.
+      Đừng dịch 了 = "đã" cho mọi câu, đó là nguồn lỗi lớn nhất.
+    key: 了 báo hoàn thành hoặc thay đổi, không phải thì quá khứ.
+    show: [verb, le, guo, zai]
+    flow: [e1, e2, e3]
+    focus: [verb]
+  - title: 了 sau động từ, việc đã hoàn thành
+    tag: how
+    body: |
+      我买了一本书。 Wǒ mǎi le yì běn shū. (Tôi đã mua một quyển sách.)
+      他喝了两杯咖啡。 Tā hē le liǎng bēi kāfēi. (Anh ấy đã uống hai cốc cà phê.)
+      Thường có số lượng hoặc định ngữ sau động từ để câu "trọn vẹn".
+    show: [verb, le, guo, zai, done]
+    flow: [e1, e4]
+    focus: [le, done]
+  - title: 了 cuối câu, tình huống mới
+    tag: how
+    body: |
+      我吃饭了。 Wǒ chī fàn le. (Tôi ăn cơm rồi.)
+      下雨了。 Xià yǔ le. (Trời mưa rồi, mới bắt đầu mưa.)
+      Câu có 了 cuối cho biết có sự thay đổi so với trước đó.
+    show: [verb, le, guo, zai, done]
+    flow: [e4]
+    focus: [le]
+  - title: Lỗi hay gặp, 了 vào mọi câu quá khứ
+    tag: problem
+    body: |
+      Việc nền, trạng thái hay thói quen trong quá khứ không cần 了.
+      昨天我很忙。 Zuótiān wǒ hěn máng. (Hôm qua tôi bận.) ✗ 昨天我很忙了。
+      我以前每天喝茶。 Wǒ yǐqián měitiān hē chá. (Trước đây ngày nào tôi cũng uống trà.)
+      Tương lai cũng không dùng 了 cho việc chưa làm: 明天我去北京。
+    show: [verb, le, guo, zai, done]
+    focus: [le]
+  - title: Phủ định bằng 没, bỏ 了
+    tag: problem
+    body: |
+      我昨天没吃饭。 Wǒ zuótiān méi chī fàn. (Hôm qua tôi không ăn cơm.)
+      ✗ 我没吃了饭。 Khi phủ định bằng 没 thì bỏ 了.
+    show: [verb, le, guo, zai, done, neg]
+    flow: [e8]
+    focus: [neg]
+  - title: 过, đã từng
+    tag: how
+    body: |
+      我去过北京。 Wǒ qù guo Běijīng. (Tôi từng đến Bắc Kinh.)
+      你吃过中国菜吗？ Nǐ chī guo Zhōngguó cài ma? (Bạn từng ăn món Trung chưa?)
+      Phủ định: 我没去过。 Wǒ méi qù guo. (Tôi chưa từng đi.) Thêm 没, giữ 过. Xem [过 kinh nghiệm](/library/zh/guo-experience).
+    show: [verb, le, guo, zai, done, exp, neg]
+    flow: [e2, e5, e7]
+    focus: [guo, exp]
+  - title: 在 / 正在 ... 呢, đang làm
+    tag: how
+    body: |
+      他在看书。 Tā zài kàn shū. (Anh ấy đang đọc sách.)
+      我正在吃饭呢。 Wǒ zhèngzài chī fàn ne. (Tôi đang ăn cơm.) 正 nhấn mạnh "đúng lúc này", 呢 làm câu nghe tự nhiên.
+      Khác với 在 + địa điểm ở bài trước: sau 在 là động từ, không phải địa điểm. Xem [在 / 正在](/library/zh/zai-and-zhengzai).
+    show: [verb, le, guo, zai, done, exp, prog, neg]
+    flow: [e3, e6]
+    focus: [zai, prog]
+  - title: So sánh ba thể với cùng một động từ
+    tag: tradeoff
+    body: |
+      我看了这个电影。 Wǒ kàn le zhège diànyǐng. (Tôi đã xem phim này xong.)
+      我看过这个电影。 Wǒ kàn guo zhège diànyǐng. (Tôi từng xem phim này.)
+      我在看电影。 Wǒ zài kàn diànyǐng. (Tôi đang xem phim.)
+    show: [verb, le, guo, zai, done, exp, prog, neg]
+    focus: [le, guo, zai]
+  - title: Tổng kết
+    tag: recap
+    body: |
+      Tự hỏi: việc đã hoàn thành (了), đã trải qua (过), hay đang diễn ra (在)? Nếu chỉ là trạng thái hay thói quen thì không cần 了.
+      Xem [了](/library/zh/le-particle) để luyện thêm.
+    show: [verb, le, guo, zai, done, exp, prog, neg]
+check:
+  - q: "Câu nào KHÔNG cần 了?"
+    options: ["Tôi mua một quyển sách rồi", "Hôm qua tôi bận (trạng thái)", "Trời mưa rồi", "Tôi ăn cơm rồi"]
+    answer: 1
+    why: "Trạng thái hoặc việc nền trong quá khứ không cần 了: 昨天我很忙."
+  - q: "'Tôi chưa từng đến Bắc Kinh' là câu nào?"
+    options: ["我没去了北京。", "我没去过北京。", "我不去过北京。", "我去没过北京。"]
+    answer: 1
+    why: "Kinh nghiệm phủ định: 没 + động từ + 过."
+  - q: "'Anh ấy đang đọc sách' là câu nào?"
+    options: ["他看书了。", "他看过书。", "他在看书。", "他在书看。"]
+    answer: 2
+    why: "在 (hoặc 正在) + động từ biểu thị đang diễn ra."

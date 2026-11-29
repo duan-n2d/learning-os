@@ -17,6 +17,7 @@ import { TestsScreen } from './screens/Tests'
 import { ArticleScreen, LibraryScreen } from './screens/Library'
 import { UploadsScreen } from './screens/Uploads'
 import { WordsScreen } from './screens/Words'
+import { MonthScreen } from './screens/Month'
 import { LearnScreen, LessonScreen } from './screens/Learn'
 import { Palette } from './components/Palette'
 import { SettingsScreen } from './screens/Settings'
@@ -64,6 +65,7 @@ export function App() {
       <Route path="/focus/:id" element={<FocusScreen />} />
       <Route path="/tracks" element={<TracksScreen />} />
       <Route path="/tracks/:id" element={<TrackScreen />} />
+      <Route path="/tracks/:id/month" element={<MonthScreen />} />
       <Route path="/tracks/:id/questions" element={<QuestionBankScreen />} />
       <Route path="/decks/:id" element={<DeckScreen />} />
       <Route path="/notes" element={<NotesScreen />} />

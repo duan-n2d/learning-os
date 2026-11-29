@@ -1,0 +1,107 @@
+id: zh-strokes-radicals
+chapter: Phát âm và chữ Hán
+order: 3
+title: Nét, thứ tự nét và bộ thủ
+level: beginner
+minutes: 10
+summary: Biết cách một chữ Hán được viết (nét, thứ tự) và cách "đọc" một chữ lạ qua bộ thủ gợi nghĩa và phần gợi âm.
+learn:
+  - Các nét cơ bản và đếm nét
+  - Ba quy tắc thứ tự nét hay dùng nhất
+  - Bộ thủ thường gặp (氵 亻 口 讠 女) và ý nghĩa
+  - Phần gợi nghĩa và gợi âm trong chữ hình thanh
+diagram:
+  nodes:
+    - { id: char, label: "汉字 chữ Hán", kind: client, x: 10, y: 30 }
+    - { id: stroke, label: "笔画 nét", kind: generic, x: 38, y: 10 }
+    - { id: order, label: "笔顺 thứ tự nét", kind: service, x: 70, y: 10 }
+    - { id: comp, label: "部件 bộ phận", kind: generic, x: 38, y: 30 }
+    - { id: sem, label: "形旁 gợi nghĩa", kind: cache, x: 70, y: 24 }
+    - { id: phon, label: "声旁 gợi âm", kind: queue, x: 70, y: 44 }
+  edges:
+    - { id: e1, from: char, to: stroke, label: "gồm nhiều nét" }
+    - { id: e2, from: stroke, to: order, label: "viết theo quy tắc" }
+    - { id: e3, from: char, to: comp, label: "tách thành" }
+    - { id: e4, from: comp, to: sem, label: "thường là bộ thủ" }
+    - { id: e5, from: comp, to: phon, label: "gợi cách đọc" }
+steps:
+  - title: Chữ Hán là các nét ghép lại
+    tag: idea
+    body: |
+      Nét cơ bản: 横 **héng** (ngang), 竖 **shù** (sổ), 撇 **piě** (phẩy), 捺 **nà** (mác), 点 **diǎn** (chấm), 折 **zhé** (gập).
+      八 **bā** (tám) có 2 nét, 大 **dà** (to) có 3 nét, 学 **xué** (học) có 8 nét.
+    show: [char, stroke]
+    flow: [e1]
+    focus: [stroke]
+    note: "八 2 nét, 大 3 nét, 学 8 nét"
+  - title: Quy tắc 1, trái trước phải, trên trước dưới
+    tag: how
+    body: |
+      Viết từ trên xuống dưới, từ trái sang phải. 三 **sān** (ba): ba nét ngang viết từ trên xuống. 好 **hǎo** (tốt): viết 女 bên trái trước rồi 子 bên phải.
+      Thói quen này giúp chữ cân đối và giúp bạn đọc được chữ viết tay.
+    show: [char, stroke, order]
+    flow: [e2]
+    focus: [order]
+  - title: Quy tắc 2, ngang trước sổ; phẩy trước mác; giữa trước hai bên
+    tag: how
+    body: |
+      十 **shí** (mười): nét ngang trước, nét sổ sau. 人 **rén** (người): phẩy trước, mác sau. 小 **xiǎo** (nhỏ): nét sổ giữa trước, rồi chấm trái, chấm phải.
+    show: [char, stroke, order]
+    focus: [order]
+    note: "十: 一 rồi 丨; 人: 丿 rồi ㇏"
+  - title: Quy tắc 3, ngoài trước trong, đóng khung sau cùng
+    tag: problem
+    body: |
+      Chữ có khung bao: viết khung (trái, trên, phải) trước, rồi phần bên trong, đóng nét đáy cuối cùng. 国 **guó** (nước): 冂, rồi 玉 bên trong, rồi 囗 đóng đáy. 四 **sì** (bốn) và 日 **rì** (mặt trời) cũng vậy.
+      Lỗi hay gặp: đóng khung quá sớm hoặc viết nét ngược, chữ sẽ lệch và khó dùng khi viết nhanh.
+    show: [char, stroke, order]
+    focus: [order]
+  - title: Chữ là các bộ phận ghép lại
+    tag: idea
+    body: |
+      Phần lớn chữ gồm 2 bộ phận trở lên. 好 **hǎo** = 女 (nữ) + 子 (tử). 明 **míng** (sáng) = 日 (mặt trời) + 月 (mặt trăng).
+      Tra từ điển giấy hoặc app viết tay thường bắt đầu bằng bộ thủ.
+    show: [char, stroke, order, comp]
+    flow: [e3]
+    focus: [comp]
+    note: "明 = 日 + 月"
+  - title: Bộ thủ gợi nghĩa
+    tag: how
+    body: |
+      Một bộ thủ cho biết chữ thuộc "nhóm nghĩa" nào.
+      - 氵 (nước): 河 **hé** (sông), 汉 **hàn** (Hán)
+      - 亻 (người): 你 **nǐ**, 他 **tā**, 休 **xiū** (nghỉ)
+      - 口 (miệng): 吃 **chī** (ăn), 喝 **hē** (uống), 吗 **ma**
+      - 讠 (lời nói): 说 **shuō** (nói), 请 **qǐng** (xin mời), 谢 **xiè** (cảm ơn)
+      - 女 (phụ nữ): 妈 **mā**, 她 **tā** (cô ấy)
+    show: [char, stroke, order, comp, sem]
+    flow: [e4]
+    focus: [sem]
+  - title: Phần gợi âm
+    tag: tradeoff
+    body: |
+      Phần còn lại thường gợi cách đọc: 妈 **mā** = 女 + 马 **mǎ**; 吗 **ma** = 口 + 马 **mǎ**; 请 **qǐng** = 讠 + 青 **qīng**; 河 **hé** = 氵 + 可 **kě**.
+      Đây chỉ là gợi ý, không phải luật: thanh điệu hoặc vần có thể khác, như 妈 mā và 马 mǎ. Dùng để nhớ, đừng dùng để đoán chắc.
+    show: [char, stroke, order, comp, sem, phon]
+    flow: [e5]
+    focus: [phon]
+  - title: Đọc thử một chữ lạ
+    tag: recap
+    body: |
+      Gặp 请: bên trái 讠 cho biết liên quan đến lời nói, bên phải 青 gợi âm **qīng**, thực tế là **qǐng** (xin, mời). Rất gần.
+      Xem thêm về cấu tạo chữ ở [Chữ Hán hoạt động thế nào](/library/zh/how-characters-work) và [Quy tắc thứ tự nét](/library/zh/stroke-order-rules).
+    show: [char, stroke, order, comp, sem, phon]
+    focus: [char, sem, phon]
+check:
+  - q: "Chữ 十 viết nét nào trước?"
+    options: ["Nét sổ trước", "Nét ngang trước", "Tuỳ ý", "Phải viết cùng lúc"]
+    answer: 1
+    why: "Quy tắc ngang trước sổ: 十 viết nét ngang rồi nét sổ."
+  - q: "Trong chữ 国, nét nào viết cuối cùng?"
+    options: ["Nét ngang giữa của 玉", "Nét chấm của 玉", "Nét đáy của khung 囗", "Nét sổ bên trái"]
+    answer: 2
+    why: "Ngoài trước trong, đóng khung sau cùng: viết 冂, rồi 玉 bên trong, cuối cùng đóng nét đáy."
+  - q: "Bộ 氵 trong 河 gợi ý điều gì?"
+    options: ["Liên quan đến nước", "Liên quan đến lời nói", "Liên quan đến người", "Liên quan đến miệng"]
+    answer: 0
+    why: "氵 là dạng của 水 (thuỷ, nước). 河 hé (sông) có bộ nước, phần 可 kě gợi âm."

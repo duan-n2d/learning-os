@@ -1,0 +1,196 @@
+id: genre-pluriel
+chapter: A1 — Nền tảng
+order: 3
+title: Giống và số nhiều của danh từ
+level: beginner
+minutes: 11
+summary: Đoán giống từ đuôi từ, tạo giống cái và số nhiều đúng, và nhớ rằng s số nhiều thường không nghe được.
+learn:
+  - Mỗi danh từ có giống, học kèm mạo từ
+  - "Đuôi gợi ý giống: -tion, -age, -ment, -ette"
+  - "Số nhiều: thêm -s, -x hoặc -aux"
+  - "Lỗi hay gặp: viết deux livre thiếu -s"
+diagram:
+  nodes:
+    - id: noun
+      label: Danh từ
+      kind: db
+      x: 10
+      y: 30
+    - id: gen
+      label: Giống
+      kind: service
+      x: 36
+      y: 10
+    - id: end
+      label: Đuôi từ
+      kind: service
+      x: 36
+      y: 50
+    - id: plu
+      label: Số nhiều
+      kind: lb
+      x: 64
+      y: 30
+    - id: art
+      label: Mạo từ
+      kind: cache
+      x: 90
+      y: 30
+  edges:
+    - id: e1
+      from: noun
+      to: gen
+      label: đực hoặc cái
+    - id: e2
+      from: noun
+      to: end
+      label: gợi ý
+    - id: e3
+      from: end
+      to: gen
+      label: quy tắc
+    - id: e4
+      from: gen
+      to: plu
+    - id: e5
+      from: plu
+      to: art
+      label: les / des
+    - id: e6
+      from: noun
+      to: plu
+      label: + s
+steps:
+  - title: Danh từ nào cũng có giống
+    tag: problem
+    body: |
+      Tiếng Việt "cái bàn" không có giống, nhưng tiếng Pháp bắt buộc: "une table" (giống cái), "un livre" (giống đực). Giống của đồ vật gần như không đoán từ nghĩa.
+      Vì vậy hãy học danh từ kèm mạo từ, ví dụ "le problème" (vấn đề), không học "problème" trơ trọi.
+    show:
+      - noun
+      - gen
+    flow:
+      - e1
+    focus:
+      - gen
+    note: un livre, une table, le problème
+  - title: Đuôi từ cho manh mối
+    tag: idea
+    body: |
+      Đuôi thường giống cái: -tion (la station, trạm), -té (la qualité, chất lượng), -ette (la fourchette, cái nĩa).
+      Đuôi thường giống đực: -age (le voyage, chuyến đi), -ment (le moment, khoảnh khắc), -isme (le tourisme, du lịch).
+    show:
+      - noun
+      - gen
+      - end
+    flow:
+      - e2
+      - e3
+    focus:
+      - end
+    note: -tion → la, -ment → le
+  - title: Ngoại lệ phải nhớ riêng
+    tag: tradeoff
+    body: |
+      Đuôi -age nhưng giống cái: la page (trang), la plage (bãi biển), l'image (hình ảnh), la nage (bơi).
+      Quy tắc đuôi chỉ là xu hướng. Gặp ngoại lệ, ghi vào thẻ ôn kèm mạo từ.
+    show:
+      - noun
+      - gen
+      - end
+    flow:
+      - e3
+    focus:
+      - end
+    note: la page, la plage, l'image
+  - title: Giống cái của người và nghề
+    tag: how
+    body: |
+      Thường thêm -e: "un étudiant / une étudiante" (sinh viên). Một số đuôi đổi: -ien → -ienne (musicien → musicienne), -er → -ère (boulanger → boulangère), -eur → -euse (chanteur → chanteuse).
+      Nhiều từ chỉ đổi mạo từ: "un/une élève" (học sinh).
+    show:
+      - noun
+      - gen
+      - end
+    flow:
+      - e1
+    focus:
+      - gen
+    note: étudiant → étudiante
+  - title: Số nhiều thêm -s
+    tag: how
+    body: |
+      Quy tắc chung: thêm -s. "Un livre → des livres" (những quyển sách), "une amie → des amies".
+      s số nhiều không đọc, nên bạn nghe số nhiều qua mạo từ và liaison: "le livre" và "les livres" nghe gần như nhau ở danh từ, chỉ khác "le" và "les".
+    show:
+      - noun
+      - gen
+      - end
+      - plu
+      - art
+    flow:
+      - e4
+      - e5
+      - e6
+    focus:
+      - plu
+    note: livre → livres (nghe giống nhau)
+  - title: Ngoại lệ số nhiều
+    tag: tradeoff
+    body: |
+      Đuôi -s, -x, -z không đổi: "un prix → des prix" (giá cả). Đuôi -eau, -eu thêm -x: "un gâteau → des gâteaux" (bánh), "un jeu → des jeux" (trò chơi). Đuôi -al đổi thành -aux: "un journal → des journaux" (tờ báo).
+      Lỗi người Việt hay mắc: nói "deux livre" như tiếng Việt "hai quyển sách". Tiếng Pháp phải là "deux livres".
+    show:
+      - noun
+      - gen
+      - end
+      - plu
+      - art
+    flow:
+      - e6
+    focus:
+      - plu
+    note: deux livres (có -s)
+  - title: Ghép lại
+    tag: recap
+    body: |
+      Đoán giống: nhìn đuôi, xác nhận bằng từ điển, ghi cùng mạo từ. Số nhiều: thêm -s, nhớ -x, -aux và nhóm không đổi.
+      Đọc thêm [giống và số](/library/fr/genre-et-nombre). Thử nói: "Les journaux sont sur les tables" (Các tờ báo ở trên các cái bàn).
+    show:
+      - noun
+      - gen
+      - end
+      - plu
+      - art
+    flow:
+      - e1
+      - e4
+      - e5
+    focus:
+      - art
+check:
+  - q: Từ nào thường là giống cái?
+    options:
+      - la station
+      - le moment
+      - le tourisme
+      - le voyage
+    answer: 0
+    why: Đuôi -tion thường giống cái. Các từ còn lại có đuôi -age, -ment, -isme là giống đực.
+  - q: Số nhiều của "un journal" (tờ báo)?
+    options:
+      - des journaus
+      - des journals
+      - des journaux
+      - des journales
+    answer: 2
+    why: Đuôi -al đổi thành -aux ở số nhiều. Hình thức -s đơn giản ở đáp án 1 là sai.
+  - q: Số nhiều của "le prix" (giá)?
+    options:
+      - les prixes
+      - les prix
+      - les prixe
+      - les prixs
+    answer: 1
+    why: Danh từ đã tận cùng bằng -s, -x, -z thì không đổi. Hay nhầm vì muốn thêm -s.

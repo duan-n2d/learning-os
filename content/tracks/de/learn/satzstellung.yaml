@@ -1,0 +1,111 @@
+id: satzstellung
+chapter: "A1 · Nền tảng"
+order: 4
+title: "Satzstellung: V2, câu hỏi Ja/Nein và W-Frage"
+level: beginner
+minutes: 10
+summary: Đặt đúng chỗ động từ ở câu khẳng định, câu hỏi và khi đưa thời gian lên đầu câu.
+learn:
+  - Quy tắc động từ ở vị trí số 2 (V2)
+  - Đảo ngữ khi đưa Heute, Morgen... lên đầu câu
+  - Câu hỏi Ja/Nein và câu hỏi có từ hỏi
+  - Thứ tự Zeit, Art und Weise, Ort sau động từ
+diagram:
+  nodes:
+    - { id: pos1, label: "Vị trí 1", kind: user, x: 8, y: 30 }
+    - { id: verb, label: "Verb (Pos. 2)", kind: lb, x: 30, y: 30 }
+    - { id: subj, label: "Subjekt", kind: client, x: 52, y: 12 }
+    - { id: mitte, label: "Zeit / Art / Ort", kind: service, x: 62, y: 38 }
+    - { id: ende, label: "Cuối câu", kind: db, x: 90, y: 38 }
+    - { id: frage, label: "Câu hỏi", kind: cache, x: 30, y: 54 }
+  edges:
+    - { id: e1, from: pos1, to: verb }
+    - { id: e2, from: verb, to: subj, label: "chủ ngữ sau động từ" }
+    - { id: e3, from: verb, to: mitte }
+    - { id: e4, from: mitte, to: ende }
+    - { id: e5, from: frage, to: verb, label: "W-Wort / Verb" }
+steps:
+  - title: "Động từ luôn ở vị trí số 2"
+    tag: idea
+    body: |
+      Câu khẳng định: một thành phần ở vị trí 1, **động từ chia** ở vị trí 2, phần còn lại theo sau. **Ich lerne heute Deutsch** (Hôm nay tôi học tiếng Đức): Ich = 1, lerne = 2.
+      Vị trí 1 có thể dài nhiều từ, nhưng vẫn chỉ là một "ô": **Mein Bruder aus Hanoi lernt Deutsch.**
+    key: "Động từ chia = ô số 2, luôn luôn."
+    show: [pos1, verb]
+    flow: [e1]
+    focus: [verb]
+    note: "Ich lerne heute Deutsch."
+  - title: "Chủ ngữ đứng sau động từ khi ô 1 là thứ khác"
+    tag: problem
+    body: |
+      Đưa thời gian lên đầu thì chủ ngữ phải lùi xuống sau động từ: **Heute lerne ich Deutsch**, **Morgen fahre ich nach Berlin** (Ngày mai tôi đi Berlin).
+      Lỗi phổ biến: **Heute ich lerne** (giữ nguyên thứ tự tiếng Việt hoặc tiếng Anh).
+    key: "Heute lerne ich, không phải Heute ich lerne."
+    show: [pos1, verb, subj]
+    flow: [e2]
+    focus: [subj]
+    note: "Morgen fahre ich nach Berlin."
+  - title: "Thứ tự sau động từ: Zeit, Art, Ort"
+    tag: how
+    body: |
+      Thứ tự thường gặp ở giữa câu là **thời gian, cách thức, nơi chốn**: **Ich fahre morgen mit dem Zug nach Berlin** (morgen = thời gian, mit dem Zug = phương tiện, nach Berlin = nơi chốn).
+      Đừng đọc thuộc tên tắt; hãy tự lặp lại ví dụ này như một khuôn.
+    show: [pos1, verb, subj, mitte]
+    flow: [e3]
+    focus: [mitte]
+    note: "morgen · mit dem Zug · nach Berlin"
+  - title: "Động từ thứ hai đi về cuối câu"
+    tag: how
+    body: |
+      Khi có hai động từ (modalverb, Perfekt), động từ chia ở ô 2 còn động từ kia ở cuối: **Ich muss heute arbeiten**, **Ich habe gestern Pizza gegessen**.
+      Hai ô này tạo thành "cái khung" ôm lấy cả câu, bạn sẽ gặp lại ở bài modalverben và Perfekt.
+    show: [pos1, verb, subj, mitte, ende]
+    flow: [e4]
+    focus: [ende]
+    note: "Ich muss heute arbeiten."
+  - title: "Câu hỏi Ja/Nein: động từ lên đầu"
+    tag: how
+    body: |
+      Muốn hỏi có hay không, đưa động từ lên vị trí 1: **Lernst du Deutsch?** (Bạn có học tiếng Đức không?), **Hast du Zeit?**, **Bist du müde?**
+      Trả lời: **Ja, ich lerne Deutsch** hoặc **Nein, ich lerne kein Deutsch.**
+    show: [pos1, verb, subj, mitte, ende, frage]
+    flow: [e5]
+    focus: [frage, verb]
+    note: "Hast du Zeit?"
+  - title: "Câu hỏi có từ hỏi: W-Frage"
+    tag: how
+    body: |
+      Từ hỏi ở ô 1, động từ ở ô 2: **Was machst du?** (Bạn làm gì?), **Wo wohnst du?** (Bạn sống ở đâu?), **Wann kommst du?**, **Warum lernst du Deutsch?**, **Woher kommst du?** (Bạn đến từ đâu?), **Wie heißt du?**
+      Cũng có **Wie viel** (bao nhiêu, không đếm được) và **Wie viele** (bao nhiêu, đếm được).
+    show: [pos1, verb, subj, mitte, ende, frage]
+    flow: [e1, e5]
+    focus: [pos1, verb]
+    note: "Wo wohnst du?"
+  - title: "und, aber, oder, denn không chiếm ô nào"
+    tag: tradeoff
+    body: |
+      Bốn liên từ nối câu này đứng "ô 0", không làm đổi thứ tự: **Ich bin müde, denn ich arbeite viel** (Tôi mệt vì làm việc nhiều), **Ich lerne Deutsch, aber ich spreche noch wenig.**
+      Khác hẳn **weil** (động từ về cuối), bạn sẽ học ở bài Nebensätze.
+    show: [pos1, verb, subj, mitte, ende, frage]
+    focus: [verb]
+    note: "denn ich arbeite (V2 giữ nguyên)"
+  - title: "Tóm tắt"
+    tag: recap
+    body: |
+      Động từ chia luôn ở ô 2; câu hỏi Ja/Nein đưa động từ lên ô 1; từ hỏi chiếm ô 1 và động từ ở ô 2. Thử đảo: **Ich esse am Abend Reis → Am Abend esse ich Reis** (Buổi tối tôi ăn cơm).
+      Đọc thêm [Vị trí động từ trong câu](/library/de/verb-position).
+    show: [pos1, verb, subj, mitte, ende, frage]
+    focus: [pos1, verb]
+check:
+  - q: "Câu nào đúng?"
+    options: ["Morgen ich gehe ins Kino.", "Morgen gehe ich ins Kino.", "Ich morgen gehe ins Kino.", "Gehe morgen ich ins Kino."]
+    answer: 1
+    why: "Động từ chia luôn ở vị trí 2; khi Morgen ở vị trí 1, chủ ngữ ich lùi xuống sau động từ."
+  - q: "Câu hỏi Ja/Nein đúng là?"
+    options: ["Du hast Zeit?", "Hast du Zeit?", "Du Zeit hast?", "Zeit hast du?"]
+    answer: 1
+    why: "Câu hỏi Ja/Nein đặt động từ chia ở đầu câu: Hast du Zeit? Câu \"Du hast Zeit?\" chỉ là câu hỏi giọng điệu, không chuẩn ở bài thi."
+  - q: "\"Ich bin müde, ___ ich arbeite viel.\" Từ nào KHÔNG làm đổi thứ tự câu sau?"
+    options: ["weil", "dass", "denn", "wenn"]
+    answer: 2
+    why: "Denn đứng ở ô 0, động từ vẫn ở vị trí 2. Weil, dass, wenn là liên từ phụ thuộc, đẩy động từ về cuối."

@@ -28,6 +28,7 @@ export interface TrackSummary extends Track {
   new_available: number
   questions: number
   learn_total: number
+  has_plan: boolean
   learn_done: number
   lessons_total: number
   lessons_mastered: number
@@ -434,4 +435,59 @@ export interface LearnLesson extends LearnSummary {
   quiz_score: number | null
   prev: { id: string; title: string } | null
   next: { id: string; title: string } | null
+}
+
+// ---- 30-day plan and measured progress ----
+export interface MonthTargets {
+  words: number
+  mastered: number
+  lessons: number
+  quiz_pct: number
+  mock_pct: number
+  active_days: number
+}
+export interface MonthWeek {
+  title: string
+  goal: string
+  lessons: string[]
+  decks: string[]
+  daily: string[]
+  checkpoint: string
+}
+export interface MonthPlan {
+  title: string
+  daily_minutes: number
+  targets: MonthTargets
+  outcomes: string[]
+  weeks: MonthWeek[]
+}
+export interface MonthMetric {
+  key: keyof MonthTargets
+  label: string
+  unit: string
+  actual: number
+  target: number
+  /** 0..1, capped */
+  ratio: number
+}
+export interface MonthReport {
+  track_id: string
+  track_name: string
+  plan: MonthPlan | null
+  /** Epoch ms of day 1; null until the learner starts or studies. */
+  start: number | null
+  explicit_start: boolean
+  day: number
+  days_left: number
+  metrics: MonthMetric[]
+  overall: number
+  verdict: 'done' | 'on_track' | 'behind' | 'not_started'
+  /** Zero-based day offsets (from start) with any study. */
+  active: number[]
+  mock: { count: number; first: number | null; latest: number | null; best: number | null }
+  words_today: number
+  /** Step-lesson slugs finished. */
+  lessons_done: string[]
+  lessons: { slug: string; title: string; done: boolean }[]
+  decks: { id: string; name: string; cards: number; seen: number }[]
 }

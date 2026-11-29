@@ -1,0 +1,111 @@
+id: perfekt
+chapter: "A2 · Động từ"
+order: 10
+title: "Perfekt: haben/sein + Partizip II"
+level: intermediate
+minutes: 10
+summary: Kể chuyện đã xảy ra trong hội thoại bằng trợ động từ ở ô 2 và Partizip II ở cuối câu.
+learn:
+  - Cấu trúc haben/sein ở ô 2 và Partizip II ở cuối
+  - Partizip II của động từ có quy tắc (ge-t) và bất quy tắc (ge-en)
+  - Khi nào dùng sein (di chuyển, đổi trạng thái)
+  - Động từ tách, -ieren và tiền tố không tách
+diagram:
+  nodes:
+    - { id: subj, label: "Subjekt", kind: user, x: 8, y: 30 }
+    - { id: aux, label: "haben / sein (Pos. 2)", kind: lb, x: 34, y: 12 }
+    - { id: zeit, label: "gestern, am Montag", kind: service, x: 54, y: 30 }
+    - { id: pp, label: "Partizip II (cuối)", kind: db, x: 84, y: 30 }
+    - { id: reg, label: "ge-...-t", kind: cache, x: 34, y: 52 }
+    - { id: irreg, label: "ge-...-en", kind: cache, x: 58, y: 52 }
+    - { id: sein, label: "sein: đi, đổi", kind: client, x: 86, y: 52 }
+  edges:
+    - { id: e1, from: subj, to: aux }
+    - { id: e2, from: aux, to: zeit }
+    - { id: e3, from: zeit, to: pp, label: "khung câu" }
+    - { id: e4, from: reg, to: pp }
+    - { id: e5, from: irreg, to: pp }
+    - { id: e6, from: sein, to: aux, label: "chọn sein" }
+steps:
+  - title: "Kể chuyện đã qua như thế nào"
+    tag: idea
+    body: |
+      Trong lời nói và email, tiếng Đức hay dùng Perfekt: **Ich habe gestern Pizza gegessen** (Hôm qua tôi đã ăn pizza).
+      Cấu trúc: **haben/sein** chia ở ô 2, **Partizip II** ở cuối câu, tạo khung ôm cả câu.
+    key: "Trợ động từ ở ô 2 + Partizip II ở cuối."
+    show: [subj, aux, zeit, pp]
+    flow: [e1, e2, e3]
+    focus: [aux, pp]
+    note: "Ich habe gestern Pizza gegessen."
+  - title: "Động từ có quy tắc: ge-...-t"
+    tag: how
+    body: |
+      Gốc động từ + **ge-** đầu và **-t** cuối: **machen → gemacht**, **lernen → gelernt**, **kaufen → gekauft**, **arbeiten → gearbeitet** (thêm e).
+      **Ich habe Deutsch gelernt** (Tôi đã học tiếng Đức), **Wir haben lange gearbeitet.**
+    show: [subj, aux, zeit, pp, reg]
+    flow: [e4]
+    focus: [reg]
+    note: "machen → gemacht"
+  - title: "Động từ bất quy tắc: ge-...-en"
+    tag: how
+    body: |
+      Nhiều động từ thông dụng là mạnh, có đuôi **-en** và đôi khi đổi nguyên âm: **schreiben → geschrieben**, **trinken → getrunken**, **essen → gegessen**, **sehen → gesehen**, **nehmen → genommen**, **lesen → gelesen**, **finden → gefunden**.
+      Hãy học Partizip II cùng với nguyên mẫu, như học một từ vựng.
+    show: [subj, aux, zeit, pp, reg, irreg]
+    flow: [e5]
+    focus: [irreg]
+    note: "schreiben → geschrieben"
+  - title: "sein cho di chuyển và đổi trạng thái"
+    tag: how
+    body: |
+      Dùng **sein** với động từ chỉ **đi từ nơi này đến nơi khác** hoặc **đổi trạng thái**, và với **sein, bleiben, werden**: **gehen → ist gegangen**, **fahren → ist gefahren**, **kommen → ist gekommen**, **aufstehen → ist aufgestanden**, **bleiben → ist geblieben**.
+      **Wir sind nach München gefahren** (Chúng tôi đã đi xe đến München), **Er ist zu Hause geblieben.**
+    key: "Di chuyển, đổi trạng thái, sein/bleiben/werden → sein."
+    show: [subj, aux, zeit, pp, reg, irreg, sein]
+    flow: [e6]
+    focus: [sein]
+    note: "Wir sind nach München gefahren."
+  - title: "Lỗi quen thuộc: haben gegangen"
+    tag: problem
+    body: |
+      Sai: **Ich habe nach Hause gegangen** (theo thói quen dùng haben cho mọi động từ). Đúng: **Ich bin nach Hause gegangen.**
+      Sai nữa: dùng Präsens cho chuyện đã qua: **Gestern ich gehe ins Kino** → **Gestern bin ich ins Kino gegangen.**
+    show: [subj, aux, zeit, pp, reg, irreg, sein]
+    focus: [aux, sein]
+    note: "Ich bin gegangen ≠ habe gegangen"
+  - title: "Không thêm ge-: -ieren và tiền tố không tách"
+    tag: how
+    body: |
+      Động từ đuôi **-ieren** không có ge-: **studieren → studiert**, **telefonieren → telefoniert**, **passieren → ist passiert**. Tiền tố **be-, ver-, er-, ent-, ge-** cũng không thêm: **bezahlen → bezahlt**, **verstehen → verstanden**, **besuchen → besucht**.
+      **Ich habe in Berlin studiert**, **Ich habe das nicht verstanden.**
+    show: [subj, aux, zeit, pp, reg, irreg, sein]
+    focus: [pp]
+    note: "studiert, verstanden, bezahlt"
+  - title: "Động từ tách ở Perfekt"
+    tag: how
+    body: |
+      Với động từ tách, **ge** nằm giữa: **anrufen → angerufen**, **einkaufen → eingekauft**, **aufstehen → aufgestanden**, **mitbringen → mitgebracht**.
+      **Ich habe dich gestern angerufen** (Hôm qua tôi đã gọi cho bạn), **Er hat Brot mitgebracht.**
+    show: [subj, aux, zeit, pp, reg, irreg, sein]
+    focus: [pp]
+    note: "an + ge + rufen"
+  - title: "Tóm tắt"
+    tag: recap
+    body: |
+      Perfekt = haben/sein ở ô 2 + Partizip II ở cuối; ge-...-t cho động từ yếu, ge-...-en cho động từ mạnh; sein với di chuyển và đổi trạng thái. Thử kể: **Am Samstag bin ich früh aufgestanden, habe eingekauft und bin dann zu Anna gefahren.**
+      Đọc thêm [Perfekt với haben và sein](/library/de/perfekt).
+    show: [subj, aux, zeit, pp, reg, irreg, sein]
+    focus: [aux, pp]
+check:
+  - q: "Điền: \"Gestern ___ ich ins Kino gegangen.\""
+    options: ["habe", "bin", "war", "wurde"]
+    answer: 1
+    why: "gehen là động từ di chuyển nên dùng sein: ich bin gegangen. Dạng habe gegangen là lỗi hay gặp."
+  - q: "Partizip II của \"telefonieren\" là gì?"
+    options: ["getelefoniert", "telefoniert", "telefoniertgt", "getelefonen"]
+    answer: 1
+    why: "Động từ đuôi -ieren không thêm ge-: telefoniert."
+  - q: "Câu nào đúng?"
+    options: ["Ich habe gestern einen Brief geschrieben.", "Ich gestern habe einen Brief geschrieben.", "Ich habe geschrieben gestern einen Brief.", "Ich habe gestern geschrieben einen Brief."]
+    answer: 0
+    why: "Habe ở ô 2, Partizip II geschrieben ở cuối câu. Ngôi ich ở ô 1 còn gestern đứng giữa."

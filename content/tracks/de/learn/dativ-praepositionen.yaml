@@ -1,0 +1,111 @@
+id: dativ-praepositionen
+chapter: "A1 · Cách và phủ định"
+order: 6
+title: "Dativ và giới từ: mit, bei, nach và Wo/Wohin"
+level: beginner
+minutes: 10
+summary: Dùng Dativ cho tân ngữ gián tiếp, các giới từ cố định và phân biệt Wo (Dativ) với Wohin (Akkusativ).
+learn:
+  - Mạo từ Dativ dem, der, dem, den + n
+  - Giới từ luôn đi với Dativ: aus, bei, mit, nach, seit, von, zu
+  - Động từ đi với Dativ: geben, helfen, gefallen, gehören
+  - Wechselpräpositionen: Wo? Dativ, Wohin? Akkusativ
+diagram:
+  nodes:
+    - { id: geber, label: "Subjekt", kind: user, x: 8, y: 30 }
+    - { id: verb, label: "Verb", kind: lb, x: 28, y: 30 }
+    - { id: dat, label: "Dativ (Wem?)", kind: db, x: 52, y: 10 }
+    - { id: akk, label: "Akkusativ (Was?)", kind: cache, x: 52, y: 30 }
+    - { id: prepdat, label: "mit, bei, nach...", kind: queue, x: 88, y: 10 }
+    - { id: wechsel, label: "in, an, auf...", kind: service, x: 70, y: 46 }
+    - { id: wo, label: "Wo? + Dativ", kind: client, x: 40, y: 54 }
+    - { id: wohin, label: "Wohin? + Akk.", kind: client, x: 90, y: 54 }
+  edges:
+    - { id: e1, from: geber, to: verb }
+    - { id: e2, from: verb, to: dat, label: "Wem?" }
+    - { id: e3, from: verb, to: akk, label: "Was?" }
+    - { id: e4, from: prepdat, to: dat, label: "luôn Dativ" }
+    - { id: e5, from: wechsel, to: wo, label: "vị trí" }
+    - { id: e6, from: wechsel, to: wohin, label: "hướng" }
+steps:
+  - title: "Wem? là câu hỏi của Dativ"
+    tag: idea
+    body: |
+      Dativ chỉ người nhận hoặc người hưởng lợi: **Ich gebe dem Mann das Buch** (Tôi đưa người đàn ông quyển sách). **Wem** gebe ich das Buch? dem Mann. **Was** gebe ich? das Buch (Akkusativ).
+      Một câu có thể chứa cả hai cách, và mỗi cách trả lời một câu hỏi khác nhau.
+    show: [geber, verb, dat, akk]
+    flow: [e1, e2, e3]
+    focus: [dat]
+    note: "Ich gebe dem Mann das Buch."
+  - title: "Mạo từ Dativ"
+    tag: how
+    body: |
+      **dem** (đực), **der** (cái), **dem** (trung), **den + n** (số nhiều): **dem Vater, der Mutter, dem Kind, den Kindern**.
+      Với ein: **einem, einer, einem**; số nhiều thêm -n: **mit den Freunden** (với những người bạn).
+    key: "dem · der · dem · den + n"
+    focus: [dat]
+    note: "mit den Kindern"
+  - title: "Đại từ Dativ"
+    tag: how
+    body: |
+      **mir, dir, ihm, ihr, ihm, uns, euch, ihnen/Ihnen**: **Das Buch gehört mir** (Quyển sách này của tôi), **Wie geht es dir?** (Bạn khỏe không?), **Ich helfe ihm.**
+      Khi cả hai là đại từ, Akkusativ đứng trước Dativ: **Ich gebe es ihm** (Tôi đưa nó cho anh ấy).
+    show: [geber, verb, dat, akk]
+    focus: [dat, akk]
+    note: "Ich gebe es ihm."
+  - title: "Giới từ luôn đi với Dativ"
+    tag: how
+    body: |
+      **aus, bei, mit, nach, seit, von, zu**: **aus dem Haus, bei der Arbeit, mit dem Bus, nach der Schule, seit einem Jahr, von der Mutter, zum Arzt** (zum = zu dem).
+      Hay dùng rút gọn: **im, am, zum, zur, beim, vom**.
+    key: "aus, bei, mit, nach, seit, von, zu: Dativ."
+    show: [geber, verb, dat, akk, prepdat]
+    flow: [e4]
+    focus: [prepdat]
+    note: "mit dem Bus, zum Arzt"
+  - title: "Lỗi quen thuộc: mit den Bus"
+    tag: problem
+    body: |
+      Sai: **Ich fahre mit den Bus.** Đúng: **Ich fahre mit dem Bus.** Cũng sai: **Ich gehe zu die Schule**; đúng: **Ich gehe zur Schule** (zu + der).
+      Số nhiều nhớ thêm -n: **mit den Kollegen** (với đồng nghiệp), không phải "mit den Kollege".
+    show: [geber, verb, dat, akk, prepdat]
+    focus: [prepdat, dat]
+    note: "mit dem Bus, zur Schule"
+  - title: "Động từ cần Dativ"
+    tag: how
+    body: |
+      **helfen** (giúp), **gefallen** (làm hài lòng), **gehören** (thuộc về), **danken** (cảm ơn), **schmecken** (vị ngon), **schenken** (tặng), **geben, zeigen**. **Das Essen schmeckt mir** (Món này hợp khẩu vị tôi), **Das Auto gefällt ihm** (Anh ấy thích chiếc xe).
+      Chú ý: người nhận ở Dativ, vật ở Nominativ.
+    show: [geber, verb, dat, akk, prepdat]
+    focus: [verb, dat]
+    note: "Das Buch gefällt mir."
+  - title: "Wechselpräpositionen: Wo? hay Wohin?"
+    tag: how
+    body: |
+      **in, an, auf, vor, hinter, neben, über, unter, zwischen** đổi theo ý nghĩa. **Wo?** (đang ở đâu, không di chuyển) + **Dativ**: **Das Buch liegt auf dem Tisch.** **Wohin?** (đi đến đâu, có di chuyển) + **Akkusativ**: **Ich lege das Buch auf den Tisch.**
+      Tương tự: **Ich bin in der Schule** (Wo) và **Ich gehe in die Schule** (Wohin).
+    key: "Wo? Dativ · Wohin? Akkusativ"
+    show: [geber, verb, dat, akk, prepdat, wechsel, wo, wohin]
+    flow: [e5, e6]
+    focus: [wo, wohin]
+    note: "in der Schule ≠ in die Schule"
+  - title: "Tóm tắt"
+    tag: recap
+    body: |
+      Dativ cho người nhận (Wem?), bảy giới từ cố định aus-bei-mit-nach-seit-von-zu, và Wechselpräpositionen: ở yên thì Dativ, đi tới thì Akkusativ. Thử: **Ich fahre mit dem Bus zur Arbeit, und bei der Arbeit helfe ich meinem Chef.**
+      Xem thêm [Giới từ](/library/de/prepositions).
+    show: [geber, verb, dat, akk, prepdat, wechsel, wo, wohin]
+    focus: [dat, prepdat, wechsel]
+check:
+  - q: "Điền: \"Ich fahre mit ___ Bus.\""
+    options: ["der", "den", "dem", "dem Bus"]
+    answer: 2
+    why: "mit luôn đi với Dativ; Bus giống đực → dem Bus."
+  - q: "\"Wir gehen ___ Kino.\" (Wohin?)"
+    options: ["in dem", "im", "ins", "in der"]
+    answer: 2
+    why: "Wohin? → Akkusativ: in das Kino = ins Kino. Im là in dem (Dativ, Wo?)."
+  - q: "\"Das Buch liegt auf ___ Tisch.\""
+    options: ["den", "dem", "der", "dem Tische"]
+    answer: 1
+    why: "Liegen trả lời Wo? nên auf + Dativ: auf dem Tisch. Nếu nói \"Ich lege es auf den Tisch\" thì là Wohin? → Akkusativ."

@@ -1,0 +1,109 @@
+id: trennbare-verben
+chapter: "A2 · Động từ"
+order: 9
+title: "Trennbare Verben: động từ tách"
+level: beginner
+minutes: 10
+summary: Nhận ra tiền tố tách, đưa tiền tố xuống cuối câu và giữ nó dính vào nguyên mẫu hoặc modalverb.
+learn:
+  - Động từ có tiền tố tách ra ở câu chính
+  - Tiền tố ở cuối câu, động từ chia ở ô 2
+  - Tiền tố tách và không tách (ver-, be-, ent-...)
+  - Tiền tố trong câu hỏi, modalverb và Perfekt
+diagram:
+  nodes:
+    - { id: subj, label: "Subjekt", kind: user, x: 8, y: 30 }
+    - { id: stamm, label: "Verb chia (Pos. 2)", kind: lb, x: 32, y: 12 }
+    - { id: mitte, label: "Zeit / Ort", kind: service, x: 52, y: 30 }
+    - { id: prefix, label: "Tiền tố (cuối)", kind: db, x: 82, y: 30 }
+    - { id: inf, label: "Nguyên mẫu: aufstehen", kind: cache, x: 32, y: 52 }
+    - { id: perf, label: "Perfekt: aufgestanden", kind: client, x: 76, y: 52 }
+  edges:
+    - { id: e1, from: subj, to: stamm }
+    - { id: e2, from: stamm, to: mitte }
+    - { id: e3, from: mitte, to: prefix, label: "tách ra" }
+    - { id: e4, from: inf, to: stamm, label: "chia" }
+    - { id: e5, from: inf, to: prefix, label: "tiền tố" }
+    - { id: e6, from: prefix, to: perf, label: "-ge-" }
+steps:
+  - title: "Nguyên mẫu dính, câu chia thì tách"
+    tag: idea
+    body: |
+      **aufstehen** (thức dậy) là một từ ở nguyên mẫu, nhưng khi chia thì **auf** tách ra và nhảy xuống cuối câu: **Ich stehe um 7 Uhr auf** (Tôi dậy lúc 7 giờ).
+      Phần chia (**stehe**) ở ô 2, tiền tố (**auf**) ở cuối.
+    key: "Phần chia ở ô 2, tiền tố ở cuối câu."
+    show: [subj, stamm, mitte, prefix, inf]
+    flow: [e4, e5]
+    focus: [inf]
+    note: "aufstehen → ich stehe ... auf"
+  - title: "Vị trí của tiền tố"
+    tag: how
+    body: |
+      **Der Zug kommt um 9 Uhr an** (Tàu đến lúc 9 giờ), **Ich rufe dich morgen an** (Mai tôi gọi cho bạn), **Wir kaufen im Supermarkt ein** (Chúng tôi đi mua sắm ở siêu thị).
+      Tiền tố thường gặp: **an-, ab-, auf-, aus-, ein-, mit-, vor-, zu-, zurück-, fern-**.
+    show: [subj, stamm, mitte, prefix, inf]
+    flow: [e1, e2, e3]
+    focus: [prefix]
+    note: "Der Zug kommt um 9 Uhr an."
+  - title: "Lỗi quen thuộc: không tách"
+    tag: problem
+    body: |
+      Sai: **Ich aufstehe um 7 Uhr.** Đúng: **Ich stehe um 7 Uhr auf.** Sai: **Ich anrufe dich.** Đúng: **Ich rufe dich an.**
+      Nhớ hỏi ngay khi học từ mới: nguyên mẫu có tiền tố tách không? (thẻ ghi **auf|stehen**).
+    show: [subj, stamm, mitte, prefix, inf]
+    focus: [stamm, prefix]
+    note: "Ich rufe dich an."
+  - title: "Câu hỏi và mệnh lệnh"
+    tag: how
+    body: |
+      Câu hỏi Ja/Nein: **Kommst du mit?** (Bạn đi cùng không?), **Stehst du früh auf?** Mệnh lệnh: **Mach das Licht aus!** (Tắt đèn đi!), **Ruf mich an!**
+      Tiền tố vẫn ở cuối, chỉ phần động từ chia chuyển vị trí.
+    show: [subj, stamm, mitte, prefix, inf]
+    focus: [stamm]
+    note: "Kommst du mit?"
+  - title: "Với modalverb thì không tách"
+    tag: how
+    body: |
+      Khi có modalverb, động từ ở nguyên mẫu và dính lại ở cuối: **Ich muss früh aufstehen**, **Kannst du mich anrufen?**, **Wir wollen morgen einkaufen.**
+      Chỉ có động từ **chia** mới tách tiền tố.
+    key: "Có modalverb thì giữ nguyên mẫu: aufstehen."
+    show: [subj, stamm, mitte, prefix, inf]
+    focus: [inf, prefix]
+    note: "Ich muss früh aufstehen."
+  - title: "Tách hay không tách?"
+    tag: tradeoff
+    body: |
+      Tiền tố **be-, ge-, emp-, ent-, er-, ver-, zer-** không tách và không nhận ge- ở Perfekt: **Ich besuche dich** (Tôi thăm bạn), **Ich verstehe das**, **Ich habe das verstanden.**
+      So sánh: **ankommen** tách (Er kommt an) còn **bekommen** không tách (Er bekommt ein Geschenk, anh ấy nhận một món quà).
+    show: [subj, stamm, mitte, prefix, inf]
+    focus: [stamm]
+    note: "bekommen ≠ ankommen"
+  - title: "Perfekt: -ge- chen giữa"
+    tag: how
+    body: |
+      Ở Perfekt, **ge** nằm giữa tiền tố và gốc: **aufstehen → aufgestanden**, **einkaufen → eingekauft**, **anrufen → angerufen**, **mitbringen → mitgebracht.**
+      **Ich habe gestern Brot eingekauft** (Hôm qua tôi mua bánh mì), **Sie ist früh aufgestanden** (cô ấy dậy sớm, trợ động từ sein).
+    show: [subj, stamm, mitte, prefix, inf, perf]
+    flow: [e6]
+    focus: [perf]
+    note: "ein + ge + kauft"
+  - title: "Tóm tắt"
+    tag: recap
+    body: |
+      Câu chính: phần chia ở ô 2, tiền tố ở cuối; modalverb: nguyên mẫu dính; Perfekt: ge ở giữa. Thử: **Ich stehe auf, ich muss aufstehen, ich bin aufgestanden.**
+      Đọc thêm [Động từ tách](/library/de/separable-verbs).
+    show: [subj, stamm, mitte, prefix, inf, perf]
+    focus: [prefix, perf]
+check:
+  - q: "Câu đúng là?"
+    options: ["Ich anrufe dich morgen.", "Ich rufe dich morgen an.", "Ich rufe an dich morgen.", "Ich rufe morgen dich an."]
+    answer: 1
+    why: "Động từ chia ở ô 2 (rufe), tiền tố an ở cuối câu."
+  - q: "Partizip II của \"einkaufen\":"
+    options: ["geeinkauft", "eingekauft", "einkaufgt", "gekauft ein"]
+    answer: 1
+    why: "ge- chen giữa tiền tố và gốc: ein + ge + kauft."
+  - q: "Điền: \"Ich muss morgen früh ___.\" (aufstehen)"
+    options: ["aufstehe", "auf stehen", "aufstehen", "aufgestanden"]
+    answer: 2
+    why: "Với modalverb thì động từ chính ở nguyên mẫu dính nhau: aufstehen."

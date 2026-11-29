@@ -69,6 +69,11 @@ export function TracksScreen() {
                       <div className="chips chips--tight">
                         <span className="pill">{t.cards} thẻ</span>
                         <span className="pill">{t.questions} câu hỏi</span>
+                        {t.has_plan && (
+                          <Link className="btn" to={`/tracks/${t.id}/month`}>
+                            Kế hoạch 30 ngày
+                          </Link>
+                        )}
                         {t.learn_total > 0 && (
                           <span className="pill">
                             {t.learn_done}/{t.learn_total} bài từng bước
@@ -187,6 +192,7 @@ export function TrackScreen() {
           <h1>{track.name}</h1>
           <p className="muted">{track.description}</p>
           <nav className="inline ui" aria-label="Trong track này">
+            {track.kind === 'language' && <Link to={`/tracks/${track.id}/month`}>Kế hoạch 30 ngày</Link>}
             <a href="#muc-luc">Mục lục</a>
             <a href="#thi">Test và thi thử</a>
             <a href="#the">Bộ thẻ</a>

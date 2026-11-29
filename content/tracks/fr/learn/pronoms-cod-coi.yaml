@@ -1,0 +1,206 @@
+id: pronoms-cod-coi
+chapter: A2 — Mở rộng
+order: 10
+title: "Đại từ tân ngữ: le, la, les, lui, leur"
+level: intermediate
+minutes: 13
+summary: Thay tân ngữ bằng đại từ để câu đỡ lặp, và đặt đại từ đúng chỗ trước động từ.
+learn:
+  - "COD: me, te, le/la, nous, vous, les"
+  - "COI: me, te, lui, nous, vous, leur"
+  - Đại từ đứng trước động từ
+  - Vị trí trong phủ định, passé composé và nguyên mẫu
+diagram:
+  nodes:
+    - id: s
+      label: Chủ ngữ
+      kind: user
+      x: 8
+      y: 30
+    - id: pro
+      label: Đại từ
+      kind: lb
+      x: 34
+      y: 30
+    - id: v
+      label: Động từ
+      kind: service
+      x: 60
+      y: 30
+    - id: cod
+      label: "COD: le la les"
+      kind: db
+      x: 90
+      y: 10
+    - id: coi
+      label: "COI: lui leur"
+      kind: db
+      x: 90
+      y: 50
+    - id: noun
+      label: Danh từ cũ
+      kind: generic
+      x: 34
+      y: 54
+  edges:
+    - id: e1
+      from: s
+      to: pro
+    - id: e2
+      from: pro
+      to: v
+      label: trước động từ
+    - id: e3
+      from: v
+      to: cod
+      label: trực tiếp
+    - id: e4
+      from: v
+      to: coi
+      label: à + người
+    - id: e5
+      from: noun
+      to: pro
+      label: thay thế
+steps:
+  - title: Tránh lặp lại danh từ
+    tag: problem
+    body: |
+      "Je vois Paul. Je parle à Paul." nghe nặng nề. Ta thay bằng đại từ: "Je le vois. Je lui parle."
+      Tiếng Việt cũng lặp ít đi bằng "anh ấy", nhưng vị trí đại từ Pháp khác: nó đứng trước động từ.
+    show:
+      - s
+      - pro
+      - v
+      - noun
+    flow:
+      - e5
+    focus:
+      - pro
+    note: Je le vois. Je lui parle.
+  - title: "COD: le, la, l', les"
+    tag: how
+    body: |
+      COD trả lời "ai, cái gì?" sau động từ, không có giới từ: "Je mange la pomme" thành "Je la mange" (Tôi ăn nó). "Il regarde les enfants" thành "Il les regarde".
+      Hình thức khác: me, te, nous, vous.
+    show:
+      - s
+      - pro
+      - v
+      - noun
+      - cod
+    flow:
+      - e2
+      - e3
+    focus:
+      - cod
+    note: Je la mange
+  - title: Lỗi vị trí của người Việt
+    tag: tradeoff
+    body: |
+      Người Việt hay đặt đại từ sau động từ như danh từ: "Je mange la" hoặc "Je vois le" là sai.
+      Đại từ COD và COI luôn đứng ngay trước động từ chia: "Je le vois" (Tôi thấy anh ấy).
+    show:
+      - s
+      - pro
+      - v
+      - noun
+      - cod
+    flow:
+      - e2
+    focus:
+      - pro
+    note: Je le vois, không phải Je vois le
+  - title: "COI: lui, leur"
+    tag: how
+    body: |
+      COI đi sau "à" chỉ người: parler à, téléphoner à, donner à. "Je téléphone à Marie" thành "Je lui téléphone". "Je parle à mes parents" thành "Je leur parle".
+      Lui dùng cho cả nam và nữ, còn leur cho số nhiều.
+    show:
+      - s
+      - pro
+      - v
+      - noun
+      - cod
+      - coi
+    flow:
+      - e4
+    focus:
+      - coi
+    note: à Paul / à Marie → lui
+  - title: Phủ định và nguyên mẫu
+    tag: how
+    body: |
+      Phủ định ôm cả đại từ và động từ: "Je ne la mange pas" (Tôi không ăn nó). Với nguyên mẫu, đại từ đứng trước nguyên mẫu: "Je vais la manger" (Tôi sắp ăn nó).
+      Thứ tự: ne + đại từ + động từ + pas.
+    show:
+      - s
+      - pro
+      - v
+      - noun
+      - cod
+      - coi
+    flow:
+      - e2
+    focus:
+      - v
+    note: Je ne la mange pas
+  - title: Passé composé
+    tag: tradeoff
+    body: |
+      Đại từ đứng trước trợ động từ: "Je l'ai vu" (Tôi đã thấy anh ấy). Khi COD là giống cái đứng trước, phân từ hoà hợp: "la pomme → Je l'ai mangée".
+      Hoà hợp này thường không nghe được, nhưng phải viết đúng.
+    show:
+      - s
+      - pro
+      - v
+      - noun
+      - cod
+      - coi
+    flow:
+      - e2
+    focus:
+      - pro
+    note: Je l'ai mangée
+  - title: Ghép lại
+    tag: recap
+    body: |
+      "Tu connais Marie ? Oui, je la connais. Je lui téléphone souvent" (Bạn biết Marie chứ? Có, tôi biết cô ấy. Tôi hay gọi điện cho cô ấy).
+      Bước kiểm: có à + người không? Có thì lui/leur, không thì le/la/les. Xem [đại từ COD và COI](/library/fr/pronoms-cod-coi).
+    show:
+      - s
+      - pro
+      - v
+      - noun
+      - cod
+      - coi
+    flow:
+      - e3
+      - e4
+    focus:
+      - pro
+check:
+  - q: '"Je mange la pomme" → ?'
+    options:
+      - Je lui mange.
+      - Je mange elle.
+      - Je mange la.
+      - Je la mange.
+    answer: 3
+    why: Pomme là COD giống cái nên dùng la, đặt trước động từ.
+  - q: '"Je parle à mes parents" → ?'
+    options:
+      - Je les parle.
+      - Je leur parle.
+      - Je lui parle.
+      - Je parle leur.
+    answer: 1
+    why: Parler à cộng người là COI số nhiều nên dùng leur.
+  - q: '"Il ___ voit pas" (les enfants).'
+    options:
+      - les ne
+      - ne lui
+      - ne les
+      - ne leur
+    answer: 2
+    why: Voir là COD nên dùng les, ne ôm đại từ và động từ rồi mới đến pas.

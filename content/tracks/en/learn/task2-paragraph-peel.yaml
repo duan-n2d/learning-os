@@ -1,0 +1,90 @@
+id: task2-paragraph-peel
+chapter: Writing
+order: 7
+title: Task 2, xây đoạn thân bằng PEEL
+level: intermediate
+minutes: 11
+summary: Dùng khung Point, Explain, Example, Link để mỗi đoạn thân có một ý chính được phát triển đủ sâu.
+learn:
+  - Bốn phần của PEEL
+  - Phát triển ý bằng giải thích nguyên nhân kết quả
+  - Chọn ví dụ cụ thể thay vì chung chung
+  - Lỗi đoạn thân quá ngắn hoặc lặp ý
+diagram:
+  nodes:
+    - { id: point, label: Point, kind: client, x: 10, y: 30 }
+    - { id: explain, label: Explain, kind: service, x: 34, y: 30 }
+    - { id: example, label: Example, kind: db, x: 58, y: 30 }
+    - { id: link, label: Link, kind: cache, x: 82, y: 30 }
+    - { id: thesis, label: Quan điểm bài, kind: storage, x: 82, y: 52 }
+  edges:
+    - { id: e1, from: point, to: explain, label: vì sao }
+    - { id: e2, from: explain, to: example, label: ví dụ }
+    - { id: e3, from: example, to: link }
+    - { id: e4, from: link, to: thesis, label: quay lại đề }
+steps:
+  - title: Một đoạn là một ý được phát triển
+    tag: idea
+    body: |
+      Giám khảo đánh giá việc bạn phát triển ý, không chỉ nêu ý. Một đoạn thân tốt khoảng 4-6 câu theo khung PEEL.
+      Đề mẫu: "Should schools teach financial skills?" (Trường học có nên dạy kỹ năng tài chính?)
+    show: [point]
+    focus: [point]
+  - title: Point, câu chủ đề rõ ràng
+    tag: how
+    body: |
+      Câu đầu nêu ý chính của đoạn trong một câu: "Teaching budgeting at school equips young people to avoid debt." (Dạy lập ngân sách ở trường giúp người trẻ tránh nợ.)
+      Câu này cho giám khảo biết đoạn sẽ nói gì.
+    show: [point]
+    focus: [point]
+    key: Câu chủ đề trả lời "đoạn này chứng minh điều gì?"
+  - title: Explain, giải thích vì sao
+    tag: how
+    body: |
+      Thêm 1-2 câu về cơ chế nhân quả: "Without this knowledge, graduates often take on credit cards they cannot repay, which leads to long-term stress." (Thiếu kiến thức này, sinh viên mới ra trường hay dùng thẻ tín dụng không trả nổi, dẫn đến căng thẳng kéo dài.)
+      Dùng cụm "which leads to", "as a result", "because".
+    show: [point, explain]
+    flow: [e1]
+    focus: [explain]
+  - title: Example, cụ thể thay vì chung chung
+    tag: how
+    body: |
+      Ví dụ tốt có người, nơi chốn hoặc tình huống cụ thể, không cần số liệu bịa. "For instance, a student who understands interest rates is less likely to take a high-cost loan." (Ví dụ, một học sinh hiểu lãi suất ít có khả năng vay khoản vay đắt đỏ.)
+      Tránh "for example, many people" (nhiều người) vì quá mơ hồ.
+    show: [point, explain, example]
+    flow: [e2]
+    focus: [example]
+  - title: Link, nối về quan điểm của bài
+    tag: how
+    body: |
+      Câu cuối đoạn nối ý với đề: "Therefore, financial education is a practical way to reduce personal debt." (Vì vậy, giáo dục tài chính là cách thiết thực giảm nợ cá nhân.)
+      Link giữ đoạn không lạc đề và củng cố lập trường.
+    show: [point, explain, example, link, thesis]
+    flow: [e3, e4]
+    focus: [link, thesis]
+  - title: Lỗi đoạn ngắn và lặp ý
+    tag: problem
+    body: |
+      Đoạn chỉ có Point mà thiếu Explain và Example là lỗi phổ biến, thường bị nhận xét "ideas are not fully developed". Lỗi kia là viết ba câu cùng một ý bằng chữ khác.
+      Đoạn bị lặp thì thêm nhân quả hoặc ví dụ mới thay vì diễn đạt lại.
+    show: [point, explain, example, link, thesis]
+    focus: [explain, example]
+  - title: Tóm tắt
+    tag: recap
+    body: |
+      PEEL: Point, Explain, Example, Link. Mỗi đoạn một ý, có nhân quả, có ví dụ cụ thể, có nối về đề.
+      Khi luyện, đánh dấu chữ P, E, E, L bên lề bài viết để kiểm tra đoạn nào thiếu phần.
+    focus: [point, explain, example, link]
+check:
+  - q: Phần nào của PEEL giải thích vì sao ý chính đúng?
+    options: ["Point", "Explain", "Example", "Link"]
+    answer: 1
+    why: Explain nêu cơ chế nhân quả giúp ý chính thuyết phục. Example minh hoạ, Link nối về đề.
+  - q: Ví dụ nào cụ thể hơn?
+    options: ["Many people have problems", "A graduate with three credit cards and no budget may struggle to repay", "It is bad", "Things happen"]
+    answer: 1
+    why: Ví dụ có tình huống cụ thể giúp người đọc hình dung và chứng minh ý chính.
+  - q: Đoạn có ba câu cùng nói một ý bằng chữ khác nhau là lỗi gì?
+    options: ["Lặp ý, thiếu phát triển", "Quá nhiều ví dụ", "Dùng thì sai", "Thiếu mạo từ"]
+    answer: 0
+    why: Diễn đạt lại không phải phát triển ý. Cần thêm nhân quả hoặc ví dụ để ý có chiều sâu.

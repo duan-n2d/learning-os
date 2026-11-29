@@ -1,0 +1,219 @@
+id: prepositions-lieu-pays
+chapter: A2 — Mở rộng
+order: 11
+title: "Giới từ chỉ nơi: à, en, au, chez"
+level: intermediate
+minutes: 12
+summary: Chọn đúng à, en, au, aux, chez, de/du/des với thành phố, quốc gia và nơi chốn.
+learn:
+  - à + thành phố
+  - en, au, aux + quốc gia
+  - chez + người, à/au + nơi chốn
+  - de, du, des để chỉ nơi xuất phát và sur, sous, dans, devant
+diagram:
+  nodes:
+    - id: v
+      label: Je vais / J'habite
+      kind: user
+      x: 10
+      y: 30
+    - id: ville
+      label: à + ville
+      kind: service
+      x: 48
+      y: 5
+    - id: pf
+      label: en + nước giống cái
+      kind: service
+      x: 48
+      y: 20
+    - id: pm
+      label: au + nước giống đực
+      kind: service
+      x: 48
+      y: 35
+    - id: pp
+      label: aux + số nhiều
+      kind: service
+      x: 48
+      y: 50
+    - id: chez
+      label: chez + người
+      kind: cache
+      x: 10
+      y: 54
+    - id: de
+      label: de / du / des
+      kind: lb
+      x: 88
+      y: 30
+  edges:
+    - id: e1
+      from: v
+      to: ville
+      label: à
+    - id: e2
+      from: v
+      to: pf
+      label: en
+    - id: e3
+      from: v
+      to: pm
+      label: au
+    - id: e4
+      from: v
+      to: pp
+      label: aux
+    - id: e5
+      from: v
+      to: chez
+    - id: e6
+      from: ville
+      to: de
+      label: xuất phát
+    - id: e7
+      from: pf
+      to: de
+    - id: e8
+      from: pm
+      to: de
+steps:
+  - title: Một từ "ở" thành nhiều giới từ
+    tag: problem
+    body: |
+      Tiếng Việt: "ở", "đến" dùng cho mọi nơi. Tiếng Pháp chọn giới từ theo loại nơi: thành phố, nước, người, nơi chốn.
+      "J'habite à Hà Nội" (Tôi sống ở Hà Nội) nhưng "J'habite en France" (Tôi sống ở Pháp).
+    show:
+      - v
+      - ville
+    flow:
+      - e1
+    focus:
+      - ville
+    note: à Hà Nội, en France
+  - title: À + thành phố
+    tag: how
+    body: |
+      Thành phố dùng à: "Je vais à Paris" (Tôi đi Paris), "Elle habite à Lyon" (Cô ấy sống ở Lyon).
+      Với nơi chốn cụ thể: "au cinéma" (ở rạp), "à la gare" (ở nhà ga), "à l'école" (ở trường).
+    show:
+      - v
+      - ville
+    flow:
+      - e1
+    focus:
+      - ville
+    note: à Paris, au cinéma
+  - title: En + nước giống cái
+    tag: how
+    body: |
+      Nước tận cùng -e thường giống cái và dùng en: en France (ở Pháp), en Italie, en Allemagne, en Espagne. Nước giống đực bắt đầu bằng nguyên âm cũng dùng en: en Iran.
+      "Nous allons en Italie" (Chúng tôi đi Ý).
+    show:
+      - v
+      - ville
+      - pf
+    flow:
+      - e2
+    focus:
+      - pf
+    note: en France, en Italie
+  - title: Au và aux
+    tag: how
+    body: |
+      Nước giống đực dùng au: au Japon, au Canada, au Viêt Nam. Nước số nhiều dùng aux: aux États-Unis, aux Philippines.
+      Việt Nam là giống đực nên "J'habite au Viêt Nam" (Tôi sống ở Việt Nam), không phải "en Viêt Nam" như nhiều người Việt hay nói.
+    show:
+      - v
+      - ville
+      - pf
+      - pm
+      - pp
+    flow:
+      - e3
+      - e4
+    focus:
+      - pm
+    note: au Viêt Nam, aux États-Unis
+  - title: Chez cho người
+    tag: tradeoff
+    body: |
+      Chez dùng với người hoặc cửa hàng của họ: "Je vais chez Marie" (Tôi đến nhà Marie), "chez le médecin" (đến bác sĩ).
+      Không nói "à Marie". Cũng đừng nhầm với à: "à la maison" (ở nhà mình) là nơi chốn.
+    show:
+      - v
+      - ville
+      - pf
+      - pm
+      - pp
+      - chez
+    flow:
+      - e5
+    focus:
+      - chez
+    note: chez Marie, chez le médecin
+  - title: "De, du, des: từ đâu đến"
+    tag: how
+    body: |
+      Nơi xuất phát: "Je viens de Paris" (Tôi đến từ Paris), "de France" (từ Pháp), "du Japon" (từ Nhật), "des États-Unis".
+      Dùng cho giống cái bỏ mạo từ de; giống đực du; số nhiều des. "Je viens du Viêt Nam" (Tôi đến từ Việt Nam).
+    show:
+      - v
+      - ville
+      - pf
+      - pm
+      - pp
+      - chez
+      - de
+    flow:
+      - e6
+      - e7
+      - e8
+    focus:
+      - de
+    note: du Viêt Nam, de France
+  - title: Ghép lại
+    tag: recap
+    body: |
+      "Elle habite à Lyon, en France, mais elle vient du Viêt Nam et elle va chez sa sœur" (Cô ấy sống ở Lyon, Pháp, nhưng đến từ Việt Nam và sẽ đến nhà chị gái).
+      Nhìn: thành phố à, nước en/au/aux, người chez, xuất phát de/du/des. Xem [giới từ chỉ nơi chốn](/library/fr/prepositions-de-lieu).
+    show:
+      - v
+      - ville
+      - pf
+      - pm
+      - pp
+      - chez
+      - de
+    flow:
+      - e1
+      - e2
+      - e3
+      - e5
+    focus:
+      - de
+check:
+  - q: '"Tôi sống ở Việt Nam."'
+    options:
+      - J'habite au Viêt Nam.
+      - J'habite à Viêt Nam.
+      - J'habite aux Viêt Nam.
+      - J'habite en Viêt Nam.
+    answer: 0
+    why: Việt Nam là danh từ giống đực nên dùng au. Dùng en là lỗi rất phổ biến.
+  - q: '"Tôi đến nhà bác sĩ."'
+    options:
+      - Je vais en médecin.
+      - Je vais au médecin.
+      - Je vais chez le médecin.
+      - Je vais à médecin.
+    answer: 2
+    why: Chez dùng với người hoặc nghề nghiệp. Au chỉ dùng với nơi chốn giống đực.
+  - q: '"Anh ấy đến từ Nhật" (le Japon).'
+    options:
+      - Il vient du Japon.
+      - Il vient au Japon.
+      - Il vient en Japon.
+      - Il vient de Japon.
+    answer: 0
+    why: Nước giống đực dùng du (de + le). Giống cái mới bỏ mạo từ như "de France".

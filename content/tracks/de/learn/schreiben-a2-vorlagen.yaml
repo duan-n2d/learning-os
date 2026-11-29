@@ -1,0 +1,116 @@
+id: schreiben-a2-vorlagen
+chapter: "A2 · Câu phức và viết"
+order: 14
+title: "Schreiben A2: mẫu hẹn lịch, chỉ đường, từ chối"
+level: intermediate
+minutes: 12
+summary: Một khung email ngắn gồm lời chào, lý do, chi tiết, câu hỏi và lời kết, kèm các mẫu câu hẹn lịch và chỉ đường.
+learn:
+  - Lời chào và lời kết thân mật và trang trọng
+  - Mẫu hẹn lịch, đổi giờ, từ chối có lý do
+  - Mẫu chỉ đường và hỏi đường
+  - Danh sách tự kiểm trước khi nộp bài
+diagram:
+  nodes:
+    - { id: anrede, label: "Anrede", kind: user, x: 50, y: 4 }
+    - { id: anlass, label: "Anlass", kind: service, x: 50, y: 15 }
+    - { id: detail, label: "Wann / Wo", kind: service, x: 50, y: 26 }
+    - { id: grund, label: "Grund (weil)", kind: cache, x: 50, y: 37 }
+    - { id: frage, label: "Bitte / Frage", kind: cache, x: 50, y: 48 }
+    - { id: gruss, label: "Schluss", kind: client, x: 50, y: 58 }
+    - { id: weg, label: "Wegbeschreibung", kind: db, x: 85, y: 26 }
+    - { id: check, label: "Checkliste", kind: queue, x: 15, y: 37 }
+  edges:
+    - { id: e1, from: anrede, to: anlass }
+    - { id: e2, from: anlass, to: detail }
+    - { id: e3, from: detail, to: grund }
+    - { id: e4, from: grund, to: frage }
+    - { id: e5, from: frage, to: gruss }
+    - { id: e6, from: weg, to: detail, label: "thêm vào" }
+    - { id: e7, from: check, to: gruss, label: "kiểm tra" }
+steps:
+  - title: "Lời chào: thân mật hay trang trọng"
+    tag: how
+    body: |
+      Bạn bè: **Liebe Anna,** (nữ) / **Lieber Tom,** (nam). Người lạ hoặc cơ quan: **Sehr geehrte Frau Müller,** / **Sehr geehrter Herr Schmidt,** (dùng Sie). Sau dấu phẩy chữ đầu tiên viết thường.
+      Chọn một kiểu và giữ đến cuối thư: thân mật dùng **du**, trang trọng dùng **Sie**.
+    key: "Du với bạn bè, Sie với người lạ, và giữ nhất quán."
+    show: [anrede]
+    focus: [anrede]
+    note: "Liebe Anna, / Sehr geehrter Herr Schmidt,"
+  - title: "Nêu lý do viết thư"
+    tag: how
+    body: |
+      Một câu cảm ơn hoặc nêu mục đích: **Danke für deine Einladung** (Cảm ơn lời mời của bạn), **Ich schreibe Ihnen, weil ich einen Termin beim Arzt brauche** (Tôi viết cho ông/bà vì tôi cần hẹn khám).
+      Dùng weil cho lý do và nhớ động từ về cuối.
+    show: [anrede, anlass]
+    flow: [e1]
+    focus: [anlass]
+    note: "Danke für deine Einladung."
+  - title: "Hẹn lịch: Wann và Wo"
+    tag: how
+    body: |
+      **Können wir uns am Dienstag um 15 Uhr treffen?** (Chúng ta gặp nhau thứ Ba lúc 15 giờ được không?), **Treffen wir uns vor dem Kino?** Từ chối giờ: **Am Montag habe ich leider keine Zeit.**
+      Thời gian lên đầu thì đảo ngữ: **Am Dienstag habe ich Zeit.**
+    show: [anrede, anlass, detail]
+    flow: [e2]
+    focus: [detail]
+    note: "Können wir uns am Dienstag treffen?"
+  - title: "Chỉ đường"
+    tag: how
+    body: |
+      Hình thức mệnh lệnh: **Gehen Sie geradeaus, dann links, an der Ampel rechts.** Thân mật: **Nimm die U-Bahn Linie 3 bis Hauptbahnhof.** Vị trí: **Das Café ist neben der Bank, gegenüber dem Park.**
+      Luyện ghi nhớ: **links** (trái), **rechts** (phải), **geradeaus** (thẳng), **an der Ampel** (ở đèn giao thông).
+    show: [anrede, anlass, detail, weg]
+    flow: [e6]
+    focus: [weg]
+    note: "neben der Bank, gegenüber dem Park"
+  - title: "Từ chối và xin lỗi có lý do"
+    tag: problem
+    body: |
+      Lỗi quen thuộc: viết ngắn gọn "Ich kann nicht" mà không nêu lý do. Hãy viết: **Leider kann ich am Samstag nicht kommen, weil ich arbeiten muss** (Tiếc là thứ Bảy tôi không đến được vì phải làm việc).
+      Thêm lời xin lỗi: **Es tut mir leid, dass ich nicht kommen kann.** Dùng dass và đừng quên đề nghị khác: **Hast du am Sonntag Zeit?**
+    key: "Từ chối + lý do (weil) + đề nghị khác."
+    show: [anrede, anlass, detail, weg, grund]
+    flow: [e3]
+    focus: [grund]
+    note: "weil ich arbeiten muss"
+  - title: "Câu hỏi hoặc lời nhờ"
+    tag: how
+    body: |
+      Kết thư bằng một câu hỏi để người nhận trả lời: **Kannst du mir bitte schreiben?** (Bạn nhắn lại cho mình nhé?), **Könnten Sie mir bitte den Weg beschreiben?**
+      Dùng **bitte** và modalverb để lịch sự, cùng cấu trúc quen thuộc **modalverb + nguyên mẫu cuối câu**.
+    show: [anrede, anlass, detail, weg, grund, frage]
+    flow: [e4]
+    focus: [frage]
+    note: "Könnten Sie mir bitte helfen?"
+  - title: "Lời kết"
+    tag: how
+    body: |
+      Thân mật: **Viele Grüße**, **Liebe Grüße**, **Bis bald!**, rồi tên của bạn. Trang trọng: **Mit freundlichen Grüßen** (Trân trọng).
+      Ví dụ trọn thư: **Liebe Anna, danke für deine Einladung! Am Samstag kann ich leider nicht kommen, weil ich arbeiten muss. Hast du am Sonntag Zeit? Viele Grüße, Lan.**
+    show: [anrede, anlass, detail, weg, grund, frage, gruss]
+    flow: [e5]
+    focus: [gruss]
+    note: "Viele Grüße, Lan"
+  - title: "Danh sách tự kiểm tra"
+    tag: recap
+    body: |
+      Trước khi nộp: (1) đủ các ý đề yêu cầu, (2) có lời chào và lời kết, (3) động từ ở ô 2 và weil có động từ cuối, (4) haben/sein đúng ở Perfekt, (5) chữ danh từ viết hoa.
+      Xem [kế hoạch ôn thi Goethe](/library/de/goethe-exam-study-plan) và [mệnh đề phụ](/library/de/subordinate-clauses). Thử viết khoảng 30 đến 50 từ trong ba phút.
+    show: [anrede, anlass, detail, weg, grund, frage, gruss, check]
+    flow: [e7]
+    focus: [check]
+check:
+  - q: "Lời chào nào phù hợp với email gửi bác sĩ Herr Schmidt?"
+    options: ["Hallo Schmidt,", "Lieber Herr Schmidt,", "Sehr geehrter Herr Schmidt,", "Hi Doktor,"]
+    answer: 2
+    why: "Với người lạ hoặc cơ quan dùng Sehr geehrter/geehrte + họ. Lieber dùng cho bạn bè."
+  - q: "Câu từ chối nào tốt nhất cho bài Schreiben?"
+    options: ["Ich kann nicht.", "Leider kann ich nicht kommen, weil ich arbeiten muss.", "Nein, danke.", "Ich komme nicht weil Arbeit."]
+    answer: 1
+    why: "Có lý do bằng weil, động từ chia muss ở cuối, và có chữ leider để lịch sự."
+  - q: "\"Gehen Sie geradeaus und dann ___.\" (trái)"
+    options: ["rechts", "links", "oben", "hinten"]
+    answer: 1
+    why: "links = trái, rechts = phải. Hai từ này là cặp thường gây nhầm."

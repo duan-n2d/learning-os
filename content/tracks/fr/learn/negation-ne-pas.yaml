@@ -1,0 +1,237 @@
+id: negation-ne-pas
+chapter: A1 — Nền tảng
+order: 6
+title: Phủ định ne ... pas
+level: beginner
+minutes: 11
+summary: Đặt ne và pas ôm quanh động từ, rồi thay pas bằng jamais, plus, rien, personne.
+learn:
+  - ne + động từ + pas, và n' trước nguyên âm
+  - pas de sau phủ định, ngoại lệ với être
+  - ne ... jamais, plus, rien, personne
+  - Câu trả lời "si" cho câu hỏi phủ định
+diagram:
+  nodes:
+    - id: s
+      label: Chủ ngữ
+      kind: user
+      x: 8
+      y: 30
+    - id: ne
+      label: ne / n'
+      kind: lb
+      x: 28
+      y: 30
+    - id: v
+      label: Động từ
+      kind: service
+      x: 50
+      y: 30
+    - id: pas
+      label: pas
+      kind: cache
+      x: 72
+      y: 30
+    - id: obj
+      label: Phần còn lại
+      kind: generic
+      x: 92
+      y: 30
+    - id: oth
+      label: jamais / plus / rien
+      kind: queue
+      x: 72
+      y: 8
+    - id: de
+      label: pas de + N
+      kind: db
+      x: 72
+      y: 52
+  edges:
+    - id: e1
+      from: s
+      to: ne
+    - id: e2
+      from: ne
+      to: v
+    - id: e3
+      from: v
+      to: pas
+    - id: e4
+      from: pas
+      to: obj
+    - id: e5
+      from: v
+      to: oth
+      label: đổi pas
+    - id: e6
+      from: pas
+      to: de
+      label: chỉ lượng
+steps:
+  - title: Hai mảnh ôm lấy động từ
+    tag: problem
+    body: |
+      Tiếng Việt chỉ cần một chữ "không" trước động từ. Tiếng Pháp cần hai mảnh: "Je ne parle pas chinois" (Tôi không nói tiếng Trung).
+      Lỗi hay gặp: "Je pas parle" hoặc "Je ne parle" (thiếu pas).
+    show:
+      - s
+      - ne
+      - v
+      - pas
+    flow:
+      - e1
+      - e2
+      - e3
+    focus:
+      - pas
+    note: Je ne parle pas chinois
+  - title: Lược âm n'
+    tag: how
+    body: |
+      Trước nguyên âm, ne thành n': "Je n'aime pas le café" (Tôi không thích cà phê). "Il n'est pas ici" (Anh ấy không ở đây).
+      Khi viết nhớ dấu nháy, khi nói thì n' dính liền vào động từ.
+    show:
+      - s
+      - ne
+      - v
+      - pas
+      - obj
+    flow:
+      - e1
+      - e2
+    focus:
+      - ne
+    note: n'aime, n'est
+  - title: Khi nói nhanh, ne hay bị bỏ
+    tag: tradeoff
+    body: |
+      Trong hội thoại thân mật, người Pháp thường nói "Je sais pas" thay vì "Je ne sais pas" (Tôi không biết).
+      Nhưng bài thi DELF và bài viết nên giữ đủ ne ... pas.
+    show:
+      - s
+      - ne
+      - v
+      - pas
+      - obj
+    flow:
+      - e1
+    focus:
+      - ne
+    note: Je ne sais pas (viết)
+  - title: Pas de trước danh từ
+    tag: how
+    body: |
+      Sau phủ định, un/une/du/de la/des thành de: "Je n'ai pas de frère" (Tôi không có anh em trai), "Il n'y a pas de pain" (Không có bánh mì).
+      Ngoại lệ với être: "Ce n'est pas un problème" (Đó không phải vấn đề).
+    show:
+      - s
+      - ne
+      - v
+      - pas
+      - obj
+      - de
+    flow:
+      - e6
+    focus:
+      - de
+    note: pas de, không phải pas un
+  - title: Thay pas bằng từ khác
+    tag: how
+    body: |
+      Cùng khung ne ... X: "Je ne mange jamais de viande" (Tôi không bao giờ ăn thịt), "Il n'y a plus de pain" (Hết bánh mì), "Je ne vois personne" (Tôi không thấy ai), "Je ne comprends rien" (Tôi không hiểu gì).
+      Ne vẫn ở trước động từ.
+    show:
+      - s
+      - ne
+      - v
+      - pas
+      - obj
+      - oth
+      - de
+    flow:
+      - e5
+    focus:
+      - oth
+    note: jamais, plus, rien, personne
+  - title: Phủ định với passé composé
+    tag: how
+    body: |
+      Ne và pas ôm trợ động từ: "Je n'ai pas mangé" (Tôi chưa ăn), "Elle n'est pas venue" (Cô ấy đã không đến).
+      Với jamais cũng vậy: "Je n'ai jamais mangé de sushi" (Tôi chưa bao giờ ăn sushi).
+    show:
+      - s
+      - ne
+      - v
+      - pas
+      - obj
+      - oth
+      - de
+    flow:
+      - e3
+    focus:
+      - v
+    note: Je n'ai pas mangé
+  - title: Oui, non hay si?
+    tag: tradeoff
+    body: |
+      Trả lời câu hỏi phủ định bằng "si" nếu muốn nói có: "Tu ne viens pas ? — Si, je viens" (Bạn không đến à? — Có chứ, tôi đến).
+      Người Việt hay trả lời "oui" theo thói quen. Dùng "si" để phản bác câu hỏi phủ định.
+    show:
+      - s
+      - ne
+      - v
+      - pas
+      - obj
+      - oth
+      - de
+    flow:
+      - e3
+    focus:
+      - pas
+    note: Si, je viens
+  - title: Ghép lại
+    tag: recap
+    body: |
+      "Je ne mange jamais de viande et je n'ai pas de voiture" (Tôi không bao giờ ăn thịt và không có xe).
+      Hãy tự kiểm: có ne chưa, pas ở sau động từ chưa, mạo từ đã thành de chưa. Xem [bài phủ định](/library/fr/negation).
+    show:
+      - s
+      - ne
+      - v
+      - pas
+      - obj
+      - oth
+      - de
+    flow:
+      - e1
+      - e2
+      - e3
+      - e4
+    focus:
+      - pas
+check:
+  - q: '"Tôi không thích cà phê."'
+    options:
+      - Je ne pas aime le café.
+      - Je n'aime le café pas.
+      - Je pas aime le café.
+      - Je n'aime pas le café.
+    answer: 3
+    why: Ne rút gọn thành n' trước aime và pas đứng sau động từ. Các đáp án khác sai vị trí.
+  - q: '"Tôi không có xe" nói thế nào?'
+    options:
+      - Je n'ai pas une voiture.
+      - Je n'ai pas de voiture.
+      - Je n'ai pas la voiture.
+      - Je ne suis pas de voiture.
+    answer: 1
+    why: Sau phủ định, une đổi thành de. Đáp án 1 là lỗi hay gặp.
+  - q: '"Tu ne viens pas ?" Bạn muốn trả lời "có, tôi đến". Chọn đáp án.'
+    options:
+      - Non, je viens.
+      - Pas, je viens.
+      - Oui, je viens.
+      - Si, je viens.
+    answer: 3
+    why: Câu hỏi phủ định được phản bác bằng si. Oui dùng cho câu hỏi khẳng định.

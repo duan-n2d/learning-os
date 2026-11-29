@@ -1,0 +1,119 @@
+id: aussprache-alphabet
+chapter: "A1 · Nền tảng"
+order: 1
+title: "Aussprache & Alphabet: Umlaut, ch, sch, ei/ie"
+level: beginner
+minutes: 10
+summary: Đọc đúng chữ tiếng Đức ngay từ đầu bằng vài quy tắc cố định, và biết đánh vần tên mình qua điện thoại.
+learn:
+  - Đọc ä, ö, ü và ß mà không thay bằng a, o, u
+  - Hai âm ch (ich và ach) và cụm sch, sp, st
+  - Phân biệt ei /aɪ/, ie /iː/ và eu /ɔɪ/
+  - Các chữ cái hay đọc nhầm (w, v, z, j, s) và cách đánh vần
+diagram:
+  nodes:
+    - { id: schrift, label: "Chữ viết", kind: generic, x: 10, y: 30 }
+    - { id: wvz, label: "w v z j s", kind: generic, x: 10, y: 52 }
+    - { id: umlaut, label: "ä ö ü ß", kind: service, x: 45, y: 6 }
+    - { id: ch, label: "ch: ich / ach", kind: service, x: 45, y: 20 }
+    - { id: sch, label: "sch, sp, st", kind: service, x: 45, y: 34 }
+    - { id: eiie, label: "ei / ie / eu", kind: service, x: 45, y: 48 }
+    - { id: laut, label: "Âm đọc", kind: user, x: 88, y: 30 }
+  edges:
+    - { id: e0, from: schrift, to: laut, label: "đọc theo quy tắc" }
+    - { id: e1, from: schrift, to: umlaut }
+    - { id: e2, from: schrift, to: ch }
+    - { id: e3, from: schrift, to: sch }
+    - { id: e4, from: schrift, to: eiie }
+    - { id: e5, from: umlaut, to: laut }
+    - { id: e6, from: ch, to: laut }
+    - { id: e7, from: sch, to: laut }
+    - { id: e8, from: eiie, to: laut }
+    - { id: e9, from: schrift, to: wvz }
+steps:
+  - title: Chữ nào đọc thế nấy
+    tag: idea
+    body: |
+      Tiếng Đức viết gần như đúng như đọc, nên chỉ cần học khoảng chục quy tắc là đọc được từ mới.
+      Ví dụ **Banane** đọc ba âm tiết ba-na-ne, **Hotel** nhấn vào âm cuối (ho-TEL).
+    key: "Học quy tắc một lần, dùng cho mọi từ."
+    show: [schrift, laut]
+    flow: [e0]
+    focus: [schrift]
+    note: "Banane = ba-NA-ne"
+  - title: "Umlaut ä, ö, ü và ß"
+    tag: how
+    body: |
+      **ä** gần như e mở: **Bär** (con gấu), **spät** (muộn). **ö** là chữ e nhưng tròn môi: **schön** (đẹp). **ü** là chữ i nhưng tròn môi: **müde** (mệt), **Tür** (cửa).
+      **ß** đọc là ss sau nguyên âm dài: **Straße** (đường phố), **heißen** (tên là).
+    key: "Tròn môi khi đọc ö và ü, đừng đọc thành o và u."
+    show: [schrift, laut, umlaut]
+    flow: [e1, e5]
+    focus: [umlaut]
+    note: "schön, müde, Tür, Straße"
+  - title: "Hai âm ch"
+    tag: how
+    body: |
+      Sau **a, o, u, au**, ch là âm cổ họng /x/ như kh: **Buch** (sách), **machen** (làm), **auch** (cũng).
+      Sau các chữ còn lại, ch là âm gió nhẹ /ç/: **ich** (tôi), **nicht** (không), **Milch** (sữa), **Mädchen** (cô bé).
+    key: "ich nhẹ và gió, Buch nặng và cổ họng."
+    show: [schrift, laut, umlaut, ch]
+    flow: [e2, e6]
+    focus: [ch]
+    note: "ich /ɪç/ nhưng ach /ax/"
+  - title: "sch, sp, st"
+    tag: how
+    body: |
+      **sch** luôn là /ʃ/ (như sh): **Schule** (trường), **schnell** (nhanh).
+      Đầu từ, **sp** và **st** đọc thành schp, scht: **sprechen** (nói), **Straße**, **Student**. Giữa hoặc cuối từ thì đọc bình thường: **ist**, **Fenster**.
+    show: [schrift, laut, umlaut, ch, sch]
+    flow: [e3, e7]
+    focus: [sch]
+    note: "Straße = SCHTRA-sse"
+  - title: "ei, ie, eu: cặp chữ dễ đọc ngược"
+    tag: problem
+    body: |
+      Người Việt hay đọc theo mặt chữ: **ei** đọc là /aɪ/ (như ai): **nein** (không), **Zeit** (thời gian). **ie** là i dài: **Bier** (bia), **Liebe** (tình yêu), **vier** (bốn).
+      **eu** và **äu** đọc /ɔɪ/ (như oi): **heute** (hôm nay), **Häuser** (những ngôi nhà).
+    key: "ei = ai, ie = i dài, eu = oi."
+    show: [schrift, laut, umlaut, ch, sch, eiie]
+    flow: [e4, e8]
+    focus: [eiie]
+    note: "Zeit ≠ Ziet, Bier ≠ Bi-er"
+  - title: "w, v, z, j, s: đọc khác tiếng Anh và tiếng Việt"
+    tag: tradeoff
+    body: |
+      **w** đọc như v: **Wasser** (nước). **v** thường đọc như f: **Vater** (bố), **viel** (nhiều). **z** đọc ts: **Zeit**, **zehn** (mười). **j** đọc như y: **ja**. **s** trước nguyên âm đọc như z: **Sonne** (mặt trời).
+      Lỗi hay gặp: đọc Zimmer (phòng) là "dim-mơ" thay vì "tsim-mơ".
+    show: [schrift, laut, umlaut, ch, sch, eiie, wvz]
+    flow: [e9]
+    focus: [wvz]
+    note: "Wasser = VA-sser, Zimmer = TSIM-mer"
+  - title: "Đánh vần tên: Buchstabieren"
+    tag: how
+    body: |
+      Khi gọi điện hay điền giấy tờ, bạn sẽ nghe: **Wie schreibt man das?** (Viết thế nào?) rồi **Mein Name ist Nguyen, N-G-U-Y-E-N**. Tên chữ cái: W = "ve", V = "fau", J = "jot", Z = "tsét", Y = "úpsilon", Ü = "u-Umlaut".
+      Luyện đánh vần tên và địa chỉ email của bạn trước khi thi Sprechen.
+    show: [schrift, laut, umlaut, ch, sch, eiie, wvz]
+    flow: [e5, e6, e7, e8]
+    focus: [laut]
+  - title: "Tóm tắt"
+    tag: recap
+    body: |
+      Có sáu thói quen cần đổi: tròn môi ö/ü, hai âm ch, sch-sp-st, ei/ie, w=v/z=ts và đọc hết chữ cái cuối từ. Đọc to **Ich möchte ein Bier, bitte** (Tôi muốn một cốc bia) để thử cả bộ quy tắc.
+      Xem thêm bài [Phát âm và chính tả](/library/de/pronunciation-spelling).
+    show: [schrift, laut, umlaut, ch, sch, eiie, wvz]
+    focus: [umlaut, ch, sch, eiie, wvz]
+check:
+  - q: "Chữ ch trong \"ich\" và trong \"Buch\" đọc thế nào?"
+    options: ["Cả hai đều là âm cổ họng /x/", "ich là âm gió nhẹ /ç/, Buch là âm cổ họng /x/", "Cả hai đều đọc là k", "ich là /x/, Buch là /ç/"]
+    answer: 1
+    why: "Sau i, e, ä, ö, ü và phụ âm thì ch là /ç/ (ich); sau a, o, u, au thì là /x/ (Buch)."
+  - q: "\"Zeit\" (thời gian) đọc là gì?"
+    options: ["dây-t", "tsait", "zi-et", "tsiet"]
+    answer: 1
+    why: "z đọc là ts và ei đọc là /aɪ/ nên Zeit = tsait. Chữ ie mới đọc là i dài."
+  - q: "Âm đầu của \"Straße\" là gì?"
+    options: ["s-t-r như tiếng Anh", "scht-r (st đầu từ đọc là scht)", "x-t-r", "z-t-r"]
+    answer: 1
+    why: "Đầu từ, st và sp đọc thành scht, schp: Straße = SCHTRA-sse."

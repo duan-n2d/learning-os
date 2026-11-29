@@ -1,0 +1,94 @@
+id: grammar-complex-sentences
+chapter: Ngữ pháp và từ vựng
+order: 8
+title: Câu phức và mệnh đề quan hệ
+level: intermediate
+minutes: 12
+summary: Nâng Grammatical Range bằng câu phức, mệnh đề quan hệ và cụm phân từ, mà vẫn giữ chính xác.
+learn:
+  - Từ câu đơn sang câu phức bằng liên từ phụ thuộc
+  - Mệnh đề quan hệ xác định và không xác định
+  - Rút gọn bằng cụm phân từ
+  - Cân bằng giữa đa dạng và chính xác
+diagram:
+  nodes:
+    - { id: simple, label: Câu đơn, kind: client, x: 8, y: 30 }
+    - { id: compound, label: Câu ghép, kind: service, x: 30, y: 12 }
+    - { id: complex, label: Câu phức, kind: service, x: 30, y: 48 }
+    - { id: rel, label: Mệnh đề QH, kind: db, x: 56, y: 48 }
+    - { id: part, label: Cụm phân từ, kind: cache, x: 80, y: 48 }
+    - { id: band, label: Band 7 range, kind: storage, x: 92, y: 20 }
+  edges:
+    - { id: e1, from: simple, to: compound, label: and/but }
+    - { id: e2, from: simple, to: complex, label: because/although }
+    - { id: e3, from: complex, to: rel, label: who/which }
+    - { id: e4, from: rel, to: part, label: rút gọn }
+    - { id: e5, from: part, to: band }
+steps:
+  - title: Chỉ dùng câu đơn thì range thấp
+    tag: problem
+    body: |
+      "Many people use smartphones. They check them often. This affects sleep." Ba câu đúng nhưng ngắn và rời rạc.
+      Grammatical Range cần một hỗn hợp các kiểu câu, không phải câu đơn lặp lại.
+    show: [simple]
+    focus: [simple]
+  - title: Câu ghép nối hai ý ngang hàng
+    tag: how
+    body: |
+      Dùng and, but, so, or: "Smartphones are convenient, but they can disturb sleep." (Điện thoại tiện lợi nhưng có thể làm phiền giấc ngủ.)
+      Câu ghép tốt hơn câu đơn, nhưng chưa đủ cho band 7.
+    show: [simple, compound]
+    flow: [e1]
+    focus: [compound]
+  - title: Câu phức có mệnh đề phụ thuộc
+    tag: how
+    body: |
+      Dùng although, because, while, since, if: "Although smartphones are convenient, excessive use can disturb sleep." (Dù điện thoại tiện lợi, dùng quá mức có thể làm rối giấc ngủ.)
+      Lưu ý: không dùng "Although... but..." trong cùng một câu, đây là lỗi người Việt hay gặp do dịch "mặc dù... nhưng".
+    show: [simple, compound, complex]
+    flow: [e2]
+    focus: [complex]
+    key: Although hoặc but, chỉ dùng một.
+  - title: Mệnh đề quan hệ thêm thông tin
+    tag: how
+    body: |
+      Xác định, không có dấu phẩy: "People who use phones at night sleep less." Không xác định, có dấu phẩy: "Blue light, which phones emit, suppresses melatonin." (Ánh sáng xanh, thứ mà điện thoại phát ra, ức chế melatonin.)
+      Với mệnh đề không xác định không dùng "that". Xem [Mệnh đề quan hệ](/library/en/relative-clauses).
+    show: [simple, compound, complex, rel]
+    flow: [e3]
+    focus: [rel]
+  - title: Rút gọn bằng cụm phân từ
+    tag: how
+    body: |
+      "People who use phones at night sleep less" có thể thành "People using phones at night sleep less." Cụm quá khứ phân từ: "Phones designed for children often limit screen time." (Điện thoại thiết kế cho trẻ em thường giới hạn thời gian dùng.)
+      Chỉ rút gọn khi chủ ngữ rõ ràng, tránh câu treo nghĩa.
+    show: [complex, rel, part]
+    flow: [e4]
+    focus: [part]
+  - title: Đa dạng nhưng phải chính xác
+    tag: tradeoff
+    body: |
+      Câu phức mà sai thì không giúp band. Người Việt hay quên s ở động từ khi chủ ngữ dài: "The number of people who use phones are rising" sai, đúng là "is rising" vì chủ ngữ là "the number".
+      Ưu tiên câu phức bạn dùng chắc, đừng nhồi cấu trúc lạ vào mọi câu.
+    show: [complex, rel, part, band]
+    flow: [e5]
+    focus: [band]
+  - title: Tóm tắt
+    tag: recap
+    body: |
+      Trộn câu đơn ngắn với câu phức, dùng mệnh đề quan hệ có dấu phẩy đúng chỗ, rút gọn khi rõ nghĩa, và rà lại sự hoà hợp chủ vị.
+      Mục tiêu: mỗi đoạn có ít nhất hai kiểu câu khác nhau.
+    focus: [band]
+check:
+  - q: Câu nào đúng?
+    options: ["Although it was raining, but we went out", "Although it was raining, we went out", "Although it was raining but we went out", "Despite it was raining, we went out"]
+    answer: 1
+    why: Although đã nối hai mệnh đề, không dùng thêm but. "Despite" đi với danh từ hoặc V-ing.
+  - q: Câu nào đúng?
+    options: ["The number of students are rising", "The number of students is rising", "The numbers of students is rising", "Number of students rising"]
+    answer: 1
+    why: Chủ ngữ là "the number", số ít nên dùng "is", dù "students" ở sau là số nhiều.
+  - q: Mệnh đề không xác định dùng dấu phẩy và đại từ quan hệ nào?
+    options: ["that", "which hoặc who", "what", "whose chỉ"]
+    answer: 1
+    why: Mệnh đề không xác định đứng giữa dấu phẩy và dùng which hoặc who, không dùng that.

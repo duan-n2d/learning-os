@@ -1,0 +1,109 @@
+id: negation-nicht-kein
+chapter: "A1 · Cách và phủ định"
+order: 7
+title: "Negation: nicht, kein và doch"
+level: beginner
+minutes: 10
+summary: Chọn đúng giữa nicht và kein, đặt nicht đúng chỗ và trả lời "doch" cho câu hỏi phủ định.
+learn:
+  - kein phủ định danh từ không có mạo từ hoặc có ein
+  - nicht phủ định động từ, tính từ, danh từ có mạo từ xác định
+  - Vị trí của nicht
+  - doch, nicht mehr, noch nicht
+diagram:
+  nodes:
+    - { id: satz, label: "Câu khẳng định", kind: user, x: 8, y: 30 }
+    - { id: nomen, label: "Danh từ + ein/-", kind: db, x: 38, y: 8 }
+    - { id: kein, label: "kein-", kind: cache, x: 68, y: 8 }
+    - { id: andere, label: "Động từ, tính từ, der...", kind: service, x: 38, y: 52 }
+    - { id: nicht, label: "nicht", kind: cache, x: 68, y: 52 }
+    - { id: doch, label: "doch", kind: client, x: 90, y: 30 }
+  edges:
+    - { id: e1, from: satz, to: nomen }
+    - { id: e2, from: nomen, to: kein, label: "→ kein" }
+    - { id: e3, from: satz, to: andere }
+    - { id: e4, from: andere, to: nicht, label: "→ nicht" }
+    - { id: e5, from: kein, to: doch }
+    - { id: e6, from: nicht, to: doch }
+steps:
+  - title: "Hai cách phủ định"
+    tag: idea
+    body: |
+      Tiếng Việt chỉ cần "không" hoặc "chẳng". Tiếng Đức phải chọn giữa **kein** (phủ định danh từ) và **nicht** (phủ định mọi thứ khác).
+      Ví dụ: **Ich habe keinen Hund** (Tôi không có con chó nào), **Ich arbeite nicht** (Tôi không làm việc).
+    show: [satz, nomen, andere]
+    flow: [e1, e3]
+    focus: [satz]
+  - title: "kein: thay ein hoặc không có mạo từ"
+    tag: how
+    body: |
+      Khi danh từ có **ein** hoặc **không mạo từ**, dùng **kein**, chia như ein: **Das ist kein Auto**, **Ich habe keine Zeit** (Tôi không có thời gian), **Wir haben keinen Hunger**, **Sie hat keine Kinder.**
+      Ở Akkusativ giống đực: **keinen** (Ich habe keinen Bruder).
+    key: "ein/không mạo từ → kein"
+    show: [satz, nomen, andere, kein]
+    flow: [e2]
+    focus: [kein]
+    note: "keine Zeit, keinen Hunger"
+  - title: "Lỗi quen thuộc: nicht + danh từ"
+    tag: problem
+    body: |
+      Sai: **Ich habe nicht Zeit**, **Ich bin nicht Student**. Đúng: **Ich habe keine Zeit**, **Ich bin kein Student** (Tôi không phải sinh viên).
+      Mẹo: nếu câu khẳng định là "Ich habe Zeit" hoặc "Ich bin Student" (không có der/mein), thì phủ định dùng kein.
+    key: "Danh từ không có mạo từ → kein, không phải nicht."
+    show: [satz, nomen, andere, kein]
+    focus: [nomen, kein]
+    note: "Ich bin kein Student."
+  - title: "nicht: động từ, tính từ, danh từ xác định"
+    tag: how
+    body: |
+      Danh từ có **der/die/das, mein, dein...** hoặc tên riêng thì dùng nicht: **Ich kenne den Mann nicht**, **Das ist nicht meine Tasche** (Đó không phải túi của tôi).
+      Với động từ và tính từ cũng vậy: **Er kommt nicht**, **Das Essen ist nicht gut.**
+    show: [satz, nomen, andere, kein, nicht]
+    flow: [e3, e4]
+    focus: [nicht, andere]
+    note: "Das Essen ist nicht gut."
+  - title: "Vị trí của nicht"
+    tag: how
+    body: |
+      Phủ định cả câu: nicht đứng **cuối câu**: **Ich kenne ihn nicht**, **Er arbeitet heute nicht.** Phủ định một thành phần: nicht đứng **ngay trước** thành phần đó: **Ich komme nicht heute, sondern morgen**, **Das Auto ist nicht neu.**
+      Với Perfekt hoặc modalverb, nicht đứng trước động từ ở cuối: **Ich habe das Buch nicht gelesen**, **Ich kann nicht kommen.**
+    show: [satz, nomen, andere, kein, nicht]
+    focus: [nicht]
+    note: "Ich kann nicht kommen."
+  - title: "doch: trả lời câu hỏi phủ định"
+    tag: tradeoff
+    body: |
+      Trả lời "có chứ" cho câu hỏi phủ định thì dùng **doch**, không dùng ja: **Hast du keinen Hunger? — Doch, ich habe Hunger** (Bạn không đói à? — Có chứ, tôi đói). Nếu đúng là không đói: **Nein, ich habe keinen Hunger.**
+      Người Việt hay trả lời "Ja" theo thói quen "vâng", dễ hiểu ngược ý.
+    key: "doch = có chứ, trái với câu hỏi phủ định."
+    show: [satz, nomen, andere, kein, nicht, doch]
+    flow: [e5, e6]
+    focus: [doch]
+  - title: "nicht mehr, noch nicht, nie, nichts"
+    tag: how
+    body: |
+      **nicht mehr / kein ... mehr** (không còn): **Er wohnt nicht mehr hier**, **Ich habe kein Geld mehr.** **noch nicht** (chưa): **Ich habe noch nicht gegessen.** **nie** (không bao giờ), **nichts** (không gì), **niemand** (không ai): **Ich esse nie Fleisch.**
+      Các từ này vẫn theo quy tắc V2.
+    show: [satz, nomen, andere, kein, nicht, doch]
+    focus: [nicht, kein]
+    note: "noch nicht gegessen"
+  - title: "Tóm tắt"
+    tag: recap
+    body: |
+      kein cho danh từ không xác định, nicht cho phần còn lại, nicht ở cuối câu hoặc trước thành phần bị phủ định, và **doch** khi phản bác. Thử: **Ich habe keinen Bruder, aber ich habe eine Schwester. Sie ist nicht verheiratet.**
+      Xem [Phủ định với nicht và kein](/library/de/negation).
+    show: [satz, nomen, andere, kein, nicht, doch]
+    focus: [kein, nicht, doch]
+check:
+  - q: "\"Ich habe ___ Zeit.\" (phủ định)"
+    options: ["nicht", "kein", "keine", "nichts"]
+    answer: 2
+    why: "Zeit là giống cái không mạo từ → keine Zeit. Dạng kein dùng cho giống đực/trung ở Nominativ."
+  - q: "\"Bist du nicht müde?\" Bạn thực sự mệt. Trả lời?"
+    options: ["Ja, ich bin müde.", "Doch, ich bin müde.", "Nein, ich bin müde.", "Kein, ich bin müde."]
+    answer: 1
+    why: "Câu hỏi phủ định, muốn khẳng định ngược lại thì dùng doch."
+  - q: "Câu nào đúng?"
+    options: ["Er ist nicht Lehrer.", "Er ist kein Lehrer.", "Er ist keinen Lehrer.", "Er nicht ist Lehrer."]
+    answer: 1
+    why: "Lehrer là nghề không mạo từ sau sein → kein Lehrer (Nominativ). Keinen là Akkusativ nên sai."

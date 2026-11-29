@@ -1,0 +1,113 @@
+id: zh-zai-qu-lai
+chapter: Câu cơ bản
+order: 7
+title: 在 / 去 / 来 và từ chỉ vị trí
+level: beginner
+minutes: 10
+summary: Nói ai ở đâu, đi đâu, làm gì ở đâu; đặt địa điểm đúng chỗ trước động từ và dùng 上 / 里 / 旁边 cho vị trí.
+learn:
+  - 在 vừa là động từ "ở", vừa là giới từ trước động từ
+  - 去 / 来 + địa điểm, không cần giới từ
+  - Từ chỉ vị trí (上, 里, 前面, 旁边...)
+  - 在 và 有 khác nhau khi nói vị trí
+diagram:
+  nodes:
+    - { id: subj, label: "主语 chủ ngữ", kind: user, x: 8, y: 30 }
+    - { id: time, label: "时间 thời gian", kind: queue, x: 28, y: 30 }
+    - { id: loc, label: "在 + 地点", kind: cache, x: 50, y: 30 }
+    - { id: verb, label: "动词 động từ", kind: service, x: 72, y: 30 }
+    - { id: obj, label: "宾语 tân ngữ", kind: storage, x: 92, y: 30 }
+    - { id: pos, label: "位置词 上 里", kind: generic, x: 28, y: 52 }
+    - { id: qu, label: "去 / 来", kind: generic, x: 50, y: 52 }
+    - { id: ex, label: "地点 + 有 + 物", kind: generic, x: 80, y: 52 }
+  edges:
+    - { id: e1, from: subj, to: time, label: "thời gian trước" }
+    - { id: e2, from: time, to: loc, label: "rồi nơi chốn" }
+    - { id: e3, from: loc, to: verb, label: "rồi động từ" }
+    - { id: e4, from: verb, to: obj }
+    - { id: e5, from: qu, to: verb, label: "là động từ chính" }
+    - { id: e6, from: pos, to: loc, label: "sau danh từ nơi" }
+    - { id: e7, from: ex, to: obj, label: "vật ở cuối câu" }
+steps:
+  - title: Thứ tự, thời gian rồi nơi chốn rồi động từ
+    tag: idea
+    body: |
+      Khung chung: Chủ ngữ + thời gian + (在 + nơi chốn) + động từ + tân ngữ.
+      我明天在家休息。 Wǒ míngtiān zài jiā xiūxi. (Ngày mai tôi nghỉ ở nhà.)
+    key: Thời gian và nơi chốn đứng trước động từ.
+    show: [subj, time, loc, verb, obj]
+    flow: [e1, e2, e3, e4]
+    focus: [loc]
+  - title: 在 là động từ "ở"
+    tag: how
+    body: |
+      Khi 在 là động từ chính: 我在家。 Wǒ zài jiā. (Tôi ở nhà.)
+      Phủ định bằng 不: 他不在学校。 Tā bú zài xuéxiào. (Anh ấy không ở trường.)
+      Hỏi: 妈妈在哪儿？ Māma zài nǎr? (Mẹ ở đâu?)
+    show: [subj, time, loc, verb, obj]
+    focus: [loc]
+  - title: Lỗi hay gặp, địa điểm sau động từ
+    tag: problem
+    body: |
+      Tiếng Việt nói "học ở trường" (nơi sau động từ). Tiếng Trung đặt 在 + nơi chốn trước động từ.
+      ✗ 我学习汉语在学校。 → ✓ 我在学校学习汉语。 Wǒ zài xuéxiào xuéxí Hànyǔ. (Tôi học tiếng Hán ở trường.)
+      我在家吃饭。 Wǒ zài jiā chī fàn. (Tôi ăn cơm ở nhà.)
+    show: [subj, time, loc, verb, obj]
+    flow: [e3]
+    focus: [loc, verb]
+  - title: 去 và 来, không cần giới từ
+    tag: how
+    body: |
+      去 **qù** (đi) và 来 **lái** (đến) nhận trực tiếp địa điểm: 我去学校。 Wǒ qù xuéxiào. (Tôi đi trường.) 他来我家。 Tā lái wǒ jiā. (Anh ấy đến nhà tôi.)
+      Không thêm 在 hay 到 ở trình độ này: ✗ 我去在学校。
+      Nối với động từ khác để nói mục đích: 我去吃饭。 (Tôi đi ăn cơm.)
+    show: [subj, time, loc, verb, obj, qu]
+    flow: [e5]
+    focus: [qu]
+  - title: Từ chỉ vị trí
+    tag: how
+    body: |
+      上 shàng (trên), 下 xià (dưới), 里 lǐ (trong), 前面 qiánmiàn (phía trước), 后面 hòumiàn (phía sau), 旁边 pángbiān (bên cạnh), 左 zuǒ, 右 yòu.
+      书在桌子上。 Shū zài zhuōzi shàng. (Sách ở trên bàn.)
+      手机在包里。 Shǒujī zài bāo lǐ. (Điện thoại ở trong túi.)
+      学校在医院旁边。 Xuéxiào zài yīyuàn pángbiān. (Trường ở cạnh bệnh viện.)
+    show: [subj, time, loc, verb, obj, qu, pos]
+    flow: [e6]
+    focus: [pos]
+  - title: 这儿, 那儿, 哪儿
+    tag: how
+    body: |
+      这儿 zhèr (ở đây), 那儿 nàr (ở kia), 哪儿 nǎr (ở đâu). Chúng đã là địa điểm nên không cần thêm 上 / 里.
+      他在这儿。 Tā zài zhèr. (Anh ấy ở đây.)
+      你在哪儿？ Nǐ zài nǎr? (Bạn đang ở đâu?)
+    show: [subj, time, loc, verb, obj, qu, pos]
+    focus: [loc]
+  - title: 在 hay 有
+    tag: tradeoff
+    body: |
+      Vật xác định (cuốn sách này, anh ấy) thì dùng 在: 书在桌子上 (Quyển sách ở trên bàn).
+      Vật chưa xác định thì dùng 地点 + 有 + vật: 桌子上有一本书。 Zhuōzi shàng yǒu yì běn shū. (Trên bàn có một quyển sách.)
+      Hỏi chỗ ngồi: 这儿有人吗？ (Ở đây có người không?)
+    show: [subj, time, loc, verb, obj, qu, pos, ex]
+    flow: [e7]
+    focus: [ex]
+  - title: Tổng kết
+    tag: recap
+    body: |
+      明天下午我在图书馆学习，你来吗？ Míngtiān xiàwǔ wǒ zài túshūguǎn xuéxí, nǐ lái ma? (Chiều mai tôi học ở thư viện, bạn có đến không?)
+      Thứ tự: thời gian, nơi chốn, động từ. Xem thêm ở [Trật tự từ](/library/zh/word-order) và [在 / 正在](/library/zh/zai-and-zhengzai).
+    show: [subj, time, loc, verb, obj, qu, pos, ex]
+    flow: [e1, e2, e3]
+check:
+  - q: "Câu nào đúng?"
+    options: ["我学习汉语在学校。", "我在学校学习汉语。", "我学校在学习汉语。", "在我学习汉语学校。"]
+    answer: 1
+    why: "在 + nơi chốn đứng trước động từ: 在学校学习."
+  - q: "'Điện thoại ở trong túi' dịch là gì?"
+    options: ["手机里包在。", "手机在包里。", "手机有包里。", "手机包在里。"]
+    answer: 1
+    why: "Vật + 在 + nơi chốn + 里: 手机在包里."
+  - q: "'Trên bàn có một quyển sách' (vật chưa xác định) dùng cấu trúc nào?"
+    options: ["书在桌子上", "桌子上有一本书", "有桌子书上", "桌子在书上"]
+    answer: 1
+    why: "Câu tồn tại: nơi chốn + 有 + vật. 在 dùng khi vật đã xác định."
