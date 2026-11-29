@@ -5,6 +5,7 @@ import { checkAnswer, createExam, getExam, listExams, regradeEssay, saveAnswer, 
 import { planApi } from './plan'
 import { libraryApi } from './library'
 import { uploadsApi } from './uploads'
+import { wordsApi } from './words'
 import { buildQueue, resetCard, reviewCard } from './srs'
 import { type Env, HttpError, clampInt, getSettings, optStr, parseJson, slug, str, uid } from './util'
 
@@ -37,6 +38,7 @@ app.get('/auth/check', (c) => c.json({ ok: true }))
 app.route('/', planApi)
 app.route('/', libraryApi)
 app.route('/', uploadsApi)
+app.route('/', wordsApi)
 
 async function body<T = Record<string, unknown>>(c: { req: { json(): Promise<unknown> } }): Promise<T> {
   try {

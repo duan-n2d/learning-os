@@ -107,3 +107,11 @@ The browser reads the file and posts its text; nothing is stored as a file. Ever
 | DELETE | `/uploads/:id` | Removes everything that upload added (questions are retired, not erased, to keep exam history) |
 
 Formats: CSV/TSV (cards), YAML/JSON (cards or questions, same shape as `content/`), Markdown/TXT (article). Limit 1 MB per upload.
+
+## Words (5 at a time)
+
+- `GET /words?n=5&track=` returns `{ words, due_total, new_total, reviewed_today, track, tracks }`. Cards that are due come first (random among them), then new cards from the first 60 unstudied cards of the course. Without `track`, one language course is picked at random so a batch stays in one language. Grammar and sentence-pattern decks are left out.
+- `POST /words/enrich` `{ ids: string[] }` (max 8) asks the AI for part of speech, a short English definition, collocations, synonyms, antonyms, word family, one more example and a memory hint, and stores it in `cards.extra` (JSON).
+- `POST /words` `{ track_id, front, back? }` adds a word to the course's "Từ của tôi" deck. Without `back`, the AI fills meaning, IPA/pinyin, example and the extras.
+- Remembered / not remembered uses the normal `POST /review/:cardId` with rating 3 / 1, so the FSRS schedule is shared with the Ôn tập screen.
+- Seed card files may carry an `extra:` object with the same keys.

@@ -133,6 +133,11 @@ export function TodayScreen() {
             </Link>
           </p>
         )}
+        <p style={{ marginTop: 'var(--s3)' }}>
+          <Link className="btn btn--quiet btn--wide" to="/words">
+            Học 5 từ mới
+          </Link>
+        </p>
       </Card>
 
       <Card>

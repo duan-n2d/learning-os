@@ -16,6 +16,7 @@ import { WeekScreen } from './screens/Week'
 import { TestsScreen } from './screens/Tests'
 import { ArticleScreen, LibraryScreen } from './screens/Library'
 import { UploadsScreen } from './screens/Uploads'
+import { WordsScreen } from './screens/Words'
 import { SettingsScreen } from './screens/Settings'
 import { NotFound } from './screens/NotFound'
 
@@ -70,6 +71,7 @@ export function App() {
       <Route path="/library" element={<LibraryScreen />} />
       <Route path="/library/:track/:slug" element={<ArticleScreen />} />
       <Route path="/uploads" element={<UploadsScreen />} />
+      <Route path="/words" element={<WordsScreen />} />
       <Route
         path="/settings"
         element={

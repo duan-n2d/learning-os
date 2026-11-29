@@ -335,7 +335,7 @@ export const asText = (text: string) => {
 
 // ---------- Task prompts ----------
 
-const SYSTEM_TUTOR =
+export const SYSTEM_TUTOR =
   'You are a rigorous, friendly tutor for a Vietnamese adult learner (a data engineer). ' +
   'Be factually precise. If you are not sure about a fact, say so instead of guessing. ' +
   'Explanations must be written in Vietnamese unless asked otherwise.'

@@ -343,3 +343,35 @@ export interface UploadPreview {
   sample: { title: string; detail: string }[]
   needs: { track: boolean; deck: boolean; domain: boolean }
 }
+
+/** Optional rich data on a vocabulary card. */
+export interface WordExtra {
+  pos?: string
+  def_en?: string
+  examples?: string[]
+  collocations?: string[]
+  synonyms?: string[]
+  antonyms?: string[]
+  family?: string[]
+  tip?: string
+}
+
+export interface WordCard extends Card {
+  track_id: string
+  track_name: string
+  lang: string
+  deck_name: string
+  extra: WordExtra | null
+  /** due = a review is owed; new = never studied */
+  kind: 'due' | 'new'
+}
+
+export interface WordBatch {
+  words: WordCard[]
+  due_total: number
+  new_total: number
+  reviewed_today: number
+  /** The course this batch was drawn from. */
+  track: string | null
+  tracks: { id: string; name: string; lang: string }[]
+}

@@ -1315,3 +1315,182 @@
     justify-content: flex-start;
   }
 }
+
+/* ---------- 5 words at a time ---------- */
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin: 0 0 var(--s4);
+  padding: 0;
+  list-style: none;
+  font-size: var(--t-small);
+  color: var(--text-2);
+}
+
+.steps li {
+  padding: 4px var(--s3);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.steps__on {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.word-list {
+  display: grid;
+  gap: var(--s3);
+  margin-bottom: var(--s4);
+}
+
+.word {
+  padding: var(--s4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  background: var(--surface);
+}
+
+.word--test {
+  display: grid;
+  gap: var(--s3);
+  max-width: 40em;
+}
+
+.word__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s3);
+}
+
+.word__front {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.word__meta {
+  margin-left: auto;
+  font-size: var(--t-small);
+  color: var(--text-2);
+}
+
+.word__speak {
+  min-height: 32px;
+  padding: 0 var(--s2);
+}
+
+.word__ipa {
+  margin: var(--s1) 0 0;
+  color: var(--text-2);
+  font-family: 'Vo Text', var(--font-text);
+}
+
+.word__meaning {
+  margin-top: var(--s2);
+}
+
+.word__extra {
+  display: grid;
+  gap: var(--s2);
+  margin-top: var(--s3);
+  padding-top: var(--s3);
+  border-top: 1px solid var(--border);
+  font-size: var(--t-ui);
+}
+
+.word__line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  align-items: baseline;
+}
+
+.word__label {
+  min-width: 7.5em;
+  color: var(--text-2);
+}
+
+.word__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.word__chip {
+  padding: 2px var(--s2);
+  border-radius: 999px;
+  background: var(--accent-wash);
+}
+
+.word__pos {
+  display: inline-block;
+  padding: 0 var(--s2);
+  border-radius: 4px;
+  background: var(--surface-2);
+  font-style: italic;
+}
+
+.word__tip {
+  margin: 0;
+  color: var(--text-2);
+}
+
+.quiz-options {
+  display: grid;
+  gap: var(--s2);
+}
+
+.quiz-opt {
+  min-height: 44px;
+  padding: var(--s2) var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.quiz-opt:hover:not([disabled]) {
+  border-color: var(--accent);
+}
+
+.quiz-opt--ok {
+  border-color: var(--success);
+  background: var(--success-wash);
+}
+
+.quiz-opt--bad {
+  border-color: var(--danger);
+  background: var(--danger-wash);
+}
+
+.word-recap {
+  display: grid;
+  gap: var(--s1);
+  margin: var(--s3) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.word-recap__ok {
+  color: var(--success);
+  font-weight: 600;
+}
+
+.word-recap__again {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.rail__h {
+  margin: 0 0 var(--s2);
+  font-size: var(--t-ui);
+  color: var(--text-2);
+}

@@ -70,9 +70,10 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
       fronts.add(front)
       const id = `s_${hash(d.id, front)}`
       const tags = JSON.stringify(Array.isArray(c.tags) ? c.tags.map(String) : [])
+      const extra = c.extra && typeof c.extra === 'object' ? JSON.stringify(c.extra) : null
       sql.push(
-        `INSERT INTO cards (id, deck_id, front, back, reading, han_viet, example, tags, position, source, created_at) VALUES (${q(id)}, ${q(d.id)}, ${q(front)}, ${q(String(c.back).trim())}, ${q(c.reading ?? null)}, ${q(c.han_viet ?? null)}, ${q(c.example ?? null)}, ${q(tags)}, ${i}, 'seed', ${now})
-         ON CONFLICT(id) DO UPDATE SET back = excluded.back, reading = excluded.reading, han_viet = excluded.han_viet, example = excluded.example, tags = excluded.tags, position = excluded.position;`,
+        `INSERT INTO cards (id, deck_id, front, back, reading, han_viet, example, tags, position, source, created_at, extra) VALUES (${q(id)}, ${q(d.id)}, ${q(front)}, ${q(String(c.back).trim())}, ${q(c.reading ?? null)}, ${q(c.han_viet ?? null)}, ${q(c.example ?? null)}, ${q(tags)}, ${i}, 'seed', ${now}, ${q(extra)})
+         ON CONFLICT(id) DO UPDATE SET extra = COALESCE(excluded.extra, cards.extra), back = excluded.back, reading = excluded.reading, han_viet = excluded.han_viet, example = excluded.example, tags = excluded.tags, position = excluded.position;`,
       )
       nCards++
     })
