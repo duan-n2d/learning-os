@@ -1,0 +1,101 @@
+id: rls-ols-security
+chapter: Bảo mật
+order: 7
+title: RLS, OLS và các lớp bảo mật dữ liệu
+level: advanced
+minutes: 12
+summary: Mỗi đường truy cập dữ liệu (T-SQL, DAX, file OneLake) có lớp bảo mật riêng; bảo vệ một đường không bảo vệ các đường khác.
+learn:
+  - Ba đường truy cập và lớp bảo mật tương ứng
+  - RLS với DAX filter trong semantic model
+  - OLS ẩn bảng và cột
+  - Vì sao Direct Lake on OneLake cần bảo mật ở model
+diagram:
+  nodes:
+    - { id: onelake, label: Delta trong OneLake, kind: storage, x: 10, y: 30 }
+    - { id: ep, label: SQL endpoint, kind: service, x: 38, y: 10 }
+    - { id: sm, label: Semantic model, kind: service, x: 38, y: 50 }
+    - { id: spark, label: Spark / file, kind: server, x: 38, y: 30 }
+    - { id: sqlsec, label: SQL RLS, CLS, DDM, kind: lb, x: 68, y: 10 }
+    - { id: role, label: Role RLS, OLS, kind: lb, x: 68, y: 50 }
+    - { id: user, label: Người dùng, kind: user, x: 92, y: 30 }
+  edges:
+    - { id: e1, from: onelake, to: ep, label: T-SQL }
+    - { id: e2, from: onelake, to: sm, label: DAX }
+    - { id: e3, from: onelake, to: spark, label: file }
+    - { id: e4, from: ep, to: sqlsec, label: áp }
+    - { id: e5, from: sm, to: role, label: áp }
+    - { id: e6, from: sqlsec, to: user, label: dòng được phép }
+    - { id: e7, from: role, to: user, label: dòng và cột được phép }
+    - { id: e8, from: spark, to: user, label: không qua lớp trên }
+steps:
+  - title: Một dữ liệu, nhiều đường vào
+    tag: problem
+    body: |
+      Cùng một bảng Delta có thể được truy cập bằng T-SQL, DAX qua semantic model hoặc đọc file bằng Spark.
+      Mỗi đường có cơ chế bảo mật riêng. Lỗi hay gặp là chỉ rào một đường và để hở các đường còn lại.
+    show: [onelake, ep, sm, spark]
+    flow: [e1, e2, e3]
+    focus: [onelake]
+  - title: "SQL: security policy, CLS và masking"
+    tag: how
+    body: |
+      Ở Warehouse và SQL analytics endpoint, **RLS** dùng security policy với predicate, **CLS** dùng GRANT/DENY SELECT trên cột, **dynamic data masking** che giá trị khi hiển thị.
+      Chúng chỉ áp cho truy vấn T-SQL.
+    show: [onelake, ep, sm, spark, sqlsec]
+    flow: [e4]
+    focus: [ep, sqlsec]
+  - title: RLS trong semantic model
+    tag: how
+    body: |
+      Ở semantic model, bạn tạo **role** với **DAX filter** trên bảng, rồi gán user hoặc group Entra vào role. Dynamic RLS lọc theo `USERPRINCIPALNAME()` so với bảng ánh xạ.
+      Filter lan từ dimension sang fact theo quan hệ.
+    show: [onelake, ep, sm, spark, sqlsec, role]
+    flow: [e5]
+    focus: [sm, role]
+  - title: OLS ẩn bảng và cột
+    tag: how
+    body: |
+      **Object-level security** ẩn bảng hoặc cột khỏi một role: đối tượng biến mất khỏi field list và truy vấn tới nó thất bại. Cấu hình bằng Tabular Editor hoặc TOM.
+      Dùng OLS để ẩn cột nhạy cảm như lương khỏi một nhóm trong Power BI.
+    show: [onelake, ep, sm, spark, sqlsec, role]
+    flow: [e5]
+    focus: [role]
+  - title: Người dùng thấy đúng dữ liệu của mình
+    tag: how
+    body: |
+      Mỗi đường trả về phần dữ liệu được phép theo lớp bảo mật của đường đó. Với model, kiểm tra bằng *Test as role* hoặc *View as*.
+      Lưu ý: RLS chỉ áp cho người xem; Admin, Member, Contributor trên workspace chứa model **bỏ qua** RLS, nên test bằng tài khoản Viewer.
+    key: Test RLS bằng Viewer, không dùng Admin.
+    show: [onelake, ep, sm, spark, sqlsec, role, user]
+    flow: [e6, e7]
+    focus: [user]
+  - title: Đường file không đi qua các lớp trên
+    tag: tradeoff
+    body: |
+      Người có quyền đọc file qua OneLake hoặc Spark đọc thẳng Delta mà không đi qua RLS của SQL hay của model. Cần **OneLake security** (data access roles) để giới hạn theo thư mục hoặc bảng ở lớp file.
+      Vì vậy đừng cấp quyền đọc file rộng rồi mong RLS của endpoint bảo vệ.
+    show: [onelake, ep, sm, spark, sqlsec, role, user]
+    flow: [e3, e8]
+    focus: [spark]
+  - title: Direct Lake on OneLake và nguyên tắc chọn lớp
+    tag: recap
+    body: |
+      Direct Lake on OneLake đọc file Delta nên SQL RLS của endpoint không áp dụng; hãy đặt RLS/OLS trong semantic model và dùng fixed identity.
+      Quy tắc: xác định đường truy cập rồi chọn lớp tương ứng. Chi tiết ở [RLS, OLS, CLS](/library/dp600/rls-ols-cls).
+    show: [onelake, ep, sm, spark, sqlsec, role, user]
+    flow: [e5, e7]
+    focus: [sm, role]
+check:
+  - q: Muốn ẩn cột Salary khỏi một nhóm khi họ dùng báo cáo Power BI trên semantic model. Dùng gì?
+    options: ["OLS trên cột", "Dynamic data masking", "Security policy ở Warehouse", "Perspective"]
+    answer: 0
+    why: OLS ẩn cột khỏi role trong model. Perspective chỉ ẩn khỏi field list, không phải biện pháp bảo mật.
+  - q: Bạn test RLS bằng tài khoản Admin workspace và thấy mọi dòng. Nguyên nhân?
+    options: ["RLS bị lỗi", "Admin, Member, Contributor bỏ qua RLS", "Cần reframe model", "Cần bật OLS"]
+    answer: 1
+    why: RLS chỉ áp cho người xem; role có quyền ghi trên workspace thấy toàn bộ dữ liệu.
+  - q: Với Direct Lake on OneLake, nơi nên đặt RLS để chắc chắn áp dụng?
+    options: ["SQL analytics endpoint", "Semantic model", "Pipeline", "Notebook"]
+    answer: 1
+    why: Biến thể này đọc file Delta nên SQL RLS của endpoint không áp; RLS/OLS trong model vẫn hoạt động.

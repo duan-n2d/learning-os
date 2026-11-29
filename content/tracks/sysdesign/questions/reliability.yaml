@@ -1,0 +1,85 @@
+domain: reliability
+questions:
+  - type: single
+    difficulty: 1
+    stem: "Hai thành phần độc lập, mỗi cái sẵn sàng 99%, chạy dự phòng song song (chỉ cần một cái sống). Sẵn sàng lý thuyết?"
+    options: ["99%", "99.9%", "99.99%", "98%"]
+    answer: 2
+    explanation: "Xác suất cả hai hỏng là 0.01 x 0.01 = 0.0001 nên sẵn sàng 99.99%. Điều kiện là hai bên thật sự độc lập."
+  - type: single
+    difficulty: 2
+    stem: "Primary bị cô lập mạng nhưng vẫn chạy; hệ thống promote Standby và cả hai cùng nhận ghi. Hiện tượng này là gì?"
+    options: ["Replication lag", "Split-brain", "Cache stampede", "Head-of-line blocking"]
+    answer: 1
+    explanation: "Hai nút cùng tin mình là Primary nên dữ liệu phân kỳ. Phòng bằng quorum và fencing node cũ."
+  - type: single
+    difficulty: 2
+    stem: "Công ty chấp nhận mất tối đa 5 phút dữ liệu khi có thảm hoạ. Đó là chỉ số nào?"
+    options: ["RTO = 5 phút", "RPO = 5 phút", "SLA = 5 phút", "MTTR = 5 phút"]
+    answer: 1
+    explanation: "RPO là lượng dữ liệu (tính bằng thời gian) chấp nhận mất. RTO là thời gian khôi phục dịch vụ."
+  - type: single
+    difficulty: 2
+    stem: "Cần burst ngắn tối đa 50 request nhưng trung bình 10 request/giây. Thuật toán rate limit nào hợp?"
+    options: ["Token bucket với dung lượng 50 và nạp 10/giây", "Fixed window 10/giây", "Round robin", "Random drop"]
+    answer: 0
+    explanation: "Dung lượng xô cho phép burst, tốc độ nạp là mức trung bình. Fixed window không có khái niệm burst có kiểm soát và còn bị lỗi ở ranh giới."
+  - type: single
+    difficulty: 2
+    stem: "Fixed window 100 request/phút bị lách thế nào?"
+    options: ["Gửi 100 request cuối phút và 100 đầu phút sau, tức khoảng 200 trong vài giây", "Gửi request lớn hơn", "Đổi IP mỗi request", "Không thể lách"]
+    answer: 0
+    explanation: "Bộ đếm reset ở ranh giới cửa sổ nên burst hai bên ranh giới đều được chấp nhận. Sliding window khắc phục điều này."
+  - type: single
+    difficulty: 1
+    stem: "Mã HTTP thích hợp khi client vượt giới hạn tốc độ?"
+    options: ["401", "404", "429", "502"]
+    answer: 2
+    explanation: "429 Too Many Requests, thường kèm Retry-After. 401 là chưa xác thực."
+  - type: single
+    difficulty: 2
+    stem: "Service A gọi B nhưng không đặt timeout. B chậm. Hậu quả điển hình?"
+    options: ["A tự nhanh hơn", "Thread/connection của A bị giữ, cạn dần và A cũng chết", "B tự hồi phục", "Không có hậu quả"]
+    answer: 1
+    explanation: "Lời gọi treo chiếm tài nguyên của A, lỗi lan dây chuyền. Mọi lời gọi mạng cần timeout."
+  - type: single
+    difficulty: 3
+    stem: "Chuỗi 3 service, mỗi tầng tối đa 3 lần thử khi lỗi. Service cuối có thể nhận tối đa bao nhiêu lời gọi cho một request gốc?"
+    options: ["9", "12", "27", "81"]
+    answer: 2
+    explanation: "Số lần thử nhân qua các tầng: 3 x 3 x 3 = 27. Đây là retry storm; giảm bằng retry budget và chỉ retry ở một tầng."
+  - type: single
+    difficulty: 2
+    stem: "Vì sao thêm jitter vào exponential backoff?"
+    options: ["Để tăng timeout", "Để các client không retry cùng thời điểm", "Để giảm lỗi 4xx", "Để mã hoá"]
+    answer: 1
+    explanation: "Không có jitter, nhiều client backoff cùng nhịp rồi lại đồng loạt tấn công server."
+  - type: single
+    difficulty: 2
+    stem: "Circuit breaker ở trạng thái half-open thực hiện gì?"
+    options: ["Từ chối mọi request", "Cho một số ít request thử để kiểm tra dịch vụ đích đã hồi phục chưa", "Cho qua mọi request", "Xoá cache"]
+    answer: 1
+    explanation: "Thành công thì chuyển về closed, thất bại thì quay lại open."
+  - type: multi
+    difficulty: 3
+    stem: "Lỗi nào thường an toàn để tự động retry? (chọn tất cả đáp án đúng, giả sử thao tác idempotent)"
+    options: ["Timeout kết nối", "HTTP 503 do quá tải tạm thời", "HTTP 400 do dữ liệu sai", "HTTP 429 sau khi chờ theo Retry-After"]
+    answer: [0, 1, 3]
+    explanation: "Timeout, 503 và 429 là lỗi có thể tạm thời. 400 do request sai nên retry vẫn sai."
+  - type: single
+    difficulty: 1
+    stem: "Cần biết bước nào trong chuỗi nhiều service làm một request chậm. Công cụ phù hợp nhất?"
+    options: ["Distributed tracing", "Số đo CPU của một host", "Backup", "Dung lượng đĩa"]
+    answer: 0
+    explanation: "Trace gồm các span có thời gian cho từng bước xuyên service. Metric tổng hợp không chỉ ra request cụ thể."
+  - type: text
+    difficulty: 2
+    stem: "SLO 99.9% trong 30 ngày cho phép khoảng bao nhiêu phút không đạt? (làm tròn đến phút gần nhất)"
+    answer: ["43", "43.2", "43 phút"]
+    explanation: "30 x 24 x 60 = 43200 phút; 0.1% của nó là 43.2 phút. Đây là error budget."
+  - type: single
+    difficulty: 2
+    stem: "Vì sao theo dõi p99 latency thay vì chỉ trung bình?"
+    options: ["p99 luôn thấp hơn trung bình", "Trung bình che giấu đuôi chậm mà một phần người dùng thật sự gặp", "Trung bình không tính được", "p99 rẻ hơn để lưu"]
+    answer: 1
+    explanation: "Đuôi chậm ảnh hưởng người dùng và khuếch đại khi một request gọi nhiều service; trung bình không thấy điều đó."

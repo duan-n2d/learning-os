@@ -1,0 +1,98 @@
+id: medallion-lakehouse
+chapter: Lakehouse
+order: 4
+title: Kiến trúc medallion
+level: beginner
+minutes: 10
+summary: Tổ chức dữ liệu lakehouse thành bronze, silver, gold để mỗi lớp có một nhiệm vụ rõ ràng và có thể chạy lại.
+learn:
+  - Vai trò của bronze, silver, gold
+  - Dữ liệu lỗi đi đâu
+  - Vì sao replay từ bronze quan trọng
+  - Khi nào không cần đủ ba lớp
+diagram:
+  nodes:
+    - { id: src, label: Nguồn, kind: cloud, x: 8, y: 28 }
+    - { id: bronze, label: Bronze, kind: storage, x: 28, y: 28 }
+    - { id: silver, label: Silver, kind: storage, x: 48, y: 28 }
+    - { id: gold, label: Gold, kind: storage, x: 68, y: 28 }
+    - { id: bi, label: BI / ML, kind: client, x: 90, y: 28 }
+    - { id: quar, label: Quarantine, kind: storage, x: 48, y: 50 }
+  edges:
+    - { id: e1, from: src, to: bronze, label: ingest }
+    - { id: e2, from: bronze, to: silver, label: clean }
+    - { id: e3, from: silver, to: gold, label: aggregate }
+    - { id: e4, from: gold, to: bi, label: serve }
+    - { id: e5, from: silver, to: quar, label: bản ghi lỗi }
+steps:
+  - title: Dữ liệu thô khó dùng trực tiếp
+    tag: problem
+    body: |
+      Nguồn gồm API, file CSV, CDC, mỗi nơi một định dạng và độ sạch. Nếu mọi báo cáo đọc thẳng từ đó, mỗi người tự dọn một kiểu và các con số lệch nhau.
+    show: [src]
+    focus: [src]
+  - title: Bronze, giữ nguyên bản gốc
+    tag: how
+    body: |
+      Bronze nhận dữ liệu càng gần nguyên trạng càng tốt, thường append-only, kèm metadata như thời điểm nạp và file nguồn.
+      Mục tiêu là không mất gì và có thể chạy lại.
+    show: [src, bronze]
+    flow: [e1]
+    focus: [bronze]
+  - title: Silver, làm sạch và chuẩn hoá
+    tag: how
+    body: |
+      Silver ép kiểu, khử trùng lặp, chuẩn hoá tên cột và đơn vị, join các nguồn về cùng business key.
+      Đây là lớp "nguồn sự thật" mà nhiều team dùng chung.
+    show: [src, bronze, silver]
+    flow: [e2]
+    focus: [silver]
+  - title: Bản ghi lỗi được cách ly
+    tag: how
+    body: |
+      Dòng vi phạm quy tắc (thiếu khoá, sai định dạng) không nên làm hỏng cả batch cũng không nên bị âm thầm bỏ.
+      Chuyển chúng sang bảng quarantine kèm lý do để xử lý sau.
+    show: [src, bronze, silver, quar]
+    flow: [e5]
+    focus: [quar]
+  - title: Gold, phục vụ nghiệp vụ
+    tag: how
+    body: |
+      Gold chứa bảng đã tổng hợp theo nhu cầu: doanh thu theo ngày, bảng fact và dimension, feature cho ML.
+      Tên và định nghĩa số đo ở đây phải khớp với cách doanh nghiệp gọi chúng.
+    show: [src, bronze, silver, quar, gold]
+    flow: [e3]
+    focus: [gold]
+  - title: Người dùng cuối đọc từ gold
+    tag: how
+    body: |
+      BI và ML đọc gold, nhanh và ổn định. Khi cần đối soát, có thể lần ngược về silver rồi bronze.
+    show: [src, bronze, silver, quar, gold, bi]
+    flow: [e4]
+    focus: [bi]
+  - title: Sửa logic thì chạy lại từ bronze
+    tag: idea
+    body: |
+      Phát hiện lỗi trong phép làm sạch? Sửa code rồi tính lại silver và gold từ bronze, không cần gọi lại nguồn.
+    key: Bronze là điểm tựa để replay.
+    focus: [bronze, silver, gold]
+    flow: [e2, e3]
+  - title: Không phải giáo điều
+    tag: tradeoff
+    body: |
+      Mỗi lớp thêm chi phí lưu trữ, độ trễ và công vận hành. Nguồn đã sạch hoặc nhu cầu đơn giản có thể bỏ bớt lớp.
+      Xem [Medallion architecture](/library/databricks-de/medallion-architecture) để biết cách triển khai trên Databricks.
+    focus: [silver]
+check:
+  - q: Lớp nào nên giữ dữ liệu gần nguyên trạng nhất?
+    options: ["Gold", "Silver", "Bronze", "Quarantine"]
+    answer: 2
+    why: Bronze lưu bản gốc để không mất dữ liệu và có thể replay.
+  - q: Bản ghi vi phạm quy tắc nên xử lý thế nào?
+    options: ["Xoá im lặng", "Cách ly kèm lý do để xử lý sau", "Đưa thẳng vào gold", "Dừng toàn bộ pipeline luôn"]
+    answer: 1
+    why: Quarantine giữ lại bằng chứng mà không làm hỏng dữ liệu sạch.
+  - q: Vì sao có thể sửa lỗi silver mà không gọi lại nguồn?
+    options: ["Gold lưu bản gốc", "Bronze giữ dữ liệu thô để tính lại", "BI cache kết quả", "Quarantine chứa mọi dữ liệu"]
+    answer: 1
+    why: Bronze là bản gốc, nên tính lại các lớp sau là khả thi.

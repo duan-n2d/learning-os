@@ -1,0 +1,96 @@
+id: indexes
+chapter: "03 Dữ liệu và lưu trữ"
+order: 12
+title: Index và B-tree
+level: intermediate
+minutes: 12
+summary: Vì sao thêm index làm truy vấn nhanh hàng nghìn lần, và vì sao thêm bừa lại làm chậm ghi.
+learn:
+  - Index B-tree thay full scan thế nào
+  - Composite index và quy tắc leftmost prefix
+  - Covering index và selectivity
+  - Chi phí ghi của index
+diagram:
+  nodes:
+    - { id: query, label: Query, kind: client, x: 8, y: 30 }
+    - { id: idx, label: B-tree index, kind: db, x: 45, y: 10 }
+    - { id: tbl, label: Table (heap), kind: storage, x: 45, y: 48 }
+    - { id: res, label: Kết quả, kind: generic, x: 86, y: 30 }
+    - { id: wr, label: INSERT / UPDATE, kind: client, x: 8, y: 52 }
+  edges:
+    - { id: e1, from: query, to: tbl, label: full scan }
+    - { id: e2, from: query, to: idx, label: tìm theo key }
+    - { id: e3, from: idx, to: tbl, label: lấy dòng }
+    - { id: e4, from: tbl, to: res }
+    - { id: e5, from: idx, to: res, label: index-only }
+    - { id: e6, from: wr, to: idx, label: cập nhật index }
+steps:
+  - title: Không có index thì phải quét hết
+    tag: problem
+    body: |
+      Với `WHERE email = 'a@x.com'` mà không có index, database đọc từng dòng của bảng (full scan). Bảng 100 triệu dòng nghĩa là đọc 100 triệu dòng để tìm một.
+    show: [query, tbl, res]
+    flow: [e1, e4]
+    focus: [tbl]
+  - title: B-tree giữ key đã sắp xếp
+    tag: idea
+    body: |
+      Index B-tree là cây cân bằng chứa key theo thứ tự, mỗi node là một page lớn có rất nhiều key. Tìm một key chỉ đi vài tầng của cây, độ phức tạp O(log n), nên bảng hàng trăm triệu dòng thường chỉ cần khoảng 3 đến 5 lần đọc page.
+    key: Tìm trong cây cân bằng là O(log n) thay vì O(n).
+    show: [query, tbl, res, idx]
+    flow: [e2]
+    focus: [idx]
+  - title: Từ index sang dòng thật
+    tag: how
+    body: |
+      Index chứa key kèm con trỏ tới vị trí dòng trong bảng. Sau khi tìm được key, database nhảy sang bảng để lấy các cột còn lại. Bước nhảy này là một lần đọc ngẫu nhiên thêm cho mỗi dòng khớp.
+    flow: [e2, e3, e4]
+    focus: [idx, tbl]
+  - title: Range và ORDER BY cũng được lợi
+    tag: how
+    body: |
+      Vì key đã sắp xếp, các điều kiện `BETWEEN`, `>`, `<`, prefix `LIKE 'abc%'` và `ORDER BY` trên cột đó đọc được một đoạn liên tiếp của index. Hash index thì chỉ tìm bằng đúng giá trị, không dùng được cho range.
+    flow: [e2]
+    focus: [idx, res]
+    note: Hash index chỉ hỗ trợ so sánh bằng
+  - title: Composite index và leftmost prefix
+    tag: how
+    body: |
+      Index `(country, city, age)` sắp xếp theo country trước, rồi city, rồi age. Nó phục vụ truy vấn có `country`, hoặc `country + city`, nhưng không giúp truy vấn chỉ lọc theo `city`. Thứ tự cột quan trọng: đặt cột lọc bằng trước, cột range sau.
+    key: Index (a, b, c) dùng được cho a, (a,b), (a,b,c) nhưng không cho b riêng.
+    flow: [e2, e3]
+    focus: [idx, query]
+  - title: Covering index, khỏi chạm bảng
+    tag: how
+    body: |
+      Nếu index chứa đủ mọi cột mà truy vấn cần (cả trong SELECT lẫn WHERE) thì database trả kết quả ngay từ index, không phải nhảy sang bảng. Đây là index-only scan. PostgreSQL cho thêm cột phụ bằng `INCLUDE`.
+    flow: [e2, e5]
+    focus: [idx, res]
+  - title: Selectivity quyết định có đáng dùng không
+    tag: tradeoff
+    body: |
+      Index trên cột có ít giá trị phân biệt như `is_active` (true/false) lọc được rất ít dòng. Khi truy vấn trả về một phần lớn bảng, planner thường chọn full scan vì đọc tuần tự rẻ hơn hàng triệu lần nhảy ngẫu nhiên. Index hiệu quả nhất khi chọn lọc cao, tức là trả về ít dòng.
+    flow: [e1, e4]
+    focus: [tbl]
+    note: Cardinality cao và điều kiện chọn lọc thì index mới có ích
+  - title: Mỗi index là chi phí ghi
+    tag: tradeoff
+    body: |
+      Mỗi INSERT, UPDATE hoặc DELETE phải cập nhật cả bảng lẫn mọi index liên quan, và index chiếm thêm dung lượng và bộ nhớ. Vì vậy chỉ tạo index cho truy vấn thật sự cần, và dọn index không còn được dùng.
+    key: Index đổi tốc độ đọc lấy tốc độ ghi và dung lượng.
+    show: [query, tbl, res, idx, wr]
+    flow: [e6]
+    focus: [wr, idx]
+check:
+  - q: Có index (country, city). Truy vấn nào KHÔNG tận dụng tốt index này?
+    options: ["WHERE country = 'VN'", "WHERE country = 'VN' AND city = 'HN'", "WHERE city = 'HN'", "WHERE country = 'VN' ORDER BY city"]
+    answer: 2
+    why: Thiếu cột đầu country nên không dùng được leftmost prefix. Các truy vấn còn lại bắt đầu bằng country.
+  - q: Vì sao index trên cột boolean thường ít hiệu quả?
+    options: ["Boolean không index được", "Selectivity thấp, mỗi giá trị khớp một phần rất lớn của bảng", "Index làm sai kết quả", "B-tree chỉ hỗ trợ số nguyên"]
+    answer: 1
+    why: Khi một giá trị khớp nhiều dòng, nhảy ngẫu nhiên qua index tốn hơn quét tuần tự, nên planner bỏ qua index.
+  - q: Covering index giúp gì?
+    options: ["Giảm dung lượng index", "Trả kết quả từ index mà không phải đọc bảng", "Tự động thêm cột mới", "Làm ghi nhanh hơn"]
+    answer: 1
+    why: Mọi cột cần dùng đã nằm trong index nên bỏ qua bước nhảy sang bảng.

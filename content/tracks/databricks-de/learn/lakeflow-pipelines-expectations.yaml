@@ -1,0 +1,92 @@
+id: lakeflow-pipelines-expectations
+chapter: Pipelines
+order: 3
+title: Lakeflow pipelines và expectations
+level: intermediate
+minutes: 10
+summary: Khai báo bảng trong Lakeflow Spark Declarative Pipelines và đặt expectation để kiểm soát chất lượng dữ liệu.
+learn:
+  - Pipeline khai báo dataset thay vì viết luồng điều khiển
+  - Streaming table và materialized view
+  - Ba hành động của expectation
+  - Xem metric chất lượng ở đâu
+diagram:
+  nodes:
+    - { id: raw, label: Cloud files, kind: cloud, x: 8, y: 30 }
+    - { id: bronze, label: raw_orders, kind: db, x: 30, y: 30 }
+    - { id: silver, label: clean_orders, kind: db, x: 52, y: 30 }
+    - { id: gold, label: daily_revenue, kind: db, x: 76, y: 30 }
+    - { id: evlog, label: Event log, kind: storage, x: 52, y: 52 }
+  edges:
+    - { id: e1, from: raw, to: bronze, label: incremental }
+    - { id: e2, from: bronze, to: silver, label: expectations }
+    - { id: e3, from: silver, to: gold, label: aggregate }
+    - { id: e4, from: silver, to: evlog, label: metrics }
+steps:
+  - title: Khai báo thay vì điều phối
+    tag: idea
+    body: |
+      Bạn mô tả mỗi dataset bằng một truy vấn, ví dụ `clean_orders` đọc từ `raw_orders`. Pipeline tự suy ra thứ tự phụ thuộc, chạy song song và retry.
+      Không cần viết notebook nối bước thủ công.
+    show: [bronze, silver, gold]
+    focus: [bronze, silver, gold]
+  - title: Streaming table cho nguồn append
+    tag: how
+    body: |
+      `raw_orders` là streaming table: mỗi lần cập nhật chỉ xử lý phần dữ liệu mới từ nguồn (thường là Auto Loader).
+      Nó hợp với dữ liệu chỉ thêm vào, như log và sự kiện.
+    show: [raw, bronze]
+    flow: [e1]
+    focus: [bronze]
+  - title: Silver đọc từ bronze
+    tag: how
+    body: |
+      `clean_orders` đọc `raw_orders`, ép kiểu và lọc cột cần dùng. Pipeline biết nó phụ thuộc bảng nào nên cập nhật theo đúng thứ tự.
+    show: [raw, bronze, silver]
+    flow: [e2]
+    focus: [silver]
+  - title: Expectation, ba hành động
+    tag: how
+    body: |
+      Expectation là ràng buộc trên từng dòng, ví dụ `order_id IS NOT NULL`. Python: `@dp.expect` (warn, mặc định, vẫn ghi dòng sai), `@dp.expect_or_drop` (bỏ dòng sai), `@dp.expect_or_fail` (update thất bại).
+      SQL: `CONSTRAINT ... EXPECT (...)`, thêm `ON VIOLATION DROP ROW` hoặc `FAIL UPDATE`.
+    key: Mặc định là warn, dòng sai vẫn được ghi vào bảng đích.
+    show: [raw, bronze, silver]
+    flow: [e2]
+    focus: [silver]
+    note: warn / drop / fail
+  - title: Metric chất lượng
+    tag: how
+    body: |
+      Số dòng đạt và không đạt được ghi vào event log, và xem được trong tab Data quality của dataset trên pipeline UI.
+      Với action fail thì không có metric vì update dừng ngay khi vi phạm.
+    show: [raw, bronze, silver, evlog]
+    flow: [e4]
+    focus: [evlog]
+  - title: Gold là materialized view
+    tag: how
+    body: |
+      `daily_revenue` tổng hợp từ silver, phù hợp với materialized view: kết quả được duy trì cho truy vấn aggregate và join.
+      Pipeline cố gắng cập nhật theo hướng incremental khi có thể.
+    show: [raw, bronze, silver, evlog, gold]
+    flow: [e3]
+    focus: [gold]
+  - title: Chọn action theo mức độ
+    tag: recap
+    body: |
+      Dùng `fail` cho ràng buộc sống còn, `drop` khi chấp nhận mất dòng sai nhưng muốn dữ liệu sạch, `warn` để quan sát trước.
+      Xem [Lakeflow Declarative Pipelines](/library/databricks-de/lakeflow-declarative-pipelines).
+    focus: [silver, evlog]
+check:
+  - q: Hành động mặc định của expectation là gì?
+    options: ["drop", "fail", "warn, dòng sai vẫn được ghi", "ignore và không đo"]
+    answer: 2
+    why: Không chỉ định thì expectation chỉ ghi metric, dòng vi phạm vẫn vào bảng đích.
+  - q: Muốn update dừng khi có dòng vi phạm thì dùng gì?
+    options: ["expect", "expect_or_drop", "expect_or_fail", "expect_all"]
+    answer: 2
+    why: expect_or_fail làm update thất bại và cần xử lý thủ công trước khi chạy lại.
+  - q: Streaming table phù hợp nhất với loại nguồn nào?
+    options: ["Dữ liệu chỉ thêm vào theo thời gian", "Chỉ bảng nhỏ", "Chỉ dữ liệu sửa xoá liên tục", "Chỉ file Excel"]
+    answer: 0
+    why: Streaming table xử lý incremental phần dữ liệu mới.

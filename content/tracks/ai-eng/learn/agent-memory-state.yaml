@@ -1,0 +1,102 @@
+id: agent-memory-state
+chapter: 03 Agent và MCP
+order: 16
+title: Memory và state của agent
+level: intermediate
+minutes: 12
+summary: "Model không nhớ gì giữa các lần gọi: short-term, scratchpad, summarisation, task state và long-term memory."
+learn:
+  - Context window là bộ nhớ duy nhất của model
+  - Short-term, scratchpad và task state khác nhau thế nào
+  - Summarisation để nén hội thoại dài
+  - Long-term memory và các rủi ro của nó
+diagram:
+  nodes:
+    - { id: scratch, label: Scratchpad, kind: storage, x: 14, y: 10 }
+    - { id: hist, label: Chat history, kind: queue, x: 14, y: 50 }
+    - { id: ctx, label: Context window, kind: service, x: 38, y: 30 }
+    - { id: sum, label: Summary, kind: cache, x: 62, y: 10 }
+    - { id: state, label: Task state, kind: db, x: 62, y: 50 }
+    - { id: ltm, label: Long-term memory, kind: db, x: 86, y: 30 }
+  edges:
+    - { id: e1, from: hist, to: ctx, label: messages }
+    - { id: e2, from: scratch, to: ctx, label: ghi chú }
+    - { id: e3, from: ctx, to: sum, label: nén khi dài }
+    - { id: e4, from: ctx, to: ltm, label: ghi sự kiện }
+    - { id: e5, from: ltm, to: ctx, label: truy xuất }
+    - { id: e6, from: state, to: ctx, label: tiến độ }
+steps:
+  - title: Model không nhớ gì
+    tag: problem
+    body: |
+      Mỗi lần gọi API là độc lập: model chỉ thấy những gì nằm trong **context window** của lần gọi đó. Cái gọi là "bộ nhớ" của agent là code của bạn quyết định đưa gì vào context.
+      Context có giới hạn token và càng dài càng tốn kém, nên cần chiến lược.
+    show: [hist, ctx]
+    flow: [e1]
+    focus: [ctx]
+  - title: Short-term memory
+    tag: idea
+    body: |
+      Lịch sử hội thoại hiện tại, gồm cả lời gọi tool và kết quả, là bộ nhớ ngắn hạn. Khi quá dài có thể cắt bớt các lượt cũ (sliding window), nhưng cắt thô sẽ mất thông tin quan trọng.
+    focus: [hist]
+    key: Short-term memory chính là nội dung bạn gửi lại trong context mỗi lượt.
+  - title: Scratchpad
+    tag: how
+    body: |
+      **Scratchpad** là chỗ agent ghi lập luận, nháp, danh sách việc cần làm trong lúc giải bài toán: có thể là một tool `write_note` hoặc một file. Nó giữ kế hoạch ổn định qua nhiều bước và ngoài luồng hội thoại chính.
+    show: [hist, ctx, scratch]
+    flow: [e2]
+    focus: [scratch]
+  - title: Summarisation
+    tag: how
+    body: |
+      Khi hội thoại gần chạm giới hạn, nén các lượt cũ thành bản tóm tắt (do chính LLM viết) và giữ nguyên vẹn các lượt gần nhất. Giữ lại quyết định, sự kiện và việc còn dở; bỏ chi tiết lặp.
+      Rủi ro: tóm tắt làm rơi chi tiết, nên giữ các giá trị quan trọng (ID, số) dưới dạng có cấu trúc.
+    show: [hist, ctx, scratch, sum]
+    flow: [e3]
+    focus: [sum]
+  - title: Task state có cấu trúc
+    tag: how
+    body: |
+      Với tác vụ nhiều bước, lưu **state** như dữ liệu có cấu trúc (JSON hoặc bảng): bước đã xong, kết quả trung gian, tham số đã chọn. Nạp lại state mỗi lượt thay vì bắt model nhớ.
+      State còn cho phép checkpoint: chạy lại hoặc tiếp tục sau khi lỗi mà không làm lại từ đầu.
+    show: [hist, ctx, scratch, sum, state]
+    flow: [e6]
+    focus: [state]
+  - title: Long-term memory
+    tag: how
+    body: |
+      Thông tin cần sống qua nhiều phiên (sở thích người dùng, sự kiện đã xảy ra, quy trình đã học) được lưu ngoài context, thường trong vector store hoặc database, và truy xuất khi cần. Hay chia thành semantic (sự thật), episodic (trải nghiệm) và procedural (cách làm).
+      Một số API cung cấp memory tool, ví dụ memory tool của Anthropic để đọc ghi file do bạn kiểm soát.
+    show: [hist, ctx, scratch, sum, state, ltm]
+    flow: [e4]
+    focus: [ltm]
+  - title: Truy xuất và rủi ro
+    tag: tradeoff
+    body: |
+      Chỉ đưa vào context những mục liên quan tới yêu cầu hiện tại (thường bằng embedding search). Rủi ro: truy xuất nhầm, ký ức lỗi thời, dữ liệu cá nhân cần quyền xoá, và nội dung độc hại được ghi vào bộ nhớ rồi gây hại lần sau (memory poisoning).
+      Ghi lại nguồn và thời điểm của mỗi ký ức, và cho người dùng xem hoặc xoá.
+    flow: [e5]
+    focus: [ctx, ltm]
+  - title: Tổng kết
+    tag: recap
+    body: |
+      Context là bộ nhớ làm việc; scratchpad và state giữ mạch qua nhiều bước; summary nén; long-term memory lưu ngoài và truy xuất có chọn lọc. Mỗi lớp là một quyết định về cái gì đưa vào context.
+    focus: [ctx]
+check:
+  - q: Model nhớ được gì giữa hai lần gọi API độc lập?
+    options: ["Mọi hội thoại trước", "Chỉ những gì có trong context của lần gọi đó", "Chỉ system prompt cũ", "Dữ liệu người dùng cũ tự động"]
+    answer: 1
+    why: API stateless; memory là việc code đưa lại vào context.
+  - q: Khi hội thoại quá dài, kỹ thuật phổ biến là?
+    options: ["Tăng temperature", "Nén các lượt cũ thành bản tóm tắt và giữ lượt gần nhất", "Xoá toàn bộ lịch sử", "Gửi hai lần"]
+    answer: 1
+    why: Summarisation giữ ý chính trong ít token; xoá hết thì mất mạch.
+  - q: Vì sao nên lưu task state dạng có cấu trúc ngoài hội thoại?
+    options: ["Để model không cần đọc", "Cho phép nạp lại chính xác và tiếp tục sau lỗi", "Để giảm số tool", "Để tắt scratchpad"]
+    answer: 1
+    why: State có cấu trúc chính xác hơn trí nhớ của model và hỗ trợ checkpoint.
+  - q: Rủi ro nào đặc thù của long-term memory?
+    options: ["Không lưu được văn bản", "Ký ức lỗi thời hoặc bị đầu độc ảnh hưởng các phiên sau", "Giảm độ dài context", "Tăng tốc độ"]
+    answer: 1
+    why: Dữ liệu ghi vào bộ nhớ bền được dùng lại về sau, nên sai hoặc độc hại sẽ lan.

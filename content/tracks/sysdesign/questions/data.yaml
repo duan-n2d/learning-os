@@ -1,0 +1,146 @@
+domain: data
+questions:
+  - type: single
+    difficulty: 1
+    stem: "Ứng dụng lưu session đăng nhập, chỉ truy cập theo session id và cần độ trễ dưới 1 ms. Lựa chọn hợp lý nhất?"
+    options: ["Data warehouse", "Key-value store trong RAM như Redis", "Graph database", "Relational database với nhiều JOIN"]
+    answer: 1
+    explanation: "Truy cập thuần theo key với độ trễ rất thấp là sở trường của key-value. Warehouse và graph không nhắm vào kiểu truy cập này; JOIN không cần thiết."
+  - type: single
+    difficulty: 2
+    stem: "Hệ thống thanh toán cần trừ tiền ví và ghi lịch sử giao dịch, hai việc phải cùng thành công hoặc cùng thất bại. Chọn gì?"
+    options: ["Database có transaction ACID", "Ghi lịch sử bất đồng bộ qua queue và hy vọng", "Wide-column ghi append không transaction", "Cache lưu số dư"]
+    answer: 0
+    explanation: "Atomic trên nhiều dòng là yêu cầu cốt lõi, relational với transaction đáp ứng trực tiếp. Ghi bất đồng bộ có thể lệch khi một bước lỗi."
+  - type: single
+    difficulty: 2
+    stem: "Bảng orders 200 triệu dòng, truy vấn WHERE customer_id = ? AND status = 'open' ORDER BY created_at DESC LIMIT 20 chậm. Index nào hợp lý nhất?"
+    options: ["(created_at)", "(status)", "(status, customer_id, created_at)", "(customer_id, status, created_at)"]
+    answer: 3
+    explanation: "Hai cột lọc bằng đứng trước rồi đến cột sắp xếp, nên index đọc ngay đoạn đã sắp theo created_at. (status, ...) đặt cột ít chọn lọc lên đầu, và các lựa chọn còn lại bỏ sót cột lọc."
+  - type: single
+    difficulty: 2
+    stem: "Có index (country, city, age). Truy vấn nào sau đây KHÔNG dùng được index này để thu hẹp tìm kiếm?"
+    options: ["WHERE country = 'VN' AND city = 'HN'", "WHERE city = 'HN' AND age = 30", "WHERE country = 'VN'", "WHERE country = 'VN' AND city = 'HN' AND age > 25"]
+    answer: 1
+    explanation: "Thiếu cột đầu country nên vi phạm leftmost prefix. Ba truy vấn còn lại bắt đầu bằng country."
+  - type: single
+    difficulty: 2
+    stem: "Bạn thêm index vào cột is_deleted (true/false, 99% là false) nhưng planner vẫn chọn full scan cho WHERE is_deleted = false. Vì sao?"
+    options: ["Boolean không thể index", "Điều kiện khớp phần lớn bảng nên quét tuần tự rẻ hơn nhảy ngẫu nhiên qua index", "Index bị hỏng", "Full scan luôn nhanh hơn index"]
+    answer: 1
+    explanation: "Selectivity thấp: gần như mọi dòng đều khớp. Planner đúng khi chọn full scan. Câu D sai vì full scan không luôn nhanh hơn, chỉ khi lấy phần lớn bảng."
+  - type: single
+    difficulty: 2
+    stem: "Một truy vấn chỉ SELECT email WHERE user_id = ?. Bạn tạo index (user_id) INCLUDE (email) trong PostgreSQL. Lợi ích chính?"
+    options: ["Giảm dung lượng index", "Truy vấn trả kết quả bằng index-only scan, không phải đọc bảng", "Tự động thêm ràng buộc unique", "Làm INSERT nhanh hơn"]
+    answer: 1
+    explanation: "Index chứa mọi cột cần thiết nên bỏ qua bước nhảy sang bảng. Nó thực ra làm index lớn hơn và INSERT hơi chậm hơn."
+  - type: single
+    difficulty: 3
+    stem: "Pipeline ghi 200.000 sự kiện mỗi giây vào một store, đọc chủ yếu theo khoá và khoảng thời gian gần đây. Engine nào phù hợp nhất?"
+    options: ["B-tree với nhiều secondary index", "LSM-tree như Cassandra hoặc RocksDB", "Lưu trong một file CSV", "Hash index trong RAM một máy"]
+    answer: 1
+    explanation: "Ghi khối lượng lớn hợp LSM (ghi tuần tự, compaction nền). B-tree với nhiều index chịu write amplification và ghi ngẫu nhiên lớn."
+  - type: single
+    difficulty: 3
+    stem: "Trong LSM-tree, vì sao đọc một key không tồn tại có thể tốn kém, và cơ chế nào giảm chi phí đó?"
+    options: ["Phải quét một bảng; dùng B-tree", "Phải kiểm tra memtable và nhiều SSTable; bloom filter giúp bỏ qua file chắc chắn không chứa key", "Phải ghi lại WAL; dùng nén", "Phải khoá toàn bộ cụm; dùng quorum"]
+    answer: 1
+    explanation: "Key có thể nằm ở bất kỳ file nào nên cần kiểm tra nhiều nơi. Bloom filter không có false negative nên loại được các file không chứa key."
+  - type: single
+    difficulty: 1
+    stem: "Bạn thêm 3 follower để đọc nhanh hơn, nhưng lượng ghi vẫn nghẽn ở một máy. Vì sao?"
+    options: ["Follower làm chậm leader", "Mọi ghi vẫn phải qua một leader duy nhất", "Replication tự động chặn ghi", "Follower không giữ dữ liệu"]
+    answer: 1
+    explanation: "Leader-follower nhân đọc, không nhân ghi. Muốn scale ghi cần sharding hoặc multi-leader."
+  - type: single
+    difficulty: 2
+    stem: "Người dùng cập nhật ảnh đại diện, tải lại trang vẫn thấy ảnh cũ vài giây rồi mới đúng. Hệ thống đọc từ follower bất đồng bộ. Giải pháp tối thiểu?"
+    options: ["Chuyển sang replication đồng bộ toàn bộ", "Đọc dữ liệu vừa ghi của chính người đó từ leader trong một khoảng thời gian ngắn", "Tắt cache của trình duyệt", "Thêm index"]
+    answer: 1
+    explanation: "Read-your-writes chỉ cần định tuyến các đọc của người vừa ghi về leader. Đồng bộ toàn bộ tốn độ trễ và giảm sẵn sàng một cách không cần thiết."
+  - type: single
+    difficulty: 3
+    stem: "Leader dùng replication bất đồng bộ chết. Follower được thăng cấp thiếu 5 giây ghi cuối. Điều gì có thể xảy ra khi leader cũ khởi động lại?"
+    options: ["Không có gì, dữ liệu luôn khớp", "Leader cũ có các ghi mà leader mới chưa có, gây xung đột hoặc phải bỏ các ghi đó; còn nguy cơ split-brain nếu nó tưởng mình vẫn là leader", "Cluster tự gộp dữ liệu hoàn hảo", "Follower mới mất toàn bộ dữ liệu"]
+    answer: 1
+    explanation: "Bất đồng bộ cho phép mất hoặc phân kỳ các ghi cuối khi failover; cần fencing hoặc hạ cấp leader cũ để tránh hai leader."
+  - type: single
+    difficulty: 2
+    stem: "Bảng events dùng range sharding theo created_at, mỗi tháng một shard. Vấn đề dễ gặp nhất?"
+    options: ["Truy vấn range không chạy được", "Shard của tháng hiện tại nhận toàn bộ ghi, tạo hot shard", "Dữ liệu tự mất", "Cần nhiều hơn 12 shard"]
+    answer: 1
+    explanation: "Key tăng dần dồn mọi ghi mới vào shard cuối. Bù lại, range scan theo thời gian rất tiện, nên đây là đánh đổi chứ không phải lỗi hoàn toàn."
+  - type: single
+    difficulty: 2
+    stem: "Nền tảng mạng xã hội shard theo user_id bằng hash. Một tài khoản có 50 triệu follower khiến một shard quá tải. Cách giảm hợp lý?"
+    options: ["Tăng số bit của hàm hash", "Cache và tách xử lý dữ liệu của key nóng, hoặc thêm hậu tố ngẫu nhiên để rải qua nhiều shard", "Chuyển sang range sharding", "Tắt replication"]
+    answer: 1
+    explanation: "Hash chỉ rải đều các key, không rải được tải của một key quá nóng. Cần cache hoặc chia nhỏ chính key đó. Đổi sang range không giải quyết gì."
+  - type: single
+    difficulty: 3
+    stem: "Bạn cần JOIN đơn hàng với khách hàng nhưng orders shard theo order_id còn customers shard theo customer_id. Hệ quả?"
+    options: ["JOIN chạy nhanh như thường", "Phải truy vấn chéo shard hoặc thiết kế lại shard key, co-locate dữ liệu hay denormalize", "Không thể lưu dữ liệu", "Chỉ cần thêm index"]
+    answer: 1
+    explanation: "Dữ liệu liên quan nằm ở shard khác nhau nên JOIN thành scatter-gather đắt. Chọn shard key chung (customer_id) để co-locate dữ liệu hay gặp cùng nhau."
+  - type: single
+    difficulty: 2
+    stem: "Cache cluster có 4 node dùng hash(key) mod 4. Thêm node thứ 5 thì chuyện gì xảy ra với hit rate ngay sau đó?"
+    options: ["Không đổi", "Rất nhiều key đổi node nên tỷ lệ miss tăng vọt", "Chỉ node mới bị ảnh hưởng", "Hit rate tăng"]
+    answer: 1
+    explanation: "Đổi N làm kết quả mod đổi với đa số key. Consistent hashing chỉ di chuyển khoảng K/N key."
+  - type: single
+    difficulty: 3
+    stem: "Trên vòng consistent hashing, một node chết và toàn bộ phần của nó dồn sang đúng một node láng giềng khiến node này quá tải. Cách giảm?"
+    options: ["Giảm số node", "Dùng virtual node để phần của node chết chia cho nhiều node khác", "Tăng timeout", "Dùng hash yếu hơn"]
+    answer: 1
+    explanation: "Mỗi máy có nhiều điểm rải rác nên phần dữ liệu của nó chia cho nhiều láng giềng khác nhau."
+  - type: multi
+    difficulty: 2
+    stem: "Chọn các đặc điểm đúng của consistent hashing."
+    options: ["Thêm node chỉ di chuyển một phần nhỏ key", "Mọi key phải chuyển node khi thêm node", "Có thể dùng virtual node để cân bằng tải", "Cần mọi client dùng cùng hàm hash và cùng danh sách node để tính ra cùng kết quả"]
+    answer: [0, 2, 3]
+    explanation: "Tính chất cốt lõi là di chuyển ít key, vnode để cân tải, và client cần nhìn cùng cấu hình vòng. Mệnh đề B mô tả hash mod N."
+  - type: single
+    difficulty: 2
+    stem: "Mạng giữa hai data center đứt. Hệ thống cho phép mỗi bên tiếp tục nhận ghi và hoà giải sau khi nối lại. Theo CAP đây là hệ nào?"
+    options: ["CP", "AP", "CA", "Không thuộc loại nào"]
+    answer: 1
+    explanation: "Giữ availability trong lúc partition và chấp nhận nhất quán tạm thời lệch là AP. CP sẽ từ chối ghi ở phía không có đa số."
+  - type: single
+    difficulty: 3
+    stem: "Mệnh đề nào đúng nhất về CAP?"
+    options: ["Mọi hệ phân tán chỉ có thể có đúng hai trong ba tính chất ở mọi lúc", "Vì partition không thể tránh, khi nó xảy ra hệ phải chọn giữa consistency và availability", "Hệ CA tồn tại trong mạng thật mà không cần chọn", "Availability không bao giờ bị hy sinh"]
+    answer: 1
+    explanation: "CAP chỉ ép lựa chọn trong lúc partition. A sai vì khi mạng khoẻ có thể đạt cả hai; C sai vì mạng thật luôn có thể partition."
+  - type: single
+    difficulty: 3
+    stem: "Một database có N = 5 bản sao. Bạn muốn đọc luôn thấy ghi mới nhất theo quorum và đọc nhanh nhất có thể. Cấu hình hợp lý?"
+    options: ["W = 1, R = 1", "W = 5, R = 1", "W = 2, R = 2", "W = 1, R = 3"]
+    answer: 1
+    explanation: "R + W phải lớn hơn N: 5 + 1 = 6 > 5, và R = 1 cho đọc nhanh nhất (đổi lại ghi chậm và kém sẵn sàng). W=1,R=1 và W=2,R=2 tổng ≤ 5; W=1,R=3 tổng 4."
+  - type: single
+    difficulty: 1
+    stem: "Trong chuyển khoản, nếu bước cộng tiền lỗi thì bước trừ tiền cũng phải được hoàn lại. Đây là tính chất nào của ACID?"
+    options: ["Atomicity", "Durability", "Isolation", "Consistency"]
+    answer: 0
+    explanation: "Atomicity: tất cả hoặc không gì cả. Durability là về việc không mất dữ liệu đã commit."
+  - type: single
+    difficulty: 2
+    stem: "Báo cáo chạy hai lần SELECT SUM(amount) trong một transaction và ra hai con số khác nhau vì transaction khác chèn thêm dòng ở giữa. Hiện tượng gì, và mức nào chặn theo chuẩn SQL?"
+    options: ["Dirty read; Read Committed", "Phantom read; Serializable", "Lost update; Read Uncommitted", "Write skew; Read Committed"]
+    answer: 1
+    explanation: "Thêm dòng mới giữa hai lần chạy cùng truy vấn là phantom, chuẩn SQL chỉ chặn hoàn toàn ở Serializable (một số engine như PostgreSQL ở Repeatable Read cũng chặn nhờ snapshot)."
+  - type: single
+    difficulty: 3
+    stem: "Hệ thống trực ca: luật là luôn có ít nhất một bác sĩ trực. Hai transaction cùng kiểm tra số bác sĩ trực rồi mỗi bên cho một người khác nhau nghỉ. Ở snapshot isolation kết quả có thể ra sao?"
+    options: ["Một transaction luôn bị huỷ", "Cả hai commit và không còn ai trực (write skew)", "Cả hai bị deadlock", "Dirty read"]
+    answer: 1
+    explanation: "Hai ghi vào hai dòng khác nhau nên không có xung đột ghi, nhưng cùng phá bất biến. Cần Serializable hoặc khoá tường minh."
+  - type: single
+    difficulty: 3
+    stem: "Đơn hàng cần trừ kho (service A) và tạo thanh toán (service B), mỗi service có database riêng. Cách phổ biến thay cho 2PC để tránh kẹt khoá?"
+    options: ["Một database chung cho mọi service", "Saga: chuỗi transaction cục bộ kèm hành động bù khi bước sau lỗi", "Tắt retry", "Bỏ qua lỗi và đối soát thủ công"]
+    answer: 1
+    explanation: "Saga chấp nhận nhất quán cuối cùng, và hoàn tác bằng hành động bù. 2PC giữ khoá và bị kẹt nếu coordinator chết, còn dùng chung database phá vỡ ranh giới service."

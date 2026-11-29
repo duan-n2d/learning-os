@@ -1,0 +1,107 @@
+id: chunking-and-retrieval
+chapter: 01 LLM và RAG
+order: 4
+title: Chunking và retrieval
+level: intermediate
+minutes: 14
+summary: "Chia chunk sao cho retrieve đúng: kích thước và overlap, metadata filter, hybrid BM25 cộng vector, reranking."
+learn:
+  - Chọn chunk size và overlap, chia theo cấu trúc tài liệu
+  - Dùng metadata filter để thu hẹp tìm kiếm
+  - Hybrid search kết hợp BM25 và vector (RRF)
+  - Reranking bằng cross-encoder
+diagram:
+  nodes:
+    - { id: docs, label: Tài liệu, kind: storage, x: 12, y: 10 }
+    - { id: chunker, label: Chunker, kind: service, x: 37, y: 10 }
+    - { id: bm25, label: BM25 index, kind: db, x: 62, y: 10 }
+    - { id: vec, label: Vector index, kind: db, x: 62, y: 50 }
+    - { id: q, label: Câu hỏi, kind: user, x: 12, y: 50 }
+    - { id: fuse, label: Gộp (RRF), kind: service, x: 87, y: 30 }
+    - { id: rerank, label: Reranker, kind: service, x: 37, y: 30 }
+  edges:
+    - { id: e1, from: docs, to: chunker, label: tách }
+    - { id: e2, from: chunker, to: bm25, label: text }
+    - { id: e3, from: chunker, to: vec, label: vector }
+    - { id: e4, from: q, to: vec, label: semantic }
+    - { id: e5, from: q, to: bm25, label: từ khoá }
+    - { id: e6, from: bm25, to: fuse, label: ranking }
+    - { id: e7, from: vec, to: fuse, label: ranking }
+    - { id: e8, from: fuse, to: rerank, label: top 50 }
+steps:
+  - title: Chunk quyết định chất lượng retrieve
+    tag: problem
+    body: |
+      Retriever chỉ trả về những chunk đã được tạo ra. Nếu câu trả lời bị cắt đôi giữa hai chunk, hoặc một chunk trộn nhiều chủ đề, thì dù embedding tốt vẫn lấy sai.
+    show: [docs, chunker]
+    flow: [e1]
+    focus: [chunker]
+    key: Lỗi chunk khó thấy hơn lỗi model nhưng ảnh hưởng nhiều hơn.
+  - title: Chunk size và overlap
+    tag: how
+    body: |
+      Chunk nhỏ (vài chục đến ~200 token) cho khớp chính xác nhưng thiếu ngữ cảnh. Chunk lớn (vài trăm đến ~1000 token) đủ ý nhưng loãng và tốn context. Không có số đúng chung, hãy thử vài cỡ trên golden set của bạn.
+      Overlap (ví dụ 10 đến 20%) lặp lại phần cuối chunk trước ở đầu chunk sau để ý không bị cắt ngang, đổi lại tốn thêm lưu trữ và có thể trùng kết quả.
+    focus: [chunker]
+  - title: Chia theo cấu trúc
+    tag: how
+    body: |
+      Thay vì cắt cố định theo số ký tự, nên tách theo tiêu đề, đoạn, câu, mục Markdown, hoặc một dòng bảng. Bảng và code nên giữ nguyên khối.
+      Gắn tiêu đề mục cha vào chunk, hoặc dùng parent-child: tìm bằng chunk nhỏ, nhưng đưa cả đoạn cha vào prompt.
+    focus: [docs, chunker]
+  - title: Metadata và filter
+    tag: how
+    body: |
+      Mỗi chunk lưu metadata: nguồn, ngày, loại tài liệu, phòng ban, ngôn ngữ, quyền truy cập. Filter trước hoặc trong lúc tìm (WHERE year = 2026, department = 'HR') thu hẹp ứng viên và là cách kiểm soát quyền truy cập đúng chỗ.
+      Lưu ý với ANN index, bộ lọc có thể áp dụng sau khi quét index nên trả ít kết quả hơn k; hãy kiểm tra cách công cụ của bạn xử lý.
+    show: [docs, chunker, vec, q]
+    flow: [e3, e4]
+    focus: [vec]
+    note: Phân quyền phải áp dụng lúc retrieve, đừng đợi LLM tự giấu.
+  - title: Vector search yếu ở từ khoá chính xác
+    tag: problem
+    body: |
+      Vector giỏi bắt nghĩa nhưng yếu với mã sản phẩm, tên riêng, số hiệu điều luật, từ viết tắt hiếm như "ERR_4021". Những thứ này tìm từ khoá lại rất tốt.
+    show: [docs, chunker, vec, q, bm25]
+    flow: [e2, e5]
+    focus: [bm25]
+  - title: Hybrid, BM25 cộng vector
+    tag: idea
+    body: |
+      BM25 là hàm chấm điểm từ khoá cổ điển (dựa trên tần suất từ và độ hiếm của từ). Hybrid search chạy cả BM25 lẫn vector, rồi gộp hai bảng xếp hạng.
+      Cách gộp phổ biến là Reciprocal Rank Fusion (RRF): mỗi tài liệu được cộng 1/(k + hạng) từ từng danh sách, không cần chuẩn hoá điểm vốn khác thang.
+    show: [docs, chunker, vec, q, bm25, fuse]
+    flow: [e6, e7]
+    focus: [fuse]
+    key: Hybrid lấy ưu điểm của từ khoá (chính xác) và vector (nghĩa).
+  - title: Reranking
+    tag: how
+    body: |
+      Retrieve lấy rộng (ví dụ 50 ứng viên) bằng bi-encoder nhanh, rồi reranker (thường cross-encoder) đọc cặp câu hỏi và từng chunk để chấm điểm chính xác hơn, chọn lại top 5 đến 10. Chậm hơn nên chỉ chạy trên tập nhỏ.
+      Anthropic báo cáo rằng contextual retrieval kết hợp BM25 và rerank giảm lượng lần retrieve thất bại đáng kể so với embedding thuần.
+    show: [docs, chunker, vec, q, bm25, fuse, rerank]
+    flow: [e8]
+    focus: [rerank]
+  - title: Tổng kết
+    tag: recap
+    body: |
+      Thứ tự cải thiện thường hiệu quả: chunk theo cấu trúc, thêm metadata, thêm hybrid, rồi rerank. Mỗi bước tăng độ phức tạp và độ trễ, nên chỉ thêm khi số đo trên golden set chứng minh cần.
+      Với người từng làm SQL: metadata filter giống mệnh đề WHERE, còn BM25 giống full-text search.
+    focus: [chunker, fuse, rerank]
+check:
+  - q: Mục đích chính của chunk overlap là gì?
+    options: ["Giảm số chunk", "Giữ ý không bị cắt ngang giữa hai chunk", "Tăng số chiều vector", "Làm index nhanh hơn"]
+    answer: 1
+    why: Lặp một đoạn ở biên giúp câu trả lời nằm ở ranh giới vẫn nằm trọn trong một chunk. Cái giá là lưu trữ và trùng lặp.
+  - q: Người dùng tìm mã lỗi "ERR_4021" nhưng vector search trả đoạn không liên quan. Cải tiến hợp lý nhất?
+    options: ["Tăng temperature", "Thêm BM25 (hybrid search)", "Giảm số chiều embedding", "Bỏ metadata"]
+    answer: 1
+    why: Khớp từ khoá chính xác là thế mạnh của BM25, hybrid bù chỗ yếu của vector.
+  - q: Reranker khác retriever ban đầu ở điểm nào?
+    options: ["Chạy trên toàn bộ corpus", "Đọc cặp (câu hỏi, chunk) để chấm chính xác hơn nhưng chậm, nên chỉ chạy trên tập ứng viên nhỏ", "Không cần model", "Chỉ lọc theo metadata"]
+    answer: 1
+    why: Cross-encoder tốn tính toán cho mỗi cặp nên dùng sau bước lấy rộng.
+  - q: Người dùng chỉ được xem tài liệu phòng mình. Nên thực hiện kiểm soát này ở đâu?
+    options: ["Dặn trong prompt đừng tiết lộ", "Lọc theo metadata quyền truy cập lúc retrieve, trước khi chunk vào prompt", "Để LLM tự quyết", "Không cần, vì embedding mã hoá nội dung"]
+    answer: 1
+    why: Chunk đã vào prompt thì có thể bị lộ. Phải loại ở bước retrieve.

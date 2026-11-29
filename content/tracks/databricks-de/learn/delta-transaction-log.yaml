@@ -1,0 +1,114 @@
+id: delta-transaction-log
+chapter: Delta Lake
+order: 1
+title: Delta transaction log
+level: intermediate
+minutes: 12
+summary: Hiểu cách thư mục _delta_log biến các file Parquet thành bảng có ACID, time travel và MERGE.
+learn:
+  - File dữ liệu và transaction log khác nhau thế nào
+  - Mỗi commit là một file JSON ghi action add và remove
+  - Checkpoint giúp đọc trạng thái bảng nhanh hơn
+  - Time travel và MERGE hoạt động dựa trên log
+diagram:
+  nodes:
+    - { id: writer, label: Writer, kind: service, x: 8, y: 30 }
+    - { id: data, label: Parquet files, kind: storage, x: 40, y: 10 }
+    - { id: log, label: _delta_log JSON, kind: storage, x: 40, y: 30 }
+    - { id: cp, label: Checkpoint, kind: storage, x: 40, y: 50 }
+    - { id: reader, label: Reader, kind: client, x: 76, y: 30 }
+  edges:
+    - { id: e1, from: writer, to: data, label: 1. ghi file }
+    - { id: e2, from: writer, to: log, label: 2. commit }
+    - { id: e3, from: log, to: cp, label: định kỳ }
+    - { id: e4, from: log, to: reader, label: replay }
+    - { id: e5, from: cp, to: reader, label: bắt đầu từ đây }
+steps:
+  - title: Parquet một mình không có giao dịch
+    tag: problem
+    body: |
+      Thư mục chứa file Parquet không cho biết file nào còn hiệu lực. Nếu job ghi dở thì reader thấy dữ liệu nửa vời, và không có cách rollback.
+    show: [writer, data]
+    flow: [e1]
+    focus: [data]
+  - title: Log là nguồn sự thật
+    tag: idea
+    body: |
+      Delta thêm thư mục `_delta_log`. Bảng là tập hợp file mà log nói là đang hoạt động, các file Parquet không nằm trong log thì reader bỏ qua.
+    key: File nằm trong thư mục chưa chắc thuộc bảng, log mới quyết định.
+    show: [writer, data, log]
+    focus: [log]
+  - title: Commit là một file JSON
+    tag: how
+    body: |
+      Ghi xong các file dữ liệu, writer commit bằng cách tạo file `000...N.json` (số thứ tự đệm 20 chữ số) chứa các action như `add` file mới, `remove` file cũ, `metaData`.
+      Việc tạo file kế tiếp là atomic nên commit hoặc có hoặc không.
+    show: [writer, data, log]
+    flow: [e1, e2]
+    focus: [log]
+    note: 00000000000000000005.json = version 5
+  - title: Optimistic concurrency
+    tag: how
+    body: |
+      Hai writer cùng muốn commit version N+1: một bên thắng, bên còn lại kiểm tra xem thay đổi của người thắng có xung đột với mình không (ví dụ cùng sửa một file).
+      Không xung đột thì thử lại với version tiếp theo, xung đột thì báo lỗi.
+    show: [writer, data, log]
+    flow: [e2]
+    focus: [writer, log]
+  - title: Reader replay log
+    tag: how
+    body: |
+      Reader đọc các commit theo thứ tự, cộng dồn `add` và trừ `remove` để ra danh sách file của phiên bản hiện tại.
+      Reader chỉ thấy các commit đã hoàn tất, nên luôn có snapshot nhất quán.
+    show: [writer, data, log, reader]
+    flow: [e4]
+    focus: [reader]
+  - title: Checkpoint rút ngắn việc replay
+    tag: how
+    body: |
+      Định kỳ Delta ghi một file checkpoint dạng Parquet chứa trạng thái bảng tại một version.
+      Reader nạp checkpoint gần nhất rồi chỉ replay các commit sau đó, thay vì đọc cả lịch sử.
+    show: [writer, data, log, reader, cp]
+    flow: [e3, e5]
+    focus: [cp]
+  - title: Time travel
+    tag: how
+    body: |
+      `SELECT * FROM t VERSION AS OF 5` chỉ replay log đến version 5, và dữ liệu cũ còn đọc được vì các file bị `remove` chưa bị xoá vật lý.
+      `DESCRIBE HISTORY t` liệt kê các commit và thao tác.
+    show: [writer, data, log, reader, cp]
+    flow: [e4]
+    focus: [log, reader]
+    note: VERSION AS OF / TIMESTAMP AS OF
+  - title: MERGE là một commit
+    tag: how
+    body: |
+      `MERGE` tìm các file chứa dòng khớp, ghi lại file mới đã sửa, rồi commit một lần với `remove` file cũ và `add` file mới.
+      Reader hoặc thấy toàn bộ kết quả hoặc không thấy gì.
+    show: [writer, data, log, reader, cp]
+    flow: [e1, e2]
+    focus: [writer, data]
+  - title: VACUUM và giới hạn time travel
+    tag: tradeoff
+    body: |
+      `VACUUM` xoá vật lý các file không còn được tham chiếu và đã quá thời gian giữ lại. Sau đó các version cũ dùng file đó không còn đọc được hay `RESTORE` được.
+      Xem [Delta Lake essentials](/library/databricks-de/delta-lake-essentials).
+    key: Time travel có hạn, giới hạn là khoảng thời gian giữ file của VACUUM.
+    focus: [data, log]
+check:
+  - q: Điều gì quyết định một file Parquet có thuộc bảng Delta hay không?
+    options: ["Tên file", "Thư mục chứa file", "Action add trong transaction log", "Kích thước file"]
+    answer: 2
+    why: Trạng thái bảng được suy ra từ log, file không nằm trong log bị bỏ qua.
+  - q: Checkpoint dùng để làm gì?
+    options: ["Sao lưu dữ liệu sang vùng khác", "Rút ngắn việc replay log khi đọc trạng thái bảng", "Xoá file cũ", "Mã hoá bảng"]
+    answer: 1
+    why: Reader bắt đầu từ checkpoint gần nhất rồi chỉ đọc các commit sau đó.
+  - q: Vì sao MERGE không để reader thấy kết quả dở dang?
+    options: ["Vì khoá bảng toàn cục", "Vì kết quả được công bố trong một commit duy nhất", "Vì ghi vào bộ nhớ", "Vì reader chờ"]
+    answer: 1
+    why: Một commit gồm remove và add, hoặc có hiệu lực toàn bộ hoặc không.
+  - q: Sau khi VACUUM xoá file cũ, điều gì xảy ra với time travel về version đó?
+    options: ["Vẫn đọc được", "Có thể lỗi vì file dữ liệu đã bị xoá", "Tự khôi phục file", "Chuyển sang checkpoint"]
+    answer: 1
+    why: Time travel cần các file vật lý của version đó.

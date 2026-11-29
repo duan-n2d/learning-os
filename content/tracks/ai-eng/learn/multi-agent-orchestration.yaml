@@ -1,0 +1,111 @@
+id: multi-agent-orchestration
+chapter: 03 Agent và MCP
+order: 19
+title: Multi-agent orchestration
+level: advanced
+minutes: 12
+summary: "Orchestrator-worker, handoff và khi nào KHÔNG nên dùng nhiều agent."
+learn:
+  - Khi nào một agent không còn đủ
+  - Mẫu orchestrator-worker và handoff
+  - Chia sẻ state và kết quả giữa agent
+  - Chi phí và các trường hợp không nên dùng multi-agent
+diagram:
+  nodes:
+    - { id: user, label: User, kind: user, x: 14, y: 30 }
+    - { id: single, label: Single agent, kind: service, x: 38, y: 10 }
+    - { id: orch, label: Orchestrator, kind: lb, x: 38, y: 30 }
+    - { id: tri, label: Triage agent, kind: service, x: 38, y: 50 }
+    - { id: w1, label: Worker SQL, kind: service, x: 62, y: 10 }
+    - { id: w2, label: Worker search, kind: service, x: 62, y: 30 }
+    - { id: w3, label: Worker report, kind: service, x: 62, y: 50 }
+    - { id: st, label: Shared state, kind: db, x: 86, y: 30 }
+  edges:
+    - { id: e1, from: user, to: single, label: task }
+    - { id: e2, from: user, to: orch, label: task }
+    - { id: e3, from: orch, to: w1, label: subtask }
+    - { id: e4, from: orch, to: w2, label: subtask }
+    - { id: e5, from: orch, to: w3, label: subtask }
+    - { id: e6, from: w1, to: st, label: kết quả }
+    - { id: e7, from: w2, to: st, label: kết quả }
+    - { id: e8, from: w3, to: st, label: kết quả }
+    - { id: e9, from: user, to: tri, label: yêu cầu }
+    - { id: e10, from: tri, to: w3, label: handoff }
+steps:
+  - title: Bắt đầu bằng một agent
+    tag: idea
+    body: |
+      Một agent với vài tool tốt giải được phần lớn bài toán, đơn giản, rẻ và dễ gỡ lỗi. Anthropic khuyên tìm giải pháp đơn giản nhất đủ dùng và chỉ thêm độ phức tạp khi đã đo được lợi ích.
+      Hãy có số liệu cho thấy một agent thất bại trước khi tách.
+    show: [user, single]
+    flow: [e1]
+    focus: [single]
+    key: Multi-agent là giải pháp sau cùng, không phải mặc định.
+  - title: Khi một agent không đủ
+    tag: problem
+    body: |
+      Dấu hiệu thật sự: quá nhiều tool khiến model chọn sai, context tràn vì mỗi nhánh việc sinh nhiều dữ liệu, các vai cần chỉ dẫn mâu thuẫn nhau, hoặc nhiều nhánh việc độc lập có thể chạy song song.
+      Khi đó chia việc cho nhiều agent mỗi agent có context và tool riêng.
+    show: [user, single, orch]
+    flow: [e2]
+    focus: [orch]
+  - title: Orchestrator-worker
+    tag: how
+    body: |
+      Một **orchestrator** (lead agent) phân rã tác vụ thành subtask, giao cho các **worker** chạy trong context riêng (có thể song song), rồi tổng hợp. Cách này hợp với nghiên cứu rộng nhiều nhánh độc lập, ví dụ hệ thống research của Anthropic.
+      Mỗi worker cần lời giao việc rõ: mục tiêu, định dạng đầu ra, tool được dùng, phạm vi.
+    show: [user, single, orch, w1, w2, w3]
+    flow: [e3, e4, e5]
+    focus: [orch, w1, w2, w3]
+  - title: Chia sẻ state
+    tag: how
+    body: |
+      Worker không nên trả lại toàn bộ transcript; trả bản tóm tắt hoặc kết quả có cấu trúc vào một nơi chung (shared state, file, database) để orchestrator đọc. Như vậy context của orchestrator không phình ra.
+      Thiết kế đầu ra có schema để tổng hợp được.
+    show: [user, single, orch, w1, w2, w3, st]
+    flow: [e6, e7, e8]
+    focus: [st]
+  - title: Handoff
+    tag: how
+    body: |
+      Mẫu khác là **handoff**: một agent chuyển quyền điều khiển cuộc hội thoại sang agent chuyên môn hơn, ví dụ triage chuyển sang agent báo cáo. Agent nhận tiếp tục với người dùng, không có orchestrator ở giữa.
+      Hợp với hỗ trợ khách hàng phân loại theo chủ đề.
+    show: [user, single, orch, w1, w2, w3, st, tri]
+    flow: [e9, e10]
+    focus: [tri, w3]
+  - title: Chi phí và độ phức tạp
+    tag: tradeoff
+    body: |
+      Nhiều agent nghĩa là nhiều lệnh gọi LLM, token nhân lên, thêm độ trễ, thêm điểm lỗi và khó gỡ lỗi hơn: lỗi ở một worker lan ra cả hệ thống, kết quả khó tái lập. Cần tracing từng agent.
+      Phải chứng minh lợi ích bằng eval trước khi chấp nhận chi phí.
+    focus: [orch, st]
+  - title: Khi KHÔNG nên dùng
+    tag: tradeoff
+    body: |
+      Đừng dùng khi các bước phụ thuộc chặt nhau và chia sẻ nhiều ngữ cảnh (như sửa một đoạn code), khi đường đi cố định (dùng workflow), khi tác vụ nhỏ hoặc giá trị thấp so với chi phí, hay khi cần độ trễ thấp.
+      Nhiều agent không làm model thông minh hơn; chỉ chia việc và context.
+    focus: [single]
+    flow: [e1]
+    key: Việc phụ thuộc chặt và ngữ cảnh chung không hợp chia nhiều agent.
+  - title: Tổng kết
+    tag: recap
+    body: |
+      Bắt đầu một agent; tách khi có bằng chứng; dùng orchestrator-worker cho nhánh độc lập, handoff cho chuyên môn hoá; giữ kết quả gọn và đo chi phí.
+    focus: [orch, single]
+check:
+  - q: Nên bắt đầu bằng cách nào?
+    options: ["Ngay nhiều agent", "Một agent với tool tốt, chỉ tách khi đo thấy cần", "Mỗi tool một agent", "Không dùng agent"]
+    answer: 1
+    why: Giải pháp đơn giản rẻ và dễ gỡ lỗi; độ phức tạp chỉ thêm khi có lợi ích đo được.
+  - q: Mẫu orchestrator-worker phù hợp nhất với tác vụ nào?
+    options: ["Sửa một hàm trong một file", "Nghiên cứu rộng gồm nhiều nhánh độc lập có thể song song", "Tính tổng hai số", "Gọi một API duy nhất"]
+    answer: 1
+    why: Các nhánh độc lập chạy song song với context riêng rồi tổng hợp.
+  - q: Điểm khác chính giữa handoff và orchestrator-worker?
+    options: ["Handoff không dùng LLM", "Handoff chuyển quyền điều khiển sang agent khác, orchestrator giữ vai điều phối và tổng hợp", "Handoff luôn song song", "Không khác"]
+    answer: 1
+    why: Trong handoff agent nhận tiếp quản hội thoại; orchestrator giao việc và gom kết quả.
+  - q: Trường hợp nào KHÔNG nên dùng multi-agent?
+    options: ["Nhiều nhánh nghiên cứu độc lập", "Các bước phụ thuộc chặt và chia sẻ nhiều ngữ cảnh", "Cần chuyên môn hoá vai", "Context của một agent bị tràn do nhánh độc lập"]
+    answer: 1
+    why: Chia ra làm mất ngữ cảnh chung và thêm chi phí phối hợp.

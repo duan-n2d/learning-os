@@ -375,3 +375,61 @@ export interface WordBatch {
   track: string | null
   tracks: { id: string; name: string; lang: string }[]
 }
+
+// ---------- Step-by-step lessons ----------
+export interface LearnNode {
+  id: string
+  label: string
+  kind?: string
+  x: number
+  y: number
+}
+export interface LearnEdge {
+  id: string
+  from: string
+  to: string
+  label?: string
+}
+export interface LearnStep {
+  title: string
+  tag: string | null
+  body: string
+  key: string | null
+  note: string | null
+  show: string[] | null
+  flow: string[]
+  focus: string[]
+}
+export interface LearnCheck {
+  q: string
+  options: string[]
+  answer: number
+  why: string
+}
+export interface LearnSummary {
+  id: string
+  track_id: string
+  track_name: string
+  slug: string
+  chapter: string
+  position: number
+  title: string
+  level: string | null
+  minutes: number
+  summary: string
+  steps: number
+  /** Furthest step reached (0-based), 0 when never opened. */
+  step: number
+  done: boolean
+  started: boolean
+}
+export interface LearnLesson extends LearnSummary {
+  learn: string[]
+  diagram: { nodes: LearnNode[]; edges: LearnEdge[] } | null
+  stepList: LearnStep[]
+  check: LearnCheck[]
+  checked: number[]
+  quiz_score: number | null
+  prev: { id: string; title: string } | null
+  next: { id: string; title: string } | null
+}

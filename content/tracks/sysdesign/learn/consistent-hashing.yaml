@@ -1,0 +1,96 @@
+id: consistent-hashing
+chapter: "03 Dữ liệu và lưu trữ"
+order: 16
+title: Consistent hashing
+level: advanced
+minutes: 12
+summary: Phân phối key lên nhiều node sao cho thêm hay bớt node chỉ di chuyển một phần nhỏ dữ liệu.
+learn:
+  - Vì sao hash mod N di chuyển quá nhiều key
+  - Vòng hash và quy tắc tìm node sở hữu key
+  - Thêm và bớt node chỉ ảnh hưởng node láng giềng
+  - Virtual node để cân bằng tải
+diagram:
+  nodes:
+    - { id: client, label: Key k, kind: client, x: 8, y: 30 }
+    - { id: hash, label: hash(k), kind: service, x: 30, y: 30 }
+    - { id: a, label: Node A, kind: db, x: 60, y: 8 }
+    - { id: b, label: Node B, kind: db, x: 84, y: 30 }
+    - { id: c, label: Node C, kind: db, x: 60, y: 52 }
+    - { id: d, label: Node D (mới), kind: db, x: 34, y: 52 }
+  edges:
+    - { id: e1, from: client, to: hash, label: key }
+    - { id: e2, from: hash, to: a, label: vị trí trên vòng }
+    - { id: e3, from: a, to: b, label: theo chiều kim đồng hồ }
+    - { id: e4, from: b, to: c }
+    - { id: e5, from: c, to: d }
+    - { id: e6, from: c, to: a, label: nối vòng }
+steps:
+  - title: hash mod N làm xáo trộn mọi thứ
+    tag: problem
+    body: |
+      Cách đơn giản là đặt key vào node số `hash(k) mod N`. Khi N đổi, kết quả mod đổi với đa số key, nên thêm hoặc bớt một node làm gần như toàn bộ dữ liệu phải chuyển, hoặc cache bị miss hàng loạt.
+    show: [client, hash]
+    flow: [e1]
+    focus: [hash]
+  - title: Hash cả key và node lên một vòng
+    tag: idea
+    body: |
+      Consistent hashing coi không gian hash như một vòng tròn (ví dụ từ 0 đến 2^32 - 1, nối đầu với cuối). Mỗi node được băm (từ tên hoặc địa chỉ) ra một điểm trên vòng, và key cũng được băm ra một điểm.
+    key: Node và key cùng nằm trên một vòng hash.
+    show: [client, hash, a, b, c]
+    flow: [e1, e2]
+    focus: [a, b, c]
+  - title: Key thuộc node đầu tiên theo chiều kim đồng hồ
+    tag: how
+    body: |
+      Từ điểm của key, đi theo chiều kim đồng hồ, gặp node nào đầu tiên thì node đó sở hữu key. Mỗi node vì vậy chịu trách nhiệm cho khoảng vòng nằm giữa nó và node đứng trước.
+    flow: [e2, e3]
+    focus: [a, b]
+    note: Có thể quy ước ngược chiều, miễn là nhất quán
+  - title: Thêm node chỉ chuyển một phần nhỏ
+    tag: how
+    body: |
+      Thêm node D vào vòng, D chỉ nhận các key trong khoảng giữa D và node đứng trước nó, vốn thuộc về node kế tiếp theo chiều kim đồng hồ. Mọi node khác không bị đụng tới. Trung bình khoảng K/N key phải di chuyển, với K là tổng số key và N là số node.
+    key: Chỉ khoảng K/N key di chuyển, không phải gần hết.
+    show: [client, hash, a, b, c, d]
+    flow: [e5, e6]
+    focus: [d, a]
+  - title: Bớt node cũng cục bộ
+    tag: how
+    body: |
+      Khi một node chết hoặc bị gỡ, các key của nó chuyển sang node kế tiếp theo chiều kim đồng hồ, còn lại giữ nguyên. Nhờ vậy sự cố một node không kéo theo xáo trộn toàn cụm.
+    flow: [e3, e4]
+    focus: [b, c]
+  - title: Vấn đề phân bố không đều
+    tag: problem
+    body: |
+      Với ít node, các điểm băm ngẫu nhiên có thể rơi gần nhau khiến một node giữ khoảng vòng rất dài, tải lệch. Và khi một node chết, toàn bộ phần của nó dồn vào đúng một láng giềng, có thể làm node đó quá tải.
+    focus: [a]
+    note: Khoảng vòng của A dài hơn hẳn
+  - title: Virtual node, mỗi máy nhiều điểm
+    tag: idea
+    body: |
+      Mỗi máy thật được đặt lên vòng ở nhiều điểm (virtual node), thường vài chục đến vài trăm. Khoảng vòng của mỗi máy gồm nhiều mảnh nhỏ rải rác nên tải đều hơn, và khi một máy chết, phần của nó chia cho nhiều máy khác nhau. Máy mạnh hơn có thể được cấp nhiều virtual node hơn.
+    key: Virtual node làm đều tải và chia nhỏ tác động khi máy chết.
+    focus: [a, b, c, d]
+    flow: [e3, e4, e5, e6]
+  - title: Dùng ở đâu và lưu ý
+    tag: recap
+    body: |
+      Ý tưởng được dùng trong Dynamo, Cassandra và nhiều hệ cache phân tán. Một số hệ khác như Redis Cluster dùng số slot cố định (16384) gán cho node, cùng mục tiêu là di chuyển ít dữ liệu. Để chịu lỗi, thường lưu mỗi key trên N node liên tiếp trên vòng.
+    show: [client, hash, a, b, c, d]
+    focus: [client]
+check:
+  - q: Khi thêm một node vào vòng consistent hashing với N node và K key, khoảng bao nhiêu key phải di chuyển?
+    options: ["Tất cả K key", "Khoảng K/N key", "Không key nào", "Khoảng K/2 key"]
+    answer: 1
+    why: Node mới chỉ nhận phần khoảng vòng của mình, trung bình tỉ lệ 1/N tổng số key.
+  - q: Virtual node giải quyết vấn đề nào?
+    options: ["Mã hoá dữ liệu", "Phân bố tải không đều và dồn tải vào một láng giềng khi node chết", "Giảm số lần hash", "Tăng độ lớn không gian hash"]
+    answer: 1
+    why: Nhiều điểm nhỏ cho mỗi máy làm khoảng vòng đều hơn và chia phần của máy chết cho nhiều máy.
+  - q: Trên vòng hash, key thuộc node nào?
+    options: ["Node có tên gần nhất theo thứ tự chữ cái", "Node đầu tiên gặp được khi đi từ điểm của key theo một chiều quy ước", "Node có ít key nhất", "Node được chọn ngẫu nhiên mỗi lần"]
+    answer: 1
+    why: Quy tắc xác định và chỉ phụ thuộc vị trí trên vòng, nên mọi client tính ra cùng kết quả.

@@ -1,0 +1,83 @@
+id: sql-nosql
+chapter: "03 Dữ liệu và lưu trữ"
+order: 11
+title: SQL hay NoSQL
+level: beginner
+minutes: 10
+summary: Chọn loại database theo cách ứng dụng truy cập dữ liệu, không theo mốt.
+learn:
+  - Điểm mạnh và giá phải trả của relational database
+  - Ba họ NoSQL chính và mỗi họ sinh ra để làm gì
+  - Cách chọn từ access pattern thay vì từ tên công nghệ
+diagram:
+  nodes:
+    - { id: app, label: Application, kind: server, x: 10, y: 30 }
+    - { id: sql, label: Relational (SQL), kind: db, x: 55, y: 8 }
+    - { id: doc, label: Document store, kind: db, x: 55, y: 22 }
+    - { id: kv, label: Key-value store, kind: db, x: 55, y: 36 }
+    - { id: wide, label: Wide-column, kind: db, x: 55, y: 50 }
+  edges:
+    - { id: e1, from: app, to: sql, label: JOIN + transaction }
+    - { id: e2, from: app, to: doc, label: đọc cả aggregate }
+    - { id: e3, from: app, to: kv, label: get/put theo key }
+    - { id: e4, from: app, to: wide, label: ghi lượng lớn }
+steps:
+  - title: Bắt đầu từ câu hỏi, không từ công nghệ
+    tag: problem
+    body: |
+      Ứng dụng cần nơi lưu dữ liệu bền vững. Câu hỏi đúng không phải là "SQL hay NoSQL tốt hơn" mà là: dữ liệu có hình dạng gì, được đọc và ghi theo kiểu nào, cần đảm bảo nhất quán đến đâu.
+    key: Chọn database theo access pattern.
+    show: [app]
+    focus: [app]
+  - title: Relational, schema chặt và JOIN
+    tag: how
+    body: |
+      Dữ liệu chia thành các bảng có quan hệ (chuẩn hoá), truy vấn bằng SQL với JOIN, và có transaction ACID. Bạn hỏi được những câu chưa nghĩ ra lúc thiết kế, vì dữ liệu không bị gắn chặt vào một kiểu truy vấn.
+    show: [app, sql]
+    flow: [e1]
+    focus: [sql]
+    note: PostgreSQL, MySQL
+  - title: Document store, lưu cả aggregate
+    tag: how
+    body: |
+      Mỗi document (JSON/BSON) gói cả đối tượng, ví dụ đơn hàng kèm các dòng hàng. Một lần đọc lấy đủ dữ liệu, không cần JOIN, và schema linh hoạt khi các bản ghi khác nhau về field. Đổi lại, dữ liệu bị lặp (denormalize) nên cập nhật phần dùng chung khó hơn.
+    show: [app, sql, doc]
+    flow: [e2]
+    focus: [doc]
+    note: MongoDB, Couchbase
+  - title: Key-value, nhanh và đơn giản
+    tag: how
+    body: |
+      Chỉ có get, put, delete theo key; value là blob mà database không hiểu. Vì mô hình hẹp nên rất nhanh và dễ scale, phù hợp session, cache, giỏ hàng. Không truy vấn được theo nội dung value.
+    show: [app, sql, doc, kv]
+    flow: [e3]
+    focus: [kv]
+    note: Redis, DynamoDB
+  - title: Wide-column, tối ưu cho ghi nhiều
+    tag: how
+    body: |
+      Dữ liệu tổ chức theo partition key và được thiết kế theo từng truy vấn cụ thể. Ghi rất nhanh và scale ngang qua nhiều node, thường dùng cho time-series, log, sự kiện. Đổi lại không có JOIN và truy vấn ad-hoc bị hạn chế.
+    show: [app, sql, doc, kv, wide]
+    flow: [e4]
+    focus: [wide]
+    note: Cassandra, HBase
+  - title: Quy tắc chọn thực tế
+    tag: tradeoff
+    body: |
+      Mặc định chọn relational: nó đủ cho đa số hệ thống, và PostgreSQL còn có cột JSON cho phần dữ liệu linh hoạt. Chuyển sang NoSQL khi có lý do đo được, như khối lượng ghi vượt một node, truy cập chủ yếu theo key, hoặc cần phân tán nhiều vùng.
+    key: Có lý do đo được thì mới rời relational.
+    focus: [sql, doc, kv, wide]
+  - title: Tóm tắt
+    tag: recap
+    body: |
+      Relational mạnh ở quan hệ, truy vấn linh hoạt và transaction. Document hợp dữ liệu dạng aggregate; key-value hợp truy cập theo key; wide-column hợp ghi lượng lớn. Nhiều hệ thống thật dùng nhiều loại cùng lúc (polyglot persistence).
+    focus: [app]
+check:
+  - q: Hệ thống đặt hàng cần liên kết khách, đơn, sản phẩm và đảm bảo trừ kho và tạo đơn cùng thành công hoặc cùng thất bại. Lựa chọn hợp lý nhất?
+    options: ["Key-value store", "Relational database có transaction", "Wide-column chỉ ghi append", "Lưu file JSON trên object storage"]
+    answer: 1
+    why: Quan hệ giữa nhiều thực thể cộng transaction đa dòng là sở trường của relational. Key-value không có JOIN hay transaction đa key tiện lợi.
+  - q: Điểm đánh đổi chính khi denormalize dữ liệu vào document?
+    options: ["Không đọc được dữ liệu", "Dữ liệu lặp nên cập nhật phần dùng chung phải sửa ở nhiều nơi", "Bắt buộc dùng schema cố định", "Không thể scale ngang"]
+    answer: 1
+    why: Denormalize đổi tốc độ đọc lấy chi phí ghi và nguy cơ không nhất quán giữa các bản sao.

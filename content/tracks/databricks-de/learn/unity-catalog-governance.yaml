@@ -1,0 +1,91 @@
+id: unity-catalog-governance
+chapter: Governance
+order: 4
+title: Unity Catalog governance
+level: intermediate
+minutes: 10
+summary: Hiểu cấu trúc metastore, catalog, schema, table và cách cấp quyền cùng theo dõi lineage trong Unity Catalog.
+learn:
+  - Metastore và namespace ba cấp catalog.schema.table
+  - Securable kế thừa quyền từ cấp trên
+  - Quyền tối thiểu để một nhóm đọc được bảng
+  - Lineage tự động
+diagram:
+  nodes:
+    - { id: ms, label: Metastore, kind: cloud, x: 8, y: 30 }
+    - { id: cat, label: Catalog main, kind: generic, x: 28, y: 30 }
+    - { id: sch, label: Schema sales, kind: generic, x: 48, y: 30 }
+    - { id: tbl, label: orders, kind: db, x: 68, y: 30 }
+    - { id: user, label: Group analysts, kind: user, x: 90, y: 10 }
+    - { id: gold, label: daily_revenue, kind: db, x: 90, y: 50 }
+  edges:
+    - { id: e1, from: ms, to: cat, label: chứa }
+    - { id: e2, from: cat, to: sch, label: chứa }
+    - { id: e3, from: sch, to: tbl, label: chứa }
+    - { id: e4, from: user, to: tbl, label: SELECT }
+    - { id: e5, from: tbl, to: gold, label: lineage }
+steps:
+  - title: Quyền rải rác theo từng workspace
+    tag: problem
+    body: |
+      Khi mỗi workspace tự quản lý bảng và quyền, cùng một dữ liệu có nhiều bản sao quyền, khó biết ai đang đọc gì và khó kiểm toán.
+    show: [tbl]
+    focus: [tbl]
+  - title: Metastore là gốc
+    tag: idea
+    body: |
+      Metastore là container cấp cao nhất cho metadata và quyền. Các workspace trong cùng region được gắn vào metastore đó nên dùng chung một mô hình quản trị.
+    show: [ms]
+    focus: [ms]
+  - title: Namespace ba cấp
+    tag: how
+    body: |
+      Dưới metastore là catalog, rồi schema, rồi các đối tượng như table, view, volume, function.
+      Tên đầy đủ của bảng là `main.sales.orders`.
+    show: [ms, cat, sch, tbl]
+    flow: [e1, e2, e3]
+    focus: [cat, sch, tbl]
+    note: catalog.schema.table
+  - title: Cấp quyền bằng GRANT
+    tag: how
+    body: |
+      Cấp cho nhóm, không cấp cho từng người: `GRANT SELECT ON TABLE main.sales.orders TO analysts`.
+      Để đọc được, nhóm còn cần `USE CATALOG` trên catalog và `USE SCHEMA` trên schema chứa bảng.
+    show: [ms, cat, sch, tbl, user]
+    flow: [e4]
+    focus: [user]
+  - title: Quyền kế thừa xuống dưới
+    tag: how
+    body: |
+      Quyền cấp ở catalog hoặc schema áp dụng cho các đối tượng bên trong, kể cả bảng tạo sau này.
+      Cấp `SELECT` ở cấp schema là cách gọn để cho nhóm đọc mọi bảng của schema.
+    key: Cấp quyền ở cấp càng cao, phạm vi càng rộng, hãy cấp có chủ đích.
+    show: [ms, cat, sch, tbl, user]
+    focus: [sch, tbl]
+  - title: Lineage tự động
+    tag: how
+    body: |
+      Khi truy vấn chạy trên Unity Catalog, hệ thống ghi lại bảng nào được dùng để tạo bảng nào, kể cả ở mức cột.
+      Bạn xem trong Catalog Explorer để trả lời "nếu đổi cột này thì báo cáo nào bị ảnh hưởng".
+    show: [ms, cat, sch, tbl, user, gold]
+    flow: [e5]
+    focus: [gold]
+  - title: Lọc dòng và che cột
+    tag: recap
+    body: |
+      Khi cần kiểm soát chi tiết hơn, dùng row filter và column mask để cùng một bảng trả về dữ liệu khác nhau theo người đọc.
+      Xem [Unity Catalog essentials](/library/databricks-de/unity-catalog-essentials).
+    focus: [tbl]
+check:
+  - q: Tên đầy đủ của bảng trong Unity Catalog có dạng nào?
+    options: ["schema.table", "catalog.schema.table", "metastore.table", "workspace.table"]
+    answer: 1
+    why: Unity Catalog dùng namespace ba cấp.
+  - q: Ngoài SELECT trên bảng, nhóm cần thêm quyền nào để đọc?
+    options: ["MODIFY", "USE CATALOG và USE SCHEMA", "CREATE TABLE", "MANAGE"]
+    answer: 1
+    why: Cần quyền sử dụng catalog và schema chứa bảng để truy cập được.
+  - q: Cấp SELECT ở cấp schema có tác dụng gì?
+    options: ["Chỉ bảng hiện có", "Áp dụng cho các bảng trong schema, gồm cả bảng tạo sau", "Chỉ owner", "Không có tác dụng"]
+    answer: 1
+    why: Quyền được kế thừa xuống các đối tượng bên trong.

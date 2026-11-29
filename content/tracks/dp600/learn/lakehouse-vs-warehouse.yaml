@@ -1,0 +1,98 @@
+id: lakehouse-vs-warehouse
+chapter: Nền tảng Fabric
+order: 2
+title: Lakehouse hay Warehouse
+level: beginner
+minutes: 10
+summary: Chọn Lakehouse, Warehouse hay Eventhouse dựa vào cách ghi dữ liệu, ngôn ngữ và loại workload.
+learn:
+  - Lakehouse ghi bằng Spark, SQL endpoint chỉ đọc
+  - Warehouse ghi bằng T-SQL đầy đủ, transaction nhiều bảng
+  - Khi nào dùng Eventhouse cho streaming
+  - Cách kết hợp cả ba trong một kiến trúc
+diagram:
+  nodes:
+    - { id: files, label: File thô, kind: storage, x: 10, y: 12 }
+    - { id: stream, label: Sự kiện stream, kind: queue, x: 10, y: 48 }
+    - { id: lh, label: Lakehouse, kind: db, x: 38, y: 12 }
+    - { id: ep, label: SQL endpoint, kind: service, x: 62, y: 12 }
+    - { id: wh, label: Warehouse, kind: db, x: 62, y: 30 }
+    - { id: eh, label: Eventhouse, kind: db, x: 38, y: 48 }
+    - { id: bi, label: Semantic model, kind: client, x: 88, y: 30 }
+  edges:
+    - { id: e1, from: files, to: lh, label: Spark ghi }
+    - { id: e2, from: lh, to: ep, label: tự có }
+    - { id: e3, from: lh, to: wh, label: cross-DB query }
+    - { id: e4, from: stream, to: eh, label: eventstream }
+    - { id: e5, from: ep, to: bi, label: đọc }
+    - { id: e6, from: wh, to: bi, label: đọc }
+    - { id: e7, from: eh, to: lh, label: OneLake availability }
+steps:
+  - title: Ba nơi lưu, ba kiểu workload
+    tag: problem
+    body: |
+      Fabric có Lakehouse, Warehouse và Eventhouse. Cả ba đều dùng được dữ liệu trong OneLake, nhưng không thay thế nhau.
+      Câu hỏi đúng là: dữ liệu loại gì, ai ghi, bằng ngôn ngữ nào.
+    show: [files, stream]
+    focus: [files, stream]
+  - title: Lakehouse cho file và Spark
+    tag: how
+    body: |
+      **Lakehouse** nhận dữ liệu có cấu trúc, bán cấu trúc và phi cấu trúc (file JSON, CSV, ảnh). Bạn ghi bằng Spark (PySpark, Spark SQL), pipeline hoặc dataflow thành bảng Delta.
+      Hợp với data engineer, data scientist và kiến trúc medallion.
+    show: [files, stream, lh]
+    flow: [e1]
+    focus: [lh]
+  - title: SQL analytics endpoint chỉ đọc
+    tag: how
+    body: |
+      Mỗi lakehouse tự có một **SQL analytics endpoint** để truy vấn bảng Delta bằng T-SQL. Endpoint này **chỉ đọc**: không INSERT, UPDATE, DELETE.
+      Bạn tạo được view, function, stored procedure và gán bảo mật trên đó.
+    key: Muốn ghi bằng T-SQL thì cần Warehouse, không phải endpoint.
+    show: [files, stream, lh, ep]
+    flow: [e2]
+    focus: [ep]
+  - title: Warehouse cho T-SQL đầy đủ
+    tag: how
+    body: |
+      **Warehouse** hỗ trợ DDL và DML đầy đủ (INSERT, UPDATE, DELETE, MERGE), stored procedure và **transaction nhiều bảng**. Dữ liệu vẫn lưu dạng Delta trong OneLake.
+      Hợp với SQL developer và BI developer, thường dùng làm gold layer.
+    show: [files, stream, lh, ep, wh]
+    focus: [wh]
+  - title: Truy vấn chéo, không cần copy
+    tag: how
+    body: |
+      Trong cùng workspace, T-SQL join được bảng Lakehouse với bảng Warehouse bằng tên ba phần, ví dụ `LH_Silver.dbo.orders` với `WH_Gold.dbo.dim_customer`.
+      Nhờ đó nhóm Spark và nhóm SQL phối hợp mà không nhân bản dữ liệu.
+    show: [files, stream, lh, ep, wh]
+    flow: [e3]
+    focus: [lh, wh]
+  - title: Eventhouse cho streaming
+    tag: how
+    body: |
+      **Eventhouse** (KQL database) dành cho telemetry, log và time-series cần truy vấn gần thời gian thực bằng KQL. Dữ liệu vào qua eventstream.
+      Muốn Spark hay Direct Lake dùng được, bật **OneLake availability** để dữ liệu lộ ra dạng Delta.
+    show: [files, stream, lh, ep, wh, eh]
+    flow: [e4, e7]
+    focus: [eh]
+  - title: Cùng phục vụ lớp BI
+    tag: recap
+    body: |
+      Semantic model đọc được từ endpoint của lakehouse lẫn warehouse. Chọn theo từ khóa: "Spark, unstructured, ML" là Lakehouse; "T-SQL DML, multi-table transaction" là Warehouse; "real-time, KQL" là Eventhouse.
+      Đọc thêm [Lakehouse, Warehouse hay Eventhouse](/library/dp600/lakehouse-warehouse-eventhouse).
+    show: [files, stream, lh, ep, wh, eh, bi]
+    flow: [e5, e6]
+    focus: [bi]
+check:
+  - q: Nhóm cần UPDATE và một transaction ghi hai bảng cùng lúc bằng T-SQL. Chọn gì?
+    options: ["Lakehouse SQL analytics endpoint", "Warehouse", "Eventhouse", "Shortcut"]
+    answer: 1
+    why: Warehouse hỗ trợ DML đầy đủ và transaction nhiều bảng. SQL endpoint của lakehouse chỉ đọc.
+  - q: Dữ liệu thô là hàng nghìn file JSON, nhóm dùng PySpark. Nơi lưu phù hợp nhất?
+    options: ["Warehouse", "Lakehouse", "Eventhouse", "Semantic model"]
+    answer: 1
+    why: Lakehouse xử lý được file bán cấu trúc và dùng Spark.
+  - q: Điều nào đúng về SQL analytics endpoint của Lakehouse?
+    options: ["Cho INSERT và MERGE", "Chỉ đọc, nhưng tạo được view và gán bảo mật", "Chỉ dùng được với KQL", "Cần pipeline để đọc"]
+    answer: 1
+    why: Endpoint là chỉ đọc đối với dữ liệu bảng, nhưng hỗ trợ view, function, stored procedure và security.

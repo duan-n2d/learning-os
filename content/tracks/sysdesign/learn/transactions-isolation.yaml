@@ -1,0 +1,105 @@
+id: transactions-isolation
+chapter: "03 Dữ liệu và lưu trữ"
+order: 18
+title: Transaction và isolation level
+level: advanced
+minutes: 14
+summary: ACID nghĩa là gì, và các mức isolation chặn được những lỗi đồng thời nào.
+learn:
+  - Bốn chữ trong ACID và cơ chế đằng sau
+  - Dirty read, non-repeatable read, phantom
+  - Bốn mức isolation chuẩn SQL
+  - Snapshot isolation, MVCC và write skew
+diagram:
+  nodes:
+    - { id: t1, label: Transaction T1, kind: client, x: 8, y: 12 }
+    - { id: t2, label: Transaction T2, kind: client, x: 8, y: 48 }
+    - { id: db, label: Database, kind: db, x: 46, y: 30 }
+    - { id: log, label: WAL / undo log, kind: storage, x: 82, y: 12 }
+    - { id: mvcc, label: MVCC / locks, kind: service, x: 82, y: 48 }
+  edges:
+    - { id: e1, from: t1, to: db, label: BEGIN và write }
+    - { id: e2, from: t2, to: db, label: read }
+    - { id: e3, from: db, to: log, label: ghi log }
+    - { id: e4, from: db, to: mvcc, label: kiểm soát đồng thời }
+steps:
+  - title: Transaction gom nhiều thao tác thành một
+    tag: problem
+    body: |
+      Chuyển tiền gồm hai bước: trừ tài khoản A, cộng tài khoản B. Nếu chỉ làm được một nửa thì tiền biến mất hoặc tự sinh ra. Transaction gom các bước thành một đơn vị logic: hoặc xong tất cả, hoặc không gì cả.
+    show: [t1, db]
+    flow: [e1]
+    focus: [t1]
+  - title: Atomicity và Durability nhờ log
+    tag: how
+    body: |
+      Atomicity: lỗi giữa chừng thì rollback toàn bộ. Durability: đã COMMIT thì không mất dù máy chết. Cả hai thường dựa vào log: ghi thay đổi vào WAL và xuống đĩa trước khi báo commit xong, rồi dùng log để redo hoặc undo khi khôi phục.
+    show: [t1, db, log]
+    flow: [e1, e3]
+    focus: [log]
+  - title: Consistency, và chữ I khó nhất
+    tag: how
+    body: |
+      Consistency trong ACID nghĩa là transaction đưa database từ trạng thái hợp lệ này sang hợp lệ khác, theo các ràng buộc (khoá, foreign key, CHECK) mà ứng dụng khai báo. Isolation là chữ khó nhất: khi nhiều transaction chạy cùng lúc thì chúng không được làm hỏng nhau.
+    key: Isolation chống lỗi khi các transaction chạy đồng thời.
+    show: [t1, db, log, t2]
+    flow: [e1, e2]
+    focus: [db]
+  - title: Dirty read
+    tag: problem
+    body: |
+      T1 đổi số dư nhưng chưa commit. T2 đọc luôn giá trị chưa commit đó. Nếu T1 rollback thì T2 đã dựa vào dữ liệu chưa từng thực sự tồn tại. Mức Read Committed trở lên chặn lỗi này.
+    show: [t1, db, log, t2]
+    flow: [e1, e2]
+    focus: [t2]
+    note: T2 đọc dữ liệu chưa commit
+  - title: Non-repeatable read và phantom
+    tag: problem
+    body: |
+      Non-repeatable read: T2 đọc cùng một dòng hai lần, giữa hai lần T1 sửa và commit nên T2 thấy hai giá trị khác nhau. Phantom: T2 chạy cùng một câu truy vấn theo điều kiện hai lần và lần sau xuất hiện thêm dòng mới do T1 chèn vào.
+    flow: [e1, e2]
+    focus: [t1, t2]
+  - title: Bốn mức isolation chuẩn SQL
+    tag: how
+    body: |
+      Read Uncommitted cho phép dirty read. Read Committed chặn dirty read. Repeatable Read chặn thêm non-repeatable read. Serializable chặn mọi anomaly, kết quả như các transaction chạy lần lượt. Mức càng cao càng ít lỗi nhưng càng nhiều tranh chấp hoặc phải retry.
+    key: Mức cao hơn thì an toàn hơn và đắt hơn.
+    focus: [db]
+    note: Postgres mặc định Read Committed, MySQL InnoDB mặc định Repeatable Read
+  - title: MVCC, đọc không chặn ghi
+    tag: how
+    body: |
+      Nhiều database (PostgreSQL, Oracle, InnoDB) giữ nhiều phiên bản của mỗi dòng. Mỗi transaction đọc theo một snapshot nhất quán, nên người đọc không chặn người ghi và ngược lại. Chỉ ghi vào cùng một dòng mới xung đột.
+    show: [t1, db, log, t2, mvcc]
+    flow: [e2, e4]
+    focus: [mvcc]
+  - title: Snapshot isolation vẫn có write skew
+    tag: tradeoff
+    body: |
+      Hai bác sĩ cùng đọc thấy có 2 người trực, mỗi người tự xin nghỉ, cả hai commit, và kết quả là không ai trực. Hai transaction ghi vào hai dòng khác nhau nên không xung đột ghi, nhưng cùng dựa trên một giả định đã bị phá. Đây là write skew, mà snapshot isolation không chặn.
+    key: Cần Serializable (hoặc khoá tường minh) để chặn write skew.
+    flow: [e1, e2]
+    focus: [t1, t2]
+  - title: Chọn mức nào
+    tag: recap
+    body: |
+      Phần lớn ứng dụng chạy tốt ở Read Committed. Dùng cao hơn cho các đoạn có điều kiện kiểm tra rồi ghi dễ phá bất biến, và chuẩn bị retry khi transaction bị huỷ vì xung đột serialization. PostgreSQL thực thi Serializable bằng SSI, không dùng khoá đọc nặng nề.
+    show: [t1, db, log, t2, mvcc]
+    focus: [db, mvcc]
+check:
+  - q: T2 đọc cùng một dòng hai lần và thấy hai giá trị khác nhau vì T1 commit ở giữa. Đây là lỗi nào?
+    options: ["Dirty read", "Non-repeatable read", "Phantom read", "Lost update"]
+    answer: 1
+    why: Cùng một dòng đổi giá trị giữa hai lần đọc là non-repeatable read. Dirty read là đọc dữ liệu chưa commit; phantom là xuất hiện thêm dòng.
+  - q: Mức isolation nào sau đây chặn dirty read nhưng vẫn cho non-repeatable read?
+    options: ["Read Uncommitted", "Read Committed", "Repeatable Read", "Serializable"]
+    answer: 1
+    why: Read Committed chỉ đọc dữ liệu đã commit, nhưng mỗi câu truy vấn có thể thấy commit mới.
+  - q: Hai transaction cùng kiểm tra "còn ít nhất 1 người trực" rồi mỗi bên cập nhật một dòng khác nhau để xin nghỉ. Hiện tượng gì?
+    options: ["Dirty read", "Write skew", "Deadlock chắc chắn", "Durability failure"]
+    answer: 1
+    why: Hai ghi không đụng nhau nhưng cùng phá một bất biến dựa trên dữ liệu đã đọc. Cần Serializable hoặc khoá tường minh.
+  - q: Điều gì đảm bảo Durability sau khi COMMIT?
+    options: ["Dữ liệu chỉ ở trong RAM", "Log thay đổi đã được ghi bền xuống đĩa trước khi báo thành công", "Chạy ở mức Serializable", "Tạo index"]
+    answer: 1
+    why: WAL được flush xuống đĩa trước khi commit trả về, nên sau crash có thể redo.

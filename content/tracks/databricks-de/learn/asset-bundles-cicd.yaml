@@ -1,0 +1,88 @@
+id: asset-bundles-cicd
+chapter: CI/CD
+order: 5
+title: Asset Bundles và CI/CD
+level: intermediate
+minutes: 10
+summary: Định nghĩa job và pipeline bằng code trong databricks.yml rồi validate, deploy qua nhiều môi trường bằng CI.
+learn:
+  - Vì sao không nên tạo job bằng tay trên UI
+  - databricks.yml gồm resources và targets
+  - validate, deploy, run
+  - Dev mode so với production mode
+diagram:
+  nodes:
+    - { id: yml, label: databricks.yml, kind: generic, x: 8, y: 30 }
+    - { id: git, label: Git repo, kind: storage, x: 28, y: 30 }
+    - { id: ci, label: CI pipeline, kind: service, x: 50, y: 30 }
+    - { id: devws, label: Workspace dev, kind: cloud, x: 80, y: 10 }
+    - { id: prodws, label: Workspace prod, kind: cloud, x: 80, y: 50 }
+  edges:
+    - { id: e1, from: yml, to: git, label: commit }
+    - { id: e2, from: git, to: ci, label: pull request }
+    - { id: e3, from: ci, to: devws, label: deploy -t dev }
+    - { id: e4, from: ci, to: prodws, label: deploy -t prod }
+steps:
+  - title: Click-ops không lặp lại được
+    tag: problem
+    body: |
+      Job tạo tay trên UI khác nhau giữa dev và prod, không có lịch sử thay đổi, không review được, và ai đó sửa nhầm là khó biết.
+    show: [devws, prodws]
+    focus: [devws, prodws]
+  - title: Mô tả tất cả bằng code
+    tag: idea
+    body: |
+      Bundle là một thư mục có file `databricks.yml` mô tả resources (job, pipeline, notebook, cấu hình cluster...) và targets (dev, prod).
+      Cùng một định nghĩa, khác nhau chỉ ở phần ghi đè theo target.
+    show: [yml]
+    focus: [yml]
+  - title: Đưa vào Git
+    tag: how
+    body: |
+      Bundle nằm cùng source code, nên thay đổi job đi qua pull request và có lịch sử.
+    show: [yml, git]
+    flow: [e1]
+    focus: [git]
+  - title: CI kiểm tra mỗi pull request
+    tag: how
+    body: |
+      CI chạy `databricks bundle validate` để bắt lỗi cấu hình, cùng unit test của code.
+      Lỗi được chặn trước khi chạm vào workspace thật.
+    show: [yml, git, ci]
+    flow: [e2]
+    focus: [ci]
+  - title: Deploy lên dev
+    tag: how
+    body: |
+      `databricks bundle deploy -t dev` tạo hoặc cập nhật tài nguyên trong workspace dev. Target ở `mode: development` đặt tiền tố `[dev tên-bạn]` vào tên tài nguyên và tạm dừng lịch chạy, nên nhiều người thử cùng lúc không đạp lên nhau.
+    show: [yml, git, ci, devws]
+    flow: [e3]
+    focus: [devws]
+  - title: Deploy lên prod
+    tag: how
+    body: |
+      Sau khi merge, CI chạy `deploy -t prod`. Target production thường dùng `mode: production` và chạy dưới danh tính service principal thay vì tài khoản cá nhân.
+    key: Prod chỉ thay đổi qua CI, không bằng tay.
+    show: [yml, git, ci, devws, prodws]
+    flow: [e4]
+    focus: [prodws]
+  - title: Chạy và kiểm chứng
+    tag: recap
+    body: |
+      `databricks bundle run <tên job>` kích hoạt job vừa deploy để smoke test.
+      Xem [Asset Bundles và CI/CD](/library/databricks-de/asset-bundles-and-cicd).
+    focus: [ci, devws]
+    flow: [e3]
+check:
+  - q: Lệnh nào kiểm tra cấu hình bundle mà không deploy?
+    options: ["databricks bundle run", "databricks bundle validate", "databricks bundle destroy", "databricks bundle init"]
+    answer: 1
+    why: validate kiểm tra cấu hình bundle trước khi deploy.
+  - q: Trong mode development, tài nguyên được đặt tên thế nào?
+    options: ["Giữ nguyên", "Có tiền tố [dev tên-người-dùng]", "Có hậu tố prod", "Tên ngẫu nhiên"]
+    answer: 1
+    why: Tiền tố giúp nhiều developer dùng chung workspace mà không xung đột.
+  - q: Vì sao deploy prod nên qua CI?
+    options: ["CI nhanh hơn", "Có review, lịch sử và danh tính service principal", "Không cần Git", "Tránh dùng validate"]
+    answer: 1
+    why: Thay đổi prod thành có kiểm soát và truy vết được.

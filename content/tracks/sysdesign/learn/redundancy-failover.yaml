@@ -1,0 +1,95 @@
+id: redundancy-failover
+chapter: "05 Độ tin cậy"
+order: 25
+title: Redundancy và failover
+level: intermediate
+minutes: 12
+summary: Loại bỏ điểm chết duy nhất bằng bản dự phòng, và chuyển đổi đúng khi máy chính hỏng.
+learn:
+  - Single point of failure và tính sẵn sàng khi có dự phòng
+  - Active-passive, health check, failover
+  - Split-brain, RPO và RTO
+diagram:
+  nodes:
+    - { id: client, label: Client, kind: user, x: 8, y: 30 }
+    - { id: lb, label: "Load balancer", kind: lb, x: 32, y: 30 }
+    - { id: pri, label: "Primary", kind: db, x: 62, y: 12 }
+    - { id: sby, label: "Standby", kind: db, x: 62, y: 48 }
+    - { id: mon, label: "Health monitor", kind: service, x: 90, y: 30 }
+  edges:
+    - { id: e1, from: client, to: lb }
+    - { id: e2, from: lb, to: pri, label: traffic }
+    - { id: e3, from: pri, to: sby, label: replication }
+    - { id: e4, from: mon, to: pri, label: "health check" }
+    - { id: e5, from: lb, to: sby, label: "traffic sau failover" }
+steps:
+  - title: Một máy là một điểm chết
+    tag: problem
+    body: |
+      Nếu mọi thứ phụ thuộc một Primary, nó hỏng là dịch vụ chết. Đó là **single point of failure** (SPOF). Phần cứng, mạng, bản deploy lỗi đều có thể làm nó hỏng.
+    show: [client, lb, pri]
+    flow: [e1, e2]
+    focus: [pri]
+  - title: Thêm bản dự phòng
+    tag: idea
+    body: |
+      Thêm Standby và sao chép dữ liệu sang đó. Hai thành phần độc lập, mỗi cái sẵn sàng 99.9%, thì xác suất cả hai cùng hỏng chỉ khoảng 0.001 x 0.001, tức sẵn sàng lý thuyết 99.9999%.
+      Con số đó chỉ đúng khi hai bên thật sự độc lập (khác máy, khác rack, khác zone).
+    show: [client, lb, pri, sby]
+    flow: [e3]
+    focus: [sby]
+  - title: Phát hiện hỏng bằng health check
+    tag: how
+    body: |
+      Một monitor kiểm tra Primary định kỳ (heartbeat/health check). Vài lần liên tiếp không phản hồi thì coi là hỏng.
+      Ngưỡng quá nhạy gây failover nhầm; quá chậm kéo dài downtime.
+    show: [client, lb, pri, sby, mon]
+    flow: [e4]
+    focus: [mon]
+  - title: Failover sang Standby
+    tag: how
+    body: |
+      Khi Primary được xác định hỏng, Standby được **promote** thành Primary mới và load balancer chuyển traffic sang. Có thể tự động hoặc thủ công.
+      Thời gian từ lúc hỏng đến lúc phục vụ lại là **RTO** (recovery time objective).
+    key: RTO = chấp nhận mất bao lâu. RPO = chấp nhận mất bao nhiêu dữ liệu.
+    show: [client, lb, pri, sby, mon]
+    flow: [e5]
+    focus: [sby, lb]
+  - title: Replication lag và RPO
+    tag: tradeoff
+    body: |
+      Sao chép bất đồng bộ thì Standby có thể chậm hơn Primary vài giao dịch; failover lúc đó mất các giao dịch chưa kịp sao chép. Lượng dữ liệu chấp nhận mất là **RPO**.
+      Sao chép đồng bộ cho RPO gần 0 nhưng mỗi lần ghi chờ Standby nên chậm hơn.
+    show: [client, lb, pri, sby, mon]
+    flow: [e3]
+    focus: [pri, sby]
+  - title: Split-brain và fencing
+    tag: tradeoff
+    body: |
+      Nếu Primary chỉ bị cô lập mạng chứ chưa chết, Standby bị promote thì có **hai** Primary cùng nhận ghi: split-brain, dữ liệu phân kỳ.
+      Phòng tránh: quorum/bầu cử (số lẻ node), và **fencing** để chặn hẳn Primary cũ (tắt nguồn, thu hồi lease).
+    show: [client, lb, pri, sby, mon]
+    flow: [e2, e5]
+    focus: [pri, sby]
+    note: Dùng hệ có consensus (Raft/Paxos) thay vì tự viết logic bầu cử.
+  - title: Active-passive hay active-active
+    tag: recap
+    body: |
+      **Active-passive**: Standby chờ, đơn giản nhưng tốn tài nguyên rảnh và failover có độ trễ. **Active-active**: cả hai cùng phục vụ, tận dụng tài nguyên và failover mượt hơn, nhưng phải xử lý xung đột ghi và nhất quán.
+      Dù chọn gì, hãy diễn tập failover định kỳ; dự phòng chưa từng thử thì chưa đáng tin.
+    show: [client, lb, pri, sby, mon]
+    flow: [e2, e5]
+    focus: [pri, sby]
+check:
+  - q: Hai thành phần độc lập mỗi cái sẵn sàng 99% chạy song song (chỉ cần một cái sống). Sẵn sàng lý thuyết?
+    options: ["99%", "99.9%", "99.99%", "100%"]
+    answer: 2
+    why: Xác suất cả hai cùng hỏng là 0.01 x 0.01 = 0.0001, nên sẵn sàng 99.99%. Giả định độc lập.
+  - q: Primary bị cô lập mạng nhưng vẫn chạy, Standby bị promote nên cả hai nhận ghi. Đây là?
+    options: ["Replication lag", "Split-brain", "Thundering herd", "Cache stampede"]
+    answer: 1
+    why: Hai nút cùng tin mình là Primary; chống bằng quorum và fencing.
+  - q: Sao chép bất đồng bộ ảnh hưởng chỉ số nào khi failover?
+    options: ["RPO, có thể mất dữ liệu chưa sao chép", "Không ảnh hưởng", "Chỉ RTO", "Số partition"]
+    answer: 0
+    why: Standby có thể thiếu các ghi cuối, nên RPO > 0.

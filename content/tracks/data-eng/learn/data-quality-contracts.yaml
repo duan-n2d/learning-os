@@ -1,0 +1,92 @@
+id: data-quality-contracts
+chapter: Chất lượng dữ liệu
+order: 5
+title: Data contract và kiểm tra chất lượng
+level: intermediate
+minutes: 10
+summary: Biến kỳ vọng về dữ liệu thành hợp đồng giữa producer và consumer, rồi kiểm tra tự động ở biên pipeline.
+learn:
+  - Vì sao thay đổi schema ở nguồn làm vỡ báo cáo
+  - Một data contract gồm những gì
+  - Kiểm tra ở đâu và loại kiểm tra nào
+  - Khi kiểm tra thất bại thì làm gì
+diagram:
+  nodes:
+    - { id: prod, label: Producer team, kind: service, x: 8, y: 28 }
+    - { id: contract, label: Data contract, kind: generic, x: 28, y: 28 }
+    - { id: pipe, label: Pipeline, kind: service, x: 48, y: 28 }
+    - { id: check, label: Quality checks, kind: server, x: 68, y: 28 }
+    - { id: cons, label: Consumer, kind: client, x: 90, y: 28 }
+    - { id: alert, label: Alert + hold, kind: queue, x: 68, y: 50 }
+  edges:
+    - { id: e1, from: prod, to: contract, label: publish }
+    - { id: e2, from: contract, to: pipe, label: schema + rules }
+    - { id: e3, from: pipe, to: check, label: dữ liệu }
+    - { id: e4, from: check, to: cons, label: pass }
+    - { id: e5, from: check, to: alert, label: fail }
+steps:
+  - title: Đổi tên cột, dashboard vỡ
+    tag: problem
+    body: |
+      Team ứng dụng đổi `cust_id` thành `customer_id` mà không báo. Pipeline vẫn chạy, cột mới null, dashboard hiện số sai và chỉ có người dùng cuối phát hiện.
+    key: Lỗi dữ liệu thường được phát hiện muộn và ở đầu ra.
+    show: [prod, pipe, cons]
+    focus: [cons]
+  - title: Hợp đồng ghi rõ kỳ vọng
+    tag: idea
+    body: |
+      Data contract là thoả thuận giữa producer và consumer: schema (tên, kiểu, nullable), ý nghĩa nghiệp vụ, độ tươi, chủ sở hữu và quy trình thay đổi.
+      Nó là file được version trong git, không phải tài liệu trên wiki.
+    show: [prod, contract, pipe, cons]
+    flow: [e1]
+    focus: [contract]
+  - title: Pipeline đọc cùng hợp đồng
+    tag: how
+    body: |
+      Cùng một định nghĩa sinh ra schema đích và các quy tắc kiểm tra, nên producer và consumer không hiểu khác nhau.
+      Thay đổi phá vỡ tương thích (đổi tên, đổi kiểu) cần đi qua review của consumer.
+    show: [prod, contract, pipe, cons]
+    flow: [e2]
+    focus: [pipe]
+  - title: Kiểm tra ở biên pipeline
+    tag: how
+    body: |
+      Đặt check ngay sau khi dữ liệu vào và trước khi công bố: schema khớp, không null ở cột bắt buộc, khoá duy nhất, giá trị nằm trong miền hợp lệ, số dòng không đột ngột giảm, dữ liệu đủ tươi.
+    show: [prod, contract, pipe, check, cons]
+    flow: [e3]
+    focus: [check]
+  - title: Đạt thì công bố
+    tag: how
+    body: |
+      Dữ liệu qua hết các check mới được consumer nhìn thấy.
+      Consumer có thể tin rằng những gì đọc được đã thoả hợp đồng.
+    show: [prod, contract, pipe, check, cons]
+    flow: [e4]
+    focus: [cons]
+  - title: Hỏng thì chặn và báo
+    tag: how
+    body: |
+      Check thất bại thì giữ lại bản công bố trước đó, gửi cảnh báo cho chủ sở hữu và có thể cách ly dòng lỗi.
+      Mức độ nặng nhẹ khác nhau: lỗi nghiêm trọng thì chặn, lỗi nhẹ thì chỉ cảnh báo.
+    show: [prod, contract, pipe, check, cons, alert]
+    flow: [e5]
+    focus: [alert]
+  - title: Chủ sở hữu rõ ràng
+    tag: recap
+    body: |
+      Kiểm tra tự động chỉ có ý nghĩa khi có người chịu trách nhiệm xử lý cảnh báo. Mỗi dataset cần một owner được ghi trong contract.
+      Đọc thêm: [Data quality và contracts](/library/data-eng/data-quality-contracts).
+    focus: [contract, alert]
+check:
+  - q: Data contract nên chứa thông tin nào?
+    options: ["Chỉ tên bảng", "Schema, ý nghĩa, độ tươi, owner, quy trình thay đổi", "Chỉ mật khẩu", "Chỉ code SQL"]
+    answer: 1
+    why: Contract mô tả kỳ vọng đầy đủ giữa producer và consumer.
+  - q: Nên đặt kiểm tra chất lượng ở đâu?
+    options: ["Chỉ trong dashboard", "Ở biên pipeline, trước khi công bố", "Chỉ khi có khiếu nại", "Chỉ ở nguồn"]
+    answer: 1
+    why: Chặn sớm để dữ liệu sai không tới consumer.
+  - q: Check lỗi nghiêm trọng thất bại thì nên làm gì?
+    options: ["Bỏ qua", "Giữ bản cũ, cảnh báo owner", "Xoá bảng", "Tự đổi schema"]
+    answer: 1
+    why: Giữ bản đã được kiểm chứng và báo người chịu trách nhiệm.

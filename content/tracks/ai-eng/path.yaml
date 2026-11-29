@@ -1,0 +1,302 @@
+chapters:
+  - id: llm-foundations
+    title: Chặng 1 Nền tảng LLM
+    lessons:
+      - id: llm-how-it-works
+        title: LLM hoạt động thế nào, token và context
+        minutes: 25
+        guide: |
+          Làm bài step "llm-basics" trong mục Học từng bước (/learn/ai-eng/llm-basics), rồi đọc phần mở đầu của khoá LLM của Hugging Face. Ghi nhanh:
+          - Token là gì, vì sao giá và giới hạn context tính theo token?
+          - Temperature thay đổi điều gì khi chọn token tiếp theo?
+          - Vì sao mô hình có thể bịa (hallucination) dù nghe rất tự tin?
+        resources:
+          - title: Hugging Face LLM Course, Chapter 1
+            url: https://huggingface.co/learn/llm-course/chapter1/1
+          - title: The Illustrated Transformer (Jay Alammar)
+            url: https://jalammar.github.io/illustrated-transformer/
+          - title: Câu hỏi phỏng vấn AI Engineer
+            url: /library/ai-eng/ai-engineer-interview-questions
+        deck: ai-llm-rag
+        domain: llm-basics
+      - id: llm-embeddings
+        title: Embedding và tìm kiếm vector
+        minutes: 25
+        guide: |
+          Làm bài step "embeddings-vector-search" (/learn/ai-eng/embeddings-vector-search), rồi đọc hướng dẫn embedding của một nhà cung cấp. Trả lời:
+          - Hai văn bản "gần nghĩa" thể hiện thế nào trong không gian vector?
+          - Vì sao truy vấn và tài liệu phải dùng cùng một mô hình embedding?
+          - Cosine similarity khác dot product ở điểm nào khi vector đã chuẩn hoá?
+        resources:
+          - title: OpenAI, Embeddings guide
+            url: https://platform.openai.com/docs/guides/embeddings
+          - title: Anthropic, Embeddings
+            url: https://docs.anthropic.com/en/docs/build-with-claude/embeddings
+          - title: Cheatsheet vector search và RAG
+            url: /library/ai-eng/vector-search-and-rag-cheatsheet
+        deck: ai-llm-rag
+        domain: llm-basics
+      - id: llm-prompt-structured
+        title: Prompt và structured output
+        minutes: 25
+        guide: |
+          Làm bài step "prompt-and-structured-output" (/learn/ai-eng/prompt-and-structured-output). Thực hành: viết prompt trích xuất 4 trường từ một đoạn văn thật, rồi định nghĩa model pydantic để validate kết quả.
+          - Vì sao dùng JSON schema thay cho câu "hãy trả về JSON"?
+          - Khi validate lỗi, bạn xử lý thế nào: retry, sửa, hay từ chối?
+        resources:
+          - title: Anthropic, Prompt engineering overview
+            url: https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview
+          - title: OpenAI, Structured Outputs
+            url: https://platform.openai.com/docs/guides/structured-outputs
+          - title: Pydantic documentation
+            url: https://docs.pydantic.dev/latest/
+          - title: Python tối thiểu cho AI engineer
+            url: /library/ai-eng/python-for-ai-engineers
+        deck: ai-llm-rag
+        domain: llm-basics
+  - id: rag
+    title: Chặng 2 RAG
+    lessons:
+      - id: rag-pipeline-lesson
+        title: Pipeline RAG từ đầu đến cuối
+        minutes: 25
+        guide: |
+          Làm bài step "rag-pipeline" (/learn/ai-eng/rag-pipeline), rồi đọc bài RAG gốc để biết thuật ngữ đến từ đâu. Vẽ lại pipeline của bạn:
+          - Mỗi bước nhận gì, trả gì, hỏng thế nào?
+          - RAG phù hợp và không phù hợp với loại câu hỏi nào?
+        resources:
+          - title: "Lewis et al., Retrieval-Augmented Generation (arXiv 2005.11401)"
+            url: https://arxiv.org/abs/2005.11401
+          - title: Pipeline RAG cho dữ liệu nội bộ
+            url: /library/data-eng/rag-pipeline
+        deck: ai-llm-rag
+        domain: rag
+      - id: rag-chunk-retrieve
+        title: Chunking, hybrid search và reranking
+        minutes: 25
+        guide: |
+          Làm bài step "chunking-and-retrieval" (/learn/ai-eng/chunking-and-retrieval). Thử chunk một tài liệu thật theo hai cách và so sánh đoạn được trả về cho 5 câu hỏi.
+          - Chunk quá nhỏ và quá lớn gây hỏng theo cách nào?
+          - Khi nào dense kém hơn BM25, và hybrid giải quyết ra sao?
+        resources:
+          - title: Anthropic, Introducing Contextual Retrieval
+            url: https://www.anthropic.com/news/contextual-retrieval
+          - title: Qdrant, Hybrid queries
+            url: https://qdrant.tech/documentation/concepts/hybrid-queries/
+          - title: Cheatsheet vector search và RAG
+            url: /library/ai-eng/vector-search-and-rag-cheatsheet
+        deck: ai-llm-rag
+        domain: rag
+      - id: rag-eval-failures
+        title: Đánh giá RAG và các lỗi thường gặp
+        minutes: 25
+        guide: |
+          Làm hai bài step "rag-evaluation" (/learn/ai-eng/rag-evaluation) và "rag-failure-modes" (/learn/ai-eng/rag-failure-modes). Soạn 10 câu hỏi golden cho một kho tài liệu bạn có.
+          - Recall@k đo gì, faithfulness đo gì, vì sao phải đo riêng?
+          - Một câu trả lời sai: làm sao biết lỗi nằm ở retrieval hay generation?
+        resources:
+          - title: Ragas documentation
+            url: https://docs.ragas.io/en/stable/
+          - title: Anthropic, Reduce hallucinations
+            url: https://docs.anthropic.com/en/docs/test-and-evaluate/strengthen-guardrails/reduce-hallucinations
+          - title: LLMOps, đánh giá và guardrails
+            url: /library/ai-eng/llmops-evaluation-guardrails
+        deck: ai-llm-rag
+        domain: rag
+      - id: rag-vector-db
+        title: Chọn vector database
+        minutes: 25
+        guide: |
+          Làm bài step "vector-db-choices" (/learn/ai-eng/vector-db-choices). Lập bảng so sánh pgvector và một vector DB chuyên dụng cho nhu cầu của bạn.
+          - Lọc theo metadata và quyền được hỗ trợ thế nào?
+          - Quy mô bao nhiêu thì pgvector còn đủ dùng với bạn?
+        resources:
+          - title: pgvector
+            url: https://github.com/pgvector/pgvector
+          - title: Qdrant documentation
+            url: https://qdrant.tech/documentation/
+          - title: Data engineering cho AI
+            url: /library/ai-eng/data-engineering-for-ai
+        deck: ai-llm-rag
+        domain: rag
+  - id: graph
+    title: Chặng 3 Graph
+    lessons:
+      - id: graph-basics
+        title: Knowledge graph và Cypher cơ bản
+        minutes: 25
+        guide: |
+          Làm bài step "knowledge-graph-basics" (/learn/ai-eng/knowledge-graph-basics). Mô hình hoá một lĩnh vực quen thuộc (ví dụ khách hàng, sản phẩm, đơn hàng) thành node và relationship.
+          - Khi nào bài toán hợp với graph hơn bảng quan hệ?
+          - Viết một truy vấn Cypher MATCH cho "khách hàng đã mua sản phẩm X".
+        resources:
+          - title: Neo4j, Cypher Manual introduction
+            url: https://neo4j.com/docs/cypher-manual/current/introduction/
+          - title: Neo4j, Getting started
+            url: https://neo4j.com/docs/getting-started/
+        deck: ai-agents-mcp-graph
+        domain: graph
+      - id: graph-graphrag
+        title: GraphRAG
+        minutes: 25
+        guide: |
+          Làm bài step "graphrag" (/learn/ai-eng/graphrag), rồi đọc phần tóm tắt của bài báo. Trả lời:
+          - GraphRAG giải quyết loại câu hỏi nào mà RAG vector thông thường làm kém?
+          - Chi phí xây chỉ mục nằm ở đâu?
+        resources:
+          - title: "From Local to Global: A Graph RAG Approach (arXiv 2404.16130)"
+            url: https://arxiv.org/abs/2404.16130
+          - title: Microsoft GraphRAG documentation
+            url: https://microsoft.github.io/graphrag/
+        deck: ai-agents-mcp-graph
+        domain: graph
+      - id: graph-text-to-sql
+        title: Text-to-SQL và semantic layer
+        minutes: 25
+        guide: |
+          Làm bài step "text-to-sql" (/learn/ai-eng/text-to-sql). Chọn 3 câu hỏi nghiệp vụ và thử để mô hình viết SQL trên schema của bạn.
+          - Lỗi nào hay gặp: join sai, metric sai định nghĩa, bảng không tồn tại?
+          - Semantic layer và quyền chỉ đọc giảm rủi ro ra sao?
+        resources:
+          - title: Text-to-SQL
+            url: /library/data-eng/text-to-sql
+          - title: Semantic layer
+            url: /library/data-eng/semantic-layer
+        deck: ai-agents-mcp-graph
+        domain: graph
+  - id: agents-mcp
+    title: Chặng 4 Agent và MCP
+    lessons:
+      - id: agent-tool-calling
+        title: Function calling
+        minutes: 25
+        guide: |
+          Làm bài step "function-calling" (/learn/ai-eng/function-calling). Định nghĩa hai tool (ví dụ tra cứu đơn hàng, tính phí ship) với JSON schema và chạy thử một vòng gọi tool.
+          - Ai thực thi tool: mô hình hay code của bạn?
+          - Mô tả tool tốt khác mô tả tool kém ở đâu?
+        resources:
+          - title: Anthropic, Tool use overview
+            url: https://docs.anthropic.com/en/docs/agents-and-tools/tool-use/overview
+          - title: Anthropic, Writing effective tools for agents
+            url: https://www.anthropic.com/engineering/writing-tools-for-agents
+        deck: ai-agents-mcp-graph
+        domain: agents-mcp
+      - id: agent-loop-memory
+        title: Vòng lặp agent, bộ nhớ và state
+        minutes: 25
+        guide: |
+          Làm hai bài step "agent-loop" (/learn/ai-eng/agent-loop) và "agent-memory-state" (/learn/ai-eng/agent-memory-state).
+          - Agent khác workflow ở đâu và khi nào chọn workflow?
+          - Điều kiện dừng và ngân sách nào bạn đặt cho vòng lặp?
+          - Bộ nhớ ngắn hạn, dài hạn và state tác vụ lưu ở đâu?
+        resources:
+          - title: Anthropic, Building effective agents
+            url: https://www.anthropic.com/engineering/building-effective-agents
+          - title: LangGraph documentation
+            url: https://langchain-ai.github.io/langgraph/
+          - title: Cheatsheet MCP và agents
+            url: /library/ai-eng/mcp-and-agents-cheatsheet
+        deck: ai-agents-mcp-graph
+        domain: agents-mcp
+      - id: agent-mcp
+        title: MCP và xây một MCP data server
+        minutes: 25
+        guide: |
+          Làm hai bài step "mcp-protocol" (/learn/ai-eng/mcp-protocol) và "mcp-data-server" (/learn/ai-eng/mcp-data-server). Phác thảo một MCP server bọc warehouse với 3 tool chỉ đọc.
+          - Tools, resources và prompts khác nhau ở ai kiểm soát?
+          - stdio và Streamable HTTP khác nhau ra sao?
+          - Quyền chỉ đọc, giới hạn dòng và log được đặt ở đâu?
+        resources:
+          - title: MCP, Architecture overview
+            url: https://modelcontextprotocol.io/docs/learn/architecture
+          - title: MCP, Build a server
+            url: https://modelcontextprotocol.io/docs/develop/build-server
+          - title: MCP, Security best practices
+            url: https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices
+        deck: ai-agents-mcp-graph
+        domain: agents-mcp
+      - id: agent-multi-safety
+        title: Multi-agent và an toàn agent
+        minutes: 25
+        guide: |
+          Làm hai bài step "multi-agent-orchestration" (/learn/ai-eng/multi-agent-orchestration) và "agent-safety-guardrails" (/learn/ai-eng/agent-safety-guardrails).
+          - Khi nào một agent là đủ, khi nào mới cần nhiều agent?
+          - Prompt injection gián tiếp xảy ra thế nào và bạn giới hạn hậu quả ra sao?
+        resources:
+          - title: Anthropic, How we built our multi-agent research system
+            url: https://www.anthropic.com/engineering/multi-agent-research-system
+          - title: Anthropic, Mitigate jailbreaks and prompt injections
+            url: https://docs.anthropic.com/en/docs/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks
+          - title: OWASP Top 10 for LLM Applications
+            url: https://owasp.org/www-project-top-10-for-large-language-model-applications/
+        deck: ai-agents-mcp-graph
+        domain: agents-mcp
+  - id: ops-portfolio
+    title: Chặng 5 Vận hành và portfolio
+    lessons:
+      - id: ops-eval
+        title: Golden set, LLM-as-judge và tracing
+        minutes: 25
+        guide: |
+          Đọc bài LLMOps trong thư viện, rồi dựng golden set 20 ví dụ cho một ứng dụng của bạn và viết rubric nhị phân cho judge.
+          - Ba thiên lệch của LLM-as-judge là gì, giảm bằng cách nào?
+          - Một trace nên ghi những gì để debug được?
+        resources:
+          - title: LLMOps, đánh giá và guardrails
+            url: /library/ai-eng/llmops-evaluation-guardrails
+          - title: "Zheng et al., Judging LLM-as-a-Judge (arXiv 2306.05685)"
+            url: https://arxiv.org/abs/2306.05685
+          - title: Anthropic, Create strong empirical evaluations
+            url: https://docs.anthropic.com/en/docs/test-and-evaluate/develop-tests
+          - title: OpenTelemetry, Traces
+            url: https://opentelemetry.io/docs/concepts/signals/traces/
+        deck: ai-career-llmops
+        domain: llmops
+      - id: ops-cost
+        title: Ngân sách chi phí, độ trễ và caching
+        minutes: 25
+        guide: |
+          Đọc phần prompt caching rồi tính chi phí mỗi tác vụ cho ứng dụng của bạn (token vào, token ra, số lần gọi).
+          - Đòn bẩy nào giảm chi phí mà ít ảnh hưởng chất lượng nhất?
+          - Bạn đo chất lượng thế nào sau khi cắt chi phí?
+        resources:
+          - title: Anthropic, Prompt caching
+            url: https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching
+          - title: OpenAI, Evals guide
+            url: https://platform.openai.com/docs/guides/evals
+          - title: LLMOps, đánh giá và guardrails
+            url: /library/ai-eng/llmops-evaluation-guardrails
+        deck: ai-career-llmops
+        domain: llmops
+      - id: ops-data-for-ai
+        title: Dữ liệu cho AI, PII và phân quyền
+        minutes: 25
+        guide: |
+          Đọc bài Data engineering cho AI và phác thảo pipeline re-embedding tăng dần cho một kho tài liệu thật.
+          - Đổi mô hình embedding thì phải làm gì với index?
+          - Quyền truy cập được áp ở bước nào, và test thế nào?
+        resources:
+          - title: Data engineering cho AI
+            url: /library/ai-eng/data-engineering-for-ai
+          - title: Privacy và bảo vệ PII
+            url: /library/data-eng/privacy-and-pii-protection
+          - title: Access control (RBAC, RLS, CLS)
+            url: /library/data-eng/access-control-rbac-rls-cls
+        deck: ai-career-llmops
+        domain: llmops
+      - id: ops-career
+        title: Lộ trình sự nghiệp, portfolio và phỏng vấn
+        minutes: 25
+        guide: |
+          Đọc lộ trình DA, DE, AI và chọn dự án portfolio tiếp theo của bạn. Luyện trả lời thành tiếng 5 trong 20 câu phỏng vấn.
+          - Bạn đang ở chặng nào, thiếu kỹ năng gì?
+          - Dự án nào của bạn có số đo trước/sau để kể trong phỏng vấn?
+        resources:
+          - title: Lộ trình DA, DE, AI Engineer
+            url: /library/ai-eng/career-roadmap-da-de-ai
+          - title: 20 câu hỏi phỏng vấn AI Engineer
+            url: /library/ai-eng/ai-engineer-interview-questions
+          - title: Python tối thiểu cho AI engineer
+            url: /library/ai-eng/python-for-ai-engineers
+        deck: ai-career-llmops
+        domain: llmops

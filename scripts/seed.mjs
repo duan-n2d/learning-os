@@ -21,7 +21,7 @@ const yamlFiles = (dir) => (existsSync(dir) ? readdirSync(dir).filter((f) => /\.
 
 const sql = []
 const now = Date.now()
-let nTracks = 0, nDecks = 0, nCards = 0, nQuestions = 0, nLessons = 0, nArticles = 0
+let nTracks = 0, nDecks = 0, nCards = 0, nQuestions = 0, nLessons = 0, nArticles = 0, nLearn = 0
 const articleIds = new Set()
 const linkChecks = [] // { where, target } internal /library/... links to verify once every track is read
 const POSITIONAL = /tất cả|cả hai|cả [a-d]|không đáp án nào|không phương án nào|all of the above|none of the above|both [a-d]|[a-d] (và|and|&) [a-d]|[a-d], [a-d]/i
@@ -107,6 +107,66 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
   }
   // Articles removed from the repo disappear from the app; uploaded and user-written ones are never touched.
   sql.push(`DELETE FROM articles WHERE track_id = ${q(t.id)} AND source = 'seed'${kept.length ? ` AND id NOT IN (${kept.map(q).join(', ')})` : ''};`)
+
+  // Step-by-step lessons: content/tracks/<track>/learn/*.yaml (format in content/README.md).
+  const learnKept = []
+  for (const f of yamlFiles(join(base, 'learn'))) {
+    const file = join(base, 'learn', f)
+    let L
+    try { L = parse(readFileSync(file, 'utf8')) } catch (e) { err(file, e.message); continue }
+    const slug = String(L?.id ?? '')
+    if (!/^[a-z0-9-]+$/.test(slug)) { err(file, 'id must be a-z0-9-'); continue }
+    if (!L.title || !L.chapter) { err(file, 'missing title or chapter'); continue }
+    const nodes = Array.isArray(L.diagram?.nodes) ? L.diagram.nodes : []
+    const edges = Array.isArray(L.diagram?.edges) ? L.diagram.edges : []
+    const nodeIds = new Set()
+    for (const n of nodes) {
+      if (!n?.id || !n?.label) { err(file, 'every diagram node needs id and label'); continue }
+      if (nodeIds.has(n.id)) err(file, `duplicate node id ${n.id}`)
+      nodeIds.add(n.id)
+      if (!(n.x >= 0 && n.x <= 100 && n.y >= 0 && n.y <= 60)) err(file, `node ${n.id}: x must be 0-100 and y 0-60`)
+    }
+    const edgeIds = new Set()
+    for (const e of edges) {
+      if (!e?.id) { err(file, 'every diagram edge needs an id'); continue }
+      if (edgeIds.has(e.id)) err(file, `duplicate edge id ${e.id}`)
+      edgeIds.add(e.id)
+      if (!nodeIds.has(e.from) || !nodeIds.has(e.to)) err(file, `edge ${e.id} points at an unknown node`)
+    }
+    const steps = Array.isArray(L.steps) ? L.steps : []
+    if (steps.length < 4 || steps.length > 14) err(file, `needs 4-14 steps, has ${steps.length}`)
+    steps.forEach((st, i) => {
+      const where = `${file} step #${i + 1}`
+      if (!st?.title || !st?.body) return err(where, 'missing title or body')
+      for (const k of ['show', 'flow', 'focus']) {
+        if (st[k] != null && !Array.isArray(st[k])) err(where, `${k} must be a list`)
+      }
+      for (const id of st.show ?? []) if (!nodeIds.has(id)) err(where, `show: unknown node ${id}`)
+      for (const id of st.focus ?? []) if (!nodeIds.has(id)) err(where, `focus: unknown node ${id}`)
+      for (const id of st.flow ?? []) if (!edgeIds.has(id)) err(where, `flow: unknown edge ${id}`)
+    })
+    const check = Array.isArray(L.check) ? L.check : []
+    check.forEach((c, i) => {
+      const where = `${file} check #${i + 1}`
+      if (!c?.q || !Array.isArray(c.options) || c.options.length < 2) return err(where, 'needs q and at least 2 options')
+      if (!Number.isInteger(c.answer) || c.answer < 0 || c.answer >= c.options.length) err(where, 'answer must be a valid option index')
+    })
+    const id = `${t.id}/${slug}`
+    learnKept.push(id)
+    const data = {
+      learn: Array.isArray(L.learn) ? L.learn.map(String) : [],
+      diagram: nodes.length ? { nodes, edges } : null,
+      steps: steps.map((st) => ({ title: String(st.title), tag: st.tag ?? null, body: String(st.body), key: st.key ?? null, note: st.note ?? null, show: st.show ?? null, flow: st.flow ?? [], focus: st.focus ?? [] })),
+      check: check.map((c) => ({ q: String(c.q), options: c.options.map(String), answer: c.answer, why: c.why ?? '' })),
+    }
+    for (const l of JSON.stringify(data).matchAll(/\]\(\/library\/([a-z0-9-]+\/[a-z0-9-]+)(?:#[^)]*)?\)/g)) linkChecks.push({ where: file, target: l[1] })
+    sql.push(
+      `INSERT INTO learn_lessons (id, track_id, slug, chapter, position, title, level, minutes, summary, steps, data, source, created_at) VALUES (${q(id)}, ${q(t.id)}, ${q(slug)}, ${q(String(L.chapter))}, ${Number(L.order ?? 0) || 0}, ${q(String(L.title))}, ${q(L.level ?? null)}, ${Number(L.minutes) > 0 ? Number(L.minutes) : 10}, ${q(String(L.summary ?? ''))}, ${steps.length}, ${q(JSON.stringify(data))}, 'seed', ${now})
+       ON CONFLICT(id) DO UPDATE SET chapter = excluded.chapter, position = excluded.position, title = excluded.title, level = excluded.level, minutes = excluded.minutes, summary = excluded.summary, steps = excluded.steps, data = excluded.data;`,
+    )
+    nLearn++
+  }
+  sql.push(`DELETE FROM learn_lessons WHERE track_id = ${q(t.id)} AND source = 'seed'${learnKept.length ? ` AND id NOT IN (${learnKept.map(q).join(', ')})` : ''};`)
 
   const pathFile = join(base, 'path.yaml')
   if (existsSync(pathFile)) {
@@ -198,7 +258,7 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
 }
 
 for (const { where, target } of linkChecks) if (!articleIds.has(target)) err(where, `links to /library/${target}, which does not exist`)
-console.log(`${nTracks} tracks, ${nDecks} decks, ${nCards} cards, ${nQuestions} questions, ${nLessons} lessons, ${nArticles} articles`)
+console.log(`${nTracks} tracks, ${nDecks} decks, ${nCards} cards, ${nQuestions} questions, ${nLessons} lessons, ${nArticles} articles, ${nLearn} step lessons`)
 if (errors.length) {
   console.error(`\n${errors.length} error(s):\n- ${errors.join('\n- ')}`)
   process.exit(1)

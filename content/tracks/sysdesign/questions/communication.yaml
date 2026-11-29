@@ -1,0 +1,86 @@
+domain: communication
+questions:
+  - type: single
+    difficulty: 1
+    stem: "Client retry POST /payments sau timeout và khách bị trừ tiền hai lần. Biện pháp đúng nhất?"
+    options: ["Tăng timeout", "Idempotency-Key lưu kết quả theo key ở server", "Đổi sang GET", "Tắt retry ở client"]
+    answer: 1
+    explanation: "Idempotency-Key giúp server nhận ra lần gọi lặp và trả kết quả cũ. Tắt retry làm giảm độ tin cậy; GET sai ngữ nghĩa cho thao tác ghi."
+  - type: single
+    difficulty: 2
+    stem: "App mobile có nhiều màn hình, mỗi màn cần một tập trường khác nhau từ cùng dữ liệu, và băng thông hạn chế. Kiểu API nào hợp nhất?"
+    options: ["REST với một endpoint trả mọi trường", "GraphQL", "SOAP", "Truyền file CSV"]
+    answer: 1
+    explanation: "GraphQL cho client chọn đúng trường cần nên giảm over-fetching. REST trả cố định nên thừa dữ liệu, trừ khi tạo nhiều endpoint riêng."
+  - type: single
+    difficulty: 2
+    stem: "Danh sách có hàng chục triệu dòng, trang cuối rất chậm với ?offset=. Cách khắc phục?"
+    options: ["Tăng limit", "Cursor/keyset pagination theo cột có index", "Bỏ ORDER BY", "Cache toàn bộ trong client"]
+    answer: 1
+    explanation: "Keyset (WHERE id > :last) dùng index nhảy thẳng tới vị trí; OFFSET lớn buộc DB duyệt và bỏ các dòng đầu."
+  - type: single
+    difficulty: 2
+    stem: "Các microservice nội bộ gọi nhau rất nhiều, cần độ trễ thấp, hợp đồng schema chặt và streaming. Lựa chọn hợp lý?"
+    options: ["gRPC", "REST dùng XML", "GraphQL công khai", "Email"]
+    answer: 0
+    explanation: "gRPC dùng HTTP/2, protobuf có schema, sinh code và hỗ trợ streaming. GraphQL tối ưu cho client đa dạng, không phải điểm mạnh nội bộ."
+  - type: multi
+    difficulty: 2
+    stem: "Phương thức HTTP nào được định nghĩa là idempotent? (chọn tất cả đáp án đúng)"
+    options: ["GET", "POST", "PUT", "DELETE"]
+    answer: [0, 2, 3]
+    explanation: "GET, PUT, DELETE idempotent theo đặc tả HTTP. POST thường tạo tài nguyên mới nên không idempotent."
+  - type: single
+    difficulty: 1
+    stem: "Vì sao dùng message queue giữa web app và dịch vụ gửi email?"
+    options: ["Để email gửi đồng bộ trong request", "Tách hai bên: web app không bị chậm hay lỗi theo dịch vụ email, tải đột biến được hấp thụ", "Để loại bỏ database", "Để mã hoá email"]
+    answer: 1
+    explanation: "Queue là bộ đệm tách về thời gian và tốc độ. Gửi đồng bộ làm request chậm và dễ lỗi theo."
+  - type: single
+    difficulty: 2
+    stem: "Consumer xử lý xong message nhưng chết trước khi ack. Với at-least-once, hậu quả và cách xử lý?"
+    options: ["Message mất; thêm retry ở producer", "Message giao lại và có thể xử lý hai lần; làm consumer idempotent", "Message vào DLQ ngay; bỏ qua", "Queue tự khử trùng; không cần làm gì"]
+    answer: 1
+    explanation: "Chưa ack thì queue giao lại. Cách đúng là xử lý idempotent (lưu ID đã xử lý hoặc upsert). Queue không tự biết side effect đã xảy ra."
+  - type: single
+    difficulty: 2
+    stem: "Một message chứa dữ liệu hỏng làm consumer lỗi lặp lại, các message sau bị kẹt. Giải pháp chuẩn?"
+    options: ["Tăng số consumer", "Giới hạn số lần thử và chuyển sang dead-letter queue", "Xoá queue", "Tăng visibility timeout"]
+    answer: 1
+    explanation: "DLQ cô lập poison message để điều tra và replay. Thêm consumer chỉ khiến nhiều consumer cùng kẹt."
+  - type: single
+    difficulty: 2
+    stem: "Billing, Email và Analytics đều cần phản ứng với mỗi OrderPlaced, và sau này sẽ thêm bên nghe mới. Mô hình nào hợp?"
+    options: ["Một queue với competing consumers", "Pub/sub: mỗi subscriber có subscription riêng", "Order service gọi từng service qua REST", "Dùng chung một bảng và polling"]
+    answer: 1
+    explanation: "Pub/sub fan-out giao một bản sao cho từng subscription và thêm bên mới không đổi publisher. Competing consumers chỉ giao mỗi message cho một bên."
+  - type: single
+    difficulty: 3
+    stem: "Trong Kafka, cần mọi sự kiện của một đơn hàng được xử lý đúng thứ tự mà vẫn mở rộng nhiều partition. Cách làm?"
+    options: ["Chỉ dùng một partition", "Dùng order_id làm message key", "Gửi round-robin giữa các partition", "Sắp xếp lại ở consumer bằng timestamp mà không cần key"]
+    answer: 1
+    explanation: "Cùng key vào cùng partition và thứ tự được giữ trong partition. Một partition giữ thứ tự nhưng mất khả năng mở rộng."
+  - type: single
+    difficulty: 3
+    stem: "Dịch vụ cập nhật DB rồi publish sự kiện lên broker. Đôi khi DB commit nhưng sự kiện không được gửi. Mẫu thiết kế nào giải quyết?"
+    options: ["Retry vô hạn trong request", "Transactional outbox", "Tăng retention topic", "Dùng nhiều partition hơn"]
+    answer: 1
+    explanation: "Outbox ghi sự kiện cùng giao dịch với dữ liệu, rồi một tiến trình riêng phát lên broker, tránh dual write."
+  - type: single
+    difficulty: 2
+    stem: "Cần dashboard doanh thu cập nhật trong vài giây và phát hiện giao dịch bất thường. Phù hợp nhất?"
+    options: ["Batch chạy hàng đêm", "Stream processing", "Xuất CSV thủ công", "Backfill hàng tháng"]
+    answer: 1
+    explanation: "Yêu cầu độ trễ giây cần stream. Batch hàng đêm chỉ hợp báo cáo không gấp."
+  - type: single
+    difficulty: 3
+    stem: "Trong stream với window theo event time, sự kiện đến muộn hơn watermark thì thường xảy ra điều gì?"
+    options: ["Luôn được thêm vào window cũ", "Mặc định có thể bị bỏ, hoặc xử lý qua allowed lateness/side output", "Làm job dừng", "Được đổi timestamp thành hiện tại"]
+    answer: 1
+    explanation: "Watermark cho biết window có thể đóng; dữ liệu muộn hơn đó mặc định bị coi là late và thường bị bỏ trừ khi cấu hình xử lý riêng."
+  - type: single
+    difficulty: 2
+    stem: "Điểm yếu chính của lambda architecture so với kappa?"
+    options: ["Không có độ trễ thấp", "Phải duy trì cùng logic ở hai hệ thống batch và stream", "Không dùng được Kafka", "Không tính lại được dữ liệu"]
+    answer: 1
+    explanation: "Hai codebase dễ lệch kết quả và tốn công. Kappa dùng một đường stream và tính lại bằng replay log."

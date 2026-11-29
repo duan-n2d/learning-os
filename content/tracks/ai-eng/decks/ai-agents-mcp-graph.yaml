@@ -1,0 +1,197 @@
+id: ai-agents-mcp-graph
+name: "AI agent, MCP và knowledge graph"
+description: "Tool calling, agent loop, memory, MCP, an toàn agent, knowledge graph, Cypher và GraphRAG."
+cards:
+  - front: "Function calling (tool calling)"
+    back: "Cơ chế để LLM đề xuất lời gọi hàm có cấu trúc (tên + tham số JSON khớp schema). Model không tự chạy hàm; code ứng dụng chạy rồi gửi kết quả lại."
+    example: "Model trả tool_use get_stock(sku='A12'); app tra database rồi gửi tool_result. (App chạy hàm, không phải model.)"
+    tags: [tools]
+  - front: "input_schema của tool"
+    back: "JSON Schema mô tả tham số của tool: kiểu, tham số bắt buộc, enum, mô tả. Cùng với name và description, đây là giao diện model nhìn thấy."
+    tags: [tools]
+  - front: "stop_reason tool_use"
+    back: "Trong API Anthropic, báo rằng model dừng để chờ bạn chạy tool. Response chứa khối tool_use có id, name, input."
+    tags: [tools]
+  - front: "tool_result và tool_use_id"
+    back: "Khối bạn gửi lại sau khi chạy tool; tool_use_id phải khớp id của khối tool_use để model biết kết quả của lời gọi nào."
+    tags: [tools]
+  - front: "tool_choice"
+    back: "Điều khiển việc gọi tool: auto (model tự quyết), any (phải gọi một tool), tool (ép một tool cụ thể), none (không gọi tool)."
+    tags: [tools]
+  - front: "Parallel tool calls"
+    back: "Model có thể yêu cầu nhiều tool trong một lượt khi các lời gọi độc lập; bạn chạy hết và trả đủ các tool_result."
+    example: "Lấy thời tiết ba thành phố cùng lúc trong một lượt thay vì ba lượt."
+    tags: [tools]
+  - front: "Tool error (is_error)"
+    back: "Khi hàm lỗi, trả tool_result với is_error true và thông điệp rõ để model sửa tham số và thử lại thay vì sập ứng dụng."
+    tags: [tools]
+  - front: "Strict tool use"
+    back: "Bật strict: true trong định nghĩa tool để lời gọi luôn khớp schema chính xác, giảm phải xử lý đầu vào sai kiểu."
+    tags: [tools]
+  - front: "AI agent"
+    back: "Hệ thống cho LLM tự quyết bước tiếp theo trong vòng lặp dùng tool để đạt mục tiêu, khác workflow có các bước do code cố định."
+    tags: [agent]
+  - front: "Workflow vs agent"
+    back: "Workflow: LLM và tool được điều phối bằng đường đi viết sẵn. Agent: LLM tự điều khiển đường đi. Ưu tiên workflow khi đường đi đã biết vì rẻ và dễ đoán."
+    tags: [agent]
+  - front: "ReAct"
+    back: "Mẫu xen kẽ Reason (nghĩ) và Act (gọi tool), rồi Observe kết quả (Yao và cộng sự, 2022). Nền tảng của hầu hết agent loop."
+    tags: [agent]
+  - front: "Agent loop"
+    back: "Vòng lặp: model chọn hành động, tool chạy, kết quả (observation) thêm vào context, lặp tới khi model không gọi tool nữa."
+    tags: [agent]
+  - front: "Stop condition và budget"
+    back: "Điều kiện dừng kiểm tra được bằng code (test pass, đạt mục tiêu) cộng trần số vòng, token, thời gian, chi phí để chặn vòng lặp vô hạn."
+    tags: [agent]
+  - front: "Plan-and-execute"
+    back: "Model lập kế hoạch nhiều bước trước rồi thực thi từng bước, lập lại kế hoạch khi thất bại. Dễ kiểm soát hơn ReAct nhưng kém linh hoạt."
+    tags: [agent]
+  - front: "Context window là bộ nhớ làm việc"
+    back: "Model chỉ thấy những gì nằm trong context của lần gọi đó. Mọi cái gọi là memory là code quyết định đưa gì vào context."
+    tags: [memory]
+  - front: "Scratchpad"
+    back: "Chỗ agent ghi nháp, kế hoạch, danh sách việc trong lúc giải bài toán (tool ghi note hoặc file), giữ mạch qua nhiều bước."
+    tags: [memory]
+  - front: "Conversation summarisation"
+    back: "Nén các lượt cũ thành bản tóm tắt khi gần hết context, giữ nguyên các lượt gần nhất. Cần giữ ID và số quan trọng dưới dạng có cấu trúc."
+    tags: [memory]
+  - front: "Task state / checkpoint"
+    back: "Trạng thái tác vụ lưu dạng có cấu trúc (bước đã xong, kết quả trung gian) để nạp lại mỗi lượt và tiếp tục sau lỗi."
+    tags: [memory]
+  - front: "Long-term memory của agent"
+    back: "Thông tin bền qua nhiều phiên, lưu ngoài context (vector store, database) và truy xuất khi cần. Thường chia semantic, episodic, procedural."
+    tags: [memory]
+  - front: "Memory poisoning"
+    back: "Nội dung sai hoặc độc hại bị ghi vào bộ nhớ dài hạn rồi ảnh hưởng các phiên sau. Giảm bằng ghi nguồn, kiểm tra và cho phép xoá."
+    tags: [memory, security]
+  - front: "MCP (Model Context Protocol)"
+    back: "Giao thức mở chuẩn hoá cách ứng dụng AI kết nối tới công cụ và dữ liệu, giải bài toán tích hợp N ứng dụng x M nguồn."
+    tags: [mcp]
+  - front: "MCP host, client, server"
+    back: "Host là ứng dụng AI điều phối LLM và bảo mật; host tạo các client, mỗi client nối đúng một server cung cấp tính năng."
+    tags: [mcp]
+  - front: "MCP tools"
+    back: "Primitive cho hành động hoặc lấy dữ liệu do model quyết định gọi (model-controlled). Khai báo bằng name, description, inputSchema; gọi bằng tools/call."
+    tags: [mcp]
+  - front: "MCP resources"
+    back: "Primitive cho dữ liệu ngữ cảnh định danh bằng URI, do ứng dụng quyết định đính kèm (application-controlled). Đọc bằng resources/read."
+    example: "schema://sales/orders trả về mô tả cột của bảng orders."
+    tags: [mcp]
+  - front: "MCP prompts"
+    back: "Primitive cho mẫu hướng dẫn do người dùng chọn (user-controlled), như slash command hoặc mục menu."
+    tags: [mcp]
+  - front: "MCP dùng JSON-RPC 2.0"
+    back: "Thông điệp là JSON-RPC mã hoá UTF-8: request có id và method, response khớp id, notification không có id."
+    tags: [mcp]
+  - front: "Transport stdio"
+    back: "Client chạy server như process con; JSON-RPC cách nhau bằng xuống dòng qua stdin/stdout. Log phải ra stderr, stdout chỉ chứa thông điệp MCP."
+    tags: [mcp]
+  - front: "Transport Streamable HTTP"
+    back: "Server có một endpoint HTTP; mỗi thông điệp là một POST, server đáp bằng JSON hoặc luồng SSE. Thay thế HTTP+SSE cũ (đã deprecated)."
+    tags: [mcp]
+  - front: "MCP spec 2026-07-28 stateless"
+    back: "Bản spec này bỏ handshake initialize và session ở tầng giao thức: mỗi request mang protocol version và capability trong _meta. Bản cũ (tới 2025-11-25) dùng initialize."
+    tags: [mcp]
+  - front: "server/discover"
+    back: "Phương thức MCP cho client biết version và capability của server trước khi gửi request khác; server phải hỗ trợ, client không bắt buộc gọi."
+    tags: [mcp]
+  - front: "Origin validation (DNS rebinding)"
+    back: "Server Streamable HTTP phải kiểm tra header Origin và trả 403 nếu sai; chạy cục bộ nên bind 127.0.0.1 để chống DNS rebinding."
+    tags: [mcp, security]
+  - front: "MCP authorization (OAuth 2.1)"
+    back: "Cho transport HTTP: server là resource server, công bố Protected Resource Metadata; client dùng PKCE và tham số resource; server phải kiểm tra token đúng audience."
+    tags: [mcp, security]
+  - front: "Tool annotations"
+    back: "Gợi ý về hành vi của tool (ví dụ readOnlyHint). Client phải coi chúng là không đáng tin trừ khi server đáng tin; không phải biện pháp bảo mật."
+    tags: [mcp, security]
+  - front: "Tool execution error trong MCP"
+    back: "Lỗi nghiệp vụ trả trong kết quả với isError true để model tự sửa; lỗi cấu trúc request dùng JSON-RPC error."
+    tags: [mcp]
+  - front: "MCP server cho data warehouse"
+    back: "Bày tool hẹp (list_tables, describe_table, get_metric, run_select), resource cho schema và định nghĩa, role read-only, limit, xác thực theo người dùng, audit."
+    tags: [mcp, data]
+  - front: "Tool hay resource?"
+    back: "Dữ liệu tham chiếu ổn định định danh bằng URI thì resource; thao tác có tham số do model chủ động gọi thì tool."
+    tags: [mcp]
+  - front: "Orchestrator-worker"
+    back: "Lead agent phân rã tác vụ, giao subtask cho worker chạy trong context riêng (có thể song song), rồi tổng hợp kết quả."
+    tags: [agent, multi-agent]
+  - front: "Handoff giữa agent"
+    back: "Agent chuyển quyền điều khiển cuộc hội thoại sang agent chuyên môn hơn; agent nhận tiếp tục với người dùng."
+    tags: [agent, multi-agent]
+  - front: "Khi KHÔNG nên dùng multi-agent"
+    back: "Các bước phụ thuộc chặt và chia sẻ ngữ cảnh, đường đi cố định, tác vụ nhỏ hoặc cần độ trễ thấp: chi phí phối hợp lớn hơn lợi ích."
+    tags: [agent, multi-agent]
+  - front: "Prompt injection"
+    back: "Chỉ thị độc đưa vào khiến model làm sai ý chủ (OWASP LLM01:2025). Trực tiếp qua đầu vào người dùng, gián tiếp qua nội dung agent đọc."
+    tags: [security]
+  - front: "Indirect prompt injection"
+    back: "Chỉ thị ẩn trong web, email, file hoặc kết quả tool mà agent đọc. Kẻ tấn công không cần chat trực tiếp với agent."
+    tags: [security]
+  - front: "Excessive Agency (LLM06:2025)"
+    back: "Agent có quá nhiều chức năng, quyền hoặc tự chủ so với nhu cầu. Giảm bằng tool tối thiểu, scope hẹp, người duyệt hành động rủi ro."
+    tags: [security]
+  - front: "Improper Output Handling (LLM05:2025)"
+    back: "Dùng đầu ra của model mà không kiểm tra, dẫn tới injection khi đưa vào SQL, shell, HTML. Coi đầu ra model là đầu vào không tin cậy."
+    tags: [security]
+  - front: "Human-in-the-loop"
+    back: "Người xác nhận trước hành động không hoàn tác hoặc tốn kém, thấy rõ tool và tham số thực sự sẽ chạy."
+    tags: [security]
+  - front: "Sandbox cho agent"
+    back: "Môi trường cô lập (container, VM) với file system hạn chế, không secret, egress allowlist, timeout và giới hạn tài nguyên để chạy code do model sinh."
+    tags: [security]
+  - front: "Audit log cho agent"
+    back: "Ghi mọi lời gọi tool: ai yêu cầu, tham số, kết quả, ai duyệt, để điều tra sự cố, tính chi phí và phát hiện bất thường."
+    tags: [security]
+  - front: "Property graph"
+    back: "Mô hình graph gồm node và relationship có hướng, mỗi node có label, node và relationship đều có property key-value. Neo4j dùng mô hình này."
+    tags: [graph]
+  - front: "Node, relationship, property"
+    back: "Node là thực thể; relationship nối hai node, có hướng và đúng một type; property là cặp key-value trên node hoặc relationship."
+    example: "(:Person {name: 'An'})-[:WORKS_AT {since: 2021}]->(:Company {name: 'Acme'})."
+    tags: [graph]
+  - front: "RDF triple"
+    back: "Đơn vị dữ liệu RDF dạng subject-predicate-object, định danh bằng URI/IRI; truy vấn bằng SPARQL, chuẩn W3C với RDFS/OWL."
+    tags: [graph]
+  - front: "Property graph vs RDF"
+    back: "Property graph: property gắn thẳng vào node/cạnh, truy vấn Cypher/GQL, thân thiện cho ứng dụng. RDF: triple + ontology, mạnh cho liên kết và suy luận dữ liệu."
+    tags: [graph]
+  - front: "Cypher MATCH"
+    back: "Truy vấn theo pattern: node trong (), cạnh trong []. Ví dụ MATCH (p:Person)-[:WORKS_AT]->(c:Company) RETURN p.name."
+    tags: [graph]
+  - front: "Graph traversal"
+    back: "Đi dọc các relationship từ node này sang node khác. Có thể giới hạn độ sâu bằng pattern như [:KNOWS*1..3]."
+    tags: [graph]
+  - front: "Khi nào graph thắng bảng"
+    back: "Câu hỏi qua nhiều quan hệ, độ sâu thay đổi (đường đi, mạng lưới, gian lận, phụ thuộc). Tổng hợp SUM/GROUP BY vẫn hợp với bảng."
+    tags: [graph]
+  - front: "Knowledge graph cho RAG"
+    back: "Biểu diễn entity và quan hệ trích từ tài liệu để truy xuất theo quan hệ, bổ sung cho tìm kiếm vector theo ngữ nghĩa."
+    tags: [graph, rag]
+  - front: "GraphRAG (Microsoft)"
+    back: "Pipeline: chia text unit, LLM trích entity và relationship, dựng graph, Leiden chia community, LLM viết community report, rồi truy xuất."
+    tags: [graph, rag]
+  - front: "Community detection (Leiden)"
+    back: "Thuật toán chia graph thành các nhóm node nối chặt với nhau, theo nhiều cấp lồng nhau; GraphRAG dùng Hierarchical Leiden."
+    tags: [graph, rag]
+  - front: "Community report"
+    back: "Bản tóm tắt do LLM viết cho mỗi community: entity, quan hệ, phát hiện chính. Là nền cho global search."
+    tags: [graph, rag]
+  - front: "GraphRAG local search"
+    back: "Dành cho câu hỏi về entity cụ thể: tìm entity liên quan, thêm entity lân cận, quan hệ và text unit vào ngữ cảnh."
+    tags: [graph, rag]
+  - front: "GraphRAG global search"
+    back: "Dành cho câu hỏi toàn cục: map-reduce trên các community report để tổng hợp. Tốn token hơn local search."
+    tags: [graph, rag]
+  - front: "Chi phí GraphRAG so với vector RAG"
+    back: "Index đắt vì nhiều lệnh gọi LLM, graph phải cập nhật khi dữ liệu đổi; đổi lại trả lời tốt câu hỏi tổng hợp và nhiều bước."
+    tags: [graph, rag]
+  - front: "Text-to-SQL"
+    back: "Dùng LLM chuyển câu hỏi tự nhiên thành SQL. Thành công phụ thuộc schema linking, semantic layer, validate, quyền read-only và eval."
+    tags: [data]
+  - front: "Schema linking"
+    back: "Chọn bảng và cột liên quan tới câu hỏi trước khi sinh SQL để prompt chứa phần schema nhỏ và đúng."
+    tags: [data]
+  - front: "Execution accuracy"
+    back: "Độ chính xác đo bằng việc kết quả chạy SQL có khớp đáp án đúng, thay vì so khớp chuỗi SQL vì nhiều SQL khác nhau cho cùng kết quả."
+    tags: [data]

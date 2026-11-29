@@ -1,0 +1,96 @@
+id: storage-engines
+chapter: "03 Dữ liệu và lưu trữ"
+order: 13
+title: Storage engine, B-tree và LSM
+level: advanced
+minutes: 12
+summary: Hai cách tổ chức dữ liệu trên đĩa, một tối ưu đọc, một tối ưu ghi.
+learn:
+  - B-tree cập nhật tại chỗ và vai trò của WAL
+  - LSM-tree biến ghi ngẫu nhiên thành ghi tuần tự
+  - Compaction, bloom filter và chi phí đọc
+  - Chọn engine theo workload
+diagram:
+  nodes:
+    - { id: write, label: Write request, kind: client, x: 8, y: 30 }
+    - { id: wal, label: WAL (log), kind: storage, x: 42, y: 8 }
+    - { id: bt, label: B-tree pages, kind: db, x: 42, y: 52 }
+    - { id: mem, label: Memtable, kind: cache, x: 42, y: 30 }
+    - { id: sst, label: SSTable (đĩa), kind: storage, x: 78, y: 30 }
+    - { id: comp, label: Compaction, kind: service, x: 78, y: 52 }
+  edges:
+    - { id: e1, from: write, to: wal, label: append }
+    - { id: e2, from: write, to: bt, label: sửa page tại chỗ }
+    - { id: e3, from: write, to: mem, label: ghi RAM }
+    - { id: e4, from: mem, to: sst, label: flush }
+    - { id: e5, from: sst, to: comp, label: gộp }
+steps:
+  - title: Storage engine là phần ghi dữ liệu xuống đĩa
+    tag: problem
+    body: |
+      Bên dưới SQL, mỗi database có một storage engine quyết định dữ liệu nằm thế nào trên đĩa. Hai họ chính là B-tree và LSM-tree, khác nhau ở cách xử lý ghi.
+    show: [write]
+    focus: [write]
+  - title: B-tree, sửa page tại chỗ
+    tag: how
+    body: |
+      Dữ liệu chia thành các page cố định (thường vài KB đến vài chục KB). Ghi một key nghĩa là tìm page đúng rồi ghi đè page đó trên đĩa. Đây là ghi ngẫu nhiên, và nếu page đầy thì phải tách page.
+    show: [write, bt]
+    flow: [e2]
+    focus: [bt]
+    note: PostgreSQL, MySQL InnoDB dùng B-tree
+  - title: WAL để sống sót khi crash
+    tag: how
+    body: |
+      Sửa page có thể dở dang nếu máy chết giữa chừng. Nên trước khi sửa, engine append thao tác vào write-ahead log (WAL) rồi mới sửa page. Khởi động lại, nó replay log để khôi phục.
+    show: [write, bt, wal]
+    flow: [e1, e2]
+    focus: [wal]
+  - title: LSM, ghi vào RAM rồi flush tuần tự
+    tag: idea
+    body: |
+      LSM-tree nhận ghi vào memtable (một cấu trúc sắp xếp trong RAM), kèm một dòng append vào WAL để không mất dữ liệu. Không có ghi ngẫu nhiên nào lên đĩa lúc này, nên tốc độ ghi rất cao.
+    key: LSM đổi ghi ngẫu nhiên thành ghi tuần tự.
+    show: [write, wal, mem]
+    flow: [e1, e3]
+    focus: [mem]
+  - title: Flush thành SSTable bất biến
+    tag: how
+    body: |
+      Khi memtable đầy, nó được ghi xuống đĩa thành một file SSTable đã sắp xếp, và file này không bao giờ bị sửa. Cập nhật hay xoá chỉ là ghi thêm bản ghi mới (xoá bằng tombstone), bản cũ vẫn còn đến khi bị dọn.
+    show: [write, wal, mem, sst]
+    flow: [e4]
+    focus: [sst]
+    note: Cassandra, RocksDB, LevelDB, HBase
+  - title: Compaction dọn dẹp nền
+    tag: how
+    body: |
+      Số SSTable tăng dần nên engine liên tục gộp chúng ở nền (compaction): trộn các file đã sắp xếp, bỏ bản ghi cũ và tombstone hết hạn. Compaction tốn I/O và gây write amplification, một dòng dữ liệu bị ghi lại nhiều lần trong đời của nó.
+    show: [write, wal, mem, sst, comp]
+    flow: [e5]
+    focus: [comp]
+  - title: Chi phí đọc của LSM
+    tag: tradeoff
+    body: |
+      Một key có thể nằm ở memtable hoặc bất kỳ SSTable nào, nên đọc phải kiểm tra nhiều nơi. Engine giảm việc này bằng bloom filter (cho biết chắc chắn key không có trong file) và index trong từng file. B-tree thì đọc thường chỉ cần một đường đi trong cây.
+    focus: [mem, sst]
+  - title: Chọn theo workload
+    tag: recap
+    body: |
+      Workload đọc nhiều, truy vấn point và range ổn định, cần transaction truyền thống thì B-tree là lựa chọn quen thuộc. Workload ghi rất nhiều như log, time-series, sự kiện thì LSM thường hợp hơn. Cả hai đều có write amplification, chỉ khác chỗ xảy ra.
+    key: B-tree tối ưu đọc, LSM tối ưu ghi.
+    show: [write, bt, wal, mem, sst, comp]
+    focus: [bt, sst]
+check:
+  - q: Vì sao LSM-tree ghi nhanh?
+    options: ["Bỏ qua việc lưu xuống đĩa", "Ghi vào memtable và flush tuần tự, tránh ghi ngẫu nhiên", "Không cần WAL", "Luôn nén dữ liệu nên nhỏ hơn"]
+    answer: 1
+    why: Ghi tuần tự và gộp theo lô nhanh hơn nhiều so với ghi ngẫu nhiên từng page. LSM vẫn dùng WAL để bền.
+  - q: Bloom filter trong LSM dùng để làm gì?
+    options: ["Nén SSTable", "Cho biết chắc một key KHÔNG có trong file để bỏ qua việc đọc file đó", "Sắp xếp memtable", "Sao chép dữ liệu sang node khác"]
+    answer: 1
+    why: Bloom filter có thể báo nhầm có (false positive) nhưng không bao giờ báo nhầm không, nên loại được phần lớn file không chứa key.
+  - q: Workload nào hợp với LSM nhất?
+    options: ["Ứng dụng đọc nhiều, ghi ít, cần JOIN", "Luồng sự kiện ghi liên tục với khối lượng lớn", "Bảng cấu hình nhỏ", "Báo cáo ad-hoc"]
+    answer: 1
+    why: Ghi lượng lớn là điểm mạnh của LSM; chi phí đọc nhiều tầng là thứ phải chấp nhận.

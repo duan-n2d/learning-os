@@ -1,0 +1,90 @@
+id: observability
+chapter: "05 Độ tin cậy"
+order: 28
+title: Observability - logs, metrics, traces, SLO
+level: intermediate
+minutes: 12
+summary: Biết hệ thống đang làm gì và đủ tốt chưa, bằng ba loại tín hiệu và mục tiêu đo được.
+learn:
+  - Logs, metrics, traces khác nhau và bổ sung nhau thế nào
+  - SLI, SLO và error budget
+  - Vì sao cảnh báo nên dựa trên triệu chứng người dùng thấy
+diagram:
+  nodes:
+    - { id: app, label: "Services", kind: service, x: 8, y: 30 }
+    - { id: logs, label: "Logs", kind: storage, x: 44, y: 8 }
+    - { id: metrics, label: "Metrics (TSDB)", kind: db, x: 44, y: 30 }
+    - { id: traces, label: "Traces", kind: storage, x: 44, y: 52 }
+    - { id: dash, label: "Dashboards + alerts", kind: client, x: 82, y: 16 }
+    - { id: slo, label: "SLO + error budget", kind: generic, x: 82, y: 46 }
+  edges:
+    - { id: e1, from: app, to: logs, label: events }
+    - { id: e2, from: app, to: metrics, label: counters }
+    - { id: e3, from: app, to: traces, label: spans }
+    - { id: e4, from: metrics, to: dash }
+    - { id: e5, from: metrics, to: slo, label: SLI }
+    - { id: e6, from: traces, to: dash, label: "drill-down" }
+steps:
+  - title: Có sự cố nhưng không biết vì sao
+    tag: problem
+    body: |
+      Người dùng báo chậm. Hệ thống gồm hàng chục service; không có tín hiệu thì chỉ còn đoán. Observability là khả năng trả lời câu hỏi mới về hệ thống từ dữ liệu nó phát ra.
+    show: [app]
+    focus: [app]
+  - title: Logs - chuyện gì đã xảy ra
+    tag: idea
+    body: |
+      Log là bản ghi sự kiện rời rạc với chi tiết đầy đủ (lỗi, tham số). Dùng log có cấu trúc (JSON) kèm request_id để lọc được. Chi tiết nhất nhưng tốn dung lượng và khó thấy xu hướng.
+    show: [app, logs]
+    flow: [e1]
+    focus: [logs]
+  - title: Metrics - hệ thống đang thế nào
+    tag: idea
+    body: |
+      Metric là số đo theo thời gian: request rate, error rate, latency (histogram, p50/p95/p99), CPU. Rẻ, gọn, hợp để vẽ dashboard và cảnh báo. Không có chi tiết từng request.
+      Nên có bộ RED cho service: Rate, Errors, Duration.
+    show: [app, logs, metrics]
+    flow: [e2]
+    focus: [metrics]
+  - title: Traces - request đi qua đâu, chậm ở đâu
+    tag: idea
+    body: |
+      Một **trace** theo một request qua nhiều service, gồm các **span** (mỗi bước, có thời gian). Trace id được truyền qua header giữa các service (chuẩn W3C Trace Context). Chỉ ra bước nào chậm trong chuỗi gọi.
+    show: [app, logs, metrics, traces]
+    flow: [e3]
+    focus: [traces]
+  - title: Dùng cùng nhau
+    tag: how
+    body: |
+      Quy trình điển hình: alert từ **metric** báo latency tăng, mở **trace** để thấy service nào chậm, rồi đọc **log** của service đó theo trace id để tìm nguyên nhân.
+    show: [app, logs, metrics, traces, dash]
+    flow: [e4, e6]
+    focus: [dash, traces]
+  - title: SLI, SLO và error budget
+    tag: how
+    body: |
+      **SLI** là số đo chất lượng (tỉ lệ request thành công, tỉ lệ dưới 300 ms). **SLO** là mục tiêu cho SLI (99.9% trong 30 ngày). **Error budget** là phần được phép hỏng: 0.1% của 30 ngày là khoảng 43 phút.
+    key: SLO 99.9% / 30 ngày cho phép khoảng 43.2 phút không đạt.
+    show: [app, logs, metrics, traces, dash, slo]
+    flow: [e5]
+    focus: [slo]
+  - title: Cảnh báo theo triệu chứng, quản lý bằng budget
+    tag: recap
+    body: |
+      Cảnh báo nên dựa trên điều người dùng cảm nhận (error rate, latency, tốc độ đốt error budget), không phải mọi chỉ số như CPU cao. Còn budget thì tính năng mới tiếp tục ra; hết budget thì ưu tiên độ tin cậy.
+    show: [app, logs, metrics, traces, dash, slo]
+    flow: [e4, e5]
+    focus: [dash, slo]
+check:
+  - q: Cần biết bước nào trong chuỗi 6 service làm request chậm. Công cụ phù hợp nhất?
+    options: ["Logs của một service", "Distributed tracing", "CPU metric", "Backup"]
+    answer: 1
+    why: Trace gồm các span có thời gian cho từng bước, xuyên service.
+  - q: SLO 99.9% trong 30 ngày cho phép khoảng bao nhiêu phút không đạt?
+    options: ["4.3", "43", "432", "4320"]
+    answer: 1
+    why: 30 x 24 x 60 = 43200 phút; 0.1% là 43.2 phút.
+  - q: Nên cảnh báo dựa trên điều gì?
+    options: ["Mọi chỉ số hạ tầng", "Triệu chứng người dùng thấy như error rate, latency, burn rate", "Dung lượng log", "Số commit"]
+    answer: 1
+    why: Cảnh báo theo triệu chứng tránh nhiễu; nguyên nhân tra bằng dashboard, trace và log.

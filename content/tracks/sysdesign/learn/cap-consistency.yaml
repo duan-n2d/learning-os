@@ -1,0 +1,103 @@
+id: cap-consistency
+chapter: "03 Dữ liệu và lưu trữ"
+order: 17
+title: CAP, PACELC và mô hình nhất quán
+level: advanced
+minutes: 13
+summary: Khi mạng chia cắt, hệ phân tán phải chọn giữa nhất quán và sẵn sàng; và ngay cả khi mạng ổn vẫn có đánh đổi với độ trễ.
+learn:
+  - CAP nói gì và không nói gì
+  - CP và AP phản ứng khác nhau khi partition
+  - PACELC bổ sung phần khi mạng bình thường
+  - Strong, eventual consistency và quorum
+diagram:
+  nodes:
+    - { id: c1, label: Client 1, kind: client, x: 8, y: 12 }
+    - { id: c2, label: Client 2, kind: client, x: 8, y: 48 }
+    - { id: a, label: Replica A, kind: db, x: 42, y: 12 }
+    - { id: b, label: Replica B, kind: db, x: 42, y: 48 }
+    - { id: cp, label: CP, kind: service, x: 80, y: 12 }
+    - { id: ap, label: AP, kind: service, x: 80, y: 48 }
+  edges:
+    - { id: e1, from: c1, to: a, label: write x=2 }
+    - { id: e2, from: a, to: b, label: replicate }
+    - { id: e3, from: c2, to: b, label: read x }
+    - { id: e4, from: b, to: cp, label: từ chối }
+    - { id: e5, from: b, to: ap, label: trả giá trị cũ }
+steps:
+  - title: Hai replica giữ cùng một dữ liệu
+    tag: problem
+    body: |
+      Dữ liệu được sao chép ở nhiều node để chịu lỗi. Client 1 ghi x=2 vào A, A chuyển bản cập nhật sang B. Khi mạng khoẻ, B nhanh chóng giống A và Client 2 đọc thấy x=2.
+    show: [c1, a, b, c2]
+    flow: [e1, e2, e3]
+    focus: [a, b]
+  - title: Partition, A và B mất liên lạc
+    tag: problem
+    body: |
+      Mạng giữa A và B đứt (partition) nhưng cả hai vẫn chạy và vẫn có client. Client 1 ghi x=3 vào A, B không nhận được. Client 2 vẫn hỏi B về x. Hệ thống phải quyết định B làm gì.
+    key: Partition xảy ra trong thực tế, không phải lựa chọn.
+    show: [c1, a, b, c2]
+    flow: [e1, e3]
+    focus: [b]
+    note: Đường A tới B bị đứt
+  - title: CP, chọn nhất quán
+    tag: how
+    body: |
+      Hệ CP trả lỗi hoặc chờ khi B không chắc mình có dữ liệu mới nhất, tức hy sinh availability trong lúc partition. Không client nào thấy giá trị sai, nhưng một phần client không được phục vụ.
+    show: [c1, a, b, c2, cp]
+    flow: [e3, e4]
+    focus: [cp]
+    note: ví dụ ZooKeeper, etcd
+  - title: AP, chọn sẵn sàng
+    tag: how
+    body: |
+      Hệ AP vẫn để B trả lời bằng giá trị mình có, tức là có thể cũ. Mọi node đều phục vụ, nhưng hai client có thể thấy hai giá trị khác nhau, và hệ phải hoà giải khi mạng nối lại.
+    show: [c1, a, b, c2, cp, ap]
+    flow: [e3, e5]
+    focus: [ap]
+    note: ví dụ Cassandra, DynamoDB (cấu hình mặc định)
+  - title: CAP thật sự nói gì
+    tag: idea
+    body: |
+      CAP không phải "chọn 2 trong 3". Vì partition không tránh được, câu hỏi chỉ là: trong lúc partition, chọn consistency (linearizable) hay availability. Khi mạng bình thường, hệ có thể đạt cả hai. Cũng đừng gán nhãn CP hay AP vĩnh viễn cho một sản phẩm, nhiều hệ cho cấu hình từng truy vấn.
+    key: CAP chỉ bắt buộc chọn khi có partition.
+    focus: [cp, ap]
+  - title: PACELC, cả lúc không có partition
+    tag: idea
+    body: |
+      PACELC mở rộng: nếu có Partition (P) thì chọn Availability hay Consistency (A/C); Else (E), khi bình thường, vẫn phải chọn giữa Latency và Consistency (L/C). Lý do là chờ nhiều replica xác nhận thì nhất quán hơn nhưng chậm hơn, đặc biệt giữa các vùng địa lý.
+    focus: [a, b]
+    flow: [e2]
+    note: Replicate đồng bộ thì nhất quán nhưng chậm
+  - title: Strong và eventual consistency
+    tag: how
+    body: |
+      Strong (linearizable): mọi đọc thấy ghi mới nhất, như thể chỉ có một bản dữ liệu. Eventual: nếu ngừng ghi, mọi replica rồi sẽ hội tụ về cùng giá trị, nhưng tạm thời đọc có thể cũ. Hội tụ nhờ read repair, hinted handoff hoặc anti-entropy.
+    show: [c1, a, b, c2]
+    flow: [e1, e2, e3]
+    focus: [a, b]
+  - title: Quorum, núm vặn giữa hai bên
+    tag: tradeoff
+    body: |
+      Với N bản sao, ghi chờ W bản xác nhận và đọc hỏi R bản. Nếu R + W > N thì tập đọc luôn giao với tập ghi nên đọc thấy ghi mới nhất (trong điều kiện bình thường). Tăng W hoặc R thì nhất quán hơn nhưng chậm và kém sẵn sàng hơn; giảm thì ngược lại.
+    key: R + W > N để đọc giao với ghi.
+    show: [c1, a, b, c2, cp, ap]
+    focus: [a, b]
+check:
+  - q: Câu nào đúng về CAP?
+    options: ["Phải bỏ một trong ba thuộc tính mọi lúc", "Khi có partition, hệ phải chọn giữa consistency và availability", "Partition có thể tránh bằng mạng tốt", "Hệ CP không bao giờ lỗi"]
+    answer: 1
+    why: Partition không tránh khỏi trong hệ phân tán thật; lựa chọn chỉ bắt buộc trong lúc partition. Hệ CP từ chối phục vụ một phần để giữ nhất quán.
+  - q: Chữ ELC trong PACELC nhắc đến điều gì?
+    options: ["Khi không có partition vẫn đánh đổi giữa latency và consistency", "Khi có partition chọn giữa latency và cost", "Mã hoá, logging, caching", "Eventual, linearizable, causal"]
+    answer: 0
+    why: "Else (không partition): chờ nhiều replica xác nhận cho nhất quán cao hơn nhưng độ trễ lớn hơn."
+  - q: N = 3, W = 2, R = 2. Điều gì đúng?
+    options: ["R + W > N nên đọc giao với ghi và thấy giá trị mới nhất trong điều kiện bình thường", "Chắc chắn đọc cũ", "Ghi không cần xác nhận", "Hệ chịu được mất cả 3 node"]
+    answer: 0
+    why: 2 + 2 = 4 > 3 nên tập node đọc và tập node ghi luôn có ít nhất một node chung.
+  - q: Eventual consistency nghĩa là gì?
+    options: ["Dữ liệu có thể sai vĩnh viễn", "Nếu ngừng ghi, các replica sẽ hội tụ về cùng giá trị, nhưng trước đó đọc có thể cũ", "Mọi đọc đều thấy ghi mới nhất", "Ghi bị chặn đến khi mọi node đồng bộ"]
+    answer: 1
+    why: Eventual chỉ đảm bảo hội tụ, không đảm bảo mọi đọc mới nhất ngay lập tức.

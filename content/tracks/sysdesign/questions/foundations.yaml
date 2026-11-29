@@ -1,0 +1,86 @@
+domain: foundations
+questions:
+  - type: single
+    difficulty: 1
+    stem: Người dùng ở Việt Nam mở trang HTTPS lần đầu, server ở Mỹ, RTT khoảng 200 ms, dùng TLS 1.3. Bỏ qua DNS và thời gian server, phần handshake tối thiểu trước khi gửi request HTTP là khoảng bao nhiêu?
+    options: ["Khoảng 400 ms (TCP 1 RTT + TLS 1 RTT)", "Khoảng 200 ms", "Khoảng 800 ms", "Gần 0 vì TLS 1.3 không cần handshake"]
+    answer: 0
+    explanation: TCP cần 1 RTT, TLS 1.3 thêm 1 RTT, tổng 2 RTT = khoảng 400 ms. TLS 1.3 vẫn cần handshake (1 RTT), chỉ nối lại phiên mới có thể rẻ hơn.
+  - type: single
+    difficulty: 1
+    stem: Trang của bạn tải 30 file nhỏ từ cùng một server. Thay đổi nào giảm độ trễ tổng nhiều nhất ở phía mạng?
+    options: ["Mở kết nối mới cho mỗi file", "Dùng lại kết nối (keep-alive, HTTP/2) cho các file", "Tăng RAM server", "Đổi tên miền"]
+    answer: 1
+    explanation: Dùng lại kết nối tránh phải trả TCP và TLS handshake cho từng file. Tăng RAM không giảm số round trip.
+  - type: single
+    difficulty: 2
+    stem: Dịch vụ nhận 800 request/s, latency trung bình 250 ms. Cần ít nhất bao nhiêu request xử lý đồng thời (thread/worker) để không xếp hàng?
+    options: ["3", "200", "800", "2.000"]
+    answer: 1
+    explanation: Định luật Little, L = 800 × 0,25 = 200 request đồng thời.
+  - type: single
+    difficulty: 2
+    stem: Trung bình latency của API là 80 ms nhưng nhiều người dùng phàn nàn chậm. Chỉ số nào nên xem tiếp?
+    options: ["Latency p99", "Số lượng CPU", "Tên miền DNS", "Dung lượng đĩa"]
+    answer: 0
+    explanation: Trung bình bị phần lớn request nhanh kéo xuống và che đuôi chậm. p99 cho thấy trải nghiệm của nhóm chậm nhất.
+  - type: single
+    difficulty: 2
+    stem: Một request fan-out sang 50 service song song, mỗi service có 2% request chậm. Khoảng bao nhiêu phần trăm request tổng gặp ít nhất một lời gọi chậm?
+    options: ["2%", "Khoảng 36%", "Khoảng 64%", "100%"]
+    answer: 2
+    explanation: Xác suất cả 50 lời gọi đều nhanh là 0,98^50 ≈ 0,36, nên xác suất có ít nhất một lời gọi chậm là 1 - 0,36 ≈ 64%. 36% là phần không gặp lời gọi chậm nào.
+  - type: single
+    difficulty: 1
+    stem: Utilization của một service tăng từ 60% lên 95%, request vẫn như cũ. Hiện tượng thường thấy là gì?
+    options: ["Latency giảm vì CPU nóng lên", "Latency tăng rất mạnh vì hàng đợi dài ra", "Throughput tăng gấp đôi", "Không có gì thay đổi"]
+    answer: 1
+    explanation: Thời gian chờ trong hàng đợi tăng phi tuyến khi gần 100% công suất; vì vậy cần để dư headroom.
+  - type: single
+    difficulty: 2
+    stem: App có 5 triệu DAU, mỗi người 40 request mỗi ngày. Giờ cao điểm gấp 3 lần trung bình. Peak QPS xấp xỉ bao nhiêu?
+    options: ["Khoảng 2.300", "Khoảng 700", "Khoảng 23.000", "Khoảng 7.000"]
+    answer: 3
+    explanation: 5 triệu × 40 = 200 triệu request/ngày, chia 86.400 giây ≈ 2.300 QPS trung bình; nhân 3 ≈ 7.000 peak. 2.300 là trung bình chứ không phải peak.
+  - type: single
+    difficulty: 2
+    stem: Mỗi ngày có 20 triệu bản ghi 500 byte, giữ 1 năm, replicate 3 bản. Dung lượng thô xấp xỉ bao nhiêu (chưa tính index)?
+    options: ["Khoảng 11 TB", "Khoảng 110 TB", "Khoảng 1,1 TB", "Khoảng 11 GB"]
+    answer: 0
+    explanation: 20 triệu × 500 B = 10 GB/ngày, × 365 ≈ 3,65 TB, × 3 bản sao ≈ 11 TB.
+  - type: single
+    difficulty: 2
+    stem: Một đoạn code gọi một dịch vụ khác qua mạng trong cùng data center 1.000 lần trong một request, tuần tự. Mỗi lần khoảng 0,5 ms. Cách cải thiện hiệu quả nhất là gì?
+    options: ["Viết lại bằng ngôn ngữ nhanh hơn", "Gộp thành ít lời gọi (batch) hoặc chạy song song", "Tăng CPU", "Thêm log"]
+    answer: 1
+    explanation: 1.000 × 0,5 ms = 500 ms chỉ riêng độ trễ mạng. Giảm số round trip bằng batch hoặc song song có tác dụng lớn hơn tối ưu code.
+  - type: multi
+    difficulty: 2
+    stem: Những yếu tố nào cộng vào thời gian từ lúc người dùng nhấn Enter đến lúc nhận response đầu tiên (chọn tất cả đúng)?
+    options: ["DNS lookup khi chưa có cache", "TCP handshake", "TLS handshake", "Thời gian server xử lý"]
+    answer: [0, 1, 2, 3]
+    explanation: Cả bốn bước đều nối tiếp nhau và cộng vào độ trễ. Cache DNS và kết nối tái sử dụng có thể bỏ qua một số bước.
+  - type: single
+    difficulty: 2
+    stem: Hai thiết kế cùng xử lý 1.000 request/s. A mỗi request 20 ms, B mỗi request 200 ms. Phát biểu nào đúng?
+    options: ["B cần xử lý đồng thời nhiều hơn A khoảng 10 lần", "A và B cần cùng concurrency", "A cần concurrency nhiều hơn B", "Latency không ảnh hưởng concurrency"]
+    answer: 0
+    explanation: Little, A cần 20 đồng thời, B cần 200, nhiều hơn 10 lần.
+  - type: single
+    difficulty: 1
+    stem: Phát biểu nào về throughput và latency là đúng?
+    options: ["Chúng luôn bằng nhau", "Một hệ thống có thể có latency thấp nhưng throughput thấp, và ngược lại", "Throughput đo bằng ms", "Latency đo bằng request/s"]
+    answer: 1
+    explanation: Hai số đo khác nhau; ví dụ một server xử lý tuần tự từng request rất nhanh vẫn chỉ chịu được ít request đồng thời.
+  - type: single
+    difficulty: 3
+    stem: Bạn cần batch để tăng throughput của một pipeline ghi vào database, nhưng SLO yêu cầu dữ liệu xuất hiện trong 2 giây. Cách hợp lý nhất?
+    options: ["Batch cố định 10 phút", "Batch theo kích thước hoặc tối đa 500 ms, cái nào đến trước", "Không batch bao giờ", "Chỉ ghi một lần mỗi giờ"]
+    answer: 1
+    explanation: Batching tăng throughput nhưng cộng thêm thời gian chờ; giới hạn cả kích thước lẫn thời gian giữ cho latency nằm trong SLO.
+  - type: single
+    difficulty: 3
+    stem: Thiết kế ước lượng cho ra 50.000 QPS đọc, dữ liệu nóng 20 GB. Nhận xét nào hợp lý nhất?
+    options: ["Một database đọc mọi request có thể quá tải; đặt cache RAM cho dữ liệu nóng", "Phải shard ngay vì 20 GB là quá lớn", "Dùng HDD cho nhanh", "Không cần làm gì"]
+    answer: 0
+    explanation: 20 GB dữ liệu nóng nằm gọn trong RAM của vài node cache, và 50.000 QPS là mức khó cho một database nếu mọi request đều query. Sharding chưa cần thiết.

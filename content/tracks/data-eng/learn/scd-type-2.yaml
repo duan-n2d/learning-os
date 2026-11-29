@@ -1,0 +1,95 @@
+id: scd-type-2
+chapter: Mô hình hoá
+order: 2
+title: Slowly Changing Dimension Type 2
+level: intermediate
+minutes: 10
+summary: Giữ lịch sử thay đổi của dimension bằng các dòng có hiệu lực theo thời gian để báo cáo quá khứ không bị sai.
+learn:
+  - Vì sao ghi đè (Type 1) làm sai báo cáo quá khứ
+  - Cột valid_from, valid_to, is_current và surrogate key
+  - Đóng dòng cũ, chèn dòng mới bằng MERGE
+  - Fact trỏ đúng phiên bản dimension tại thời điểm xảy ra
+diagram:
+  nodes:
+    - { id: src, label: Source customer, kind: db, x: 10, y: 30 }
+    - { id: job, label: MERGE job, kind: service, x: 38, y: 30 }
+    - { id: dim, label: dim_customer, kind: db, x: 66, y: 30 }
+    - { id: fact, label: fact_orders, kind: storage, x: 66, y: 8 }
+    - { id: report, label: Báo cáo, kind: client, x: 90, y: 30 }
+  edges:
+    - { id: e1, from: src, to: job, label: thay đổi }
+    - { id: e2, from: job, to: dim, label: đóng + chèn }
+    - { id: e3, from: fact, to: dim, label: customer_key }
+    - { id: e4, from: dim, to: report, label: join theo key }
+steps:
+  - title: Type 1 ghi đè và mất lịch sử
+    tag: problem
+    body: |
+      Khách Lan chuyển từ Hà Nội vào TP.HCM. Nếu chỉ `UPDATE city`, mọi đơn cũ của Lan đột nhiên thành "TP.HCM".
+      Doanh thu theo vùng của quý trước bị đổi sau khi báo cáo đã gửi đi.
+    key: Ghi đè làm quá khứ thay đổi theo hiện tại.
+    show: [src, job, dim]
+    flow: [e1, e2]
+    note: Type 1, UPDATE đè lên dòng cũ
+  - title: Type 2, mỗi thay đổi là một dòng mới
+    tag: idea
+    body: |
+      Dimension có thêm `customer_key` (surrogate key, mỗi phiên bản một giá trị), `valid_from`, `valid_to` và `is_current`.
+      Business key `customer_id` vẫn giữ nguyên qua các phiên bản.
+    show: [src, job, dim]
+    focus: [dim]
+    note: customer_id lặp, customer_key duy nhất
+  - title: Phát hiện thay đổi
+    tag: how
+    body: |
+      Job so sánh bản ghi nguồn với dòng `is_current = true` theo business key.
+      Cách gọn là hash các cột cần theo dõi (city, segment...) và so hash; chỉ khi khác mới coi là thay đổi.
+    show: [src, job, dim]
+    flow: [e1]
+    focus: [job]
+  - title: Đóng dòng cũ, chèn dòng mới
+    tag: how
+    body: |
+      Với dòng thay đổi: set `valid_to` của dòng hiện tại bằng thời điểm thay đổi và `is_current = false`, rồi chèn dòng mới với `valid_from` đó, `valid_to` rỗng (hoặc 9999-12-31).
+      Trên Delta hay warehouse, làm cả hai trong một `MERGE` để atomic.
+    show: [src, job, dim]
+    flow: [e2]
+    focus: [dim]
+    note: "dòng cũ: valid_to = T, dòng mới: valid_from = T"
+  - title: Fact lưu surrogate key tại thời điểm xảy ra
+    tag: how
+    body: |
+      Khi nạp đơn hàng, ta tra dimension để lấy `customer_key` của phiên bản đang có hiệu lực tại ngày đơn.
+      Nhờ vậy đơn tháng 3 trỏ vào dòng "Hà Nội", đơn tháng 9 trỏ vào dòng "TP.HCM".
+    show: [src, job, dim, fact]
+    flow: [e3]
+    focus: [fact]
+  - title: Báo cáo đúng theo từng thời điểm
+    tag: how
+    body: |
+      Join fact với dimension bằng `customer_key` là đủ, không cần lọc theo ngày.
+      Muốn xem trạng thái hiện tại, lọc `is_current = true`.
+    show: [src, job, dim, fact, report]
+    flow: [e4]
+    focus: [report]
+  - title: Cái giá phải trả
+    tag: tradeoff
+    body: |
+      Dimension phình ra theo số lần thay đổi, và việc nạp phải đúng thứ tự thời gian: dữ liệu đến trễ buộc bạn chèn dòng vào giữa lịch sử và sửa lại `customer_key` trong fact.
+      Chỉ theo dõi những thuộc tính thật sự cần lịch sử.
+    key: Type 2 tốn chỗ và phức tạp, hãy áp dụng chọn lọc.
+    focus: [job, dim]
+check:
+  - q: Vì sao dimension Type 2 cần surrogate key riêng ngoài business key?
+    options: ["Để tiết kiệm dung lượng", "Vì business key lặp lại ở nhiều phiên bản", "Để tránh dùng MERGE", "Vì fact không dùng được business key"]
+    answer: 1
+    why: Một khách có nhiều dòng (phiên bản), nên fact cần key duy nhất cho từng phiên bản.
+  - q: Khi phát hiện thay đổi, job cần làm gì?
+    options: ["Xoá dòng cũ", "Đóng dòng hiện tại và chèn dòng mới", "Chỉ cập nhật cột city", "Tạo bảng mới cho mỗi khách"]
+    answer: 1
+    why: Dòng cũ được đóng bằng valid_to và is_current = false, dòng mới mở hiệu lực từ thời điểm đó.
+  - q: Thách thức chính với dữ liệu đến trễ trong SCD2 là gì?
+    options: ["Không có hash", "Phải chèn phiên bản vào giữa lịch sử và sửa key trong fact", "Fact không có cột ngày", "BI không đọc được"]
+    answer: 1
+    why: Thứ tự thời gian bị phá vỡ nên các khoảng hiệu lực và khoá trong fact phải được tính lại.

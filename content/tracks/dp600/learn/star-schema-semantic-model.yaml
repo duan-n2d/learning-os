@@ -1,0 +1,94 @@
+id: star-schema-semantic-model
+chapter: Semantic model
+order: 6
+title: Star schema cho semantic model
+level: intermediate
+minutes: 10
+summary: Thiết kế fact và dimension, quan hệ một-nhiều và hướng lọc để DAX đơn giản và model nhanh.
+learn:
+  - Vai trò của fact và dimension
+  - Quan hệ one-to-many và hướng lọc đơn
+  - Vì sao star schema nhanh và dễ viết DAX
+  - Tránh bảng phẳng rộng và quan hệ nhiều-nhiều
+diagram:
+  nodes:
+    - { id: flat, label: Bảng phẳng, kind: generic, x: 10, y: 30 }
+    - { id: fact, label: Fact Sales, kind: db, x: 50, y: 30 }
+    - { id: dcust, label: Dim Customer, kind: db, x: 50, y: 8 }
+    - { id: dprod, label: Dim Product, kind: db, x: 22, y: 52 }
+    - { id: ddate, label: Dim Date, kind: db, x: 78, y: 52 }
+    - { id: measure, label: Measure DAX, kind: service, x: 90, y: 24 }
+  edges:
+    - { id: e1, from: flat, to: fact, label: tách }
+    - { id: e2, from: dcust, to: fact, label: 1 → * }
+    - { id: e3, from: dprod, to: fact, label: 1 → * }
+    - { id: e4, from: ddate, to: fact, label: 1 → * }
+    - { id: e5, from: fact, to: measure, label: SUM }
+steps:
+  - title: Bảng phẳng rộng gây rắc rối
+    tag: problem
+    body: |
+      Một bảng gộp mọi cột (đơn hàng, khách, sản phẩm, ngày) lặp lại giá trị dimension trên từng dòng. Model phình to, khó đảm bảo nhất quán và DAX phải lọc trên bảng khổng lồ.
+    show: [flat]
+    focus: [flat]
+  - title: Tách ra fact
+    tag: how
+    body: |
+      **Fact** chứa các sự kiện đo lường được (số lượng, doanh thu) cùng khóa ngoại tới dimension. Bảng này dài nhưng hẹp.
+      Chọn đúng **grain**, ví dụ một dòng cho mỗi dòng hóa đơn.
+    key: Fact là số đo, dimension là bối cảnh để lọc.
+    show: [flat, fact]
+    flow: [e1]
+    focus: [fact]
+  - title: Dimension mô tả bối cảnh
+    tag: how
+    body: |
+      **Dimension** chứa thuộc tính để lọc và nhóm: khách hàng, sản phẩm, ngày. Mỗi bảng ngắn, mỗi khóa duy nhất.
+      Bảng Date riêng, đánh dấu là date table, là nền cho time intelligence.
+    show: [fact, dcust, dprod, ddate]
+    focus: [dcust, dprod, ddate]
+  - title: Quan hệ một-nhiều
+    tag: how
+    body: |
+      Mỗi dimension nối với fact bằng quan hệ **one-to-many** (một ở phía dimension, nhiều ở phía fact), hướng lọc đơn từ dimension sang fact.
+      Cột phía "một" phải có giá trị duy nhất.
+    show: [fact, dcust, dprod, ddate]
+    flow: [e2, e3, e4]
+    focus: [fact]
+  - title: Filter chảy từ dimension sang fact
+    tag: how
+    body: |
+      Khi người dùng chọn một quốc gia ở Dim Customer, filter lan theo quan hệ xuống Fact Sales và measure chỉ cộng các dòng liên quan.
+      Đây là filter context mà DAX dựa vào. Xem [DAX filter context và CALCULATE](/library/dp600/dax-filter-context-calculate).
+    show: [fact, dcust, dprod, ddate, measure]
+    flow: [e2, e5]
+    focus: [dcust, measure]
+  - title: Vì sao model nhanh và gọn
+    tag: tradeoff
+    body: |
+      VertiPaq nén tốt cột có ít giá trị phân biệt, nên dimension nhỏ và fact hẹp cho model gọn. DAX viết trên một cột fact đơn giản (`SUM`) nhờ quan hệ rõ ràng.
+      Hạn chế quan hệ nhiều-nhiều và hướng lọc hai chiều vì dễ gây kết quả mơ hồ và chậm.
+    show: [fact, dcust, dprod, ddate, measure]
+    flow: [e5]
+    focus: [fact]
+  - title: Tóm tắt thiết kế
+    tag: recap
+    body: |
+      Fact hẹp và dài, dimension ngắn và rộng thuộc tính, quan hệ one-to-many hướng đơn, một Date table. Đây cũng là hình dạng của lớp gold.
+      Đọc thêm [Star schema design](/library/dp600/star-schema-design).
+    show: [fact, dcust, dprod, ddate, measure]
+    flow: [e2, e3, e4]
+    focus: [fact, dcust, dprod, ddate]
+check:
+  - q: Cột nào nên nằm trong bảng fact?
+    options: ["Tên khách hàng", "Doanh thu và khóa ngoại tới dimension", "Mô tả sản phẩm dài", "Tên tháng"]
+    answer: 1
+    why: Fact chứa số đo và khóa ngoại; thuộc tính mô tả để ở dimension.
+  - q: Quan hệ chuẩn giữa dimension và fact trong star schema là gì?
+    options: ["Many-to-many hai chiều", "One-to-many, lọc từ dimension sang fact", "One-to-one", "Many-to-one lọc từ fact sang dimension"]
+    answer: 1
+    why: Phía một là dimension, filter lan xuống fact theo hướng đơn.
+  - q: Vì sao star schema giúp model Import gọn?
+    options: ["Tắt được nén", "Dimension nhỏ và fact hẹp nên nén tốt", "Không cần quan hệ", "Bỏ được measure"]
+    answer: 1
+    why: VertiPaq nén theo cột; tách dimension tránh lặp thuộc tính trên từng dòng fact.

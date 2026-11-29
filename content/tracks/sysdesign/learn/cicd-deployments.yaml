@@ -1,0 +1,103 @@
+id: cicd-deployments
+chapter: 08 Triển khai
+order: 36
+title: CI/CD và chiến lược deploy
+level: intermediate
+minutes: 12
+summary: Từ commit đến production an toàn, so sánh rolling, blue/green, canary và feature flag.
+learn:
+  - Pipeline CI/CD gồm những bước nào
+  - Rolling update hoạt động ra sao
+  - Blue/green và canary khác nhau thế nào
+  - Feature flag tách deploy khỏi release
+diagram:
+  nodes:
+    - { id: dev, label: Developer, kind: user, x: 8, y: 30 }
+    - { id: ci, label: CI build + test, kind: service, x: 30, y: 30 }
+    - { id: reg, label: Artifact registry, kind: storage, x: 52, y: 12 }
+    - { id: lb, label: Load balancer, kind: lb, x: 52, y: 48 }
+    - { id: blue, label: Phiên bản cũ, kind: server, x: 78, y: 12 }
+    - { id: green, label: Phiên bản mới, kind: server, x: 78, y: 48 }
+    - { id: flags, label: Feature flags, kind: cache, x: 96, y: 30 }
+  edges:
+    - { id: e_push, from: dev, to: ci, label: push / PR }
+    - { id: e_art, from: ci, to: reg, label: image }
+    - { id: e_dep, from: reg, to: green, label: deploy }
+    - { id: e_old, from: lb, to: blue, label: traffic }
+    - { id: e_new, from: lb, to: green, label: traffic }
+    - { id: e_flag, from: flags, to: green, label: bật/tắt }
+steps:
+  - title: Vì sao cần pipeline
+    tag: problem
+    body: |
+      Deploy thủ công dễ sai và hiếm khi làm, nên mỗi lần thay đổi càng lớn và rủi ro. **CI/CD** tự động hoá từ commit đến production để thay đổi nhỏ, thường xuyên và kiểm chứng được.
+      CI (continuous integration) gộp code và chạy test liên tục; CD là tự động giao bản build ra môi trường.
+    show: [dev, ci]
+    flow: [e_push]
+  - title: Build một lần, deploy nhiều nơi
+    tag: how
+    body: |
+      CI chạy lint, unit test, build rồi đẩy một artifact bất biến (image) vào registry, gắn tag theo commit. Cùng artifact đó đi qua staging rồi production, chỉ khác cấu hình.
+      Nhờ vậy cái được test chính là cái chạy production.
+    show: [dev, ci, reg]
+    flow: [e_art]
+    focus: [reg]
+  - title: Rolling update
+    tag: how
+    body: |
+      Thay dần từng instance cũ bằng instance mới, luôn giữ đủ instance khỏe để phục vụ. Không cần thêm hạ tầng gấp đôi.
+      Nhược: trong lúc triển khai có hai phiên bản chạy song song, nên API và schema DB phải tương thích ngược; rollback cũng là một rolling ngược, chậm hơn.
+    show: [dev, ci, reg, lb, blue, green]
+    flow: [e_dep, e_old, e_new]
+    focus: [blue, green]
+  - title: Blue/green
+    tag: idea
+    body: |
+      Dựng môi trường mới (green) song song với môi trường cũ (blue) đang chạy, test xong thì chuyển toàn bộ traffic tại load balancer trong một bước.
+      Rollback gần như tức thì bằng cách chuyển lại; đổi lại tốn gấp đôi tài nguyên trong lúc chuyển và vẫn phải xử lý migration DB cẩn thận.
+    key: "Blue/green: đổi traffic một lần, rollback bằng một cú chuyển."
+    show: [dev, ci, reg, lb, blue, green]
+    flow: [e_new]
+    focus: [lb, green]
+  - title: Canary
+    tag: idea
+    body: |
+      Chỉ cho một phần nhỏ traffic (vd 1% rồi 5%, 25%) đi vào phiên bản mới, theo dõi error rate và latency so với bản cũ, rồi mở rộng dần hoặc hủy.
+      Giới hạn tác động của bug lên ít người dùng, nhưng cần quan sát (metric tốt) để quyết định tự động hoặc bằng người.
+    show: [dev, ci, reg, lb, blue, green]
+    flow: [e_old, e_new]
+    focus: [green]
+    note: Phần lớn traffic vẫn về bản cũ.
+  - title: Feature flag
+    tag: idea
+    body: |
+      Đưa code mới lên production nhưng **tắt** sau một flag; bật cho nhóm người dùng nhỏ khi sẵn sàng. Nhờ vậy tách **deploy** (đưa code lên) khỏi **release** (người dùng thấy tính năng).
+      Có sự cố thì tắt flag, không cần deploy lại.
+    show: [dev, ci, reg, lb, blue, green, flags]
+    flow: [e_flag]
+    focus: [flags]
+  - title: Migration DB an toàn
+    tag: tradeoff
+    body: |
+      Đổi schema theo kiểu expand/contract: thêm cột mới (tương thích bản cũ), deploy code ghi cả hai, backfill, chuyển đọc sang cột mới, rồi mới xoá cột cũ ở lần sau.
+      Cách này cho phép rollback code mà không làm hỏng dữ liệu, và là điều kiện của rolling, canary.
+    focus: [green, blue]
+  - title: Chọn chiến lược
+    tag: recap
+    body: |
+      Rolling: đơn giản, ít tốn kém. Blue/green: rollback nhanh, tốn tài nguyên. Canary: an toàn nhất với thay đổi rủi ro, cần observability. Feature flag bổ sung cho cả ba.
+      Dù chọn gì, hãy có health check, rollback tự động theo metric và giữ thay đổi nhỏ.
+    focus: [lb, flags]
+check:
+  - q: Chiến lược nào cho phép rollback gần như tức thì bằng cách chuyển traffic lại?
+    options: ["Rolling update", "Blue/green", "Deploy tay từng máy", "Recreate"]
+    answer: 1
+    why: Môi trường cũ vẫn chạy nguyên nên chỉ cần chuyển load balancer lại.
+  - q: Canary khác blue/green chủ yếu ở điểm nào?
+    options: ["Canary chuyển một phần nhỏ traffic và mở rộng dần", "Canary không cần monitoring", "Canary dùng hai database", "Không khác"]
+    answer: 0
+    why: Canary tăng dần tỉ lệ traffic dựa trên số đo; blue/green đổi toàn bộ một lần.
+  - q: Feature flag giúp tách điều gì?
+    options: ["Build khỏi test", "Deploy khỏi release", "Code khỏi Git", "Staging khỏi production"]
+    answer: 1
+    why: Code đã deploy nhưng chỉ bật cho người dùng khi release.

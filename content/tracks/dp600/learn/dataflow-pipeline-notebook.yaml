@@ -1,0 +1,99 @@
+id: dataflow-pipeline-notebook
+chapter: Chuẩn bị dữ liệu
+order: 4
+title: Dataflow Gen2, pipeline hay notebook
+level: intermediate
+minutes: 12
+summary: Chọn đúng công cụ nạp và biến đổi dữ liệu trong Fabric theo kỹ năng của nhóm, quy mô và nhu cầu điều phối.
+learn:
+  - Dataflow Gen2 phù hợp khi nào (Power Query, low-code)
+  - Pipeline là công cụ điều phối và copy
+  - Notebook cho transform phức tạp, khối lượng lớn
+  - Cách phối hợp ba công cụ trong một luồng
+diagram:
+  nodes:
+    - { id: need, label: Nhu cầu dữ liệu, kind: user, x: 8, y: 30 }
+    - { id: df, label: Dataflow Gen2, kind: service, x: 38, y: 10 }
+    - { id: pipe, label: Pipeline, kind: queue, x: 38, y: 30 }
+    - { id: nb, label: Notebook, kind: server, x: 38, y: 50 }
+    - { id: lh, label: Lakehouse, kind: db, x: 68, y: 30 }
+    - { id: wh, label: Warehouse, kind: db, x: 92, y: 10 }
+  edges:
+    - { id: e1, from: need, to: df, label: low-code }
+    - { id: e2, from: need, to: pipe, label: copy / điều phối }
+    - { id: e3, from: need, to: nb, label: code }
+    - { id: e4, from: df, to: lh, label: ghi bảng }
+    - { id: e5, from: pipe, to: lh, label: copy }
+    - { id: e6, from: nb, to: lh, label: Spark }
+    - { id: e7, from: pipe, to: nb, label: gọi notebook }
+    - { id: e8, from: pipe, to: wh, label: copy vào }
+steps:
+  - title: Một mục tiêu, ba công cụ
+    tag: problem
+    body: |
+      Fabric cho phép nạp và biến đổi dữ liệu bằng Dataflow Gen2, pipeline hoặc notebook. Chọn sai thì hoặc chậm, hoặc khó bảo trì.
+      Cách chọn: nhìn kỹ năng của nhóm, khối lượng và việc cần điều phối.
+    show: [need, lh]
+    focus: [need]
+  - title: Dataflow Gen2 cho transform bằng Power Query
+    tag: how
+    body: |
+      **Dataflow Gen2** dùng giao diện Power Query với nhiều connector, hợp với analyst quen Power Query và cần làm sạch, ghép dữ liệu ít code.
+      Kết quả ghi vào một destination như lakehouse hoặc warehouse.
+    show: [need, df, lh]
+    flow: [e1, e4]
+    focus: [df]
+  - title: Pipeline cho copy và điều phối
+    tag: how
+    body: |
+      **Pipeline** là công cụ orchestration: activity Copy di chuyển dữ liệu lượng lớn, ForEach, If, Wait và lịch chạy, xử lý lỗi, gọi các item khác.
+      Pipeline không dùng để viết logic transform phức tạp; nó điều phối các công cụ khác.
+    key: Pipeline điều phối, không thay thế engine transform.
+    show: [need, df, pipe, lh]
+    flow: [e2, e5]
+    focus: [pipe]
+  - title: Notebook cho logic phức tạp và dữ liệu lớn
+    tag: how
+    body: |
+      **Notebook** chạy Spark (PySpark, Spark SQL, Scala, R). Hợp với transform nhiều bước, khối lượng lớn, dữ liệu phi cấu trúc, thư viện Python và ML.
+      Đổi lại cần kỹ năng code và quản lý mã nguồn.
+    show: [need, df, pipe, nb, lh]
+    flow: [e3, e6]
+    focus: [nb]
+  - title: Pipeline gọi notebook
+    tag: how
+    body: |
+      Mẫu rất phổ biến: pipeline là bộ điều phối, gọi Notebook activity cho phần transform nặng, có lịch và xử lý lỗi tập trung.
+      Một lịch, một nơi theo dõi thay vì nhiều lịch rời rạc.
+    show: [need, df, pipe, nb, lh]
+    flow: [e7]
+    focus: [pipe, nb]
+  - title: Đích là Warehouse
+    tag: how
+    body: |
+      Khi gold nằm trong Warehouse, pipeline Copy activity hoặc Dataflow Gen2 đưa dữ liệu vào bảng warehouse; phần biến đổi bằng T-SQL có thể là stored procedure gọi từ pipeline.
+      Công cụ không gắn cứng với một loại store.
+    show: [need, df, pipe, nb, lh, wh]
+    flow: [e8]
+    focus: [wh]
+  - title: Bảng chọn nhanh
+    tag: recap
+    body: |
+      Analyst, Power Query, ít code: Dataflow Gen2. Copy lượng lớn hoặc cần lịch và điều phối: pipeline. Transform phức tạp, Spark, ML: notebook.
+      Chi tiết và ví dụ ở [Dataflows vs pipelines vs notebooks](/library/dp600/dataflows-pipelines-notebooks).
+    show: [need, df, pipe, nb, lh, wh]
+    flow: [e1, e2, e3]
+    focus: [df, pipe, nb]
+check:
+  - q: Analyst quen Power Query cần làm sạch và ghép dữ liệu ít code. Chọn gì?
+    options: ["Notebook Spark", "Dataflow Gen2", "Eventstream", "Shortcut"]
+    answer: 1
+    why: Dataflow Gen2 dùng Power Query, phù hợp transform low-code.
+  - q: Cần chạy theo lịch, gọi notebook rồi gửi cảnh báo khi lỗi. Công cụ điều phối là gì?
+    options: ["Dataflow Gen2", "Notebook", "Pipeline", "Semantic model"]
+    answer: 2
+    why: Pipeline là công cụ orchestration với activity, lịch và xử lý lỗi.
+  - q: Transform nhiều bước trên dữ liệu rất lớn bằng PySpark và thư viện Python nên dùng gì?
+    options: ["Notebook", "Dataflow Gen2", "Copy activity", "Power BI Desktop"]
+    answer: 0
+    why: Notebook chạy Spark và hỗ trợ thư viện, phù hợp logic phức tạp và quy mô lớn.

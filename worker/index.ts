@@ -6,6 +6,7 @@ import { planApi } from './plan'
 import { libraryApi } from './library'
 import { uploadsApi } from './uploads'
 import { wordsApi } from './words'
+import { learnApi } from './learn'
 import { buildQueue, resetCard, reviewCard } from './srs'
 import { type Env, HttpError, clampInt, getSettings, optStr, parseJson, slug, str, uid } from './util'
 
@@ -39,6 +40,7 @@ app.route('/', planApi)
 app.route('/', libraryApi)
 app.route('/', uploadsApi)
 app.route('/', wordsApi)
+app.route('/', learnApi)
 
 async function body<T = Record<string, unknown>>(c: { req: { json(): Promise<unknown> } }): Promise<T> {
   try {
@@ -493,7 +495,7 @@ app.put('/settings', async (c) => {
   return c.json(await getSettings(c.env))
 })
 
-const TABLES = ['tracks', 'decks', 'cards', 'card_state', 'review_log', 'questions', 'exams', 'exam_answers', 'chapters', 'lessons', 'lesson_progress', 'focus_sessions', 'notes', 'weekly_reflections', 'goals', 'imports', 'articles', 'article_progress', 'settings'] as const
+const TABLES = ['tracks', 'decks', 'cards', 'card_state', 'review_log', 'questions', 'exams', 'exam_answers', 'chapters', 'lessons', 'lesson_progress', 'focus_sessions', 'notes', 'weekly_reflections', 'goals', 'imports', 'articles', 'article_progress', 'learn_lessons', 'learn_progress', 'settings'] as const
 
 app.get('/export', async (c) => {
   const out: Record<string, unknown[]> = {}

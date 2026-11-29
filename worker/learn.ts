@@ -1,0 +1,102 @@
+import { Hono } from 'hono'
+import type { LearnLesson, LearnSummary } from '../shared/types'
+import { type Env, HttpError, clampInt, parseJson } from './util'
+
+export const learnApi = new Hono<{ Bindings: Env }>()
+
+interface Row {
+  id: string
+  track_id: string
+  track_name: string
+  slug: string
+  chapter: string
+  position: number
+  title: string
+  level: string | null
+  minutes: number
+  summary: string
+  steps: number
+  step: number | null
+  done: number | null
+  checked?: string | null
+  quiz_score?: number | null
+  data?: string
+}
+
+const COLS = `l.id, l.track_id, t.name AS track_name, l.slug, l.chapter, l.position, l.title, l.level, l.minutes, l.summary, l.steps,
+  p.step, p.done`
+const FROM = `FROM learn_lessons l JOIN tracks t ON t.id = l.track_id LEFT JOIN learn_progress p ON p.lesson_id = l.id`
+
+const toSummary = (r: Row): LearnSummary => ({
+  id: r.id,
+  track_id: r.track_id,
+  track_name: r.track_name,
+  slug: r.slug,
+  chapter: r.chapter,
+  position: r.position,
+  title: r.title,
+  level: r.level,
+  minutes: r.minutes,
+  summary: r.summary,
+  steps: r.steps,
+  step: r.step ?? 0,
+  done: !!r.done,
+  started: r.step != null,
+})
+
+learnApi.get('/learn', async (c) => {
+  const track = c.req.query('track') || null
+  const rows = await c.env.DB.prepare(`SELECT ${COLS} ${FROM} WHERE (?1 IS NULL OR l.track_id = ?1) ORDER BY t.created_at, l.track_id, l.position, l.title`)
+    .bind(track)
+    .all<Row>()
+  return c.json(rows.results.map(toSummary))
+})
+
+learnApi.get('/learn/:track/:slug', async (c) => {
+  const id = `${c.req.param('track')}/${c.req.param('slug')}`
+  const r = await c.env.DB.prepare(`SELECT ${COLS}, p.checked, p.quiz_score, l.data ${FROM} WHERE l.id = ?1`).bind(id).first<Row>()
+  if (!r) throw new HttpError(404, 'Không tìm thấy bài học này.')
+  const siblings = (
+    await c.env.DB.prepare('SELECT id, title FROM learn_lessons WHERE track_id = ?1 ORDER BY position, title').bind(r.track_id).all<{ id: string; title: string }>()
+  ).results
+  const i = siblings.findIndex((s) => s.id === id)
+  const d = parseJson<Record<string, unknown>>(r.data, {})
+  const out: LearnLesson = {
+    ...toSummary(r),
+    learn: (d.learn as string[]) ?? [],
+    diagram: (d.diagram as LearnLesson['diagram']) ?? null,
+    stepList: (d.steps as LearnLesson['stepList']) ?? [],
+    check: (d.check as LearnLesson['check']) ?? [],
+    checked: parseJson<number[]>(r.checked, []),
+    quiz_score: r.quiz_score ?? null,
+    prev: i > 0 ? siblings[i - 1] : null,
+    next: i >= 0 && i < siblings.length - 1 ? siblings[i + 1] : null,
+  }
+  return c.json(out)
+})
+
+/** Remember where the learner is, the ticked "you will learn" items, the quiz score, and whether the lesson is finished. */
+learnApi.put('/learn/:track/:slug/progress', async (c) => {
+  const id = `${c.req.param('track')}/${c.req.param('slug')}`
+  const l = await c.env.DB.prepare('SELECT steps FROM learn_lessons WHERE id = ?1').bind(id).first<{ steps: number }>()
+  if (!l) throw new HttpError(404, 'Không tìm thấy bài học này.')
+  let b: Record<string, unknown> = {}
+  try {
+    b = (await c.req.json()) as Record<string, unknown>
+  } catch {
+    throw new HttpError(400, 'Dữ liệu gửi lên không phải JSON hợp lệ.')
+  }
+  const step = clampInt(b.step, 0, Math.max(0, l.steps - 1), 0)
+  const done = b.done === true ? 1 : b.done === false ? 0 : null
+  const checked = Array.isArray(b.checked) ? JSON.stringify(b.checked.filter((n): n is number => Number.isInteger(n)).slice(0, 12)) : null
+  const quiz = b.quiz_score == null ? null : clampInt(b.quiz_score, 0, 100, 0)
+  await c.env.DB.prepare(
+    `INSERT INTO learn_progress (lesson_id, step, done, checked, quiz_score, updated_at) VALUES (?1, ?2, coalesce(?3, 0), coalesce(?4, '[]'), ?5, ?6)
+     ON CONFLICT(lesson_id) DO UPDATE SET step = max(learn_progress.step, excluded.step),
+       done = coalesce(?3, learn_progress.done), checked = coalesce(?4, learn_progress.checked),
+       quiz_score = coalesce(?5, learn_progress.quiz_score), updated_at = excluded.updated_at`,
+  )
+    .bind(id, step, done, checked, quiz, Date.now())
+    .run()
+  return c.json({ ok: true })
+})

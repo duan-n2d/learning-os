@@ -1,0 +1,407 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router'
+import type { LearnLesson, LearnSummary } from '../../shared/types'
+import { Card, Page, PageHeader } from '../components/Page'
+import { Diagram, visibleAt } from '../components/Diagram'
+import { Failure, Loading, Markdown } from '../components/bits'
+import { api } from '../lib/api'
+import { useApi, useTitle } from '../lib/hooks'
+
+const LEVEL: Record<string, string> = { beginner: 'Cơ bản', intermediate: 'Trung cấp', advanced: 'Nâng cao' }
+const TAG: Record<string, string> = { problem: 'Vấn đề', idea: 'Ý tưởng', how: 'Cách làm', tradeoff: 'Đánh đổi', recap: 'Tóm lại' }
+
+function byChapter(list: LearnSummary[]) {
+  const m = new Map<string, LearnSummary[]>()
+  for (const l of list) m.set(l.chapter, [...(m.get(l.chapter) ?? []), l])
+  return [...m.entries()]
+}
+
+function progressText(l: LearnSummary) {
+  if (l.done) return 'Đã học'
+  if (l.started && l.step > 0) return `Bước ${l.step + 1}/${l.steps}`
+  return `${l.steps} bước`
+}
+
+// ---------------------------------------------------------------- course list
+
+export function LearnScreen() {
+  useTitle('Bài học từng bước')
+  const [params, setParams] = useSearchParams()
+  const track = params.get('track') ?? ''
+  const { data, error, loading, reload } = useApi<LearnSummary[]>('/learn')
+
+  const tracks = useMemo(() => {
+    const m = new Map<string, { id: string; name: string; n: number; done: number }>()
+    for (const l of data ?? []) {
+      const t = m.get(l.track_id) ?? { id: l.track_id, name: l.track_name, n: 0, done: 0 }
+      t.n++
+      if (l.done) t.done++
+      m.set(l.track_id, t)
+    }
+    return [...m.values()]
+  }, [data])
+
+  const shown = (data ?? []).filter((l) => !track || l.track_id === track)
+  const done = shown.filter((l) => l.done).length
+  const resume = (data ?? []).filter((l) => l.started && !l.done).sort((a, b) => b.step - a.step)[0]
+
+  const rail = (
+    <>
+      <Card>
+        <div className="stat">
+          <span className="stat__n">
+            {done}/{shown.length}
+          </span>
+          <span className="stat__label">bài đã học{track ? ' trong khoá này' : ''}</span>
+        </div>
+        <div className="pbar" aria-hidden="true">
+          <div className="pbar__fill" style={{ width: `${shown.length ? (done / shown.length) * 100 : 0}%` }} />
+        </div>
+      </Card>
+      {resume && (
+        <Card>
+          <h2 className="rail__h">Học tiếp</h2>
+          <p>
+            <Link to={`/learn/${resume.id}`}>{resume.title}</Link>
+          </p>
+          <p className="small muted">
+            {resume.track_name}. {progressText(resume)}.
+          </p>
+        </Card>
+      )}
+      <Card>
+        <h2 className="rail__h">Phím tắt</h2>
+        <p className="small muted">Trong bài: phím mũi tên trái/phải để đổi bước, R để chạy lại. Ctrl K để tìm bài ở mọi nơi.</p>
+      </Card>
+    </>
+  )
+
+  return (
+    <Page rail={rail}>
+      <PageHeader title="Bài học từng bước" sub="Mỗi ý là một sơ đồ chạy từng bước, kèm lời giải thích ngắn." />
+      {loading && <Loading>Đang tải bài học…</Loading>}
+      {error && <Failure error={error} retry={reload} />}
+      {data && data.length === 0 && (
+        <Card>
+          <p>Chưa có bài học từng bước nào.</p>
+        </Card>
+      )}
+      {data && data.length > 0 && (
+        <>
+          <div className="chips">
+            <button type="button" className={'chip-btn' + (!track ? ' chip-btn--on' : '')} onClick={() => setParams({})}>
+              Tất cả ({data.length})
+            </button>
+            {tracks.map((t) => (
+              <button key={t.id} type="button" className={'chip-btn' + (track === t.id ? ' chip-btn--on' : '')} onClick={() => setParams({ track: t.id })}>
+                {t.name} ({t.done}/{t.n})
+              </button>
+            ))}
+          </div>
+          {(track ? [[tracks.find((t) => t.id === track)?.name ?? track, shown] as const] : tracks.map((t) => [t.name, shown.filter((l) => l.track_id === t.id)] as const)).map(([name, list]) => (
+            <section key={name} className="lib-cat">
+              {!track && <h2 className="lib-cat__title">{name}</h2>}
+              {byChapter(list).map(([chapter, items]) => (
+                <details className="tree" key={chapter} open>
+                  <summary>
+                    <span>{chapter}</span>
+                    <span className="small muted">
+                      {items.filter((l) => l.done).length}/{items.length}
+                    </span>
+                  </summary>
+                  <ul className="tree__list">
+                    {items.map((l) => (
+                      <li key={l.id}>
+                        <Link className="tree__lesson" to={`/learn/${l.id}`}>
+                          <span className={'tree__mark' + (l.done ? ' tree__mark--done' : '')} aria-hidden="true">
+                            {l.done ? '✓' : ''}
+                          </span>
+                          <span className="tree__text">
+                            <strong>{l.title}</strong>
+                            <span className="small muted">{l.summary}</span>
+                          </span>
+                          <span className="tree__meta small muted">
+                            {l.level ? `${LEVEL[l.level] ?? l.level} · ` : ''}
+                            {l.minutes} phút · {progressText(l)}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              ))}
+            </section>
+          ))}
+        </>
+      )}
+    </Page>
+  )
+}
+
+// ---------------------------------------------------------------- lesson player
+
+export function LessonScreen() {
+  const { track, slug } = useParams()
+  const id = `${track}/${slug}`
+  const { data: lesson, error, loading, reload } = useApi<LearnLesson>(`/learn/${id}`)
+  const { data: all } = useApi<LearnSummary[]>(track ? `/learn?track=${encodeURIComponent(track)}` : null)
+  useTitle(lesson?.title ?? 'Bài học')
+
+  const [step, setStep] = useState(0)
+  const [checked, setChecked] = useState<number[]>([])
+  const [picked, setPicked] = useState<Record<number, number>>({})
+  const [replay, setReplay] = useState(0)
+
+  useEffect(() => {
+    if (!lesson) return
+    setStep(lesson.started && !lesson.done ? Math.min(lesson.step, lesson.steps - 1) : 0)
+    setChecked(lesson.checked)
+    setPicked({})
+  }, [lesson?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const n = lesson?.stepList.length ?? 0
+  const hasQuiz = (lesson?.check.length ?? 0) > 0
+  const quizStage = hasQuiz && step >= n // one extra stage after the last step
+  const last = hasQuiz ? n : n - 1
+
+  const save = useCallback(
+    (body: Record<string, unknown>) => {
+      api(`/learn/${id}/progress`, { method: 'PUT', body }).catch(() => {
+        /* progress is a convenience; the lesson keeps working */
+      })
+    },
+    [id],
+  )
+
+  const go = useCallback(
+    (to: number) => {
+      if (!lesson) return
+      const t = Math.max(0, Math.min(last, to))
+      setStep(t)
+      if (t < n) save({ step: t })
+    },
+    [lesson, last, n, save],
+  )
+
+  const finish = useCallback(() => {
+    const score = hasQuiz && lesson ? Math.round((lesson.check.filter((c, i) => picked[i] === c.answer).length / lesson.check.length) * 100) : null
+    save({ step: Math.max(0, n - 1), done: true, quiz_score: score })
+    reload()
+  }, [hasQuiz, lesson, n, picked, reload, save])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return
+      if (e.ctrlKey || e.metaKey || e.altKey) return
+      if (e.key === 'ArrowRight') go(step + 1)
+      else if (e.key === 'ArrowLeft') go(step - 1)
+      else if (e.key.toLowerCase() === 'r') {
+        setReplay((x) => x + 1)
+        go(0)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [go, step])
+
+  function toggle(i: number) {
+    const next = checked.includes(i) ? checked.filter((x) => x !== i) : [...checked, i]
+    setChecked(next)
+    save({ checked: next })
+  }
+
+  if (loading && !lesson) {
+    return (
+      <Page>
+        <Loading>Đang tải bài học…</Loading>
+      </Page>
+    )
+  }
+  if (error || !lesson) {
+    return (
+      <Page>
+        <Failure error={error ?? 'Không tìm thấy bài học.'} retry={reload} />
+        <p>
+          <Link to="/learn">Về danh sách bài học</Link>
+        </p>
+      </Page>
+    )
+  }
+
+  const idx = Math.min(step, n - 1)
+  const cur = lesson.stepList[idx]
+  const nodes = lesson.diagram?.nodes ?? []
+  const show = visibleAt(lesson.stepList, nodes, idx)
+  const score = Object.keys(picked).length === lesson.check.length ? lesson.check.filter((c, i) => picked[i] === c.answer).length : null
+
+  const rail = (
+    <>
+      <Card className="stepcard">
+        {!quizStage ? (
+          <>
+            <div className="stepcard__top">
+              <span className="small muted">
+                Bước {idx + 1}/{n}
+              </span>
+              {cur.tag && <span className={`tagchip tagchip--${cur.tag}`}>{TAG[cur.tag] ?? cur.tag}</span>}
+            </div>
+            <h2 className="stepcard__title">{cur.title}</h2>
+            <Markdown text={cur.body} className="prose stepcard__body" />
+            {cur.key && (
+              <aside className="keyidea">
+                <span className="keyidea__label">Ý chính</span>
+                <p>{cur.key}</p>
+              </aside>
+            )}
+          </>
+        ) : (
+          <>
+            <div className="stepcard__top">
+              <span className="small muted">Kiểm tra nhanh</span>
+              {score != null && (
+                <span className="tagchip tagchip--recap">
+                  {score}/{lesson.check.length}
+                </span>
+              )}
+            </div>
+            {lesson.check.map((c, qi) => (
+              <div className="miniq" key={qi}>
+                <p>
+                  <strong>
+                    {qi + 1}. {c.q}
+                  </strong>
+                </p>
+                <div className="quiz-options">
+                  {c.options.map((o, oi) => {
+                    const done = picked[qi] != null
+                    const cls = done ? (oi === c.answer ? ' quiz-opt--ok' : oi === picked[qi] ? ' quiz-opt--bad' : '') : ''
+                    return (
+                      <button key={oi} type="button" className={'quiz-opt' + cls} disabled={done} onClick={() => setPicked((p) => ({ ...p, [qi]: oi }))}>
+                        {o}
+                      </button>
+                    )
+                  })}
+                </div>
+                {picked[qi] != null && c.why && <p className="small muted">{c.why}</p>}
+              </div>
+            ))}
+          </>
+        )}
+        <div className="stepcard__nav">
+          <button type="button" className="btn" onClick={() => go(step - 1)} disabled={step === 0}>
+            Quay lại
+          </button>
+          {step < last ? (
+            <button type="button" className="btn btn--primary" onClick={() => go(step + 1)}>
+              {step + 1 < n ? `Tiếp: ${lesson.stepList[step + 1].title}` : 'Kiểm tra nhanh'}
+            </button>
+          ) : (
+            <button type="button" className="btn btn--primary" onClick={finish} disabled={hasQuiz && score == null}>
+              {lesson.done ? 'Lưu lại' : 'Hoàn thành bài'}
+            </button>
+          )}
+        </div>
+        <p className="small muted kbd">← → đổi bước · R chạy lại</p>
+      </Card>
+
+      {lesson.learn.length > 0 && (
+        <Card>
+          <h2 className="rail__h">Bạn sẽ học</h2>
+          <ul className="checklist">
+            {lesson.learn.map((t, i) => (
+              <li key={i}>
+                <label>
+                  <input type="checkbox" checked={checked.includes(i)} onChange={() => toggle(i)} /> <span>{t}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
+      {all && all.length > 1 && (
+        <Card>
+          <h2 className="rail__h">Mục lục khoá</h2>
+          {byChapter(all).map(([chapter, items]) => (
+            <details className="tree tree--mini" key={chapter} open={items.some((l) => l.id === lesson.id)}>
+              <summary>
+                <span>{chapter}</span>
+                <span className="small muted">
+                  {items.filter((l) => l.done).length}/{items.length}
+                </span>
+              </summary>
+              <ul className="tree__list">
+                {items.map((l) => (
+                  <li key={l.id}>
+                    <Link className={'tree__mini' + (l.id === lesson.id ? ' tree__mini--on' : '')} to={`/learn/${l.id}`}>
+                      <span className={'tree__mark' + (l.done ? ' tree__mark--done' : '')} aria-hidden="true">
+                        {l.done ? '✓' : ''}
+                      </span>
+                      {l.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ))}
+        </Card>
+      )}
+    </>
+  )
+
+  return (
+    <Page rail={rail}>
+      <p className="small muted crumbs">
+        <Link to="/learn">Bài học</Link> / <Link to={`/learn?track=${lesson.track_id}`}>{lesson.track_name}</Link> / {lesson.chapter}
+      </p>
+      <PageHeader title={lesson.title} sub={lesson.summary} />
+      <div className="pills">
+        <span className="pill">{lesson.minutes} phút</span>
+        {lesson.level && <span className="pill">{LEVEL[lesson.level] ?? lesson.level}</span>}
+        <span className="pill">{n} bước</span>
+        {lesson.done && <span className="pill pill--ok">Đã học{lesson.quiz_score != null ? `, quiz ${lesson.quiz_score}%` : ''}</span>}
+      </div>
+
+      <section className="stage" aria-label="Sơ đồ">
+        {lesson.diagram ? (
+          <Diagram key={replay} nodes={nodes} edges={lesson.diagram.edges} show={show} flow={cur.flow} focus={cur.focus} label={`Sơ đồ: ${cur.title}`} />
+        ) : (
+          <div className="stage__empty muted">Bài này không có sơ đồ.</div>
+        )}
+        {cur.note && <p className="stage__note small">{cur.note}</p>}
+        <div className="stage__tools">
+          <button
+            type="button"
+            className="btn btn--quiet"
+            onClick={() => {
+              setReplay((x) => x + 1)
+              go(0)
+            }}
+          >
+            Chạy lại từ đầu
+          </button>
+        </div>
+      </section>
+
+      <ol className="stepbar" aria-label="Các bước">
+        {lesson.stepList.map((s, i) => (
+          <li key={i}>
+            <button type="button" className={'stepbar__dot' + (i === idx && !quizStage ? ' stepbar__dot--on' : i <= lesson.step || i < step ? ' stepbar__dot--seen' : '')} onClick={() => go(i)} aria-label={`Bước ${i + 1}: ${s.title}`} aria-current={i === idx && !quizStage ? 'step' : undefined}>
+              {i + 1}
+            </button>
+            <span className="stepbar__name">{s.title}</span>
+          </li>
+        ))}
+      </ol>
+
+      <div className="article-nav">
+        {lesson.prev && <Link to={`/learn/${lesson.prev.id}`}>← {lesson.prev.title}</Link>}
+        {lesson.next && (
+          <Link className="article-nav__next" to={`/learn/${lesson.next.id}`}>
+            {lesson.next.title} →
+          </Link>
+        )}
+      </div>
+    </Page>
+  )
+}

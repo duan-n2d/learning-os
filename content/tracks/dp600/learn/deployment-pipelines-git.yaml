@@ -1,0 +1,106 @@
+id: deployment-pipelines-git
+chapter: Vòng đời
+order: 8
+title: Git integration và deployment pipelines
+level: intermediate
+minutes: 12
+summary: Kết hợp Git để quản lý phiên bản với deployment pipelines để đưa nội dung qua Dev, Test, Prod trong Fabric.
+learn:
+  - Git integration làm việc ở mức workspace
+  - Quy trình branch out, pull request và update
+  - Deployment pipeline đưa metadata qua các stage
+  - Deployment rules đổi nguồn theo môi trường
+diagram:
+  nodes:
+    - { id: repo, label: Git repo, kind: cloud, x: 10, y: 12 }
+    - { id: dev, label: Dev workspace, kind: generic, x: 10, y: 48 }
+    - { id: feat, label: Feature workspace, kind: generic, x: 38, y: 30 }
+    - { id: test, label: Test stage, kind: generic, x: 62, y: 48 }
+    - { id: prod, label: Prod stage, kind: generic, x: 88, y: 48 }
+    - { id: rules, label: Deployment rules, kind: service, x: 75, y: 18 }
+  edges:
+    - { id: e1, from: dev, to: repo, label: commit }
+    - { id: e2, from: repo, to: feat, label: branch out }
+    - { id: e3, from: feat, to: repo, label: pull request }
+    - { id: e4, from: repo, to: dev, label: update }
+    - { id: e5, from: dev, to: test, label: deploy }
+    - { id: e6, from: test, to: prod, label: deploy }
+    - { id: e7, from: rules, to: prod, label: đổi nguồn }
+steps:
+  - title: Hai bài toán khác nhau
+    tag: problem
+    body: |
+      Làm việc nhóm cần lưu lịch sử và tránh ghi đè nhau. Phát hành cần đưa nội dung đã kiểm tra sang môi trường khác.
+      Fabric giải quyết hai việc này bằng hai công cụ khác nhau: Git integration và deployment pipelines.
+    show: [dev, test, prod]
+    focus: [dev]
+  - title: Commit workspace lên Git
+    tag: how
+    body: |
+      **Git integration** kết nối một workspace với một repository (Azure DevOps, GitHub hoặc GitHub Enterprise); chỉ **Admin workspace** kết nối được. **Commit** đẩy định nghĩa item lên branch.
+      Dữ liệu (rows) không vào Git, chỉ định nghĩa như notebook, pipeline, semantic model.
+    key: Git lưu định nghĩa, không lưu dữ liệu.
+    show: [repo, dev, test, prod]
+    flow: [e1]
+    focus: [repo]
+  - title: Branch out cho từng developer
+    tag: how
+    body: |
+      Mỗi developer **branch out** để tạo feature branch kèm workspace riêng, sửa mà không ảnh hưởng người khác.
+      Nhánh `main` gắn với workspace tích hợp chung.
+    show: [repo, dev, feat, test, prod]
+    flow: [e2]
+    focus: [feat]
+  - title: Pull request rồi update
+    tag: how
+    body: |
+      Làm xong, tạo **pull request** về `main` để review (phần này diễn ra ở Git provider). Sau khi merge, workspace chung **Update** để kéo thay đổi từ Git về.
+      Quyền thao tác phụ thuộc cả quyền workspace lẫn quyền trên repo.
+    show: [repo, dev, feat, test, prod]
+    flow: [e3, e4]
+    focus: [dev]
+  - title: Deployment pipeline đưa qua stage
+    tag: how
+    body: |
+      **Deployment pipeline** thường có Development, Test, Production. Deploy copy **định nghĩa item** sang stage kế tiếp; item ở hai stage được ghép đôi nên giữ ID, URL, permissions.
+      Số stage và tên chọn khi tạo pipeline, không đổi sau đó.
+    show: [repo, dev, feat, test, prod]
+    flow: [e5, e6]
+    focus: [test, prod]
+  - title: Dữ liệu và cấu hình không được copy
+    tag: tradeoff
+    body: |
+      Deploy chỉ copy metadata, **không copy dữ liệu**, nên semantic model Import cần refresh ở stage đích. Permissions, workspace settings, refresh schedule và data source credentials cũng không được copy.
+      Vì vậy phải cấu hình lại các thứ này ở mỗi stage.
+    show: [dev, test, prod]
+    flow: [e5, e6]
+    focus: [prod]
+  - title: Deployment rules đổi nguồn theo môi trường
+    tag: how
+    body: |
+      **Deployment rules** đổi server hay tham số theo stage (data source rule, parameter rule, default lakehouse rule cho notebook). Direct Lake on OneLake dùng M parameters và parameter rules; data source rules dành cho Direct Lake on SQL endpoint.
+      Nhờ vậy Prod trỏ về nguồn Prod mà không sửa tay.
+    show: [dev, test, prod, rules]
+    flow: [e7]
+    focus: [rules]
+  - title: Git cho phát triển, pipeline cho phát hành
+    tag: recap
+    body: |
+      Dev dùng Git để cộng tác và có lịch sử; Test và Prod dùng deployment pipeline để phát hành có kiểm soát. Có thể tự động hóa bằng Fabric REST API với Azure DevOps hoặc GitHub Actions.
+      Xem [Git integration, PBIP và deployment pipelines](/library/dp600/git-deployment-pipelines).
+    show: [repo, dev, feat, test, prod, rules]
+    flow: [e1, e5, e6]
+    focus: [repo, test, prod]
+check:
+  - q: Sau khi deploy semantic model Import sang stage Test, việc nào cần làm?
+    options: ["Không làm gì, dữ liệu đã được copy", "Refresh để nạp dữ liệu", "Commit lên Git", "Tạo lại pipeline"]
+    answer: 1
+    why: Deployment pipeline chỉ copy metadata, không copy dữ liệu, nên model Import cần refresh.
+  - q: Ai kết nối workspace với Git repository?
+    options: ["Bất kỳ Viewer", "Admin của workspace", "Chỉ capacity admin", "Chỉ admin repo"]
+    answer: 1
+    why: Chỉ Admin của workspace kết nối được workspace với Git.
+  - q: Mục đích của deployment rules?
+    options: ["Copy dữ liệu sang stage đích", "Đổi nguồn dữ liệu hoặc tham số theo stage", "Tạo branch mới", "Gán quyền người dùng"]
+    answer: 1
+    why: Rules đổi data source, tham số hay default lakehouse theo từng stage.

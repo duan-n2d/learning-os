@@ -1,0 +1,94 @@
+id: vertical-horizontal
+chapter: 02 Scaling
+order: 4
+title: Scale lên hay scale ra
+level: beginner
+minutes: 10
+summary: So sánh mua máy mạnh hơn với thêm nhiều máy, và vì sao database là phần khó scale ngang nhất.
+learn:
+  - Vertical scaling (scale up) và giới hạn của nó
+  - Horizontal scaling (scale out) cần những gì
+  - Vì sao tầng dữ liệu khó hơn tầng ứng dụng
+diagram:
+  nodes:
+    - { id: client, label: Clients, kind: user, x: 8, y: 30 }
+    - { id: lb, label: Load balancer, kind: lb, x: 34, y: 30 }
+    - { id: s1, label: Server 1, kind: server, x: 62, y: 10 }
+    - { id: s2, label: Server 2, kind: server, x: 62, y: 30 }
+    - { id: s3, label: Server 3, kind: server, x: 62, y: 50 }
+    - { id: db, label: Database, kind: db, x: 90, y: 30 }
+  edges:
+    - { id: e1, from: client, to: lb, label: traffic }
+    - { id: e2, from: lb, to: s1 }
+    - { id: e3, from: lb, to: s2 }
+    - { id: e4, from: lb, to: s3 }
+    - { id: e5, from: s1, to: db }
+    - { id: e6, from: s2, to: db }
+    - { id: e7, from: s3, to: db }
+steps:
+  - title: Một server là đủ lúc đầu
+    tag: problem
+    body: |
+      Ứng dụng mới chạy trên một server duy nhất, vừa web vừa logic. Đơn giản, dễ vận hành, đủ cho vài trăm người dùng.
+      Khi lượng người dùng tăng, CPU hoặc RAM của server đó sẽ cạn trước.
+    show: [client, s2]
+    focus: [s2]
+  - title: Cách 1, mua máy mạnh hơn
+    tag: idea
+    body: |
+      Vertical scaling (scale up) là tăng CPU, RAM, đĩa cho cùng một máy. Không đổi code, không đổi kiến trúc, nên là lựa chọn đầu tiên hợp lý.
+      Trên cloud chỉ cần đổi loại instance, nhưng thường phải khởi động lại, nghĩa là có downtime ngắn.
+    focus: [s2]
+    note: Cùng một máy, to hơn
+  - title: Giới hạn của scale up
+    tag: tradeoff
+    body: |
+      Có trần phần cứng: không thể mua máy vô hạn. Giá thường tăng nhanh hơn hiệu năng ở các cấu hình cao nhất.
+      Quan trọng nhất, một máy vẫn là single point of failure: nó chết thì cả hệ thống chết.
+    show: [client, s2, s1]
+    focus: [s2]
+    key: Scale up đơn giản nhưng có trần và một điểm chết duy nhất.
+  - title: Cách 2, thêm nhiều server
+    tag: idea
+    body: |
+      Horizontal scaling (scale out) là chạy nhiều bản sao giống nhau và chia tải giữa chúng. Cần một load balancer đứng trước để phân phối request.
+      Khi tải tăng chỉ cần thêm máy, một máy hỏng thì các máy còn lại tiếp tục phục vụ.
+    show: [client, lb, s1, s2, s3]
+    flow: [e1, e2, e3, e4]
+    focus: [lb]
+  - title: Điều kiện, server phải stateless
+    tag: how
+    body: |
+      Request tiếp theo của một người dùng có thể rơi vào server khác, nên server không được giữ trạng thái riêng (session, file upload) trong bộ nhớ hoặc đĩa cục bộ.
+      Trạng thái phải được đẩy ra ngoài, vào database, cache dùng chung hoặc object storage. Bài sau sẽ đi sâu phần này.
+    focus: [s1, s2, s3]
+  - title: Các server dùng chung một database
+    tag: how
+    body: |
+      Tầng ứng dụng giờ scale ngang dễ dàng, nhưng cả ba server cùng ghi và đọc một database. Dữ liệu cần đúng đắn nên không thể tuỳ tiện sao chép.
+      Vì vậy database trở thành điểm nghẽn mới.
+    show: [client, lb, s1, s2, s3, db]
+    flow: [e5, e6, e7]
+    focus: [db]
+  - title: Database khó scale ngang hơn
+    tag: tradeoff
+    body: |
+      Scale up database thì dễ, nhưng scale ngang đòi hỏi replication (thêm bản sao để đọc) và sharding (chia dữ liệu), cả hai kéo theo vấn đề nhất quán và truy vấn xuyên shard.
+      Nguyên tắc thực tế: scale up database đến khi hợp lý, thêm cache và read replica trước khi nghĩ đến sharding.
+    focus: [db]
+  - title: Tổng kết
+    tag: recap
+    body: |
+      Tầng stateless: scale ngang. Tầng state (database): scale up, replicate, cache, và chỉ shard khi buộc phải.
+      Hai cách không loại trừ nhau, hệ thống thật thường dùng cả hai.
+    focus: [lb, db]
+    key: Scale ngang dễ khi không có state; mọi độ khó chuyển về nơi giữ state.
+check:
+  - q: Nhược điểm lớn nhất của chỉ dùng vertical scaling là gì?
+    options: ["Phải đổi code lớn", "Có trần phần cứng và vẫn là một điểm chết duy nhất", "Không dùng được trên cloud", "Làm chậm mạng"]
+    answer: 1
+    why: Một máy mạnh đến mấy cũng có giới hạn, và nó hỏng thì toàn hệ thống dừng.
+  - q: Điều kiện để thêm server ở tầng ứng dụng dễ dàng là gì?
+    options: ["Mỗi server dùng một database riêng", "Server không giữ state cục bộ giữa các request", "Server phải cùng một datacenter", "Phải dùng container"]
+    answer: 1
+    why: Nếu state nằm trên server thì request sau vào server khác sẽ mất dữ liệu; state nên ở nơi dùng chung.

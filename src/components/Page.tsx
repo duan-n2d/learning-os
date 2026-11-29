@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { NavLink } from 'react-router'
 
-type IconName = 'home' | 'route' | 'notes' | 'cards' | 'test' | 'week' | 'settings' | 'library' | 'upload' | 'words'
+type IconName = 'home' | 'route' | 'notes' | 'cards' | 'test' | 'week' | 'settings' | 'library' | 'upload' | 'words' | 'steps'
 
 const ICONS: Record<IconName, string> = {
   home: 'M3 10.5 12 3l9 7.5M5 9.5V20h5v-6h4v6h5V9.5',
@@ -11,6 +11,7 @@ const ICONS: Record<IconName, string> = {
   test: 'M9 3h6l1 2h3v16H5V5h3l1-2Zm-1 11 2.5 2.5L16 11',
   week: 'M4 5h16v15H4V5Zm0 5h16M8 3v4m8-4v4M8 14h2m4 0h2M8 17h2',
   library: 'M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2V5Zm2 13h13v3H6M9 7h6',
+  steps: 'M5 5h5v5H5V5Zm9 9h5v5h-5v-5ZM10 7.5h4a2 2 0 0 1 2 2V14',
   words: 'M4 6h16M4 12h10M4 18h7m6-3 2 2 3-4',
   upload: 'M12 16V4m0 0L7 9m5-5 5 5M5 20h14',
   settings:
@@ -48,6 +49,7 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
     items: [
       { to: '/', label: 'Hôm nay', icon: 'home' },
       { to: '/tracks', label: 'Lộ trình', icon: 'route' },
+      { to: '/learn', label: 'Bài học', icon: 'steps' },
       { to: '/library', label: 'Thư viện', icon: 'library' },
       { to: '/words', label: '5 từ mới', icon: 'words' },
       { to: '/notes', label: 'Ghi chú', icon: 'notes' },
@@ -91,6 +93,10 @@ export function Page({ children, bare, ink, topEnd, rail }: PageProps) {
       {!bare && (
         <aside className="sidebar">
           <div className="sidebar__brand">learning-os</div>
+          <button type="button" className="sidebar__search" onClick={() => window.dispatchEvent(new Event('open-palette'))}>
+            <span>Tìm nhanh…</span>
+            <kbd>Ctrl K</kbd>
+          </button>
           <nav className="sidebar__nav" aria-label="Điều hướng chính">
             {GROUPS.map((g) => (
               <div className="sidebar__group" key={g.title}>

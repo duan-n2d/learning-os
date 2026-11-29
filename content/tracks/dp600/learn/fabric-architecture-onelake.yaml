@@ -1,0 +1,102 @@
+id: fabric-architecture-onelake
+chapter: Nền tảng Fabric
+order: 1
+title: Kiến trúc Fabric và OneLake
+level: beginner
+minutes: 10
+summary: Hiểu tenant, capacity, workspace, item và OneLake khớp nhau thế nào để biết compute chạy ở đâu và dữ liệu nằm ở đâu.
+learn:
+  - Phân biệt tenant, capacity, workspace và item
+  - Compute thuộc về capacity, dữ liệu thuộc về OneLake
+  - Mọi workload ghi Delta Parquet vào cùng một OneLake
+  - Vì sao Direct Lake đọc được dữ liệu mà không copy
+diagram:
+  nodes:
+    - { id: tenant, label: Tenant, kind: cloud, x: 10, y: 30 }
+    - { id: capacity, label: Capacity (F SKU), kind: service, x: 35, y: 12 }
+    - { id: ws, label: Workspace, kind: generic, x: 35, y: 48 }
+    - { id: lh, label: Lakehouse, kind: db, x: 62, y: 48 }
+    - { id: wh, label: Warehouse, kind: db, x: 62, y: 30 }
+    - { id: sm, label: Semantic model, kind: service, x: 88, y: 30 }
+    - { id: onelake, label: OneLake, kind: storage, x: 88, y: 48 }
+  edges:
+    - { id: e1, from: tenant, to: capacity, label: mua capacity }
+    - { id: e2, from: tenant, to: ws, label: tạo workspace }
+    - { id: e3, from: capacity, to: ws, label: cấp compute }
+    - { id: e4, from: ws, to: lh, label: chứa item }
+    - { id: e5, from: ws, to: wh, label: chứa item }
+    - { id: e6, from: lh, to: onelake, label: Delta }
+    - { id: e7, from: wh, to: onelake, label: Delta }
+    - { id: e8, from: sm, to: onelake, label: Direct Lake }
+steps:
+  - title: Tenant là ranh giới tổ chức
+    tag: idea
+    body: |
+      Fabric là một sản phẩm SaaS gắn với **tenant** Microsoft Entra của tổ chức. Mọi thứ bên dưới (capacity, workspace, dữ liệu) nằm trong tenant này.
+      Từ đó có các cài đặt quản trị theo tenant và **một OneLake duy nhất** cho cả tổ chức.
+    key: Một tenant, một OneLake.
+    show: [tenant, onelake]
+    focus: [tenant]
+  - title: Capacity là nơi mua compute
+    tag: how
+    body: |
+      **Capacity** (F SKU mua qua Azure, hoặc Trial) là bể tài nguyên tính toán đo bằng Capacity Unit (CU). Mọi workload dùng chung bể này: Spark, pipeline, truy vấn warehouse, refresh model.
+      Có thể pause/resume và scale lên xuống theo SKU.
+    show: [tenant, onelake, capacity]
+    flow: [e1]
+    focus: [capacity]
+  - title: Workspace gắn với một capacity
+    tag: how
+    body: |
+      **Workspace** là container chứa item và là ranh giới phân quyền cơ bản (Admin, Member, Contributor, Viewer). Mỗi workspace được gán cho một capacity, và compute của item trong đó chạy trên capacity này.
+      Đổi capacity của workspace là đổi nguồn tài nguyên, không đổi quyền.
+    show: [tenant, onelake, capacity, ws]
+    flow: [e2, e3]
+    focus: [ws]
+    note: Capacity là tài nguyên, workspace là container.
+  - title: Item là thứ bạn thực sự làm việc
+    tag: how
+    body: |
+      Trong workspace bạn tạo **item**: Lakehouse, Warehouse, notebook, pipeline, semantic model, report...
+      Lakehouse và Warehouse là hai nơi lưu dữ liệu bảng; chúng khác nhau ở cách ghi (Spark so với T-SQL).
+    show: [tenant, onelake, capacity, ws, lh, wh]
+    flow: [e4, e5]
+    focus: [lh, wh]
+  - title: Tất cả ghi vào cùng một OneLake
+    tag: how
+    body: |
+      Dữ liệu bảng của Lakehouse và Warehouse đều được lưu dưới dạng **Delta Parquet** trong OneLake. Không có hai bản sao riêng cho từng engine.
+      Vì cùng định dạng mở, Spark, T-SQL và Power BI đọc chung một dữ liệu.
+    key: Một bản dữ liệu Delta, nhiều engine đọc.
+    show: [tenant, capacity, ws, lh, wh, onelake]
+    flow: [e6, e7]
+    focus: [onelake]
+  - title: Semantic model đọc thẳng từ OneLake
+    tag: how
+    body: |
+      Ở chế độ **Direct Lake**, semantic model nạp cột cần dùng trực tiếp từ file Parquet trong OneLake, không import một bản sao riêng.
+      Vì vậy Direct Lake chỉ chạy được trên workspace thuộc capacity Fabric. Xem [Storage modes và Direct Lake](/library/dp600/semantic-storage-modes-direct-lake).
+    show: [tenant, capacity, ws, lh, wh, onelake, sm]
+    flow: [e8]
+    focus: [sm]
+  - title: Tóm tắt các lớp
+    tag: recap
+    body: |
+      Tenant chứa capacity và workspace; capacity cấp compute; workspace chứa item; item lưu Delta vào OneLake.
+      Câu hỏi license (ai xem được report) và chọn item xoay quanh các lớp này. Chi tiết ở [Kiến trúc Fabric, capacity và licensing](/library/dp600/fabric-architecture-licensing).
+    show: [tenant, capacity, ws, lh, wh, onelake, sm]
+    flow: [e3, e6, e7, e8]
+    focus: [capacity, onelake]
+check:
+  - q: Compute của một Lakehouse trong workspace chạy trên đâu?
+    options: ["Trên OneLake", "Trên capacity mà workspace được gán", "Trên tenant", "Trên semantic model"]
+    answer: 1
+    why: Workspace gắn với một capacity và compute của item chạy trên capacity đó; OneLake chỉ là lưu trữ.
+  - q: Vì sao Lakehouse và Warehouse có thể dùng chung dữ liệu mà không copy?
+    options: ["Cả hai ghi Delta Parquet vào OneLake", "Warehouse tự đồng bộ sang Lakehouse bằng pipeline", "Chúng dùng chung một SQL endpoint", "Dữ liệu nằm ở capacity"]
+    answer: 0
+    why: Định dạng lưu là Delta Parquet trong OneLake cho các workload, nên các engine đọc chung dữ liệu.
+  - q: Direct Lake yêu cầu điều gì?
+    options: ["Workspace thuộc capacity Fabric", "Chỉ cần Power BI Pro", "Phải có gateway", "Nguồn phải là SQL Server"]
+    answer: 0
+    why: Direct Lake chỉ chạy với capacity Fabric, không chạy với license Pro hoặc PPU thuần.

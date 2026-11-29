@@ -1,0 +1,143 @@
+id: sd-architecture
+name: "Kiến trúc và hệ thống hoàn chỉnh"
+description: "Auth, thiết kế URL shortener, news feed, chat, data pipeline và chiến lược deploy."
+cards:
+  - front: "Authentication vs authorization"
+    back: "Authentication xác định bạn là ai (đăng nhập). Authorization quyết định bạn được làm gì với tài nguyên nào. Đăng nhập đúng không có nghĩa là có quyền."
+    example: "Người dùng đã đăng nhập vẫn bị từ chối khi xoá dữ liệu của người khác (403)."
+    tags: [auth]
+  - front: "Session cookie"
+    back: "Server tạo session id ngẫu nhiên, lưu trạng thái phía server, gửi id qua cookie; mỗi request browser tự gửi lại. Nên đặt HttpOnly, Secure, SameSite."
+    tags: [auth]
+  - front: "Session store dùng chung"
+    back: "Lưu session ở Redis/DB thay vì RAM từng máy để nhiều app server dùng chung, giữ server stateless và cho phép thu hồi session ngay."
+    tags: [auth]
+  - front: "OAuth 2.0"
+    back: "Chuẩn uỷ quyền: người dùng cho phép app truy cập tài nguyên mà không đưa mật khẩu cho app. Kết quả là access token có scope và thời hạn."
+    tags: [auth]
+  - front: "OpenID Connect (OIDC)"
+    back: "Lớp danh tính trên OAuth2: IdP trả thêm ID token (JWT) chứa claim như sub, email để app biết người đăng nhập."
+    tags: [auth]
+  - front: "Authorization code flow"
+    back: "App redirect sang IdP, người dùng đăng nhập, IdP trả code ngắn hạn, app đổi code lấy token qua back-channel (client secret hoặc PKCE). Token không đi qua browser."
+    tags: [auth]
+  - front: "PKCE"
+    back: "Cơ chế bảo vệ authorization code cho client không giữ được secret (mobile, SPA): client gửi code challenge lúc đầu và code verifier lúc đổi token."
+    tags: [auth]
+  - front: "Access token vs refresh token"
+    back: "Access token ngắn hạn dùng gọi API. Refresh token dài hạn hơn, chỉ dùng để xin access token mới nên giới hạn thiệt hại khi access token bị lộ."
+    tags: [auth]
+  - front: "JWT"
+    back: "Token tự chứa claim, ký bằng khoá (header.payload.signature). API xác thực chữ ký và exp mà không cần tra DB, nhưng khó thu hồi trước hạn."
+    tags: [auth]
+  - front: "RBAC"
+    back: "Role-based access control: quyền gắn vào role, người dùng được gán role. Đơn giản, dễ audit; kém linh hoạt khi cần điều kiện theo thuộc tính (ABAC)."
+    tags: [auth]
+  - front: "ABAC"
+    back: "Attribute-based access control: quyết định quyền theo thuộc tính của người dùng, tài nguyên, ngữ cảnh (vd chỉ xem dữ liệu cùng phòng ban trong giờ làm việc)."
+    tags: [auth]
+  - front: "Mở đầu một bài thiết kế hệ thống"
+    back: "Làm rõ yêu cầu chức năng và phi chức năng, ước lượng quy mô (QPS, dung lượng), thiết kế API và mô hình dữ liệu, vẽ kiến trúc tổng thể rồi đào sâu điểm nghẽn."
+    tags: [design]
+  - front: "URL shortener: sinh code bằng counter + base62"
+    back: "Bộ đếm tăng dần mã hoá base62; 7 ký tự cho 62^7 giá trị. Không đụng nhau, nhưng đoán được thứ tự và bộ đếm có thể thành điểm nghẽn (cấp dải ID cho từng server)."
+    tags: [design, url-shortener]
+  - front: "URL shortener: sinh code bằng hash"
+    back: "Băm URL hoặc sinh ngẫu nhiên rồi cắt 7 ký tự. Khó đoán nhưng có thể trùng, cần unique constraint và retry khi đụng."
+    tags: [design, url-shortener]
+  - front: "301 vs 302 cho redirect"
+    back: "301 (vĩnh viễn) cho browser cache nên giảm tải nhưng mất số liệu click. 302 (tạm thời) để mỗi lượt đi qua server, hợp khi cần analytics."
+    tags: [design, url-shortener]
+  - front: "Vì sao URL shortener cache hiệu quả"
+    back: "Đọc nhiều hơn ghi rất nhiều và lặp trên ít link nóng; key nhỏ, truy cập theo khoá. Dùng Redis với LRU trước DB."
+    tags: [design, url-shortener]
+  - front: "Cache miss"
+    back: "Không tìm thấy trong cache nên phải đọc nguồn gốc (DB) rồi nạp lại cache. Tỉ lệ hit càng cao thì tải lên DB càng thấp."
+    tags: [design, cache]
+  - front: "Shard theo hash khoá"
+    back: "Chia dữ liệu giữa các node theo hash của khoá nên phân bố đều. Dùng consistent hashing để thêm/bớt node mà không di chuyển gần hết dữ liệu."
+    tags: [design, sharding]
+  - front: "News feed: fan-out on read"
+    back: "Khi mở feed mới kéo bài của những người theo dõi rồi gộp, sắp xếp. Ghi rẻ, đọc chậm khi theo dõi nhiều người."
+    tags: [design, news-feed]
+  - front: "News feed: fan-out on write"
+    back: "Khi có bài mới thì đẩy sẵn vào feed (cache) của từng follower. Đọc rất nhanh, ghi tốn tỉ lệ với số follower."
+    tags: [design, news-feed]
+  - front: "Celebrity problem"
+    back: "Tài khoản hàng triệu follower làm fan-out on write phải ghi hàng triệu feed cho mỗi bài. Giải pháp lai: người nổi tiếng không push, kéo bài tại lúc đọc."
+    tags: [design, news-feed]
+  - front: "Vì sao fan-out chạy qua queue"
+    back: "Tách việc nặng khỏi đường đăng bài, làm mịn đỉnh tải và cho phép retry. Tác giả nhận phản hồi ngay."
+    tags: [design, news-feed]
+  - front: "Feed cache nên lưu gì"
+    back: "Chỉ id bài (vài trăm bài mới nhất mỗi người), nội dung lấy từ Post store có cache riêng. Tiết kiệm bộ nhớ và dễ cập nhật khi bài sửa/xoá."
+    tags: [design, news-feed]
+  - front: "WebSocket"
+    back: "Kết nối hai chiều lâu dài trên một TCP connection, cho server đẩy dữ liệu tới client bất cứ lúc nào. Thay cho polling trong chat, thông báo realtime."
+    tags: [design, chat]
+  - front: "Long polling"
+    back: "Client gửi request, server giữ mở đến khi có dữ liệu mới rồi trả lời, client gửi lại ngay. Giả lập push qua HTTP, tốn kết nối hơn WebSocket."
+    tags: [design, chat]
+  - front: "Chat: tách gateway và chat service"
+    back: "Gateway chỉ giữ kết nối WebSocket và chuyển tin; chat service stateless xử lý nghiệp vụ. Hai lớp scale độc lập theo số kết nối và số tin."
+    tags: [design, chat]
+  - front: "Chat: định tuyến tin tới người nhận"
+    back: "Lưu ánh xạ user_id sang gateway (Redis) khi kết nối. Chat service tra ánh xạ rồi chuyển tin tới đúng gateway để đẩy xuống người nhận."
+    tags: [design, chat]
+  - front: "Delivery receipt"
+    back: "Client gửi ack khi nhận, server cập nhật delivered, rồi read khi người dùng mở hội thoại. Ack cho phép retry nên giao at-least-once; khử trùng bằng message_id."
+    tags: [design, chat]
+  - front: "Thứ tự tin nhắn trong chat"
+    back: "Cấp số seq tăng dần theo từng hội thoại (partition theo conversation_id), không dựa vào đồng hồ máy. Đảm bảo thứ tự trong hội thoại, không cần thứ tự toàn cục."
+    tags: [design, chat]
+  - front: "Lưu lịch sử chat"
+    back: "Ghi nhiều, đọc theo hội thoại và thời gian nên hợp wide-column store (Cassandra, HBase): khoá phân vùng conversation_id, sắp xếp theo seq."
+    tags: [design, chat]
+  - front: "Người nhận offline trong chat"
+    back: "Tin đã nằm trong store; gửi push notification (APNs, FCM). Khi kết nối lại, client báo seq cuối đã có và server gửi phần còn thiếu."
+    tags: [design, chat]
+  - front: "CDC (change data capture)"
+    back: "Đọc log thay đổi của DB nguồn để phát từng insert/update/delete thành sự kiện. Tải nhẹ hơn quét full table và bắt được cả thay đổi và xoá."
+    tags: [data-pipeline]
+  - front: "Vai trò của Kafka trong pipeline"
+    back: "Log phân tán làm vùng đệm giữa nguồn và consumer: nhiều job đọc cùng luồng, giữ thứ tự theo partition, có retention để replay khi job lỗi."
+    tags: [data-pipeline]
+  - front: "Stream hay batch"
+    back: "Stream khi cần độ tươi giây đến phút; batch khi giờ hoặc ngày là đủ, vì rẻ và đơn giản hơn. Chọn theo yêu cầu độ tươi, không theo công nghệ."
+    tags: [data-pipeline]
+  - front: "Event time và watermark"
+    back: "Event time là thời điểm sự kiện xảy ra thực tế; watermark là ngưỡng hệ thống cho rằng dữ liệu sớm hơn đã đến đủ, dùng để đóng cửa sổ và xử lý dữ liệu đến muộn."
+    tags: [data-pipeline]
+  - front: "Medallion architecture"
+    back: "Bronze: dữ liệu thô giữ nguyên. Silver: làm sạch, khử trùng, chuẩn kiểu. Gold: mô hình nghiệp vụ cho báo cáo. Giữ bronze bất biến để dựng lại các lớp sau."
+    tags: [data-pipeline]
+  - front: "Lakehouse"
+    back: "File cột (Parquet) trên object storage cùng lớp bảng mở (Delta, Iceberg, Hudi) cho ACID, schema evolution và time travel; một nơi cho cả BI và ML."
+    tags: [data-pipeline]
+  - front: "Idempotent job"
+    back: "Chạy lại nhiều lần cho cùng kết quả: ghi đè partition hoặc MERGE theo khoá thay vì append mù. Cần thiết để retry và backfill an toàn."
+    tags: [data-pipeline]
+  - front: "Backfill"
+    back: "Chạy lại pipeline cho khoảng thời gian trong quá khứ để sửa lỗi hoặc áp logic mới. Cần job idempotent và nguồn dữ liệu thô còn lưu."
+    tags: [data-pipeline]
+  - front: "CI vs CD"
+    back: "CI gộp code liên tục và chạy build, test tự động. CD tự động giao bản build ra môi trường (staging, production)."
+    tags: [deploy]
+  - front: "Immutable artifact"
+    back: "Build một lần thành image bất biến, gắn tag theo commit, rồi đưa nguyên artifact đó qua mọi môi trường, chỉ đổi cấu hình. Cái test chính là cái chạy."
+    tags: [deploy]
+  - front: "Rolling update"
+    back: "Thay dần từng instance cũ bằng mới, luôn giữ đủ instance khỏe. Ít tốn tài nguyên, nhưng hai phiên bản chạy song song nên cần tương thích ngược."
+    tags: [deploy]
+  - front: "Blue/green deployment"
+    back: "Chạy môi trường mới song song môi trường cũ, test xong chuyển toàn bộ traffic một lần. Rollback nhanh, nhưng tốn gấp đôi tài nguyên lúc chuyển."
+    tags: [deploy]
+  - front: "Canary release"
+    back: "Cho một phần nhỏ traffic vào phiên bản mới, theo dõi error rate và latency rồi tăng dần hoặc huỷ. Giới hạn tác động của bug, cần observability tốt."
+    tags: [deploy]
+  - front: "Feature flag"
+    back: "Công tắc cấu hình bật/tắt tính năng khi chạy mà không deploy lại. Tách deploy (đưa code lên) khỏi release (người dùng thấy)."
+    tags: [deploy]
+  - front: "Migration schema expand/contract"
+    back: "Thêm cột mới tương thích bản cũ, deploy code ghi cả hai, backfill, chuyển đọc sang cột mới, rồi mới xoá cột cũ ở lần sau. Cho phép rollback code an toàn."
+    tags: [deploy]

@@ -1,0 +1,95 @@
+id: request-lifecycle
+chapter: 01 Nền tảng
+order: 1
+title: Một request đi qua những đâu
+level: beginner
+minutes: 10
+summary: Theo dấu một request từ lúc gõ URL đến lúc nhận trang, để biết thời gian mất ở đâu.
+learn:
+  - Thứ tự DNS, TCP, TLS, HTTP khi mở một trang
+  - Mỗi bước tốn khoảng bao nhiêu round trip
+  - Vì sao cache và database quyết định phần lớn độ trễ phía server
+diagram:
+  nodes:
+    - { id: browser, label: Browser, kind: user, x: 10, y: 30 }
+    - { id: dns, label: DNS resolver, kind: cloud, x: 32, y: 8 }
+    - { id: web, label: Web server, kind: server, x: 50, y: 30 }
+    - { id: cache, label: Cache, kind: cache, x: 76, y: 10 }
+    - { id: db, label: Database, kind: db, x: 76, y: 50 }
+  edges:
+    - { id: e1, from: browser, to: dns, label: DNS lookup }
+    - { id: e2, from: browser, to: web, label: TCP + TLS + HTTP }
+    - { id: e3, from: web, to: cache, label: GET key }
+    - { id: e4, from: web, to: db, label: SQL query }
+steps:
+  - title: Người dùng gõ shop.example.com
+    tag: problem
+    body: |
+      Browser chỉ có một cái tên, chưa biết server nằm ở đâu. Từ lúc nhấn Enter đến lúc thấy trang có ít nhất bốn việc nối tiếp nhau, mỗi việc cộng thêm độ trễ.
+      Hiểu thứ tự này giúp bạn chỉ ra đúng chỗ chậm thay vì đoán.
+    show: [browser]
+    focus: [browser]
+  - title: DNS đổi tên thành địa chỉ IP
+    tag: how
+    body: |
+      Browser hỏi DNS resolver để đổi `shop.example.com` thành IP. Kết quả được cache theo TTL của bản ghi, nên các lần sau thường không phải hỏi lại.
+      Lần đầu tiên (cache lạnh) có thể mất vài chục ms, các lần sau gần như bằng 0.
+    show: [browser, dns]
+    flow: [e1]
+    focus: [dns]
+  - title: TCP handshake
+    tag: how
+    body: |
+      Có IP rồi, browser mở kết nối TCP bằng bắt tay 3 bước (SYN, SYN-ACK, ACK). Cần 1 round trip (RTT) trước khi gửi được byte dữ liệu đầu tiên.
+      Nếu server ở xa, RTT lớn thì chi phí này lớn theo.
+    show: [browser, dns, web]
+    flow: [e2]
+    focus: [web]
+    note: RTT = thời gian một gói đi và quay về
+  - title: TLS handshake
+    tag: how
+    body: |
+      Với HTTPS, hai bên thương lượng khoá mã hoá. TLS 1.3 cần 1 RTT, TLS 1.2 cần 2 RTT; nối lại phiên cũ có thể rẻ hơn.
+      Đây là lý do giữ kết nối sống (keep-alive) và dùng lại kết nối rất quan trọng: handshake chỉ trả một lần.
+    flow: [e2]
+    focus: [browser, web]
+  - title: HTTP request tới application server
+    tag: how
+    body: |
+      Giờ browser mới gửi `GET /products/42`. Web server chạy code ứng dụng: kiểm tra đăng nhập, đọc tham số, rồi cần dữ liệu để dựng response.
+      Từ đây là phần mà bạn kiểm soát nhiều nhất.
+    flow: [e2]
+    focus: [web]
+  - title: Thử cache trước
+    tag: idea
+    body: |
+      Server hỏi cache (vd Redis) bằng key `product:42`. Cache nằm trong RAM nên trả lời trong khoảng dưới 1 ms trong cùng data center.
+      Nếu có (cache hit) thì xong, không đụng tới database.
+    show: [browser, dns, web, cache]
+    flow: [e3]
+    focus: [cache]
+  - title: Cache miss thì xuống database
+    tag: how
+    body: |
+      Nếu cache không có, server chạy SQL trên database. Đọc từ đĩa và join nhiều bảng thường tốn vài ms đến vài trăm ms, và là chỗ chậm nhất khi tải tăng.
+      Kết quả thường được ghi lại vào cache cho request sau.
+    show: [browser, dns, web, cache, db]
+    flow: [e4]
+    focus: [db]
+  - title: Response quay về browser
+    tag: recap
+    body: |
+      Response đi ngược đường cũ, browser phân tích HTML rồi gửi thêm request cho CSS, JS, ảnh (dùng lại kết nối đã mở).
+      Tổng độ trễ = DNS + TCP + TLS + thời gian server + truyền dữ liệu. Muốn nhanh hơn: cache DNS, giữ kết nối, đặt server gần người dùng, cache dữ liệu.
+    flow: [e2]
+    focus: [browser]
+    key: Mỗi bước nối tiếp cộng thêm độ trễ; bước rẻ nhất là bước bạn bỏ qua được (cache, kết nối tái sử dụng).
+check:
+  - q: Với HTTPS qua TLS 1.3, trước khi gửi request HTTP đầu tiên trên kết nối mới cần tối thiểu bao nhiêu round trip (không tính DNS)?
+    options: ["1 RTT (TCP) + 1 RTT (TLS)", "Chỉ 1 RTT", "3 RTT", "0 RTT"]
+    answer: 0
+    why: TCP handshake cần 1 RTT, TLS 1.3 cần thêm 1 RTT. TLS 1.2 sẽ cần 2 RTT cho phần TLS.
+  - q: Cách nào giảm chi phí handshake cho các request liên tiếp tới cùng server?
+    options: ["Tăng RAM cho server", "Dùng lại kết nối (keep-alive)", "Đổi database", "Thêm index"]
+    answer: 1
+    why: Keep-alive dùng lại kết nối TCP/TLS đã thiết lập nên không phải bắt tay lại.

@@ -1,0 +1,100 @@
+id: load-balancing
+chapter: 02 Scaling
+order: 5
+title: Load balancing
+level: beginner
+minutes: 12
+summary: "Một cổng vào chia request cho nhiều server: L4 hay L7, thuật toán chia tải, health check và chuyện ai canh load balancer."
+learn:
+  - Vì sao cần load balancer
+  - L4 và L7 khác nhau ở đâu
+  - Các thuật toán chia tải phổ biến
+  - Health check loại server hỏng khỏi vòng quay
+diagram:
+  nodes:
+    - { id: client, label: Clients, kind: user, x: 8, y: 30 }
+    - { id: lb, label: Load balancer, kind: lb, x: 34, y: 30 }
+    - { id: lb2, label: LB dự phòng, kind: lb, x: 34, y: 54 }
+    - { id: s1, label: Server 1, kind: server, x: 66, y: 8 }
+    - { id: s2, label: Server 2, kind: server, x: 66, y: 30 }
+    - { id: s3, label: Server 3, kind: server, x: 66, y: 52 }
+  edges:
+    - { id: e1, from: client, to: lb, label: một địa chỉ }
+    - { id: e2, from: lb, to: s1 }
+    - { id: e3, from: lb, to: s2 }
+    - { id: e4, from: lb, to: s3, label: /health }
+    - { id: e5, from: client, to: lb2, label: failover }
+steps:
+  - title: Một địa chỉ cho cả đàn server
+    tag: problem
+    body: |
+      Có ba server nhưng client chỉ nên biết một địa chỉ. Nếu để client tự chọn server thì mỗi lần thêm hay bớt máy là phải đổi cấu hình hàng triệu thiết bị.
+      Load balancer (LB) là cổng vào duy nhất đó.
+    show: [client, lb]
+    flow: [e1]
+    focus: [lb]
+  - title: LB chia request cho các server
+    tag: idea
+    body: |
+      LB nhận request rồi chuyển cho một trong các server phía sau. Nhờ đó tải chia đều hơn và có thể thêm bớt server mà client không biết.
+      Nó cũng là chỗ thuận tiện để kết thúc TLS và áp dụng giới hạn tốc độ.
+    show: [client, lb, s1, s2, s3]
+    flow: [e1, e2, e3, e4]
+    focus: [s1, s2, s3]
+  - title: L4 và L7
+    tag: how
+    body: |
+      L4 LB làm việc ở tầng transport (TCP/UDP): chỉ nhìn IP và port, rất nhanh, không hiểu HTTP. L7 LB đọc được HTTP nên định tuyến theo path, header, cookie (vd `/api` về một nhóm, `/static` về nhóm khác) và có thể kết thúc TLS.
+      Ví dụ trên AWS: Network Load Balancer là L4, Application Load Balancer là L7.
+    focus: [lb]
+    key: L4 nhanh và đơn giản; L7 thông minh hơn nhưng tốn công xử lý hơn.
+  - title: Thuật toán chia tải
+    tag: how
+    body: |
+      Round robin lần lượt từng server; weighted round robin ưu tiên máy mạnh. Least connections gửi cho server đang có ít kết nối nhất, hợp khi request dài ngắn rất khác nhau.
+      Hash theo IP hoặc key (kể cả consistent hashing) đảm bảo cùng key luôn về cùng server, hữu ích cho cache cục bộ.
+    focus: [s1, s2, s3]
+    flow: [e2, e3, e4]
+  - title: Health check
+    tag: how
+    body: |
+      LB định kỳ gọi một endpoint như `GET /health` tới từng server (active check), và cũng có thể theo dõi lỗi thật của request (passive check). Server không trả lời đúng một vài lần liên tiếp bị đánh dấu unhealthy.
+      Endpoint nên kiểm tra phụ thuộc thật sự cần thiết nhưng đừng quá nặng, kẻo health check tự gây quá tải.
+    flow: [e4]
+    focus: [s3]
+  - title: Server hỏng bị loại khỏi vòng quay
+    tag: how
+    body: |
+      Khi server 3 fail health check, LB ngừng gửi request mới cho nó. Người dùng không thấy gì, các server còn lại gánh thêm tải.
+      Khi server khoẻ lại và pass check, LB đưa nó vào vòng quay trở lại. Khi rút server ra có chủ đích nên bật connection draining để các request đang chạy kịp xong.
+    show: [client, lb, s1, s2]
+    flow: [e1, e2, e3]
+    focus: [s1, s2]
+  - title: Ai canh load balancer
+    tag: tradeoff
+    body: |
+      Bản thân LB có thể trở thành single point of failure. Cách xử lý là chạy từ hai LB trở lên (active-passive hoặc active-active) dùng chung một địa chỉ ảo, hoặc dùng LB do cloud quản lý vốn đã được nhân bản qua nhiều zone.
+      Khi LB chính chết, LB dự phòng tiếp quản.
+    show: [client, lb, lb2, s1, s2]
+    flow: [e5]
+    focus: [lb2]
+  - title: Tổng kết
+    tag: recap
+    body: |
+      LB cho một địa chỉ ổn định, chia tải, và che các server hỏng. Chọn L4 khi cần tốc độ và giao thức bất kỳ, L7 khi cần định tuyến theo nội dung.
+      Nhớ rằng LB chỉ giúp được khi server stateless, bài sau nói về điều đó.
+    focus: [lb]
+    key: LB giải quyết bài toán chia tải và loại server hỏng, nhưng chính nó cũng cần dự phòng.
+check:
+  - q: Bạn muốn gửi /api/* tới nhóm server A và /images/* tới nhóm B. Cần loại LB nào?
+    options: ["L7 (hiểu HTTP path)", "L4 vì nhanh hơn", "DNS round robin", "Không cần LB"]
+    answer: 0
+    why: Định tuyến theo path phải đọc nội dung HTTP, đó là việc của L7. L4 chỉ thấy IP và port.
+  - q: Các request có thời gian xử lý chênh lệch rất lớn (vài ms đến vài chục giây). Thuật toán nào thường chia tải đều hơn round robin?
+    options: ["Least connections", "IP hash", "Random không trọng số", "Luôn chọn server đầu tiên"]
+    answer: 0
+    why: Least connections tính tới số việc đang chạy nên không dồn request mới vào server đang bận các request dài.
+  - q: Server bắt đầu trả lỗi 500 và fail health check. LB nên làm gì?
+    options: ["Tiếp tục gửi để server tự hồi phục", "Ngừng gửi request mới tới server đó cho đến khi pass check", "Tắt toàn bộ LB", "Tăng gấp đôi tải cho nó"]
+    answer: 1
+    why: Health check tồn tại để loại tạm server hỏng khỏi vòng quay và đưa lại khi khoẻ.

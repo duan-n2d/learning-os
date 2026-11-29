@@ -1,0 +1,101 @@
+id: auto-loader-ingestion
+chapter: Ingestion
+order: 2
+title: Auto Loader ingestion
+level: intermediate
+minutes: 12
+summary: Nạp file mới từ cloud storage vào Delta theo kiểu incremental với Auto Loader, kèm schema inference và checkpoint.
+learn:
+  - Auto Loader giải quyết vấn đề nạp file mới như thế nào
+  - Hai chế độ phát hiện file
+  - schemaLocation, schema evolution và _rescued_data
+  - Checkpoint và trigger availableNow
+diagram:
+  nodes:
+    - { id: store, label: Cloud storage, kind: cloud, x: 10, y: 30 }
+    - { id: detect, label: File discovery, kind: service, x: 34, y: 30 }
+    - { id: stream, label: cloudFiles stream, kind: service, x: 58, y: 30 }
+    - { id: bronze, label: Bronze Delta, kind: db, x: 86, y: 30 }
+    - { id: schema, label: schemaLocation, kind: storage, x: 58, y: 8 }
+    - { id: ckpt, label: checkpoint, kind: storage, x: 58, y: 52 }
+  edges:
+    - { id: e1, from: store, to: detect, label: file mới }
+    - { id: e2, from: detect, to: stream, label: danh sách }
+    - { id: e3, from: stream, to: bronze, label: writeStream }
+    - { id: e4, from: stream, to: schema, label: schema }
+    - { id: e5, from: stream, to: ckpt, label: tiến độ }
+steps:
+  - title: Thư mục file cứ lớn dần
+    tag: problem
+    body: |
+      Hệ thống nguồn thả file mới vào bucket mỗi ngày. Nạp bằng cách liệt kê toàn bộ thư mục rồi đọc lại mọi file thì chậm dần và dễ nạp trùng.
+    show: [store, bronze]
+    focus: [store]
+  - title: Phát hiện file mới
+    tag: idea
+    body: |
+      Auto Loader là nguồn Structured Streaming tên `cloudFiles`. Nó ghi nhớ file nào đã xử lý và chỉ đưa file mới vào stream.
+      Mặc định dùng directory listing; chế độ file notification dùng dịch vụ sự kiện của cloud và được Databricks khuyến nghị cho phần lớn workload.
+    show: [store, detect]
+    flow: [e1]
+    focus: [detect]
+    note: cloudFiles.useNotifications = true để dùng notification
+  - title: Stream đọc và ghi vào Delta
+    tag: how
+    body: |
+      Code: `spark.readStream.format("cloudFiles").option("cloudFiles.format", "json").load(path)` rồi `writeStream` vào bảng Delta bronze.
+      Bạn chỉ khai báo định dạng nguồn, phần theo dõi file do Auto Loader lo.
+    show: [store, detect, stream, bronze]
+    flow: [e2, e3]
+    focus: [stream]
+  - title: Schema inference
+    tag: how
+    body: |
+      Đặt `cloudFiles.schemaLocation`: Auto Loader suy ra schema từ một mẫu dữ liệu, lưu ở đó và dùng lại ở các lần chạy sau.
+      Với JSON, CSV các cột mặc định được suy ra là string trừ khi bật `cloudFiles.inferColumnTypes`.
+    show: [store, detect, stream, bronze, schema]
+    flow: [e4]
+    focus: [schema]
+  - title: Cột mới và dữ liệu lệch schema
+    tag: how
+    body: |
+      Mặc định `cloudFiles.schemaEvolutionMode` là `addNewColumns`: gặp cột mới, stream dừng, schema được cập nhật, và chạy lại thì có cột mới.
+      Giá trị không khớp schema được đưa vào cột `_rescued_data` thay vì mất.
+    key: Dữ liệu lệch schema vào _rescued_data, không bị mất.
+    show: [store, detect, stream, bronze, schema]
+    focus: [schema, bronze]
+    note: _rescued_data giữ phần không parse được
+  - title: Checkpoint cho exactly-once
+    tag: how
+    body: |
+      `checkpointLocation` lưu danh sách file đã phát hiện (trong RocksDB) và offset của stream.
+      Chạy lại sau lỗi thì tiếp tục từ chỗ dừng, mỗi file được xử lý đúng một lần.
+    show: [store, detect, stream, bronze, schema, ckpt]
+    flow: [e5]
+    focus: [ckpt]
+  - title: Chạy như job theo lịch
+    tag: how
+    body: |
+      Với `trigger(availableNow=True)`, stream xử lý hết file đang chờ rồi dừng. Bạn có hành vi incremental batch, không phải giữ cluster chạy liên tục.
+    show: [store, detect, stream, bronze, schema, ckpt]
+    flow: [e1, e2, e3]
+    focus: [stream, bronze]
+  - title: Chọn công cụ nào
+    tag: recap
+    body: |
+      Auto Loader hợp với số lượng file lớn và schema thay đổi; `COPY INTO` đơn giản hơn cho khối lượng nhỏ.
+      Xem [Auto Loader và COPY INTO](/library/databricks-de/auto-loader-and-copy-into).
+    focus: [stream]
+check:
+  - q: Auto Loader dùng format nào để đọc?
+    options: ["autoloader", "cloudFiles", "deltaFiles", "batchFiles"]
+    answer: 1
+    why: Nguồn Structured Streaming của Auto Loader có tên cloudFiles.
+  - q: Dữ liệu không khớp schema được đưa vào đâu?
+    options: ["Bị bỏ", "Cột _rescued_data", "Bảng khác tự tạo", "Checkpoint"]
+    answer: 1
+    why: Cột rescued data giữ lại giá trị không parse được theo schema.
+  - q: Checkpoint đảm bảo điều gì?
+    options: ["Nén file", "Mỗi file được xử lý đúng một lần khi chạy lại", "Mã hoá dữ liệu", "Tăng số partition"]
+    answer: 1
+    why: Checkpoint lưu file đã phát hiện và tiến độ stream.

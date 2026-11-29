@@ -1,0 +1,94 @@
+id: replication
+chapter: "03 Dữ liệu và lưu trữ"
+order: 14
+title: Replication, leader và follower
+level: intermediate
+minutes: 12
+summary: Sao chép dữ liệu sang nhiều máy để chịu lỗi và đọc nhanh hơn, cùng những cái bẫy của replication lag và failover.
+learn:
+  - Mô hình leader-follower và luồng replication log
+  - Vì sao có replication lag và nó gây lỗi gì
+  - Đồng bộ và bất đồng bộ, đánh đổi giữa độ bền và độ trễ
+  - Failover và những rủi ro của nó
+diagram:
+  nodes:
+    - { id: client, label: Client, kind: client, x: 8, y: 30 }
+    - { id: leader, label: Leader, kind: db, x: 42, y: 30 }
+    - { id: f1, label: Follower 1, kind: db, x: 80, y: 14 }
+    - { id: f2, label: Follower 2, kind: db, x: 80, y: 48 }
+    - { id: mon, label: Failover manager, kind: service, x: 42, y: 6 }
+  edges:
+    - { id: e1, from: client, to: leader, label: write }
+    - { id: e2, from: leader, to: f1, label: replication log }
+    - { id: e3, from: leader, to: f2, label: replication log }
+    - { id: e4, from: f1, to: client, label: read }
+    - { id: e5, from: mon, to: f1, label: promote }
+steps:
+  - title: Một database là một điểm chết
+    tag: problem
+    body: |
+      Với một máy duy nhất, máy hỏng nghĩa là mất dịch vụ, và đĩa hỏng có thể mất dữ liệu. Ngoài ra mọi lượt đọc đều dồn về cùng một máy.
+    show: [client, leader]
+    flow: [e1]
+    focus: [leader]
+  - title: Leader nhận ghi, follower sao chép
+    tag: idea
+    body: |
+      Một node được chọn làm leader và là nơi duy nhất nhận ghi. Mỗi thay đổi được ghi vào replication log và gửi cho các follower, chúng áp dụng đúng thứ tự đó nên có bản sao giống leader.
+    key: Một leader nhận ghi, nhiều follower áp dụng log.
+    show: [client, leader, f1, f2]
+    flow: [e1, e2, e3]
+    focus: [leader]
+    note: PostgreSQL streaming replication, MySQL
+  - title: Follower gánh việc đọc
+    tag: how
+    body: |
+      Ứng dụng đọc nhiều hơn ghi rất nhiều có thể gửi truy vấn đọc tới follower, nhờ vậy tăng thông lượng đọc theo số follower. Việc ghi vẫn chỉ đi qua leader nên replication không giúp scale ghi.
+    show: [client, leader, f1, f2]
+    flow: [e4]
+    focus: [f1, f2]
+  - title: Bất đồng bộ nhanh nhưng có lag
+    tag: tradeoff
+    body: |
+      Ở chế độ bất đồng bộ, leader trả OK cho client ngay khi ghi xong của nó, không chờ follower. Nhanh, nhưng follower luôn chậm hơn một chút (replication lag), và nếu leader chết trước khi log kịp sang, các ghi cuối bị mất.
+    focus: [leader, f1]
+    flow: [e2]
+  - title: Lag gây lỗi đọc thấy dữ liệu cũ
+    tag: problem
+    body: |
+      Người dùng sửa hồ sơ (ghi vào leader) rồi tải lại trang (đọc từ follower chưa kịp cập nhật) và thấy dữ liệu cũ, như thể thay đổi bị mất. Cách giảm: đọc dữ liệu của chính người đó từ leader (read-your-writes), hoặc đọc follower có lag đủ nhỏ.
+    key: Read-your-writes là hợp đồng mà lag làm vỡ.
+    flow: [e1, e4]
+    focus: [client, f1]
+  - title: Đồng bộ đổi độ trễ lấy độ bền
+    tag: tradeoff
+    body: |
+      Replication đồng bộ chờ follower xác nhận rồi mới trả OK, nên ghi đã xác nhận thì chắc chắn còn ở ít nhất hai máy. Nhưng một follower chậm hay chết sẽ chặn ghi. Vì vậy thực tế hay dùng bán đồng bộ: một follower đồng bộ, các follower còn lại bất đồng bộ.
+    flow: [e1, e2]
+    focus: [leader, f1, f2]
+  - title: Leader chết, failover
+    tag: how
+    body: |
+      Failover manager (hoặc người vận hành) phát hiện leader không phản hồi, chọn follower có log mới nhất và thăng cấp nó thành leader, rồi trỏ client sang node mới. Các follower còn lại bắt đầu sao chép từ leader mới.
+    show: [client, leader, f1, f2, mon]
+    flow: [e5]
+    focus: [mon, f1]
+  - title: Rủi ro của failover
+    tag: tradeoff
+    body: |
+      Với replication bất đồng bộ, leader mới có thể thiếu vài ghi cuối của leader cũ, và các ghi đó bị mất hoặc gây xung đột nếu leader cũ quay lại. Nếu hai node cùng tin mình là leader (split-brain) dữ liệu sẽ phân kỳ. Timeout phát hiện lỗi quá ngắn gây failover không cần thiết, quá dài kéo dài downtime.
+    key: Failover an toàn cần phát hiện lỗi đúng, bầu leader duy nhất và chặn leader cũ.
+    focus: [leader, f1, mon]
+check:
+  - q: Replication leader-follower giúp scale điều gì?
+    options: ["Thông lượng ghi", "Thông lượng đọc và khả năng chịu lỗi", "Dung lượng dữ liệu của một bảng", "Tốc độ JOIN"]
+    answer: 1
+    why: Mọi ghi vẫn qua một leader và mỗi follower chứa toàn bộ dữ liệu, nên chỉ đọc và độ sẵn sàng được cải thiện. Muốn scale ghi và dung lượng cần sharding.
+  - q: Người dùng vừa đổi tên rồi tải lại trang vẫn thấy tên cũ. Nguyên nhân khả dĩ nhất?
+    options: ["Index bị hỏng", "Đọc từ follower có replication lag", "Leader từ chối ghi", "Cache của trình duyệt luôn là nguyên nhân"]
+    answer: 1
+    why: Ghi vào leader, đọc ở follower chưa nhận log. Khắc phục bằng đọc từ leader cho dữ liệu vừa ghi.
+  - q: Rủi ro mất dữ liệu khi failover lớn nhất xảy ra với chế độ nào?
+    options: ["Replication đồng bộ toàn phần", "Replication bất đồng bộ", "Không có replication", "Bán đồng bộ với follower đồng bộ còn sống"]
+    answer: 1
+    why: Bất đồng bộ cho phép leader xác nhận ghi trước khi follower nhận log, nên leader mới có thể thiếu các ghi cuối.

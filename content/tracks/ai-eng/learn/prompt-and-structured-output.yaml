@@ -1,0 +1,104 @@
+id: prompt-and-structured-output
+chapter: 01 LLM và RAG
+order: 6
+title: Prompt và structured output
+level: intermediate
+minutes: 12
+summary: "Viết prompt đáng tin cậy: system prompt, few-shot, và ép đầu ra theo JSON schema để code phía sau xử lý được."
+learn:
+  - Vai trò của system prompt và cấu trúc prompt
+  - Few-shot: dạy bằng ví dụ
+  - Structured output với JSON schema
+  - Validate đầu ra và xử lý khi sai
+diagram:
+  nodes:
+    - { id: sys, label: System prompt, kind: storage, x: 12, y: 10 }
+    - { id: shots, label: Few-shot mẫu, kind: storage, x: 12, y: 50 }
+    - { id: input, label: Input người dùng, kind: user, x: 37, y: 30 }
+    - { id: llm, label: LLM, kind: cloud, x: 62, y: 30 }
+    - { id: schema, label: JSON schema, kind: generic, x: 62, y: 10 }
+    - { id: val, label: Validator, kind: service, x: 87, y: 30 }
+    - { id: app, label: Code ứng dụng, kind: server, x: 87, y: 50 }
+  edges:
+    - { id: e1, from: sys, to: llm, label: vai trò và luật }
+    - { id: e2, from: shots, to: llm, label: ví dụ }
+    - { id: e3, from: input, to: llm, label: nhiệm vụ }
+    - { id: e4, from: schema, to: llm, label: ràng buộc }
+    - { id: e5, from: llm, to: val, label: JSON }
+    - { id: e6, from: val, to: app, label: dữ liệu hợp lệ }
+    - { id: e7, from: val, to: llm, label: retry }
+steps:
+  - title: Đầu ra tự do khó dùng trong code
+    tag: problem
+    body: |
+      Bạn muốn trích tên khách, số tiền, ngày từ email để ghi vào bảng. Model trả một đoạn văn tự do, mỗi lần một kiểu, nên code phía sau phải đoán và hay lỗi.
+    show: [input, llm]
+    focus: [llm]
+  - title: System prompt
+    tag: how
+    body: |
+      System prompt đặt vai trò, mục tiêu, giọng điệu, luật và định dạng đầu ra, tách khỏi dữ liệu người dùng. Viết cụ thể: làm gì, không làm gì, khi thiếu thông tin thì làm gì, đầu ra trông thế nào.
+      Prompt mơ hồ cho đầu ra mơ hồ. Coi prompt như code: có phiên bản, test được.
+    show: [sys, input, llm]
+    flow: [e1, e3]
+    focus: [sys]
+  - title: Tách chỉ dẫn khỏi dữ liệu
+    tag: how
+    body: |
+      Bọc dữ liệu bên ngoài (đoạn tài liệu, email) trong thẻ rõ ràng như `<document>...</document>` và nói với model đó là dữ liệu cần xử lý. Cách này giúp model phân biệt và là một lớp phòng thủ nhẹ trước prompt injection.
+      Đặt tài liệu dài ở trước, câu hỏi ở cuối thường cho kết quả tốt hơn.
+    focus: [sys, input]
+  - title: Few-shot
+    tag: how
+    body: |
+      Few-shot là đưa vài cặp ví dụ (đầu vào, đầu ra đúng) vào prompt. Cách này cho model thấy chính xác định dạng và cách xử lý trường hợp biên, hiệu quả hơn mô tả bằng lời cho nhiều tác vụ.
+      Chọn ví dụ đa dạng, gồm cả ca khó, và đừng để ví dụ giống nhau khiến model sao chép máy móc.
+    show: [sys, shots, input, llm]
+    flow: [e2]
+    focus: [shots]
+    key: Ví dụ tốt thường mạnh hơn một đoạn chỉ dẫn dài.
+  - title: Structured output với JSON schema
+    tag: idea
+    body: |
+      Bạn mô tả cấu trúc mong muốn bằng JSON schema (trường, kiểu, enum, trường bắt buộc). Nhiều API hỗ trợ ràng buộc đầu ra theo schema (structured outputs) hoặc ép gọi một tool có input schema, để nhận JSON đúng khuôn thay vì văn bản.
+      Tên tính năng và mức đảm bảo khác nhau giữa các nhà cung cấp, hãy đọc tài liệu của API bạn dùng.
+    show: [sys, shots, input, llm, schema]
+    flow: [e4]
+    focus: [schema]
+  - title: Schema vẫn cần validate
+    tag: how
+    body: |
+      Dù có ràng buộc, vẫn nên validate bằng thư viện (Pydantic, JSON Schema validator) trước khi ghi vào hệ thống, và kiểm tra cả ý nghĩa: ngày hợp lệ, số tiền không âm, mã tồn tại trong bảng tham chiếu.
+      Đúng cú pháp chưa có nghĩa đúng nội dung.
+    show: [sys, shots, input, llm, schema, val, app]
+    flow: [e5, e6]
+    focus: [val]
+  - title: Khi đầu ra sai
+    tag: tradeoff
+    body: |
+      Khi validate lỗi: retry kèm thông báo lỗi cho model, hạ xuống model mạnh hơn, hoặc đẩy vào hàng đợi review thủ công. Giới hạn số lần retry để khỏi tốn tiền và lặp vô hạn.
+      Đầu ra bị cắt do chạm giới hạn max tokens sẽ làm JSON hỏng, nên đặt giới hạn đủ lớn và kiểm tra lý do dừng.
+    flow: [e7]
+    focus: [val, llm]
+  - title: Tổng kết, và phần DA/DE đã biết
+    tag: recap
+    body: |
+      Prompt rõ ràng, ví dụ đúng và schema chặt biến LLM thành một bước trích xuất có kiểu dữ liệu, tương tự một bước transform có data contract. Kỹ năng schema, kiểm tra data quality của DE dùng nguyên vẹn ở đây.
+    focus: [schema, val, app]
+check:
+  - q: Few-shot prompting là gì?
+    options: ["Fine-tune model với ít dữ liệu", "Đưa vài ví dụ đầu vào và đầu ra đúng vào prompt", "Giảm số token", "Dùng nhiều model cùng lúc"]
+    answer: 1
+    why: Few-shot dạy model qua ví dụ ngay trong prompt, không đổi trọng số.
+  - q: Vì sao vẫn phải validate khi đã dùng JSON schema?
+    options: ["Schema không bao giờ đúng", "Đúng cú pháp chưa chắc đúng nghĩa (ngày sai, số âm, mã không tồn tại)", "Vì validate rẻ hơn schema", "Không cần validate"]
+    answer: 1
+    why: Schema ràng buộc dạng dữ liệu. Logic nghiệp vụ và độ chính xác cần kiểm tra riêng.
+  - q: Bạn đưa email của khách hàng vào prompt để tóm tắt. Cách trình bày nào an toàn và rõ ràng hơn?
+    options: ["Dán lẫn vào chỉ dẫn", "Bọc trong thẻ như <email> và nói đó là dữ liệu cần xử lý", "Dịch sang tiếng Anh", "Đặt vào system prompt"]
+    answer: 1
+    why: Tách rõ dữ liệu khỏi chỉ dẫn giúp model phân biệt và giảm rủi ro injection.
+  - q: JSON trả về bị cụt giữa chừng. Nguyên nhân thường gặp cần kiểm tra đầu tiên?
+    options: ["Temperature quá thấp", "Output chạm giới hạn max tokens", "Few-shot quá ít", "Schema có enum"]
+    answer: 1
+    why: Dừng do chạm giới hạn token làm JSON không đóng ngoặc. Kiểm tra stop reason.

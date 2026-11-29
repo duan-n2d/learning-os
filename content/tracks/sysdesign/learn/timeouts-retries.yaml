@@ -1,0 +1,94 @@
+id: timeouts-retries
+chapter: "05 Độ tin cậy"
+order: 27
+title: Timeout, retry, backoff, circuit breaker
+level: advanced
+minutes: 13
+summary: Gọi dịch vụ khác qua mạng sao cho lỗi tạm thời được hấp thụ mà không gây bão retry.
+learn:
+  - Vì sao mọi lời gọi mạng cần timeout
+  - Exponential backoff có jitter và retry budget
+  - Circuit breaker closed / open / half-open
+diagram:
+  nodes:
+    - { id: client, label: Client, kind: client, x: 8, y: 30 }
+    - { id: a, label: "Service A", kind: service, x: 32, y: 30 }
+    - { id: cb, label: "Circuit breaker", kind: lb, x: 56, y: 30 }
+    - { id: b, label: "Service B (chậm)", kind: server, x: 84, y: 30 }
+    - { id: fb, label: "Fallback / cache", kind: cache, x: 56, y: 52 }
+  edges:
+    - { id: e1, from: client, to: a }
+    - { id: e2, from: a, to: cb, label: call }
+    - { id: e3, from: cb, to: b, label: "cho qua" }
+    - { id: e4, from: cb, to: fb, label: "khi open" }
+steps:
+  - title: Không timeout thì chờ mãi
+    tag: problem
+    body: |
+      Service B chậm nhưng không lỗi. A chờ vô hạn, mỗi request giữ một thread/connection; chẳng mấy chốc A cạn thread và chết theo. Lỗi lan dây chuyền.
+    show: [client, a, b]
+    flow: [e1]
+    focus: [b]
+  - title: Đặt timeout cho mọi lời gọi
+    tag: idea
+    body: |
+      Mọi lời gọi mạng cần timeout (connect và read). Chọn dựa trên phân vị cao của độ trễ bình thường (vd p99) cộng chút dư; timeout quá dài giữ tài nguyên, quá ngắn gây lỗi giả.
+    show: [client, a, cb, b]
+    flow: [e2]
+    focus: [a]
+  - title: Retry lỗi tạm thời
+    tag: how
+    body: |
+      Lỗi mạng chớp nhoáng thường qua đi nếu thử lại. Chỉ retry lỗi có thể tạm thời (timeout, 503, 429 theo Retry-After), không retry lỗi 4xx do client sai.
+      Và chỉ retry thao tác **idempotent** hoặc có idempotency key.
+    show: [client, a, cb, b]
+    flow: [e2, e3]
+    focus: [a, b]
+  - title: Retry storm
+    tag: tradeoff
+    body: |
+      Retry khuếch đại tải. Nếu mỗi tầng trong chuỗi 3 tầng thử 3 lần, tầng dưới cùng có thể nhận tới 3 x 3 x 3 = 27 lời gọi cho một request. Khi B đã quá tải, retry đồng loạt làm nó không hồi phục được.
+    key: Retry giúp lỗi nhỏ, nhưng đổ thêm dầu vào lỗi lớn.
+    show: [client, a, cb, b]
+    flow: [e2, e3]
+    focus: [b]
+  - title: Exponential backoff và jitter
+    tag: how
+    body: |
+      Giãn khoảng chờ giữa các lần thử theo cấp số nhân (1s, 2s, 4s, ...) có trần. Thêm **jitter**, tức ngẫu nhiên hoá thời gian chờ, để nhiều client không thử lại cùng một lúc. Bài phân tích của AWS cho thấy jitter giảm mạnh số lời gọi dư thừa.
+    show: [client, a, cb, b]
+    flow: [e2]
+    focus: [a]
+    note: Giới hạn số lần thử và dùng retry budget (vd retry không quá 10% lưu lượng).
+  - title: Circuit breaker - ngắt khi B hỏng
+    tag: how
+    body: |
+      Breaker theo dõi tỉ lệ lỗi. **Closed**: cho qua bình thường. Khi lỗi vượt ngưỡng thì **open**: từ chối ngay không gọi B, trả fallback, cho B thời gian hồi phục.
+      Sau một khoảng, **half-open**: cho vài request thử; thành công thì closed lại, thất bại thì open tiếp.
+    show: [client, a, cb, b, fb]
+    flow: [e2, e4]
+    focus: [cb, fb]
+  - title: Gộp lại
+    tag: recap
+    body: |
+      Timeout giới hạn thời gian chờ, retry có backoff + jitter + budget hấp thụ lỗi thoáng qua, circuit breaker bảo vệ khi lỗi kéo dài, fallback giữ trải nghiệm tối thiểu. Ba thứ đầu thiếu một là có thể tự gây sự cố.
+    show: [client, a, cb, b, fb]
+    flow: [e2, e3]
+    focus: [a, cb, fb]
+check:
+  - q: Mỗi tầng trong chuỗi 3 tầng retry 3 lần. Tầng cuối có thể nhận tối đa bao nhiêu lời gọi cho một request gốc?
+    options: ["9", "12", "27", "3"]
+    answer: 2
+    why: "Số lần thử nhân qua các tầng, 3 x 3 x 3 = 27."
+  - q: Jitter có tác dụng gì?
+    options: ["Tăng timeout", "Ngẫu nhiên hoá thời gian chờ để client không retry đồng loạt", "Mã hoá request", "Giảm số lỗi 4xx"]
+    answer: 1
+    why: Không có jitter, nhiều client backoff cùng nhịp rồi lại đập vào server cùng lúc.
+  - q: Circuit breaker ở trạng thái open làm gì?
+    options: ["Cho mọi request qua", "Từ chối ngay không gọi dịch vụ đích, trả fallback", "Tăng retry", "Xoá cache"]
+    answer: 1
+    why: Open bảo vệ dịch vụ đích khỏi tải thêm và giúp caller thất bại nhanh.
+  - q: Lỗi nào KHÔNG nên retry?
+    options: ["Timeout", "HTTP 503", "HTTP 400 do dữ liệu sai", "Connection reset"]
+    answer: 2
+    why: Lỗi 400 là do request sai; thử lại vẫn sai.

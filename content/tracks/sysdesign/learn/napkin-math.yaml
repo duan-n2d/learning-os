@@ -1,0 +1,87 @@
+id: napkin-math
+chapter: 01 Nền tảng
+order: 3
+title: Ước lượng nhanh (napkin math)
+level: beginner
+minutes: 10
+summary: Nhớ vài bậc độ lớn của latency và cách đổi "người dùng" thành QPS, dung lượng để biết thiết kế có khả thi không.
+learn:
+  - Bậc độ lớn latency của CPU, RAM, SSD, mạng
+  - Đổi DAU thành QPS trung bình và peak
+  - Ước lượng dung lượng lưu trữ mỗi ngày
+  - Dùng con số để biết điểm nghẽn
+diagram:
+  nodes:
+    - { id: cpu, label: CPU cache, kind: generic, x: 8, y: 14 }
+    - { id: ram, label: RAM, kind: cache, x: 30, y: 14 }
+    - { id: ssd, label: SSD, kind: storage, x: 52, y: 14 }
+    - { id: dc, label: Mạng cùng DC, kind: cloud, x: 74, y: 14 }
+    - { id: wan, label: Liên lục địa, kind: cloud, x: 92, y: 32 }
+    - { id: calc, label: Ước lượng, kind: service, x: 50, y: 50 }
+  edges:
+    - { id: e1, from: cpu, to: ram }
+    - { id: e2, from: ram, to: ssd }
+    - { id: e3, from: ssd, to: dc }
+    - { id: e4, from: dc, to: wan }
+steps:
+  - title: Vì sao cần ước lượng
+    tag: problem
+    body: |
+      Trước khi vẽ kiến trúc, bạn cần biết hệ thống nhận bao nhiêu request và lưu bao nhiêu dữ liệu: 100 QPS và 100.000 QPS cần hai thiết kế khác nhau.
+      Không cần chính xác, chỉ cần đúng bậc độ lớn (10 lần, 100 lần).
+    show: [calc]
+    focus: [calc]
+  - title: CPU cache và RAM
+    tag: how
+    body: |
+      Truy cập CPU cache cỡ 1 ns, đọc RAM cỡ 100 ns. Đây là các con số làm tròn thường dùng, thực tế thay đổi theo phần cứng.
+      Mọi thứ nằm trong bộ nhớ đều nhanh hơn đĩa hàng nghìn lần.
+    show: [cpu, ram, calc]
+    flow: [e1]
+    focus: [cpu, ram]
+  - title: SSD
+    tag: how
+    body: |
+      Đọc ngẫu nhiên từ SSD cỡ 100 µs, chậm hơn RAM khoảng 1.000 lần. Đĩa quay HDD cần seek cỡ 10 ms, chậm hơn SSD khoảng 100 lần.
+      Vì thế đọc tuần tự (sequential) rẻ hơn đọc ngẫu nhiên, và dữ liệu nóng nên nằm trong RAM.
+    show: [cpu, ram, ssd, calc]
+    flow: [e2]
+    focus: [ssd]
+  - title: Mạng
+    tag: how
+    body: |
+      Một round trip trong cùng data center cỡ 0,5 ms. Giữa hai châu lục cỡ 100 đến 150 ms, và ánh sáng trong cáp quang không thể nhanh hơn.
+      Một lời gọi mạng tốn bằng hàng nghìn lần đọc RAM, nên giảm số lần gọi qua mạng thường có lợi hơn tối ưu code.
+    show: [cpu, ram, ssd, dc, wan, calc]
+    flow: [e3, e4]
+    focus: [dc, wan]
+  - title: Từ người dùng sang QPS
+    tag: idea
+    body: |
+      Một ngày có 86.400 giây, làm tròn 10^5. Giả sử 10 triệu DAU, mỗi người 20 request/ngày: 200 triệu request/ngày ÷ 10^5 = 2.000 QPS trung bình.
+      Giờ cao điểm thường gấp 2 đến 5 lần trung bình, vậy thiết kế cho khoảng 10.000 QPS.
+    focus: [calc]
+    key: QPS trung bình = request mỗi ngày ÷ 100.000. Peak thường 2 đến 5 lần.
+  - title: Từ dữ liệu sang dung lượng
+    tag: idea
+    body: |
+      Mỗi người đăng 1 bài mỗi ngày, mỗi bài 1 KB: 10 triệu × 1 KB = 10 GB mỗi ngày, khoảng 3,6 TB mỗi năm, chưa tính index và bản sao (nhân 3 nếu replicate 3 lần).
+      Nếu mỗi bài có ảnh 200 KB thì con số là 2 TB mỗi ngày, lúc đó phải dùng object storage và CDN.
+    focus: [calc, ssd]
+  - title: Dùng con số để ra quyết định
+    tag: recap
+    body: |
+      Khoảng 10.000 QPS đọc dễ làm một database đơn lẻ quá tải nếu mọi request đều query, trong khi một node cache RAM xử lý được hàng chục nghìn đến hàng trăm nghìn QPS. Vì thế cache gần như bắt buộc.
+      Vài TB dữ liệu vẫn nằm trong một vài máy, chưa cần sharding ngay.
+    show: [cpu, ram, ssd, dc, wan, calc]
+    focus: [ram, calc]
+    key: Ước lượng không trả lời "dùng gì" mà cho biết cái gì là điểm nghẽn.
+check:
+  - q: Khoảng bao nhiêu lần chậm hơn khi đọc ngẫu nhiên SSD so với đọc RAM (bậc độ lớn)?
+    options: ["Khoảng 2 lần", "Khoảng 1.000 lần", "Khoảng 1 triệu lần", "Bằng nhau"]
+    answer: 1
+    why: RAM cỡ 100 ns, SSD cỡ 100 µs, chênh khoảng 1.000 lần.
+  - q: 864 triệu request mỗi ngày tương đương QPS trung bình khoảng bao nhiêu?
+    options: ["1.000", "100.000", "10.000", "864"]
+    answer: 2
+    why: 864.000.000 ÷ 86.400 = 10.000 QPS trung bình.

@@ -1,0 +1,98 @@
+id: direct-lake-fallback
+chapter: Semantic model
+order: 5
+title: Direct Lake và fallback DirectQuery
+level: advanced
+minutes: 12
+summary: Hiểu Direct Lake nạp dữ liệu và reframe thế nào, khi nào fallback sang DirectQuery và khác biệt giữa hai biến thể.
+learn:
+  - Direct Lake nạp cột từ Parquet và refresh bằng framing
+  - Các nguyên nhân gây fallback trên SQL analytics endpoint
+  - Direct Lake on OneLake khác gì về fallback và bảo mật
+  - Cách xử lý khi vượt guardrail
+diagram:
+  nodes:
+    - { id: delta, label: Delta trong OneLake, kind: storage, x: 10, y: 30 }
+    - { id: sm, label: Semantic model, kind: service, x: 40, y: 30 }
+    - { id: report, label: Report, kind: client, x: 90, y: 30 }
+    - { id: ep, label: SQL endpoint, kind: service, x: 40, y: 50 }
+    - { id: dq, label: DirectQuery, kind: db, x: 65, y: 50 }
+    - { id: vp, label: Bộ nhớ VertiPaq, kind: cache, x: 65, y: 12 }
+  edges:
+    - { id: e1, from: delta, to: sm, label: framing }
+    - { id: e2, from: delta, to: vp, label: nạp cột }
+    - { id: e3, from: vp, to: report, label: trả kết quả }
+    - { id: e4, from: sm, to: ep, label: fallback }
+    - { id: e5, from: ep, to: dq, label: truy vấn SQL }
+    - { id: e6, from: dq, to: report, label: chậm hơn }
+steps:
+  - title: Direct Lake trả lời một câu hỏi khó
+    tag: problem
+    body: |
+      Import nhanh nhưng phải copy dữ liệu và chờ refresh. DirectQuery luôn mới nhưng chậm theo nguồn.
+      **Direct Lake** muốn tốc độ gần Import mà đọc thẳng bảng Delta trong OneLake.
+    show: [delta, sm, report]
+    focus: [sm]
+  - title: Framing là refresh nhẹ
+    tag: how
+    body: |
+      Refresh của Direct Lake gọi là **framing**: model chỉ đọc metadata của phiên bản Delta mới nhất và cập nhật tham chiếu tới file Parquet. Không copy dữ liệu nên thường mất vài giây.
+      Mặc định model tự reframe khi bảng nguồn thay đổi (setting "Keep your Direct Lake data up to date").
+    key: Framing đổi con trỏ file, không copy dữ liệu.
+    show: [delta, sm, report]
+    flow: [e1]
+    focus: [delta, sm]
+  - title: Cột được nạp khi truy vấn cần
+    tag: how
+    body: |
+      Khi một visual cần cột nào, engine nạp riêng các **cột đó** từ file Parquet vào bộ nhớ VertiPaq (transcoding), rồi dùng engine cột như Import.
+      Truy vấn sau đó chạy trong bộ nhớ nên nhanh.
+    show: [delta, sm, vp, report]
+    flow: [e2, e3]
+    focus: [vp]
+  - title: Fallback là đường dự phòng
+    tag: how
+    body: |
+      Với **Direct Lake on SQL analytics endpoint**, nếu một truy vấn không thể chạy trong chế độ Direct Lake thì model chuyển sang **DirectQuery** qua SQL endpoint để vẫn trả được kết quả.
+      Thuộc tính DirectLakeBehavior điều khiển: Automatic (mặc định), DirectLakeOnly, DirectQueryOnly.
+    show: [delta, sm, vp, report, ep, dq]
+    flow: [e4, e5, e6]
+    focus: [ep, dq]
+    note: Kết quả vẫn đúng nhưng chậm hơn.
+  - title: Những nguyên nhân gây fallback
+    tag: how
+    body: |
+      Thường gặp: bảng nguồn là **SQL view**, endpoint dùng **SQL granular security** (RLS, CLS), vượt **guardrail** của SKU (số file Parquet, row group, số dòng, kích thước model), hoặc bảng chưa được xử lý sau khi tạo qua XMLA.
+      Đặt DirectLakeOnly để thấy lỗi thay vì âm thầm chậm.
+    show: [delta, sm, vp, report, ep, dq]
+    flow: [e4]
+    focus: [sm, ep]
+  - title: Xử lý khi vượt guardrail
+    tag: tradeoff
+    body: |
+      Gốc rễ thường là bảng Delta có quá nhiều file nhỏ. Chạy `OPTIMIZE`, gom file, bật V-Order trước khi nghĩ đến nâng SKU.
+      Xem [Performance tuning](/library/dp600/performance-tuning).
+    show: [delta, sm, vp, report]
+    flow: [e2]
+    focus: [delta]
+  - title: Direct Lake on OneLake không fallback
+    tag: tradeoff
+    body: |
+      Biến thể **Direct Lake on OneLake** đọc file Delta trực tiếp, **không có fallback DirectQuery**; vượt guardrail thì refresh lỗi. SQL RLS của endpoint cũng không áp dụng.
+      Vì vậy đặt RLS và OLS trong semantic model. Xem [Storage modes và Direct Lake](/library/dp600/semantic-storage-modes-direct-lake).
+    show: [delta, sm, vp, report]
+    flow: [e1, e3]
+    focus: [sm]
+check:
+  - q: Refresh (framing) của Direct Lake thực chất làm gì?
+    options: ["Copy toàn bộ dữ liệu vào VertiPaq", "Cập nhật tham chiếu tới phiên bản Delta mới nhất", "Chạy lại pipeline ETL", "Xóa cache của report"]
+    answer: 1
+    why: Framing chỉ đọc metadata của Delta và cập nhật tham chiếu file; không copy dữ liệu.
+  - q: Nguyên nhân nào gây fallback DirectQuery ở Direct Lake on SQL endpoint?
+    options: ["Bảng nguồn là SQL view", "Bảng có nhiều cột số", "Report có nhiều visual", "Model dùng measure DAX"]
+    answer: 0
+    why: View không đọc trực tiếp từ file Delta nên chuyển sang DirectQuery. Measure và số cột không gây fallback.
+  - q: Direct Lake on OneLake khác biến thể SQL endpoint ở điểm nào?
+    options: ["Có fallback mạnh hơn", "Không fallback DirectQuery", "Cần gateway", "Chỉ chạy với Import"]
+    answer: 1
+    why: Biến thể on OneLake không có fallback; vượt guardrail thì refresh lỗi.

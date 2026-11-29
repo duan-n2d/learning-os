@@ -1,0 +1,166 @@
+id: sd-comm-reliability
+name: "Giao tiếp và độ tin cậy"
+description: "API, queue, pub/sub, batch/stream, failover, rate limit, retry, observability."
+cards:
+  - front: "REST: ý tưởng chính"
+    back: "Mô hình tài nguyên có URL, thao tác bằng động từ HTTP (GET, POST, PUT, PATCH, DELETE). Tận dụng cache HTTP và CDN, dễ dùng cho public API."
+    tags: ["api"]
+  - front: "gRPC so với REST"
+    back: "gRPC dùng HTTP/2 và Protocol Buffers có schema, sinh code client/server, hỗ trợ streaming hai chiều. Gọn và nhanh, hợp giao tiếp nội bộ giữa service; khó dùng trực tiếp từ trình duyệt hơn REST."
+    tags: ["api"]
+  - front: "GraphQL: lợi và hại"
+    back: "Lợi: client chọn đúng trường cần, tránh over/under-fetching, một endpoint. Hại: cache HTTP khó, query sâu có thể đè server, dễ gặp N+1 ở resolver nên cần giới hạn độ phức tạp và batching."
+    tags: ["api"]
+  - front: "Over-fetching và under-fetching"
+    back: "Over-fetching: API trả nhiều trường hơn cần. Under-fetching: một lần gọi không đủ dữ liệu nên phải gọi thêm nhiều lần. GraphQL sinh ra để giảm cả hai."
+    tags: ["api"]
+  - front: "Idempotent là gì (API)"
+    back: "Gọi N lần cho cùng kết quả trạng thái như gọi một lần. Trong HTTP, GET, PUT, DELETE được định nghĩa là idempotent; POST thì không."
+    tags: ["api"]
+  - front: "Idempotency-Key"
+    back: "Header do client sinh (vd UUID) cho mỗi ý định. Server lưu key cùng kết quả; gặp lại key thì trả kết quả cũ. Giúp retry POST (thanh toán) không xử lý hai lần."
+    tags: ["api"]
+  - front: "Offset pagination: nhược điểm"
+    back: "OFFSET lớn buộc DB duyệt rồi bỏ các dòng đầu nên chậm dần, và kết quả lệch khi có dòng chèn hoặc xoá giữa các lần lấy trang."
+    tags: ["api"]
+  - front: "Cursor (keyset) pagination"
+    back: "Dùng giá trị của dòng cuối làm mốc: WHERE id > :last ORDER BY id LIMIT n. Nhanh nhờ index và ổn định khi dữ liệu thay đổi; đánh đổi là không nhảy thẳng tới trang N."
+    tags: ["api"]
+  - front: "API versioning"
+    back: "Cho phép đổi API mà không làm gãy client cũ: đặt phiên bản trong URL (/v2/) hoặc header, và giữ tương thích ngược (chỉ thêm trường, không đổi nghĩa hay xoá)."
+    tags: ["api"]
+  - front: "Webhook"
+    back: "Server gọi ngược HTTP tới URL của bên nhận khi có sự kiện, thay vì bên nhận polling. Cần xác thực chữ ký, retry khi lỗi và xử lý idempotent vì có thể gửi trùng."
+    tags: ["api"]
+  - front: "Message queue giải quyết gì"
+    back: "Tách producer và consumer về thời gian và tốc độ: hấp thụ tải đột biến, cho consumer xử lý theo nhịp riêng, và chịu được khi consumer tạm chết."
+    tags: ["queue"]
+  - front: "Competing consumers"
+    back: "Nhiều consumer đọc chung một queue, mỗi message chỉ giao cho một consumer. Mở rộng thông lượng bằng cách thêm consumer."
+    tags: ["queue"]
+  - front: "At-most-once, at-least-once, exactly-once"
+    back: "At-most-once: có thể mất, không trùng. At-least-once: không mất, có thể trùng (phổ biến nhất). Exactly-once: thực tế thường là at-least-once cộng xử lý idempotent hoặc giao dịch."
+    tags: ["queue"]
+  - front: "Ack và visibility timeout"
+    back: "Consumer ack sau khi xử lý xong. Với SQS, message đang xử lý bị ẩn trong visibility timeout; hết hạn mà chưa xoá thì hiện lại cho consumer khác. Đặt timeout lớn hơn thời gian xử lý."
+    tags: ["queue"]
+  - front: "Dead-letter queue (DLQ)"
+    back: "Queue phụ nhận message thất bại sau số lần thử tối đa, để không chặn hàng đợi chính. Cần cảnh báo khi DLQ có message và quy trình replay sau khi sửa lỗi."
+    tags: ["queue"]
+  - front: "Poison message"
+    back: "Message luôn làm consumer lỗi (dữ liệu hỏng, bug). Nếu không có giới hạn retry và DLQ, nó bị giao lại mãi và chặn xử lý."
+    tags: ["queue"]
+  - front: "Backpressure"
+    back: "Cơ chế báo bên nguồn giảm tốc khi bên nhận quá tải: giới hạn kích thước queue, chặn hoặc từ chối producer, hoặc giảm tốc đọc. Tránh queue dài vô hạn và hết bộ nhớ."
+    tags: ["queue"]
+  - front: "Consumer lag (độ trễ của consumer)"
+    back: "Khoảng cách giữa message mới nhất và vị trí consumer đã đọc (số message hoặc thời gian). Chỉ số chính để biết consumer có theo kịp hay không."
+    tags: ["queue"]
+  - front: "Pub/sub vs queue"
+    back: "Pub/sub giao một bản sao cho mỗi subscription (fan-out); queue giao mỗi message cho một consumer. Kafka gộp cả hai bằng consumer group."
+    tags: ["pubsub"]
+  - front: "Kafka partition và thứ tự"
+    back: "Topic chia thành partition; thứ tự chỉ được đảm bảo trong một partition. Cùng partition key thì vào cùng partition, nên dùng khoá nghiệp vụ như order_id."
+    tags: ["pubsub"]
+  - front: "Consumer group (Kafka)"
+    back: "Nhóm consumer chia nhau các partition của topic: mỗi partition chỉ được một consumer trong nhóm đọc. Nhóm khác đọc độc lập. Số consumer hữu ích tối đa bằng số partition."
+    tags: ["pubsub"]
+  - front: "Offset"
+    back: "Vị trí của một bản ghi trong partition. Consumer lưu offset đã đọc; đặt lại offset cho phép replay."
+    tags: ["pubsub"]
+  - front: "Event notification vs event-carried state transfer"
+    back: "Notification: sự kiện mỏng (chỉ id), subscriber gọi lại lấy chi tiết. Event-carried state: sự kiện chứa đủ dữ liệu để subscriber tự lập; lớn hơn và cần quản lý schema."
+    tags: ["pubsub"]
+  - front: "Schema evolution cho sự kiện"
+    back: "Sự kiện tồn tại lâu nên schema phải đổi tương thích: thêm trường tuỳ chọn, không đổi nghĩa/kiểu. Dùng Avro/Protobuf với schema registry để kiểm tra tương thích."
+    tags: ["pubsub"]
+  - front: "Transactional outbox"
+    back: "Ghi dữ liệu và sự kiện vào cùng một giao dịch DB (bảng outbox), rồi tiến trình riêng đọc outbox và phát lên broker. Tránh trường hợp DB đã commit mà sự kiện bị mất (dual write)."
+    tags: ["pubsub"]
+  - front: "Batch processing"
+    back: "Xử lý một tập dữ liệu hữu hạn một lần theo lịch. Đơn giản, rẻ, tính lại được; độ trễ tính bằng phút đến giờ. Hợp báo cáo và backfill."
+    tags: ["stream"]
+  - front: "Stream processing"
+    back: "Xử lý sự kiện liên tục ngay khi đến, độ trễ giây. Phải quản lý state, trùng, đến muộn và lỗi; hợp giám sát, phát hiện gian lận."
+    tags: ["stream"]
+  - front: "Lambda architecture"
+    back: "Chạy song song batch layer (chính xác, chậm) và speed layer (nhanh, tạm thời), serving layer gộp kết quả. Nhược điểm: duy trì logic hai nơi."
+    tags: ["stream"]
+  - front: "Kappa architecture"
+    back: "Chỉ một đường stream trên log bền; tính lại bằng replay log từ đầu với cùng code. Một codebase nhưng cần retention đủ dài và stream engine mạnh."
+    tags: ["stream"]
+  - front: "Tumbling, sliding, session window"
+    back: "Tumbling: khúc cố định không chồng. Sliding/hopping: khúc chồng nhau, trượt theo bước. Session: đóng khi không có sự kiện trong khoảng gap."
+    tags: ["stream"]
+  - front: "Event time vs processing time"
+    back: "Event time: lúc sự kiện thực sự xảy ra (nằm trong dữ liệu). Processing time: lúc hệ thống xử lý. Window theo event time cho kết quả đúng khi sự kiện đến trễ hoặc sai thứ tự."
+    tags: ["stream"]
+  - front: "Watermark"
+    back: "Ước lượng tiến độ event time: tuyên bố đã thấy hầu hết sự kiện có timestamp nhỏ hơn T. Khi vượt cuối window, window đóng và phát kết quả. Sự kiện muộn hơn watermark có thể bị bỏ."
+    tags: ["stream"]
+  - front: "Single point of failure (SPOF)"
+    back: "Thành phần mà hỏng là cả hệ thống ngừng. Loại bỏ bằng dự phòng (redundancy) độc lập ở mọi tầng: LB, app, DB, mạng."
+    tags: ["reliability"]
+  - front: "Availability: các số chín"
+    back: "99.9% cho phép khoảng 8.76 giờ downtime mỗi năm; 99.99% khoảng 52.6 phút. Thành phần nối tiếp nhân xác suất sẵn sàng (giảm); song song độc lập thì nhân xác suất hỏng (tăng)."
+    tags: ["reliability"]
+  - front: "Active-passive vs active-active"
+    back: "Active-passive: Standby chờ, đơn giản, failover có độ trễ. Active-active: cả hai phục vụ, tận dụng tài nguyên, nhưng phải xử lý xung đột ghi và nhất quán."
+    tags: ["reliability"]
+  - front: "RTO và RPO"
+    back: "RTO: thời gian tối đa chấp nhận để khôi phục dịch vụ. RPO: lượng dữ liệu tối đa chấp nhận mất, tính bằng thời gian. Sao chép đồng bộ cho RPO gần 0."
+    tags: ["reliability"]
+  - front: "Split-brain"
+    back: "Hai nút cùng tin mình là Primary (thường do cô lập mạng) và cùng nhận ghi, dữ liệu phân kỳ. Phòng bằng quorum, số node lẻ và fencing node cũ."
+    tags: ["reliability"]
+  - front: "Fencing"
+    back: "Chặn hẳn Primary cũ sau failover (tắt nguồn, thu hồi lease/token) để nó không ghi nữa. Fencing token tăng dần giúp storage từ chối ghi từ node cũ."
+    tags: ["reliability"]
+  - front: "Rate limiting: mục đích"
+    back: "Bảo vệ hệ thống khỏi client lạm dụng hoặc lỗi lặp, đảm bảo công bằng, kiểm soát chi phí. Vượt giới hạn trả HTTP 429, thường kèm Retry-After."
+    tags: ["reliability"]
+  - front: "Token bucket"
+    back: "Xô tối đa N token, nạp r token/giây; mỗi request lấy một token, hết thì từ chối. Cho phép burst tới N rồi giữ tốc độ trung bình r."
+    tags: ["reliability"]
+  - front: "Fixed window vs sliding window rate limit"
+    back: "Fixed window: một bộ đếm mỗi cửa sổ, rẻ nhưng có thể cho gấp đôi giới hạn quanh ranh giới. Sliding window: tính trong khoảng gần nhất liên tục, chính xác hơn, tốn hơn."
+    tags: ["reliability"]
+  - front: "Leaky bucket"
+    back: "Request vào xô và được xử lý với tốc độ cố định như nước rỉ ra; xô đầy thì loại bỏ. Làm mượt lưu lượng thành tốc độ đều, không cho burst."
+    tags: ["reliability"]
+  - front: "Timeout: vì sao bắt buộc"
+    back: "Không có timeout, lời gọi chậm giữ thread/connection vô hạn, cạn tài nguyên và lan lỗi dây chuyền. Đặt connect timeout và read timeout theo phân vị cao của độ trễ bình thường."
+    tags: ["reliability"]
+  - front: "Exponential backoff với jitter"
+    back: "Tăng gấp đôi thời gian chờ giữa các lần retry (có trần) và cộng ngẫu nhiên (jitter) để client không retry đồng loạt, tránh retry storm."
+    tags: ["reliability"]
+  - front: "Retry storm"
+    back: "Retry đồng loạt hoặc nhiều tầng khuếch đại tải lên dịch vụ đang yếu (3 tầng x 3 lần = 27 lời gọi), khiến nó không hồi phục. Giảm bằng backoff, jitter, retry budget, circuit breaker."
+    tags: ["reliability"]
+  - front: "Circuit breaker: ba trạng thái"
+    back: "Closed: cho qua. Open: từ chối ngay khi lỗi vượt ngưỡng, trả fallback. Half-open: sau một khoảng cho vài request thử; thành công thì closed, thất bại thì open lại."
+    tags: ["reliability"]
+  - front: "Bulkhead"
+    back: "Cô lập tài nguyên (pool thread/connection) theo dịch vụ đích hoặc loại việc, để một phần quá tải không rút cạn tài nguyên của phần còn lại, như khoang kín trên tàu."
+    tags: ["reliability"]
+  - front: "Graceful degradation"
+    back: "Khi một phụ thuộc hỏng, hệ thống vẫn phục vụ phần cốt lõi với chức năng giảm (dùng cache cũ, ẩn gợi ý) thay vì lỗi toàn bộ."
+    tags: ["reliability"]
+  - front: "Ba trụ cột observability"
+    back: "Logs: sự kiện chi tiết rời rạc. Metrics: số đo theo thời gian, rẻ, hợp dashboard và cảnh báo. Traces: hành trình một request qua nhiều service, gồm các span."
+    tags: ["observability"]
+  - front: "RED method"
+    back: "Ba metric cho service hướng request: Rate (số request/giây), Errors (tỉ lệ lỗi), Duration (độ trễ, nên theo phân vị)."
+    tags: ["observability"]
+  - front: "Vì sao dùng phân vị (p95, p99) thay vì trung bình"
+    back: "Trung bình che giấu đuôi chậm. p99 cho biết 1% request chậm nhất, thứ người dùng thật sự cảm nhận, và đuôi chậm khuếch đại khi một request gọi nhiều service."
+    tags: ["observability"]
+  - front: "SLI, SLO, SLA"
+    back: "SLI: số đo chất lượng (tỉ lệ thành công). SLO: mục tiêu nội bộ cho SLI (99.9%/30 ngày). SLA: cam kết với khách hàng, thường kèm bồi thường, và nới hơn SLO."
+    tags: ["observability"]
+  - front: "Error budget"
+    back: "Phần hỏng được phép = 100% trừ SLO. SLO 99.9% trong 30 ngày cho khoảng 43.2 phút. Còn budget thì ra tính năng; hết thì ưu tiên độ tin cậy."
+    tags: ["observability"]
+  - front: "Distributed tracing: trace và span"
+    back: "Trace là toàn bộ hành trình một request; span là một bước có thời gian bắt đầu và kết thúc. Trace context truyền qua header (chuẩn W3C traceparent) giữa các service."
+    tags: ["observability"]

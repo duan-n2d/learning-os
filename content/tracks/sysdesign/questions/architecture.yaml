@@ -1,0 +1,133 @@
+domain: architecture
+questions:
+  - type: single
+    difficulty: 1
+    stem: "Người dùng đã đăng nhập hợp lệ nhưng gọi API xem hoá đơn của khách hàng khác và nhận được dữ liệu. Lỗi nằm ở đâu?"
+    options: ["Authentication", "Thiếu kiểm tra authorization trên tài nguyên", "Hết hạn session", "Thiếu CDN"]
+    answer: 1
+    explanation: "Danh tính đúng nhưng server không kiểm tra quyền trên tài nguyên cụ thể. Authentication chỉ trả lời bạn là ai."
+  - type: single
+    difficulty: 2
+    stem: "Bạn chạy 6 app server sau load balancer, session lưu trong RAM từng máy. Người dùng thỉnh thoảng bị đăng xuất. Cách sửa phù hợp nhất?"
+    options: ["Tăng thời hạn cookie", "Đưa session sang store dùng chung như Redis", "Giảm còn 1 server", "Mã hoá cookie mạnh hơn"]
+    answer: 1
+    explanation: "Request rơi vào máy khác không thấy session. Store chung giúp mọi máy tra được. Cookie dài hay mã hoá mạnh không giải quyết việc session nằm sai máy."
+  - type: single
+    difficulty: 2
+    stem: "Ứng dụng muốn đăng nhập bằng tài khoản Google và biết email người dùng. Giao thức nào cung cấp danh tính?"
+    options: ["OAuth2 thuần với access token", "OpenID Connect với ID token", "Basic auth", "mTLS giữa browser và app"]
+    answer: 1
+    explanation: "OIDC thêm ID token chứa claim danh tính trên nền OAuth2. OAuth2 thuần chỉ uỷ quyền truy cập API, không chuẩn hoá danh tính."
+  - type: single
+    difficulty: 3
+    stem: "SPA chạy hoàn toàn trên browser cần đăng nhập qua OAuth2. Vì sao authorization code flow có PKCE tốt hơn nhúng client secret vào JavaScript?"
+    options: ["PKCE mã hoá toàn bộ traffic", "Client công khai không giữ được secret; PKCE chứng minh bên đổi code là bên đã khởi tạo yêu cầu", "PKCE bỏ qua IdP", "PKCE làm token sống vĩnh viễn"]
+    answer: 1
+    explanation: "Mã JavaScript ai cũng đọc được nên secret nhúng sẽ lộ. PKCE dùng code verifier tạm thời nên code bị chặn giữa đường cũng vô dụng."
+  - type: single
+    difficulty: 2
+    stem: "URL shortener có tỉ lệ đọc:ghi khoảng 100:1, mỗi lượt đọc tra theo một khoá. Biện pháp nào giảm tải DB nhiều nhất?"
+    options: ["Thêm index full-text", "Đặt cache Redis phía trước DB", "Chuyển sang join nhiều bảng", "Tăng kích thước mã ngắn"]
+    answer: 1
+    explanation: "Đọc lặp trên ít link nóng nên cache có hit ratio cao. Độ dài mã hay full-text không liên quan tới tải đọc."
+  - type: single
+    difficulty: 2
+    stem: "Cần đếm chính xác mọi lượt click vào link rút gọn. Mã HTTP redirect nên dùng?"
+    options: ["301 vĩnh viễn", "302 tạm thời", "204", "410"]
+    answer: 1
+    explanation: "301 cho browser cache nên lượt sau có thể không qua server nữa. 302 giữ mỗi lượt đi qua server để đếm."
+  - type: single
+    difficulty: 3
+    stem: "Sinh short code bằng hash 7 ký tự của URL. Hai URL khác nhau cho cùng code. Cách xử lý đúng?"
+    options: ["Ghi đè URL cũ", "Dựa vào unique constraint, phát hiện đụng độ và sinh lại code (ví dụ thêm salt)", "Bỏ qua, hai URL cùng đến một nơi", "Xoá URL mới"]
+    answer: 1
+    explanation: "Hash cắt ngắn có thể trùng. Phải phát hiện bằng ràng buộc duy nhất và thử lại. Ghi đè làm link cũ trỏ sai."
+  - type: single
+    difficulty: 2
+    stem: "News feed dùng fan-out on write. Nhược điểm lớn nhất?"
+    options: ["Đọc feed chậm", "Một bài của tài khoản nhiều follower kéo theo hàng triệu lần ghi", "Không thể dùng cache", "Không lưu được bài viết"]
+    answer: 1
+    explanation: "Chi phí ghi tỉ lệ với số follower. Đọc thì rất nhanh vì feed dựng sẵn."
+  - type: single
+    difficulty: 3
+    stem: "Mạng xã hội có phần lớn người dùng dưới 500 follower và một số ít tài khoản hàng chục triệu follower. Thiết kế feed hợp lý?"
+    options: ["Push cho tất cả", "Pull cho tất cả", "Hybrid: push với người thường, pull tại lúc đọc với tài khoản rất nhiều follower", "Không dùng feed"]
+    answer: 2
+    explanation: "Hybrid né chi phí ghi khổng lồ của người nổi tiếng mà vẫn giữ đọc nhanh cho đa số."
+  - type: single
+    difficulty: 1
+    stem: "Chat cần server gửi tin ngay cho người nhận khi có. Công nghệ phù hợp nhất?"
+    options: ["HTTP GET mỗi 30 giây", "WebSocket", "FTP", "Gửi email"]
+    answer: 1
+    explanation: "WebSocket là kết nối hai chiều lâu dài nên server chủ động đẩy. Polling mỗi 30 giây gây trễ."
+  - type: single
+    difficulty: 3
+    stem: "Hai người gửi tin gần như cùng lúc trong một nhóm chat, hiển thị thứ tự khác nhau trên các máy vì đồng hồ lệch. Giải pháp?"
+    options: ["Đồng bộ giờ NTP cho mọi điện thoại", "Cấp số seq tăng dần theo từng hội thoại ở server và sắp xếp theo seq", "Sắp xếp theo độ dài tin", "Chỉ cho một người gửi tại một thời điểm"]
+    answer: 1
+    explanation: "Seq cấp tuần tự theo hội thoại cho một thứ tự duy nhất. NTP không loại bỏ hoàn toàn độ lệch."
+  - type: single
+    difficulty: 2
+    stem: "Server chat gửi tin, không nhận được ack nên gửi lại. Người nhận có thể thấy tin hai lần. Cách xử lý chuẩn?"
+    options: ["Tắt retry", "Client khử trùng bằng message_id duy nhất", "Xoá tin trên server", "Dùng UDP"]
+    answer: 1
+    explanation: "Retry cho at-least-once nên có thể trùng; id duy nhất cho phép bỏ bản trùng. Tắt retry sẽ làm mất tin."
+  - type: single
+    difficulty: 2
+    stem: "Chat có nhiều WebSocket gateway. Alice ở gateway A, Bob ở gateway B. Chat service cần biết gì để giao tin cho Bob?"
+    options: ["Địa chỉ IP của Alice", "Ánh xạ user_id sang gateway đang giữ kết nối của Bob", "Mật khẩu của Bob", "Số lượng tin đã gửi"]
+    answer: 1
+    explanation: "Cần biết Bob đang kết nối vào gateway nào, thường lưu ở Redis khi kết nối. Thông tin về Alice không giúp định tuyến tới Bob."
+  - type: single
+    difficulty: 2
+    stem: "Cần lấy dữ liệu từ DB giao dịch lớn vào lakehouse, bắt được cả update và delete, ít tải lên DB nguồn. Chọn?"
+    options: ["SELECT * toàn bảng mỗi đêm", "CDC đọc transaction log", "Xuất CSV thủ công", "Chỉ lấy dòng mới INSERT"]
+    answer: 1
+    explanation: "CDC đọc log thay đổi nên nhẹ và có cả update/delete. Quét full tốn tải và INSERT-only bỏ sót thay đổi."
+  - type: single
+    difficulty: 1
+    stem: "Doanh nghiệp chỉ cần báo cáo doanh thu cập nhật mỗi sáng. Kiến trúc nào hợp lý?"
+    options: ["Streaming Flink 24/7", "Batch hằng ngày vào lakehouse", "Không lưu dữ liệu", "Đồng bộ từng giây"]
+    answer: 1
+    explanation: "Độ tươi theo ngày không cần stream; batch rẻ và đơn giản hơn."
+  - type: single
+    difficulty: 2
+    stem: "Trong medallion architecture, lớp nào nên giữ dữ liệu thô nguyên trạng để có thể dựng lại?"
+    options: ["Gold", "Silver", "Bronze", "Serving"]
+    answer: 2
+    explanation: "Bronze giữ dữ liệu thô bất biến; silver và gold có thể tính lại từ đó."
+  - type: single
+    difficulty: 3
+    stem: "Job batch tính doanh thu theo ngày bị lỗi và được chạy lại, số liệu bị nhân đôi vì job chỉ append. Cách sửa gốc?"
+    options: ["Không bao giờ retry", "Làm job idempotent: ghi đè partition ngày hoặc MERGE theo khoá", "Tăng bộ nhớ", "Chạy chậm hơn"]
+    answer: 1
+    explanation: "Idempotent cho cùng kết quả dù chạy lại. Thêm bộ nhớ không đổi logic append."
+  - type: multi
+    difficulty: 2
+    stem: "Chọn các lợi ích của việc đặt Kafka giữa nguồn và các job xử lý trong pipeline."
+    options: ["Nhiều consumer đọc cùng luồng độc lập", "Replay lại dữ liệu khi job lỗi (trong thời gian retention)", "Loại bỏ hoàn toàn mọi dữ liệu trùng", "Tách nguồn khỏi tốc độ xử lý của consumer"]
+    answer: [0, 1, 3]
+    explanation: "Log phân tán cho nhiều consumer, replay và tách tốc độ. Nó không tự khử trùng; vẫn cần xử lý idempotent."
+  - type: single
+    difficulty: 2
+    stem: "Bạn deploy phiên bản mới và muốn giảm tác động nếu có bug: chỉ 2% người dùng gặp trước, theo dõi lỗi rồi mở rộng. Chiến lược?"
+    options: ["Recreate", "Canary release", "Blue/green chuyển toàn bộ", "Deploy thẳng lên production vào cuối tuần"]
+    answer: 1
+    explanation: "Canary tăng dần tỉ lệ traffic dựa trên số đo. Blue/green đổi toàn bộ traffic một lần."
+  - type: single
+    difficulty: 2
+    stem: "Cần rollback gần như tức thì nếu bản mới lỗi, chấp nhận tốn gấp đôi tài nguyên trong lúc chuyển. Chiến lược?"
+    options: ["Rolling update", "Blue/green", "Cập nhật tay từng máy", "Canary 1% vĩnh viễn"]
+    answer: 1
+    explanation: "Môi trường cũ vẫn còn nên chuyển load balancer lại là xong. Rolling update rollback phải thay lại từng instance."
+  - type: single
+    difficulty: 3
+    stem: "Trong rolling update, bản cũ và bản mới chạy song song. Bản mới cần thêm cột DB. Cách làm an toàn?"
+    options: ["Đổi tên cột ngay lập tức", "Expand/contract: thêm cột tương thích bản cũ, deploy code, backfill, rồi mới xoá cột cũ ở lần sau", "Xoá cột cũ cùng lúc deploy", "Dừng toàn bộ hệ thống mỗi lần đổi schema"]
+    answer: 1
+    explanation: "Hai phiên bản cùng truy cập DB nên schema phải tương thích cả hai. Đổi tên hay xoá ngay làm bản cũ lỗi."
+  - type: text
+    difficulty: 2
+    stem: "Kỹ thuật cho phép đưa code lên production nhưng chỉ bật tính năng cho một nhóm người dùng, tắt được mà không deploy lại, gọi là feature ___."
+    answer: [flag, flags, toggle]
+    explanation: "Feature flag (feature toggle) tách deploy khỏi release."

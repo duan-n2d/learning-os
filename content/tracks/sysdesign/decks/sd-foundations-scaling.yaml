@@ -1,0 +1,167 @@
+id: sd-foundations-scaling
+name: System Design, nền tảng và scaling
+description: 50 thẻ về request lifecycle, latency, ước lượng, load balancing, stateless, caching và CDN.
+cards:
+  - front: Latency là gì?
+    back: Thời gian từ lúc gửi một request đến lúc nhận xong response, đo bằng ms. Là thứ người dùng cảm nhận trực tiếp.
+    tags: [foundations, latency]
+  - front: Throughput là gì?
+    back: Lượng việc hoàn thành trong một đơn vị thời gian (request/s, MB/s). Độc lập với latency của từng request.
+    tags: [foundations, latency]
+  - front: QPS / RPS
+    back: Queries (hoặc requests) per second, số request hệ thống xử lý mỗi giây. Thường tính trung bình và peak.
+    tags: [foundations]
+  - front: Định luật Little
+    back: "L = λ × W. Số request đang xử lý đồng thời = tốc độ đến × thời gian ở trong hệ thống."
+    example: 500 request/s × 0,04 s = 20 request đồng thời.
+    tags: [foundations, latency]
+  - front: Percentile p50, p95, p99
+    back: p99 là mức mà 99% request nhanh hơn, 1% chậm hơn. Dùng để đo đuôi chậm mà trung bình che giấu.
+    tags: [foundations, latency]
+  - front: Tail latency
+    back: Phần đuôi chậm của phân phối latency (p99, p99.9). Khi một request gọi nhiều backend, đuôi của từng backend dễ trở thành latency thường gặp.
+    example: Gọi 100 backend, mỗi cái 1% chậm, thì khoảng 63% request tổng gặp ít nhất một lời gọi chậm.
+    tags: [latency]
+  - front: Headroom
+    back: Công suất dư để chạy ở mức tải thấp hơn tối đa. Cần vì latency tăng vọt khi utilization tiến gần 100%.
+    tags: [foundations, capacity]
+  - front: RTT
+    back: Round trip time, thời gian một gói đi tới đích và quay về. Cùng data center cỡ 0,5 ms, liên lục địa cỡ 100 đến 150 ms.
+    tags: [network, latency]
+  - front: Các bước khi mở một trang HTTPS
+    back: DNS lookup, TCP handshake (1 RTT), TLS handshake (1 RTT với TLS 1.3), gửi HTTP request, server xử lý, nhận response.
+    tags: [foundations, network]
+  - front: DNS làm gì và cache thế nào?
+    back: Đổi tên miền thành địa chỉ IP. Kết quả được cache ở nhiều tầng theo TTL của bản ghi nên đa số lần sau không phải hỏi lại.
+    tags: [network, dns]
+  - front: TCP 3-way handshake
+    back: SYN, SYN-ACK, ACK. Tốn 1 RTT trước khi gửi được dữ liệu ứng dụng.
+    tags: [network]
+  - front: TLS 1.3 so với 1.2 về handshake
+    back: TLS 1.3 cần 1 RTT cho handshake, TLS 1.2 cần 2 RTT. Nối lại phiên có thể rẻ hơn.
+    tags: [network]
+  - front: HTTP keep-alive
+    back: Dùng lại kết nối TCP/TLS cho nhiều request để không phải bắt tay lại. Giảm độ trễ và tải server.
+    tags: [network, latency]
+  - front: Độ lớn latency RAM so với SSD
+    back: RAM cỡ 100 ns, SSD đọc ngẫu nhiên cỡ 100 µs, HDD seek cỡ 10 ms. Mỗi cấp chậm hơn khoảng 100 đến 1.000 lần.
+    tags: [napkin-math]
+  - front: Số giây trong một ngày (để ước lượng)
+    back: 86.400, làm tròn 10^5. QPS trung bình ≈ request mỗi ngày ÷ 100.000.
+    example: 1 tỷ request/ngày ≈ 10.000 QPS trung bình.
+    tags: [napkin-math]
+  - front: Peak so với trung bình QPS
+    back: Giờ cao điểm thường gấp 2 đến 5 lần trung bình. Thiết kế cho peak, không cho trung bình.
+    tags: [napkin-math, capacity]
+  - front: Ước lượng dung lượng lưu trữ
+    back: Số bản ghi mỗi ngày × kích thước bản ghi × số ngày giữ × hệ số bản sao (vd 3 nếu replicate 3 lần), cộng thêm index.
+    example: 10 triệu bản ghi/ngày × 1 KB = 10 GB/ngày.
+    tags: [napkin-math]
+  - front: Vertical scaling (scale up)
+    back: Tăng CPU, RAM, đĩa của một máy. Đơn giản, không đổi code, nhưng có trần phần cứng và vẫn là một điểm chết duy nhất.
+    tags: [scaling]
+  - front: Horizontal scaling (scale out)
+    back: Thêm nhiều máy giống nhau và chia tải qua load balancer. Gần như không có trần, chịu được lỗi một máy, nhưng đòi hỏi server stateless.
+    tags: [scaling]
+  - front: Single point of failure (SPOF)
+    back: Thành phần mà hỏng thì cả hệ thống hỏng. Khắc phục bằng dự phòng (redundancy) và failover.
+    tags: [scaling, reliability]
+  - front: Vì sao database khó scale ngang hơn tầng app?
+    back: Database giữ state cần nhất quán. Scale ngang cần replication hoặc sharding, kéo theo vấn đề nhất quán và truy vấn xuyên shard.
+    tags: [scaling, database]
+  - front: Load balancer
+    back: Cổng vào duy nhất chia request cho nhiều server phía sau, loại server hỏng bằng health check, và thường kết thúc TLS.
+    tags: [load-balancing]
+  - front: L4 load balancer
+    back: Làm việc ở tầng TCP/UDP, chỉ nhìn IP và port. Nhanh, đơn giản, không hiểu HTTP.
+    example: AWS Network Load Balancer.
+    tags: [load-balancing]
+  - front: L7 load balancer
+    back: Hiểu HTTP, định tuyến theo path, header, cookie, kết thúc TLS. Linh hoạt hơn nhưng tốn công xử lý hơn L4.
+    example: AWS Application Load Balancer.
+    tags: [load-balancing]
+  - front: Round robin
+    back: Chia request lần lượt cho từng server theo vòng. Đơn giản, hợp khi server đồng đều và request có chi phí giống nhau.
+    tags: [load-balancing]
+  - front: Least connections
+    back: Gửi request mới cho server đang có ít kết nối nhất. Tốt khi thời gian xử lý các request chênh lệch lớn.
+    tags: [load-balancing]
+  - front: IP hash / consistent hash trong LB
+    back: Hash theo IP hoặc key để cùng key luôn về cùng server. Hữu ích cho cache cục bộ và session cố định, nhưng dễ lệch tải.
+    tags: [load-balancing]
+  - front: Health check
+    back: LB gọi định kỳ một endpoint như /health (active) hoặc theo dõi lỗi thật (passive). Server fail liên tiếp bị loại khỏi vòng quay cho đến khi pass lại.
+    tags: [load-balancing, reliability]
+  - front: Connection draining
+    back: Khi rút server khỏi LB, ngừng gửi request mới nhưng cho các request đang chạy hoàn tất, tránh cắt ngang người dùng.
+    tags: [load-balancing]
+  - front: Làm sao tránh LB là SPOF?
+    back: Chạy từ hai LB trở lên (active-passive hoặc active-active) với địa chỉ ảo dùng chung, hoặc dùng LB cloud đã nhân bản qua nhiều zone.
+    tags: [load-balancing, reliability]
+  - front: Stateless server
+    back: Server không giữ state giữa các request; state nằm ở client, store dùng chung hoặc database. Nhờ vậy request nào cũng vào server nào được.
+    tags: [stateless, scaling]
+  - front: Sticky session
+    back: LB luôn gửi một người dùng về cùng một server. Không cần sửa app, nhưng lệch tải, mất session khi server chết, khó scale và deploy.
+    tags: [stateless, load-balancing]
+  - front: Session store dùng chung
+    back: Lưu session ở Redis/Memcached, cookie chỉ có session id. Mọi server đọc được; thu hồi ngay bằng cách xoá key; cần dự phòng cho store.
+    tags: [stateless]
+  - front: JWT
+    back: JSON Web Token, token ký số chứa claims và hạn dùng. Server kiểm tra chữ ký không cần tra store. Khó thu hồi trước hạn; payload không bí mật.
+    tags: [stateless, auth]
+  - front: Access token và refresh token
+    back: Access token sống ngắn (vài phút) để giới hạn rủi ro, refresh token sống lâu, lưu và quản lý ở server để thu hồi được.
+    tags: [stateless, auth]
+  - front: Cache-aside
+    back: App đọc cache trước, miss thì đọc database rồi nạp cache. Khi dữ liệu đổi thì xoá key. Phổ biến nhất vì cache hỏng thì app vẫn chạy.
+    tags: [caching]
+  - front: Write-through
+    back: Mỗi lần ghi cập nhật cả cache và database trong cùng thao tác. Cache luôn mới nhưng ghi chậm hơn.
+    tags: [caching]
+  - front: Write-around
+    back: Ghi thẳng database và bỏ qua cache. Hợp với dữ liệu ghi nhiều nhưng ít đọc lại.
+    tags: [caching]
+  - front: Write-back (write-behind)
+    back: Ghi vào cache trước, ghi xuống database sau bằng async. Ghi nhanh, gom được thay đổi, nhưng mất dữ liệu nếu cache chết trước khi flush.
+    tags: [caching]
+  - front: Hit ratio
+    back: Tỷ lệ request được cache trả lời. Hit ratio 95% nghĩa là database chỉ nhận khoảng 5% số lần đọc.
+    tags: [caching]
+  - front: TTL của cache
+    back: Thời gian sống của key, hết hạn thì bị xoá. Giới hạn độ cũ của dữ liệu; đánh đổi giữa độ tươi và tải lên database.
+    tags: [caching]
+  - front: Cache invalidation
+    back: Làm mất hiệu lực bản sao khi dữ liệu gốc đổi. Khó vì dễ để lại bản sai; cách thường dùng là xoá key khi ghi cộng với TTL làm lưới an toàn.
+    tags: [caching]
+  - front: LRU và LFU
+    back: Chính sách eviction khi cache đầy. LRU loại key lâu chưa được dùng nhất, LFU loại key được dùng ít nhất.
+    example: Redis `maxmemory-policy allkeys-lru`.
+    tags: [caching]
+  - front: Cache stampede
+    back: Key nóng hết hạn, nhiều request cùng miss và đồng loạt đánh vào database. Giảm bằng lock nạp lại, jitter TTL, refresh sớm, trả bản cũ tạm thời.
+    tags: [caching, reliability]
+  - front: Jitter TTL
+    back: Cộng thêm một khoảng ngẫu nhiên vào TTL để nhiều key không hết hạn cùng lúc, tránh đợt miss hàng loạt.
+    tags: [caching]
+  - front: Cache penetration
+    back: Request liên tục hỏi key không tồn tại nên luôn miss và xuống database. Giảm bằng cách cache kết quả rỗng ngắn hạn hoặc dùng Bloom filter.
+    tags: [caching]
+  - front: CDN
+    back: Mạng các edge server khắp thế giới cache nội dung gần người dùng, giảm latency và tải lên origin.
+    tags: [cdn]
+  - front: Origin shield (tiered cache)
+    back: Tầng cache trung gian giữa các edge và origin, gom các cache miss để origin ít bị gọi trùng.
+    tags: [cdn]
+  - front: Cache-Control header
+    back: Origin dùng nó để điều khiển cache. max-age cho mọi cache, s-maxage cho cache dùng chung (CDN), private cho cache trình duyệt, no-store cấm lưu.
+    tags: [cdn, http]
+  - front: Cache busting bằng tên file có hash
+    back: Đặt tên theo nội dung (app.3f9a1c.js). File đổi thì URL đổi nên không cần purge và có thể cache rất lâu.
+    tags: [cdn]
+  - front: Purge CDN
+    back: Xoá chủ động nội dung đã cache theo URL hoặc tag. Hữu ích khi cần cập nhật gấp nhưng chậm và tốn nếu xoá nhiều, nên ưu tiên URL có phiên bản.
+    tags: [cdn]
+  - front: Khi nào không nên cache ở CDN?
+    back: Với nội dung cá nhân hoá hoặc nhạy cảm của từng người dùng, vì cache dùng chung có thể phát nhầm cho người khác. Dùng private hoặc no-store.
+    tags: [cdn, caching]

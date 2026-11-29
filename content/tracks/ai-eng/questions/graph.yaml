@@ -1,0 +1,124 @@
+domain: graph
+questions:
+  - type: single
+    difficulty: 1
+    stem: Team rủi ro cần tìm mọi tài khoản cách một tài khoản gian lận tối đa 4 lần chuyển tiền. Kiểu lưu trữ nào hợp nhất?
+    options:
+      - Bảng tổng hợp theo ngày
+      - File CSV theo tháng
+      - Graph database với truy vấn traversal
+      - Key-value store theo user id
+    answer: 2
+    explanation: Truy vấn độ sâu thay đổi qua nhiều quan hệ là thế mạnh của graph traversal. Bảng tổng hợp và key-value không đi theo quan hệ hiệu quả.
+  - type: single
+    difficulty: 1
+    stem: Trong property graph, thông tin 'nhân viên làm ở công ty từ năm 2021' nên đặt ở đâu?
+    options:
+      - Property since trên relationship WORKS_AT
+      - Label của node Person
+      - Tên của node Company
+      - Một node riêng không nối với ai
+    answer: 0
+    explanation: Relationship có thể mang property, đây là điểm đặc trưng của property graph. Label dùng để phân loại node, không chứa giá trị như năm.
+  - type: single
+    difficulty: 2
+    stem: Công ty muốn liên kết dữ liệu với nhiều tổ chức khác bằng định danh URI chung và ontology chuẩn W3C. Mô hình nào phù hợp?
+    options:
+      - Property graph với Cypher
+      - Document store
+      - Bảng quan hệ thuần
+      - RDF với SPARQL
+    answer: 3
+    explanation: RDF dùng triple và URI toàn cục, có RDFS/OWL cho ontology, hợp liên kết dữ liệu giữa tổ chức. Property graph thiên về ứng dụng đơn lẻ.
+  - type: single
+    difficulty: 2
+    stem: "Truy vấn Cypher MATCH (a:Person)-[:KNOWS*1..3]->(b:Person {name: 'Lan'}) RETURN a trả về gì?"
+    options:
+      - Chỉ bạn trực tiếp của Lan
+      - Mọi Person có đường KNOWS dài từ 1 đến 3 bước tới Lan
+      - Mọi Person trong database
+      - Lan và các thuộc tính của Lan
+    answer: 1
+    explanation: "*1..3 là độ dài đường đi biến đổi từ 1 đến 3 cạnh theo chiều mũi tên tới Lan. Bạn trực tiếp chỉ là trường hợp độ dài 1."
+  - type: single
+    difficulty: 2
+    stem: Báo cáo cần tổng doanh thu theo tháng và theo khu vực trên 500 triệu dòng giao dịch. Nên giữ dữ liệu ở đâu?
+    options:
+      - Chuyển hết sang graph database
+      - Warehouse dạng cột với SQL GROUP BY
+      - RDF triple store
+      - Chỉ trong context của LLM
+    answer: 1
+    explanation: Tổng hợp theo cột là thế mạnh của warehouse. Graph hợp câu hỏi về quan hệ nhiều bước, không phải SUM/GROUP BY quy mô lớn.
+  - type: single
+    difficulty: 2
+    stem: Bộ 5.000 báo cáo nội bộ. Người dùng hỏi 'các rủi ro chính xuất hiện xuyên suốt tất cả báo cáo là gì?'. Vector RAG top-5 cho câu trả lời rời rạc. Hướng cải thiện?
+    options:
+      - Tăng top-k lên 5.000
+      - Đổi sang model nhỏ hơn
+      - Giảm kích thước chunk còn 50 ký tự
+      - GraphRAG với community report và global search
+    answer: 3
+    explanation: Câu hỏi toàn cục cần biểu diễn tổng hợp. Global search chạy map-reduce trên community report. Tăng top-k làm tràn context, chunk quá nhỏ mất ngữ cảnh.
+  - type: single
+    difficulty: 3
+    stem: Trong GraphRAG của Microsoft, bước nào tốn nhiều lệnh gọi LLM nhất khi index và là lý do chi phí cao?
+    options:
+      - Trích entity và relationship từ từng text unit, rồi viết report cho mỗi community
+      - Tính cosine similarity
+      - Chia văn bản theo dấu chấm
+      - Ghi file parquet
+    answer: 0
+    explanation: Cả trích entity/relation lẫn viết community report đều dùng LLM trên toàn corpus. Các bước còn lại không cần gọi LLM.
+  - type: multi
+    difficulty: 2
+    stem: Chọn các tình huống mà thêm knowledge graph vào hệ thống RAG thường đáng giá.
+    options:
+      - Câu hỏi đa bước qua nhiều thực thể (ai báo cáo cho ai, thành phần nào phụ thuộc thành phần nào)
+      - Câu hỏi tổng hợp chủ đề trên cả corpus lớn
+      - FAQ ngắn mà đáp án nằm trọn trong một đoạn
+      - Tra cứu một số liệu nằm đúng trong một ô bảng
+    answer:
+      - 0
+      - 1
+    explanation: Graph giúp khi cần đi theo quan hệ hoặc tổng hợp toàn cục. Với đáp án nằm gọn trong một chunk hoặc một ô, vector search hoặc SQL đủ và rẻ hơn.
+  - type: single
+    difficulty: 3
+    stem: Bạn muốn gắn mức độ tin cậy 0.8 lên một quan hệ giữa hai thực thể. Trong RDF thuần (không RDF-star) việc này khó hơn property graph vì sao?
+    options:
+      - RDF không có quan hệ
+      - SPARQL không chạy được
+      - Triple không có property; cần reification hoặc thêm node trung gian
+      - RDF chỉ lưu số nguyên
+    answer: 2
+    explanation: Triple chỉ có subject-predicate-object nên không gắn trực tiếp thuộc tính lên cạnh; phải reify hoặc tạo node phụ. Property graph có property trên relationship sẵn.
+  - type: single
+    difficulty: 2
+    stem: Thuật toán dùng để chia knowledge graph thành các community trong GraphRAG là gì?
+    options:
+      - PageRank
+      - K-means trên embedding
+      - Hierarchical Leiden
+      - Quicksort
+    answer: 2
+    explanation: GraphRAG dùng Hierarchical Leiden để phát hiện community nhiều cấp. PageRank xếp hạng node, không chia nhóm.
+  - type: single
+    difficulty: 3
+    stem: Hệ thống GraphRAG trả lời nhanh nhưng đôi khi có entity trùng như 'Acme', 'Acme Corp.' tách thành hai node làm mất liên kết. Cách xử lý đúng nhất?
+    options:
+      - Thêm bước entity resolution gộp tên đồng nghĩa và chuẩn hoá khi dựng graph
+      - Tăng temperature
+      - Xoá mọi quan hệ
+      - Chia chunk nhỏ hơn
+    answer: 0
+    explanation: Trùng lặp entity do trích xuất độc lập là lỗi phổ biến; gộp và chuẩn hoá khi dựng graph khôi phục liên kết. Temperature hay chunk không giải quyết nguyên nhân.
+  - type: single
+    difficulty: 1
+    stem: Trong pattern Cypher, relationship được viết trong loại ngoặc nào?
+    options:
+      - Ngoặc tròn ()
+      - Ngoặc nhọn {}
+      - Dấu nháy kép
+      - Ngoặc vuông []
+    answer: 3
+    explanation: Node nằm trong ngoặc tròn, relationship trong ngoặc vuông như [:WORKS_AT]. Ngoặc nhọn dùng cho property map.

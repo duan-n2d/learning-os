@@ -1,0 +1,98 @@
+id: medallion-in-fabric
+chapter: Chuẩn bị dữ liệu
+order: 3
+title: Medallion bronze, silver, gold trong Fabric
+level: intermediate
+minutes: 12
+summary: Xây pipeline dữ liệu nhiều lớp trong Fabric, mỗi lớp có mục đích và chất lượng tăng dần, kết thúc ở semantic model.
+learn:
+  - Mục đích của từng lớp bronze, silver, gold
+  - Cách ánh xạ lớp vào Lakehouse và Warehouse
+  - Vì sao tách lớp giúp reprocess và kiểm soát chất lượng
+  - Gold phục vụ Direct Lake như thế nào
+diagram:
+  nodes:
+    - { id: src, label: Nguồn dữ liệu, kind: cloud, x: 8, y: 30 }
+    - { id: bronze, label: Bronze, kind: storage, x: 30, y: 30 }
+    - { id: silver, label: Silver, kind: db, x: 52, y: 30 }
+    - { id: gold, label: Gold, kind: db, x: 74, y: 30 }
+    - { id: sm, label: Semantic model, kind: service, x: 92, y: 12 }
+    - { id: spark, label: Notebook Spark, kind: server, x: 41, y: 50 }
+    - { id: orch, label: Pipeline, kind: queue, x: 41, y: 10 }
+  edges:
+    - { id: e1, from: src, to: bronze, label: ingest }
+    - { id: e2, from: bronze, to: silver, label: làm sạch }
+    - { id: e3, from: silver, to: gold, label: mô hình hóa }
+    - { id: e4, from: gold, to: sm, label: Direct Lake }
+    - { id: e5, from: orch, to: bronze, label: điều phối }
+    - { id: e6, from: spark, to: silver, label: transform }
+steps:
+  - title: Vì sao không đổ thẳng nguồn vào báo cáo
+    tag: problem
+    body: |
+      Dữ liệu nguồn có lỗi, trùng, đổi schema. Nếu báo cáo đọc thẳng nguồn, mỗi lần nguồn đổi là báo cáo vỡ và bạn không có chỗ để làm lại.
+      Medallion chia dữ liệu thành các lớp để mỗi lớp có một việc rõ ràng.
+    show: [src, sm]
+    focus: [src]
+  - title: Bronze giữ dữ liệu thô
+    tag: how
+    body: |
+      **Bronze** là bản sao nguyên trạng từ nguồn, thường chỉ thêm (append) kèm metadata như thời điểm nạp. Không sửa nội dung.
+      Nhờ vậy bạn luôn có dữ liệu gốc để chạy lại khi logic transform sai.
+    key: Bronze là bản gốc để reprocess.
+    show: [src, bronze, sm]
+    flow: [e1]
+    focus: [bronze]
+  - title: Pipeline điều phối việc nạp
+    tag: how
+    body: |
+      Một **pipeline** (Data Factory) lên lịch, gọi Copy activity nạp nguồn vào bronze và điều khiển các bước sau. Điều phối tách khỏi logic transform.
+      Xem [Dataflows, pipelines, notebooks](/library/dp600/dataflows-pipelines-notebooks) để chọn công cụ.
+    show: [src, bronze, orch, sm]
+    flow: [e5]
+    focus: [orch]
+  - title: Silver làm sạch và chuẩn hóa
+    tag: how
+    body: |
+      **Silver** loại trùng, ép kiểu, xử lý null, chuẩn hóa tên cột và ghép các nguồn liên quan. Đây là dữ liệu đáng tin cậy ở mức bảng.
+      Notebook Spark là lựa chọn phổ biến cho bước này, ghi ra bảng Delta trong lakehouse.
+    show: [src, bronze, orch, spark, silver, sm]
+    flow: [e2, e6]
+    focus: [silver, spark]
+  - title: Gold theo nhu cầu nghiệp vụ
+    tag: how
+    body: |
+      **Gold** là bảng đã mô hình hóa cho phân tích: fact và dimension theo star schema, đã tổng hợp theo nhu cầu báo cáo.
+      Gold có thể là bảng Delta trong lakehouse hoặc bảng trong Warehouse nếu nhóm dùng T-SQL. Xem [Star schema](/library/dp600/star-schema-design).
+    show: [src, bronze, orch, spark, silver, gold, sm]
+    flow: [e3]
+    focus: [gold]
+  - title: Semantic model đọc gold
+    tag: how
+    body: |
+      Semantic model ở chế độ **Direct Lake** đọc bảng gold trực tiếp từ OneLake, không copy dữ liệu. Chỉ cần reframe sau khi ETL ghi xong.
+      Lớp gold gọn và sạch giúp model nhỏ, nhanh và dễ bảo mật.
+    show: [src, bronze, orch, spark, silver, gold, sm]
+    flow: [e4]
+    focus: [sm]
+  - title: Mỗi lớp trả lời một câu hỏi
+    tag: recap
+    body: |
+      Bronze: dữ liệu gốc là gì. Silver: dữ liệu nào đúng và sạch. Gold: dữ liệu nào phục vụ nghiệp vụ.
+      Tách lớp cho phép chạy lại một lớp mà không đụng lớp trước và áp quyền khác nhau theo lớp.
+    show: [src, bronze, orch, spark, silver, gold, sm]
+    flow: [e1, e2, e3, e4]
+    focus: [bronze, silver, gold]
+check:
+  - q: Lớp nào nên giữ dữ liệu nguyên trạng từ nguồn để có thể chạy lại transform?
+    options: ["Silver", "Gold", "Bronze", "Semantic model"]
+    answer: 2
+    why: Bronze lưu bản thô, không sửa nội dung, nên là điểm xuất phát để reprocess.
+  - q: Khử trùng lặp và ép kiểu dữ liệu thuộc lớp nào?
+    options: ["Bronze", "Silver", "Gold", "Cả ba như nhau"]
+    answer: 1
+    why: Silver là nơi làm sạch và chuẩn hóa; gold dành cho mô hình phân tích.
+  - q: Bảng fact và dimension theo star schema thường nằm ở lớp nào?
+    options: ["Gold", "Bronze", "Nguồn", "Silver"]
+    answer: 0
+    why: Gold được mô hình hóa theo nhu cầu phân tích để semantic model dùng.

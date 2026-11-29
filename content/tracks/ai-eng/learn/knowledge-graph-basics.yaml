@@ -1,0 +1,108 @@
+id: knowledge-graph-basics
+chapter: 02 Graph
+order: 11
+title: Knowledge graph cơ bản
+level: beginner
+minutes: 12
+summary: "Dữ liệu dưới dạng node và quan hệ: property graph, RDF, Cypher và khi nào graph hợp hơn bảng."
+learn:
+  - Node, relationship, label và property là gì
+  - Property graph khác RDF ở đâu
+  - Đọc một truy vấn Cypher đơn giản
+  - Khi nào graph thắng bảng quan hệ
+diagram:
+  nodes:
+    - { id: alice, label: "Alice (Person)", kind: user, x: 14, y: 10 }
+    - { id: acme, label: "Acme (Company)", kind: service, x: 62, y: 10 }
+    - { id: prod, label: "Widget (Product)", kind: storage, x: 38, y: 30 }
+    - { id: city, label: "Hanoi (City)", kind: cloud, x: 86, y: 30 }
+    - { id: q, label: Cypher query, kind: client, x: 14, y: 50 }
+    - { id: tbl, label: SQL tables, kind: db, x: 38, y: 50 }
+    - { id: db, label: Graph database, kind: db, x: 62, y: 50 }
+  edges:
+    - { id: e1, from: alice, to: acme, label: WORKS_AT }
+    - { id: e2, from: alice, to: prod, label: BOUGHT }
+    - { id: e3, from: acme, to: prod, label: SELLS }
+    - { id: e4, from: acme, to: city, label: LOCATED_IN }
+    - { id: e5, from: q, to: db, label: MATCH pattern }
+    - { id: e6, from: db, to: prod, label: traverse }
+    - { id: e7, from: q, to: tbl, label: nhiều JOIN }
+steps:
+  - title: Câu hỏi về quan hệ nhiều bước
+    tag: problem
+    body: |
+      "Những ai làm ở công ty bán sản phẩm mà Alice đã mua, và công ty đó ở thành phố nào?" Trên bảng quan hệ, mỗi bước là một `JOIN`, càng nhiều bước truy vấn càng dài và khó đọc.
+      Khi bản thân quan hệ là thứ bạn hỏi nhiều nhất, mô hình graph tự nhiên hơn.
+    show: [q, tbl]
+    flow: [e7]
+    focus: [tbl]
+  - title: Node và relationship
+    tag: idea
+    body: |
+      Graph gồm **node** (thực thể: người, công ty, sản phẩm) và **relationship** (cạnh) nối hai node. Quan hệ có **hướng** và đúng một **type**, ví dụ `WORKS_AT`.
+      Quan hệ là dữ liệu hạng nhất, không phải khoá ngoại phải suy ra.
+    show: [alice, acme]
+    flow: [e1]
+    focus: [alice, acme]
+    key: Node là thực thể, relationship là quan hệ có hướng và có type.
+  - title: Label và property
+    tag: how
+    body: |
+      Node có thể mang một hoặc nhiều **label** (`Person`, `Company`) để phân loại. Cả node lẫn relationship đều có **property**, là cặp key-value, ví dụ `{name: 'Alice', born: 1994}` hay `{since: 2021}` trên cạnh `WORKS_AT`.
+      Mô hình này gọi là **property graph**; Neo4j dùng nó.
+    focus: [alice]
+    note: "Property: key-value trên node hoặc cạnh"
+  - title: Mở rộng graph
+    tag: how
+    body: |
+      Thêm sản phẩm và thành phố: Alice `BOUGHT` Widget, Acme `SELLS` Widget, Acme `LOCATED_IN` Hanoi. Thêm quan hệ mới không cần đổi schema bảng hay thêm bảng nối.
+      Đi dọc các cạnh gọi là **traversal**.
+    show: [alice, acme, prod, city]
+    flow: [e2, e3, e4]
+    focus: [prod, city]
+  - title: Property graph và RDF
+    tag: tradeoff
+    body: |
+      **RDF** biểu diễn mọi thứ bằng bộ ba subject-predicate-object với định danh là URI/IRI, truy vấn bằng SPARQL, có chuẩn W3C và ontology (RDFS, OWL); hợp với liên kết dữ liệu giữa các tổ chức. Property graph cho property gắn thẳng vào node và cạnh, truy vấn bằng Cypher/GQL, dễ dùng cho ứng dụng.
+      Trong RDF thuần, gắn thuộc tính lên một cạnh cần kỹ thuật phụ (reification hoặc RDF-star).
+    focus: [acme, city]
+    flow: [e4]
+  - title: Cypher, truy vấn theo mẫu
+    tag: how
+    body: |
+      Cypher vẽ pattern bằng ASCII-art: node trong `()`, cạnh trong `[]`.
+      `MATCH (p:Person)-[:WORKS_AT]->(c:Company)-[:LOCATED_IN]->(:City {name: 'Hanoi'}) RETURN p.name` trả về những người làm ở công ty tại Hanoi. Database tìm mọi đường đi khớp mẫu, không cần viết JOIN.
+    show: [q, db, prod]
+    flow: [e5, e6]
+    focus: [q]
+    key: Cypher mô tả hình dạng cần tìm, graph database đi tìm các đường khớp.
+  - title: Khi nào graph thắng bảng
+    tag: tradeoff
+    body: |
+      Graph hợp khi câu hỏi đi qua nhiều quan hệ (bạn của bạn, chuỗi cung ứng, phát hiện gian lận, phụ thuộc), độ sâu thay đổi (`*1..4`) và schema biến đổi. Bảng vẫn tốt hơn cho tổng hợp số liệu, báo cáo theo cột, giao dịch kiểu cổ điển.
+      Đừng chuyển sang graph chỉ vì dữ liệu "có quan hệ": nếu câu hỏi chủ yếu là SUM/GROUP BY, giữ warehouse.
+    show: [alice, acme, prod, city, q, tbl, db]
+    focus: [db, tbl]
+  - title: Tổng kết
+    tag: recap
+    body: |
+      Property graph = node + relationship có hướng + label + property. Cypher truy vấn theo pattern. Chọn graph khi quan hệ nhiều bước là trung tâm câu hỏi, chọn bảng khi cần tổng hợp.
+      Bài sau dùng graph làm nền cho GraphRAG.
+    focus: [prod]
+check:
+  - q: Trong property graph, một relationship luôn có đặc điểm nào?
+    options: ["Không có hướng", "Có hướng và đúng một type", "Không được mang property", "Chỉ nối node cùng label"]
+    answer: 1
+    why: Relationship nối source tới target, có type như WORKS_AT, và có thể mang property như since.
+  - q: Điểm khác chính giữa RDF và property graph?
+    options: ["RDF không có truy vấn", "RDF dùng bộ ba subject-predicate-object, property graph gắn property trực tiếp vào node và cạnh", "Property graph không có label", "RDF chỉ lưu số"]
+    answer: 1
+    why: RDF là triple với URI, truy vấn bằng SPARQL. Property graph có property trên node/cạnh, truy vấn bằng Cypher/GQL.
+  - q: Truy vấn nào hợp với graph database hơn bảng?
+    options: ["Tổng doanh thu theo tháng", "Tìm mọi tài khoản cách tài khoản gian lận tối đa 4 bước chuyển tiền", "Đếm dòng theo ngày", "Cộng cột lương"]
+    answer: 1
+    why: Truy vấn độ sâu thay đổi qua nhiều quan hệ là thế mạnh của traversal. Hai ý còn lại là tổng hợp, hợp với bảng.
+  - q: Trong Cypher, `(p:Person)-[:WORKS_AT]->(c:Company)` mô tả gì?
+    options: ["Công ty làm việc tại người", "Node Person có cạnh WORKS_AT đi tới node Company", "Một bảng tên Person", "Hai property"]
+    answer: 1
+    why: Mũi tên chỉ hướng từ Person sang Company; label đặt sau dấu hai chấm, type của cạnh trong ngoặc vuông.

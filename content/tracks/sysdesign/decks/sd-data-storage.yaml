@@ -1,0 +1,181 @@
+id: sd-data-storage
+name: Dữ liệu và lưu trữ (System Design)
+description: 59 thẻ về SQL/NoSQL, index, storage engine, replication, sharding, consistent hashing, CAP và transaction.
+cards:
+  - front: Khi nào nên mặc định chọn relational database?
+    back: "Khi dữ liệu có nhiều quan hệ, cần truy vấn linh hoạt (JOIN, aggregate) và transaction ACID. Đa số hệ thống bắt đầu hợp lý với relational; chỉ rời đi khi có lý do đo được như ghi vượt một node hoặc truy cập chủ yếu theo key."
+    tags: [storage, sql]
+  - front: Document store phù hợp với dữ liệu nào?
+    back: "Dữ liệu dạng aggregate được đọc cả khối (đơn hàng kèm dòng hàng, hồ sơ người dùng), schema thay đổi theo bản ghi. Một lần đọc lấy đủ, không cần JOIN; đổi lại dữ liệu bị lặp nên cập nhật phần dùng chung khó."
+    tags: [storage, nosql]
+  - front: Key-value store dùng cho việc gì?
+    back: "Truy cập get/put/delete theo key rất nhanh: session, cache, giỏ hàng, feature flag. Value là blob, không truy vấn được theo nội dung. Ví dụ Redis, DynamoDB."
+    tags: [storage, nosql]
+  - front: Wide-column store là gì?
+    back: "Kiểu NoSQL tổ chức theo partition key và thiết kế theo từng truy vấn, ghi cực nhanh và scale ngang (Cassandra, HBase). Không có JOIN, truy vấn ad-hoc hạn chế."
+    tags: [storage, nosql]
+  - front: Polyglot persistence
+    back: "Dùng nhiều loại database trong cùng một hệ thống, mỗi loại cho đúng việc (relational cho đơn hàng, Redis cho session, search engine cho tìm kiếm). Cái giá là vận hành và đồng bộ dữ liệu giữa các nơi."
+    tags: [storage, architecture]
+  - front: Index B-tree tăng tốc truy vấn thế nào?
+    back: "Giữ key đã sắp xếp trong cây cân bằng, tìm key O(log n) qua vài tầng page thay vì quét toàn bảng O(n). Cũng phục vụ range và ORDER BY nhờ thứ tự."
+    tags: [index, performance]
+  - front: Full table scan
+    back: "Đọc mọi dòng của bảng để tìm kết quả. Không phải lúc nào cũng tệ: nếu truy vấn lấy phần lớn bảng, quét tuần tự rẻ hơn nhiều lần nhảy ngẫu nhiên qua index."
+    tags: [index, performance]
+  - front: Leftmost prefix rule
+    back: "Composite index (a, b, c) dùng được cho truy vấn lọc theo a, (a, b) hoặc (a, b, c), nhưng không hiệu quả khi chỉ lọc theo b hoặc c. Cột đứng trước quyết định thứ tự sắp xếp."
+    tags: [index, performance]
+  - front: Thứ tự cột trong composite index nên chọn thế nào?
+    back: "Đặt cột lọc bằng (equality) trước, cột range sau, và để ý các truy vấn phổ biến nhất. Cột đứng sau cột range thường không còn được dùng để thu hẹp tìm kiếm."
+    tags: [index, performance]
+  - front: Covering index
+    back: "Index chứa đủ mọi cột truy vấn cần nên trả kết quả từ index mà không đọc bảng (index-only scan). PostgreSQL thêm cột phụ vào index bằng INCLUDE."
+    tags: [index, performance]
+  - front: Selectivity của index
+    back: "Tỷ lệ dòng mà một điều kiện loại bỏ; chọn lọc cao nghĩa là trả về ít dòng. Index trên cột ít giá trị phân biệt (boolean, giới tính) kém hiệu quả vì mỗi giá trị khớp nhiều dòng."
+    tags: [index, performance]
+  - front: Chi phí của việc thêm index
+    back: "Mỗi INSERT, UPDATE, DELETE phải cập nhật thêm mọi index liên quan, ngoài ra tốn dung lượng và bộ nhớ. Chỉ index cho truy vấn thật sự cần và xoá index không dùng."
+    tags: [index, tradeoff]
+  - front: Hash index vs B-tree index
+    back: "Hash index chỉ tìm bằng đúng giá trị (=), không hỗ trợ range hay thứ tự. B-tree hỗ trợ so sánh bằng, range, ORDER BY, prefix LIKE nên là loại mặc định."
+    tags: [index]
+  - front: Write-ahead log (WAL)
+    back: "Log chỉ-ghi-thêm lưu thao tác trước khi áp dụng vào dữ liệu chính. Sau crash, database replay log để khôi phục; cũng là nền của replication và CDC log-based."
+    tags: [storage-engine, durability]
+  - front: B-tree storage engine
+    back: "Chia dữ liệu thành page cố định và cập nhật tại chỗ (ghi đè page), dùng WAL để an toàn khi crash. Đọc thường nhanh vì một đường đi trong cây; ghi là ghi ngẫu nhiên. PostgreSQL và MySQL InnoDB dùng loại này."
+    tags: [storage-engine]
+  - front: LSM-tree
+    back: "Ghi vào memtable trong RAM (kèm WAL), flush thành SSTable sắp xếp và bất biến, rồi compaction gộp nền. Biến ghi ngẫu nhiên thành tuần tự nên ghi rất nhanh; đọc phải kiểm tra nhiều nơi. Cassandra, RocksDB, HBase."
+    tags: [storage-engine]
+  - front: SSTable
+    back: "Sorted String Table: file trên đĩa chứa các cặp key-value đã sắp xếp theo key, không bao giờ sửa sau khi ghi. Dễ trộn (merge) khi compaction và có index nhỏ để tìm nhanh."
+    tags: [storage-engine]
+  - front: Memtable
+    back: "Cấu trúc sắp xếp trong RAM của LSM-tree nhận các ghi mới; khi đầy thì flush xuống đĩa thành SSTable. Cần WAL để không mất dữ liệu nếu crash trước khi flush."
+    tags: [storage-engine]
+  - front: Compaction trong LSM
+    back: "Quá trình nền gộp các SSTable, bỏ bản ghi cũ và tombstone hết hạn để giảm số file và giải phóng chỗ. Tốn I/O và là nguồn chính của write amplification."
+    tags: [storage-engine]
+  - front: Tombstone
+    back: "Dấu xoá: vì SSTable bất biến nên xoá một key là ghi thêm bản ghi tombstone, dữ liệu cũ chỉ thật sự biến mất sau compaction (và sau thời gian chờ để replica kịp thấy)."
+    tags: [storage-engine]
+  - front: Write amplification
+    back: "Tỉ lệ dữ liệu thực sự ghi xuống đĩa so với dữ liệu logic mà ứng dụng ghi. LSM có do compaction ghi lại dữ liệu nhiều lần; B-tree có do ghi cả page và WAL."
+    tags: [storage-engine, performance]
+  - front: Bloom filter trong LSM
+    back: "Cấu trúc xác suất cho biết key chắc chắn không có trong một SSTable hoặc có thể có. Không có false negative, có false positive. Giúp bỏ qua phần lớn file khi đọc."
+    tags: [storage-engine, performance]
+  - front: B-tree hay LSM cho workload ghi cực nhiều?
+    back: "LSM thường hợp hơn nhờ ghi tuần tự theo lô (log, time-series, sự kiện). B-tree hợp workload đọc nhiều, range scan ổn định và cần transaction truyền thống."
+    tags: [storage-engine, tradeoff]
+  - front: Leader-follower replication
+    back: "Một leader nhận ghi và gửi replication log cho các follower áp dụng theo thứ tự. Follower phục vụ đọc và dự phòng khi leader chết. Giúp scale đọc và chịu lỗi, không scale ghi."
+    tags: [replication]
+  - front: Replication lag
+    back: "Độ trễ giữa lúc leader ghi và lúc follower áp dụng. Gây lỗi đọc dữ liệu cũ từ follower, như người dùng sửa xong tải lại vẫn thấy giá trị cũ."
+    tags: [replication]
+  - front: Read-your-writes consistency
+    back: "Đảm bảo người dùng luôn thấy các thay đổi do chính mình vừa ghi. Cách làm: đọc dữ liệu vừa sửa từ leader trong một khoảng thời gian, hoặc theo dõi vị trí log và chỉ đọc follower đã bắt kịp."
+    tags: [replication, consistency]
+  - front: Replication đồng bộ vs bất đồng bộ
+    back: "Đồng bộ chờ follower xác nhận mới trả OK: bền hơn nhưng chậm và bị follower chậm chặn. Bất đồng bộ trả OK ngay: nhanh nhưng có lag và có thể mất ghi cuối nếu leader chết."
+    tags: [replication, tradeoff]
+  - front: Semi-synchronous replication
+    back: "Chờ ít nhất một follower xác nhận, các follower còn lại bất đồng bộ. Đảm bảo mỗi ghi đã xác nhận có ở ít nhất hai máy mà không bị mọi follower làm chậm."
+    tags: [replication]
+  - front: Failover
+    back: "Khi leader chết, thăng cấp một follower (thường cái có log mới nhất) thành leader và trỏ client sang. Rủi ro: mất các ghi chưa kịp sao chép, và split-brain nếu leader cũ vẫn tưởng mình là leader."
+    tags: [replication, reliability]
+  - front: Split-brain
+    back: "Hai node cùng tin mình là leader và cùng nhận ghi, khiến dữ liệu phân kỳ. Ngăn bằng bầu cử theo đa số (quorum), fencing token hoặc tắt hẳn leader cũ (STONITH)."
+    tags: [replication, reliability]
+  - front: Multi-leader replication
+    back: "Nhiều node cùng nhận ghi (hay dùng giữa các data center) để ghi gần người dùng và chịu mất cả vùng. Cái giá là phải xử lý xung đột ghi cùng một dữ liệu (last-write-wins, merge, CRDT)."
+    tags: [replication]
+  - front: Sharding là gì?
+    back: "Chia dữ liệu theo shard key thành nhiều database độc lập, mỗi cái giữ một phần. Scale được cả dung lượng và thông lượng ghi, đổi lại truy vấn chéo shard phức tạp."
+    tags: [sharding]
+  - front: Replication khác sharding thế nào?
+    back: "Replication: mỗi node giữ toàn bộ (hoặc bản sao của) dữ liệu, tăng đọc và chịu lỗi. Sharding: mỗi node giữ một phần khác nhau, tăng dung lượng và ghi. Hệ lớn dùng cả hai: mỗi shard có replica."
+    tags: [sharding, replication]
+  - front: Hash sharding
+    back: "Chọn shard bằng hash(key) (mod N hoặc qua vòng hash). Tải và dữ liệu rải đều, tốt cho truy cập theo key; truy vấn range phải hỏi mọi shard."
+    tags: [sharding]
+  - front: Range sharding
+    back: "Mỗi shard giữ một khoảng key liên tiếp. Range scan hiệu quả nhưng dễ lệch tải, nhất là key tăng dần như timestamp nên mọi ghi mới dồn vào shard cuối."
+    tags: [sharding]
+  - front: Hot shard và hot key
+    back: "Một shard hoặc key nhận lưu lượng vượt trội (người nổi tiếng, sản phẩm flash sale). Giảm bằng cách thêm hậu tố ngẫu nhiên vào key (key salting), cache phía trước, hoặc tách key nóng ra shard riêng."
+    tags: [sharding, performance]
+  - front: Scatter-gather query
+    back: "Truy vấn không có shard key phải gửi tới mọi shard rồi gộp kết quả; độ trễ bằng shard chậm nhất. Thiết kế shard key để đa số truy vấn chỉ chạm một shard."
+    tags: [sharding, performance]
+  - front: Chọn shard key tốt
+    back: "Cardinality cao, phân bố đều, xuất hiện trong đa số truy vấn, và không tăng đơn điệu. Đổi shard key sau này rất tốn kém nên cần chọn cẩn thận."
+    tags: [sharding]
+  - front: Vì sao hash mod N tệ khi thêm shard?
+    back: "Đổi N làm kết quả hash mod N thay đổi với đa số key, nên gần như toàn bộ dữ liệu phải chuyển. Consistent hashing hoặc phân vùng cố định sinh ra để tránh điều này."
+    tags: [sharding, consistent-hashing]
+  - front: Consistent hashing
+    back: "Băm node và key lên cùng một vòng; key thuộc node đầu tiên gặp theo một chiều. Thêm hay bớt node chỉ di chuyển khoảng K/N key và chỉ ảnh hưởng node láng giềng."
+    tags: [consistent-hashing]
+  - front: Virtual node (vnode)
+    back: "Mỗi máy thật chiếm nhiều điểm trên vòng hash. Làm tải đều hơn, khi một máy chết phần của nó chia cho nhiều máy, và cho phép máy mạnh hơn nhận nhiều vnode hơn."
+    tags: [consistent-hashing]
+  - front: Hash slot trong Redis Cluster
+    back: "Redis Cluster chia không gian key thành 16384 hash slot cố định, mỗi node giữ một tập slot. Thêm node là chuyển một số slot sang; cùng mục tiêu giảm di chuyển dữ liệu nhưng không dùng vòng hash."
+    tags: [consistent-hashing, redis]
+  - front: Định lý CAP
+    back: "Trong hệ phân tán, khi xảy ra network partition, phải chọn giữa Consistency (linearizable) và Availability. Partition không thể tránh nên không phải chọn 2 trong 3 mọi lúc."
+    tags: [cap, consistency]
+  - front: Hệ CP và hệ AP
+    back: "CP: khi partition thì từ chối hoặc chờ để giữ nhất quán (etcd, ZooKeeper). AP: vẫn trả lời bằng dữ liệu có thể cũ rồi hoà giải sau (Cassandra, Dynamo). Nhiều hệ cho chọn theo từng truy vấn."
+    tags: [cap, consistency]
+  - front: PACELC
+    back: "Nếu Partition thì chọn Availability hay Consistency; Else (bình thường) chọn Latency hay Consistency. Nhấn mạnh rằng nhất quán cao cần chờ replica nên luôn tốn độ trễ."
+    tags: [cap, consistency]
+  - front: Strong consistency (linearizability)
+    back: "Mọi thao tác trông như xảy ra tức thời tại một thời điểm duy nhất, mọi đọc thấy ghi mới nhất. Dễ lập luận nhưng cần phối hợp giữa replica nên chậm và kém sẵn sàng khi partition."
+    tags: [consistency]
+  - front: Eventual consistency
+    back: "Nếu ngừng ghi, mọi replica sẽ hội tụ về cùng giá trị, nhưng tạm thời đọc có thể cũ hoặc khác nhau giữa các replica. Đổi lấy độ trễ thấp và sẵn sàng cao."
+    tags: [consistency]
+  - front: Quorum R + W > N
+    back: "Với N bản sao, ghi chờ W xác nhận và đọc hỏi R bản. Khi R + W > N, tập đọc giao với tập ghi nên đọc thấy giá trị mới nhất trong điều kiện bình thường. Chỉnh R, W để đổi nhất quán lấy độ trễ."
+    tags: [consistency, quorum]
+  - front: Read repair và anti-entropy
+    back: "Cách hệ eventual consistent hội tụ: read repair sửa replica cũ khi phát hiện lệch lúc đọc; anti-entropy là tiến trình nền so sánh (thường bằng Merkle tree) và đồng bộ các replica."
+    tags: [consistency]
+  - front: ACID
+    back: "Atomicity (tất cả hoặc không), Consistency (giữ ràng buộc hợp lệ), Isolation (transaction đồng thời không làm hỏng nhau), Durability (đã commit thì không mất)."
+    tags: [transaction]
+  - front: Dirty read
+    back: "Đọc dữ liệu do transaction khác ghi nhưng chưa commit; nếu transaction đó rollback thì đã đọc dữ liệu không từng tồn tại. Chặn từ mức Read Committed."
+    tags: [transaction, isolation]
+  - front: Non-repeatable read
+    back: "Đọc cùng một dòng hai lần trong một transaction nhưng thấy giá trị khác nhau vì transaction khác đã sửa và commit ở giữa. Repeatable Read trở lên chặn."
+    tags: [transaction, isolation]
+  - front: Phantom read
+    back: "Chạy cùng một truy vấn theo điều kiện hai lần và lần sau xuất hiện thêm hay mất dòng do transaction khác chèn hoặc xoá. Chuẩn SQL chỉ chặn ở Serializable, một số engine chặn sớm hơn."
+    tags: [transaction, isolation]
+  - front: Bốn mức isolation chuẩn SQL
+    back: "Read Uncommitted, Read Committed, Repeatable Read, Serializable, theo thứ tự chặn thêm dirty read, non-repeatable read, phantom. Mức cao an toàn hơn nhưng nhiều tranh chấp hoặc retry hơn."
+    tags: [transaction, isolation]
+  - front: MVCC
+    back: "Multi-Version Concurrency Control: giữ nhiều phiên bản mỗi dòng, mỗi transaction đọc theo snapshot nhất quán. Người đọc không chặn người ghi (PostgreSQL, Oracle, InnoDB)."
+    tags: [transaction, isolation]
+  - front: Snapshot isolation
+    back: "Mỗi transaction thấy ảnh chụp dữ liệu tại lúc bắt đầu, và xung đột chỉ khi hai transaction ghi cùng một dòng. Ngăn nhiều anomaly nhưng vẫn cho phép write skew."
+    tags: [transaction, isolation]
+  - front: Write skew
+    back: "Hai transaction đọc cùng dữ liệu, mỗi bên ghi vào một dòng khác nhau dựa trên điều kiện đã đọc, cùng phá một bất biến (hai bác sĩ cùng xin nghỉ trực). Chặn bằng Serializable hoặc khoá tường minh."
+    tags: [transaction, isolation]
+  - front: Two-phase commit (2PC)
+    back: "Giao thức commit phân tán: giai đoạn chuẩn bị (mọi bên bỏ phiếu), rồi giai đoạn commit hoặc abort theo coordinator. Đảm bảo atomic nhưng nếu coordinator chết sau khi các bên đã sẵn sàng thì họ bị kẹt giữ khoá."
+    tags: [transaction, distributed]
+  - front: Saga pattern
+    back: "Chuỗi các transaction cục bộ, mỗi bước có hành động bù (compensating) để hoàn tác nếu bước sau lỗi. Thay thế 2PC trong microservices, đổi lại chỉ nhất quán cuối cùng."
+    tags: [transaction, distributed]

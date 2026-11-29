@@ -1,0 +1,99 @@
+id: latency-throughput
+chapter: 01 Nền tảng
+order: 2
+title: Latency, throughput và percentile
+level: beginner
+minutes: 10
+summary: Phân biệt "một request mất bao lâu" với "hệ thống xử lý được bao nhiêu request", và vì sao p99 quan trọng hơn trung bình.
+learn:
+  - Latency và throughput khác nhau thế nào
+  - Định luật Little nối concurrency, rate và latency
+  - Vì sao tải gần 100% làm latency tăng vọt
+  - Đọc p50, p95, p99 và tail latency
+diagram:
+  nodes:
+    - { id: client, label: Clients, kind: user, x: 8, y: 30 }
+    - { id: queue, label: Request queue, kind: queue, x: 30, y: 30 }
+    - { id: api, label: API server, kind: server, x: 54, y: 30 }
+    - { id: db, label: Database, kind: db, x: 80, y: 12 }
+    - { id: dep, label: Service phụ, kind: service, x: 80, y: 48 }
+  edges:
+    - { id: e1, from: client, to: queue, label: requests }
+    - { id: e2, from: queue, to: api, label: dispatch }
+    - { id: e3, from: api, to: db, label: query }
+    - { id: e4, from: api, to: dep, label: call }
+steps:
+  - title: Latency là thời gian của một request
+    tag: idea
+    body: |
+      Latency là khoảng thời gian từ lúc gửi request đến lúc nhận response, đo bằng ms. Đây là thứ người dùng cảm nhận trực tiếp.
+      Nó gồm thời gian xử lý thật cộng thời gian chờ và truyền mạng.
+    show: [client, api, db]
+    focus: [api]
+  - title: Throughput là số request mỗi giây
+    tag: idea
+    body: |
+      Throughput là lượng việc hoàn thành trong một đơn vị thời gian, vd 2.000 request/s (RPS hay QPS). Với pipeline dữ liệu thì tính bằng MB/s hoặc dòng/s.
+      Hai số này độc lập: một hệ thống có thể trả lời từng request rất nhanh nhưng chỉ xử lý được ít request cùng lúc.
+    show: [client, api, db]
+    focus: [client]
+    note: Latency = nhanh cỡ nào, throughput = nhiều cỡ nào
+  - title: Định luật Little
+    tag: how
+    body: |
+      Số request đang xử lý đồng thời (L) = tốc độ đến (λ) × thời gian ở trong hệ thống (W). Ví dụ 200 request/s × 0,05 s = 10 request đang chạy cùng lúc.
+      Muốn chịu 2.000 request/s mà vẫn giữ 50 ms thì cần xử lý được 100 request đồng thời (thread, connection, worker).
+    show: [client, api, db]
+    flow: [e3]
+    focus: [api]
+    key: "Concurrency = rate × latency."
+  - title: Hàng đợi xuất hiện khi tải đầy
+    tag: problem
+    body: |
+      Khi request đến nhanh hơn tốc độ xử lý, chúng xếp hàng. Thời gian chờ trong hàng đợi cộng vào latency dù API xử lý vẫn nhanh như cũ.
+      Hàng đợi không giới hạn chỉ che giấu vấn đề: latency tăng mãi cho đến khi hết bộ nhớ hoặc timeout.
+    show: [client, queue, api, db]
+    flow: [e1, e2]
+    focus: [queue]
+  - title: Gần 100% tải thì latency tăng vọt
+    tag: tradeoff
+    body: |
+      Với hệ thống một hàng đợi, thời gian chờ tăng rất nhanh khi utilization tiến gần 100%. Ở 50% tải hàng đợi ngắn, ở 95% nó dài gấp nhiều lần.
+      Vì vậy người ta để dư công suất (headroom), chạy bình thường ở mức tải thấp hơn nhiều so với tối đa.
+    flow: [e2]
+    focus: [api, queue]
+  - title: Trung bình che giấu đuôi
+    tag: how
+    body: |
+      Latency không phải một số mà là một phân phối. p50 (median) là mức mà một nửa request nhanh hơn, p99 là mức mà 99% request nhanh hơn, 1% còn lại chậm hơn.
+      Trung bình có thể trông đẹp trong khi 1% người dùng chờ vài giây. Hãy đặt SLO theo p95/p99, không theo trung bình.
+    flow: [e3]
+    focus: [db]
+  - title: Tail latency khuếch đại qua fan-out
+    tag: tradeoff
+    body: |
+      Một request gọi 100 backend song song, mỗi backend có 1% request chậm. Xác suất ít nhất một lời gọi rơi vào phần chậm là 1 - 0,99^100, khoảng 63%.
+      Nghĩa là p99 của từng service nhỏ trở thành latency thường gặp của request tổng. Giảm số lời gọi, đặt timeout hợp lý, hoặc dùng hedged request.
+    show: [client, queue, api, db, dep]
+    flow: [e3, e4]
+    focus: [dep]
+  - title: Tổng kết
+    tag: recap
+    body: |
+      Tối ưu latency là làm mỗi request ngắn lại (cache, gần người dùng, ít bước). Tối ưu throughput là xử lý song song nhiều hơn (scale ngang, batching).
+      Hai mục tiêu đôi khi kéo ngược nhau: batching tăng throughput nhưng cộng thêm thời gian chờ.
+    focus: [api]
+    key: Đo bằng percentile, để dư headroom, và nhớ rằng fan-out nhân tail latency lên.
+check:
+  - q: Hệ thống nhận 500 request/s, mỗi request mất 40 ms. Trung bình có bao nhiêu request đang xử lý đồng thời?
+    options: ["20", "2", "200", "12.500"]
+    answer: 0
+    why: Little's law, L = 500 × 0,04 = 20.
+  - q: Vì sao đặt SLO theo p99 thay vì trung bình?
+    options: ["p99 luôn nhỏ hơn trung bình", "Trung bình có thể đẹp trong khi một nhóm người dùng chờ rất lâu", "p99 dễ tính hơn", "Trung bình không thể tính được"]
+    answer: 1
+    why: Trung bình bị các request nhanh kéo xuống và che giấu đuôi chậm; p99 phản ánh trải nghiệm tệ nhất vẫn xảy ra thường xuyên.
+  - q: Utilization tăng từ 50% lên 95%, điều gì thường xảy ra với latency?
+    options: ["Giảm nhẹ", "Không đổi", "Tăng tuyến tính", "Tăng rất mạnh vì hàng đợi dài ra"]
+    answer: 3
+    why: Thời gian chờ trong hàng đợi tăng phi tuyến khi gần tối đa công suất.

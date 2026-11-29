@@ -1,0 +1,110 @@
+domain: scaling
+questions:
+  - type: single
+    difficulty: 1
+    stem: Dịch vụ chạy trên một máy, CPU thường xuyên 90%, ngân sách ít và team nhỏ. Bước đầu tiên hợp lý nhất?
+    options: ["Chia thành 20 microservice", "Nâng cấu hình máy (scale up) và đo lại", "Shard database ngay", "Viết lại bằng ngôn ngữ khác"]
+    answer: 1
+    explanation: Scale up đơn giản, không đổi kiến trúc. Chỉ chuyển sang scale ngang khi chạm trần hoặc cần chịu lỗi.
+  - type: single
+    difficulty: 1
+    stem: Nhược điểm cố hữu của một máy rất mạnh duy nhất là gì?
+    options: ["Không chạy được web", "Single point of failure và có trần phần cứng", "Luôn chậm hơn nhiều máy nhỏ", "Không dùng được database"]
+    answer: 1
+    explanation: Máy đó hỏng thì cả hệ thống dừng, và giá tăng nhanh hơn hiệu năng ở cấu hình cao nhất.
+  - type: single
+    difficulty: 2
+    stem: Bạn thêm server thứ hai sau load balancer round robin, người dùng báo bị đăng xuất ngẫu nhiên. Nguyên nhân gốc rễ nhiều khả năng nhất?
+    options: ["Session lưu trong RAM của từng server", "TLS hết hạn", "DNS sai", "Database quá nhỏ"]
+    answer: 0
+    explanation: Request sau vào server khác không có session. Sửa gốc bằng session store dùng chung hoặc token, sticky session chỉ là cách tạm.
+  - type: single
+    difficulty: 2
+    stem: Cần định tuyến /video/* về nhóm server xử lý video và /api/* về nhóm khác, trên cùng một domain. Chọn LB nào?
+    options: ["L4 load balancer", "L7 load balancer", "Round robin DNS", "Không thể làm"]
+    answer: 1
+    explanation: Định tuyến theo path HTTP cần LB tầng 7. L4 chỉ nhìn IP và port.
+  - type: single
+    difficulty: 2
+    stem: Các request vừa ngắn (5 ms) vừa dài (30 s) trộn lẫn. Round robin làm vài server quá tải. Cách chia nào hợp lý hơn?
+    options: ["Least connections", "Luôn gửi server 1", "IP hash", "Tắt health check"]
+    answer: 0
+    explanation: Least connections tránh gửi thêm cho server đang giữ nhiều request dài. IP hash không xét tải hiện tại.
+  - type: single
+    difficulty: 2
+    stem: Health check của bạn gọi /health và endpoint này luôn truy vấn 5 bảng nặng trong database. Điều gì có thể xảy ra?
+    options: ["Health check có thể tự gây quá tải database", "Không có vấn đề gì", "LB sẽ chạy nhanh hơn", "Database tự scale"]
+    answer: 0
+    explanation: Nhiều LB và server gọi liên tục sẽ tạo tải đáng kể. Health check nên nhẹ và chỉ kiểm tra những gì cần thiết.
+  - type: single
+    difficulty: 2
+    stem: Bạn deploy bản mới, rút từng server khỏi LB. Một số người dùng bị cắt ngang khi đang tải file lớn. Tính năng nào giải quyết?
+    options: ["Connection draining", "Sticky session", "Tăng TTL", "Giảm round robin"]
+    answer: 0
+    explanation: Connection draining ngừng gửi request mới nhưng để các request đang chạy hoàn tất trước khi rút server.
+  - type: single
+    difficulty: 3
+    stem: Một LB duy nhất đứng trước 20 server rất khoẻ. Rủi ro lớn nhất của kiến trúc này?
+    options: ["Quá nhiều server", "LB là single point of failure", "Không có HTTPS", "Không dùng được cache"]
+    answer: 1
+    explanation: LB hỏng là mất toàn bộ đường vào. Cần LB dự phòng (active-passive/active-active) hoặc LB cloud nhiều zone.
+  - type: single
+    difficulty: 2
+    stem: Hệ thống cần thu hồi quyền truy cập của một tài khoản bị xâm nhập ngay lập tức. Cơ chế nào đáp ứng tốt nhất?
+    options: ["JWT sống 30 ngày không có danh sách thu hồi", "Session lưu trong Redis, xoá key khi cần", "Cookie không hết hạn", "Chỉ đổi mật khẩu"]
+    answer: 1
+    explanation: Session phía server thu hồi tức thì bằng cách xoá. JWT dài hạn không có thu hồi vẫn hợp lệ đến khi hết hạn.
+  - type: single
+    difficulty: 3
+    stem: Bạn dùng JWT để giảm tra cứu store. Cách nào cân bằng được việc thu hồi?
+    options: ["Access token ngắn hạn kết hợp refresh token lưu ở server", "Một token không bao giờ hết hạn", "Nhét mật khẩu vào payload", "Không ký token"]
+    answer: 0
+    explanation: Access token ngắn hạn giới hạn thời gian rủi ro, refresh token ở server cho phép chặn việc cấp token mới.
+  - type: single
+    difficulty: 2
+    stem: Trong cache-aside, sau khi cập nhật một bản ghi ở database, thao tác an toàn thường dùng là gì?
+    options: ["Xoá key tương ứng trong cache", "Đợi hết TTL không làm gì", "Xoá toàn bộ cache", "Ghi đè cache bằng dữ liệu cũ"]
+    answer: 0
+    explanation: Xoá key để lần đọc sau nạp lại bản mới. Chỉ đợi TTL có nghĩa là người dùng thấy dữ liệu cũ trong khoảng thời gian đó.
+  - type: single
+    difficulty: 2
+    stem: Hit ratio của cache là 90%, mỗi tuần database nhận 100 triệu lần đọc khi chưa có cache. Sau khi có cache, khoảng bao nhiêu lần đọc xuống database?
+    options: ["Khoảng 90 triệu", "Khoảng 10 triệu", "Khoảng 1 triệu", "100 triệu"]
+    answer: 1
+    explanation: Chỉ 10% miss xuống database, nên khoảng 10 triệu.
+  - type: single
+    difficulty: 3
+    stem: Hàng triệu key được tạo cùng lúc với TTL đúng 1 giờ, cứ 1 giờ sau database quá tải rồi hồi phục. Cách sửa hợp lý nhất?
+    options: ["Tăng TTL lên 24 giờ cho mọi key", "Thêm jitter ngẫu nhiên vào TTL và cho phép một request nạp lại mỗi key", "Tắt cache", "Giảm RAM của cache"]
+    answer: 1
+    explanation: Đây là stampede do hết hạn đồng loạt. Jitter trải đều thời điểm hết hạn, khoá nạp lại tránh nhiều request cùng xuống database.
+  - type: single
+    difficulty: 2
+    stem: Dữ liệu ghi rất nhiều nhưng hầu như không được đọc lại ngay. Chiến lược ghi cache nào tránh lãng phí RAM?
+    options: ["Write-around", "Write-through mọi key", "Giữ vĩnh viễn trong cache", "Không dùng database"]
+    answer: 0
+    explanation: Write-around ghi thẳng database, chỉ nạp cache khi có người đọc. Write-through lưu cả những key sẽ không được đọc.
+  - type: single
+    difficulty: 2
+    stem: Cache Redis đầy bộ nhớ và workload có một tập nhỏ key được truy cập thường xuyên. Chính sách eviction hợp lý?
+    options: ["allkeys-lru", "Không evict, từ chối ghi mọi lúc", "Xoá ngẫu nhiên toàn bộ", "Chỉ xoá khi tắt máy"]
+    answer: 0
+    explanation: LRU giữ lại các key vừa được dùng gần đây, hợp với tập nóng nhỏ.
+  - type: multi
+    difficulty: 3
+    stem: Những nội dung nào phù hợp để cache mạnh ở CDN (chọn tất cả đúng)?
+    options: ["File JS/CSS có hash trong tên", "Ảnh sản phẩm công khai", "Trang giỏ hàng cá nhân của từng người dùng", "Video đã chia thành segment"]
+    answer: [0, 1, 3]
+    explanation: Tài nguyên tĩnh, công khai và có phiên bản thì cache tốt. Trang cá nhân có thể bị phát nhầm giữa người dùng nếu cache dùng chung.
+  - type: single
+    difficulty: 2
+    stem: Bạn deploy app.js mới nhưng người dùng vẫn nhận bản cũ từ CDN vì TTL còn 1 ngày. Cách xử lý bền vững nhất?
+    options: ["Đổi tên file theo hash nội dung và cập nhật HTML", "Purge toàn bộ CDN mỗi lần deploy", "Giảm TTL xuống 1 giây cho mọi file", "Yêu cầu người dùng xoá cache"]
+    answer: 0
+    explanation: URL mới là cache key mới nên không cần purge, và file có hash có thể cache rất lâu.
+  - type: single
+    difficulty: 3
+    stem: 30 edge CDN cùng miss một file lớn vừa phát hành, origin nhận 30 request trùng. Giải pháp nào giảm nhiều nhất?
+    options: ["Bật origin shield (tiered cache)", "Tăng TLS version", "Dùng HTTP/1.0", "Tắt CDN"]
+    answer: 0
+    explanation: Shield gom miss từ nhiều edge nên origin chỉ phải trả file khoảng một lần.

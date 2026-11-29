@@ -1,0 +1,98 @@
+id: batch-stream
+chapter: "06 Kiến trúc"
+order: 24
+title: Batch vs stream - lambda, kappa, window, watermark
+level: advanced
+minutes: 13
+summary: Khi nào xử lý theo lô, khi nào xử lý dòng, và cách stream xử lý dữ liệu đến muộn.
+learn:
+  - Batch và stream khác nhau ở độ trễ và độ phức tạp
+  - Lambda vs kappa architecture
+  - Tumbling, sliding, session window và watermark
+diagram:
+  nodes:
+    - { id: src, label: "Events", kind: client, x: 8, y: 30 }
+    - { id: log, label: "Log (Kafka)", kind: queue, x: 32, y: 30 }
+    - { id: batch, label: "Batch (hàng đêm)", kind: service, x: 60, y: 10 }
+    - { id: stream, label: "Stream job", kind: service, x: 60, y: 50 }
+    - { id: serve, label: "Serving / DWH", kind: db, x: 90, y: 30 }
+  edges:
+    - { id: e1, from: src, to: log }
+    - { id: e2, from: log, to: batch, label: "đọc lô" }
+    - { id: e3, from: log, to: stream, label: "đọc liên tục" }
+    - { id: e4, from: batch, to: serve, label: "view chính xác" }
+    - { id: e5, from: stream, to: serve, label: "view nhanh" }
+steps:
+  - title: Dữ liệu sinh ra liên tục
+    tag: problem
+    body: |
+      Sự kiện click, đơn hàng, cảm biến đến không ngừng. Câu hỏi: đợi gom đủ rồi tính, hay tính ngay khi đến? Mỗi lựa chọn có độ trễ và chi phí khác nhau.
+    show: [src, log]
+    flow: [e1]
+    focus: [log]
+  - title: Batch - gom rồi tính
+    tag: idea
+    body: |
+      Batch đọc một khoảng dữ liệu hữu hạn (cả ngày) và xử lý một lần. Đơn giản, rẻ, tính lại được từ đầu, hợp với báo cáo và backfill.
+      Độ trễ tính bằng phút đến giờ.
+    show: [src, log, batch, serve]
+    flow: [e2, e4]
+    focus: [batch]
+  - title: Stream - tính khi dữ liệu đến
+    tag: idea
+    body: |
+      Stream xử lý từng sự kiện hoặc lô nhỏ ngay khi đến, cho kết quả trong giây. Phải giữ state (đếm, tổng) và xử lý lỗi, trùng, đến muộn.
+      Hợp với giám sát, phát hiện gian lận, cá nhân hoá.
+    show: [src, log, batch, stream, serve]
+    flow: [e3, e5]
+    focus: [stream]
+  - title: Lambda architecture
+    tag: how
+    body: |
+      Lambda chạy **cả hai**: batch layer cho kết quả chính xác nhưng chậm, speed layer cho kết quả nhanh tạm thời; serving layer gộp lại.
+      Nhược điểm lớn: phải viết và bảo trì logic hai lần ở hai hệ thống.
+    show: [src, log, batch, stream, serve]
+    flow: [e4, e5]
+    focus: [batch, stream, serve]
+  - title: Kappa architecture
+    tag: how
+    body: |
+      Kappa bỏ batch layer: chỉ có một đường stream. Muốn tính lại thì replay log từ đầu bằng cùng code stream.
+      Cần log giữ được đủ lâu và framework stream đủ mạnh; đổi lại chỉ còn một codebase.
+    key: Một codebase, tính lại bằng replay log.
+    show: [src, log, stream, serve]
+    flow: [e3, e5]
+    focus: [log, stream]
+  - title: Window - gom dòng vô hạn thành khúc
+    tag: how
+    body: |
+      Để tổng hợp trên dòng vô hạn cần **window**. **Tumbling**: khúc cố định không chồng (mỗi 5 phút). **Sliding/hopping**: khúc chồng nhau (cửa sổ 10 phút trượt mỗi 1 phút). **Session**: đóng khi không có sự kiện trong khoảng nghỉ (gap).
+    show: [src, log, stream, serve]
+    flow: [e3]
+    focus: [stream]
+  - title: Event time, watermark và dữ liệu đến muộn
+    tag: tradeoff
+    body: |
+      Sự kiện có thể đến muộn (điện thoại mất mạng). Phải window theo **event time**, không phải thời điểm xử lý. **Watermark** là ước lượng "đã thấy mọi sự kiện đến thời điểm T"; khi watermark vượt cuối window thì window đóng và phát kết quả.
+      Watermark chặt cho kết quả sớm nhưng bỏ sót dữ liệu muộn; chờ lâu thì chính xác hơn nhưng trễ.
+    show: [src, log, stream, serve]
+    flow: [e3, e5]
+    focus: [stream, serve]
+    note: Dữ liệu muộn hơn watermark thường bị bỏ, hoặc xử lý riêng qua allowed lateness / side output.
+check:
+  - q: Điểm yếu lớn nhất của lambda architecture?
+    options: ["Không tính lại được", "Phải duy trì logic ở hai đường batch và stream", "Không có độ trễ thấp", "Không dùng được log"]
+    answer: 1
+    why: Hai codebase dễ lệch kết quả; kappa sinh ra để tránh điều này.
+  - q: Cần số đơn mỗi 5 phút, không chồng nhau. Loại window?
+    options: ["Session", "Sliding", "Tumbling", "Global"]
+    answer: 2
+    why: Tumbling là khúc cố định liền kề không chồng nhau.
+  - q: Watermark dùng để làm gì?
+    options: ["Mã hoá sự kiện", "Quyết định khi nào coi window theo event time đã đủ dữ liệu để đóng", "Xoá log cũ", "Chia partition"]
+    answer: 1
+    why: Watermark là ước lượng tiến độ event time; vượt cuối window thì window phát kết quả.
+  - q: Backfill 2 năm dữ liệu lịch sử, không cần độ trễ thấp. Thường chọn?
+    options: ["Stream từng sự kiện", "Batch", "Session window", "Không làm được"]
+    answer: 1
+    why: Batch hợp xử lý khối lượng lớn hữu hạn, rẻ và đơn giản.

@@ -144,3 +144,43 @@ Guidelines:
 - `front` is unique across the whole track (the validator rejects duplicates); check existing decks first.
 - Group decks by topic or by grammar point, 25 to 60 cards each, and name them so the learner knows what is inside.
 - Questions: 4 options with exactly one clearly best answer, or `multi`, or `text` for fill-in. Write a Vietnamese `explanation` that says why the answer is right and why the strongest distractor is wrong. Vary the position of the right answer.
+
+## learn/<slug>.yaml (step-by-step lessons)
+
+A lesson is a short sequence of steps. A diagram sits in the middle; each step says which nodes appear, which arrows animate and which nodes are highlighted, with 2–4 sentences of explanation beside it. File name = lesson id. Validate with `node scripts/seed.mjs`.
+
+```yaml
+id: load-balancing              # a-z0-9-, equals the file name
+chapter: Scaling                # chapter title; lessons with the same title are grouped
+order: 4                        # sort key inside the track (use the same ordering as the course)
+title: Load balancing
+level: beginner                 # beginner | intermediate | advanced
+minutes: 10
+summary: Một câu tiếng Việt nói bài này giải quyết vấn đề gì.
+learn:                          # 3-5 "Bạn sẽ học" items (tick-list)
+  - Vì sao một server không đủ
+diagram:
+  nodes:                        # x 0-100, y 0-60; keep 8-60 px apart, no overlaps
+    - { id: client, label: Client, kind: user, x: 10, y: 30 }
+    - { id: lb, label: Load balancer, kind: lb, x: 45, y: 30 }
+  edges:
+    - { id: e1, from: client, to: lb, label: request }
+steps:                          # 5-12 steps
+  - title: Một server chịu hết tải
+    tag: problem                # problem | idea | how | tradeoff | recap (chip in the side panel)
+    body: |                     # Vietnamese; technical terms stay English; 2-4 short sentences, Markdown allowed
+      Lúc đầu một server đủ dùng…
+    key: Một câu "ý chính" nổi bật (optional)
+    show: [client, lb]          # node ids visible in this step; omit = same as the previous step
+    flow: [e1]                  # edge ids animated in this step
+    focus: [lb]                 # node ids highlighted
+    note: Chú thích ngắn dưới sơ đồ (optional)
+check:                          # optional end-of-lesson quiz, 2-4 questions
+  - q: Câu hỏi?
+    options: ["A", "B", "C", "D"]
+    answer: 1
+    why: Giải thích ngắn.
+```
+
+Node `kind` (colours the node): `user`, `client`, `server`, `service`, `lb`, `cache`, `db`, `queue`, `storage`, `cdn`, `cloud`, `generic`. Keep labels under about 18 characters. A lesson links to a library article with `[text](/library/<track>/<slug>)`.
+Quality bar: every step must change something on the diagram (a new node, a new flow or a new focus); do not repeat the same picture for two steps; no filler; facts must be correct.

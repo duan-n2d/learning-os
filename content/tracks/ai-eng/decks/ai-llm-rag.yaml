@@ -1,0 +1,188 @@
+id: ai-llm-rag
+name: LLM, embedding và RAG
+description: 60 thẻ về token, context window, sampling, embedding, vector search, pipeline RAG, chunking, hybrid search, đánh giá, prompt, structured output, lỗi RAG và chọn vector database.
+cards:
+  - front: Token (trong LLM)
+    back: "Đơn vị văn bản mà tokenizer cắt ra (mảnh từ, ký tự, từ ngắn) rồi đổi thành số nguyên. Chi phí và giới hạn của API tính theo token."
+    example: "Tiếng Anh khoảng 4 ký tự mỗi token; tiếng Việt thường tốn nhiều token hơn cho cùng nội dung."
+    tags: [llm, token]
+  - front: Tokenizer
+    back: "Bộ cắt văn bản thành token và ánh xạ sang ID. Mỗi họ model có tokenizer riêng nên cùng một đoạn văn cho số token khác nhau giữa các nhà cung cấp."
+    tags: [llm, token]
+  - front: Context window
+    back: "Tổng số token model xử lý trong một lượt: system prompt, lịch sử, tài liệu đưa vào và cả phần model sinh ra. Vượt giới hạn thì lỗi hoặc phải cắt bớt."
+    tags: [llm, context]
+  - front: Model có trí nhớ giữa các request không?
+    back: "Không. API LLM là stateless: muốn model dùng lại thông tin trước đó, phải gửi lại nó trong context của request mới."
+    tags: [llm, context]
+  - front: Lost in the Middle
+    back: "Hiện tượng (Liu et al., 2023) model dùng kém thông tin nằm giữa một context dài so với đầu và cuối. Là một lý do chọn lọc ít chunk liên quan thay vì nhồi tất cả."
+    tags: [llm, context]
+  - front: Max output tokens
+    back: "Giới hạn số token model được phép sinh trong một câu trả lời. Chạm giới hạn thì đầu ra bị cắt (stop reason khác lúc dừng tự nhiên), có thể làm JSON bị hỏng."
+    tags: [llm, token]
+  - front: Temperature
+    back: "Tham số điều chỉnh độ ngẫu nhiên khi chọn token. Thấp thì ổn định, lặp lại được; cao thì đa dạng nhưng dễ lạc đề. Phạm vi tuỳ nhà cung cấp và một số model mới không cho chỉnh."
+    example: "Trích xuất dữ liệu thì dùng temperature thấp; viết ý tưởng sáng tạo có thể cao hơn."
+    tags: [llm, sampling]
+  - front: Temperature 0 có đảm bảo đầu ra giống hệt mỗi lần không?
+    back: "Không hoàn toàn. Nó làm đầu ra gần như xác định nhưng sai khác nhỏ vẫn có thể xảy ra do tính toán số và hạ tầng."
+    tags: [llm, sampling]
+  - front: Top-p (nucleus sampling)
+    back: "Chỉ chọn token trong tập nhỏ nhất có tổng xác suất đạt p. Cắt bỏ phần đuôi xác suất thấp. Thường chỉnh temperature hoặc top-p, không chỉnh cả hai."
+    tags: [llm, sampling]
+  - front: Hallucination
+    back: "Model sinh nội dung nghe hợp lý nhưng sai hoặc không có thật (số liệu, trích dẫn, API). Do model tối ưu cho văn bản có xác suất cao, không kiểm chứng sự thật."
+    tags: [llm, hallucination]
+  - front: Knowledge cutoff
+    back: "Thời điểm kiến thức huấn luyện của model dừng lại. Model không biết sự kiện sau mốc đó và không có dữ liệu riêng của bạn trừ khi bạn đưa vào context."
+    tags: [llm]
+  - front: Grounding
+    back: "Đưa tài liệu thật vào context và yêu cầu trả lời dựa trên đó (kèm trích nguồn, cho phép nói không biết) để giảm bịa. RAG là cách grounding phổ biến nhất."
+    tags: [llm, rag, hallucination]
+  - front: Fine-tuning so với RAG, khi nói về kiến thức
+    back: "RAG giữ dữ liệu bên ngoài, cập nhật dễ, trích được nguồn, kiểm soát quyền truy cập. Fine-tuning hợp để đổi phong cách, định dạng, hành vi hơn là nhồi kiến thức thay đổi."
+    tags: [llm, rag]
+  - front: Embedding
+    back: "Vector số thực có số chiều cố định đại diện cho nghĩa của một đoạn văn bản. Văn bản cùng nghĩa cho vector gần nhau trong không gian."
+    example: "text-embedding-3-small của OpenAI cho vector 1536 chiều mặc định."
+    tags: [embedding]
+  - front: Vì sao phải dùng cùng embedding model cho tài liệu và câu hỏi?
+    back: "Mỗi model học một không gian vector riêng; vector từ hai model không so sánh được. Đổi model thì phải embed lại toàn bộ dữ liệu."
+    tags: [embedding]
+  - front: Cosine similarity
+    back: "Đo độ giống của hai vector qua góc giữa chúng: 1 cùng hướng, 0 vuông góc. Cosine distance = 1 trừ cosine similarity."
+    tags: [embedding, similarity]
+  - front: Dot product và cosine khi vector đã chuẩn hoá
+    back: "Nếu vector có độ dài 1 thì dot product bằng cosine similarity, cho cùng thứ hạng và rẻ hơn để tính. Cosine và khoảng cách Euclid cũng cho thứ hạng giống nhau."
+    tags: [embedding, similarity]
+  - front: Số chiều embedding ảnh hưởng gì?
+    back: "Nhiều chiều thì thường biểu diễn tốt hơn nhưng tốn lưu trữ, RAM và thời gian tìm kiếm hơn. Một số model (như OpenAI v3, Voyage) cho rút gọn số chiều."
+    tags: [embedding]
+  - front: input_type (query và document) trong embedding
+    back: "Một số model (như Voyage) cần biết văn bản là query hay document khi embed cho retrieval, vì thêm tiền tố riêng để vector tốt hơn. Bỏ qua tham số này làm giảm chất lượng."
+    tags: [embedding]
+  - front: Anthropic có embedding model riêng không?
+    back: "Không. Tài liệu Anthropic nói họ không cung cấp embedding model riêng và giới thiệu Voyage AI làm một lựa chọn; vẫn nên so sánh nhiều nhà cung cấp."
+    tags: [embedding]
+  - front: kNN chính xác (brute force)
+    back: "So truy vấn với mọi vector rồi lấy k gần nhất. Kết quả đúng nhất nhưng thời gian tuyến tính theo số vector, chậm ở quy mô lớn."
+    tags: [vector-search]
+  - front: ANN (approximate nearest neighbor)
+    back: "Dùng cấu trúc index để chỉ xét một phần nhỏ vector, trả kết quả gần đúng nhanh hơn nhiều. Đánh đổi bằng recall."
+    tags: [vector-search, ann]
+  - front: Recall của ANN
+    back: "Tỷ lệ láng giềng thật (theo kNN chính xác) mà ANN tìm được. Recall 95% nghĩa là bỏ sót khoảng 5%."
+    tags: [vector-search, ann]
+  - front: HNSW
+    back: "Index ANN dạng đồ thị nhiều tầng: tầng trên thưa để nhảy xa, tầng dưới dày để tinh chỉnh. Nhanh và recall tốt nhưng tốn RAM."
+    tags: [vector-search, ann]
+  - front: Tham số HNSW của pgvector
+    back: "`m` (số kết nối mỗi nút, mặc định 16), `ef_construction` (mặc định 64, độ rộng tìm khi xây), `hnsw.ef_search` (mặc định 40, độ rộng tìm khi truy vấn). Tăng thì recall cao hơn, chậm và tốn hơn."
+    tags: [vector-search, pgvector]
+  - front: IVF (IVFFlat)
+    back: "Index ANN chia vector thành các cụm (lists), khi truy vấn chỉ quét một số cụm gần nhất (probes). Xây nhanh, ít RAM hơn HNSW nhưng cần dữ liệu để dựng cụm và thường recall/tốc độ kém hơn."
+    tags: [vector-search, ann]
+  - front: Toán tử khoảng cách của pgvector
+    back: "`<->` L2, `<=>` cosine distance, `<#>` âm của inner product (dùng để sắp xếp tăng dần), `<+>` L1."
+    example: "SELECT id FROM docs ORDER BY embedding <=> '[...]' LIMIT 5; (lấy 5 chunk gần nhất theo cosine)"
+    tags: [pgvector]
+  - front: Giới hạn số chiều khi đánh index trong pgvector
+    back: "Index cho kiểu `vector` tối đa 2000 chiều, `halfvec` đến 4000. Kiểu lưu trữ cho phép nhiều chiều hơn nhưng không đánh index ANN được."
+    tags: [pgvector]
+  - front: RAG (Retrieval-Augmented Generation)
+    back: "Mẫu kiến trúc: tìm tài liệu liên quan từ kho ngoài, đưa vào prompt, rồi LLM sinh câu trả lời dựa trên đó. Nguồn gốc từ bài báo Lewis et al., 2020."
+    tags: [rag]
+  - front: Hai pha của RAG
+    back: "Offline (ingest): nạp, làm sạch, chunk, embed, index. Online (query): embed câu hỏi, retrieve, augment prompt, generate."
+    tags: [rag, pipeline]
+  - front: Chunking
+    back: "Chia tài liệu thành các đoạn vừa phải (thường vài trăm token) để mỗi chunk chứa một ý trọn vẹn và vector không bị pha loãng."
+    tags: [rag, chunking]
+  - front: Chunk overlap
+    back: "Lặp lại phần cuối chunk trước ở đầu chunk sau (thường 10 đến 20%) để ý nằm ở ranh giới không bị cắt đôi. Cái giá là lưu trữ thêm và kết quả có thể trùng nhau."
+    tags: [rag, chunking]
+  - front: Chọn chunk size thế nào?
+    back: "Không có số đúng chung. Chunk nhỏ khớp chính xác nhưng thiếu ngữ cảnh; chunk lớn đủ ý nhưng loãng, tốn context. Thử vài cỡ và đo recall trên golden set."
+    tags: [rag, chunking]
+  - front: Chunk theo cấu trúc
+    back: "Tách theo tiêu đề, đoạn, mục Markdown, dòng bảng thay vì đếm ký tự cố định. Giữ bảng và code nguyên khối, gắn tiêu đề mục cha vào chunk."
+    tags: [rag, chunking]
+  - front: Parent-child retrieval
+    back: "Tìm bằng chunk nhỏ (chính xác) nhưng đưa đoạn cha lớn hơn vào prompt (đủ ngữ cảnh)."
+    tags: [rag, chunking]
+  - front: Metadata filter trong RAG
+    back: "Lọc chunk theo thuộc tính (nguồn, ngày, phòng ban, ngôn ngữ, quyền truy cập) khi retrieve, giống mệnh đề WHERE. Là chỗ đúng để thực thi phân quyền."
+    tags: [rag, retrieval]
+  - front: Vì sao filter với ANN index có thể trả ít hơn k kết quả?
+    back: "Với nhiều index ANN, bộ lọc áp dụng sau khi quét index. Nếu điều kiện chỉ khớp 10% mà ef_search = 40 thì trung bình chỉ còn khoảng 4 kết quả. pgvector có iterative scan từ 0.8.0 để giảm vấn đề."
+    tags: [rag, pgvector]
+  - front: BM25
+    back: "Hàm chấm điểm tìm kiếm từ khoá cổ điển dựa trên tần suất từ trong tài liệu và độ hiếm của từ trong cả kho. Giỏi với mã, tên riêng, từ hiếm."
+    tags: [rag, retrieval]
+  - front: Hybrid search
+    back: "Chạy song song tìm từ khoá (BM25) và tìm vector rồi gộp kết quả. Lấy được cả khớp chính xác lẫn khớp theo nghĩa."
+    tags: [rag, retrieval]
+  - front: Reciprocal Rank Fusion (RRF)
+    back: "Cách gộp nhiều bảng xếp hạng: mỗi tài liệu cộng 1/(k + hạng) từ từng danh sách (k thường là 60). Không cần chuẩn hoá điểm khác thang."
+    tags: [rag, retrieval]
+  - front: Reranker (cross-encoder)
+    back: "Model đọc cặp (câu hỏi, chunk) để chấm điểm liên quan chính xác hơn bi-encoder nhưng chậm, nên chỉ chạy trên tập ứng viên nhỏ (ví dụ top 50 chọn lại top 5)."
+    tags: [rag, retrieval]
+  - front: Bi-encoder và cross-encoder
+    back: "Bi-encoder embed câu hỏi và tài liệu riêng rồi so vector (nhanh, dùng để retrieve rộng). Cross-encoder đưa cả hai vào model cùng lúc (chính xác hơn, chậm, dùng để rerank)."
+    tags: [rag, retrieval]
+  - front: Contextual Retrieval (Anthropic)
+    back: "Trước khi embed, thêm vào mỗi chunk một đoạn ngữ cảnh ngắn do LLM sinh (chunk này thuộc tài liệu nào, nói về gì) để giảm mất ngữ cảnh; kết hợp BM25 và rerank cải thiện retrieval theo báo cáo của Anthropic."
+    tags: [rag, chunking]
+  - front: Golden set
+    back: "Tập câu hỏi đại diện kèm chunk/tài liệu đúng và đáp án tham chiếu, dùng để đo RAG lặp lại được sau mỗi thay đổi. Nên gồm cả câu khó và câu không có đáp án."
+    tags: [rag, evaluation]
+  - front: Recall@k (retrieval)
+    back: "Trong các chunk đúng cần tìm, tỷ lệ nằm trong top-k kết quả. Quan trọng với RAG vì LLM không thể dùng chunk chưa được lấy lên."
+    tags: [rag, evaluation]
+  - front: Precision@k (retrieval)
+    back: "Trong k chunk lấy về, tỷ lệ chunk thực sự liên quan. Thấp thì tốn token và gây nhiễu cho LLM."
+    tags: [rag, evaluation]
+  - front: MRR (Mean Reciprocal Rank)
+    back: "Trung bình của 1/hạng của kết quả đúng đầu tiên trên các câu hỏi. Càng gần 1 thì kết quả đúng càng nằm cao."
+    tags: [rag, evaluation]
+  - front: Faithfulness (groundedness)
+    back: "Mức độ các khẳng định trong câu trả lời được ngữ cảnh đã retrieve hỗ trợ. Thấp nghĩa là model bịa thêm ngoài tài liệu."
+    tags: [rag, evaluation]
+  - front: Answer relevance
+    back: "Mức độ câu trả lời thực sự giải quyết câu hỏi. Có thể faithful nhưng lạc đề, nên khác faithfulness."
+    tags: [rag, evaluation]
+  - front: LLM-as-judge
+    back: "Dùng một LLM chấm điểm theo rubric (faithfulness, relevance). Rẻ, nhanh, nhưng có thiên vị; cần đối chiếu với nhãn của người trên một mẫu."
+    tags: [rag, evaluation]
+  - front: System prompt
+    back: "Phần chỉ dẫn đặt vai trò, mục tiêu, luật và định dạng đầu ra, tách khỏi dữ liệu người dùng. Nên cụ thể về việc làm, không làm và khi thiếu thông tin."
+    tags: [prompt]
+  - front: Few-shot prompting
+    back: "Đưa vài cặp ví dụ (đầu vào, đầu ra đúng) vào prompt để model bắt chước định dạng và cách xử lý ca biên. Không đổi trọng số model."
+    tags: [prompt]
+  - front: Structured output
+    back: "Ràng buộc đầu ra theo JSON schema (trường, kiểu, enum) hoặc ép gọi tool có input schema, để code phía sau nhận JSON đúng khuôn. Vẫn nên validate nội dung."
+    tags: [prompt, structured-output]
+  - front: Tách dữ liệu khỏi chỉ dẫn trong prompt
+    back: "Bọc dữ liệu ngoài trong thẻ rõ ràng (ví dụ <document>) và nói đó là dữ liệu cần xử lý. Giúp model phân biệt và giảm rủi ro prompt injection, nhưng không chặn tuyệt đối."
+    tags: [prompt, security]
+  - front: Stale data trong RAG
+    back: "Index giữ bản cũ của tài liệu nên câu trả lời lỗi thời. Phòng bằng incremental sync, upsert/xoá theo ID tài liệu, lưu version hoặc updated_at, giám sát độ trễ sync."
+    tags: [rag, failure]
+  - front: Hành vi no-answer trong RAG
+    back: "Vector search luôn trả k kết quả dù không liên quan. Cần ngưỡng điểm hoặc rerank, chỉ dẫn cho phép nói không biết, và đo tỷ lệ từ chối đúng bằng câu không có đáp án."
+    tags: [rag, failure]
+  - front: Indirect prompt injection
+    back: "Chỉ dẫn độc cài trong dữ liệu được retrieve (tài liệu, web, email) khiến model làm theo. Giảm rủi ro bằng nhiều lớp: coi nội dung là không tin cậy, quyền tối thiểu cho model, kiểm duyệt nguồn và lọc đầu ra."
+    tags: [rag, security]
+  - front: pgvector so với vector DB chuyên dụng
+    back: "pgvector: vector nằm trong Postgres, dùng SQL, JOIN, transaction, ít hạ tầng mới; hợp quy mô vừa. Vector DB chuyên dụng: scale ngang, tính năng tìm kiếm tối ưu, hợp quy mô và QPS rất lớn nhưng thêm hệ thống phải vận hành."
+    tags: [vector-db]
+  - front: Vector search trên lakehouse
+    back: "Index vector tạo và đồng bộ tự động từ Delta table trong lakehouse (ví dụ Databricks Vector Search). Dữ liệu, index và governance chung một nơi; đánh đổi là gắn với nền tảng."
+    tags: [vector-db]
+  - front: Kỹ năng DA/DE tái dùng cho RAG
+    back: "SQL và metadata filter, ETL cho ingest và incremental sync, data quality cho làm sạch chunk, thiết kế metric và test dataset cho đánh giá. Phần mới: embedding, ANN, prompt và đánh giá đầu ra sinh."
+    tags: [rag, career]

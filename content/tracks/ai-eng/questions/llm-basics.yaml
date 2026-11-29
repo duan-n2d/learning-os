@@ -1,0 +1,85 @@
+domain: llm-basics
+questions:
+  - type: single
+    difficulty: 1
+    stem: "Hoá đơn API của bạn tăng mạnh sau khi chuyển chatbot từ tiếng Anh sang tiếng Việt với cùng lượng nội dung. Nguyên nhân khả dĩ nhất?"
+    options: ["Temperature cao hơn", "Văn bản tiếng Việt thường bị tách thành nhiều token hơn cho cùng nội dung", "Model có nhiều tham số hơn", "Context window nhỏ đi"]
+    answer: 1
+    explanation: "API tính tiền theo token và tokenizer thường tốn nhiều token hơn cho tiếng Việt. Temperature không ảnh hưởng số token tính tiền."
+  - type: single
+    difficulty: 1
+    stem: "Người dùng nói 'nhớ tên tôi là Lan' ở request đầu. Ở request thứ hai (gọi API mới, không gửi lại lịch sử) họ hỏi 'tên tôi là gì?' và model không biết. Giải thích đúng?"
+    options: ["Model bị lỗi", "API LLM là stateless, lịch sử phải được gửi lại trong context", "Temperature quá thấp", "Cần fine-tune"]
+    answer: 1
+    explanation: "Model chỉ thấy nội dung trong context window của request hiện tại. Ứng dụng phải gửi lại lịch sử cần thiết."
+  - type: single
+    difficulty: 2
+    stem: "Bạn cần model trích xuất mã hoá đơn từ email với đầu ra ổn định, lặp lại được. Thiết lập sampling hợp lý?"
+    options: ["Temperature cao để đa dạng", "Tăng max tokens", "Tắt system prompt", "Temperature thấp (gần 0)"]
+    answer: 3
+    explanation: "Tác vụ trích xuất cần tính nhất quán nên temperature thấp. Max tokens chỉ giới hạn độ dài đầu ra."
+  - type: single
+    difficulty: 2
+    stem: "Chatbot trả lời tự tin về một 'API endpoint' không hề tồn tại trong tài liệu sản phẩm. Hiện tượng và giải thích đúng nhất?"
+    options: ["Overfitting vì dữ liệu ít", "Lỗi tokenizer", "Hallucination: model sinh chuỗi có xác suất cao dù thiếu thông tin thật", "Cache hỏng"]
+    answer: 2
+    explanation: "Model tối ưu cho văn bản hợp lý, không kiểm chứng sự thật; thiếu dữ liệu nó vẫn điền chỗ trống. Cách giảm: grounding bằng tài liệu thật."
+  - type: single
+    difficulty: 2
+    stem: "Đội muốn chatbot trả lời đúng chính sách nội bộ thay đổi hàng tuần. Cách tiếp cận phù hợp nhất?"
+    options: ["Fine-tune lại model mỗi tuần", "Tăng temperature", "Tăng max output tokens", "RAG: lấy tài liệu hiện hành và đưa vào context"]
+    answer: 3
+    explanation: "Dữ liệu thay đổi thường xuyên hợp với RAG: cập nhật index, không cần huấn luyện lại. Fine-tune tốn kém và dữ liệu nhanh cũ."
+  - type: multi
+    difficulty: 2
+    stem: "Chọn các thành phần thường nằm trong context window của một request."
+    options: ["System prompt", "Lịch sử hội thoại được gửi lại", "Trọng số của model", "Phần model sinh ra trong lượt đó"]
+    answer: [0, 1, 3]
+    explanation: "Context gồm chỉ dẫn, lịch sử, tài liệu đưa vào và cả output đang sinh. Trọng số model không nằm trong context."
+  - type: single
+    difficulty: 2
+    stem: "Bạn nhồi 200 trang tài liệu vào prompt cho mỗi câu hỏi. Câu trả lời chậm, đắt và thỉnh thoảng bỏ sót ý nằm giữa tài liệu. Hướng cải thiện hợp lý?"
+    options: ["Chọn lọc vài đoạn liên quan bằng retrieval", "Tăng temperature", "Dùng tokenizer khác", "Xoá system prompt"]
+    answer: 0
+    explanation: "Context dài tốn tiền, chậm và model dùng kém thông tin ở giữa (lost in the middle). Retrieval đưa đúng đoạn cần."
+  - type: single
+    difficulty: 2
+    stem: "Hai đoạn tiếng Việt 'hoàn trả tiền' và 'refund policy' được embed bằng cùng một model đa ngôn ngữ. Kỳ vọng hợp lý?"
+    options: ["Hai vector không liên quan vì khác ngôn ngữ", "Vector khá gần nhau vì cùng nghĩa, nếu model hỗ trợ đa ngôn ngữ tốt", "Luôn giống hệt nhau", "Không thể embed tiếng Việt"]
+    answer: 1
+    explanation: "Embedding đa ngôn ngữ đặt các câu cùng nghĩa gần nhau, chất lượng tuỳ model nên cần kiểm tra trên dữ liệu thật."
+  - type: single
+    difficulty: 2
+    stem: "Vector search với vector đã chuẩn hoá độ dài 1. Đội muốn tính nhanh hơn mà không đổi thứ hạng kết quả. Lựa chọn đúng?"
+    options: ["Dùng dot product thay cosine", "Giảm số chiều xuống 2", "Đổi sang BM25", "Tăng k lên gấp đôi"]
+    answer: 0
+    explanation: "Với vector chuẩn hoá, dot product bằng cosine similarity nên thứ hạng giống nhau và dot product rẻ hơn."
+  - type: single
+    difficulty: 3
+    stem: "Đội đổi embedding model sang bản mới (khác số chiều) và chỉ embed lại câu hỏi, giữ nguyên vector tài liệu cũ. Kết quả?"
+    options: ["Chất lượng tăng vì model mới tốt hơn", "Không hợp lệ: vector cũ và mới khác không gian (và số chiều) nên không so sánh được", "Chỉ chậm hơn một chút", "Chỉ cần tăng ef_search"]
+    answer: 1
+    explanation: "Các model khác nhau học không gian khác nhau. Phải embed lại toàn bộ tài liệu bằng model mới và dựng lại index."
+  - type: single
+    difficulty: 3
+    stem: "Một request yêu cầu JSON nhưng phản hồi dừng giữa chừng, thiếu dấu đóng ngoặc, stop reason cho biết chạm giới hạn độ dài. Cách khắc phục?"
+    options: ["Giảm temperature về 0", "Thêm few-shot thứ 10", "Đổi sang cosine distance", "Tăng giới hạn max output tokens và/hoặc rút gọn schema, rồi kiểm tra stop reason"]
+    answer: 3
+    explanation: "Đáp án đúng là tăng max tokens và rút gọn đầu ra. Giảm temperature không đổi giới hạn độ dài; thuộc tính này chỉ ảnh hưởng cách chọn token."
+  - type: multi
+    difficulty: 2
+    stem: "Chọn những phát biểu đúng về hallucination."
+    options: ["Có thể giảm bằng grounding kèm trích nguồn", "Temperature 0 loại bỏ hoàn toàn", "Model có thể bịa với giọng rất tự tin", "Chỉ xảy ra ở model nhỏ"]
+    answer: [0, 2]
+    explanation: "Grounding giúp giảm, nhưng không xoá hẳn. Temperature 0 không đảm bảo đúng sự thật. Model lớn cũng vẫn bịa."
+  - type: text
+    difficulty: 1
+    stem: "Đơn vị văn bản mà LLM xử lý và API dùng để tính phí là gì? (một từ tiếng Anh)"
+    answer: [token, tokens]
+    explanation: "Token là đơn vị của tokenizer. Cả input và output đều tính theo token."
+  - type: single
+    difficulty: 3
+    stem: "Bạn cần tăng độ đa dạng khi sinh 5 phương án tiêu đề marketing, nhưng không muốn nội dung lạc đề. Điều chỉnh hợp lý nhất?"
+    options: ["Temperature = 0", "Tăng temperature vừa phải và giữ chỉ dẫn rõ ràng", "Giảm context window", "Bỏ system prompt"]
+    answer: 1
+    explanation: "Temperature cao hơn vừa phải tăng đa dạng; chỉ dẫn rõ giữ nội dung đúng hướng. Temperature 0 cho các phương án gần giống nhau."

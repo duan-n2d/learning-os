@@ -1,0 +1,91 @@
+id: sharding
+chapter: "03 Dữ liệu và lưu trữ"
+order: 15
+title: Sharding
+level: intermediate
+minutes: 12
+summary: Chia dữ liệu ra nhiều database khi một máy không còn chứa hay ghi nổi.
+learn:
+  - Khi nào replication không đủ và cần sharding
+  - Hash sharding và range sharding khác nhau thế nào
+  - Hot shard và cách giảm
+  - Cái giá của truy vấn chéo shard và resharding
+diagram:
+  nodes:
+    - { id: client, label: Application, kind: server, x: 8, y: 30 }
+    - { id: router, label: Shard router, kind: service, x: 38, y: 30 }
+    - { id: s1, label: Shard 1, kind: db, x: 76, y: 8 }
+    - { id: s2, label: Shard 2, kind: db, x: 76, y: 22 }
+    - { id: s3, label: Shard 3, kind: db, x: 76, y: 38 }
+    - { id: s4, label: Shard 4 (mới), kind: db, x: 76, y: 52 }
+  edges:
+    - { id: e1, from: client, to: router, label: query + key }
+    - { id: e2, from: router, to: s1 }
+    - { id: e3, from: router, to: s2 }
+    - { id: e4, from: router, to: s3 }
+    - { id: e5, from: router, to: s4 }
+steps:
+  - title: Một máy không đủ chứa và ghi
+    tag: problem
+    body: |
+      Replication nhân bản toàn bộ dữ liệu nên không giải quyết được khi dữ liệu vượt dung lượng một máy, hoặc khi lượng ghi vượt khả năng của một leader. Cần chia dữ liệu ra, mỗi máy giữ một phần.
+    show: [client, router, s1]
+    flow: [e1, e2]
+    focus: [s1]
+  - title: Shard key quyết định dòng đi đâu
+    tag: idea
+    body: |
+      Chia bảng thành nhiều shard, mỗi shard là một database độc lập giữ một tập con dòng. Một shard key (ví dụ `user_id`) xác định dòng thuộc shard nào, và router dựa vào đó gửi truy vấn đúng nơi.
+    key: Shard key là quyết định thiết kế khó đổi nhất.
+    show: [client, router, s1, s2, s3]
+    flow: [e1, e2, e3, e4]
+    focus: [router]
+  - title: Hash sharding, phân bố đều
+    tag: how
+    body: |
+      Tính `hash(key) mod N` để chọn shard. Hàm băm trộn đều nên dữ liệu và tải rải đều, rất hợp truy cập theo từng key. Nhược điểm là các key liền nhau bị rải khắp nơi, nên truy vấn range phải hỏi mọi shard.
+    focus: [s1, s2, s3]
+    flow: [e3]
+    note: hash(user_id) mod 3
+  - title: Range sharding, giữ thứ tự
+    tag: how
+    body: |
+      Mỗi shard giữ một khoảng key liên tiếp, ví dụ user_id 1 đến 1 triệu ở shard 1. Truy vấn range chỉ chạm một hay vài shard. Đổi lại dễ mất cân bằng, đặc biệt khi key tăng dần như timestamp: mọi ghi mới dồn vào shard cuối.
+    focus: [s3]
+    flow: [e4]
+    note: Phân bố theo khoảng
+  - title: Hot shard
+    tag: problem
+    body: |
+      Dù hash hay range, một shard vẫn có thể nóng hơn hẳn, như tài khoản người nổi tiếng hoặc một sản phẩm đang flash sale. Cách giảm: thêm một hậu tố ngẫu nhiên vào key nóng để rải ra nhiều shard (đổi lại khi đọc phải gộp lại), hoặc tách riêng key nóng, hoặc cache phía trước.
+    key: Hash đều không có nghĩa tải đều.
+    focus: [s2]
+    flow: [e3]
+    note: Một key chiếm phần lớn lưu lượng
+  - title: Truy vấn chéo shard rất đắt
+    tag: tradeoff
+    body: |
+      Truy vấn không có shard key phải scatter-gather: hỏi mọi shard rồi gộp kết quả, chậm theo shard chậm nhất. JOIN và transaction chéo shard cũng khó và đắt, thường cần two-phase commit hoặc thiết kế lại. Vì vậy chọn shard key sao cho đa số truy vấn chỉ chạm một shard.
+    focus: [router, s1, s2, s3]
+    flow: [e2, e3, e4]
+  - title: Resharding, thêm shard mới
+    tag: tradeoff
+    body: |
+      Khi đầy, ta thêm shard. Nhưng với `hash(key) mod N`, đổi N từ 3 sang 4 làm gần như mọi key đổi shard, nghĩa là di chuyển gần hết dữ liệu. Giải pháp thường dùng là consistent hashing hoặc chia sẵn nhiều phân vùng nhỏ rồi gán chúng cho node, để thêm node chỉ chuyển một phần.
+    key: mod N khiến thêm shard thành di chuyển gần toàn bộ dữ liệu.
+    show: [client, router, s1, s2, s3, s4]
+    flow: [e5]
+    focus: [s4]
+check:
+  - q: Vì sao sharding giải được vấn đề mà replication không giải được?
+    options: ["Mỗi shard chỉ chứa một phần dữ liệu, nên cả dung lượng và ghi được phân tán", "Nó nhân bản thêm để đọc nhanh", "Nó thay thế index", "Nó tự đảm bảo nhất quán mạnh"]
+    answer: 0
+    why: Replication giữ nguyên toàn bộ dữ liệu trên mỗi bản sao; sharding chia dữ liệu nên scale được cả dung lượng và ghi.
+  - q: Chọn timestamp làm shard key theo range sẽ gặp vấn đề gì?
+    options: ["Không thể lưu timestamp", "Mọi ghi mới dồn vào shard cuối cùng, tạo hot shard", "Truy vấn range không còn hoạt động", "Mất dữ liệu cũ"]
+    answer: 1
+    why: Key tăng dần luôn rơi vào khoảng cao nhất, nên một shard nhận toàn bộ tải ghi.
+  - q: Dùng hash(key) mod N, đổi N từ 4 lên 5 thì chuyện gì xảy ra?
+    options: ["Chỉ một shard bị ảnh hưởng", "Đa số key đổi shard nên phải di chuyển rất nhiều dữ liệu", "Không có gì thay đổi", "Dữ liệu tự cân bằng không cần di chuyển"]
+    answer: 1
+    why: Kết quả phép mod thay đổi với đa số key khi N đổi. Consistent hashing sinh ra để giảm vấn đề này.

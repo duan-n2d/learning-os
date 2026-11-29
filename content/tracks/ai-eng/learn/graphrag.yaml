@@ -1,0 +1,117 @@
+id: graphrag
+chapter: 02 Graph
+order: 12
+title: GraphRAG
+level: intermediate
+minutes: 14
+summary: "Trích entity thành graph, gom community, viết summary rồi truy xuất: GraphRAG trả lời được câu hỏi toàn cục mà vector RAG yếu."
+learn:
+  - Vì sao vector RAG yếu với câu hỏi toàn cục
+  - Pipeline index của GraphRAG (Microsoft)
+  - Community detection và community report
+  - Local search, global search và chi phí
+diagram:
+  nodes:
+    - { id: docs, label: Documents, kind: storage, x: 14, y: 10 }
+    - { id: llm, label: LLM extract, kind: service, x: 38, y: 10 }
+    - { id: kg, label: Knowledge graph, kind: db, x: 62, y: 10 }
+    - { id: comm, label: Communities, kind: generic, x: 86, y: 10 }
+    - { id: ans, label: Answer, kind: client, x: 14, y: 30 }
+    - { id: vec, label: Vector store, kind: db, x: 62, y: 30 }
+    - { id: rep, label: Community reports, kind: storage, x: 86, y: 30 }
+    - { id: gs, label: Global search, kind: service, x: 38, y: 50 }
+    - { id: ls, label: Local search, kind: service, x: 62, y: 50 }
+    - { id: q, label: Question, kind: user, x: 86, y: 50 }
+  edges:
+    - { id: e0, from: docs, to: vec, label: embed chunks }
+    - { id: e1, from: docs, to: llm, label: chunk + extract }
+    - { id: e2, from: llm, to: kg, label: entity, relation }
+    - { id: e3, from: kg, to: comm, label: Leiden }
+    - { id: e4, from: comm, to: rep, label: LLM summary }
+    - { id: e5, from: kg, to: vec, label: embed }
+    - { id: e6, from: rep, to: gs, label: map-reduce }
+    - { id: e7, from: q, to: ls, label: question }
+    - { id: e8, from: vec, to: ls, label: entry entities }
+    - { id: e10, from: gs, to: ans, label: global answer }
+    - { id: e11, from: ls, to: ans, label: local answer }
+steps:
+  - title: Vector RAG và câu hỏi toàn cục
+    tag: problem
+    body: |
+      Vector RAG chia tài liệu thành chunk, embed, rồi lấy top-k chunk gần câu hỏi nhất. Với "chủ đề chính của cả bộ tài liệu là gì?" không chunk đơn lẻ nào chứa câu trả lời, và top-k chỉ thấy vài mảnh.
+      Cần một biểu diễn tổng hợp trên toàn corpus.
+    show: [docs, vec, ans]
+    flow: [e0]
+    focus: [vec]
+  - title: Trích entity và quan hệ
+    tag: how
+    body: |
+      GraphRAG (Microsoft Research) chia tài liệu thành text unit (mặc định 1.200 token, chỉnh được), rồi dùng LLM trích **entity** và **relationship** từ từng đoạn, gộp trùng và viết mô tả cho mỗi entity.
+      Tên entity và quan hệ do LLM sinh, nên chất lượng phụ thuộc prompt và model.
+    show: [docs, llm, kg]
+    flow: [e1, e2]
+    focus: [llm]
+  - title: Gom community
+    tag: how
+    body: |
+      Trên knowledge graph, thuật toán **Hierarchical Leiden** chia graph thành các **community**: nhóm entity nối chặt với nhau, lồng theo nhiều cấp.
+      Mỗi community là một chủ đề: ví dụ nhóm entity về một dự án, một sản phẩm, một nhóm người.
+    show: [docs, llm, kg, comm]
+    flow: [e3]
+    focus: [comm]
+    key: Community là đơn vị để tóm tắt kiến thức theo chủ đề.
+  - title: Community report
+    tag: how
+    body: |
+      LLM viết một **community report** cho từng community, tóm tắt entity, quan hệ và phát hiện chính. Các report này là bản tóm tắt sẵn của toàn corpus, theo từng cấp chi tiết.
+      Đây là bước tốn nhiều lệnh gọi LLM nhất khi index.
+    show: [docs, llm, kg, comm, rep]
+    flow: [e4]
+    focus: [rep]
+  - title: Local search
+    tag: how
+    body: |
+      Với câu hỏi về một entity cụ thể, **local search** tìm entity liên quan qua embedding, rồi gom thêm entity lân cận, quan hệ, text unit gốc và report vào ngữ cảnh cho LLM.
+      Hợp với "Acme có quan hệ gì với nhà cung cấp X?".
+    show: [docs, llm, kg, comm, rep, vec, q, ls, ans]
+    flow: [e5, e7, e8, e11]
+    focus: [ls]
+  - title: Global search
+    tag: how
+    body: |
+      Với câu hỏi toàn cục, **global search** chạy map-reduce trên các community report: mỗi nhóm report cho một câu trả lời từng phần, rồi gộp lại thành câu trả lời cuối.
+      Tốn nhiều token hơn local search nhưng trả lời được "những chủ đề chính là gì?". Ngoài ra còn DRIFT search, mở rộng local search bằng thông tin community.
+    show: [docs, llm, kg, comm, rep, vec, q, ls, ans, gs]
+    flow: [e6, e10]
+    focus: [gs]
+    key: Global search hỏi trên các bản tóm tắt community, không phải trên chunk.
+  - title: Đánh đổi với vector RAG
+    tag: tradeoff
+    body: |
+      GraphRAG: index đắt (nhiều lệnh gọi LLM), phải cập nhật graph khi dữ liệu đổi, nhưng mạnh với câu hỏi tổng hợp và đa bước trên corpus lớn. Vector RAG: rẻ, nhanh, đủ cho hỏi đáp tra cứu thông tin nằm trong vài chunk.
+      Bắt đầu bằng vector RAG tốt; thêm graph khi đo thấy loại câu hỏi toàn cục hoặc nhiều bước là thất bại chính.
+    flow: [e0]
+    focus: [vec, kg]
+  - title: Tổng kết
+    tag: recap
+    body: |
+      Pipeline: chunk, LLM trích entity/relation, graph, Leiden community, community report, rồi truy xuất bằng local hoặc global search.
+      Đo bằng bộ câu hỏi thật của bạn trước khi chịu chi phí index.
+    focus: [kg, rep]
+check:
+  - q: Câu hỏi nào vector RAG thường làm yếu nhất?
+    options: ["Giá của sản phẩm X là bao nhiêu?", "Các chủ đề chính xuyên suốt toàn bộ bộ tài liệu là gì?", "Ai là tác giả tài liệu Y?", "Hạn nộp báo cáo là ngày nào?"]
+    answer: 1
+    why: Câu hỏi toàn cục cần tổng hợp toàn corpus; top-k chunk chỉ thấy vài mảnh. Ba ý còn lại nằm trong một chunk.
+  - q: Trong GraphRAG, community report được tạo bằng cách nào?
+    options: ["Người viết tay", "LLM tóm tắt entity và quan hệ của từng community do Leiden tìm ra", "Cosine similarity", "Dùng SQL GROUP BY"]
+    answer: 1
+    why: Leiden chia graph thành community, sau đó LLM viết report cho mỗi community.
+  - q: Chế độ nào dùng map-reduce trên community report?
+    options: ["Local search", "Global search", "Basic keyword search", "Cypher MATCH"]
+    answer: 1
+    why: Global search map trên nhóm report rồi reduce thành câu trả lời cuối.
+  - q: Nhược điểm chính của GraphRAG so với vector RAG?
+    options: ["Không dùng được LLM", "Chi phí index cao và phải duy trì graph khi dữ liệu đổi", "Không trả lời được câu hỏi tổng hợp", "Không cần embedding"]
+    answer: 1
+    why: Trích entity và viết report cần nhiều lệnh gọi LLM, và graph phải cập nhật theo dữ liệu.

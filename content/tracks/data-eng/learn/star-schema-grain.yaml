@@ -1,0 +1,96 @@
+id: star-schema-grain
+chapter: Mô hình hoá
+order: 1
+title: Star schema và grain
+level: beginner
+minutes: 10
+summary: Dựng star schema từ một câu hỏi kinh doanh, bắt đầu bằng việc chốt grain của bảng fact.
+learn:
+  - Grain là gì và vì sao phải chốt trước mọi thứ
+  - Bảng fact chứa số đo, bảng dimension chứa ngữ cảnh
+  - Star join phục vụ BI như thế nào
+  - Lỗi double count khi trộn grain
+diagram:
+  nodes:
+    - { id: ddate, label: dim_date, kind: db, x: 12, y: 8 }
+    - { id: dcust, label: dim_customer, kind: db, x: 12, y: 22 }
+    - { id: dprod, label: dim_product, kind: db, x: 12, y: 38 }
+    - { id: dstore, label: dim_store, kind: db, x: 12, y: 52 }
+    - { id: fact, label: fact_sales, kind: storage, x: 48, y: 30 }
+    - { id: bi, label: BI query, kind: client, x: 86, y: 30 }
+  edges:
+    - { id: e_date, from: ddate, to: fact, label: date_key }
+    - { id: e_cust, from: dcust, to: fact, label: customer_key }
+    - { id: e_prod, from: dprod, to: fact, label: product_key }
+    - { id: e_store, from: dstore, to: fact, label: store_key }
+    - { id: e_bi, from: fact, to: bi, label: SUM / GROUP BY }
+steps:
+  - title: Chốt grain trước tiên
+    tag: idea
+    body: |
+      Grain là câu trả lời cho "một dòng trong bảng fact đại diện cho cái gì?". Ví dụ: **một dòng = một order line** (một sản phẩm trong một đơn hàng).
+      Mọi quyết định sau đó (số đo nào, dimension nào) đều phải khớp với grain này.
+    key: Grain là hợp đồng của bảng fact.
+    show: [fact]
+    focus: [fact]
+    note: fact_sales, grain = 1 order line
+  - title: Số đo nằm trong fact
+    tag: how
+    body: |
+      Fact chứa các số đo có thể cộng được ở đúng grain đó: `quantity`, `net_amount`, `discount_amount`.
+      Thêm vào đó là các khoá ngoại trỏ tới dimension. Đừng đưa mô tả dạng chữ vào fact.
+    show: [fact, dprod]
+    flow: [e_prod]
+    focus: [dprod]
+    note: dim_product cho biết "bán cái gì"
+  - title: Thêm dim_date
+    tag: how
+    body: |
+      Dimension thời gian là gần như bắt buộc: mỗi ngày một dòng, kèm tuần, tháng, quý, cờ ngày lễ.
+      Nhờ vậy BI lọc theo "quý này" mà không phải tính `date_trunc` trên bảng fact lớn.
+    show: [fact, dprod, ddate]
+    flow: [e_date]
+    focus: [ddate]
+  - title: Thêm customer và store
+    tag: how
+    body: |
+      Mỗi dimension là một bảng nhỏ, rộng, có surrogate key riêng và nhiều thuộc tính để lọc, nhóm.
+      Ở grain order line, một dòng fact có đúng một khách, một cửa hàng, một sản phẩm, một ngày.
+    show: [fact, dprod, ddate, dcust, dstore]
+    flow: [e_cust, e_store]
+    focus: [dcust, dstore]
+  - title: Star join phục vụ BI
+    tag: how
+    body: |
+      Câu hỏi "doanh thu theo tháng và theo nhóm sản phẩm" thành: join fact với 2 dimension, lọc, rồi `SUM ... GROUP BY`.
+      Hình dạng truy vấn luôn giống nhau nên engine tối ưu tốt và analyst dễ đoán.
+    show: [fact, dprod, ddate, dcust, dstore, bi]
+    flow: [e_bi]
+    focus: [bi]
+  - title: Lỗi kinh điển, trộn grain
+    tag: tradeoff
+    body: |
+      Giả sử bạn nhét `shipping_fee` của cả đơn vào mỗi order line. Đơn có 3 dòng thì phí bị cộng 3 lần khi `SUM`.
+      Số đo ở grain khác (cấp đơn hàng) nên nằm trong bảng fact riêng, hoặc phải được phân bổ rõ ràng xuống từng dòng.
+    key: Mỗi số đo phải đúng với grain của bảng chứa nó.
+    focus: [fact]
+    note: SUM(shipping_fee) bị nhân lên theo số dòng
+  - title: Tóm tắt
+    tag: recap
+    body: |
+      Quy trình: chọn quy trình kinh doanh, **chốt grain**, chọn dimension, rồi mới chọn số đo.
+      Muốn đọc thêm về mô hình hoá, xem [Data modeling](/library/data-eng/data-modeling).
+    focus: [ddate, dcust, dprod, dstore, fact]
+check:
+  - q: Grain của bảng fact là gì?
+    options: ["Số cột của bảng", "Một dòng đại diện cho cái gì", "Số dimension liên kết", "Khoảng thời gian lưu dữ liệu"]
+    answer: 1
+    why: Grain mô tả đơn vị của một dòng fact, ví dụ một order line.
+  - q: Vì sao đặt shipping_fee của cả đơn vào fact ở grain order line là sai?
+    options: ["Cột quá rộng", "Phí bị cộng lặp theo số dòng của đơn khi SUM", "Dimension không join được", "Không có surrogate key"]
+    answer: 1
+    why: Số đo cấp đơn hàng bị nhân lên theo số order line, gây double count.
+  - q: Thành phần nào chứa thuộc tính mô tả để lọc và nhóm?
+    options: ["Fact", "Dimension", "Staging", "Checkpoint"]
+    answer: 1
+    why: Dimension chứa ngữ cảnh (tên, nhóm, vùng...), fact chứa số đo.

@@ -1,0 +1,98 @@
+id: stateless
+chapter: 02 Scaling
+order: 6
+title: Stateless và session
+level: beginner
+minutes: 12
+summary: "Vì sao server giữ session trong RAM làm hỏng scale ngang, và ba cách sửa: sticky session, session store, JWT."
+learn:
+  - Vì sao state cục bộ phá vỡ scale ngang
+  - Sticky session, session store và JWT khác nhau thế nào
+  - Đánh đổi của mỗi cách về thu hồi và độ phức tạp
+diagram:
+  nodes:
+    - { id: client, label: Browser, kind: user, x: 8, y: 30 }
+    - { id: lb, label: Load balancer, kind: lb, x: 32, y: 30 }
+    - { id: s1, label: Server 1, kind: server, x: 60, y: 10 }
+    - { id: s2, label: Server 2, kind: server, x: 60, y: 50 }
+    - { id: store, label: Session store, kind: cache, x: 90, y: 30 }
+  edges:
+    - { id: e1, from: client, to: lb, label: request }
+    - { id: e2, from: lb, to: s1 }
+    - { id: e3, from: lb, to: s2 }
+    - { id: e4, from: s1, to: store, label: get/set }
+    - { id: e5, from: s2, to: store, label: get/set }
+steps:
+  - title: Đăng nhập và session nằm trong RAM
+    tag: problem
+    body: |
+      Người dùng đăng nhập vào Server 1. Server tạo session (user id, giỏ hàng) lưu trong bộ nhớ của chính nó và gửi cho browser một cookie chứa session id.
+      Với một server duy nhất thì mọi thứ chạy tốt.
+    show: [client, lb, s1]
+    flow: [e1, e2]
+    focus: [s1]
+  - title: Request sau rơi vào server khác
+    tag: problem
+    body: |
+      Có thêm Server 2 để chịu tải. Request kế tiếp của cùng người dùng được LB chuyển tới Server 2, nơi không có session đó, nên người dùng bị đăng xuất giữa chừng.
+      Đây là lý do server giữ state cục bộ không scale ngang được.
+    show: [client, lb, s1, s2]
+    flow: [e1, e3]
+    focus: [s2]
+    key: State nằm trên server nào thì request chỉ đúng khi vào server đó.
+  - title: Cách 1, sticky session
+    tag: idea
+    body: |
+      LB ghi nhớ (qua cookie hoặc hash IP) và luôn gửi một người dùng về cùng một server. Không cần sửa ứng dụng.
+      Nhược điểm: tải có thể lệch, server chết là mất hết session của nó, và khó thu nhỏ hay deploy lại vì phải giữ người dùng đang online.
+    flow: [e1, e2]
+    focus: [lb]
+    note: Giải pháp tạm, không phải giải pháp gốc
+  - title: Cách 2, session store dùng chung
+    tag: idea
+    body: |
+      Đưa session ra ngoài vào một store nhanh như Redis hoặc Memcached. Cookie chỉ chứa session id; mỗi server đọc session theo id từ store.
+      Giờ bất kỳ server nào cũng phục vụ được bất kỳ request nào, nên thêm bớt server tuỳ ý.
+    show: [client, lb, s1, s2, store]
+    flow: [e4, e5]
+    focus: [store]
+  - title: Đánh đổi của session store
+    tag: tradeoff
+    body: |
+      Mỗi request tốn thêm một lần đọc store (thường dưới vài ms trong cùng data center), và store trở thành thành phần cần có dự phòng, nếu không nó là single point of failure mới.
+      Đổi lại, bạn thu hồi được session ngay lập tức bằng cách xoá key, ví dụ khi đăng xuất hoặc bị khoá tài khoản.
+    flow: [e4, e5]
+    focus: [store]
+  - title: Cách 3, token tự chứa (JWT)
+    tag: idea
+    body: |
+      Server ký một token chứa thông tin người dùng và hạn dùng (JSON Web Token), client lưu và gửi kèm mỗi request. Server nào cũng kiểm tra được chữ ký mà không cần tra store.
+      Payload của JWT chỉ được mã hoá base64 chứ không bí mật, vì vậy đừng nhét dữ liệu nhạy cảm vào.
+    flow: [e1, e2, e3]
+    focus: [client]
+  - title: Đánh đổi của JWT
+    tag: tradeoff
+    body: |
+      Không cần tra store nên rất rẻ khi scale, nhưng token đã phát ra thì khó thu hồi trước hạn. Cách thường dùng là access token sống ngắn (vài phút) cộng refresh token lưu ở server để thu hồi được.
+      Token cũng lớn hơn một session id nên mỗi request nặng hơn.
+    focus: [client, store]
+  - title: Tổng kết
+    tag: recap
+    body: |
+      Stateless nghĩa là server không nhớ gì giữa các request, mọi state nằm ở client (token), store dùng chung hoặc database. Quy tắc áp dụng cả cho file upload: dùng object storage thay vì đĩa cục bộ.
+      Chọn session store khi cần thu hồi ngay, JWT khi cần giảm phụ thuộc giữa các service, và tránh dựa vào sticky session.
+    focus: [s1, s2, store]
+    key: Đẩy state ra khỏi server rồi mới scale ngang.
+check:
+  - q: Điểm yếu chính của sticky session là gì?
+    options: ["Không dùng được cookie", "Tải có thể lệch và server chết là mất session của nó", "Làm chậm TLS", "Cần JWT"]
+    answer: 1
+    why: Người dùng gắn chặt vào một server nên phân bố tải không đều và state mất khi server đó hỏng hay bị thay.
+  - q: Ưu điểm của session store (Redis) so với JWT thuần là gì?
+    options: ["Không cần mạng", "Thu hồi session ngay lập tức bằng cách xoá key", "Không cần dự phòng", "Request nhỏ hơn mọi trường hợp"]
+    answer: 1
+    why: Session nằm ở phía server nên xoá là hết hiệu lực; JWT đã phát khó thu hồi trước khi hết hạn.
+  - q: Vì sao không nên đưa thông tin nhạy cảm vào payload của JWT thông thường?
+    options: ["Payload bị nén", "Payload chỉ mã hoá base64, ai có token cũng đọc được", "JWT giới hạn 10 byte", "Server không đọc được payload"]
+    answer: 1
+    why: JWT được ký để chống sửa đổi chứ không mã hoá nội dung (trừ khi dùng JWE).

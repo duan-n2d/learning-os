@@ -1,0 +1,98 @@
+id: cdn
+chapter: 02 Scaling
+order: 8
+title: CDN
+level: beginner
+minutes: 10
+summary: "Đưa bản sao nội dung tĩnh đến gần người dùng: edge cache, origin shield, Cache-Control và cách làm mới nội dung."
+learn:
+  - Vì sao khoảng cách địa lý làm chậm
+  - Edge cache và origin shield hoạt động ra sao
+  - Cache-Control và cách làm mới nội dung đã cache
+diagram:
+  nodes:
+    - { id: user_vn, label: User Việt Nam, kind: user, x: 8, y: 12 }
+    - { id: user_eu, label: User châu Âu, kind: user, x: 8, y: 48 }
+    - { id: edge_a, label: Edge châu Á, kind: cdn, x: 36, y: 12 }
+    - { id: edge_b, label: Edge châu Âu, kind: cdn, x: 36, y: 48 }
+    - { id: shield, label: Origin shield, kind: cdn, x: 62, y: 30 }
+    - { id: origin, label: Origin server, kind: server, x: 88, y: 30 }
+  edges:
+    - { id: e1, from: user_vn, to: edge_a, label: gần }
+    - { id: e2, from: user_eu, to: edge_b, label: gần }
+    - { id: e3, from: edge_a, to: shield, label: miss }
+    - { id: e4, from: edge_b, to: shield, label: miss }
+    - { id: e5, from: shield, to: origin, label: miss }
+steps:
+  - title: Origin ở xa người dùng
+    tag: problem
+    body: |
+      Origin server đặt ở một nơi, còn người dùng khắp thế giới. Ánh sáng trong cáp quang cũng cần thời gian: RTT liên lục địa cỡ 100 đến 150 ms, và một trang cần nhiều round trip (TCP, TLS, rồi từng file).
+      Origin còn phải gánh mọi request cho cả ảnh, CSS, JS không đổi.
+    show: [user_vn, origin]
+    focus: [origin]
+  - title: Thêm edge cache gần người dùng
+    tag: idea
+    body: |
+      CDN (Content Delivery Network) có nhiều điểm hiện diện (PoP) trên thế giới. Request của người dùng tới edge gần nhất thay vì origin, thường qua DNS hoặc anycast.
+      Edge cũng kết thúc TCP và TLS gần người dùng nên các handshake rẻ hơn rõ rệt.
+    show: [user_vn, edge_a, origin]
+    flow: [e1]
+    focus: [edge_a]
+  - title: Lần đầu là cache miss
+    tag: how
+    body: |
+      Lần đầu cho một file, edge chưa có nên phải lấy từ phía sau (qua origin shield tới origin), lưu bản sao rồi trả cho người dùng. Người đầu tiên chịu độ trễ cao.
+      Mọi người dùng gần đó yêu cầu cùng file sau đó được phục vụ ngay từ edge.
+    show: [user_vn, edge_a, shield, origin]
+    flow: [e1, e3, e5]
+    focus: [origin]
+  - title: Lần sau là cache hit
+    tag: how
+    body: |
+      Edge đã có file nên trả ngay, không đụng tới origin. Độ trễ giảm xuống còn RTT tới edge gần, thường chỉ vài chục ms hoặc ít hơn.
+      Tải lên origin giảm mạnh vì phần lớn băng thông được phục vụ ở edge.
+    flow: [e1]
+    focus: [edge_a]
+    key: Cache hit ở edge là request mà origin không bao giờ thấy.
+  - title: Origin shield gom các miss
+    tag: how
+    body: |
+      Có hàng chục edge, nếu mỗi edge miss đều đi về origin thì origin vẫn nhận nhiều request trùng. Một tầng cache trung gian (origin shield, hay tiered cache) gom các miss lại: edge châu Âu hỏi shield, shield đã có thì không hỏi origin nữa.
+      Kết quả là origin chỉ phải trả một lần cho mỗi file.
+    show: [user_vn, user_eu, edge_a, edge_b, shield, origin]
+    flow: [e2, e4]
+    focus: [shield]
+  - title: Cache-Control quyết định cache bao lâu
+    tag: how
+    body: |
+      Origin điều khiển CDN bằng header như `Cache-Control: public, max-age=86400`. `s-maxage` chỉ áp dụng cho cache dùng chung (CDN), còn `no-store` cấm lưu.
+      Nên cache mạnh các file tĩnh, và cẩn thận với nội dung riêng của từng người dùng (đừng để cache dùng chung giữ trang cá nhân).
+    focus: [edge_a, edge_b]
+  - title: Làm mới nội dung đã cache
+    tag: tradeoff
+    body: |
+      File đổi nhưng edge vẫn giữ bản cũ đến khi hết TTL. Có thể purge (xoá theo URL hay tag) nhưng chậm và tốn kém khi phải xoá nhiều nơi.
+      Cách bền hơn là đặt tên file theo nội dung (vd `app.3f9a1c.js`): file đổi thì URL đổi, bản cũ tự biến mất, và đặt TTL rất dài cho chúng.
+    flow: [e5]
+    focus: [origin]
+  - title: Tổng kết
+    tag: recap
+    body: |
+      CDN giảm latency vì ngắn khoảng cách, giảm tải origin vì phục vụ từ edge, và còn hấp thụ được lưu lượng đột biến hoặc tấn công.
+      Dùng cho tài nguyên tĩnh, video, và có thể cả API có thể cache; luôn chủ động quản lý TTL và URL phiên bản.
+    focus: [edge_a, edge_b, shield]
+    key: Gần người dùng hơn và ít tải origin hơn, đổi lại phải quản lý độ cũ của nội dung.
+check:
+  - q: Vì sao đặt tên file theo hash nội dung (app.3f9a.js) giúp cache CDN?
+    options: ["File nhỏ hơn", "Nội dung đổi thì URL đổi nên không phải purge và có thể cache rất lâu", "CDN bắt buộc dùng hash", "Làm tăng TTL của DNS"]
+    answer: 1
+    why: URL mới là cache key mới, nên bản cũ không gây lỗi và bản cũ có thể giữ TTL dài.
+  - q: Origin shield giúp gì?
+    options: ["Mã hoá dữ liệu", "Gom các cache miss từ nhiều edge để origin ít bị gọi trùng", "Tăng RTT", "Thay thế database"]
+    answer: 1
+    why: Tầng cache trung gian trả lời các edge thay origin nên mỗi file chỉ được lấy từ origin ít lần.
+  - q: Trang cá nhân hoá của từng người dùng (có tên và giỏ hàng) nên được cache dùng chung ở CDN như thế nào?
+    options: ["Cache lâu nhất có thể", "Không cache dùng chung (private hoặc no-store)", "Cache theo IP của edge", "Luôn dùng s-maxage lớn"]
+    answer: 1
+    why: Cache dùng chung có thể phát nhầm trang của người này cho người khác; nội dung riêng tư phải là private hoặc no-store.

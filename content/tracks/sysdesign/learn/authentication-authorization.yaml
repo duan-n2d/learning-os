@@ -1,0 +1,109 @@
+id: authentication-authorization
+chapter: 07 Bảo mật
+order: 31
+title: Authentication và authorization
+level: intermediate
+minutes: 12
+summary: Phân biệt "bạn là ai" với "bạn được làm gì", và xem session, OAuth2/OIDC, RBAC ghép lại thế nào.
+learn:
+  - Authentication khác authorization ở đâu
+  - Session cookie hoạt động ra sao và vì sao cần session store
+  - Luồng OAuth2 authorization code và vai trò của OIDC
+  - RBAC kiểm tra quyền ở API
+diagram:
+  nodes:
+    - { id: browser, label: Browser, kind: user, x: 10, y: 15 }
+    - { id: app, label: App server, kind: server, x: 45, y: 15 }
+    - { id: sessions, label: Session store, kind: cache, x: 80, y: 15 }
+    - { id: idp, label: Identity Provider, kind: service, x: 45, y: 48 }
+    - { id: api, label: Resource API, kind: service, x: 80, y: 48 }
+    - { id: rbac, label: Role / policy DB, kind: db, x: 10, y: 48 }
+  edges:
+    - { id: e_login, from: browser, to: app, label: login }
+    - { id: e_sess, from: app, to: sessions, label: lưu session }
+    - { id: e_redir, from: app, to: idp, label: redirect + code }
+    - { id: e_tok, from: idp, to: api, label: access token }
+    - { id: e_role, from: api, to: rbac, label: tra role }
+    - { id: e_cookie, from: browser, to: idp, label: đăng nhập }
+steps:
+  - title: Hai câu hỏi khác nhau
+    tag: problem
+    body: |
+      **Authentication (AuthN)** trả lời "bạn là ai". **Authorization (AuthZ)** trả lời "bạn được làm gì với tài nguyên này".
+      Nhầm hai thứ này là nguồn của nhiều lỗ hổng: đăng nhập đúng không có nghĩa được xem dữ liệu của người khác.
+    key: AuthN xác định danh tính, AuthZ quyết định quyền.
+    show: [browser, app]
+    focus: [browser, app]
+  - title: Session cookie
+    tag: how
+    body: |
+      Sau khi kiểm tra mật khẩu, server tạo một session id ngẫu nhiên, lưu trạng thái phía server và trả về qua cookie. Mỗi request sau đó browser tự gửi cookie, server tra session để biết ai đang gọi.
+      Cookie nên đặt `HttpOnly`, `Secure` và `SameSite` để giảm rủi ro XSS và CSRF.
+    show: [browser, app, sessions]
+    flow: [e_login, e_sess]
+    focus: [sessions]
+  - title: Session store dùng chung
+    tag: tradeoff
+    body: |
+      Nếu có nhiều app server, session lưu trong RAM của một máy sẽ làm request rơi vào máy khác bị mất đăng nhập. Đặt session vào store dùng chung (Redis, DB) giúp app server stateless.
+      Đổi lại, mỗi request thêm một lần tra store, và có thể thu hồi session ngay bằng cách xoá khỏi store.
+    show: [browser, app, sessions]
+    focus: [app, sessions]
+  - title: Uỷ quyền cho Identity Provider
+    tag: idea
+    body: |
+      Thay vì tự giữ mật khẩu, app chuyển người dùng sang Identity Provider (Google, Azure AD, Keycloak...). Người dùng đăng nhập ở IdP, không bao giờ đưa mật khẩu cho app.
+      Đây là ý tưởng của **OAuth 2.0**: người dùng cho phép app truy cập tài nguyên mà không chia sẻ mật khẩu.
+    show: [browser, app, sessions, idp]
+    flow: [e_cookie]
+    focus: [idp]
+  - title: Authorization code flow
+    tag: how
+    body: |
+      App redirect browser sang IdP. Sau khi người dùng đăng nhập và đồng ý, IdP trả về một **authorization code** ngắn hạn qua redirect. App đổi code lấy token qua kênh back-channel (kèm client secret hoặc PKCE).
+      Code đi qua browser nhưng token thì không, nên khó bị lộ hơn.
+    show: [browser, app, sessions, idp]
+    flow: [e_redir]
+    focus: [app, idp]
+  - title: OIDC thêm danh tính
+    tag: how
+    body: |
+      OAuth2 tự nó chỉ nói về uỷ quyền truy cập, không chuẩn hoá "người dùng là ai". **OpenID Connect (OIDC)** là lớp danh tính xây trên OAuth2: IdP trả thêm một **ID token** (JWT) chứa các claim như `sub`, `email`.
+      Access token dùng để gọi API; ID token dùng để app biết người đăng nhập.
+    key: "OAuth2 = uỷ quyền truy cập; OIDC = đăng nhập (danh tính) trên nền OAuth2."
+    show: [browser, app, sessions, idp]
+    focus: [idp, app]
+  - title: API kiểm tra token
+    tag: how
+    body: |
+      Client gọi Resource API với access token. API xác thực chữ ký, thời hạn (`exp`), audience và scope của token, rồi mới xử lý. Token ngắn hạn kèm refresh token giúp giới hạn thiệt hại khi bị lộ.
+    show: [browser, app, sessions, idp, api]
+    flow: [e_tok]
+    focus: [api]
+  - title: RBAC quyết định quyền
+    tag: how
+    body: |
+      Biết người gọi là ai chưa đủ. Với **RBAC**, quyền gắn vào role (viewer, editor, admin) và người dùng được gán role. API tra role rồi cho phép hoặc từ chối hành động trên tài nguyên.
+      Kiểm tra phải làm ở server cho mỗi request, không chỉ ẩn nút ở giao diện.
+    show: [browser, app, sessions, idp, api, rbac]
+    flow: [e_role]
+    focus: [rbac]
+  - title: Tóm tắt lựa chọn
+    tag: recap
+    body: |
+      Session cookie hợp với web app đơn giản cùng domain; OIDC hợp khi cần đăng nhập một lần cho nhiều hệ thống; RBAC (hoặc ABAC khi cần điều kiện theo thuộc tính) lo phần quyền.
+      Luôn kiểm tra quyền ở server và dùng HTTPS.
+    focus: [app, idp, rbac]
+check:
+  - q: Ai cung cấp ID token trong luồng OIDC?
+    options: ["Resource API", "Identity Provider", "Session store", "Browser tự tạo"]
+    answer: 1
+    why: ID token do IdP phát hành sau khi người dùng đăng nhập, chứa claim về danh tính.
+  - q: Vì sao nhiều app server nên dùng session store dùng chung?
+    options: ["Để mật khẩu mạnh hơn", "Để request tới máy nào cũng tra được session", "Để bỏ cookie", "Để không cần HTTPS"]
+    answer: 1
+    why: Session trong RAM từng máy không chia sẻ được; store chung giữ app server stateless.
+  - q: Người dùng đã đăng nhập hợp lệ gọi API xoá dữ liệu của người khác. Lớp nào phải chặn?
+    options: ["Authentication", "Authorization", "CDN", "DNS"]
+    answer: 1
+    why: Danh tính đã đúng, vấn đề là quyền trên tài nguyên cụ thể, thuộc về authorization.

@@ -1,0 +1,86 @@
+id: pubsub-events
+chapter: "04 Giao tiếp"
+order: 23
+title: Pub/sub và event-driven
+level: intermediate
+minutes: 11
+summary: Một sự kiện, nhiều bên cùng phản ứng, mà không bên nào biết nhau.
+learn:
+  - Khác biệt giữa queue và pub/sub (fan-out)
+  - Vì sao log bền cho phép replay
+  - Thứ tự sự kiện theo partition key
+diagram:
+  nodes:
+    - { id: pub, label: "Order service", kind: service, x: 8, y: 30 }
+    - { id: topic, label: "Topic order-events", kind: queue, x: 40, y: 30 }
+    - { id: bill, label: Billing, kind: service, x: 76, y: 10 }
+    - { id: mail, label: "Email service", kind: service, x: 76, y: 30 }
+    - { id: dw, label: "Analytics / DWH", kind: storage, x: 76, y: 52 }
+  edges:
+    - { id: e1, from: pub, to: topic, label: "OrderPlaced" }
+    - { id: e2, from: topic, to: bill }
+    - { id: e3, from: topic, to: mail }
+    - { id: e4, from: topic, to: dw, label: "replay từ offset 0" }
+steps:
+  - title: Một sự kiện, nhiều người quan tâm
+    tag: problem
+    body: |
+      Khi đơn hàng được tạo, billing, email và analytics đều cần biết. Nếu Order service gọi từng nơi, nó phải biết hết người nghe và sập khi một bên chậm.
+    show: [pub]
+    focus: [pub]
+  - title: Publisher chỉ phát sự kiện
+    tag: idea
+    body: |
+      Order service phát sự kiện `OrderPlaced` lên một **topic** rồi xong việc. Nó không biết ai sẽ nhận, và không chờ.
+    show: [pub, topic]
+    flow: [e1]
+    focus: [topic]
+  - title: Fan-out đến nhiều subscriber
+    tag: how
+    body: |
+      Khác queue (mỗi message cho một consumer), pub/sub giao **mỗi** subscription một bản sao. Billing và Email nhận độc lập, mỗi bên có tiến độ đọc (offset) riêng.
+    key: Thêm bên nghe mới không phải sửa publisher.
+    show: [pub, topic, bill, mail]
+    flow: [e2, e3]
+    focus: [bill, mail]
+  - title: Log bền và replay
+    tag: how
+    body: |
+      Với broker kiểu log như Kafka, sự kiện được giữ theo retention. Subscriber mới (Analytics) có thể đọc lại từ offset đầu để dựng trạng thái, hoặc replay sau khi sửa bug.
+    show: [pub, topic, bill, mail, dw]
+    flow: [e4]
+    focus: [dw]
+  - title: Thứ tự chỉ đảm bảo trong partition
+    tag: tradeoff
+    body: |
+      Topic chia thành nhiều partition để mở rộng. Thứ tự chỉ được giữ **trong một partition**; chọn partition key là `order_id` để mọi sự kiện của một đơn nằm cùng partition và đúng thứ tự.
+    show: [pub, topic, bill, mail, dw]
+    flow: [e1]
+    focus: [topic]
+    note: Không có thứ tự toàn cục giữa các partition.
+  - title: Event notification hay event-carried state
+    tag: tradeoff
+    body: |
+      Sự kiện mỏng (chỉ `order_id`) buộc subscriber gọi ngược lại để lấy chi tiết, tạo phụ thuộc. Sự kiện dày chứa đủ dữ liệu giúp subscriber tự lập, nhưng lớn hơn và phải quản lý phiên bản schema.
+    show: [pub, topic, bill, mail, dw]
+    flow: [e2, e3]
+    focus: [bill, mail]
+  - title: Cái giá của sự kiện
+    tag: recap
+    body: |
+      Đổi lại việc tách rời là khó theo dõi luồng chạy, sự kiện trùng/đến muộn và nhất quán cuối cùng (eventual consistency). Cần tracing, schema rõ ràng và consumer idempotent.
+    show: [pub, topic, bill, mail, dw]
+    focus: [topic]
+check:
+  - q: Khác biệt chính giữa queue (competing consumers) và pub/sub?
+    options: ["Pub/sub không bền", "Pub/sub giao mỗi subscription một bản sao, queue giao mỗi message cho một consumer", "Queue luôn nhanh hơn", "Pub/sub không có topic"]
+    answer: 1
+    why: Pub/sub là fan-out; queue chia việc giữa các consumer.
+  - q: Muốn mọi sự kiện của cùng một order đúng thứ tự trong Kafka?
+    options: ["Dùng 1 consumer", "Dùng order_id làm partition key", "Tăng số partition", "Tắt retention"]
+    answer: 1
+    why: Cùng key vào cùng partition, thứ tự được giữ trong partition.
+  - q: Vì sao subscriber mới có thể dựng lại lịch sử?
+    options: ["Broker kiểu log giữ sự kiện theo retention nên đọc lại từ offset cũ", "Publisher gửi lại", "Subscriber tự sao lưu", "Không thể"]
+    answer: 0
+    why: Log bền cho phép đọc lại bằng cách đặt lại offset, trong thời gian retention.

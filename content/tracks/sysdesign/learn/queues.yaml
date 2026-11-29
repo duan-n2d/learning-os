@@ -1,0 +1,92 @@
+id: queues
+chapter: "04 Giao tiếp"
+order: 22
+title: Message queue - at-least-once, DLQ, backpressure
+level: intermediate
+minutes: 12
+summary: Tách producer và consumer bằng hàng đợi, và xử lý đúng khi message lỗi hoặc trùng.
+learn:
+  - Vì sao queue làm hệ thống chịu tải đột biến tốt hơn
+  - At-least-once và vì sao consumer phải idempotent
+  - Dead-letter queue và backpressure
+diagram:
+  nodes:
+    - { id: prod, label: Producer, kind: service, x: 8, y: 32 }
+    - { id: q, label: Queue, kind: queue, x: 40, y: 32 }
+    - { id: ca, label: "Consumer A", kind: service, x: 76, y: 12 }
+    - { id: cb, label: "Consumer B", kind: service, x: 76, y: 32 }
+    - { id: dlq, label: "Dead-letter queue", kind: queue, x: 76, y: 52 }
+  edges:
+    - { id: e1, from: prod, to: q, label: send }
+    - { id: e2, from: q, to: ca, label: deliver }
+    - { id: e3, from: q, to: cb, label: deliver }
+    - { id: e4, from: q, to: dlq, label: "sau N lần lỗi" }
+steps:
+  - title: Gọi đồng bộ dễ sập dây chuyền
+    tag: problem
+    body: |
+      Nếu producer gọi thẳng consumer, một đợt tải đột biến hoặc consumer chậm sẽ kéo producer chậm theo. Hai bên phải sống cùng lúc.
+      Cần một bộ đệm ở giữa.
+    show: [prod]
+    focus: [prod]
+  - title: Queue làm bộ đệm
+    tag: idea
+    body: |
+      Producer ghi message vào queue rồi đi tiếp. Queue lưu bền message cho tới khi consumer xử lý xong.
+      Đỉnh tải được hấp thụ trong queue; consumer đọc với tốc độ của riêng nó.
+    show: [prod, q]
+    flow: [e1]
+    focus: [q]
+  - title: Nhiều consumer chia việc
+    tag: how
+    body: |
+      Nhiều consumer cùng đọc một queue (competing consumers): mỗi message chỉ giao cho một consumer. Muốn xử lý nhanh hơn thì thêm consumer.
+    show: [prod, q, ca, cb]
+    flow: [e2, e3]
+    focus: [ca, cb]
+  - title: Ack và at-least-once
+    tag: how
+    body: |
+      Consumer chỉ **ack** sau khi xử lý xong. Nếu chết trước khi ack, queue giao lại message (với SQS là sau khi visibility timeout hết).
+      Vì vậy mặc định là **at-least-once**: không mất, nhưng có thể trùng.
+    key: Muốn không mất thì chấp nhận có thể trùng.
+    show: [prod, q, ca, cb]
+    flow: [e2]
+    focus: [ca, q]
+  - title: Consumer phải idempotent
+    tag: how
+    body: |
+      Vì có thể nhận trùng, consumer cần idempotent: lưu ID message đã xử lý, hoặc dùng thao tác upsert/UPDATE theo khóa.
+      "Exactly-once" thực tế thường là at-least-once cộng xử lý idempotent.
+    show: [prod, q, ca, cb]
+    flow: [e3]
+    focus: [cb]
+  - title: Poison message và DLQ
+    tag: how
+    body: |
+      Một message hỏng (poison message) làm consumer lỗi mãi và bị giao lại vô hạn, chặn hàng đợi. Sau số lần thử tối đa, queue chuyển nó sang **dead-letter queue**.
+      Đội vận hành xem DLQ, sửa lỗi rồi replay; đặt cảnh báo khi DLQ không rỗng.
+    show: [prod, q, ca, cb, dlq]
+    flow: [e4]
+    focus: [dlq]
+  - title: Backpressure - khi producer nhanh hơn consumer
+    tag: tradeoff
+    body: |
+      Nếu producer liên tục nhanh hơn consumer, queue dài ra vô hạn và độ trễ tăng. Theo dõi độ sâu queue và tuổi message cũ nhất; tự động thêm consumer, hoặc áp **backpressure**: giới hạn queue, chặn hoặc từ chối producer.
+      Queue không tạo ra dung lượng xử lý, chỉ dời nó trong thời gian.
+    show: [prod, q, ca, cb, dlq]
+    flow: [e1]
+    focus: [prod, q]
+check:
+  - q: Consumer xử lý xong nhưng chết trước khi ack. Điều gì xảy ra với at-least-once?
+    options: ["Message mất", "Message được giao lại, có thể xử lý hai lần", "Message vào DLQ ngay", "Producer nhận lỗi"]
+    answer: 1
+    why: Chưa ack thì queue coi như chưa xử lý và giao lại. Vì thế consumer cần idempotent.
+  - q: DLQ dùng để làm gì?
+    options: ["Tăng tốc độ xử lý", "Giữ message lỗi sau N lần thử để không chặn hàng đợi chính", "Mã hoá message", "Sắp xếp thứ tự message"]
+    answer: 1
+    why: DLQ cô lập poison message để điều tra và replay sau.
+  - q: Queue dài mãi vì producer nhanh hơn consumer. Việc nào đúng hướng?
+    options: ["Tăng retention của queue", "Thêm consumer hoặc áp backpressure cho producer", "Giảm số lần retry", "Bỏ ack"]
+    answer: 1
+    why: Cần tăng năng lực xử lý hoặc giảm tốc độ vào; tăng retention chỉ trì hoãn vấn đề.

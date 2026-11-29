@@ -17,6 +17,8 @@ import { TestsScreen } from './screens/Tests'
 import { ArticleScreen, LibraryScreen } from './screens/Library'
 import { UploadsScreen } from './screens/Uploads'
 import { WordsScreen } from './screens/Words'
+import { LearnScreen, LessonScreen } from './screens/Learn'
+import { Palette } from './components/Palette'
 import { SettingsScreen } from './screens/Settings'
 import { NotFound } from './screens/NotFound'
 
@@ -55,6 +57,8 @@ export function App() {
   }
 
   return (
+    <>
+      <Palette />
     <Routes>
       <Route path="/" element={<TodayScreen />} />
       <Route path="/focus/:id" element={<FocusScreen />} />
@@ -72,6 +76,8 @@ export function App() {
       <Route path="/library/:track/:slug" element={<ArticleScreen />} />
       <Route path="/uploads" element={<UploadsScreen />} />
       <Route path="/words" element={<WordsScreen />} />
+      <Route path="/learn" element={<LearnScreen />} />
+      <Route path="/learn/:track/:slug" element={<LessonScreen />} />
       <Route
         path="/settings"
         element={
@@ -85,5 +91,6 @@ export function App() {
       />
       <Route path="*" element={<NotFound />} />
     </Routes>
+    </>
   )
 }

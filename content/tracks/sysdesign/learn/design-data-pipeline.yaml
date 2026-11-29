@@ -1,0 +1,118 @@
+id: design-data-pipeline
+chapter: 09 Hệ thống hoàn chỉnh
+order: 35
+title: Thiết kế data pipeline end-to-end
+level: advanced
+minutes: 14
+summary: Từ nguồn dữ liệu đến dashboard, ghép ingest, queue, stream/batch, lakehouse và serving thành một kiến trúc hoàn chỉnh.
+learn:
+  - Các tầng của một data platform hiện đại
+  - Khi nào dùng stream, khi nào dùng batch
+  - Medallion (bronze, silver, gold) trong lakehouse
+  - Chất lượng, orchestration và serving
+diagram:
+  nodes:
+    - { id: src, label: App DB / SaaS, kind: db, x: 8, y: 14 }
+    - { id: cdc, label: CDC / API ingest, kind: service, x: 8, y: 46 }
+    - { id: kafka, label: Kafka, kind: queue, x: 30, y: 30 }
+    - { id: stream, label: Stream job, kind: service, x: 52, y: 12 }
+    - { id: batch, label: Batch job, kind: service, x: 52, y: 48 }
+    - { id: lake, label: Lakehouse, kind: storage, x: 74, y: 30 }
+    - { id: serve, label: Serving / BI, kind: service, x: 94, y: 14 }
+    - { id: orch, label: Orchestrator, kind: generic, x: 94, y: 48 }
+  edges:
+    - { id: e_cdc, from: src, to: cdc, label: thay đổi }
+    - { id: e_k, from: cdc, to: kafka, label: events }
+    - { id: e_s, from: kafka, to: stream, label: realtime }
+    - { id: e_b, from: kafka, to: batch, label: lô }
+    - { id: e_ls, from: stream, to: lake, label: bronze/silver }
+    - { id: e_lb, from: batch, to: lake, label: silver/gold }
+    - { id: e_srv, from: lake, to: serve, label: gold }
+    - { id: e_orch, from: orch, to: batch, label: lịch + phụ thuộc }
+steps:
+  - title: Yêu cầu trước kiến trúc
+    tag: problem
+    body: |
+      Hỏi trước: độ tươi cần bao nhiêu (giây, giờ, ngày)? Khối lượng và tốc độ tăng? Ai dùng (dashboard, ML, API)? Có yêu cầu bảo mật, xoá dữ liệu cá nhân không?
+      Câu trả lời quyết định có cần streaming hay batch hằng giờ là đủ; chọn công nghệ sau, không phải trước.
+    key: Độ tươi dữ liệu là yêu cầu quyết định chi phí và độ phức tạp.
+    show: [src]
+    focus: [src]
+  - title: Ingest từ nguồn
+    tag: how
+    body: |
+      Với DB giao dịch, dùng **CDC** đọc log thay đổi (Debezium...) để không tải nặng DB nguồn và bắt được cả update/delete. Với SaaS, gọi API theo incremental (cursor, `updated_at`) hoặc dùng connector sẵn.
+      Hạn chế quét full table mỗi đêm khi bảng lớn.
+    show: [src, cdc]
+    flow: [e_cdc]
+    focus: [cdc]
+  - title: Queue làm vùng đệm
+    tag: how
+    body: |
+      Sự kiện vào log phân tán như Kafka, chia partition theo khoá (vd `customer_id`) để giữ thứ tự theo khoá. Queue tách nguồn khỏi các consumer, cho phép nhiều job đọc cùng một luồng và replay khi cần.
+      Lưu giữ có thời hạn (retention) giúp chạy lại khi job lỗi.
+    show: [src, cdc, kafka]
+    flow: [e_k]
+    focus: [kafka]
+  - title: Nhánh stream
+    tag: how
+    body: |
+      Stream job (Flink, Spark Structured Streaming) xử lý liên tục: làm sạch, gộp theo cửa sổ thời gian, join. Dùng event time và watermark để xử lý dữ liệu đến muộn.
+      Dùng khi cần độ tươi tính bằng giây đến phút (cảnh báo, dashboard gần realtime).
+    show: [src, cdc, kafka, stream]
+    flow: [e_s]
+    focus: [stream]
+  - title: Nhánh batch
+    tag: how
+    body: |
+      Batch job chạy theo lô (giờ/ngày) để tính lại toàn bộ hoặc incremental: dựng bảng dimension, tổng hợp lớn, backfill. Rẻ hơn và đơn giản hơn khi không cần realtime.
+      Hai nhánh cùng ghi vào một lakehouse để mọi người có một nguồn sự thật.
+    show: [src, cdc, kafka, stream, batch]
+    flow: [e_b]
+    focus: [batch]
+  - title: Lakehouse và medallion
+    tag: how
+    body: |
+      Dữ liệu lưu dạng file cột (Parquet) với lớp bảng mở (Delta, Iceberg, Hudi) cho ACID và time travel. Tổ chức theo **medallion**: bronze (thô, giữ nguyên), silver (làm sạch, khử trùng, chuẩn kiểu), gold (mô hình nghiệp vụ cho báo cáo).
+      Giữ bronze bất biến để luôn dựng lại được silver và gold.
+    show: [src, cdc, kafka, stream, batch, lake]
+    flow: [e_ls, e_lb]
+    focus: [lake]
+  - title: Serving
+    tag: how
+    body: |
+      Tầng gold phục vụ BI qua SQL engine hoặc warehouse, qua semantic layer để mọi dashboard dùng chung định nghĩa metric. Nhu cầu độ trễ thấp (API, dashboard realtime) có thể cần store riêng như serving DB hoặc cache.
+    show: [src, cdc, kafka, stream, batch, lake, serve]
+    flow: [e_srv]
+    focus: [serve]
+  - title: Orchestration và chất lượng
+    tag: how
+    body: |
+      Orchestrator (Airflow, Dagster...) chạy batch theo lịch và phụ thuộc, retry, báo lỗi. Job phải **idempotent** để chạy lại không nhân đôi dữ liệu (ghi đè partition hoặc MERGE theo khoá).
+      Thêm kiểm tra chất lượng (not null, unique, freshness, row count) giữa các tầng, dữ liệu xấu thì dừng hoặc cách ly.
+    show: [src, cdc, kafka, stream, batch, lake, serve, orch]
+    flow: [e_orch]
+    focus: [orch]
+  - title: Tổng kết và đánh đổi
+    tag: recap
+    body: |
+      Thêm lineage, catalog và phân quyền cột/dòng để quản trị. Theo dõi chi phí lưu trữ và compute.
+      Đừng dựng streaming nếu nhu cầu chỉ là báo cáo hằng ngày: batch đơn giản và rẻ hơn.
+    focus: [kafka, lake, orch]
+check:
+  - q: Vì sao CDC thường tốt hơn quét full table mỗi đêm?
+    options: ["Luôn nhanh hơn mọi trường hợp", "Đọc log thay đổi, ít tải lên DB nguồn và bắt được update/delete", "Không cần Kafka", "Không cần lưu trữ"]
+    answer: 1
+    why: CDC đọc transaction log nên tải nhẹ và ghi nhận cả thay đổi và xoá.
+  - q: Lớp nào của medallion chứa dữ liệu thô giữ nguyên để dựng lại?
+    options: ["Gold", "Silver", "Bronze", "Platinum"]
+    answer: 2
+    why: Bronze giữ dữ liệu thô bất biến, là nguồn để tính lại silver và gold.
+  - q: Job batch lỗi giữa chừng và được chạy lại. Tính chất nào tránh nhân đôi dữ liệu?
+    options: ["Idempotent", "Stateless", "Eventually consistent", "Sharded"]
+    answer: 0
+    why: Idempotent nghĩa là chạy lại nhiều lần cho cùng kết quả.
+  - q: Yêu cầu dashboard cập nhật mỗi ngày một lần. Chọn gì?
+    options: ["Streaming bắt buộc", "Batch hằng ngày là đủ và rẻ hơn", "Không cần pipeline", "Lambda architecture"]
+    answer: 1
+    why: Độ tươi theo ngày không cần stream; batch đơn giản và rẻ hơn.

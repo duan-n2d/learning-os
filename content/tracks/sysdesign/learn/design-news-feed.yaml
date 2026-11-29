@@ -1,0 +1,96 @@
+id: design-news-feed
+chapter: 09 Hệ thống hoàn chỉnh
+order: 33
+title: Thiết kế news feed
+level: advanced
+minutes: 12
+summary: So sánh fan-out on write và fan-out on read khi dựng dòng bài viết của người mình theo dõi, và cách kết hợp cả hai.
+learn:
+  - Yêu cầu của một feed và vì sao bài toán khó
+  - Fan-out on read là gì
+  - Fan-out on write là gì
+  - Vấn đề người nổi tiếng và cách lai
+diagram:
+  nodes:
+    - { id: author, label: Author, kind: user, x: 8, y: 12 }
+    - { id: post, label: Post service, kind: service, x: 32, y: 12 }
+    - { id: posts, label: Post store, kind: db, x: 56, y: 12 }
+    - { id: graph, label: Follow graph, kind: db, x: 80, y: 12 }
+    - { id: fanout, label: Fan-out worker, kind: queue, x: 56, y: 32 }
+    - { id: feedcache, label: Feed cache, kind: cache, x: 80, y: 32 }
+    - { id: reader, label: Reader, kind: user, x: 8, y: 50 }
+    - { id: feedsvc, label: Feed service, kind: service, x: 32, y: 50 }
+  edges:
+    - { id: e_post, from: author, to: post, label: đăng bài }
+    - { id: e_save, from: post, to: posts, label: lưu }
+    - { id: e_q, from: post, to: fanout, label: sự kiện }
+    - { id: e_fol, from: fanout, to: graph, label: lấy followers }
+    - { id: e_push, from: fanout, to: feedcache, label: đẩy vào feed }
+    - { id: e_read, from: reader, to: feedsvc, label: mở feed }
+    - { id: e_get, from: feedsvc, to: feedcache, label: đọc feed }
+    - { id: e_pull, from: feedsvc, to: posts, label: kéo bài }
+steps:
+  - title: Bài toán
+    tag: problem
+    body: |
+      Feed hiển thị bài mới nhất của những người bạn theo dõi, thường theo thời gian hoặc xếp hạng. Phải đọc nhanh (mili-giây) dù người dùng theo dõi hàng trăm người.
+      Có hai điểm khó: số follower rất lệch (người thường vài chục, người nổi tiếng hàng triệu) và đọc nhiều hơn đăng.
+    show: [author, post, posts]
+    flow: [e_post, e_save]
+  - title: Fan-out on read (pull)
+    tag: idea
+    body: |
+      Khi mở feed, Feed service lấy danh sách người mình theo dõi, kéo bài mới của từng người từ Post store rồi gộp và sắp xếp.
+      Ghi rất rẻ (chỉ lưu bài), nhưng mỗi lần đọc tốn nhiều truy vấn nên chậm khi theo dõi nhiều người.
+    show: [author, post, posts, reader, feedsvc]
+    flow: [e_read, e_pull]
+    focus: [feedsvc]
+  - title: Fan-out on write (push)
+    tag: idea
+    body: |
+      Ngược lại, khi có bài mới, hệ thống **đẩy sẵn** id bài vào feed đã tính của từng follower (lưu trong cache như Redis list). Đọc chỉ là lấy một danh sách có sẵn.
+      Đọc rất nhanh, đổi lại công việc khi ghi nhân lên theo số follower.
+    show: [author, post, posts, reader, feedsvc, feedcache]
+    flow: [e_get]
+    focus: [feedcache]
+  - title: Fan-out bất đồng bộ
+    tag: how
+    body: |
+      Post service chỉ lưu bài rồi phát sự kiện vào queue và trả lời ngay cho tác giả. Fan-out worker tiêu thụ sự kiện, tra follow graph để lấy follower, rồi ghi vào feed cache của từng người.
+      Nhờ queue, đỉnh tải khi đăng được làm mịn và việc lỗi có thể retry.
+    show: [author, post, posts, reader, feedsvc, feedcache, fanout, graph]
+    flow: [e_q, e_fol, e_push]
+    focus: [fanout, graph]
+  - title: Vấn đề người nổi tiếng
+    tag: tradeoff
+    body: |
+      Một tài khoản có 10 triệu follower mà dùng push sẽ phải ghi 10 triệu feed cho mỗi bài: chậm, tốn, và tạo đột biến tải. Nhiều follower còn không bao giờ mở app.
+      Đó là "celebrity problem" của fan-out on write.
+    key: Push tối ưu cho đọc, nhưng chi phí ghi tỉ lệ với số follower.
+    focus: [fanout, graph]
+  - title: Cách lai (hybrid)
+    tag: how
+    body: |
+      Người thường: push như bình thường. Người có rất nhiều follower: **không** push, mà khi follower mở feed thì kéo bài mới của họ rồi gộp vào feed đã tính.
+      Ngưỡng chọn theo số follower. Cách này cân bằng chi phí ghi và độ trễ đọc.
+    flow: [e_get, e_pull]
+    focus: [feedsvc, posts]
+  - title: Chi tiết vận hành
+    tag: recap
+    body: |
+      Feed cache chỉ giữ vài trăm bài mới nhất mỗi người và chỉ id bài (nội dung lấy từ Post store, thường có cache riêng). Người không hoạt động lâu có thể bị bỏ khỏi fan-out và dựng lại khi họ quay lại.
+      Xếp hạng, phân trang theo cursor và xoá bài là các chủ đề mở rộng.
+    focus: [feedcache, posts]
+check:
+  - q: Ưu điểm chính của fan-out on write?
+    options: ["Ghi rẻ", "Đọc feed rất nhanh vì đã tính sẵn", "Không cần cache", "Không tốn dung lượng"]
+    answer: 1
+    why: Feed được dựng sẵn khi đăng nên đọc chỉ là lấy danh sách.
+  - q: Tài khoản 10 triệu follower nên xử lý thế nào trong hybrid?
+    options: ["Push cho tất cả follower", "Không push, kéo bài khi follower mở feed", "Cấm đăng bài", "Xoá follower"]
+    answer: 1
+    why: Pull tại lúc đọc tránh phải ghi hàng triệu feed cho mỗi bài.
+  - q: Vì sao đặt queue giữa Post service và fan-out worker?
+    options: ["Để bài viết đẹp hơn", "Tách việc nặng khỏi đường đăng, làm mịn tải và cho retry", "Để bỏ DB", "Để đảm bảo bài đúng thứ tự tuyệt đối"]
+    answer: 1
+    why: Tác giả nhận phản hồi ngay, fan-out chạy nền và có thể thử lại.
