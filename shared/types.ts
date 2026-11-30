@@ -491,3 +491,31 @@ export interface MonthReport {
   lessons: { slug: string; title: string; done: boolean }[]
   decks: { id: string; name: string; cards: number; seen: number }[]
 }
+
+// ---- AI chat bubble ----
+export interface ChatThread {
+  id: string
+  title: string
+  track_id: string | null
+  created_at: number
+  updated_at: number
+  messages: number
+}
+export interface ChatMessage {
+  id: number
+  thread_id: string
+  role: 'user' | 'assistant'
+  content: string
+  created_at: number
+}
+export interface ChatThreadFull extends ChatThread {
+  list: ChatMessage[]
+}
+export interface ChatSaveResult {
+  kind: 'cards' | 'lesson'
+  added?: number
+  skipped?: number
+  deck_id?: string
+  article_id?: string
+  title?: string
+}

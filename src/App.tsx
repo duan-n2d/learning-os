@@ -20,6 +20,7 @@ import { WordsScreen } from './screens/Words'
 import { MonthScreen } from './screens/Month'
 import { LearnScreen, LessonScreen } from './screens/Learn'
 import { Palette } from './components/Palette'
+import { ChatBubble } from './components/ChatBubble'
 import { SettingsScreen } from './screens/Settings'
 import { NotFound } from './screens/NotFound'
 
@@ -60,6 +61,7 @@ export function App() {
   return (
     <>
       <Palette />
+      <ChatBubble />
     <Routes>
       <Route path="/" element={<TodayScreen />} />
       <Route path="/focus/:id" element={<FocusScreen />} />
