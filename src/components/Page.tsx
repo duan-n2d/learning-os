@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { NavLink } from 'react-router'
 
-type IconName = 'home' | 'route' | 'notes' | 'cards' | 'test' | 'week' | 'settings' | 'library' | 'upload' | 'words' | 'steps'
+type IconName = 'home' | 'route' | 'notes' | 'cards' | 'test' | 'week' | 'settings' | 'library' | 'upload' | 'words' | 'steps' | 'chat'
 
 const ICONS: Record<IconName, string> = {
   home: 'M3 10.5 12 3l9 7.5M5 9.5V20h5v-6h4v6h5V9.5',
@@ -13,6 +13,7 @@ const ICONS: Record<IconName, string> = {
   library: 'M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2V5Zm2 13h13v3H6M9 7h6',
   steps: 'M5 5h5v5H5V5Zm9 9h5v5h-5v-5ZM10 7.5h4a2 2 0 0 1 2 2V14',
   words: 'M4 6h16M4 12h10M4 18h7m6-3 2 2 3-4',
+  chat: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z',
   upload: 'M12 16V4m0 0L7 9m5-5 5 5M5 20h14',
   settings:
     'M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm7.4-3.5-.1-1.4 1.8-1.4-1.8-3.1-2.1.8a7 7 0 0 0-1.2-.7L15.6 4h-3.6l-.4 2.2a7 7 0 0 0-1.2.7l-2.1-.8L6.5 9.2l1.8 1.4a7 7 0 0 0 0 2.8l-1.8 1.4 1.8 3.1 2.1-.8a7 7 0 0 0 1.2.7l.4 2.2h3.6l.4-2.2a7 7 0 0 0 1.2-.7l2.1.8 1.8-3.1-1.8-1.4c.1-.5.1-.9.1-1.4Z',
@@ -52,6 +53,7 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
       { to: '/learn', label: 'Bài học', icon: 'steps' },
       { to: '/library', label: 'Thư viện', icon: 'library' },
       { to: '/words', label: '5 từ mới', icon: 'words' },
+      { to: '/chat', label: 'Hỏi AI', icon: 'chat' },
       { to: '/notes', label: 'Ghi chú', icon: 'notes' },
       { to: '/review', label: 'Ôn tập', icon: 'cards' },
     ],

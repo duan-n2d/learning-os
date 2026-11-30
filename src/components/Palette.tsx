@@ -18,6 +18,7 @@ const PAGES: Item[] = [
   ['Bài học từng bước', '/learn'],
   ['Thư viện', '/library'],
   ['5 từ mới', '/words'],
+  ['Hỏi AI (chat)', '/chat'],
   ['Ôn tập thẻ', '/review'],
   ['Ghi chú', '/notes'],
   ['Bài ngắn và thi thử', '/tests'],

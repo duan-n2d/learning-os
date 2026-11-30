@@ -19,9 +19,9 @@ interface Saving {
 }
 
 /** Floating chat: ask anything, keep the history, and turn an answer (or a selected part) into flashcards or a lesson. */
-export function ChatBubble() {
+export function ChatBubble({ page = false }: { page?: boolean } = {}) {
   const loc = useLocation()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(page)
   const [view, setView] = useState<'chat' | 'history'>('chat')
   const [threads, setThreads] = useState<ChatThread[]>([])
   const [thread, setThread] = useState<ChatThreadFull | null>(null)
@@ -171,9 +171,30 @@ export function ChatBubble() {
     setSel(s.length > 2 ? { id: m.id, text: s } : null)
   }
 
-  return (
+  const threadList = (
+      <ul className="chat__threads">
+        {threads.length === 0 && <li className="muted small">Chưa có cuộc trò chuyện nào.</li>}
+        {threads.map((t) => (
+          <li key={t.id} className={t.id === thread?.id ? 'chat__thread chat__thread--on' : 'chat__thread'}>
+            <button type="button" onClick={() => openThread(t.id)}>
+              <span>{t.title}</span>
+              <span className="small muted">
+                {t.messages} tin · {new Date(t.updated_at).toLocaleDateString('vi-VN')}
+              </span>
+            </button>
+            <button type="button" className="btn btn--quiet" onClick={() => remove(t.id)} aria-label="Xoá">
+              Xoá
+            </button>
+          </li>
+        ))}
+      </ul>
+  )
+
+  if (!page && loc.pathname === '/chat') return null
+
+  const panel = (
     <>
-      {!open && (
+      {!open && !page && (
         <button type="button" className="chat__fab" onClick={() => setOpen(true)} aria-label="Mở khung chat hỏi AI" title="Hỏi AI">
           <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" />
@@ -181,39 +202,28 @@ export function ChatBubble() {
         </button>
       )}
       {open && (
-        <section className="chat" role="dialog" aria-label="Hỏi AI">
+        <section className={'chat' + (page ? ' chat--page' : '')} role="dialog" aria-label="Hỏi AI">
           <header className="chat__head">
             <strong>{view === 'history' ? 'Lịch sử' : thread?.title ?? 'Hỏi AI'}</strong>
             <span className="chat__tools">
-              <button type="button" className="btn btn--quiet" onClick={() => (setView(view === 'chat' ? 'history' : 'chat'), void loadThreads())}>
-                {view === 'chat' ? 'Lịch sử' : 'Quay lại'}
-              </button>
+              {!page && (
+                <button type="button" className="btn btn--quiet" onClick={() => (setView(view === 'chat' ? 'history' : 'chat'), void loadThreads())}>
+                  {view === 'chat' ? 'Lịch sử' : 'Quay lại'}
+                </button>
+              )}
               <button type="button" className="btn btn--quiet" onClick={fresh}>
                 Mới
               </button>
-              <button type="button" className="btn btn--quiet" onClick={() => setOpen(false)} aria-label="Đóng">
-                ✕
-              </button>
+              {!page && (
+                <button type="button" className="btn btn--quiet" onClick={() => setOpen(false)} aria-label="Đóng">
+                  ✕
+                </button>
+              )}
             </span>
           </header>
 
-          {view === 'history' ? (
-            <ul className="chat__threads">
-              {threads.length === 0 && <li className="muted small">Chưa có cuộc trò chuyện nào.</li>}
-              {threads.map((t) => (
-                <li key={t.id} className={t.id === thread?.id ? 'chat__thread chat__thread--on' : 'chat__thread'}>
-                  <button type="button" onClick={() => openThread(t.id)}>
-                    <span>{t.title}</span>
-                    <span className="small muted">
-                      {t.messages} tin · {new Date(t.updated_at).toLocaleDateString('vi-VN')}
-                    </span>
-                  </button>
-                  <button type="button" className="btn btn--quiet" onClick={() => remove(t.id)} aria-label="Xoá">
-                    Xoá
-                  </button>
-                </li>
-              ))}
-            </ul>
+          {view === 'history' && !page ? (
+            threadList
           ) : (
             <>
               {thread && (
@@ -335,5 +345,16 @@ export function ChatBubble() {
         </section>
       )}
     </>
+  )
+
+  if (!page) return panel
+  return (
+    <div className="chatpage">
+      <aside className="chat__side">
+        <h2>Lịch sử</h2>
+        {threadList}
+      </aside>
+      {panel}
+    </div>
   )
 }

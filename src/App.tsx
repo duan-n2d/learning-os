@@ -21,6 +21,7 @@ import { MonthScreen } from './screens/Month'
 import { LearnScreen, LessonScreen } from './screens/Learn'
 import { Palette } from './components/Palette'
 import { ChatBubble } from './components/ChatBubble'
+import { ChatScreen } from './screens/Chat'
 import { SettingsScreen } from './screens/Settings'
 import { NotFound } from './screens/NotFound'
 
@@ -79,6 +80,7 @@ export function App() {
       <Route path="/library" element={<LibraryScreen />} />
       <Route path="/library/:track/:slug" element={<ArticleScreen />} />
       <Route path="/uploads" element={<UploadsScreen />} />
+      <Route path="/chat" element={<ChatScreen />} />
       <Route path="/words" element={<WordsScreen />} />
       <Route path="/learn" element={<LearnScreen />} />
       <Route path="/learn/:track/:slug" element={<LessonScreen />} />

@@ -2204,3 +2204,11 @@
 .chat__thread button:first-child span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chat__thread--on button:first-child, .chat__thread button:first-child:hover { background: var(--accent-wash); }
 @media (max-width: 640px) { .chat { right: var(--s2); bottom: var(--s2); height: calc(100vh - 2 * var(--s2)); } .chat__fab { right: var(--s3); bottom: var(--s3); } }
+
+/* chat as a page */
+.chatpage { display: grid; grid-template-columns: minmax(200px, 260px) minmax(0, 1fr); gap: var(--s4); align-items: start; }
+.chat__side { border: 1.5px solid var(--ink); border-radius: var(--r-card); background: var(--surface); padding: var(--s3); max-height: calc(100vh - 220px); overflow-y: auto; }
+.chat__side h2 { margin: 0 0 var(--s2); font-size: 1rem; }
+.chat__side .chat__threads { padding: 0; overflow: visible; }
+.chat--page { position: static; width: auto; height: calc(100vh - 220px); min-height: 420px; box-shadow: 0 3px 0 var(--ink); }
+@media (max-width: 820px) { .chatpage { grid-template-columns: 1fr; } .chat__side { max-height: 180px; } .chat--page { height: 70vh; } }
