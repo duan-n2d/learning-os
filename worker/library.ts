@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import type { Article, ArticleSummary } from '../shared/types'
+import type { Article, ArticleConcept, ArticleSummary } from '../shared/types'
 import { type Env, HttpError, clampInt, optStr, parseJson, str } from './util'
 
 export const libraryApi = new Hono<{ Bindings: Env }>()
@@ -81,6 +81,11 @@ libraryApi.get('/library', async (c) => {
 
 async function loadArticle(env: Env, id: string): Promise<Article> {
   const r = await env.DB.prepare(`SELECT ${COLS}, a.body ${FROM} WHERE a.id = ?1`).bind(id).first<Row>()
+  const concepts = await env.DB.prepare(
+    `SELECT c.id, c.title, c.kind, cc.role
+     FROM content_concepts cc JOIN concepts c ON c.id = cc.concept_id
+     WHERE cc.content_type = 'article' AND cc.content_id = ?1 ORDER BY c.title`,
+  ).bind(id).all<ArticleConcept>()
   if (!r) throw new HttpError(404, 'Không tìm thấy bài đọc này. Có thể nó đã bị xoá.')
   const sibs = await env.DB.prepare(
     'SELECT id, title FROM articles WHERE track_id = ?1 AND category = ?2 ORDER BY position, title',
@@ -91,6 +96,7 @@ async function loadArticle(env: Env, id: string): Promise<Article> {
   return {
     ...toSummary(r),
     body: r.body ?? '',
+    concepts: concepts.results,
     prev: i > 0 ? sibs.results[i - 1] : null,
     next: i >= 0 && i < sibs.results.length - 1 ? sibs.results[i + 1] : null,
   }

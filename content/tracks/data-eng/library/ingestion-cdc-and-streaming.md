@@ -3,6 +3,7 @@ title: "Ingestion, CDC và Streaming"
 summary: "Chọn mẫu batch, incremental, capture thay đổi và làm rõ cam kết phân phối."
 category: "Kỹ thuật dữ liệu"
 order: 7
+concepts: [data/cdc, data/streaming, data/kafka]
 tags: ["ingestion", "CDC", "streaming", "Kafka"]
 source_repo: "https://github.com/duan-n2d/learning-data-platform/blob/main/content/vi/skills/data-engineering/ingestion-cdc-and-streaming.md"
 # synced: learning-data-platform

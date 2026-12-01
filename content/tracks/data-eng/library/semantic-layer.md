@@ -3,6 +3,7 @@ title: "Lớp ngữ nghĩa"
 summary: "Kiểm soát logic nghiệp vụ để người và LLM truy vấn metric nhất quán."
 category: "AI cho dữ liệu"
 order: 1
+concepts: [data/semantic-layer, ai/text-to-sql]
 tags: ["lớp ngữ nghĩa", "metric", "Text2SQL"]
 source_repo: "https://github.com/duan-n2d/learning-data-platform/blob/main/content/vi/skills/ai/semantic-layer.md"
 # synced: learning-data-platform

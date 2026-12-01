@@ -3,6 +3,7 @@ title: "Lưu trữ, kho dữ liệu và định dạng bảng"
 summary: "Chọn lưu trữ giao dịch và phân tích theo workload, độ bền và nhu cầu truy cập."
 category: "Kỹ thuật dữ liệu"
 order: 6
+concepts: [data/object-storage, data/parquet, data/lakehouse, data/storage-formats]
 tags: ["lưu trữ", "data warehouse", "lakehouse", "định dạng file"]
 source_repo: "https://github.com/duan-n2d/learning-data-platform/blob/main/content/vi/skills/data-engineering/storage-warehousing-and-formats.md"
 # synced: learning-data-platform

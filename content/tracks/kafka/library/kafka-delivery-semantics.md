@@ -5,6 +5,7 @@ category: Data engineering
 level: intermediate
 minutes: 9
 order: 2
+concepts: [data/kafka, data/exactly-once, data/idempotency]
 tags: [Kafka, delivery semantics, idempotency, reliability]
 ---
 

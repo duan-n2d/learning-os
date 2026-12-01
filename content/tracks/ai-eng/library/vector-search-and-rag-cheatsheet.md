@@ -5,6 +5,7 @@ category: "Cheatsheet"
 level: "intermediate"
 minutes: 8
 order: 4
+concepts: [ai/embeddings, ai/vector-search, ai/rag]
 tags: ["RAG", "embedding", "vector search", "cheatsheet"]
 ---
 

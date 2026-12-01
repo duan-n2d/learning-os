@@ -249,6 +249,18 @@ export function ArticleScreen() {
           </ul>
         </Card>
       )}
+      {a.concepts.length > 0 && (
+        <Card>
+          <h2 className="section-title" style={{ margin: 0 }}>Khái niệm</h2>
+          <div className="concept-tags">
+            {a.concepts.map((concept) => (
+              <Link className="chip" to={`/concepts/${concept.id}`} key={concept.id}>
+                {concept.title}
+              </Link>
+            ))}
+          </div>
+        </Card>
+      )}
       <MakeCards article={a} />
       {a.source !== 'seed' && (
         <Card>

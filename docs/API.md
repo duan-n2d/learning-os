@@ -30,6 +30,16 @@ Ratings 1..4 are shown as Quên mất / Nhớ lờ mờ / Nhớ ra / Thuộc r�
 | PUT | `/lessons/:id/progress` `{status: todo\|learning\|mastered}` | |
 | POST/PUT/DELETE | `/tracks`, `/tracks/:id` | Create, edit or delete a track (`exam` = blueprint) |
 
+## Shared concepts
+| Method | Path | Returns |
+|---|---|---|
+| GET | `/concepts?q=&kind=` | `ConceptSummary[]`, searchable by ID, title or summary |
+| GET | `/concepts/:id` | `Concept` with graph edges and linked content |
+| GET | `/concepts/:id/content` | Content occurrences for the concept, grouped by type and track |
+
+Concepts are seeded from `content/concepts/`; track-specific articles link to them through
+Markdown front matter `concepts: [...]`.
+
 ## Focus sessions
 | Method | Path | Returns |
 |---|---|---|

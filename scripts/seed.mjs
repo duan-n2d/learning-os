@@ -11,6 +11,7 @@ import { parse } from 'yaml'
 
 const ROOT = join(import.meta.dirname, '..')
 const TRACKS = join(ROOT, 'content', 'tracks')
+const CONCEPTS = join(ROOT, 'content', 'concepts')
 const mode = process.argv.includes('--remote') ? 'remote' : process.argv.includes('--local') ? 'local' : 'check'
 
 const errors = []
@@ -21,11 +22,50 @@ const yamlFiles = (dir) => (existsSync(dir) ? readdirSync(dir).filter((f) => /\.
 
 const sql = []
 const now = Date.now()
-let nTracks = 0, nDecks = 0, nCards = 0, nQuestions = 0, nLessons = 0, nArticles = 0, nLearn = 0, nPlans = 0
+let nTracks = 0, nDecks = 0, nCards = 0, nQuestions = 0, nLessons = 0, nArticles = 0, nLearn = 0, nPlans = 0, nConcepts = 0
 const articleIds = new Set()
 const linkChecks = [] // { where, target } internal /library/... links to verify once every track is read
 const POSITIONAL = /tất cả|cả hai|cả [a-d]|không đáp án nào|không phương án nào|all of the above|none of the above|both [a-d]|[a-d] (và|and|&) [a-d]|[a-d], [a-d]/i
 const mdFiles = (dir) => (existsSync(dir) ? readdirSync(dir).filter((f) => /\.md$/.test(f)).sort() : [])
+
+// Shared concept registry. Concepts are loaded before tracks so every article
+// association can safely reference one during the same seed transaction.
+const conceptFiles = existsSync(CONCEPTS)
+  ? readdirSync(CONCEPTS, { withFileTypes: true })
+      .filter((d) => d.isDirectory())
+      .flatMap((d) => yamlFiles(join(CONCEPTS, d.name)).map((f) => join(CONCEPTS, d.name, f)))
+  : []
+const conceptDocs = new Map()
+for (const file of conceptFiles) {
+  let doc
+  try { doc = parse(readFileSync(file, 'utf8')) } catch (e) { err(file, e.message); continue }
+  if (!doc?.id || !/^[a-z0-9-]+\/[a-z0-9-]+$/.test(doc.id)) { err(file, 'concept id must use namespace/slug'); continue }
+  if (conceptDocs.has(doc.id)) { err(file, `duplicate concept id: ${doc.id}`); continue }
+  conceptDocs.set(doc.id, { ...doc, file })
+}
+for (const [id, doc] of conceptDocs) {
+  for (const field of ['prerequisites', 'related']) {
+    if (doc[field] != null && !Array.isArray(doc[field])) err(doc.file, `${field} must be a list`)
+    for (const target of doc[field] ?? []) if (!conceptDocs.has(target)) err(doc.file, `${field} points to unknown concept: ${target}`)
+  }
+}
+sql.push(`DELETE FROM content_concepts WHERE source = 'seed';`)
+sql.push(`DELETE FROM concept_edges WHERE source = 'seed';`)
+sql.push(`DELETE FROM concepts WHERE source = 'seed';`)
+for (const [id, doc] of conceptDocs) {
+  sql.push(
+    `INSERT INTO concepts (id, title, kind, summary, aliases, source, created_at) VALUES (${q(id)}, ${q(String(doc.title ?? id))}, ${q(String(doc.kind ?? 'concept'))}, ${q(String(doc.summary ?? ''))}, ${q(JSON.stringify(Array.isArray(doc.aliases) ? doc.aliases.map(String) : []))}, 'seed', ${now + nConcepts})
+     ON CONFLICT(id) DO UPDATE SET title = excluded.title, kind = excluded.kind, summary = excluded.summary, aliases = excluded.aliases WHERE concepts.source = 'seed';`,
+  )
+  nConcepts++
+}
+for (const [id, doc] of conceptDocs) {
+  for (const type of ['prerequisite', 'related']) {
+    for (const [position, target] of (doc[type === 'prerequisite' ? 'prerequisites' : 'related'] ?? []).entries()) {
+      sql.push(`INSERT INTO concept_edges (from_id, to_id, type, position, source) VALUES (${q(id)}, ${q(target)}, ${q(type)}, ${position}, 'seed');`)
+    }
+  }
+}
 
 for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true }).filter((d) => d.isDirectory()) : []) {
   const base = join(TRACKS, dir.name)
@@ -61,6 +101,13 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
       `INSERT INTO decks (id, track_id, name, description, source, created_at) VALUES (${q(d.id)}, ${q(t.id)}, ${q(d.name ?? d.id)}, ${q(d.description ?? '')}, 'seed', ${now + nDecks})
        ON CONFLICT(id) DO UPDATE SET name = excluded.name, description = excluded.description;`,
     )
+    if (d.concepts != null && !Array.isArray(d.concepts)) err(file, 'concepts must be a list')
+    for (const ref of d.concepts ?? []) {
+      const concept = typeof ref === 'string' ? ref : ref?.id
+      const role = typeof ref === 'object' && ref?.role ? String(ref.role) : 'practices'
+      if (!conceptDocs.has(concept)) err(file, `unknown deck concept: ${concept}`)
+      else sql.push(`INSERT INTO content_concepts (content_type, content_id, concept_id, role, source) VALUES ('deck', ${q(d.id)}, ${q(concept)}, ${q(role)}, 'seed');`)
+    }
     nDecks++
     const fronts = new Set()
     ;(d.cards ?? []).forEach((c, i) => {
@@ -103,6 +150,13 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
       `INSERT INTO articles (id, track_id, slug, title, summary, category, level, minutes, position, tags, body, source, created_at, updated_at) VALUES (${q(id)}, ${q(t.id)}, ${q(slug)}, ${q(title)}, ${q(String(meta.summary ?? meta.description ?? ''))}, ${q(String(meta.category ?? ''))}, ${q(meta.level == null ? null : String(meta.level))}, ${minutes}, ${Number(meta.order ?? 0) || 0}, ${q(tags)}, ${q(body)}, 'seed', ${now}, ${now})
        ON CONFLICT(id) DO UPDATE SET title = excluded.title, summary = excluded.summary, category = excluded.category, level = excluded.level, minutes = excluded.minutes, position = excluded.position, tags = excluded.tags, body = excluded.body, updated_at = excluded.updated_at WHERE articles.source = 'seed';`,
     )
+    if (meta.concepts != null && !Array.isArray(meta.concepts)) err(file, 'concepts must be a list')
+    for (const ref of meta.concepts ?? []) {
+      const concept = typeof ref === 'string' ? ref : ref?.id
+      const role = typeof ref === 'object' && ref?.role ? String(ref.role) : 'related'
+      if (!conceptDocs.has(concept)) err(file, `unknown article concept: ${concept}`)
+      else sql.push(`INSERT INTO content_concepts (content_type, content_id, concept_id, role, source) VALUES ('article', ${q(id)}, ${q(concept)}, ${q(role)}, 'seed');`)
+    }
     nArticles++
   }
   // Articles removed from the repo disappear from the app; uploaded and user-written ones are never touched.
@@ -164,6 +218,13 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
       `INSERT INTO learn_lessons (id, track_id, slug, chapter, position, title, level, minutes, summary, steps, data, source, created_at) VALUES (${q(id)}, ${q(t.id)}, ${q(slug)}, ${q(String(L.chapter))}, ${Number(L.order ?? 0) || 0}, ${q(String(L.title))}, ${q(L.level ?? null)}, ${Number(L.minutes) > 0 ? Number(L.minutes) : 10}, ${q(String(L.summary ?? ''))}, ${steps.length}, ${q(JSON.stringify(data))}, 'seed', ${now})
        ON CONFLICT(id) DO UPDATE SET chapter = excluded.chapter, position = excluded.position, title = excluded.title, level = excluded.level, minutes = excluded.minutes, summary = excluded.summary, steps = excluded.steps, data = excluded.data;`,
     )
+    if (L.concepts != null && !Array.isArray(L.concepts)) err(file, 'concepts must be a list')
+    for (const ref of L.concepts ?? []) {
+      const concept = typeof ref === 'string' ? ref : ref?.id
+      const role = typeof ref === 'object' && ref?.role ? String(ref.role) : 'practices'
+      if (!conceptDocs.has(concept)) err(file, `unknown learn concept: ${concept}`)
+      else sql.push(`INSERT INTO content_concepts (content_type, content_id, concept_id, role, source) VALUES ('learn', ${q(id)}, ${q(concept)}, ${q(role)}, 'seed');`)
+    }
     nLearn++
   }
   sql.push(`DELETE FROM learn_lessons WHERE track_id = ${q(t.id)} AND source = 'seed'${learnKept.length ? ` AND id NOT IN (${learnKept.map(q).join(', ')})` : ''};`)
@@ -225,6 +286,13 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
           `INSERT INTO lessons (id, chapter_id, track_id, position, title, minutes, guide, resources, deck_id, domain) VALUES (${q(`${t.id}--${l.id}`)}, ${q(chId)}, ${q(t.id)}, ${li + 1}, ${q(l.title)}, ${Number(l.minutes ?? 25)}, ${q(l.guide ?? '')}, ${q(JSON.stringify(resources))}, ${q(l.deck ?? null)}, ${q(l.domain ?? null)})
            ON CONFLICT(id) DO UPDATE SET chapter_id = excluded.chapter_id, position = excluded.position, title = excluded.title, minutes = excluded.minutes, guide = excluded.guide, resources = excluded.resources, deck_id = excluded.deck_id, domain = excluded.domain;`,
         )
+        if (l.concepts != null && !Array.isArray(l.concepts)) err(where, 'concepts must be a list')
+        for (const ref of l.concepts ?? []) {
+          const concept = typeof ref === 'string' ? ref : ref?.id
+          const role = typeof ref === 'object' && ref?.role ? String(ref.role) : 'practices'
+          if (!conceptDocs.has(concept)) err(where, `unknown lesson concept: ${concept}`)
+          else sql.push(`INSERT INTO content_concepts (content_type, content_id, concept_id, role, source) VALUES ('lesson', ${q(`${t.id}--${l.id}`)}, ${q(concept)}, ${q(role)}, 'seed');`)
+        }
         nLessons++
       })
     })
@@ -234,12 +302,14 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
     const file = join(base, 'questions', f)
     let doc
     try { doc = parse(readFileSync(file, 'utf8')) } catch (e) { err(file, e.message); continue }
+    if (doc.concepts != null && !Array.isArray(doc.concepts)) err(file, 'concepts must be a list')
     // The file-level domain is only the default and the id anchor (so ids stay stable when a question is re-tagged);
     // a question may carry its own `domain:` that is the one validated and stored.
     const fileDomain = String(doc?.domain ?? basename(f).replace(/\.ya?ml$/, ''))
     ;(doc?.questions ?? []).forEach((x, i) => {
       const where = `${file} question #${i + 1}`
       if (!x?.stem) return err(where, 'missing stem')
+      if (x.concepts != null && !Array.isArray(x.concepts)) err(where, 'concepts must be a list')
       const domain = String(x.domain ?? fileDomain)
       if (domainIds.size && !domainIds.has(domain)) return err(where, `domain "${domain}" is not in the track's exam.domains`)
       const opts = Array.isArray(x.options) ? x.options.map(String) : null
@@ -282,13 +352,20 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
         `INSERT INTO questions (id, track_id, domain, type, stem, options, answer, explanation, difficulty, source, created_at) VALUES (${q(id)}, ${q(t.id)}, ${q(domain)}, ${q(x.type)}, ${q(String(x.stem).trim())}, ${q(opts ? JSON.stringify(opts) : null)}, ${q(JSON.stringify(answer))}, ${q(x.explanation ?? '')}, ${Number(x.difficulty ?? 2)}, 'seed', ${now})
          ON CONFLICT(id) DO UPDATE SET domain = excluded.domain, type = excluded.type, options = excluded.options, answer = excluded.answer, explanation = excluded.explanation, difficulty = excluded.difficulty;`,
       )
+      const refs = [...new Map([...(Array.isArray(doc.concepts) ? doc.concepts : []), ...(Array.isArray(x.concepts) ? x.concepts : [])].map((ref) => [typeof ref === 'string' ? ref : ref?.id, ref])).values()]
+      for (const ref of refs) {
+        const concept = typeof ref === 'string' ? ref : ref?.id
+        const role = typeof ref === 'object' && ref?.role ? String(ref.role) : 'assesses'
+        if (!conceptDocs.has(concept)) err(file, `unknown question concept: ${concept}`)
+        else sql.push(`INSERT INTO content_concepts (content_type, content_id, concept_id, role, source) VALUES ('question', ${q(id)}, ${q(concept)}, ${q(role)}, 'seed');`)
+      }
       nQuestions++
     })
   }
 }
 
 for (const { where, target } of linkChecks) if (!articleIds.has(target)) err(where, `links to /library/${target}, which does not exist`)
-console.log(`${nTracks} tracks, ${nDecks} decks, ${nCards} cards, ${nQuestions} questions, ${nLessons} lessons, ${nArticles} articles, ${nLearn} step lessons, ${nPlans} 30-day plans`)
+console.log(`${nTracks} tracks, ${nDecks} decks, ${nCards} cards, ${nQuestions} questions, ${nLessons} lessons, ${nArticles} articles, ${nLearn} step lessons, ${nPlans} 30-day plans, ${nConcepts} concepts`)
 if (errors.length) {
   console.error(`\n${errors.length} error(s):\n- ${errors.join('\n- ')}`)
   process.exit(1)

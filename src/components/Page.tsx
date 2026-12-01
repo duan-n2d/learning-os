@@ -111,6 +111,10 @@ export function Page({ children, bare, ink, topEnd, rail }: PageProps) {
                 ))}
               </div>
             ))}
+            <NavLink to="/concepts" className="sidebar__link sidebar__settings">
+              <Icon name="steps" />
+              Khái niệm
+            </NavLink>
             <NavLink to="/uploads" className="sidebar__link sidebar__settings">
               <Icon name="upload" />
               Nhập nội dung

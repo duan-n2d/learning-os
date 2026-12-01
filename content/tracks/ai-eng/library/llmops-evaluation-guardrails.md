@@ -5,6 +5,7 @@ category: "Vận hành"
 level: "intermediate"
 minutes: 9
 order: 2
+concepts: [ai/llmops]
 tags: ["LLMOps", "evaluation", "guardrails", "observability"]
 ---
 

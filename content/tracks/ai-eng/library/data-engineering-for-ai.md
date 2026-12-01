@@ -5,6 +5,7 @@ category: "Dữ liệu cho AI"
 level: "intermediate"
 minutes: 9
 order: 3
+concepts: [ai/rag, ai/embeddings, security/access-control]
 tags: ["data engineering", "embedding", "RAG", "PII", "lineage"]
 ---
 

@@ -316,8 +316,16 @@ export interface ArticleSummary {
   updated_at: number
 }
 
+export interface ArticleConcept {
+  id: string
+  title: string
+  kind: string
+  role: string
+}
+
 export interface Article extends ArticleSummary {
   body: string
+  concepts: ArticleConcept[]
   prev: { id: string; title: string } | null
   next: { id: string; title: string } | null
 }
@@ -518,4 +526,32 @@ export interface ChatSaveResult {
   deck_id?: string
   article_id?: string
   title?: string
+}
+
+// ---------- Shared concept graph ----------
+export interface ConceptSummary {
+  id: string
+  title: string
+  kind: string
+  summary: string
+  aliases: string[]
+}
+export interface ConceptEdge {
+  from_id: string
+  to_id: string
+  type: 'prerequisite' | 'related' | 'specializes' | 'applies' | 'assesses' | 'practices'
+  position: number
+  title?: string
+}
+export interface ConceptContent {
+  content_type: string
+  content_id: string
+  role: string
+  title: string | null
+  track_id: string | null
+  track_name: string | null
+}
+export interface Concept extends ConceptSummary {
+  edges: ConceptEdge[]
+  content: ConceptContent[]
 }

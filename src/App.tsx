@@ -15,6 +15,7 @@ import { ExamScreen } from './screens/Exam'
 import { WeekScreen } from './screens/Week'
 import { TestsScreen } from './screens/Tests'
 import { ArticleScreen, LibraryScreen } from './screens/Library'
+import { ConceptScreen, ConceptsScreen } from './screens/Concepts'
 import { UploadsScreen } from './screens/Uploads'
 import { WordsScreen } from './screens/Words'
 import { MonthScreen } from './screens/Month'
@@ -79,6 +80,8 @@ export function App() {
       <Route path="/tests" element={<TestsScreen />} />
       <Route path="/library" element={<LibraryScreen />} />
       <Route path="/library/:track/:slug" element={<ArticleScreen />} />
+      <Route path="/concepts" element={<ConceptsScreen />} />
+      <Route path="/concepts/:namespace/:slug" element={<ConceptScreen />} />
       <Route path="/uploads" element={<UploadsScreen />} />
       <Route path="/chat" element={<ChatScreen />} />
       <Route path="/words" element={<WordsScreen />} />

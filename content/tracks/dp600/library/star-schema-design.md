@@ -5,6 +5,7 @@ category: Prepare data
 level: intermediate
 minutes: 9
 order: 8
+concepts: [data/star-schema, data/semantic-layer]
 tags: [star schema, dimensional modeling, scd, fact, dimension]
 ---
 

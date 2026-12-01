@@ -1,0 +1,77 @@
+import { Hono } from 'hono'
+import type { Concept, ConceptContent, ConceptEdge, ConceptSummary } from '../shared/types'
+import { type Env, HttpError, parseJson } from './util'
+
+export const conceptsApi = new Hono<{ Bindings: Env }>()
+
+const conceptId = (namespace: string, slug: string) => `${namespace}/${slug}`
+
+interface ConceptRow extends Omit<ConceptSummary, 'aliases'> { aliases: string }
+
+const toSummary = (r: ConceptRow): ConceptSummary => ({
+  id: r.id,
+  title: r.title,
+  kind: r.kind,
+  summary: r.summary,
+  aliases: parseJson<string[]>(r.aliases, []),
+})
+
+const CONTENT_SELECT = `
+  SELECT cc.content_type, cc.content_id, cc.role,
+    coalesce(a.title, ll.title, d.name, l.title, substr(q.stem, 1, 120)) AS title,
+    coalesce(a.track_id, ll.track_id, d.track_id, q.track_id, l.track_id) AS track_id,
+    t.name AS track_name
+  FROM content_concepts cc
+  LEFT JOIN articles a ON cc.content_type = 'article' AND a.id = cc.content_id
+  LEFT JOIN learn_lessons ll ON cc.content_type = 'learn' AND ll.id = cc.content_id
+  LEFT JOIN decks d ON cc.content_type = 'deck' AND d.id = cc.content_id
+  LEFT JOIN questions q ON cc.content_type = 'question' AND q.id = cc.content_id
+  LEFT JOIN lessons l ON cc.content_type = 'lesson' AND l.id = cc.content_id
+  LEFT JOIN tracks t ON t.id = coalesce(a.track_id, ll.track_id, d.track_id, q.track_id, l.track_id)
+`
+
+conceptsApi.get('/concepts', async (c) => {
+  const q = (c.req.query('q') ?? '').trim().slice(0, 100)
+  const kind = (c.req.query('kind') ?? '').trim().slice(0, 40)
+  const args: string[] = []
+  const where: string[] = []
+  if (q) {
+    args.push(`%${q}%`)
+    where.push(`(id LIKE ?${args.length} OR title LIKE ?${args.length} OR summary LIKE ?${args.length})`)
+  }
+  if (kind) {
+    args.push(kind)
+    where.push(`kind = ?${args.length}`)
+  }
+  const r = await c.env.DB.prepare(
+    `SELECT id, title, kind, summary, aliases FROM concepts ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY title LIMIT 500`,
+  ).bind(...args).all<ConceptRow>()
+  return c.json(r.results.map(toSummary))
+})
+
+conceptsApi.get('/concepts/:namespace/:slug/content', async (c) => {
+  const id = conceptId(c.req.param('namespace'), c.req.param('slug'))
+  const exists = await c.env.DB.prepare('SELECT 1 FROM concepts WHERE id = ?1').bind(id).first()
+  if (!exists) throw new HttpError(404, 'Không tìm thấy concept.')
+  const r = await c.env.DB.prepare(
+    `${CONTENT_SELECT} WHERE cc.concept_id = ?1
+     ORDER BY cc.content_type, t.name, a.title, cc.content_id`,
+  ).bind(id).all<ConceptContent>()
+  return c.json(r.results)
+})
+
+conceptsApi.get('/concepts/:namespace/:slug', async (c) => {
+  const id = conceptId(c.req.param('namespace'), c.req.param('slug'))
+  const r = await c.env.DB.prepare('SELECT id, title, kind, summary, aliases FROM concepts WHERE id = ?1').bind(id).first<ConceptRow>()
+  if (!r) throw new HttpError(404, 'Không tìm thấy concept.')
+  const edges = await c.env.DB.prepare(
+    `SELECT e.from_id, e.to_id, e.type, e.position, c.title AS title
+     FROM concept_edges e JOIN concepts c ON c.id = CASE WHEN e.from_id = ?1 THEN e.to_id ELSE e.from_id END
+     WHERE e.from_id = ?1 OR e.to_id = ?1 ORDER BY e.type, e.position, c.title`,
+  ).bind(id).all<ConceptEdge & { title: string }>()
+  const content = await c.env.DB.prepare(
+    `${CONTENT_SELECT} WHERE cc.concept_id = ?1 ORDER BY cc.content_type, t.name, title`,
+  ).bind(id).all<ConceptContent>()
+  const concept: Concept = { ...toSummary(r), edges: edges.results, content: content.results }
+  return c.json(concept)
+})

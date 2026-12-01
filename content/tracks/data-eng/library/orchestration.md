@@ -3,6 +3,7 @@ title: "Điều phối pipeline"
 summary: "Lập lịch công việc dữ liệu với phụ thuộc, retry, backfill và khôi phục rõ ràng."
 category: "Kỹ thuật dữ liệu"
 order: 3
+concepts: [data/orchestration]
 tags: ["điều phối", "Airflow", "độ tin cậy"]
 source_repo: "https://github.com/duan-n2d/learning-data-platform/blob/main/content/vi/skills/data-engineering/orchestration.md"
 # synced: learning-data-platform

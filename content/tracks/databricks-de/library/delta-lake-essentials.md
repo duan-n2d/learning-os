@@ -5,6 +5,7 @@ category: Data Transformation and Modeling
 level: beginner
 minutes: 10
 order: 1
+concepts: [data/delta-lake, data/lakehouse]
 tags: [delta, merge, time travel, optimize]
 ---
 

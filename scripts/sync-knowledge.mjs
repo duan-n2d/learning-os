@@ -22,6 +22,15 @@ const CATEGORY = {
   '': 'Tổng quan',
 }
 
+// Shared concept IDs are emitted into synced front matter so a later sync does
+// not discard graph annotations maintained by this repository.
+const CONCEPTS = {
+  'storage-warehousing-and-formats': ['data/object-storage', 'data/parquet', 'data/lakehouse'],
+  'ingestion-cdc-and-streaming': ['data/cdc', 'data/streaming', 'data/kafka'],
+  'semantic-layer': ['data/semantic-layer', 'ai/text-to-sql'],
+  'access-control-rbac-rls-cls': ['security/access-control'],
+}
+
 const get = async (url) => {
   const res = await fetch(url, { headers: { 'user-agent': 'learning-os-sync' } })
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`)
@@ -85,6 +94,7 @@ for (const path of files) {
     `category: ${q(category)}`,
     `order: ${Number(fm.order) || 0}`,
     tags.length ? `tags: [${tags.map(q).join(', ')}]` : null,
+    CONCEPTS[slugs.get(rel)]?.length ? `concepts: [${CONCEPTS[slugs.get(rel)].join(', ')}]` : null,
     `source_repo: ${q(`https://github.com/${REPO}/blob/main/${path}`)}`,
     `# ${MARK}`,
     '---',

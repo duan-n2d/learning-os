@@ -5,6 +5,7 @@ category: "Cheatsheet"
 level: "intermediate"
 minutes: 8
 order: 5
+concepts: [ai/agents]
 tags: ["MCP", "agents", "tool calling", "cheatsheet"]
 ---
 

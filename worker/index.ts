@@ -9,6 +9,7 @@ import { wordsApi } from './words'
 import { learnApi } from './learn'
 import { monthApi } from './month'
 import { chatApi } from './chat'
+import { conceptsApi } from './concepts'
 import { buildQueue, resetCard, reviewCard } from './srs'
 import { type Env, HttpError, clampInt, getSettings, optStr, parseJson, slug, str, uid } from './util'
 
@@ -45,6 +46,7 @@ app.route('/', wordsApi)
 app.route('/', learnApi)
 app.route('/', monthApi)
 app.route('/', chatApi)
+app.route('/', conceptsApi)
 
 async function body<T = Record<string, unknown>>(c: { req: { json(): Promise<unknown> } }): Promise<T> {
   try {

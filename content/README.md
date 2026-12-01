@@ -12,6 +12,23 @@ content/tracks/<track-id>/
   questions/<domain-id>.yaml
 ```
 
+## Concepts (shared knowledge graph)
+
+Cross-track topics live in `content/concepts/<namespace>/<slug>.yaml`. A concept is a
+stable identifier for an idea that may appear in several tracks; it is not a replacement
+for a track-specific article. Track content can reference concepts in Markdown front
+matter with `concepts: [data/delta-lake, data/lakehouse]`. Use a contextual article when
+the explanation, platform, exam objective or exercise is meaningfully different.
+
+Concept IDs use `namespace/slug`, for example `data/delta-lake` or `ai/rag`. The
+`prerequisites` and `related` fields form the first version of the graph. Run
+`npm run content:report` to inspect overlaps and `npm run content:check` to validate the
+registry.
+
+The same optional `concepts` list is supported on deck YAML, question files or individual
+questions, step lessons, and path lessons. Use a string for the common case or an object
+when a different role is useful, for example `concepts: [{id: data/delta-lake, role: exam}]`.
+
 The learner is Vietnamese, so meanings and explanations in the seed content are written in Vietnamese.
 Field names, structure and comments below are what matter for contributors.
 

@@ -3,6 +3,7 @@ title: "\"Kiểm soát truy cập: RBAC, bảo mật cấp dòng và cấp cột
 summary: "Nối danh tính liên kết (federated identity) với vai trò, lọc dòng và bảo vệ cột tại nơi truy vấn thực thi, và chọn giữa masking tĩnh và động."
 category: "Kỹ thuật dữ liệu"
 order: 22
+concepts: [security/access-control]
 tags: ["bảo mật", "kiểm soát truy cập", "rbac", "row-level security", "column-level security", "masking", "danh tính"]
 source_repo: "https://github.com/duan-n2d/learning-data-platform/blob/main/content/vi/skills/data-engineering/access-control-rbac-rls-cls.md"
 # synced: learning-data-platform
