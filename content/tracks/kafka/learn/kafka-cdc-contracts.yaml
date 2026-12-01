@@ -1,0 +1,67 @@
+id: kafka-cdc-contracts
+chapter: Ingestion và data contracts
+order: 2
+title: CDC không chỉ là đẩy row change vào Kafka
+level: intermediate
+minutes: 12
+summary: Thiết kế một CDC pipeline có snapshot, schema evolution, deduplication và điểm kiểm tra chất lượng dữ liệu rõ ràng.
+learn:
+  - Phân biệt snapshot với change event
+  - Đặt event_id và source metadata để truy vết, deduplicate và replay
+  - Kết hợp Debezium với Schema Registry mà không che giấu lỗi dữ liệu
+diagram:
+  nodes:
+    - { id: db, label: PostgreSQL, kind: db, x: 8, y: 30 }
+    - { id: connector, label: Debezium, kind: service, x: 28, y: 30 }
+    - { id: schema, label: Schema Registry, kind: generic, x: 50, y: 12 }
+    - { id: topic, label: CDC topic, kind: queue, x: 50, y: 45 }
+    - { id: quality, label: Quality gate, kind: service, x: 72, y: 45 }
+    - { id: lake, label: Lakehouse, kind: storage, x: 94, y: 45 }
+  edges:
+    - { id: e1, from: db, to: connector, label: "WAL" }
+    - { id: e2, from: connector, to: topic, label: "change event" }
+    - { id: e3, from: connector, to: schema, label: "register" }
+    - { id: e4, from: topic, to: quality, label: "validate" }
+    - { id: e5, from: quality, to: lake, label: "upsert" }
+  
+steps:
+  - title: Snapshot tạo điểm xuất phát
+    tag: idea
+    body: |
+      Khi connector bắt đầu, snapshot có thể đọc trạng thái hiện có của bảng. Downstream cần biết đây là dữ liệu khởi tạo, không phải một thay đổi mới xảy ra cùng thời điểm.
+    show: [db, connector]
+    flow: [e1]
+    focus: [connector]
+  - title: Transaction log cung cấp change event
+    tag: how
+    body: |
+      Sau snapshot, Debezium đọc WAL của PostgreSQL để phát INSERT, UPDATE và DELETE. Source metadata như transaction, LSN và table giúp điều tra thứ tự và nguồn gốc event.
+    show: [db, connector, topic]
+    flow: [e2]
+    focus: [topic]
+  - title: Schema là một phần của contract
+    tag: how
+    body: |
+      Serializer đăng ký schema và kiểm tra compatibility trước khi message được phát. Thêm field có default thường an toàn hơn đổi kiểu hoặc xoá field mà consumer cũ còn dùng.
+    show: [db, connector, schema, topic]
+    flow: [e3]
+    focus: [schema]
+  - title: Quality gate trước khi ghi lakehouse
+    tag: problem
+    body: |
+      Consumer kiểm tra event_id, required fields, kiểu dữ liệu và quy tắc nghiệp vụ. Bản ghi lỗi đi vào DLQ có reason và metadata; không nên âm thầm bỏ qua để giữ số liệu đẹp giả tạo.
+    show: [db, connector, schema, topic, quality]
+    flow: [e4]
+    focus: [quality]
+  - title: Upsert và audit ở sink
+    tag: tradeoff
+    body: |
+      Lakehouse nên dùng business key kết hợp version hoặc source position để upsert idempotent. Lưu audit về số snapshot, insert, update, delete, DLQ và lag để phát hiện pipeline lệch.
+    show: [db, connector, schema, topic, quality, lake]
+    flow: [e5]
+    focus: [lake]
+check:
+  - q: "Vì sao cần source metadata trong CDC event?"
+    options: ["Để đổi màu dashboard", "Để truy vết thứ tự, nguồn và hỗ trợ deduplicate/replay", "Để giảm số partition", "Để thay thế Schema Registry"]
+    answer: 1
+    why: "LSN, transaction, table và key giúp kiểm tra lineage, thứ tự và xử lý lại có kiểm soát."

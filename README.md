@@ -20,6 +20,10 @@ The app's interface is in Vietnamese; the code, docs and content format are in E
 
 Plan: [docs/PLAN.md](docs/PLAN.md) · Design: [docs/DESIGN.md](docs/DESIGN.md) · API: [docs/API.md](docs/API.md) · Writing content: [content/README.md](content/README.md)
 
+## Preview
+
+![Learning OS overview](docs/screenshots/learning-os-overview.svg)
+
 ## Architecture (free tiers only)
 
 | Part | Built with |

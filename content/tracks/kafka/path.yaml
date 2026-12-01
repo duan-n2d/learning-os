@@ -1,0 +1,152 @@
+chapters:
+  - id: fundamentals
+    title: Chặng 1 Nền tảng Kafka dưới góc nhìn dữ liệu
+    lessons:
+      - id: kafka-architecture
+        title: KRaft, topic, partition và consumer group
+        minutes: 25
+        guide: |
+          Tập trung vào cách Kafka lưu và phân phối dữ liệu: KRaft, topic, partition, key, ordering và consumer group.
+          Ghi nhanh:
+          - Vì sao ordering chỉ được đảm bảo trong một partition?
+          - Khi nào retention phù hợp hơn log compaction?
+          - Chọn key thế nào để tránh data skew?
+        resources:
+          - title: Apache Kafka, Introduction
+            url: https://kafka.apache.org/intro
+          - title: Apache Kafka, Design
+            url: https://kafka.apache.org/41/design/design
+        domain: fundamentals
+      - id: kafka-retention-compaction
+        title: Retention, replay và log compaction
+        minutes: 25
+        guide: |
+          So sánh time-based retention với log compaction bằng một topic sự kiện và một topic trạng thái.
+          Thực hành replay dữ liệu từ một offset cũ và giải thích vì sao compaction hữu ích cho state store.
+        resources:
+          - title: Apache Kafka, Topic configuration
+            url: https://kafka.apache.org/41/configuration/topic-configs/
+        domain: fundamentals
+  - id: ingestion
+    title: Chặng 2 Data ingestion và integration
+    lessons:
+      - id: kafka-connect-debezium
+        title: Kafka Connect và CDC với Debezium
+        minutes: 25
+        guide: |
+          Dựng pipeline PostgreSQL → Debezium → Kafka. Xác định source connector, topic CDC, envelope của sự kiện và cách xử lý snapshot ban đầu.
+          So sánh việc dùng connector có sẵn với tự viết producer cho một pipeline ingestion.
+        resources:
+          - title: Kafka Connect documentation
+            url: https://kafka.apache.org/documentation/#connect
+          - title: Debezium documentation
+            url: https://debezium.io/documentation/reference/stable/
+        domain: ingestion
+      - id: kafka-sinks-lake
+        title: Sink connector và Parquet trong data lake
+        minutes: 25
+        guide: |
+          Mở rộng pipeline bằng S3 hoặc MinIO sink. Kiểm tra partition của file, format Parquet, retry và khả năng đọc lại bằng DuckDB.
+          Vẽ rõ điểm nào có thể tạo duplicate và cách downstream xử lý idempotency.
+        resources:
+          - title: Kafka Connect user guide
+            url: https://docs.confluent.io/platform/current/connect/index.html
+          - title: DuckDB, Querying Parquet files
+            url: https://duckdb.org/docs/stable/data/parquet/overview
+        domain: ingestion
+  - id: contracts
+    title: Chặng 3 Schema management và data contracts
+    lessons:
+      - id: kafka-schema-registry
+        title: Avro và Schema Registry
+        minutes: 25
+        guide: |
+          Viết một schema Avro cho sự kiện order và đăng ký schema qua Schema Registry.
+          Trả lời: vì sao schema tập trung giúp downstream an toàn hơn, và schema evolution khác migration bảng như thế nào?
+        resources:
+          - title: Confluent, Schema Registry overview
+            url: https://docs.confluent.io/platform/current/schema-registry/fundamentals/index.html
+          - title: Apache Avro specification
+            url: https://avro.apache.org/docs/current/specification/
+        domain: contracts
+      - id: kafka-schema-evolution
+        title: Backward, forward và full compatibility
+        minutes: 25
+        guide: |
+          Thử thêm một field có default, đổi kiểu field và xoá field trong ba compatibility modes.
+          Ghi lại thay đổi nào được chấp nhận và vì sao một thay đổi schema có thể làm hỏng consumer cũ.
+        resources:
+          - title: Confluent, Schema evolution and compatibility
+            url: https://docs.confluent.io/platform/current/schema-registry/fundamentals/schema-evolution.html
+        domain: contracts
+  - id: processing
+    title: Chặng 4 Stream processing
+    lessons:
+      - id: kafka-stream-processing
+        title: ksqlDB, Flink và Spark Structured Streaming
+        minutes: 25
+        guide: |
+          Chọn ksqlDB cho một phép filter/aggregate đơn giản và Flink hoặc Spark Structured Streaming cho một pipeline có state.
+          So sánh windowing, watermarking, late data, join và checkpoint.
+        resources:
+          - title: Apache Flink, Kafka connector
+            url: https://nightlies.apache.org/flink/flink-docs-stable/docs/connectors/datastream/kafka/
+          - title: Spark Structured Streaming guide
+            url: https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html
+          - title: Confluent, ksqlDB documentation
+            url: https://docs.confluent.io/platform/current/ksqldb/index.html
+        domain: processing
+  - id: reliability
+    title: Chặng 5 Reliability và data engineering patterns
+    lessons:
+      - id: kafka-delivery-semantics
+        title: Exactly-once, retry và dead-letter queue
+        minutes: 25
+        guide: |
+          Phân biệt at-most-once, at-least-once và exactly-once bằng một consumer có thể crash giữa lúc ghi kết quả.
+          Thiết kế retry topic và DLQ cho poison message; nêu rõ cách quan sát và replay bản ghi lỗi.
+        resources:
+          - title: Apache Kafka, Message delivery guarantees
+            url: https://kafka.apache.org/documentation/#semantics
+          - title: Confluent, Dead Letter Queue
+            url: https://docs.confluent.io/platform/current/kafka-connect/concepts.html#dead-letter-queue
+        domain: reliability
+      - id: kafka-lakehouse
+        title: Kafka với Iceberg, Hudi và Delta Lake
+        minutes: 25
+        guide: |
+          Thiết kế kiến trúc streaming data lakehouse: Kafka làm lớp event transport, stream processor làm lớp biến đổi và table format làm lớp lưu trữ.
+          Chọn một table format, mô tả commit, schema evolution và cách đọc dữ liệu bằng SQL.
+        resources:
+          - title: Apache Iceberg documentation
+            url: https://iceberg.apache.org/docs/latest/
+          - title: Apache Hudi documentation
+            url: https://hudi.apache.org/docs/overview/
+        domain: reliability
+  - id: operations
+    title: Chặng 6 Vận hành và portfolio
+    lessons:
+      - id: kafka-local-cloud
+        title: Docker Compose, managed Kafka và monitoring
+        minutes: 25
+        guide: |
+          Dựng môi trường local gồm Kafka, Schema Registry và MinIO bằng Docker Compose.
+          Lập bảng các metric cần theo dõi, đặc biệt consumer lag, throughput, error rate và độ trễ end-to-end.
+        resources:
+          - title: Apache Kafka, Monitoring
+            url: https://kafka.apache.org/documentation/#monitoring
+          - title: Prometheus, Getting started
+            url: https://prometheus.io/docs/prometheus/latest/getting_started/
+        domain: operations
+      - id: kafka-cdc-portfolio
+        title: "Portfolio: PostgreSQL đến S3 real-time analytics"
+        minutes: 25
+        guide: |
+          Hoàn thiện dự án: PostgreSQL orders → Debezium → Kafka → Schema Registry → Flink/ksqlDB → S3 Parquet.
+          Tính tổng doanh thu theo tumbling window 5 phút, query kết quả bằng DuckDB hoặc Athena, rồi ghi lại các giới hạn và failure modes của pipeline.
+        resources:
+          - title: Confluent Developer, Kafka tutorials
+            url: https://developer.confluent.io/
+          - title: Debezium tutorials
+            url: https://debezium.io/documentation/reference/stable/tutorial.html
+        domain: operations

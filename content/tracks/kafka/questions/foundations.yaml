@@ -1,0 +1,73 @@
+domain: kafka-foundations
+questions:
+  - type: single
+    difficulty: 1
+    stem: "Hai event của cùng một order cần giữ đúng thứ tự khi consumer đọc. Thiết kế nào phù hợp nhất?"
+    options: ["Gửi không có key để Kafka tự cân bằng", "Dùng cùng order_id làm key", "Tạo một consumer group cho mỗi event", "Bật log compaction"]
+    answer: 1
+    explanation: "Cùng key thường được gửi vào cùng partition, nơi Kafka giữ ordering. Consumer group và compaction không tạo ordering giữa các partition."
+  - type: single
+    difficulty: 1
+    stem: "Một consumer group có 3 consumer nhưng topic chỉ có 2 partition. Có bao nhiêu consumer có thể tích cực đọc cùng lúc?"
+    options: ["1", "2", "3", "Không giới hạn"]
+    answer: 1
+    explanation: "Trong một consumer group, mỗi partition chỉ được gán cho một consumer tại một thời điểm; consumer dư sẽ ở trạng thái chờ."
+  - type: single
+    difficulty: 2
+    stem: "Consumer xử lý xong bản ghi, ghi database thành công rồi crash trước khi commit offset. Điều gì có thể xảy ra?"
+    options: ["Bản ghi chắc chắn mất", "Bản ghi có thể được xử lý lại", "Kafka tự xoá toàn topic", "Consumer group bị xoá"]
+    answer: 1
+    explanation: "Vì offset chưa commit, lần đọc sau có thể nhận lại bản ghi. Đây là lý do sink cần idempotency hoặc deduplication."
+  - type: single
+    difficulty: 2
+    stem: "Mục tiêu chính của log compaction là gì?"
+    options: ["Giữ lại message mới nhất cho mỗi key", "Mã hoá toàn bộ message", "Đảm bảo mọi consumer đọc cùng tốc độ", "Tự động chuyển message thành Parquet"]
+    answer: 0
+    explanation: "Compaction dọn các phiên bản cũ của cùng key và giữ phiên bản mới nhất, phù hợp với topic trạng thái. Nó không thay thế retention hay serialization."
+  - type: single
+    difficulty: 2
+    stem: "Lợi ích chính của Debezium so với polling toàn bộ bảng là gì?"
+    options: ["Không cần database", "Đọc transaction log để phát thay đổi gần thời gian thực", "Tự động sửa mọi schema", "Không cần Kafka Connect"]
+    answer: 1
+    explanation: "Debezium đọc log thay đổi như PostgreSQL WAL để phát INSERT/UPDATE/DELETE hiệu quả hơn polling toàn bảng."
+  - type: single
+    difficulty: 2
+    stem: "Một producer thêm field mới có default vào Avro schema. Compatibility mode nào thường cho phép consumer mới đọc event cũ?"
+    options: ["Backward", "None", "Random", "Partitioned"]
+    answer: 0
+    explanation: "Backward compatibility kiểm tra schema mới có thể đọc dữ liệu được ghi bằng schema cũ; default giúp field mới có giá trị khi đọc event cũ."
+  - type: single
+    difficulty: 2
+    stem: "Doanh thu cần được tổng hợp theo thời điểm order xảy ra, dù event đôi khi đến trễ. Khái niệm nào quan trọng nhất?"
+    options: ["Event time và watermark", "Tên consumer", "Log compaction", "Replication factor bằng 1"]
+    answer: 0
+    explanation: "Event time phản ánh thời điểm nghiệp vụ; watermark cho engine biết khi nào có thể đóng window sau khi chờ late data."
+  - type: single
+    difficulty: 3
+    stem: "Consumer lag tăng đều dù số consumer đã bằng số partition. Điều tra nào có giá trị nhất trước tiên?"
+    options: ["Tăng vô hạn số consumer", "Đo thời gian xử lý, lỗi retry, throughput và partition nóng", "Xoá toàn bộ offset", "Bật compaction cho mọi topic"]
+    answer: 1
+    explanation: "Không thể tăng song song bằng consumer nếu đã chạm giới hạn partition. Cần xác định bottleneck xử lý, retry/error hoặc data skew trước khi thay đổi kiến trúc."
+  - type: single
+    difficulty: 3
+    stem: "Một DLQ tốt nên lưu thêm gì ngoài payload gốc?"
+    options: ["Chỉ timestamp hiện tại", "Topic, partition, offset và nguyên nhân lỗi", "Mật khẩu database", "Toàn bộ dữ liệu của mọi topic"]
+    answer: 1
+    explanation: "Metadata nguồn và lỗi giúp điều tra, đối chiếu và replay có kiểm soát. Không nên đưa secret vào message hoặc DLQ."
+  - type: single
+    difficulty: 3
+    stem: "Một pipeline Kafka ghi ra API thanh toán bên ngoài. Vì sao không thể tuyên bố Kafka transactions tự đảm bảo exactly-once end-to-end?"
+    options: ["API bên ngoài không nằm trong cùng transaction boundary", "Kafka không có partition", "Consumer không có offset", "Schema Registry xoá transaction"]
+    answer: 0
+    explanation: "Transaction của Kafka không tự bao phủ side effect của hệ thống ngoài. Cần idempotency key, reconciliation hoặc cơ chế giao dịch riêng ở API."
+  - type: multi
+    difficulty: 2
+    stem: "Những metric nào hữu ích để đánh giá sức khoẻ pipeline Kafka?"
+    options: ["Consumer lag", "Error/retry rate", "Throughput", "Màu nền dashboard"]
+    answer: [0, 1, 2]
+    explanation: "Lag, lỗi/retry và throughput phản ánh độ trễ, tính ổn định và năng lực xử lý. Màu nền không phải metric vận hành."
+  - type: text
+    difficulty: 1
+    stem: "Thành phần Kafka xác định vị trí tuần tự của message trong partition là ___ ."
+    answer: [offset]
+    explanation: "Mỗi message trong một partition có một offset tăng dần, dùng để đọc và commit tiến độ."

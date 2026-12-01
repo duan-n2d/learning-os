@@ -1,0 +1,104 @@
+id: kafka-data-engineering-foundations
+name: "Kafka: nền tảng cho Data Engineer"
+description: "Các khái niệm cần dùng khi thiết kế pipeline: partition, consumer group, delivery semantics, CDC và data contracts."
+cards:
+  - front: "Kafka lưu message ở đâu?"
+    back: "Trong topic, được chia thành các partition. Mỗi partition là một log append-only có thứ tự offset riêng; message không bị xoá ngay sau khi consumer đọc."
+    example: "Topic orders có 6 partition để nhiều consumer xử lý song song."
+    tags: [kafka, fundamentals]
+  - front: "Ordering trong Kafka được đảm bảo ở phạm vi nào?"
+    back: "Chỉ trong cùng một partition. Nếu hai message cần giữ thứ tự, producer phải gửi chúng với cùng key để đi vào cùng partition."
+    example: "Các event của cùng order_id nên dùng order_id làm key."
+    tags: [kafka, partitioning]
+  - front: "Key của Kafka message dùng để làm gì?"
+    back: "Key được dùng để chọn partition theo partitioner. Key ổn định giúp các event cùng một entity đi cùng partition và giữ được ordering theo entity."
+    example: "key = customer_id cho các thay đổi của một khách hàng."
+    tags: [kafka, partitioning]
+  - front: "Consumer group là gì?"
+    back: "Một nhóm consumer cùng chia sẻ việc đọc một topic. Trong một group, một partition chỉ được gán cho tối đa một consumer tại một thời điểm."
+    example: "Tăng consumer trong group chỉ tăng throughput khi topic còn partition chưa được phân công."
+    tags: [kafka, consumers]
+  - front: "Consumer lag đo điều gì?"
+    back: "Khoảng cách giữa log end offset và offset consumer đã commit. Lag tăng liên tục thường cho thấy tốc độ xử lý thấp hơn tốc độ sản xuất hoặc consumer đang lỗi."
+    example: "Lag cần được cảnh báo theo ngưỡng và theo thời gian, không chỉ nhìn một giá trị tức thời."
+    tags: [kafka, monitoring]
+  - front: "Retention khác log compaction thế nào?"
+    back: "Retention xoá message theo thời gian hoặc dung lượng. Log compaction giữ lại message mới nhất theo key, phù hợp cho topic biểu diễn trạng thái hiện tại."
+    example: "Topic order-events cần replay lịch sử; topic customer-latest có thể dùng compaction."
+    tags: [kafka, storage]
+  - front: "KRaft giải quyết vấn đề gì?"
+    back: "KRaft đưa metadata quorum vào Kafka, loại bỏ phụ thuộc ZooKeeper trong kiến trúc Kafka hiện đại. Nó không thay đổi các nguyên tắc thiết kế partition và consumer."
+    example: "Khi học Kafka mới, nên hiểu controller quorum thay vì bắt đầu từ ZooKeeper."
+    tags: [kafka, kraft]
+  - front: "At-least-once delivery có rủi ro gì?"
+    back: "Message có thể được giao lại nếu consumer xử lý xong nhưng crash trước khi commit offset. Sink phải idempotent hoặc có cơ chế deduplicate."
+    example: "Dùng event_id duy nhất để upsert thay vì insert mù vào bảng đích."
+    tags: [kafka, reliability]
+  - front: "Exactly-once có nghĩa là gì?"
+    back: "Trong phạm vi được hỗ trợ bởi hệ thống và cấu hình, mỗi kết quả logic được ghi một lần dù có retry. Đây không phải lời đảm bảo tự động cho mọi external side effect."
+    example: "Kafka transactions không tự biến một API thanh toán bên ngoài thành exactly-once."
+    tags: [kafka, reliability]
+  - front: "DLQ dùng khi nào?"
+    back: "Để cô lập message không thể xử lý sau các retry hợp lý, tránh một poison message chặn cả consumer. DLQ cần giữ lý do lỗi và metadata để replay."
+    example: "Ghi original topic, partition, offset và error class vào DLQ headers."
+    tags: [kafka, reliability]
+  - front: "Kafka Connect có lợi ích gì?"
+    back: "Cung cấp framework và connector để di chuyển dữ liệu giữa Kafka và hệ thống ngoài mà không phải tự viết toàn bộ lifecycle, offset, retry và parallelism."
+    example: "Dùng JDBC Source hoặc S3 Sink khi connector đáp ứng yêu cầu thay vì viết producer/sink riêng."
+    tags: [kafka, connect]
+  - front: "Debezium CDC phát hiện thay đổi bằng cách nào?"
+    back: "Debezium đọc transaction log của database, ví dụ WAL của PostgreSQL, rồi phát các change event ra Kafka. Nó không cần polling toàn bảng để phát hiện INSERT/UPDATE/DELETE."
+    example: "PostgreSQL cần bật logical replication và cấu hình publication/slot phù hợp."
+    tags: [kafka, debezium, cdc]
+  - front: "Snapshot trong CDC là gì?"
+    back: "Là giai đoạn connector đọc dữ liệu hiện có để khởi tạo downstream trước khi tiếp tục theo dõi thay đổi mới. Pipeline phải phân biệt snapshot event với change event nếu nghiệp vụ cần."
+    example: "Chạy lại connector cần hiểu offset và snapshot mode để tránh nạp trùng."
+    tags: [kafka, cdc]
+  - front: "Schema Registry bảo vệ pipeline ra sao?"
+    back: "Lưu schema theo subject, kiểm tra compatibility và cho consumer biết cách deserialize message. Nó biến schema thành một phần được quản lý của data contract."
+    example: "Không nên chỉ dựa vào JSON tự do nếu nhiều team cùng tiêu thụ topic."
+    tags: [kafka, schema]
+  - front: "Backward compatibility nghĩa là gì?"
+    back: "Consumer dùng schema mới có thể đọc dữ liệu được ghi bằng schema cũ. Thêm field có default thường an toàn hơn xoá hoặc đổi kiểu field."
+    example: "Consumer mới đọc event cũ và điền default cho field currency."
+    tags: [kafka, schema]
+  - front: "Tại sao event_id cần có trong event?"
+    back: "Để truy vết và deduplicate khi retry, replay hoặc CDC phát lại. event_id nên ổn định trong suốt vòng đời của cùng một sự kiện logic."
+    example: "Dùng event_id cùng source_table, source_lsn để điều tra một bản ghi CDC."
+    tags: [kafka, data-quality]
+  - front: "Tumbling window là gì?"
+    back: "Các cửa sổ thời gian cố định, không chồng lấp, ví dụ 5 phút: 10:00–10:05, 10:05–10:10. Mỗi event thuộc một cửa sổ theo timestamp được chọn."
+    example: "Tính doanh thu mỗi 5 phút cho dashboard real-time."
+    tags: [kafka, streaming]
+  - front: "Watermark giải quyết vấn đề gì?"
+    back: "Watermark ước lượng mức độ đầy đủ của dữ liệu theo event time, cho phép engine đóng window sau một khoảng chờ late data thay vì chờ vô hạn."
+    example: "Cho phép trễ 10 phút rồi phát kết quả window và xử lý late event theo policy."
+    tags: [kafka, streaming]
+  - front: "Event time khác processing time thế nào?"
+    back: "Event time là lúc sự kiện xảy ra ở nguồn; processing time là lúc engine xử lý nó. Analytics thường nên dùng event time để kết quả ít phụ thuộc vào độ trễ mạng."
+    example: "Một order tạo lúc 10:04 nhưng đến lúc 10:07 vẫn thuộc window 10:00–10:05."
+    tags: [kafka, streaming]
+  - front: "Idempotent sink là gì?"
+    back: "Sink cho cùng một input nhiều lần nhưng trạng thái cuối vẫn như xử lý một lần. Có thể dùng merge theo business key/event_id hoặc unique constraint ở đích."
+    example: "MERGE theo order_id và updated_at thay vì INSERT mọi CDC event."
+    tags: [kafka, reliability]
+  - front: "Partition count ảnh hưởng gì?"
+    back: "Nó đặt giới hạn song song của consumer group và ảnh hưởng throughput, file output, metadata và khả năng cân bằng tải. Tăng partition có thể làm thay đổi mapping key nếu dùng partitioner mặc định."
+    example: "Đừng tăng partition chỉ vì thấy lag; trước hết đo processing bottleneck và data skew."
+    tags: [kafka, operations]
+  - front: "Data skew trong Kafka là gì?"
+    back: "Một vài key nhận quá nhiều event khiến partition tương ứng nóng trong khi partition khác rảnh. Cần xem lại key, mô hình hoá hot entity hoặc chiến lược xử lý riêng."
+    example: "Một customer_id bất thường phát sinh hàng triệu event có thể tạo hot partition."
+    tags: [kafka, partitioning]
+  - front: "Offset commit nên diễn ra khi nào?"
+    back: "Sau khi side effect của message đã hoàn tất và có thể khôi phục an toàn. Commit trước khi ghi sink có thể làm mất dữ liệu khi process crash."
+    example: "Với at-least-once, chấp nhận xử lý lại nhưng không commit quá sớm."
+    tags: [kafka, consumers]
+  - front: "Replay message cần những thông tin gì?"
+    back: "Cần topic, partition, offset hoặc timestamp, schema tương ứng và quy tắc tránh ghi đè dữ liệu hợp lệ. Replay phải có phạm vi và audit rõ ràng."
+    example: "Replay vào topic output riêng trước khi merge lại production table."
+    tags: [kafka, operations]
+  - front: "Khi nào không nên dùng Kafka?"
+    back: "Không nên dùng chỉ để thay một queue đơn giản nếu không cần replay, nhiều consumer, throughput lớn hoặc event stream lâu dài. Chi phí vận hành và độ phức tạp phải tương xứng với nhu cầu."
+    example: "Một job gửi email tuần tự có thể chỉ cần queue managed đơn giản."
+    tags: [kafka, architecture]
