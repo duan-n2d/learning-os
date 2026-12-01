@@ -81,6 +81,7 @@ export interface TrackDetail {
   decks: DeckSummary[]
   domains: DomainStat[]
   exams: ExamSummary[]
+  concepts: ConceptSummary[]
 }
 
 export interface AiProvider {
@@ -212,6 +213,8 @@ export interface Lesson {
   title: string
   minutes: number
   guide: string
+  /** Linked step-by-step lecture, when this path lesson has one. */
+  learn_id: string | null
   resources: Resource[]
   deck_id: string | null
   domain: string | null

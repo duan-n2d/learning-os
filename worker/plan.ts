@@ -73,6 +73,7 @@ const LESSON_SELECT = `SELECT l.*, lp.status, lp.mastered_at, ch.title AS chapte
   FROM lessons l JOIN chapters ch ON ch.id = l.chapter_id LEFT JOIN lesson_progress lp ON lp.lesson_id = l.id`
 
 function toLesson(r: LessonRow): Lesson {
+  const linked = r.guide.match(/\/learn\/([^\s)]+?)(?:[).,]|\s|$)/)?.[1] ?? null
   return {
     id: r.id,
     chapter_id: r.chapter_id,
@@ -81,6 +82,7 @@ function toLesson(r: LessonRow): Lesson {
     title: r.title,
     minutes: r.minutes,
     guide: r.guide,
+    learn_id: linked,
     resources: parseJson<Resource[]>(r.resources, []),
     deck_id: r.deck_id,
     domain: r.domain,

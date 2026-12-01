@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import type { Card, DeckSummary, DomainStat, ExamBlueprint, Track, TrackDetail, TrackSummary, BankQuestion } from '../shared/types'
+import type { Card, ConceptSummary, DeckSummary, DomainStat, ExamBlueprint, Track, TrackDetail, TrackSummary, BankQuestion } from '../shared/types'
 import { aiStatus, saveOrder, saveProvider, testProvider, explain, generateCards, generateQuestions, validateQuestion, type TrackCtx } from './ai'
 import { checkAnswer, createExam, getExam, listExams, regradeEssay, saveAnswer, submitExam } from './exam'
 import { planApi } from './plan'
@@ -196,11 +196,24 @@ app.get('/tracks/:id', async (c) => {
     return { id: d.id, name: d.name, questions: s?.questions ?? 0, attempts: s?.attempts ?? 0, correct: s?.correct ?? 0 }
   })
   for (const s of byId.values()) domains.push({ id: s.id, name: s.id, questions: s.questions, attempts: s.attempts, correct: s.correct })
+  const concepts = await env.DB.prepare(
+    `SELECT DISTINCT c.id, c.title, c.kind, c.summary, c.aliases
+     FROM content_concepts cc
+     JOIN concepts c ON c.id = cc.concept_id
+     LEFT JOIN articles a ON cc.content_type = 'article' AND a.id = cc.content_id
+     LEFT JOIN learn_lessons ll ON cc.content_type = 'learn' AND ll.id = cc.content_id
+     LEFT JOIN decks d ON cc.content_type = 'deck' AND d.id = cc.content_id
+     LEFT JOIN questions q ON cc.content_type = 'question' AND q.id = cc.content_id
+     LEFT JOIN lessons l ON cc.content_type = 'lesson' AND l.id = cc.content_id
+     WHERE coalesce(a.track_id, ll.track_id, d.track_id, q.track_id, l.track_id) = ?1
+     ORDER BY c.kind, c.title`,
+  ).bind(t.id).all<Omit<ConceptSummary, 'aliases'> & { aliases: string }>()
   const detail: TrackDetail = {
     track,
     decks: decks.results.map((d) => ({ ...d, due: d.due ?? 0, new_cards: d.new_cards ?? 0 })),
     domains,
     exams: await listExams(env, t.id, 10),
+    concepts: concepts.results.map((concept) => ({ ...concept, aliases: parseJson<string[]>(concept.aliases, []) })),
   }
   return c.json(detail)
 })

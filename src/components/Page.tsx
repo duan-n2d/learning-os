@@ -60,6 +60,7 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
   },
   { title: 'Kiểm tra', items: [{ to: '/tests', label: 'Bài ngắn và thi thử', icon: 'test' }] },
   { title: 'Tổng kết', items: [{ to: '/week', label: 'Nhìn lại', icon: 'week' }] },
+  { title: 'Bản đồ', items: [{ to: '/concepts', label: 'Khái niệm', icon: 'steps' }, { to: '/uploads', label: 'Nhập nội dung', icon: 'upload' }] },
 ]
 
 const TABS: NavItem[] = [
@@ -94,7 +95,10 @@ export function Page({ children, bare, ink, topEnd, rail }: PageProps) {
       </a>
       {!bare && (
         <aside className="sidebar">
-          <div className="sidebar__brand">learning-os</div>
+          <div className="sidebar__brand">
+            <span>learning-os</span>
+            <small>PERSONAL KNOWLEDGE WORKSPACE</small>
+          </div>
           <button type="button" className="sidebar__search" onClick={() => window.dispatchEvent(new Event('open-palette'))}>
             <span>Tìm nhanh…</span>
             <kbd>Ctrl K</kbd>
@@ -111,14 +115,6 @@ export function Page({ children, bare, ink, topEnd, rail }: PageProps) {
                 ))}
               </div>
             ))}
-            <NavLink to="/concepts" className="sidebar__link sidebar__settings">
-              <Icon name="steps" />
-              Khái niệm
-            </NavLink>
-            <NavLink to="/uploads" className="sidebar__link sidebar__settings">
-              <Icon name="upload" />
-              Nhập nội dung
-            </NavLink>
             <NavLink to="/settings" className="sidebar__link">
               <Icon name="settings" />
               Cài đặt

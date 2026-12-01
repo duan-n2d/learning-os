@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import type { FocusSession, Goal, Lesson, LessonStatus, Settings, TrackDetail, TrackKind, TrackPath, TrackSummary } from '../../shared/types'
-import { Page, PageHeader, Row } from '../components/Page'
+import type { FocusSession, Goal, LearnLesson, Lesson, LessonStatus, Settings, TrackDetail, TrackKind, TrackPath, TrackSummary } from '../../shared/types'
+import { Card, Page, PageHeader, Row } from '../components/Page'
 import { Failure, InlineError, Loading, Markdown } from '../components/bits'
 import { api, errMsg } from '../lib/api'
 import { useApi, useTitle } from '../lib/hooks'
@@ -182,7 +182,7 @@ export function TrackScreen() {
       </Page>
     )
   }
-  const { track, decks, domains, exams } = detail.data
+  const { track, decks, domains, exams, concepts } = detail.data
   const trackGoals = (goals.data ?? []).filter((g) => g.track_id === track.id)
 
   return (
@@ -200,6 +200,40 @@ export function TrackScreen() {
           </nav>
         </div>
       </Row>
+
+      <section className="track-overview" aria-label="TÃ³m tÃ¡t track">
+        <div className="track-overview__lead">
+          <span className="chip">{KIND[track.kind]}</span>
+          <strong>{path.data?.current_lesson_id ? 'Äang há»c theo lá»™ trÃ¬nh' : 'Báº¯t Ä‘áº§u theo lá»™ trÃ¬nh'}</strong>
+          <span className="muted small">Mỗi bài có guide, bài giảng từng bước và cách kiểm tra.</span>
+        </div>
+        <div className="track-overview__stats">
+          <span><b>{path.data?.chapters.reduce((sum, chapter) => sum + chapter.lessons.length, 0) ?? '—'}</b> bài trong lộ trình</span>
+          <span><b>{concepts.length}</b> khái niệm liên kết</span>
+          <span><b>{decks.length}</b> bộ thẻ</span>
+        </div>
+      </section>
+
+      {concepts.length > 0 && (
+        <section className="track-concepts" aria-labelledby="h-concepts">
+          <Row gap>
+            <div>
+              <h2 id="h-concepts">Bản đồ khái niệm</h2>
+              <p className="muted small">Cùng concept có thể xuất hiện ở nhiều track; đây là góc nhìn đang dùng trong track này.</p>
+            </div>
+            <Link className="btn btn--quiet" to="/concepts">Mở graph chung</Link>
+          </Row>
+          <div className="track-concepts__grid">
+            {concepts.map((concept) => (
+              <Link className="track-concept" to={`/concepts/${concept.id}`} key={concept.id}>
+                <span className="small muted">{concept.kind}</span>
+                <strong>{concept.title}</strong>
+                <span className="small">{concept.summary}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section id="muc-luc" aria-labelledby="h-toc">
         <Row gap>
@@ -417,6 +451,7 @@ function LessonLine({
               {l.notes ? `, ${l.notes} ghi chú` : ''}
             </p>
             {l.guide && <Markdown text={l.guide} />}
+            <LessonLearnPreview lesson={l} open={open} />
             {l.resources.length > 0 && (
               <ul className="stack ui">
                 {l.resources.map((r) => (
@@ -453,6 +488,33 @@ function LessonLine({
         )}
       </div>
     </Row>
+  )
+}
+
+function LessonLearnPreview({ lesson, open }: { lesson: Lesson; open: boolean }) {
+  const learn = useApi<LearnLesson>(open && lesson.learn_id ? `/learn/${lesson.learn_id}` : null)
+  if (!lesson.learn_id) {
+    return <p className="lesson-depth lesson-depth--empty">Bài này chưa có bài giảng từng bước. Guide và tài liệu bên trên là tài liệu tham chiếu.</p>
+  }
+  if (learn.loading && !learn.data) return <p className="lesson-depth muted">Đang tải bài giảng chi tiết…</p>
+  if (learn.error || !learn.data) return <p className="lesson-depth lesson-depth--empty">Chưa tải được bài giảng chi tiết. <Link to={`/learn/${lesson.learn_id}`}>Mở trang bài học</Link></p>
+  const item = learn.data
+  return (
+    <Card className="lesson-depth">
+      <div className="lesson-depth__head">
+        <div>
+          <span className="small muted">BÀI GIẢNG CHI TIẾT</span>
+          <h3>{item.title}</h3>
+        </div>
+        <Link className="btn btn--quiet" to={`/learn/${lesson.learn_id}`}>Mở toàn bài</Link>
+      </div>
+      <p>{item.summary}</p>
+      {item.learn.length > 0 && <ul className="lesson-depth__outcomes">{item.learn.slice(0, 4).map((goal) => <li key={goal}>{goal}</li>)}</ul>}
+      <div className="lesson-depth__steps">
+        {item.stepList.slice(0, 4).map((step, index) => <span key={step.key ?? `${index}-${step.title}`}><b>{index + 1}</b>{step.title}</span>)}
+        {item.stepList.length > 4 && <span className="muted">+ {item.stepList.length - 4} bước trong trang chi tiết</span>}
+      </div>
+    </Card>
   )
 }
 

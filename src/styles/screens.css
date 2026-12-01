@@ -594,6 +594,56 @@
   border-top: 1px solid var(--border);
 }
 
+.lesson-depth {
+  display: grid;
+  gap: var(--s3);
+  margin: var(--s4) 0;
+  padding: var(--s4);
+  background: var(--accent-wash);
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--border));
+}
+
+.lesson-depth--empty {
+  padding: var(--s3);
+  border-left: 3px solid var(--border-strong, var(--border));
+  color: var(--text-2);
+}
+
+.lesson-depth__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+.lesson-depth h3 { margin: var(--s1) 0 0; }
+.lesson-depth p { margin: 0; }
+.lesson-depth__outcomes { margin: 0; padding-left: 1.2rem; }
+.lesson-depth__steps { display: grid; gap: var(--s2); }
+.lesson-depth__steps span { display: flex; gap: var(--s2); align-items: baseline; }
+.lesson-depth__steps b { color: var(--accent); font-family: var(--font-code); }
+
+.track-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(240px, 1fr);
+  gap: var(--s4);
+  margin: var(--s5) 0;
+  padding: var(--s4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  background: linear-gradient(135deg, var(--accent-wash), var(--surface));
+}
+.track-overview__lead, .track-overview__stats { display: grid; gap: var(--s2); align-content: center; }
+.track-overview__lead strong { font-size: var(--t-lead); }
+.track-overview__stats { grid-template-columns: repeat(3, 1fr); }
+.track-overview__stats span { color: var(--text-2); font-size: var(--t-small); }
+.track-overview__stats b { display: block; color: var(--text); font: 700 1.2rem var(--font-code); }
+.track-concepts { margin: var(--s5) 0; }
+.track-concepts__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--s3); }
+.track-concept { display: grid; gap: var(--s1); padding: var(--s3); border: 1px solid var(--border); border-radius: var(--r-card); color: var(--text); text-decoration: none; }
+.track-concept:hover, .track-concept:focus-visible { border-color: var(--accent); background: var(--accent-wash); }
+.track-concept strong { color: var(--accent); }
+
 .goal-form {
   display: flex;
   flex-wrap: wrap;
