@@ -115,3 +115,7 @@ Trình diễn một bản ghi nguồn đi vào mart đã kiểm thử; hỏi met
 ## Kết quả cuối
 
 Một nền tảng portfolio thể hiện cả kỹ nghệ dữ liệu cốt lõi lẫn cách tăng cường AI thực tế. Công bố case study ngắn gồm kiến trúc, kết quả đánh giá, hạn chế đã biết, giả định chi phí vận hành và cải tiến tiếp theo. Không trình bày điểm đánh giá prototype như cam kết production.
+
+## Thực hành nối tiếp trong track
+
+[B5: lab và phạm vi bằng chứng](/library/data-eng/b5-eval-trace-cost-lab) nối dữ liệu current B3, quyền B4 và báo cáo eval/tracing/cost. Baseline typed-request/lexical được kiểm local; chưa gọi LLM, vector store hoặc BI SaaS. Giữ yêu cầu generation/tích hợp đầy đủ của dự án như phần mở rộng cần kiểm riêng, không gắn điểm fixture local thành model accuracy.

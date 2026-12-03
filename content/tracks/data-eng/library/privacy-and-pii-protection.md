@@ -44,6 +44,16 @@ call lake.system.expire_snapshots(table => 'crm.customers', older_than => timest
 call lake.system.remove_orphan_files(table => 'crm.customers');
 ```
 
+Các lệnh trên là khung minh họa, không phải một script xóa hoàn chỉnh: ví dụ
+rewrite/expire mới ghi tên crm.customers, còn fct_orders cũng phải được xử lý.
+Đừng dùng ngày cố định ở trên cho production. Kiểm mọi snapshot còn được giữ,
+branch/tag và file đang được writer ghi; retention của orphan cleanup phải dài
+hơn thời gian ghi tối đa với biên an toàn. Xóa orphan quá sớm có thể phá commit
+đang chạy. Expire snapshot không xóa object version, replica hay backup ngoài
+bảng. Không bỏ legal hold/retention đã duyệt để làm bài test qua. Sau logical
+DELETE, chứng minh snapshot cũ vẫn đọc được dữ liệu trước khi lập kế hoạch purge;
+chỉ kết luận xóa vật lý ở phạm vi thực sự kiểm được.
+
 Sau đó xử lý các bản sao bên ngoài bảng: file landing raw, bản sao lưu, extract downstream, cache, search index và vector index, và log. Chỉ mang tính minh họa; hãy kiểm tra tùy chọn thủ tục cho phiên bản Iceberg của bạn và thử trên bản sao trước.
 
 **Lỗi thường gặp.** PII trong văn bản tự do hoặc JSON mà công cụ quét tên cột bỏ sót; xóa ở mart nhưng không xóa ở file raw; lưu snapshot 90 ngày âm thầm giữ lại dữ liệu đã xóa; PII bị gửi tới LLM bên ngoài trong prompt hoặc lưu trong log của trợ lý.
@@ -61,7 +71,7 @@ Quyền riêng tư dữ liệu là kỷ luật xử lý dữ liệu cá nhân th
 | Nguyên tắc | Biện pháp kỹ thuật |
 |---|---|
 | Giới hạn mục đích | Ghi mục đích cho từng dataset; hạn chế truy cập theo mục đích, không chỉ theo team |
-| Tối thiểu hóa | Không nạp cột mà không use case nào cần; bỏ hoặc hash định danh sớm |
+| Tối thiểu hóa | Không nạp cột mà không use case nào cần; bỏ định danh không cần; nếu cần liên kết thì dùng token có kiểm soát. Hash vẫn có thể liên kết/tái nhận diện |
 | Giới hạn lưu trữ | Retention job cho từng bảng và lớp, gồm cả expire snapshot |
 | Xử lý quyền | Chỉ mục chủ thể tìm kiếm được, workflow xóa và xuất dữ liệu, bằng chứng |
 | Minh bạch | Catalog ghi lại dữ liệu cá nhân nào tồn tại và vì sao |
@@ -73,7 +83,7 @@ dataset: crm.customers
 personal_data: [name, email, phone, address]
 purpose: [order fulfilment, customer support]
 lawful_basis: contract
-retention: 3 years after last order, then delete
+retention: 3 years after last order, then delete # example policy, not a universal legal period
 subject_key: customer_id
 processors: [email-service-vendor]
 ```
@@ -116,9 +126,9 @@ Quy định chung về bảo vệ dữ liệu (GDPR) là luật của Liên minh
 **Yêu cầu đối với nền tảng dữ liệu, trên thực tế:**
 
 - Cơ sở pháp lý cho từng mục đích xử lý (như đồng ý, hợp đồng, nghĩa vụ pháp lý hoặc lợi ích hợp pháp).
-- Quyền của chủ thể dữ liệu: truy cập, sửa, xóa ("quyền được lãng quên"), hạn chế, chuyển dữ liệu và phản đối, thường phải đáp ứng trong vòng một tháng.
+- Quyền của chủ thể dữ liệu: truy cập, sửa, xóa ("quyền được lãng quên"), hạn chế, chuyển dữ liệu và phản đối, Điều 12 quy định phản hồi thường trong một tháng; có cơ chế gia hạn thêm hai tháng và phải thông báo lý do đúng hạn. Quyền xóa có ngoại lệ, không đồng nghĩa mọi yêu cầu đều được xóa mọi bản sao ngay.
 - Đánh giá tác động bảo vệ dữ liệu (DPIA) cho xử lý rủi ro cao, có thể gồm profiling quy mô lớn hoặc các use case AI.
-- Hồ sơ hoạt động xử lý, hợp đồng với bên xử lý, và thông báo vi phạm cho cơ quan giám sát không chậm trễ quá mức và, nếu khả thi, trong vòng 72 giờ.
+- Hồ sơ hoạt động xử lý, hợp đồng với bên xử lý, và controller thông báo cho cơ quan giám sát không chậm trễ, nếu khả thi trong 72 giờ từ lúc biết vi phạm, trừ trường hợp khó có rủi ro tới quyền/tự do cá nhân (Điều 33).
 - Quy tắc chuyển dữ liệu cá nhân ra ngoài EEA, ảnh hưởng tới vị trí đặt bucket, bản sao và AI provider (data residency).
 - Mức phạt có thể tới 20 triệu EUR hoặc 4% doanh thu toàn cầu hằng năm, tùy giá trị nào cao hơn, cho các vi phạm nghiêm trọng nhất.
 
@@ -138,7 +148,9 @@ Quy định chung về bảo vệ dữ liệu (GDPR) là luật của Liên minh
     "backups": "expire by 2026-12-05 per backup policy"
   },
   "verified_by": "privacy-ops",
-  "completed_at": "2026-11-06T16:30:00Z"
+  "active_systems_completed_at": "2026-11-06T16:30:00Z",
+  "status": "pending_backup_expiry_verification",
+  "restore_control": "reapply approved erasures before restored data is served"
 }
 ```
 
@@ -157,16 +169,21 @@ Quy định chung về bảo vệ dữ liệu (GDPR) là luật của Liên minh
 **Ví dụ (minh họa cưỡng chế opt-out trong mart cấp dữ liệu cho đối tác quảng cáo):**
 
 ```sql
-create or replace view exports.ad_partner_audience as
+-- lab: preference-export
+create view ad_partner_audience as
 select c.hashed_email, c.segment
-from analytics.dim_customer c
-left join privacy.consumer_preferences p on c.customer_id = p.customer_id
-where coalesce(p.opt_out_sale_share, false) = false;
+from dim_customer c
+join consumer_preferences p on c.customer_id = p.customer_id
+where p.opt_out_sale_share = false and p.export_approved = true;
+-- Lab policy: missing/unknown preference or unreviewed scope => do not export.
+-- export_approved records a reviewed purpose/legal basis, not consent invented by SQL.
 -- Nhiều công ty áp dụng opt-out cho mọi khách hàng, không chỉ cư dân California,
 -- vì dữ liệu nơi cư trú không đáng tin cậy. Hãy quyết định điều này cùng team quyền riêng tư.
 ```
 
 **Lỗi thường gặp.** Cờ opt-out được lưu nhưng không được join vào mọi bản xuất; coi "email đã hash" là không phải dữ liệu cá nhân dù nó được chia sẻ để khớp người dùng; yêu cầu xóa không được chuyển tới nhà cung cấp dịch vụ.
+
+Trong fixture này, thiếu preference không mặc định cho phép xuất. Đây là lựa chọn chính sách của lab; không suy từ một cờ Boolean rằng mọi nghĩa vụ pháp lý đã được đáp ứng.
 
 **Kiểm chứng.** Cho một người tiêu dùng thử nghiệm opt-out và xác nhận họ biến mất khỏi mọi bản xuất bán hoặc chia sẻ ở lần chạy kế tiếp.
 
@@ -174,7 +191,7 @@ where coalesce(p.opt_out_sale_share, false) = false;
 
 Tokenization thay một giá trị nhạy cảm (số thẻ, số định danh, email) bằng một token thay thế không mang ý nghĩa khai thác được. Ánh xạ giữa token và bản gốc được giữ trong một **token vault** riêng, được kiểm soát chặt, hoặc được suy ra bằng khóa trong các phương án *vaultless* như mã hóa giữ định dạng (ví dụ NIST FF1).
 
-**Cách hoạt động.** Khi ingestion, dịch vụ tokenization nhận giá trị và trả về token. Token tất định (cùng đầu vào, cùng token) cho phép join và đếm giữa các bảng mà không lộ giá trị; token ngẫu nhiên an toàn hơn nhưng làm mất khả năng join. Detokenization là một đặc quyền riêng, có audit, chỉ cấp cho rất ít danh tính.
+**Cách hoạt động.** Khi ingestion, dịch vụ tokenization nhận giá trị và trả về token. Token ổn định trong cùng miền cho phép join. Vault cũng có thể cấp token ngẫu nhiên một lần rồi tái dùng ánh xạ để giữ join; chỉ token mới ngẫu nhiên mỗi lần xuất hiện mới làm mất liên kết. Tính an toàn phụ thuộc entropy, phạm vi liên kết, quyền vault/khóa và cách triển khai, không chỉ nhãn ngẫu nhiên/tất định. Detokenization là một đặc quyền riêng, có audit, chỉ cấp cho rất ít danh tính.
 
 **Ví dụ (minh họa):**
 
@@ -188,7 +205,7 @@ Tokenization thay một giá trị nhạy cảm (số thẻ, số định danh, 
 select count(distinct email_token) from analytics.fct_orders where order_date >= date '2026-11-01';
 ```
 
-**So sánh với mã hóa và masking.** Giá trị đã mã hóa có thể được giải mã bởi bất kỳ ai có khóa; token chỉ có thể đảo ngược qua dịch vụ vault. Masking thường tạo giá trị không thể đảo ngược và không nhằm mục đích join.
+**So sánh với mã hóa và masking.** Giá trị đã mã hóa có thể được giải mã bởi bất kỳ ai có khóa; token có thể cần vault, hoặc khóa/dịch vụ tương ứng trong thiết kế vaultless. Masking không tự chứng minh không thể đảo ngược; nó che giá trị theo mục đích hiển thị hoặc tạo bản sao, và có thể giữ liên kết.
 
 **Lỗi thường gặp.** Vault trở thành điểm lỗi duy nhất hoặc mục tiêu giá trị cao; token tất định cho phép liên kết giữa các dataset lẽ ra phải tách biệt (dùng miền token khác nhau cho từng mục đích); giá trị gốc lọt vào log trước khi được tokenize.
 
@@ -227,7 +244,7 @@ having count(*) < 10;     -- kỳ vọng 0 dòng trước khi phát hành
 
 Differential privacy (DP) là một đảm bảo toán học rằng kết quả phân tích thay đổi rất ít dù dữ liệu của một cá nhân bất kỳ có được đưa vào hay không. Điều này đạt được bằng cách thêm nhiễu ngẫu nhiên được hiệu chỉnh cẩn thận vào kết quả.
 
-**Cách hoạt động.** Tham số quyền riêng tư **epsilon (ε)** giới hạn mức một người có thể ảnh hưởng tới kết quả; ε càng nhỏ thì quyền riêng tư càng mạnh và nhiễu càng nhiều. Với truy vấn đếm, thêm hoặc bớt một người làm kết quả thật thay đổi tối đa 1 (*độ nhạy - sensitivity*), nên cơ chế Laplace thêm nhiễu lấy từ Laplace(0, 1/ε). Mỗi truy vấn tiêu tốn một phần **ngân sách quyền riêng tư (privacy budget)**; theo nguyên lý kết hợp cơ bản, các epsilon cộng dồn, nên phải giới hạn số truy vấn lặp lại.
+**Cách hoạt động.** Tham số quyền riêng tư **epsilon (ε)** giới hạn mức một người có thể ảnh hưởng tới kết quả; ε càng nhỏ thì quyền riêng tư càng mạnh và nhiễu càng nhiều. Với đếm mỗi người tối đa một lần và adjacency thêm/bớt một người, độ nhạy là 1. Đếm order khi một người có nhiều order không có bảo đảm đó nếu chưa chặn contribution. Với độ nhạy 1, nên cơ chế Laplace thêm nhiễu lấy từ Laplace(0, 1/ε). Mỗi truy vấn tiêu tốn một phần **ngân sách quyền riêng tư (privacy budget)**; theo nguyên lý kết hợp cơ bản, các epsilon cộng dồn, nên phải giới hạn số truy vấn lặp lại.
 
 **Ví dụ (minh họa Python, chưa đạt mức production):**
 
@@ -235,7 +252,9 @@ Differential privacy (DP) là một đảm bảo toán học rằng kết quả 
 import numpy as np
 
 def dp_count(true_count: int, epsilon: float, rng=np.random.default_rng()) -> float:
-    sensitivity = 1.0
+    if epsilon <= 0 or not np.isfinite(epsilon):
+        raise ValueError('epsilon must be finite and positive')
+    sensitivity = 1.0  # assumes one contribution per protected individual
     return true_count + rng.laplace(loc=0.0, scale=sensitivity / epsilon)
 
 budget = 1.0
@@ -256,7 +275,7 @@ Trên thực tế, hãy dùng thư viện đã được kiểm chứng (ví dụ
 
 1. Quét lớp staging để tìm PII trong cột văn bản tự do và JSON; gắn tag mọi phát hiện trong catalog.
 2. Viết bản ghi quyền riêng tư (mục đích, cơ sở pháp lý, lưu giữ, khóa chủ thể) cho hai dataset.
-3. Thực hiện xóa hoàn toàn một chủ thể thử nghiệm trong bảng Iceberg, gồm compaction, expire snapshot và xóa file mồ côi, và chứng minh time travel không còn trả về các dòng đó.
+3. Trên bảng Iceberg fixture riêng, chứng minh DELETE không đủ: snapshot cũ còn đọc được chủ thể. Lập và kiểm quy trình rewrite/expire/cleanup theo phiên bản, branch/tag và retention đã duyệt; báo riêng các bản sao chưa kiểm, không gọi là xóa hoàn toàn chỉ vì SELECT hiện tại trả 0 dòng.
 4. Thay email bằng token tất định trong một mart; xác nhận số đếm phân biệt khớp với bản gốc.
 5. Công bố một bảng tổng hợp vượt qua kiểm tra k = 10, và tính một DP count với ε = 0.5 để so sánh.
 
@@ -266,3 +285,9 @@ Trên thực tế, hãy dùng thư viện đã được kiểm chứng (ví dụ
 - Một yêu cầu xóa có thể được thực hiện và có bằng chứng trên raw, mart, snapshot và index trong thời gian mục tiêu.
 - Trợ lý không thể trả về định danh hoặc nhóm dưới kích thước tối thiểu, và log của nó không chứa PII thô.
 - Bạn giải thích được vì sao dữ liệu đã tokenize vẫn là dữ liệu cá nhân còn dữ liệu đã ẩn danh đúng cách thì không.
+
+Nguồn đối chiếu: [GDPR, Điều 12 và 33](https://eur-lex.europa.eu/eli/reg/2016/679/),
+[CCPA FAQ của CPPA](https://cppa.ca.gov/faq),
+[Iceberg Spark procedures](https://iceberg.apache.org/docs/latest/spark-procedures/).
+
+Độ nhạy và đơn vị bảo vệ trong DP: [NIST SP 800-226](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-226.pdf).

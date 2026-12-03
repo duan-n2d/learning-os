@@ -1,251 +1,936 @@
 chapters:
-  - id: modeling
-    title: Mô hình hoá dữ liệu
-    lessons:
-      - id: dimensional-basics
-        title: Star schema, grain và loại fact
-        minutes: 25
-        guide: |
-          Đọc lướt danh mục kỹ thuật dimensional modeling của Kimball, tập trung vào các mục về grain, fact table và dimension. Ghi nhanh câu trả lời:
-          - Bốn bước thiết kế dimensional theo thứ tự là gì?
-          - Fact semi-additive khác additive ở điểm nào? Cho một ví dụ từ dữ liệu công ty bạn.
-          - Khi nào cần conformed dimension?
-        resources:
-          - title: Kimball Group — Dimensional Modeling Techniques
-            url: https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/
-        deck: de-core-concepts
-        domain: modeling
-      - id: scd
-        title: Slowly Changing Dimensions
-        minutes: 25
-        guide: |
-          Đọc mục SCD Type 2, sau đó phác thảo dim_customer SCD2 cho một bảng thật bạn đang quản lý.
-          - Những cột nào cần thêm để quản lý version?
-          - Fact join với dimension SCD2 bằng khoá nào, và vì sao không dùng natural key?
-        resources:
-          - title: Kimball Group — Type 2 Slowly Changing Dimension
-            url: https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-2/
-        deck: de-core-concepts
-        domain: modeling
-      - id: cdc
-        concepts: [data/cdc, data/streaming]
-        title: OLTP → OLAP bằng Change Data Capture
-        minutes: 25
-        guide: |
-          Đọc trang Features của Debezium. Ghi nhanh:
-          - Log-based CDC bắt được những gì mà polling theo updated_at bỏ sót?
-          - Snapshot ban đầu và streaming thay đổi phối hợp với nhau thế nào?
-        resources:
-          - title: Debezium — Features
-            url: https://debezium.io/documentation/reference/stable/features.html
-        deck: de-core-concepts
-        domain: processing
-  - id: sql
-    title: SQL phân tích
-    lessons:
-      - id: window-functions
-        title: Window functions và frame
-        minutes: 25
-        guide: |
-          Đọc tutorial window function của PostgreSQL rồi đối chiếu cú pháp ở trang Spark SQL. Tự viết lại truy vấn lấy bản ghi mới nhất cho mỗi khoá.
-          - Frame mặc định khi có ORDER BY là gì, và vì sao các dòng bằng nhau nhận cùng giá trị lũy kế?
-          - ROW_NUMBER, RANK, DENSE_RANK khác nhau thế nào khi có giá trị bằng nhau?
-        resources:
-          - title: PostgreSQL Tutorial — Window Functions
-            url: https://www.postgresql.org/docs/current/tutorial-window.html
-          - title: Spark SQL — Window Functions
-            url: https://spark.apache.org/docs/latest/sql-ref-syntax-qry-select-window.html
-        deck: de-sql-spark
-        domain: sql
-      - id: null-subquery
-        title: Subquery, NULL và bẫy NOT IN
-        minutes: 25
-        guide: |
-          Đọc phần IN / NOT IN / EXISTS trong tài liệu subquery của PostgreSQL. Tự dựng một ví dụ có NULL và chạy thử.
-          - Vì sao NOT IN trả 0 dòng khi subquery có NULL?
-          - Viết lại bằng NOT EXISTS hoặc LEFT ANTI JOIN như thế nào?
-        resources:
-          - title: PostgreSQL — Subquery Expressions
-            url: https://www.postgresql.org/docs/current/functions-subquery.html
-        deck: de-sql-spark
-        domain: sql
-  - id: storage
-    title: Định dạng file và table format
-    lessons:
-      - id: parquet
-        title: Parquet từ bên trong
-        minutes: 25
-        guide: |
-          Đọc mô tả file format của Parquet và trang Parquet data source của Spark.
-          - Row group, column chunk, page là gì?
-          - Thống kê nào trong footer cho phép bỏ qua row group khi lọc?
-        resources:
-          - title: Apache Parquet — File Format
-            url: https://parquet.apache.org/docs/file-format/
-          - title: Spark SQL — Parquet Files
-            url: https://spark.apache.org/docs/latest/sql-data-sources-parquet.html
-        deck: de-core-concepts
-        domain: storage-formats
-      - id: avro-orc
-        title: Avro và ORC — khi nào dùng
-        minutes: 25
-        guide: |
-          Đọc lướt phần giới thiệu Avro và ORC. Lập bảng so sánh 3 cột: Parquet, Avro, ORC.
-          - Avro xử lý schema evolution thế nào (field mới, default value)?
-          - Vì sao Avro hợp với Kafka còn Parquet hợp với analytics?
-        resources:
-          - title: Apache Avro Documentation
-            url: https://avro.apache.org/docs/
-          - title: Apache ORC Documentation
-            url: https://orc.apache.org/docs/
-        deck: de-core-concepts
-        domain: storage-formats
-      - id: delta-lake
-        concepts: [data/delta-lake, data/lakehouse]
-        title: Delta Lake — transaction log, MERGE, VACUUM
-        minutes: 25
-        guide: |
-          Đọc trang batch read/write và utility (history, vacuum, optimize) của Delta Lake.
-          - Reader biết file nào thuộc version hiện tại bằng cách nào?
-          - VACUUM ảnh hưởng tới time travel ra sao?
-          - Compaction giải quyết vấn đề gì?
-        resources:
-          - title: Delta Lake — Table batch reads and writes
-            url: https://docs.delta.io/delta-batch/
-          - title: Delta Lake — Table utility commands
-            url: https://docs.delta.io/delta-utility/
-        deck: de-core-concepts
-        domain: storage-formats
-      - id: iceberg
-        title: Apache Iceberg — hidden partitioning
-        minutes: 25
-        guide: |
-          Đọc trang Partitioning của Iceberg, lướt phần overview của spec.
-          - Hidden partitioning khác partition kiểu Hive ở đâu?
-          - Partition evolution cho phép làm gì mà không phải ghi lại dữ liệu cũ?
-        resources:
-          - title: Iceberg — Partitioning
-            url: https://iceberg.apache.org/docs/latest/partitioning/
-          - title: Iceberg Table Spec
-            url: https://iceberg.apache.org/spec/
-        deck: de-core-concepts
-        domain: storage-formats
-  - id: processing
-    title: Xử lý batch và streaming
-    lessons:
-      - id: spark-shuffle
-        title: Shuffle và partition
-        minutes: 25
-        guide: |
-          Đọc mục Shuffle operations, rồi trả lời vào ô ghi nhanh:
-          - Wide transformation nào gây shuffle?
-          - Shuffle tốn kém ở những tài nguyên nào (đĩa, mạng, serialization)?
-        resources:
-          - title: Spark RDD Programming Guide — Shuffle operations
-            url: https://spark.apache.org/docs/latest/rdd-programming-guide.html#shuffle-operations
-        deck: de-sql-spark
-        domain: processing
-      - id: spark-tuning
-        title: Join strategy, AQE và đọc query plan
-        minutes: 25
-        guide: |
-          Đọc trang Performance Tuning (join hints, AQE) và trang EXPLAIN. Chạy explain() cho một job thật của bạn.
-          - Khi nào Spark chọn broadcast join? Ngưỡng nào điều khiển?
-          - AQE xử lý skew join và coalesce partition thế nào?
-          - Node Exchange trong plan nghĩa là gì?
-        resources:
-          - title: Spark SQL — Performance Tuning
-            url: https://spark.apache.org/docs/latest/sql-performance-tuning.html
-          - title: Spark SQL — EXPLAIN
-            url: https://spark.apache.org/docs/latest/sql-ref-syntax-qry-explain.html
-        deck: de-sql-spark
-        domain: sql
-      - id: streaming-watermark
-        title: Event time, window và watermark
-        minutes: 25
-        guide: |
-          Đọc phần window operations on event time và handling late data / watermarking.
-          - Watermark được tính thế nào và dùng để làm gì?
-          - Dữ liệu đến muộn hơn watermark thì sao?
-          - Tumbling, sliding, session window khác nhau ra sao?
-        resources:
-          - title: Structured Streaming — APIs on DataFrames and Datasets
-            url: https://spark.apache.org/docs/latest/streaming/apis-on-dataframes-and-datasets.html
-          - title: Structured Streaming Programming Guide
-            url: https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html
-        deck: de-core-concepts
-        domain: processing
-      - id: exactly-once
-        title: Delivery semantics và ghi idempotent
-        minutes: 25
-        guide: |
-          Đọc mục Message Delivery Semantics của Kafka, sau đó đọc phần MERGE (upsert) của Delta Lake.
-          - At-least-once + sink idempotent dẫn tới exactly-once hiệu lực như thế nào?
-          - Nguồn của MERGE phải thoả điều kiện gì?
-        resources:
-          - title: Apache Kafka — Message Delivery Semantics
-            url: https://kafka.apache.org/documentation/#semantics
-          - title: Delta Lake — Table deletes, updates, and merges
-            url: https://docs.delta.io/delta-update/
-        deck: de-core-concepts
-        domain: processing
-  - id: orchestration
-    title: Orchestration và data quality
-    lessons:
-      - id: airflow-dags
-        title: Airflow — DAG, DAG run, data interval
-        minutes: 25
-        guide: |
-          Đọc trang DAGs và DAG Runs.
-          - Data interval và logical date của một run hằng ngày là gì?
-          - Catchup và backfill khác nhau thế nào?
-        resources:
-          - title: Airflow — DAGs
-            url: https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html
-          - title: Airflow — DAG Runs
-            url: https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html
-        deck: de-sql-spark
-        domain: orchestration-quality
-      - id: airflow-practices
-        title: XCom, sensor và best practices
-        minutes: 25
-        guide: |
-          Đọc trang XComs, Sensors và mục Best Practices.
-          - Vì sao không truyền dữ liệu lớn qua XCom?
-          - Mode reschedule của sensor giải quyết vấn đề gì?
-          - Một task "idempotent" trong Airflow cần thoả điều gì?
-        resources:
-          - title: Airflow — XComs
-            url: https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/xcoms.html
-          - title: Airflow — Sensors
-            url: https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/sensors.html
-          - title: Airflow — Best Practices
-            url: https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html
-        deck: de-sql-spark
-        domain: orchestration-quality
-      - id: dbt-incremental
-        title: dbt incremental models
-        minutes: 25
-        guide: |
-          Đọc trang Incremental models. Viết nháp một model incremental có unique_key cho một bảng bạn đang build.
-          - is_incremental() trả về true khi nào?
-          - Chọn incremental_strategy nào cho adapter bạn đang dùng?
-        resources:
-          - title: dbt — Configure incremental models
-            url: https://docs.getdbt.com/docs/build/incremental-models
-        deck: de-sql-spark
-        domain: orchestration-quality
-      - id: dbt-snapshots-tests
-        title: dbt snapshots và data tests
-        minutes: 25
-        guide: |
-          Đọc trang Snapshots và Data tests.
-          - Snapshot ghi lịch sử theo kiểu SCD nào, với những cột meta nào?
-          - Bốn generic test dựng sẵn là gì? Test nào bạn nên thêm cho bảng fact của mình?
-        resources:
-          - title: dbt — Snapshots
-            url: https://docs.getdbt.com/docs/build/snapshots
-          - title: dbt — Data tests
-            url: https://docs.getdbt.com/docs/build/data-tests
-        deck: de-sql-spark
-        domain: orchestration-quality
+- id: foundations
+  title: Bậc 1 · Python, file và HTTP
+  lessons:
+  - id: workspace-git
+    title: Checkout sạch, Python và Git
+    minutes: 25
+    guide: Kiểm tra Python 3.11+ và Git. Đọc phần môi trường/hợp đồng; ghi file nào được commit và file
+      nào phải giữ ngoài repo. Viết README có lệnh chạy lab; chưa cài Spark hoặc dùng cloud.
+    resources:
+    - title: Bài giảng, ví dụ và bài thực hành
+      url: /library/data-eng/b1-workspace-and-contracts
+    deck: de-foundation-tools
+    domain: processing
+  - id: python-records
+    title: Định danh, tiền và hợp đồng đầu vào
+    minutes: 25
+    guide: Đọc contract 5 trường. Chạy ví dụ Decimal, phân biệt khóa thiếu với null và giữ ID "001". Dự
+      đoán kết quả sáu dòng lỗi trong fixture trước khi chạy validator; ghi mã lỗi thay vì payload.
+    resources:
+    - title: Bài giảng, ví dụ và bài thực hành
+      url: /library/data-eng/b1-workspace-and-contracts
+    deck: de-foundation-tools
+    domain: processing
+  - id: http-files-api
+    title: File, JSON và HTTP có giới hạn
+    minutes: 25
+    guide: 'Đọc các ranh giới bytes/parse/contract. Chạy test HTTP loopback: hai trang, 429 rồi thành
+      công, 400, body sai và cursor lặp. Ghi số request và lý do dừng ở mỗi nhánh; không coi HTTP 200
+      là dữ liệu đúng.'
+    resources:
+    - title: Bài giảng, ví dụ và bài thực hành
+      url: /library/data-eng/b1-ingestion-and-transactions
+    deck: de-foundation-tools
+    domain: processing
+  - id: contract-transaction
+    title: Nạp lại và ranh giới commit
+    minutes: 25
+    guide: Chạy b1_lab.py hai lần nạp trong cùng tiến trình. Đối soát 12 = 5 insert + 1 duplicate + 6
+      rejected; lần hai 0 insert, tổng 5 order. Xem learn /learn/data-eng/b1-commit-boundary. Test lỗi
+      sau hai insert phải rollback cả order mới và checkpoint; giải thích giới hạn khi checkpoint ở hệ
+      thống khác.
+    resources:
+    - title: Bài giảng, ví dụ và bài thực hành
+      url: /library/data-eng/b1-ingestion-and-transactions
+    deck: de-foundation-tools
+    domain: processing
+  - id: foundations-checkpoint
+    title: 'Mốc: Python, file và HTTP'
+    minutes: 25
+    guide: 'Tôi làm được: chạy bài từ checkout sạch và chỉ commit file của mình.
+
+      Tôi làm được: giữ ID chuỗi, đổi tiền đúng contract và chuẩn hóa thời gian có múi giờ.
+
+      Tôi làm được: phân biệt JSON parse được với dữ liệu hợp lệ.
+
+      Tôi làm được: đối soát số dòng được ghi, trùng và bị cách ly.
+
+      Tôi làm được: chứng minh rollback không để order hoặc checkpoint mới.
+
+      Tôi làm được: dừng HTTP khi quá số lần retry, quá byte hoặc cursor lặp.
+
+      Ôn deck de-foundation-tools; làm form B1-FOUNDATIONS trong assessment-map.md: 10 câu/12 phút, đạt
+      ít nhất 7/10. Chưa đạt: ôn workspace-git, python-records, http-files-api, contract-transaction theo
+      câu sai. Form là danh sách câu thủ công, app chưa tự lọc theo bậc.'
+    resources:
+    - title: Bài giảng, ví dụ và bài thực hành
+      url: /library/data-eng/b1-ingestion-and-transactions
+    deck: de-foundation-tools
+    domain: processing
+- id: sql
+  title: Bậc 1 · SQL và grain
+  lessons:
+  - id: sql-select-aggregate
+    title: SELECT, WHERE và GROUP BY
+    minutes: 25
+    guide: Dùng fixture 5 order sau nạp. Ghi grain nguồn, tính tay tổng paid 17000; chạy paid-total và
+      customer-total. So tập rỗng của COUNT và SUM; không dùng COALESCE để che lỗi amount bị thiếu.
+    resources:
+    - title: Bài giảng, ví dụ và bài thực hành
+      url: /library/data-eng/b1-sql-grain-and-null
+    deck: de-foundation-tools
+    domain: sql
+  - id: sql-join-grain
+    title: Join và fanout
+    minutes: 25
+    guide: Đếm cặp order/touchpoint trước khi chạy query. Tái hiện 32000 sai và 17000 đúng; đọc learn
+      /learn/data-eng/b1-join-fanout. Thêm hai order khác nhau cùng amount để phản ví dụ SUM DISTINCT
+      amount. Nêu khi nào JOIN hay EXISTS đúng yêu cầu.
+    resources:
+    - title: Bài giảng, ví dụ và bài thực hành
+      url: /library/data-eng/b1-sql-grain-and-null
+    deck: de-foundation-tools
+    domain: sql
+  - id: null-subquery
+    title: Subquery, NULL và bẫy NOT IN
+    minutes: 25
+    guide: Đọc lab grain và NULL, chạy query NOT IN có NULL (0 dòng) rồi NOT EXISTS (2 order của C001).
+      Nêu chính sách cho khóa nullable trước khi chọn anti-join. Kiểm lại semantics LEFT JOIN khi filter
+      cột bảng phải trong WHERE; giữ grain và tập khóa đúng.
+    resources:
+    - title: Fixture, query và kết quả NULL
+      url: /library/data-eng/b1-sql-grain-and-null
+    - title: PostgreSQL — Subquery Expressions
+      url: https://www.postgresql.org/docs/current/functions-subquery.html
+    deck: de-sql-spark
+    domain: sql
+  - id: window-functions
+    title: Window functions và frame
+    minutes: 25
+    guide: Đọc bài window và lab có đáp án. Với O001/O002 cùng timestamp, tính tay RANGE mặc định (15000,15000)
+      và ROWS với order_id (10000,15000), rồi chạy test. Giải thích ORDER BY ngoài không sửa thứ tự trong
+      OVER; viết ROW_NUMBER chọn một đơn mới nhất và nêu giới hạn tie-break kỹ thuật.
+    resources:
+    - title: Window, tie-break và kết quả thực thi
+      url: /library/data-eng/b1-window-and-query-plan-lab
+    - title: PostgreSQL Tutorial — Window Functions
+      url: https://www.postgresql.org/docs/current/tutorial-window.html
+    - title: Spark SQL — Window Functions
+      url: https://spark.apache.org/docs/latest/sql-ref-syntax-qry-select-window.html
+    deck: de-sql-spark
+    domain: sql
+  - id: b1-project
+    title: 'Mốc bậc 1: Batch đơn hàng có thể đối soát'
+    minutes: 25
+    guide: 'Đề bài: nhận 12 dòng order tự tạo; viết pipeline chuẩn hóa, cách ly lỗi và lưu SQLite. Tái
+      sử dụng cùng bảng để làm báo cáo paid và kiểm fanout. Bàn giao mã, contract, kết quả chạy và mô
+      tả một lần lỗi. Không dùng dữ liệu thật hoặc dịch vụ trả phí.
+
+      Đầu vào: practice/fixtures/b1-orders.json. Đầu ra: báo cáo JSON và bảng orders/checkpoints trong
+      database do bài làm tạo; không commit DB cá nhân. Bậc 2 sẽ dùng chính 5 order hợp lệ này làm đầu
+      vào modeling, không tạo một dự án rời.
+
+      Nghiệm thu: lần đầu 5 insert/1 duplicate/6 rejected; replay 0 insert, tổng 5 order; paid_cents =
+      17000; query fanout sai = 32000 và sửa đúng = 17000; lỗi sau hai insert để 0 order mới/0 checkpoint
+      mới. Chạy test_b1.py và sửa lỗi cho tới khi đạt toàn bộ assertion.
+
+      Tôi làm được: cung cấp lệnh chạy từ checkout sạch.
+
+      Tôi làm được: ghi contract, grain, đơn vị tiền và múi giờ.
+
+      Tôi làm được: phân loại đầy đủ 12 dòng mà không lộ payload.
+
+      Tôi làm được: chứng minh replay không tạo thêm đơn.
+
+      Tôi làm được: chứng minh rollback bằng test lỗi chủ động.
+
+      Tôi làm được: đối soát cả tập order_id và tổng tiền, không chỉ một tổng.
+
+      Tôi làm được: giải thích một giới hạn của lab và một thay đổi cần có trước production.
+
+      Mốc kiến thức: form B1-GATE, 20 câu/25 phút, đạt ít nhất 14/20; đồng thời phải đạt mọi tiêu chí
+      thực hành, điểm trắc nghiệm không bù cho mất dữ liệu hoặc sai tổng. Chưa đạt HTTP/contract: ôn http-files-api
+      và contract-transaction; sai tổng/grain: ôn sql-select-aggregate và sql-join-grain; sai NULL/window:
+      ôn null-subquery và window-functions.
+
+      Nếu kẹt: tính tay 5 order; chỉ nạp 1 dòng, rồi 2 dòng trùng; bật lỗi trước COMMIT; sau đó mới thêm
+      SQL. Bài giải tham chiếu ở practice/b1_lab.py, chỉ xem sau khi đã lưu dự đoán kết quả của mình.'
+    resources:
+    - title: Bài giảng, ví dụ và bài thực hành
+      url: /library/data-eng/b1-window-and-query-plan-lab
+    deck: de-foundation-tools
+    domain: sql
+  - id: sql-checkpoint
+    title: 'Mốc: SQL và grain'
+    minutes: 25
+    guide: 'Tôi làm được: mô tả grain nguồn và đầu ra GROUP BY.
+
+      Tôi làm được: viết metric paid với tập khóa và tổng 17000 đúng.
+
+      Tôi làm được: tính cardinality join và tái hiện lỗi fanout.
+
+      Tôi làm được: dùng EXISTS khi chỉ cần kiểm tra tồn tại.
+
+      Tôi làm được: giải thích NOT IN có NULL và chính sách khóa nullable.
+
+      Tôi làm được: đặt thứ tự window có tie-break và frame rõ.
+
+      Tôi làm được: đọc query plan mà không gọi nó là latency đã đo.
+
+      Ôn de-foundation-tools và các thẻ SQL đã học trong de-sql-spark; form B1-SQL: 10 câu/15 phút, đạt
+      ít nhất 7/10. Chưa đạt: ôn sql-select-aggregate, sql-join-grain, null-subquery, window-functions
+      theo câu sai.'
+    resources:
+    - title: Bài giảng, ví dụ và bài thực hành
+      url: /library/data-eng/b1-window-and-query-plan-lab
+    deck: de-sql-spark
+    domain: sql
+- id: modeling
+  title: Bậc 2 · Mô hình hóa và lịch sử
+  lessons:
+  - id: dimensional-basics
+    title: Star schema, grain và loại fact
+    minutes: 25
+    guide: Giữ 5 order B1 và đọc lab B2. Nêu grain order rồi order line; đối soát 6 dòng/21500 tổng, paid
+      17000. Chạy query phí 1000 đúng và 1500 sai, ghi vì sao SUM DISTINCT amount không sửa grain. Đọc
+      learn star-schema-grain; không coi mọi dimension phải nhỏ hoặc mọi fact phải có measure số.
+    resources:
+    - title: Lab có fixture, kết quả và giới hạn kiểm chứng
+      url: /library/data-eng/b2-modeling-and-scd2-lab
+    - title: Kimball Group — Dimensional Modeling Techniques
+      url: https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/
+    deck: de-core-concepts
+    domain: modeling
+  - id: scd
+    title: Slowly Changing Dimensions
+    minutes: 25
+    guide: Đọc lab SCD2 và learn scd-type-2. Tính tay C001 trước 08:00Z là key 101, đúng 08:00Z là 102;
+      test gap/overlap và fact không khớp. Dựng mart trong transaction, chèn lỗi rồi chứng minh mart cũ
+      không đổi. Nêu vì sao current filter không thuộc join lịch sử và MERGE đơn giản không tự đóng/chèn
+      cùng row.
+    resources:
+    - title: Lab có fixture, kết quả và giới hạn kiểm chứng
+      url: /library/data-eng/b2-modeling-and-scd2-lab
+    - title: Kimball Group — Type 2 Slowly Changing Dimension
+      url: https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-2/
+    deck: de-core-concepts
+    domain: modeling
+    concepts:
+    - data/scd-type-2
+  - id: modeling-checkpoint
+    title: 'Mốc: Grain và lịch sử'
+    minutes: 25
+    guide: 'Tôi làm được: định nghĩa khóa compound cho 6 dòng hàng từ 5 order.
+
+      Tôi làm được: đối soát paid 17000 và phí paid 1000 ở grain đúng.
+
+      Tôi làm được: giải thích phí bị nhân thành 1500 sau join sai.
+
+      Tôi làm được: chọn đúng customer_key ở hai phía biên 08:00Z.
+
+      Tôi làm được: phát hiện khoảng hở/chồng lấn hoặc fact không khớp dimension.
+
+      Tôi làm được: giữ nguyên mart cũ khi lượt build mới lỗi.
+
+      Tôi làm được: phân biệt thuộc tính lịch sử với thuộc tính hiện tại.
+
+      Ôn các thẻ modeling trong de-core-concepts; form B2-MODELING: 10 câu/15 phút, đạt ≥7/10. Chưa đạt:
+      dimensional-basics nếu sai grain/phí; scd nếu sai khoảng/key/atomicity.'
+    resources:
+    - title: Lab có fixture, kết quả và giới hạn kiểm chứng
+      url: /library/data-eng/b2-modeling-and-scd2-lab
+    deck: de-core-concepts
+    domain: modeling
+- id: storage
+  title: Bậc 2 · File, table format và snapshot
+  lessons:
+  - id: parquet
+    title: Parquet từ bên trong
+    minutes: 25
+    guide: 'Đọc Parquet section trong lab. Chạy b2_storage.py: 5 dòng/3 row group; DuckDB paid=17000.
+      Đối chiếu từng record sau đọc lại, xem plan có projection/filter. Không suy ra số byte đã skip hoặc
+      mức tăng tốc từ file tiny.'
+    resources:
+    - title: Lab có fixture, kết quả và giới hạn kiểm chứng
+      url: /library/data-eng/b2-storage-snapshots-lab
+    - title: Apache Parquet — File Format
+      url: https://parquet.apache.org/docs/file-format/
+    - title: Spark SQL — Parquet Files
+      url: https://spark.apache.org/docs/latest/sql-data-sources-parquet.html
+    deck: de-core-concepts
+    domain: storage-formats
+  - id: avro-orc
+    title: Avro và ORC — khi nào dùng
+    minutes: 25
+    guide: Dùng cùng 5 record, chạy writer/reader Avro và ORC thực trong b2_storage.py. So tập ID và amount,
+      ghi khác biệt row/column; phân biệt schema trong Avro container file với schema reference cho từng
+      Kafka message. Nêu hướng writer/reader khi xét evolution.
+    resources:
+    - title: Lab có fixture, kết quả và giới hạn kiểm chứng
+      url: /library/data-eng/b2-storage-snapshots-lab
+    - title: Apache Avro Documentation
+      url: https://avro.apache.org/docs/
+    - title: Apache ORC Documentation
+      url: https://orc.apache.org/docs/
+    deck: de-core-concepts
+    domain: storage-formats
+  - id: delta-lake
+    concepts:
+    - data/delta-lake
+    - data/lakehouse
+    title: Delta Lake — transaction log, MERGE, VACUUM
+    minutes: 25
+    guide: 'Chạy Delta-rs cục bộ trong lab: version0 có 5 dòng/paid17000, version1 có 6/17700; snapshot
+      cũ không đổi. Probe chuỗi số được cast và not-money lỗi không commit. Không chạy VACUUM phá hủy;
+      giải thích log/file/retention và giới hạn engine này so với Spark.'
+    resources:
+    - title: Lab có fixture, kết quả và giới hạn kiểm chứng
+      url: /library/data-eng/b2-storage-snapshots-lab
+    - title: Delta Lake — Table batch reads and writes
+      url: https://docs.delta.io/delta-batch/
+    - title: Delta Lake — Table utility commands
+      url: https://docs.delta.io/delta-utility/
+    deck: de-core-concepts
+    domain: storage-formats
+  - id: iceberg
+    title: Apache Iceberg — hidden partitioning
+    minutes: 25
+    guide: 'Chạy PyIceberg với catalog SQLite và warehouse local: lưu hai snapshot ID khác nhau, old5/current6;
+      thêm optional column, 6 giá trị NULL. Nêu catalog tìm trạng thái bảng như thế nào, tại sao snapshot
+      ID không mặc định là0/1. Đọc thêm hidden partition/partition evolution trong tài liệu, nhưng chưa
+      tuyên bố lab đã đo chúng.'
+    resources:
+    - title: Lab có fixture, kết quả và giới hạn kiểm chứng
+      url: /library/data-eng/b2-storage-snapshots-lab
+    - title: Iceberg — Partitioning
+      url: https://iceberg.apache.org/docs/latest/partitioning/
+    - title: Iceberg Table Spec
+      url: https://iceberg.apache.org/spec/
+    deck: de-core-concepts
+    domain: storage-formats
+    concepts:
+    - data/iceberg
+  - id: b2-project
+    title: 'Mốc bậc 2: Mart có lịch sử và snapshot'
+    minutes: 25
+    guide: 'Đề bài: tiếp tục 5 order hợp lệ từ B1, thêm fixture dòng hàng/lịch sử khách; tạo mart có grain
+      rõ và bản lưu đọc lại được. Bàn giao schema, query đối soát và bằng chứng chạy các engine cục bộ.
+      Giữ nguyên đầu vào B1 để bậc 3 tiếp tục xử lý thay đổi.
+
+      Đầu vào: B1 orders và b2-model.json. Đầu ra: 6 fact line, 4 version dimension, bảng phí đơn; báo
+      cáo roundtrip và snapshot từ b2_storage.py.
+
+      Nghiệm thu: paid=17000, phí paid=1000; mỗi order khớp tổng dòng; đúng một dimension ở thời điểm
+      sự kiện; gap/overlap bị phát hiện; rebuild hai lần không tăng dòng; lỗi giữa build giữ mart cũ.
+      Parquet/Avro/ORC bảo toàn 5 record; Delta/Iceberg old5/current6, paid current17700 sau thêm O099;
+      probe cast được giải thích.
+
+      Tôi làm được: nêu grain/khóa từng bảng và không nhân measure khác grain.
+
+      Tôi làm được: xác minh biên SCD2 trước/đúng T.
+
+      Tôi làm được: tái tạo kết quả vùng 2000 Hà Nội và 15000 TP.HCM.
+
+      Tôi làm được: chứng minh mart cũ tồn tại nguyên vẹn khi build lỗi.
+
+      Tôi làm được: đọc snapshot cũ trên engine thật.
+
+      Tôi làm được: lưu phiên bản dependency và giới hạn kiểm chứng.
+
+      Mốc kiến thức B2-GATE:20 câu/30 phút, ≥14/20 và mọi tiêu chí thực hành phải đạt. Chưa đạt modeling:
+      ôn dimensional-basics/scd; storage: ôn parquet/avro-orc/delta-lake/iceberg. Không lấy điểm lý thuyết
+      bù sai tổng hoặc mất fact.
+
+      Nếu kẹt: kiểm riêng grain và tổng tiền trước, sau đó dimension lookup, cuối cùng mới chạy storage.
+      Dùng SQLite lab làm baseline; không coi nó là mô phỏng đã chứng minh Delta hoặc Iceberg.'
+    resources:
+    - title: Lab có fixture, kết quả và giới hạn kiểm chứng
+      url: /library/data-eng/b2-modeling-and-scd2-lab
+    deck: de-core-concepts
+    domain: modeling
+  - id: storage-checkpoint
+    title: 'Mốc: File và snapshot'
+    minutes: 25
+    guide: 'Tôi làm được: đọc lại cùng record qua Parquet/Avro/ORC và so giá trị.
+
+      Tôi làm được: kiểm 3 row group thực của file Parquet lab.
+
+      Tôi làm được: phân biệt file format với giao thức commit bảng.
+
+      Tôi làm được: đọc Delta old5/current6 và kiểm paid17000/17700.
+
+      Tôi làm được: giải thích vì sao engine có thể cast chuỗi số.
+
+      Tôi làm được: đọc Iceberg snapshot cũ và thêm optional column có NULL.
+
+      Tôi làm được: phân biệt metadata/log, data file và retention.
+
+      Ôn thẻ storage trong de-core-concepts; form B2-STORAGE: 10 câu/15 phút, đạt ≥7/10. Chưa đạt: ôn
+      parquet/avro-orc nếu sai roundtrip; delta-lake/iceberg nếu sai commit/snapshot/schema.'
+    resources:
+    - title: Lab có fixture, kết quả và giới hạn kiểm chứng
+      url: /library/data-eng/b2-storage-snapshots-lab
+    deck: de-core-concepts
+    domain: storage-formats
+- id: ingestion
+  title: Bậc 3 · Ingestion, CDC và replay
+  lessons:
+  - id: incremental-replay
+    title: Ingestion có tiến độ và khả năng phát lại
+    minutes: 25
+    guide: Đọc lab B3 từ 5 order/6 line B2. Chạy trigger capture và nhận position3 trước1/2; kiểm prefix0
+      rồi3. Chạy dlt loopback API/DuckDB, replay, schema freeze và Iceberg có dedup nguồn tường minh.
+      Mỗi session tập trung một nhánh; thời gian setup và chạy phần mở rộng nằm trong giờ thực hành. Nêu
+      giới hạn snapshot một phần và high-watermark chỉ tiến lên.
+    resources:
+    - title: Bài giảng, lab và bằng chứng kiểm chứng
+      url: /library/data-eng/b3-cdc-replay-lab
+    deck: de-cdc-streaming
+    domain: streaming-cdc
+  - id: cdc
+    concepts:
+    - data/cdc
+    - data/streaming
+    title: OLTP → OLAP bằng Change Data Capture
+    minutes: 25
+    guide: 'Học vị trí nguồn, thứ tự theo key và tombstone trong lab trước, rồi xem learn cdc-log-based.
+      Phân biệt trigger SQLite đã chạy với PostgreSQL WAL/Debezium chỉ mới review cấu hình. Đọc source
+      MERGE được sửa, chạy test_b3_merge.py với DuckDB: stale delete không xóa update mới, stale create
+      không resurrect tombstone. Không dùng processing time hoặc một LSN thiếu tie-break làm version tổng
+      quát.'
+    resources:
+    - title: Bài giảng, lab và bằng chứng kiểm chứng
+      url: /library/data-eng/b3-cdc-replay-lab
+    - title: Debezium — Features
+      url: https://debezium.io/documentation/reference/stable/features.html
+    deck: de-core-concepts
+    domain: processing
+  - id: ingestion-checkpoint
+    title: 'Mốc: Ingestion và replay'
+    minutes: 25
+    guide: 'Tôi làm được: phân biệt snapshot, trigger CDC và log-based connector.
+
+      Tôi làm được: giữ transaction nguồn và change log cùng rollback trong lab.
+
+      Tôi làm được: kiểm replay không nhân hiệu ứng và cùng position khác payload phải lỗi.
+
+      Tôi làm được: xử lý stale delete/create mà không resurrect record.
+
+      Tôi làm được: giữ checkpoint trước lỗ trong stream của lab và nêu vì sao không chép sang LSN.
+
+      Tôi làm được: thử schema drift/dedup trên đúng destination.
+
+      Tôi làm được: phân biệt HTTP thành công với payload/contract đạt.
+
+      Ôn thẻ CDC đã học trong de-cdc-streaming. B3-INGESTION:10 câu/15 phút, ≥7/10. Chưa đạt: ôn incremental-replay
+      nếu sai tiến độ/API; cdc nếu sai version/delete/connector.'
+    resources:
+    - title: Bài giảng, lab và bằng chứng kiểm chứng
+      url: /library/data-eng/b3-cdc-replay-lab
+    deck: de-cdc-streaming
+    domain: streaming-cdc
+- id: orchestration
+  title: Bậc 3 · Orchestration và kiểm chất lượng
+  lessons:
+  - id: airflow-dags
+    title: Airflow — DAG, DAG run, data interval
+    minutes: 25
+    guide: Đọc cú pháp decorator và dependency trước. Chạy DAG Airflow3.4 bằng WSL/POSIX theo README,
+      không cài native Windows để giả tương đương. Kiểm 4 task success, capture thử 2 lần. XCom truyền
+      path nhỏ, không connection/DataFrame. Nêu local path không tự thành shared storage cho worker phân
+      tán.
+    resources:
+    - title: Bài giảng, lab và bằng chứng kiểm chứng
+      url: /library/data-eng/b3-tools-and-quality-lab
+    - title: Airflow — DAGs
+      url: https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html
+    - title: Airflow — DAG Runs
+      url: https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html
+    deck: de-sql-spark
+    domain: orchestration-quality
+  - id: airflow-practices
+    title: XCom, sensor và best practices
+    minutes: 25
+    guide: 'Chạy nhánh --quality-failure: validate failed sau 1 lần, publish upstream_failed/0 lần. Đọc
+      learn b3-quality-gate-publish. So chất lượng dữ liệu với exit code task; thử backfill cùng khoảng
+      2 lần và giữ partition ngoài khoảng. Nêu những gì dag.test chưa kiểm về scheduler/cluster.'
+    resources:
+    - title: Bài giảng, lab và bằng chứng kiểm chứng
+      url: /library/data-eng/b3-tools-and-quality-lab
+    - title: Airflow — XComs
+      url: https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/xcoms.html
+    - title: Airflow — Sensors
+      url: https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/sensors.html
+    - title: Airflow — Best Practices
+      url: https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html
+    deck: de-sql-spark
+    domain: orchestration-quality
+  - id: dbt-incremental
+    title: dbt incremental models
+    minutes: 25
+    guide: 'Đọc Jinja ref/this/is_incremental và xem SQL compiled. Chạy b3_dbt.py: seed, run, test, replay
+      và full-refresh. Đối chiếu tất cả model rows, hai ngày16000/3000; không chỉ xem lệnh exit0. Hiểu
+      strategy delete+insert/unique_key của adapter và watermark giả định nguồn đơn giản.'
+    resources:
+    - title: Bài giảng, lab và bằng chứng kiểm chứng
+      url: /library/data-eng/b3-tools-and-quality-lab
+    - title: dbt — Configure incremental models
+      url: https://docs.getdbt.com/docs/build/incremental-models
+    deck: de-sql-spark
+    domain: orchestration-quality
+  - id: dbt-snapshots-tests
+    title: dbt snapshots và data tests
+    minutes: 25
+    guide: Chạy hai snapshot quanh thay đổi vùng C001, kiểm 4 version/3 current. Phân biệt thời điểm dbt
+      quan sát với business valid_time của B2. Đọc 5 data test và các assertion nghiệp vụ; uniqueness/not-null
+      không tự chứng minh metric hoặc lịch sử đúng.
+    resources:
+    - title: Bài giảng, lab và bằng chứng kiểm chứng
+      url: /library/data-eng/b3-tools-and-quality-lab
+    - title: dbt — Snapshots
+      url: https://docs.getdbt.com/docs/build/snapshots
+    - title: dbt — Data tests
+      url: https://docs.getdbt.com/docs/build/data-tests
+    deck: de-sql-spark
+    domain: orchestration-quality
+  - id: b3-project
+    title: 'Mốc bậc 3: Thay đổi nguồn, hồi phục và công bố'
+    minutes: 25
+    guide: 'Đề bài: tiếp tục dữ liệu và baseline mart B2; nhận 3 change nguồn, dựng mirror order có version
+      và orchestration trước publish. So cách nạp dlt, biến đổi dbt và điều phối Airflow bằng engine cục
+      bộ. Không tự gọi mart line cũ là current khi thiếu correction feed.
+
+      Đầu vào:5 order B1 + mart6 line B2; 3 change trong b3_cdc.py. Đầu ra:4 mirror live + 1 tombstone,
+      prefix 3, paid19000; daily16000/3000, báo cáo task/model/schema cases và trạng thái stale của line
+      mart cũ.
+
+      Nghiệm thu: replay không thay kết quả; nhận seq3 trước giữ prefix 0; lỗi sink giữ data/progress
+      cũ; stale delete/create không thắngversion mới; quality sai giữpublished cũ. Airflowcapture thử
+      2 lần, qualityfailure chặnpublish; dbtincremental=full-refresh, snapshot 4/current 3; dlt freeze
+      chặn cột mới, Iceberg input unique. Ghi rõ trigger thật không phải Debezium đã chạy.
+
+      Tôi làm được: giải thích position, version, offset và ranh giới commit của lab.
+
+      Tôi làm được: khôi phục sau lỗi mà không nhân hiệu ứng.
+
+      Tôi làm được: giữ tombstone/version để chống resurrect.
+
+      Tôi làm được: đối soát tập khóa và metric đúng grain.
+
+      Tôi làm được: chặn công bố khi nguồn/mirror chưa khớp.
+
+      Tôi làm được: chỉ ra asset B2 stale và thông tin còn thiếu để sửa đúng.
+
+      Tôi làm được: lưu phiên bản engine, lệnh chạy và giới hạn kiểm chứng.
+
+      B3-GATE:20 câu/30 phút, ≥14/20 cùng mọi tiêu chí thực hành. Sai CDC/API: ôn incremental-replay/cdc;
+      sai DAG/check: ôn airflow-dags/airflow-practices; sai dbt/time: ôn dbt-incremental/dbt-snapshots-tests.
+
+      Nếu kẹt: chạy test_b3_cdc.py trước, thử 1 event và 1 tombstone; tiếp theo testSQL/API, cuối cùng
+      mới thêm framework. Bản tham chiếu không thay phần dự đoán kết quả và giải thích giới hạn của bạn.'
+    resources:
+    - title: Bài giảng, lab và bằng chứng kiểm chứng
+      url: /library/data-eng/b3-tools-and-quality-lab
+    deck: de-quality-orchestration
+    domain: orchestration-quality
+  - id: orchestration-checkpoint
+    title: 'Mốc: Điều phối và cổng chất lượng'
+    minutes: 25
+    guide: 'Tôi làm được: chỉ ra dependency và side effect của4 task.
+
+      Tôi làm được: retry lỗi capture tạm thời nhưng không retry vô hạn lỗi contract.
+
+      Tôi làm được: chặn publish khi validate thất bại.
+
+      Tôi làm được: đối soát khóa/giá trị thay vì chỉ SUM.
+
+      Tôi làm được: so incremental với full-refresh trên fixture.
+
+      Tôi làm được: phân biệt snapshot observation time với business effective time.
+
+      Tôi làm được: giữ bản đã công bố và phạm vi backfill an toàn.
+
+      Ôn de-quality-orchestration và các thẻ dbt đã học trong de-sql-spark. B3-ORCHESTRATION:10 câu/15
+      phút, ≥7/10. Chưa đạt: ôn airflow-dags/airflow-practices nếu sai dependency/retry; dbt-incremental/dbt-snapshots-tests
+      nếu sai model/history.'
+    resources:
+    - title: Bài giảng, lab và bằng chứng kiểm chứng
+      url: /library/data-eng/b3-tools-and-quality-lab
+    deck: de-quality-orchestration
+    domain: orchestration-quality
+- id: processing
+  title: Xử lý batch và streaming
+  lessons:
+  - id: spark-shuffle
+    title: Shuffle và partition
+    minutes: 25
+    guide: 'Đọc mục Shuffle operations, rồi trả lời vào ô ghi nhanh:
+
+      - Wide transformation nào gây shuffle?
+
+      - Shuffle tốn kém ở những tài nguyên nào (đĩa, mạng, serialization)?
+
+      '
+    resources:
+    - title: Bài giảng và lab có kết quả đối chiếu
+      url: /library/data-eng/b4-spark-watermark-lab
+    - title: Spark RDD Programming Guide — Shuffle operations
+      url: https://spark.apache.org/docs/latest/rdd-programming-guide.html#shuffle-operations
+    deck: de-sql-spark
+    domain: processing
+  - id: spark-tuning
+    title: Join strategy, AQE và đọc query plan
+    minutes: 25
+    guide: 'Đọc trang Performance Tuning (join hints, AQE) và trang EXPLAIN. Chạy explain() cho một job
+      thật của bạn.
+
+      - Khi nào Spark chọn broadcast join? Ngưỡng nào điều khiển?
+
+      - AQE xử lý skew join và coalesce partition thế nào?
+
+      - Node Exchange trong plan nghĩa là gì?
+
+      '
+    resources:
+    - title: Bài giảng và lab có kết quả đối chiếu
+      url: /library/data-eng/b4-spark-watermark-lab
+    - title: Spark SQL — Performance Tuning
+      url: https://spark.apache.org/docs/latest/sql-performance-tuning.html
+    - title: Spark SQL — EXPLAIN
+      url: https://spark.apache.org/docs/latest/sql-ref-syntax-qry-explain.html
+    deck: de-sql-spark
+    domain: sql
+  - id: streaming-watermark
+    title: Event time, window và watermark
+    minutes: 25
+    guide: 'Đọc phần window operations on event time và handling late data / watermarking.
+
+      - Watermark được tính thế nào và dùng để làm gì?
+
+      - Dữ liệu đến muộn hơn watermark thì sao?
+
+      - Tumbling, sliding, session window khác nhau ra sao?
+
+      '
+    resources:
+    - title: Bài giảng và lab có kết quả đối chiếu
+      url: /library/data-eng/b4-spark-watermark-lab
+    - title: Structured Streaming — APIs on DataFrames and Datasets
+      url: https://spark.apache.org/docs/latest/streaming/apis-on-dataframes-and-datasets.html
+    - title: Structured Streaming Programming Guide
+      url: https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html
+    deck: de-core-concepts
+    domain: processing
+  - id: exactly-once
+    title: Delivery semantics và ghi idempotent
+    minutes: 25
+    guide: 'Đọc mục Message Delivery Semantics của Kafka, sau đó đọc phần MERGE (upsert) của Delta Lake.
+
+      - At-least-once + sink idempotent dẫn tới exactly-once hiệu lực như thế nào?
+
+      - Nguồn của MERGE phải thoả điều kiện gì?
+
+      '
+    resources:
+    - title: Bài giảng và lab có kết quả đối chiếu
+      url: /library/data-eng/b4-spark-watermark-lab
+    - title: Apache Kafka — Message Delivery Semantics
+      url: https://kafka.apache.org/documentation/#semantics
+    - title: Delta Lake — Table deletes, updates, and merges
+      url: https://docs.delta.io/delta-update/
+    deck: de-core-concepts
+    domain: processing
+  - id: processing-checkpoint
+    title: 'Mốc: Spark, state và phục hồi'
+    minutes: 25
+    guide: 'Tôi làm được: đối soát batch B3 paid19000 và hai market16000/3000.
+
+      Tôi làm được: chỉ ra BroadcastHashJoin/Exchange trong plan thực, không suy benchmark từ fixture.
+
+      Tôi làm được: phân biệt event time với processing time và trạng thái window chưa chốt.
+
+      Tôi làm được: tái hiện ba window100/200/300, một late event bị loại, window cuối còn mở.
+
+      Tôi làm được: đặt file nguyên vẹn vào input, giữ checkpoint và nguồn replay theo phạm vi.
+
+      Tôi làm được: giải thích vì sao memory sink chưa chứng minh exactly-once sau restart.
+
+      Tôi làm được: đề xuất replay/batch reconciliation cho dữ liệu muộn ngoài watermark.
+
+
+      B4-PROC:10 câu/18 phút, ≥7/10; form1/4/5 theo assessment-map.md. Chưa đạt: ôn spark-shuffle/spark-tuning
+      nếu sai plan, streaming-watermark nếu sai state, exactly-once và lab B3 nếu sai replay. Nộp Spark
+      JSON và dự đoán trước chạy.'
+    resources:
+    - title: Bài giảng và lab có kết quả đối chiếu
+      url: /library/data-eng/b4-spark-watermark-lab
+    deck: de-cdc-streaming
+    domain: processing
+- id: governance
+  title: Quyền truy cập, riêng tư và vận hành
+  lessons:
+  - id: access-policy-lab
+    title: Kiểm RLS/CLS với danh tính thực
+    minutes: 25
+    guide: Chuẩn bị grant/revoke, session_user/current_user và owner trước khi chạy lab. Dùng lại4 current
+      orders của B3, gán sales market tổng hợp EU/APAC. Dự đoán allowed columns, email, SELECT *, sửa
+      mapping và SET ROLE với Maria/Tuấn/nomap; rồi so bằng chứng kết nối PostgreSQL riêng. Giải thích
+      owner trước/sau FORCE và superuser/BYPASSRLS. Không suy PostgreSQL đã kiểm IdP/Trino/storage.
+    resources:
+    - title: Bài giảng và lab có kết quả đối chiếu
+      url: /library/data-eng/b4-governance-privacy-lab
+    deck: de-security-privacy
+    domain: governance-security
+  - id: privacy-retention-lab
+    title: PII, preference và snapshot sau DELETE
+    minutes: 25
+    guide: Theo dõi mục đích, phân loại, retention và danh sách bản sao của dữ liệu B3. Chạy SQL export
+      khi preference known/unknown/opt-out; thử current và snapshot cũ sau DELETE C001. Phân biệt token/hash
+      với anonymization, logical delete với physical erasure. Lập bảng phần đã kiểm/phần pending; không
+      bỏ legal hold hay xóa orphan sớm để làm kiểm tra qua.
+    resources:
+    - title: Bài giảng và lab có kết quả đối chiếu
+      url: /library/data-eng/b4-governance-privacy-lab
+    deck: de-security-privacy
+    domain: governance-security
+  - id: operations-evidence
+    title: Contract, lineage và runbook có bằng chứng
+    minutes: 25
+    guide: 'Đối soát NULL/tập rỗng/cùng tổng sai từng key. Đọc learn data-quality-contracts và bài metadata/governance:
+      tag không thay engine policy, lineage cần đúng định danh và độ phủ. Lập control matrix với owner,
+      điểm cưỡng chế, test, thời hạn bằng chứng. Đọc DataOps/container/KMS như phương án vận hành; Kubernetes/Terraform/cloud
+      là nhánh tùy chọn, không cần triển khai cho mốc local. Viết runbook cho late event, quyền sai hoặc
+      lỗi quality; chặn publish, khoanh phạm vi, replay và kiểm phục hồi.'
+    resources:
+    - title: Bài giảng và lab có kết quả đối chiếu
+      url: /library/data-eng/b4-governance-privacy-lab
+    deck: de-metadata-governance
+    domain: governance-security
+  - id: b4-project
+    title: 'Mốc bậc 4: pipeline có chính sách và phục hồi'
+    minutes: 25
+    guide: 'Đề bài: tiếp tục current orders/mirror và publication gate của B3; thêm kiểm Spark plan/window
+      và một giao diện order được phân quyền. Ghi trạng thái dữ liệu B2 stale, B3 current, snapshot trước/sau
+      xóa để consumer không đọc nhầm phiên bản. Chưa mở dịch vụ production.
+
+
+      Đầu vào:4 current orders paid19000 của B3;3+2 event delta của fixture window; các identity/preference
+      tổng hợp. Đầu ra:3 JSON Spark/PostgreSQL/privacy, matrix control/evidence và runbook late-data/permission/retention.
+
+
+      Nghiệm thu: batchEU16000/APAC3000;3window100/200/300 và1late dropped; cuối00:20 chưa chốt. Maria2/16000,Tuấn2/3000,nomap0/0;12
+      deniedchecks;owner4→0 với FORCE,bypass/admin4. Export1→0;Icebergcurrent2/historical4,filecũ còn
+      đọc được. SUM rỗng/NULL không bị báo nhầm;150+150 không được coi đúng từng order100+200. Replay
+      B3 vẫn đạt, không tự cập nhật line mart khi thiếu correction feed.
+
+
+      Tôi làm được: gắn mọi kết quả với input version, grain, đơn vị và phạm vi kiểm.
+
+      Tôi làm được: chứng minh phép thử được phép lẫn bị từ chối bằng engine thật.
+
+      Tôi làm được: giải thích state/watermark và đường replay khi cần số cuối cùng.
+
+      Tôi làm được: không tuyên bố đã kiểm cloud/Kafka/Flink/IdP từ lab local.
+
+      Tôi làm được: ghi owner, điểm cưỡng chế và phần retention còn pending.
+
+      Tôi làm được: giữ bản công bố cũ khi check lỗi và kiểm phục hồi trước mở lại.
+
+
+      B4-GATE:20 câu/35 phút, ≥14/20 cùng mọi tiêu chí thực hành, form2/8/10 trong assessment-map.md.
+      Chưa đạt: sai plan/window ôn processing-checkpoint và bài tương ứng; sai quyền/xóa ôn governance-checkpoint;
+      sai publish/replay quay lại b3-project. Nếu kẹt: chạy privacy SQLite/Iceberg trước, PostgreSQL riêng,
+      cuối cùng Spark trên WSL; đọc expected output rồi dự đoán các negative case, không chỉ nộp log xanh.'
+    resources:
+    - title: Bài giảng và lab có kết quả đối chiếu
+      url: /library/data-eng/b4-governance-privacy-lab
+    deck: de-security-privacy
+    domain: governance-security
+  - id: governance-checkpoint
+    title: 'Mốc: chính sách có phép thử'
+    minutes: 25
+    guide: 'Tôi làm được: phân biệt chứng nhận metadata với quyền truy cập dữ liệu.
+
+      Tôi làm được: tái hiện matrix RLS/CLS và12 truy cập trái quyền bị từ chối.
+
+      Tôi làm được: giải thích FORCE áp cho owner nhưng không chặn superuser/BYPASSRLS.
+
+      Tôi làm được: kiểm export không cho trạng thái preference thiếu/NULL/chưa duyệt theo policy lab.
+
+      Tôi làm được: chứng minh snapshot cũ còn4 dòng sau current DELETE còn2.
+
+      Tôi làm được: phân loại backup/branch/index chưa kiểm thay vì tuyên bố xóa hoàn toàn.
+
+      Tôi làm được: phát hiện tổng khớp nhưng key/value hoặc partition thiếu.
+
+
+      B4-GOV:10 câu/18 phút, ≥7/10; form1/4/5 theo assessment-map.md. Chưa đạt: ôn access-policy-lab cho
+      quyền, privacy-retention-lab cho PII/xóa, operations-evidence cho audit/quality.'
+    resources:
+    - title: Bài giảng và lab có kết quả đối chiếu
+      url: /library/data-eng/b4-governance-privacy-lab
+    deck: de-security-privacy
+    domain: governance-security
+- id: serving
+  title: Serving, ứng dụng AI và portfolio
+  lessons:
+  - id: semantic-contract
+    title: Metric có grain và phiên bản
+    minutes: 25
+    guide: 'Đọc semantic-layer trước khi dùng registry. Ghi bốn metric: paid revenue, paid orders, active
+      customers và AOV; nêu grain order, status paid, cents và event_time UTC. Tính tay Maria16000/2,Tuấn3000/1;
+      giải thích vì sao không cộng distinct hoặc trung bình các AOV. Source B3 current, line mart B2 stale.'
+    resources:
+    - title: Bài giảng và lab thực thi
+      url: /library/data-eng/b5-metric-serving-lab
+    deck: de-metadata-governance
+    domain: sql
+    concepts:
+    - data/semantic-layer
+  - id: metric-api-cache
+    title: Một định nghĩa cho API và báo cáo
+    minutes: 25
+    guide: Chạy metric service/HTTP loopback và mở dashboard.html. So cùng metric/kỳ/scope giữa API và
+      báo cáo; quan sát version/dataset hash. Đổi policy Maria EU→APAC→không quyền, chứng minh cache cũ
+      không được phục vụ. Ghi ranh giới token lab khác IdP production.
+    resources:
+    - title: Bài giảng và lab thực thi
+      url: /library/data-eng/b5-metric-serving-lab
+    deck: de-bi-reverse-etl
+    domain: governance-security
+    concepts:
+    - data/semantic-layer
+    - security/access-control
+  - id: sql-serving-guard
+    title: Kiểm định trước SQL, giới hạn trong engine
+    minutes: 25
+    guide: Baseline nhận typed request, không hiểu tiếng Việt và không gọi LLM. Thử metric mơ hồ, thiếu
+      kỳ, dimension lạ, field actor giả, region trái quyền; khẳng định không chạy SQL. Chạy7engine negative
+      cases cùng work/row limit. Đọc bài Text2SQL và shared sqlite-ticket-lab trước khi mở rộng adapter;
+      không chỉ kiểm từ SELECT.
+    resources:
+    - title: Bài giảng và lab thực thi
+      url: /library/data-eng/b5-metric-serving-lab
+    deck: de-python-ai
+    domain: sql
+    concepts:
+    - ai/text-to-sql
+    - security/access-control
+  - id: rag-serving-boundary
+    title: 'RAG: nguồn, quyền và bằng chứng'
+    minutes: 25
+    guide: 'Đọc rag-pipeline/project3 và shared retrieval/ACL lessons trong lab. Chạy lexical baseline
+      dùng lại ai-eng: Maria chỉ lấy metric-v1,HRbị loại trước scoring,nomap/no-match rỗng. Chưa gọi là
+      vector/generation benchmark. Lập bảng source version,expected passage,citation/claim,quyền và hành
+      vi update/delete; source thiếu thì abstain.'
+    resources:
+    - title: Bài giảng và lab thực thi
+      url: /library/data-eng/b5-eval-trace-cost-lab
+    deck: de-python-ai
+    domain: processing
+    concepts:
+    - ai/rag
+    - data/pii-protection
+  - id: extraction-review-boundary
+    title: Trích xuất và tác dụng phụ cần ranh giới
+    minutes: 25
+    guide: Đọc project4 và ai-agents-for-data-work. Tái dùng shared structured-contracts-eval/workflow-recovery
+      thay vì viết lại khái niệm. Đề xuất schema invoice cùng source span,unknown/null,Decimal/cents,validation
+      và review theo tác động; JSON đúng không chứng minh tiền đúng. Chỉ mở rộng OCR/LLM/CRM sau khi có
+      fixture,permission,idempotency và usage thật; mốc local chưa tuyên bố các tích hợp đó đã chạy.
+    resources:
+    - title: Bài giảng và lab thực thi
+      url: /library/data-eng/b5-eval-trace-cost-lab
+    deck: de-python-ai
+    domain: governance-security
+    concepts:
+    - ai/structured-output
+    - ai/tool-calling
+  - id: pipeline-eval-trace-cost
+    title: Đánh giá, tracing và chi phí dự án trước
+    minutes: 25
+    guide: Chạy run_b5.py trên publication B3. Đọc24case theo nhóm,7denied,cache/revocation,HTTP; trace
+      request/span/duration/outcome,kiểmcanary. Đọc p50/p95 đúng estimator/denominator. So provider calls0
+      với kịch bản20request0.036USD theo giá giả định; liệt kê khoản chưa đo. Thiết kế release gate và
+      runbook, không gọi offline fixture là model accuracy.
+    resources:
+    - title: Bài giảng và lab thực thi
+      url: /library/data-eng/b5-eval-trace-cost-lab
+    deck: de-python-ai
+    domain: processing
+    concepts:
+    - ai/evaluation
+    - ai/llm-observability
+  - id: b5-project
+    title: 'Mốc bậc 5: phục vụ và vận hành có bằng chứng'
+    minutes: 25
+    guide: 'Đề bài: giữ pipeline B1–B4, thêm serving metric có quyền và báo cáo eval/trace/cost cho chính
+      publication B3. Tái dùng shared AI content/lexical helper; không tạo dataset mới thay dữ liệu cũ
+      để né correction/stale. Tách rõ phần offline đã kiểm với mở rộng model/BI/cloud chưa kiểm.
+
+
+      Đầu vào:4currentordersB3,policyregionsB4,24fixturetypedrequests,corpusmetric/runbook nhỏ. Đầu ra:service-results.json,dashboard.html,cost-report.md,control/lineage/version
+      map,runbook và quyết định release.
+
+
+      Nghiệm thu:24/24 contract fixtures;Maria16000/Tuấn3000;AOV8000/3000,không lấy mean nhóm làm overall;7/7SQLblocked,work/rowcapđạt;12case
+      không answered không chạySQL. Cache đổi scope không hitentrycũ,thu hồi chặn trướclookup. Retrieval
+      không cóHR,tracekhôngchứacanary. Token/modelcalls0 được ghi đúng;scenario20=0.036USD giả định. B3replay/qualitygatevẫnđạt,B2linemartgiữstaleflag.
+
+
+      Tôi làm được: nối source/mirror/publication/service với đúng grain và version.
+
+      Tôi làm được: chứng minh metric và quyền nhất quán qua các bề mặt đã chạy.
+
+      Tôi làm được: tách eval correctness/policy/clarification khỏi model generation chưa đo.
+
+      Tôi làm được: khoanh lỗi qua trace mà không dump nội dung nhạy cảm.
+
+      Tôi làm được: báo usage đo được và giả định chi phí riêng.
+
+      Tôi làm được: diễn tập thu hồi quyền, giữ published cũ và đường tắt AI an toàn.
+
+
+      B5-GATE:20câu/35phút,≥14/20 cùng mọi tiêu chí thực hành;form2/8/10 trong assessment-map.md. Sai
+      grain/SQL ôn semantic-contract/sql-serving-guard; sai ACL/cache ôn metric-api-cache/rag-serving-boundary;
+      sai eval/cost ôn pipeline-eval-trace-cost. Nếu kẹt: chạy B3CDC trước, gọi1metric khôngcache,thêm2identity,cuối
+      cùng mớitrace/RAG. Nộp dự đoán và giải thích hạn chế, không chỉ logxanh. Chốt kết quả ở serving-checkpoint
+      cuối chapter.'
+    resources:
+    - title: Bài giảng và lab thực thi
+      url: /library/data-eng/b5-eval-trace-cost-lab
+    deck: de-python-ai
+    domain: processing
+    concepts:
+    - ai/evaluation
+    - ai/llm-observability
+  - id: serving-checkpoint
+    title: 'Mốc: từ dữ liệu tới kết quả có căn cứ'
+    minutes: 25
+    guide: 'Tôi làm được: định nghĩa metric có grain/status/units/event_time rõ.
+
+      Tôi làm được: kiểm API và báo cáo dùng cùng registry, cùng scope/version.
+
+      Tôi làm được: chặn field/context/region trái quyền trước SQL và trước cache.
+
+      Tôi làm được: kiểm parser/authorizer,read-only,work cap và row cap trong phạm viSQLite.
+
+      Tôi làm được: giải thích lexical retrieval khác RAG generation/embedding eval.
+
+      Tôi làm được: đọc24case,tracecanary vàcostreport mà không vượt phạm vi bằng chứng.
+
+      Tôi làm được: tự chấm projectB5,giữstaleB2vàrunbookrelease/rollback.
+
+
+      B5-SERVE:10câu/18phút,≥7/10,form1/4/5. Chưa đạt: ôn lesson tương ứng semantic-contract,metric-api-cache,sql-serving-guard,rag-serving-boundary,extraction-review-boundary
+      hoặc pipeline-eval-trace-cost. Chapter kết thúc bằng checklist; mốc bậc/project được nghiệm thu
+      ngay trước checkpoint này với B5-GATE riêng20câu.'
+    resources:
+    - title: Bài giảng và lab thực thi
+      url: /library/data-eng/b5-eval-trace-cost-lab
+    deck: de-python-ai
+    domain: processing
+    concepts:
+    - data/semantic-layer
+    - ai/evaluation

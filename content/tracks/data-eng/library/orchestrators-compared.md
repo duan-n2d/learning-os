@@ -31,7 +31,7 @@ Mỗi bước xử lý một ngày nghiệp vụ UTC và ghi theo kiểu idempot
 15 2 * * *  command
 ```
 
-Cú pháp năm trường này được dùng lại ở nhiều hệ thống — Kubernetes CronJob, `schedule` của GitHub Actions, bộ lập lịch trên cloud và mọi orchestrator trong trang này — nên rất đáng học cho chính xác.
+Cú pháp năm trường này được dùng lại ở nhiều hệ thống — Kubernetes CronJob, `schedule` của GitHub Actions, bộ lập lịch trên cloud và nhiều orchestrator trong trang này — nên rất đáng học cho chính xác.
 
 **Cách hoạt động.** Daemon cron thức dậy mỗi phút, kiểm tra mục nào khớp thời điểm hiện tại và khởi chạy lệnh tương ứng. Chỉ vậy thôi. Nó không biết lượt trước đã xong, thành công hay vẫn đang chạy; nó không retry; nó không biết `build_marts` phụ thuộc vào `extract_orders`.
 
@@ -68,17 +68,17 @@ Lưu ý ký tự `%` đã được escape: trong crontab, `%` không escape sẽ
 | Không có backfill | Backfill theo khoảng ngày với concurrency được kiểm soát |
 | Không cần phản ứng khi dữ liệu đến | Kích hoạt theo sự kiện hoặc theo dữ liệu |
 
-Lộ trình thực dụng: bắt đầu với cron cộng các chốt chặn ở trên cho một job, và chuyển sang orchestrator khi thêm bước phụ thuộc thứ hai.
+Lộ trình thực dụng: bắt đầu với cron cộng các chốt chặn ở trên cho một job, và đánh giá orchestrator khi phụ thuộc, backfill hoặc vận hành vượt khả năng quan sát/khôi phục của script hiện tại; không có ngưỡng hai task bắt buộc.
 
 ## Bức tranh các orchestrator
 
-**Airflow** (Apache) là orchestrator được triển khai rộng rãi nhất. Bạn định nghĩa DAG gồm các task bằng Python; scheduler kích hoạt lượt chạy theo data interval; executor chạy task trên worker, Celery hoặc pod Kubernetes. Nó có hệ sinh thái provider package rất lớn. Airflow 3 (phát hành 2025) làm lại nhiều phần, gồm đánh phiên bản DAG và đổi tên "dataset" thành "asset" cho lập lịch theo dữ liệu — hãy xác nhận nền tảng của bạn chạy phiên bản chính nào trước khi chép ví dụ.
+**Airflow** (Apache) là orchestrator DAG có hệ sinh thái provider lớn; mức phổ biến không tự chứng minh phù hợp với workload của bạn. Bạn định nghĩa DAG gồm các task bằng Python; scheduler kích hoạt lượt chạy theo data interval; executor chạy task trên worker, Celery hoặc pod Kubernetes. Nó có hệ sinh thái provider package rất lớn. Airflow 3 (phát hành 2025) làm lại nhiều phần, gồm đánh phiên bản DAG và đổi tên "dataset" thành "asset" cho lập lịch theo dữ liệu — hãy xác nhận nền tảng của bạn chạy phiên bản chính nào trước khi chép ví dụ.
 
 **Chọn operator cho Airflow.** Cùng một task Airflow có thể chạy logic nghiệp vụ qua các operator khác nhau, và lựa chọn thực chất là mã chạy ở đâu và bị ràng buộc với gì:
 
 - **PythonOperator** chạy logic nghiệp vụ ngay trong tiến trình worker Airflow. Đơn giản nhất để viết và debug, nhưng ràng buộc chặt mã của bạn với chính môi trường Python và dependency đã cài trên worker Airflow, nên xung đột phiên bản thư viện giữa hai task trở thành vấn đề triển khai Airflow. *Khuyến nghị:* đội nhỏ dùng một stack Python duy nhất, được kiểm soát tốt.
 - **DockerOperator** chạy task trong container riêng, tách dependency của task khỏi môi trường worker. Cần Docker khả dụng cho (hoặc truy cập được từ) worker, và thêm bước build image/registry vào vòng lặp phát triển. *Khuyến nghị:* đội cần cách ly dependency nhưng đã quản lý image container sẵn và chưa cần đến Kubernetes đầy đủ.
-- **KubernetesPodOperator** chạy task như một pod Kubernetes riêng với image, resource request và vòng đời riêng. Cho cách ly mạnh nhất và cho phép đội đóng góp task bằng bất kỳ ngôn ngữ hay image nào, không chỉ Python, đổi lại là độ phức tạp hạ tầng tăng thêm và độ trễ khởi động pod ở mỗi lần chạy task. *Khuyến nghị:* đội đa ngôn ngữ, hoặc bất kỳ đội nào gặp xung đột dependency nặng giữa các task mà một mình DockerOperator không giải quyết gọn gàng.
+- **KubernetesPodOperator** chạy task như một pod Kubernetes riêng với image, resource request và vòng đời riêng. Cho phép cấu hình dependency và tài nguyên theo pod, chạy image với ngôn ngữ phù hợp; mức cách ly/bảo mật còn tùy runtime, namespace, quyền và cấu hình cluster, đổi lại là độ phức tạp hạ tầng tăng thêm và độ trễ khởi động pod ở mỗi lần chạy task. *Khuyến nghị:* đội đa ngôn ngữ, hoặc bất kỳ đội nào gặp xung đột dependency nặng giữa các task mà một mình DockerOperator không giải quyết gọn gàng.
 
 **Dagster** hướng asset: bạn khai báo các dataset (asset) mà mã tạo ra, phụ thuộc, partition và check của chúng. Lịch sử chạy được tổ chức quanh asset, nên độ mới và lineage hiển thị sẵn.
 
@@ -102,7 +102,7 @@ Cả hai được trình bày ở mức khái niệm trong [Điều phối pipel
 **Ví dụ cụ thể (minh họa, kiểu Prefect 3).**
 
 ```python
-from datetime import date, timedelta
+from datetime import date, datetime, timezone, timedelta
 from prefect import flow, task, get_run_logger
 
 @task(retries=3, retry_delay_seconds=[10, 60, 300], timeout_seconds=900)
@@ -120,14 +120,14 @@ def build_marts(day: date) -> None:
 
 @flow(log_prints=True)
 def daily_orders(day: date | None = None) -> None:
-    day = day or date.today() - timedelta(days=1)
+    day = day or datetime.now(timezone.utc).date() - timedelta(days=1)
     path = extract_orders(day)
     validate_orders(path)
     build_marts(day)
     get_run_logger().info("published %s", day)
 
 if __name__ == "__main__":
-    daily_orders.serve(name="daily-orders", cron="15 2 * * *")  # mặc định lập lịch theo UTC
+    daily_orders.serve(name="daily-orders", cron="15 2 * * *", timezone="UTC")  # kiểm chữ ký API theo phiên bản Prefect dùng
 ```
 
 **Kiểu lỗi.** Logic Python động khiến đồ thị khó suy luận; dựa vào kết quả trong bộ nhớ vốn mất khi worker khởi động lại (hãy lưu kết quả hoặc truyền tham chiếu tới lưu trữ bền vững); retry lỗi kiểm định vốn không bao giờ thành công; deployment trôi lệch khỏi mã trong Git.
@@ -150,7 +150,9 @@ if 'test' not in globals():
 
 @transformer
 def keep_paid_orders(df, *args, **kwargs):
-    paid = df[df["payment_status"] == "paid"].drop_duplicates("order_id")
+    paid = df[df["payment_status"] == "paid"].copy()
+    if paid["order_id"].duplicated().any():
+        raise ValueError("duplicate order_id: cần contract/version nguồn trước khi dedup")
     return paid
 
 @test
@@ -179,6 +181,10 @@ def test_unique_and_non_negative(output, *args) -> None:
 ## Liên hệ với trợ lý phân tích có quản trị
 
 Trợ lý chỉ đáng tin bằng dữ liệu được chứng nhận mới nhất của nó. Dù chọn orchestrator nào, hãy cho nó công bố trạng thái máy đọc được — "`fct_orders` đầy đủ đến 2026-11-16, các check đạt" — để trợ lý đọc trước khi trả lời. Nếu lượt chạy gần nhất lỗi hoặc trễ, trợ lý nên nói rõ ("dữ liệu cập nhật đến 2026-11-15") thay vì âm thầm trả lời từ bảng cũ. Làm mới cache của semantic layer nên là bước cuối của pipeline, không phải một job riêng chạy theo giờ.
+
+## Giới hạn các đoạn mẫu
+
+Các snippet có dấu `...`, đường s3 giả lập hoặc tên service không phải pipeline chạy được. Bài lab cục bộ của track phải báo riêng engine đã chạy, assertion nào đạt và công cụ nào mới review cấu hình. Không gọi việc parse DAG là task đã thực thi; không gọi một stub trả đường dẫn là đã ghi file.
 
 ## Bài tập
 

@@ -105,7 +105,7 @@ curl -s http://connect:8083/connectors/orders-iceberg-sink/status   # kiểm tra
 }
 ```
 
-`source.ts_ms` là lúc thay đổi được commit trong database; `ts_ms` bên ngoài là lúc Debezium xử lý. Dùng vị trí log (`lsn`) hoặc version nguồn, không dùng processing time, để sắp thứ tự thay đổi của một khóa.
+`source.ts_ms` là lúc thay đổi được commit trong database; `ts_ms` bên ngoài là lúc Debezium xử lý. Dùng vị trí nguồn có thứ tự đủ phân xử, không dùng processing time, để sắp thay đổi của một khóa. Một LSN có thể liên quan nhiều event; khi cần phân xử trong transaction, dùng metadata thứ tự được connector cung cấp và cấu hình. Không coi LSN một mình là event ID duy nhất.
 
 **Đưa vào Iceberg.** Hai thiết kế thường gặp:
 
@@ -113,20 +113,37 @@ curl -s http://connect:8083/connectors/orders-iceberg-sink/status   # kiểm tra
 - **Bảng mirror (upsert).** Dùng SMT unwrap (`io.debezium.transforms.ExtractNewRecordState`) để làm phẳng envelope và một sink hỗ trợ upsert (Flink với primary key, hoặc sink được cấu hình upsert) để bảng phản chiếu nguồn. Cấu hình cách biểu diễn delete (tombstone, cờ `__deleted` hoặc xóa thật).
 
 ```sql
--- Minh họa: dựng lại trạng thái hiện tại từ change log append-only.
+-- Minh họa schema sau khi chuẩn hóa envelope: source_lsn + source_order có thứ tự theo key.
+-- Target giữ tombstone is_deleted và version; không xóa version khi nhận delete.
 MERGE INTO lake.silver.orders t
 USING (
-  SELECT * FROM (
-    SELECT *, ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY lsn DESC) AS rn
+  SELECT order_id, amount_cents, status, op, source_lsn, source_order
+  FROM (
+    SELECT *, ROW_NUMBER() OVER (
+      PARTITION BY order_id ORDER BY source_lsn DESC, source_order DESC
+    ) AS rn
     FROM lake.raw.orders_cdc
     WHERE ingest_date = DATE '2026-11-17'
-  ) WHERE rn = 1
+  ) ranked WHERE rn = 1
 ) s
 ON t.order_id = s.order_id
-WHEN MATCHED AND s.op = 'd' THEN DELETE
-WHEN MATCHED AND s.lsn > t.lsn THEN UPDATE SET *
-WHEN NOT MATCHED AND s.op <> 'd' THEN INSERT *;
+WHEN MATCHED AND (
+  s.source_lsn > t.source_lsn OR
+  (s.source_lsn = t.source_lsn AND s.source_order > t.source_order)
+) THEN UPDATE SET
+  amount_cents = CASE WHEN s.op = 'd' THEN NULL ELSE s.amount_cents END,
+  status = CASE WHEN s.op = 'd' THEN NULL ELSE s.status END,
+  is_deleted = (s.op = 'd'),
+  source_lsn = s.source_lsn, source_order = s.source_order
+WHEN NOT MATCHED THEN INSERT
+  (order_id, amount_cents, status, is_deleted, source_lsn, source_order)
+VALUES
+  (s.order_id, CASE WHEN s.op = 'd' THEN NULL ELSE s.amount_cents END,
+   CASE WHEN s.op = 'd' THEN NULL ELSE s.status END,
+   s.op = 'd', s.source_lsn, s.source_order);
 ```
+
+Hai record cùng source version nhưng khác nội dung phải bị phát hiện trước MERGE. Consumer đọc mirror cần loại `is_deleted`; record delete đến trước create vẫn lưu tombstone/version để replay cũ không resurrect. Xóa vật lý chỉ an toàn khi có nơi khác giữ version/dedup state theo chính sách; tombstone không phải lý do giữ PII không cần thiết. SQL trên là pattern cần kiểm lại theo dialect, không phải cấu hình connector đã chạy trong bài.
 
 **Kiểu lỗi.**
 
@@ -145,12 +162,12 @@ WHEN NOT MATCHED AND s.op <> 'd' THEN INSERT *;
 
 **Cách hoạt động.**
 
-- Replication **đồng bộ** chỉ xác nhận ghi sau khi replica xác nhận: không mất dữ liệu khi failover, độ trễ ghi cao hơn.
+- Replication **đồng bộ** chỉ xác nhận ghi sau khi replica xác nhận: có thể giảm mất dữ liệu trong mô hình lỗi đã thiết kế nếu replica xác nhận mức bền phù hợp và failover chọn đúng replica; không bảo đảm chống mọi sự cố, độ trễ ghi thường cao hơn.
 - Replication **bất đồng bộ** xác nhận trước rồi gửi thay đổi sau: ghi nhanh hơn, nhưng failover có thể mất các thay đổi gần nhất (khoảng replication lag).
 - Replication **vật lý** sao chép thay đổi ở mức lưu trữ (streaming replication của PostgreSQL); replication **logic** sao chép thay đổi dòng và có thể nhắm tới phiên bản, tập con hoặc hệ thống khác.
 - Topology gồm single-leader (một nơi ghi, nhiều nơi đọc), multi-leader và hệ thống quorum không leader.
 
-Kafka replicate partition theo cách tương tự: `replication.factor=3`, `min.insync.replicas=2` và producer `acks=all` cho độ bền miễn là hai replica còn khỏe.
+Kafka replicate partition theo cách tương tự: `replication.factor=3`, `min.insync.replicas=2` và producer `acks=all` là một cấu hình độ bền phổ biến; vẫn phải xét mức lỗi chịu được, ISR/leader election, retention và xác nhận producer. Không suy ra không bao giờ mất dữ liệu chỉ từ ba tham số.
 
 **Kiểu lỗi.** Reader trên replica bất đồng bộ thấy dữ liệu cũ (vi phạm read-your-writes); multi-leader cần giải quyết xung đột; replica sao chép trung thành cả lần xóa nhầm, nên **replication không phải backup**. Truy vấn phân tích trỏ vào replica vẫn có thể làm chậm primary qua xung đột replication hoặc tài nguyên bị giữ.
 

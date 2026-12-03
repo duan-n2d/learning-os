@@ -22,7 +22,7 @@ Giả định dùng trong ví dụ: một repository Git chứa dbt model, YAML 
 1. Mọi thay đổi (SQL model, metric, DAG, quyền, hạ tầng) bắt đầu bằng một nhánh và một pull request.
 2. Kiểm tra tự động chạy trên pull request: lint, biên dịch, unit test, data test trên mẫu hoặc môi trường cô lập, và phân tích ảnh hưởng tới model và dashboard downstream.
 3. Người review từ nhóm sở hữu phê duyệt.
-4. Merge sẽ tự động triển khai lên production, với kiểm tra dữ liệu làm cổng chặn trước khi công bố.
+4. Tùy chính sách delivery/deployment, merge đưa thay đổi tới cổng phát hành hoặc triển khai tự động, với kiểm tra dữ liệu làm cổng chặn trước khi công bố.
 5. Production được quan sát (độ mới, khối lượng, schema, test thất bại, chi phí), và sự cố được chuyển thành test mới.
 
 **Ví dụ cụ thể (định nghĩa "hoàn thành" cho một thay đổi dữ liệu, minh họa).**
@@ -64,7 +64,7 @@ Ranh giới giữa hai thứ không phải đường thẳng cứng. Pipeline tr
 name: data-ci
 on:
   pull_request:
-    paths: ["models/**", "semantic/**", "evals/**"]
+    paths: ["models/**", "semantic/**", "evals/**", "scripts/**", "requirements.lock", "dbt_project.yml", "profiles.yml", ".github/workflows/**"]
 
 jobs:
   build-and-test:
@@ -182,13 +182,13 @@ Với thay đổi trải trên nhiều bảng (fact và dimension phải nhất 
 
 ## Terraform
 
-**Là gì.** Terraform, do HashiCorp tạo ra (nay thuộc IBM), là công cụ IaC declarative dùng HashiCorp Configuration Language (HCL). Sau khi đổi giấy phép năm 2023, bản fork cộng đồng **OpenTofu** trở thành lựa chọn mã nguồn mở với cú pháp phần lớn tương thích.
+**Là gì.** Terraform, do HashiCorp tạo ra, là công cụ IaC declarative dùng HashiCorp Configuration Language (HCL). Sau khi đổi giấy phép năm 2023, bản fork cộng đồng **OpenTofu** trở thành lựa chọn mã nguồn mở với cú pháp phần lớn tương thích.
 
 **Cách hoạt động.**
 
 - **Provider** là plugin làm việc với API (AWS, Google Cloud, Azure, Snowflake, Databricks, Kubernetes và nhiều nữa).
 - **Resource** khai báo đối tượng cần quản lý; **data source** đọc đối tượng có sẵn; **module** đóng gói nhóm tái sử dụng.
-- **State** ghi nhận đối tượng thật nào tương ứng với resource nào. Hãy lưu nó ở remote backend có khóa, không bao giờ chỉ trên laptop.
+- **State** ghi nhận đối tượng thật nào tương ứng với resource nào. Với môi trường cộng tác/production, dùng remote backend có locking, mã hóa, backup và quyền hẹp; local state phù hợp bài lab riêng nhưng không commit state/plan chứa secret.
 - `terraform plan` hiển thị thay đổi đề xuất; `terraform apply` thực thi chúng.
 
 **Ví dụ cụ thể (minh họa, lưu trữ và catalog lakehouse trên AWS).**
@@ -251,3 +251,20 @@ Một job CI chạy `terraform fmt -check`, `terraform validate` và `terraform 
 - Chính sách bằng văn bản liệt kê loại thay đổi nào triển khai liên tục và loại nào cần cổng duyệt của con người.
 - Bằng chứng một lần kiểm toán thất bại thành công (dữ liệu lỗi không bao giờ tới `main`) và một lần rollback thành công.
 - Output Terraform plan cho quyền truy cập chỉ đọc của trợ lý, được review trong pull request, cùng kết quả phát hiện drift.
+
+## Giới hạn của các mẫu triển khai
+
+Các script download/publish/audit trong workflow là placeholder cần tự xây;
+không phải API dbt có sẵn. Job CD còn cần setup Python/dependencies, tải đúng
+manifest production, profile/credential và xử lý lần triển khai đầu chưa có
+manifest. `state:modified+` không tự khóa dữ liệu production. Action/provider/base
+image cần pin và cập nhật có review theo chính sách dự án. Không cấp secret hay
+quyền ghi production cho mã PR chưa tin cậy. Cleanup schema phải chỉ nhận tên
+schema do CI tạo, không nối chuỗi chưa kiểm vào lệnh DROP.
+
+Hoán đổi nguyên tử chỉ đúng trong phạm vi engine/catalog thực sự hỗ trợ; nhiều
+lệnh đổi từng bảng không tự thành transaction nhiều bảng. Revert mã không hoàn
+tác dữ liệu đã backfill hay tác dụng phụ ngoài hệ thống. Bài lab B3 kiểm candidate,
+quality gate và giữ published cũ bằng transaction SQLite; chưa kiểm GitHub Actions,
+Terraform apply, Nessie hay cloud IAM. Kubernetes/Terraform là nhánh triển khai
+tùy chọn sau khi pipeline local đã có bằng chứng.

@@ -63,7 +63,7 @@ SUM(IF [payment_status] = "paid" THEN [amount_usd] END)
 { FIXED [customer_id] : MIN(IF [payment_status] = "paid" THEN [paid_at] END) }
 ```
 
-**Kiểu lỗi.** Extract làm mới trước khi pipeline upstream chạy xong, nên dashboard hiển thị dữ liệu dở dang của hôm qua; mỗi workbook tự định nghĩa lại doanh thu trong calculated field riêng; live connection sinh truy vấn tốn kém trên bảng lớn; user filter chỉ ẩn dữ liệu trên giao diện chứ không phải bảo mật cấp dòng thật sự.
+**Kiểu lỗi.** Extract làm mới trước khi pipeline upstream chạy xong, nên dashboard hiển thị dữ liệu dở dang của hôm qua; mỗi workbook tự định nghĩa lại doanh thu trong calculated field riêng; live connection sinh truy vấn tốn kém trên bảng lớn; nhầm filter tương tác trên UI với RLS được cưỡng chế; user filter có thể tham gia thiết kế RLS khi được triển khai/quản quyền đúng, nhưng không được dựa vào thao tác ẩn dữ liệu của người xem.
 
 **Kiểm định.** Kích hoạt làm mới extract từ orchestrator sau khi công bố dữ liệu thay vì theo giờ cố định; chứng nhận một tập nhỏ published data source; so tổng của dashboard chính với fixture của semantic layer; xem log truy vấn của các dashboard live nặng nhất.
 
@@ -88,7 +88,7 @@ RETURN DIVIDE ( cur - prev, prev )
 dim_region[manager_email] = USERPRINCIPALNAME ()
 ```
 
-**Kiểu lỗi.** Nhiều semantic model gần trùng nhau dựng từ workspace cá nhân; lịch làm mới Import lệch với pipeline; DirectQuery vào engine không chịu nổi lượng truy vấn; quan hệ hai chiều gây lọc mơ hồ; RLS được định nghĩa nhưng không kiểm thử bằng tính năng "view as role"; dùng time intelligence của DAX mà không có bảng ngày được đánh dấu đúng.
+**Kiểu lỗi.** Nhiều semantic model gần trùng nhau dựng từ workspace cá nhân; lịch làm mới Import lệch với pipeline; DirectQuery vào engine không chịu nổi lượng truy vấn; quan hệ hai chiều gây lọc mơ hồ; RLS được định nghĩa nhưng không thử bằng cả View as role và tài khoản/đường truy cập thật; trong workspace Power BI, RLS áp cho Viewer, không áp Admin/Member/Contributor có quyền sửa model; dùng time intelligence của DAX mà không có bảng ngày được đánh dấu đúng.
 
 **Kiểm định.** Kiểm thử mọi role RLS với người dùng đại diện; so measure với fixture của semantic layer; lưu PBIP/TMDL trong Git và review diff; dùng deployment pipeline (development, test, production) thay vì sửa trực tiếp production.
 
@@ -110,7 +110,8 @@ DATA_CACHE_CONFIG = {
     "CACHE_KEY_PREFIX": "superset_data_",
     "CACHE_REDIS_URL": "redis://redis:6379/1",
 }
-FEATURE_FLAGS = {"ENABLE_TEMPLATE_PROCESSING": True}  # Jinja trong virtual dataset
+# Không bật Jinja/template processing mặc định chỉ để chạy ví dụ.
+# Chỉ bật sau review trust boundary và ai có quyền sửa SQL/template.
 ```
 
 **Kiểu lỗi.** TTL cache dài hơn chu kỳ làm mới dữ liệu, nên người dùng thấy số cũ sau khi đã sửa; một credential cơ sở dữ liệu dùng chung khiến kiểm soát truy cập phía engine vô nghĩa; virtual dataset nhân đôi logic metric; truy vấn không giới hạn trong SQL Lab làm quá tải cluster; nâng cấp làm hỏng plugin tùy biến.
@@ -249,3 +250,9 @@ datasets:
 - Ảnh chụp hoặc log chứng minh người dùng bị giới hạn không thấy vùng khác.
 - Kiểm tra nhất quán đạt, và ghi chú giải thích điều gì khiến biểu đồ gây hiểu lầm.
 - Ghi chú chọn công cụ so sánh ít nhất hai trong bốn công cụ BI cho bối cảnh của bạn.
+
+Phạm vi kiểm local B5: bảng HTML, HTTP API và metric service của lab dùng cùng
+định nghĩa; chưa chạy Tableau/Power BI/Superset/Metabase. Đặc biệt Superset
+không là database firewall: quyền SQL Lab, Jinja và credential engine phải được
+giới hạn riêng. [Superset security](https://superset.apache.org/docs/security/),
+[Power BI RLS](https://learn.microsoft.com/power-bi/service-admin-rls).

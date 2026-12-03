@@ -9,7 +9,7 @@ source_repo: "https://github.com/duan-n2d/learning-data-platform/blob/main/conte
 ---
 # Mã hóa và quản lý khóa
 
-Mã hóa biến dữ liệu đọc được thành ciphertext mà chỉ người giữ đúng khóa mới đọc được. Nó giới hạn thiệt hại khi phương tiện lưu trữ, bản sao lưu hoặc lưu lượng mạng bị lộ, nhưng **không** quyết định ai được xem dữ liệu sau khi đã giải mã cho một truy vấn hợp lệ; đó là việc của [kiểm soát truy cập](/library/data-eng/access-control-rbac-rls-cls). Phần lớn sự cố thực tế liên quan tới khóa, chứng chỉ và quyền, chứ không phải thuật toán bị phá.
+Mã hóa biến dữ liệu đọc được thành ciphertext mà chỉ người giữ đúng khóa mới đọc được. Nó giới hạn thiệt hại khi phương tiện lưu trữ, bản sao lưu hoặc lưu lượng mạng bị lộ, nhưng **không** quyết định ai được xem dữ liệu sau khi đã giải mã cho một truy vấn hợp lệ; đó là việc của [kiểm soát truy cập](/library/data-eng/access-control-rbac-rls-cls). Khi review hệ thống, kiểm cả vòng đời khóa, chứng chỉ và quyền, bên cạnh thuật toán và cách triển khai.
 
 Giả định cho các ví dụ: object storage (Amazon S3 hoặc tương đương), một Iceberg REST catalog, engine Spark và Trino, một dịch vụ quản lý khóa trên cloud, và các client BI cùng Text2SQL kết nối qua mạng.
 
@@ -46,7 +46,14 @@ Mã hóa khi lưu trữ bảo vệ dữ liệu đã lưu (object storage, ổ đ
 }
 ```
 
-S3 hiện mặc định mã hóa object mới bằng SSE-S3; policy như trên cưỡng chế lựa chọn mạnh hơn là khóa KMS do khách hàng quản lý, mà key policy của khóa đó tạo thêm một lớp chặn thứ hai.
+S3 hiện mặc định mã hóa object mới bằng SSE-S3; policy trên chỉ bắt request khai báo `aws:kms`, chưa buộc **đúng customer-managed
+key**. SSE-KMS không tự nghĩa là CMK bạn sở hữu. Muốn cố định key, cần thêm Deny
+riêng kiểm header `s3:x-amz-server-side-encryption-aws-kms-key-id` bằng ARN key đã
+duyệt và kiểm key policy/IAM tương ứng. Tách hai Deny: gộp hai điều kiện sai trong
+một statement có thể chỉ từ chối khi cả hai cùng sai. Policy buộc header còn từ
+chối client không gửi header dù bucket có default encryption đúng; quyết định
+rõ bạn muốn cưỡng chế request hay chỉ kết quả lưu. Kiểm multipart/copy và service
+principal thực dùng trước production. Ví dụ này chưa được chạy trên tài khoản AWS.
 
 **Lỗi thường gặp.** Tin rằng "mã hóa khi lưu trữ" chặn được người dùng có quyền đọc (dịch vụ storage giải mã cho mọi bên gọi được phép); file spill tạm, cache cục bộ và bản xuất notebook không được mã hóa; bản sao lưu được mã hóa bằng một khóa đã bị xóa, khiến không thể khôi phục.
 
@@ -83,7 +90,7 @@ Mã hóa khi truyền bảo vệ dữ liệu khi di chuyển qua mạng, hầu n
 postgresql://ingest@orders-db.internal:5432/orders?sslmode=verify-full&sslrootcert=/etc/ssl/internal-ca.pem
 ```
 
-**Lỗi thường gặp.** Bật TLS nhưng tắt xác minh chứng chỉ (`sslmode=require`, `verify=False`, "trust all certificates"), mở đường cho tấn công man-in-the-middle; chứng chỉ hết hạn gây sự cố và dẫn tới giải pháp tạm bợ thiếu an toàn; lưu lượng nội bộ cluster để ở dạng rõ vì cho rằng mạng đáng tin (xem [Zero Trust Architecture](/library/data-eng/security-posture-and-threat-modeling#zero-trust-architecture)).
+**Lỗi thường gặp.** Bật TLS nhưng tắt xác minh chứng chỉ (`verify=False`, "trust all certificates"; `sslmode=require` không bảo đảm kiểm hostname như `verify-full`, và có hành vi kiểm CA tương thích ngược khi có root CA), mở đường cho tấn công man-in-the-middle; chứng chỉ hết hạn gây sự cố và dẫn tới giải pháp tạm bợ thiếu an toàn; lưu lượng nội bộ cluster để ở dạng rõ vì cho rằng mạng đáng tin (xem [Zero Trust Architecture](/library/data-eng/security-posture-and-threat-modeling#zero-trust-architecture)).
 
 **Kiểm chứng.** Quét endpoint để kiểm tra phiên bản TLS và hiệu lực chứng chỉ; tìm trong cấu hình các chỗ tắt xác minh; cảnh báo chứng chỉ sắp hết hạn trong 30 ngày; thử truy cập HTTP thường và xác nhận bị từ chối.
 
@@ -91,7 +98,7 @@ postgresql://ingest@orders-db.internal:5432/orders?sslmode=verify-full&sslrootce
 
 ## Key Management Service (KMS)
 
-Dịch vụ quản lý khóa tạo, lưu trữ và kiểm soát khóa mật mã, đồng thời thực hiện các thao tác mật mã để khóa chủ không bao giờ rời khỏi dịch vụ, thường được hỗ trợ bởi hardware security module (HSM). Ví dụ trên cloud gồm AWS KMS, Azure Key Vault và Google Cloud KMS; HashiCorp Vault là lựa chọn tự vận hành phổ biến.
+Dịch vụ quản lý khóa tạo, lưu trữ và kiểm soát khóa mật mã, đồng thời thực hiện các thao tác mật mã với ranh giới xuất/nhập khóa tùy dịch vụ và loại khóa, thường được hỗ trợ bởi hardware security module (HSM). Ví dụ envelope dưới đây giả định KEK đối xứng không xuất được khỏi KMS; không áp kết luận đó cho mọi sản phẩm Key Vault/Vault hay mọi loại khóa. Ví dụ trên cloud gồm AWS KMS, Azure Key Vault và Google Cloud KMS; HashiCorp Vault là lựa chọn tự vận hành phổ biến.
 
 **Envelope encryption hoạt động thế nào.**
 
@@ -100,7 +107,7 @@ Dịch vụ quản lý khóa tạo, lưu trữ và kiểm soát khóa mật mã,
 3. Dữ liệu được mã hóa cục bộ bằng DEK dạng rõ, sau đó DEK dạng rõ bị hủy; DEK đã mã hóa được lưu cạnh dữ liệu (ví dụ trong metadata của object hoặc footer Parquet).
 4. Để giải mã, bên đọc gửi DEK đã mã hóa tới KMS; KMS kiểm tra quyền của bên gọi, giải mã và trả về DEK.
 
-Cách này giữ cho việc mã hóa khối lượng lớn nhanh và cục bộ, trong khi mọi lần giải mã vẫn được KMS phân quyền và ghi log.
+Cách này giữ cho việc mã hóa khối lượng lớn nhanh và cục bộ, trong khi các lời gọi unwrap DEK tại KMS được phân quyền và ghi log. Cache DEK dạng rõ cho phép nhiều lần giải mã cục bộ không gọi KMS; TTL/cache limit và thu hồi khóa phải được thiết kế cùng nhau. Không coi số lệnh Decrypt trong KMS là số lần người dùng đã đọc dữ liệu.
 
 **Ví dụ (minh họa đoạn key policy chỉ cấp decrypt cho vai trò pipeline và engine):**
 
@@ -169,3 +176,7 @@ print(private_key.decrypt(encrypted_total))          # 362600, chỉ người gi
 - Không client, engine hay kết nối pipeline nào tắt xác minh chứng chỉ.
 - Key policy của KMS khớp ma trận truy cập, và các lệnh decrypt được ghi log và rà soát.
 - Bạn giải thích được khi nào homomorphic encryption là hợp lý và những phương án đơn giản hơn nào bạn sẽ thử trước.
+
+Đối chiếu cấu hình: [S3 yêu cầu SSE-KMS/key cụ thể](https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html),
+[PostgreSQL SSL modes](https://www.postgresql.org/docs/16/libpq-ssl.html),
+[AWS Encryption SDK data key caching](https://docs.aws.amazon.com/encryption-sdk/latest/developer-guide/data-key-caching.html).

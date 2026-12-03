@@ -49,6 +49,15 @@ select
 from daily_reconciliation;
 ```
 
+`SUM` bỏ qua NULL; tập rỗng cho SUM NULL, và SQL `NULL <> 0` không thành
+TRUE. Vì vậy một check chỉ bắt `difference <> 0` có thể im lặng bỏ lỗi. Kiểm
+NOT NULL, số dòng, tập khóa và phạm vi partition trước khi cộng; chỉ dùng
+COALESCE(...,0) khi nghiệp vụ xác nhận tập rỗng thật sự nghĩa là số 0. Hai bảng
+có cùng tổng vẫn có thể sai từng order (100 + 200 bằng 150 + 150). Đối soát cần
+cùng grain, currency, đơn vị cents và quy tắc status/cutoff; kiểm chênh lệch từng
+khóa bên cạnh tổng. Lab B3 `publish_range` so sánh mọi key/field giữa nguồn và
+mirror trước khi thay partition, giữ bản công bố cũ khi lỗi.
+
 Chạy kiểm tra trên dữ liệu lịch sử đại diện lẫn partition mới nhất. Chỉ kiểm tra batch hôm nay có thể bỏ sót sửa đổi đến muộn hoặc backfill lỗi.
 
 ## Xử lý thất bại

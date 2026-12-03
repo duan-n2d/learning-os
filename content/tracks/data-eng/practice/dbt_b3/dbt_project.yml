@@ -1,0 +1,21 @@
+name: data_b3
+version: '1.0'
+config-version: 2
+profile: data_b3
+model-paths: [models]
+seed-paths: [seeds]
+snapshot-paths: [snapshots]
+models:
+  data_b3:
+    +materialized: table
+seeds:
+  data_b3:
+    raw_changes:
+      +column_types:
+        order_id: varchar
+        customer_id: varchar
+        event_time: varchar
+        amount_cents: bigint
+        status: varchar
+        source_seq: bigint
+        op: varchar

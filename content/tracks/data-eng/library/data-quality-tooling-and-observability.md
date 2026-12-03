@@ -23,7 +23,7 @@ Một cách phân lớp hữu ích:
 
 ## Data Profiling
 
-Data profiling là việc xem xét có hệ thống cấu trúc, nội dung và quan hệ của một dataset trước khi dựa vào nó. Profiling biến giả định ("`customer_id` là duy nhất") thành sự thật đo được và là bằng chứng để viết contract và test.
+Data profiling là việc xem xét có hệ thống cấu trúc, nội dung và quan hệ của một dataset trước khi dựa vào nó. Profiling đo giả định ("`customer_id` là duy nhất") trên phạm vi và thời điểm đã đọc, không biến mẫu nhỏ thành sự thật cho mọi dữ liệu tương lai và là bằng chứng để viết contract và test.
 
 **Cách hoạt động.** Profiling thường được làm qua ba lượt:
 
@@ -37,7 +37,7 @@ Data profiling là việc xem xét có hệ thống cấu trúc, nội dung và 
 select
   count(*)                                          as row_count,
   count(distinct order_line_id)                     as distinct_line_ids,
-  sum(case when customer_id is null then 1 else 0 end) * 1.0 / count(*) as customer_null_rate,
+  sum(case when customer_id is null then 1 else 0 end) * 1.0 / nullif(count(*), 0) as customer_null_rate,
   min(order_ts)                                     as min_order_ts,
   max(order_ts)                                     as max_order_ts,
   approx_percentile(net_amount, 0.5)                as median_net_amount,
@@ -156,13 +156,13 @@ notify: [sales-data-oncall]
 
 **Kiểm chứng.** Theo dõi độ chính xác (tỷ lệ cảnh báo là vấn đề thật) và thời gian phát hiện sự cố. Rà soát quyền truy cập mà nền tảng nắm giữ theo nguyên tắc đặc quyền tối thiểu.
 
-**Vị trí trong lakehouse / Text2SQL.** Observability bắt được những lỗi không ai dự đoán. Đưa các sự cố đang mở vào trạng thái của trợ lý để nó có thể cảnh báo "dữ liệu đơn hàng hôm nay bị trễ" thay vì tự tin trả lời từ lần nạp dở dang hôm qua. Nếu không có nền tảng thương mại, có thể dựng năng lực tương đương bằng monitor mã nguồn mở cộng với OpenLineage.
+**Vị trí trong lakehouse / Text2SQL.** Observability có thể phát hiện một số bất thường ngoài quy tắc đã viết; không bảo đảm bắt mọi lỗi chưa biết. Đưa các sự cố đang mở vào trạng thái của trợ lý để nó có thể cảnh báo "dữ liệu đơn hàng hôm nay bị trễ" thay vì tự tin trả lời từ lần nạp dở dang hôm qua. Nếu không có nền tảng thương mại, có thể xây freshness/volume monitor và lineage bằng công cụ mở; không mặc định tương đương đầy đủ tính năng hoặc SLA của dịch vụ thương mại.
 
 ## Data Consistency
 
 Tính nhất quán dữ liệu có hai nghĩa liên quan, và cả hai đều quan trọng trong nền tảng dữ liệu:
 
-1. **Nhất quán ở mức hệ thống:** người đọc thấy phiên bản dữ liệu nào khi dữ liệu được nhân bản hoặc cập nhật đồng thời. Với *strong consistency*, mọi lần đọc đều thấy lần ghi đã commit mới nhất; với *eventual consistency*, các bản sao hội tụ theo thời gian và người đọc có thể tạm thấy dữ liệu cũ. Định lý CAP phát biểu rằng khi xảy ra phân vùng mạng, hệ thống phân tán phải chọn giữa tính nhất quán và tính sẵn sàng.
+1. **Nhất quán ở mức hệ thống:** người đọc thấy phiên bản dữ liệu nào khi dữ liệu được nhân bản hoặc cập nhật đồng thời. Với *strong consistency*, mọi lần đọc đều thấy lần ghi đã commit mới nhất; với *eventual consistency*, các bản sao hội tụ theo thời gian và người đọc có thể tạm thấy dữ liệu cũ. Trong CAP, C nói về linearizability và A đòi mọi request tới node không lỗi đều nhận response; khi mạng bị phân vùng không thể bảo đảm cả hai. Đó không phải quy tắc chọn hai trong ba tính năng trong mọi tình huống.
 2. **Nhất quán về ngữ nghĩa:** cùng một sự kiện có cùng giá trị giữa các bảng, hệ thống và báo cáo (ví dụ doanh thu trong mart bằng doanh thu trong sổ cái tài chính cho cùng kỳ).
 
 **Cách hoạt động trong lakehouse.** Iceberg cung cấp *snapshot isolation* cho từng bảng: một commit đổi con trỏ metadata một cách nguyên tử trong catalog, và người đọc thấy snapshot cũ hoặc mới, không bao giờ lẫn lộn. Các object store lớn hiện cung cấp strong read-after-write consistency cho object (Amazon S3 đã làm vậy từ cuối năm 2020), giúp mọi thứ đơn giản hơn. Tuy nhiên, tính nhất quán giữa *nhiều* bảng không tự động có: dashboard join `fct_orders` (đã làm mới) với `dim_customer` (chưa làm mới) có thể cho kết quả không nhất quán. Bản sao CDC và cache còn thêm độ trễ.
@@ -177,9 +177,11 @@ select
   l.revenue as ledger_revenue,
   abs(m.revenue - l.revenue) as diff
 from analytics.monthly_revenue m
-join finance.ledger_monthly l using (period)
-where m.period = '2026-10'
-  and abs(m.revenue - l.revenue) > 0.01;
+full outer join finance.ledger_monthly l using (period)
+where coalesce(m.period,l.period) = '2026-10'
+  and (m.period is null or l.period is null
+       or m.revenue is null or l.revenue is null
+       or abs(m.revenue - l.revenue) > 0.01);
 ```
 
 **Lỗi thường gặp.** Người đọc truy vấn bản sao có độ trễ không xác định; bảng dimension và fact được công bố ở các thời điểm khác nhau; cache tiếp tục phục vụ giá trị sau khi đã sửa; báo cáo dựng từ các snapshot khác nhau của cùng một bảng.
@@ -202,3 +204,11 @@ where m.period = '2026-10'
 - Một check thất bại chặn việc công bố snapshot bị ảnh hưởng, và trợ lý không thể đọc snapshot bị chặn.
 - Cảnh báo tới được một chủ sở hữu cụ thể, và bạn báo cáo được thời gian phát hiện trong bài mô phỏng.
 - Câu trả lời của trợ lý có mốc "dữ liệu tính đến" hoặc tham chiếu snapshot.
+
+Trước đối soát, kiểm period duy nhất ở mỗi bên và cùng currency/grain; FULL OUTER
+JOIN bắt kỳ thiếu mà INNER JOIN bỏ qua. NULL revenue là lỗi cần phân loại, không
+mặc định bằng 0. Với dimension SCD2, existence theo natural key chưa kiểm đúng
+phiên bản valid_time; xem lab B2. Max(event_time) mới không chứng minh đủ mọi
+partition. GX snippet trên mới tạo suite, chưa đọc batch/chạy ValidationDefinition;
+không gọi đó là validation đã thực thi. Soda/Monte Carlo ở đây chưa chạy dịch vụ
+thật trong lô local; dbt data tests và gate local có bằng chứng tại lab B3.

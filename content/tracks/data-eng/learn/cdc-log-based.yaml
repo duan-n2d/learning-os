@@ -1,99 +1,182 @@
 id: cdc-log-based
-concepts: [data/cdc, data/streaming]
+concepts:
+- data/cdc
+- data/streaming
 chapter: Streaming và CDC
 order: 3
 title: Log-based CDC
 level: intermediate
 minutes: 12
-summary: Đọc transaction log của database để sao chép mọi insert, update, delete sang lakehouse với độ trễ thấp.
+summary: Đọc thay đổi từ log nguồn theo cấu hình capture, rồi áp dụng idempotent và quan sát ranh giới offset/commit.
 learn:
-  - Vì sao polling bằng updated_at bỏ sót dữ liệu
-  - WAL, replication slot và logical decoding
-  - Cấu trúc một change event
-  - Snapshot ban đầu và rủi ro slot giữ WAL
+- Vì sao polling bằng updated_at bỏ sót dữ liệu
+- WAL, replication slot và logical decoding
+- Cấu trúc một change event
+- Snapshot ban đầu và rủi ro slot giữ WAL
 diagram:
   nodes:
-    - { id: pg, label: PostgreSQL, kind: db, x: 10, y: 14 }
-    - { id: wal, label: WAL + slot, kind: storage, x: 10, y: 44 }
-    - { id: dbz, label: Debezium, kind: service, x: 38, y: 44 }
-    - { id: kafka, label: Kafka topic, kind: queue, x: 64, y: 44 }
-    - { id: sink, label: Lakehouse table, kind: storage, x: 90, y: 44 }
+  - id: pg
+    label: PostgreSQL
+    kind: db
+    x: 10
+    y: 14
+  - id: wal
+    label: WAL + slot
+    kind: storage
+    x: 10
+    y: 44
+  - id: dbz
+    label: Debezium
+    kind: service
+    x: 38
+    y: 44
+  - id: kafka
+    label: Kafka topic
+    kind: queue
+    x: 64
+    y: 44
+  - id: sink
+    label: Lakehouse table
+    kind: storage
+    x: 90
+    y: 44
   edges:
-    - { id: e1, from: pg, to: wal, label: commit }
-    - { id: e2, from: wal, to: dbz, label: decode }
-    - { id: e3, from: dbz, to: kafka, label: events }
-    - { id: e4, from: kafka, to: sink, label: apply }
+  - id: e1
+    from: pg
+    to: wal
+    label: commit
+  - id: e2
+    from: wal
+    to: dbz
+    label: decode
+  - id: e3
+    from: dbz
+    to: kafka
+    label: events
+  - id: e4
+    from: kafka
+    to: sink
+    label: apply
 steps:
-  - title: Polling updated_at không đủ
-    tag: problem
-    body: |
-      Truy vấn `WHERE updated_at > :last` không thấy được `DELETE`, bỏ sót các lần update trung gian giữa hai lần chạy, và tạo tải đọc lên database production.
-    key: Muốn thấy mọi thay đổi, hãy đọc log thay vì đọc bảng.
-    show: [pg]
-    focus: [pg]
-  - title: Mọi commit đã nằm sẵn trong log
-    tag: idea
-    body: |
-      Database ghi mỗi thay đổi vào write-ahead log (WAL) trước khi áp dụng, để phục hồi khi sập.
-      CDC tận dụng chính log đó nên không cần sửa ứng dụng hay thêm trigger.
-    show: [pg, wal]
-    flow: [e1]
-    focus: [wal]
-  - title: Connector đọc qua replication slot
-    tag: how
-    body: |
-      Debezium tạo một logical replication slot và đọc WAL qua logical decoding (plugin `pgoutput` với PostgreSQL).
-      Slot nhớ vị trí (LSN) connector đã xử lý đến đâu.
-    show: [pg, wal, dbz]
-    flow: [e2]
-    focus: [dbz]
-  - title: Mỗi thay đổi thành một event
-    tag: how
-    body: |
-      Event có `op` (`c` create, `u` update, `d` delete, `r` snapshot read), trạng thái `before` và `after`, cùng metadata `source` (bảng, LSN, thời điểm).
-      Event được ghi vào Kafka topic, key là primary key của dòng.
-    show: [pg, wal, dbz, kafka]
-    flow: [e3]
-    focus: [kafka]
-    note: key = primary key, giữ thứ tự theo từng dòng
-  - title: Áp dụng vào lakehouse
-    tag: how
-    body: |
-      Sink đọc topic và `MERGE` vào bảng đích theo primary key: `op = d` thì xoá (hoặc đánh dấu xoá), còn lại upsert bản `after`.
-      Dùng LSN hoặc timestamp để chọn bản mới nhất khi một key có nhiều event trong cùng batch.
-    show: [pg, wal, dbz, kafka, sink]
-    flow: [e4]
-    focus: [sink]
-  - title: Snapshot ban đầu rồi chuyển sang streaming
-    tag: how
-    body: |
-      Lần đầu connector chụp snapshot các bảng (event `op = r`), sau đó chuyển sang đọc log từ đúng vị trí đã ghi nhận.
-      Nhờ vậy không mất và không trùng phần giao giữa snapshot và log.
-    focus: [dbz, pg]
-    flow: [e2]
-  - title: Rủi ro, slot giữ WAL
-    tag: tradeoff
-    body: |
-      Nếu connector chết lâu, PostgreSQL phải giữ lại WAL mà slot chưa đọc và đĩa có thể đầy.
-      Hãy giám sát độ trễ của slot và đặt cảnh báo trước khi dung lượng cạn.
-    key: Slot không dùng nữa thì phải xoá.
-    focus: [wal]
-  - title: Giao hàng at-least-once
-    tag: recap
-    body: |
-      Sau khi restart, connector có thể gửi lại một số event, nên sink phải idempotent: `MERGE` theo key và so sánh LSN.
-      Xem thêm [CDC với Debezium](/library/data-eng/cdc-with-debezium).
-    focus: [sink]
+- title: Polling updated_at không đủ
+  tag: problem
+  body: 'Truy vấn `WHERE updated_at > :last` không thấy được `DELETE`, bỏ sót các lần update trung gian giữa
+    hai lần chạy, và tạo tải đọc lên database production.
+
+    '
+  key: Log-based capture giúp thấy thay đổi được cấu hình; vẫn cần retention và đối soát.
+  show:
+  - pg
+  focus:
+  - pg
+- title: Mọi commit đã nằm sẵn trong log
+  tag: idea
+  body: WAL ghi thông tin phục hồi; nguyên tắc write-ahead yêu cầu log cần thiết được ghi bền trước khi data
+    page tương ứng được flush. Logical decoding phát thay đổi đã commit theo cấu hình capture. Không suy ra
+    mọi bảng hoặc mọi loại DDL đều được connector tự hỗ trợ.
+  show:
+  - pg
+  - wal
+  flow:
+  - e1
+  focus:
+  - wal
+- title: Connector đọc qua replication slot
+  tag: how
+  body: Debezium PostgreSQL dùng logical replication slot và logical decoding như pgoutput. Slot theo dõi tiến
+    độ consumer đã xác nhận; offset connector và commit ở sink là các ranh giới riêng. Không coi slot đã tiến
+    là bằng chứng mart đã công bố đúng.
+  show:
+  - pg
+  - wal
+  - dbz
+  flow:
+  - e2
+  focus:
+  - dbz
+- title: Mỗi thay đổi thành một event
+  tag: how
+  body: 'Event có `op` (`c` create, `u` update, `d` delete, `r` snapshot read), trạng thái `before` và `after`,
+    cùng metadata `source` (bảng, LSN, thời điểm).
+
+    Event được ghi vào Kafka topic, key là primary key của dòng.
+
+    '
+  show:
+  - pg
+  - wal
+  - dbz
+  - kafka
+  flow:
+  - e3
+  focus:
+  - kafka
+  note: Key ổn định hỗ trợ ordering theo partition; vẫn cần xử lý replay và đổi key.
+- title: Áp dụng vào lakehouse
+  tag: how
+  body: Sink áp dụng change theo khóa cùng vị trí nguồn có thứ tự đủ phân xử. Một LSN có thể đi với nhiều event
+    nên cần metadata thứ tự phù hợp; processing timestamp không phải khóa thứ tự đáng tin cậy. Giữ version/tombstone
+    sau delete để event cũ không làm sống lại record.
+  show:
+  - pg
+  - wal
+  - dbz
+  - kafka
+  - sink
+  flow:
+  - e4
+  focus:
+  - sink
+- title: Snapshot ban đầu rồi chuyển sang streaming
+  tag: how
+  body: Connector dùng cơ chế snapshot và vị trí log theo cấu hình để nối trạng thái ban đầu với change stream.
+    Cần kiểm hoàn tất snapshot, offset và retention; restart có thể phát lại event. Không tuyên bố không trùng
+    chỉ vì có snapshot cộng log.
+  focus:
+  - dbz
+  - pg
+  flow:
+  - e2
+- title: Rủi ro, slot giữ WAL
+  tag: tradeoff
+  body: 'Nếu connector chết lâu, PostgreSQL phải giữ lại WAL mà slot chưa đọc và đĩa có thể đầy.
+
+    Hãy giám sát độ trễ của slot và đặt cảnh báo trước khi dung lượng cạn.
+
+    '
+  key: Giám sát WAL/lag; chỉ bỏ slot theo runbook sau khi xác nhận consumer và kế hoạch khôi phục.
+  focus:
+  - wal
+- title: Giao hàng at-least-once
+  tag: recap
+  body: Connector hoặc sink có thể phát lại event sau sự cố. Kiểm idempotency của cả upsert lẫn delete, lưu
+    source version/tombstone và đối soát với nguồn. Mode exactly-once cụ thể cần được xác minh trên tổ hợp
+    connector/runtime/sink, không suy từ tên công cụ.
+  focus:
+  - sink
 check:
-  - q: Điều gì polling updated_at không bắt được?
-    options: ["Insert mới", "Delete", "Dòng có updated_at mới", "Bảng có primary key"]
-    answer: 1
-    why: Dòng bị xoá không còn để truy vấn, trong khi log ghi lại thao tác delete.
-  - q: Rủi ro vận hành điển hình của replication slot là gì?
-    options: ["Mất primary key", "WAL tích tụ làm đầy đĩa nếu connector ngừng", "Kafka bị xoá topic", "Không đọc được snapshot"]
-    answer: 1
-    why: Database giữ WAL cho tới khi slot xác nhận đã đọc.
-  - q: Vì sao sink CDC cần idempotent?
-    options: ["Vì Kafka không có key", "Vì event có thể được gửi lại sau restart", "Vì op luôn là c", "Vì WAL bị nén"]
-    answer: 1
-    why: Debezium đảm bảo at-least-once nên cùng một event có thể đến nhiều lần.
+- q: Điều gì polling updated_at không bắt được?
+  options:
+  - Insert mới
+  - Delete
+  - Dòng có updated_at mới
+  - Bảng có primary key
+  answer: 1
+  why: Dòng bị xoá không còn để truy vấn, trong khi log ghi lại thao tác delete.
+- q: Rủi ro vận hành điển hình của replication slot là gì?
+  options:
+  - Mất primary key
+  - WAL tích tụ làm đầy đĩa nếu connector ngừng
+  - Kafka bị xoá topic
+  - Không đọc được snapshot
+  answer: 1
+  why: Database giữ WAL cho tới khi slot xác nhận đã đọc.
+- q: Vì sao sink CDC cần idempotent?
+  options:
+  - Vì Kafka không có key
+  - Vì event có thể được gửi lại sau restart
+  - Vì op luôn là c
+  - Vì WAL bị nén
+  answer: 1
+  why: Replay là khả năng cần xử lý. Merge theo key mà không giữ version sau delete vẫn có thể bị event cũ
+    làm sống lại record.

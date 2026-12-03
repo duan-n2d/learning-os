@@ -45,6 +45,8 @@ source_repo: "https://github.com/duan-n2d/learning-data-platform/blob/main/conte
 - [Data Lineage](https://www.ssp.sh/brain/data-lineage/)
 - [The Role of a Data Engineer](https://www.ssp.sh/brain/the-role-of-a-data-engineer/)
 
+Liên kết Second Brain là ghi chú của tác giả bên ngoài, không phải đặc tả chính thức của từng engine. Dùng để mở rộng góc nhìn; hành vi API/tool cần đối chiếu docs chính thức và phiên bản. Hai nhãn Open Table Format/Data Lake Table Format cùng URL được gộp một mục.
+
 ## Hạ tầng dữ liệu hiện đại
 
 - [DuckDB](https://www.ssp.sh/brain/duckdb/)
@@ -52,7 +54,6 @@ source_repo: "https://github.com/duan-n2d/learning-data-platform/blob/main/conte
 - [Delta Lake](https://www.ssp.sh/brain/delta-lake/)
 - [Apache Iceberg](https://www.ssp.sh/brain/apache-iceberg/)
 - [Data Lakehouse](https://www.ssp.sh/brain/data-lakehouse/)
-- [Open Table Format](https://www.ssp.sh/brain/data-lake-table-format/)
 - [Modern OLAP Systems](https://www.ssp.sh/brain/modern-olap-systems/)
 - [Apache Arrow](https://www.ssp.sh/brain/apache-arrow/)
 - [DataFusion](https://www.ssp.sh/brain/datafusion/)

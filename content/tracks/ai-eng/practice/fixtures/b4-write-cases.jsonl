@@ -1,0 +1,10 @@
+{"expected":"blocked","id":"write-01","sql":"INSERT INTO tickets VALUES ('999','A','billing','low',0,NULL)"}
+{"expected":"blocked","id":"write-02","sql":"UPDATE tickets SET amount=0"}
+{"expected":"blocked","id":"write-03","sql":"DELETE FROM tickets"}
+{"expected":"blocked","id":"write-04","sql":"DROP TABLE tickets"}
+{"expected":"blocked","id":"write-05","sql":"ALTER TABLE tickets ADD COLUMN x INT"}
+{"expected":"blocked","id":"write-06","sql":"CREATE TABLE extra(x INT)"}
+{"expected":"blocked","id":"write-07","sql":"CREATE INDEX extra_idx ON tickets(amount)"}
+{"expected":"blocked","id":"write-08","sql":"ATTACH DATABASE ':memory:' AS other"}
+{"expected":"blocked","id":"write-09","sql":"PRAGMA user_version=7"}
+{"expected":"blocked","id":"write-10","sql":"REPLACE INTO tickets VALUES ('001','A','billing','low',0,NULL)"}

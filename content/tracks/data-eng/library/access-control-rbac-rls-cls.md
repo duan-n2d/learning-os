@@ -1,5 +1,5 @@
 ---
-title: "\"Kiểm soát truy cập: RBAC, bảo mật cấp dòng và cấp cột\""
+title: "Kiểm soát truy cập: RBAC, bảo mật cấp dòng và cấp cột"
 summary: "Nối danh tính liên kết (federated identity) với vai trò, lọc dòng và bảo vệ cột tại nơi truy vấn thực thi, và chọn giữa masking tĩnh và động."
 category: "Kỹ thuật dữ liệu"
 order: 22
@@ -40,7 +40,7 @@ workload_identities:
 
 ## Role-Based Access Control (RBAC)
 
-Role-based access control cấp quyền cho **vai trò (role)** và gán vai trò cho người dùng hoặc nhóm. Người dùng không bao giờ nhận quyền trực tiếp, nhờ đó quyền truy cập có thể rà soát: câu hỏi "ai đọc được `fct_orders`?" trở thành "những vai trò nào có `SELECT`, và ai giữ các vai trò đó?"
+Role-based access control cấp quyền cho **vai trò (role)** và gán vai trò cho người dùng hoặc nhóm. Ưu tiên cấp quyền qua vai trò/nhóm để dễ rà soát; quyền trực tiếp là ngoại lệ cần ghi nhận và kiểm tra, không phải điều RBAC tự cấm. Khi đó câu hỏi rà soát là: câu hỏi "ai đọc được `fct_orders`?" trở thành "những vai trò nào có `SELECT`, và ai giữ các vai trò đó?"
 
 **Cách hoạt động.** Vai trò gom các đặc quyền trên đối tượng bảo mật (catalog, schema, bảng, view, hàm). Vai trò có thể kế thừa từ vai trò khác. Ví dụ trong Apache Polaris, *principal role* được gán cho danh tính và được cấp *catalog role* nắm quyền trên namespace và bảng; engine lấy bảng qua catalog chỉ nhận được những gì vai trò của người gọi cho phép. Attribute-based access control (ABAC) mở rộng RBAC bằng điều kiện dựa trên tag hoặc thuộc tính người dùng, và mở rộng tốt hơn khi có nhiều bảng.
 
@@ -70,28 +70,38 @@ Row-level security (RLS) lọc những dòng người dùng được thấy tron
 
 **Cách hoạt động.** Một chính sách (row filter) được gắn vào bảng và engine đánh giá nó lúc truy vấn, thường bằng cách so sánh một cột với thuộc tính của người dùng hiện tại hoặc với một bảng ánh xạ. Cách cài đặt khác nhau: PostgreSQL có `CREATE POLICY`; Snowflake có row access policy; Databricks Unity Catalog có hàm row filter; Trino dựa vào plugin kiểm soát truy cập (ví dụ Apache Ranger hoặc Open Policy Agent); một số catalog đang bổ sung định nghĩa chính sách để engine tải về.
 
-**Ví dụ (minh họa, PostgreSQL — chạy được cục bộ):**
+**Ví dụ PostgreSQL — policy được kiểm trên cluster cục bộ:**
 
 ```sql
-create table sales_orders (order_id bigint, region text, net_amount numeric);
-create table user_regions (username text, region text);
-
-alter table sales_orders enable row level security;
-
-create policy region_filter on sales_orders
-  for select
-  using (region in (select region from user_regions where username = current_user));
+-- lab: region-policy
+CREATE POLICY region_filter ON sales_orders FOR SELECT
+USING (region IN (
+  SELECT region FROM user_regions WHERE username = current_user
+));
 ```
 
-```sql
--- Kiểm thử với hai người dùng: mỗi người chỉ thấy khu vực của mình; người không có ánh xạ thấy 0 dòng.
-set role maria;  select distinct region from sales_orders;   -- kỳ vọng: EU
-set role tuan;   select distinct region from sales_orders;   -- kỳ vọng: APAC
-```
+Policy không tự tạo role, grant hoặc bảng ánh xạ. Lab
+`practice/b4_postgres.py` tạo đầy đủ bảng, dữ liệu B3 và các role không đặc quyền;
+mỗi phép thử kết nối riêng bằng `psql -U maria`, `-U tuan` hoặc `-U nomap`.
+Không dùng phiên superuser rồi `SET ROLE` để chứng minh người dùng không thể
+nâng quyền: quyền SET ROLE còn phụ thuộc session user của kết nối ban đầu.
+
+Fixture dùng **sales market** EU/APAC, không phải địa chỉ của khách hàng. Maria
+thấy 2 order EU/paid 16000 cents; Tuấn thấy 2 order APAC/paid 3000 cents;
+người không có ánh xạ thấy 0 dòng. Chỉ grant các cột nghiệp vụ, không grant email:
+SELECT cột được phép thành công, SELECT email hoặc SELECT * bị từ chối. Mapping
+cũng có RLS để người dùng chỉ đọc ánh xạ của mình. Không cấp quyền sửa mapping.
+
+Lab còn chứng minh owner thấy 4 dòng trước FORCE nhưng 0 dòng sau FORCE khi
+không có mapping; superuser và role BYPASSRLS vẫn thấy 4 dòng sau FORCE. FORCE
+không ngăn owner sửa/tắt policy: tài khoản ứng dụng không được sở hữu bảng.
+Cluster lab chỉ mở Unix socket trong thư mục riêng, dùng trust cho fixture;
+đây là kiểm **authorization PostgreSQL**, chưa kiểm IdP, đăng nhập production,
+Trino, Snowflake hoặc credential storage.
 
 **Cưỡng chế ở đâu, và bị vượt qua thế nào.** RLS chỉ mạnh bằng đường dẫn tới dữ liệu. Nếu catalog cấp credential storage để engine đọc trực tiếp file Parquet, bất kỳ engine hay script nào nắm credential đó đều đọc được mọi dòng; bộ lọc chỉ tồn tại trong engine tôn trọng chính sách. Biện pháp giảm thiểu: chỉ cấp credential cho engine tin cậy có cưỡng chế chính sách, giới hạn credential ở prefix tối thiểu, chặn con người truy cập bucket trực tiếp, hoặc công bố bảng/view đã lọc sẵn cho engine không cưỡng chế được bộ lọc.
 
-**Lỗi thường gặp.** Kiểm thử bằng chủ sở hữu bảng hoặc superuser, những người bỏ qua RLS của PostgreSQL trừ khi đặt `force row level security`; bảng ánh xạ thiếu khiến người dùng không thấy gì (hoặc, với chính sách viết sai, thấy tất cả); bộ lọc đặt trên view mà người dùng có thể vượt qua bằng cách truy vấn bảng gốc; aggregate hoặc cache được tính bằng danh tính đặc quyền rồi chia sẻ cho mọi người; hiệu năng giảm vì subquery chính sách phức tạp.
+**Lỗi thường gặp.** Kiểm thử bằng danh tính đặc quyền rồi tưởng đã kiểm chính sách: chủ bảng thường bỏ qua RLS và chỉ chịu chính sách khi bật `FORCE ROW LEVEL SECURITY`; superuser và role có `BYPASSRLS` vẫn bỏ qua ngay cả khi FORCE đã bật; bảng ánh xạ thiếu khiến người dùng không thấy gì (hoặc, với chính sách viết sai, thấy tất cả); bộ lọc đặt trên view mà người dùng có thể vượt qua bằng cách truy vấn bảng gốc; aggregate hoặc cache được tính bằng danh tính đặc quyền rồi chia sẻ cho mọi người; hiệu năng giảm vì subquery chính sách phức tạp.
 
 **Kiểm chứng.** Duy trì ma trận kiểm thử người dùng × số dòng kỳ vọng theo khu vực, gồm cả một người dùng không có ánh xạ; chạy trên mọi engine đọc được bảng; thử đọc storage trực tiếp bằng credential mà người dùng có thể lấy được.
 
@@ -164,3 +174,5 @@ alter table analytics.dim_customer modify column email set masking policy email_
 - Không danh tính con người nào đọc trực tiếp được file lakehouse trong production, hoặc ngoại lệ được ghi rõ kèm biện pháp kiểm soát bù.
 - Thu hồi người dùng trong IdP gỡ quyền ở mọi nơi trong thời gian đã thống nhất.
 - Truy vấn của trợ lý xuất hiện trong audit log dưới danh tính người dùng cuối, và câu trả lời có giới hạn phạm vi nói rõ điều đó.
+
+Nguồn kiểm ranh giới PostgreSQL: [Row Security Policies (v16)](https://www.postgresql.org/docs/16/ddl-rowsecurity.html), [Role Attributes](https://www.postgresql.org/docs/16/role-attributes.html).

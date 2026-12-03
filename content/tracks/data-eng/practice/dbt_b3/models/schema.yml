@@ -1,0 +1,12 @@
+version: 2
+models:
+  - name: current_orders
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: source_seq
+        data_tests: [not_null]
+  - name: paid_daily
+    columns:
+      - name: day
+        data_tests: [unique, not_null]

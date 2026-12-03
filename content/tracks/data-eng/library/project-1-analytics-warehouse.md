@@ -49,7 +49,7 @@ Viết hợp đồng này trước khi chọn cách join. Nếu join làm thay �
 ## Trình tự triển khai gợi ý
 
 1. Kiểm kê file hoặc endpoint API; ghi schema, dung lượng và nhịp cập nhật.
-2. Đưa bản ghi nguồn vào vùng raw kèm thời điểm ingestion và mã nguồn; giữ payload gốc để gỡ lỗi.
+2. Đưa bản ghi nguồn vào vùng raw kèm thời điểm ingestion và mã nguồn; giữ biểu diễn nguồn theo chính sách truy cập/retention để gỡ lỗi hoặc replay; giảm dữ liệu nhạy cảm trước landing khi cần, không lưu secret/PII vô hạn chỉ vì gọi là raw.
 3. Thống kê NULL, khóa trùng, khoảng timestamp và danh mục bất thường.
 4. Xây staging để thống nhất kiểu dữ liệu và cách đặt tên mà không che mất ý nghĩa nguồn.
 5. Tạo model trung gian cho logic dùng lại, chẳng hạn lịch sử trạng thái đơn hàng.

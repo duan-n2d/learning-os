@@ -41,3 +41,7 @@ Ghi request/run ID, phiên bản thành phần, thời lượng, kết quả ki�
 ## Bài tập
 
 Tạo bộ đánh giá 20 ví dụ cho một workflow, trong đó ít nhất ba ví dụ cần từ chối hoặc chuyển người. Chạy hai phiên bản prompt, so chất lượng theo tác vụ và độ trễ, kiểm tra mọi hồi quy rồi viết quyết định phát hành ngắn kèm hạn chế đã biết.
+
+## Thực hành nối tiếp trong track
+
+[B5: lab và phạm vi bằng chứng](/library/data-eng/b5-eval-trace-cost-lab) nối dữ liệu current B3, quyền B4 và báo cáo eval/tracing/cost. Baseline typed-request/lexical được kiểm local; chưa gọi LLM, vector store hoặc BI SaaS. Giữ yêu cầu generation/tích hợp đầy đủ của dự án như phần mở rộng cần kiểm riêng, không gắn điểm fixture local thành model accuracy.

@@ -34,7 +34,9 @@ select
   customer_id,                                   -- khóa đồng bộ
   email,
   round(lifetime_paid_revenue_usd, 2) as ltv_usd,
-  case when last_paid_at < current_date - interval '90' day then 'at_risk' else 'active' end as health,
+  case when last_paid_at is null then 'no_paid_history'
+       when last_paid_at < current_date - interval '90' day then 'at_risk'
+       else 'active' end as health,
   region
 from analytics.customer_360
 where email is not null
@@ -82,7 +84,7 @@ sync:
 
 ## Census
 
-**Là gì.** Census là công cụ reverse ETL và kích hoạt dữ liệu với thiết kế model-và-sync tương tự. Fivetran mua lại Census năm 2025 và nay cung cấp năng lực này như một phần của nền tảng Fivetran (với thương hiệu activations), ghép ingestion (nguồn → warehouse) và kích hoạt (warehouse → ứng dụng) trong cùng một nhà cung cấp. Hãy kiểm tra tên gọi và cách đóng gói hiện tại trước khi lên kế hoạch mua.
+**Là gì.** Census là công cụ reverse ETL và kích hoạt dữ liệu với thiết kế model-và-sync tương tự. Tên sản phẩm, chủ sở hữu và cách đóng gói có thể đổi; đánh giá connector, API và contract của đúng phiên bản triển khai. Hãy kiểm tra tên gọi và cách đóng gói hiện tại trước khi lên kế hoạch mua.
 
 **Cách hoạt động.** Bạn đăng ký kết nối warehouse hoặc lakehouse, định nghĩa model hoặc dùng dbt model, và tạo sync với khóa đồng bộ và hành vi (ví dụ update-or-create, update-only hoặc mirror). Census tính diff giữa các lần chạy, báo cáo từng bản ghi bị từ chối và có thể kích hoạt sync qua API hoặc sau job upstream.
 
@@ -106,7 +108,7 @@ def trigger_activation_sync(sync_id: str) -> str:
 
 **Kiểu lỗi và kiểm định.** Kích hoạt theo giờ cố định thay vì theo kết quả upstream; retry một lệnh kích hoạt đã khởi động một lượt chạy (hãy kiểm tra lượt đang chạy trước); mất chi tiết từ chối theo bản ghi. Lưu sync run ID vào log lượt chạy và đối soát bản ghi bị từ chối hằng ngày.
 
-**Hightouch so với Census.** Cả hai đều đáp ứng tốt mô hình reverse ETL cốt lõi; khác biệt nằm ở độ phủ đích, tính năng audience và định danh, giá, và — sau thương vụ mua lại — việc hợp nhất với nhà cung cấp ingestion giúp ích hay tạo lock-in. Hãy làm proof of concept với đích rủi ro cao nhất của bạn.
+**Hightouch so với Census.** Cả hai đều đáp ứng tốt mô hình reverse ETL cốt lõi; khác biệt nằm ở độ phủ đích, tính năng audience và định danh, giá, và việc tích hợp với nhà cung cấp ingestion giúp ích hay tạo lock-in. Hãy làm proof of concept với đích rủi ro cao nhất của bạn.
 
 ## Customer Data Platform (CDP)
 
@@ -118,7 +120,7 @@ def trigger_activation_sync(sync_id: str) -> str:
 |---|---|---|
 | Dữ liệu nằm ở đâu | Kho riêng của nhà cung cấp | Warehouse hoặc lakehouse của bạn |
 | Identity resolution | Nhà cung cấp quản lý | Model của bạn hoặc tính năng của công cụ kích hoạt |
-| Thế mạnh | Khởi đầu nhanh, giao diện thân thiện với marketer, tính năng thời gian thực | Một nguồn sự thật, tái sử dụng model có quản trị, không thêm bản sao |
+| Thế mạnh | Khởi đầu nhanh, giao diện thân thiện với marketer, tính năng thời gian thực | Tái sử dụng model warehouse có quản trị; vẫn có cache/state và bản sao ở đích kích hoạt |
 | Rủi ro | Bản sao thứ hai của dữ liệu khách hàng với định nghĩa riêng | Cần năng lực data engineering và model tốt |
 
 Ví dụ CDP đóng gói gồm Twilio Segment, Salesforce Data Cloud và Adobe Real-Time CDP. Composable CDP kết hợp nền tảng của bạn với công cụ như Hightouch hoặc Census.
@@ -126,7 +128,8 @@ Ví dụ CDP đóng gói gồm Twilio Segment, Salesforce Data Cloud và Adobe R
 **Ví dụ cụ thể (quy tắc định danh tất định, minh họa).**
 
 ```sql
--- Nối các định danh có chung email đã xác minh; mỗi cụm có một person_id ổn định
+-- Minh họa candidate link theo email; cần xác minh email và nguồn trước khi dùng.
+-- MD5(email) không là stable person ID và không phải anonymization.
 select
   coalesce(c.customer_id, w.anonymous_id) as identifier,
   md5(lower(trim(coalesce(c.email, w.login_email)))) as person_id
@@ -156,3 +159,11 @@ where coalesce(c.email, w.login_email) is not null
 - Chốt số dòng chặn được một model bị cố ý làm rỗng.
 - Báo cáo đối soát liệt kê số lượng ở nguồn, ở đích và các dòng bị từ chối kèm lý do.
 - Ghi chú quyết định một đoạn về CDP đóng gói so với composable cho một công ty giả định.
+
+Email đổi, tái sử dụng hoặc dùng chung có thể phá identity; query MD5 trên chỉ
+là ứng viên liên kết, không kiểm verified flag và có thể fan-out nhiều-nhiều.
+Dùng internal person ID, bảng liên kết identifier có nguồn/thời gian/độ tin cậy
+và quy trình merge/unmerge. Hash email ít entropy vẫn bị dò/liên kết. Consent
+cần theo đúng mục đích/đích và trạng thái mới nhất, không chỉ email NOT NULL.
+Snippet POST trigger có retry cần idempotency key hoặc lookup run ở đích; endpoint
+minh họa chưa bảo đảm cả hai. Không gọi là sync idempotent chỉ vì Airflow retry.

@@ -17,7 +17,7 @@ source_repo: "https://github.com/duan-n2d/learning-data-platform/blob/main/conte
 
 **Cách hoạt động.**
 
-- **Dockerfile** liệt kê các bước build; mỗi bước tạo một **layer** được cache.
+- **Dockerfile** liệt kê các bước build; các chỉ thị tạo filesystem layer hoặc metadata của image; builder có thể cache kết quả. Không phải mọi chỉ thị đều tạo một layer chứa file.
 - Image được đẩy lên **registry** (Docker Hub, GitHub Container Registry, registry trên cloud) và được định danh bằng tag (`1.4.0`) và, một cách bất biến, bằng digest (`sha256:...`).
 - Lúc chạy, kernel của máy chủ cô lập tiến trình, hệ thống file và mạng của container bằng namespace, và giới hạn tài nguyên bằng cgroup.
 
@@ -64,10 +64,10 @@ docker run --rm --env-file .env.ci ghcr.io/acme/dbt-runner:1.4.0 build --select 
 - *Secret nằm trong layer*: file `.env` được copy vào image vẫn còn trong lịch sử dù bị xóa ở bước sau.
 - *Chạy bằng root*: tăng mức thiệt hại khi bị xâm nhập.
 - *Image cồng kềnh*: kéo image chậm mỗi lần task khởi động.
-- *Dữ liệu nằm trong container*: mọi thứ ghi vào hệ thống file của container biến mất khi nó kết thúc; hãy ghi vào object storage hoặc volume được mount.
+- *Dữ liệu nằm trong container*: writable layer còn khi container chỉ dừng, nhưng bị mất khi container bị xóa/tạo lại (như --rm); hãy ghi vào object storage hoặc volume được mount.
 - *Giả định về múi giờ và locale*: image slim mặc định dùng UTC và locale tối thiểu — tốt cho pipeline, nhưng hãy ghi rõ.
 
-**Kiểm định.** Build trong CI và quét image tìm lỗ hổng đã biết; triển khai theo digest, không theo tag có thể thay đổi; chạy test của container bên trong chính image đó; kiểm tra `docker history` không chứa secret; tiêm credential lúc chạy từ kho secret.
+**Kiểm định.** Build trong CI và quét image tìm lỗ hổng đã biết; triển khai theo digest, không theo tag có thể thay đổi; chạy test của container bên trong chính image đó; kiểm cả build context, filesystem layers/artifact và log: chỉ docker history chưa chứng minh không có secret; tiêm credential lúc chạy từ kho secret.
 
 **Liên hệ với trợ lý phân tích có quản trị.** Đóng gói bộ kiểm định SQL, kiểm tra chính sách và trình chạy đánh giá của trợ lý vào cùng image dùng ở CI và production. Khi một lượt đánh giá đạt, bạn biết chính xác digest image đã đạt, và có thể triển khai đúng digest đó — chứ không phải một bản build lại gần giống.
 
@@ -82,10 +82,10 @@ docker run --rm --env-file .env.ci ghcr.io/acme/dbt-runner:1.4.0 build --select 
 | Pod | Một hoặc nhiều container được lập lịch cùng nhau; đơn vị chạy một task |
 | Deployment | Dịch vụ chạy lâu dài: API trợ lý, Superset, coordinator của Trino |
 | Job / CronJob | Công việc batch chạy đến khi xong, có thể theo lịch cron |
-| Namespace | Tách nhóm hoặc môi trường; gắn quota và chính sách |
-| ConfigMap / Secret | Cấu hình và credential được tiêm vào lúc chạy |
+| Namespace | Phân nhóm đối tượng; cần RBAC, quota và NetworkPolicy riêng để tạo ranh giới kiểm soát |
+| ConfigMap / Secret | Cấu hình/credential; Secret base64 không tự là mã hóa, cần encryption at rest/RBAC và tránh log |
 | ServiceAccount + RBAC | Workload được làm gì trong cluster; có thể ánh xạ tới role IAM trên cloud |
-| Requests / limits | CPU và bộ nhớ được giữ chỗ và giới hạn cho mỗi container |
+| Requests / limits | Requests phục vụ lập lịch; CPU limit có thể throttle, memory limit có thể gây OOM. Không suy requests là RAM riêng đã được cách ly cứng |
 
 Các mẫu dùng phổ biến cho dữ liệu:
 
@@ -146,7 +146,7 @@ spec:
                 limits: { memory: "4Gi" }
 ```
 
-Lưu ý `concurrencyPolicy: Forbid` và `activeDeadlineSeconds` giải quyết đúng các vấn đề chồng lượt và chạy mất kiểm soát mà cron thuần để bạn tự lo (xem [So sánh cron và các orchestrator](/library/data-eng/orchestrators-compared)).
+Lưu ý `concurrencyPolicy: Forbid` chỉ ngăn các Job do **cùng CronJob** tạo chồng nhau; không khóa bảng trước Job thủ công/CronJob khác. `activeDeadlineSeconds` giới hạn thời gian Job, không hoàn tác side effect đã ghi; vẫn cần idempotency và quy tắc writer (xem [So sánh cron và các orchestrator](/library/data-eng/orchestrators-compared)).
 
 **Kiểu lỗi.**
 
@@ -173,6 +173,8 @@ Lưu ý `concurrencyPolicy: Forbid` và `activeDeadlineSeconds` giải quyết �
 **Tiêu chí hoàn thành.**
 
 - Một Dockerfile, một digest image và báo cáo quét lỗ hổng với các phát hiện đã được phân loại.
-- Bằng chứng không có secret nào trong lịch sử image.
+- Kết quả quét build context, image layers và log theo phạm vi đã kiểm; không chỉ dựa docker history.
 - Log Job cho một lần thành công và một lần lỗi OOMKilled, kèm giải thích và thiết lập tài nguyên đã sửa.
 - Ghi chú ngắn quyết định Kubernetes có đáng dùng cho capstone của bạn không, kèm phương án đơn giản hơn đã so sánh.
+
+Các digest rút gọn, image acme và file project trên là placeholder, không chạy nguyên xi. Chưa build image, chạy Kubernetes hay diễn tập OOM trong lô local này; lab B3–B4 dùng venv/WSL để kiểm logic trước khi chọn hạ tầng tùy chọn.

@@ -1,127 +1,274 @@
 id: de-python-ai
-name: "Python data pipeline và AI cho dữ liệu"
-description: "Python pipeline, RAG, text-to-SQL, đánh giá LLM."
+name: Python data pipeline và AI cho dữ liệu
+description: Python pipeline, RAG, text-to-SQL, đánh giá LLM.
 cards:
-  - front: "Xử lý file lớn hơn RAM bằng Python"
-    back: "Đọc theo chunk (pandas read_csv chunksize), dùng định dạng cột như Parquet đọc từng row group, hoặc thư viện ngoài bộ nhớ (DuckDB, Polars lazy, Dask). Tránh nạp cả file vào list/DataFrame rồi mới xử lý."
-    tags: ["python", "ai"]
-  - front: "Generator trong pipeline Python"
-    back: "Hàm dùng yield trả từng phần tử khi cần, không giữ cả tập trong bộ nhớ. Xâu chuỗi các generator tạo luồng xử lý bộ nhớ hằng số: đọc từng dòng → parse → lọc → ghi theo lô."
-    tags: ["python", "ai"]
-  - front: "pandas vs Polars vs DuckDB"
-    back: "pandas: phổ biến, chạy trong bộ nhớ, đơn luồng phần lớn. Polars: engine Rust, đa luồng, hỗ trợ lazy và tối ưu truy vấn. DuckDB: DB phân tích nhúng chạy SQL trên Parquet/CSV, xử lý dữ liệu lớn hơn RAM trên một máy. Chọn theo quy mô và thói quen đội."
-    tags: ["python", "ai"]
-  - front: "Vì sao nên tránh vòng lặp từng dòng trong pandas?"
-    back: "iterrows/apply từng dòng chạy ở tốc độ Python thuần, chậm hàng chục đến hàng trăm lần so với phép toán vector hoá. Dùng biểu thức cột, merge, groupby; đó là thao tác chạy trong C/NumPy."
-    tags: ["python", "ai"]
-  - front: "Kiểu dữ liệu và bộ nhớ của pandas"
-    back: "Ép kiểu nhỏ hơn (int32, category cho chuỗi lặp, datetime) giảm bộ nhớ rõ rệt. Dùng dtype khi đọc file; cột chuỗi lặp lại ít giá trị dùng category. Kiểm tra bằng df.memory_usage(deep=True)."
-    tags: ["python", "ai"]
-  - front: "Làm việc với tiền trong Python"
-    back: "Dùng decimal.Decimal hoặc số nguyên (đơn vị nhỏ nhất, vd đồng/xu) thay vì float để tránh sai số nhị phân: 0.1 + 0.2 != 0.3. Kiểu DECIMAL tương ứng ở warehouse."
-    tags: ["python", "ai"]
-  - front: "Múi giờ trong pipeline"
-    back: "Lưu timestamp ở UTC (kèm timezone-aware), chỉ đổi sang múi giờ địa phương khi hiển thị. Datetime \"naive\" không có múi giờ dễ sai lệch khi gộp nguồn; chú ý DST với nguồn nước ngoài."
-    tags: ["python", "ai"]
-  - front: "Thiết kế hàm transform dễ test"
-    back: "Tách logic thuần (nhận DataFrame/dict, trả kết quả, không I/O) khỏi phần đọc/ghi. Hàm thuần dễ unit test bằng dữ liệu nhỏ cố định, không cần DB hay mạng."
-    tags: ["python", "ai"]
-  - front: "Pydantic / schema validation cho dữ liệu vào"
-    back: "Khai báo cấu trúc và kiểu mong đợi của bản ghi, validate khi nhận và đưa bản ghi sai vào dead-letter thay vì làm hỏng cả batch. Bắt lỗi dữ liệu sớm, thông báo lỗi rõ ràng."
-    tags: ["python", "ai"]
-  - front: "Xử lý lỗi từng bản ghi trong batch"
-    back: "Không để một bản ghi hỏng làm chết cả job: bắt lỗi theo bản ghi, ghi vào bảng lỗi/DLQ cùng lý do, đếm tỉ lệ lỗi và dừng job nếu vượt ngưỡng (vd >1%). Cân bằng giữa tiếp tục chạy và không che giấu vấn đề."
-    tags: ["python", "ai"]
-  - front: "Retry trong Python cho API ngoài"
-    back: "Dùng retry với exponential backoff và jitter, chỉ retry lỗi tạm thời (timeout, 429, 5xx), đặt giới hạn số lần và timeout. Làm thao tác idempotent hoặc có idempotency key để retry không gây trùng."
-    tags: ["python", "ai"]
-  - front: "Rate limit và phân trang khi gọi API"
-    back: "Tôn trọng header rate limit (429, Retry-After), dùng cursor/page token thay vì offset lớn, lưu con trỏ để tiếp tục khi lỗi, và ghi theo lô. Incremental theo updated_since khi API hỗ trợ."
-    tags: ["python", "ai"]
-  - front: "Incremental extraction bằng high-watermark"
-    back: "Lưu giá trị lớn nhất đã xử lý (updated_at, id) và lần sau chỉ lấy bản ghi lớn hơn. Cần cột đơn điệu, chồng lấn một khoảng nhỏ để tránh bỏ sót, và dedup. Không thấy được hard delete."
-    tags: ["python", "ai"]
-  - front: "Ghi Parquet bằng Python — lưu ý"
-    back: "Ghi theo partition hợp lý, tránh quá nhiều file nhỏ, chọn nén (snappy/zstd), kiểm tra schema nhất quán giữa các file, và ghi nguyên tử (ghi ra tên tạm rồi rename) để consumer không đọc file dở."
-    tags: ["python", "ai"]
-  - front: "asyncio, threading, multiprocessing — chọn gì cho pipeline?"
-    back: "I/O bound (gọi API, đọc mạng): asyncio hoặc thread. CPU bound (parse, tính toán nặng): multiprocessing vì GIL chặn thread chạy song song thuần Python. Hoặc giao việc nặng cho engine như Spark/DuckDB."
-    tags: ["python", "ai"]
-  - front: "GIL ảnh hưởng gì?"
-    back: "Global Interpreter Lock cho một thời điểm chỉ một thread chạy bytecode Python trong một process, nên thread không tăng tốc tác vụ CPU thuần Python. Thư viện C (NumPy, pandas) thường nhả GIL khi tính toán; I/O cũng nhả nên thread vẫn hữu ích."
-    tags: ["python", "ai"]
-  - front: "Quản lý dependency tái lập"
-    back: "Dùng lock file (poetry.lock, uv.lock, pip-tools) ghim phiên bản chính xác, virtual environment tách biệt và build container từ lock file. Tránh \"chạy trên máy tôi được\" và lỗi do thư viện tự nâng phiên bản."
-    tags: ["python", "ai"]
-  - front: "Logging có cấu trúc cho pipeline"
-    back: "Ghi log dạng key-value/JSON kèm run_id, tên bước, số dòng vào/ra, thời gian. Dễ tìm kiếm và dựng metric; tránh in dữ liệu nhạy cảm vào log. Dùng module logging thay vì print."
-    tags: ["python", "ai"]
-  - front: "Cấu hình qua biến môi trường"
-    back: "Tách cấu hình khỏi code (12-factor): kết nối, đường dẫn, ngưỡng lấy từ biến môi trường/secret manager. Một codebase chạy ở dev/staging/prod chỉ đổi cấu hình, và không có secret trong repo."
-    tags: ["python", "ai"]
-  - front: "RAG là gì?"
-    back: "Retrieval-Augmented Generation: khi hỏi, hệ thống truy xuất đoạn tài liệu liên quan từ kho tri thức rồi đưa vào prompt cho LLM trả lời dựa trên đó. Giảm bịa (hallucination) và dùng được dữ liệu mới/riêng mà không cần train lại model."
-    tags: ["python", "ai"]
-  - front: "Các bước của RAG pipeline"
-    back: "Ingest: tách văn bản thành chunk, tạo embedding, lưu vào vector DB. Query: embed câu hỏi, tìm top-k chunk gần nhất (có thể rerank), ghép vào prompt, LLM sinh câu trả lời kèm trích dẫn nguồn."
-    tags: ["python", "ai"]
-  - front: "Embedding và vector search"
-    back: "Embedding biến văn bản thành vector sao cho nghĩa gần nhau thì vector gần nhau (cosine similarity). Vector DB/index (HNSW, IVF) tìm lân cận gần đúng nhanh trên số lượng lớn vector."
-    tags: ["python", "ai"]
-  - front: "Chunking — kích thước và overlap"
-    back: "Chunk quá nhỏ mất ngữ cảnh, quá lớn thì loãng và tốn token. Chia theo cấu trúc (đoạn, tiêu đề) và có overlap nhỏ để không cắt mất ý. Thử và đo trên bộ câu hỏi thật thay vì chọn theo cảm tính."
-    tags: ["python", "ai"]
-  - front: "Hybrid search"
-    back: "Kết hợp tìm theo từ khoá (BM25) và tìm theo vector rồi hợp nhất điểm. Từ khoá mạnh với mã sản phẩm, tên riêng; vector mạnh với diễn đạt khác nhau cùng nghĩa. Thường tốt hơn mỗi cách riêng lẻ."
-    tags: ["python", "ai"]
-  - front: "Reranking"
-    back: "Lấy nhiều ứng viên (top 50) bằng tìm nhanh, rồi dùng mô hình chính xác hơn (cross-encoder) chấm lại và chọn ít cái tốt nhất đưa vào prompt. Cải thiện độ liên quan, đổi lại thêm độ trễ."
-    tags: ["python", "ai"]
-  - front: "Hallucination và cách giảm trong RAG"
-    back: "Model bịa thông tin không có căn cứ. Giảm bằng: đưa ngữ cảnh truy xuất tốt, yêu cầu chỉ trả lời dựa trên ngữ cảnh và nói \"không biết\" khi thiếu, bắt buộc trích dẫn nguồn, và kiểm tra câu trả lời có được ngữ cảnh hỗ trợ."
-    tags: ["python", "ai"]
-  - front: "Đánh giá RAG — hai nửa"
-    back: "Đánh giá retrieval (recall@k, MRR: tài liệu đúng có nằm trong top-k không) và đánh giá generation (faithfulness: bám ngữ cảnh; answer relevance: trả lời đúng câu hỏi). Lỗi có thể ở một trong hai nên cần đo riêng."
-    tags: ["python", "ai"]
-  - front: "Golden dataset cho đánh giá LLM"
-    back: "Bộ câu hỏi thực tế kèm đáp án/tài liệu đúng do con người duyệt, dùng chạy lại sau mỗi thay đổi (prompt, model, chunking) để phát hiện hồi quy. Nhỏ nhưng đại diện tốt giá trị hơn lớn nhưng tuỳ tiện."
-    tags: ["python", "ai"]
-  - front: "LLM-as-a-judge"
-    back: "Dùng một LLM chấm đầu ra của LLM khác theo rubric. Nhanh, rẻ nhưng có thiên lệch (ưu ái câu dài, ưu ái model cùng họ) nên cần hiệu chuẩn với nhãn người và rubric rõ ràng."
-    tags: ["python", "ai"]
-  - front: "Text-to-SQL là gì?"
-    back: "LLM chuyển câu hỏi tiếng người thành SQL. Chất lượng phụ thuộc vào việc đưa đúng schema (bảng, cột, mô tả, quan hệ), ví dụ mẫu, và định nghĩa metric. Không có ngữ cảnh nghiệp vụ, model đoán sai cột hoặc cách tính."
-    tags: ["python", "ai"]
-  - front: "Vì sao text-to-SQL nên dựa trên semantic layer?"
-    back: "Metric đã được định nghĩa sẵn (doanh thu, MAU) nên LLM chọn metric và dimension thay vì tự viết phép tính, giảm sai logic và cho số khớp với dashboard. Hạn chế bề mặt lỗi so với sinh SQL tự do trên bảng thô."
-    tags: ["python", "ai"]
-  - front: "Rủi ro bảo mật của text-to-SQL"
-    back: "Prompt injection hoặc câu hỏi cố ý có thể sinh câu lệnh phá hoại hay đọc dữ liệu ngoài phạm vi. Giảm bằng tài khoản chỉ đọc, quyền tối thiểu và RLS/CLS tại warehouse, danh sách bảng cho phép, giới hạn chi phí/số dòng, và kiểm tra SQL trước khi chạy."
-    tags: ["python", "ai"]
-  - front: "Đánh giá text-to-SQL"
-    back: "Execution accuracy: chạy SQL sinh ra và SQL chuẩn rồi so kết quả (không so chuỗi vì nhiều SQL tương đương). Kèm kiểm tra chi phí, an toàn, và phân loại lỗi (sai bảng, sai join, sai bộ lọc) để cải thiện."
-    tags: ["python", "ai"]
-  - front: "Prompt injection"
-    back: "Nội dung không tin cậy (tài liệu, trang web, kết quả truy vấn) chứa chỉ thị khiến model làm trái ý người dùng/hệ thống. Giảm rủi ro bằng tách dữ liệu khỏi chỉ thị, quyền hạn công cụ tối thiểu, xác nhận hành động nhạy cảm và lọc đầu ra."
-    tags: ["python", "ai"]
-  - front: "Fine-tuning vs RAG"
-    back: "RAG hợp khi cần kiến thức thay đổi, dẫn nguồn và dữ liệu riêng; không đổi trọng số model. Fine-tuning thay đổi hành vi/văn phong/định dạng ổn định nhưng không phải cách đáng tin để nạp sự kiện mới. Nhiều hệ thống dùng RAG trước."
-    tags: ["python", "ai"]
-  - front: "LLM cho việc data engineering hằng ngày"
-    back: "Hợp: sinh SQL/boilerplate, giải thích truy vấn, viết test và tài liệu, phân loại/trích xuất văn bản. Cần kiểm chứng: logic nghiệp vụ, hiệu năng, bảo mật. Không đưa dữ liệu nhạy cảm vào dịch vụ không được phê duyệt."
-    tags: ["python", "ai"]
-  - front: "Structured output từ LLM"
-    back: "Yêu cầu model trả JSON theo schema (function calling/JSON mode), rồi validate bằng schema trước khi dùng trong pipeline. Với trích xuất dữ liệu, thêm retry khi không hợp lệ và đưa kết quả lỗi vào quarantine."
-    tags: ["python", "ai"]
-  - front: "Chi phí và độ trễ khi dùng LLM trong pipeline"
-    back: "Chi phí tính theo token vào/ra nên rút gọn prompt, cache kết quả cho đầu vào lặp, xử lý theo lô, chọn model nhỏ cho tác vụ đơn giản. Với nhiều bản ghi, gọi LLM là bước chậm nhất và cần rate limit, retry."
-    tags: ["python", "ai"]
-  - front: "Nên làm gì với bản ghi mà LLM trích xuất không chắc chắn?"
-    back: "Lưu cùng điểm tin cậy hoặc cờ, chuyển bản ghi dưới ngưỡng sang kiểm tay hoặc quarantine, và đo tỉ lệ chính xác bằng mẫu có nhãn. Không đưa thẳng kết quả chưa kiểm chứng vào bảng gold."
-    tags: ["python", "ai"]
-  - front: "Vector database có thay thế được warehouse không?"
-    back: "Không. Vector DB tối ưu tìm lân cận theo độ tương đồng; warehouse tối ưu tổng hợp, join, lọc trên dữ liệu có cấu trúc. Hệ thống thường dùng cả hai, hoặc extension vector (pgvector) cho quy mô vừa."
-    tags: ["python", "ai"]
-  - front: "Lỗi thường gặp làm RAG trả lời kém"
-    back: "Chunk cắt mất ngữ cảnh, tài liệu cũ không được cập nhật, truy xuất thiếu tài liệu đúng, nhồi quá nhiều ngữ cảnh gây nhiễu, thiếu metadata để lọc theo quyền/phiên bản. Chẩn đoán bằng cách xem chunk được truy xuất trước khi đổ lỗi cho model."
-    tags: ["python", "ai"]
+- front: Xử lý file lớn hơn RAM bằng Python
+  back: Đọc theo chunk (pandas read_csv chunksize), dùng định dạng cột như Parquet đọc từng row group,
+    hoặc thư viện ngoài bộ nhớ (DuckDB, Polars lazy, Dask). Tránh nạp cả file vào list/DataFrame rồi mới
+    xử lý.
+  tags:
+  - python
+  - ai
+- front: Generator trong pipeline Python
+  back: Generator dùng yield để xử lý từng phần mà không nạp toàn bộ. Bộ nhớ phụ thuộc state/buffer/batch
+    và downstream; generator không tự bảo đảm O(1) nếu một bước tích lũy list hoặc giữ unbounded state.
+  tags:
+  - python
+  - ai
+- front: pandas vs Polars vs DuckDB
+  back: 'pandas: phổ biến, chạy trong bộ nhớ, đơn luồng phần lớn. Polars: engine Rust, đa luồng, hỗ trợ
+    lazy và tối ưu truy vấn. DuckDB: DB phân tích nhúng chạy SQL trên Parquet/CSV, xử lý dữ liệu lớn hơn
+    RAM trên một máy. Chọn theo quy mô và thói quen đội.'
+  tags:
+  - python
+  - ai
+- front: Vì sao nên tránh vòng lặp từng dòng trong pandas?
+  back: iterrows/apply Python từng dòng có overhead; ưu tiên biểu thức cột/join/groupby hoặc engine phù
+    hợp. Mức nhanh hơn tùy workload/dtype/backend, không mặc định chênh10–100 lần. Đo cả correctness và
+    memory trước tối ưu.
+  tags:
+  - python
+  - ai
+- front: Kiểu dữ liệu và bộ nhớ của pandas
+  back: Ép kiểu nhỏ hơn (int32, category cho chuỗi lặp, datetime) giảm bộ nhớ rõ rệt. Dùng dtype khi đọc
+    file; cột chuỗi lặp lại ít giá trị dùng category. Kiểm tra bằng df.memory_usage(deep=True).
+  tags:
+  - python
+  - ai
+- front: Làm việc với tiền trong Python
+  back: 'Dùng decimal.Decimal hoặc số nguyên (đơn vị nhỏ nhất, vd đồng/xu) thay vì float để tránh sai
+    số nhị phân: 0.1 + 0.2 != 0.3. Kiểu DECIMAL tương ứng ở warehouse.'
+  tags:
+  - python
+  - ai
+- front: Múi giờ trong pipeline
+  back: Lưu timestamp ở UTC (kèm timezone-aware), chỉ đổi sang múi giờ địa phương khi hiển thị. Datetime
+    "naive" không có múi giờ dễ sai lệch khi gộp nguồn; chú ý DST với nguồn nước ngoài.
+  tags:
+  - python
+  - ai
+- front: Thiết kế hàm transform dễ test
+  back: Tách logic thuần (nhận DataFrame/dict, trả kết quả, không I/O) khỏi phần đọc/ghi. Hàm thuần dễ
+    unit test bằng dữ liệu nhỏ cố định, không cần DB hay mạng.
+  tags:
+  - python
+  - ai
+- front: Pydantic / schema validation cho dữ liệu vào
+  back: Pydantic có thể kiểm kiểu/schema nhưng default coercion khác strict mode và schema đúng chưa bảo
+    đảm nghiệp vụ. Thiết kế required/extra/null/units rõ, phân biệt lỗi record cách ly được với lỗi hệ
+    thống/contract cần chặn publish.
+  tags:
+  - python
+  - ai
+- front: Xử lý lỗi từng bản ghi trong batch
+  back: 'Không để một bản ghi hỏng làm chết cả job: bắt lỗi theo bản ghi, ghi vào bảng lỗi/DLQ cùng lý
+    do, đếm tỉ lệ lỗi và dừng job nếu vượt ngưỡng (vd >1%). Cân bằng giữa tiếp tục chạy và không che giấu
+    vấn đề.'
+  tags:
+  - python
+  - ai
+- front: Retry trong Python cho API ngoài
+  back: Dùng retry với exponential backoff và jitter, chỉ retry lỗi tạm thời (timeout, 429, 5xx), đặt
+    giới hạn số lần và timeout. Làm thao tác idempotent hoặc có idempotency key để retry không gây trùng.
+  tags:
+  - python
+  - ai
+- front: Rate limit và phân trang khi gọi API
+  back: Tôn trọng header rate limit (429, Retry-After), dùng cursor/page token thay vì offset lớn, lưu
+    con trỏ để tiếp tục khi lỗi, và ghi theo lô. Incremental theo updated_since khi API hỗ trợ.
+  tags:
+  - python
+  - ai
+- front: Incremental extraction bằng high-watermark
+  back: Lưu giá trị lớn nhất đã xử lý (updated_at, id) và lần sau chỉ lấy bản ghi lớn hơn. Cần cột đơn
+    điệu, chồng lấn một khoảng nhỏ để tránh bỏ sót, và dedup. Không thấy được hard delete.
+  tags:
+  - python
+  - ai
+- front: Ghi Parquet bằng Python — lưu ý
+  back: Chọn partition/nén/kích thước file theo workload, giữ schema/contract. Trên filesystem hỗ trợ,
+    ghi file hoàn chỉnh rồi atomic rename; object storage không mặc định có atomic rename. Dataset/table
+    nhiều file cần manifest/transaction publish riêng.
+  tags:
+  - python
+  - ai
+- front: asyncio, threading, multiprocessing — chọn gì cho pipeline?
+  back: I/O bound có thể dùng asyncio/thread với giới hạn concurrency. CPU thuần Python trên build CPython
+    có GIL thường cần process hoặc engine native; thư viện nhả GIL/free-threaded build có hành vi khác.
+    Đo overhead serialization/startup và bottleneck thật.
+  tags:
+  - python
+  - ai
+- front: GIL ảnh hưởng gì?
+  back: Trên build CPython có GIL, một thread chạy bytecode Python tại một thời điểm; I/O và nhiều phép
+    native có thể nhả GIL. CPython có free-threaded build tùy chọn, nên không coi GIL là định luật mọi
+    phiên bản/triển khai Python. Kiểm runtime/extension trước benchmark.
+  tags:
+  - python
+  - ai
+- front: Quản lý dependency tái lập
+  back: Dùng lock file (poetry.lock, uv.lock, pip-tools) ghim phiên bản chính xác, virtual environment
+    tách biệt và build container từ lock file. Tránh "chạy trên máy tôi được" và lỗi do thư viện tự nâng
+    phiên bản.
+  tags:
+  - python
+  - ai
+- front: Logging có cấu trúc cho pipeline
+  back: Ghi log dạng key-value/JSON kèm run_id, tên bước, số dòng vào/ra, thời gian. Dễ tìm kiếm và dựng
+    metric; tránh in dữ liệu nhạy cảm vào log. Dùng module logging thay vì print.
+  tags:
+  - python
+  - ai
+- front: Cấu hình qua biến môi trường
+  back: 'Tách cấu hình khỏi code (12-factor): kết nối, đường dẫn, ngưỡng lấy từ biến môi trường/secret
+    manager. Một codebase chạy ở dev/staging/prod chỉ đổi cấu hình, và không có secret trong repo.'
+  tags:
+  - python
+  - ai
+- front: RAG là gì?
+  back: 'Retrieval-Augmented Generation: khi hỏi, hệ thống truy xuất đoạn tài liệu liên quan từ kho tri
+    thức rồi đưa vào prompt cho LLM trả lời dựa trên đó. Giảm bịa (hallucination) và dùng được dữ liệu
+    mới/riêng mà không cần train lại model.'
+  tags:
+  - python
+  - ai
+- front: Các bước của RAG pipeline
+  back: 'Ingest: tách văn bản thành chunk, tạo embedding, lưu vào vector DB. Query: embed câu hỏi, tìm
+    top-k chunk gần nhất (có thể rerank), ghép vào prompt, LLM sinh câu trả lời kèm trích dẫn nguồn.'
+  tags:
+  - python
+  - ai
+- front: Embedding và vector search
+  back: Embedding biến văn bản thành vector sao cho nghĩa gần nhau thì vector gần nhau (cosine similarity).
+    Vector DB/index (HNSW, IVF) tìm lân cận gần đúng nhanh trên số lượng lớn vector.
+  tags:
+  - python
+  - ai
+- front: Chunking — kích thước và overlap
+  back: Chunk quá nhỏ mất ngữ cảnh, quá lớn thì loãng và tốn token. Chia theo cấu trúc (đoạn, tiêu đề)
+    và có overlap nhỏ để không cắt mất ý. Thử và đo trên bộ câu hỏi thật thay vì chọn theo cảm tính.
+  tags:
+  - python
+  - ai
+- front: Hybrid search
+  back: Kết hợp tìm theo từ khoá (BM25) và tìm theo vector rồi hợp nhất điểm. Từ khoá mạnh với mã sản
+    phẩm, tên riêng; vector mạnh với diễn đạt khác nhau cùng nghĩa. Thường tốt hơn mỗi cách riêng lẻ.
+  tags:
+  - python
+  - ai
+- front: Reranking
+  back: Lấy nhiều ứng viên (top 50) bằng tìm nhanh, rồi dùng mô hình chính xác hơn (cross-encoder) chấm
+    lại và chọn ít cái tốt nhất đưa vào prompt. Cải thiện độ liên quan, đổi lại thêm độ trễ.
+  tags:
+  - python
+  - ai
+- front: Hallucination và cách giảm trong RAG
+  back: 'Model bịa thông tin không có căn cứ. Giảm bằng: đưa ngữ cảnh truy xuất tốt, yêu cầu chỉ trả lời
+    dựa trên ngữ cảnh và nói "không biết" khi thiếu, bắt buộc trích dẫn nguồn, và kiểm tra câu trả lời
+    có được ngữ cảnh hỗ trợ.'
+  tags:
+  - python
+  - ai
+- front: Đánh giá RAG — hai nửa
+  back: 'Đánh giá retrieval (recall@k, MRR: tài liệu đúng có nằm trong top-k không) và đánh giá generation
+    (faithfulness: bám ngữ cảnh; answer relevance: trả lời đúng câu hỏi). Lỗi có thể ở một trong hai nên
+    cần đo riêng.'
+  tags:
+  - python
+  - ai
+- front: Golden dataset cho đánh giá LLM
+  back: Bộ câu hỏi thực tế kèm đáp án/tài liệu đúng do con người duyệt, dùng chạy lại sau mỗi thay đổi
+    (prompt, model, chunking) để phát hiện hồi quy. Nhỏ nhưng đại diện tốt giá trị hơn lớn nhưng tuỳ tiện.
+  tags:
+  - python
+  - ai
+- front: LLM-as-a-judge
+  back: LLM judge chấm theo rubric, nhưng có bias/độ biến động và chi phí phụ thuộc model/prompt. Hiệu
+    chuẩn với nhãn người, kiểm disagreement/position/verbosity bias; không dùng judge làm ranh giới quyền
+    hoặc sự thật duy nhất.
+  tags:
+  - python
+  - ai
+- front: Text-to-SQL là gì?
+  back: LLM chuyển câu hỏi tiếng người thành SQL. Chất lượng phụ thuộc vào việc đưa đúng schema (bảng,
+    cột, mô tả, quan hệ), ví dụ mẫu, và định nghĩa metric. Không có ngữ cảnh nghiệp vụ, model đoán sai
+    cột hoặc cách tính.
+  tags:
+  - python
+  - ai
+- front: Vì sao text-to-SQL nên dựa trên semantic layer?
+  back: Metric đã được định nghĩa sẵn (doanh thu, MAU) nên LLM chọn metric và dimension thay vì tự viết
+    phép tính, giảm sai logic và cho số khớp với dashboard. Hạn chế bề mặt lỗi so với sinh SQL tự do trên
+    bảng thô.
+  tags:
+  - python
+  - ai
+- front: Rủi ro bảo mật của text-to-SQL
+  back: Prompt injection hoặc câu hỏi cố ý có thể sinh câu lệnh phá hoại hay đọc dữ liệu ngoài phạm vi.
+    Giảm bằng tài khoản chỉ đọc, quyền tối thiểu và RLS/CLS tại warehouse, danh sách bảng cho phép, giới
+    hạn chi phí/số dòng, và kiểm tra SQL trước khi chạy.
+  tags:
+  - python
+  - ai
+- front: Đánh giá text-to-SQL
+  back: 'Execution accuracy: chạy SQL sinh ra và SQL chuẩn rồi so kết quả (không so chuỗi vì nhiều SQL
+    tương đương). Kèm kiểm tra chi phí, an toàn, và phân loại lỗi (sai bảng, sai join, sai bộ lọc) để
+    cải thiện.'
+  tags:
+  - python
+  - ai
+- front: Prompt injection
+  back: Nội dung không tin cậy (tài liệu, trang web, kết quả truy vấn) chứa chỉ thị khiến model làm trái
+    ý người dùng/hệ thống. Giảm rủi ro bằng tách dữ liệu khỏi chỉ thị, quyền hạn công cụ tối thiểu, xác
+    nhận hành động nhạy cảm và lọc đầu ra.
+  tags:
+  - python
+  - ai
+- front: Fine-tuning vs RAG
+  back: RAG hợp khi cần kiến thức thay đổi, dẫn nguồn và dữ liệu riêng; không đổi trọng số model. Fine-tuning
+    thay đổi hành vi/văn phong/định dạng ổn định nhưng không phải cách đáng tin để nạp sự kiện mới. Nhiều
+    hệ thống dùng RAG trước.
+  tags:
+  - python
+  - ai
+- front: LLM cho việc data engineering hằng ngày
+  back: 'Hợp: sinh SQL/boilerplate, giải thích truy vấn, viết test và tài liệu, phân loại/trích xuất văn
+    bản. Cần kiểm chứng: logic nghiệp vụ, hiệu năng, bảo mật. Không đưa dữ liệu nhạy cảm vào dịch vụ không
+    được phê duyệt.'
+  tags:
+  - python
+  - ai
+- front: Structured output từ LLM
+  back: JSON mode, tool/function calling và strict schema có cam kết khác nhau theo API/model. Parse/schema/business/cross-field
+    validation vẫn cần, xử lý refusal/truncation và retry hữu hạn đúng loại lỗi; không retry schema lỗi
+    vô hạn hoặc tự sửa sự thật.
+  tags:
+  - python
+  - ai
+- front: Chi phí và độ trễ khi dùng LLM trong pipeline
+  back: Đo usage từng attempt gồm input/output/cached tokens theo bảng giá có ngày/nguồn; cộng retrieval/storage/query/network
+    nếu tính phí. Cache cần quyền/data/policy version, batch/rút prompt đo lại chất lượng. LLM không mặc
+    định luôn là bottleneck.
+  tags:
+  - python
+  - ai
+- front: Nên làm gì với bản ghi mà LLM trích xuất không chắc chắn?
+  back: Dựa dữ liệu có nhãn để hiệu chỉnh tín hiệu, không tin model tự báo confidence. Chuyển thiếu bằng
+    chứng/không chắc hoặc tác động cao sang review, giữ source span/version và quyết định. Không cho gold
+    chỉ vì JSON đúng schema.
+  tags:
+  - python
+  - ai
+- front: Vector database có thay thế được warehouse không?
+  back: Không. Vector DB tối ưu tìm lân cận theo độ tương đồng; warehouse tối ưu tổng hợp, join, lọc trên
+    dữ liệu có cấu trúc. Hệ thống thường dùng cả hai, hoặc extension vector (pgvector) cho quy mô vừa.
+  tags:
+  - python
+  - ai
+- front: Lỗi thường gặp làm RAG trả lời kém
+  back: Chunk cắt mất ngữ cảnh, tài liệu cũ không được cập nhật, truy xuất thiếu tài liệu đúng, nhồi quá
+    nhiều ngữ cảnh gây nhiễu, thiếu metadata để lọc theo quyền/phiên bản. Chẩn đoán bằng cách xem chunk
+    được truy xuất trước khi đổ lỗi cho model.
+  tags:
+  - python
+  - ai

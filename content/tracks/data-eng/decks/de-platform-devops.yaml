@@ -1,103 +1,216 @@
 id: de-platform-devops
-name: "Container, Kubernetes và DataOps"
-description: "Docker, Kubernetes, CI/CD, IaC, GitOps, vận hành."
+name: Container, Kubernetes và DataOps
+description: Docker, Kubernetes, CI/CD, IaC, GitOps, vận hành.
 cards:
-  - front: "Container vs virtual machine"
-    back: "Container chia sẻ kernel của host, đóng gói app và dependency, khởi động nhanh, nhẹ. VM có OS khách riêng trên hypervisor, cách ly mạnh hơn nhưng nặng. Container cho môi trường chạy nhất quán giữa dev và prod."
-    tags: ["devops", "platform"]
-  - front: "Docker image vs container"
-    back: "Image là bản mẫu bất biến, gồm các layer chỉ đọc. Container là một thể hiện đang chạy của image cộng một layer ghi tạm. Xoá container thì dữ liệu ghi trong nó mất nếu không dùng volume."
-    tags: ["devops", "platform"]
-  - front: "Dockerfile — cache layer và thứ tự lệnh"
-    back: "Mỗi lệnh tạo một layer, được cache nếu không đổi. Đặt thứ ít đổi (cài dependency) lên trước và code hay đổi xuống sau để build lại nhanh. Copy requirements trước, pip install, rồi mới copy code."
-    tags: ["devops", "platform"]
-  - front: "Multi-stage build"
-    back: "Dùng nhiều stage trong một Dockerfile: stage build chứa compiler/công cụ, stage cuối chỉ copy kết quả. Image cuối nhỏ hơn và ít bề mặt tấn công hơn."
-    tags: ["devops", "platform"]
-  - front: "Vì sao pin version image/dependency?"
-    back: "Tag như latest đổi theo thời gian nên cùng Dockerfile build ra kết quả khác nhau, pipeline đổ vỡ không rõ lý do. Dùng version cụ thể hoặc digest và lock file để build tái lập được."
-    tags: ["devops", "platform"]
-  - front: "Volume vs bind mount"
-    back: "Volume do Docker quản lý, bền hơn container và hợp cho dữ liệu cần giữ. Bind mount gắn một thư mục của host vào container, tiện khi phát triển. Cả hai giữ dữ liệu ngoài vòng đời container."
-    tags: ["devops", "platform"]
-  - front: "Kubernetes là gì?"
-    back: "Hệ thống điều phối container: lên lịch, tự phục hồi, mở rộng, rolling update, quản lý cấu hình và mạng. Bạn khai báo trạng thái mong muốn; controller liên tục đưa trạng thái thực tế về đúng."
-    tags: ["devops", "platform"]
-  - front: "Pod, Deployment, Service"
-    back: "Pod: nhóm một hoặc vài container chạy chung node/mạng. Deployment: mô tả số bản sao pod và chiến lược cập nhật. Service: địa chỉ ổn định và cân bằng tải tới các pod, vì pod đến đi và IP đổi."
-    tags: ["devops", "platform"]
-  - front: "Job và CronJob trong Kubernetes"
-    back: "Job chạy pod đến khi hoàn tất (xử lý batch một lần, có retry). CronJob tạo Job theo lịch cron. Dùng cho tác vụ dữ liệu ngắn thay vì Deployment chạy liên tục."
-    tags: ["devops", "platform"]
-  - front: "ConfigMap vs Secret"
-    back: "ConfigMap lưu cấu hình không nhạy cảm. Secret lưu dữ liệu nhạy cảm (mật khẩu, token), mặc định chỉ mã hoá base64 chứ chưa phải mã hoá an toàn, nên cần bật encryption at rest và kiểm soát RBAC."
-    tags: ["devops", "platform"]
-  - front: "Resource requests và limits"
-    back: "Request: lượng CPU/memory scheduler đảm bảo cho pod khi xếp lịch. Limit: mức tối đa; vượt limit memory thì container bị OOMKilled, CPU thì bị throttle. Đặt sai gây pod bị đuổi hoặc lãng phí."
-    tags: ["devops", "platform"]
-  - front: "OOMKilled là gì và cách xử lý trong job dữ liệu?"
-    back: "Container dùng bộ nhớ vượt limit nên kernel kill. Với Spark/Python: tăng memory hoặc giảm kích thước batch/partition, kiểm tra overhead ngoài heap và rò rỉ bộ nhớ. Không chỉ tăng bừa mà đọc nguyên nhân."
-    tags: ["devops", "platform"]
-  - front: "Liveness vs readiness probe"
-    back: "Liveness: container còn sống không, nếu fail thì restart. Readiness: sẵn sàng nhận traffic chưa, nếu fail thì Service ngừng gửi tới. Pipeline chậm khởi động cần readiness hoặc startup probe để tránh restart nhầm."
-    tags: ["devops", "platform"]
-  - front: "StatefulSet"
-    back: "Controller cho ứng dụng có trạng thái: pod có tên ổn định theo thứ tự, volume riêng cho mỗi pod, khởi tạo/xoá có thứ tự. Dùng cho Kafka, database; Deployment phù hợp app không trạng thái."
-    tags: ["devops", "platform"]
-  - front: "Operator pattern"
-    back: "Controller tuỳ biến mã hoá kiến thức vận hành một ứng dụng phức tạp (Kafka, Spark, Flink) thành custom resource. Bạn khai báo cluster Kafka, operator lo triển khai, nâng cấp, phục hồi. Vd Strimzi, Spark operator."
-    tags: ["devops", "platform"]
-  - front: "Spark trên Kubernetes"
-    back: "Driver và executor chạy thành pod; Spark xin API server tạo executor theo nhu cầu (có thể dynamic allocation). Không cần cluster YARN riêng; cần cấu hình image, service account, resource và shuffle storage."
-    tags: ["devops", "platform"]
-  - front: "Autoscaling: HPA và cluster autoscaler"
-    back: "HPA tăng/giảm số pod theo CPU hoặc metric tuỳ biến. Cluster autoscaler thêm/bớt node khi pod không đủ chỗ hoặc node rảnh. Hợp với workload dữ liệu có đỉnh; cần đặt request đúng."
-    tags: ["devops", "platform"]
-  - front: "Spot/preemptible instance cho job dữ liệu"
-    back: "Máy giá rẻ nhưng có thể bị thu hồi bất kỳ lúc. Dùng cho workload chịu lỗi, idempotent, có checkpoint (batch Spark). Không đặt driver hay thành phần có state quan trọng lên spot."
-    tags: ["devops", "platform"]
-  - front: "DataOps là gì?"
-    back: "Áp dụng tư duy DevOps cho dữ liệu: tự động hoá kiểm thử, triển khai, giám sát pipeline; làm việc theo vòng ngắn, cộng tác giữa producer và consumer, đo chất lượng và thời gian giao. Mục tiêu: giao dữ liệu tin cậy nhanh hơn."
-    tags: ["devops", "platform"]
-  - front: "CI vs CD cho data pipeline"
-    back: "CI: mỗi thay đổi tự động chạy lint, unit test, dbt compile/test trên dữ liệu mẫu hoặc môi trường tách biệt. CD: tự động đưa thay đổi đã qua kiểm tra lên môi trường kế tiếp. Có cổng kiểm duyệt trước production."
-    tags: ["devops", "platform"]
-  - front: "Slim CI / state-based CI trong dbt"
-    back: "Chỉ build và test các model thay đổi cùng downstream của chúng, so với manifest của lần chạy production (state:modified+ với --defer). Giảm thời gian và chi phí CI so với build toàn bộ project."
-    tags: ["devops", "platform"]
-  - front: "Môi trường dev/staging/prod cho dữ liệu"
-    back: "Tách schema/database hoặc project theo môi trường, dev dùng mẫu hoặc clone nhỏ. Với warehouse, zero-copy clone hoặc branch giúp có dữ liệu thật mà không tốn chỗ. Production chỉ đổi qua pipeline triển khai."
-    tags: ["devops", "platform"]
-  - front: "Unit test cho transformation"
-    back: "Kiểm thử logic biến đổi trên dữ liệu đầu vào nhỏ cố định và kết quả mong đợi, không phụ thuộc dữ liệu thật. Cho trường hợp biên (NULL, trùng, rỗng). Khác data test chạy trên dữ liệu thật để phát hiện bất thường."
-    tags: ["devops", "platform"]
-  - front: "Infrastructure as Code (IaC)"
-    back: "Khai báo hạ tầng (bucket, cluster, quyền) bằng file code được version control, review và áp dụng tự động. Cho tái lập, kiểm toán, tránh cấu hình thủ công lệch nhau. Công cụ: Terraform, Pulumi, CloudFormation."
-    tags: ["devops", "platform"]
-  - front: "Terraform — state, plan, apply"
-    back: "State ghi lại tài nguyên Terraform quản lý. plan so sánh code với state/thực tế và hiển thị thay đổi sẽ làm. apply thực hiện. Lưu state ở backend từ xa có khoá, và xem plan trước khi apply."
-    tags: ["devops", "platform"]
-  - front: "Configuration drift"
-    back: "Hạ tầng thực tế lệch khỏi định nghĩa trong code, do sửa tay ngoài quy trình. Phát hiện bằng plan/drift detection; ngăn bằng cấm sửa tay và mọi thay đổi qua PR."
-    tags: ["devops", "platform"]
-  - front: "GitOps"
-    back: "Git là nguồn sự thật cho trạng thái mong muốn; công cụ (Argo CD, Flux) liên tục đồng bộ cluster/hạ tầng theo repo. Thay đổi bằng PR, có review và lịch sử, rollback bằng revert."
-    tags: ["devops", "platform"]
-  - front: "Blue-green và canary deployment"
-    back: "Blue-green: hai môi trường, chuyển traffic từ cũ sang mới và quay lại nếu hỏng. Canary: đưa bản mới cho một phần nhỏ trước. Với pipeline dữ liệu tương đương chạy song song bản mới và so kết quả trước khi chuyển."
-    tags: ["devops", "platform"]
-  - front: "Rollback cho thay đổi pipeline dữ liệu"
-    back: "Khó hơn code vì dữ liệu đã bị ghi. Cần deploy có version, giữ dữ liệu bất biến hoặc time travel để khôi phục, và thay đổi schema theo kiểu tương thích ngược (expand-contract)."
-    tags: ["devops", "platform"]
-  - front: "Expand-contract (parallel change)"
-    back: "Đổi schema an toàn qua ba bước: mở rộng (thêm cột/bảng mới, giữ cũ), chuyển consumer sang cái mới, rồi thu hẹp (xoá cái cũ). Cho phép triển khai không phá vỡ consumer đang chạy."
-    tags: ["devops", "platform"]
-  - front: "Monitoring vs logging vs tracing"
-    back: "Metrics (số liệu theo thời gian, cảnh báo), logs (sự kiện chi tiết, tra cứu lỗi), traces (đường đi của một yêu cầu qua nhiều thành phần). Pipeline dữ liệu cần cả metric nghiệp vụ (số dòng, freshness) lẫn metric hạ tầng."
-    tags: ["devops", "platform"]
-  - front: "Runbook"
-    back: "Tài liệu từng bước xử lý một cảnh báo hoặc sự cố cụ thể: triệu chứng, cách chẩn đoán, cách khắc phục, ai liên hệ. Gắn vào cảnh báo để người trực xử lý nhanh và nhất quán."
-    tags: ["devops", "platform"]
-  - front: "Postmortem không đổ lỗi"
-    back: "Sau sự cố, ghi diễn biến, nguyên nhân gốc, tác động và hành động cải thiện, tập trung vào hệ thống và quy trình chứ không phải cá nhân. Mục tiêu là học và ngăn tái diễn."
-    tags: ["devops", "platform"]
+- front: Container vs virtual machine
+  back: Container chia sẻ kernel của host, đóng gói app và dependency, khởi động nhanh, nhẹ. VM có OS
+    khách riêng trên hypervisor, cách ly mạnh hơn nhưng nặng. Container cho môi trường chạy nhất quán
+    giữa dev và prod.
+  tags:
+  - devops
+  - platform
+- front: Docker image vs container
+  back: Image là bản mẫu bất biến, gồm các layer chỉ đọc. Container là một thể hiện đang chạy của image
+    cộng một layer ghi tạm. Xoá container thì dữ liệu ghi trong nó mất nếu không dùng volume.
+  tags:
+  - devops
+  - platform
+- front: Dockerfile — cache layer và thứ tự lệnh
+  back: Các chỉ thị tạo filesystem layer hoặc metadata; không phải mọi lệnh đều tạo layer chứa file. Cache
+    phụ thuộc instruction/input/context. Copy lockfile và cài dependencies trước code hay đổi; pin base
+    digest, không đưa secret vào context/layer.
+  tags:
+  - devops
+  - platform
+- front: Multi-stage build
+  back: 'Dùng nhiều stage trong một Dockerfile: stage build chứa compiler/công cụ, stage cuối chỉ copy
+    kết quả. Image cuối nhỏ hơn và ít bề mặt tấn công hơn.'
+  tags:
+  - devops
+  - platform
+- front: Vì sao pin version image/dependency?
+  back: Tag như latest đổi theo thời gian nên cùng Dockerfile build ra kết quả khác nhau, pipeline đổ
+    vỡ không rõ lý do. Dùng version cụ thể hoặc digest và lock file để build tái lập được.
+  tags:
+  - devops
+  - platform
+- front: Volume vs bind mount
+  back: Volume do Docker quản lý, bền hơn container và hợp cho dữ liệu cần giữ. Bind mount gắn một thư
+    mục của host vào container, tiện khi phát triển. Cả hai giữ dữ liệu ngoài vòng đời container.
+  tags:
+  - devops
+  - platform
+- front: Kubernetes là gì?
+  back: 'Hệ thống điều phối container: lên lịch, tự phục hồi, mở rộng, rolling update, quản lý cấu hình
+    và mạng. Bạn khai báo trạng thái mong muốn; controller liên tục đưa trạng thái thực tế về đúng.'
+  tags:
+  - devops
+  - platform
+- front: Pod, Deployment, Service
+  back: 'Pod: nhóm một hoặc vài container chạy chung node/mạng. Deployment: mô tả số bản sao pod và chiến
+    lược cập nhật. Service: địa chỉ ổn định và cân bằng tải tới các pod, vì pod đến đi và IP đổi.'
+  tags:
+  - devops
+  - platform
+- front: Job và CronJob trong Kubernetes
+  back: Job chạy pod đến khi hoàn tất (xử lý batch một lần, có retry). CronJob tạo Job theo lịch cron.
+    Dùng cho tác vụ dữ liệu ngắn thay vì Deployment chạy liên tục.
+  tags:
+  - devops
+  - platform
+- front: ConfigMap vs Secret
+  back: ConfigMap chứa cấu hình không nhạy cảm; Secret dành cho credential nhưng base64 chỉ là encoding.
+    Cần RBAC/encryption at rest, tránh log và xem secret store/workload identity. Tên Secret không chứng
+    minh đã mã hóa an toàn.
+  tags:
+  - devops
+  - platform
+- front: Resource requests và limits
+  back: Requests dùng để scheduler xét dung lượng và chia tài nguyên; không phải RAM riêng cách ly cứng.
+    CPU limit có thể throttle, memory limit có thể gây OOM; kiểm runtime/node pressure, peak và overhead
+    trước khi chỉnh.
+  tags:
+  - devops
+  - platform
+- front: OOMKilled là gì và cách xử lý trong job dữ liệu?
+  back: 'Container dùng bộ nhớ vượt limit nên kernel kill. Với Spark/Python: tăng memory hoặc giảm kích
+    thước batch/partition, kiểm tra overhead ngoài heap và rò rỉ bộ nhớ. Không chỉ tăng bừa mà đọc nguyên
+    nhân.'
+  tags:
+  - devops
+  - platform
+- front: Liveness vs readiness probe
+  back: 'Liveness: container còn sống không, nếu fail thì restart. Readiness: sẵn sàng nhận traffic chưa,
+    nếu fail thì Service ngừng gửi tới. Pipeline chậm khởi động cần readiness hoặc startup probe để tránh
+    restart nhầm.'
+  tags:
+  - devops
+  - platform
+- front: StatefulSet
+  back: 'Controller cho ứng dụng có trạng thái: pod có tên ổn định theo thứ tự, volume riêng cho mỗi pod,
+    khởi tạo/xoá có thứ tự. Dùng cho Kafka, database; Deployment phù hợp app không trạng thái.'
+  tags:
+  - devops
+  - platform
+- front: Operator pattern
+  back: Controller tuỳ biến mã hoá kiến thức vận hành một ứng dụng phức tạp (Kafka, Spark, Flink) thành
+    custom resource. Bạn khai báo cluster Kafka, operator lo triển khai, nâng cấp, phục hồi. Vd Strimzi,
+    Spark operator.
+  tags:
+  - devops
+  - platform
+- front: Spark trên Kubernetes
+  back: Driver và executor chạy thành pod; Spark xin API server tạo executor theo nhu cầu (có thể dynamic
+    allocation). Không cần cluster YARN riêng; cần cấu hình image, service account, resource và shuffle
+    storage.
+  tags:
+  - devops
+  - platform
+- front: 'Autoscaling: HPA và cluster autoscaler'
+  back: HPA tăng/giảm số pod theo CPU hoặc metric tuỳ biến. Cluster autoscaler thêm/bớt node khi pod không
+    đủ chỗ hoặc node rảnh. Hợp với workload dữ liệu có đỉnh; cần đặt request đúng.
+  tags:
+  - devops
+  - platform
+- front: Spot/preemptible instance cho job dữ liệu
+  back: Máy giá rẻ nhưng có thể bị thu hồi bất kỳ lúc. Dùng cho workload chịu lỗi, idempotent, có checkpoint
+    (batch Spark). Không đặt driver hay thành phần có state quan trọng lên spot.
+  tags:
+  - devops
+  - platform
+- front: DataOps là gì?
+  back: 'Áp dụng tư duy DevOps cho dữ liệu: tự động hoá kiểm thử, triển khai, giám sát pipeline; làm việc
+    theo vòng ngắn, cộng tác giữa producer và consumer, đo chất lượng và thời gian giao. Mục tiêu: giao
+    dữ liệu tin cậy nhanh hơn.'
+  tags:
+  - devops
+  - platform
+- front: CI vs CD cho data pipeline
+  back: CI build/test thay đổi. Continuous delivery giữ artifact có thể phát hành, còn production có quyết
+    định duyệt; continuous deployment tự phát hành thay đổi đã đạt cổng tự động. Dữ liệu cần backfill,
+    quality/publish và rollback riêng.
+  tags:
+  - devops
+  - platform
+- front: Slim CI / state-based CI trong dbt
+  back: Chỉ build và test các model thay đổi cùng downstream của chúng, so với manifest của lần chạy production
+    (state:modified+ với --defer). Giảm thời gian và chi phí CI so với build toàn bộ project.
+  tags:
+  - devops
+  - platform
+- front: Môi trường dev/staging/prod cho dữ liệu
+  back: Tách schema/database hoặc project theo môi trường, dev dùng mẫu hoặc clone nhỏ. Với warehouse,
+    zero-copy clone hoặc branch giúp có dữ liệu thật mà không tốn chỗ. Production chỉ đổi qua pipeline
+    triển khai.
+  tags:
+  - devops
+  - platform
+- front: Unit test cho transformation
+  back: Kiểm thử logic biến đổi trên dữ liệu đầu vào nhỏ cố định và kết quả mong đợi, không phụ thuộc
+    dữ liệu thật. Cho trường hợp biên (NULL, trùng, rỗng). Khác data test chạy trên dữ liệu thật để phát
+    hiện bất thường.
+  tags:
+  - devops
+  - platform
+- front: Infrastructure as Code (IaC)
+  back: 'Khai báo hạ tầng (bucket, cluster, quyền) bằng file code được version control, review và áp dụng
+    tự động. Cho tái lập, kiểm toán, tránh cấu hình thủ công lệch nhau. Công cụ: Terraform, Pulumi, CloudFormation.'
+  tags:
+  - devops
+  - platform
+- front: Terraform — state, plan, apply
+  back: State ghi lại tài nguyên Terraform quản lý. plan so sánh code với state/thực tế và hiển thị thay
+    đổi sẽ làm. apply thực hiện. Lưu state ở backend từ xa có khoá, và xem plan trước khi apply.
+  tags:
+  - devops
+  - platform
+- front: Configuration drift
+  back: Hạ tầng thực tế lệch khỏi định nghĩa trong code, do sửa tay ngoài quy trình. Phát hiện bằng plan/drift
+    detection; ngăn bằng cấm sửa tay và mọi thay đổi qua PR.
+  tags:
+  - devops
+  - platform
+- front: GitOps
+  back: Git là nguồn sự thật cho trạng thái mong muốn; công cụ (Argo CD, Flux) liên tục đồng bộ cluster/hạ
+    tầng theo repo. Thay đổi bằng PR, có review và lịch sử, rollback bằng revert.
+  tags:
+  - devops
+  - platform
+- front: Blue-green và canary deployment
+  back: 'Blue-green: hai môi trường, chuyển traffic từ cũ sang mới và quay lại nếu hỏng. Canary: đưa bản
+    mới cho một phần nhỏ trước. Với pipeline dữ liệu tương đương chạy song song bản mới và so kết quả
+    trước khi chuyển.'
+  tags:
+  - devops
+  - platform
+- front: Rollback cho thay đổi pipeline dữ liệu
+  back: Khó hơn code vì dữ liệu đã bị ghi. Cần deploy có version, giữ dữ liệu bất biến hoặc time travel
+    để khôi phục, và thay đổi schema theo kiểu tương thích ngược (expand-contract).
+  tags:
+  - devops
+  - platform
+- front: Expand-contract (parallel change)
+  back: 'Đổi schema an toàn qua ba bước: mở rộng (thêm cột/bảng mới, giữ cũ), chuyển consumer sang cái
+    mới, rồi thu hẹp (xoá cái cũ). Cho phép triển khai không phá vỡ consumer đang chạy.'
+  tags:
+  - devops
+  - platform
+- front: Monitoring vs logging vs tracing
+  back: Metrics (số liệu theo thời gian, cảnh báo), logs (sự kiện chi tiết, tra cứu lỗi), traces (đường
+    đi của một yêu cầu qua nhiều thành phần). Pipeline dữ liệu cần cả metric nghiệp vụ (số dòng, freshness)
+    lẫn metric hạ tầng.
+  tags:
+  - devops
+  - platform
+- front: Runbook
+  back: 'Tài liệu từng bước xử lý một cảnh báo hoặc sự cố cụ thể: triệu chứng, cách chẩn đoán, cách khắc
+    phục, ai liên hệ. Gắn vào cảnh báo để người trực xử lý nhanh và nhất quán.'
+  tags:
+  - devops
+  - platform
+- front: Postmortem không đổ lỗi
+  back: Sau sự cố, ghi diễn biến, nguyên nhân gốc, tác động và hành động cải thiện, tập trung vào hệ thống
+    và quy trình chứ không phải cá nhân. Mục tiêu là học và ngăn tái diễn.
+  tags:
+  - devops
+  - platform

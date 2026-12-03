@@ -42,7 +42,7 @@ Giả định: event đến từ topic `shop.orders` (xem [nền tảng event st
 - **Watermark** theo dõi tiến độ event time để window có thể đóng ngay cả khi event đến không theo thứ tự.
 - **Savepoint** là snapshot do người dùng kích hoạt, dùng cho nâng cấp, thay đổi mức song song hoặc migrate.
 
-**Vì sao commit Iceberg đi theo checkpoint.** Sink Iceberg của Flink ghi data file liên tục, nhưng chỉ commit chúng vào bảng (tạo snapshot mới) khi một checkpoint hoàn tất. Điều này gắn nội dung bảng với offset nguồn đã checkpoint: sau sự cố, file chưa commit bị bỏ và dữ liệu được đọc lại, cho kết quả exactly-once trong bảng. Hệ quả là **độ tươi của bảng bị giới hạn bởi chu kỳ checkpoint**: checkpoint 60 giây nghĩa là reader thấy dữ liệu mới tốt nhất khoảng mỗi phút một lần.
+**Vì sao commit Iceberg đi theo checkpoint.** Sink Iceberg của Flink ghi data file liên tục, nhưng chỉ commit chúng vào bảng (tạo snapshot mới) khi một checkpoint hoàn tất. Điều này gắn nội dung bảng với offset nguồn đã checkpoint: sau sự cố, file chưa commit bị bỏ và dữ liệu được đọc lại, cho kết quả exactly-once trong bảng. Hệ quả là **độ tươi của bảng bị giới hạn bởi chu kỳ checkpoint**: checkpoint 60 giây là lịch kích hoạt, không phải SLA visibility: thời gian checkpoint/commit, lỗi và chính sách sink còn ảnh hưởng thời điểm reader thấy snapshot.
 
 **Ví dụ kiểm tra được (Flink SQL minh họa).**
 
@@ -80,7 +80,7 @@ SELECT event_id, order_id, status, amount_cents, event_time
 FROM orders_src;
 ```
 
-Với bảng trạng thái hiện tại, khai báo primary key trên bảng Iceberg (format v2) và bật ghi upsert; khi đó Flink phát equality delete kèm insert. Bảng upsert sinh delete file mà reader phải merge, nên compaction càng quan trọng.
+Với bảng trạng thái hiện tại, cấu hình equality/identifier fields, PRIMARY KEY NOT ENFORCED ở Flink và bật upsert theo connector/version; đó không phải constraint uniqueness được Iceberg tự cưỡng chế; khi đó Flink phát equality delete kèm insert. Bảng upsert sinh delete file mà reader phải merge, nên compaction càng quan trọng.
 
 **Flink so với Spark Structured Streaming.** Flink xử lý từng record, hỗ trợ state theo event time một cách hạng nhất và độ trễ thấp; Spark Structured Streaming mặc định dùng micro-batch và tự nhiên hơn khi đội đã chạy Spark cho batch. Cả hai đều ghi được Iceberg; ở cả hai, tần suất commit bảng, chứ không phải độ trễ engine, thường quyết định độ tươi đầu-cuối.
 
@@ -143,11 +143,11 @@ GROUP BY window_start, window_end;
 
 `checkpointLocation` lưu offset mà mỗi batch đã tiêu thụ. Xóa nó hoặc trỏ truy vấn mới vào vị trí cũ sẽ thay đổi những gì được xử lý lại, nên hãy xem nó là state production. Lần chạy `trigger(availableNow=True)` xử lý mọi thứ đang có rồi dừng, cho phép cùng đoạn mã chạy như batch incremental theo lịch.
 
-**Đánh đổi.** Throughput cao hơn trên mỗi đơn vị compute, quản lý exactly-once đơn giản và khớp tự nhiên với commit bảng; độ trễ ít nhất bằng chu kỳ trigger cộng thời gian xử lý. Batch chạy lâu hơn chu kỳ trigger khiến batch sau bắt đầu muộn và lag tăng dần.
+**Đánh đổi.** Throughput cao hơn trên mỗi đơn vị compute, quản lý exactly-once đơn giản và khớp tự nhiên với commit bảng; độ trễ phụ thuộc thời điểm event tới trong chu kỳ, thời gian batch và backlog; một event không nhất thiết chờ trọn chu kỳ trigger. Đo phân phối latency thay vì lấy interval + runtime làm cận dưới. Batch chạy lâu hơn chu kỳ trigger khiến batch sau bắt đầu muộn và lag tăng dần.
 
 ## Continuous Streaming
 
-**Là gì.** Continuous streaming xử lý mỗi record ngay khi đến, không chờ gom đủ batch. Flink là ví dụ tiêu biểu; chế độ continuous processing thử nghiệm của Spark chỉ hỗ trợ thao tác đơn giản kiểu map với bảo đảm at-least-once, vì vậy phần lớn Spark streaming chạy theo micro-batch.
+**Là gì.** Continuous streaming xử lý mỗi record ngay khi đến, không chờ gom đủ batch. Flink là ví dụ tiêu biểu; Spark có nhiều execution mode tùy phiên bản, gồm micro-batch, continuous processing và Real-time Mode ở bản mới; giới hạn operator/sink và bảo đảm lỗi phải đọc theo đúng mode/version. Lab dưới đây chỉ kiểm micro-batch Spark 4.3.0, không suy kết quả cho các mode khác.
 
 **Cách hoạt động.** Operator chạy như task sống lâu, nối với nhau qua network buffer. Khả năng chịu lỗi đến từ checkpoint bất đồng bộ thay vì commit theo batch, nên độ trễ xử lý có thể tính bằng mili giây trong khi độ bền vẫn dựa trên checkpoint.
 
@@ -180,3 +180,10 @@ GROUP BY window_start, window_end;
 - Lần khởi động lại cưỡng bức không tạo trùng lặp hay khoảng trống, được kiểm chứng bằng truy vấn đối soát.
 - Aggregate streaming có watermark, chính sách dữ liệu muộn được ghi rõ và đối soát batch hằng ngày.
 - Bảng có kế hoạch compaction và expire snapshot với tác động đã đo.
+
+## Kiểm chứng local trong track
+
+Lab [Spark batch và watermark](/library/data-eng/b4-spark-watermark-lab) chạy
+Spark SQL và Structured Streaming 4.3.0 thật. Kafka/Flink/Iceberg sink trong các
+snippet trên vẫn là cấu hình minh họa, chưa được triển khai bởi lab đó.
+Nguồn: [Spark Structured Streaming APIs](https://spark.apache.org/docs/latest/streaming/apis-on-dataframes-and-datasets.html).

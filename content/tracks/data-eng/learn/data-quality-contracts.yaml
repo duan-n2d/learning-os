@@ -37,14 +37,14 @@ steps:
     tag: idea
     body: |
       Data contract là thoả thuận giữa producer và consumer: schema (tên, kiểu, nullable), ý nghĩa nghiệp vụ, độ tươi, chủ sở hữu và quy trình thay đổi.
-      Nó là file được version trong git, không phải tài liệu trên wiki.
+      Nên version phần có thể kiểm bằng máy (ví dụ YAML trong Git) và liên kết tài liệu giải nghĩa. Một file không thay thế sự đồng thuận và trách nhiệm của hai bên.
     show: [prod, contract, pipe, cons]
     flow: [e1]
     focus: [contract]
   - title: Pipeline đọc cùng hợp đồng
     tag: how
     body: |
-      Cùng một định nghĩa sinh ra schema đích và các quy tắc kiểm tra, nên producer và consumer không hiểu khác nhau.
+      Tooling có thể dùng cùng định nghĩa để sinh schema và check, giảm lệch cấu hình. Vẫn phải kiểm ngữ nghĩa: cùng kiểu integer nhưng cents và đồng là hai đơn vị khác nhau.
       Thay đổi phá vỡ tương thích (đổi tên, đổi kiểu) cần đi qua review của consumer.
     show: [prod, contract, pipe, cons]
     flow: [e2]
@@ -60,7 +60,7 @@ steps:
     tag: how
     body: |
       Dữ liệu qua hết các check mới được consumer nhìn thấy.
-      Consumer có thể tin rằng những gì đọc được đã thoả hợp đồng.
+      Điều này chứng minh các quy tắc đã cài đặt đạt trên phạm vi đã kiểm; chưa chứng minh mọi dữ kiện đúng hoặc không thiếu partition. Ghi run ID, phạm vi và phiên bản check cùng lần công bố.
     show: [prod, contract, pipe, check, cons]
     flow: [e4]
     focus: [cons]

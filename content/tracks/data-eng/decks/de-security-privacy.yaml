@@ -1,109 +1,229 @@
 id: de-security-privacy
-name: "Access control, mã hoá và quyền riêng tư"
-description: "RBAC/RLS/CLS, KMS, mã hoá, PII, GDPR."
+name: Access control, mã hoá và quyền riêng tư
+description: RBAC/RLS/CLS, KMS, mã hoá, PII, GDPR.
 cards:
-  - front: "Authentication vs authorization"
-    back: "Authentication: xác minh bạn là ai (mật khẩu, SSO, token). Authorization: xác định bạn được làm gì với tài nguyên nào. Làm theo thứ tự: xác thực trước rồi mới phân quyền."
-    tags: ["security", "privacy"]
-  - front: "RBAC"
-    back: "Role-Based Access Control: gán quyền cho role, gán role cho người dùng/nhóm. Dễ quản trị và kiểm toán; nhược điểm là role bùng nổ khi cần quyền chi tiết. Vd role analyst có SELECT trên schema marts."
-    tags: ["security", "privacy"]
-  - front: "ABAC"
-    back: "Attribute-Based Access Control: quyết định theo thuộc tính của người dùng, tài nguyên, ngữ cảnh (phòng ban = tài chính, dữ liệu có tag pii, giờ làm việc). Linh hoạt, ít role hơn, nhưng chính sách phức tạp hơn để kiểm tra."
-    tags: ["security", "privacy"]
-  - front: "Principle of least privilege"
-    back: "Chỉ cấp đúng quyền tối thiểu cần cho công việc và trong thời gian cần thiết. Giảm thiệt hại khi tài khoản bị lộ hoặc nhầm lẫn. Vd job ETL chỉ ghi vào schema của nó, không có quyền DROP ở schema khác."
-    tags: ["security", "privacy"]
-  - front: "Row-level security (RLS)"
-    back: "Lọc dòng người dùng thấy theo chính sách, vd mỗi quản lý vùng chỉ thấy dòng region của mình. Triển khai bằng row access policy/policy function gắn vào bảng; áp dụng trong engine nên mọi cách truy vấn đều bị lọc."
-    tags: ["security", "privacy"]
-  - front: "Column-level security (CLS)"
-    back: "Giới hạn quyền xem cột cụ thể (vd salary, SSN) cho một số role. Cách làm: cấp quyền theo cột, hoặc policy che dữ liệu, hoặc view loại bỏ cột. Khác RLS: RLS lọc dòng, CLS giới hạn cột."
-    tags: ["security", "privacy"]
-  - front: "Dynamic data masking"
-    back: "Che giá trị lúc truy vấn theo vai trò người xem, dữ liệu gốc không đổi: ví dụ email hiển thị a***@x.com cho analyst, đầy đủ cho role được phép. Khác static masking (tạo bản sao đã che vĩnh viễn)."
-    tags: ["security", "privacy"]
-  - front: "Static masking vs dynamic masking"
-    back: "Static: tạo bản sao đã biến đổi vĩnh viễn, dùng cho môi trường dev/test, không thể hoàn nguyên. Dynamic: che ngay khi đọc theo quyền, bản gốc giữ nguyên cho người được phép."
-    tags: ["security", "privacy"]
-  - front: "Secure view dùng để làm gì?"
-    back: "View chỉ lộ các cột/dòng được phép và có thể ẩn định nghĩa view cũng như ngăn rò rỉ qua optimizer. Cấp quyền trên view thay vì bảng gốc để chia sẻ dữ liệu một phần."
-    tags: ["security", "privacy"]
-  - front: "Service account và machine identity"
-    back: "Danh tính cho ứng dụng/pipeline thay vì người. Cấp quyền tối thiểu, không dùng chung với người, xoay khoá, và ưu tiên danh tính ngắn hạn (workload identity, assume role) thay vì khoá dài hạn trong code."
-    tags: ["security", "privacy"]
-  - front: "Quản lý secret trong pipeline"
-    back: "Không commit mật khẩu/khoá vào repo; lưu trong secrets manager (Vault, AWS Secrets Manager, Key Vault), nạp khi chạy qua biến môi trường hoặc backend của orchestrator, xoay vòng định kỳ, và quét repo tìm secret bị lộ."
-    tags: ["security", "privacy"]
-  - front: "Tại sao dùng nhóm (group) để cấp quyền thay vì từng người?"
-    back: "Quản lý một nơi: người vào/ra chỉ đổi thành viên nhóm, quyền cấp cho nhóm; ít sai sót, dễ kiểm toán và thu hồi. Cấp trực tiếp cho từng cá nhân dẫn tới quyền tồn đọng."
-    tags: ["security", "privacy"]
-  - front: "Encryption at rest"
-    back: "Mã hoá dữ liệu khi lưu trên đĩa/object storage để lộ ổ đĩa không lộ nội dung. Thường dùng AES-256, do dịch vụ lưu trữ làm trong suốt (SSE) với khoá do nhà cung cấp hoặc bạn quản lý."
-    tags: ["security", "privacy"]
-  - front: "Encryption in transit"
-    back: "Mã hoá dữ liệu khi truyền qua mạng bằng TLS, chống nghe lén và can thiệp. Áp dụng cho kết nối client-DB, API, giữa các node; nên bắt buộc và kiểm tra chứng chỉ."
-    tags: ["security", "privacy"]
-  - front: "Symmetric vs asymmetric encryption"
-    back: "Symmetric: một khoá cho mã hoá và giải mã (AES), nhanh, dùng cho dữ liệu lớn. Asymmetric: cặp khoá công khai/riêng (RSA, ECC), chậm hơn, dùng trao đổi khoá và chữ ký số. TLS kết hợp cả hai."
-    tags: ["security", "privacy"]
-  - front: "Envelope encryption"
-    back: "Dữ liệu được mã hoá bằng data key (DEK); DEK lại được mã hoá bằng khoá chủ (KEK/master key) giữ trong KMS. Chỉ cần gọi KMS để giải mã DEK nhỏ, xoay khoá chủ không cần mã hoá lại toàn bộ dữ liệu."
-    tags: ["security", "privacy"]
-  - front: "KMS (Key Management Service)"
-    back: "Dịch vụ tạo, lưu, kiểm soát và ghi log việc dùng khoá mã hoá; khoá chủ thường không rời KMS (HSM). Cấp quyền dùng khoá bằng policy riêng, tách khỏi quyền đọc dữ liệu."
-    tags: ["security", "privacy"]
-  - front: "Customer-managed key (CMK) vs provider-managed key"
-    back: "Provider-managed: nhà cung cấp tạo và xoay khoá, bạn không kiểm soát. CMK: bạn tạo/kiểm soát policy, xoay, vô hiệu hoá khoá trong KMS; có thể thu hồi quyền giải mã. Cho kiểm soát tuân thủ cao hơn, đổi lại phải vận hành."
-    tags: ["security", "privacy"]
-  - front: "Key rotation"
-    back: "Thay khoá mã hoá định kỳ để giới hạn lượng dữ liệu lộ nếu khoá bị lộ. Với envelope encryption, xoay khoá chủ chỉ cần mã hoá lại DEK; dữ liệu cũ vẫn đọc được bằng version khoá cũ nếu còn giữ."
-    tags: ["security", "privacy"]
-  - front: "Crypto-shredding"
-    back: "Xoá dữ liệu bằng cách huỷ khoá mã hoá của nó: không có khoá thì dữ liệu mã hoá không đọc được. Hữu ích khi khó xoá mọi bản sao (backup); thường gán một khoá riêng cho mỗi chủ thể dữ liệu."
-    tags: ["security", "privacy"]
-  - front: "Tokenization vs encryption"
-    back: "Encryption biến dữ liệu thành bản mã có thể giải ngược bằng khoá. Tokenization thay giá trị bằng token ngẫu nhiên, ánh xạ gốc nằm trong vault tách biệt; token không có quan hệ toán học với bản gốc. Hợp cho dữ liệu thẻ."
-    tags: ["security", "privacy"]
-  - front: "Hashing vs encryption"
-    back: "Hash là một chiều, không thể giải ngược, dùng kiểm tra toàn vẹn hoặc lưu mật khẩu (kèm salt, thuật toán chậm như bcrypt/argon2). Encryption là hai chiều khi có khoá. Hash giá trị ít khả năng (SĐT) có thể bị dò ngược nên cần salt/pepper."
-    tags: ["security", "privacy"]
-  - front: "PII là gì? Ví dụ trực tiếp và gián tiếp"
-    back: "Thông tin định danh cá nhân. Trực tiếp: họ tên, CCCD/hộ chiếu, SĐT, email. Gián tiếp (quasi-identifier): ngày sinh, mã bưu chính, giới tính; kết hợp lại có thể định danh người."
-    tags: ["security", "privacy"]
-  - front: "Pseudonymization vs anonymization"
-    back: "Pseudonymization thay định danh bằng mã nhưng vẫn có thể nối lại với khoá phụ, nên vẫn là dữ liệu cá nhân. Anonymization là không thể định danh lại một cách hợp lý, khi đó nằm ngoài phạm vi luật bảo vệ dữ liệu cá nhân."
-    tags: ["security", "privacy"]
-  - front: "Data minimization"
-    back: "Chỉ thu thập và giữ dữ liệu cá nhân thật sự cần cho mục đích đã nêu, và không lâu hơn cần thiết. Là nguyên tắc cốt lõi của GDPR: ít dữ liệu hơn nghĩa là ít rủi ro hơn."
-    tags: ["security", "privacy"]
-  - front: "Right to erasure (quyền được xoá)"
-    back: "Theo GDPR, cá nhân có thể yêu cầu xoá dữ liệu của mình. Pipeline cần có cách xoá khắp nơi: bảng nguồn, data lake, bản sao, backup/logs. Table format như Delta/Iceberg cần DELETE rồi VACUUM/expire để xoá file vật lý."
-    tags: ["security", "privacy"]
-  - front: "Tại sao xoá theo yêu cầu khó trong lakehouse?"
-    back: "Dữ liệu nằm trong file Parquet bất biến và các snapshot cũ cho time travel. DELETE chỉ ghi bản mới; file cũ vẫn tồn tại cho tới khi expire snapshot/VACUUM. Cần thiết kế dễ xoá: partition/khoá theo người dùng, crypto-shredding."
-    tags: ["security", "privacy"]
-  - front: "Consent management"
-    back: "Ghi nhận phạm vi và thời điểm người dùng đồng ý (hoặc rút lại) cho từng mục đích, và buộc pipeline tôn trọng: lọc dữ liệu không có consent khỏi việc dùng cho marketing/ML. Consent cần có thể truy vết."
-    tags: ["security", "privacy"]
-  - front: "Differential privacy (ý tưởng)"
-    back: "Thêm nhiễu có kiểm soát vào kết quả tổng hợp để sự có mặt hay vắng mặt của một cá nhân gần như không đổi kết quả. Có tham số epsilon: nhỏ hơn thì riêng tư hơn nhưng kém chính xác."
-    tags: ["security", "privacy"]
-  - front: "k-anonymity"
-    back: "Mỗi tổ hợp quasi-identifier xuất hiện ít nhất k lần, nên một người lẫn được trong k người. Đạt bằng tổng quát hoá (tuổi 20-29) hoặc loại bỏ. Hạn chế: không chống được tấn công khi nhóm cùng giá trị nhạy cảm."
-    tags: ["security", "privacy"]
-  - front: "Xử lý PII trong môi trường dev/test"
-    back: "Dùng dữ liệu tổng hợp hoặc đã che/ngẫu nhiên hoá; không sao chép production có PII cho dev. Nếu bắt buộc, áp static masking và giới hạn truy cập. Giảm lộ lọt qua môi trường kém bảo vệ."
-    tags: ["security", "privacy"]
-  - front: "Zero trust"
-    back: "Không tin mặc định vào bất kỳ ai hay mạng nào: mọi yêu cầu được xác thực, phân quyền và mã hoá theo ngữ cảnh, quyền tối thiểu, giám sát liên tục. Thay cho mô hình tin mọi thứ trong mạng nội bộ."
-    tags: ["security", "privacy"]
-  - front: "Network isolation cho data platform"
-    back: "Đặt kho dữ liệu trong mạng riêng, dùng private endpoint/VPC peering thay vì internet công khai, giới hạn bằng security group/firewall, và chặn xuất dữ liệu ra ngoài khi không cần."
-    tags: ["security", "privacy"]
-  - front: "Nguyên tắc tách nhiệm vụ (separation of duties)"
-    back: "Người triển khai thay đổi không đồng thời là người duyệt/phê quyền, và người quản quyền khác người dùng dữ liệu. Giảm gian lận và sai sót; vd cần hai người cho thay đổi quyền ở production."
-    tags: ["security", "privacy"]
-  - front: "Hành động khi phát hiện key/secret bị lộ"
-    back: "Thu hồi/xoay ngay lập tức, xem audit log xem đã bị dùng chưa, kiểm tra phạm vi, xoá khỏi lịch sử repo nếu cần, bổ sung quét secret trong CI. Xoá commit không đủ vì khoá đã bị coi là lộ."
-    tags: ["security", "privacy"]
+- front: Authentication vs authorization
+  back: 'Authentication: xác minh bạn là ai (mật khẩu, SSO, token). Authorization: xác định bạn được làm
+    gì với tài nguyên nào. Làm theo thứ tự: xác thực trước rồi mới phân quyền.'
+  tags:
+  - security
+  - privacy
+- front: RBAC
+  back: 'Role-Based Access Control: gán quyền cho role, gán role cho người dùng/nhóm. Dễ quản trị và kiểm
+    toán; nhược điểm là role bùng nổ khi cần quyền chi tiết. Vd role analyst có SELECT trên schema marts.'
+  tags:
+  - security
+  - privacy
+- front: ABAC
+  back: 'Attribute-Based Access Control: quyết định theo thuộc tính của người dùng, tài nguyên, ngữ cảnh
+    (phòng ban = tài chính, dữ liệu có tag pii, giờ làm việc). Linh hoạt, ít role hơn, nhưng chính sách
+    phức tạp hơn để kiểm tra.'
+  tags:
+  - security
+  - privacy
+- front: Principle of least privilege
+  back: Chỉ cấp đúng quyền tối thiểu cần cho công việc và trong thời gian cần thiết. Giảm thiệt hại khi
+    tài khoản bị lộ hoặc nhầm lẫn. Vd job ETL chỉ ghi vào schema của nó, không có quyền DROP ở schema
+    khác.
+  tags:
+  - security
+  - privacy
+- front: Row-level security (RLS)
+  back: Lọc dòng theo policy tại engine. Phải kiểm đường đọc khác (file/storage, export), owner và role
+    bypass. PostgreSQL FORCE áp policy cho owner, nhưng superuser/BYPASSRLS vẫn bỏ qua; app không sở hữu
+    bảng.
+  tags:
+  - security
+  - privacy
+- front: Column-level security (CLS)
+  back: 'Giới hạn quyền xem cột cụ thể (vd salary, SSN) cho một số role. Cách làm: cấp quyền theo cột,
+    hoặc policy che dữ liệu, hoặc view loại bỏ cột. Khác RLS: RLS lọc dòng, CLS giới hạn cột.'
+  tags:
+  - security
+  - privacy
+- front: Dynamic data masking
+  back: 'Che giá trị lúc truy vấn theo vai trò người xem, dữ liệu gốc không đổi: ví dụ email hiển thị
+    a***@x.com cho analyst, đầy đủ cho role được phép. Khác static masking (tạo bản sao đã che vĩnh viễn).'
+  tags:
+  - security
+  - privacy
+- front: Static masking vs dynamic masking
+  back: Static tạo bản sao đã biến đổi cho dev/test; không tự bảo đảm không thể tái nhận diện hoặc đảo
+    ngược. Dynamic che khi đọc theo quyền, giữ bản gốc. Cả hai cần kiểm liên kết, bản sao và đường storage.
+  tags:
+  - security
+  - privacy
+- front: Secure view dùng để làm gì?
+  back: View chỉ lộ các cột/dòng được phép và có thể ẩn định nghĩa view cũng như ngăn rò rỉ qua optimizer.
+    Cấp quyền trên view thay vì bảng gốc để chia sẻ dữ liệu một phần.
+  tags:
+  - security
+  - privacy
+- front: Service account và machine identity
+  back: Danh tính cho ứng dụng/pipeline thay vì người. Cấp quyền tối thiểu, không dùng chung với người,
+    xoay khoá, và ưu tiên danh tính ngắn hạn (workload identity, assume role) thay vì khoá dài hạn trong
+    code.
+  tags:
+  - security
+  - privacy
+- front: Quản lý secret trong pipeline
+  back: Không commit mật khẩu/khoá vào repo; lưu trong secrets manager (Vault, AWS Secrets Manager, Key
+    Vault), nạp khi chạy qua biến môi trường hoặc backend của orchestrator, xoay vòng định kỳ, và quét
+    repo tìm secret bị lộ.
+  tags:
+  - security
+  - privacy
+- front: Tại sao dùng nhóm (group) để cấp quyền thay vì từng người?
+  back: 'Quản lý một nơi: người vào/ra chỉ đổi thành viên nhóm, quyền cấp cho nhóm; ít sai sót, dễ kiểm
+    toán và thu hồi. Cấp trực tiếp cho từng cá nhân dẫn tới quyền tồn đọng.'
+  tags:
+  - security
+  - privacy
+- front: Encryption at rest
+  back: Mã hoá dữ liệu khi lưu trên đĩa/object storage để lộ ổ đĩa không lộ nội dung. Thường dùng AES-256,
+    do dịch vụ lưu trữ làm trong suốt (SSE) với khoá do nhà cung cấp hoặc bạn quản lý.
+  tags:
+  - security
+  - privacy
+- front: Encryption in transit
+  back: Mã hoá dữ liệu khi truyền qua mạng bằng TLS, chống nghe lén và can thiệp. Áp dụng cho kết nối
+    client-DB, API, giữa các node; nên bắt buộc và kiểm tra chứng chỉ.
+  tags:
+  - security
+  - privacy
+- front: Symmetric vs asymmetric encryption
+  back: 'Symmetric: một khoá cho mã hoá và giải mã (AES), nhanh, dùng cho dữ liệu lớn. Asymmetric: cặp
+    khoá công khai/riêng (RSA, ECC), chậm hơn, dùng trao đổi khoá và chữ ký số. TLS kết hợp cả hai.'
+  tags:
+  - security
+  - privacy
+- front: Envelope encryption
+  back: Dữ liệu được mã hoá bằng data key (DEK); DEK lại được mã hoá bằng khoá chủ (KEK/master key) giữ
+    trong KMS. Chỉ cần gọi KMS để giải mã DEK nhỏ, xoay khoá chủ không cần mã hoá lại toàn bộ dữ liệu.
+  tags:
+  - security
+  - privacy
+- front: KMS (Key Management Service)
+  back: Dịch vụ tạo, lưu, kiểm soát và ghi log việc dùng khoá mã hoá; khoá chủ thường không rời KMS (HSM).
+    Cấp quyền dùng khoá bằng policy riêng, tách khỏi quyền đọc dữ liệu.
+  tags:
+  - security
+  - privacy
+- front: Customer-managed key (CMK) vs provider-managed key
+  back: 'Provider-managed: nhà cung cấp tạo và xoay khoá, bạn không kiểm soát. CMK: bạn tạo/kiểm soát
+    policy, xoay, vô hiệu hoá khoá trong KMS; có thể thu hồi quyền giải mã. Cho kiểm soát tuân thủ cao
+    hơn, đổi lại phải vận hành.'
+  tags:
+  - security
+  - privacy
+- front: Key rotation
+  back: Tạo/thay key material theo chính sách. Automatic rotation của KEK có thể giữ version cũ để đọc
+    dữ liệu cũ, không tự re-encrypt tất cả ciphertext/DEK. Phân biệt rotation, rewrap và hủy khóa; kiểm
+    theo KMS/loại khóa.
+  tags:
+  - security
+  - privacy
+- front: Crypto-shredding
+  back: Hủy khóa có phạm vi phù hợp có thể làm ciphertext không đọc được nếu mọi bản sao khóa/plaintext/cache
+    đã được xử lý. Khóa dùng chung nhiều chủ thể không cho xóa riêng một người; cần kiểm backup và lịch
+    xóa khóa. Không tự chứng minh hoàn tất yêu cầu pháp lý.
+  tags:
+  - security
+  - privacy
+- front: Tokenization vs encryption
+  back: Encryption giải mã bằng khóa. Tokenization thay giá trị bằng token trong một miền; có thiết kế
+    vault hoặc vaultless. Token ngẫu nhiên được vault tái dùng vẫn join được; token/hash không tự là dữ
+    liệu ẩn danh.
+  tags:
+  - security
+  - privacy
+- front: Hashing vs encryption
+  back: Hash là một chiều, không thể giải ngược, dùng kiểm tra toàn vẹn hoặc lưu mật khẩu (kèm salt, thuật
+    toán chậm như bcrypt/argon2). Encryption là hai chiều khi có khoá. Hash giá trị ít khả năng (SĐT)
+    có thể bị dò ngược nên cần salt/pepper.
+  tags:
+  - security
+  - privacy
+- front: PII là gì? Ví dụ trực tiếp và gián tiếp
+  back: 'Thông tin định danh cá nhân. Trực tiếp: họ tên, CCCD/hộ chiếu, SĐT, email. Gián tiếp (quasi-identifier):
+    ngày sinh, mã bưu chính, giới tính; kết hợp lại có thể định danh người.'
+  tags:
+  - security
+  - privacy
+- front: Pseudonymization vs anonymization
+  back: Pseudonymization vẫn có thể liên kết người bằng thông tin bổ sung. Anonymization đòi không còn
+    khả năng tái nhận diện hợp lý theo bối cảnh; bỏ tên/hash/token riêng lẻ chưa đạt. Phạm vi pháp lý
+    phải đối chiếu luật áp dụng.
+  tags:
+  - security
+  - privacy
+- front: Data minimization
+  back: 'Chỉ thu thập và giữ dữ liệu cá nhân thật sự cần cho mục đích đã nêu, và không lâu hơn cần thiết.
+    Là nguyên tắc cốt lõi của GDPR: ít dữ liệu hơn nghĩa là ít rủi ro hơn.'
+  tags:
+  - security
+  - privacy
+- front: Right to erasure (quyền được xoá)
+  back: Quyền xóa theo GDPR có điều kiện và ngoại lệ. Kỹ thuật cần theo dõi raw/mart/index/cache/snapshot/backup
+    và retention đã duyệt. DELETE khỏi current chưa xóa lịch sử; expire/VACUUM không tự xử lý bản sao
+    ngoài bảng.
+  tags:
+  - security
+  - privacy
+- front: Tại sao xoá theo yêu cầu khó trong lakehouse?
+  back: Snapshot cũ, branch/tag và file data có thể giữ chủ thể sau DELETE. Còn raw, object versions,
+    index, replica và backup ngoài bảng. Lập phạm vi purge/restore controls theo retention, không xóa
+    orphan đang được writer dùng hoặc partition theo từng người một cách máy móc.
+  tags:
+  - security
+  - privacy
+- front: Consent management
+  back: Ghi mục đích, phạm vi, thời điểm và việc rút consent; pipeline thực thi đúng trạng thái. Consent
+    chỉ là một cơ sở pháp lý có thể áp dụng, không phải mọi xử lý đều dựa consent. Unknown/missing không
+    tự là đã được duyệt.
+  tags:
+  - security
+  - privacy
+- front: Differential privacy (ý tưởng)
+  back: 'Thêm nhiễu có kiểm soát vào kết quả tổng hợp để sự có mặt hay vắng mặt của một cá nhân gần như
+    không đổi kết quả. Có tham số epsilon: nhỏ hơn thì riêng tư hơn nhưng kém chính xác.'
+  tags:
+  - security
+  - privacy
+- front: k-anonymity
+  back: 'Mỗi tổ hợp quasi-identifier xuất hiện ít nhất k lần, nên một người lẫn được trong k người. Đạt
+    bằng tổng quát hoá (tuổi 20-29) hoặc loại bỏ. Hạn chế: không chống được tấn công khi nhóm cùng giá
+    trị nhạy cảm.'
+  tags:
+  - security
+  - privacy
+- front: Xử lý PII trong môi trường dev/test
+  back: Dùng dữ liệu tổng hợp hoặc đã che/ngẫu nhiên hoá; không sao chép production có PII cho dev. Nếu
+    bắt buộc, áp static masking và giới hạn truy cập. Giảm lộ lọt qua môi trường kém bảo vệ.
+  tags:
+  - security
+  - privacy
+- front: Zero trust
+  back: 'Không tin mặc định vào bất kỳ ai hay mạng nào: mọi yêu cầu được xác thực, phân quyền và mã hoá
+    theo ngữ cảnh, quyền tối thiểu, giám sát liên tục. Thay cho mô hình tin mọi thứ trong mạng nội bộ.'
+  tags:
+  - security
+  - privacy
+- front: Network isolation cho data platform
+  back: Đặt kho dữ liệu trong mạng riêng, dùng private endpoint/VPC peering thay vì internet công khai,
+    giới hạn bằng security group/firewall, và chặn xuất dữ liệu ra ngoài khi không cần.
+  tags:
+  - security
+  - privacy
+- front: Nguyên tắc tách nhiệm vụ (separation of duties)
+  back: Người triển khai thay đổi không đồng thời là người duyệt/phê quyền, và người quản quyền khác người
+    dùng dữ liệu. Giảm gian lận và sai sót; vd cần hai người cho thay đổi quyền ở production.
+  tags:
+  - security
+  - privacy
+- front: Hành động khi phát hiện key/secret bị lộ
+  back: Thu hồi/xoay ngay lập tức, xem audit log xem đã bị dùng chưa, kiểm tra phạm vi, xoá khỏi lịch
+    sử repo nếu cần, bổ sung quét secret trong CI. Xoá commit không đủ vì khoá đã bị coi là lộ.
+  tags:
+  - security
+  - privacy

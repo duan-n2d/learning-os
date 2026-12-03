@@ -1,0 +1,76 @@
+id: b1-join-fanout
+chapter: Bậc 1 · SQL và grain
+order: 20
+title: Vì sao join làm doanh thu tăng?
+level: beginner
+minutes: 12
+summary: So join tạo cặp với EXISTS kiểm tồn tại trên cùng fixture, đối chiếu 32000 và 17000.
+learn:
+  - Tôi đếm được số cặp khớp trước khi join.
+  - Tôi sửa được fanout khi chỉ cần kiểm tra tồn tại.
+  - Tôi giải thích được vì sao SUM DISTINCT amount không phải cách sửa tổng quát.
+diagram:
+  nodes:
+    - {id: orders, label: Orders, kind: db, x: 13, y: 13}
+    - {id: touches, label: Touchpoints, kind: db, x: 13, y: 44}
+    - {id: join, label: JOIN, kind: service, x: 47, y: 13}
+    - {id: wrong, label: 32000 sai, kind: user, x: 85, y: 13}
+    - {id: exists, label: EXISTS, kind: service, x: 47, y: 44}
+    - {id: correct, label: 17000 đúng, kind: user, x: 85, y: 44}
+  edges:
+    - {id: oj, from: orders, to: join}
+    - {id: tj, from: touches, to: join}
+    - {id: bad, from: join, to: wrong}
+    - {id: oe, from: orders, to: exists}
+    - {id: te, from: touches, to: exists}
+    - {id: good, from: exists, to: correct}
+steps:
+  - title: Ghi grain của hai nguồn
+    tag: problem
+    body: Orders có một dòng mỗi đơn, tổng paid là 17000. Touchpoints có hai dòng C001 và một dòng C002. C001 có hai đơn paid tổng 15000; C002 có một đơn paid 2000.
+    show: [orders, touches]
+    flow: []
+    focus: [orders, touches]
+  - title: Join tạo từng cặp khớp
+    tag: how
+    body: Join theo customer_id tạo hai cặp cho mỗi order của C001. Có bốn dòng join thuộc C001 dù nguồn chỉ có hai order; cột amount bị lặp theo cặp.
+    show: [orders, touches, join]
+    flow: [oj, tj]
+    focus: [join]
+  - title: SUM đúng cú pháp nhưng sai metric
+    tag: problem
+    body: C001 đóng góp 15000 nhân hai, C002 đóng góp 2000, nên tổng thành 32000. Không sửa bằng SUM DISTINCT amount vì hai đơn khác nhau có thể có cùng số tiền.
+    show: [orders, touches, join, wrong]
+    flow: [bad]
+    focus: [wrong]
+  - title: Đổi sang đúng câu hỏi
+    tag: idea
+    body: Nếu chỉ cần đơn của khách có ít nhất một touchpoint, hỏi EXISTS theo customer_id. Không cần mang mọi dòng touchpoint vào đầu ra nên mỗi order không bị nhân theo số bản khớp.
+    show: [orders, touches, exists]
+    flow: [oe, te]
+    focus: [exists]
+  - title: Đối soát với baseline
+    tag: how
+    body: Query EXISTS giữ ba order paid, tổng 17000. So cả tập order_id và tổng tiền để tránh hai lỗi ngẫu nhiên bù trừ nhau; đừng chỉ so một tổng duy nhất trên dữ liệu production.
+    show: [orders, touches, exists, correct]
+    flow: [good]
+    focus: [correct]
+  - title: Hai semantics khác nhau
+    tag: recap
+    body: JOIN tạo cặp phục vụ câu hỏi cần thuộc tính/quan hệ bên kia; EXISTS kiểm có hay không. Khi cần metric từ hai bảng con, có thể phải aggregate từng bảng về grain thống nhất trước join. Chọn theo yêu cầu, không coi một cú pháp luôn tốt hơn.
+    show: [orders, touches, join, wrong, exists, correct]
+    flow: [bad, good]
+    focus: [wrong, correct]
+check:
+  - q: Vì sao 15000 của C001 bị tính thành 30000?
+    options: [Vì SUM làm tròn, Vì hai touchpoint làm mỗi order của C001 có hai cặp join, Vì JSON nhân đôi tiền, Vì C001 có hai tiền tệ]
+    answer: 1
+    why: Cardinality quan hệ làm lặp amount; không có quy tắc làm tròn hay đổi tiền trong fixture.
+  - q: Khi nào EXISTS phù hợp với yêu cầu đang học?
+    options: [Khi phải lấy toàn bộ thuộc tính từng touchpoint, Khi cần nhân doanh thu cho mọi channel, Khi chỉ cần biết có ít nhất một touchpoint khớp, Khi muốn bỏ luôn kiểm tra paid]
+    answer: 2
+    why: Đây là phép kiểm tồn tại. Câu hỏi cần chi tiết touchpoint có semantics khác.
+  - q: Vì sao cần fixture có hai order khác nhau cùng amount để kiểm một cách sửa?
+    options: [Để chứng minh SUM DISTINCT amount có thể bỏ tiền hợp lệ, Để mọi join trở thành đúng, Để xóa nhu cầu grain, Để mô phỏng lỗi network]
+    answer: 0
+    why: Distinct trên amount không phân biệt định danh order; hai đơn hợp lệ cùng tiền không được gộp tùy tiện.

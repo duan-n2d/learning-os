@@ -87,7 +87,7 @@ Các thiết lập producer nên ghi rõ: `acks=all`, `enable.idempotence=true` 
 - *Trùng lặp*: consumer ghi vào Iceberg, crash trước khi commit offset, rồi đọc lại batch. Hãy làm sink idempotent (merge theo `event_id`) hoặc dùng sink commit offset và dữ liệu cùng nhau.
 - *Thứ tự*: đổi số partition làm thay đổi ánh xạ khóa → partition cho record mới, nên event của một khóa có thể nằm ở nhiều partition. Lên kế hoạch số partition từ đầu.
 - *Partition nóng*: khóa lệch (một tenant rất lớn) giới hạn throughput ở một partition.
-- *Mất do retention*: consumer ngừng lâu hơn `retention.ms` sẽ âm thầm bỏ qua dữ liệu khi tiếp tục từ offset sớm nhất còn lại.
+- *Mất do retention*: offset cũ có thể không còn; hành vi phụ thuộc auto.offset.reset. earliest đọc từ phần còn giữ, latest bỏ tới cuối, none báo lỗi. Cả earliest/latest đều không khôi phục lịch sử đã hết retention; cần nguồn replay khác và đối soát khoảng mất.
 - *Backpressure*: Kafka đệm trên đĩa, nên consumer chậm biểu hiện bằng lag tăng chứ không phải producer lỗi. Lag là tín hiệu sức khỏe chính.
 
 **Khôi phục.** Reset consumer group về một timestamp hoặc offset (`kafka-consumer-groups.sh --reset-offsets --to-datetime ... --execute` khi group đã dừng) và dựa vào sink idempotent để hấp thụ khoảng được replay.
@@ -106,7 +106,7 @@ Với một stack lakehouse mới, câu hỏi thực tế thường là "còn th
 
 ## Schema Registry
 
-**Là gì.** Schema registry là dịch vụ lưu schema có version (Avro, Protobuf, JSON Schema) cho message và áp dụng quy tắc tương thích khi producer đăng ký version mới. Confluent Schema Registry phổ biến nhất; Apicurio Registry và AWS Glue Schema Registry đảm nhận vai trò tương tự.
+**Là gì.** Schema registry là dịch vụ lưu schema có version (Avro, Protobuf, JSON Schema) cho message và áp dụng quy tắc tương thích khi producer đăng ký version mới. Confluent Schema Registry là một lựa chọn; Apicurio Registry và AWS Glue Schema Registry đảm nhận vai trò tương tự.
 
 **Cách hoạt động.** Schema được nhóm theo *subject*; với chiến lược đặt tên mặc định, schema value của topic `shop.orders` nằm ở subject `shop.orders-value`. Serializer đăng ký hoặc tra cứu schema và ghi một header nhỏ chứa schema ID trước payload, nhờ đó consumer lấy đúng writer schema. Các chế độ tương thích quyết định thay đổi nào được chấp nhận:
 
@@ -166,7 +166,7 @@ curl -s -X POST -H "Content-Type: application/vnd.schemaregistry.v1+json" \
 
 ## Confluent
 
-**Là gì.** Confluent là công ty do những người tạo ra Kafka thành lập. Công ty bán **Confluent Platform** (tự quản lý) và **Confluent Cloud** (Kafka managed hoàn toàn, connector, Schema Registry, Flink và các tính năng quản trị). IBM đã công bố thỏa thuận mua lại Confluent vào cuối 2025; hãy kiểm tra quyền sở hữu, cách đóng gói sản phẩm và giấy phép hiện tại khi đánh giá.
+**Là gì.** Confluent là công ty do những người tạo ra Kafka thành lập. Công ty bán **Confluent Platform** (tự quản lý) và **Confluent Cloud** (Kafka managed hoàn toàn, connector, Schema Registry, Flink và các tính năng quản trị). Khi đánh giá, kiểm phiên bản, cách đóng gói, giấy phép và vùng triển khai của từng sản phẩm.
 
 **Tableflow.** Tableflow của Confluent Cloud hiện thực hóa (materialize) topic Kafka thành bảng Apache Iceberg hoặc Delta Lake trên object storage, dùng schema đã đăng ký của topic, và công bố chúng vào catalog để các engine truy vấn. Tính năng này loại bỏ nhu cầu vận hành sink connector riêng cho các trường hợp topic → bảng đơn giản.
 
@@ -176,7 +176,7 @@ curl -s -X POST -H "Content-Type: application/vnd.schemaregistry.v1+json" \
 
 ## Apache Fluss
 
-**Là gì.** Apache Fluss (incubating) là storage streaming mã nguồn mở thiết kế cho phân tích thời gian thực, xây quanh Apache Flink. Fluss bắt nguồn từ Alibaba và vào Apache Incubator năm 2025.
+**Là gì.** Apache Fluss là storage streaming mã nguồn mở thiết kế cho phân tích thời gian thực, xây quanh Apache Flink. Fluss bắt nguồn từ Alibaba và vào Apache Incubator năm 2025.
 
 **Cách hoạt động.** Fluss có *log table* (stream chỉ ghi nối) và *primary-key table* nhận cập nhật, phát changelog và hỗ trợ tra cứu theo khóa. Dữ liệu log được lưu theo định dạng cột dựa trên Arrow, nên reader cần 3 trên 40 cột có thể tránh truyền phần còn lại. Một dịch vụ tiering liên tục compact dữ liệu vào định dạng bảng lake (Apache Paimon trước; hỗ trợ Iceberg được thêm trong các bản phát hành sau), và reader có thể kết hợp dữ liệu Fluss gần đây với dữ liệu đã tier xuống lake.
 
@@ -206,3 +206,10 @@ curl -s -X POST -H "Content-Type: application/vnd.schemaregistry.v1+json" \
 - Bạn đã đo consumer lag và khôi phục từ consumer bị dừng mà không nhân đôi dòng ở sink.
 - Quy trình thay đổi schema của bạn kiểm tra tương thích tự động và review ý nghĩa riêng.
 - Bản so sánh nền tảng nêu đánh đổi cụ thể và chỉ rõ tuyên bố nào bạn đã kiểm chứng, tuyên bố nào lấy từ tài liệu.
+
+Nguồn đối chiếu: [Kafka consumer offset reset](https://kafka.apache.org/41/configuration/consumer-configs/),
+[Kafka delivery semantics](https://kafka.apache.org/41/design/design/),
+[Fluss lakehouse storage](https://fluss.apache.org/docs/maintenance/tiered-storage/lakehouse-storage/).
+Tương thích registry phụ thuộc định dạng và schema cụ thể; bảng trên là khái quát,
+không thay phép thử writer/reader. Kafka key ordering đòi cùng partition và cấu
+hình producer giữ thứ tự; nhiều producer không tự có thứ tự nghiệp vụ toàn cục.

@@ -44,11 +44,11 @@ Full scan đọc toàn bộ dòng trong bảng thay vì dùng index hoặc parti
 
 - Không có index dùng được trên cột đang filter hoặc join.
 - Bảng đủ nhỏ nên chi phí I/O thêm của index lookup không đáng; scan vài nghìn dòng có thể rẻ hơn duyệt cấu trúc index.
-- Truy vấn không chọn lọc: trả về phần lớn số dòng của bảng, ví dụ `WHERE status != 'cancelled'` trên bảng mà phần lớn đơn đang active. Index chỉ giúp khi truy vấn loại bỏ phần lớn dòng, không phải khi giữ lại phần lớn dòng.
-- Truy vấn count/aggregate trên toàn bảng (`SELECT count(*)`, `SELECT sum(amount)` không filter) phải chạm mọi dòng dù có index hay không.
+- Truy vấn không chọn lọc: trả về phần lớn số dòng của bảng, ví dụ `WHERE status != 'cancelled'` trên bảng mà phần lớn đơn đang active. Độ chọn lọc thấp có thể khiến index lookup tốn hơn scan, nhưng đây không phải điều kiện duy nhất: covering index hoặc index hỗ trợ thứ tự vẫn có thể hữu ích ngay cả khi trả nhiều dòng.
+- Truy vấn aggregate trên toàn bảng cần xét toàn bộ tập đầu vào theo semantics, nhưng cách đọc vật lý tùy engine. `COUNT(*)` có thể có tối ưu chuyên biệt; `SUM(amount)` có thể đọc covering index hẹp thay vì payload toàn bảng. Không suy ra full table scan chỉ từ việc truy vấn không có filter.
 - Table statistics cũ khiến cost-based optimizer đánh giá sai độ chọn lọc, dẫn tới chọn full scan (hoặc index) sai phương án. Refresh statistics thường là cách sửa đúng, không phải viết lại truy vấn.
 
-B-tree index và bitmap index tránh scan trong các tình huống khác nhau. B-tree index phù hợp với range query, equality lookup và truy cập theo thứ tự trên cột có nhiều giá trị khác nhau. Bitmap index phù hợp với cột cardinality thấp (ít giá trị khác nhau, ví dụ `status` hoặc `region`) kết hợp filter `AND`/`OR`, thường gặp ở fact table trong warehouse; bitmap index thường không hợp với cột bị update từng dòng thường xuyên.
+B-tree index và bitmap index hỗ trợ truy cập/lọc theo các cách khác nhau; không phải engine nào cũng cung cấp cả hai loại. B-tree index phù hợp với range query, equality lookup và truy cập theo thứ tự trên cột có nhiều giá trị khác nhau. Bitmap index phù hợp với cột cardinality thấp (ít giá trị khác nhau, ví dụ `status` hoặc `region`) kết hợp filter `AND`/`OR`, thường gặp ở fact table trong warehouse; bitmap index thường không hợp với cột bị update từng dòng thường xuyên.
 
 ## Common table expression (CTE)
 
@@ -83,6 +83,10 @@ Mẫu tương tự áp dụng cho bill-of-materials: tự tham chiếu `part_id 
 - CTE có thể được inline hoặc materialize tùy engine.
 - Lọc sớm chỉ hữu ích nếu giảm khối lượng xử lý và có thể đẩy xuống scan.
 - Aggregate xấp xỉ đánh đổi độ chính xác lấy hiệu năng, cần được sản phẩm phê duyệt rõ.
+
+## Thực hành có đáp án trước khi đo tốc độ
+
+Làm [lab window và query plan](/library/data-eng/b1-window-and-query-plan-lab) để kiểm chứng kết quả trên SQLite. Lab có fixture, đáp án và giới hạn rõ: plan không phải đo latency; kết quả SQLite không đại diện cho mọi warehouse.
 
 ## Bài tập
 

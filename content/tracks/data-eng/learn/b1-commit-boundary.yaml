@@ -1,0 +1,78 @@
+id: b1-commit-boundary
+chapter: Bậc 1 · Python, file và HTTP
+order: 10
+title: Từ input tới checkpoint đã commit
+level: beginner
+minutes: 12
+summary: Theo dấu một batch, phân biệt lỗi contract với lỗi hạ tầng và đặt tiến độ cùng ranh giới commit.
+learn:
+  - Tôi phân biệt được parse JSON với kiểm định dữ liệu.
+  - Tôi chỉ ra được dữ liệu nào bị rollback khi batch lỗi.
+  - Tôi không gọi checkpoint trước commit là hoàn tất.
+diagram:
+  nodes:
+    - {id: source, label: File / HTTP, kind: storage, x: 12, y: 11}
+    - {id: parse, label: Parse JSON, kind: service, x: 40, y: 11}
+    - {id: contract, label: Contract, kind: service, x: 72, y: 11}
+    - {id: reject, label: Cách ly, kind: storage, x: 91, y: 25}
+    - {id: tx, label: Transaction, kind: db, x: 72, y: 41}
+    - {id: commit, label: Commit, kind: db, x: 40, y: 41}
+    - {id: report, label: Báo cáo, kind: user, x: 12, y: 41}
+  edges:
+    - {id: read, from: source, to: parse}
+    - {id: validate, from: parse, to: contract}
+    - {id: quarantine, from: contract, to: reject}
+    - {id: write, from: contract, to: tx}
+    - {id: publish, from: tx, to: commit}
+    - {id: summary, from: commit, to: report}
+steps:
+  - title: Bytes chưa phải order
+    tag: problem
+    body: HTTP 200 hoặc file đọc được chưa bảo đảm JSON đúng. Bắt đầu từ bytes của nguồn giả lập; không log toàn payload nếu có dữ liệu nhạy cảm.
+    show: [source]
+    flow: []
+    focus: [source]
+  - title: Parse cấu trúc
+    tag: how
+    body: Parse biến JSON array thành list và JSON object thành dict. Một body JSON hợp lệ vẫn có thể chứa ngày 30/02 hoặc amount null.
+    show: [source, parse]
+    flow: [read]
+    focus: [parse]
+  - title: Kiểm contract và cách ly
+    tag: how
+    body: Kiểm trường, kiểu, thời gian và status. Trong fixture 12 dòng có 6 dòng sai; lưu mã lỗi và số dòng, không âm thầm ép mọi giá trị thành chuỗi.
+    show: [source, parse, contract, reject]
+    flow: [validate, quarantine]
+    focus: [contract, reject]
+  - title: Ghi trong transaction
+    tag: how
+    body: Các order hợp lệ và checkpoint cùng nằm trong một transaction SQLite. Nếu chèn lỗi sau hai INSERT, rollback phải đưa cả order mới và checkpoint mới về trạng thái trước batch.
+    show: [source, parse, contract, reject, tx]
+    flow: [write]
+    focus: [tx]
+  - title: Commit là ranh giới của lab
+    tag: tradeoff
+    body: Commit chỉ bảo vệ các bảng thuộc transaction này. Nếu checkpoint hoặc đích khác nằm ngoài SQLite, cần thiết kế replay và idempotency cho ranh giới đó; không tự suy ra exactly-once toàn hệ thống.
+    show: [source, parse, contract, reject, tx, commit]
+    flow: [publish]
+    focus: [commit]
+  - title: Đối soát sau commit
+    tag: recap
+    body: Lần đầu 12 dòng = 5 insert + 1 duplicate + 6 rejected. Lần hai 0 insert + 6 duplicate + 6 rejected; số order vẫn là 5. Chạy lab trong bài thực hành để kiểm chứng các giá trị này.
+    show: [source, parse, contract, reject, tx, commit, report]
+    flow: [summary]
+    focus: [report]
+    note: Đọc lab nạp file và transaction trước khi chạy test.
+check:
+  - q: Lỗi được chèn trước COMMIT sau hai INSERT. Bằng chứng đúng là gì?
+    options: [Hai order phải còn vì INSERT đã chạy, Không còn order hoặc checkpoint mới của batch, Chỉ cần thoát mã 0, Checkpoint tăng nhưng order về 0]
+    answer: 1
+    why: Rollback hủy ghi dở trong cùng transaction. Cần kiểm cả dữ liệu lẫn tiến độ, không chỉ exit code.
+  - q: Lần chạy lại cùng fixture tạo 6 duplicate. Điều đó nghĩa là gì?
+    options: [Có thêm 6 order mới, Dữ liệu sai đã tự hết lỗi, Sáu dòng hợp lệ theo contract đã khớp order có sẵn, Checkpoint không còn cần thiết]
+    answer: 2
+    why: Năm order ban đầu và một dòng lặp đều đã có cùng nội dung; đếm duplicate không đồng nghĩa tạo thêm order.
+  - q: Checkpoint được ghi ở dịch vụ ngoài transaction SQLite. Điều nào còn phải thiết kế?
+    options: [Cách replay và xử lý lỗi giữa hai hệ thống, Chỉ đổi tên biến, Bỏ khóa chính để retry dễ hơn, Coi cả hai đã atomic mặc định]
+    answer: 0
+    why: Transaction cục bộ không bao phủ dịch vụ khác; cần contract khôi phục cụ thể.

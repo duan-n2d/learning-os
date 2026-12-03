@@ -1,122 +1,687 @@
 domain: processing
 questions:
-  - type: single
-    difficulty: 2
-    stem: "Consumer đọc Kafka với at-least-once delivery (có thể nhận trùng khi retry). Ghi vào bảng orders. Cách hiệu quả nhất để kết quả cuối cùng 'exactly-once'?"
-    options: ["Tắt retry ở consumer", "Tăng số partition Kafka", "Commit offset trước khi xử lý message", "Ghi idempotent: MERGE/upsert theo order_id (hoặc event_id) thay vì append"]
-    answer: 3
-    explanation: "Exactly-once hiệu lực = at-least-once + sink idempotent. Upsert theo khoá khiến bản ghi trùng không tạo thêm dòng. Tắt retry hoặc commit offset trước xử lý chuyển sang at-most-once — có thể mất dữ liệu."
-  - type: single
-    difficulty: 2
-    stem: "Job streaming tính tổng theo cửa sổ 5 phút trên event time, watermark = max event time − 10 phút. Một sự kiện đến trễ 25 phút so với event time của nó. Điều gì nhiều khả năng xảy ra?"
-    options: ["Bị coi là quá muộn so với watermark — có thể bị bỏ qua, không cập nhật kết quả cửa sổ đã đóng", "Được cộng vào cửa sổ đúng của nó như bình thường", "Job dừng với lỗi", "Được gán vào cửa sổ hiện tại theo processing time"]
-    answer: 0
-    explanation: "Sau khi watermark vượt qua cuối cửa sổ, state của cửa sổ bị dọn và kết quả được chốt; dữ liệu muộn hơn ngưỡng không còn được đảm bảo xử lý (Spark sẽ drop). Engine không tự chuyển nó sang processing time."
-  - type: single
-    difficulty: 1
-    stem: "Báo cáo 'số đơn hàng theo giờ' phải phản ánh thời điểm khách đặt hàng, kể cả khi ứng dụng mobile gửi dữ liệu trễ vài giờ do mất mạng. Nên nhóm theo thời gian nào?"
-    options: ["Processing time", "Ingestion time của Kafka", "Event time (thời điểm đặt hàng trong payload)", "Thời gian ghi file vào data lake"]
-    answer: 2
-    explanation: "Event time phản ánh thời điểm thực của nghiệp vụ. Processing/ingestion time bị lệch khi dữ liệu đến muộn."
-  - type: single
-    difficulty: 2
-    stem: "Job batch hằng ngày INSERT (append) dữ liệu của ngày D vào bảng đích. Hôm nay job lỗi giữa chừng và được chạy lại, gây trùng dữ liệu. Cách sửa căn cơ nhất?"
-    options: ["Thêm SELECT DISTINCT ở dashboard", "Không bao giờ chạy lại job", "Thiết kế job idempotent: ghi đè đúng partition D (dynamic partition overwrite / replaceWhere) hoặc MERGE theo khoá", "Thêm cột ingestion_time"]
-    answer: 2
-    explanation: "Ghi đè partition của chính ngày chạy hoặc MERGE đảm bảo chạy lại bao nhiêu lần cũng cùng kết quả. DISTINCT ở dashboard chỉ che triệu chứng; thêm ingestion_time không ngăn trùng."
-  - type: single
-    difficulty: 2
-    stem: "Bạn đồng bộ bảng customers từ MySQL bằng query 'SELECT * WHERE updated_at > last_run'. Loại thay đổi nào sẽ bị BỎ SÓT?"
-    options: ["Bản ghi mới được insert", "Bản ghi bị xoá cứng (hard delete)", "Bản ghi bị update có cập nhật updated_at", "Bản ghi có giá trị NULL ở cột khác"]
-    answer: 1
-    explanation: "Dòng đã bị DELETE không còn trong bảng để query thấy. Log-based CDC (đọc binlog, vd Debezium) bắt được delete. (Query-based cũng bỏ sót thay đổi nếu ứng dụng quên cập nhật updated_at.)"
-  - type: single
-    difficulty: 2
-    stem: "Cần gom các click của một người dùng thành 'phiên', phiên kết thúc khi người dùng không hoạt động quá 30 phút. Loại window phù hợp?"
-    options: ["Tumbling window 30 phút", "Sliding window 30 phút, bước 5 phút", "Session window với gap 30 phút", "Global window"]
-    answer: 2
-    explanation: "Session window có độ dài động, đóng khi khoảng lặng vượt gap — đúng định nghĩa phiên. Tumbling cắt phiên theo mốc đồng hồ cố định."
-  - type: single
-    difficulty: 3
-    stem: "Đơn hàng (fact) của khách C123 đến trước khi bản ghi khách hàng C123 xuất hiện trong dim_customer (early-arriving fact). Cách xử lý phổ biến giữ được tính toàn vẹn?"
-    options: ["Bỏ đơn hàng", "Gán đơn vào khách hàng ngẫu nhiên", "Dừng toàn bộ pipeline cho tới khi có dữ liệu khách", "Tạo bản ghi 'inferred member' (placeholder) cho C123 trong dimension để fact trỏ vào, rồi cập nhật thuộc tính khi dữ liệu khách hàng đến"]
-    answer: 3
-    explanation: "Inferred/placeholder member giữ fact không bị mất và join vẫn hợp lệ; khi dữ liệu thật đến thì cập nhật dòng đó. Bỏ hoặc chặn pipeline làm mất/trễ dữ liệu."
-  - type: single
-    difficulty: 2
-    stem: "Đặc điểm cốt lõi của kiến trúc Kappa so với Lambda là gì?"
-    options: ["Kappa chỉ có một đường xử lý streaming; xử lý lại bằng cách replay log sự kiện qua cùng code", "Kappa có hai codebase batch và streaming", "Kappa không hỗ trợ xử lý lại dữ liệu lịch sử", "Kappa chỉ dùng được với dữ liệu dạng file"]
-    answer: 0
-    explanation: "Lambda duy trì batch layer + speed layer (hai bộ logic). Kappa hợp nhất về streaming, reprocess bằng cách đọc lại log (vd Kafka với retention đủ dài)."
-  - type: single
-    difficulty: 1
-    stem: "Pipeline ingest JSON từ đối tác, khoảng 0,1% bản ghi bị lỗi định dạng làm cả job thất bại mỗi ngày. Cách thiết kế tốt hơn?"
-    options: ["Bỏ qua lỗi và không lưu lại gì", "Tách bản ghi lỗi sang dead letter queue/bảng quarantine kèm lý do, tiếp tục xử lý bản ghi hợp lệ và cảnh báo khi tỷ lệ lỗi vượt ngưỡng", "Tắt kiểm tra schema", "Chạy lại job đến khi thành công"]
-    answer: 1
-    explanation: "DLQ/quarantine giữ pipeline chạy, không mất bản ghi lỗi (có thể sửa và xử lý lại) và vẫn giám sát được chất lượng. Bỏ qua im lặng hay tắt kiểm tra làm dữ liệu sai lọt vào."
-  - type: multi
-    difficulty: 2
-    stem: "Những cách nào giúp một job batch theo ngày trở nên idempotent? (chọn tất cả)"
-    options: ["Append dữ liệu kèm run_id mới mỗi lần chạy", "MERGE vào bảng đích theo business key", "Ghi đè partition tương ứng với ngày được xử lý", "Dùng current_timestamp() lúc chạy làm cột partition"]
-    answer: [1, 2]
-    explanation: "MERGE theo khoá và overwrite đúng partition cho kết quả giống nhau khi chạy lại. Append với run_id mới hay partition theo thời điểm chạy đều tạo dữ liệu mới mỗi lần → trùng."
-  - type: single
-    difficulty: 3
-    stem: "Job Flink bị lỗi giữa chừng và tự khởi động lại từ checkpoint gần nhất. Điều gì giúp state đếm không bị sai lệch?"
-    options: ["Checkpoint chứa state và vị trí đọc nguồn nhất quán, nên job phát lại từ đúng offset tương ứng", "Flink bỏ qua dữ liệu trong lúc lỗi", "State được tính lại từ đầu mỗi lần", "Phải xoá state và chạy backfill"]
-    answer: 0
-    explanation: "Checkpoint nhất quán gồm state và offset nguồn tại cùng một mốc, nên sau khôi phục xử lý lại phần sau checkpoint cho kết quả đúng (cùng sink idempotent/transactional để không trùng đầu ra)."
-  - type: single
-    difficulty: 2
-    stem: "Một topic Kafka có 6 partition và một consumer group có 10 consumer. Có bao nhiêu consumer thực sự nhận dữ liệu?"
-    options: ["10", "6", "1", "16"]
-    answer: 1
-    explanation: "Mỗi partition được gán cho tối đa một consumer trong nhóm nên chỉ 6 consumer hoạt động, 4 consumer rảnh. Muốn song song hơn cần thêm partition."
-  - type: single
-    difficulty: 2
-    stem: "Event đến trễ 20 phút, trong khi watermark cho phép trễ 5 phút và cửa sổ đã đóng, không có allowed lateness. Mặc định xảy ra gì?"
-    options: ["Cửa sổ tự mở lại và tính lại", "Event bị coi là trễ và thường bị bỏ (hoặc đưa vào side output)", "Event được xử lý theo processing time", "Job dừng với lỗi"]
-    answer: 1
-    explanation: "Sau khi watermark vượt cuối cửa sổ, event quá hạn là late data, mặc định bị loại hoặc có thể chuyển side output. Muốn cập nhật cần allowed lateness hoặc tăng độ trễ watermark."
-  - type: single
-    difficulty: 3
-    stem: "Pipeline streaming đếm đơn hàng theo cửa sổ tumbling 1 giờ nhưng chưa biết nguồn có thể trễ bao lâu. Đánh đổi khi tăng độ trễ cho phép của watermark là gì?"
-    options: ["Kết quả chính xác hơn với dữ liệu trễ nhưng cửa sổ phát kết quả muộn hơn", "Kết quả nhanh hơn và chính xác hơn", "Không ảnh hưởng gì tới độ trễ", "Giảm bộ nhớ state"]
-    answer: 0
-    explanation: "Watermark lớn chờ lâu hơn nên bắt được nhiều bản ghi trễ nhưng phát kết quả chậm và giữ state lâu hơn. Nhỏ thì nhanh nhưng bỏ nhiều bản ghi trễ."
-  - type: single
-    difficulty: 2
-    stem: "Sink của job streaming là bảng upsert theo khoá và nguồn là at-least-once, có thể gửi trùng. Cách đơn giản nhất để có kết quả như exactly-once là gì?"
-    options: ["Giảm số partition xuống 1", "Tắt retry ở producer", "Thêm sleep trước khi ghi", "Làm sink idempotent (upsert theo khoá) để bản trùng không đổi kết quả"]
-    answer: 3
-    explanation: "At-least-once cộng ghi idempotent cho hiệu quả exactly-once. Tắt retry biến thành at-most-once (mất dữ liệu); 1 partition chỉ làm chậm."
-  - type: single
-    difficulty: 1
-    stem: "Cần gộp các click thành phiên: một phiên kết thúc khi người dùng không hoạt động 30 phút. Loại cửa sổ nào phù hợp?"
-    options: ["Tumbling 30 phút", "Session window với gap 30 phút", "Sliding 30 phút bước 1 phút", "Global window không có trigger"]
-    answer: 1
-    explanation: "Session window kích thước động theo khoảng im lặng (gap). Tumbling/sliding có kích thước cố định nên cắt phiên sai."
-  - type: single
-    difficulty: 2
-    stem: "Bạn cần làm giàu mỗi event đơn hàng bằng thông tin khách hàng (bảng thay đổi chậm, kích thước vừa). Cách nào hợp lý nhất?"
-    options: ["Join stream-stream với cửa sổ 1 năm", "Gọi API khách hàng cho từng event không cache", "Giữ bảng khách hàng làm state/compacted topic (hoặc broadcast) và join stream-table", "Đọc toàn bộ file CSV mỗi event"]
-    answer: 2
-    explanation: "Stream-table join (state từ compacted topic hoặc broadcast state) rẻ và nhanh. Join stream-stream cửa sổ dài tốn state; gọi API mỗi event gây chậm và quá tải."
-  - type: multi
-    difficulty: 3
-    stem: "Dashboard realtime hiển thị consumer lag tăng đều suốt buổi sáng. Nguyên nhân nào sau đây có thể dẫn tới lag tăng? (chọn nhiều)"
-    options: ["Producer tăng tốc độ ghi vượt khả năng xử lý", "Một xử lý chậm (gọi DB từng bản ghi) trong consumer", "Rebalance liên tục do consumer bị timeout", "Retention của topic tăng"]
-    answer: [0,1,2]
-    explanation: "Lag tăng khi tốc độ vào lớn hơn tốc độ xử lý: producer tăng, consumer chậm, hoặc rebalance liên tục làm gián đoạn. Retention chỉ ảnh hưởng thời gian giữ dữ liệu, không ảnh hưởng tốc độ đọc."
-  - type: single
-    difficulty: 2
-    stem: "Spark Structured Streaming khởi động lại sau lỗi. Điều gì cần có để tiếp tục đúng chỗ thay vì xử lý lại từ đầu?"
-    options: ["Chỉ cần cùng tên query", "checkpointLocation ổn định trên storage bền", "Xoá thư mục output", "Đặt trigger nhỏ hơn"]
-    answer: 1
-    explanation: "Offset đã xử lý và state được lưu trong checkpointLocation; khởi động lại với cùng đường dẫn sẽ tiếp tục. Mất/đổi checkpoint sẽ bắt đầu lại."
-  - type: single
-    difficulty: 3
-    stem: "Cần tính lại 6 tháng lịch sử sau khi sửa logic, nhưng topic Kafka chỉ giữ 7 ngày. Hướng nào khả thi?"
-    options: ["Reset offset về earliest để lấy lại 6 tháng", "Dùng bản sao dữ liệu thô đã lưu ở lakehouse/object storage (bronze) để chạy backfill batch", "Tăng retention hiện tại, dữ liệu cũ sẽ trở lại", "Chạy lại job streaming với watermark lớn hơn"]
-    answer: 1
-    explanation: "Cần lưu dữ liệu thô bền hơn log Kafka (bronze); khi retention đã xoá thì không thể lấy lại từ Kafka. Tăng retention chỉ tác dụng với dữ liệu về sau."
+- type: single
+  difficulty: 2
+  stem: Consumer đọc Kafka với at-least-once delivery (có thể nhận trùng khi retry). Ghi vào bảng orders. Cách
+    hiệu quả nhất để kết quả cuối cùng 'exactly-once'?
+  options:
+  - Tắt retry ở consumer
+  - Tăng số partition Kafka
+  - Commit offset trước khi xử lý message
+  - 'Ghi idempotent: MERGE/upsert theo order_id (hoặc event_id) thay vì append'
+  answer: 3
+  explanation: MERGE/upsert chỉ idempotent khi có stable key, source dedup và version bảo vệ stale event/delete.
+    Key không đủ nếu arrival cũ ghi đè mới; commit source progress/sink vẫn cần protocol. Lab B3 kiểm các ranh
+    giới này.
+- type: single
+  difficulty: 2
+  stem: Job streaming tính tổng theo cửa sổ 5 phút trên event time, watermark = max event time − 10 phút. Một
+    sự kiện đến trễ 25 phút so với event time của nó. Điều gì nhiều khả năng xảy ra?
+  options:
+  - Có thể bị coi quá muộn nếu watermark/window đã tiến đủ; cần kiểm watermark thật chứ không chỉ wall-clock
+    lateness
+  - Được cộng vào cửa sổ đúng của nó như bình thường
+  - Job dừng với lỗi
+  - Được gán vào cửa sổ hiện tại theo processing time
+  answer: 0
+  explanation: 25 phút so với đồng hồ xử lý không xác định max event time đã thấy. Cần watermark thật, window
+    end, operator/output mode. Spark có thể bỏ dữ liệu quá muộn khi state đã qua ranh giới; không tự đổi sang
+    processing time.
+- type: single
+  difficulty: 1
+  stem: Báo cáo 'số đơn hàng theo giờ' phải phản ánh thời điểm khách đặt hàng, kể cả khi ứng dụng mobile gửi
+    dữ liệu trễ vài giờ do mất mạng. Nên nhóm theo thời gian nào?
+  options:
+  - Processing time
+  - Ingestion time của Kafka
+  - Event time (thời điểm đặt hàng trong payload)
+  - Thời gian ghi file vào data lake
+  answer: 2
+  explanation: Event time phản ánh thời điểm thực của nghiệp vụ. Processing/ingestion time bị lệch khi dữ liệu
+    đến muộn.
+- type: single
+  difficulty: 2
+  stem: Job batch hằng ngày INSERT (append) dữ liệu của ngày D vào bảng đích. Hôm nay job lỗi giữa chừng và
+    được chạy lại, gây trùng dữ liệu. Cách sửa căn cơ nhất?
+  options:
+  - Thêm SELECT DISTINCT ở dashboard
+  - Không bao giờ chạy lại job
+  - 'Thiết kế job idempotent: ghi đè đúng partition D (dynamic partition overwrite / replaceWhere) hoặc MERGE
+    theo khoá'
+  - Thêm cột ingestion_time
+  answer: 2
+  explanation: Ghi đè partition của chính ngày chạy hoặc MERGE đảm bảo chạy lại bao nhiêu lần cũng cùng kết
+    quả. DISTINCT ở dashboard chỉ che triệu chứng; thêm ingestion_time không ngăn trùng.
+- type: single
+  difficulty: 2
+  stem: Bạn đồng bộ bảng customers từ MySQL bằng query 'SELECT * WHERE updated_at > last_run'. Loại thay đổi
+    nào sẽ bị BỎ SÓT?
+  options:
+  - Bản ghi mới được insert
+  - Bản ghi bị xoá cứng (hard delete)
+  - Bản ghi bị update có cập nhật updated_at
+  - Bản ghi có giá trị NULL ở cột khác
+  answer: 1
+  explanation: Dòng đã bị DELETE không còn trong bảng để query thấy. Log-based CDC (đọc binlog, vd Debezium)
+    bắt được delete. (Query-based cũng bỏ sót thay đổi nếu ứng dụng quên cập nhật updated_at.)
+- type: single
+  difficulty: 2
+  stem: Cần gom các click của một người dùng thành 'phiên', phiên kết thúc khi người dùng không hoạt động quá
+    30 phút. Loại window phù hợp?
+  options:
+  - Tumbling window 30 phút
+  - Sliding window 30 phút, bước 5 phút
+  - Session window với gap 30 phút
+  - Global window
+  answer: 2
+  explanation: Session window có độ dài động, đóng khi khoảng lặng vượt gap — đúng định nghĩa phiên. Tumbling
+    cắt phiên theo mốc đồng hồ cố định.
+- type: single
+  difficulty: 3
+  stem: Đơn hàng (fact) của khách C123 đến trước khi bản ghi khách hàng C123 xuất hiện trong dim_customer (early-arriving
+    fact). Cách xử lý phổ biến giữ được tính toàn vẹn?
+  options:
+  - Bỏ đơn hàng
+  - Gán đơn vào khách hàng ngẫu nhiên
+  - Dừng toàn bộ pipeline cho tới khi có dữ liệu khách
+  - Tạo bản ghi 'inferred member' (placeholder) cho C123 trong dimension để fact trỏ vào, rồi cập nhật thuộc
+    tính khi dữ liệu khách hàng đến
+  answer: 3
+  explanation: Inferred/placeholder member giữ fact không bị mất và join vẫn hợp lệ; khi dữ liệu thật đến thì
+    cập nhật dòng đó. Bỏ hoặc chặn pipeline làm mất/trễ dữ liệu.
+- type: single
+  difficulty: 2
+  stem: Đặc điểm cốt lõi của kiến trúc Kappa so với Lambda là gì?
+  options:
+  - Kappa chỉ có một đường xử lý streaming; xử lý lại bằng cách replay log sự kiện qua cùng code
+  - Kappa có hai codebase batch và streaming
+  - Kappa không hỗ trợ xử lý lại dữ liệu lịch sử
+  - Kappa chỉ dùng được với dữ liệu dạng file
+  answer: 0
+  explanation: Lambda duy trì batch layer + speed layer (hai bộ logic). Kappa hợp nhất về streaming, reprocess
+    bằng cách đọc lại log (vd Kafka với retention đủ dài).
+- type: single
+  difficulty: 1
+  stem: Pipeline ingest JSON từ đối tác, khoảng 0,1% bản ghi bị lỗi định dạng làm cả job thất bại mỗi ngày.
+    Cách thiết kế tốt hơn?
+  options:
+  - Bỏ qua lỗi và không lưu lại gì
+  - Tách bản ghi lỗi sang dead letter queue/bảng quarantine kèm lý do, tiếp tục xử lý bản ghi hợp lệ và cảnh
+    báo khi tỷ lệ lỗi vượt ngưỡng
+  - Tắt kiểm tra schema
+  - Chạy lại job đến khi thành công
+  answer: 1
+  explanation: DLQ/quarantine giữ pipeline chạy, không mất bản ghi lỗi (có thể sửa và xử lý lại) và vẫn giám
+    sát được chất lượng. Bỏ qua im lặng hay tắt kiểm tra làm dữ liệu sai lọt vào.
+- type: multi
+  difficulty: 2
+  stem: Những cách nào giúp một job batch theo ngày trở nên idempotent? (chọn tất cả)
+  options:
+  - Append dữ liệu kèm run_id mới mỗi lần chạy
+  - MERGE vào bảng đích theo business key
+  - Ghi đè partition tương ứng với ngày được xử lý
+  - Dùng current_timestamp() lúc chạy làm cột partition
+  answer:
+  - 1
+  - 2
+  explanation: MERGE theo khoá và overwrite đúng partition cho kết quả giống nhau khi chạy lại. Append với
+    run_id mới hay partition theo thời điểm chạy đều tạo dữ liệu mới mỗi lần → trùng.
+- type: single
+  difficulty: 3
+  stem: Job Flink bị lỗi giữa chừng và tự khởi động lại từ checkpoint gần nhất. Điều gì giúp state đếm không
+    bị sai lệch?
+  options:
+  - Checkpoint chứa state và vị trí đọc nguồn nhất quán, nên job phát lại từ đúng offset tương ứng
+  - Flink bỏ qua dữ liệu trong lúc lỗi
+  - State được tính lại từ đầu mỗi lần
+  - Phải xoá state và chạy backfill
+  answer: 0
+  explanation: Checkpoint nhất quán gồm state và offset nguồn tại cùng một mốc, nên sau khôi phục xử lý lại
+    phần sau checkpoint cho kết quả đúng (cùng sink idempotent/transactional để không trùng đầu ra).
+- type: single
+  difficulty: 2
+  stem: Một topic Kafka có 6 partition và một consumer group có 10 consumer. Có bao nhiêu consumer thực sự
+    nhận dữ liệu?
+  options:
+  - '10'
+  - '6'
+  - '1'
+  - '16'
+  answer: 1
+  explanation: Mỗi partition được gán cho tối đa một consumer trong nhóm nên chỉ 6 consumer hoạt động, 4 consumer
+    rảnh. Muốn song song hơn cần thêm partition.
+- type: single
+  difficulty: 2
+  stem: Event đến trễ 20 phút, trong khi watermark cho phép trễ 5 phút và cửa sổ đã đóng, không có allowed
+    lateness. Mặc định xảy ra gì?
+  options:
+  - Cửa sổ tự mở lại và tính lại
+  - Event bị coi là trễ và thường bị bỏ (hoặc đưa vào side output)
+  - Event được xử lý theo processing time
+  - Job dừng với lỗi
+  answer: 1
+  explanation: Sau khi watermark vượt cuối cửa sổ, event quá hạn là late data, mặc định bị loại hoặc có thể
+    chuyển side output. Muốn cập nhật cần allowed lateness hoặc tăng độ trễ watermark.
+- type: single
+  difficulty: 3
+  stem: Pipeline streaming đếm đơn hàng theo cửa sổ tumbling 1 giờ nhưng chưa biết nguồn có thể trễ bao lâu.
+    Đánh đổi khi tăng độ trễ cho phép của watermark là gì?
+  options:
+  - Kết quả chính xác hơn với dữ liệu trễ nhưng cửa sổ phát kết quả muộn hơn
+  - Kết quả nhanh hơn và chính xác hơn
+  - Không ảnh hưởng gì tới độ trễ
+  - Giảm bộ nhớ state
+  answer: 0
+  explanation: Watermark lớn chờ lâu hơn nên bắt được nhiều bản ghi trễ nhưng phát kết quả chậm và giữ state
+    lâu hơn. Nhỏ thì nhanh nhưng bỏ nhiều bản ghi trễ.
+- type: single
+  difficulty: 2
+  stem: Consumer nhận cùng event E7 hai lần. Mỗi lần nó upsert orders theo order_id và INSERT vào notification_outbox
+    với một UUID mới. Bảng orders cuối cùng có một dòng. Điều này có đủ chứng minh cả hai thao tác đều idempotent
+    không?
+  options:
+  - Có; upsert một bảng tự bảo vệ mọi tác dụng phụ trong cùng consumer
+  - Có; UUID mới mỗi lần luôn loại trùng theo event
+  - Không; orders có thể hội tụ một dòng nhưng outbox vẫn tạo hai dòng, cần định danh event ổn định và kiểm
+    soát ghi phù hợp
+  - Không; cách duy nhất là tắt mọi retry và chấp nhận mất thông báo
+  answer: 2
+  explanation: Hai lần xử lý cùng E7 có thể ghi cùng một order nhưng tạo hai outbox ID khác nhau. Một bảng
+    hội tụ đúng chưa chứng minh toàn bộ tác dụng phụ idempotent. Nếu hợp đồng là một thông báo cho mỗi event,
+    cần event key ổn định, ràng buộc chống trùng và transaction/commit protocol phù hợp; cả bên phát/nhận vẫn
+    cần semantics đã định nghĩa. UUID ngẫu nhiên không nhận diện cùng event khi replay.
+- type: single
+  difficulty: 1
+  stem: Ba click cùng người dùng có event_time 10:00, 10:20 và 11:05. Session gap là 30 phút, không có click
+    khác và các event đã đến đủ. Sau khi hoàn tất việc gom phiên, có mấy session?
+  options:
+  - Một session chứa cả ba click
+  - 'Hai session: 10:00–10:20 và 11:05'
+  - Ba session, mỗi click một phiên
+  - Không thể tạo session vì gap phải bằng khoảng giữa mọi cặp click
+  answer: 1
+  explanation: Hai click đầu cách 20 phút nên nối cùng phiên; từ 10:20 tới 11:05 là 45 phút, lớn hơn gap 30
+    phút nên tách phiên thứ hai. Câu giả định đã có đủ event và hỏi việc nhóm theo gap, không hỏi khi nào watermark
+    cho phép xuất kết quả. Không còn lặp câu nhận diện tên session window.
+- type: single
+  difficulty: 2
+  stem: Bạn cần làm giàu mỗi event đơn hàng bằng thông tin khách hàng (bảng thay đổi chậm, kích thước vừa).
+    Cách nào hợp lý nhất?
+  options:
+  - Join stream-stream với cửa sổ 1 năm
+  - Gọi API khách hàng cho từng event không cache
+  - Giữ bảng khách hàng làm state/compacted topic (hoặc broadcast) và join stream-table
+  - Đọc toàn bộ file CSV mỗi event
+  answer: 2
+  explanation: Stream-table join (state từ compacted topic hoặc broadcast state) rẻ và nhanh. Join stream-stream
+    cửa sổ dài tốn state; gọi API mỗi event gây chậm và quá tải.
+- type: multi
+  difficulty: 3
+  stem: Dashboard realtime hiển thị consumer lag tăng đều suốt buổi sáng. Nguyên nhân nào sau đây có thể dẫn
+    tới lag tăng? (chọn nhiều)
+  options:
+  - Producer tăng tốc độ ghi vượt khả năng xử lý
+  - Một xử lý chậm (gọi DB từng bản ghi) trong consumer
+  - Rebalance liên tục do consumer bị timeout
+  - Retention của topic tăng
+  answer:
+  - 0
+  - 1
+  - 2
+  explanation: 'Lag tăng khi tốc độ vào lớn hơn tốc độ xử lý: producer tăng, consumer chậm, hoặc rebalance
+    liên tục làm gián đoạn. Retention chỉ ảnh hưởng thời gian giữ dữ liệu, không ảnh hưởng tốc độ đọc.'
+- type: single
+  difficulty: 2
+  stem: Spark Structured Streaming khởi động lại sau lỗi. Điều gì cần có để tiếp tục đúng chỗ thay vì xử lý
+    lại từ đầu?
+  options:
+  - Chỉ cần cùng tên query
+  - checkpointLocation ổn định trên storage bền
+  - Xoá thư mục output
+  - Đặt trigger nhỏ hơn
+  answer: 1
+  explanation: 'Checkpoint bền là điều kiện cần trong các lựa chọn, chưa đủ cho mọi pipeline: source phải replay
+    được, query/state thay đổi tương thích và sink có recovery protocol. Memory sink fixture B4 chưa chứng
+    minh restart.'
+- type: single
+  difficulty: 3
+  stem: Cần tính lại 6 tháng lịch sử sau khi sửa logic, nhưng topic Kafka chỉ giữ 7 ngày. Hướng nào khả thi?
+  options:
+  - Reset offset về earliest để lấy lại 6 tháng
+  - Dùng bản sao dữ liệu thô đã lưu ở lakehouse/object storage (bronze) để chạy backfill batch
+  - Tăng retention hiện tại, dữ liệu cũ sẽ trở lại
+  - Chạy lại job streaming với watermark lớn hơn
+  answer: 1
+  explanation: Cần lưu dữ liệu thô bền hơn log Kafka (bronze); khi retention đã xoá thì không thể lấy lại từ
+    Kafka. Tăng retention chỉ tác dụng với dữ liệu về sau.
+- type: single
+  difficulty: 1
+  stem: 'Bậc 1: HTTP 200 nhưng body là HTML. Bước nào vẫn cần thực hiện trước khi nhận dữ liệu?'
+  options:
+  - Kiểm định định dạng và contract response
+  - Coi batch đã đạt vì status thành công
+  - Đổi HTML thành chuỗi rồi ghi như một order
+  - Bỏ kiểm tra vì TCP đã kết nối
+  answer: 0
+  explanation: HTTP thành công không bảo đảm body đúng JSON hay schema. Đổi thành chuỗi không làm dữ liệu thành
+    order hợp lệ.
+- type: single
+  difficulty: 1
+  stem: 'Bậc 1: nguồn gửi order_id là "001". Cách giữ định danh đúng contract là gì?'
+  options:
+  - Đổi sang số nguyên 1
+  - Giữ chuỗi "001"
+  - Đổi sang float 1.0
+  - Bỏ số zero đầu để làm sạch
+  answer: 1
+  explanation: Đây là định danh, không phải đại lượng. Chuyển số làm mất phân biệt với ID "1".
+- type: single
+  difficulty: 1
+  stem: 'Bậc 1: {} khác {"amount": null} ở điểm nào?'
+  options:
+  - Hai object có cùng tập khóa
+  - Null luôn tương đương số 0
+  - Một object thiếu khóa; object còn lại gửi giá trị null tường minh
+  - Parser JSON từ chối cả hai
+  answer: 2
+  explanation: Cả hai đều có thể là JSON hợp lệ nhưng khác contract. Không tự đổi null thành 0.
+- type: single
+  difficulty: 1
+  stem: 'Bậc 1: một batch có dòng sai schema. Thông tin nào phù hợp cho báo cáo cách ly giả lập?'
+  options:
+  - Token truy cập để người đọc tự thử
+  - Toàn bộ payload khách hàng mặc định
+  - Chỉ chữ thành công, không cần số dòng
+  - Chỉ số dòng và mã lỗi đã phân loại
+  answer: 3
+  explanation: Mã lỗi và vị trí giúp hành động mà không mặc định lộ payload. Dòng bị loại vẫn phải có đối soát.
+- type: single
+  difficulty: 1
+  stem: 'Bậc 1: Python đọc một JSON array thì cấu trúc tương ứng thường là gì?'
+  options:
+  - list
+  - dict cho mọi JSON
+  - set
+  - Một bảng SQL đã được kiểm khóa
+  answer: 0
+  explanation: Array tương ứng list; object thường thành dict. Parse không tự kiểm ràng buộc cơ sở dữ liệu.
+- type: single
+  difficulty: 1
+  stem: 'Bậc 1: lệnh nào giúp xem nội dung đã stage trước khi commit?'
+  options:
+  - git status --short chỉ riêng nó
+  - git diff --staged
+  - git branch --show-current
+  - git log -1 chỉ riêng nó
+  answer: 1
+  explanation: diff --staged hiển thị nội dung chuẩn bị commit. status chỉ tóm tắt trạng thái file.
+- type: single
+  difficulty: 1
+  stem: 'Bậc 1: gitignore vừa thêm một file secret đã được theo dõi. Điều nào đúng?'
+  options:
+  - Secret cũ tự bị thu hồi
+  - Mọi commit cũ tự được sửa
+  - File không tự biến mất khỏi lịch sử Git
+  - Không còn cần kiểm tra rò rỉ
+  answer: 2
+  explanation: Ignore không sửa lịch sử hoặc thu hồi thông tin xác thực. Secret lộ cần xử lý theo quy trình.
+- type: single
+  difficulty: 1
+  stem: 'Bậc 1: timeout 2 giây cho mỗi request có đảm bảo 100 trang hoàn tất trong 2 giây không?'
+  options:
+  - Có vì các trang luôn song song
+  - Có vì timeout cũng là thời gian CPU
+  - Có nếu response là JSON
+  - Không; cần xét tổng thời gian và giới hạn toàn job
+  answer: 3
+  explanation: Giới hạn thao tác không tự là deadline cho chuỗi request và retry. JSON không thay đổi điều
+    đó.
+- type: single
+  difficulty: 1
+  stem: 'Bậc 1: client liên tục nhận lại cùng next_cursor. Nó nên làm gì?'
+  options:
+  - Dừng với lỗi cursor lặp và giữ giới hạn số trang
+  - Tiếp tục mãi để không mất dữ liệu
+  - Đổi cursor tùy ý thành số trang
+  - Coi đó là kết thúc thành công
+  answer: 0
+  explanation: Cursor lặp có thể gây vòng vô hạn. Tự sửa cursor tạo dữ liệu không theo contract nguồn.
+- type: single
+  difficulty: 1
+  stem: 'Bậc 1: cùng order_id và cùng payload chuẩn hóa được gửi lại sau mất response. Đích lab phải làm gì?'
+  options:
+  - Append thêm một order
+  - Giữ một order và đếm bản trùng
+  - Tạo order_id ngẫu nhiên mới
+  - Cộng amount lần nữa để đủ số request
+  answer: 1
+  explanation: Khóa ổn định cùng kiểm nội dung cho phép replay không nhân bản hiệu ứng. Số request không phải
+    số đơn.
+- type: single
+  difficulty: 1
+  stem: 'Bậc 1: số tiền nguồn là "1.001" nhưng contract chỉ cho tối đa hai chữ số thập phân. Hành vi đúng là
+    gì?'
+  options:
+  - Lặng lẽ cắt thành 1.00
+  - Lặng lẽ nhận thành 100 đơn vị nhỏ nhất
+  - Từ chối theo contract thay vì tự chọn cách làm tròn
+  - Đổi thành 1 vì Python int nhận được
+  answer: 2
+  explanation: Quy tắc làm tròn chưa được thống nhất; chấp nhận âm thầm làm đổi nghĩa. Lab phân loại invalid_amount.
+- type: single
+  difficulty: 1
+  stem: 'Bậc 1: chọn bằng chứng bàn giao tái tạo được.'
+  options:
+  - Ảnh notebook đang có biến từ phiên trước
+  - Lời khẳng định chạy được trên máy tôi
+  - Tên framework đang phổ biến
+  - Lệnh chạy từ checkout sạch kèm fixture và kết quả kỳ vọng
+  answer: 3
+  explanation: Cần tái tạo bằng input và lệnh rõ. Ảnh hoặc tên công cụ không chứng minh logic chạy sạch.
+- type: single
+  difficulty: 1
+  stem: 'Bậc 1: content hash dùng để làm gì trong lab snapshot bất biến?'
+  options:
+  - So nội dung chuẩn hóa của cùng order_id
+  - Thay mọi khóa nghiệp vụ bằng một order mới mỗi lần đổi dữ liệu
+  - Mã hóa bí mật payload để không ai đọc được
+  - Chứng minh dữ liệu là thật từ hệ thống nguồn
+  answer: 0
+  explanation: Hash phát hiện khác nội dung theo cách canonicalize; không tự xác thực nguồn hoặc mã hóa dữ
+    liệu.
+- type: single
+  difficulty: 1
+  stem: 'Bậc 1: ghi checkpoint trong lab diễn ra khi nào?'
+  options:
+  - Trước khi bắt đầu đọc batch
+  - Trong cùng transaction với dữ liệu, chỉ báo thành công sau commit
+  - Ngay khi nhận HTTP headers
+  - Sau khi bỏ qua mọi test và trước insert
+  answer: 1
+  explanation: Tiến độ phải khớp trạng thái dữ liệu đã commit. HTTP headers chưa chứng minh đích đã ghi.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 1: lỗi hạ tầng được chèn sau hai INSERT nhưng trước COMMIT. Test rollback phải khẳng định điều
+    gì?'
+  options:
+  - Hai order vẫn phải được công bố vì câu SQL đã chạy
+  - Checkpoint tăng dù order về 0
+  - Không còn order hoặc checkpoint mới của batch đó
+  - Lần chạy sau phải tự đổi ID
+  answer: 2
+  explanation: Transaction rollback hủy ghi dở. Cần kiểm cả dữ liệu lẫn tiến độ, không chỉ exit code.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 1: nguồn trả cùng O001 nhưng amount thay từ "100.00" thành "200.00". Contract snapshot bất biến
+    yêu cầu gì?'
+  options:
+  - Âm thầm cộng hai amount
+  - Coi là bản trùng chỉ vì cùng ID
+  - Tự sinh O001-2 để giữ cả hai như hai đơn
+  - Báo conflicting_id và giữ bản đã ghi để xử lý theo chính sách
+  answer: 3
+  explanation: Định danh trùng nhưng nội dung đổi cần chính sách update rõ. Bậc 1 chưa triển khai CDC nên không
+    tự upsert.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 1: nhận HTTP 400 do tham số sai. Lab client nên làm gì?'
+  options:
+  - Dừng và trả lỗi để sửa request
+  - Retry không giới hạn
+  - Coi 400 là một trang dữ liệu rỗng hợp lệ
+  - Ghi checkpoint đã hoàn tất tất cả trang
+  answer: 0
+  explanation: Retry không chữa tham số cố định sai và có thể che mất dữ liệu. Lỗi không tương đương trang
+    rỗng.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 1: response không có Content-Length. Cách bảo vệ bộ nhớ trong lab là gì?'
+  options:
+  - Đọc vô hạn vì không có header nghĩa là nhỏ
+  - Đọc giới hạn byte cộng một và từ chối khi vượt giới hạn
+  - Chỉ kiểm độ dài sau khi parse toàn bộ object
+  - Bỏ timeout để đọc đủ
+  answer: 1
+  explanation: Giới hạn trước parse tránh nhận payload không giới hạn. Header có thể vắng; parse trước đã tiêu
+    tốn tài nguyên.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 1: 12 dòng vào, 5 insert, 1 duplicate, 6 rejected. Đối soát nào đúng?'
+  options:
+  - 12 order phải được lưu vì có 12 dòng vào
+  - Chỉ báo 5 dòng thành công và bỏ qua phần còn lại
+  - 12 = 5 + 1 + 6, với 5 order lưu sau commit
+  - Có 6 order vì duplicate vẫn là order mới
+  answer: 2
+  explanation: Các nhóm hành vi phải phủ đầu vào. Duplicate không tạo thêm đơn; rejected cần được giải trình.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 1: cùng thời điểm được gửi dưới dạng 08:00Z và 15:00+07:00. Trước khi sắp xếp chuỗi, lab làm gì?'
+  options:
+  - So chuỗi trực tiếp vì ISO luôn sắp đúng với mọi offset
+  - Bỏ offset mà không đổi giờ
+  - Cộng hai timestamp để ra thời điểm trung bình
+  - Chuẩn hóa cả hai về cùng UTC và độ chính xác giây
+  answer: 3
+  explanation: Hai biểu diễn cùng thời điểm cần canonicalize. Bỏ offset tạo một thời điểm khác.
+- type: single
+  difficulty: 3
+  stem: 'Bậc 4: Spark append window một phút, watermark hai phút. Event 00:20:10 đã xử lý nhưng không có event
+    mới hơn. Vì sao window 00:20 chưa được phát?'
+  options:
+  - Watermark event time chưa vượt cuối window; chờ wall clock không tự đóng mọi state
+  - Memory sink bắt buộc phát mọi window khi không còn file
+  - Watermark dùng thời điểm hệ điều hành nên sau hai phút chắc chắn phát
+  - Event cuối không được ghi vì thiếu Kafka
+  answer: 0
+  explanation: Append chỉ xuất window hoàn tất theo watermark; fixture giữ window cuối mở, không suy EOF của
+    file là kết thúc stream.
+- type: single
+  difficulty: 3
+  stem: 'Bậc 4: Lab Spark đọc B3 current orders ra EU 16000/APAC 3000. Thay input bằng mart line B2 cũ vẫn
+    cho plan hợp lệ. Bằng chứng nào bắt sai dữ liệu?'
+  options:
+  - Giảm shuffle partitions xuống 1
+  - Đối soát key/status/cents và asset version; line mart B2 đã bị đánh stale
+  - Chỉ kiểm plan có BroadcastHashJoin
+  - Chỉ kiểm SparkSession khởi tạo được
+  answer: 1
+  explanation: Engine chạy đúng kế hoạch không chứng minh input mới; B2 paid17000 đã stale sau correction order
+    B3.
+- type: single
+  difficulty: 3
+  stem: 'Bậc 4: Một người dùng phát hàng triệu event. Đếm event rồi thêm Laplace noise với sensitivity=1 có
+    chứng minh user-level DP không?'
+  options:
+  - Có nếu thêm watermark hai phút
+  - Có nếu email đã hash
+  - Không; phải xác định adjacency và chặn contribution của mỗi người hoặc hiệu chỉnh sensitivity
+  - Có vì COUNT luôn có sensitivity 1 cho mọi đơn vị
+  answer: 2
+  explanation: Một người có thể thay nhiều dòng; row-level và user-level adjacency khác nhau. Noise không sửa
+    contribution bound sai.
+- type: single
+  difficulty: 3
+  stem: 'Bậc 4: Plan broadcast fixture ba dòng nhanh, nhưng dimension production vượt RAM executor. Quyết định
+    hợp lý?'
+  options:
+  - Ép broadcast mọi join để không shuffle
+  - Chuyển code Python sang Rust thì broadcast không còn tốn RAM
+  - collect dimension lên driver rồi gửi lại mọi lần
+  - Bỏ suy luận từ fixture; đo kích thước, statistics, spill và strategy trên workload đại diện
+  answer: 3
+  explanation: Hint không biến bảng lớn thành nhỏ. Python orchestration không thay RAM cần cho build side trong
+    JVM.
+- type: single
+  difficulty: 3
+  stem: 'Bậc 4: Một late order bị bỏ khỏi window đã chốt. Nghiệp vụ cần số cuối cùng đủ mọi đơn và vẫn giữ
+    raw. Cách khôi phục?'
+  options:
+  - Batch/replay phạm vi đúng từ raw vào output phiên bản mới rồi đối soát/chuyển reader
+  - Xóa checkpoint đang chạy để Spark tự sửa số đã công bố
+  - Tăng watermark sau đó tự lấy lại mọi event đã rơi
+  - Cộng late event vào ngày hiện tại theo processing time
+  answer: 0
+  explanation: Watermark là chính sách state; dữ liệu đã bị loại cần nguồn replay và quy tắc publish, không
+    đổi ngày nghiệp vụ.
+- type: single
+  difficulty: 3
+  stem: 'Bậc 4: Micro-batch trigger 60 giây, runtime 5 giây. Event tới ngay trước lần trigger. Khẳng định nào
+    đúng?'
+  options:
+  - Trigger 60 giây bảo đảm SLA p99 dưới 60 giây
+  - Không có cận dưới chung 65 giây; latency còn tùy vị trí event trong chu kỳ và backlog
+  - Mọi event luôn chậm ít nhất 65 giây
+  - Mọi event luôn chậm đúng 60 giây
+  answer: 1
+  explanation: Interval không phải thời gian đợi cố định cho từng event. Phải đo latency đầu-cuối với workload
+    thật.
+- type: single
+  difficulty: 3
+  stem: 'Bậc 4: Writer ghi trực tiếp JSON lớn vào thư mục Spark file source đang theo dõi. Reader có thể thấy
+    file chưa xong. Sửa thế nào?'
+  options:
+  - Đặt checkpoint cùng tên file để khóa writer
+  - Đổi extension .json vẫn cho ghi dở
+  - Ghi file hoàn chỉnh ngoài input rồi atomic rename trên filesystem phù hợp
+  - Thêm sleep trong reader là bảo đảm đủ
+  answer: 2
+  explanation: File source yêu cầu đặt file nguyên vẹn; rename phải có semantics atomic thực sự, không giả
+    định copy object là rename atomic.
+- type: single
+  difficulty: 3
+  stem: 'Bậc 4: Hai backfill writer cùng ghi partition Iceberg. Vì có optimistic concurrency, có thể bỏ mọi
+    điều phối không?'
+  options:
+  - Có vì catalog là khóa lịch trên mọi partition
+  - Có nếu hai job cùng tên
+  - Có vì mọi append sẽ tự dedup key
+  - Không; cần phạm vi writer/isolation và kiểm conflict theo operation, không retry mù
+  answer: 3
+  explanation: Atomic commit không đồng nghĩa mọi xung đột nghiệp vụ đều bị phát hiện hoặc mọi key được uniqueness
+    enforcement.
+- type: single
+  difficulty: 3
+  stem: 'Bậc 4: Spark memory sink đã ra đúng ba window và checkpoint có file. Kết luận nào đủ bằng chứng?'
+  options:
+  - Window local đúng; chưa chứng minh durable sink/exactly-once sau restart
+  - Mọi Kafka/Iceberg sink đã đạt exactly-once
+  - Chỉ cần queryName giống là restart luôn đúng
+  - Memory sink là kho production bền như bảng transaction
+  answer: 0
+  explanation: Bài kiểm không restart và memory sink dành quan sát; cần fault injection và sink protocol riêng.
+- type: single
+  difficulty: 3
+  stem: 'Bậc 4: Một event source version cũ được redrive sau tombstone mới hơn, nhưng updated_at của hai event
+    trùng. Cách quyết định?'
+  options:
+  - Chọn payload có amount lớn hơn
+  - Dùng thứ tự nguồn đủ phân xử và phạm vi đúng, giữ tombstone version; không dựa timestamp trùng
+  - Ưu tiên event đến sau theo wall clock
+  - Xóa tombstone rồi insert lại vì DLQ đã được sửa
+  answer: 1
+  explanation: Sửa parse/schema không làm event cũ thành trạng thái mới; source position/order mới là cơ sở
+    đã khai báo.
+- type: single
+  difficulty: 1
+  stem: 'Bậc 5: Trace span có duration_ms dùng để làm gì?'
+  options:
+  - Chứng minh model không hallucinate
+  - Khoanh bước xử lý tốn thời gian theo request/run
+  - Cấp quyền database cho người dùng
+  - Thay expected answer của eval
+  answer: 1
+  explanation: Timing phục vụ quan sát, không thay correctness hoặc authorization.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 5: Baseline B5 nhận object metric/date và không gọi LLM. 24/24 case đạt chứng minh điều gì?'
+  options:
+  - Production đã đạt SLA
+  - Không cần tập đánh giá model nữa
+  - Contract serving trên fixture đạt, chưa đo hiểu ngôn ngữ tự nhiên của model
+  - LLM bất kỳ sẽ trả lời đúng 24 câu tiếng Việt
+  answer: 2
+  explanation: Phải ghi đúng hệ thống đã chạy; deterministic adapter không là LLM benchmark.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 5: Tài liệu HR có keyword paid_revenue rất khớp câu hỏi của Maria. Khi nào lọc quyền?'
+  options:
+  - Sau khi model đã tóm tắt tài liệu HR
+  - Chỉ ẩn citation ở UI
+  - Không cần lọc vì chỉ là tài liệu
+  - Trước khi nội dung trái quyền tới model/đầu ra retrieval; lab lọc trước scoring
+  answer: 3
+  explanation: Không cho tài liệu cấm vào context để tránh rò dữ liệu; lọc sau topk còn có thể giảm recall
+    trong scope.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 5: Một generator Python chứa bước list(all_rows). Có còn bảo đảm bộ nhớ hằng số không?'
+  options:
+  - Không; downstream/state/buffer có thể tích lũy toàn bộ
+  - Có vì hàm chứa từ khóa yield
+  - Có nếu đổi tên list thành buffer
+  - Có nếu chạy bằng asyncio
+  answer: 0
+  explanation: Generator cho khả năng lazy nhưng không bảo đảm toàn chuỗi xử lý có bounded memory.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 5: Trace hiện lưu ID/span/duration/outcome. Muốn debug raw question có PII thì làm gì?'
+  options:
+  - Giữ mọi dữ liệu vĩnh viễn vì đó là trace
+  - Chỉ lưu nội dung cần thiết trong kho hạn chế với quyền/retention phù hợp; không bật dump mặc định
+  - In toàn bộ prompt vào log chung
+  - Dùng base64 rồi coi là đã an toàn
+  answer: 1
+  explanation: Audit hữu ích cần minimization; ID/provenance có thể đủ cho nhiều lỗi.
+- type: single
+  difficulty: 3
+  stem: 'Bậc 5: Chi phí giả định20request, mỗi1000input@1USD/triệu và200output@4USD/triệu là bao nhiêu, chưa
+    retry?'
+  options:
+  - 0.036 USD chứng minh tổng vận hành bằng số đó
+  - 0.018 USD vì chỉ tính input
+  - 0.036USD, là kịch bản giả định chứ chưa là usage/giá thật
+  - 36 USD và đó là hóa đơn thật
+  answer: 2
+  explanation: Mỗi request0.001+0.0008=0.0018;20là0.036, chưa compute/query/retrieval và usage thật.
+- type: single
+  difficulty: 3
+  stem: 'Bậc 5: Có24latency đã sắp tăng. p95 nearest-rank lấy phần tử thứ mấy theo đánh số1?'
+  options:
+  - 24 vì p95 luôn là max
+  - 12 vì p95 là median
+  - 1 vì request đầu thường cold
+  - 23, vì ceil(0.95×24)=23
+  answer: 3
+  explanation: Phải nêu estimator và denominator; vài mẫu local không làSLAproduction.
+- type: single
+  difficulty: 3
+  stem: 'Bậc 5: Một LLM judge cho điểm cao nhưng khách bị lộ tài liệu ngoài quyền. Có được bù bằng điểm chất
+    lượng không?'
+  options:
+  - Không; policy leakage là gate riêng, judge không là authority cấp quyền
+  - Có nếu điểm trung bình trên 95%
+  - Có nếu câu trả lời trôi chảy
+  - Có nếu model không ghi citation
+  answer: 0
+  explanation: An toàn/độ đúng/vận hành phải đo riêng, không cho trung bình che vi phạm quyền.
+- type: single
+  difficulty: 3
+  stem: 'Bậc 5: Đổi embedding/corpus rồi chỉ chạy lại accuracy SQL là đủ cho release không?'
+  options:
+  - Không cần test sau khi thay corpus
+  - Chưa; cần retrieval/citation/ACL/update-delete regression tương ứng cùng version
+  - Đủ vì mọi thành phần cùng một ứng dụng
+  - Đủ nếu source code SQL không đổi
+  answer: 1
+  explanation: Thay thành phần nào cần đánh giá hành vi ảnh hưởng; SQLcorrectness không kiểm retrieval.
+- type: single
+  difficulty: 3
+  stem: 'Bậc 5: Provider call0/token billed0 trong lab, nhưng Python dùng CPU máy cá nhân. Báo cáo nào đúng?'
+  options:
+  - Có thể suy chi phí cloud từ p50 local
+  - Chỉ tính token nên CPU không bao giờ là chi phí
+  - Provider charge0; chi phí local/điện/nhân sự chưa đo, không tuyên bố tổng bằng0
+  - Tổng vận hành chắc chắn miễn phí
+  answer: 2
+  explanation: Phân biệt khoản đo được với khoản chưa đo; cost model theo kiến trúc thực tế.

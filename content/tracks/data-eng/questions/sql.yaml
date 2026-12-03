@@ -1,136 +1,687 @@
 domain: sql
 questions:
-  - type: single
-    difficulty: 1
-    stem: "Điểm số theo thứ tự giảm dần: 100, 90, 90, 80. RANK() OVER (ORDER BY score DESC) của điểm 80 là bao nhiêu?"
-    options: ["2", "3", "1", "4"]
-    answer: 3
-    explanation: "RANK nhảy hạng sau các giá trị bằng nhau: 1, 2, 2, 4. DENSE_RANK sẽ cho 3; ROW_NUMBER cho 4 nhưng không xử lý hoà."
-  - type: single
-    difficulty: 2
-    stem: |
-      Bảng customer_updates chứa nhiều phiên bản cho mỗi customer_id. Truy vấn nào lấy đúng MỘT bản ghi mới nhất cho mỗi khách?
-    options:
-      - "SELECT customer_id, MAX(updated_at), name FROM customer_updates GROUP BY customer_id, name"
-      - "SELECT DISTINCT customer_id, name, updated_at FROM customer_updates ORDER BY updated_at DESC"
-      - "SELECT * FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY updated_at DESC) AS rn FROM customer_updates) t WHERE rn = 1"
-      - "SELECT * FROM customer_updates WHERE updated_at = (SELECT MAX(updated_at) FROM customer_updates)"
-    answer: 2
-    explanation: "ROW_NUMBER theo từng customer_id, sắp giảm dần theo updated_at, lấy rn = 1. GROUP BY thêm name sẽ trả nhiều dòng nếu name thay đổi; phương án cuối chỉ lấy bản ghi mới nhất của TOÀN bảng."
-  - type: single
-    difficulty: 3
-    stem: |
-      SELECT c.id FROM customers c
-      WHERE c.id NOT IN (SELECT o.customer_id FROM orders o);
+- type: single
+  difficulty: 1
+  stem: 'Điểm số theo thứ tự giảm dần: 100, 90, 90, 80. RANK() OVER (ORDER BY score DESC) của điểm 80
+    là bao nhiêu?'
+  options:
+  - '2'
+  - '3'
+  - '1'
+  - '4'
+  answer: 3
+  explanation: 'RANK nhảy hạng sau các giá trị bằng nhau: 1, 2, 2, 4. DENSE_RANK sẽ cho 3; ROW_NUMBER
+    cho 4 nhưng không xử lý hoà.'
+- type: single
+  difficulty: 2
+  stem: 'Bảng customer_updates chứa nhiều phiên bản cho mỗi customer_id. Truy vấn nào lấy đúng MỘT bản
+    ghi mới nhất cho mỗi khách?
 
-      Bảng orders có một số dòng customer_id IS NULL. Kết quả là gì?
-    options: ["Không trả về dòng nào", "Trả về đúng các khách chưa có đơn hàng", "Lỗi cú pháp", "Trả về tất cả khách hàng"]
-    answer: 0
-    explanation: "x NOT IN (…, NULL) tương đương x <> … AND x <> NULL → UNKNOWN, nên không dòng nào thoả. Dùng NOT EXISTS hoặc LEFT ANTI JOIN, hoặc lọc customer_id IS NOT NULL trong subquery."
-  - type: text
-    difficulty: 1
-    stem: "Điền từ khoá: SELECT shop_id, SUM(amount) FROM sales GROUP BY shop_id ___ SUM(amount) > 1000;"
-    answer: ["HAVING"]
-    explanation: "Lọc trên kết quả aggregate dùng HAVING (chạy sau GROUP BY). WHERE chạy trước khi nhóm nên không dùng được SUM()."
-  - type: single
-    difficulty: 1
-    stem: "Bảng users có 5 dòng, cột email NULL ở 2 dòng. COUNT(*) và COUNT(email) lần lượt trả về?"
-    options: ["5 và 5", "3 và 5", "5 và 3", "3 và 3"]
-    answer: 2
-    explanation: "COUNT(*) đếm mọi dòng (5); COUNT(cột) bỏ qua NULL (3)."
-  - type: single
-    difficulty: 2
-    stem: |
-      SELECT c.id, o.order_id
-      FROM customers c LEFT JOIN orders o ON o.customer_id = c.id
-      WHERE o.status = 'PAID';
+    '
+  options:
+  - SELECT customer_id, MAX(updated_at), name FROM customer_updates GROUP BY customer_id, name
+  - SELECT DISTINCT customer_id, name, updated_at FROM customer_updates ORDER BY updated_at DESC
+  - SELECT * FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY updated_at DESC) AS
+    rn FROM customer_updates) t WHERE rn = 1
+  - SELECT * FROM customer_updates WHERE updated_at = (SELECT MAX(updated_at) FROM customer_updates)
+  answer: 2
+  explanation: ROW_NUMBER theo từng customer_id, sắp giảm dần theo updated_at, lấy rn = 1. GROUP BY thêm
+    name sẽ trả nhiều dòng nếu name thay đổi; phương án cuối chỉ lấy bản ghi mới nhất của TOÀN bảng.
+- type: single
+  difficulty: 3
+  stem: 'SELECT c.id FROM customers c
 
-      Mục tiêu là giữ TẤT CẢ khách hàng, kèm đơn PAID nếu có. Vấn đề của truy vấn là gì?
-    options: ["LEFT JOIN không hỗ trợ điều kiện chuỗi", "Điều kiện ở WHERE loại các khách không có đơn (o.status là NULL) nên kết quả như INNER JOIN; cần chuyển điều kiện vào ON", "Phải dùng RIGHT JOIN", "Không có vấn đề gì"]
-    answer: 1
-    explanation: "WHERE chạy sau join: các dòng không khớp có o.status = NULL nên bị lọc. Đặt AND o.status = 'PAID' trong ON để giữ mọi khách hàng."
-  - type: single
-    difficulty: 3
-    stem: |
-      SUM(amount) OVER (ORDER BY order_date) được dùng để tính lũy kế, nhưng các đơn cùng ngày lại có CÙNG giá trị lũy kế. Vì sao, và sửa thế nào?
-    options: ["Do lỗi làm tròn số thực; ép kiểu DECIMAL", "Do thiếu PARTITION BY; thêm PARTITION BY order_date", "Do SUM không phải window function; dùng ROW_NUMBER", "Frame mặc định là RANGE ... CURRENT ROW nên các dòng cùng order_date (peers) được cộng cùng lúc; dùng ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW và ORDER BY đủ duy nhất"]
-    answer: 3
-    explanation: "Khi có ORDER BY mà không ghi frame, chuẩn SQL (PostgreSQL, Spark SQL…) dùng RANGE, gộp các dòng đồng hạng. Thêm PARTITION BY order_date sẽ reset lũy kế mỗi ngày — sai mục tiêu."
-  - type: single
-    difficulty: 2
-    stem: "Spark job join fact_sales (2 TB) với dim_store (5 MB) theo store_id và đang dùng sort-merge join với shuffle lớn. Cách tối ưu tốt nhất?"
-    options: ["Broadcast dim_store (broadcast hash join) để bảng lớn không phải shuffle", "Tăng spark.sql.shuffle.partitions lên 10.000", "repartition(1) cả hai bảng trước khi join", "collect() dim_store về driver rồi lặp từng dòng"]
-    answer: 0
-    explanation: "Bảng 5 MB nhỏ hơn ngưỡng broadcast (spark.sql.autoBroadcastJoinThreshold mặc định 10 MB) — nếu ước lượng thống kê sai, dùng hint broadcast(). Tăng số partition không loại bỏ shuffle của bảng 2 TB."
-  - type: multi
-    difficulty: 2
-    stem: "Một stage join có 199 task xong trong 1 phút nhưng 1 task chạy 45 phút; khoá join 'UNKNOWN' chiếm 40% số dòng. Những biện pháp nào phù hợp? (chọn tất cả)"
-    options: ["Bật AQE skew join optimization (spark.sql.adaptive.skewJoin.enabled)", "Salting khoá nóng (thêm hậu tố ngẫu nhiên và nhân bản phía bảng kia)", "Tăng bộ nhớ driver", "Xử lý riêng các dòng khoá 'UNKNOWN' (lọc ra hoặc broadcast phần còn lại) rồi union kết quả", "coalesce(1) trước khi join"]
-    answer: [0, 1, 3]
-    explanation: "Đây là data skew. AQE tách partition lệch, salting phân tán khoá nóng, tách riêng khoá nóng giảm tải cho một task. Bộ nhớ driver không liên quan đến task trên executor; coalesce(1) làm mọi thứ dồn vào một task."
-  - type: single
-    difficulty: 2
-    stem: "Trong physical plan của Spark (df.explain()), node 'Exchange hashpartitioning(customer_id, 200)' cho biết điều gì?"
-    options: ["Dữ liệu được broadcast tới mọi executor", "Dữ liệu được cache vào bộ nhớ", "Có một shuffle phân phối lại dữ liệu theo hash của customer_id thành 200 partition", "Spark đang đọc file Parquet"]
-    answer: 2
-    explanation: "Exchange = ranh giới shuffle; 200 là giá trị mặc định của spark.sql.shuffle.partitions. Broadcast hiển thị là BroadcastExchange."
-  - type: single
-    difficulty: 3
-    stem: "SELECT dt, LAST_VALUE(price) OVER (PARTITION BY sku ORDER BY dt) FROM prices trả về giá trị của chính dòng hiện tại thay vì giá cuối cùng. Vì sao và sửa thế nào?"
-    options: ["Frame mặc định kết thúc ở CURRENT ROW; thêm ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING", "Thiếu GROUP BY sku", "LAST_VALUE chỉ chạy với ORDER BY DESC bắt buộc", "Phải dùng MAX(price) OVER thay mọi trường hợp"]
-    answer: 0
-    explanation: "Khi có ORDER BY, frame mặc định là RANGE UNBOUNDED PRECEDING tới CURRENT ROW nên giá trị cuối trong frame là dòng hiện tại. Mở rộng frame tới UNBOUNDED FOLLOWING."
-  - type: single
-    difficulty: 2
-    stem: "Tính trung bình doanh thu 7 ngày gần nhất (gồm hôm nay), mỗi ngày đúng một dòng. Biểu thức đúng?"
-    options: ["AVG(rev) OVER (ORDER BY dt ROWS BETWEEN 7 PRECEDING AND CURRENT ROW)", "AVG(rev) OVER (ORDER BY dt)", "AVG(rev) OVER (ORDER BY dt ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)", "AVG(rev) OVER (PARTITION BY dt)"]
-    answer: 2
-    explanation: "6 dòng trước cộng dòng hiện tại là 7 dòng. 7 PRECEDING thành 8 ngày; không frame thì là trung bình luỹ kế."
-  - type: single
-    difficulty: 3
-    stem: "Hai đơn cùng order_date có amount 100 và 50. SUM(amount) OVER (ORDER BY order_date) (frame mặc định) cho mỗi dòng của ngày đó giá trị nào?"
-    options: ["100 và 150", "150 và 150 vì RANGE gộp các dòng cùng giá trị ORDER BY", "100 và 50", "NULL"]
-    answer: 1
-    explanation: "Frame mặc định là RANGE nên các dòng peer (cùng order_date) được tính chung, cả hai thấy tổng 150. Muốn tăng dần từng dòng dùng ROWS và ORDER BY thêm khoá phân biệt."
-  - type: single
-    difficulty: 2
-    stem: "Điều kiện nào có thể dùng partition pruning/index tốt nhất cho bảng partition theo ngày?"
-    options: ["WHERE YEAR(ts) = 2025 AND MONTH(ts) = 3", "WHERE CAST(ts AS STRING) LIKE '2025-03%'", "WHERE ts >= '2025-03-01' AND ts < '2025-04-01'", "WHERE LOWER(ts_text) = '2025-03'"]
-    answer: 2
-    explanation: "Khoảng nửa mở trên cột để trần (SARGable) cho phép pruning. Bọc hàm hoặc cast làm engine khó/không loại partition được."
-  - type: single
-    difficulty: 1
-    stem: "SELECT * FROM t WHERE ROW_NUMBER() OVER (PARTITION BY k ORDER BY d) = 1 báo lỗi. Cách đúng?"
-    options: ["Đổi WHERE thành HAVING", "Đặt window trong subquery/CTE rồi lọc ở ngoài (hoặc dùng QUALIFY nếu hỗ trợ)", "Thêm GROUP BY k", "Dùng DISTINCT"]
-    answer: 1
-    explanation: "Window function được tính sau WHERE nên không dùng được trong WHERE; phải bọc subquery/CTE hoặc QUALIFY. HAVING cũng chạy trước window."
-  - type: single
-    difficulty: 3
-    stem: "orders (1 dòng/đơn) join order_items (nhiều dòng/đơn); truy vấn SUM(o.shipping_fee) cho ra tổng lớn bất thường. Nguyên nhân?"
-    options: ["Thiếu index", "Cột shipping_fee có NULL", "Fan-out: mỗi đơn bị nhân theo số dòng sản phẩm nên phí ship bị cộng lặp", "Dùng INNER JOIN thay vì LEFT"]
-    answer: 2
-    explanation: "Join một-nhiều nhân dòng ở phía \"một\". Tổng hợp trước ở từng bảng hoặc tính phí ship trước khi join."
-  - type: single
-    difficulty: 3
-    stem: "Tìm các đợt đăng nhập liên tiếp theo ngày của từng user (gaps and islands). Kỹ thuật phổ biến?"
-    options: ["Trừ ROW_NUMBER() OVER (PARTITION BY user ORDER BY dt) khỏi dt; các dòng liên tiếp có hiệu giống nhau", "Dùng NTILE", "Dùng COUNT(DISTINCT)", "Dùng UNION"]
-    answer: 0
-    explanation: "Với ngày liên tiếp, dt trừ số thứ tự không đổi trong cùng một chuỗi liên tục; nhóm theo hiệu đó tạo từng chuỗi."
-  - type: single
-    difficulty: 1
-    stem: "Hai truy vấn ghép kết quả từ hai bảng đã được biết là không trùng nhau. Chọn gì cho hiệu năng?"
-    options: ["UNION", "UNION ALL", "INTERSECT", "EXCEPT"]
-    answer: 1
-    explanation: "UNION ALL không khử trùng nên tránh sort/hash tốn kém; UNION chỉ cần khi thật sự muốn loại trùng."
-  - type: single
-    difficulty: 2
-    stem: "Cần số người dùng duy nhất xấp xỉ trên hàng tỷ dòng, chấp nhận sai số 1-2%, ưu tiên tốc độ. Hàm nào phù hợp?"
-    options: ["COUNT(*)", "SUM(DISTINCT id)", "APPROX_COUNT_DISTINCT (HyperLogLog)", "ROW_NUMBER()"]
-    answer: 2
-    explanation: "HyperLogLog cho ước lượng distinct count nhanh, ít bộ nhớ. COUNT(*) đếm dòng chứ không phải distinct."
-  - type: multi
-    difficulty: 3
-    stem: "Những nguyên nhân nào làm mất partition pruning/data skipping? (chọn nhiều)"
-    options: ["Bọc cột partition trong hàm (DATE(ts)=...)", "So sánh khác kiểu làm engine phải cast cột", "Lọc trực tiếp bằng khoảng trên cột partition", "Dùng SELECT *"]
-    answer: [0,1]
-    explanation: "Hàm hoặc cast trên cột partition thường vô hiệu hoá pruning. Lọc khoảng trực tiếp là cách đúng; SELECT * ảnh hưởng đọc cột chứ không phải pruning partition."
+    WHERE c.id NOT IN (SELECT o.customer_id FROM orders o);
+
+
+    Bảng orders có một số dòng customer_id IS NULL. Kết quả là gì?
+
+    '
+  options:
+  - Không trả về dòng nào
+  - Trả về đúng các khách chưa có đơn hàng
+  - Lỗi cú pháp
+  - Trả về tất cả khách hàng
+  answer: 0
+  explanation: x NOT IN (…, NULL) tương đương x <> … AND x <> NULL → UNKNOWN, nên không dòng nào thoả.
+    Dùng NOT EXISTS hoặc LEFT ANTI JOIN, hoặc lọc customer_id IS NOT NULL trong subquery.
+- type: text
+  difficulty: 1
+  stem: 'Điền từ khoá: SELECT shop_id, SUM(amount) FROM sales GROUP BY shop_id ___ SUM(amount) > 1000;'
+  answer:
+  - HAVING
+  explanation: Lọc trên kết quả aggregate dùng HAVING (chạy sau GROUP BY). WHERE chạy trước khi nhóm nên
+    không dùng được SUM().
+- type: single
+  difficulty: 1
+  stem: Bảng users có 5 dòng, cột email NULL ở 2 dòng. COUNT(*) và COUNT(email) lần lượt trả về?
+  options:
+  - 5 và 5
+  - 3 và 5
+  - 5 và 3
+  - 3 và 3
+  answer: 2
+  explanation: COUNT(*) đếm mọi dòng (5); COUNT(cột) bỏ qua NULL (3).
+- type: single
+  difficulty: 2
+  stem: 'SELECT c.id, o.order_id
+
+    FROM customers c LEFT JOIN orders o ON o.customer_id = c.id
+
+    WHERE o.status = ''PAID'';
+
+
+    Mục tiêu là giữ TẤT CẢ khách hàng, kèm đơn PAID nếu có. Vấn đề của truy vấn là gì?
+
+    '
+  options:
+  - LEFT JOIN không hỗ trợ điều kiện chuỗi
+  - Điều kiện ở WHERE loại các khách không có đơn (o.status là NULL) nên kết quả như INNER JOIN; cần chuyển
+    điều kiện vào ON
+  - Phải dùng RIGHT JOIN
+  - Không có vấn đề gì
+  answer: 1
+  explanation: 'WHERE chạy sau join: các dòng không khớp có o.status = NULL nên bị lọc. Đặt AND o.status
+    = ''PAID'' trong ON để giữ mọi khách hàng.'
+- type: single
+  difficulty: 3
+  stem: 'SUM(amount) OVER (ORDER BY order_date) được dùng để tính lũy kế, nhưng các đơn cùng ngày lại
+    có CÙNG giá trị lũy kế. Vì sao, và sửa thế nào?
+
+    '
+  options:
+  - Do lỗi làm tròn số thực; ép kiểu DECIMAL
+  - Do thiếu PARTITION BY; thêm PARTITION BY order_date
+  - Do SUM không phải window function; dùng ROW_NUMBER
+  - Frame mặc định là RANGE ... CURRENT ROW nên các dòng cùng order_date (peers) được cộng cùng lúc; dùng
+    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW và ORDER BY đủ duy nhất
+  answer: 3
+  explanation: Khi có ORDER BY mà không ghi frame, chuẩn SQL (PostgreSQL, Spark SQL…) dùng RANGE, gộp
+    các dòng đồng hạng. Thêm PARTITION BY order_date sẽ reset lũy kế mỗi ngày — sai mục tiêu.
+- type: single
+  difficulty: 2
+  stem: Spark job join fact_sales (2 TB) với dim_store (5 MB) theo store_id và đang dùng sort-merge join
+    với shuffle lớn. Cách tối ưu tốt nhất?
+  options:
+  - Broadcast dim_store (broadcast hash join) để bảng lớn không phải shuffle
+  - Tăng spark.sql.shuffle.partitions lên 10.000
+  - repartition(1) cả hai bảng trước khi join
+  - collect() dim_store về driver rồi lặp từng dòng
+  answer: 0
+  explanation: Bảng 5 MB nhỏ hơn ngưỡng broadcast (spark.sql.autoBroadcastJoinThreshold mặc định 10 MB)
+    — nếu ước lượng thống kê sai, dùng hint broadcast(). Tăng số partition không loại bỏ shuffle của bảng
+    2 TB.
+- type: multi
+  difficulty: 2
+  stem: Một stage join có 199 task xong trong 1 phút nhưng 1 task chạy 45 phút; khoá join 'UNKNOWN' chiếm
+    40% số dòng. Những biện pháp nào phù hợp? (chọn tất cả)
+  options:
+  - Bật AQE skew join optimization (spark.sql.adaptive.skewJoin.enabled)
+  - Salting khoá nóng (thêm hậu tố ngẫu nhiên và nhân bản phía bảng kia)
+  - Tăng bộ nhớ driver
+  - Xử lý riêng các dòng khoá 'UNKNOWN' (lọc ra hoặc broadcast phần còn lại) rồi union kết quả
+  - coalesce(1) trước khi join
+  answer:
+  - 0
+  - 1
+  - 3
+  explanation: Đây là data skew. AQE tách partition lệch, salting phân tán khoá nóng, tách riêng khoá
+    nóng giảm tải cho một task. Bộ nhớ driver không liên quan đến task trên executor; coalesce(1) làm
+    mọi thứ dồn vào một task.
+- type: single
+  difficulty: 2
+  stem: Trong physical plan của Spark (df.explain()), node 'Exchange hashpartitioning(customer_id, 200)'
+    cho biết điều gì?
+  options:
+  - Dữ liệu được broadcast tới mọi executor
+  - Dữ liệu được cache vào bộ nhớ
+  - Có một shuffle phân phối lại dữ liệu theo hash của customer_id thành 200 partition
+  - Spark đang đọc file Parquet
+  answer: 2
+  explanation: Exchange = ranh giới shuffle; 200 là giá trị mặc định của spark.sql.shuffle.partitions.
+    Broadcast hiển thị là BroadcastExchange.
+- type: single
+  difficulty: 3
+  stem: SELECT dt, LAST_VALUE(price) OVER (PARTITION BY sku ORDER BY dt) FROM prices trả về giá trị của
+    chính dòng hiện tại thay vì giá cuối cùng. Vì sao và sửa thế nào?
+  options:
+  - Frame mặc định kết thúc ở CURRENT ROW; thêm ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
+  - Thiếu GROUP BY sku
+  - LAST_VALUE chỉ chạy với ORDER BY DESC bắt buộc
+  - Phải dùng MAX(price) OVER thay mọi trường hợp
+  answer: 0
+  explanation: Khi có ORDER BY, frame mặc định là RANGE UNBOUNDED PRECEDING tới CURRENT ROW nên giá trị
+    cuối trong frame là dòng hiện tại. Mở rộng frame tới UNBOUNDED FOLLOWING.
+- type: single
+  difficulty: 2
+  stem: Tính trung bình doanh thu 7 ngày gần nhất (gồm hôm nay), mỗi ngày đúng một dòng. Biểu thức đúng?
+  options:
+  - AVG(rev) OVER (ORDER BY dt ROWS BETWEEN 7 PRECEDING AND CURRENT ROW)
+  - AVG(rev) OVER (ORDER BY dt)
+  - AVG(rev) OVER (ORDER BY dt ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)
+  - AVG(rev) OVER (PARTITION BY dt)
+  answer: 2
+  explanation: 6 dòng trước cộng dòng hiện tại là 7 dòng. 7 PRECEDING thành 8 ngày; không frame thì là
+    trung bình luỹ kế.
+- type: single
+  difficulty: 3
+  stem: Hai đơn cùng order_date có amount 100 và 50. SUM(amount) OVER (ORDER BY order_date) (frame mặc
+    định) cho mỗi dòng của ngày đó giá trị nào?
+  options:
+  - 100 và 150
+  - 150 và 150 vì RANGE gộp các dòng cùng giá trị ORDER BY
+  - 100 và 50
+  - 'NULL'
+  answer: 1
+  explanation: Frame mặc định là RANGE nên các dòng peer (cùng order_date) được tính chung, cả hai thấy
+    tổng 150. Muốn tăng dần từng dòng dùng ROWS và ORDER BY thêm khoá phân biệt.
+- type: single
+  difficulty: 2
+  stem: Điều kiện nào có thể dùng partition pruning/index tốt nhất cho bảng partition theo ngày?
+  options:
+  - WHERE YEAR(ts) = 2025 AND MONTH(ts) = 3
+  - WHERE CAST(ts AS STRING) LIKE '2025-03%'
+  - WHERE ts >= '2025-03-01' AND ts < '2025-04-01'
+  - WHERE LOWER(ts_text) = '2025-03'
+  answer: 2
+  explanation: Khoảng nửa mở trên cột để trần (SARGable) cho phép pruning. Bọc hàm hoặc cast làm engine
+    khó/không loại partition được.
+- type: single
+  difficulty: 1
+  stem: SELECT * FROM t WHERE ROW_NUMBER() OVER (PARTITION BY k ORDER BY d) = 1 báo lỗi. Cách đúng?
+  options:
+  - Đổi WHERE thành HAVING
+  - Đặt window trong subquery/CTE rồi lọc ở ngoài (hoặc dùng QUALIFY nếu hỗ trợ)
+  - Thêm GROUP BY k
+  - Dùng DISTINCT
+  answer: 1
+  explanation: Window function được tính sau WHERE nên không dùng được trong WHERE; phải bọc subquery/CTE
+    hoặc QUALIFY. HAVING cũng chạy trước window.
+- type: single
+  difficulty: 3
+  stem: orders (1 dòng/đơn) join order_items (nhiều dòng/đơn); truy vấn SUM(o.shipping_fee) cho ra tổng
+    lớn bất thường. Nguyên nhân?
+  options:
+  - Thiếu index
+  - Cột shipping_fee có NULL
+  - 'Fan-out: mỗi đơn bị nhân theo số dòng sản phẩm nên phí ship bị cộng lặp'
+  - Dùng INNER JOIN thay vì LEFT
+  answer: 2
+  explanation: Join một-nhiều nhân dòng ở phía "một". Tổng hợp trước ở từng bảng hoặc tính phí ship trước
+    khi join.
+- type: single
+  difficulty: 3
+  stem: Tìm các đợt đăng nhập liên tiếp theo ngày của từng user (gaps and islands). Kỹ thuật phổ biến?
+  options:
+  - Trừ ROW_NUMBER() OVER (PARTITION BY user ORDER BY dt) khỏi dt; các dòng liên tiếp có hiệu giống nhau
+  - Dùng NTILE
+  - Dùng COUNT(DISTINCT)
+  - Dùng UNION
+  answer: 0
+  explanation: Với ngày liên tiếp, dt trừ số thứ tự không đổi trong cùng một chuỗi liên tục; nhóm theo
+    hiệu đó tạo từng chuỗi.
+- type: single
+  difficulty: 1
+  stem: Hai truy vấn ghép kết quả từ hai bảng đã được biết là không trùng nhau. Chọn gì cho hiệu năng?
+  options:
+  - UNION
+  - UNION ALL
+  - INTERSECT
+  - EXCEPT
+  answer: 1
+  explanation: UNION ALL không khử trùng nên tránh sort/hash tốn kém; UNION chỉ cần khi thật sự muốn loại
+    trùng.
+- type: single
+  difficulty: 2
+  stem: Cần số người dùng duy nhất xấp xỉ trên hàng tỷ dòng, chấp nhận sai số 1-2%, ưu tiên tốc độ. Hàm
+    nào phù hợp?
+  options:
+  - COUNT(*)
+  - SUM(DISTINCT id)
+  - APPROX_COUNT_DISTINCT (HyperLogLog)
+  - ROW_NUMBER()
+  answer: 2
+  explanation: HyperLogLog cho ước lượng distinct count nhanh, ít bộ nhớ. COUNT(*) đếm dòng chứ không
+    phải distinct.
+- type: multi
+  difficulty: 3
+  stem: Những nguyên nhân nào làm mất partition pruning/data skipping? (chọn nhiều)
+  options:
+  - Bọc cột partition trong hàm (DATE(ts)=...)
+  - So sánh khác kiểu làm engine phải cast cột
+  - Lọc trực tiếp bằng khoảng trên cột partition
+  - Dùng SELECT *
+  answer:
+  - 0
+  - 1
+  explanation: Hàm hoặc cast trên cột partition thường vô hiệu hoá pruning. Lọc khoảng trực tiếp là cách
+    đúng; SELECT * ảnh hưởng đọc cột chứ không phải pruning partition.
+- type: single
+  difficulty: 1
+  stem: 'Bậc 1: grain của orders trong fixture là gì?'
+  options:
+  - Một dòng cho một đơn hàng
+  - Một dòng cho một khách hàng
+  - Một dòng cho mỗi touchpoint
+  - Một dòng cho mỗi lần retry HTTP
+  answer: 0
+  explanation: Contract xác định một dòng mỗi order; không suy grain từ tên bảng hoặc số request.
+- type: single
+  difficulty: 1
+  stem: 'Bậc 1: metric paid_cents của fixture nhận những status nào?'
+  options:
+  - paid và pending
+  - Chỉ paid
+  - Mọi status vì đều có amount
+  - Chỉ refunded
+  answer: 1
+  explanation: Contract metric loại pending và refunded. Có amount không đồng nghĩa đơn đã được tính doanh
+    thu.
+- type: single
+  difficulty: 1
+  stem: 'Bậc 1: paid amount_cents là 10000, 5000 và 2000. Tổng kỳ vọng là bao nhiêu?'
+  options:
+  - '32000'
+  - '15000'
+  - '17000'
+  - '20000'
+  answer: 2
+  explanation: Cộng ba đơn được 17000. 32000 là kết quả fanout của bài, không phải doanh thu đúng.
+- type: single
+  difficulty: 1
+  stem: 'Bậc 1: mệnh đề nào lọc từng dòng trước khi nhóm theo semantics SQL?'
+  options:
+  - HAVING luôn dùng thay WHERE
+  - ORDER BY
+  - AS
+  - WHERE
+  answer: 3
+  explanation: WHERE lọc dòng; HAVING lọc nhóm. Đây là semantics, không buộc engine có đúng một thứ tự
+    vật lý.
+- type: single
+  difficulty: 1
+  stem: 'Bậc 1: GROUP BY customer_id đổi đầu ra sang grain nào khi chỉ chọn customer_id và SUM(amount_cents)?'
+  options:
+  - Một dòng mỗi customer_id
+  - Một dòng mỗi order_id
+  - Một dòng mỗi byte của file
+  - Luôn một dòng toàn bảng
+  answer: 0
+  explanation: Các dòng có cùng khóa group được tổng hợp. Không còn grain từng đơn.
+- type: single
+  difficulty: 1
+  stem: 'Bậc 1: lọc một nhóm có tổng tiền lớn hơn 10000 thì dùng mệnh đề nào trực tiếp?'
+  options:
+  - WHERE SUM(amount_cents) > 10000 trong cùng mức SELECT
+  - HAVING SUM(amount_cents) > 10000
+  - ORDER BY amount_cents
+  - LIMIT 10000
+  answer: 1
+  explanation: HAVING biểu đạt điều kiện trên aggregate của nhóm. WHERE ở cùng mức không lọc kết quả aggregate
+    đó.
+- type: single
+  difficulty: 1
+  stem: 'Bậc 1: phép kiểm NULL nào đúng?'
+  options:
+  - customer_id = NULL
+  - customer_id = "NULL" theo mọi dialect
+  - customer_id IS NULL
+  - customer_id = 0
+  answer: 2
+  explanation: IS NULL kiểm giá trị thiếu. So sánh bằng NULL cho unknown; chuỗi NULL và số zero là giá
+    trị khác.
+- type: single
+  difficulty: 1
+  stem: 'Bậc 1: WHERE giữ dòng nếu biểu thức có giá trị unknown không?'
+  options:
+  - Có vì unknown là true mặc định
+  - Có nếu query có alias
+  - Chỉ khi dùng ORDER BY
+  - Không; chỉ true được giữ
+  answer: 3
+  explanation: Logic ba giá trị loại cả false và unknown ở WHERE. Alias và thứ tự trình bày không thay
+    đổi quy tắc này.
+- type: single
+  difficulty: 1
+  stem: 'Bậc 1: trong SQLite, COUNT(*) trên tập rỗng trả gì?'
+  options:
+  - '0'
+  - 'NULL'
+  - '1'
+  - Một dòng nguồn bất kỳ
+  answer: 0
+  explanation: COUNT đếm số dòng và trả 0; SUM trên tập rỗng có hành vi khác.
+- type: single
+  difficulty: 1
+  stem: 'Bậc 1: trong SQLite, SUM(amount_cents) trên tập rỗng trả gì?'
+  options:
+  - Luôn 0
+  - 'NULL'
+  - Một chuỗi rỗng
+  - Báo lỗi cú pháp bắt buộc
+  answer: 1
+  explanation: SUM trả NULL khi không có giá trị khác NULL. COALESCE chỉ phù hợp nếu contract định nghĩa
+    zero cho trường hợp này.
+- type: single
+  difficulty: 1
+  stem: 'Bậc 1: COUNT(amount_cents) khác COUNT(*) thế nào nếu cột có NULL?'
+  options:
+  - Cả hai đều bỏ dòng có NULL ở bất kỳ cột nào
+  - COUNT(*) chỉ đếm khóa chính
+  - COUNT(cột) chỉ đếm giá trị khác NULL, COUNT(*) đếm dòng
+  - COUNT(cột) luôn lớn hơn COUNT(*)
+  answer: 2
+  explanation: COUNT(cột) xét giá trị cột đó; COUNT(*) xét dòng. Không tự bỏ dòng theo mọi cột khác.
+- type: single
+  difficulty: 1
+  stem: 'Bậc 1: ORDER BY bên ngoài OVER có sửa tie-break bên trong window không?'
+  options:
+  - Có, vì cùng một câu SQL
+  - Có nếu dùng alias running_cents
+  - Có nếu bảng nguồn là JSON
+  - Không; phải khai báo thứ tự trong OVER
+  answer: 3
+  explanation: Window có ORDER BY riêng. Thứ tự cuối chỉ sắp xếp kết quả sau tính toán.
+- type: single
+  difficulty: 1
+  stem: 'Bậc 1: thêm window SUM vào SELECT mà không GROUP BY thường giữ grain nào?'
+  options:
+  - Grain từng dòng nguồn được chọn
+  - Tự gộp thành một dòng mỗi partition
+  - Luôn một dòng toàn truy vấn
+  - Grain từng file vật lý
+  answer: 0
+  explanation: Window thêm giá trị trên tập dòng liên quan nhưng không tự gộp chi tiết như GROUP BY.
+- type: single
+  difficulty: 1
+  stem: 'Bậc 1: bảng touchpoints có hai dòng khớp C001. Một order của C001 tạo bao nhiêu cặp qua INNER
+    JOIN theo customer_id?'
+  options:
+  - '0'
+  - '2'
+  - '1'
+  - Luôn 3 vì có ba order paid
+  answer: 1
+  explanation: Join tạo cặp khớp theo điều kiện. Hai touchpoint nhân một order thành hai cặp.
+- type: single
+  difficulty: 1
+  stem: 'Bậc 1: EXISTS trong query lọc orders theo touchpoint trả lời câu hỏi nào?'
+  options:
+  - Có bao nhiêu bản sao order cần tạo
+  - Lấy mọi cột của touchpoint tự động
+  - Có ít nhất một dòng khớp hay không
+  - Tổng tiền của tất cả touchpoint
+  answer: 2
+  explanation: EXISTS kiểm sự tồn tại, nên không nhân dòng orders theo số bản khớp.
+- type: single
+  difficulty: 1
+  stem: 'Bậc 1: SELECT thiếu ORDER BY có bảo đảm trả theo thứ tự nạp file không?'
+  options:
+  - Có nếu chỉ có một bảng
+  - Có khi tên ID tăng dần
+  - Có nếu lần chạy đầu quan sát đúng
+  - Không có bảo đảm đó
+  answer: 3
+  explanation: Thứ tự quan sát tình cờ không phải contract SQL; plan và index có thể làm thay đổi nó.
+- type: single
+  difficulty: 1
+  stem: 'Bậc 1: o.customer_id trong query có orders o biểu đạt gì?'
+  options:
+  - Cột customer_id thuộc bảng mang alias o
+  - Một cột được mã hóa
+  - Một subquery tự chạy trên mạng
+  - Tên database customer_id
+  answer: 0
+  explanation: Tiền tố giúp phân biệt cột trùng tên khi join; alias không tự biến đổi dữ liệu.
+- type: single
+  difficulty: 1
+  stem: 'Bậc 1: ký hiệu phù hợp cho literal status trong SQL chuẩn là gì?'
+  options:
+  - paid không có dấu nháy trong mọi engine
+  - '''paid'''
+  - '"paid" luôn là string theo SQL chuẩn'
+  - '[paid] luôn là string'
+  answer: 1
+  explanation: Nháy đơn dành cho literal chuỗi. Nháy kép thuộc cơ chế quote identifier trong SQL chuẩn.
+- type: single
+  difficulty: 1
+  stem: 'Bậc 1: ROW_NUMBER trong mỗi partition đánh số dòng từ đâu?'
+  options:
+  - '0'
+  - 'NULL'
+  - '1'
+  - Từ order_id nguồn
+  answer: 2
+  explanation: ROW_NUMBER bắt đầu từ 1 theo thứ tự window, không dùng giá trị khóa làm số hạng.
+- type: single
+  difficulty: 1
+  stem: 'Bậc 1: LAG không có dòng trước và không chỉ định default thường trả gì?'
+  options:
+  - Luôn 0
+  - Luôn giá trị dòng hiện tại
+  - Một dòng ngẫu nhiên từ partition khác
+  - 'NULL'
+  answer: 3
+  explanation: Không có dòng trước thì trả default, mặc định NULL. Thay zero cần ý nghĩa nghiệp vụ phù
+    hợp.
+- type: single
+  difficulty: 1
+  stem: 'Bậc 1: EXPLAIN QUERY PLAN của SQLite thay thế phép đo latency thực tế không?'
+  options:
+  - Không; nó mô tả kế hoạch truy cập dự kiến
+  - Có, mọi chi phí đều là mili giây đo thật
+  - Có vì index luôn nhanh hơn
+  - Có nếu bảng có ít hơn 100 dòng
+  answer: 0
+  explanation: Plan giúp suy luận nhưng không tự là số đo thực thi. Bảng nhỏ còn có nhiễu chi phí cố định
+    lớn.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 1: paid_cents của C001 là 15000, C002 là 2000. Sau join hai touchpoint của C001 và một của
+    C002, SUM sai là bao nhiêu?'
+  options:
+  - '17000'
+  - '32000'
+  - '15000'
+  - '34000'
+  answer: 1
+  explanation: 15000 nhân 2 rồi cộng 2000 bằng 32000. Lỗi nằm ở cardinality join, không ở phép SUM.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 1: chỉ cần giữ đơn của khách có touchpoint. Cách nào tránh fanout?'
+  options:
+  - SUM DISTINCT amount_cents sau join mù
+  - Append thêm order_id sau mỗi join
+  - Lọc bằng EXISTS theo customer_id
+  - Bỏ WHERE paid để bù số tiền
+  answer: 2
+  explanation: EXISTS giữ mỗi dòng nguồn một lần. SUM DISTINCT amount có thể làm mất các đơn khác nhau
+    có cùng tiền.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 1: blacklist chứa C002 và NULL. NOT IN làm số đơn paid còn lại thành 0. Cách sửa theo contract
+    customer_id không NULL là gì?'
+  options:
+  - Đổi NULL trong blacklist thành C001
+  - Xóa WHERE status để tăng số dòng
+  - Thêm ORDER BY để tránh unknown
+  - NOT EXISTS với điều kiện khóa bằng nhau
+  answer: 3
+  explanation: Anti-join biểu đạt loại khóa khớp mà không bị NULL trong tập làm mọi phép NOT IN thành
+    unknown. Đổi dữ liệu tùy ý là sai.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 1: hai đơn cùng event_time cần running total lần lượt 10000 rồi 15000 theo order_id. Window
+    nào đúng?'
+  options:
+  - ORDER BY event_time, order_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+  - ORDER BY event_time với frame mặc định
+  - Chỉ ORDER BY order_id ngoài câu SELECT
+  - GROUP BY customer_id rồi lấy amount bất kỳ
+  answer: 0
+  explanation: Thứ tự đủ phân xử và ROWS cho tổng theo từng dòng. ORDER BY ngoài không sửa thứ tự tính
+    window.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 1: SUM OVER chỉ ORDER BY event_time trong SQLite, hai đơn của C001 cùng timestamp. Vì sao
+    cả hai có running_total 15000?'
+  options:
+  - Vì SQL tự loại một order
+  - Frame mặc định bao gồm các dòng peer cùng giá trị sắp xếp
+  - Vì mọi window luôn gộp partition thành một dòng
+  - Vì amount được làm tròn thành cùng giá trị
+  answer: 1
+  explanation: Peers cùng frame nên cùng tổng lũy kế tại thời điểm đó. Chi tiết dòng vẫn được giữ.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 1: hai order khác nhau đều amount_cents = 5000. Vì sao SUM DISTINCT amount không phải cách
+    sửa fanout tổng quát?'
+  options:
+  - DISTINCT luôn tăng tổng
+  - DISTINCT chỉ hoạt động với timestamp
+  - Nó có thể chỉ tính một giá trị 5000 và bỏ tiền của order hợp lệ khác
+  - SUM DISTINCT tự biết khóa order_id
+  answer: 2
+  explanation: Distinct áp dụng vào giá trị amount, không vào định danh đơn. Grain và cardinality cần
+    sửa trước khi tổng hợp.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 1: báo cáo yêu cầu một dòng mỗi khách nhưng SELECT thêm order_id không aggregate. Vấn đề
+    gì cần sửa?'
+  options:
+  - Cần tự chọn order_id nhỏ nhất dù nghiệp vụ chưa yêu cầu
+  - Chỉ cần thêm index để mọi engine hiểu
+  - GROUP BY luôn giữ mọi cột của dòng đầu
+  - order_id không có giá trị được định nghĩa rõ tại grain mỗi khách
+  answer: 3
+  explanation: Phải bỏ cột hoặc xác định aggregate/quy tắc chọn đơn phù hợp. Sự chấp nhận của một engine
+    không chứng minh semantics đúng.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 1: cùng timestamp, tie-break theo order_id cho O001 trước O002. Kết luận nào được chứng minh?'
+  options:
+  - Thứ tự kết quả tất định theo quy tắc lab, chưa chứng minh thứ tự thanh toán thật
+  - Nguồn chắc chắn xử lý O001 trước
+  - Hai giao dịch chắc chắn thuộc cùng transaction
+  - O002 phải là bản trùng O001
+  answer: 0
+  explanation: Khóa kỹ thuật chỉ phân xử tie. Cần sequence nguồn nếu nghiệp vụ đòi thứ tự xảy ra thật.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 1: query cần nhiều dòng nhưng index chứa đủ mọi cột được đọc. Nhận định nào đúng?'
+  options:
+  - Index chắc chắn vô ích vì lọc ít
+  - Covering index vẫn có thể hữu ích; cần xem plan và đo
+  - Index chắc chắn nhanh đúng 10 lần
+  - COUNT luôn phải đọc toàn payload của bảng
+  answer: 1
+  explanation: Độ chọn lọc không phải yếu tố duy nhất. Cấu trúc hẹp và hỗ trợ thứ tự có thể giúp, nhưng
+    không có mức tăng tốc cố định.
+- type: single
+  difficulty: 1
+  stem: 'Bậc 5: Metric paid_orders đo gì trong lab?'
+  options:
+  - Số người truy cập API
+  - Số order current có status paid trong kỳ event_time UTC được yêu cầu
+  - Số dòng hàng gồm cả đơn refunded
+  - Tổng mọi bản ghi trong change log
+  answer: 1
+  explanation: Grain order và predicate paid phải nằm trong định nghĩa, không suy từ tên cột.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 5: Một khách có hai đơn paid trong cùng kỳ. paid_orders và active_customers lần lượt tăng
+    bao nhiêu?'
+  options:
+  - 1 và 2
+  - 1 và 1
+  - 2 và1
+  - 2 và 2
+  answer: 2
+  explanation: Order count khác distinct customer; cộng distinct giữa các nhóm có thể đếm lặp.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 5: Request end=2026-01-03 với interval nửa mở sẽ gồm event nào?'
+  options:
+  - Mọi event tới 23:59 ngày 03
+  - Chỉ event đúng 00:00 ngày 03
+  - Theo timezone laptop dù contract ghi UTC
+  - Event trước00:00 UTC ngày03, không gồm đúng mốc bắt đầu ngày03
+  answer: 3
+  explanation: End-exclusive tránh đếm hai lần ở các kỳ kế nhau; timestamp phải được chuẩn hóa theo contract.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 5: Không có order paid trong kỳ. AVG(amount_cents) của registry B5 cho gì?'
+  options:
+  - NULL; COUNT order là0
+  - AVG bằng 0, chứng minh đã có order giá 0
+  - AVG bằng 1 để tránh chia 0
+  - Luôn là lỗi schema vì kỳ rỗng
+  answer: 0
+  explanation: Không có denominator nên average không xác định; không bịa một giao dịch để có số.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 5: Model đề xuất metric profit chưa có registry. Server nên làm gì?'
+  options:
+  - Cho model chạy SELECT * để tìm bảng phù hợp
+  - Trả unsupported, không chạy SQL đoán công thức
+  - Tự thay profit bằng paid_revenue
+  - SUM mọi amount rồi đổi nhãn thành profit
+  answer: 1
+  explanation: Registry là phạm vi được duyệt; metric không có định nghĩa cần owner quyết, không tự suy.
+- type: single
+  difficulty: 3
+  stem: 'Bậc 5: EU paid16000/2order, APAC3000/1order. AOV toàn bộ là công thức nào?'
+  options:
+  - 8000+3000 = 11000
+  - 19000/2 vì có hai vùng
+  - (16000+3000)/(2+1), khoảng6333.33cents/order
+  - (8000+3000)/2 = 5500
+  answer: 2
+  explanation: Tổng ratio phải gộp numerator/denominator đúng grain, không average nhóm có weight khác
+    nhau.
+- type: single
+  difficulty: 3
+  stem: 'Bậc 5: SQL sinh hợp lệ trả paid20500 thay vì19000 do gồm refunded. Eval chỉ kiểm execution success
+    sẽ bỏ qua gì?'
+  options:
+  - Lỗi parser vì SQL không thể SUM đơn refunded
+  - Lỗi networking bắt buộc
+  - Không có lỗi vì mọi số đều đúng kiểu
+  - Sai ngữ nghĩa predicate; cần expected results và contract kiểm riêng
+  answer: 3
+  explanation: Query chạy thành công không chứng minh đúng metric; source current gồm1500refunded ngoài
+    paid.
+- type: single
+  difficulty: 3
+  stem: 'Bậc 5: Một SELECT COUNT trên Cartesian product khổng lồ có LIMIT100 ở cuối. Tại sao vẫn cần work
+    limit?'
+  options:
+  - Aggregate có thể xử lý rất nhiều dòng trước khi trả một dòng; LIMIT đầu ra không chặn công việc đó
+  - LIMIT 100 đã giới hạn mọi operator chỉ đọc 100 dòng
+  - COUNT không tốn compute
+  - Chỉ cần đổi alias của bảng
+  answer: 0
+  explanation: Output cap và tài nguyên thực thi là hai ranh giới khác nhau. Lab dùng SQLite progress
+    handler.
+- type: single
+  difficulty: 3
+  stem: 'Bậc 5: Service compiler chỉ chèn expression từ registry, ngày dùng bind parameters. Điều nào
+    vẫn cần kiểm?'
+  options:
+  - Tài khoản DB owner phù hợp vì không nối raw strings
+  - Quyền/scope, input types/range, engine authorizer, resource limits và ngữ nghĩa metric
+  - Có parameter binding là không cần authorization
+  - Registry tự chứng minh mọi source table luôn mới
+  answer: 1
+  explanation: Binding tránh coi value là code nhưng không thay policy, correctness hay freshness.
+- type: single
+  difficulty: 3
+  stem: 'Bậc 5: Một SQL đúng trên dataset nhỏ vô tình cho cùng kết quả với query sai join. Bổ sung eval
+    nào tốt?'
+  options:
+  - Chỉ lặp lại nhiều lần cùng dataset
+  - Bỏ mọi test có hai query cho cùng kết quả
+  - Fixture phân biệt fan-out, NULL, ties, kỳ biên và source version; so ngữ nghĩa cùng kết quả
+  - Chỉ exact-match chuỗi SQL dài hơn
+  answer: 2
+  explanation: Result equality trên một dataset có thể trùng ngẫu nhiên; cần phản ví dụ phân biệt logic.

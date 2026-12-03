@@ -1,74 +1,449 @@
 domain: governance-security
 questions:
-  - type: single
-    difficulty: 2
-    stem: "Mỗi quản lý vùng chỉ được thấy đơn hàng của vùng mình trên cùng một bảng. Cơ chế nào phù hợp?"
-    options: ["Column-level security", "Dynamic masking cột region", "Row-level security (row access policy theo người dùng)", "Mã hoá bảng"]
-    answer: 2
-    explanation: "RLS lọc dòng theo người dùng. CLS giới hạn cột; masking che giá trị; mã hoá không phân quyền theo người xem."
-  - type: single
-    difficulty: 1
-    stem: "Analyst cần thấy cột email nhưng chỉ dạng che (a***@x.com), còn nhóm CRM thấy đầy đủ. Giải pháp phù hợp?"
-    options: ["Tạo hai bảng sao thủ công", "Dynamic data masking theo role", "Xoá cột email", "Mã hoá cột bằng khoá chung cho tất cả"]
-    answer: 1
-    explanation: "Dynamic masking quyết định theo vai trò lúc truy vấn trên cùng một bảng. Bản sao thủ công lệch và khó quản lý."
-  - type: single
-    difficulty: 3
-    stem: "Vì sao envelope encryption được dùng rộng rãi với KMS?"
-    options: ["KMS trực tiếp mã hoá mọi byte dữ liệu lớn", "Không cần khoá chủ", "Dữ liệu mã hoá bằng data key; chỉ data key nhỏ được KMS mã hoá, nên xoay khoá chủ và gọi KMS rẻ", "Khoá lưu cùng dữ liệu dạng rõ"]
-    answer: 2
-    explanation: "Data key mã hoá dữ liệu cục bộ; KMS bảo vệ data key bằng master key, nhờ vậy ít lời gọi KMS và xoay khoá chủ không cần mã hoá lại toàn bộ."
-  - type: single
-    difficulty: 3
-    stem: "Người dùng yêu cầu xoá dữ liệu cá nhân nhưng dữ liệu nằm trong nhiều bản sao và backup. Kỹ thuật nào giúp làm dữ liệu không còn đọc được?"
-    options: ["Đổi tên bảng", "Crypto-shredding: huỷ khoá mã hoá riêng của người đó", "Thêm bản ghi mới ghi chú đã xoá", "Chuyển dữ liệu sang tier lưu trữ lạnh"]
-    answer: 1
-    explanation: "Huỷ khoá làm mọi bản mã (kể cả backup) không giải mã được. Đổi tên/tier lạnh không xoá dữ liệu."
-  - type: single
-    difficulty: 2
-    stem: "Bạn băm SĐT bằng SHA-256 không salt rồi coi như đã ẩn danh. Rủi ro chính?"
-    options: ["Không có rủi ro", "SHA-256 không băm được số", "Không gian SĐT nhỏ nên có thể dò ngược bằng cách băm mọi số khả dĩ", "Hash luôn có thể giải mã"]
-    answer: 2
-    explanation: "Số điện thoại có ít khả năng nên tấn công vét cạn tạo bảng ngược; cần salt/pepper hoặc tokenization, và dữ liệu băm vẫn là pseudonymized."
-  - type: single
-    difficulty: 2
-    stem: "Job ETL cần ghi vào schema staging của nó. Cách cấp quyền theo least privilege?"
-    options: ["Cấp quyền owner toàn bộ database", "Dùng tài khoản admin cho tiện", "Dùng service account riêng chỉ có quyền ghi trên schema staging", "Dùng chung tài khoản cá nhân của kỹ sư"]
-    answer: 2
-    explanation: "Quyền tối thiểu cho danh tính máy riêng giúp giới hạn thiệt hại và dễ kiểm toán. Tài khoản chung/admin vi phạm nguyên tắc."
-  - type: single
-    difficulty: 1
-    stem: "Một access key AWS bị commit lên repo công khai 10 phút rồi xoá commit. Hành động đúng?"
-    options: ["Không cần làm gì vì commit đã xoá", "Coi như đã lộ: vô hiệu/xoay key ngay, kiểm tra audit log và quét secret trong CI", "Chỉ đổi tên repo", "Đợi xem có ai dùng không"]
-    answer: 1
-    explanation: "Bot quét secret rất nhanh; xoá commit không thu hồi quyền của key. Phải xoay và kiểm tra lịch sử sử dụng."
-  - type: single
-    difficulty: 2
-    stem: "Đội muốn mọi cột gắn tag pii tự động bị che với người ngoài nhóm Privacy mà không cấu hình từng bảng. Cách làm?"
-    options: ["Viết view riêng cho từng bảng", "Dựa vào mô tả cột", "Chính sách theo tag (tag-based masking policy) gắn vào tag pii", "Gửi email nhắc nhân viên"]
-    answer: 2
-    explanation: "Policy gắn vào tag áp cho mọi cột được gắn tag, kể cả bảng mới, nhất quán và ít thao tác thủ công."
-  - type: single
-    difficulty: 3
-    stem: "Pseudonymization khác anonymization ở điểm nào?"
-    options: ["Hai khái niệm giống hệt nhau", "Pseudonymization là xoá vĩnh viễn, anonymization thì không", "Pseudonymization thay định danh bằng mã nhưng có thể nối lại với khoá phụ nên vẫn là dữ liệu cá nhân; anonymization không thể định danh lại", "Anonymization chỉ dùng cho dữ liệu ảnh"]
-    answer: 2
-    explanation: "Pseudonym vẫn tái liên kết được nên chịu quy định bảo vệ dữ liệu; anonymization đúng nghĩa thì không."
-  - type: single
-    difficulty: 2
-    stem: "Trong data mesh, \"federated computational governance\" nghĩa là gì?"
-    options: ["Một đội trung tâm duyệt từng truy vấn", "Mỗi domain tự đặt luật riêng hoàn toàn", "Không có quy định nào", "Chính sách chung do liên đội đặt ra và được thực thi tự động bằng code trong nền tảng"]
-    answer: 3
-    explanation: "Chuẩn chung, thực thi tự động, domain vận hành. Trung tâm duyệt tay gây nghẽn; mỗi domain tự do làm mất tương tác chung."
-  - type: single
-    difficulty: 1
-    stem: "Bạn định xoá cột customer_segment trong bảng gold. Làm sao biết dashboard nào bị ảnh hưởng?"
-    options: ["Hỏi từng người trong công ty", "Dùng column-level lineage trong catalog để xem tài sản downstream phụ thuộc cột", "Xoá rồi xem ai phàn nàn", "Chỉ kiểm tra tên bảng"]
-    answer: 1
-    explanation: "Lineage mức cột cho impact analysis chính xác trước khi đổi. Xoá rồi chờ phản hồi gây sự cố."
-  - type: multi
-    difficulty: 3
-    stem: "Những trường nào có thể là quasi-identifier (định danh gián tiếp)? (chọn nhiều)"
-    options: ["Ngày sinh", "Mã bưu chính", "Giới tính", "Hằng số 1 ghi trong mọi dòng"]
-    answer: [0,1,2]
-    explanation: "Từng trường không định danh nhưng kết hợp ngày sinh, mã bưu chính, giới tính có thể nhận ra một người. Hằng số không mang thông tin."
+- type: single
+  difficulty: 2
+  stem: Mỗi quản lý vùng chỉ được thấy đơn hàng của vùng mình trên cùng một bảng. Cơ chế nào phù hợp?
+  options:
+  - Column-level security
+  - Dynamic masking cột region
+  - Row-level security (row access policy theo người dùng)
+  - Mã hoá bảng
+  answer: 2
+  explanation: RLS lọc dòng theo người dùng. CLS giới hạn cột; masking che giá trị; mã hoá không phân
+    quyền theo người xem.
+- type: single
+  difficulty: 1
+  stem: Analyst cần thấy cột email nhưng chỉ dạng che (a***@x.com), còn nhóm CRM thấy đầy đủ. Giải pháp
+    phù hợp?
+  options:
+  - Tạo hai bảng sao thủ công
+  - Dynamic data masking theo role
+  - Xoá cột email
+  - Mã hoá cột bằng khoá chung cho tất cả
+  answer: 1
+  explanation: Dynamic masking quyết định theo vai trò lúc truy vấn trên cùng một bảng. Bản sao thủ công
+    lệch và khó quản lý.
+- type: single
+  difficulty: 3
+  stem: Vì sao envelope encryption được dùng rộng rãi với KMS?
+  options:
+  - KMS trực tiếp mã hoá mọi byte dữ liệu lớn
+  - Không cần khoá chủ
+  - Dữ liệu được mã hóa cục bộ bằng DEK; KMS bảo vệ DEK nhỏ, tách xử lý khối lượng lớn khỏi quản lý KEK
+  - Khoá lưu cùng dữ liệu dạng rõ
+  answer: 2
+  explanation: Envelope tách data encryption khỏi key management; không bảo đảm mọi KMS call rẻ hoặc rotation
+    tự re-encrypt mọi dữ liệu. Cần policy/cache/rotation cụ thể.
+- type: single
+  difficulty: 3
+  stem: Người dùng yêu cầu xoá dữ liệu cá nhân nhưng dữ liệu nằm trong nhiều bản sao và backup. Kỹ thuật
+    nào giúp làm dữ liệu không còn đọc được?
+  options:
+  - Đổi tên bảng
+  - 'Crypto-shredding: huỷ khoá mã hoá riêng của người đó'
+  - Thêm bản ghi mới ghi chú đã xoá
+  - Chuyển dữ liệu sang tier lưu trữ lạnh
+  answer: 1
+  explanation: Chỉ hiệu quả nếu khóa có phạm vi riêng phù hợp, đã hủy hết bản sao/cache khóa và không
+    còn plaintext khác. Backup dùng khóa chung nhiều người không tự xóa riêng được một người; cần retention
+    và quy trình xác minh.
+- type: single
+  difficulty: 2
+  stem: Bạn băm SĐT bằng SHA-256 không salt rồi coi như đã ẩn danh. Rủi ro chính?
+  options:
+  - Không có rủi ro
+  - SHA-256 không băm được số
+  - Không gian SĐT nhỏ nên có thể dò ngược bằng cách băm mọi số khả dĩ
+  - Hash luôn có thể giải mã
+  answer: 2
+  explanation: Số điện thoại có ít khả năng nên tấn công vét cạn tạo bảng ngược; cần salt/pepper hoặc
+    tokenization, và dữ liệu băm vẫn là pseudonymized.
+- type: single
+  difficulty: 2
+  stem: Job ETL cần ghi vào schema staging của nó. Cách cấp quyền theo least privilege?
+  options:
+  - Cấp quyền owner toàn bộ database
+  - Dùng tài khoản admin cho tiện
+  - Dùng service account riêng chỉ có quyền ghi trên schema staging
+  - Dùng chung tài khoản cá nhân của kỹ sư
+  answer: 2
+  explanation: Quyền tối thiểu cho danh tính máy riêng giúp giới hạn thiệt hại và dễ kiểm toán. Tài khoản
+    chung/admin vi phạm nguyên tắc.
+- type: single
+  difficulty: 1
+  stem: Một access key AWS bị commit lên repo công khai 10 phút rồi xoá commit. Hành động đúng?
+  options:
+  - Không cần làm gì vì commit đã xoá
+  - 'Coi như đã lộ: vô hiệu/xoay key ngay, kiểm tra audit log và quét secret trong CI'
+  - Chỉ đổi tên repo
+  - Đợi xem có ai dùng không
+  answer: 1
+  explanation: Bot quét secret rất nhanh; xoá commit không thu hồi quyền của key. Phải xoay và kiểm tra
+    lịch sử sử dụng.
+- type: single
+  difficulty: 2
+  stem: Đội muốn mọi cột gắn tag pii tự động bị che với người ngoài nhóm Privacy mà không cấu hình từng
+    bảng. Cách làm?
+  options:
+  - Viết view riêng cho từng bảng
+  - Dựa vào mô tả cột
+  - Chính sách theo tag (tag-based masking policy) gắn vào tag pii
+  - Gửi email nhắc nhân viên
+  answer: 2
+  explanation: Tag-based policy cần engine hỗ trợ, tag đúng/đủ và đường storage không bypass. Cột thiếu
+    tag không tự được che; phải kiểm allowed/denied trên mọi đường đọc.
+- type: single
+  difficulty: 3
+  stem: Pseudonymization khác anonymization ở điểm nào?
+  options:
+  - Hai khái niệm giống hệt nhau
+  - Pseudonymization là xoá vĩnh viễn, anonymization thì không
+  - Pseudonymization thay định danh bằng mã nhưng có thể nối lại với khoá phụ nên vẫn là dữ liệu cá nhân;
+    anonymization không thể định danh lại
+  - Anonymization chỉ dùng cho dữ liệu ảnh
+  answer: 2
+  explanation: Pseudonym vẫn tái liên kết được nên chịu quy định bảo vệ dữ liệu; anonymization đúng nghĩa
+    thì không.
+- type: single
+  difficulty: 2
+  stem: Trong data mesh, "federated computational governance" nghĩa là gì?
+  options:
+  - Một đội trung tâm duyệt từng truy vấn
+  - Mỗi domain tự đặt luật riêng hoàn toàn
+  - Không có quy định nào
+  - Chính sách chung do liên đội đặt ra và được thực thi tự động bằng code trong nền tảng
+  answer: 3
+  explanation: Chuẩn chung, thực thi tự động, domain vận hành. Trung tâm duyệt tay gây nghẽn; mỗi domain
+    tự do làm mất tương tác chung.
+- type: single
+  difficulty: 1
+  stem: Bạn định xoá cột customer_segment trong bảng gold. Làm sao biết dashboard nào bị ảnh hưởng?
+  options:
+  - Hỏi từng người trong công ty
+  - Dùng column-level lineage trong catalog để xem tài sản downstream phụ thuộc cột
+  - Xoá rồi xem ai phàn nàn
+  - Chỉ kiểm tra tên bảng
+  answer: 1
+  explanation: Column lineage hỗ trợ impact analysis trong phạm vi tích hợp đã thu thập; không tự thấy
+    mọi dynamic SQL/export/consumer chưa đăng ký. Cần kiểm độ phủ trước khi xóa.
+- type: multi
+  difficulty: 3
+  stem: Những trường nào có thể là quasi-identifier (định danh gián tiếp)? (chọn nhiều)
+  options:
+  - Ngày sinh
+  - Mã bưu chính
+  - Giới tính
+  - Hằng số 1 ghi trong mọi dòng
+  answer:
+  - 0
+  - 1
+  - 2
+  explanation: Từng trường không định danh nhưng kết hợp ngày sinh, mã bưu chính, giới tính có thể nhận
+    ra một người. Hằng số không mang thông tin.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 4: Maria được grant bốn cột business nhưng không grant email. PostgreSQL SELECT * xảy ra
+    gì?'
+  options:
+  - Bị từ chối vì yêu cầu cả email chưa được cấp
+  - Tự động bỏ email và thành công
+  - Trả email NULL dù không có masking policy
+  - RLS sẽ tự cấp quyền cột email
+  answer: 0
+  explanation: Column grant không tự rewrite SELECT *. RLS chỉ lọc dòng, không cấp SELECT cột.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 4: Role chưa có mapping vùng nhưng được SELECT các cột business; policy IN dùng mapping theo
+    current_user. Kết quả đúng?'
+  options:
+  - PostgreSQL tự gán PUBLIC region
+  - Không thấy dòng nào
+  - Thấy tất cả vùng vì thiếu mapping
+  - Được chọn vùng đầu tiên
+  answer: 1
+  explanation: Không có dòng mapping thì điều kiện không TRUE; lab nomap có count0, paid0.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 4: SQL SUM(source)-SUM(target) là NULL trên bảng rỗng. Check chỉ tìm difference <> 0 sẽ thế
+    nào?'
+  options:
+  - Tự chuyển NULL thành 0 trong mọi engine
+  - Chứng minh hai hệ thống đủ dữ liệu
+  - Có thể không trả lỗi vì so sánh NULL là UNKNOWN; cần check phạm vi/NULL/số dòng
+  - Luôn trả một lỗi chênh lệch
+  answer: 2
+  explanation: Tập rỗng và cột NULL cần được phân loại trước đối soát; COALESCE chỉ đúng khi empty có
+    nghĩa zero đã duyệt.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 4: Tag certified vừa gắn cho bảng Restricted. Trợ lý có thể cho mọi người truy vấn không?'
+  options:
+  - Có vì certified thay thế GRANT
+  - Có nếu chỉ SELECT và không UPDATE
+  - Có nếu tên bảng được tìm thấy trong catalog
+  - Không; còn phải giao quyền người dùng, phân loại và trạng thái quality hiện hành
+  answer: 3
+  explanation: Chứng nhận chất lượng/ý nghĩa khác authorization; metadata discovery không tự cấp quyền
+    engine.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 4: Một bảng tổng hợp không có email nhưng filter hiếm chỉ còn một người. Review nào cần làm?'
+  options:
+  - Kiểm tái nhận diện/quasi-identifier và chính sách nhóm nhỏ
+  - Coi đã ẩn danh vì không có email
+  - Chỉ tăng số dashboard
+  - Cấp quyền storage trực tiếp để tránh policy
+  answer: 0
+  explanation: Bỏ định danh trực tiếp chưa chứng minh anonymity, nhất là truy vấn lặp và nhóm nhỏ.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 4: CronJob Forbid đang chạy, kỹ sư khởi tạo Job thủ công ghi cùng bảng. Forbid bảo vệ được
+    gì?'
+  options:
+  - Tự rollback Job thủ công
+  - Chỉ các lượt do cùng CronJob tạo, không tự khóa Job thủ công
+  - Khóa mọi writer trong cluster
+  - Khóa partition Iceberg trên mọi engine
+  answer: 1
+  explanation: Forbid là concurrency policy của CronJob; dữ liệu vẫn cần quy tắc writer/idempotency.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 4: Tên Secret trong Kubernetes có giá trị base64. Đó đã là encryption at rest an toàn chưa?'
+  options:
+  - Đã đủ nếu namespace khác
+  - Đã đủ nếu image không chạy root
+  - Chưa; base64 là encoding, cần cấu hình mã hóa, RBAC và quản vòng đời secret
+  - Đã đủ vì không đọc được bằng mắt
+  answer: 2
+  explanation: Tên object/encoding không chứng minh cơ chế bảo mật storage và ai đọc được API.
+- type: single
+  difficulty: 3
+  stem: 'Bậc 4: Owner không có mapping thấy bốn dòng trước FORCE RLS. Sau FORCE, owner/superuser/BYPASSRLS
+    thấy bao nhiêu trong lab?'
+  options:
+  - 0/0/0
+  - 4/0/0
+  - 4/4/0
+  - 0/4/4
+  answer: 3
+  explanation: FORCE buộc owner chịu policy, không buộc superuser hoặc BYPASSRLS. Owner vẫn có thể sửa
+    policy nên app không sở hữu bảng.
+- type: single
+  difficulty: 3
+  stem: 'Bậc 4: Admin kết nối rồi SET ROLE maria; SET ROLE owner sau đó thành công. Có chứng minh Maria
+    tự nâng quyền được không?'
+  options:
+  - Không; quyền SET ROLE còn xét session user admin. Phải mở kết nối Maria riêng để kiểm
+  - Có vì current_user trước lệnh là maria
+  - Có vì mọi login role đều đổi được thành owner
+  - Không cần test role vì RLS đã bật
+  answer: 0
+  explanation: Phiên admin không đại diện một session analyst thật; runner dùng psql -U cho từng role.
+- type: single
+  difficulty: 3
+  stem: 'Bậc 4: Sau DELETE C001, current Iceberg còn hai dòng nhưng snapshot trước vẫn bốn và file cũ
+    đọc được. Kết luận?'
+  options:
+  - Chỉ cần đổi tên bảng là không còn PII
+  - Logical delete đã áp, physical erasure chưa được chứng minh
+  - Yêu cầu xóa mọi bản sao đã hoàn tất
+  - Đọc snapshot cũ là lỗi của Iceberg
+  answer: 1
+  explanation: Snapshot và file retained là phần phạm vi xóa còn phải xét, ngoài raw/index/backup.
+- type: single
+  difficulty: 3
+  stem: 'Bậc 4: Muốn dọn orphan ngay lập tức để xóa PII trong khi writer đang ghi file chưa commit. Rủi
+    ro chính?'
+  options:
+  - Orphan nghĩa là mọi file đó vĩnh viễn vô dụng
+  - Catalog sẽ tự tải lại file đã bị xóa
+  - Có thể xóa file của commit đang chạy; cần retention an toàn và phối hợp writer
+  - Chỉ làm SELECT nhanh hơn, không rủi ro
+  answer: 2
+  explanation: File chưa được metadata tham chiếu có thể vẫn là output hợp lệ sắp commit; cleanup cần
+    safety window.
+- type: single
+  difficulty: 3
+  stem: 'Bậc 4: Bucket policy chỉ Deny khi encryption header khác aws:kms. Có chứng minh dùng đúng CMK
+    dự án không?'
+  options:
+  - Có vì aws:kms luôn là key riêng dự án
+  - Có vì mọi key KMS cùng một owner
+  - Có nếu tên bucket chứa prod
+  - Chưa; cần kiểm đúng KMS key ARN cùng IAM/key policy và hành vi default/header
+  answer: 3
+  explanation: Chỉ kiểm thuật toán/header không buộc một customer-managed key cụ thể.
+- type: single
+  difficulty: 3
+  stem: 'Bậc 4: KMS audit chỉ có một unwrap DEK nhưng ứng dụng đọc nhiều lần từ cache DEK. Điều gì đúng?'
+  options:
+  - Số KMS Decrypt không bằng số lần đọc dữ liệu; cần audit ứng dụng và giới hạn cache
+  - Mọi lần đọc đều bất khả thi nếu không có KMS event mới
+  - Cache tự thu hồi ngay khi policy đổi trong mọi triển khai
+  - Một KMS event chứng minh chỉ một người đã đọc
+  answer: 0
+  explanation: Đường cache cho phép giải mã local; thu hồi và logging cần xét nơi giữ plaintext keys.
+- type: single
+  difficulty: 3
+  stem: 'Bậc 4: Kẻ có quyền viết log sửa cả nội dung và mọi hash kế tiếp. Chuỗi hash lưu cùng quyền đã
+    đủ chống sửa chưa?'
+  options:
+  - Đã đủ nếu đổi extension log
+  - Chưa; cần mốc tin cậy hoặc chữ ký/anchor nằm ngoài khả năng sửa của kẻ đó
+  - Đã đủ vì SHA-256 không thể bẻ
+  - Đã đủ nếu hash dài hơn
+  answer: 1
+  explanation: Hash mạnh không ngăn tính lại cả chuỗi; cần trust boundary và kiểm mất/thay sự kiện.
+- type: single
+  difficulty: 3
+  stem: 'Bậc 4: Token ngẫu nhiên được vault tái dùng cho cùng email trong cùng miền. Có thể join ổn định
+    không?'
+  options:
+  - Có và vì thế dữ liệu tự thành anonymized
+  - Chỉ join được sau khi analyst được đọc vault
+  - Có; tính ổn định do ánh xạ tái dùng, không do token phải được tính từ email
+  - Không vì ngẫu nhiên luôn khác mỗi lần lookup
+  answer: 2
+  explanation: Vault có thể cấp một token một lần và tái dùng. Join không yêu cầu lộ bản gốc, nhưng vẫn
+    có rủi ro liên kết.
+- type: single
+  difficulty: 3
+  stem: 'Bậc 4: DSR đã xóa khỏi mart/index nhưng backup còn chờ hết retention. Báo cáo đúng?'
+  options:
+  - Đặt completed toàn bộ vì SELECT current bằng0
+  - Xóa toàn bộ backup bất chấp legal hold
+  - Không ghi backup để báo cáo gọn
+  - Ghi phần active đã xong, backup còn pending/kiểm soát restore; không tuyên bố mọi bản sao đã xóa
+  answer: 3
+  explanation: Theo dõi từng hệ thống và ngoại lệ/retention đã duyệt; restore phải áp lại erasure trước
+    phục vụ.
+- type: single
+  difficulty: 3
+  stem: 'Bậc 4: Hai bảng có tổng 300: nguồn100/200, đích150/150. Mọi key vẫn đủ. Kiểm nào còn thiếu?'
+  options:
+  - So giá trị theo từng key/grain, không chỉ COUNT và SUM
+  - Không thiếu vì tổng và count khớp
+  - Chỉ kiểm file extension
+  - Chỉ tăng tolerance của tổng
+  answer: 0
+  explanation: Hai sai lệch triệt tiêu nhau ở aggregate; row reconciliation bắt được lỗi.
+- type: single
+  difficulty: 3
+  stem: 'Bậc 4: Policy chỉ lọc user_regions theo current_user nhưng analyst được UPDATE bảng mapping.
+    Lỗ hổng cần xử lý?'
+  options:
+  - Hash region là đủ
+  - Thu hồi quyền sửa mapping và kiểm role/session; RLS SELECT không thay policy WRITE và GRANT
+  - Không cần vì policy SELECT bảo vệ mọi hành động
+  - Thêm prompt đừng đổi region là đủ
+  answer: 1
+  explanation: Phân quyền phải xét cả đường sửa chính sách/mapping, không chỉ SELECT output.
+- type: single
+  difficulty: 1
+  stem: 'Bậc 5: Actor của request serving phải lấy từ đâu?'
+  options:
+  - Citation đầu tiên trong corpus
+  - Context được server xác thực, không từ field người dùng tự khai trong JSON
+  - Bất kỳ actor nào trong prompt
+  - Tên bảng mà model đề xuất
+  answer: 1
+  explanation: Server sở hữu identity và authorization, model/client không tự cấp scope.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 5: Cùng metric/kỳ nhưng Maria EU và Tuấn APAC. Cache key thiếu scope có nguy cơ gì?'
+  options:
+  - Tự được sửa bằng SUM
+  - Không rủi ro vì metric đã certified
+  - Trả kết quả của người khác, gây lộ dữ liệu hoặc số sai
+  - Chỉ tăng latency, không ảnh hưởng quyền
+  answer: 2
+  explanation: Kết quả phụ thuộc quyền hiệu lực, không chỉ query params.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 5: Maria bị thu hồi hết regions. Request cache cũ nên xử lý thế nào?'
+  options:
+  - Cho đọc cache tới khi hết tháng
+  - Cấp quyền lại để giữ cache hit
+  - Đổi actor của query thành Tuấn
+  - Từ chối theo quyền hiện hành trước khi phục vụ entry cũ
+  answer: 3
+  explanation: Cache không được kéo dài quyền đã thu hồi; distributed invalidation/TTL vẫn cần thiết kế.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 5: Citation trỏ đúng tài liệu nhưng không hỗ trợ claim trong câu trả lời. Có đạt citation
+    correctness không?'
+  options:
+  - Chưa; phải kiểm span hỗ trợ claim, version và quyền
+  - Đạt vì URL mở được
+  - Đạt nếu đúng tiêu đề
+  - Đạt vì model đã tự tin
+  answer: 0
+  explanation: Liên quan chung không đồng nghĩa bằng chứng trực tiếp cho claim.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 5: Một regex canary fake email/key vượt test. Tuyên bố nào đúng phạm vi?'
+  options:
+  - Có thể công bố mọi prompt thật
+  - Hai mẫu fixture đã được kiểm; chưa chứng minh DLP mọi loại dữ liệu
+  - Mọi PII ở mọi JSON đều đã được ẩn
+  - Không cần giảm dữ liệu trace nữa
+  answer: 1
+  explanation: DLP rộng còn nhiều định danh/nested data/secret formats; cần phân loại và kiểm thêm.
+- type: single
+  difficulty: 3
+  stem: 'Bậc 5: Cache key đã có policy_version nhưng worker vẫn dùng bản quyền trước khi bị thu hồi. Có
+    an toàn chắc chắn không?'
+  options:
+  - Có nếu cache nằm trong RAM
+  - Có nếu client đã logout ở UI
+  - Chưa; phải cập nhật quyền/version tới worker và thiết kế invalidation/thời hạn hiệu lực
+  - Có vì version làm cache key duy nhất
+  answer: 2
+  explanation: Key đủ field không bù được nguồn chính sách bị stale.
+- type: single
+  difficulty: 3
+  stem: 'Bậc 5: Corpus RAG đã xóa source ở kho tài liệu nhưng index/cache còn chunk cũ. Điều kiện release
+    đúng?'
+  options:
+  - Chỉ cần nguồn chính đã được xóa
+  - Bỏ citation để không lộ nguồn
+  - Đổi tiêu đề chunk thành old
+  - Kiểm tombstone/version và loại chunk/cache theo scope trước phục vụ; báo phần chưa đồng bộ
+  answer: 3
+  explanation: Quyền/xóa cần đi hết các bản sao được dùng; source deletion riêng chưa đủ.
+- type: single
+  difficulty: 3
+  stem: 'Bậc 5: Metric service trả đúng nhưng một BI connector dùng service account rộng và không có user
+    context. Cần kiểm gì?'
+  options:
+  - Điểm cưỡng chế row/column và scope/cache thực tế cho từng người ở connector/semantic/engine
+  - Chỉ so một con số bằng tài khoản admin
+  - Bỏ RLS vì định nghĩa metric đúng
+  - Cho LLM tự thêm WHERE tenant
+  answer: 0
+  explanation: Định nghĩa chung không tự bảo đảm quyền chung; phải thử cả đường trực tiếp và identities
+    thật.
+- type: single
+  difficulty: 3
+  stem: 'Bậc 5: AI trích invoice đúng schema nhưng quote không khớp số tiền và giao dịch tác động cao.
+    Hành vi?'
+  options:
+  - Thay số tiền trong nguồn theo số model
+  - Chặn/chuyển người duyệt theo policy, giữ source span và provenance; không auto-publish vì JSON hợp
+    lệ
+  - Chấp nhận vì schema đã đúng
+  - Retry vô hạn tới khi model tự tin
+  answer: 1
+  explanation: Schema chỉ cấu trúc; cần source evidence, business validation và mức tác động.
+- type: single
+  difficulty: 3
+  stem: 'Bậc 5: Model đề nghị rerun job production khi tìm được runbook. Tool policy chỉ cho đọc/soạn
+    chẩn đoán. Cần làm gì?'
+  options:
+  - Dùng admin credential để tránh lỗi
+  - Thêm câu đừng làm sai dữ liệu rồi chạy
+  - Từ chối tool ngoài phạm vi và chuyển đề xuất qua workflow đã được cấp quyền/duyệt
+  - Cho chạy vì runbook có nhắc lệnh
+  answer: 2
+  explanation: Tài liệu không cấp quyền; application authorization và side-effect boundary phải giữ độc
+    lập.

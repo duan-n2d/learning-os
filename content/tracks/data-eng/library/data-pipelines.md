@@ -51,7 +51,7 @@ def validate_order(record: dict) -> None:
         raise ValueError("amount must be non-negative")
 ```
 
-Trong production, dùng model có kiểu hoặc thư viện schema khi hợp đồng lớn hơn. Giữ lỗi dễ hành động và tránh ép kiểu âm thầm làm đổi ý nghĩa.
+Đây là phác thảo cho hai quy tắc, chưa phải validator hoàn chỉnh: nó chưa kiểm kiểu, null, ngày, tiền tệ, giá trị không hữu hạn hay định danh. Chỉ chạy khi caller đã bảo đảm kiểu số của `amount`; không đưa thẳng payload chưa tin cậy vào ví dụ này. Làm [lab hợp đồng đơn hàng](/library/data-eng/b1-workspace-and-contracts) và [transaction/retry](/library/data-eng/b1-ingestion-and-transactions) để có mẫu chạy được với ca lỗi. Trong production, dùng model có kiểu hoặc thư viện schema khi hợp đồng lớn hơn. Giữ lỗi dễ hành động và tránh ép kiểu âm thầm làm đổi ý nghĩa.
 
 ## Tư duy production
 

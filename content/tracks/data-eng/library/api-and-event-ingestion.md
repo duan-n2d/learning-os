@@ -20,7 +20,7 @@ Giả định: một CRM SaaS có REST API và webhook, một service GraphQL n�
 **Cách hoạt động khi ingestion.** Bạn chủ yếu dùng `GET` trên endpoint tập hợp và theo quy ước của API về:
 
 - **Xác thực:** API key, token OAuth 2.0 hết hạn và cần làm mới.
-- **Phân trang:** offset/limit (đơn giản nhưng không ổn định khi dữ liệu thay đổi trong lúc phân trang), số trang, hoặc cursor (token mờ cho trang kế tiếp; ổn định và được ưu tiên).
+- **Phân trang:** offset/limit (đơn giản nhưng không ổn định khi dữ liệu thay đổi trong lúc phân trang), số trang, hoặc cursor (token mờ cho trang kế tiếp; có thể ổn định hơn offset, nhưng snapshot isolation và ngữ nghĩa khi nguồn đổi vẫn tùy API).
 - **Lọc:** tham số kiểu `updated_since` cho tải incremental.
 - **Mã trạng thái:** `200` thành công, `4xx` lỗi phía client (`401` xác thực, `404` không tồn tại, `429` bị giới hạn tốc độ), `5xx` lỗi phía server.
 
@@ -73,22 +73,47 @@ Lặp khi `pageInfo.hasNextPage` còn true, truyền `endCursor` vào `after`. N
 6. **Giữ raw:** giữ JSON raw (hoặc bảng raw có kiểu) để thay đổi logic parse có thể replay mà không gọi lại API.
 
 ```python
-# Minh họa vòng retry tôn trọng giới hạn tốc độ.
-import random, time, requests
+# lab: bounded-http-get
+import json, math, time
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 
-def get_with_backoff(session, url, params, max_attempts=6):
+def get_with_backoff(session, url, params, max_attempts=3, max_wait=30,
+                     max_bytes=65536, sleep=time.sleep, now=None):
+    now = now or (lambda: datetime.now(timezone.utc))
     for attempt in range(max_attempts):
-        resp = session.get(url, params=params, timeout=30)
-        if resp.status_code == 429 or resp.status_code >= 500:
-            wait = float(resp.headers.get("Retry-After", 2 ** attempt))
-            time.sleep(wait + random.uniform(0, 1))
-            continue
-        resp.raise_for_status()  # 4xx khác 429 phải lỗi rõ ràng, không retry
-        return resp.json()
-    raise RuntimeError(f"gave up after {max_attempts} attempts: {url}")
+        with session.get(url, params=params, timeout=(2, 5), stream=True) as resp:
+            if resp.status_code in {429, 500, 502, 503, 504}:
+                if attempt + 1 == max_attempts:
+                    raise RuntimeError("attempt_limit")
+                header = resp.headers.get("Retry-After")
+                if header is None:
+                    wait = float(2 ** attempt)
+                else:
+                    try:
+                        wait = float(header)
+                    except ValueError:
+                        stamp = parsedate_to_datetime(header)
+                        if stamp.tzinfo is None:
+                            raise ValueError("invalid_retry_after")
+                        wait = (stamp - now()).total_seconds()
+                if not math.isfinite(wait) or wait > max_wait:
+                    raise ValueError("retry_wait_outside_budget")
+                wait = max(0, wait)
+            else:
+                resp.raise_for_status()
+                body = bytearray()
+                for chunk in resp.iter_content(chunk_size=8192):
+                    body.extend(chunk)
+                    if len(body) > max_bytes:
+                        raise ValueError("response_too_large")
+                return json.loads(body)
+        # Đóng response trước khi chờ; caller production có thể bổ sung jitter.
+        sleep(wait)
+    raise RuntimeError("attempt_limit")
 ```
 
-Các thư viện và công cụ như dlt, Airbyte và Fivetran hiện thực phần lớn những điều này (xem [công cụ ingestion managed và mã nguồn mở](/library/data-eng/managed-and-open-ingestion-tools)); checklist vẫn là cách bạn đánh giá chúng.
+Helper GET trên hỗ trợ Retry-After dạng giây hoặc HTTP-date, đóng response và giới hạn lần thử/wait/byte. Timeout connect/read không phải deadline cứng toàn job; caller vẫn phải kiểm shape nghiệp vụ, token refresh và policy retry phù hợp. Bài lab B3 chạy trực tiếp snippet với HTTP loopback, không gọi API giả trên Internet. Các thư viện và công cụ như dlt, Airbyte và Fivetran hiện thực nhiều phần trong số này (xem [công cụ ingestion managed và mã nguồn mở](/library/data-eng/managed-and-open-ingestion-tools)); checklist vẫn là cách bạn đánh giá chúng.
 
 **Kiểm định.** So sánh số lượng cho một khoảng đã đóng với UI hoặc API báo cáo của nhà cung cấp; kiểm tra khóa trùng; cảnh báo khi một nguồn vốn thay đổi hằng ngày lại nạp 0 dòng.
 
@@ -104,17 +129,36 @@ Các thư viện và công cụ như dlt, Airbyte và Fivetran hiện thực ph�
 4. Nếu bạn không trả `2xx` kịp, nhà cung cấp retry với backoff trong một khoảng giới hạn, sau đó có thể vô hiệu hóa endpoint.
 
 ```python
-# Minh họa receiver: xác minh, lưu, xác nhận. Không xử lý trực tiếp tại đây.
-import hashlib, hmac
+# lab: signed-webhook
+import hashlib, hmac, json, re, time
 
-def handle(request, secret: bytes, queue):
-    body = request.body  # byte raw, trước khi parse JSON
-    expected = hmac.new(secret, body, hashlib.sha256).hexdigest()
+def handle(request, secret: bytes, queue, now=time.time):
+    body = request.body
+    if len(body) > 65536:
+        return 413
+    stamp = request.headers.get("X-Timestamp", "")
+    if not re.fullmatch(r"[0-9]{1,12}", stamp) or abs(now() - int(stamp)) > 300:
+        return 401
+    signed = stamp.encode("ascii") + b"." + body
+    expected = hmac.new(secret, signed, hashlib.sha256).hexdigest()
     if not hmac.compare_digest(expected, request.headers.get("X-Signature", "")):
         return 401
-    queue.send(body, dedupe_id=request.headers["X-Event-Id"])
-    return 200
+    try:
+        event = json.loads(body)
+        event_id = event.get("id") if isinstance(event, dict) else None
+        if not isinstance(event_id, str) or not event_id or len(event_id) > 128:
+            return 400
+    except (ValueError, UnicodeError):
+        return 400
+    # queue phải lưu bền, dedup theo ID và từ chối cùng ID khác body.
+    try:
+        queue.send(body, dedupe_id=event_id)
+    except ValueError:  # interface lab: xung đột ID/payload
+        return 409
+    return 202
 ```
+
+Đây là giao thức HMAC tự định nghĩa cho lab, không phải giao thức chữ ký chung của mọi nhà cung cấp. Timestamp và body cùng được ký; event ID lấy trong body đã ký, không tin header ID riêng. Queue chỉ ack sau lưu bền, dedup cùng ID/cùng body và báo xung đột khi payload khác. Hết cửa sổ 300 giây không thay dedup: event hợp lệ trong cửa sổ vẫn có thể bị phát lại.
 
 **Kiểu lỗi.** Webhook thường là *at-least-once* và *không có thứ tự*: cùng một event có thể đến hai lần, và `updated` có thể đến trước `created`. Endpoint ngừng hoạt động lâu hơn khoảng retry sẽ mất event. Xử lý đồng bộ chậm gây timeout và bão retry. Thiếu kiểm tra chữ ký hoặc dung sai timestamp cho phép request giả mạo hoặc phát lại.
 
@@ -133,7 +177,7 @@ def apply(state, event):
         case "OrderPlaced": return {"status": "placed", "total": 0}
         case "ItemAdded":   return {**state, "total": state["total"] + event["price_cents"]}
         case "OrderPaid":   return {**state, "status": "paid"}
-    return state
+    raise ValueError("unsupported_event_type")
 ```
 
 **Event sourcing so với CDC.** CDC capture tác động mức dòng của transaction lên bảng (`status` đổi từ `pending` sang `paid`). Event sourcing ghi lại *ý định và ý nghĩa* (`OrderPaid` kèm phương thức thanh toán). Với phân tích, hệ thống event-sourced là nguồn lịch sử tuyệt vời, nhưng event của nó là model nội bộ: hãy công bố integration event đã chọn lọc hoặc một hợp đồng thay vì lộ mọi loại event nội bộ.

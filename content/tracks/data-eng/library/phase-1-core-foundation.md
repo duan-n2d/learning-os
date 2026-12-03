@@ -1,6 +1,6 @@
 ---
 title: "Giai đoạn 1 - Nền tảng cốt lõi"
-summary: "Tháng 1-2 tập trung vào các kỹ năng cốt lõi mà AI không thể thay thế."
+summary: "Tháng 1-2 củng cố kỹ năng nền tảng và khả năng tự kiểm kết quả khi dùng AI."
 category: "Lộ trình 24 tuần"
 order: 1
 tags: ["SQL", "Python", "dbt", "Airflow", "cloud"]
@@ -9,7 +9,7 @@ source_repo: "https://github.com/duan-n2d/learning-data-platform/blob/main/conte
 ---
 # Giai đoạn 1 - Nền tảng cốt lõi
 
-Giai đoạn này củng cố năng lực kỹ thuật trước khi phụ thuộc vào AI. AI có thể tăng tốc viết mã, nhưng không thay thế được hiểu biết về chất lượng dữ liệu, mô hình hóa, điều phối và gỡ lỗi. Dành khoảng 6-8 giờ tập trung mỗi tuần trong 8 tuần; có thể điều chỉnh tốc độ nhưng nên giữ thứ tự vì kỹ năng sau dựa trên kỹ năng trước.
+Giai đoạn này củng cố năng lực kỹ thuật trước khi phụ thuộc vào AI. Khi dùng AI để tăng tốc viết mã, người học vẫn chịu trách nhiệm kiểm tra chất lượng dữ liệu, mô hình hóa, điều phối và gỡ lỗi. Dành khoảng 6-8 giờ tập trung mỗi tuần trong 8 tuần; có thể điều chỉnh tốc độ nhưng nên giữ thứ tự vì kỹ năng sau dựa trên kỹ năng trước.
 
 ## Đầu ra mong đợi
 
@@ -23,6 +23,10 @@ Kết thúc giai đoạn, bạn có thể:
 - Chuyển dữ liệu thô thành staging và mart nghiệp vụ có tài liệu.
 - Lập lịch các bước phụ thuộc, quan sát được lỗi và thiết kế retry có chủ đích.
 - Mô tả nơi dữ liệu được lưu, ai có quyền truy cập và pipeline khôi phục sau sự cố thế nào.
+
+## Bắt đầu bằng một batch kiểm được
+
+Trong app, học bậc 1 từ [môi trường và contract](/library/data-eng/b1-workspace-and-contracts), rồi [nạp và transaction](/library/data-eng/b1-ingestion-and-transactions), [SQL đúng grain](/library/data-eng/b1-sql-grain-and-null), [window và plan](/library/data-eng/b1-window-and-query-plan-lab). Bậc này chỉ là phần đầu của giai đoạn 8 tuần, không đồng nghĩa đã hoàn thành warehouse, dbt hoặc orchestration. Giờ học và giờ thực hành được ước lượng riêng trong curriculum của track.
 
 ## Lộ trình 8 tuần
 

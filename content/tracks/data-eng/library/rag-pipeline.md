@@ -40,3 +40,7 @@ Giữ tập dữ liệu có nhãn cùng đoạn nguồn liên quan. Theo dõi re
 ## Bài tập
 
 Lập chỉ mục một nhóm tài liệu kỹ thuật nhỏ, rồi hỏi bằng tên chính xác, cách diễn đạt lại, câu không có trong corpus và tài liệu mâu thuẫn phiên bản. Tự kiểm tra passage được truy xuất và citation trước khi đánh giá độ trôi chảy.
+
+## Thực hành nối tiếp trong track
+
+[B5: lab và phạm vi bằng chứng](/library/data-eng/b5-eval-trace-cost-lab) nối dữ liệu current B3, quyền B4 và báo cáo eval/tracing/cost. Baseline typed-request/lexical được kiểm local; chưa gọi LLM, vector store hoặc BI SaaS. Giữ yêu cầu generation/tích hợp đầy đủ của dự án như phần mở rộng cần kiểm riêng, không gắn điểm fixture local thành model accuracy.

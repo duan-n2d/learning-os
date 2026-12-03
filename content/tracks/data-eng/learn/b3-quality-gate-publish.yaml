@@ -1,0 +1,75 @@
+id: b3-quality-gate-publish
+chapter: Bậc 3 · Orchestration và chất lượng
+order: 35
+title: Kiểm chất lượng trước khi công bố
+level: intermediate
+minutes: 12
+summary: Giữ báo cáo đã công bố khi lượt chạy mới sai, rồi chỉ chuyển sang candidate đã đối soát.
+learn:
+  - Tôi phân biệt task thành công với asset đủ chất lượng để công bố.
+  - Tôi kiểm được cả khóa và giá trị thay vì chỉ một tổng.
+  - Tôi giữ được bản đã công bố khi quality gate thất bại.
+diagram:
+  nodes:
+    - {id: source, label: Nguồn, kind: db, x: 12, y: 12}
+    - {id: mirror, label: Mirror, kind: db, x: 44, y: 12}
+    - {id: candidate, label: Candidate, kind: storage, x: 78, y: 12}
+    - {id: check, label: Quality gate, kind: service, x: 78, y: 39}
+    - {id: live, label: Published, kind: db, x: 42, y: 39}
+    - {id: hold, label: Giữ cũ, kind: generic, x: 93, y: 54}
+  edges:
+    - {id: capture, from: source, to: mirror}
+    - {id: build, from: mirror, to: candidate}
+    - {id: audit, from: candidate, to: check}
+    - {id: publish, from: check, to: live}
+    - {id: fail, from: check, to: hold}
+steps:
+  - title: Có một bản đang được sử dụng
+    tag: problem
+    body: Báo cáo order-grain đã được công bố từ snapshot cũ có paid 17000. Lượt chạy mới chưa đạt check không được ghi đè bản đó chỉ vì task extract trả exit code 0.
+    show: [live]
+    flow: []
+    focus: [live]
+  - title: Nguồn thay đổi và mirror nhận event
+    tag: how
+    body: Ba change làm paid hiện tại thành 19000. Mirror phải xử lý replay, version và tombstone trước khi downstream dùng; checkpoint không được nhảy qua position chưa nhận.
+    show: [source, mirror, live]
+    flow: [capture]
+    focus: [mirror]
+  - title: Xây candidate có grain rõ
+    tag: how
+    body: Candidate là paid theo ngày UTC, không phải mart dòng hàng B2. Dữ liệu order tổng thay đổi chưa đủ suy ra mọi amount của line; asset line cũ phải được đánh stale nếu chưa có correction feed.
+    show: [source, mirror, candidate, live]
+    flow: [build]
+    focus: [candidate]
+  - title: Đối soát khóa và giá trị
+    tag: how
+    body: Chạy uniqueness, null và reconciliation đúng phạm vi. Hai lỗi có thể bù nhau khiến tổng trùng; lab đổi khóa một order refunded, tổng paid vẫn 17000 nhưng phải bị check phát hiện.
+    show: [source, mirror, candidate, check, live]
+    flow: [audit]
+    focus: [check]
+  - title: Fail thì giữ bản đã công bố
+    tag: tradeoff
+    body: Lỗi dữ liệu xác định không được retry vô hạn hoặc publish như thành công. Trong DAG test ép validate lỗi, publish có state upstream_failed và không chạy. Giữ trạng thái dữ liệu cũ cùng dấu freshness để consumer biết giới hạn.
+    show: [source, mirror, candidate, check, live, hold]
+    flow: [fail]
+    focus: [hold, live]
+  - title: Pass rồi mới công bố
+    tag: recap
+    body: Candidate đã kiểm cho hai ngày 16000 và 3000. Lab thay partition trong một transaction SQLite; backfill cùng khoảng không nhân đôi và không đụng ngày ngoài khoảng. Khi storage khác hệ thống, phải thiết kế commit/publish phù hợp thay vì suy atomic toàn luồng.
+    show: [source, mirror, candidate, check, live, hold]
+    flow: [publish]
+    focus: [live]
+check:
+  - q: Tổng paid khớp nhưng một order_id sai. Có đủ bằng chứng công bố không?
+    options: [Có vì SUM là đủ, Không vì cần kiểm tập khóa và giá trị đúng grain, Có nếu HTTP 200, Có nếu task không exception]
+    answer: 1
+    why: Một tổng có thể che lỗi khóa hoặc hai lỗi bù nhau; contract cần đối soát phù hợp.
+  - q: Validate thất bại do contract và retries=0. Publish nên ở trạng thái nào trong DAG test?
+    options: [Success mặc định, Chạy trước validate, upstream_failed và không thực thi, Tự bỏ toàn bộ dữ liệu cũ]
+    answer: 2
+    why: Dependency phải chặn công bố khi cổng bắt buộc không đạt; giữ bản cũ theo chính sách.
+  - q: Paid của mirror order mới là 19000 nhưng mart line B2 vẫn 17000. Xử lý đúng là gì?
+    options: [Tự chia 2000 chênh lệch vào các line, Đổi tên metric để không phải sửa, Coi mọi mart đã current vì capture xong, Đánh dấu line stale và yêu cầu contract correction đủ để dựng lại]
+    answer: 3
+    why: Chỉ tổng order không xác định được line nào thay đổi. Không tự tạo dữ liệu để khớp test.

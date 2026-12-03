@@ -82,3 +82,7 @@ Theo dõi riêng tỷ lệ thực thi thành công, độ đúng kết quả, vi
 - Vai trò thực thi không thể ghi dữ liệu hoặc đọc ngoài schema được duyệt.
 - Mỗi câu trả lời hiển thị định nghĩa metric, kỳ thời gian và bộ lọc liên quan.
 - Có thể chạy lại đánh giá sau khi đổi prompt, model hoặc định nghĩa ngữ nghĩa.
+
+## Thực hành nối tiếp trong track
+
+[B5: lab và phạm vi bằng chứng](/library/data-eng/b5-metric-serving-lab) nối dữ liệu current B3, quyền B4 và báo cáo eval/tracing/cost. Baseline typed-request/lexical được kiểm local; chưa gọi LLM, vector store hoặc BI SaaS. Giữ yêu cầu generation/tích hợp đầy đủ của dự án như phần mở rộng cần kiểm riêng, không gắn điểm fixture local thành model accuracy.

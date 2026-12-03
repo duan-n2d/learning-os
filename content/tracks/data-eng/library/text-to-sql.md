@@ -49,3 +49,7 @@ Với mỗi fixture, ghi câu hỏi tự nhiên, metric kỳ vọng, bộ lọc,
 ## Bài tập
 
 Tạo năm câu hỏi trên một mart đơn hàng. Với mỗi câu, ghi hợp đồng metric và kết quả kỳ vọng trước khi yêu cầu model sinh SQL. Thêm một câu mơ hồ và một câu ngoài phạm vi; cả hai không được chạy database.
+
+## Thực hành nối tiếp trong track
+
+[B5: lab và phạm vi bằng chứng](/library/data-eng/b5-metric-serving-lab) nối dữ liệu current B3, quyền B4 và báo cáo eval/tracing/cost. Baseline typed-request/lexical được kiểm local; chưa gọi LLM, vector store hoặc BI SaaS. Giữ yêu cầu generation/tích hợp đầy đủ của dự án như phần mở rộng cần kiểm riêng, không gắn điểm fixture local thành model accuracy.

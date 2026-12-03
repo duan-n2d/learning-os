@@ -1,121 +1,257 @@
 id: de-cdc-streaming
-name: "CDC, Debezium và event streaming"
-description: "Debezium, Kafka, Flink, exactly-once, window và watermark."
+name: CDC, Debezium và event streaming
+description: Debezium, Kafka, Flink, exactly-once, window và watermark.
 cards:
-  - front: "Debezium là gì và chạy ở đâu?"
-    back: "Nền tảng CDC mã nguồn mở, đọc transaction log của DB (MySQL binlog, Postgres WAL, SQL Server CDC...) và phát mỗi thay đổi thành event. Thường chạy như source connector trong Kafka Connect, ghi vào topic Kafka; cũng có Debezium Server và embedded engine."
-    tags: ["streaming", "cdc"]
-  - front: "Một event Debezium gồm những phần chính nào?"
-    back: "before (trạng thái cũ), after (trạng thái mới), op (c=create, u=update, d=delete, r=snapshot read), source (metadata: DB, bảng, vị trí log, LSN/binlog pos), ts_ms. Vd: update giá từ 10 lên 12 → before.price=10, after.price=12, op=u."
-    tags: ["streaming", "cdc"]
-  - front: "Debezium initial snapshot dùng để làm gì?"
-    back: "Khi connector chạy lần đầu, nó đọc toàn bộ dữ liệu hiện có (op=r) rồi mới chuyển sang stream log. Nhờ vậy đích có trạng thái nền đầy đủ trước khi nhận thay đổi tăng dần."
-    tags: ["streaming", "cdc"]
-  - front: "Tombstone event trong Kafka và Debezium"
-    back: "Sau event delete (op=d), Debezium có thể phát thêm một message cùng key với value=null. Với topic bật log compaction, tombstone cho phép Kafka xoá hẳn key đó ở lần compaction sau."
-    tags: ["streaming", "cdc"]
-  - front: "Replication slot trong Postgres và rủi ro khi dùng với Debezium"
-    back: "Slot giữ lại WAL cho tới khi consumer xác nhận đã đọc. Nếu connector dừng lâu, WAL không được dọn và đầy đĩa nguồn. Cần giám sát lag của slot và xoá slot khi bỏ connector."
-    tags: ["streaming", "cdc"]
-  - front: "Vì sao log-based CDC cần REPLICA IDENTITY FULL trong một số trường hợp (Postgres)?"
-    back: "Mặc định UPDATE/DELETE chỉ ghi khoá chính vào WAL, nên before thiếu các cột khác. REPLICA IDENTITY FULL ghi cả dòng cũ, cho before đầy đủ, đổi lại WAL lớn hơn. Cần khi đích muốn so sánh giá trị cũ hoặc bảng không có PK."
-    tags: ["streaming", "cdc"]
-  - front: "Schema history topic của Debezium MySQL"
-    back: "Debezium MySQL lưu lịch sử DDL vào một topic Kafka riêng để dựng lại schema đúng tại mỗi vị trí binlog khi restart hoặc replay. Mất/hỏng topic này làm connector không khởi động lại đúng được."
-    tags: ["streaming", "cdc"]
-  - front: "Incremental snapshot (signal-based) của Debezium"
-    back: "Cho phép snapshot lại một bảng theo từng chunk trong lúc streaming vẫn chạy, kích hoạt bằng signal (insert vào bảng signal). Không cần dừng connector; dùng khi thêm bảng mới hoặc cần backfill."
-    tags: ["streaming", "cdc"]
-  - front: "Outbox pattern"
-    back: "Service ghi dữ liệu nghiệp vụ và một dòng event vào bảng outbox trong CÙNG một transaction DB; CDC (vd Debezium) đọc bảng outbox và phát lên Kafka. Tránh dual-write (ghi DB và Kafka riêng, dễ lệch nhau khi lỗi giữa chừng)."
-    tags: ["streaming", "cdc"]
-  - front: "Dual-write problem"
-    back: "Ứng dụng ghi vào DB rồi ghi vào Kafka là hai thao tác không atomic: một cái thành công, cái kia lỗi → hai hệ thống lệch nhau. Giải pháp: outbox + CDC, hoặc dùng log làm nguồn sự thật."
-    tags: ["streaming", "cdc"]
-  - front: "Xử lý event CDC ra thứ tự sai hoặc trùng ở đích"
-    back: "Event trong cùng một key (PK) giữ thứ tự trong một partition Kafka. Đích nên upsert theo PK và so sánh vị trí log/ts để bỏ event cũ hơn bản đang có; thiết kế idempotent vì at-least-once có thể gửi trùng."
-    tags: ["streaming", "cdc"]
-  - front: "Chọn message key cho topic CDC"
-    back: "Dùng primary key của dòng làm key để mọi thay đổi của một dòng vào cùng partition, giữ thứ tự theo dòng và cho phép log compaction giữ bản mới nhất cho mỗi key."
-    tags: ["streaming", "cdc"]
-  - front: "Xử lý thay đổi schema (thêm cột) trong pipeline CDC"
-    back: "Thêm cột nullable thường tương thích ngược; dùng Schema Registry với compatibility mode (BACKWARD...) để kiểm tra. Đổi tên/xoá cột hoặc đổi kiểu là thay đổi phá vỡ, cần phối hợp với consumer hoặc tạo cột/topic mới."
-    tags: ["streaming", "cdc"]
-  - front: "CDC vào lakehouse: áp dụng thay đổi bằng cách nào?"
-    back: "Ghi event vào bảng bronze (append, giữ nguyên), rồi MERGE vào bảng silver theo PK: op=d → delete (hoặc soft-delete), còn lại upsert bản mới nhất theo thứ tự log. Delta/Iceberg/Hudi đều hỗ trợ MERGE."
-    tags: ["streaming", "cdc"]
-  - front: "Soft delete vs hard delete ở đích CDC"
-    back: "Hard delete xoá dòng thật; soft delete giữ dòng và đặt cờ is_deleted/deleted_at. Soft delete giữ được lịch sử và an toàn cho downstream đọc, nhưng cần lọc cờ khi truy vấn."
-    tags: ["streaming", "cdc"]
-  - front: "Kafka là gì ở mức kiến trúc?"
-    back: "Nền tảng event streaming phân tán: log append-only chia thành topic và partition, được replicate giữa các broker. Producer ghi, consumer đọc theo offset; dữ liệu giữ theo retention nên có thể replay."
-    tags: ["streaming", "cdc"]
-  - front: "Partition và offset trong Kafka"
-    back: "Partition là đơn vị song song và thứ tự: thứ tự chỉ đảm bảo trong một partition. Offset là số thứ tự tăng dần của message trong partition; consumer lưu offset đã xử lý để tiếp tục."
-    tags: ["streaming", "cdc"]
-  - front: "Consumer group"
-    back: "Nhóm consumer cùng đọc một topic, mỗi partition được gán cho đúng một consumer trong nhóm. Thêm consumer tăng song song tới tối đa bằng số partition; nhóm khác đọc độc lập toàn bộ topic."
-    tags: ["streaming", "cdc"]
-  - front: "Consumer lag"
-    back: "Chênh lệch giữa offset mới nhất của partition và offset consumer group đã commit. Lag tăng liên tục = consumer chậm hơn producer; là chỉ số chính để cảnh báo trễ."
-    tags: ["streaming", "cdc"]
-  - front: "Vì sao tăng số partition sau này có thể gây vấn đề?"
-    back: "Key được hash để chọn partition, nên đổi số partition làm key chuyển sang partition khác → mất thứ tự theo key giữa dữ liệu cũ và mới. Không thể giảm số partition. Nên dự trù số partition từ đầu."
-    tags: ["streaming", "cdc"]
-  - front: "acks và replication trong Kafka producer"
-    back: "acks=0: không chờ; acks=1: leader ghi là xong (mất nếu leader chết trước khi replicate); acks=all: chờ các in-sync replica. Độ bền cao dùng acks=all cùng replication.factor=3 và min.insync.replicas=2."
-    tags: ["streaming", "cdc"]
-  - front: "Producer idempotence"
-    back: "enable.idempotence=true cho phép broker loại bỏ bản gửi lại trùng do retry (dựa trên producer id và sequence number) trong một partition, tránh nhân bản khi producer retry."
-    tags: ["streaming", "cdc"]
-  - front: "Kafka transactions và isolation.level"
-    back: "Producer ghi nguyên tử nhiều partition/topic bằng transaction, và commit offset đầu vào cùng transaction (read-process-write). Consumer đặt isolation.level=read_committed để chỉ thấy message đã commit."
-    tags: ["streaming", "cdc"]
-  - front: "Log compaction vs retention theo thời gian"
-    back: "Retention xoá segment cũ theo tuổi/dung lượng. Compaction (cleanup.policy=compact) giữ ít nhất bản mới nhất của mỗi key và xoá bản cũ; phù hợp topic trạng thái (changelog, CDC) cần khôi phục state theo key."
-    tags: ["streaming", "cdc"]
-  - front: "Rebalance của consumer group và cách giảm tác động"
-    back: "Khi consumer vào/ra hoặc partition đổi, các partition được gán lại, việc xử lý bị gián đoạn. Giảm bằng cooperative rebalancing, static membership (group.instance.id) và đặt session timeout hợp lý."
-    tags: ["streaming", "cdc"]
-  - front: "Schema Registry và Avro/Protobuf trong Kafka"
-    back: "Registry lưu schema có version; message chỉ mang schema id nhỏ thay vì cả schema. Kiểm tra compatibility khi đăng ký schema mới để producer không phá consumer. Gọn hơn JSON và có kiểm soát tiến hoá schema."
-    tags: ["streaming", "cdc"]
-  - front: "Kafka Connect"
-    back: "Framework chạy connector để di chuyển dữ liệu vào/ra Kafka không cần code: source connector (DB → Kafka), sink connector (Kafka → S3, warehouse...). Có thể chạy distributed, hỗ trợ SMT (single message transform) và converter."
-    tags: ["streaming", "cdc"]
-  - front: "Kafka Streams vs Flink"
-    back: "Kafka Streams là thư viện Java chạy trong app của bạn, chỉ đọc/ghi Kafka, state lưu RocksDB và changelog topic. Flink là cluster xử lý riêng, nhiều nguồn/đích, event time và state mạnh, SQL, quy mô lớn hơn. Chọn Streams cho logic gắn app nhỏ, Flink cho pipeline phức tạp."
-    tags: ["streaming", "cdc"]
-  - front: "Flink — keyed state và checkpoint"
-    back: "Keyed state là state riêng cho từng key (ValueState, ListState, MapState). Checkpoint là snapshot nhất quán định kỳ của state + vị trí nguồn, lưu ở storage bền; khi lỗi, job khôi phục từ checkpoint gần nhất."
-    tags: ["streaming", "cdc"]
-  - front: "Flink — checkpoint vs savepoint"
-    back: "Checkpoint do Flink tự tạo để phục hồi lỗi, vòng đời do hệ thống quản lý. Savepoint do người vận hành kích hoạt để nâng cấp, đổi parallelism, di chuyển job; được giữ cho tới khi xoá."
-    tags: ["streaming", "cdc"]
-  - front: "Flink exactly-once với Kafka sink"
-    back: "Checkpoint barrier đảm bảo state nhất quán; sink dùng two-phase commit (Kafka transaction) — pre-commit khi checkpoint, commit khi checkpoint hoàn tất. Consumer phía sau phải đọc read_committed để không thấy dữ liệu chưa commit."
-    tags: ["streaming", "cdc"]
-  - front: "Backpressure trong streaming"
-    back: "Khi một operator xử lý chậm hơn tốc độ đầu vào, áp lực dồn ngược làm nguồn đọc chậm lại thay vì tràn bộ nhớ. Dấu hiệu: buffer đầy, lag tăng. Xử lý: tìm operator nghẽn, tăng parallelism, tối ưu state/I/O, sửa skew."
-    tags: ["streaming", "cdc"]
-  - front: "allowed lateness và late data"
-    back: "Sau khi watermark vượt cuối cửa sổ, cửa sổ phát kết quả; allowed lateness giữ cửa sổ thêm một thời gian để cập nhật khi dữ liệu trễ đến. Quá hạn đó, bản ghi bị bỏ hoặc đưa vào side output để xử lý riêng."
-    tags: ["streaming", "cdc"]
-  - front: "Watermark được tính thế nào (ý tưởng)?"
-    back: "Watermark = event time lớn nhất đã thấy trừ độ trễ cho phép (bounded out-of-orderness). Nó khẳng định \"sẽ không còn event cũ hơn mốc này\". Đặt nhỏ → kết quả sớm nhưng nhiều bản ghi trễ; đặt lớn → chính xác hơn nhưng độ trễ cao."
-    tags: ["streaming", "cdc"]
-  - front: "Watermark với nhiều partition nguồn / idle source"
-    back: "Watermark của operator là mức nhỏ nhất giữa các input, nên một partition không có dữ liệu giữ watermark đứng yên. Cấu hình idleness timeout để bỏ qua partition rảnh khỏi phép tính."
-    tags: ["streaming", "cdc"]
-  - front: "Stream-stream join vs stream-table join"
-    back: "Stream-stream join ghép hai luồng trong một khoảng thời gian (interval/window), cần giữ state cho cả hai phía. Stream-table (enrichment) tra cứu trạng thái hiện tại của bảng (vd changelog compacted) cho mỗi event; state nhỏ hơn."
-    tags: ["streaming", "cdc"]
-  - front: "Temporal join (versioned table)"
-    back: "Join event với phiên bản của bảng dimension tại đúng event time của event (as-of), thay vì phiên bản mới nhất. Dùng khi dimension đổi theo thời gian và cần kết quả tái lập được."
-    tags: ["streaming", "cdc"]
-  - front: "Stateful vs stateless operator"
-    back: "Stateless (map, filter) xử lý từng bản ghi độc lập. Stateful (aggregate, join, dedup, window) giữ state theo key; state lớn cần TTL, backend phù hợp (RocksDB) và được checkpoint."
-    tags: ["streaming", "cdc"]
-  - front: "Dedup trong stream"
-    back: "Giữ state các khoá/ID đã thấy trong một khoảng thời gian (TTL) và bỏ bản trùng. Phải có TTL hữu hạn, nếu không state tăng vô hạn. Với sink idempotent (upsert theo ID) có thể không cần dedup."
-    tags: ["streaming", "cdc"]
+- front: Debezium là gì và chạy ở đâu?
+  back: Nền tảng CDC mã nguồn mở, đọc transaction log của DB (MySQL binlog, Postgres WAL, SQL Server CDC...)
+    và phát mỗi thay đổi thành event. Thường chạy như source connector trong Kafka Connect, ghi vào topic
+    Kafka; cũng có Debezium Server và embedded engine.
+  tags:
+  - streaming
+  - cdc
+- front: Một event Debezium gồm những phần chính nào?
+  back: 'before (trạng thái cũ), after (trạng thái mới), op (c=create, u=update, d=delete, r=snapshot
+    read), source (metadata: DB, bảng, vị trí log, LSN/binlog pos), ts_ms. Vd: update giá từ 10 lên 12
+    → before.price=10, after.price=12, op=u.'
+  tags:
+  - streaming
+  - cdc
+- front: Debezium initial snapshot dùng để làm gì?
+  back: Trong mode initial thích hợp, đọc trạng thái các bảng được cấu hình capture rồi nối với change
+    stream theo vị trí log. Cần kiểm hoàn tất snapshot, cấu hình và retention; sink vẫn phải chịu replay,
+    không suy đích luôn đầy đủ/không trùng chỉ từ tên mode.
+  tags:
+  - streaming
+  - cdc
+- front: Tombstone event trong Kafka và Debezium
+  back: Sau event delete (op=d), Debezium có thể phát thêm một message cùng key với value=null. Với topic
+    bật log compaction, tombstone cho phép Kafka xoá hẳn key đó ở lần compaction sau.
+  tags:
+  - streaming
+  - cdc
+- front: Replication slot trong Postgres và rủi ro khi dùng với Debezium
+  back: Slot và tiến độ được xác nhận ảnh hưởng WAL được giữ. Connector chậm có thể làm WAL tích tụ; giới
+    hạn/timeout còn có thể khiến slot mất hiệu lực và cần khôi phục. Giám sát lag/dung lượng; chỉ bỏ slot
+    sau xác nhận consumer, quyền sở hữu và runbook recovery.
+  tags:
+  - streaming
+  - cdc
+- front: Vì sao log-based CDC cần REPLICA IDENTITY FULL trong một số trường hợp (Postgres)?
+  back: Replica identity điều khiển thông tin nhận dạng dòng cũ cho logical replication. DEFAULT thường
+    dựa vào khóa; FULL có thể cung cấp before-image rộng hơn và tăng WAL. Không nói toàn bộ WAL của UPDATE
+    chỉ chứa PK; chọn cấu hình theo nhu cầu connector/đích, kiểm TOAST và phiên bản thực.
+  tags:
+  - streaming
+  - cdc
+- front: Schema history topic của Debezium MySQL
+  back: Debezium MySQL lưu lịch sử DDL vào một topic Kafka riêng để dựng lại schema đúng tại mỗi vị trí
+    binlog khi restart hoặc replay. Mất/hỏng topic này làm connector không khởi động lại đúng được.
+  tags:
+  - streaming
+  - cdc
+- front: Incremental snapshot (signal-based) của Debezium
+  back: Cho phép snapshot lại một bảng theo từng chunk trong lúc streaming vẫn chạy, kích hoạt bằng signal
+    (insert vào bảng signal). Không cần dừng connector; dùng khi thêm bảng mới hoặc cần backfill.
+  tags:
+  - streaming
+  - cdc
+- front: Outbox pattern
+  back: Service ghi dữ liệu nghiệp vụ và một dòng event vào bảng outbox trong CÙNG một transaction DB;
+    CDC (vd Debezium) đọc bảng outbox và phát lên Kafka. Tránh dual-write (ghi DB và Kafka riêng, dễ lệch
+    nhau khi lỗi giữa chừng).
+  tags:
+  - streaming
+  - cdc
+- front: Dual-write problem
+  back: 'Ứng dụng ghi vào DB rồi ghi vào Kafka là hai thao tác không atomic: một cái thành công, cái kia
+    lỗi → hai hệ thống lệch nhau. Giải pháp: outbox + CDC, hoặc dùng log làm nguồn sự thật.'
+  tags:
+  - streaming
+  - cdc
+- front: Xử lý event CDC ra thứ tự sai hoặc trùng ở đích
+  back: So source version/position đủ phân xử theo key; một LSN có thể có nhiều event nên không thay bằng
+    processing timestamp tùy ý. Giữ tombstone/version sau delete để stale create không resurrect, phát
+    hiện cùng position khác payload và đối soát; Kafka chỉ bảo đảm thứ tự trong phạm vi partition được
+    thiết kế.
+  tags:
+  - streaming
+  - cdc
+- front: Chọn message key cho topic CDC
+  back: Khóa nguồn ổn định thường làm message key để định tuyến thay đổi cùng entity vào cùng partition.
+    Bảo đảm ordering còn phụ thuộc partitioner, đổi key/số partition và phạm vi producer; không có thứ
+    tự toàn topic. Compaction và tombstone có retention riêng.
+  tags:
+  - streaming
+  - cdc
+- front: Xử lý thay đổi schema (thêm cột) trong pipeline CDC
+  back: Thêm cột nullable thường tương thích ngược; dùng Schema Registry với compatibility mode (BACKWARD...)
+    để kiểm tra. Đổi tên/xoá cột hoặc đổi kiểu là thay đổi phá vỡ, cần phối hợp với consumer hoặc tạo
+    cột/topic mới.
+  tags:
+  - streaming
+  - cdc
+- front: 'CDC vào lakehouse: áp dụng thay đổi bằng cách nào?'
+  back: 'Ghi event vào bảng bronze (append, giữ nguyên), rồi MERGE vào bảng silver theo PK: op=d → delete
+    (hoặc soft-delete), còn lại upsert bản mới nhất theo thứ tự log. Delta/Iceberg/Hudi đều hỗ trợ MERGE.'
+  tags:
+  - streaming
+  - cdc
+- front: Soft delete vs hard delete ở đích CDC
+  back: Hard delete xoá dòng thật; soft delete giữ dòng và đặt cờ is_deleted/deleted_at. Soft delete giữ
+    được lịch sử và an toàn cho downstream đọc, nhưng cần lọc cờ khi truy vấn.
+  tags:
+  - streaming
+  - cdc
+- front: Kafka là gì ở mức kiến trúc?
+  back: 'Nền tảng event streaming phân tán: log append-only chia thành topic và partition, được replicate
+    giữa các broker. Producer ghi, consumer đọc theo offset; dữ liệu giữ theo retention nên có thể replay.'
+  tags:
+  - streaming
+  - cdc
+- front: Partition và offset trong Kafka
+  back: 'Partition là đơn vị song song và thứ tự: thứ tự chỉ đảm bảo trong một partition. Offset là số
+    thứ tự tăng dần của message trong partition; consumer lưu offset đã xử lý để tiếp tục.'
+  tags:
+  - streaming
+  - cdc
+- front: Consumer group
+  back: Nhóm consumer cùng đọc một topic, mỗi partition được gán cho đúng một consumer trong nhóm. Thêm
+    consumer tăng song song tới tối đa bằng số partition; nhóm khác đọc độc lập toàn bộ topic.
+  tags:
+  - streaming
+  - cdc
+- front: Consumer lag
+  back: Chênh lệch giữa offset mới nhất của partition và offset consumer group đã commit. Lag tăng liên
+    tục = consumer chậm hơn producer; là chỉ số chính để cảnh báo trễ.
+  tags:
+  - streaming
+  - cdc
+- front: Vì sao tăng số partition sau này có thể gây vấn đề?
+  back: Key được hash để chọn partition, nên đổi số partition làm key chuyển sang partition khác → mất
+    thứ tự theo key giữa dữ liệu cũ và mới. Không thể giảm số partition. Nên dự trù số partition từ đầu.
+  tags:
+  - streaming
+  - cdc
+- front: acks và replication trong Kafka producer
+  back: 'acks=0: không chờ; acks=1: leader ghi là xong (mất nếu leader chết trước khi replicate); acks=all:
+    chờ các in-sync replica. Độ bền cao dùng acks=all cùng replication.factor=3 và min.insync.replicas=2.'
+  tags:
+  - streaming
+  - cdc
+- front: Producer idempotence
+  back: enable.idempotence=true cho phép broker loại bỏ bản gửi lại trùng do retry (dựa trên producer
+    id và sequence number) trong một partition, tránh nhân bản khi producer retry.
+  tags:
+  - streaming
+  - cdc
+- front: Kafka transactions và isolation.level
+  back: Producer ghi nguyên tử nhiều partition/topic bằng transaction, và commit offset đầu vào cùng transaction
+    (read-process-write). Consumer đặt isolation.level=read_committed để chỉ thấy message đã commit.
+  tags:
+  - streaming
+  - cdc
+- front: Log compaction vs retention theo thời gian
+  back: Retention xoá segment cũ theo tuổi/dung lượng. Compaction (cleanup.policy=compact) giữ ít nhất
+    bản mới nhất của mỗi key và xoá bản cũ; phù hợp topic trạng thái (changelog, CDC) cần khôi phục state
+    theo key.
+  tags:
+  - streaming
+  - cdc
+- front: Rebalance của consumer group và cách giảm tác động
+  back: Khi consumer vào/ra hoặc partition đổi, các partition được gán lại, việc xử lý bị gián đoạn. Giảm
+    bằng cooperative rebalancing, static membership (group.instance.id) và đặt session timeout hợp lý.
+  tags:
+  - streaming
+  - cdc
+- front: Schema Registry và Avro/Protobuf trong Kafka
+  back: Registry lưu schema có version; message chỉ mang schema id nhỏ thay vì cả schema. Kiểm tra compatibility
+    khi đăng ký schema mới để producer không phá consumer. Gọn hơn JSON và có kiểm soát tiến hoá schema.
+  tags:
+  - streaming
+  - cdc
+- front: Kafka Connect
+  back: 'Framework chạy connector để di chuyển dữ liệu vào/ra Kafka không cần code: source connector (DB
+    → Kafka), sink connector (Kafka → S3, warehouse...). Có thể chạy distributed, hỗ trợ SMT (single message
+    transform) và converter.'
+  tags:
+  - streaming
+  - cdc
+- front: Kafka Streams vs Flink
+  back: Kafka Streams là thư viện Java chạy trong app của bạn, chỉ đọc/ghi Kafka, state lưu RocksDB và
+    changelog topic. Flink là cluster xử lý riêng, nhiều nguồn/đích, event time và state mạnh, SQL, quy
+    mô lớn hơn. Chọn Streams cho logic gắn app nhỏ, Flink cho pipeline phức tạp.
+  tags:
+  - streaming
+  - cdc
+- front: Flink — keyed state và checkpoint
+  back: Keyed state là state riêng cho từng key (ValueState, ListState, MapState). Checkpoint là snapshot
+    nhất quán định kỳ của state + vị trí nguồn, lưu ở storage bền; khi lỗi, job khôi phục từ checkpoint
+    gần nhất.
+  tags:
+  - streaming
+  - cdc
+- front: Flink — checkpoint vs savepoint
+  back: Checkpoint do Flink tự tạo để phục hồi lỗi, vòng đời do hệ thống quản lý. Savepoint do người vận
+    hành kích hoạt để nâng cấp, đổi parallelism, di chuyển job; được giữ cho tới khi xoá.
+  tags:
+  - streaming
+  - cdc
+- front: Flink exactly-once với Kafka sink
+  back: Checkpoint barrier đảm bảo state nhất quán; sink dùng two-phase commit (Kafka transaction) — pre-commit
+    khi checkpoint, commit khi checkpoint hoàn tất. Consumer phía sau phải đọc read_committed để không
+    thấy dữ liệu chưa commit.
+  tags:
+  - streaming
+  - cdc
+- front: Backpressure trong streaming
+  back: 'Khi một operator xử lý chậm hơn tốc độ đầu vào, áp lực dồn ngược làm nguồn đọc chậm lại thay
+    vì tràn bộ nhớ. Dấu hiệu: buffer đầy, lag tăng. Xử lý: tìm operator nghẽn, tăng parallelism, tối ưu
+    state/I/O, sửa skew.'
+  tags:
+  - streaming
+  - cdc
+- front: allowed lateness và late data
+  back: Trong Flink window, allowed lateness có thể giữ state sau watermark để cập nhật trước khi cleanup;
+    quá hạn có thể drop/side output nếu cấu hình. Spark withWatermark/output modes có semantics riêng,
+    không suy allowed lateness là tùy chọn chung mọi engine.
+  tags:
+  - streaming
+  - cdc
+- front: Watermark được tính thế nào (ý tưởng)?
+  back: Với bounded out-of-orderness thường là max event time quan sát trừ delay; engine/operator có quy
+    tắc riêng và nhiều input cần policy gộp. Đây là ước lượng tiến độ để quản state/chốt window, không
+    bảo đảm thế giới sẽ không gửi event cũ nữa.
+  tags:
+  - streaming
+  - cdc
+- front: Watermark với nhiều partition nguồn / idle source
+  back: Watermark của operator là mức nhỏ nhất giữa các input, nên một partition không có dữ liệu giữ
+    watermark đứng yên. Cấu hình idleness timeout để bỏ qua partition rảnh khỏi phép tính.
+  tags:
+  - streaming
+  - cdc
+- front: Stream-stream join vs stream-table join
+  back: Stream-stream join thường cần state hai phía và điều kiện event time để giới hạn state. Stream-table
+    enrichment có thể dùng current, temporal hoặc lookup; kích thước state/latency tùy bảng, cache và
+    backend, không mặc định luôn nhỏ hơn.
+  tags:
+  - streaming
+  - cdc
+- front: Temporal join (versioned table)
+  back: Join event với phiên bản của bảng dimension tại đúng event time của event (as-of), thay vì phiên
+    bản mới nhất. Dùng khi dimension đổi theo thời gian và cần kết quả tái lập được.
+  tags:
+  - streaming
+  - cdc
+- front: Stateful vs stateless operator
+  back: Stateless (map, filter) xử lý từng bản ghi độc lập. Stateful (aggregate, join, dedup, window)
+    giữ state theo key; state lớn cần TTL, backend phù hợp (RocksDB) và được checkpoint.
+  tags:
+  - streaming
+  - cdc
+- front: Dedup trong stream
+  back: Giữ state các khoá/ID đã thấy trong một khoảng thời gian (TTL) và bỏ bản trùng. Phải có TTL hữu
+    hạn, nếu không state tăng vô hạn. Với sink idempotent (upsert theo ID) có thể không cần dedup.
+  tags:
+  - streaming
+  - cdc

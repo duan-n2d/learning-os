@@ -44,6 +44,6 @@ Có thể dùng công cụ khác với ví dụ trong tài liệu; điều cần
 4. Xem đầu ra của mô hình là đề xuất; kiểm tra mã và dữ kiện bằng test, tài liệu nguồn hoặc chuyên gia nghiệp vụ.
 5. Thêm ghi chú, sơ đồ và ví dụ dự án dưới dạng Markdown theo frontmatter trong README.
 
-## Mô hình hiệu năng
+## Phạm vi lộ trình trong ứng dụng
 
-Markdown được biên dịch một lần lúc build thành HTML tĩnh. Trình duyệt tải trang hiện tại, các tài nguyên dùng chung và chỉ mục tìm kiếm tĩnh nhỏ; không cần cơ sở dữ liệu ứng dụng hay dịch vụ Markdown lúc chạy.
+24 tuần là cách tổ chức của repository nguồn, không phải thời lượng đã đo của người học trong app. Track hiện dùng curriculum năm bậc với giờ học và giờ thực hành tách riêng. Bài Markdown đồng bộ không mô tả kiến trúc runtime của learning-os; đọc tài liệu app khi cần biết cách render/lưu tiến độ.

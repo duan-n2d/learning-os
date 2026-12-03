@@ -45,7 +45,7 @@ describe history orders;
 select * from orders for system_time as of timestamp '2026-01-01 00:00:00';
 ```
 
-Retention không vô hạn: cửa sổ mặc định thường gặp là khoảng bảy ngày trước khi version cũ bị vacuum hoặc hết hạn, nhưng con số mặc định chính xác và cách cấu hình khác nhau theo engine và đổi theo phiên bản, nên kiểm tra tài liệu hiện hành thay vì giả định một con số cố định. Với bảng rất lớn, giữ nhiều version cũ có chi phí lưu trữ thật — mỗi version được giữ lại có thể ghim data file lẽ ra đã xóa được — nên đặt retention có chủ đích thay vì để mọi version tồn tại mãi.
+Retention không vô hạn và cần phân biệt thời hạn log/metadata, data file bị xóa vật lý và hết hạn snapshot. Không có một số ngày mặc định chung cho Delta và Iceberg; cũng không nên hiểu rằng mọi version tự bị xóa khi tới hạn. Chính sách, lệnh bảo trì, engine và phiên bản quyết định lúc snapshot còn đọc được. Mỗi snapshot giữ lại có thể ghim file, nên chọn retention theo yêu cầu khôi phục và kiểm thử trước khi dựa vào time travel.
 
 ## ACID và thay đổi schema
 
@@ -61,12 +61,12 @@ owner: commerce-data
 grain: one record per source order
 key: order_id
 fields:
-	order_id: {type: string, required: true}
-	status: {type: string, required: true, allowed: [pending, paid, cancelled, refunded]}
-	updated_at: {type: timestamp, required: true, timezone: UTC}
+  order_id: {type: string, required: true}
+  status: {type: string, required: true, allowed: [pending, paid, cancelled, refunded]}
+  updated_at: {type: timestamp, required: true, timezone: UTC}
 delivery:
-	cadence: daily
-	expected_by: "07:00 UTC"
+  cadence: daily
+  expected_by: "07:00 UTC"
 change_policy: announce breaking changes before rollout
 ```
 
@@ -88,13 +88,13 @@ CDC update có thể như sau:
 
 ```json
 {
-	"operation": "update",
-	"source_position": "log-offset-or-sequence",
-	"transaction_id": "source-transaction-id",
-	"event_time": "2026-04-02T10:15:00Z",
-	"key": {"order_id": "O-1042"},
-	"before": {"status": "pending"},
-	"after": {"status": "paid"}
+  "operation": "update",
+  "source_position": "log-offset-or-sequence",
+  "transaction_id": "source-transaction-id",
+  "event_time": "2026-04-02T10:15:00Z",
+  "key": {"order_id": "O-1042"},
+  "before": {"status": "pending"},
+  "after": {"status": "paid"}
 }
 ```
 
@@ -108,9 +108,9 @@ Khi vùng của khách hàng đổi, dimension Type 2 đóng phiên bản cũ r�
 select f.order_id, d.region
 from fct_orders f
 join dim_customer_history d
-	on f.customer_id = d.customer_id
+  on f.customer_id = d.customer_id
  and f.order_time >= d.valid_from
- and f.order_time < d.valid_to;
+ and (d.valid_to is null or f.order_time < d.valid_to);
 ```
 
 Với lượt nạp có thể lặp lại, merge bằng business key ổn định cùng source version/event position. Xử lý lại event giống hệt không được thêm phiên bản history. Nếu correction cũ tới muộn, định nghĩa có dựng lại khoảng lịch sử bị ảnh hưởng không và kiểm thử các khoảng không chồng lấn.

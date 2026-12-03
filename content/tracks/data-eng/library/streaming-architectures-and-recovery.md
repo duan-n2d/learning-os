@@ -82,7 +82,7 @@ CREATE TABLE lake.ops.dlq_orders (
 **Kiểu lỗi.**
 
 - *DLQ câm lặng:* không ai giám sát, nên dữ liệu "mất" ngay trước mắt. Cảnh báo theo tỷ lệ DLQ so với đầu vào, không chỉ khi có bất kỳ record nào.
-- *Thứ tự:* redrive một update cũ của khóa 42 sau khi các update mới hơn đã được áp có thể ghi đè trạng thái hiện tại bằng giá trị cũ. Áp record được redrive theo version nguồn (vị trí log hoặc `updated_at`), không bao giờ áp mù quáng.
+- *Thứ tự:* redrive một update cũ của khóa 42 sau khi các update mới hơn đã được áp có thể ghi đè trạng thái hiện tại bằng giá trị cũ. Áp record được redrive theo version nguồn có đủ thứ tự và đúng phạm vi (ví dụ source position + thứ tự trong transaction); updated_at có thể trùng hoặc lệch đồng hồ, không mặc định là version duy nhất.
 - *Trùng lặp:* lần redrive thành công một phần rồi chạy lại sẽ chèn lại record nếu sink không idempotent.
 - *Bão schema drift:* một thay đổi ở producer đẩy 100% record vào DLQ; xem đợt tăng đột ngột là sự cố hợp đồng.
 
@@ -93,7 +93,7 @@ CREATE TABLE lake.ops.dlq_orders (
 Replay và backfill áp dụng cho cả hai kiến trúc:
 
 - Khai báo khoảng (event time hoặc offset), nguồn (broker, bảng raw Iceberg hoặc snapshot hệ thống nguồn) và đích (ghi đè partition, bảng mới có version, hoặc merge idempotent).
-- Ngăn chồng lấn với lần ghi theo lịch hoặc streaming vào cùng partition; optimistic concurrency của Iceberg sẽ từ chối commit xung đột, và bạn nên xem đó là tín hiệu thay vì retry mù quáng.
+- Ngăn chồng lấn với lần ghi theo lịch hoặc streaming vào cùng partition; optimistic concurrency của Iceberg kiểm xung đột theo operation/isolation/version; không coi đó là khóa lịch ngăn mọi writer chồng phạm vi, và bạn nên xem đó là tín hiệu thay vì retry mù quáng.
 - Dùng snapshot Iceberg để an toàn: ghi lại snapshot ID trước khi backfill để có thể rollback (`rollback_to_snapshot`) nếu kiểm định thất bại.
 - Đối soát số lượng và tổng với nguồn và với đầu ra trước đó trước khi chuyển reader.
 

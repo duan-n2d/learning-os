@@ -15,7 +15,7 @@ Giả định: nguồn là một API CRM và một database PostgreSQL; đích l
 
 ## Airbyte
 
-**Là gì.** Airbyte là nền tảng tích hợp dữ liệu mã nguồn mở với danh mục lớn source và destination connector. Có thể tự host hoặc dùng dịch vụ cloud managed.
+**Là gì.** Airbyte là nền tảng tích hợp dữ liệu với nhiều thành phần có mã công khai. License khác nhau theo thành phần, gồm ELv2; không đồng nhất source-available với mã nguồn mở OSI. Kiểm [license FAQ chính thức](https://docs.airbyte.com/community/licenses/license-faq) trước khi phân phối hoặc cung cấp dịch vụ. Có thể tự host hoặc dùng dịch vụ cloud managed.
 
 **Cách hoạt động.**
 
@@ -44,7 +44,7 @@ Giả định: nguồn là một API CRM và một database PostgreSQL; đích l
 - Bạn cấp quyền cho nguồn và chọn đích; Fivetran xử lý trích xuất, sync incremental (thường là CDC dựa trên log với database), tạo schema và thay đổi schema theo chính sách bạn đặt (cho phép tất cả, chỉ cho phép cột, hoặc chặn schema mới).
 - Fivetran thêm các cột hệ thống như timestamp sync và cờ xóa mềm (`_fivetran_synced`, `_fivetran_deleted`) và có chế độ history tùy chọn giữ các phiên bản trước của dòng.
 - Tùy chọn managed data lake ghi bảng Iceberg (và Delta) vào object storage của bạn và đăng ký vào catalog để nhiều engine truy vấn.
-- Giá thường dựa trên monthly active rows (số dòng được insert, update hoặc delete mỗi tháng), nên một nguồn "ồn ào" có thể rất tốn.
+- Usage có thể được đo bằng MAR theo định nghĩa hợp đồng/plan. MAR thường theo distinct key trong tháng, không phải số lần cùng dòng được update; history mode, deletes và loại connection có quy tắc cần xem riêng. Kiểm [tài liệu usage chính thức](https://fivetran.com/docs/core-concepts/usage-based-pricing) và hợp đồng hiện tại, không suy hóa đơn chỉ từ tần suất sync.
 
 **Kiểu lỗi.** Xóa mềm (`_fivetran_deleted = true`) không được lọc sẵn; model phải loại chúng. Re-sync bảng lớn có thể tốn kém và chậm. Hành vi phụ thuộc vào logic connector của nhà cung cấp mà bạn không thể xem hay vá, nên hãy xác nhận delete, history và xử lý schema cho từng connector.
 
@@ -52,7 +52,7 @@ Giả định: nguồn là một API CRM và một database PostgreSQL; đích l
 
 | Vấn đề | Airbyte | Fivetran |
 |---|---|---|
-| Triển khai | Mã nguồn mở tự host, hoặc cloud managed | Dịch vụ managed (có lựa chọn hybrid) |
+| Triển khai | Tự host theo license thành phần, hoặc cloud managed | Dịch vụ managed (có lựa chọn hybrid) |
 | Connector tùy biến | Connector builder, CDK, có thể fork connector | Hạn chế; yêu cầu hoặc dùng function connector |
 | Vận hành | Bạn vận hành (bản tự host) | Nhà cung cấp vận hành |
 | Yếu tố chi phí | Hạ tầng + thời gian kỹ sư, hoặc credit cloud | Theo mức dùng (active rows) |

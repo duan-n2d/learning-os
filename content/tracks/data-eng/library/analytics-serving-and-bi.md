@@ -69,3 +69,7 @@ Giữ định nghĩa metric trong semantic layer hoặc mô hình BI được du
 ## Bài tập
 
 Lấy doanh thu thanh toán theo ngày và khu vực. Định nghĩa metric, cơ sở ngày; thiết kế một dashboard, một response API và một đường phân tích ad hoc. Nêu cách mỗi bề mặt áp dụng quyền, hiển thị freshness và phát hiện ba bề mặt không khớp.
+
+## Thực hành nối tiếp trong track
+
+[B5: lab và phạm vi bằng chứng](/library/data-eng/b5-metric-serving-lab) nối dữ liệu current B3, quyền B4 và báo cáo eval/tracing/cost. Baseline typed-request/lexical được kiểm local; chưa gọi LLM, vector store hoặc BI SaaS. Giữ yêu cầu generation/tích hợp đầy đủ của dự án như phần mở rộng cần kiểm riêng, không gắn điểm fixture local thành model accuracy.

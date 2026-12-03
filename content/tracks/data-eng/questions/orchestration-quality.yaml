@@ -1,122 +1,351 @@
 domain: orchestration-quality
 questions:
-  - type: single
-    difficulty: 1
-    stem: "Trong Airflow, task A tạo một DataFrame 2 GB cần cho task B. Cách truyền dữ liệu đúng?"
-    options: ["Return DataFrame để Airflow tự đẩy qua XCom", "Lưu DataFrame vào biến global của file DAG", "Ghi dữ liệu ra storage (object storage/bảng), chỉ truyền đường dẫn hoặc tên bảng qua XCom", "Gộp A và B thành một DAG riêng chạy song song"]
-    answer: 2
-    explanation: "XCom (mặc định) lưu trong metadata DB, chỉ dành cho metadata nhỏ. Biến global không chia sẻ giữa các worker/process. Chuẩn là ghi ra storage rồi truyền tham chiếu."
-  - type: single
-    difficulty: 2
-    stem: "Hàng chục sensor chờ file từ đối tác (có thể vài giờ) chiếm hết worker slot khiến task khác bị kẹt. Cách khắc phục phù hợp?"
-    options: ["Dùng sensor ở mode='reschedule' hoặc dùng deferrable sensor/operator để giải phóng slot khi chờ", "Tăng poke_interval xuống 1 giây", "Đặt timeout = 0", "Chuyển sensor sang chạy trên scheduler"]
-    answer: 0
-    explanation: "Mode 'poke' giữ slot trong suốt thời gian chờ; 'reschedule' nhả slot giữa các lần kiểm tra, còn deferrable chuyển việc chờ sang triggerer. Giảm poke_interval chỉ làm tăng tải."
-  - type: single
-    difficulty: 3
-    stem: "DAG chạy hằng ngày (@daily) với timetable theo data interval (hành vi mặc định của Airflow 2). DAG run có data_interval_start = 2024-05-01 00:00 sẽ được kích hoạt khi nào và nên xử lý dữ liệu nào?"
-    options: ["Kích hoạt lúc 2024-05-01 00:00, xử lý dữ liệu ngày 30/04", "Kích hoạt lúc 2024-05-01 00:00, xử lý dữ liệu ngày 01/05", "Kích hoạt lúc 2024-05-02 00:00, xử lý dữ liệu ngày 02/05", "Kích hoạt sau 2024-05-02 00:00 (khi interval kết thúc), xử lý dữ liệu của interval ngày 01/05"]
-    answer: 3
-    explanation: "Run cho interval [01/05, 02/05) chỉ chạy khi interval đã kết thúc, và logical date = đầu interval (01/05). Task nên lọc theo data_interval_start/end chứ không theo now()."
-  - type: single
-    difficulty: 1
-    stem: "Task Airflow được cấu hình retries=3. Điều kiện quan trọng nhất để retry không làm hỏng dữ liệu là gì?"
-    options: ["Task phải chạy dưới 1 phút", "Task phải idempotent — chạy lại cùng một interval cho cùng kết quả", "Task phải dùng PythonOperator", "Task không được ghi log"]
-    answer: 1
-    explanation: "Retry/clear/backfill đều chạy lại task; nếu task append mù thì mỗi lần chạy lại sinh dữ liệu trùng. Idempotency là nguyên tắc cốt lõi của task Airflow."
-  - type: single
-    difficulty: 1
-    stem: "SLA yêu cầu dashboard có dữ liệu ngày hôm trước trước 6:00 sáng, nhưng thường đến 10:00 mới có dù dữ liệu đúng và đầy đủ. Đây là vấn đề của chiều chất lượng nào?"
-    options: ["Uniqueness", "Validity", "Timeliness / freshness", "Accuracy"]
-    answer: 2
-    explanation: "Dữ liệu đúng và đủ nhưng đến trễ so với cam kết → timeliness/freshness. Các chiều còn lại nói về nội dung dữ liệu."
-  - type: multi
-    difficulty: 1
-    stem: "Những generic test nào có sẵn trong dbt Core (không cần cài package)? (chọn tất cả)"
-    options: ["unique", "not_null", "accepted_values", "relationships", "expect_table_row_count_to_be_between"]
-    answer: [0, 1, 2, 3]
-    explanation: "dbt Core có 4 generic test dựng sẵn: unique, not_null, accepted_values, relationships. Test kiểu expect_* đến từ package như dbt-expectations."
-  - type: single
-    difficulty: 2
-    stem: "Trong dbt, macro is_incremental() trả về true khi nào?"
-    options: ["Mọi lần chạy model có materialized='incremental'", "Chỉ khi chạy với cờ --full-refresh", "Khi bảng nguồn có dữ liệu mới", "Khi model là incremental, bảng đích đã tồn tại và không chạy --full-refresh"]
-    answer: 3
-    explanation: "Lần chạy đầu (bảng chưa tồn tại) hoặc --full-refresh → false, dbt build lại toàn bộ. dbt không tự kiểm tra nguồn có dữ liệu mới hay không — đó là việc của điều kiện lọc bạn viết."
-  - type: single
-    difficulty: 2
-    stem: "Bảng nguồn products bị ghi đè giá mỗi khi thay đổi, nhưng phân tích cần lịch sử giá. Tính năng dbt nào phù hợp nhất?"
-    options: ["dbt snapshot (ghi lịch sử kiểu SCD Type 2)", "dbt seed", "Model materialized='view'", "dbt source freshness"]
-    answer: 0
-    explanation: "Snapshot so sánh trạng thái nguồn mỗi lần chạy và lưu version với dbt_valid_from/dbt_valid_to. Seed dùng để nạp CSV tĩnh; freshness chỉ kiểm tra độ tươi."
-  - type: single
-    difficulty: 3
-    stem: "Bạn muốn dữ liệu mới chỉ hiển thị cho người dùng sau khi đã qua kiểm tra chất lượng; nếu kiểm tra thất bại, bảng production giữ nguyên. Mẫu thiết kế nào mô tả đúng?"
-    options: ["Lambda architecture", "Fire-and-forget", "Write-Audit-Publish: ghi vào vùng staging/branch, chạy kiểm tra, chỉ publish (swap/merge/commit) khi đạt", "Ghi thẳng vào production rồi rollback thủ công nếu lỗi"]
-    answer: 2
-    explanation: "WAP tách bước ghi và công bố; consumer chỉ thấy dữ liệu đã kiểm định. Ghi thẳng rồi rollback khiến người dùng có thể đọc phải dữ liệu lỗi trong lúc chờ."
-  - type: single
-    difficulty: 2
-    stem: "Một DAG @daily có start_date cách đây 6 tháng, catchup=True, vừa được bật lần đầu. Điều gì xảy ra?"
-    options: ["Chỉ chạy một run cho ngày hôm nay", "Scheduler tạo run cho từng interval bị bỏ lỡ từ start_date đến nay (khoảng 180 run), giới hạn bởi max_active_runs", "DAG lỗi vì start_date ở quá khứ", "Airflow tự gộp 6 tháng thành một run duy nhất"]
-    answer: 1
-    explanation: "catchup=True khiến scheduler 'đuổi kịp' mọi interval chưa chạy. Nếu không muốn, đặt catchup=False (nên đặt tường minh vì giá trị mặc định khác nhau giữa các phiên bản/cấu hình)."
-  - type: single
-    difficulty: 3
-    stem: "Bạn muốn người dùng chỉ thấy dữ liệu đã qua kiểm tra chất lượng. Mẫu nào phù hợp?"
-    options: ["Ghi thẳng vào bảng production rồi chạy test sau", "Ghi vào staging, chạy kiểm tra, chỉ publish (swap/merge) khi pass — Write-Audit-Publish", "Chạy test trên dashboard bằng mắt", "Tắt test để pipeline luôn xanh"]
-    answer: 1
-    explanation: "WAP đảm bảo dữ liệu chưa kiểm tra không bao giờ tới người dùng. Ghi trước test sau để lộ dữ liệu xấu trong lúc chờ."
-  - type: single
-    difficulty: 2
-    stem: "Sensor trong Airflow poke mỗi 60 giây trong 6 giờ và chiếm worker slot suốt thời gian chờ. Cải thiện hợp lý là gì?"
-    options: ["Giảm poke_interval xuống 1 giây", "Thêm nhiều retry", "Dùng mode=reschedule hoặc deferrable operator để không giữ slot khi chờ", "Chạy sensor ở đầu DAG và bỏ timeout"]
-    answer: 2
-    explanation: "Reschedule giải phóng slot giữa các lần kiểm tra; deferrable dùng triggerer bất đồng bộ. Giảm interval chỉ tăng tải."
-  - type: single
-    difficulty: 2
-    stem: "Test not_null trên cột phụ ngày càng có vài bản ghi lỗi nhưng không ảnh hưởng báo cáo quan trọng. Cách cấu hình hợp lý?"
-    options: ["Đặt severity warn để theo dõi mà không chặn pipeline", "Xoá test", "Đặt error và chặn mọi pipeline", "Bỏ qua cột đó khỏi bảng"]
-    answer: 0
-    explanation: "Phân loại theo tác hại: test cảnh báo cho vấn đề nhẹ, test chặn cho vấn đề nghiêm trọng. Xoá test mất tín hiệu; chặn mọi thứ gây báo động giả."
-  - type: single
-    difficulty: 3
-    stem: "Producer muốn đổi tên cột amount thành total_amount trong bảng có data contract. Cách an toàn nhất?"
-    options: ["Đổi ngay vì chỉ là tên", "Thêm cột mới total_amount song song, thông báo, chờ consumer chuyển, rồi mới bỏ cột cũ", "Xoá cột cũ và để consumer tự phát hiện lỗi", "Đổi kiểu dữ liệu cùng lúc"]
-    answer: 1
-    explanation: "Đổi tên là thay đổi phá vỡ; expand-contract (thêm mới, song song, bỏ cũ sau khi consumer chuyển) giữ tương thích. Đổi ngay làm hỏng truy vấn."
-  - type: single
-    difficulty: 2
-    stem: "Sáng nay số dòng của bảng orders chỉ bằng 40% mức bình thường nhưng mọi test not_null, unique đều pass. Test nào thiếu?"
-    options: ["Test accepted_values", "Test relationships", "Kiểm tra volume/row count so với baseline và freshness", "Test regex cho email"]
-    answer: 2
-    explanation: "Not_null/unique không phát hiện thiếu dòng. Cần volume anomaly check và freshness để bắt extract lỗi hoặc mất dữ liệu."
-  - type: single
-    difficulty: 1
-    stem: "Backfill 365 ngày cho DAG ngày với catchup, nguồn API chỉ chịu được vài request song song. Cấu hình nào cần chú ý?"
-    options: ["Tăng max_active_runs lên 365", "Bỏ retry", "Giới hạn max_active_runs hoặc dùng pool để giới hạn song song", "Đặt start_date là hôm nay"]
-    answer: 2
-    explanation: "Giới hạn đồng thời bằng max_active_runs/pool để không quá tải nguồn. Mở 365 run cùng lúc dễ bị rate limit hoặc đánh sập nguồn."
-  - type: single
-    difficulty: 3
-    stem: "DAG Airflow gọi API và đọc DB ngay ở top-level file. Hậu quả?"
-    options: ["Chạy nhanh hơn", "Scheduler gọi code đó mỗi lần parse DAG nên làm chậm scheduler và tạo tải không cần thiết", "Task tự động idempotent", "Không ảnh hưởng gì"]
-    answer: 1
-    explanation: "Top-level code chạy mỗi lần parse (thường mỗi vài chục giây) nên gây tải. Logic nặng phải nằm trong hàm task."
-  - type: single
-    difficulty: 2
-    stem: "Điểm khác biệt chính giữa asset của Dagster và task của Airflow?"
-    options: ["Asset là bản ghi nhật ký còn task là dữ liệu", "Asset chỉ chạy trên Kubernetes", "Asset khai báo dữ liệu cần có và phụ thuộc giữa dữ liệu, còn task khai báo bước thực thi", "Airflow không có phụ thuộc"]
-    answer: 2
-    explanation: "Dagster nhìn theo dữ liệu (asset, stale, lineage), Airflow theo bước thực thi. Cả hai đều có phụ thuộc; không giới hạn Kubernetes."
-  - type: single
-    difficulty: 2
-    stem: "Đội nhận 200 cảnh báo/ngày, phần lớn là retry thành công, nên bỏ qua cảnh báo thật. Cải thiện tốt nhất?"
-    options: ["Tắt toàn bộ cảnh báo", "Cảnh báo theo tác động (SLA, thất bại cuối cùng), gộp theo nguyên nhân, có owner và runbook", "Gửi mọi cảnh báo vào kênh chung lớn hơn", "Tăng số retry lên 20"]
-    answer: 1
-    explanation: "Giảm alert fatigue bằng cảnh báo theo tác động và có người chịu trách nhiệm. Tắt hết mất an toàn; thêm kênh không giải quyết."
-  - type: multi
-    difficulty: 3
-    stem: "Những thực hành nào giúp task orchestration idempotent? (chọn nhiều)"
-    options: ["Ghi đè/partition theo logical date thay vì append mù", "Dùng MERGE theo khoá nghiệp vụ", "Dùng now() để chọn khoảng dữ liệu cần xử lý", "Ghi ra vị trí tạm rồi swap nguyên tử"]
-    answer: [0,1,3]
-    explanation: "Overwrite theo logical date, MERGE theo khoá và ghi nguyên tử cho kết quả giống nhau khi chạy lại. now() làm kết quả phụ thuộc thời điểm chạy nên backfill/retry cho ra dữ liệu khác."
+- type: single
+  difficulty: 1
+  stem: Trong Airflow, task A tạo một DataFrame 2 GB cần cho task B. Cách truyền dữ liệu đúng?
+  options:
+  - Return DataFrame để Airflow tự đẩy qua XCom
+  - Lưu DataFrame vào biến global của file DAG
+  - Ghi dữ liệu ra storage (object storage/bảng), chỉ truyền đường dẫn hoặc tên bảng qua XCom
+  - Gộp A và B thành một DAG riêng chạy song song
+  answer: 2
+  explanation: XCom (mặc định) lưu trong metadata DB, chỉ dành cho metadata nhỏ. Biến global không chia sẻ
+    giữa các worker/process. Chuẩn là ghi ra storage rồi truyền tham chiếu.
+- type: single
+  difficulty: 2
+  stem: Hàng chục sensor chờ file từ đối tác (có thể vài giờ) chiếm hết worker slot khiến task khác bị kẹt.
+    Cách khắc phục phù hợp?
+  options:
+  - Dùng sensor ở mode='reschedule' hoặc dùng deferrable sensor/operator để giải phóng slot khi chờ
+  - Tăng poke_interval xuống 1 giây
+  - Đặt timeout = 0
+  - Chuyển sensor sang chạy trên scheduler
+  answer: 0
+  explanation: Mode 'poke' giữ slot trong suốt thời gian chờ; 'reschedule' nhả slot giữa các lần kiểm tra,
+    còn deferrable chuyển việc chờ sang triggerer. Giảm poke_interval chỉ làm tăng tải.
+- type: single
+  difficulty: 3
+  stem: DAG chạy hằng ngày (@daily) với timetable theo data interval (hành vi mặc định của Airflow 2). DAG
+    run có data_interval_start = 2024-05-01 00:00 sẽ được kích hoạt khi nào và nên xử lý dữ liệu nào?
+  options:
+  - Kích hoạt lúc 2024-05-01 00:00, xử lý dữ liệu ngày 30/04
+  - Kích hoạt lúc 2024-05-01 00:00, xử lý dữ liệu ngày 01/05
+  - Kích hoạt lúc 2024-05-02 00:00, xử lý dữ liệu ngày 02/05
+  - Kích hoạt sau 2024-05-02 00:00 (khi interval kết thúc), xử lý dữ liệu của interval ngày 01/05
+  answer: 3
+  explanation: Run cho interval [01/05, 02/05) chỉ chạy khi interval đã kết thúc, và logical date = đầu interval
+    (01/05). Task nên lọc theo data_interval_start/end chứ không theo now().
+- type: single
+  difficulty: 1
+  stem: Task Airflow được cấu hình retries=3. Điều kiện quan trọng nhất để retry không làm hỏng dữ liệu là
+    gì?
+  options:
+  - Task phải chạy dưới 1 phút
+  - Task phải idempotent — chạy lại cùng một interval cho cùng kết quả
+  - Task phải dùng PythonOperator
+  - Task không được ghi log
+  answer: 1
+  explanation: Retry/clear/backfill đều chạy lại task; nếu task append mù thì mỗi lần chạy lại sinh dữ liệu
+    trùng. Idempotency là nguyên tắc cốt lõi của task Airflow.
+- type: single
+  difficulty: 1
+  stem: SLA yêu cầu dashboard có dữ liệu ngày hôm trước trước 6:00 sáng, nhưng thường đến 10:00 mới có dù dữ
+    liệu đúng và đầy đủ. Đây là vấn đề của chiều chất lượng nào?
+  options:
+  - Uniqueness
+  - Validity
+  - Timeliness / freshness
+  - Accuracy
+  answer: 2
+  explanation: Dữ liệu đúng và đủ nhưng đến trễ so với cam kết → timeliness/freshness. Các chiều còn lại nói
+    về nội dung dữ liệu.
+- type: multi
+  difficulty: 1
+  stem: Những generic test nào có sẵn trong dbt Core (không cần cài package)? (chọn tất cả)
+  options:
+  - unique
+  - not_null
+  - accepted_values
+  - relationships
+  - expect_table_row_count_to_be_between
+  answer:
+  - 0
+  - 1
+  - 2
+  - 3
+  explanation: 'dbt Core có 4 generic test dựng sẵn: unique, not_null, accepted_values, relationships. Test
+    kiểu expect_* đến từ package như dbt-expectations.'
+- type: single
+  difficulty: 2
+  stem: Trong dbt, macro is_incremental() trả về true khi nào?
+  options:
+  - Mọi lần chạy model có materialized='incremental'
+  - Chỉ khi chạy với cờ --full-refresh
+  - Khi bảng nguồn có dữ liệu mới
+  - Khi model là incremental, bảng đích đã tồn tại và không chạy --full-refresh
+  answer: 3
+  explanation: Lần chạy đầu (bảng chưa tồn tại) hoặc --full-refresh → false, dbt build lại toàn bộ. dbt không
+    tự kiểm tra nguồn có dữ liệu mới hay không — đó là việc của điều kiện lọc bạn viết.
+- type: single
+  difficulty: 2
+  stem: Bảng nguồn products bị ghi đè giá mỗi khi thay đổi, nhưng phân tích cần lịch sử giá. Tính năng dbt
+    nào phù hợp nhất?
+  options:
+  - dbt snapshot (ghi lịch sử kiểu SCD Type 2)
+  - dbt seed
+  - Model materialized='view'
+  - dbt source freshness
+  answer: 0
+  explanation: Snapshot so sánh trạng thái nguồn mỗi lần chạy và lưu version với dbt_valid_from/dbt_valid_to.
+    Seed dùng để nạp CSV tĩnh; freshness chỉ kiểm tra độ tươi.
+- type: single
+  difficulty: 3
+  stem: Bạn muốn dữ liệu mới chỉ hiển thị cho người dùng sau khi đã qua kiểm tra chất lượng; nếu kiểm tra thất
+    bại, bảng production giữ nguyên. Mẫu thiết kế nào mô tả đúng?
+  options:
+  - Lambda architecture
+  - Fire-and-forget
+  - 'Write-Audit-Publish: ghi vào vùng staging/branch, chạy kiểm tra, chỉ publish (swap/merge/commit) khi đạt'
+  - Ghi thẳng vào production rồi rollback thủ công nếu lỗi
+  answer: 2
+  explanation: WAP tách bước ghi và công bố; consumer chỉ thấy dữ liệu đã kiểm định. Ghi thẳng rồi rollback
+    khiến người dùng có thể đọc phải dữ liệu lỗi trong lúc chờ.
+- type: single
+  difficulty: 2
+  stem: Một DAG @daily có start_date cách đây 6 tháng, catchup=True, vừa được bật lần đầu. Điều gì xảy ra?
+  options:
+  - Chỉ chạy một run cho ngày hôm nay
+  - Scheduler tạo run cho từng interval bị bỏ lỡ từ start_date đến nay (khoảng 180 run), giới hạn bởi max_active_runs
+  - DAG lỗi vì start_date ở quá khứ
+  - Airflow tự gộp 6 tháng thành một run duy nhất
+  answer: 1
+  explanation: catchup=True khiến scheduler 'đuổi kịp' mọi interval chưa chạy. Nếu không muốn, đặt catchup=False
+    (nên đặt tường minh vì giá trị mặc định khác nhau giữa các phiên bản/cấu hình).
+- type: single
+  difficulty: 3
+  stem: Bạn muốn người dùng chỉ thấy dữ liệu đã qua kiểm tra chất lượng. Mẫu nào phù hợp?
+  options:
+  - Ghi thẳng vào bảng production rồi chạy test sau
+  - Ghi vào staging, chạy kiểm tra, chỉ publish (swap/merge) khi pass — Write-Audit-Publish
+  - Chạy test trên dashboard bằng mắt
+  - Tắt test để pipeline luôn xanh
+  answer: 1
+  explanation: WAP đảm bảo dữ liệu chưa kiểm tra không bao giờ tới người dùng. Ghi trước test sau để lộ dữ
+    liệu xấu trong lúc chờ.
+- type: single
+  difficulty: 2
+  stem: Sensor trong Airflow poke mỗi 60 giây trong 6 giờ và chiếm worker slot suốt thời gian chờ. Cải thiện
+    hợp lý là gì?
+  options:
+  - Giảm poke_interval xuống 1 giây
+  - Thêm nhiều retry
+  - Dùng mode=reschedule hoặc deferrable operator để không giữ slot khi chờ
+  - Chạy sensor ở đầu DAG và bỏ timeout
+  answer: 2
+  explanation: Reschedule giải phóng slot giữa các lần kiểm tra; deferrable dùng triggerer bất đồng bộ. Giảm
+    interval chỉ tăng tải.
+- type: single
+  difficulty: 2
+  stem: Test not_null trên cột phụ ngày càng có vài bản ghi lỗi nhưng không ảnh hưởng báo cáo quan trọng. Cách
+    cấu hình hợp lý?
+  options:
+  - Đặt severity warn để theo dõi mà không chặn pipeline
+  - Xoá test
+  - Đặt error và chặn mọi pipeline
+  - Bỏ qua cột đó khỏi bảng
+  answer: 0
+  explanation: 'Phân loại theo tác hại: test cảnh báo cho vấn đề nhẹ, test chặn cho vấn đề nghiêm trọng. Xoá
+    test mất tín hiệu; chặn mọi thứ gây báo động giả.'
+- type: single
+  difficulty: 3
+  stem: Producer muốn đổi tên cột amount thành total_amount trong bảng có data contract. Cách an toàn nhất?
+  options:
+  - Đổi ngay vì chỉ là tên
+  - Thêm cột mới total_amount song song, thông báo, chờ consumer chuyển, rồi mới bỏ cột cũ
+  - Xoá cột cũ và để consumer tự phát hiện lỗi
+  - Đổi kiểu dữ liệu cùng lúc
+  answer: 1
+  explanation: Đổi tên là thay đổi phá vỡ; expand-contract (thêm mới, song song, bỏ cũ sau khi consumer chuyển)
+    giữ tương thích. Đổi ngay làm hỏng truy vấn.
+- type: single
+  difficulty: 2
+  stem: Sáng nay số dòng của bảng orders chỉ bằng 40% mức bình thường nhưng mọi test not_null, unique đều pass.
+    Test nào thiếu?
+  options:
+  - Test accepted_values
+  - Test relationships
+  - Kiểm tra volume/row count so với baseline và freshness
+  - Test regex cho email
+  answer: 2
+  explanation: Not_null/unique không phát hiện thiếu dòng. Cần volume anomaly check và freshness để bắt extract
+    lỗi hoặc mất dữ liệu.
+- type: single
+  difficulty: 1
+  stem: Backfill 365 ngày cho DAG ngày với catchup, nguồn API chỉ chịu được vài request song song. Cấu hình
+    nào cần chú ý?
+  options:
+  - Tăng max_active_runs lên 365
+  - Bỏ retry
+  - Giới hạn max_active_runs hoặc dùng pool để giới hạn song song
+  - Đặt start_date là hôm nay
+  answer: 2
+  explanation: Giới hạn đồng thời bằng max_active_runs/pool để không quá tải nguồn. Mở 365 run cùng lúc dễ
+    bị rate limit hoặc đánh sập nguồn.
+- type: single
+  difficulty: 3
+  stem: DAG Airflow gọi API và đọc DB ngay ở top-level file. Hậu quả?
+  options:
+  - Chạy nhanh hơn
+  - Scheduler gọi code đó mỗi lần parse DAG nên làm chậm scheduler và tạo tải không cần thiết
+  - Task tự động idempotent
+  - Không ảnh hưởng gì
+  answer: 1
+  explanation: Top-level code chạy mỗi lần parse (thường mỗi vài chục giây) nên gây tải. Logic nặng phải nằm
+    trong hàm task.
+- type: single
+  difficulty: 2
+  stem: Điểm khác biệt chính giữa asset của Dagster và task của Airflow?
+  options:
+  - Asset là bản ghi nhật ký còn task là dữ liệu
+  - Asset chỉ chạy trên Kubernetes
+  - Asset khai báo dữ liệu cần có và phụ thuộc giữa dữ liệu, còn task khai báo bước thực thi
+  - Airflow không có phụ thuộc
+  answer: 2
+  explanation: Dagster nhìn theo dữ liệu (asset, stale, lineage), Airflow theo bước thực thi. Cả hai đều có
+    phụ thuộc; không giới hạn Kubernetes.
+- type: single
+  difficulty: 2
+  stem: Đội nhận 200 cảnh báo/ngày, phần lớn là retry thành công, nên bỏ qua cảnh báo thật. Cải thiện tốt nhất?
+  options:
+  - Tắt toàn bộ cảnh báo
+  - Cảnh báo theo tác động (SLA, thất bại cuối cùng), gộp theo nguyên nhân, có owner và runbook
+  - Gửi mọi cảnh báo vào kênh chung lớn hơn
+  - Tăng số retry lên 20
+  answer: 1
+  explanation: Giảm alert fatigue bằng cảnh báo theo tác động và có người chịu trách nhiệm. Tắt hết mất an
+    toàn; thêm kênh không giải quyết.
+- type: multi
+  difficulty: 3
+  stem: Những thực hành nào giúp task orchestration idempotent? (chọn nhiều)
+  options:
+  - Ghi đè/partition theo logical date thay vì append mù
+  - Dùng MERGE theo khoá nghiệp vụ
+  - Dùng now() để chọn khoảng dữ liệu cần xử lý
+  - Ghi ra vị trí tạm rồi swap nguyên tử
+  answer:
+  - 0
+  - 1
+  - 3
+  explanation: Overwrite theo logical date, MERGE theo khoá và ghi nguyên tử cho kết quả giống nhau khi chạy
+    lại. now() làm kết quả phụ thuộc thời điểm chạy nên backfill/retry cho ra dữ liệu khác.
+- type: single
+  difficulty: 1
+  stem: 'Bậc 3: DAG task tất cả success có tự chứng minh metric đúng không?'
+  options:
+  - Có vì scheduler đã xác nhận
+  - Có nếu DAG có bốn task
+  - Không; vẫn cần check theo contract và dữ liệu kỳ vọng
+  - Có nếu metadata DB là SQLite
+  answer: 2
+  explanation: Execution state và correctness dữ liệu là hai bằng chứng khác nhau.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 3: Airflow capture lỗi mạng tạm thời lần1, retries=1. Nhánh lab hợp lệ thành công sau bao nhiêu
+    lần thử?'
+  options:
+  - 1 vì retry không tạo lần thử
+  - 3 vì retries là tổng số lần chạy
+  - Vô hạn
+  - '2'
+  answer: 3
+  explanation: retries=1 cho một lần thử lại sau lần đầu. Test ghi capture.try_number=2.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 3: validate lỗi dữ liệu xác định và retries=0. Publish downstream trong DAG test có state nào?'
+  options:
+  - upstream_failed, không thực thi
+  - success vì có data cũ
+  - running mãi
+  - queued rồi luôn bỏ dependency
+  answer: 0
+  explanation: Dependency bắt buộc chặn publish. Chọn retries=0 tránh lặp lại cùng lỗi xác định.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 3: hai check sum paid đều17000 nhưng một order_id bị thay sai. Check nào cần bổ sung?'
+  options:
+  - Chỉ thêm COALESCE
+  - Đối chiếu tập khóa và các trường đúng grain
+  - Chỉ tăng threshold chấp nhận
+  - Chỉ xem HTTP status
+  answer: 1
+  explanation: Tổng có thể che lỗi khóa hoặc hai lỗi bù nhau. Lab bắt trường hợp refunded order sai key dù
+    tổng paid không đổi.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 3: dbt snapshot check-strategy thấy đổi vùng hôm nay nhưng thay đổi nghiệp vụ xảy ra tuần trước.
+    dbt_valid_from có mặc định là business valid_time không?'
+  options:
+  - Có vì mọi SCD2 dùng cùng một đồng hồ
+  - Có nếu unique_key đúng
+  - Không; ở lab nó phản ánh thời điểm snapshot quan sát thay đổi
+  - Có nếu chạy full-refresh
+  answer: 2
+  explanation: Phải phân biệt system/observation time với business effective time. Khóa đúng không chọn thay
+    semantics thời gian.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 3: muốn backfill [01/01,03/01) mà không tác động31/12. Cách ghi nào phù hợp?'
+  options:
+  - TRUNCATE mọi published_daily trước
+  - Append toàn bộ ngày mỗi lần chạy
+  - Bỏ mốc end để đỡ thiếu dữ liệu
+  - Chỉ thay partition trong khoảng đã khai báo, đối soát rồi commit
+  answer: 3
+  explanation: Phạm vi thay thế phải tường minh và replay an toàn; không xóa ngoài khoảng hoặc append gây trùng.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 3: task Airflow gửi đường file local qua XCom rồi task sau chạy trên máy khác. Điều nào phải xác
+    minh?'
+  options:
+  - Worker sau có truy cập storage đó theo contract/quyền phù hợp
+  - XCom tự copy toàn file sang mọi worker
+  - Mọi đường local đều là object storage
+  - Đổi tên path là đủ
+  answer: 0
+  explanation: XCom đường dẫn là tham chiếu, không tự cung cấp shared storage. Lab một máy không chứng minh
+    deployment phân tán.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 3: dlt load lỗi và còn pending package. Khi vận hành thật nên làm gì trước khi gửi batch mới hoặc
+    xóa package?'
+  options:
+  - Luôn xóa package ngay
+  - Kiểm trạng thái load, phần đã commit và chính sách retry/recovery
+  - Coi exception nghĩa là không có tác động gì
+  - Ghi checkpoint thành công để khỏi chạy lại
+  answer: 1
+  explanation: Một số job có thể đã ghi đích. Phải hiểu pending/partial load; không suy transaction toàn pipeline
+    từ exception.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 3: dlt DuckDB nhận source có nhiều version một key, Iceberg upsert yêu cầu source key duy nhất.
+    Bài học là gì?'
+  options:
+  - Chỉ đổi tên destination là luôn tương đương
+  - Bỏ primary key để upsert chạy
+  - Phải kiểm semantics từng destination và dedup có thứ tự trước khi gửi Iceberg
+  - Lấy dòng ngẫu nhiên để tránh lỗi
+  answer: 2
+  explanation: Tính năng có cùng tên không bảo đảm cùng xử lý duplicate. Chọn bản mới nhất theo version có
+    contract, không tùy ý.
+- type: single
+  difficulty: 2
+  stem: 'Bậc 3: B2 line mart paid17000, mirror order mới paid19000 nhưng không có correction feed từng line.
+    Quyết định nào đúng?'
+  options:
+  - Tự phân bổ2000 để mọi số bằng nhau
+  - Đổi tên line thành order mà không sửa contract
+  - Bỏ quality gate để kịp lịch
+  - Đánh dấu line mart stale, chỉ publish asset order-grain đã kiểm; yêu cầu dữ liệu line đủ để rebuild
+  answer: 3
+  explanation: Thông tin tổng order không xác định line nào đổi. Không tạo dữ liệu giả để khớp số.

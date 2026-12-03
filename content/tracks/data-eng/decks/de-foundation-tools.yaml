@@ -1,0 +1,104 @@
+id: de-foundation-tools
+name: Bậc 1 — Git, Python và giao thức dữ liệu
+description: 25 kiến thức đầu vào trước pipeline; bổ sung cho các deck Python, SQL và core hiện có.
+cards:
+  - front: Working tree, staging area và commit trong Git
+    back: Working tree là file đang làm; staging area chọn thay đổi cho commit tiếp theo; commit là snapshot có định danh trong lịch sử.
+    example: Sửa ba file nhưng chỉ git add một file thì commit chỉ chứa phần đã stage.
+    tags: [b1, git]
+  - front: git status so với git diff
+    back: status cho biết file nào đổi hoặc đã stage; diff cho thấy nội dung đổi. git diff --staged xem phần đã chuẩn bị commit.
+    example: Trước bàn giao, đọc cả diff chưa stage và diff đã stage để tránh bỏ sót thay đổi.
+    tags: [b1, git]
+  - front: .gitignore có gỡ secret đã commit không?
+    back: Không. Nó không xóa file đã được Git theo dõi hay lịch sử cũ. Secret đã lộ phải được thu hồi/thay theo quy trình; cần xử lý lịch sử riêng khi thích hợp.
+    example: Thêm .env vào ignore sau khi đẩy token lên repo không làm token an toàn trở lại.
+    tags: [b1, git, security]
+  - front: Branch thực hành và thay đổi chưa commit
+    back: Branch đặt tên cho một dòng lịch sử; tạo branch không tự tạo commit hoặc sao lưu các thay đổi chưa commit. Phải xem trạng thái trước khi thao tác.
+    example: git switch -c practice/data-b1 giữ các sửa đổi phù hợp trong working tree; không đồng nghĩa đã lưu chúng vào lịch sử.
+    tags: [b1, git]
+  - front: Exit code và dữ liệu trên stdout
+    back: Exit code mô tả trạng thái kết thúc chương trình; stdout chứa đầu ra. Có JSON đẹp trên stdout không chứng minh exit code thành công hoặc dữ liệu đúng nghiệp vụ.
+    example: Job in báo cáo rồi thoát 1 vẫn cần xử lý lỗi; job thoát 0 vẫn cần đối soát số dòng.
+    tags: [b1, cli]
+  - front: JSON object khác JSON array thế nào?
+    back: Object ánh xạ khóa chuỗi tới giá trị; array là dãy giá trị có thứ tự. Parser nhận được một array không đáp ứng contract yêu cầu object chứa items.
+    example: '{"items": [1, 2]} khác với [1, 2] dù cả hai đều là JSON hợp lệ.'
+    tags: [b1, json]
+  - front: JSON null và trường vắng mặt
+    back: Null là một giá trị được gửi tường minh; trường vắng mặt không có khóa trong object. Contract có thể xử lý hai trường hợp khác nhau.
+    example: '{"amount": null} có khóa amount nhưng không có số tiền hợp lệ; {} thiếu khóa đó.'
+    tags: [b1, json]
+  - front: dict.get có phân biệt thiếu khóa với giá trị None không?
+    back: get với mặc định None trả None trong cả hai trường hợp. Dùng kiểm tra key in record hoặc sentinel riêng khi cần phân biệt.
+    example: '"amount" in record phân biệt {} với {"amount": None}.'
+    tags: [b1, python]
+  - front: Vì sao bool có thể qua phép kiểm isinstance(x, int) trong Python?
+    back: bool là lớp con của int nên isinstance(True, int) trả True. Contract số nguyên nghiêm ngặt cần loại bool hoặc dùng type(x) is int khi thích hợp.
+    example: Số lượng hàng True không được âm thầm nhận thành 1 nếu nguồn phải gửi số nguyên.
+    tags: [b1, python]
+  - front: Chuỗi định danh có số zero đầu
+    back: Định danh không phải đại lượng để tính toán. Chuyển "001" thành số 1 mất thông tin; ép trở lại chuỗi không khôi phục được biểu diễn gốc.
+    example: Giữ order_id = "001" khác "1" theo contract nguồn.
+    tags: [b1, identifier]
+  - front: parse JSON thành công có nghĩa dữ liệu hợp lệ nghiệp vụ không?
+    back: Không. Parse chỉ xác nhận cấu trúc cú pháp JSON; kiểu trường, ngày, miền giá trị, định danh và quan hệ vẫn cần kiểm riêng.
+    example: '{"event_time":"2026-02-30"} là JSON hợp lệ nhưng không phải ngày hợp lệ.'
+    tags: [b1, json]
+  - front: HTTP 200 và contract của response
+    back: Status thành công ở HTTP không bảo đảm body là JSON, đúng schema hoặc đúng số liệu. Client vẫn cần giới hạn kích thước, parse và kiểm shape.
+    example: Proxy trả trang HTML với status 200 khiến bước json.loads thất bại.
+    tags: [b1, http]
+  - front: Timeout thao tác mạng so với deadline toàn tác vụ
+    back: Timeout của một thao tác không nhất thiết giới hạn tổng thời gian nhiều trang, retry và xử lý. Deadline toàn tác vụ cần được thiết kế riêng.
+    example: 100 trang với timeout 2 giây mỗi trang không có nghĩa job hoàn tất trong 2 giây.
+    tags: [b1, http]
+  - front: Giới hạn byte response trước khi parse
+    back: Đọc tối đa giới hạn cộng một byte để phát hiện vượt cỡ, rồi từ chối trước khi parse. Không tin riêng Content-Length vì header có thể vắng hoặc sai.
+    example: max_bytes = 65536 thì đọc 65537 byte; nếu vượt 65536, báo response_too_large.
+    tags: [b1, http]
+  - front: Cursor phân trang lặp
+    back: Cùng cursor xuất hiện lại có thể làm client đọc vô hạn hoặc lặp dữ liệu. Theo dõi cursor đã thấy và đặt số trang tối đa.
+    example: Server liên tục trả next_cursor = "p2" thì client phải dừng và báo lỗi contract.
+    tags: [b1, http]
+  - front: Mã hóa tham số query HTTP
+    back: Dùng bộ mã hóa query để giữ nguyên ý nghĩa ký tự trong giá trị; không nối cursor chưa mã hóa vào URL.
+    example: Cursor chứa dấu & phải được encode, nếu không nó có thể bị hiểu thành tham số mới.
+    tags: [b1, http]
+  - front: Thứ tự từ điển của chuỗi timestamp
+    back: Chỉ dựa vào thứ tự chuỗi khi biểu diễn thời gian đã được chuẩn hóa nhất quán về múi giờ và độ chính xác. Chuỗi có offset khác nhau không tự cho thứ tự thời điểm đúng.
+    example: Lab chuyển mọi thời điểm về UTC dạng YYYY-MM-DDTHH:MM:SSZ trước khi dùng ORDER BY.
+    tags: [b1, time]
+  - front: ROUND không sửa được contract số tiền chưa định nghĩa
+    back: Cần biết đơn vị, tiền tệ, độ chính xác và quy tắc làm tròn trước khi tính. Làm tròn tùy tiện có thể che dữ liệu sai hoặc trộn tiền tệ.
+    example: Lab từ chối "1.001" vì contract chỉ cho tối đa hai chữ số thập phân.
+    tags: [b1, money]
+  - front: Không có ORDER BY thì SQL có giữ thứ tự file không?
+    back: Không có bảo đảm về thứ tự trình bày khi thiếu ORDER BY. Index, query plan hoặc cách nạp có thể làm thứ tự quan sát thay đổi.
+    example: Muốn so kết quả lab theo đơn, ghi ORDER BY order_id thay vì dựa vào thứ tự JSON.
+    tags: [b1, sql]
+  - front: Alias bảng và tên cột có tiền tố
+    back: Alias đặt tên ngắn cho bảng trong query; tiền tố chỉ rõ cột thuộc bảng nào, tránh mơ hồ khi join có tên cột giống nhau.
+    example: o.customer_id và t.customer_id phân biệt khóa từ orders o với touchpoints t.
+    tags: [b1, sql]
+  - front: Dấu nháy đơn và dấu nháy kép trong SQL chuẩn
+    back: Nháy đơn biểu diễn string literal; nháy kép dành cho identifier được quote. Một số engine có chế độ tương thích khác, nên không dựa vào sự chấp nhận tình cờ.
+    example: WHERE status = 'paid' dùng literal chuỗi; tên cột nên đơn giản để ít phải quote.
+    tags: [b1, sql]
+  - front: WHERE giữ dòng có kết quả unknown không?
+    back: WHERE chỉ giữ dòng mà điều kiện là true. False và unknown đều bị loại, vì vậy biểu thức với NULL cần xét theo logic ba giá trị.
+    example: amount > 0 không giữ dòng amount là NULL; cần chính sách riêng cho dữ liệu thiếu.
+    tags: [b1, sql]
+  - front: SUM trên tập rỗng trong SQLite
+    back: SUM trả NULL nếu không có giá trị đầu vào khác NULL; COUNT(*) trên tập rỗng trả 0. Chỉ dùng COALESCE thành 0 khi contract metric cho phép.
+    example: Không có đơn paid là doanh thu 0 theo contract lab; amount bị thiếu lại phải bị từ chối.
+    tags: [b1, sql]
+  - front: ORDER BY ngoài query có quyết định thứ tự trong window không?
+    back: Không. Thứ tự window nằm trong OVER(... ORDER BY ...); ORDER BY ngoài cùng sắp xếp kết quả trả về.
+    example: Thêm ORDER BY order_id ngoài query không sửa tie trong OVER(ORDER BY event_time).
+    tags: [b1, sql]
+  - front: Khóa phân xử kỹ thuật có chứng minh thứ tự nghiệp vụ không?
+    back: Không. Tie-break theo ID giúp kết quả tất định nhưng không chứng minh thời điểm xảy ra thật. Khi cần thứ tự nguồn, phải có sequence hoặc contract tương ứng.
+    example: O001 trước O002 theo ID là quy tắc lab khi cùng timestamp, không phải bằng chứng thứ tự thanh toán.
+    tags: [b1, sql]

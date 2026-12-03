@@ -88,14 +88,16 @@ Anchor Modeling và Activity Schema đáng xem kỹ hơn vì mỗi cách đều 
 
 Anchor Modeling là hướng quan hệ có lịch sử, tách định danh ổn định khỏi thuộc tính/quan hệ thay đổi, dùng bốn loại bảng được đặt tên:
 
-- **Anchors (mỏ neo)** chỉ giữ định danh — một surrogate key và không gì khác, tương tự hub trong Data Vault. Bảng `Anchor_Customer` không có cột mô tả nào cả, chỉ có khóa và metadata về thời điểm dòng được tạo.
-- **Attributes (thuộc tính)** giữ một thuộc tính có phiên bản theo thời gian trên mỗi bảng, mỗi bảng khóa ngược về anchor của nó. Email và phân khúc của khách hàng nằm ở hai bảng attribute riêng biệt, để một bên có thể giữ lịch sử độc lập với bên kia thay vì buộc mọi thuộc tính phải đổi phiên bản cùng lúc.
+- **Anchors (mỏ neo)** giữ định danh ổn định, thường bằng surrogate key; implementation có thể kèm metadata kỹ thuật. Thuộc tính mô tả nghiệp vụ được tách sang attribute. Có thể liên hệ ý tưởng nhận diện entity với hub trong Data Vault, nhưng hub/business key và anchor không phải cấu trúc đồng nhất.
+- **Attributes (thuộc tính)** giữ một thuộc tính trên mỗi bảng và tham chiếu anchor. Thuộc tính có thể static hoặc historized; chỉ loại historized mới giữ các thay đổi theo thời gian. Email và phân khúc của khách hàng nằm ở hai bảng attribute riêng biệt, để một bên có thể giữ lịch sử độc lập với bên kia thay vì buộc mọi thuộc tính phải đổi phiên bản cùng lúc.
 - **Ties (liên kết)** ghi nhận quan hệ giữa các anchor — tương đương bảng link trong Data Vault — và bản thân có thể được versioned theo thời gian khi quan hệ đó thay đổi (ví dụ: sales rep nào phụ trách một tài khoản).
 - **Knots (nút)** giữ các giá trị tra cứu nhỏ, cardinality thấp, có thể dùng lại, như mã trạng thái hoặc quốc gia, dùng chung cho nhiều anchor để không phải lặp lại cùng một danh sách mã cho từng entity.
 
 **Ví dụ (minh họa).** Một anchor `Customer` với các bảng attribute `Email` và `Segment`, cùng một knot `Country`, nghĩa là khi đổi segment chỉ ghi một dòng mới vào bảng attribute segment; bảng attribute email, anchor và knot country không bị đụng tới.
 
 **Lỗi thường gặp.** Tách mỗi thuộc tính thành một bảng riêng làm thay đổi schema trở thành thao tác cộng thêm — thêm bảng thay vì alter bảng — nhưng một truy vấn đơn giản "xem thông tin khách hàng này" giờ phải join qua rất nhiều bảng. Hầu hết hiện thực Anchor Modeling tạo sẵn các view báo cáo rộng ở trên để che việc này khỏi consumer phía dưới; truy vấn trực tiếp cấu trúc anchor trong công cụ BI là lỗi áp dụng thường gặp.
+
+Tham khảo gốc cho thuật ngữ static/historized: [Anchor Modeling](https://www.anchormodeling.com/wp-content/uploads/2011/05/Big_Data_Normalization.pdf).
 
 ### Triết lý thiết kế Activity Schema
 
@@ -104,7 +106,7 @@ Thiết kế Activity Schema (gắn liền với cách tiếp cận Narrator / "
 Hai quy tắc thiết kế mang lại phần lớn lợi ích:
 
 - **Một định nghĩa chuẩn duy nhất cho mỗi activity.** "Đã đặt đơn hàng" được định nghĩa một lần, ở một nơi, và mọi team đọc từ cùng định nghĩa đó thay vì tự viết SQL riêng cho việc gì được tính là một đơn hàng. Đây chính là điều làm cho metric kết quả có thể chia sẻ và so sánh được giữa các team — không ai âm thầm định nghĩa lại cùng một activity với bộ lọc hơi khác.
-- **Không cần join cho phần lớn phân tích.** Vì grain là "một lần xảy ra activity", phần lớn phân tích funnel, retention và thời gian giữa các sự kiện chỉ cần đọc và tự join activity stream, không cần điều hướng một bus matrix các dimension conform.
+- **Giảm join qua các bảng entity cho một số mẫu phân tích.** Vì grain là "một lần xảy ra activity", phần lớn phân tích funnel, retention và thời gian giữa các sự kiện chỉ cần đọc và tự join activity stream, không cần điều hướng một bus matrix các dimension conform.
 
 **Lỗi thường gặp.** Một snapshot trạng thái hiện tại (ví dụ "gói hiện tại của khách hàng") vẫn phải được suy ra từ lịch sử activity khi consumer cần — activity stream không loại bỏ nhu cầu về trạng thái dẫn xuất đã nói ở phần trước của trang này. Một bảng rộng duy nhất cũng có thể tích lũy rất nhiều cột feature thưa nếu thuộc tính của mọi activity đều giữ trên cùng một dòng; chi phí đó được đánh đổi với sự đơn giản của việc không phải join, và cần cân nhắc có chủ đích chứ không phải mặc định bỏ qua.
 
@@ -136,6 +138,10 @@ Quyết định mô hình hóa không đứng một mình; chúng tương tác v
 - [ ] **Giữ pipeline khai báo (declarative) khi có thể**, mô tả output và phụ thuộc mong muốn thay vì luồng điều khiển từng bước mệnh lệnh (imperative), để logic phụ thuộc và backfill nằm trong orchestrator thay vì rải rác trong script. Xem [Điều phối pipeline](/library/data-eng/orchestration).
 - [ ] **Tập trung metadata vào một catalog** để định danh bảng, schema, chủ sở hữu và lineage có thể tra cứu được thay vì chỉ nằm trong đầu từng người. Xem [Metadata Catalog, khám phá và lineage](/library/data-eng/metadata-catalogs-and-lineage).
 - [ ] **Tránh ALTER DDL tại chỗ trên bảng production.** Ưu tiên thay đổi schema theo kiểu cộng thêm, có versioned, hoặc dùng tính năng schema-evolution của chính table format, thay vì alter hình dạng một bảng đang chạy ngay dưới chân các consumer đang đọc. Xem [Lưu trữ, Kho dữ liệu và Table Format](/library/data-eng/storage-warehousing-and-formats).
+
+## Lab có thể chạy lại
+
+Dùng [lab grain và SCD2](/library/data-eng/b2-modeling-and-scd2-lab) để dựng fact từ 5 order của bậc 1, kiểm ranh giới nửa mở, bản dimension chồng lấn/hở và phí đơn bị nhân theo dòng hàng. Không thêm is_current vào join fact lịch sử đã có surrogate key phiên bản.
 
 ## Bài tập
 

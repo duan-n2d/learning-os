@@ -78,7 +78,7 @@ Một yêu cầu headless cho metric này trông giống nhau bất kể ai gử
 - Xem SQL được sinh cho một mẫu yêu cầu; kiểm tra khóa join và grain.
 - Theo dõi tỷ lệ truy vấn BI đi qua lớp semantic so với truy cập bảng trực tiếp.
 
-**Liên hệ với trợ lý phân tích có quản trị.** Trong [Dự án 2](/library/data-eng/project-2-text2sql-chatbot), thiết kế an toàn nhất là để trợ lý chọn metric, dimension và bộ lọc, rồi nhờ semantic layer biên dịch SQL. Mô hình không bao giờ tự nghĩ ra công thức doanh thu; nó chỉ chọn từ các định nghĩa đã được duyệt. Headless BI là thứ khiến câu trả lời của trợ lý khớp với dashboard.
+**Liên hệ với trợ lý phân tích có quản trị.** Trong [Dự án 2](/library/data-eng/project-2-text2sql-chatbot), một thiết kế giảm bề mặt SQL tùy ý là để trợ lý đề xuất metric, dimension và bộ lọc, rồi server kiểm quyền/giá trị trước khi semantic layer biên dịch SQL. Mô hình không bao giờ tự nghĩ ra công thức doanh thu; nó chỉ chọn từ các định nghĩa đã được duyệt. Headless BI là thứ khiến câu trả lời của trợ lý khớp với dashboard.
 
 ## Universal Semantic Layer
 
@@ -106,7 +106,7 @@ Analytics assistant     REST metric API      yes (end user)    none
 Product app widget      GraphQL              app token         per-customer filter enforced in app
 ```
 
-Dòng "service account!" là rủi ro cần sửa: nếu lớp semantic không thấy người dùng cuối, quy tắc theo dòng không thể áp dụng ở đó.
+Dòng service account đòi kiểm điểm cưỡng chế: có thể dùng token người dùng hoặc context user/tenant do backend tin cậy xác thực và gắn, nhưng không tin filter client/LLM. Nếu không có context được kiểm chứng, semantic layer không thể áp chính sách theo người. Cache/pre-aggregate cũng phải giữ phạm vi quyền và policy/data version.
 
 **Kiểu lỗi.** Hứa hẹn tính phổ quát mà không thử từng connector; một credential dùng chung xóa bỏ bảo mật theo người dùng; bảng aggregate trả số cũ sau khi backfill; lớp semantic thành nút thắt do một nhóm quá tải sở hữu.
 
@@ -135,6 +135,10 @@ view: fct_orders {
     type: time
     timeframes: [date, week, month]
     sql: ${TABLE}.paid_at ;;          # lưu theo UTC
+  }
+  dimension: payment_status {
+    type: string
+    sql: ${TABLE}.payment_status ;;
   }
   dimension: region {
     type: string
@@ -185,3 +189,5 @@ explore: fct_orders {
 - Ma trận bên tiêu thụ đánh dấu việc truyền danh tính và tính năng bị mất cho từng bên.
 - Kiểm tra nhất quán đạt trên dữ liệu đúng và thất bại khi có thay đổi gây fan-out.
 - Ghi chú ngắn giải thích trợ lý chọn metric thay vì tự viết công thức như thế nào.
+
+LookML bổ sung dimension payment_status để measure filter tham chiếu trường đã khai báo; snippet chưa chạy Looker. MetricFlow YAML là ví dụ theo kiểu schema, phải kiểm spec/version trước dbt parse. [Looker field filters](https://docs.cloud.google.com/looker/docs/reference/param-field-filters).

@@ -86,6 +86,10 @@ Quyết định ý nghĩa dòng đầu tiên khi chưa có giá trị trước �
 
 Phần lớn công việc analytics engineering phụ thuộc vào grain, partition, thứ tự và logic metric nghiệp vụ.
 
+## Kiểm chứng trên fixture nhỏ
+
+Đọc [lab window có tie-break](/library/data-eng/b1-window-and-query-plan-lab), chạy test được ghi trong bài và đối chiếu O001/O002 cùng timestamp: frame mặc định cho cả hai 15000; frame ROWS với khóa phân xử cho 10000 rồi 15000. Khóa kỹ thuật tạo thứ tự tất định, không thay thế sequence nghiệp vụ khi nguồn cần thứ tự thật.
+
 ## Bài tập
 
 Với bảng có một dòng trên mỗi dòng hàng của đơn, viết truy vấn trả đơn đầu tiên, đơn mới nhất và doanh thu thuần lũy kế của từng khách hàng. Kiểm thử khách có một đơn, hai đơn cùng timestamp, một khoản hoàn tiền và doanh thu NULL. Xác định kết quả kỳ vọng trước khi chạy truy vấn.

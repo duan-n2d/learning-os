@@ -142,7 +142,7 @@ sink:
 
 Amundsen là data discovery catalog mã nguồn mở do Lyft tạo ra. Nó phổ biến hóa trải nghiệm ưu tiên tìm kiếm, xếp hạng theo mức sử dụng, với trang bảng hiển thị mô tả, chủ sở hữu, người dùng thường xuyên và thống kê cột, chạy trên graph database và search index, được nạp bởi thư viện ingestion "databuilder".
 
-**Tình trạng.** Dự án upstream ít hoạt động trong những năm gần đây và repository đã được archive trong năm 2026. Hãy kiểm tra tình trạng repository hiện tại trước khi chọn: dự án đã archive không nhận bản vá bảo mật hay connector mới. Hãy xem Amundsen là một thiết kế tham khảo hữu ích cho discovery ưu tiên tìm kiếm, không phải lựa chọn mặc định cho lakehouse mới.
+**Tình trạng.** Dự án upstream ít hoạt động trong những năm gần đây và repository đã được archive ngày 29/09/2026 ([upstream](https://github.com/amundsen-io/amundsen), đối chiếu 03/12/2026). Hãy kiểm tra tình trạng repository hiện tại trước khi chọn: dự án đã archive không nhận bản vá bảo mật hay connector mới. Hãy xem Amundsen là một thiết kế tham khảo hữu ích cho discovery ưu tiên tìm kiếm, không phải lựa chọn mặc định cho lakehouse mới.
 
 **So sánh với DataHub và OpenMetadata.** Cả hai đều được duy trì tích cực, có lineage và tính năng governance mà Amundsen thiếu hoặc bổ sung muộn, và hỗ trợ Iceberg cùng engine hiện đại. Các team rời Amundsen thường ánh xạ bản ghi bảng, cột, chủ sở hữu và mô tả sang một trong hai.
 
@@ -212,7 +212,7 @@ owner: privacy-office
 
 OpenLineage là đặc tả mở để mô tả lineage lúc chạy. Một job phát sự kiện nói rằng "lần chạy này của job này đã bắt đầu/hoàn thành/thất bại, đọc các input này và ghi các output này", kèm các *facet* tùy chọn mang schema, lineage cấp cột, câu SQL, chỉ số chất lượng dữ liệu và hơn thế. Có tích hợp cho Spark, Airflow, dbt, Flink và nhiều công cụ khác; bên tiêu thụ gồm Marquez, DataHub và một số catalog thương mại.
 
-**Cách hoạt động.** Mỗi sự kiện có `eventType` (`START`, `RUNNING`, `COMPLETE`, `FAIL`, `ABORT`), một `run` với `runId` duy nhất, một `job` định danh bằng namespace và name, cùng danh sách dataset input và output định danh bằng namespace và name. Vì định danh được chuẩn hóa, lineage từ nhiều công cụ có thể ghép thành một đồ thị.
+**Cách hoạt động.** Mỗi sự kiện có `eventType` (`START`, `RUNNING`, `COMPLETE`, `FAIL`, `ABORT`), một `run` với `runId` duy nhất, một `job` định danh bằng namespace và name, cùng danh sách dataset input và output định danh bằng namespace và name. Đặc tả chuẩn hóa cấu trúc định danh, nhưng các tích hợp còn phải thống nhất namespace/name và alias. Chuẩn JSON hợp lệ không tự làm hai tên khác nhau của cùng asset nhập thành một node.
 
 **Ví dụ (minh họa sự kiện COMPLETE, đã rút gọn):**
 
@@ -254,7 +254,7 @@ Metadata bắt buộc của facet (`_producer`, `_schemaURL`) được lược b
 
 **Kiểm chứng.** Với một pipeline, khẳng định trong CI rằng một lần chạy thử phát ra sự kiện có tên input và output khớp định danh trong catalog. Theo dõi tỷ lệ sự kiện `START` so với sự kiện kết thúc.
 
-**Vị trí trong lakehouse / Text2SQL.** Lineage cho phép trả lời "câu trả lời nào của trợ lý đã dùng dữ liệu từ partition sau đó bị sửa?" và phân tích tác động trước khi đổi một cột mà semantic model phụ thuộc.
+**Vị trí trong lakehouse / Text2SQL.** Lineage cấp dataset chỉ khoanh tập câu trả lời có thể bị ảnh hưởng; muốn biết đúng partition/snapshot phải phát thêm facet hoặc lưu mapping query/run tới input version. Khi có đủ metadata đó mới trả lời "câu trả lời nào đã dùng partition sau đó bị sửa?" và phân tích tác động trước khi đổi một cột mà semantic model phụ thuộc.
 
 ## Marquez
 
@@ -308,7 +308,7 @@ Data provenance là nguồn gốc và lịch sử được ghi chép của dữ 
 select count(*) as rows_without_provenance
 from analytics.fct_orders f
 left join ops.ingestion_batches b on f._batch_id = b.batch_id
-where b.batch_id is null or b.hash_verified = false;
+where b.batch_id is null or b.hash_verified is not true;
 ```
 
 **Lỗi thường gặp.** Bỏ các cột metadata ngay ở phép biến đổi đầu tiên; ghi đè file raw tại chỗ nên hash không còn khớp; dùng dữ liệu cào web hoặc bên thứ ba mà không ghi giấy phép; corpus RAG không ghi lại phiên bản tài liệu nào đã được index.
@@ -331,3 +331,10 @@ where b.batch_id is null or b.hash_verified = false;
 - Ít nhất một pipeline phát sự kiện OpenLineage có tên dataset khớp định danh trong catalog.
 - Mọi mart certified có chủ sở hữu, steward, mô tả, phân loại và cột provenance.
 - Một lỗi chất lượng loại chặn thay đổi được những gì trợ lý được phép truy vấn, và thay đổi đó được ghi log.
+
+Allow-list xây từ tag certified phải giao với quyền hiện hành của người dùng và
+trạng thái quality; tag chứng nhận tự thân không cấp SELECT. SQL job facet,
+column lineage và mẫu profile có thể chứa PII/secret, nên giới hạn nội dung được
+phát và quyền đọc backend lineage. Câu check provenance phải chạy cùng kiểm
+batch_id duy nhất; NULL hash_verified là chưa xác minh, không được cho qua.
+Các recipe/internal host trên là minh họa, chưa chạy DataHub/Marquez trong lô này.
