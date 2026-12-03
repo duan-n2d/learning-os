@@ -3,14 +3,14 @@ title: "Mạo từ xác định, không xác định và bộ phận"
 summary: "Phân biệt le/la/les, un/une/des và du/de la/de l' cùng cách đổi mạo từ sau phủ định."
 category: Ngữ pháp
 level: A1
-minutes: 8
+minutes: 15
 order: 1
 tags: [mạo từ, danh từ]
 ---
 
 # Mạo từ: le, un, du
 
-Tiếng Việt không có mạo từ, nên đây là điểm khó nhất của người Việt khi học tiếng Pháp. Gần như danh từ nào cũng cần một mạo từ đứng trước. Có ba nhóm: xác định, không xác định và bộ phận.
+Tiếng Việt không có hệ thống mạo từ tương ứng, nên cần học cách chọn theo ngữ cảnh. Trong nhóm danh từ thông thường, danh từ đi cùng mạo từ hoặc từ hạn định khác: une maison (một ngôi nhà), ma maison (nhà tôi), cette maison (nhà này), deux maisons (hai ngôi nhà). Không thêm la vào ma maison. Cũng không bắt mọi danh từ luôn có mạo từ: Elle est étudiante (Cô ấy là sinh viên), Je vais à Paris (Tôi đi Paris). Bài này tập trung ba nhóm mạo từ.
 
 ## 1. Mạo từ xác định: le, la, l', les
 
@@ -24,7 +24,7 @@ Dùng khi người nói và người nghe đều biết rõ vật đó, hoặc k
 - J'aime **la** musique. (Tôi thích âm nhạc. Nói chung, sở thích.)
 - **L'**hôtel est près de **la** gare. (Khách sạn gần nhà ga.)
 
-Chú ý: sau các động từ chỉ sở thích (aimer, adorer, détester, préférer) dùng mạo từ xác định, không dùng du/de la.
+Khi nói sở thích về một loại nói chung, các động từ như aimer thường đi với mạo từ xác định: J’aime le café (Tôi thích cà phê). Không biến thành lệnh mọi bổ ngữ sau aimer đều phải xác định: J’aime une chanson de ce groupe (Tôi thích một bài của nhóm này) nói một bài, không cả loại.
 
 ## 2. Mạo từ không xác định: un, une, des
 
@@ -48,11 +48,11 @@ Dùng với danh từ **không đếm được** (nước, bánh mì, tiền, th
 - Elle boit **de l'**eau. (Cô ấy uống nước.)
 - Nous avons **de la** chance. (Chúng ta may mắn.)
 
-Mẹo: nếu bạn có thể nói "một ít" thì dùng bộ phận. Nếu đếm được ("một cái", "hai cái") thì dùng un/une.
+Phải xét cách nhìn sự vật trong câu. Un café ở quán có thể là một suất cà phê; du café là một lượng cà phê; le café có thể chỉ loại nói chung hoặc cà phê đã xác định. Không gắn nhãn đếm được/không đếm được vĩnh viễn vào từ, hoặc chỉ dựa vào khả năng dịch “một ít”.
 
 ## 4. Sau phủ định: đổi thành de
 
-Trong câu phủ định, **un, une, des, du, de la, de l'** đều đổi thành **de** (d' trước nguyên âm). Mạo từ xác định không đổi.
+Khi phủ nhận toàn bộ lượng ở bổ ngữ trực tiếp, **un, une, des, du, de la, de l'** thường đổi thành **de** (d' trước nguyên âm hoặc h muet). Phải xem phạm vi phủ định; không phải cứ có ne là đổi mọi mạo từ. Mạo từ xác định giữ nguyên trong các mẫu này.
 
 - J'ai **une** voiture. → Je n'ai pas **de** voiture. (Tôi không có xe hơi.)
 - Elle mange **du** fromage. → Elle ne mange pas **de** fromage. (Cô ấy không ăn phô mai.)
@@ -71,25 +71,11 @@ Chú ý đừng nhầm "du" (de + le) với "du" bộ phận. Ví dụ: Je viens
 
 ## 6. Sau từ chỉ số lượng: dùng de
 
-Sau beaucoup, peu, assez, trop, un kilo, une bouteille, un verre... dùng **de** trực tiếp, không mạo từ.
+Khi nêu lượng trực tiếp, các cụm beaucoup de, peu de, assez de, trop de, un kilo de, une bouteille de, un verre de đi với danh từ như các ví dụ sau. Đây là mẫu lượng thông thường, không phải quy tắc xóa mạo từ trong mọi cụm có beaucoup: nhiều người trong một nhóm đã xác định có cấu trúc khác.
 
 - beaucoup **de** travail (nhiều việc)
 - un verre **d'**eau (một ly nước)
 - trop **de** bruit (quá ồn)
 
-## Lỗi thường gặp
 
-1. Quên mạo từ: ✗ Je mange pain. → ✓ Je mange **du** pain.
-2. Giữ du/de la sau phủ định: ✗ Je ne bois pas du café. → ✓ Je ne bois pas **de** café.
-3. Dùng bộ phận với sở thích: ✗ J'aime du chocolat. → ✓ J'aime **le** chocolat.
-4. Nhầm giống: học danh từ luôn kèm mạo từ (la maison, le travail), xem thêm [Giống và số của danh từ](/library/fr/genre-et-nombre).
-
-## Bài tập nhanh
-
-Điền mạo từ thích hợp:
-1. Elle n'a pas ___ frère. (de)
-2. Nous voulons ___ eau, s'il vous plaît. (de l')
-3. J'adore ___ cinéma. (le)
-4. Il y a ___ gâteaux sur la table. (des)
-
-Đáp án: 1. de; 2. de l'; 3. le; 4. des. Làm tiếp các câu trong mục Grammar của app để nhớ lâu.
+Tiếp tục [phần thực hành và đối chiếu](/library/fr/articles-erreurs-et-pratique-a1);giữ nháp trước khi xem lời giải.

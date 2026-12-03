@@ -1,3 +1,8 @@
+import { createRequestCache } from './request-cache'
+
+const getCache = createRequestCache()
+export const invalidateApiCache = () => getCache.clear()
+
 const TOKEN_KEY = 'token'
 
 export class ApiError extends Error {
@@ -22,6 +27,7 @@ export function getToken(): string | null {
 }
 
 export function setToken(t: string | null) {
+  invalidateApiCache()
   try {
     if (t) localStorage.setItem(TOKEN_KEY, t)
     else localStorage.removeItem(TOKEN_KEY)
@@ -30,7 +36,23 @@ export function setToken(t: string | null) {
   }
 }
 
-export async function api<T>(path: string, init: { method?: string; body?: unknown; token?: string } = {}): Promise<T> {
+type ApiInit = { method?: string; body?: unknown; token?: string; signal?: AbortSignal; cacheMs?: number }
+
+export async function api<T>(path: string, init: ApiInit = {}): Promise<T> {
+  const method = (init.method ?? (init.body === undefined ? 'GET' : 'POST')).toUpperCase()
+  if (method === 'GET') {
+    // Abortable callers own their request; never share another caller's cancellation.
+    if (!init.signal && (init.cacheMs ?? 0) > 0) {
+      return getCache.get(JSON.stringify([init.token ?? getToken(), path]), () => request<T>(path, init), init.cacheMs!)
+    }
+    return request<T>(path, init)
+  }
+  invalidateApiCache()
+  try { return await request<T>(path, init) }
+  finally { invalidateApiCache() }
+}
+
+async function request<T>(path: string, init: ApiInit): Promise<T> {
   const token = init.token ?? getToken()
   let res: Response
   try {
@@ -41,6 +63,7 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
         ...(init.body === undefined ? {} : { 'Content-Type': 'application/json' }),
       },
       body: init.body === undefined ? undefined : JSON.stringify(init.body),
+      signal: init.signal,
     })
   } catch {
     throw new ApiError(0, 'Không kết nối được tới máy chủ. Kiểm tra mạng rồi thử lại.')
@@ -60,6 +83,7 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
         ? (data as { error: string }).error
         : null) ?? `Máy chủ trả lỗi ${res.status}. Thử lại sau ít phút.`
     if (res.status === 401 && !init.token) {
+      invalidateApiCache()
       onUnauthorized('Mã truy cập không đúng hoặc đã đổi. Nhập lại mã APP_TOKEN của Worker.')
     }
     throw new ApiError(res.status, msg)

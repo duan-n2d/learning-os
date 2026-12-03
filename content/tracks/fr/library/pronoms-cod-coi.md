@@ -1,95 +1,57 @@
 ---
-title: "Đại từ tân ngữ COD và COI"
-summary: "Phân biệt tân ngữ trực tiếp (le, la, les) và gián tiếp (lui, leur), vị trí trong câu và hoà hợp ở passé composé."
+title: "COD/COI: chọn đại từ theo cấu trúc, không chỉ theo người hay vật"
+summary: "Xác định phần được thay, giới hạn của lui/leur, vị trí trong hiện tại–quá khứ–nguyên mẫu và kiểm nghĩa sau khi thay."
 category: Ngữ pháp
 level: A2
-minutes: 9
-order: 10
-tags: [đại từ, COD, COI]
+minutes: 25
+order: 25
+tags: [a2, COD, COI, đại từ]
 ---
 
-# Đại từ COD và COI
+# Nói ngắn mà người nhận vẫn biết bạn nhắc ai
 
-Đại từ tân ngữ giúp bạn tránh lặp lại danh từ. Đây là điểm ngữ pháp trọng tâm của A2, và nó xuất hiện cả trong phần hội thoại.
+*Je vois Nora. Je téléphone à Nora.* (Tôi thấy Nora. Tôi gọi điện cho Nora.)
+Có thể viết *Je la vois. Je lui téléphone.* (Tôi thấy cô ấy. Tôi gọi cho cô ấy.)
+Nếu người đọc chưa biết Nora là ai, thay mọi tên bằng đại từ lại làm câu khó hiểu.
+Chuẩn bị: chủ ngữ, hiện tại và nguyên mẫu; mục quá khứ cần bài passé composé.
 
-## 1. COD và COI là gì
+## 1. Tìm cả cấu trúc động từ
 
-- **COD** (complément d'objet direct): tân ngữ trực tiếp, trả lời câu hỏi "ai / cái gì" ngay sau động từ, không có giới từ. Je vois **Marie**. (Tôi thấy Marie.)
-- **COI** (complément d'objet indirect): tân ngữ gián tiếp, có giới từ **à**, thường chỉ người nhận. Je parle **à Marie**. (Tôi nói với Marie.)
+COD là tân ngữ trực tiếp, trong mẫu này không có giới từ nối với động từ:
+**voir quelqu’un**, **attendre quelqu’un**. COI là bổ ngữ gián tiếp; không chỉ
+có à và không bắt buộc chỉ người. Bài này trước hết luyện các mẫu à + người
+nhận giao tiếp: parler à, téléphoner à, écrire à, répondre à.
 
-## 2. Bảng đại từ
-
-| Ngôi | COD | COI |
+| Phần thay | COD | COI trong các mẫu phù hợp |
 |---|---|---|
-| je | me (m') | me (m') |
-| tu | te (t') | te (t') |
-| il | le (l') | lui |
-| elle | la (l') | lui |
-| nous | nous | nous |
-| vous | vous | vous |
-| ils/elles | les | leur |
+| tôi/bạn | me, te | me, te |
+| người/vật số ít | le, la; l’ trước nguyên âm | lui cho một người, không phân nam/nữ |
+| chúng tôi/các bạn | nous, vous | nous, vous |
+| số nhiều | les | leur cho nhiều người |
 
-Chỉ khác nhau ở ngôi thứ ba: COD = le/la/les, COI = lui/leur. **Lui** dùng cho cả nam và nữ.
+*J’attends Nora → Je l’attends.* (Tôi chờ Nora → Tôi chờ cô ấy.) Tiếng Việt
+“chờ ai” không tự cho bạn biết động từ Pháp cần giới từ gì. Học mẫu attendre
+quelqu’un, không dịch “cho/với” để chọn lui.
 
-## 3. Vị trí: đứng trước động từ chia
+**À + người không luôn thành lui/leur**: *Je pense à Nora → Je pense à elle.*
+(Tôi nghĩ đến Nora → Tôi nghĩ đến cô ấy.) Không dùng *je lui pense* cho ý đó.
+*Je réponds à Nora → Je lui réponds.* (Tôi trả lời Nora → Tôi trả lời cô ấy.)
+Hai động từ đều có à nhưng cách thay khác. Tra mẫu động từ nếu chưa biết;
+đừng dùng một cây quyết định chỉ hỏi “có à không?”.
 
-- Tu vois Paul ? Oui, je **le** vois. (Có, tôi thấy anh ấy.)
-- Tu connais Marie ? Oui, je **la** connais.
-- Tu écoutes les enfants ? Oui, je **les** écoute.
-- Tu parles à ta mère ? Oui, je **lui** parle.
-- Tu téléphones à tes parents ? Oui, je **leur** téléphone.
+## 2. Đại từ thuộc động từ nào?
 
-Với nguyên âm, le/la rút gọn thành l': Je l'aime. (Tôi yêu anh ấy / cô ấy.)
+| Cấu trúc | Câu và dịch | Điểm đặt |
+|---|---|---|
+| hiện tại | Je la vois. — Tôi thấy cô ấy. | Trước vois |
+| phủ định hiện tại | Je ne la vois pas. — Tôi không thấy cô ấy. | Ne + đại từ + động từ + pas |
+| passé composé | Je l’ai vue. — Tôi đã thấy cô ấy. | Trước ai; l’ chỉ Nora nên vue |
+| aller + nguyên mẫu | Je vais la voir. — Tôi sẽ gặp cô ấy. | La thuộc voir, trước voir |
+| phủ định dự định | Je ne vais pas la voir. — Tôi sẽ không gặp cô ấy. | Ne…pas quanh vais |
 
-## 4. Động từ thường đi với COD và COI
+Đây là các mẫu đang luyện, không là quy tắc mọi đại từ phải ngay trước một
+động từ chia. Với impératif khẳng định: *Regarde-la.* (Nhìn cô ấy đi.) Phủ định:
+*Ne la regarde pas.* (Đừng nhìn cô ấy.) Học vị trí ở [bài impératif](/library/fr/imperatif).
 
-**Với COD** (không có à): voir, regarder, écouter, aimer, connaître, attendre, chercher, prendre, acheter, inviter.
 
-**Với COI** (cần à): parler à, téléphoner à, donner à, dire à, écrire à, répondre à, demander à, offrir à, expliquer à.
-
-Mẹo: thay bằng "à + người" thì dùng lui/leur. Je donne un cadeau **à Marie** → Je **lui** donne un cadeau.
-
-Lưu ý: một số động từ khác tiếng Việt, ví dụ **attendre** (chờ) là COD (je l'attends) còn **téléphoner** là COI (je lui téléphone).
-
-## 5. Ở các thì ghép và với nguyên mẫu
-
-**Passé composé**: đại từ đứng trước trợ động từ.
-- Je **l'**ai vu hier. (Tôi đã thấy anh ấy hôm qua.)
-- Je **lui** ai téléphoné. (Tôi đã gọi cho anh ấy.)
-
-**Hoà hợp**: phân từ hoà hợp với COD đứng trước (với avoir). Tu as vu Marie ? Oui, je **l'**ai vu**e**. Les clés ? Je **les** ai perdu**es**. Với COI không hoà hợp. Xem [Passé composé](/library/fr/passe-compose).
-
-**Futur proche / động từ + nguyên mẫu**: đứng trước nguyên mẫu.
-- Je vais **le** voir demain. (Mai tôi sẽ gặp anh ấy.)
-- Elle veut **lui** parler.
-
-## 6. Phủ định
-
-Ne ... pas bao quanh cả đại từ và động từ: Je **ne le** vois **pas**. Je **ne lui** ai **pas** parlé.
-
-Xem [Phủ định](/library/fr/negation).
-
-## 7. Mệnh lệnh
-
-Khẳng định: đại từ **sau** động từ, me → moi. Regarde-**le** ! Donne-**moi** ça ! Phủ định: đại từ trước. Ne **le** regarde pas ! Xem [Impératif](/library/fr/imperatif).
-
-## 8. Hai đại từ cùng lúc
-
-Thứ tự: me/te/nous/vous → le/la/les → lui/leur.
-- Il **me le** donne. (Anh ấy đưa nó cho tôi.)
-- Je **le lui** explique. (Tôi giải thích điều đó cho anh ấy.)
-- Je **te les** apporte demain. (Mai tôi mang chúng cho bạn.)
-
-Ở A2 bạn chỉ cần nhận ra cấu trúc này, chưa cần dùng thành thạo.
-
-## Lỗi thường gặp
-
-1. ✗ Je téléphone la → ✓ Je **lui** téléphone.
-2. ✗ Je lui vois → ✓ Je **le/la** vois.
-3. ✗ Je vais lui le donner: đúng hơn là Je vais **le lui** donner.
-4. ✗ Je ne pas le vois → ✓ Je **ne le** vois **pas**.
-5. Quên hoà hợp phân từ với COD đứng trước.
-
-## Luyện tập
-
-Thay thế phần gạch dưới: "Je regarde **la télé**." → Je la regarde. "Elle écrit **à son ami**." → Elle lui écrit. "Nous invitons **les voisins**." → Nous les invitons.
+Tiếp tục [phần thực hành và đối chiếu](/library/fr/cod-coi-accord-et-pratique-a2);giữ nháp trước khi xem lời giải.

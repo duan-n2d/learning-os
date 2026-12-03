@@ -3,14 +3,14 @@ title: "Động từ nhóm -er và biến thể chính tả"
 summary: "Chia hiện tại động từ đuôi -er (nhóm 1), kèm các biến thể -ger, -cer, appeler, acheter, payer."
 category: Ngữ pháp
 level: A1
-minutes: 8
+minutes: 14
 order: 4
 tags: [động từ, hiện tại, -er]
 ---
 
 # Động từ -er (nhóm 1)
 
-Khoảng 90 phần trăm động từ tiếng Pháp tận cùng bằng -er và chia đều đặn. Học một lần là dùng được cho hàng nghìn động từ: parler, manger, habiter, travailler, aimer, regarder, écouter, chanter...
+Nhóm -er gồm nhiều động từ thường dùng: parler, manger, habiter, travailler, aimer, regarder, écouter, chanter. Bắt đầu với mẫu parler, sau đó kiểm biến thể gốc và chính tả. Không suy mọi từ có -er đều chia giống nhau: aller là bất quy tắc.
 
 ## 1. Cách chia: bỏ -er, thêm đuôi
 
@@ -25,7 +25,7 @@ Ví dụ parler (nói) → gốc **parl-**.
 | vous | -ez | vous parlez | vous habitez |
 | ils/elles | -ent | ils parlent | ils habitent |
 
-Các đuôi -e, -es, -e, -ent **không đọc**. Vì vậy "il parle" và "ils parlent" nghe giống nhau (/paʁl/). Nghe có "ils" thì dựa vào mạo từ hoặc ngữ cảnh.
+Ở mẫu parler, các dạng parle, parles, parlent đều đọc /paʁl/; -ent của động từ không đọc thành /ɑ̃/. Cả il parle và ils parlent có thể cùng đọc /il paʁl/. Vì vậy âm thanh riêng cụm này không đủ biết số; dùng ngữ cảnh hoặc thông tin khác, không hứa nghe được một chữ s ở ils.
 
 Khi động từ bắt đầu bằng nguyên âm hoặc h câm, je rút gọn: j'aime, j'écoute, j'habite.
 
@@ -52,7 +52,7 @@ Khi động từ bắt đầu bằng nguyên âm hoặc h câm, je rút gọn: j
 
 **préférer, espérer**: é → è trước e câm: je préf**è**re, nous préférons.
 
-Mẹo: ở "nous" và "vous", gốc thường giữ nguyên dạng nguyên mẫu; chỉ có je, tu, il, ils bị đổi ("giày đôi" je-tu-il-ils).
+Với các mẫu đổi e/é hoặc phụ âm kể trên, so hai nhóm je/tu/il/ils với nous/vous để thấy gốc. Nhưng nous mangeons và nous commençons vẫn có điều chỉnh chính tả; không dùng mẹo “nous luôn giữ nguyên” như luật. Payer có hai dạng je paie/je paye; không tự mở rộng lựa chọn y/i ấy sang j’envoie.
 
 ## 4. Một số động từ -er hay dùng
 
@@ -70,21 +70,12 @@ Mẹo: ở "nous" và "vous", gốc thường giữ nguyên dạng nguyên mẫu
 
 ## 5. Passé composé và mệnh lệnh
 
-- Passé composé: avoir + phân từ -é. parler → j'ai parlé; manger → j'ai mangé. Xem [Passé composé](/library/fr/passe-compose).
-- Mệnh lệnh tu: bỏ s. Tu parles → **Parle** plus lentement ! Xem [Impératif](/library/fr/imperatif).
+- Passé composé của nhiều động từ -er dùng avoir + phân từ -é: parler → j’ai parlé; manger → j’ai mangé. Nhưng arriver, rester và một số động từ khác dùng être trong các cách dùng cơ bản: elle est arrivée, elle est restée. Đuôi -er không tự quyết định trợ động từ. Xem [Passé composé](/library/fr/passe-compose).
+- Mệnh lệnh của mẫu parler ở tu: **Parle** plus lentement ! (Nói chậm hơn!) Không khái quát thành mọi động từ đều bỏ s; trước y/en có trường hợp thêm s để nối, học ở bài Impératif. Xem [Impératif](/library/fr/imperatif).
 
 ## 6. Ngoại lệ không thuộc quy tắc
 
 **Aller** tận cùng -er nhưng bất quy tắc (je vais, tu vas, ils vont). Xem [Être, avoir, aller, faire](/library/fr/etre-avoir-aller-faire).
 
-## Lỗi thường gặp
 
-1. ✗ Nous mangons → ✓ Nous **mangeons**.
-2. ✗ Il parles → ✓ Il **parle** (ngôi thứ ba không có s).
-3. ✗ J'apelle → ✓ J'appelle: appeler có hai l ở je/tu/il/ils.
-4. ✗ Vous parlons → ✓ Vous **parlez**.
-5. Quên nối âm: nous_habitons /nu.za.bi.tɔ̃/ (xem [Liaison và âm mũi](/library/fr/prononciation-liaison-nasales)).
-
-## Luyện tập
-
-Chia: (écouter) Nous ___ de la musique. → écoutons. (commencer) Nous ___ le cours à huit heures. → commençons. (acheter) Elle ___ du pain. → achète.
+Tiếp tục [phần thực hành và đối chiếu](/library/fr/verbes-er-pratique-a1);giữ nháp trước khi xem lời giải.

@@ -1,105 +1,59 @@
 ---
-title: "Passé composé với avoir và être, cùng sự hoà hợp"
-summary: "Cách tạo passé composé, 17 động từ dùng être, quy tắc hoà hợp phân từ và các phân từ bất quy tắc hay gặp."
+title: "Passé composé: kể việc đã xảy ra, chọn trợ động từ và kiểm hòa hợp"
+summary: "Tạo quá khứ bằng avoir/être, phân biệt chuyển động với cách dùng động từ, và kiểm giới hạn của hòa hợp bằng nhật ký buổi học."
 category: Ngữ pháp
 level: A2
-minutes: 9
-order: 7
-tags: [passé composé, quá khứ, avoir, être]
+minutes: 25
+order: 21
+tags: [a2, passé composé, avoir, être, hòa hợp]
 ---
 
-# Passé composé
+# Kể lại buổi học bằng dữ kiện đã có
 
-Đây là thì quá khứ quan trọng nhất của DELF A2, dùng để kể những việc **đã xảy ra và đã hoàn thành**: Hier, j'ai travaillé. Ce week-end, nous sommes allés à la plage.
+Sau dự án đăng ký A1, bạn cần báo lại đã tham gia gì, không chỉ định làm gì.
+*Samedi, j’ai participé à l’atelier.* (Thứ bảy tôi đã tham gia buổi học.)
+Passé composé trình bày sự việc quá khứ như một toàn thể, hoặc nói điều đã làm
+có liên quan hiện tại. Đừng học quy tắc “việc dài dùng imparfait, việc ngắn dùng
+passé composé”: *J’ai travaillé pendant trois heures.* (Tôi đã làm việc ba giờ.)
+Thời lượng dài vẫn có thể được kể như một khoảng trọn vẹn.
 
-## 1. Cấu trúc
+Đầu vào: chia được avoir/être hiện tại, biết chủ ngữ và nguyên mẫu ở A1. Bài này
+trước hết luyện câu chủ động không phản thân; mục phản thân dẫn sang bài chuẩn bị
+riêng, không bắt thuộc mọi ngoại lệ trong một lượt.
 
-**trợ động từ (avoir hoặc être, chia hiện tại) + phân từ quá khứ**
+## 1. Tạo hai thành phần
 
-## 2. Phân từ quá khứ
+**Chủ ngữ + avoir/être chia hiện tại + participe passé**. Trợ động từ mang ngôi;
+phân từ vẫn phải kiểm hòa hợp theo cấu trúc, không nói nó “luôn bất biến”.
 
-| Nhóm | Cách tạo | Ví dụ |
+| Mẫu | Phân từ | Câu gốc và dịch |
 |---|---|---|
-| -er | bỏ -er, thêm **-é** | parler → parlé; manger → mangé |
-| -ir (nhóm 2) | thêm **-i** | finir → fini; choisir → choisi |
-| -re (đều) | thêm **-u** | attendre → attendu; vendre → vendu |
-| bất quy tắc | phải học thuộc | xem bảng dưới |
+| parler | parlé | J’ai parlé à Nora. — Tôi đã nói chuyện với Nora. |
+| finir, nhóm chia như nous finissons | fini | Nous avons fini le formulaire. — Chúng tôi đã hoàn tất form. |
+| attendre, mẫu thường dùng này | attendu | Ils ont attendu dix minutes. — Họ đã chờ mười phút. |
+| prendre, bất quy tắc | pris | Elle a pris un carnet. — Cô ấy đã lấy một cuốn sổ. |
+| faire / avoir / être | fait / eu / été | J’ai été à Lyon. — Tôi đã ở/đến Lyon, tùy ngữ cảnh. |
 
-| Nguyên mẫu | Phân từ |
-|---|---|
-| être | été |
-| avoir | eu |
-| faire | fait |
-| prendre | pris |
-| voir | vu |
-| boire | bu |
-| lire | lu |
-| écrire | écrit |
-| dire | dit |
-| mettre | mis |
-| pouvoir | pu |
-| vouloir | voulu |
-| devoir | dû |
-| savoir | su |
-| ouvrir | ouvert |
-| venir | venu |
+Không biến mọi -ir thành -i hoặc mọi -re thành -u: *venir → venu*, *écrire → écrit*,
+*ouvrir → ouvert*. Ghi nguyên mẫu cùng phân từ và một câu, không chỉ đoán đuôi.
 
-## 3. Avoir là trợ động từ mặc định
+## 2. Chọn trợ động từ theo động từ và cách dùng
 
-Đa số động từ dùng **avoir**: j'ai mangé, tu as fini, il a pris, nous avons fait, vous avez vu, ils ont lu.
+Nhiều động từ dùng avoir: manger, finir, prendre, courir, nager, travailler.
+*Elle a couru dans le parc.* (Cô ấy đã chạy trong công viên.) Có chuyển động
+không đủ để chọn être. Một nhóm thường gặp dùng être ở nghĩa nội động tương ứng:
+aller, venir, arriver, partir, entrer, sortir, rester, tomber, naître, mourir,
+devenir và một số từ liên quan. Đây là nhóm thực hành, không là “đúng 17 từ” đầy đủ.
 
-- Hier soir, j'**ai regardé** un film. (Tối qua tôi xem một bộ phim.)
-- Elle **a pris** le métro. (Cô ấy đã đi tàu điện ngầm.)
-- Nous **avons fait** les courses. (Chúng tôi đã đi mua đồ.)
+| Cách dùng | Câu và dịch | Điều cần thấy |
+|---|---|---|
+| aller | Linh est allée à l’atelier. — Linh đã đến buổi học. | Ví dụ chọn Linh là nữ; allée hòa hợp |
+| sortir, đi ra | Nora est sortie à midi. — Nora đã ra ngoài lúc trưa. | Không có vật được đưa ra |
+| sortir quelque chose | Nora a sorti les carnets. — Nora đã lấy các cuốn sổ ra. | Les carnets là tân ngữ trực tiếp |
 
-## 4. Nhóm dùng être
+Monter/descendre/passer cũng phải xét cách dùng cụ thể; không suy chỉ từ bản
+dịch “đi/chuyển” trong tiếng Việt. Khi chưa chắc, tra mẫu động từ thay vì chọn
+trợ động từ theo hình dung có di chuyển hay không.
 
-Một nhóm nhỏ động từ chỉ **chuyển động hoặc thay đổi trạng thái**, cộng với **mọi động từ phản thân**, dùng être. Danh sách thực dụng cần nhớ:
 
-aller, venir, arriver, partir, entrer, sortir, monter, descendre, rester, retourner, rentrer, naître, mourir, tomber, passer, devenir, revenir.
-
-- Je **suis allé** au marché. (Tôi đã đi chợ.)
-- Elle **est partie** à huit heures. (Cô ấy đã đi lúc tám giờ.)
-- Nous **sommes arrivés** hier. (Chúng tôi đã đến hôm qua.)
-
-Phản thân: Je **me suis levé** à six heures. (Tôi đã dậy lúc sáu giờ.)
-
-Chú ý: một số động từ (sortir, monter, descendre, passer, rentrer, retourner) dùng **avoir** khi có tân ngữ trực tiếp: J'**ai sorti** la voiture. (Tôi đã đưa xe ra.) Nhưng: Je **suis sorti**.
-
-## 5. Hoà hợp phân từ
-
-**Với être**: phân từ hoà hợp với **chủ ngữ** về giống và số.
-
-- Il est allé → Elle est allé**e** → Ils sont allé**s** → Elles sont allé**es**.
-- Marie est parti**e**. Paul et Marie sont parti**s** (có một nam thì dùng số nhiều giống đực).
-
-**Với avoir**: phân từ **không** hoà hợp với chủ ngữ. Nó chỉ hoà hợp với **tân ngữ trực tiếp đứng trước động từ**.
-
-- J'ai vu **Marie**. (không hoà hợp)
-- Marie, je l'ai vu**e**. (l' = Marie, đứng trước → hoà hợp)
-- Les clés que j'ai perdu**es** (que = les clés, đứng trước → hoà hợp)
-
-Với phản thân, phân từ hoà hợp với chủ ngữ (thực chất là đại từ phản thân làm COD): Elle s'est lavé**e**. Nhưng: Elle s'est lavé **les mains** (COD đứng sau, không hoà hợp).
-
-## 6. Phủ định và câu hỏi
-
-- Je **n'**ai **pas** mangé. Elle **n'**est **jamais** venue.
-- **As-tu** fini ? / Est-ce que tu **as fini** ?
-
-Xem [Phủ định](/library/fr/negation) và [Câu hỏi](/library/fr/questions).
-
-## 7. Từ chỉ thời gian đi kèm
-
-hier (hôm qua), avant-hier, la semaine dernière, le mois dernier, il y a deux jours (cách đây hai ngày), lundi dernier, ce matin.
-
-## Lỗi thường gặp
-
-1. ✗ J'ai allé → ✓ Je **suis allé**.
-2. ✗ Elle est allé → ✓ Elle est allé**e**.
-3. ✗ Je suis levé → ✓ Je **me** suis levé (thiếu đại từ phản thân).
-4. ✗ J'ai prendu → ✓ J'ai **pris**.
-5. ✗ J'ai fait été → ✓ J'ai **été**.
-
-## Luyện tập
-
-Chuyển sang passé composé: "Nous visitons Paris et nous mangeons dans un petit restaurant." → Nous avons visité Paris et nous avons mangé dans un petit restaurant. "Ma sœur part à huit heures." → Ma sœur est partie à huit heures.
+Tiếp tục [phần thực hành và đối chiếu](/library/fr/passe-compose-accord-et-pratique-a2);giữ nháp trước khi xem lời giải.

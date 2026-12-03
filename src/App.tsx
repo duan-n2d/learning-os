@@ -1,30 +1,36 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Route, Routes } from 'react-router'
 import type { Settings } from '../shared/types'
 import { api, getToken, setToken, setUnauthorizedHandler } from './lib/api'
 import { applyTheme } from './lib/theme'
 import { Login } from './screens/Login'
-import { TodayScreen } from './screens/Today'
-import { FocusScreen } from './screens/Focus'
-import { TracksScreen, TrackScreen } from './screens/Tracks'
-import { DeckScreen } from './screens/Deck'
-import { QuestionBankScreen } from './screens/QuestionBank'
-import { NotesScreen, NoteEditorScreen } from './screens/Notes'
-import { ReviewScreen } from './screens/Review'
-import { ExamScreen } from './screens/Exam'
-import { WeekScreen } from './screens/Week'
-import { TestsScreen } from './screens/Tests'
-import { ArticleScreen, LibraryScreen } from './screens/Library'
-import { ConceptScreen, ConceptsScreen } from './screens/Concepts'
-import { UploadsScreen } from './screens/Uploads'
-import { WordsScreen } from './screens/Words'
-import { MonthScreen } from './screens/Month'
-import { LearnScreen, LessonScreen } from './screens/Learn'
 import { Palette } from './components/Palette'
-import { ChatBubble } from './components/ChatBubble'
-import { ChatScreen } from './screens/Chat'
-import { SettingsScreen } from './screens/Settings'
-import { NotFound } from './screens/NotFound'
+import { LazyChatBubble } from './components/LazyChatBubble'
+
+const TodayScreen = lazy(() => import('./screens/Today').then((m) => ({ default: m.TodayScreen })))
+const FocusScreen = lazy(() => import('./screens/Focus').then((m) => ({ default: m.FocusScreen })))
+const TracksScreen = lazy(() => import('./screens/Tracks').then((m) => ({ default: m.TracksScreen })))
+const TrackScreen = lazy(() => import('./screens/Tracks').then((m) => ({ default: m.TrackScreen })))
+const DeckScreen = lazy(() => import('./screens/Deck').then((m) => ({ default: m.DeckScreen })))
+const QuestionBankScreen = lazy(() => import('./screens/QuestionBank').then((m) => ({ default: m.QuestionBankScreen })))
+const NotesScreen = lazy(() => import('./screens/Notes').then((m) => ({ default: m.NotesScreen })))
+const NoteEditorScreen = lazy(() => import('./screens/Notes').then((m) => ({ default: m.NoteEditorScreen })))
+const ReviewScreen = lazy(() => import('./screens/Review').then((m) => ({ default: m.ReviewScreen })))
+const ExamScreen = lazy(() => import('./screens/Exam').then((m) => ({ default: m.ExamScreen })))
+const WeekScreen = lazy(() => import('./screens/Week').then((m) => ({ default: m.WeekScreen })))
+const TestsScreen = lazy(() => import('./screens/Tests').then((m) => ({ default: m.TestsScreen })))
+const ArticleScreen = lazy(() => import('./screens/Library').then((m) => ({ default: m.ArticleScreen })))
+const LibraryScreen = lazy(() => import('./screens/Library').then((m) => ({ default: m.LibraryScreen })))
+const ConceptScreen = lazy(() => import('./screens/Concepts').then((m) => ({ default: m.ConceptScreen })))
+const ConceptsScreen = lazy(() => import('./screens/Concepts').then((m) => ({ default: m.ConceptsScreen })))
+const UploadsScreen = lazy(() => import('./screens/Uploads').then((m) => ({ default: m.UploadsScreen })))
+const WordsScreen = lazy(() => import('./screens/Words').then((m) => ({ default: m.WordsScreen })))
+const MonthScreen = lazy(() => import('./screens/Month').then((m) => ({ default: m.MonthScreen })))
+const LearnScreen = lazy(() => import('./screens/Learn').then((m) => ({ default: m.LearnScreen })))
+const LessonScreen = lazy(() => import('./screens/Learn').then((m) => ({ default: m.LessonScreen })))
+const ChatScreen = lazy(() => import('./screens/Chat').then((m) => ({ default: m.ChatScreen })))
+const SettingsScreen = lazy(() => import('./screens/Settings').then((m) => ({ default: m.SettingsScreen })))
+const NotFound = lazy(() => import('./screens/NotFound').then((m) => ({ default: m.NotFound })))
 
 export function App() {
   const [token, setTok] = useState<string | null>(() => getToken())
@@ -63,7 +69,8 @@ export function App() {
   return (
     <>
       <Palette />
-      <ChatBubble />
+      <LazyChatBubble />
+    <Suspense fallback={<p role="status">Đang tải…</p>}>
     <Routes>
       <Route path="/" element={<TodayScreen />} />
       <Route path="/focus/:id" element={<FocusScreen />} />
@@ -100,6 +107,7 @@ export function App() {
       />
       <Route path="*" element={<NotFound />} />
     </Routes>
+    </Suspense>
     </>
   )
 }

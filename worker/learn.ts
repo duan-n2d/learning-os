@@ -46,8 +46,8 @@ const toSummary = (r: Row): LearnSummary => ({
 
 learnApi.get('/learn', async (c) => {
   const track = c.req.query('track') || null
-  const rows = await c.env.DB.prepare(`SELECT ${COLS} ${FROM} WHERE (?1 IS NULL OR l.track_id = ?1) ORDER BY t.created_at, l.track_id, l.position, l.title`)
-    .bind(track)
+  const rows = await c.env.DB.prepare(`SELECT ${COLS} ${FROM} ${track ? 'WHERE l.track_id = ?1' : ''} ORDER BY t.created_at, l.track_id, l.position, l.title`)
+    .bind(...(track ? [track] : []))
     .all<Row>()
   return c.json(rows.results.map(toSummary))
 })

@@ -3,96 +3,72 @@ title: "Phát âm: liaison, enchaînement và nguyên âm mũi"
 summary: "Cách đọc nguyên âm mũi (an, on, in, un), khi nào bắt buộc liaison và những âm khó với người Việt như u, eu, r."
 category: Phát âm
 level: A1
-minutes: 9
+minutes: 16
 order: 1
 tags: [phát âm, liaison, nguyên âm mũi]
 ---
 
-# Phát âm tiếng Pháp
+# Phát âm: nhìn chữ, nghe mẫu, rồi kiểm bản thu
 
-Người Việt có lợi thế vì quen với thanh điệu và nhiều âm tiết, nhưng một số âm Pháp không có trong tiếng Việt. Bài này giúp bạn nghe và nói chuẩn hơn, cả hai đều quan trọng cho phần oral của DELF.
+Sau bài này, bạn cần phân biệt một phụ âm vốn đã đọc với phụ âm chỉ xuất hiện do
+liaison, nhận diện một số âm mũi và thử đọc theo nhóm nghĩa. Không có mẹo chữ viết
+nào tự chứng minh bạn đã nghe/nói được. App có nút đọc thẻ bằng giọng tổng hợp của
+trình duyệt nếu thiết bị hỗ trợ; đó không phải bản thu giám khảo hay chức năng
+ghi âm/chấm giọng. Giữ bản thu của bạn ngoài app và đối với mẫu đáng tin.
 
-## 1. Quy tắc nền tảng
+## 1. Chữ cuối không phải lúc nào cũng là âm cuối
 
-- Phụ âm cuối thường **không đọc**: petit /pə.ti/, grand /ɡʁɑ̃/, vous /vu/, souvent /su.vɑ̃/.
-- Trọng âm rơi vào **âm tiết cuối** của nhóm từ, không có thanh điệu.
-- Ngữ điệu lên cuối câu hỏi, xuống cuối câu khẳng định.
-- Ngoại lệ nhớ nhanh: phụ âm trong **CaReFuL** (c, r, f, l) thường được đọc ở cuối từ: avec /a.vɛk/, sur /syʁ/, chef /ʃɛf/, mal /mal/.
+So *petit* /pə.ti/ (nhỏ) với *petite* /pə.tit/ (dạng cái): t cuối trong petit không
+đọc khi đứng riêng, nhưng có trong petite. *Avec* /a.vɛk/ (với), *chef* /ʃɛf/ (đầu
+bếp) lại có phụ âm cuối đọc được. Mẹo CaReFuL không phải luật: *clef* có thể đọc
+/kle/, *tabac* /ta.ba/ không đọc c cuối. Học IPA cùng mục từ, không tự thêm hoặc
+xóa mọi phụ âm có cùng chữ cái.
 
-## 2. Nguyên âm mũi (voyelles nasales)
+Trong mẫu parler, *parle/parles/parlent* đều /paʁl/. Cả *il parle* và *ils parlent*
+có thể đọc /il paʁl/: nghe riêng cụm chưa đủ xác định số. Trái lại *ils ont*
+/il.zɔ̃/ (họ có) và *ils sont* /il.sɔ̃/ (họ là) khác ở /z/ và /s/. Ở sont, /s/
+thuộc đầu động từ, không phải một liaison của chữ s trong ils.
 
-Có bốn âm mũi chính. Khi nói, luồng hơi qua cả mũi và miệng, **không đọc âm n hoặc m ở cuối**.
+Trọng âm tiếng Pháp thường ở âm tiết cuối được phát âm của nhóm nhịp; không nhấn
+mạnh từng từ như tách rời. Câu hỏi có/không theo ngữ điệu thường lên cuối, nhưng
+không phải mọi câu hỏi đều bắt buộc lên: dạng có từ để hỏi và ý người nói ảnh hưởng
+đường ngữ điệu. Không suy “không lên giọng” tự động là sai mọi câu hỏi.
 
-| Âm | Cách viết | Ví dụ | IPA |
-|---|---|---|---|
-| /ɑ̃/ | an, am, en, em | grand, ensemble, enfant | /ɡʁɑ̃/ /ɑ̃.sɑ̃bl/ |
-| /ɔ̃/ | on, om | bon, nom, maison | /bɔ̃/ /nɔ̃/ /mɛ.zɔ̃/ |
-| /ɛ̃/ | in, im, ain, ein, yn | vin, pain, main | /vɛ̃/ /pɛ̃/ /mɛ̃/ |
-| /œ̃/ | un, um | un, lundi, parfum | /œ̃/ /lœ̃.di/ (nhiều người Pháp đã đọc giống /ɛ̃/) |
+## 2. Âm mũi và âm miệng: không thêm /n/ theo chữ
 
-Mẹo: tưởng tượng đọc "ang", "ong", "ăng" (trong tiếng Việt) nhưng **không bật âm cuối**, chỉ để hơi ra mũi. Phân biệt bon (/bɔ̃/) và beau (/bo/), vin (/vɛ̃/) và vain.
+| Âm dùng trong phiên âm rộng | Ví dụ | Nghĩa |
+|---|---|---|
+| /ɑ̃/ | vent /vɑ̃/, enfant /ɑ̃.fɑ̃/ | gió; đứa trẻ |
+| /ɔ̃/ | bon /bɔ̃/, maison /mɛ.zɔ̃/ | tốt; nhà |
+| /ɛ̃/ | vin /vɛ̃/, pain /pɛ̃/ | rượu vang; bánh mì |
+| /œ̃/ ở các giọng còn phân biệt | un /œ̃/, lundi /lœ̃.di/ | một; thứ hai |
 
-**Không mũi hoá** khi n/m được theo bởi nguyên âm hoặc gấp đôi: bonne /bɔn/ (≠ bon), une /yn/, ami /a.mi/, homme /ɔm/, année /a.ne/.
+Nhiều giọng ở Pháp gộp /œ̃/ với /ɛ̃/; không gọi mọi người dùng biến thể ấy là đọc
+sai. Khi học fr-FR, chọn một mẫu nghe nhất quán nhưng hiểu rằng có biến thể vùng.
+Không có ánh xạ một-một từ các vần tiếng Việt “ang/ong/ăng” sang âm mũi Pháp.
+Đừng cố đọc thêm /n/ hoặc /ŋ/ để làm dấu mũi.
 
-## 3. Âm khó với người Việt
+So *bon* /bɔ̃/ với *bonne* /bɔn/ (tốt, dạng cái): nguyên âm và phụ âm khác nhau.
+Trong *une* /yn/ (một, cái) hoặc *année* /a.ne/ (năm), không áp máy móc mẹo một
+chữ n/m luôn làm nguyên âm trước nó thành âm mũi. So đúng từ và cấu trúc âm tiết.
 
-- **u** /y/: môi tròn như đọc "u", lưỡi đặt như đọc "i". Ví dụ: tu, rue, bureau. Phân biệt với **ou** /u/: tout.
-- **eu / œu** /ø/ và /œ/: môi tròn, lưỡi như "ê" hoặc "e". Ví dụ: deux /dø/, peur /pœʁ/, heure /œʁ/.
-- **r** /ʁ/: âm rung nhẹ ở cuống họng, giống khi súc miệng nhẹ. Ví dụ: rouge, merci, très.
-- **j, g (trước e, i)** /ʒ/: như "gi" mềm: je, jaune, manger.
-- **ch** /ʃ/: như "sh" hoặc "x" trong "xin": chat, acheter.
-- **gn** /ɲ/: như "nh": montagne, ligne.
-- **ill / y** thường là /j/: famille, travail /tʁa.vaj/.
-- **qu** /k/: que, qui, quand.
-- **h** luôn **câm** (có h muet và h aspiré).
+**Vin và vain thường cùng /vɛ̃/**: đây là cặp đồng âm, không dùng làm bài tập phân
+biệt hai âm. Để luyện tương phản, dùng *vin* /vɛ̃/, *vent* /vɑ̃/, *vont* /vɔ̃/.
+Phân biệt nghĩa của từ đồng âm cần ngữ cảnh, không một khác biệt âm do ta tự bịa.
 
-## 4. Liaison (nối âm)
+## 3. Những tương phản cần nghe và thử nói
 
-Liaison: phụ âm cuối bình thường không đọc sẽ **được đọc** khi từ sau bắt đầu bằng nguyên âm hoặc h câm.
+| Cặp/nhóm | IPA | Việc cần kiểm |
+|---|---|---|
+| tu / tout | /ty/ – /tu/ | /y/: lưỡi hướng trước như /i/, môi tròn; không đổi thành /u/ |
+| rue / roue | /ʁy/ – /ʁu/ | Giữ tương phản nguyên âm, không chỉ sửa r |
+| deux / peur | /dø/ – /pœʁ/ | Hai nguyên âm tròn môi trước khác độ mở |
+| mer / mère / maire | thường cùng /mɛʁ/ | Đồng âm: dùng ngữ cảnh để biết nghĩa |
 
-**Bắt buộc**:
-- Mạo từ / từ hạn định + danh từ: les_enfants /le.zɑ̃.fɑ̃/, un_ami /œ̃.na.mi/, mes_amis, trois_heures /tʁwa.zœʁ/.
-- Đại từ + động từ: nous_avons /nu.za.vɔ̃/, ils_ont /il.zɔ̃/, vous_êtes /vu.zɛt/, on_a.
-- Tính từ trước danh từ: un petit_enfant, de bons_amis.
-- Sau giới từ ngắn / trạng từ ngắn: en_avion /ɑ̃.na.vjɔ̃/, très_important /tʁɛ.zɛ̃.pɔʁ.tɑ̃/, dans_un.
-- Cụm cố định: c'est_à dire, de plus_en plus.
+/ʁ/ có nhiều cách thể hiện trong tiếng Pháp, không luôn là “rung”. Đừng siết họng
+hoặc buộc phải súc miệng để tạo tiếng. Nghe một mẫu, thử âm trong từ ngắn, rồi
+nhờ người nghe kiểm độ dễ hiểu. Các so sánh ch với “x”, gn với “nh” chỉ là gợi ý
+gần đúng; không chứng minh hai hệ âm của mọi giọng Việt/Pháp trùng nhau.
 
-**Cấm liaison**:
-- Sau **et**: un garçon et / une fille (không nối).
-- Giữa danh từ số ít và tính từ: un enfant / intelligent.
-- Sau chủ ngữ là danh từ: Les enfants / ont faim.
-- Trước **h aspiré**: les / héros, les / haricots.
 
-Ghi chú về âm nối: s, x → /z/ (les_amis); d → /t/ (un grand_homme /œ̃ ɡʁɑ̃.tɔm/); n giữ /n/ (un_ami, mon_ami).
-
-## 5. Enchaînement (nối liền)
-
-Phụ âm cuối **vẫn được đọc** sẽ nối liền vào nguyên âm đầu của từ sau, không cần liaison: il_a /i.la/, elle_est /ɛ.lɛ/, une_amie /y.na.mi/, avec_elle /a.vɛ.kɛl/.
-
-Đây là lý do tiếng Pháp nghe "liền một dòng": chia câu theo **nhóm nghĩa**, không theo từ.
-
-## 6. Cặp âm dễ nhầm khi nghe
-
-| Cặp | Phân biệt |
-|---|---|
-| dessus /də.sy/ / dessous /də.su/ | u / ou |
-| vin /vɛ̃/ / vent /vɑ̃/ / vont /vɔ̃/ | ba âm mũi |
-| il a / ils ont | liaison /z/ báo hiệu số nhiều |
-| tu / tout | /y/ / /u/ |
-| mer / mère / maire | cùng /mɛʁ/ (đồng âm) |
-
-## 7. Luyện tập mỗi ngày
-
-1. Đọc to 5 câu, ghi âm, so với bản mẫu trong app (chức năng nghe ở mỗi thẻ).
-2. Luyện cặp tối thiểu: tu / tout, vin / vent, rue / roue.
-3. Nói chậm từng nhóm nghĩa, rồi tăng tốc dần.
-
-Xem thêm [Nhóm động từ -er](/library/fr/verbes-er) để chú ý đuôi câm của "ils parlent".
-
-## Lỗi thường gặp
-
-1. Đọc phụ âm cuối: ✗ petit /pə.tit/ → ✓ /pə.ti/.
-2. Phát âm n cuối âm mũi: ✗ bon /bɔn/ → ✓ /bɔ̃/.
-3. Liaison sai: ✗ et_il (không nối ở et).
-4. Dùng /r/ kiểu Việt: tập âm cuống họng.
-5. Đọc h như /h/: ✗ l'hôtel /lho.tɛl/ → ✓ /lo.tɛl/.
+Tiếp tục [phần thực hành và đối chiếu](/library/fr/liaison-enchainement-et-pratique-a1);giữ nháp trước khi xem lời giải.

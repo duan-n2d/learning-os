@@ -53,7 +53,7 @@ Trong câu hỏi gián tiếp, không đảo: ~~Can you tell me where is the sta
 
 ## 6. Câu thiếu chủ ngữ hoặc liên kết hai câu bằng dấu phẩy
 
-Tiếng Việt cho phép bỏ chủ ngữ; tiếng Anh thì không.
+Tiếng Việt cho phép bỏ chủ ngữ; câu trần thuật đầy đủ trong tiếng Anh thường cần chủ ngữ; câu mệnh lệnh như “Please sit down” (Mời ngồi) và một số lối nói rút gọn là ngoại lệ.
 
 - ~~Is important to sleep well.~~ → **It** is important to sleep well. (Ngủ đủ giấc là quan trọng.)
 - ~~Rains a lot in July.~~ → **It** rains a lot in July.
@@ -97,3 +97,24 @@ Người học hay cố viết câu dài sau khi nghĩ bằng tiếng Việt, d�
 5. Học theo cụm (collocation, giới từ đi kèm) thay vì từ đơn.
 
 Tiếp tục với [word formation](/library/en/word-formation) và [liên kết ý](/library/en/linking-devices).
+
+## Một vòng sửa có tiêu chí, không sửa theo cảm giác
+
+Bản nháp do tác giả đặt: *Last month, my team organise two workshop. The
+information were useful, we decide to run an other event.*
+(Tháng trước nhóm tôi tổ chức hai hội thảo. Thông tin hữu ích nên chúng tôi
+quyết định làm thêm một sự kiện.)
+
+Bản sửa: *Last month, my team organised two workshops. The information was
+useful, so we decided to run another event.* Organised/organized đều là
+chính tả chuẩn theo biến thể; giữ nhất quán. Có5 nhóm sửa: quá khứ organised,
+số nhiều workshops, uncountable agreement information was, liên kết so tránh
+comma splice, và decided/another đúng dạng. Đếm lỗi theo cơ hội dùng, không chỉ
+đếm tổng: bài dài hơn có thể nhiều lỗi hơn nhưng tỷ lệ thấp hơn.
+
+Bài thực hành: tự viết5câu về việc học/làm trong tuần qua; tô động từ, khoanh
+noun heads, gạch chân determiners. Sửa ít nhất3lỗi có giải thích hoặc ghi không
+thấy lỗi ở bước đã kiểm; không tự chèn lỗi giả để đạt số. Lưu bản trước/sau và
+nhờ người phản hồi một chỗ còn chưa chắc. App không ghi âm nên phần âm cuối/
+trọng âm cần người nghe hoặc công cụ audio ngoài app; textquiz chưa chứng minh
+bạn phát âm được.

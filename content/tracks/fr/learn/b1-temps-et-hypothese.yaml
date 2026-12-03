@@ -1,0 +1,197 @@
+id: b1-temps-et-hypothese
+chapter: B1 — Raconter et proposer
+order: 13
+title: 'B1: nhìn thời gian và nêu giả định'
+level: intermediate
+minutes: 15
+summary: Tách việc trước một mốc quá khứ với phương án chưa thực hiện;thì không tự chứng minh nguyên nhân hay
+  xác nhận lịch.
+learn:
+- 'Plus-que-parfait: trợ động từ imparfait + phân từ'
+- Conditionnel theo gốc futur và đuôi imparfait
+- Si giả định khác si hỏi gián tiếp
+- Giới hạn nguồn và mức cam kết
+diagram:
+  nodes:
+  - id: s
+    label: Điểm nhìn
+    kind: user
+    x: 10
+    y: 30
+  - id: past
+    label: Mốc quá khứ
+    kind: service
+    x: 35
+    y: 10
+  - id: before
+    label: Việc trước đó
+    kind: db
+    x: 66
+    y: 10
+  - id: hyp
+    label: Giả định
+    kind: service
+    x: 35
+    y: 50
+  - id: con
+    label: Hệ quả đề xuất
+    kind: cache
+    x: 66
+    y: 50
+  - id: limit
+    label: Giới hạn nguồn
+    kind: generic
+    x: 90
+    y: 30
+  edges:
+  - id: e1
+    from: s
+    to: past
+  - id: e2
+    from: past
+    to: before
+  - id: e3
+    from: before
+    to: limit
+  - id: e4
+    from: s
+    to: hyp
+  - id: e5
+    from: hyp
+    to: con
+  - id: e6
+    from: con
+    to: limit
+steps:
+- title: Chọn mốc nhìn
+  tag: problem
+  body: Log A2 có Nora mở phòng 9:50 và Linh đến 10:10. Muốn nhìn từ lúc Linh đến, chọn mốc 10:10 trước khi
+    chia thì. Giờ trong log là dữ kiện giả định được cho, không tạo nguyên nhân từ thứ tự.
+  show:
+  - s
+  - past
+  flow:
+  - e1
+  focus:
+  - past
+  note: 'Mốc: Linh tới 10:10'
+- title: Nhìn về việc trước đó
+  tag: how
+  body: '"Quand Linh est arrivée, Nora avait déjà ouvert la salle" (Khi Linh đến, Nora đã mở phòng từ trước)
+    dùng avait + ouvert. Không phải mọi hai sự kiện quá khứ đều bắt dùng plus-que-parfait; có thể kể theo giờ/trình
+    tự. Học dạng trong [bài antériorité](/library/fr/plus-que-parfait-et-anteriorite-b1).'
+  show:
+  - s
+  - past
+  - before
+  flow:
+  - e2
+  focus:
+  - before
+  note: 9:50 trước 10:10
+- title: Thứ tự khác nguyên nhân
+  tag: tradeoff
+  body: Phòng mở trước không chứng minh vì sao Linh muộn. "La salle était ouverte" (Phòng đang mở) nhấn trạng
+    thái, khác kể Nora đã mở từ trước. Dù chọn cách kể nào, không bịa quan hệ nhân quả ngoài log.
+  show:
+  - s
+  - past
+  - before
+  - limit
+  flow:
+  - e3
+  focus:
+  - limit
+  note: Biết thời gian,chưa biết nguyên nhân
+- title: Đặt một giả định
+  tag: idea
+  body: '"Si nous avions plus de temps…" (Nếu chúng ta có thêm thời gian…) đặt giả định bằng imparfait; không
+    tự kể sở hữu thời gian trong quá khứ. Trong mẫu này không viết si nous aurions. Chọn điều kiện theo ý trước.'
+  show:
+  - s
+  - past
+  - before
+  - limit
+  - hyp
+  flow:
+  - e4
+  focus:
+  - hyp
+  note: Si + imparfait
+- title: Nêu hệ quả có điều kiện
+  tag: how
+  body: '"…nous pourrions lire deux textes" (…chúng ta có thể đọc hai văn bản) dùng gốc pourr- với ions. Đó
+    là hệ quả của phương án, không số văn bản đã đọc. Đối futur nous pourrons theo cách trình bày, không chỉ
+    nghe một âm.'
+  show:
+  - s
+  - past
+  - before
+  - limit
+  - hyp
+  - con
+  flow:
+  - e5
+  focus:
+  - con
+  note: Gốc futur + đuôi imparfait
+- title: Giữ đúng nghĩa si
+  tag: tradeoff
+  body: '"Je me demande si Nora pourrait venir" (Tôi tự hỏi Nora có thể đến không) có si hỏi gián tiếp, khác
+    si điều kiện. Không gạch mọi conditionnel sau si. Một câu đề nghị cũng chưa xác nhận lịch phòng; xem [conditionnel](/library/fr/conditionnel-et-hypotheses-b1).'
+  show:
+  - s
+  - past
+  - before
+  - limit
+  - hyp
+  - con
+  flow:
+  - e6
+  focus:
+  - limit
+  note: Câu hỏi khác vế điều kiện
+- title: Ghép mà không trộn vai
+  tag: recap
+  body: Kể việc trước theo log bằng avait ouvert; đề nghị bằng pourrions, rồi đánh dấu điều còn cần xác nhận.
+    Lưu hai cặp câu và lý do chọn thì. Không đổi một phương án thành kết quả chỉ để có câu khẳng định mạnh.
+  show:
+  - s
+  - past
+  - before
+  - limit
+  - hyp
+  - con
+  flow:
+  - e2
+  - e5
+  - e6
+  focus:
+  - before
+  - con
+  note: Sự kiện / giả định / giới hạn
+check:
+- q: Mẫu plus-que-parfait của Nora đã mở phòng từ trước?
+  options:
+  - Nora avait ouvert la salle.
+  - Nora a ouvrir la salle.
+  - Nora était ouvrir la salle.
+  - Nora ouvrait avoir la salle.
+  answer: 0
+  why: Avait + ouvert tạo plus-que-parfait với avoir. Ouvrir không dùng être ở mẫu chủ động này.
+- q: 'Trong vế si giả định đang học: Si nous ___ le temps,nous pourrions venir.'
+  options:
+  - aurions
+  - aurons
+  - avions
+  - avons aurions
+  answer: 2
+  why: Si + imparfait (avions),kết quả conditionnel. Không áp mẫu này cho si câu hỏi gián tiếp.
+- q: Từ Nora mở phòng trước Linh đến,có kết luận vì sao Linh muộn không?
+  options:
+  - Có,vì mọi việc trước đều gây việc sau.
+  - Không,thứ tự chưa cung cấp nguyên nhân.
+  - Có,vì plus-que-parfait nghĩa nguyên nhân.
+  - Có,nếu viết thêm donc.
+  answer: 1
+  why: Mốc giờ và thì diễn đạt thứ tự,còn nguyên nhân cần nguồn riêng.

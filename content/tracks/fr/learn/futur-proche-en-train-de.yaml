@@ -1,231 +1,234 @@
 id: futur-proche-en-train-de
 chapter: A2 — Mở rộng
-order: 9
+order: 10
 title: Tương lai gần, đang làm và vừa làm
 level: intermediate
 minutes: 11
-summary: Diễn đạt sắp làm, đang làm và vừa làm xong bằng ba cấu trúc ngắn.
+summary: Phân biệt dự định với việc đang diễn ra/vừa hoàn thành, không suy mức chắc chắn hoặc thì chỉ từ độ
+  gần của ngày.
 learn:
-  - "Futur proche: aller + nguyên mẫu"
-  - "Đang làm: être en train de + nguyên mẫu"
-  - "Vừa làm: venir de + nguyên mẫu"
-  - Vị trí của ne ... pas và dấu hiệu thời gian
+- Aller + nguyên mẫu diễn đạt dự định/dự đoán gắn tình huống hiện tại
+- Hiện tại hoặc être en train de cho việc đang diễn ra
+- Venir de + nguyên mẫu cho việc vừa xảy ra
+- Phủ định và đại từ theo động từ chúng thuộc về
 diagram:
   nodes:
-    - id: s
-      label: Chủ ngữ
-      kind: user
-      x: 8
-      y: 30
-    - id: al
-      label: aller
-      kind: service
-      x: 34
-      y: 8
-    - id: et
-      label: être en train de
-      kind: service
-      x: 34
-      y: 30
-    - id: ve
-      label: venir de
-      kind: service
-      x: 34
-      y: 52
-    - id: inf
-      label: Nguyên mẫu
-      kind: db
-      x: 64
-      y: 30
-    - id: fut
-      label: Sắp xảy ra
-      kind: cache
-      x: 92
-      y: 8
-    - id: pre
-      label: Đang xảy ra
-      kind: cache
-      x: 92
-      y: 30
-    - id: rec
-      label: Vừa xảy ra
-      kind: cache
-      x: 92
-      y: 52
+  - id: s
+    label: Chủ ngữ
+    kind: user
+    x: 8
+    y: 30
+  - id: al
+    label: aller
+    kind: service
+    x: 34
+    y: 8
+  - id: et
+    label: être en train de
+    kind: service
+    x: 34
+    y: 30
+  - id: ve
+    label: venir de
+    kind: service
+    x: 34
+    y: 52
+  - id: inf
+    label: Nguyên mẫu
+    kind: db
+    x: 64
+    y: 30
+  - id: fut
+    label: Sẽ / dự định
+    kind: cache
+    x: 92
+    y: 8
+  - id: pre
+    label: Đang xảy ra
+    kind: cache
+    x: 92
+    y: 30
+  - id: rec
+    label: Vừa xảy ra
+    kind: cache
+    x: 92
+    y: 52
   edges:
-    - id: e1
-      from: s
-      to: al
-    - id: e2
-      from: s
-      to: et
-    - id: e3
-      from: s
-      to: ve
-    - id: e4
-      from: al
-      to: inf
-    - id: e5
-      from: et
-      to: inf
-    - id: e6
-      from: ve
-      to: inf
-    - id: e7
-      from: inf
-      to: fut
-      label: demain
-    - id: e8
-      from: inf
-      to: pre
-      label: en ce moment
-    - id: e9
-      from: inf
-      to: rec
-      label: à l'instant
+  - id: e1
+    from: s
+    to: al
+  - id: e2
+    from: s
+    to: et
+  - id: e3
+    from: s
+    to: ve
+  - id: e4
+    from: al
+    to: inf
+  - id: e5
+    from: et
+    to: inf
+  - id: e6
+    from: ve
+    to: inf
+  - id: e7
+    from: inf
+    to: fut
+    label: demain
+  - id: e8
+    from: inf
+    to: pre
+  - id: e9
+    from: inf
+    to: rec
+    label: à l'instant
 steps:
-  - title: Tiếng Việt dùng sẽ, đang, vừa
-    tag: problem
-    body: |
-      Tiếng Việt có "sắp", "đang", "vừa" đặt trước động từ. Tiếng Pháp dùng một động từ chia, rồi động từ chính ở nguyên mẫu.
-      Ba cấu trúc này giúp bạn nói về thời gian mà chưa cần học thì tương lai.
-    show:
-      - s
-      - inf
-    focus:
-      - inf
-    note: chia + nguyên mẫu
-  - title: "Aller + nguyên mẫu: sắp làm"
-    tag: how
-    body: |
-      Chia aller rồi thêm nguyên mẫu: "Demain, nous allons visiter Hà Nội" (Ngày mai chúng tôi sẽ thăm Hà Nội), "Je vais manger" (Tôi sắp ăn).
-      Dấu hiệu thời gian: demain, ce soir, la semaine prochaine (tuần sau).
-    show:
-      - s
-      - al
-      - inf
-      - fut
-    flow:
-      - e1
-      - e4
-      - e7
-    focus:
-      - al
-    note: Nous allons visiter...
-  - title: Phủ định bao quanh aller
-    tag: tradeoff
-    body: |
-      Ne ... pas ôm động từ chia, không ôm nguyên mẫu: "Je ne vais pas sortir" (Tôi sẽ không ra ngoài).
-      Lỗi hay gặp: "Je vais ne pas sortir" là sai trong cấu trúc cơ bản này.
-    show:
-      - s
-      - al
-      - inf
-      - fut
-    flow:
-      - e4
-    focus:
-      - al
-    note: Je ne vais pas sortir
-  - title: "Être en train de: đang làm"
-    tag: how
-    body: |
-      "Il est en train de cuisiner" (Anh ấy đang nấu ăn), "Nous sommes en train de dîner" (Chúng tôi đang ăn tối).
-      Dùng khi muốn nhấn mạnh hành động đang diễn ra ngay lúc này, đi cùng "en ce moment" (lúc này).
-    show:
-      - s
-      - al
-      - et
-      - inf
-      - fut
-      - pre
-    flow:
-      - e2
-      - e5
-      - e8
-    focus:
-      - et
-    note: Il est en train de cuisiner
-  - title: Thì hiện tại cũng đủ
-    tag: tradeoff
-    body: |
-      Tiếng Pháp không có thì tiếp diễn riêng: "Je travaille" có thể là "Tôi làm việc" hoặc "Tôi đang làm việc" tuỳ ngữ cảnh.
-      Người Việt hay dịch "đang" thành en train de mọi lúc. Chỉ dùng khi cần nhấn mạnh diễn ra lúc này.
-    show:
-      - s
-      - al
-      - et
-      - inf
-      - fut
-      - pre
-    flow:
-      - e8
-    focus:
-      - pre
-    note: Je travaille = làm / đang làm
-  - title: "Venir de: vừa làm xong"
-    tag: how
-    body: |
-      "Elle vient d'arriver" (Cô ấy vừa mới đến), "Je viens de finir mon travail" (Tôi vừa làm xong việc). Trước nguyên âm de thành d'.
-      Dấu hiệu: à l'instant, il y a cinq minutes (cách đây năm phút).
-    show:
-      - s
-      - al
-      - et
-      - ve
-      - inf
-      - fut
-      - pre
-      - rec
-    flow:
-      - e3
-      - e6
-      - e9
-    focus:
-      - ve
-    note: Elle vient d'arriver
-  - title: Ghép lại
-    tag: recap
-    body: |
-      Ba mốc thời gian quanh hiện tại: "Je viens de manger, je suis en train de lire, et je vais dormir" (Tôi vừa ăn, đang đọc và sắp ngủ).
-      Xem thêm [futur proche](/library/fr/futur-proche).
-    show:
-      - s
-      - al
-      - et
-      - ve
-      - inf
-      - fut
-      - pre
-      - rec
-    flow:
-      - e7
-      - e8
-      - e9
-    focus:
-      - inf
+- title: Ba trạng thái, ba thông tin
+  tag: problem
+  body: Một lời nhắn chưa viết, đang viết và vừa gửi là ba trạng thái khác nhau. Tiếng Pháp có các mẫu aller/être
+    en train de/venir de + nguyên mẫu tương ứng trong bài này. Chọn đúng trạng thái trước khi chia; không biến
+    ý định thành bằng chứng đã làm.
+  show:
+  - s
+  - inf
+  focus:
+  - inf
+  note: chia + nguyên mẫu
+- title: Dự định gắn tình huống hiện tại
+  tag: how
+  body: '"Demain, nous allons préparer la salle" (Ngày mai chúng tôi sẽ chuẩn bị phòng) có allons theo nous,
+    préparer giữ nguyên mẫu. "L’année prochaine, je vais étudier à Lyon" (Năm sau tôi dự định học ở Lyon) vẫn
+    có thể dùng: tên futur proche không buộc sự việc trong vài phút. Dự định không bảo đảm sẽ thành hiện thực.'
+  show:
+  - s
+  - al
+  - inf
+  - fut
+  flow:
+  - e1
+  - e4
+  - e7
+  focus:
+  - al
+  note: Nous allons visiter...
+- title: Phủ định phải đúng phạm vi
+  tag: tradeoff
+  body: '"Je ne vais pas sortir ce soir" (Tối nay tôi sẽ không ra ngoài) là mẫu phủ định thông thường của aller
+    + nguyên mẫu đang học. Không đặt pas sau sortir trong mẫu ấy. Tuy nhiên "Je vais essayer de ne pas faire
+    de bruit" (Tôi sẽ cố không gây tiếng ồn) phủ định nguyên mẫu trong cấu trúc khác; không gạch mọi ne pas
+    trước nguyên mẫu là sai.'
+  show:
+  - s
+  - al
+  - inf
+  - fut
+  flow:
+  - e4
+  focus:
+  - al
+  note: Je ne vais pas sortir
+- title: 'Être en train de: đang làm'
+  tag: how
+  body: '"Nora est en train de préparer la salle" (Nora đang chuẩn bị phòng) nhấn hành động đang diễn ra. Être
+    chia theo chủ ngữ, préparer là nguyên mẫu sau de. Đừng suy đang chuẩn bị nghĩa là đã xong hoặc các bàn
+    đã sẵn sàng.'
+  show:
+  - s
+  - al
+  - et
+  - inf
+  - fut
+  - pre
+  flow:
+  - e2
+  - e5
+  - e8
+  focus:
+  - et
+  note: en ce moment = lúc này
+- title: Thì hiện tại cũng đủ
+  tag: tradeoff
+  body: '"Je prépare la salle" (Tôi đang chuẩn bị phòng/Tôi chuẩn bị phòng) có thể mang nghĩa hiện tại đang
+    diễn ra theo ngữ cảnh. Không cần dịch mọi đang thành en train de. Chọn mẫu đủ làm người nghe hiểu trạng
+    thái, không thêm một cụm dài chỉ để câu trông nâng cao.'
+  show:
+  - s
+  - al
+  - et
+  - inf
+  - fut
+  - pre
+  flow:
+  - e8
+  focus:
+  - pre
+  note: Je travaille = làm / đang làm
+- title: 'Venir de: vừa làm xong'
+  tag: how
+  body: '"Elle vient d’envoyer le message" (Cô ấy vừa gửi lời nhắn) có vient theo elle và envoyer nguyên mẫu,
+    de rút thành d’. Khác "Elle vient de Lyon" (Cô ấy đến từ Lyon): sau de là địa danh. Vừa xảy ra phụ thuộc
+    ngữ cảnh, không có giới hạn máy móc năm phút.'
+  show:
+  - s
+  - al
+  - et
+  - ve
+  - inf
+  - fut
+  - pre
+  - rec
+  flow:
+  - e3
+  - e6
+  - e9
+  focus:
+  - ve
+  note: Elle vient d'arriver
+- title: Ghép lại
+  tag: recap
+  body: '"Je viens de finir, Nora est en train de ranger, et nous allons partir" (Tôi vừa làm xong, Nora đang
+    dọn, và chúng tôi sẽ rời đi) phân biệt ba trạng thái. Với đại từ: "Je vais le lire" (Tôi sẽ đọc nó), le
+    thuộc lire; học COD/COI trước khi tự dùng nhiều đại từ. Làm [bài tình huống](/library/fr/futur-proche)
+    và lưu câu theo dữ kiện thay vì chỉ nhớ từ demain.'
+  show:
+  - s
+  - al
+  - et
+  - ve
+  - inf
+  - fut
+  - pre
+  - rec
+  flow:
+  - e7
+  - e8
+  - e9
+  focus:
+  - inf
 check:
-  - q: '"Tôi sắp học tiếng Pháp."'
-    options:
-      - Je vais étudie le français.
-      - Je vais étudier le français.
-      - Je viens de étudier le français.
-      - Je suis étudier le français.
-    answer: 1
-    why: Futur proche là aller + nguyên mẫu. Đáp án 1 chia nhầm động từ chính.
-  - q: '"Cô ấy vừa mới đến."'
-    options:
-      - Elle est en train d'arriver.
-      - Elle vient d'arriver.
-      - Elle arrive de.
-      - Elle va arriver.
-    answer: 1
-    why: Venir de + nguyên mẫu là quá khứ rất gần. Đáp án 4 chỉ tương lai.
-  - q: Phủ định đúng của "Je vais sortir"?
-    options:
-      - Je vais sortir ne pas.
-      - Je vais ne pas sortir.
-      - Je ne vais pas sortir.
-      - Je ne vais sortir pas.
-    answer: 2
-    why: Ne và pas ôm động từ đã chia là aller, nguyên mẫu đứng sau.
+- q: '"Tôi sắp học tiếng Pháp."'
+  options:
+  - Je vais étudie le français.
+  - Je vais étudier le français.
+  - Je viens de étudier le français.
+  - Je suis étudier le français.
+  answer: 1
+  why: Futur proche là aller + nguyên mẫu. Đáp án 1 chia nhầm động từ chính.
+- q: '"Cô ấy vừa mới đến."'
+  options:
+  - Elle est en train d'arriver.
+  - Elle vient d'arriver.
+  - Elle arrive de.
+  - Elle va arriver.
+  answer: 1
+  why: Venir de + nguyên mẫu là quá khứ rất gần. Đáp án 4 chỉ tương lai.
+- q: 'Điền mẫu phủ định thông thường: Je ___ vais ___ sortir ce soir.'
+  options:
+  - pas / ne
+  - ne / pas
+  - ne / jamais pas
+  - pas / pas
+  answer: 1
+  why: Je ne vais pas sortir ce soir = tối nay tôi sẽ không ra ngoài. Ne…pas bao vais trong mẫu đã yêu cầu;
+    không dùng câu khác cấu trúc làm distractor mơ hồ.

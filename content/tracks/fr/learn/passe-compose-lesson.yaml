@@ -1,212 +1,226 @@
 id: passe-compose-lesson
 chapter: A2 — Mở rộng
-order: 8
-title: "Passé composé: avoir hoặc être"
+order: 9
+title: 'Passé composé: avoir hoặc être'
 level: intermediate
 minutes: 14
-summary: Kể việc đã xảy ra bằng trợ động từ cộng phân từ quá khứ, và chọn avoir hay être cho đúng.
+summary: 'Kể việc đã xảy ra: chọn avoir/être theo cách dùng, kiểm giới hạn hòa hợp và giữ đúng dữ kiện.'
 learn:
-  - "Cấu trúc: trợ động từ + phân từ quá khứ"
-  - Phân từ của -er, -ir, -re và bất quy tắc
-  - Nhóm động từ dùng être và hoà hợp chủ ngữ
-  - Vị trí ne ... pas trong thì này
+- Tạo trợ động từ chia + phân từ, phân biệt quy tắc với bất quy tắc
+- Không suy chuyển động luôn dùng être
+- Hòa hợp mẫu être không phản thân; avoir và phản thân cần phân tích riêng
+- Kể nhật ký và kiểm phủ định/câu hỏi theo ngữ cảnh
 diagram:
   nodes:
-    - id: s
-      label: Chủ ngữ
-      kind: user
-      x: 8
-      y: 30
-    - id: aux
-      label: avoir / être
-      kind: lb
-      x: 32
-      y: 30
-    - id: pp
-      label: Phân từ
-      kind: service
-      x: 58
-      y: 30
-    - id: et
-      label: Nhóm être
-      kind: generic
-      x: 32
-      y: 8
-    - id: acc
-      label: Hoà hợp
-      kind: cache
-      x: 90
-      y: 10
-    - id: neg
-      label: ne ... pas
-      kind: queue
-      x: 32
-      y: 54
-    - id: time
-      label: hier, dernier
-      kind: generic
-      x: 90
-      y: 50
+  - id: s
+    label: Chủ ngữ
+    kind: user
+    x: 8
+    y: 30
+  - id: aux
+    label: avoir / être
+    kind: lb
+    x: 32
+    y: 30
+  - id: pp
+    label: Phân từ
+    kind: service
+    x: 58
+    y: 30
+  - id: et
+    label: Nhóm être
+    kind: generic
+    x: 32
+    y: 8
+  - id: acc
+    label: Hoà hợp
+    kind: cache
+    x: 90
+    y: 10
+  - id: neg
+    label: ne ... pas
+    kind: queue
+    x: 32
+    y: 54
+  - id: time
+    label: hier, dernier
+    kind: generic
+    x: 90
+    y: 50
   edges:
-    - id: e1
-      from: s
-      to: aux
-    - id: e2
-      from: aux
-      to: pp
-    - id: e3
-      from: et
-      to: aux
-      label: aller, partir...
-    - id: e4
-      from: pp
-      to: acc
-      label: với être
-    - id: e5
-      from: neg
-      to: aux
-      label: ôm trợ động từ
-    - id: e6
-      from: pp
-      to: time
+  - id: e1
+    from: s
+    to: aux
+  - id: e2
+    from: aux
+    to: pp
+  - id: e3
+    from: et
+    to: aux
+    label: aller, partir...
+  - id: e4
+    from: pp
+    to: acc
+    label: với être
+  - id: e5
+    from: neg
+    to: aux
+    label: ôm trợ động từ
+  - id: e6
+    from: pp
+    to: time
 steps:
-  - title: Hai mảnh để kể quá khứ
-    tag: problem
-    body: |
-      Tiếng Việt chỉ thêm "đã": "Tôi đã ăn". Tiếng Pháp dùng hai mảnh: trợ động từ chia và phân từ quá khứ. "J'ai mangé une pizza" (Tôi đã ăn một cái pizza).
-      Mảnh đầu mang chủ ngữ, mảnh sau không đổi theo người.
-    show:
-      - s
-      - aux
-      - pp
-    flow:
-      - e1
-      - e2
-    focus:
-      - aux
-    note: J'ai mangé une pizza
-  - title: Tạo phân từ quá khứ
-    tag: how
-    body: |
-      Động từ -er thành -é: parler → parlé. Nhóm -ir thành -i: finir → fini. Nhóm -re thành -u: vendre → vendu.
-      "Nous avons fini le travail" (Chúng tôi đã xong việc). Quy tắc đủ dùng cho phần lớn động từ thông dụng.
-    show:
-      - s
-      - aux
-      - pp
-    flow:
-      - e2
-    focus:
-      - pp
-    note: parlé, fini, vendu
-  - title: Phân từ bất quy tắc nên thuộc
-    tag: tradeoff
-    body: |
-      Một số phân từ phải thuộc: être → été, avoir → eu, faire → fait, prendre → pris, voir → vu, dire → dit, écrire → écrit, boire → bu.
-      "Hier, j'ai fait mes devoirs et j'ai pris le bus" (Hôm qua tôi đã làm bài tập và đi xe buýt).
-    show:
-      - s
-      - aux
-      - pp
-      - time
-    flow:
-      - e6
-    focus:
-      - pp
-    note: fait, pris, vu, eu, été
-  - title: Nhóm động từ dùng être
-    tag: how
-    body: |
-      Động từ chuyển động và đổi trạng thái dùng être: aller, venir, arriver, partir, entrer, sortir, monter, descendre, rester, tomber, naître, mourir.
-      "Je suis allé à Paris" (Tôi đã đi Paris). Động từ phản thân cũng dùng être: "Elle s'est levée à six heures".
-    show:
-      - s
-      - aux
-      - pp
-      - et
-      - time
-    flow:
-      - e3
-    focus:
-      - et
-    note: je suis allé, elle est partie
-  - title: Hoà hợp với être
-    tag: tradeoff
-    body: |
-      Với être, phân từ hoà hợp với chủ ngữ: "Marie est allée", "Ils sont partis", "Elles sont arrivées". Thêm -e cho nữ, -s cho số nhiều.
-      Với avoir thì không hoà hợp với chủ ngữ: "Elle a mangé" (Cô ấy đã ăn).
-    show:
-      - s
-      - aux
-      - pp
-      - et
-      - acc
-      - time
-    flow:
-      - e4
-    focus:
-      - acc
-    note: allé / allée / allés / allées
-  - title: Phủ định và lỗi hay gặp
-    tag: tradeoff
-    body: |
-      Ne và pas ôm trợ động từ: "Je n'ai pas vu Marc" (Tôi đã không gặp Marc).
-      Lỗi hay gặp: "Je suis mangé" hoặc "J'ai allé". Hãy nhớ aller dùng être, nên "Je suis allé". Dấu hiệu thời gian: hier (hôm qua), la semaine dernière (tuần trước), il y a deux jours (cách đây hai ngày).
-    show:
-      - s
-      - aux
-      - pp
-      - et
-      - acc
-      - neg
-      - time
-    flow:
-      - e5
-    focus:
-      - neg
-    note: Je n'ai pas vu Marc
-  - title: Ghép lại
-    tag: recap
-    body: |
-      "Hier, nous sommes allés au marché et nous avons acheté des légumes" (Hôm qua chúng tôi đã đi chợ và mua rau).
-      Hai trợ động từ khác nhau trong cùng một câu. Xem [bài passé composé](/library/fr/passe-compose).
-    show:
-      - s
-      - aux
-      - pp
-      - et
-      - acc
-      - neg
-      - time
-    flow:
-      - e1
-      - e2
-      - e3
-      - e4
-    focus:
-      - pp
+- title: Hai mảnh để kể quá khứ
+  tag: problem
+  body: '"J’ai participé à l’atelier" (Tôi đã tham gia buổi học) kể một việc quá khứ; nếu mới chỉ đăng ký thì
+    chưa được tự suy đã tham gia. Trợ động từ chia theo chủ ngữ, phân từ tạo theo động từ và còn cần kiểm hòa
+    hợp. "J’ai travaillé trois heures" (Tôi đã làm việc ba giờ) vẫn dùng passé composé dù việc không ngắn.'
+  show:
+  - s
+  - aux
+  - pp
+  flow:
+  - e1
+  - e2
+  focus:
+  - aux
+  note: J'ai mangé une pizza
+- title: Tạo phân từ quá khứ
+  tag: how
+  body: 'Nhóm -er: parler → parlé; mẫu finir/choisir → fini/choisi; mẫu attendre/vendre → attendu/vendu. Đừng
+    áp cho mọi đuôi: venir → venu, prendre → pris. "Nous avons fini le formulaire" (Chúng tôi đã hoàn tất form)
+    có avons theo nous và fini theo finir.'
+  show:
+  - s
+  - aux
+  - pp
+  flow:
+  - e2
+  focus:
+  - pp
+  note: parlé, fini, vendu
+- title: Phân từ bất quy tắc nên thuộc
+  tag: tradeoff
+  body: 'Học cả cụm: être → été, avoir → eu, faire → fait, prendre → pris, voir → vu, écrire → écrit. "Nora
+    a pris un carnet et a écrit un message" (Nora đã lấy một cuốn sổ và viết lời nhắn) dùng hai phân từ khác
+    nhau. Đừng tạo prendu hoặc écrivu từ mẹo đuôi.'
+  show:
+  - s
+  - aux
+  - pp
+  - time
+  flow:
+  - e6
+  focus:
+  - pp
+  note: fait, pris, vu, eu, été
+- title: Chọn trợ động từ theo cách dùng
+  tag: how
+  body: Aller, arriver, partir, rester và một số động từ ở nghĩa nội động tương ứng dùng être; courir và nager
+    dùng avoir trong mẫu chủ động đang học dù có chuyển động. "Nora est sortie" (Nora đã ra ngoài), nhưng "Nora
+    a sorti les carnets" (Nora đã lấy các cuốn sổ ra). Cần xem nghĩa/cấu trúc, không học một danh sách chuyển
+    động như luật tuyệt đối.
+  show:
+  - s
+  - aux
+  - pp
+  - et
+  - time
+  flow:
+  - e3
+  focus:
+  - et
+  note: je suis allé, elle est partie
+- title: Hòa hợp và giới hạn quy tắc
+  tag: tradeoff
+  body: 'Ở mẫu không phản thân dùng être: "Nora est arrivée" (Nora đã đến), "Nora et Léa sont arrivées" (Nora
+    và Léa đã đến). Avoir không hòa hợp theo chủ ngữ: "Elles ont préparé les tables" (Họ đã chuẩn bị bàn).
+    Phản thân dùng être nhưng có "Elle s’est lavé les mains" (Cô ấy đã rửa tay), không thêm e: COD les mains
+    đứng sau; đọc bài phản thân trước khi tổng quát hóa.'
+  show:
+  - s
+  - aux
+  - pp
+  - et
+  - acc
+  - time
+  flow:
+  - e4
+  focus:
+  - acc
+  note: allé / allée / allés / allées
+- title: Phủ định và lỗi hay gặp
+  tag: tradeoff
+  body: '"Je n’ai pas reçu la confirmation" (Tôi chưa/không nhận được xác nhận ấy) đặt ne…pas quanh trợ động
+    từ. Để nói tôi đã ăn, viết "J’ai mangé", còn "Je suis mangé" có thể mang phân tích bị động và không diễn
+    đạt ý đó. Hier/la semaine dernière giúp định thời gian nhưng không tự quyết định mọi câu phải có một thì
+    duy nhất.'
+  show:
+  - s
+  - aux
+  - pp
+  - et
+  - acc
+  - neg
+  - time
+  flow:
+  - e5
+  focus:
+  - neg
+  note: Je n'ai pas vu Marc
+- title: Ghép lại
+  tag: recap
+  body: '"Samedi, Nora est arrivée à dix heures et elle a préparé la salle" (Thứ bảy Nora đã đến lúc 10 giờ
+    và chuẩn bị phòng) phối hai trợ động từ theo hai động từ. Đối thông tin với log giả định trước khi sửa
+    dạng; thông báo dự định chưa là log kết quả. Làm bài trong [passé composé](/library/fr/passe-compose) và
+    [phản thân](/library/fr/verbes-pronominaux-a2), lưu hai lý do sửa/giữ.'
+  show:
+  - s
+  - aux
+  - pp
+  - et
+  - acc
+  - neg
+  - time
+  flow:
+  - e1
+  - e2
+  - e3
+  - e4
+  focus:
+  - pp
 check:
-  - q: '"Hôm qua tôi đã đi chợ" (nam giới nói)?'
-    options:
-      - J'ai allé au marché hier.
-      - Je suis allé au marché hier.
-      - Je suis allée au marché hier.
-      - J'ai été allé au marché hier.
-    answer: 1
-    why: Aller dùng être và hoà hợp chủ ngữ nam nên "allé". Đáp án 3 là cách nói của nữ.
-  - q: Phân từ của "prendre" là?
-    options:
-      - prené
-      - prendé
-      - prendu
-      - pris
-    answer: 3
-    why: Prendre có phân từ bất quy tắc pris. Không áp quy tắc -re thành -u.
-  - q: '"Elle ___ partie à huit heures."'
-    options:
-      - a
-      - est
-      - as
-      - ont
-    answer: 1
-    why: Partir dùng être. Phân từ partie hoà hợp với chủ ngữ nữ "elle".
+- q: '"Hôm qua tôi đã đi chợ" (nam giới nói)?'
+  options:
+  - J'ai allé au marché hier.
+  - Je suis allé au marché hier.
+  - Je suis allée au marché hier.
+  - J'ai été allé au marché hier.
+  answer: 1
+  why: Aller dùng être; profile đề nêu nam nên allé. Allée thuộc dạng hòa hợp khác với profile đã cho, không
+    sai trong mọi ngữ cảnh.
+- q: Phân từ của "prendre" là?
+  options:
+  - prené
+  - prendé
+  - prendu
+  - pris
+  answer: 3
+  why: Prendre có phân từ bất quy tắc pris. Không áp quy tắc -re thành -u.
+- q: '"Elle ___ partie à huit heures."'
+  options:
+  - a
+  - est
+  - as
+  - ont
+  answer: 1
+  why: Partir dùng être. Phân từ partie hoà hợp với chủ ngữ nữ "elle".
+- q: 'Trong mẫu đã học, Nora đã lấy các cuốn sổ ra khỏi túi: Nora ___ sorti les carnets de son sac.'
+  options:
+  - est
+  - a
+  - sont
+  - ont
+  answer: 1
+  why: 'Có COD les carnets sau sortir: a sorti. Est sortie diễn đạt Nora đi ra, là cách dùng khác; không chọn
+    trợ động từ chỉ từ nghĩa chuyển động.'

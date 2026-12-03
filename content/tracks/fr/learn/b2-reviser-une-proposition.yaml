@@ -1,0 +1,94 @@
+id: b2-reviser-une-proposition
+chapter: B2 — Nuancer et défendre
+order: 16
+title: 'B2: réviser quand le devis change'
+level: advanced
+minutes: 15
+summary: Giữ nguồn cũ và mới,tính lại ràng buộc,rồi viết phản biện cùng khuyến nghị có điều kiện cho Nora.
+learn:
+  - Phân biệt cập nhật với xóa nguồn cũ
+  - So phương án theo đủ ngân sách,chỗ và lịch
+  - Phản hồi ý kiến bằng dữ kiện,không gán động cơ
+  - Viết yêu cầu xác minh trước khi cam kết
+diagram:
+  nodes:
+    - {id: old, label: B1 · nguồn cũ, kind: db, x: 10, y: 30}
+    - {id: update, label: Giá A thay đổi, kind: service, x: 35, y: 10}
+    - {id: test, label: So ràng buộc, kind: cache, x: 65, y: 10}
+    - {id: objection, label: Ý Bruno, kind: user, x: 35, y: 50}
+    - {id: proposal, label: Đề nghị có điều kiện, kind: service, x: 65, y: 50}
+    - {id: ask, label: Cần xác nhận, kind: generic, x: 91, y: 30}
+  edges:
+    - {id: e1, from: old, to: update}
+    - {id: e2, from: update, to: test}
+    - {id: e3, from: old, to: objection}
+    - {id: e4, from: objection, to: proposal}
+    - {id: e5, from: test, to: proposal}
+    - {id: e6, from: proposal, to: ask}
+steps:
+  - title: Giữ đề xuất và nguồn B1
+    tag: problem
+    body: 'B1 chọn A theo tiền thuê30€ và khoản vật liệu/in10€,tổng40€. Đó là phương án theo nguồn24/2,chưa là đặt phòng. Giữ bản ấy làm mốc sửa trong [lab B2](/library/fr/b2-atelier-devis-et-objection-lab).'
+    show: [old]
+    flow: []
+    focus: [old]
+    note: Không sửa ngầm báo giá cũ
+  - title: Tính lại khi giá mới đến
+    tag: how
+    body: 'U1 ngày25/2 tăng tiền thuê A lên36€,tổng mới46€. "Le total dépasse le plafond de six euros" (Tổng vượt trần sáu euro). Không giữ kết luận đủ tiền chỉ vì nó đúng trong B1.'
+    show: [old, update]
+    flow: [e1]
+    focus: [update]
+    note: 36 + 6 + 4 = 46 > 40
+  - title: Giá thấp chưa đủ để chọn
+    tag: idea
+    body: 'B tổng30€ nhưng chỉ8chỗ,thiếu2 so với mục tiêu10. C tổng34€,đủ10chỗ nhưng khung thứ bảy chưa có lịch nhóm. "La salle C pourrait convenir" (Phòng C có thể phù hợp) vẫn cần điều kiện,xem [các lựa chọn](/library/fr/b2-atelier-devis-et-objection-lab).'
+    show: [old, update, test]
+    flow: [e2]
+    focus: [test]
+    note: Tiền + chỗ + lịch + xác nhận
+  - title: Trả lời đúng ý Bruno
+    tag: tradeoff
+    body: 'Bruno thích B vì rẻ,không nói muốn loại người tham gia. Thừa nhận giá là lợi điểm,rồi giải thích sức chứa không đáp ứng mục tiêu. Không biến phản biện thành kết tội người nói;đọc [thư lập luận](/library/fr/lettre-argumentee-b2).'
+    show: [old, update, test, objection]
+    flow: [e3]
+    focus: [objection]
+    note: Lý do đúng một phần,quyết định cần đủ điều kiện
+  - title: Đề nghị với điều kiện thực hiện được
+    tag: how
+    body: 'Có thể ưu tiên C sau khi hỏi lịch/phòng,hoặc xin A giảm tiền thuê còn≤30€ rồi chờ trả lời. "Il faut que nous vérifiions les disponibilités" (Chúng ta cần kiểm lịch rảnh) nêu bước làm,không báo đã có đồng ý. Không tự tăng trần hoặc giảm nhóm.'
+    show: [old, update, test, objection, proposal]
+    flow: [e4, e5]
+    focus: [proposal]
+    note: Xin điều chỉnh khác đã được duyệt
+  - title: Giao yêu cầu rõ cho người nhận
+    tag: how
+    body: 'Xin Nora hỏi lịch,kể cả Léa thứ bảy,và xác nhận phòng bằng văn bản;hỏi nhu cầu tiếp cận còn thiếu. "Pourriez-vous demander ces confirmations ?" (Bà có thể xin các xác nhận ấy không?) có việc cụ thể. Không gửi thư hoặc đặt thật trong bài thực hành.'
+    show: [old, update, test, objection, proposal, ask]
+    flow: [e6]
+    focus: [ask]
+    note: Ai kiểm điều gì,trước bước nào?
+  - title: Lưu lý do sửa và giới hạn nguồn
+    tag: recap
+    body: Giữ bảng năm claim,ba điều chưa xác nhận,chi phí/agenda và ba quyết định sửa/giữ. Sáu trong tám phản hồi muốn buổi mới chưa chứng minh cả nhóm rảnh thứ bảy. Tự chấm thư bằng [rubric](/library/fr/b2-atelier-revision-et-rubric),không lấy quiz thay sản phẩm.
+    show: [old, update, test, objection, proposal, ask]
+    flow: [e2, e5, e6]
+    focus: [test, ask]
+    note: Nguồn → ràng buộc → phản biện → kiểm tiếp
+check:
+  - q: A thuê36€,vật liệu6€,in4€,trần40€. Kết luận đúng?
+    options: [Vẫn đủ vì B1 đã chọn A, Tổng46€ và vượt6€, Tổng36€ nên dư4€, Có thể tự bỏ tiền in]
+    answer: 1
+    why: Phải cộng đủ khoản nguồn yêu cầu. Kết luận B1 dựa trên giá cũ không còn chứng minh A đủ tiền.
+  - q: B rẻ hơn và có8chỗ,nhưng N2 giữ mục tiêu10. Trả lời Bruno thế nào?
+    options: [Gán Bruno muốn loại hai người, Tự đổi mục tiêu còn8, Thừa nhận giá và nêu thiếu2chỗ, Ghi đã thống nhất chọn B]
+    answer: 2
+    why: Phản biện sức chứa theo ràng buộc,không gán động cơ hay bịa quyết định. N2 chưa cho đổi nhóm.
+  - q: C đủ tiền/chỗ,nhưng chưa biết lịch nhóm. Có thể viết gì?
+    options: [C có thể phù hợp nếu xác nhận lịch và phòng, C đã được mọi người đồng ý, Léa chắc chắn bận thứ bảy, C chắc chắn tăng hiệu quả]
+    answer: 0
+    why: Đủ tiền/chỗ chỉ là phần điều kiện. Lịch Léa thứ năm không xác định lịch thứ bảy;chưa có kết quả buổi mới.
+  - q: Xin A giảm tiền thuê xuống30€ có nghĩa đã được giảm không?
+    options: [Có nếu viết conditionnel, Có vì còn thiếu6€, Có nếu thêm bien que, 'Không; vẫn cần chờ trả lời và xác nhận.']
+    answer: 3
+    why: Một yêu cầu chưa là chấp thuận. Conditionnel hoặc connector không thay cho trả lời của bên cho thuê.

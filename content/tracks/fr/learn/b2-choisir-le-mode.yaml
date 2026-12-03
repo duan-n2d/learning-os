@@ -1,0 +1,94 @@
+id: b2-choisir-le-mode
+chapter: B2 — Nuancer et défendre
+order: 15
+title: 'B2: chọn mode theo điều muốn diễn đạt'
+level: advanced
+minutes: 15
+summary: Từ chức năng của hai mệnh đề đến dạng chia và lời nhắn giữ đúng nguồn, không chọn chỉ vì thấy que.
+learn:
+  - Phân biệt yêu cầu với thông báo kết quả
+  - Chọn subjonctif theo cấu trúc và ý
+  - Kiểm hai gốc và dạng bất quy tắc
+  - Giữ giới hạn nguồn khi viết lập luận
+diagram:
+  nodes:
+    - {id: intent, label: Mục đích viết, kind: user, x: 10, y: 30}
+    - {id: relation, label: Hai mệnh đề, kind: service, x: 35, y: 10}
+    - {id: mode, label: Chọn mode, kind: db, x: 65, y: 10}
+    - {id: form, label: Chia động từ, kind: service, x: 65, y: 50}
+    - {id: source, label: Kiểm nguồn, kind: cache, x: 35, y: 50}
+    - {id: revise, label: Sửa lời nhắn, kind: generic, x: 90, y: 30}
+  edges:
+    - {id: e1, from: intent, to: relation}
+    - {id: e2, from: relation, to: mode}
+    - {id: e3, from: mode, to: form}
+    - {id: e4, from: form, to: source}
+    - {id: e5, from: source, to: revise}
+    - {id: e6, from: mode, to: revise}
+steps:
+  - title: Viết để yêu cầu hay thông báo?
+    tag: problem
+    body: '"Je souhaite que Nora réponde" (Tôi mong Nora trả lời) nêu mong muốn, không báo đã nhận phản hồi. Xác định nhiệm vụ lời nhắn trước khi chọn thì. Hồ sơ B1 còn lịch phòng chưa xác nhận, đừng viết như đã đặt.'
+    show: [intent]
+    flow: []
+    focus: [intent]
+    note: Mong muốn chưa là kết quả
+  - title: Tách mệnh đề dẫn và việc được nói tới
+    tag: how
+    body: 'Trong "Il faut que nous venions jeudi" (Chúng ta cần đến thứ năm), il faut dẫn yêu cầu và nous là chủ ngữ của venir. Hai mệnh đề nối bằng que; nhưng que trong "Je pense que…" (Tôi nghĩ rằng…) không tự đòi cùng mode. Đọc quan hệ trước.'
+    show: [intent, relation]
+    flow: [e1]
+    focus: [relation]
+    note: Cấu trúc dẫn + chủ ngữ phụ
+  - title: Chọn theo cấu trúc và nghĩa
+    tag: idea
+    body: 'Il faut que và pour que dùng subjonctif trong mẫu yêu cầu/mục đích đang học. "Bien que la salle soit petite…" (Dù phòng nhỏ…) thừa nhận một điều rồi nêu ý khác, không phủ nhận phòng nhỏ. Subjonctif không đồng nghĩa mọi việc đều không có thật; xem [chọn mode](/library/fr/subjonctif-ou-indicatif-b2).'
+    show: [intent, relation, mode]
+    flow: [e2]
+    focus: [mode]
+    note: Yêu cầu / mục đích / nhượng bộ
+  - title: Chia theo đúng ngôi
+    tag: how
+    body: 'Venir cho "que nous venions" (rằng chúng ta đến), nhưng "qu’ils viennent" (rằng họ đến). Être cho "que vous soyez" (rằng bạn/các bạn là/ở), không dùng êtes sau il faut que. Kiểm gốc và đuôi trong [bảng dạng](/library/fr/subjonctif-present-formes-b2).'
+    show: [intent, relation, mode, form]
+    flow: [e3]
+    focus: [form]
+    note: Venions khác viennent
+  - title: Câu đúng mode vẫn có thể bịa nguồn
+    tag: tradeoff
+    body: '"Je souhaite que la salle soit libre" (Tôi mong phòng trống) không xác nhận phòng có sẵn. Ngay cả "Je pense que la salle sera libre" (Tôi nghĩ phòng sẽ trống) dùng indicatif cũng chưa là xác nhận. Gắn mức cam kết với hồ sơ, không lấy mode thay bằng chứng.'
+    show: [intent, relation, mode, form, source]
+    flow: [e4]
+    focus: [source]
+    note: Ngữ pháp + giới hạn bằng chứng
+  - title: Chọn lại connector nếu đổi quan hệ
+    tag: how
+    body: 'Nếu từ chối vì phòng quá nhỏ, viết "parce qu’elle est trop petite" (vì nó quá nhỏ). Nếu thừa nhận phòng nhỏ nhưng vẫn đủ sáu chỗ, viết "bien qu’elle soit petite" (dù phòng nhỏ). Không thay parce que bằng bien que chỉ để có vẻ nâng cao.'
+    show: [intent, relation, mode, form, source, revise]
+    flow: [e5, e6]
+    focus: [revise]
+    note: Nguyên nhân khác nhượng bộ
+  - title: Giữ hai phiên bản và lý do sửa
+    tag: recap
+    body: Viết một yêu cầu xác nhận và một câu nhượng bộ có điều kiện theo hồ sơ B1. Gạch cấu trúc dẫn, khoanh động từ phụ và ghi một điều nguồn chưa xác nhận. Lưu bản sửa cùng lý do về nghĩa hoặc dạng, không chỉ ghi là câu hay hơn.
+    show: [intent, relation, mode, form, source, revise]
+    flow: [e2, e3, e5]
+    focus: [mode, revise]
+    note: Ý → cấu trúc → dạng → nguồn
+check:
+  - q: 'Trong mẫu Il faut que nous ___ jeudi, chọn venir đúng dạng.'
+    options: [venons, venions, viennent, viendrons]
+    answer: 1
+    why: Il faut que dẫn subjonctif; nous venions dùng ven-, không vienn- của ngôi ils. Venons là indicatif.
+  - q: Bien que la salle soit petite có bắt buộc nghĩa phòng thực ra không nhỏ không?
+    options: [Có vì subjonctif luôn phủ định thực tế, Có vì bien que nghĩa bởi vì, Không vì đây là nhượng bộ, Có nếu câu dài]
+    answer: 2
+    why: Nhượng bộ có thể thừa nhận phòng nhỏ. Subjonctif không tự phủ nhận dữ kiện và bien que không phải parce que.
+  - q: 'Theo chuẩn viết đang luyện, chọn mode sau après que.'
+    options: [Indicatif, Luôn subjonctif, Luôn infinitif, Luôn impératif]
+    answer: 0
+    why: Après que đi với indicatif theo chuẩn viết của bài; avant que dùng subjonctif. Có biến thể trong thực tế nhưng không dùng để tạo hai đáp án cho bài chỉnh chuẩn.
+  - q: Câu mong phòng trống có đủ để xác nhận đặt được phòng không?
+    options: [Có nếu dùng soit, Có nếu thêm bien que, Có nếu sửa thành futur, 'Không; phải có nguồn xác nhận riêng.']
+    answer: 3
+    why: Mong muốn hoặc nhận định chưa là xác nhận. Chia đúng không bổ sung dữ kiện còn thiếu trong hồ sơ B1.

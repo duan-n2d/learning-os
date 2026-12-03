@@ -3,7 +3,7 @@ title: "Phủ định: ne ... pas, jamais, plus, rien, personne"
 summary: "Vị trí của ne ... pas, các dạng phủ định khác và cách xử lý ở passé composé, mạo từ, nguyên mẫu."
 category: Ngữ pháp
 level: A1
-minutes: 7
+minutes: 13
 order: 5
 tags: [phủ định]
 ---
@@ -54,7 +54,7 @@ Cả ne pas đứng **trước** nguyên mẫu: Il décide de **ne pas** partir.
 
 ## 6. Mạo từ sau phủ định
 
-Un, une, des, du, de la đổi thành **de** (xem [Mạo từ](/library/fr/articles-definis-indefinis-partitifs)).
+Khi phủ nhận toàn bộ lượng ở bổ ngữ trực tiếp, un, une, des, du, de la thường đổi thành **de/d’**. Trường hợp đối chiếu hoặc thuộc ngữ être giữ cách khác; xem [Mạo từ](/library/fr/articles-definis-indefinis-partitifs) để xét đúng phạm vi.
 
 - J'ai un frère. → Je n'ai **pas de** frère.
 - Elle boit du thé. → Elle ne boit **pas de** thé.
@@ -68,20 +68,8 @@ Ngoại lệ: với **être** thì giữ nguyên: Ce n'est pas **un** film fran�
 - Qui est là ? — **Personne.** (Không ai.)
 - Qu'est-ce que tu fais ? — **Rien.** (Không làm gì cả.)
 - Tu viens ? — **Pas maintenant.** (Không phải bây giờ.)
-- Tu aimes ? — **Moi non plus.** (Tôi cũng không.)
+- Je n’aime pas ce film. — **Moi non plus.** (Tôi không thích phim này. — Tôi cũng không.)
 - Si: trả lời "có" cho câu hỏi phủ định. Tu ne viens pas ? — **Si**, je viens. (Bạn không đến à? — Có chứ, tôi đến.)
 
-## Lỗi thường gặp
 
-1. ✗ Je ne pas parle → ✓ Je **ne** parle **pas**.
-2. ✗ Je n'ai pas un frère → ✓ Je n'ai pas **de** frère.
-3. ✗ Je ne mange rien de viande: tránh trộn rien với de nếu không chắc.
-4. Quên n' trước nguyên âm: ✗ Je ne aime pas → ✓ Je **n'**aime pas.
-5. Dùng "non" thay cho "si" sau câu hỏi phủ định.
-
-## Luyện tập
-
-Chuyển sang phủ định:
-1. Il a une voiture. → Il n'a pas de voiture.
-2. Nous avons déjà mangé. → Nous n'avons pas encore mangé (hoặc: n'avons jamais mangé).
-3. Je vois quelqu'un. → Je ne vois personne.
+Tiếp tục [phần thực hành và đối chiếu](/library/fr/negation-pratique-a1-a2);giữ nháp trước khi xem lời giải.

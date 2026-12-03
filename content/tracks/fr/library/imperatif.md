@@ -1,103 +1,67 @@
 ---
-title: "Impératif: câu mệnh lệnh và lời khuyên"
-summary: "Cách chia impératif với tu, nous, vous, vị trí đại từ, phủ định và những động từ bất quy tắc être, avoir, aller."
+title: "Impératif: hướng dẫn rõ, chia đúng và đặt đại từ theo loại câu"
+summary: "Dùng tu/nous/vous không có chủ ngữ, phân biệt khẳng định–phủ định và hiểu điều kiện của vas-y/va en acheter."
 category: Ngữ pháp
-level: A1
-minutes: 6
-order: 9
-tags: [impératif, mệnh lệnh]
+level: A2
+minutes: 25
+order: 27
+tags: [a2, impératif, hướng dẫn, đại từ]
 ---
 
-# Impératif
+# Hướng dẫn người dự buổi học
 
-Impératif dùng để ra lệnh, đề nghị, khuyên bảo, chỉ đường, hướng dẫn công thức. Chỉ có **ba ngôi**: tu, nous, vous. Không dùng chủ ngữ.
+*Entrez, s’il vous plaît.* (Mời bạn/các bạn vào.) *N’oubliez pas votre carnet.*
+(Đừng quên sổ của bạn.) Impératif diễn đạt lời hướng dẫn, đề nghị, khuyên hoặc
+yêu cầu; ý và mức lịch sự còn tùy quan hệ, giọng nói, tình huống. Không coi mọi
+câu không có impératif đều kém tự nhiên.
 
-## 1. Cách tạo
+Chuẩn bị: hiện tại, phủ định; đọc COD/COI và bài phản thân trước các mục đại từ.
+Lượt đầu có thể làm mục 1–3 rồi quay lại mục 4, không học mù các chuỗi đại từ.
 
-Lấy dạng hiện tại rồi **bỏ chủ ngữ**.
+## 1. Ba ngôi, không viết đại từ chủ ngữ
 
-| Ngôi | Hiện tại | Impératif | Nghĩa |
+| Người được hướng tới | Dạng | Câu và dịch |
+|---|---|---|
+| một người dùng tu | parle | Parle plus lentement. — Hãy nói chậm hơn. |
+| có cả người nói, nous | parlons | Parlons ensemble. — Chúng ta cùng nói chuyện nào. |
+| vous số nhiều/lịch sự | parlez | Parlez plus lentement, s’il vous plaît. — Xin nói chậm hơn. |
+
+Ở mẫu -er, dạng tu không có s: tu parles → parle. Aller có *va*; ouvrir/offrir
+có *ouvre/offre* (hiện tại tu ouvres/tu offres nhưng không giữ s ở impératif).
+Không cắt s của mọi động từ: *finis, prends, attends*. Phải nhận dạng động từ.
+
+| Nguyên mẫu | tu | nous | vous |
 |---|---|---|---|
-| tu | tu parles | **Parle** ! | Nói đi! |
-| nous | nous parlons | **Parlons** ! | Ta nói nào! |
-| vous | vous parlez | **Parlez** ! | Hãy nói! |
+| être | sois | soyons | soyez |
+| avoir | aie | ayons | ayez |
+| savoir | sache | sachons | sachez |
 
-Lưu ý quan trọng: với **tu** và động từ nhóm -er (và aller, ouvrir, offrir), **bỏ s** cuối. Tu manges → **Mange** ! Tu vas → **Va** ! Tu ouvres → **Ouvre** !
+*Soyez à l’heure.* (Xin đến đúng giờ.) *N’aie pas peur.* (Đừng sợ.) Đây là
+các dạng cần học, không tạo *êtes* thành impératif bằng cách chỉ bỏ vous.
 
-Các nhóm khác giữ s: Tu finis → **Finis** ! Tu prends → **Prends** !
+## 2. Phủ định
 
-## 2. Ba động từ bất quy tắc
+*Ne ferme pas la porte.* (Đừng đóng cửa.) *N’arrivez pas après dix heures.*
+(Đừng đến sau 10 giờ.) Văn viết chuẩn giữ ne; văn nói có thể lược ne nên không
+khẳng định ai nói *Fermez pas* đều không biết ngữ pháp. Trong bài luyện viết này
+hãy dùng mẫu đầy đủ **Ne fermez pas** (đừng đóng).
 
-| | être | avoir | savoir |
-|---|---|---|---|
-| tu | sois | aie | sache |
-| nous | soyons | ayons | sachons |
-| vous | soyez | ayez | sachez |
+Chọn đúng ý trước: *Fermez la porte* là đóng, *Ne fermez pas la porte* là đừng
+đóng, *N’oubliez pas de fermer la porte* là đừng quên đóng. Không chọn đáp án
+chỉ vì nhìn thấy ne/pas mà không xét hành động cuối cùng.
 
-- **Sois** gentil ! (Hãy ngoan!)
-- **Soyez** à l'heure demain. (Ngày mai hãy đến đúng giờ.)
-- **N'aie** pas peur ! (Đừng sợ!)
+## 3. Hướng dẫn có ngữ cảnh
 
-## 3. Ví dụ hay gặp
+Tình huống gốc: phòng 2, mang sổ, chờ Nora trước cửa; không có chỉ dẫn y tế hay
+quy định chung của một cơ quan thật.
 
-- **Tournez** à gauche, puis **continuez** tout droit. (Rẽ trái rồi đi thẳng.)
-- **Asseyez-vous**, je vous en prie. (Mời ngồi.)
-- **Écoute**, c'est important. (Nghe này, quan trọng đấy.)
-- **Allons** au cinéma ! (Mình đi xem phim nào!)
-- **Prenez** ce médicament deux fois par jour. (Hãy uống thuốc này hai lần mỗi ngày.)
+> Allez à la salle 2. Attendez Nora devant la porte. Préparez votre carnet.
+> N’entrez pas avant son arrivée, s’il vous plaît.
 
-Công thức nấu ăn thường dùng nguyên mẫu hoặc vous: Coupez les légumes, ajoutez du sel.
+Dịch: đi đến phòng 2, đợi Nora trước cửa, chuẩn bị sổ; xin đừng vào trước khi
+Nora đến. Tách các hành động ra để kiểm có đổi phòng/giờ hoặc tự thêm yêu cầu không.
+Có thể hỏi mềm bằng *Pouvez-vous attendre ici ?* (Bạn có thể chờ ở đây không?).
+Không cần thêm s’il vous plaît vào mọi câu hoặc hứa nó làm mọi yêu cầu phù hợp.
 
-## 4. Phủ định
 
-**Ne + động từ + pas** bao quanh động từ, như bình thường.
-
-- **Ne parle pas** si fort ! (Đừng nói to quá!)
-- **N'oubliez pas** votre passeport. (Đừng quên hộ chiếu.)
-- **Ne partons pas** trop tard. (Ta đừng đi quá muộn.)
-
-## 5. Đại từ trong impératif
-
-**Khẳng định**: đại từ đứng **sau** động từ, nối bằng gạch nối. me → **moi**, te → **toi**.
-
-- Dis-**moi** la vérité. (Nói cho tôi sự thật.)
-- Regarde-**le**. (Nhìn anh ấy kìa.)
-- Donnez-**lui** le livre. (Hãy đưa anh ấy cuốn sách.)
-- Allez-**y** ! (Mời đi đi / cứ làm đi!) Vas-**y** (có s khi theo sau y hoặc en).
-- Prends-**en** deux. (Lấy hai cái nhé.)
-
-**Phủ định**: đại từ quay lại **trước** động từ.
-
-- Ne **me** dis pas ça. (Đừng nói với tôi điều đó.)
-- Ne **le** regarde pas. (Đừng nhìn anh ấy.)
-- N'**y** va pas. (Đừng đến đó.)
-
-Xem [Đại từ COD và COI](/library/fr/pronoms-cod-coi) và [Y và en](/library/fr/y-et-en).
-
-## 6. Với động từ phản thân
-
-- **Dépêche-toi** ! (Nhanh lên!)
-- **Levez-vous** ! (Hãy đứng dậy!)
-- Ne **te** dépêche pas. (Đừng vội.)
-- **Asseyons-nous** ici. (Ta ngồi ở đây nhé.)
-
-## 7. Lịch sự hơn
-
-Người Pháp thường làm mềm lời ra lệnh:
-- S'il vous plaît / s'il te plaît: Ouvrez la fenêtre, **s'il vous plaît**.
-- Pouvez-vous / Peux-tu + nguyên mẫu: **Pouvez-vous** répéter ?
-- Conditionnel: **Pourriez-vous** m'aider ?
-
-Trong thư, "Veuillez" + nguyên mẫu là cách trang trọng: Veuillez agréer mes salutations.
-
-## Lỗi thường gặp
-
-1. ✗ Tu parle ! → ✓ **Parle** ! (bỏ s).
-2. ✗ Va-y → ✓ **Vas-y**.
-3. ✗ Dis-me → ✓ Dis-**moi**.
-4. ✗ Ne dépêche-toi pas → ✓ Ne **te** dépêche pas.
-5. ✗ Soyez pas en retard → ✓ **Ne soyez pas** en retard.
-
-## Luyện tập
-
-Chuyển thành mệnh lệnh: "Tu fermes la porte." → Ferme la porte. "Vous ne parlez pas." → Ne parlez pas. "Nous allons au parc." → Allons au parc.
+Tiếp tục [phần thực hành và đối chiếu](/library/fr/imperatif-pronoms-et-pratique-a2);giữ nháp trước khi xem lời giải.

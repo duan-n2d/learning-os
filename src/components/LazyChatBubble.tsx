@@ -1,0 +1,19 @@
+import { lazy, Suspense, useState } from 'react'
+import { useLocation } from 'react-router'
+
+const ChatBubble = lazy(() => import('./ChatBubble').then((m) => ({ default: m.ChatBubble })))
+
+/** The launcher stays tiny; load the chat UI and Markdown renderer on first use. */
+export function LazyChatBubble() {
+  const [activated, setActivated] = useState(false)
+  const { pathname } = useLocation()
+  if (pathname === '/chat') return null
+  const launcher = (loading = false) => (
+    <button type="button" className="chat__fab" disabled={loading} onClick={() => setActivated(true)} aria-label={loading ? 'Đang tải khung chat' : 'Mở khung chat hỏi AI'} title="Hỏi AI">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" />
+      </svg>
+    </button>
+  )
+  return activated ? <Suspense fallback={launcher(true)}><ChatBubble initiallyOpen /></Suspense> : launcher()
+}

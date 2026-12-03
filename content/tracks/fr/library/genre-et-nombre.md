@@ -3,7 +3,7 @@ title: "Giống và số của danh từ, tính từ"
 summary: "Quy tắc đoán giống đực/cái qua đuôi từ, cách tạo số nhiều và hoà hợp tính từ."
 category: Ngữ pháp
 level: A1
-minutes: 8
+minutes: 14
 order: 2
 tags: [giống, số nhiều, tính từ]
 ---
@@ -29,7 +29,7 @@ Không có quy tắc tuyệt đối, nên hãy học **danh từ cùng mạo t�
 | -ette, -ure, -ance, -ence | la serviette, la voiture, la chance, la patience |
 | -ie | la pharmacie, la boulangerie |
 
-Với người và động vật, giống thường theo giới tính: le père / la mère, le chat / la chatte.
+Một số cặp từ chỉ người hoặc động vật phân biệt như le père / la mère, le chat / la chatte. Tuy nhiên giống ngữ pháp không luôn cho biết giới tính người được nhắc: une personne (một người), une victime (một nạn nhân) vẫn giống cái về ngữ pháp. Không suy giới tính từ mọi mạo từ.
 
 ## 2. Từ chỉ nghề nghiệp, quốc tịch: thêm -e
 
@@ -45,11 +45,11 @@ Một số cặp bất quy tắc: acteur → actrice, directeur → directrice, 
 Quy tắc chung: thêm **-s** (không đọc thành tiếng): une table → des tables.
 
 - Tận cùng -s, -x, -z: giữ nguyên. le fils → les fils.
-- Tận cùng -eau, -eu, -au: thêm **-x**. le gâteau → les gâteaux; le jeu → les jeux.
-- Tận cùng -al: đổi thành **-aux**. l'animal → les animaux; l'hôpital → les hôpitaux.
-- Bất quy tắc: l'œil → les yeux; le monsieur → les messieurs.
+- Tận cùng -eau thường thêm **-x**: le gâteau → les gâteaux. Phần lớn từ -au/-eu cũng vậy, như le jeu → les jeux, nhưng có ngoại lệ: un pneu → des pneus (lốp), un landau → des landaus (xe nôi). Tra từ thay vì áp đuôi tuyệt đối.
+- Nhiều từ -al đổi thành **-aux**: l’animal → les animaux; l’hôpital → les hôpitaux. Có ngoại lệ như un bal → des bals (buổi khiêu vũ), un festival → des festivals. Không viết des festivaux.
+- Bất quy tắc: un œil → des yeux (mắt); un monsieur → des messieurs (quý ông).
 
-Số nhiều chỉ nghe khác ở mạo từ (le → les, un → des), vì vậy mạo từ là dấu hiệu quan trọng khi nghe.
+Nhiều danh từ có -s số nhiều không đọc riêng, nên từ hạn định là dấu hiệu quan trọng: le livre / les livres. Nhưng không chỉ mạo từ mới có thể báo số: animal/animaux đổi âm, œil/yeux là hai dạng khác, liaison và động từ cũng có thể cung cấp dấu hiệu. Không kết luận từ mỗi âm cuối đơn lẻ.
 
 ## 4. Hoà hợp tính từ
 
@@ -83,13 +83,7 @@ Tính từ đã tận cùng -e (jeune, rouge, triste, facile) giữ nguyên ở 
 - Ma sœur est grande et brune. (Chị tôi cao và tóc nâu.)
 - Mes amis sont français. (Bạn tôi là người Pháp.)
 - J'ai acheté de nouvelles chaussures. (Tôi đã mua giày mới.)
-- C'est un vieil immeuble très beau. (Đó là một toà nhà cũ rất đẹp.)
+- C’est un très bel immeuble. (Đó là một toà nhà cũ rất đẹp.)
 
-## Lỗi thường gặp
 
-1. Dùng sai giống của danh từ quen: le problème (đực), la fin (cái), l'eau (cái), le sourire (đực).
-2. Quên hoà hợp: ✗ Elle est content. → ✓ Elle est **contente**.
-3. Quên -x số nhiều: ✗ des gâteau → ✓ des gâteaux.
-4. Quên hoà hợp ở passé composé với être (xem [Passé composé](/library/fr/passe-compose)).
-
-Xem thêm [Mạo từ](/library/fr/articles-definis-indefinis-partitifs) để chọn đúng le/la/un/une/du.
+Tiếp tục [phần thực hành và đối chiếu](/library/fr/genre-nombre-pratique-a1);giữ nháp trước khi xem lời giải.

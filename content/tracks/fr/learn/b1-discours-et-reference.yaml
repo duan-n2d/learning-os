@@ -1,0 +1,199 @@
+id: b1-discours-et-reference
+chapter: B1 — Raconter et proposer
+order: 14
+title: 'B1: thuật lời và giữ tham chiếu'
+level: intermediate
+minutes: 15
+summary: Theo dõi người nói,mốc ngày,vai relative và mức cam kết;không biến đề nghị thành xác nhận.
+learn:
+- Đổi ngôi theo người được nhắc
+- Chọn mốc nhìn và quan hệ thời gian
+- Qui/que/dont theo vai trong mệnh đề
+- Giữ nguồn và mức cam kết
+diagram:
+  nodes:
+  - id: src
+    label: Lời nguồn
+    kind: user
+    x: 10
+    y: 30
+  - id: who
+    label: Người nói
+    kind: service
+    x: 35
+    y: 10
+  - id: when
+    label: Ngày quy chiếu
+    kind: service
+    x: 35
+    y: 50
+  - id: rep
+    label: Người thuật
+    kind: lb
+    x: 62
+    y: 30
+  - id: role
+    label: Vai relative
+    kind: db
+    x: 88
+    y: 10
+  - id: commit
+    label: Mức cam kết
+    kind: cache
+    x: 88
+    y: 50
+  edges:
+  - id: e1
+    from: src
+    to: who
+  - id: e2
+    from: src
+    to: when
+  - id: e3
+    from: who
+    to: rep
+  - id: e4
+    from: when
+    to: rep
+  - id: e5
+    from: rep
+    to: role
+  - id: e6
+    from: rep
+    to: commit
+steps:
+- title: Ai đã nói câu ấy?
+  tag: problem
+  body: 'Nora nói "Je suis libre" (Tôi rảnh). Khi Linh thuật về Nora: "Nora dit qu’elle est libre" (Nora nói
+    cô ấy rảnh). Không thay mọi je thành elle mà bỏ qua ai đang thuật về ai.'
+  show:
+  - src
+  - who
+  flow:
+  - e1
+  focus:
+  - who
+  note: Je của Nora → elle khi Linh thuật
+- title: Dựng câu thuật
+  tag: how
+  body: '"Nora demande si Linh vient" (Nora hỏi Linh có đến không) dùng si cho câu hỏi có/không. Không giữ
+    est-ce que hoặc vient-elle trong mẫu này. Thuật yêu cầu có thể dùng demander à quelqu’un de + nguyên mẫu.'
+  show:
+  - src
+  - who
+  - rep
+  flow:
+  - e3
+  focus:
+  - rep
+  note: Lời gốc → điểm nhìn người thuật
+- title: Giữ ngày tuyệt đối
+  tag: how
+  body: Nora nói demain ngày 22/02 thì nhắc 23/02. Linh thuật ngày 24/02 không được đổi nó thành 25/02. Chỉ
+    thay demain bằng le lendemain khi điểm quy chiếu cần đổi,không thay như máy.
+  show:
+  - src
+  - who
+  - rep
+  - when
+  flow:
+  - e2
+  - e4
+  focus:
+  - when
+  note: 22/02 + demain = 23/02
+- title: Thời gian từ mốc quá khứ
+  tag: tradeoff
+  body: '"Elle a dit qu’elle avait fini" (Cô ấy nói mình đã xong từ trước) đặt việc xong trước lời nói. "Elle
+    a dit qu’elle viendrait" (Cô ấy nói lúc đó rằng sẽ đến) nhìn việc sau từ quá khứ. Không coi mọi présent
+    sau a dit đều sai nếu thông tin còn đúng hoặc người nói chọn nhấn hiện tại.'
+  show:
+  - src
+  - who
+  - rep
+  - when
+  flow:
+  - e3
+  - e4
+  focus:
+  - rep
+  note: Trước / cùng lúc / sau lời nói
+- title: Chọn relative theo vai
+  tag: how
+  body: '"Le texte que je lis" (Văn bản tôi đọc) theo COD; "le texte dont je parle" (văn bản tôi nói đến) theo
+    parler de. Không viết dont j’en parle cho cùng vai. Dont cũng có thể nối bổ ngữ danh từ như dont le titre,chứ
+    không chỉ COI động từ.'
+  show:
+  - src
+  - who
+  - rep
+  - when
+  - role
+  flow:
+  - e5
+  focus:
+  - role
+  note: Khôi phục câu trước khi nối
+- title: Giữ mức cam kết
+  tag: tradeoff
+  body: Nora a proposé (Nora đề nghị) khác Nora a confirmé (Nora xác nhận). Câu thuật không tự bảo đảm sự việc
+    đúng hoặc đã được thực hiện. Nếu chưa biết phòng trống,giữ reste à confirmer thay vì đổi thành réservation
+    confirmée.
+  show:
+  - src
+  - who
+  - rep
+  - when
+  - role
+  - commit
+  flow:
+  - e6
+  focus:
+  - commit
+  note: Đề nghị chưa là xác nhận
+- title: Tự kiểm lời thuật
+  tag: recap
+  body: Gạch người,mốc ngày,vai và từ chỉ mức cam kết sau khi viết lại. Đối [discours indirect](/library/fr/discours-indirect-et-reperes-b1)
+    và [dont](/library/fr/relatives-dont-et-reference-b1),giữ hai câu riêng nếu nối gây mơ hồ. Đầu ra là ba
+    câu thuật có bảng nguồn,không chép một bảng đổi thì.
+  show:
+  - src
+  - who
+  - rep
+  - when
+  - role
+  - commit
+  flow:
+  - e3
+  - e4
+  - e5
+  - e6
+  focus:
+  - rep
+  - commit
+  note: Nguồn / ngày / vai / cam kết
+check:
+- q: Nora nói demain ngày 22/02;Linh thuật ngày 24/02.Ngày được nhắc là?
+  options:
+  - 25/02
+  - 24/02
+  - 22/02
+  - 23/02
+  answer: 3
+  why: Demain gắn ngày lời gốc 22/02,nên là 23/02,không ngày mai của người thuật.
+- q: Parler de ce problème → le problème ___ je parle.
+  options:
+  - que
+  - dont
+  - où
+  - qu’
+  answer: 1
+  why: Dont thay de ce problème;que dùng cho COD trong mẫu khác.
+- q: Nguồn nói Nora a proposé jeudi.Câu nào giữ mức cam kết?
+  options:
+  - Nora a confirmé la réservation jeudi.
+  - Toute la salle est déjà réservée.
+  - Nora a proposé jeudi ; la salle reste à confirmer.
+  - Tout le groupe a accepté jeudi.
+  answer: 2
+  why: Proposé là đề nghị;nguồn chưa xác nhận đặt phòng hoặc ý mọi người.

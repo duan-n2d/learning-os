@@ -14,14 +14,18 @@ Một từ gốc thường có nhiều dạng: **noun, verb, adjective, adverb**
 
 ## Vị trí quyết định loại từ
 
-| Vị trí trong câu | Loại từ cần điền |
+| Khung cần phân tích | Dấu hiệu gợi ý, cần xét cả cụm |
 |---|---|
-| Sau a/an/the/my/this, hoặc trước động từ làm chủ ngữ | Danh từ |
-| Sau a/an/the và trước danh từ; sau be, seem, become | Tính từ |
-| Bổ nghĩa cho động từ, tính từ hoặc cả câu | Trạng từ |
-| Sau chủ ngữ, sau to, sau modal | Động từ |
+| The ___ of the project | Thường là noun head; vẫn phải có root/nghĩa để chọn từ |
+| a ___ project | Chỗ ngay trước noun project có thể là adjective hoặc noun modifier; xét họ từ/nghĩa |
+| became ___ | Có thể là adjective (became successful) hoặc noun phrase (became a teacher) |
+| worked ___ | Có thể là adverb (worked carefully) hoặc cụm khác đúng cấu trúc |
+| can ___ | Sau modal thường là base verb; to trước gerund có thể là preposition, như look forward to learning |
 
-Ví dụ: *The ___ of the project depends on funding.* Chỗ trống đứng sau "The" và trước "of": cần danh từ → **sustainability** (tính bền vững của dự án). Còn *a ___ development* cần tính từ → **sustainable**.
+Với root SUSTAIN trong *The ___ of the project depends on funding*, có thể chọn
+**sustainability** (tính bền vững). Không có root/bối cảnh thì success cũng có
+thể đúng ngữ pháp; đừng coi đây là câu chỉ có duy nhất một đáp án. Với
+*a sustainable project* (một dự án bền vững), sustainable bổ nghĩa project.
 
 ## Hậu tố thường gặp
 
@@ -44,7 +48,7 @@ Ví dụ: *The ___ of the project depends on funding.* Chỗ trống đứng sau
 | pre-/post- | trước/sau | prehistoric, post-war |
 | inter- | giữa | international |
 
-Quy tắc về hình thức: im- trước p/b/m (impossible), il- trước l (illegal), ir- trước r (irresponsible).
+Khi một từ dùng họ prefix in-, có dạng đồng hóa như im- trước một số âm p/b/m, il- trước l, ir- trước r. Không có nghĩa mọi từ bắt đầu p đều dùng im-: unpopular dùng un-. Tra từ đã được dùng thật, không tự chế prefix.
 
 ## Họ từ đáng học (với ví dụ)
 
@@ -67,4 +71,17 @@ Nhiều từ có hậu tố khác nhau mang nghĩa khác nhau: *economic/economi
 
 ## Cách học hiệu quả
 
-Mỗi khi gặp một từ mới, ghi đủ bốn dạng (nếu có) vào sổ và đặt một câu cho dạng bạn dễ nhầm nhất. Làm điều này cho 5 từ mỗi ngày. Kết hợp với [bài về từ nối](/library/en/linking-devices) để nâng điểm Lexical Resource.
+Mỗi khi gặp một từ mới, ghi các dạng có thật (không ép đủ bốn dạng) vào sổ và đặt một câu cho dạng bạn dễ nhầm nhất. Làm điều này cho 5 từ mỗi ngày. Kết hợp với [bài về từ nối](/library/en/linking-devices) để nâng điểm Lexical Resource.
+
+## Bài tập: dựa khung, root và nghĩa
+
+1. The team reached a ___ (DECIDE). Nhóm đi đến một quyết định.
+2. The new timetable is ___ (USE). Lịch mới hữu ích.
+3. She explained the rule ___ (CLEAR). Cô ấy giải thích quy tắc rõ ràng.
+4. They want to ___ (SIMPLE) the form. Họ muốn đơn giản hóa biểu mẫu.
+
+Đáp án:1.decision là noun sau a;2.useful là adjective theo nghĩa có ích, không
+phải useless nghĩa vô dụng;3.clearly bổ nghĩa explained;4.simplify sau want to.
+Nêu root thôi vẫn chưa đủ nếu cả useful/useless có thể đúng cấu trúc: nghĩa
+trong tình huống quyết định. Friendly có -ly nhưng thường là adjective; không
+đoán POS chỉ từ đuôi. Dùng lại nhật ký B1, thêm một cột root/POS/nghĩa/khung câu.

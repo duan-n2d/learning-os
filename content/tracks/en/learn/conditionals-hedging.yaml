@@ -1,92 +1,173 @@
 id: conditionals-hedging
-chapter: Ngữ pháp và từ vựng
-order: 9
+chapter: Bậc 3 · Lập luận có bằng chứng
+order: 5
 title: Câu điều kiện và hedging học thuật
 level: intermediate
 minutes: 11
-summary: Dùng câu điều kiện đúng và ngôn ngữ thận trọng để nêu khẳng định học thuật mà không tuyệt đối hoá.
+summary: Dùng câu điều kiện đúng và ngôn ngữ thận trọng để nêu khẳng định học thuật mà không tuyệt đối
+  hoá.
 learn:
-  - Điều kiện loại 1, 2, 3 và khi nào dùng
-  - Hedging bằng động từ và trạng từ
-  - Tránh khẳng định tuyệt đối
-  - Lỗi will trong mệnh đề if
+- Điều kiện loại 1, 2, 3 và khi nào dùng
+- Hedging bằng động từ và trạng từ
+- Tránh khẳng định tuyệt đối
+- Lỗi will trong mệnh đề if
 diagram:
   nodes:
-    - { id: claim, label: Khẳng định, kind: client, x: 8, y: 30 }
-    - { id: absolute, label: Quá tuyệt đối, kind: queue, x: 32, y: 12 }
-    - { id: hedge, label: Hedging, kind: service, x: 32, y: 48 }
-    - { id: cond, label: Câu điều kiện, kind: db, x: 58, y: 48 }
-    - { id: academic, label: Văn phong học thuật, kind: cache, x: 86, y: 30 }
+  - id: claim
+    label: Khẳng định
+    kind: client
+    x: 8
+    y: 30
+  - id: absolute
+    label: Quá tuyệt đối
+    kind: queue
+    x: 32
+    y: 12
+  - id: hedge
+    label: Hedging
+    kind: service
+    x: 32
+    y: 48
+  - id: cond
+    label: Câu điều kiện
+    kind: db
+    x: 58
+    y: 48
+  - id: academic
+    label: Văn phong học thuật
+    kind: cache
+    x: 86
+    y: 30
   edges:
-    - { id: e1, from: claim, to: absolute, label: sai }
-    - { id: e2, from: claim, to: hedge, label: mềm hoá }
-    - { id: e3, from: hedge, to: cond }
-    - { id: e4, from: cond, to: academic }
-    - { id: e5, from: hedge, to: academic }
+  - id: e1
+    from: claim
+    to: absolute
+    label: kiểm mức độ
+  - id: e2
+    from: claim
+    to: hedge
+    label: mềm hoá
+  - id: e3
+    from: hedge
+    to: cond
+  - id: e4
+    from: cond
+    to: academic
+  - id: e5
+    from: hedge
+    to: academic
 steps:
-  - title: Khẳng định tuyệt đối dễ bị phản bác
-    tag: problem
-    body: |
-      "Technology always makes people lonely." (Công nghệ luôn làm con người cô đơn.) Câu này dễ bị bác bỏ bằng một phản ví dụ.
-      Trong Task 2 giám khảo muốn thấy quan điểm có cân nhắc, không phải cực đoan.
-    show: [claim, absolute]
-    flow: [e1]
-    focus: [absolute]
-  - title: Hedging bằng động từ tình thái
-    tag: how
-    body: |
-      Dùng may, might, can, tend to, is likely to: "Technology may make some people feel isolated." (Công nghệ có thể khiến một số người thấy cô lập.)
-      "Tend to" mô tả xu hướng: "Teenagers tend to spend more time online."
-    show: [claim, absolute, hedge]
-    flow: [e2]
-    focus: [hedge]
-  - title: Hedging bằng trạng từ và cụm từ
-    tag: how
-    body: |
-      Dùng generally, in many cases, to some extent, arguably, relatively: "Remote work is, to some extent, beneficial for parents." (Làm việc từ xa ở mức độ nào đó có lợi cho phụ huynh.)
-      Thay "all" bằng "many", "most" bằng "a significant proportion of".
-    show: [claim, hedge]
-    focus: [hedge]
-    key: Học thuật nghĩa là chính xác về mức độ, không phải yếu ớt.
-  - title: Điều kiện loại 1 và loại 2
-    tag: how
-    body: |
-      Loại 1 cho khả năng thật: "If governments invest in public transport, congestion will fall." Loại 2 cho giả định ít khả năng hoặc lý thuyết: "If everyone worked from home, city centres would be quieter." (Nếu mọi người làm việc tại nhà, trung tâm sẽ yên tĩnh hơn.)
-      Xem [Câu điều kiện](/library/en/conditionals).
-    show: [claim, hedge, cond]
-    flow: [e3]
-    focus: [cond]
-  - title: Điều kiện loại 3 và lỗi will trong if
-    tag: tradeoff
-    body: |
-      Loại 3 nói về quá khứ không có thật: "If the policy had been introduced earlier, emissions would have fallen." Lỗi người Việt hay mắc là đặt will sau if: "If it will rain" sai, đúng là "If it rains".
-      Đừng trộn loại: "If I would have time" cũng sai.
-    show: [claim, hedge, cond]
-    focus: [cond]
-  - title: Kết hợp để ra văn phong học thuật
-    tag: how
-    body: |
-      Ví dụ gộp: "If cities were to ban private cars, air quality might improve considerably, although public transport would need substantial investment." (Nếu các thành phố cấm xe cá nhân, chất lượng không khí có thể cải thiện đáng kể, dù giao thông công cộng cần đầu tư lớn.)
-      Một câu vừa có điều kiện, vừa hedging, vừa có nhượng bộ.
-    show: [claim, hedge, cond, academic]
-    flow: [e4, e5]
-    focus: [academic]
-  - title: Tóm tắt
-    tag: recap
-    body: |
-      Thay tuyệt đối bằng mức độ, chọn đúng loại điều kiện, không dùng will sau if. Đừng hedging quá đà đến mức mọi câu đều "may" và "might".
-      Mỗi bài viết khoảng 3-5 chỗ hedging là đủ tự nhiên.
-    focus: [academic]
+- title: Khẳng định tuyệt đối dễ bị phản bác
+  tag: problem
+  body: '“Every applicant needs grammar help” (Mọi người đăng ký đều cần giúp ngữ pháp) vượt quá update
+    Riverside: sáu người yêu cầu không chứng minh mọi người cần. Lỗi là phạm vi claim chưa có bằng chứng.
+    Khẳng định tuyệt đối có thể đúng nếu dữ kiện đủ; không mặc định mọi all/always đều sai.'
+  show:
+  - claim
+  - absolute
+  flow:
+  - e1
+  focus:
+  - absolute
+- title: Hedging bằng động từ tình thái
+  tag: how
+  body: May/might nêu khả năng;can có thể nói khả năng/năng lực;tend to nêu xu hướng nên cũng cần căn
+    cứ. “A vocabulary log may help me review” (Nhật ký từ có thể giúp tôi ôn) là kỳ vọng cá nhân, không
+    kết quả thí nghiệm. Đừng xem can/may/tend to là các mức xác suất có số cố định hoặc từ thay thế hoàn
+    toàn.
+  show:
+  - claim
+  - absolute
+  - hedge
+  flow:
+  - e2
+  focus:
+  - hedge
+- title: Hedging bằng trạng từ và cụm từ
+  tag: how
+  body: Giới hạn đối tượng/phạm vi bằng some,in this group,in the reported period khi đúng dữ kiện. Most
+    nghĩa hơn một nửa; a significant proportion không cố định cùng lượng. Đổi all→many là đổi claim, cần
+    kiểm lại bằng chứng. Arguably báo đây là lập luận có thể tranh luận, không tự bổ sung dữ kiện.
+  show:
+  - claim
+  - hedge
+  focus:
+  - hedge
+  key: Học thuật nghĩa là chính xác về mức độ, không phải yếu ớt.
+- title: Điều kiện loại 1 và loại 2
+  tag: how
+  body: 'Khả năng tương lai: “If I have time, I will review the draft.” (Nếu có thời gian,tôi sẽ rà bản
+    nháp.) Giả định: “If I had more time, I would write a second version.” (Nếu có nhiều thời gian hơn,tôi
+    sẽ viết bản hai.) Quá khứ had ở câu sau thể hiện khoảng cách giả định,không tự nói thời gian quá khứ.
+    Xem library conditionals trước khi làm mixed conditional.'
+  show:
+  - claim
+  - hedge
+  - cond
+  flow:
+  - e3
+  focus:
+  - cond
+- title: Điều kiện loại 3 và lỗi will trong if
+  tag: tradeoff
+  body: 'Quá khứ trái thực: “If I had saved the draft, I could have compared the versions.” (Nếu đã lưu
+    nháp,tôi đã có thể so các bản.) Trong điều kiện tương lai cơ bản,if it rains thay if it will rain.
+    Nhưng if you will wait có thể chỉ sự sẵn lòng;I wonder if she will come là câu hỏi gián tiếp. Không
+    cấm mọi if+will hoặc mọi mixed conditional.'
+  show:
+  - claim
+  - hedge
+  - cond
+  focus:
+  - cond
+- title: Kết hợp để ra văn phong học thuật
+  tag: how
+  body: “If members kept a vocabulary log, they might find it easier to review unfamiliar words, although
+    they would still need to check meaning in context.” (Nếu thành viên ghi nhật ký từ,họ có thể dễ ôn
+    từ lạ hơn,dù vẫn cần kiểm nghĩa trong ngữ cảnh.) Đây là đề xuất có cơ chế,không chứng minh hiệu quả
+    hay band. Sau câu này cần giải thích/ví dụ phù hợp,không chỉ đếm hedges.
+  show:
+  - claim
+  - hedge
+  - cond
+  - academic
+  flow:
+  - e4
+  - e5
+  focus:
+  - academic
+- title: Tóm tắt
+  tag: recap
+  body: Chọn thời gian và mức giả định trước cấu trúc. Giới hạn claim theo bằng chứng;không có quota3–5hedges
+    cho mọi bài. Có nguồn rõ thì nêu dữ kiện chính xác,không thêm may vào mọi câu;thiếu bằng chứng thì
+    thu hẹp hoặc ghi rõ giả định.
+  focus:
+  - academic
 check:
-  - q: Câu nào đúng?
-    options: ["If it will rain, we stay home", "If it rains, we will stay home", "If it rained, we will stay home", "If it would rain, we stay home"]
-    answer: 1
-    why: Loại 1 dùng if + hiện tại đơn, mệnh đề chính dùng will. Không đặt will sau if.
-  - q: Cách nào mềm hoá "Social media destroys relationships"?
-    options: ["Social media always destroys relationships", "Social media can weaken some relationships", "Social media is destroying", "Social media destroy relationships"]
-    answer: 1
-    why: '"Can" và "some" giới hạn mức độ nên câu chính xác và khó bị phản bác hơn.'
-  - q: Điều kiện loại 2 dùng cho trường hợp nào?
-    options: ["Sự thật hiển nhiên", "Giả định ít khả năng hoặc trái hiện tại", "Quá khứ không có thật", "Mệnh lệnh"]
-    answer: 1
-    why: Loại 2 dùng if + quá khứ đơn, would + động từ, cho giả định trái với hiện tại hoặc ít khả năng xảy ra.
+- q: Chọn mẫu điều kiện tương lai thông thường cho khả năng trời mưa.
+  options:
+  - If it will rain, we stay home
+  - If it rains, we will stay home
+  - If it rained, we will stay home
+  - If it would rain, we stay home
+  answer: 1
+  why: Trong mẫu thời tiết tương lai thông thường:if + hiện tại đơn,will + V. Ngoại lệ willingness vàif
+    nghĩa liệu thuộc cấu trúc khác,không áp lệnh cấm toàn bộ if+will.
+- q: Cách nào mềm hoá "Social media destroys relationships"?
+  options:
+  - Social media always destroys relationships
+  - Social media can weaken some relationships
+  - Social media is destroying
+  - Social media destroy relationships
+  answer: 1
+  why: Can vàsome thu hẹp/đổi claim so với câu tuyệt đối;vẫn cần giải thích vàbằngchứng. Thêmhedge không
+    tự chứng minh quan hệ nhân quả.
+- q: Điều kiện loại 2 dùng cho trường hợp nào?
+  options:
+  - Sự thật hiển nhiên
+  - Giả định ít khả năng hoặc trái hiện tại
+  - Quá khứ không có thật
+  - Mệnh lệnh
+  answer: 1
+  why: Loại 2 dùng if + quá khứ đơn, would + động từ, cho giả định trái với hiện tại hoặc ít khả năng
+    xảy ra.

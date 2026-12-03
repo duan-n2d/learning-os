@@ -520,7 +520,7 @@ app.put('/settings', async (c) => {
   return c.json(await getSettings(c.env))
 })
 
-const TABLES = ['tracks', 'decks', 'cards', 'card_state', 'review_log', 'questions', 'exams', 'exam_answers', 'chapters', 'lessons', 'lesson_progress', 'focus_sessions', 'notes', 'weekly_reflections', 'goals', 'imports', 'articles', 'article_progress', 'learn_lessons', 'learn_progress', 'chat_threads', 'chat_messages', 'settings'] as const
+const TABLES = ['tracks', 'decks', 'cards', 'card_state', 'review_log', 'questions', 'exams', 'exam_answers', 'chapters', 'lessons', 'lesson_progress', 'focus_sessions', 'notes', 'weekly_reflections', 'goals', 'imports', 'articles', 'article_progress', 'learn_lessons', 'learn_progress', 'chat_threads', 'chat_messages', 'chat_rate_limits', 'chat_feedback', 'settings'] as const
 
 app.get('/export', async (c) => {
   const out: Record<string, unknown[]> = {}

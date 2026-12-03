@@ -1,80 +1,128 @@
 ---
-title: Mẹo Speaking Part 1, 2, 3
-summary: "Cấu trúc ba phần thi nói, cách trả lời có chiều sâu, kỹ thuật cho Part 2 và những lỗi làm giảm Fluency và Pronunciation."
-category: Chiến lược
-level: 5.5-7.5
-minutes: 9
+title: "Speaking Part 1–3: phát triển ý, ghi âm và kiểm khả năng hiểu"
+summary: "Ba phần thi, mẫu gốc có dịch, khung linh hoạt và cách tự rà bản thu; không lấy số idiom hoặc transcript đểgán band phát âm."
+category: "Chiến lược"
+level: "Bậc 5 curriculum"
+minutes: 25
 order: 10
-tags: [Speaking, Part 2, fluency, pronunciation]
+tags: [Speaking, Part 2, fluency, pronunciation, b5]
 ---
+# Speaking Part 1–3: phát triển ý, ghi âm và kiểm khả năng hiểu
 
-# Mẹo Speaking Part 1, 2, 3
+## Thi gì và app kiểm được gì?
 
-Speaking kéo dài **11 đến 14 phút**, thi trực tiếp với giám khảo và được ghi âm. Bốn tiêu chí: **Fluency and Coherence, Lexical Resource, Grammatical Range and Accuracy, Pronunciation**, mỗi tiêu chí 25%.
+Speaking là cuộc trao đổi với giám khảo, có ghi âm, khoảng 11–14 phút. Bốn tiêu chí là
+Fluency and Coherence, Lexical Resource, Grammatical Range and Accuracy, Pronunciation.
+Các tiêu chí có trọng số bằng nhau. Part 1 thường 4–5 phút với chủ đề quen; Part 2 gồm 1 phút
+chuẩn bị và 1–2 phút nói, phần này tổng 3–4 phút; Part 3 thảo luận khái quát hơn trong 4–5 phút.
+Đối chiếu [format chính thức](https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-speaking)
+để xem nhiệm vụ. Khung câu bên dưới là cách luyện, không thang chấm thay descriptor.
 
-## Cấu trúc bài thi
+App hiện không thu âm/chấm giọng: quiz ở đây chỉ đo nhận biết chiến lược và ý/ngữ pháp
+trên văn bản. Muốn biết fluency/phát âm thật, cần bản thu và lượt trao đổi có người phản
+hồi. Bản transcript viết đẹp không cho biết bạn có ngập ngừng, từ nào khó nghe hoặc
+có đáp ứng follow-up mới hay không.
 
-| Phần | Thời lượng | Nội dung |
-|---|---|---|
-| Part 1 | 4 đến 5 phút | Giới thiệu, câu hỏi quen thuộc (quê quán, công việc, sở thích) |
-| Part 2 | 3 đến 4 phút | Cue card: 1 phút chuẩn bị, nói 1 đến 2 phút |
-| Part 3 | 4 đến 5 phút | Thảo luận trừu tượng liên quan chủ đề Part 2 |
+## Part 1: trả lời câu hiện tại, không đọc bài thuộc
 
-## Part 1: nói ngắn nhưng đủ ý
+Ví dụ gốc, không khai thông tin thật về người học:
 
-Mỗi câu trả lời khoảng **2 đến 3 câu**: trả lời trực tiếp + lý do/ví dụ.
+> **Do you work or study?**
+> I work as a data engineer at a software company. I mainly build pipelines that move
+> data between systems, so much of my work involves checking whether information has
+> arrived correctly.
 
-- *Do you work or study?* → *I work as a data engineer at a software company. I mainly build pipelines that move data between systems, which is quite challenging but rewarding.* (Tôi làm kỹ sư dữ liệu ở một công ty phần mềm. Tôi chủ yếu xây các pipeline chuyển dữ liệu giữa các hệ thống, khá thử thách nhưng đáng làm.)
+Dịch: tôi làm kỹ sư dữ liệu ở công ty phần mềm, xây pipeline chuyển dữ liệu và kiểm thông
+tin đến đúng. Câu trả lời có thể ngắn hơn hoặc phát triển thêm tùy câu hỏi tiếp; không
+có quota bắt buộc 2–3 câu. Nếu bạn là sinh viên hoặc làm nghề khác, đổi nội dung theo mình,
+không kể profile trên vì nghe học thuật.
 
-Tránh trả lời một từ ("Yes."), nhưng cũng đừng nói quá dài.
+Một lượt tiếp có thể là “What part of that work do you enjoy?” Hãy trả lời điều ấy,
+không đọc lại câu giới thiệu. Luyện chuyển question giúp xem bạn đang phản hồi hay
+chỉ nhớ một đoạn. Một pause ngắn hoặc tự sửa có thể tự nhiên; không nhồi filler vào
+mọi chỗ trống.
 
-## Part 2: kỹ thuật một phút chuẩn bị
+## Part 2: chuẩn bị theo cue card, không theo số từ cố định
 
-1. Ghi từ khoá, không viết câu. Dùng các gợi ý trên cue card (who, what, when, why/how you felt).
-2. Mở đầu: *I'd like to talk about...* (Tôi muốn nói về...)
-3. Kể theo trình tự: bối cảnh → diễn biến → cảm nhận.
-4. Dùng **quá khứ** nếu đề hỏi về điều đã xảy ra (describe a time when...).
-5. Nếu hết ý trước một phút, thêm cảm xúc, so sánh, hoặc ý nghĩa với bạn.
-6. Nói đủ gần **hai phút**; giám khảo sẽ ngắt khi hết giờ.
+Cue card gốc:
 
-Câu nối hữu ích: *What impressed me most was...*, *Looking back,...*, *Another thing worth mentioning is...*, *All in all, ...*.
+> Describe a time when you improved something you had written.
+> Say what it was, what you changed, how you made the change, and explain why it mattered to you.
 
-## Part 3: trả lời có lập luận
+Dịch: kể lần bạn cải thiện bài đã viết: nó là gì, bạn sửa gì, sửa thế nào, vì sao quan trọng.
+Có thể dùng portfolio B4 thay vì bịa một nghiên cứu hoặc thành tựu cá nhân chưa xảy ra.
+Ví dụ sau là câu chuyện giả định để phân tích, không lịch sử của người dùng:
 
-Câu hỏi mang tính xã hội, so sánh, dự đoán. Công thức **PEEL**:
-- **P**oint: nêu quan điểm.
-- **E**xplain: giải thích.
-- **E**xample: ví dụ.
-- **L**ink: liên hệ lại.
+> I would like to describe an email that I revised during a practice session with a
+> study group. The message was meant to ask about joining a weekly class, but my first
+> draft did not make the date clear.
+>
+> I initially thought that using more formal words would improve it. After reading
+> the notice again, however, I realised that the main problem was simpler: the reader
+> had to guess which Tuesday I meant. I replaced that expression with the full date
+> and moved my question into a separate sentence. I also removed a statement about
+> recordings, because the notice did not say whether they would be available.
+>
+> I felt relieved when the revised version matched the source. The experience showed
+> me that editing is not just a matter of choosing impressive vocabulary. It is also
+> about making the meaning accurate and easy to follow. I now use a short checklist
+> before sending an invitation: date, purpose and anything that still needs confirmation.
+> That is why this small change has stayed with me.
 
-Ví dụ: *Do you think technology has made learning easier?* → *In many ways, yes. Students can access lectures from anywhere, which saves time and money. For instance, many people in rural areas now take online courses. However, it also demands more self-discipline.* (Ở nhiều khía cạnh là có. Học sinh có thể xem bài giảng ở bất cứ đâu, tiết kiệm thời gian và tiền. Ví dụ, nhiều người ở nông thôn nay học trực tuyến. Tuy nhiên nó đòi hỏi tự giác hơn.)
+Dịch ý: người kể sửa email vì ngày mơ hồ; ban đầu định thêm từ trang trọng, nhưng kiểm
+notice thì thấy cần ngày đầy đủ, câu hỏi riêng và bỏ khẳng định về recordings chưa biết.
+Người kể nhẹ nhõm, rút ra editing giữ nghĩa chứ không chỉ từ khó, và hiện dùng checklist.
 
-## Fluency: nói trôi chảy chứ không nhanh
+Ghi vài keyword trong 1 phút rồi cất bài mẫu, thử nói theo ý mình 1–2 phút. Thời lượng
+phải đo bằng bản thu, không suy từ số từ trên trang. Quá khứ tả sự việc và hiện tại
+*I now use...* tả thói quen sau đó có thể cùng hợp lý; không cấm mọi đổi thì trong chuyện.
+Nếu cạn ý, trở về một điểm cue card cần giải thích, không tự thêm âm thanh/mùi để kéo đủ giây.
 
-- Dùng **fillers tự nhiên**: *well, let me think, to be honest, that's an interesting question*.
-- Khi quên từ, **diễn đạt lại**: *it's a kind of... a machine that...*.
-- Tự sửa lỗi ngắn gọn thì chấp nhận được, nhưng đừng dừng quá lâu.
-- Tránh học thuộc câu trả lời: giám khảo nhận ra và có thể giảm điểm.
+## Part 3: từ trải nghiệm sang lý do và giới hạn
 
-## Lexical Resource và Grammar
+> **Why can feedback be useful for people learning a language?**
+> Feedback can show a learner where the intended meaning is unclear. For example,
+> someone may understand a rule privately but use a sentence that a partner reads
+> differently. Explaining that difference can give the learner something specific
+> to revise. However, feedback needs checking; not every suggestion is correct.
 
-- Dùng vài **idiom và collocation** vừa phải, đúng ngữ cảnh: *a piece of cake, make ends meet*.
-- Cài cấu trúc đa dạng: [câu điều kiện](/library/en/conditionals), mệnh đề quan hệ, so sánh.
-- Sai lỗi nhỏ không sao, nhưng đừng lặp lỗi hệ thống (thì, số ít/nhiều).
+Dịch: phản hồi chỉ chỗ nghĩa chưa rõ, ví dụ câu bị người khác hiểu khác; giải thích khác
+biệt tạo hướng sửa cụ thể, nhưng không phải lời góp ý nào cũng đúng. Mẫu này thể hiện
+claim→cơ chế→ví dụ→giới hạn, không chứng minh effect size hoặc hứa cùng kết quả mọi người.
+PEEL/Opinion–Reason–Example là gợi ý tổ chức, không bắt mọi câu nói theo đúng 4 bước.
 
-## Pronunciation
+Nếu hỏi “Can feedback ever be unhelpful?”, hãy theo câu hỏi mới: một lời sửa không
+căn cứ hoặc quá nhiều việc không ưu tiên có thể gây khó. Không lặp bản trên nguyên vẹn.
+Ví dụ cá nhân có thể minh họa trong Part 3, nhưng phải nối vào câu hỏi khái quát.
 
-- Chú ý **âm cuối** (-s, -ed, -t, -d) mà người Việt hay bỏ: *looked, develops, increased*.
-- **Trọng âm từ**: *economy /ɪˈkɒn.ə.mi/*, *photograph* vs *photography*.
-- **Ngữ điệu và nhấn từ khoá** trong câu để dễ hiểu.
-- Ghi âm bản thân và nghe lại.
+## Phát âm và fluency: từ văn bản đến bằng chứng nghe được
 
-## Lỗi thường gặp
+Chọn một đoạn 30–45 giây trong bản thu, ghi timestamp của một chỗ người nghe khó hiểu.
+Kiểm word stress, âm cuối, chunking và nhấn từ khóa gắn với ý cần nói. Ví dụ *date* và
+*dates* có âm cuối khác; *worked* và *work* có khác thời gian. Không biến một quy tắc
+IPA thành nghĩa vụ đọc mọi âm rời như từ điển: connected speech có giảm âm/nối âm
+chuẩn, mục tiêu là dễ hiểu. Muốn sửa, đối chiếu một mẫu audio từ điển đáng tin và thử
+một lượt khác có người nghe, không chỉ so bản viết.
 
-1. Trả lời quá ngắn ở Part 1, 3.
-2. Không phát triển ý, lặp lại cùng một từ vựng.
-3. Bỏ âm cuối, nuốt âm.
-4. Không nhìn giám khảo, giọng đều đều.
-5. Hoảng khi không biết đề: hãy nói thật và kể một trải nghiệm gần nhất.
+Không có quota idiom hoặc câu phức đảm bảo band. *Idiomatic language* rộng hơn việc
+nhét *a piece of cake* vào mọi topic. Deck idioms cho biết nghĩa/register, không là danh
+sách phải dùng trong phòng thi. Eye contact, quan điểm cá nhân hoặc quần áo không phải
+bốn tiêu chí ngôn ngữ; đừng tự trừ điểm phát âm vì không nhìn giám khảo. Nói phù hợp đề
+và có khả năng tương tác quan trọng hơn diễn một bài thuộc lòng.
 
-Luyện mỗi ngày 10 phút: ghi âm một câu hỏi Part 1 và một câu Part 3, nghe lại để chỉnh lỗi.
+## Bài luyện và tự rà
+
+1. Ghi âm một câu Part 1 theo thông tin thật, nhờ bạn hỏi một follow-up chưa chuẩn bị.
+2. Bấm 1 phút ghi keyword cho cue card gốc, rồi nói 1–2 phút; giữ file cùng timestamp.
+3. Trả lời hai câu Part 3 ở trên theo cách riêng, rồi nghe lại một chỗ cần làm rõ.
+4. Ghi một vấn đề nghe được, một cách sửa, và điều vẫn chưa biết. Nếu không có người
+   nghe, có thể tự review nhưng đánh dấu “chưa có phản hồi bên ngoài”, không gán band.
+
+Đầu ra gồm file thu ngoài app, note timestamp, hai lượt nói và nhật ký quyết định.
+Người chỉ đọc model chưa chứng minh được hoàn thành phần nói. Nếu kẹt, luyện một ý ngắn
+rõ trước, không chọn một mẫu dài rồi đọc nhanh để hết trang.
+
+Nguồn: [Speaking criteria](https://ielts.org/cdn/ielts-guides/ielts-speaking-key-assessment-criteria.pdf),
+[British Council practice](https://takeielts.britishcouncil.org/prepare/ielts-free-practice-mock-tests/academic/speaking),
+[idiomatic language](https://ielts.com.au/australia/results/ielts-band-scores/speaking-band-score).
+Ví dụ và câu hỏi ở đây do tác giả đặt, không sao chép bài nói của thí sinh nguồn.

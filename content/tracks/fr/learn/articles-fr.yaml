@@ -1,207 +1,212 @@
 id: articles-fr
 chapter: A1 — Nền tảng
-order: 2
-title: "Mạo từ: le/la, un/une, du/de la"
+order: 3
+title: 'Mạo từ: le/la, un/une, du/de la'
 level: beginner
 minutes: 12
 summary: Chọn đúng mạo từ xác định, không xác định và bộ phận, vì tiếng Việt không có loại từ này.
 learn:
-  - Phân biệt le/la/les, un/une/des, du/de la/de l'
-  - Vì sao tiếng Pháp bắt buộc có mạo từ
-  - Rút gọn au, aux, du, des
-  - Sau phủ định, un/une/du/de la đổi thành de
+- Phân biệt le/la/les, un/une/des, du/de la/de l'
+- Mạo từ và các từ hạn định khác; không thêm mạo từ vào mọi danh từ
+- Rút gọn au, aux, du, des
+- Sau phủ định, un/une/du/de la đổi thành de
 diagram:
   nodes:
-    - id: g
-      label: Giống và số
-      kind: generic
-      x: 8
-      y: 30
-    - id: def
-      label: le / la / les
-      kind: service
-      x: 40
-      y: 8
-    - id: indef
-      label: un / une / des
-      kind: service
-      x: 40
-      y: 30
-    - id: part
-      label: du / de la / de l'
-      kind: service
-      x: 40
-      y: 52
-    - id: noun
-      label: Danh từ
-      kind: db
-      x: 74
-      y: 30
-    - id: neg
-      label: Phủ định
-      kind: lb
-      x: 90
-      y: 52
+  - id: g
+    label: Giống và số
+    kind: generic
+    x: 8
+    y: 30
+  - id: def
+    label: le / la / les
+    kind: service
+    x: 40
+    y: 8
+  - id: indef
+    label: un / une / des
+    kind: service
+    x: 40
+    y: 30
+  - id: part
+    label: du / de la / de l'
+    kind: service
+    x: 40
+    y: 52
+  - id: noun
+    label: Danh từ
+    kind: db
+    x: 74
+    y: 30
+  - id: neg
+    label: Phủ định
+    kind: lb
+    x: 90
+    y: 52
   edges:
-    - id: e1
-      from: g
-      to: def
-      label: xác định
-    - id: e2
-      from: g
-      to: indef
-      label: bất định
-    - id: e3
-      from: g
-      to: part
-      label: bộ phận
-    - id: e4
-      from: def
-      to: noun
-    - id: e5
-      from: indef
-      to: noun
-    - id: e6
-      from: part
-      to: noun
-    - id: e7
-      from: neg
-      to: noun
-      label: pas de
+  - id: e1
+    from: g
+    to: def
+    label: xác định
+  - id: e2
+    from: g
+    to: indef
+    label: bất định
+  - id: e3
+    from: g
+    to: part
+    label: bộ phận
+  - id: e4
+    from: def
+    to: noun
+  - id: e5
+    from: indef
+    to: noun
+  - id: e6
+    from: part
+    to: noun
+  - id: e7
+    from: neg
+    to: noun
+    label: pas de
 steps:
-  - title: Tiếng Việt không có mạo từ
-    tag: problem
-    body: |
-      Ta nói "Tôi ăn bánh mì" nhưng tiếng Pháp phải có mạo từ: "Je mange du pain". Câu "Je mange pain" là sai.
-      Quy tắc cơ bản: danh từ hầu như không đứng một mình, nó cần mạo từ theo giống và số.
-    show:
-      - g
-      - noun
-    focus:
-      - noun
-    note: Je mange du pain (Tôi ăn bánh mì)
-  - title: "Xác định: le, la, l', les"
-    tag: how
-    body: |
-      Dùng khi nói về vật đã biết hoặc duy nhất: "Le livre est sur la table" (Quyển sách ở trên bàn). Trước nguyên âm hoặc h câm, le và la thành l': "l'école" (trường học).
-      Số nhiều chỉ có "les" cho cả hai giống: "les livres" (những quyển sách).
-    show:
-      - g
-      - def
-      - noun
-    flow:
-      - e1
-      - e4
-    focus:
-      - def
-    note: l'école, les livres
-  - title: "Không xác định: un, une, des"
-    tag: how
-    body: |
-      Dùng khi nhắc vật lần đầu hoặc không cụ thể: "Elle a un chat et des amis" (Cô ấy có một con mèo và vài người bạn).
-      "Un" cho giống đực, "une" cho giống cái, "des" cho số nhiều. Nghĩa của "des" gần như "vài" hoặc không dịch.
-    show:
-      - g
-      - def
-      - indef
-      - noun
-    flow:
-      - e2
-      - e5
-    focus:
-      - indef
-    note: un chat, une amie, des amis
-  - title: "Bộ phận: du, de la, de l'"
-    tag: how
-    body: |
-      Dùng cho thứ không đếm được hoặc một lượng không xác định: "Je mange du pain, de la soupe et je bois de l'eau" (Tôi ăn bánh mì, súp và uống nước).
-      Hỏi bản thân: có thể đếm "một cái" không? Không thì dùng du/de la.
-    show:
-      - g
-      - def
-      - indef
-      - part
-      - noun
-    flow:
-      - e3
-      - e6
-    focus:
-      - part
-    note: du pain, de la soupe, de l'eau
-  - title: Rút gọn với à và de
-    tag: tradeoff
-    body: |
-      à + le = au, à + les = aux; de + le = du, de + les = des. "Je vais au marché" (Tôi đi chợ), "Je parle du film" (Tôi nói về bộ phim).
-      Với "la" và "l'" thì không rút gọn: "à la gare" (ở nhà ga). Đừng nhầm "du" rút gọn với "du" bộ phận, hãy nhìn giới từ phía trước.
-    show:
-      - g
-      - def
-      - indef
-      - part
-      - noun
-    flow:
-      - e4
-    focus:
-      - def
-    note: au marché, du film
-  - title: Sau phủ định đổi thành de
-    tag: tradeoff
-    body: |
-      Số lượng bị phủ nhận: "Je n'ai pas de voiture" (Tôi không có xe), "Je ne mange pas de pain" (Tôi không ăn bánh mì).
-      Ngoại lệ với être: "Ce n'est pas un chat" (Đó không phải con mèo).
-    show:
-      - g
-      - def
-      - indef
-      - part
-      - noun
-      - neg
-    flow:
-      - e7
-    focus:
-      - neg
-    note: pas de, ngoại lệ être
-  - title: Ghép lại
-    tag: recap
-    body: |
-      "Elle ne boit pas de café mais elle mange des croissants" (Cô ấy không uống cà phê nhưng ăn bánh sừng bò).
-      Thứ tự chọn: danh từ giống gì, số bao nhiêu, đã biết hay chưa, có đếm được không, có bị phủ định không. Xem thêm [bài đọc về mạo từ](/library/fr/articles-definis-indefinis-partitifs).
-    show:
-      - g
-      - def
-      - indef
-      - part
-      - noun
-      - neg
-    flow:
-      - e1
-      - e2
-      - e3
-      - e7
-    focus:
-      - noun
+- title: Tiếng Việt không có mạo từ
+  tag: problem
+  body: '“Je mange du pain” (Tôi ăn bánh mì) cần du để nêu một lượng trong câu này. Nhưng danh từ không luôn
+    cần mạo từ: ma maison (nhà tôi), deux maisons (hai ngôi nhà) dùng từ hạn định khác; Elle est étudiante
+    (Cô ấy là sinh viên) không có mạo từ trước nghề/vai trò trong mẫu cơ bản. Xét cả cấu trúc và ý nghĩa.'
+  show:
+  - g
+  - noun
+  focus:
+  - noun
+  note: Je mange du pain (Tôi ăn bánh mì)
+- title: 'Xác định: le, la, l'', les'
+  tag: how
+  body: 'Dùng khi nói về vật đã biết hoặc duy nhất: "Le livre est sur la table" (Quyển sách ở trên bàn). Trước
+    nguyên âm hoặc h câm, le và la thành l'': "l''école" (trường học).
+
+    Số nhiều chỉ có "les" cho cả hai giống: "les livres" (những quyển sách).
+
+    '
+  show:
+  - g
+  - def
+  - noun
+  flow:
+  - e1
+  - e4
+  focus:
+  - def
+  note: l'école, les livres
+- title: 'Không xác định: un, une, des'
+  tag: how
+  body: 'Un dùng với giống đực số ít, une với giống cái số ít, des với số nhiều không xác định: “Elle apporte
+    un carnet et des crayons” (Cô ấy mang một cuốn sổ và bút chì). Một đối tượng được nhắc lần đầu vẫn có thể
+    dùng le/la nếu người nghe đã xác định được từ hoàn cảnh; không chỉ đếm lần xuất hiện.'
+  show:
+  - g
+  - def
+  - indef
+  - noun
+  flow:
+  - e2
+  - e5
+  focus:
+  - indef
+  note: un chat, une amie, des amis
+- title: 'Bộ phận: du, de la, de l'''
+  tag: how
+  body: '“Je bois du café” nêu một lượng cà phê; “Je commande un café” có thể gọi một suất; “J’aime le café”
+    nói sở thích loại chung. Cùng một từ, cách nhìn khác nhau. Trước eau dùng de l’: “Je voudrais de l’eau”
+    (Tôi muốn nước). Không chỉ hỏi danh từ có đếm được vĩnh viễn hay không.'
+  show:
+  - g
+  - def
+  - indef
+  - part
+  - noun
+  flow:
+  - e3
+  - e6
+  focus:
+  - part
+  note: du pain, de la soupe, de l'eau
+- title: Rút gọn với à và de
+  tag: tradeoff
+  body: À + le = au, à + les = aux; de + le = du, de + les = des. “Je vais au marché” (Tôi đi chợ) và “La porte
+    du bureau” (Cửa văn phòng) có giới từ cộng mạo từ. Trong “Je mange du pain” (Tôi ăn bánh mì), du nêu lượng.
+    Không phân biệt chỉ bằng hình thức du; à la, à l’, de la, de l’ không gộp.
+  show:
+  - g
+  - def
+  - indef
+  - part
+  - noun
+  flow:
+  - e4
+  focus:
+  - def
+  note: au marché, du film
+- title: Sau phủ định đổi thành de
+  tag: tradeoff
+  body: 'Khi phủ nhận toàn bộ lượng ở bổ ngữ trực tiếp, thường dùng de/d’: “Nous n’avons pas de crayons” (Chúng
+    tôi không có bút chì). Sau être: “Ce n’est pas une salle” (Đó không phải một căn phòng). Khi đối chiếu
+    một lựa chọn với lựa chọn khác có thể giữ mạo từ; ne… que nghĩa “chỉ” cũng không tự đổi des thành de.'
+  show:
+  - g
+  - def
+  - indef
+  - part
+  - noun
+  - neg
+  flow:
+  - e7
+  focus:
+  - neg
+  note: pas de, ngoại lệ être
+- title: Ghép lại
+  tag: recap
+  body: Chọn theo ý muốn nói, giống/số, đối tượng đã xác định hay lượng, rồi phạm vi phủ định. “Je n’aime pas
+    le café” (Tôi không thích cà phê) giữ le; “Je n’ai que des crayons” (Tôi chỉ có bút chì) giữ des. Xem [bài
+    mạo từ](/library/fr/articles-definis-indefinis-partitifs), làm ví dụ rồi giải thích từng lựa chọn.
+  show:
+  - g
+  - def
+  - indef
+  - part
+  - noun
+  - neg
+  flow:
+  - e1
+  - e2
+  - e3
+  - e7
+  focus:
+  - noun
 check:
-  - q: 'Điền vào chỗ trống: "Je bois ___ eau."'
-    options:
-      - la
-      - des
-      - de l'
-      - du
-    answer: 2
-    why: "\"Eau\" bắt đầu bằng nguyên âm và không đếm được nên dùng de l'. \"La\" mang nghĩa xác định, không phải lượng nào đó."
-  - q: "Chuyển sang phủ định: \"J'ai une voiture.\""
-    options:
-      - Je n'ai pas une voiture.
-      - Je n'ai pas de voiture.
-      - Je n'ai pas la voiture.
-      - Je ne pas ai de voiture.
-    answer: 1
-    why: Sau phủ định, mạo từ không xác định đổi thành de (d' trước nguyên âm). Đáp án 4 sai vị trí pas.
-  - q: '"Il va ___ cinéma" (Anh ấy đi rạp chiếu phim).'
-    options:
-      - du
-      - à la
-      - à le
-      - au
-    answer: 3
-    why: à + le rút gọn thành au. "Cinéma" là danh từ giống đực.
+- q: 'Muốn nói uống một lượng nước, không nói nước đã xác định: “Je bois ___ eau.”'
+  options:
+  - la
+  - des
+  - de l'
+  - du
+  answer: 2
+  why: De l’ nêu lượng và phù hợp nguyên âm đầu eau. L’eau có thể dùng với nước đã xác định, nhưng đó không
+    phải ý được yêu cầu ở câu này.
+- q: 'Muốn nói hoàn toàn không có xe, không đối chiếu loại hay số lượng: chọn câu phù hợp.'
+  options:
+  - Je n'ai pas une voiture.
+  - Je n'ai pas de voiture.
+  - Je n'ai pas la voiture.
+  - Je ne pas ai de voiture.
+  answer: 1
+  why: Je n’ai pas de voiture phủ nhận sự có xe. Pas une voiture có thể xuất hiện trong ngữ cảnh đối chiếu
+    khác; không đánh dấu sai mọi trường hợp ấy.
+- q: '"Il va ___ cinéma" (Anh ấy đi rạp chiếu phim).'
+  options:
+  - du
+  - à la
+  - à le
+  - au
+  answer: 3
+  why: à + le rút gọn thành au. "Cinéma" là danh từ giống đực.

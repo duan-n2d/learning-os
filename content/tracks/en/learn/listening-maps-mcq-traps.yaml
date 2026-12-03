@@ -1,93 +1,172 @@
 id: listening-maps-mcq-traps
-chapter: Listening
-order: 4
+chapter: Bậc 5 · Luyện và tự đánh giá
+order: 10
 title: Listening, bẫy map và multiple choice
 level: intermediate
 minutes: 11
-summary: Cách đọc trước câu hỏi, theo dõi người nói đổi ý và tránh các bẫy phổ biến ở Map labelling và Multiple choice.
+summary: Cách đọc trước câu hỏi, theo dõi người nói đổi ý và tránh các bẫy phổ biến ở Map labelling và Multiple
+  choice.
 learn:
-  - Dùng thời gian đọc trước để đoán nội dung
-  - Bẫy sửa lời trong multiple choice
-  - Từ chỉ phương hướng trong map
-  - Quản lý lỗi chính tả khi chép đáp án
+- Dùng thời gian đọc trước để đoán nội dung
+- Bẫy sửa lời trong multiple choice
+- Từ chỉ phương hướng trong map
+- Quản lý lỗi chính tả khi chép đáp án
 diagram:
   nodes:
-    - { id: preview, label: Đọc trước, kind: client, x: 10, y: 30 }
-    - { id: listen, label: Nghe, kind: service, x: 34, y: 30 }
-    - { id: trap, label: Bẫy đổi ý, kind: queue, x: 58, y: 12 }
-    - { id: map, label: Map, kind: storage, x: 58, y: 48 }
-    - { id: answer, label: Đáp án, kind: cache, x: 86, y: 30 }
+  - id: preview
+    label: Đọc trước
+    kind: client
+    x: 10
+    y: 30
+  - id: listen
+    label: Nghe
+    kind: service
+    x: 34
+    y: 30
+  - id: trap
+    label: Bẫy đổi ý
+    kind: queue
+    x: 58
+    y: 12
+  - id: map
+    label: Map
+    kind: storage
+    x: 58
+    y: 48
+  - id: answer
+    label: Đáp án
+    kind: cache
+    x: 86
+    y: 30
   edges:
-    - { id: e1, from: preview, to: listen }
-    - { id: e2, from: listen, to: trap, label: MCQ }
-    - { id: e3, from: listen, to: map, label: Map }
-    - { id: e4, from: trap, to: answer }
-    - { id: e5, from: map, to: answer }
+  - id: e1
+    from: preview
+    to: listen
+  - id: e2
+    from: listen
+    to: trap
+    label: MCQ
+  - id: e3
+    from: listen
+    to: map
+    label: Map
+  - id: e4
+    from: trap
+    to: answer
+  - id: e5
+    from: map
+    to: answer
 steps:
-  - title: Dùng thời gian đọc trước
-    tag: how
-    body: |
-      Trước mỗi phần bạn có thời gian đọc câu hỏi. Gạch từ khoá, đoán loại thông tin cần nghe: số, tên, địa điểm, tính từ.
-      Bài nghe theo đúng thứ tự câu hỏi, nên bạn biết mình đang ở đâu.
-    show: [preview]
-    focus: [preview]
-  - title: Nghe theo mạch, không nghe từng từ
-    tag: how
-    body: |
-      Giữ mắt ở câu đang nghe. Khi người nói chuyển sang chủ đề kế tiếp, bạn chuyển sang câu tiếp theo.
-      Lỡ một câu thì bỏ, đừng để nó làm mất ba câu sau.
-    show: [preview, listen]
-    flow: [e1]
-    focus: [listen]
-  - title: Bẫy trong multiple choice
-    tag: problem
-    body: |
-      Người nói thường nhắc cả ba bốn lựa chọn rồi mới chốt. Ví dụ "I thought of taking the train, but it's too slow, so I'll go by coach." (Tôi định đi tàu, nhưng chậm quá nên tôi sẽ đi xe khách.)
-      Từ "train" nghe rõ nhưng đáp án là coach.
-    show: [preview, listen, trap]
-    flow: [e2]
-    focus: [trap]
-    key: Đáp án là điều người nói chốt cuối cùng, không phải điều nói đầu tiên.
-  - title: Tín hiệu đổi ý
-    tag: how
-    body: |
-      Cẩn thận với but, actually, however, in fact, on second thought. Chúng báo hiệu thông tin trước đó bị sửa.
-      Ghi nhanh cả hai ý, rồi chọn ý sau khi nghe hết câu.
-    show: [preview, listen, trap]
-    focus: [trap]
-  - title: Map labelling và từ chỉ phương hướng
-    tag: how
-    body: |
-      Học các cụm opposite, next to, between, to the left of, at the far end, just past, behind. Xác định điểm xuất phát trên bản đồ (entrance) rồi đi theo lời chỉ đường.
-      Ví dụ "Go past the café and it's on your right, opposite the library." (Đi qua quán cà phê, nó ở bên phải, đối diện thư viện.)
-    show: [preview, listen, map]
-    flow: [e3]
-    focus: [map]
-  - title: Chép đáp án đúng chính tả
-    tag: tradeoff
-    body: |
-      Trong bài chép thông tin, sai chính tả hoặc thiếu số nhiều là mất điểm: "Wednesday", "accommodation", "February" là các từ hay sai.
-      Có 10 phút chuyển đáp án sang phiếu, hãy dùng để kiểm tra chính tả và đơn vị.
-    show: [preview, listen, trap, map, answer]
-    flow: [e4, e5]
-    focus: [answer]
-    note: Đáp án sai chính tả bị tính là sai
-  - title: Tóm tắt
-    tag: recap
-    body: |
-      Đọc trước, nghe theo mạch, chờ người nói chốt, hiểu từ chỉ hướng và kiểm tra chính tả.
-      Luyện mỗi ngày 10 phút nghe có chép lại để tai quen tốc độ nói thật.
-    focus: [answer]
+- title: Dùng thời gian đọc trước
+  tag: how
+  body: Dùng thời gian đọc hướng dẫn và câu hỏi để nhận ra dạng đáp án, số lượng lựa chọn và giới hạn từ. Trong
+    IELTS, thông tin cần trả lời đi theo trình tự câu hỏi; các lựa chọn trên bản đồ không nhất thiết theo alphabet
+    hoặc thứ tự không gian. Luyện nghe thật với nguồn âm thanh chính thức. Đọc transcript trong app chỉ luyện
+    phân tích văn bản.
+  show:
+  - preview
+  focus:
+  - preview
+- title: Nghe theo mạch, không nghe từng từ
+  tag: how
+  body: Theo mạch và giữ vị trí câu đang làm. Nếu bỏ lỡ, có thể đánh dấu, tiếp tục rồi kiểm lại khi có thời
+    gian; đừng dừng nghe để suy một câu quá lâu. Lượt review có thể nghe lại, nhưng lần mô phỏng phải tuân
+    hướng dẫn nguồn về số lượt phát. Không mở sẵn transcript rồi báo đó là điểm nghe.
+  show:
+  - preview
+  - listen
+  flow:
+  - e1
+  focus:
+  - listen
+- title: Bẫy trong multiple choice
+  tag: problem
+  body: 'Ví dụ do tác giả đặt: “I considered the train, but I finally booked the coach.” (Tôi đã cân nhắc tàu,
+    nhưng cuối cùng đặt xe khách.) Nếu hỏi phương tiện đã đặt thì coach; nếu hỏi ý định ban đầu thì train.
+    Một lựa chọn được nhắc đến không tự đúng hoặc sai: phải so với chủ thể, thời gian và câu hỏi.'
+  show:
+  - preview
+  - listen
+  - trap
+  flow:
+  - e2
+  focus:
+  - trap
+  key: Chọn thông tin trả lời đúng câu hỏi, không mặcđịnh từ đầu hoặc từ cuối.
+- title: Tín hiệu đổi ý
+  tag: how
+  body: But, actually, however và in fact có thể báo điều chỉnh hoặc tương phản; không bảo đảm mọi đáp án đều
+    nằm ngay sau đó. “Actually, the library is open” có thể chỉ bổ sung giải thích. Theo dõi ai nói, đề hỏi
+    ai và thông tin nào được xác nhận; tránh mẹo cứ chọn lựa chọn được nói cuối.
+  show:
+  - preview
+  - listen
+  - trap
+  focus:
+  - trap
+- title: Map labelling và từ chỉ phương hướng
+  tag: how
+  body: Với map, kiểm mũi tên N, vị trí entrance và hướng người đang di chuyển. Left và right theo góc nhìn
+    của lời chỉ dẫn, không luôn là west và east. “Opposite” là đối diện; “just past” là vừa đi qua. Đánh dấu
+    đường đi theo audio thật, tránh suy vị trí chỉ từ việc nghe một tên nơi chốn.
+  show:
+  - preview
+  - listen
+  - map
+  flow:
+  - e3
+  focus:
+  - map
+- title: Chép đáp án đúng chính tả
+  tag: tradeoff
+  body: Kiểm chính tả, số ít hoặc số nhiều và giới hạn từ theo hướng dẫn. Listening trên máy tính có 2 phút
+    kiểm cuối theo hướng dẫn luyện hiện hành, khác 10 phút chép sang phiếu của dạng paper trước đây. IELTS
+    công bố chuyển khỏi thi toàn bộ trên giấy từ giữa 2026 theo lịch thị trường; Writing on Paper không biến
+    Listening thành bài giấy. Xác nhận format khi đặt thi, không cộng thời gian từ bản practice giấy cũ.
+  show:
+  - preview
+  - listen
+  - trap
+  - map
+  - answer
+  flow:
+  - e4
+  - e5
+  focus:
+  - answer
+  note: Đối chiếu thông báo test delivery2026 và hướng dẫn kỳ thi đã đăng ký.
+- title: Tóm tắt
+  tag: recap
+  body: Đọc hướng dẫn, nghe theo mạch, đối chiếu đúng câu hỏi và kiểm đáp án. Khi review, mở transcript sau
+    lần nghe, ghi thời điểm chứa bằng chứng và loại lỗi. App không phát audio trong quiz này; điểm nhận biết
+    chiến lược không phải band Listening hoặc bằng chứng đã nghe đúng trong một lượt.
+  focus:
+  - answer
 check:
-  - q: Trong multiple choice, người nói nhắc "train" trước rồi nói "but too slow, so coach". Đáp án?
-    options: ["Train", "Coach", "Cả hai", "Không có"]
-    answer: 1
-    why: Người nói đã đổi ý bằng "but", và điều được chốt là coach. Từ nghe đầu tiên thường là bẫy.
-  - q: Thời gian chuyển đáp án sang phiếu trong Listening Academic là?
-    options: ["Không có", "5 phút", "10 phút", "30 phút"]
-    answer: 2
-    why: Listening gồm 30 phút nghe và 10 phút chuyển đáp án sang phiếu.
-  - q: Từ nào báo hiệu người nói có thể sửa lại ý trước đó?
-    options: ["and", "actually", "because", "also"]
-    answer: 1
-    why: Actually, but, however, in fact thường mở đầu một sự điều chỉnh, và đáp án nằm sau tín hiệu đó.
+- q: Ví dụ:“I considered the train, but I finally booked the coach.” Câu hỏi hỏi phươngtiện người nói đãđặt.
+    Đáp án?
+  options:
+  - Train
+  - Coach
+  - Cả hai
+  - Không có
+  answer: 1
+  why: Booked coach trả lời việcđãđặt. Nếu hỏi phươngán cân nhắc banđầu thìtrain; không cóluật mọi đáp án phải
+    làtừ cuối.
+- q: 'Thi Listening trên máy tính: theo hướng dẫn luyện hiện hành, kiểm đáp án cuối khác dạng papercũ thế nào?'
+  options:
+  - Khoảng 2 phút kiểm, không10 phút chép sang phiếu
+  - Luôn10 phút chép sang giấy
+  - Được nghe lại toàn bộ audio3 lần
+  - Writing on Paper biến Listening thành bài giấy
+  answer: 0
+  why: Phân biệt Listening trên máy tính với paper practice cũ; Writing on Paper chỉ làtùy chọn phầnWriting.
+    Kiểm hướng dẫn của format đãđăng ký.
+- q: Từ nào báo hiệu người nói có thể sửa lại ý trước đó?
+  options:
+  - and
+  - actually
+  - because
+  - also
+  answer: 1
+  why: Actually có thể báo điều chỉnh, nhưng vẫn phải so claim và câu hỏi, không tự chọnmọi thông tin sau nó.

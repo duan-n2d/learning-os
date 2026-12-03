@@ -3,14 +3,14 @@ title: "Bốn động từ nền tảng: être, avoir, aller, faire"
 summary: "Chia hiện tại và cách dùng bốn động từ bất quy tắc xuất hiện trong gần như mọi câu tiếng Pháp."
 category: Ngữ pháp
 level: A1
-minutes: 8
+minutes: 14
 order: 3
 tags: [động từ, bất quy tắc, hiện tại]
 ---
 
 # Être, avoir, aller, faire
 
-Bốn động từ này đứng đầu bảng về tần suất. Hãy học thuộc bảng chia, vì chúng còn là trợ động từ hoặc nền tảng của nhiều cấu trúc khác (passé composé, futur proche, thành ngữ).
+Bốn động từ này xuất hiện trong nhiều nhiệm vụ cơ bản: giới thiệu, tuổi, vị trí, lịch và hoạt động. Học bảng cùng câu có nghĩa; ở bậc sau avoir/être còn làm trợ động từ, aller tạo futur proche. Không chỉ đọc thuộc bảng rồi coi là đã dùng được trong hội thoại.
 
 ## 1. Bảng chia hiện tại
 
@@ -23,13 +23,13 @@ Bốn động từ này đứng đầu bảng về tần suất. Hãy học thu�
 | vous | êtes | avez | allez | faites |
 | ils/elles | sont | ont | vont | font |
 
-Chú ý: faisons đọc /fə.zɔ̃/, vous êtes, vous faites, vous dites là ba dạng "vous" hiếm hoi không tận cùng -ez.
+Chú ý: faisons đọc /fə.zɔ̃/, vous êtes, vous faites, vous dites là ba dạng vous cần nhớ sớm vì không theo mẫu -ez quen thuộc. Đây là nhắc ba dạng cụ thể, không phải thống kê đầy đủ mọi dạng động từ.
 
 ## 2. Être
 
 Dùng để nói danh tính, nghề nghiệp, quốc tịch, tính chất, vị trí.
 
-- Je **suis** ingénieur. (Tôi là kỹ sư. Không có mạo từ trước nghề nghiệp.)
+- Je **suis** ingénieur. (Tôi là kỹ sư. Khi chỉ nêu nghề sau être trong cấu trúc cơ bản này, thường không có mạo từ.)
 - Nous **sommes** vietnamiens. (Chúng tôi là người Việt.)
 - Il **est** à la maison. (Anh ấy ở nhà.)
 - C'**est** un bon restaurant. (Đây là một nhà hàng ngon.)
@@ -87,8 +87,7 @@ Ví dụ: Hier, j'ai fait des courses et je suis allé à la poste. (Hôm qua t�
 2. ✗ Je suis faim. → ✓ J'**ai** faim.
 3. ✗ Vous faisez → ✓ Vous **faites**.
 4. ✗ J'ai allé → ✓ Je **suis allé**.
-5. ✗ Je suis un ingénieur → ✓ Je suis ingénieur (hoặc: C'est un ingénieur).
+5. Khi chỉ giới thiệu nghề, dùng Je suis ingénieur. Không gạch sai mọi câu Je suis un ingénieur: Je suis un ingénieur expérimenté (Tôi là một kỹ sư có kinh nghiệm) có thêm mô tả và có thể đúng.
 
-## Luyện tập
 
-Dịch: "Chúng tôi đi chợ vào thứ Bảy, và chúng tôi làm bánh." → Nous allons au marché le samedi et nous faisons un gâteau.
+Tiếp tục [phần thực hành và đối chiếu](/library/fr/quatre-verbes-pratique-a1);giữ nháp trước khi xem lời giải.

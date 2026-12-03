@@ -10,7 +10,7 @@ tags: [mệnh đề quan hệ, who, which, whose]
 
 # Mệnh đề quan hệ
 
-Mệnh đề quan hệ bổ nghĩa cho danh từ đứng trước nó. Đây là công cụ chính để tạo câu phức mà không bị lặp lại, và là phần giám khảo đánh giá cao ở band 7.
+Mệnh đề quan hệ bổ nghĩa cho danh từ đứng trước nó. Đây là công cụ chính để tạo câu phức mà không bị lặp lại, khi cần bổ sung đúng thông tin; dùng một relative clause không tự chứng minh một band cụ thể.
 
 ## Đại từ quan hệ
 
@@ -27,7 +27,7 @@ Mệnh đề quan hệ bổ nghĩa cho danh từ đứng trước nó. Đây là
 ## Xác định và không xác định
 
 - **Mệnh đề xác định** cần thiết để biết nói về ai/cái gì, **không** có dấu phẩy, có thể dùng that, có thể bỏ đại từ khi nó là tân ngữ: *The film (that) we saw was long.*
-- **Mệnh đề không xác định** chỉ thêm thông tin phụ, **có dấu phẩy**, **không** dùng that, không bỏ được đại từ: *Hanoi, **which** is the capital, has a population of over eight million.* (Hà Nội, thủ đô của cả nước, có dân số hơn tám triệu.)
+- **Mệnh đề không xác định** chỉ thêm thông tin phụ, **có dấu phẩy**, **không** dùng that, không bỏ được đại từ: *Mai, **who** leads our team, works at the library.* (Mai, người dẫn nhóm chúng tôi, làm ở thư viện; tình huống giả định.)
 
 Which còn thay cho **cả mệnh đề** đứng trước: *Prices rose sharply, **which** worried consumers.* (Giá tăng mạnh, điều này khiến người tiêu dùng lo lắng.)
 
@@ -38,12 +38,12 @@ Văn trang trọng đặt giới từ trước đại từ:
 - The people **with whom** I work are supportive. (Những người tôi làm việc cùng rất ủng hộ.)
 - The method **by which** the data were collected is unclear. (Phương pháp thu thập dữ liệu không rõ ràng.)
 
-Sau giới từ chỉ dùng **whom/which**, không dùng who/that.
+Khi relative pronoun trực tiếp theo sau giới từ trong cấu trúc trang trọng này, dùng whom cho người/which cho vật, không dùng that. Cấu trúc sở hữu như “in whose office” (trong văn phòng của người đó) là trường hợp khác; không suy rằng sau mọi giới từ trong mọi câu chỉ có hai từ trên.
 
 ## Rút gọn mệnh đề quan hệ
 
-1. **V-ing** (chủ động): *The students **studying** abroad face high costs.* = who study abroad. (Sinh viên đang du học phải chịu chi phí cao.)
-2. **V3** (bị động): *The data **collected** in 2020 are outdated.* = which were collected. (Dữ liệu thu thập năm 2020 đã cũ.)
+1. **V-ing** (chủ động): *The students **studying** abroad face high costs.* = who study/are studying abroad khi ngữ cảnh cho phép cùng cách hiểu; dạng rút gọn có thể làm mờ góc nhìn thời gian nên cần kiểm ý. (Sinh viên đang du học phải chịu chi phí cao.)
+2. **V3** (bị động): *The data **collected** in 2020 are stored here.* = which were collected. (Dữ liệu thu thập năm2020 được lưu ở đây.)
 3. **to V** sau số thứ tự, the first/last/only: *She was the first woman **to win** the award.* (Cô là người phụ nữ đầu tiên giành giải.)
 4. **Cụm danh từ đồng vị**: *Dr Lan, a leading economist, argues...* (Tiến sĩ Lan, một nhà kinh tế hàng đầu, cho rằng...)
 
@@ -62,3 +62,13 @@ Gộp hai câu đơn:
 - → Many students use online platforms, **which** offer flexible schedules. (Nhiều sinh viên dùng nền tảng trực tuyến, nơi cung cấp lịch học linh hoạt.)
 
 Ở Task 1, cụm *which* và *V-ing* giúp bạn bổ sung chi tiết gọn gàng: *Sales rose by 10%, reaching 5 million.* Xem thêm [liên kết ý](/library/en/linking-devices) để kết hợp các câu phức vào đoạn văn mạch lạc.
+
+## Dấu phẩy có thể đổi tập đối tượng
+
+*The students who joined the club received an email.* (Những sinh viên đã
+tham gia nhóm nhận email.) Câu chọn một tập con, không nói mọi sinh viên.
+*The students, who joined the club, received an email.* (Các sinh viên ấy,
+những người đã tham gia nhóm, nhận email.) Trong bối cảnh đã xác định nhóm,
+phần giữa phẩy bổ sung thông tin về cả nhóm được nhắc. Đừng thêm phẩy chỉ để
+trông học thuật. B2 ưu tiên xác định antecedent,subject/object và nghĩa của dấu
+phẩy; rút gọn/participle chỉ dùng sau khi đã học subject và kiểm giữ nghĩa.

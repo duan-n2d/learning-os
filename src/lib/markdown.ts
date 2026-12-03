@@ -40,6 +40,9 @@ export function renderMarkdown(text: string, breaks = true): { html: string; hea
     if (/^https?:\/\//.test(href)) {
       a.setAttribute('target', '_blank')
       a.setAttribute('rel', 'noreferrer noopener')
+      a.setAttribute('data-external', 'true')
+      a.setAttribute('title', 'Mở liên kết bên ngoài — hãy kiểm tra địa chỉ trước khi truy cập')
+      a.setAttribute('aria-label', `${a.textContent ?? 'Liên kết'} (liên kết bên ngoài)`)
     }
   })
   return { html: doc.body.firstElementChild?.innerHTML ?? clean, headings }

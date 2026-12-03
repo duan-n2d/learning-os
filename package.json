@@ -16,7 +16,9 @@
     "content:report": "node scripts/content-report.mjs",
     "content:check": "node scripts/content-report.mjs --check",
     "deploy": "npm run build && wrangler deploy",
-    "deploy:full": "npm run db:migrate:remote && npm run seed:remote && wrangler deploy"
+    "deploy:full": "npm run db:migrate:remote && npm run seed:remote && wrangler deploy",
+    "test:performance": "node --experimental-strip-types --test tests/request-cache.test.mjs tests/api-cache.test.mjs && python tests/sql-performance.py",
+    "content:audit:rust": "cargo run --release --locked --manifest-path tools/content-audit/Cargo.toml --"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^5.3.0",

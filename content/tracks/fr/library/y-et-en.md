@@ -1,105 +1,88 @@
 ---
-title: "Đại từ y và en"
-summary: "Dùng y thay cho địa điểm hoặc à + vật, en thay cho du/de la/des và de + danh từ, kèm vị trí và số lượng."
+title: "Y và en: giữ nơi chốn, nguồn và lượng khi rút gọn câu"
+summary: "Chọn cụm được thay trước, phân biệt nơi đến–nơi xuất phát, giữ lượng với en và không dùng luật người/vật tuyệt đối."
 category: Ngữ pháp
 level: A2
-minutes: 7
-order: 11
-tags: [đại từ, y, en]
+minutes: 25
+order: 26
+tags: [a2, y, en, số lượng]
 ---
 
-# Y và en
+# Rút gọn mà không làm mất hai cuốn sổ
 
-Hai đại từ nhỏ này xuất hiện liên tục trong văn nói của người Pháp. Chúng thay thế cả cụm giới từ, nên câu của bạn sẽ ngắn và tự nhiên hơn.
+*Tu apportes trois carnets ? Oui, j’en apporte trois.* (Bạn mang ba cuốn sổ à?
+Ừ, tôi mang ba cuốn.) Nếu chỉ đáp *j’en apporte* thì chưa xác nhận rõ số ba.
+Chuẩn bị: mạo từ/lượng, giới từ nơi chốn và COD/COI. Các cụm này đã học ở A1;
+ở đây bạn học cách thay chúng trong một cuộc trao đổi có tham chiếu rõ.
 
-## 1. Y: thay cho nơi chốn
+## 1. Y cho nơi đã nhắc hoặc một số cụm à + ý/vật
 
-**y** thay thế **à / dans / sur / chez + địa điểm** (nơi đã nhắc ở trước).
+| Câu đầy đủ | Câu rút gọn và dịch |
+|---|---|
+| Je vais à la maison de quartier. | J’y vais. — Tôi đến đó. |
+| Nora travaille dans cette salle. | Elle y travaille. — Cô ấy làm việc trong đó. |
+| Je pense à l’atelier. | J’y pense. — Tôi nghĩ đến buổi học ấy. |
+| Je réponds à ce message. | J’y réponds. — Tôi trả lời lời nhắn ấy. |
 
-- Tu vas **à Paris** ? Oui, j'**y** vais demain. (Bạn đi Paris à? Có, mai tôi đi.)
-- Elle habite **à Lyon** ? Oui, elle **y** habite depuis deux ans.
-- Tu es **chez toi** ? Oui, j'**y** suis.
-- Il y a du pain **dans le sac** ? Oui, il **y** en a. (Có bánh mì trong túi không? Có.)
+Y không chỉ thay chữ à; nó có thể thay cụm địa điểm như dans cette salle. Nhưng
+không phải mọi giới từ + danh từ đều thành y: *Je viens de Lyon → J’en viens.*
+(Tôi đến từ Lyon → Tôi đến từ đó.) Nơi xuất phát khác nơi đến.
 
-## 2. Y: thay cho "à + vật"
+Với người, học cấu trúc cụ thể thay vì “người thì lui”: *Je pense à Nora → Je
+pense à elle* (tôi nghĩ đến cô ấy), còn *Je réponds à Nora → Je lui réponds*
+(tôi trả lời cô ấy). Trong các mẫu chuẩn đang luyện, dùng những cách này;
+không khẳng định y tuyệt đối không bao giờ chỉ người trong mọi vùng/văn cảnh.
 
-Y cũng thay cho **à + vật hoặc ý** (không dùng cho người).
+## 2. En cho cụm de hoặc phần lượng
 
-- Tu penses **à ton voyage** ? Oui, j'**y** pense. (Bạn có nghĩ đến chuyến đi không? Có.)
-- Tu réponds **à l'e-mail** ? Oui, j'**y** réponds.
+*Tu veux du café ? J’en veux.* (Bạn muốn cà phê à? Tôi muốn một ít.) *Tu as
+des carnets ? J’en ai.* (Bạn có sổ không? Tôi có.) En thay phần danh từ theo
+cấu trúc, không tự cho biết số lượng cụ thể nếu chưa nói.
 
-Với người, dùng COI lui/leur (xem [Đại từ COD và COI](/library/fr/pronoms-cod-coi)). Je réponds **à Paul** → Je **lui** réponds.
+- *J’ai un carnet → J’en ai un.* — Tôi có một cuốn sổ → Tôi có một cuốn.
+- *J’apporte trois carnets → J’en apporte trois.* — Tôi mang ba cuốn sổ → Tôi
+  mang ba cuốn.
+- *Je bois beaucoup de thé → J’en bois beaucoup.* — Tôi uống nhiều trà → Tôi
+  uống nhiều.
+- *Je n’ai pas de carnet → Je n’en ai pas.* — Tôi không có cuốn sổ nào → Tôi
+  không có cái nào.
 
-## 3. En: thay cho du, de la, des và de + danh từ
+De trong *beaucoup de carnets* khác một mạo từ xác định: *Je prends les carnets
+de Nora → Je les prends* (tôi lấy những cuốn sổ của Nora → tôi lấy chúng) khi
+thay cả nhóm đã xác định. Đừng nhìn thấy chữ de ở bất kỳ vị trí nào rồi chọn en.
 
-**en** thay thế danh từ có **mạo từ bộ phận, un/une/des, hoặc de + danh từ**.
+En cũng có thể liên quan người: *Tu as des enfants ? J’en ai deux.* (Bạn có
+con không? Tôi có hai con.) Vì vậy “en chỉ vật” là quy tắc sai. Với một người
+cụ thể, cách như *Je parle de Nora → Je parle d’elle* (tôi nói về cô ấy) giúp
+giữ tham chiếu rõ trong bài này, không cấm mọi cách dùng en chỉ người.
 
-- Tu veux **du café** ? Oui, j'**en** veux. (Bạn muốn cà phê không? Có.)
-- Tu manges **des fruits** ? Oui, j'**en** mange tous les jours.
-- Il a **des enfants** ? Oui, il **en** a deux.
-- Tu viens **de Paris** ? Oui, j'**en** viens. (Bạn từ Paris đến à? Phải.)
-- Tu parles **de ton travail** ? Oui, j'**en** parle souvent.
+## 3. Vị trí theo cấu trúc đã học
 
-## 4. En với số lượng
+*J’y vais / Je n’y vais pas* (tôi đến đó/tôi không đến đó). *J’en ai acheté
+deux* (tôi đã mua hai cái): trước trợ động từ. *Je vais en acheter deux*
+(tôi sẽ mua hai cái): en thuộc acheter, trước nguyên mẫu. *Il y en a trois*
+(có ba cái ở đó): y trước en trong mẫu này.
 
-Khi có số hoặc từ chỉ lượng, **giữ lại** số/lượng sau động từ.
+Mệnh lệnh: *Vas-y* (đến đó đi), *Prends-en deux* (lấy hai cái đi); phủ định
+*N’en prends pas* (đừng lấy). Điều kiện thêm s không phải mọi chữ en/y theo sau;
+xem [impératif](/library/fr/imperatif) để đối *Va en acheter deux* (đi mua hai cái).
+Không chép lại cả bảng mệnh lệnh trong bài này.
 
-- Tu as **un frère** ? Oui, j'**en** ai **un**.
-- Tu as **des sœurs** ? Oui, j'**en** ai **deux**.
-- Tu bois **beaucoup de thé** ? Oui, j'**en** bois **beaucoup**.
-- Il y a **trois chaises** ? Oui, il y **en** a **trois**.
+## 4. Bài kiểm tình huống, có đáp án
 
-Nếu là phủ định hoàn toàn thì en đứng một mình: Tu as des frères ? Non, je n'**en** ai pas. (Bạn có anh em không? Không.)
+Nora hỏi về sổ và nơi học, không hỏi tên người:
 
-## 5. Vị trí
+1. Tu vas à la salle 2 ? Oui, ___ vais.
+2. Tu viens de Lyon ? Oui, ___ viens.
+3. Tu apportes deux carnets ? Oui, ___ apporte ___.
+4. Tu prends les carnets déjà préparés ? Oui, ___ prends.
+5. Tu as des enfants ? J’en ai deux. Câu này có sai chỉ vì nói người không?
+6. Chuyển “tôi sẽ mua ba cuốn” theo cụm carnets đã biết: Je vais ___ acheter ___.
 
-Như các đại từ khác, y và en đứng **trước động từ chia**.
+Đáp án: **j’y** (tôi đến đó, đích); **j’en** (tôi từ đó đến, nguồn);
+**j’en / deux** (tôi mang hai cuốn, giữ lượng); **je les** (tôi lấy chúng,
+nhóm xác định); **không**, en có thể chỉ phần lượng người; **en / trois**
+(tôi sẽ mua ba cuốn, đại từ thuộc nguyên mẫu). Đầu ra: hai câu nơi chốn và ba câu
+số lượng có phần được thay gạch rõ; không tự suy j’en ai nghĩa là đúng hai.
 
-- J'**y** vais. / Je n'**y** vais pas.
-- Passé composé: J'**y** suis allé. / J'**en** ai mangé. (Trước trợ động từ.)
-- Với nguyên mẫu hoặc futur proche: Je vais **y** aller. Je vais **en** prendre.
-
-Khi có hai đại từ, **y** đứng trước **en**: Il y **en** a trois.
-
-Xem thêm [Futur proche](/library/fr/futur-proche).
-
-## 6. Với mệnh lệnh
-
-Khẳng định: đại từ sau động từ, thêm s cho động từ -er ở tu để dễ phát âm.
-
-- **Vas-y** ! (Đi đi!)
-- **Penses-y** ! (Hãy nghĩ đến đó!)
-- **Prends-en** ! (Lấy một ít đi!)
-- **Mangez-en** ! (Hãy ăn một ít!)
-
-Phủ định: đại từ trước. N'**y** va pas ! N'**en** prends pas !
-
-Xem [Impératif](/library/fr/imperatif).
-
-## 7. Cụm cố định cần nhớ
-
-- **Il y a**: có. Il y a un problème.
-- **Allez-y** / **Vas-y**: cứ làm đi, mời đi.
-- **On y va** : mình đi thôi.
-- **J'en ai assez / marre** : tôi chán rồi.
-- **Je m'en vais** : tôi đi đây.
-- **Ça y est** : xong rồi.
-
-## 8. Tổng kết
-
-| Đại từ | Thay cho | Ví dụ |
-|---|---|---|
-| y | à/dans/chez + nơi chốn; à + vật | J'y vais. J'y pense. |
-| en | du/de la/des/un + danh từ; de + vật | J'en veux. J'en parle. |
-
-## Lỗi thường gặp
-
-1. ✗ Je vais à y → ✓ J'**y** vais.
-2. ✗ J'ai deux frères → khi thay: ✗ Je les ai deux → ✓ J'**en** ai deux.
-3. ✗ Je lui y pense: y chỉ vật, người thì dùng penser à lui / à elle.
-4. ✗ Vas-y viết thiếu s: ✓ **Vas-y**.
-5. ✗ J'en suis allé → en không thay cho nơi đến, hãy dùng y: J'**y** suis allé.
-
-## Luyện tập
-
-Trả lời bằng y hoặc en: "Tu as du temps ? Oui, ___." → j'en ai. "Tu vas souvent au cinéma ? Oui, ___ ___ souvent." → j'y vais.
+Đối chiếu [OQLF về en](https://vitrinelinguistique.oqlf.gouv.qc.ca/23513/la-grammaire/les-pronoms/pronoms-personnels/le-pronom-personnel-en).

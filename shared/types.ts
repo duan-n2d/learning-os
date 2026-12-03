@@ -511,6 +511,8 @@ export interface ChatThread {
   created_at: number
   updated_at: number
   messages: number
+    summary?: string
+    summary_updated_at?: number | null
 }
 export interface ChatMessage {
   id: number
@@ -520,7 +522,13 @@ export interface ChatMessage {
   created_at: number
 }
 export interface ChatThreadFull extends ChatThread {
+  has_more?: boolean
   list: ChatMessage[]
+}
+export interface ChatFeedback {
+  message_id: number
+  rating: 'up' | 'down'
+  reason: string | null
 }
 export interface ChatSaveResult {
   kind: 'cards' | 'lesson'

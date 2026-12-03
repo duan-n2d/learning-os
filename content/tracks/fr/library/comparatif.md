@@ -1,91 +1,86 @@
 ---
-title: "So sánh hơn, bằng, kém và so sánh nhất"
-summary: "Cấu trúc plus/moins/aussi ... que, so sánh nhất le plus/le moins và các dạng bất quy tắc meilleur, mieux."
+title: "So sánh có phạm vi: tính từ, trạng từ, lượng và lựa chọn thực tế"
+summary: "Dùng plus/moins/aussi, autant de, meilleur/mieux; viết kết luận từ bảng giả định thay vì khẳng định mọi tàu luôn rẻ hơn."
 category: Ngữ pháp
 level: A2
-minutes: 7
-order: 13
-tags: [so sánh, tính từ, trạng từ]
+minutes: 25
+order: 28
+tags: [a2, so sánh, meilleur, mieux]
 ---
 
-# Le comparatif et le superlatif
+# Chọn một phòng dựa trên dữ liệu đã cho
 
-So sánh giúp bạn mô tả sự khác nhau giữa người, vật, nơi chốn. Đây là nội dung quen thuộc trong bài viết và bài nói A2: so sánh hai thành phố, hai nhà hàng, hai kỳ nghỉ.
+Bạn cần chọn phòng cho buổi học tiếp theo. So sánh đúng không chỉ là chọn plus:
+phải nói rẻ hơn theo giá nào, chứa bao nhiêu người và phạm vi lựa chọn nào.
+Chuẩn bị: giống/số của tính từ, số và lượng A1; không cần biết giá thuê thật.
 
-## 1. Ba mức so sánh
+## 1. Tính từ và trạng từ
 
-| Mức | Cấu trúc | Ví dụ |
+| Ý | Mẫu | Ví dụ và dịch |
 |---|---|---|
-| Hơn | **plus** + tính từ/trạng từ + **que** | Paris est **plus grand que** Lyon. (Paris lớn hơn Lyon.) |
-| Bằng | **aussi** + tính từ/trạng từ + **que** | Elle est **aussi grande que** son frère. (Cô ấy cao bằng anh trai.) |
-| Kém | **moins** + tính từ/trạng từ + **que** | Le train est **moins cher que** l'avion. (Tàu rẻ hơn máy bay.) |
+| hơn | plus + tính từ/trạng từ + que | Cette salle est plus grande que l’autre. — Phòng này lớn hơn phòng kia. |
+| bằng | aussi + tính từ/trạng từ + que | Nora parle aussi lentement que Léa. — Nora nói chậm bằng Léa. |
+| kém | moins + tính từ/trạng từ + que | Cette salle est moins chère que l’autre. — Phòng này rẻ hơn phòng kia. |
 
-Que đổi thành **qu'** trước nguyên âm: plus petit **qu'**elle.
+Grande/chère hòa hợp với salle giống cái; lentement là trạng từ không thêm e
+vì Nora là nữ. Que rút thành qu’ trước nguyên âm ở *plus petite qu’elle*
+(nhỏ hơn cô ấy). Không dùng de để nối người thứ hai trong mẫu *plus grand que moi*.
 
-Tính từ phải hoà hợp với danh từ được so sánh: Cette voiture est **plus chère** que l'autre. Xem [Giống và số](/library/fr/genre-et-nombre).
+## 2. Danh từ và hành động
 
-## 2. Với trạng từ
+Nói lượng danh từ: **plus de / moins de / autant de + danh từ + que**.
+*Nous avons autant de carnets que de participants.* (Chúng tôi có số sổ bằng
+số người tham gia.) Không viết *aussi de carnets*. Trước nguyên âm, de thành
+d’: *plus d’espace* (nhiều không gian hơn).
 
-- Il parle **plus vite que** moi. (Anh ấy nói nhanh hơn tôi.)
-- Je travaille **moins souvent que** lui. (Tôi làm việc ít thường xuyên hơn anh ấy.)
-- Elle court **aussi vite que** moi.
+So hành động: *Nora travaille autant que Léa.* (Nora làm việc nhiều bằng Léa.)
+Autant theo động từ, không nhất thiết de; *Elle travaille aussi bien que lui*
+(cô ấy làm tốt bằng anh ấy) lại có aussi bổ nghĩa cho bien. Chọn thứ mình đang
+so: lượng, hành động hay chất lượng thực hiện.
 
-## 3. Với danh từ: plus de, moins de, autant de
+## 3. Bon/bien và phạm vi so sánh nhất
 
-Dùng **de** (không phải que) trước danh từ khi nói số lượng.
+**Meilleur(e)(s)** là tính từ so sánh của bon trong mẫu đánh giá chất lượng:
+*Cette idée est meilleure.* (Ý này tốt hơn.) **Mieux** thường là trạng từ so
+sánh của bien: *Elle explique mieux.* (Cô ấy giải thích tốt hơn.) Trong các mẫu
+đó dùng meilleur/mieux, không *plus bon/plus bien*. Không mở rộng thành luật
+cấm mọi chuỗi plus…bon/bien trong mọi nghĩa/cấu trúc khác.
 
-- J'ai **plus de** temps que toi. (Tôi có nhiều thời gian hơn bạn.)
-- Il y a **moins de** touristes en hiver. (Mùa đông có ít khách du lịch hơn.)
-- Nous avons **autant de** travail que vous. (Chúng tôi có công việc nhiều bằng các bạn.)
+Mauvais có pire và plus mauvais tùy cách dùng, không có bằng chứng để nói pire
+luôn ít dùng hơn hoặc hai dạng thay được cho nhau ở mọi nghĩa. Lượt này nhận
+*La situation est pire* (tình hình tệ hơn), không cần dùng dạng khó cho đủ quota.
 
-Với động từ: Il mange **plus que** moi. Elle dort **moins que** sa sœur. Tu travailles **autant que** lui.
+So sánh nhất phải có phạm vi: *C’est la moins chère des trois salles.* (Đây là
+phòng rẻ nhất trong ba phòng.) Khác “rẻ nhất toàn thành phố”. Có thể đặt tính
+từ trước/sau: *la plus grande salle* hoặc *la salle la plus grande* (phòng lớn
+nhất). Đừng học “mạo từ luôn xuất hiện đúng hai lần”: *ma salle la plus grande*
+(phòng lớn nhất của tôi) có từ hạn định sở hữu.
 
-## 4. Dạng bất quy tắc
+## 4. Bảng gốc để thực hành quyết định
 
-| Gốc | So sánh hơn |
-|---|---|
-| bon (tính từ) | **meilleur(e)** |
-| bien (trạng từ) | **mieux** |
-| mauvais | **plus mauvais** hoặc **pire** (dùng ít hơn) |
+Dữ liệu giả định cho **cùng một buổi hai giờ**, không phải báo giá thị trường:
 
-- Ce gâteau est **meilleur** que l'autre. (Chiếc bánh này ngon hơn.)
-- Elle chante **mieux** que moi. (Cô ấy hát hay hơn tôi.)
-- ✗ plus bon / plus bien: sai, không dùng.
+| Phòng | Giá cho cả buổi | Sức chứa | Bước đi từ điểm hẹn |
+|---|---:|---:|---:|
+| A | 20 € | 8 người | 5 phút |
+| B | 30 € | 12 người | 5 phút |
+| C | 25 € | 10 người | 10 phút |
 
-Meilleur là tính từ nên hoà hợp: la meilleure idée, les meilleurs amis. Mieux là trạng từ nên không đổi.
+1. Viết A rẻ hơn B.
+2. Viết B có nhiều chỗ hơn A.
+3. Viết khoảng đi của A và B bằng nhau.
+4. Nhóm 10 người, ngân sách 25 € cho cả buổi: chọn phòng nào? Nêu hai căn cứ.
+5. Từ bảng có chứng minh B thoải mái hơn C không?
+6. Điền *Cette idée est ___* theo nghĩa tốt hơn; *Nora explique ___* theo nghĩa
+giải thích tốt hơn.
 
-## 5. So sánh nhất (superlatif)
+Lời giải: **A est moins chère que B** (A rẻ hơn B); **B a plus de places que A**
+(B nhiều chỗ hơn A); **Le trajet vers A est aussi long que celui vers B**
+(khoảng đi tới A dài bằng tới B). Câu 4 **C**, đủ 10 chỗ và giá 25 €; A thiếu
+chỗ, B vượt ngân sách. Câu 5 **chưa đủ**, bảng không có dữ liệu độ thoải mái.
+Câu 6 **meilleure / mieux**, phân biệt tính từ và trạng từ.
 
-Dùng **le/la/les + plus/moins + tính từ**, có thể thêm **de** để chỉ phạm vi.
-
-- C'est **le plus grand** parc **de** la ville. (Đây là công viên lớn nhất thành phố.)
-- C'est **la moins chère** des chambres. (Đây là phòng rẻ nhất.)
-- Ce sont **les meilleurs** restaurants du quartier. (Đây là những nhà hàng ngon nhất khu phố.)
-- Elle chante **le mieux** de la classe. (Cô ấy hát hay nhất lớp.)
-
-Vị trí: nếu tính từ đứng sau danh từ, mạo từ lặp lại hai lần: C'est **la** ville **la plus** belle du pays. Còn nếu tính từ đứng trước, một lần: C'est **la plus belle** ville du pays.
-
-## 6. Đặt ví dụ theo chủ đề thường gặp
-
-- Hanoï est **plus froid que** Hồ Chí Minh en hiver. (Hà Nội lạnh hơn Hồ Chí Minh vào mùa đông.)
-- Le métro est **moins rapide que** le taxi, mais **moins cher**. (Metro chậm hơn taxi nhưng rẻ hơn.)
-- Mon frère est **plus âgé que** moi de deux ans.
-- Les vacances à la mer sont **aussi agréables que** à la montagne. (Chú ý "à la montagne" đứng độc lập.)
-
-## 7. Cụm hữu ích khi viết bài
-
-- **De plus en plus** / **de moins en moins** (ngày càng nhiều / ít).
-- **Plus ... plus ...**: Plus je mange, plus j'ai faim. (Càng ăn càng đói.)
-- **Le même ... que**: Nous avons le même âge. (Chúng tôi bằng tuổi.)
-
-## Lỗi thường gặp
-
-1. ✗ plus bon que → ✓ **meilleur** que.
-2. ✗ plus bien → ✓ **mieux**.
-3. ✗ Il est plus grand de moi → ✓ Il est plus grand **que** moi.
-4. ✗ J'ai plus que livres → ✓ J'ai **plus de** livres.
-5. Quên hoà hợp: ✗ Elle est plus grand → ✓ Elle est plus **grande**.
-
-## Luyện tập
-
-Hoàn thành: "Le train est ___ (kém hơn) rapide ___ l'avion." → moins; que. "Ce film est ___ (tốt hơn) que l'autre." → meilleur.
+Đầu ra: ba câu so sánh, lựa chọn có hai căn cứ và một điều chưa biết. Đừng viết
+“métro luôn chậm hơn taxi” từ một ví dụ không có nguồn; giới hạn kết luận theo
+bảng, tuyến và thời điểm được cho. Đối chiếu
+[OQLF về pire](https://vitrinelinguistique.oqlf.gouv.qc.ca/22296/la-syntaxe/la-comparaison/emplois-de-ladjectif-pire).

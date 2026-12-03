@@ -1,91 +1,172 @@
 id: reading-matching-headings
-chapter: Reading
-order: 3
+chapter: Bậc 3 · Lập luận có bằng chứng
+order: 6
 title: Matching Headings
 level: intermediate
 minutes: 11
 summary: Chọn tiêu đề cho từng đoạn bằng cách tìm ý chính, loại bẫy chi tiết và bẫy từ trùng.
 learn:
-  - Ý chính của đoạn nằm ở đâu
-  - Loại tiêu đề chỉ khớp một chi tiết
-  - Bẫy từ trùng lặp giữa tiêu đề và đoạn
-  - Thứ tự làm bài tiết kiệm thời gian
+- Ý chính của đoạn nằm ở đâu
+- Loại tiêu đề chỉ khớp một chi tiết
+- Bẫy từ trùng lặp giữa tiêu đề và đoạn
+- Thứ tự làm bài tiết kiệm thời gian
 diagram:
   nodes:
-    - { id: list, label: Danh sách heading, kind: storage, x: 10, y: 30 }
-    - { id: para, label: Đọc đoạn, kind: client, x: 34, y: 30 }
-    - { id: main, label: Ý chính, kind: service, x: 58, y: 30 }
-    - { id: elim, label: Loại bẫy, kind: queue, x: 82, y: 12 }
-    - { id: pick, label: Chọn heading, kind: cache, x: 82, y: 48 }
+  - id: list
+    label: Danh sách heading
+    kind: storage
+    x: 10
+    y: 30
+  - id: para
+    label: Đọc đoạn
+    kind: client
+    x: 34
+    y: 30
+  - id: main
+    label: Ý chính
+    kind: service
+    x: 58
+    y: 30
+  - id: elim
+    label: Loại bẫy
+    kind: queue
+    x: 82
+    y: 12
+  - id: pick
+    label: Chọn heading
+    kind: cache
+    x: 82
+    y: 48
   edges:
-    - { id: e1, from: list, to: para }
-    - { id: e2, from: para, to: main, label: câu chủ đề }
-    - { id: e3, from: main, to: elim }
-    - { id: e4, from: elim, to: pick }
-    - { id: e5, from: main, to: pick, label: khớp }
+  - id: e1
+    from: list
+    to: para
+  - id: e2
+    from: para
+    to: main
+    label: ý cả đoạn
+  - id: e3
+    from: main
+    to: elim
+  - id: e4
+    from: elim
+    to: pick
+  - id: e5
+    from: main
+    to: pick
+    label: khớp
 steps:
-  - title: Đọc lướt danh sách heading trước
-    tag: how
-    body: |
-      Danh sách thường dài hơn số đoạn, nên có heading thừa. Gạch dưới từ khoá của mỗi heading, ví dụ "The economic impact of tourism" (Tác động kinh tế của du lịch) có từ khoá economic impact, tourism.
-    show: [list]
-    focus: [list]
-  - title: Đọc câu đầu và câu cuối của đoạn
-    tag: how
-    body: |
-      Ý chính thường nằm ở câu chủ đề đầu đoạn, đôi khi ở câu kết. Phần giữa là ví dụ và chi tiết.
-      Đọc hai câu này trước, chỉ đọc phần giữa khi chưa chắc.
-    show: [list, para]
-    flow: [e1]
-    focus: [para]
-  - title: Tóm ý đoạn bằng vài từ
-    tag: idea
-    body: |
-      Tự nói ý đoạn trong 3-5 từ, ví dụ "cost of living in cities rising" (chi phí sống ở thành phố tăng). Sau đó mới nhìn danh sách heading.
-      Cách này tránh bị lái bởi heading nghe có vẻ hợp.
-    show: [list, para, main]
-    flow: [e2]
-    focus: [main]
-    key: Tóm ý trước, nhìn heading sau.
-  - title: Bẫy một chi tiết
-    tag: problem
-    body: |
-      Một đoạn có thể nhắc "tourists spend money in local shops" (du khách tiêu tiền ở cửa hàng địa phương) nhưng cả đoạn nói về ô nhiễm. Heading "Tourist spending" chỉ khớp một chi tiết nên sai.
-      Heading đúng phải bao quát cả đoạn.
-    show: [list, para, main, elim]
-    flow: [e3]
-    focus: [elim]
-  - title: Bẫy từ trùng lặp
-    tag: problem
-    body: |
-      Heading có từ giống hệt trong đoạn thường là bẫy, vì đề muốn bạn hiểu ý chứ không so chữ.
-      Heading đúng thường paraphrase: đoạn nói "cut greenhouse gases", heading viết "Reducing emissions" (giảm khí thải).
-    show: [list, para, main, elim]
-    focus: [elim]
-  - title: Chọn và gạch heading đã dùng
-    tag: how
-    body: |
-      Chọn heading bao quát đúng nhất, gạch nó khỏi danh sách để thu hẹp lựa chọn cho đoạn khác. Một heading chỉ dùng một lần.
-      Làm đoạn dễ trước, đoạn khó để cuối bởi lúc đó danh sách đã ngắn.
-    show: [list, para, main, elim, pick]
-    flow: [e4, e5]
-    focus: [pick]
-  - title: Tóm tắt
-    tag: recap
-    body: |
-      Quy trình: tóm ý đoạn, loại heading chỉ một chi tiết, nghi ngờ heading trùng chữ, chọn rồi gạch.
-      Làm Matching Headings đầu tiên nếu bài có dạng này, vì hiểu khung bài giúp các câu sau nhanh hơn.
-    focus: [pick]
+- title: Đọc lướt danh sách heading trước
+  tag: how
+  body: 'Danh sách thường dài hơn số đoạn, nên có heading thừa. Gạch dưới từ khoá của mỗi heading, ví
+    dụ "The economic impact of tourism" (Tác động kinh tế của du lịch) có từ khoá economic impact, tourism.
+
+    '
+  show:
+  - list
+  focus:
+  - list
+- title: Đọc khung rồi kiểm phần còn lại
+  tag: how
+  body: Câu đầu/cuối là điểm bắt đầu hữu ích,không bảo đảm chứa trọn ý chính. Đọc cả đoạn đủ để xác nhận
+    chức năng:giới thiệu vấn đề,đưa bằng chứng,phản bác hay nêu giải pháp. Phần giữa có thể chứa chuyển
+    hướng quan trọng;đừng bỏ chỉ vì đã thấy một từ trong heading.
+  show:
+  - list
+  - para
+  flow:
+  - e1
+  focus:
+  - para
+- title: Tóm ý đoạn bằng vài từ
+  tag: idea
+  body: Tóm ý bằng một cụm ngắn của bạn,không cần đúng3–5từ. Ví dụ “a practical change to reduce printing”
+    (thay đổi thực tế để giảm in). Sau khi lướt heading ban đầu,hãy tạm tránh nhìn đáp án khi tóm ý,để
+    không chọn chỉ vì từ giống nhau.
+  show:
+  - list
+  - para
+  - main
+  flow:
+  - e2
+  focus:
+  - main
+  key: Tóm ý trước, nhìn heading sau.
+- title: Bẫy một chi tiết
+  tag: problem
+  body: 'Một đoạn có thể nhắc "tourists spend money in local shops" (du khách tiêu tiền ở cửa hàng địa
+    phương) nhưng cả đoạn nói về ô nhiễm. Heading "Tourist spending" chỉ khớp một chi tiết nên sai.
+
+    Heading đúng phải bao quát cả đoạn.
+
+    '
+  show:
+  - list
+  - para
+  - main
+  - elim
+  flow:
+  - e3
+  focus:
+  - elim
+- title: Bẫy từ trùng lặp
+  tag: problem
+  body: Từ trùng không chứng minh heading đúng hoặc sai. So chủ đề và chức năng cả đoạn. Đoạn có library
+    vẫn có thể chọn heading chứa library nếu đúng ý;paraphrase nghe học thuật vẫn sai nếu chỉ khớp một
+    chi tiết.
+  show:
+  - list
+  - para
+  - main
+  - elim
+  focus:
+  - elim
+- title: Chọn và gạch heading đã dùng
+  tag: how
+  body: Đọc hướng dẫn về sốheading,đoạn được hỏi vàví dụ đã làm. Với IELTS Matching Headings,mỗi heading
+    chỉ dùng một lần;không nhầm với Matching Information có thể cho dùng lại chữ cái theo instruction.
+    Chọn dựa trên đoạn rồi mới loại khỏi danh sách;đừng cố nhét heading còn lại nếu không hợp.
+  show:
+  - list
+  - para
+  - main
+  - elim
+  - pick
+  flow:
+  - e4
+  - e5
+  focus:
+  - pick
+- title: Tóm tắt
+  tag: recap
+  body: Tóm chức năng cả đoạn,so phạm vi heading,loại lựa chọn quá hẹp/quá rộng,kiểm instruction. Có thể
+    làm dạng này trước để hiểu khung bài,nhưng đó là chiến lược tùy người,không quy tắc thi. Dành thời
+    gian quay lại đoạn khó thay vì chốt chỉ theo từ trùng.
+  focus:
+  - pick
 check:
-  - q: Ý chính của đoạn thường nằm ở đâu?
-    options: ["Giữa đoạn", "Câu chủ đề đầu đoạn, đôi khi câu kết", "Câu có số liệu", "Câu dài nhất"]
-    answer: 1
-    why: Câu chủ đề thường ở đầu đoạn, câu kết đôi khi tóm lại; phần giữa là chi tiết hỗ trợ.
-  - q: Heading có từ trùng đúng chữ với đoạn thì thường?
-    options: ["Chắc chắn đúng", "Có thể là bẫy, phải kiểm tra ý cả đoạn", "Luôn sai", "Nên chọn đầu tiên"]
-    answer: 1
-    why: Đề hay đặt từ trùng để đánh lừa; đáp án đúng thường paraphrase ý chính.
-  - q: Vì sao nên tóm ý đoạn trước khi đọc heading?
-    options: ["Để viết nhanh hơn", "Tránh bị heading nghe hợp lý dẫn dắt", "Vì heading không quan trọng", "Để bỏ qua đoạn khó"]
-    answer: 1
-    why: Có ý chính của riêng mình trước thì bạn so sánh khách quan, ít bị cuốn theo bẫy chi tiết.
+- q: Chưa rõ ý chính sau câu đầu/cuối, nên làm gì?
+  options:
+  - Chọn heading chứa từ trùng đầu tiên
+  - Đọc phần còn lại và tóm chức năng cả đoạn
+  - Bỏ phần giữa vì luôn chỉ là ví dụ
+  - Chọn câu dài nhất
+  answer: 1
+  why: Vị trí câu không bảo đảm ý chính. Cần đủ ngữ cảnh để nhận ra ý/chức năng toàn đoạn.
+- q: Heading có một từ giống đoạn. Kết luận nào hợp lý?
+  options:
+  - Chắc chắn đúng
+  - Có thể là bẫy, phải kiểm tra ý cả đoạn
+  - Luôn sai
+  - Nên chọn đầu tiên
+  answer: 1
+  why: Từ trùng không quyết định đúng/sai;so ý chính,phạm vi vàchức năng. Không mặc định đề cố bẫy ở mọi
+    từ lặp.
+- q: Vì sao nên tóm ý đoạn trước khi đọc heading?
+  options:
+  - Để viết nhanh hơn
+  - Tránh bị heading nghe hợp lý dẫn dắt
+  - Vì heading không quan trọng
+  - Để bỏ qua đoạn khó
+  answer: 1
+  why: Có ý chính của riêng mình trước thì bạn so sánh khách quan, ít bị cuốn theo bẫy chi tiết.

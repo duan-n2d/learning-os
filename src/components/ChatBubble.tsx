@@ -19,31 +19,38 @@ interface Saving {
 }
 
 /** Floating chat: ask anything, keep the history, and turn an answer (or a selected part) into flashcards or a lesson. */
-export function ChatBubble({ page = false }: { page?: boolean } = {}) {
+export function ChatBubble({ page = false, initiallyOpen = false }: { page?: boolean; initiallyOpen?: boolean } = {}) {
   const loc = useLocation()
-  const [open, setOpen] = useState(page)
+  const [open, setOpen] = useState(page || initiallyOpen)
   const [view, setView] = useState<'chat' | 'history'>('chat')
   const [threads, setThreads] = useState<ChatThread[]>([])
   const [thread, setThread] = useState<ChatThreadFull | null>(null)
   const [tracks, setTracks] = useState<TrackSummary[]>([])
   const [text, setText] = useState('')
   const [sending, setSending] = useState(false)
+  const [loadingOlder, setLoadingOlder] = useState(false)
+  const preserveScroll = useRef(false)
   const [err, setErr] = useState<string | null>(null)
   const [sel, setSel] = useState<{ id: number; text: string } | null>(null)
   const [saving, setSaving] = useState<Saving | null>(null)
   const [saveTrack, setSaveTrack] = useState('')
   const [saveBusy, setSaveBusy] = useState(false)
   const [notice, setNotice] = useState<{ id: number; res?: ChatSaveResult; error?: string } | null>(null)
+  const [query, setQuery] = useState('')
+  const [editing, setEditing] = useState<number | null>(null)
+  const [editText, setEditText] = useState('')
+  const [feedback, setFeedback] = useState<Record<number, 'up' | 'down'>>({})
+  const request = useRef<AbortController | null>(null)
   const end = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLTextAreaElement>(null)
 
   const loadThreads = useCallback(async () => {
     try {
-      setThreads(await api<ChatThread[]>('/chat/threads'))
+      setThreads(await api<ChatThread[]>(`/chat/threads${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ''}`))
     } catch (e) {
       setErr(errMsg(e))
     }
-  }, [])
+  }, [query])
 
   const openThread = useCallback(async (id: string) => {
     try {
@@ -75,6 +82,7 @@ export function ChatBubble({ page = false }: { page?: boolean } = {}) {
   }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
+    if (preserveScroll.current) { preserveScroll.current = false; return }
     end.current?.scrollIntoView({ block: 'end' })
   }, [thread?.list.length, sending, open, view])
 
@@ -82,7 +90,27 @@ export function ChatBubble({ page = false }: { page?: boolean } = {}) {
     if (open && view === 'chat') setTimeout(() => input.current?.focus(), 50)
   }, [open, view])
 
+  useEffect(() => {
+    if (open && view === 'history') void loadThreads()
+  }, [query, open, view, loadThreads])
+
   const here = routeTrack(loc.pathname)
+
+  async function loadOlder() {
+    if (!thread?.list.length || loadingOlder || sending) return
+    const id = thread.id
+    const before = thread.list[0].id
+    setLoadingOlder(true)
+    try {
+      const older = await api<ChatThreadFull>(`/chat/threads/${id}?before=${before}`)
+      setThread((current) => {
+        if (current?.id !== id || current.list[0]?.id !== before) return current
+        preserveScroll.current = true
+        return { ...current, has_more: older.has_more, list: [...older.list, ...current.list] }
+      })
+    } catch (e) { setErr(errMsg(e)) }
+    finally { setLoadingOlder(false) }
+  }
 
   async function ensureThread(): Promise<ChatThreadFull> {
     if (thread) return thread
@@ -101,6 +129,8 @@ export function ChatBubble({ page = false }: { page?: boolean } = {}) {
     const q = text.trim()
     if (!q || sending) return
     setSending(true)
+    const controller = new AbortController()
+    request.current = controller
     setErr(null)
     try {
       const t = await ensureThread()
@@ -108,15 +138,87 @@ export function ChatBubble({ page = false }: { page?: boolean } = {}) {
       const tmp: ChatMessage = { id: -Date.now(), thread_id: t.id, role: 'user', content: q, created_at: Date.now() }
       setThread({ ...t, list: [...t.list, tmp] })
       setText('')
-      const r = await api<{ messages: ChatMessage[]; thread: ChatThread }>(`/chat/threads/${t.id}/messages`, { body: { content: q, page: document.title } })
-      setThread({ ...r.thread, list: [...t.list, ...r.messages] })
+      const r = await api<{ messages: ChatMessage[]; has_more?: boolean; thread: ChatThread }>(`/chat/threads/${t.id}/messages`, { body: { content: q, page: document.title }, signal: controller.signal })
+      setThread({ ...t, ...r.thread, list: [...t.list, ...r.messages] })
       void loadThreads()
     } catch (e) {
-      setErr(errMsg(e))
+      if (!controller.signal.aborted) setErr(errMsg(e))
       setThread((t) => (t ? { ...t, list: t.list.filter((m) => m.id > 0) } : t))
       setText(q)
     } finally {
+      request.current = null
       setSending(false)
+    }
+  }
+
+  function stop() {
+    request.current?.abort()
+  }
+
+  async function regenerate() {
+    if (!thread || sending) return
+    setSending(true)
+    const controller = new AbortController()
+    request.current = controller
+    try {
+      const r = await api<{ message: ChatMessage; messages: ChatMessage[]; has_more?: boolean; thread: ChatThread }>(`/chat/threads/${thread.id}/regenerate`, { body: {}, signal: controller.signal })
+      setThread({ ...r.thread, list: r.messages, has_more: r.has_more })
+      void loadThreads()
+    } catch (e) {
+      if (!controller.signal.aborted) setErr(errMsg(e))
+    } finally {
+      request.current = null
+      setSending(false)
+    }
+  }
+
+  async function editMessage(id: number) {
+    const q = editText.trim()
+    if (!q || sending) return
+    if (thread?.list.some((m) => m.id > id) && !window.confirm('Sửa câu hỏi sẽ xoá các tin nhắn phía sau và tạo câu trả lời mới. Tiếp tục?')) return
+    setSending(true)
+    const controller = new AbortController()
+    request.current = controller
+    try {
+      const r = await api<{ messages: ChatMessage[]; has_more?: boolean; thread: ChatThread }>(`/chat/messages/${id}`, { method: 'PUT', body: { content: q }, signal: controller.signal })
+      setThread({ ...r.thread, list: r.messages, has_more: r.has_more })
+      setEditing(null)
+      setEditText('')
+      void loadThreads()
+    } catch (e) {
+      if (!controller.signal.aborted) setErr(errMsg(e))
+    } finally {
+      request.current = null
+      setSending(false)
+    }
+  }
+
+  async function rate(id: number, rating: 'up' | 'down') {
+    setFeedback((f) => ({ ...f, [id]: rating }))
+    await api(`/chat/messages/${id}/feedback`, { body: { rating } }).catch((e) => setErr(errMsg(e)))
+  }
+
+  async function rename() {
+    if (!thread) return
+    const title = window.prompt('Tên cuộc trò chuyện:', thread.title)
+    if (!title?.trim()) return
+    try {
+      const t = await api<ChatThread>(`/chat/threads/${thread.id}`, { method: 'PUT', body: { title: title.trim() } })
+      setThread({ ...thread, ...t })
+      void loadThreads()
+    } catch (e) {
+      setErr(errMsg(e))
+    }
+  }
+
+  async function clearHistory() {
+    if (!window.confirm('Xoá toàn bộ lịch sử chat và feedback? Không thể hoàn tác.')) return
+    try {
+      await api('/chat/data', { method: 'DELETE' })
+      setThreads([])
+      fresh()
+    } catch (e) {
+      setErr(errMsg(e))
     }
   }
 
@@ -172,6 +274,11 @@ export function ChatBubble({ page = false }: { page?: boolean } = {}) {
   }
 
   const threadList = (
+    <>
+      <div className="chat__search">
+        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Tìm lịch sử…" aria-label="Tìm lịch sử chat" />
+        <button type="button" className="btn btn--quiet" onClick={() => void clearHistory()}>Xoá toàn bộ</button>
+      </div>
       <ul className="chat__threads">
         {threads.length === 0 && <li className="muted small">Chưa có cuộc trò chuyện nào.</li>}
         {threads.map((t) => (
@@ -188,6 +295,7 @@ export function ChatBubble({ page = false }: { page?: boolean } = {}) {
           </li>
         ))}
       </ul>
+    </>
   )
 
   if (!page && loc.pathname === '/chat') return null
@@ -206,6 +314,7 @@ export function ChatBubble({ page = false }: { page?: boolean } = {}) {
           <header className="chat__head">
             <strong>{view === 'history' ? 'Lịch sử' : thread?.title ?? 'Hỏi AI'}</strong>
             <span className="chat__tools">
+              {view === 'chat' && thread && <button type="button" className="btn btn--quiet" onClick={() => void rename()}>Đổi tên</button>}
               {!page && (
                 <button type="button" className="btn btn--quiet" onClick={() => (setView(view === 'chat' ? 'history' : 'chat'), void loadThreads())}>
                   {view === 'chat' ? 'Lịch sử' : 'Quay lại'}
@@ -242,20 +351,37 @@ export function ChatBubble({ page = false }: { page?: boolean } = {}) {
                 </div>
               )}
               <div className="chat__body">
+                {thread?.has_more && <button type="button" className="btn btn--quiet" disabled={loadingOlder || sending} onClick={() => void loadOlder()}>{loadingOlder ? 'Đang tải…' : 'Xem tin nhắn cũ hơn'}</button>}
                 {(!thread || thread.list.length === 0) && (
                   <div className="chat__empty">
                     <p>Hỏi bất cứ điều gì về bài đang học: từ vựng, ngữ pháp, khái niệm kỹ thuật.</p>
                     <p className="small muted">Bôi đen một đoạn trong câu trả lời rồi bấm “Thẻ” hoặc “Bài học” để lưu đúng phần đó.</p>
+                    <div className="chat__suggestions">
+                      {['Giải thích khái niệm này thật dễ hiểu', 'Cho mình một ví dụ thực tế', 'Tạo 5 câu hỏi ôn tập'].map((s) => (
+                        <button key={s} type="button" className="btn btn--quiet" onClick={() => { setText(s); setTimeout(() => input.current?.focus(), 0) }}>{s}</button>
+                      ))}
+                    </div>
                   </div>
                 )}
                 {thread?.list.map((m) => (
                   <div key={m.id} className={'chat__msg chat__msg--' + m.role}>
-                    {m.role === 'assistant' ? (
+                    {editing === m.id ? (
+                      <>
+                        <textarea value={editText} onChange={(e) => setEditText(e.target.value)} rows={3} />
+                        <div className="chat__actions">
+                          <button type="button" className="btn btn--primary" onClick={() => void editMessage(m.id)} disabled={sending}>Gửi lại</button>
+                          <button type="button" className="btn btn--quiet" onClick={() => setEditing(null)} disabled={sending}>Huỷ</button>
+                        </div>
+                      </>
+                    ) : m.role === 'assistant' ? (
                       <div onMouseUp={() => onSelect(m)} onKeyUp={() => onSelect(m)}>
                         <Markdown text={m.content} className="prose chat__prose" />
                       </div>
                     ) : (
                       <p>{m.content}</p>
+                    )}
+                    {m.role === 'user' && m.id > 0 && editing !== m.id && (
+                      <div className="chat__actions"><button type="button" className="btn btn--quiet" onClick={() => { setEditing(m.id); setEditText(m.content) }}>Sửa & gửi lại</button></div>
                     )}
                     {m.role === 'assistant' && m.id > 0 && (
                       <div className="chat__actions">
@@ -268,6 +394,9 @@ export function ChatBubble({ page = false }: { page?: boolean } = {}) {
                         <button type="button" className="btn btn--quiet" onClick={() => navigator.clipboard?.writeText(m.content)}>
                           Chép
                         </button>
+                        <button type="button" className={'btn btn--quiet ' + (feedback[m.id] === 'up' ? 'is-active' : '')} onClick={() => void rate(m.id, 'up')} aria-label="Câu trả lời hữu ích">👍</button>
+                        <button type="button" className={'btn btn--quiet ' + (feedback[m.id] === 'down' ? 'is-active' : '')} onClick={() => void rate(m.id, 'down')} aria-label="Câu trả lời chưa hữu ích">👎</button>
+                        {m.id === [...(thread?.list ?? [])].reverse().find((x) => x.role === 'assistant')?.id && <button type="button" className="btn btn--quiet" onClick={() => void regenerate()}>Tạo lại</button>}
                       </div>
                     )}
                     {saving?.msg.id === m.id && (
@@ -308,7 +437,7 @@ export function ChatBubble({ page = false }: { page?: boolean } = {}) {
                     )}
                   </div>
                 ))}
-                {sending && <p className="chat__msg chat__msg--assistant muted">Đang trả lời…</p>}
+                {sending && <div className="chat__msg chat__msg--assistant muted">Đang trả lời… <button type="button" className="btn btn--quiet" onClick={stop}>Dừng</button></div>}
                 <div ref={end} />
               </div>
               {err && (

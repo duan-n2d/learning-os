@@ -1,211 +1,222 @@
 id: ecrire-message-delf-a2
 chapter: A2 — Mở rộng
 order: 12
-title: Viết tin nhắn hoặc email DELF A2
+title: 'Viết lời nhắn A2: nhiệm vụ, dữ kiện và bản sửa'
 level: intermediate
 minutes: 14
-summary: Dựng một tin nhắn 60 đến 80 từ theo khung chào, mục đích, chi tiết, đề nghị, kết thư.
+summary: Tự viết theo đề gốc nội bộ, kiểm người nhận/nguồn trước ngữ pháp và giữ nhật ký sửa; không coi 60–80
+  là giới hạn chung của DELF.
 learn:
-  - Khung năm phần của một tin nhắn A2
-  - Câu mở đầu và kết thân mật, lịch sự
-  - Dùng passé composé và futur proche đúng chỗ
-  - Danh sách tự soát lỗi trước khi nộp
+- Tách mục đích, người nhận, dữ kiện và độ dài của đề
+- Chọn lời chào/kết và ngôi xưng theo quan hệ
+- Kể việc đã xảy ra khác dự định chưa xác nhận
+- Tự chấm bằng câu cụ thể và lưu nháp/bản sửa
 diagram:
   nodes:
-    - id: ouv
-      label: Chào
-      kind: user
-      x: 8
-      y: 30
-    - id: but
-      label: Mục đích
-      kind: service
-      x: 30
-      y: 8
-    - id: det
-      label: Chi tiết
-      kind: service
-      x: 30
-      y: 52
-    - id: dem
-      label: Đề nghị / hỏi
-      kind: lb
-      x: 58
-      y: 30
-    - id: clo
-      label: Kết thư
-      kind: cache
-      x: 82
-      y: 8
-    - id: sig
-      label: Ký tên
-      kind: generic
-      x: 90
-      y: 50
+  - id: ouv
+    label: Chào
+    kind: user
+    x: 8
+    y: 30
+  - id: but
+    label: Mục đích
+    kind: service
+    x: 30
+    y: 8
+  - id: det
+    label: Chi tiết
+    kind: service
+    x: 30
+    y: 52
+  - id: dem
+    label: Đề nghị / hỏi
+    kind: lb
+    x: 58
+    y: 30
+  - id: clo
+    label: Kết thư
+    kind: cache
+    x: 82
+    y: 8
+  - id: sig
+    label: Ký tên
+    kind: generic
+    x: 90
+    y: 50
   edges:
-    - id: e1
-      from: ouv
-      to: but
-    - id: e2
-      from: but
-      to: det
-    - id: e3
-      from: det
-      to: dem
-    - id: e4
-      from: dem
-      to: clo
-    - id: e5
-      from: clo
-      to: sig
+  - id: e1
+    from: ouv
+    to: but
+  - id: e2
+    from: but
+    to: det
+  - id: e3
+    from: det
+    to: dem
+  - id: e4
+    from: dem
+    to: clo
+  - id: e5
+    from: clo
+    to: sig
 steps:
-  - title: Đề bài cần gì
-    tag: problem
-    body: |
-      Ở trình độ A2, bài viết là một tin nhắn hoặc email ngắn, khoảng 60 đến 80 từ (theo mẫu đề trong app), ví dụ mời, cảm ơn, xin lỗi hoặc kể lại một việc.
-      Điểm không chỉ ở ngữ pháp mà ở việc làm đủ yêu cầu của đề.
-    show:
-      - ouv
-      - but
-      - det
-      - dem
-      - clo
-      - sig
-    focus:
-      - but
-    note: 60-80 từ, làm đủ yêu cầu
-  - title: Mở đầu
-    tag: how
-    body: |
-      Thân mật: "Salut Marie," hoặc "Chère Marie,". Lịch sự: "Bonjour Madame,".
-      Chọn đúng mức, vì đề thường nói người nhận là bạn hay người lạ. Nhớ dấu phẩy sau lời chào.
-    show:
-      - ouv
-    focus:
-      - ouv
-    note: Salut Marie, / Bonjour Madame,
-  - title: Nêu mục đích ngay
-    tag: how
-    body: |
-      Câu đầu nói lý do viết: "Je t'écris pour te remercier" (Mình viết để cảm ơn bạn), "Je voudrais t'inviter à mon anniversaire" (Mình muốn mời bạn dự sinh nhật).
-      Cấu trúc "pour + nguyên mẫu" giúp câu gọn và đúng.
-    show:
-      - ouv
-      - but
-    flow:
-      - e1
-    focus:
-      - but
-    note: Je t'écris pour te remercier
-  - title: Chi tiết với passé composé
-    tag: how
-    body: |
-      Kể việc đã làm: "Samedi dernier, nous avons dîné au restaurant et nous avons beaucoup ri" (Thứ bảy tuần trước chúng tôi ăn tối ở nhà hàng và cười rất nhiều).
-      Kiểm tra từng động từ: avoir hay être, phân từ đúng, hoà hợp nếu dùng être.
-    show:
-      - ouv
-      - but
-      - det
-    flow:
-      - e2
-    focus:
-      - det
-    note: nous avons dîné, nous sommes allés
-  - title: Đề nghị và câu hỏi
-    tag: how
-    body: |
-      Hỏi hoặc đề nghị: "Peux-tu m'envoyer l'adresse ?" (Bạn gửi mình địa chỉ được không?), "On se retrouve à 19 h ?" (Mình gặp nhau lúc 19 giờ nhé?), "Je vais préparer un gâteau" (Mình sẽ làm bánh).
-      Dùng futur proche cho kế hoạch.
-    show:
-      - ouv
-      - but
-      - det
-      - dem
-    flow:
-      - e3
-    focus:
-      - dem
-    note: Peux-tu m'envoyer l'adresse ?
-  - title: Kết thư và nối ý
-    tag: how
-    body: |
-      Thân mật: "À bientôt !", "Bises". Lịch sự: "Cordialement", "Merci d'avance".
-      Nối ý bằng d'abord, ensuite, puis, mais, parce que, donc để bài mạch lạc thay vì nhiều câu rời.
-    show:
-      - ouv
-      - but
-      - det
-      - dem
-      - clo
-      - sig
-    flow:
-      - e4
-      - e5
-    focus:
-      - clo
-    note: À bientôt ! / Cordialement
-  - title: Tự soát lỗi
-    tag: tradeoff
-    body: |
-      Trước khi nộp, soát bốn điểm: giống và số (une grande maison), avoir hoặc être (je suis allé), dấu (é, è, à, ç), và đếm từ.
-      Lỗi người Việt hay mắc: thiếu mạo từ, thiếu -s số nhiều, nhầm "en Viêt Nam" thay vì "au Viêt Nam".
-    show:
-      - ouv
-      - but
-      - det
-      - dem
-      - clo
-      - sig
-    flow:
-      - e1
-      - e2
-      - e3
-      - e4
-    focus:
-      - sig
-    note: Giống, số, avoir/être, dấu
-  - title: Ghép lại thành bài mẫu
-    tag: recap
-    body: |
-      "Salut Marie, je t'écris pour te remercier de ton invitation. Samedi dernier, nous avons bien mangé et nous avons beaucoup ri. Peux-tu m'envoyer les photos ? Je vais organiser un dîner le mois prochain. À bientôt, Linh" (Cảm ơn lời mời, kể lại buổi tối, nhờ gửi ảnh, kế hoạch, lời kết).
-      Hãy viết lại bằng đề riêng của bạn. Chiến lược chi tiết có trong [bài DELF A2](/library/fr/delf-a2-strategie).
-    show:
-      - ouv
-      - but
-      - det
-      - dem
-      - clo
-      - sig
-    flow:
-      - e1
-      - e2
-      - e3
-      - e4
-      - e5
-    focus:
-      - sig
+- title: Đề bài cần gì
+  tag: problem
+  body: 'Đề luyện gốc: viết 60–80 từ cho Léa để kể buổi học và đề nghị gặp lại; bối cảnh giả định là atelier
+    A1, thứ bảy 20/02/2027, 10–12 giờ. Log luyện thêm: Linh đã viết một đoạn, nói chuyện với Nora và thích
+    làm nhóm; lịch Léa thứ ba chưa biết. Đây là dữ kiện của bài luyện, không chứng minh một sự kiện thật đã
+    diễn ra hoặc là mẫu định dạng DELF chính thức.'
+  show:
+  - ouv
+  - but
+  - det
+  - dem
+  - clo
+  - sig
+  focus:
+  - but
+  note: Đề nội bộ 60–80 từ; log giả định
+- title: Mở đầu
+  tag: how
+  body: '"Salut Léa" (Chào Léa) hợp với người bạn trong đề; "Bonjour Madame" (Chào bà) thuộc quan hệ khác.
+    Chọn tu/vous nhất quán theo người nhận, không cho rằng mọi lời chào có tu đều sai hoặc mọi vous đều tốt
+    hơn. Nếu chưa rõ quan hệ, hỏi/đọc lại đề trước khi viết.'
+  show:
+  - ouv
+  focus:
+  - ouv
+  note: Salut Marie, / Bonjour Madame,
+- title: Nêu mục đích ngay
+  tag: how
+  body: '"Je t’écris pour te raconter mon atelier" (Mình viết để kể bạn nghe buổi học của mình) nêu mục đích;
+    có thể bắt đầu bằng sự việc nếu ý vẫn rõ. Pour + nguyên mẫu là một lựa chọn, không bắt mọi thư có một câu
+    khuôn mẫu. Không thêm cảm ơn lời mời nếu nguồn không nói Léa đã mời.'
+  show:
+  - ouv
+  - but
+  flow:
+  - e1
+  focus:
+  - but
+  note: Je t'écris pour te remercier
+- title: Kể đúng việc theo nguồn
+  tag: how
+  body: '"Samedi, j’ai écrit un petit texte et j’ai parlé avec Nora" (Thứ bảy mình đã viết một đoạn và nói
+    chuyện với Nora) theo log giả định. Không lấy kế hoạch đăng ký A1 để tự suy mọi kết quả; trong bài này
+    log đã cung cấp riêng. Kiểm avoir/être theo cách dùng; hòa hợp phản thân/COD cần quy tắc riêng, không chỉ
+    thấy être rồi thêm đuôi.'
+  show:
+  - ouv
+  - but
+  - det
+  flow:
+  - e2
+  focus:
+  - det
+  note: Kế hoạch khác log kết quả
+- title: Đề nghị và câu hỏi
+  tag: how
+  body: '"Est-ce que tu es libre mardi après-midi ?" (Chiều thứ ba bạn rảnh không?) hỏi điều chưa biết. "Nous
+    pouvons lire ensemble" (Chúng ta có thể đọc cùng nhau) đề nghị; không khẳng định Léa đã đồng ý. Chỉ thêm
+    câu hỏi/đề nghị khi nhiệm vụ yêu cầu, không biến nó thành phần bắt buộc của mọi bài viết.'
+  show:
+  - ouv
+  - but
+  - det
+  - dem
+  flow:
+  - e3
+  focus:
+  - dem
+  note: Peux-tu m'envoyer l'adresse ?
+- title: Kết thư và nối ý
+  tag: how
+  body: '"À bientôt" (Hẹn sớm gặp lại) là cách kết phù hợp bạn bè ở ví dụ này; "Cordialement" (Trân trọng)
+    có thể hợp email lịch sự tùy quan hệ. Dùng parce que để nêu lý do thật, mais cho tương phản, không đếm
+    đủ 3–5 từ nối rồi coi bài đạt. Bài đáp nhiệm vụ quan trọng hơn số công thức có mặt.'
+  show:
+  - ouv
+  - but
+  - det
+  - dem
+  - clo
+  - sig
+  flow:
+  - e4
+  - e5
+  focus:
+  - clo
+  note: À bientôt ! / Cordialement
+- title: Tự soát lỗi
+  tag: tradeoff
+  body: 'Đối nguồn trước: ngày/giờ, người nói, việc đã làm và điều chưa biết có bị đổi không? Sau đó kiểm chia
+    động từ, mạo từ/hòa hợp, dấu phụ và độ dài theo đề gốc. Lưu bản đầu, bản sửa và hai quyết định có câu cụ
+    thể; không tự nhận đã đạt chỉ vì đếm đủ từ.'
+  show:
+  - ouv
+  - but
+  - det
+  - dem
+  - clo
+  - sig
+  flow:
+  - e1
+  - e2
+  - e3
+  - e4
+  focus:
+  - sig
+  note: Giống, số, avoir/être, dấu
+- title: Đối mẫu sau khi tự viết
+  tag: recap
+  body: 'Sau khi tự thử, đọc mẫu gốc (68 nhóm chữ theo khoảng trắng, bỏ dấu câu rời): "Salut Léa, Samedi, j’ai
+    participé à l’atelier du quartier de dix heures à midi. J’ai écrit un petit texte et j’ai parlé avec Nora.
+    J’ai aimé le travail en groupe parce que les autres participants étaient très gentils. Je voudrais te montrer
+    mon texte. Est-ce que tu es libre mardi après-midi ? Nous pouvons nous retrouver à la bibliothèque et lire
+    ensemble. Merci pour ta réponse. À bientôt, Linh". Dịch: chào Léa; thứ bảy mình dự buổi học 10–12 giờ,
+    viết một đoạn, nói với Nora; thích làm nhóm vì mọi người dễ mến; muốn cho bạn xem bài và hỏi chiều thứ
+    ba có rảnh để đọc cùng ở thư viện; cảm ơn, hẹn gặp, Linh. Mẫu dùng imparfait étaient cho bối cảnh: đọc
+    [bài chuẩn bị imparfait](/library/fr/imparfait-et-recits-a2) trước khi viết. Không bắt dùng đúng mẫu nếu
+    ý của bạn khác; ghi rõ sự kiện nào theo log và lịch hẹn nào mới là đề nghị.'
+  show:
+  - ouv
+  - but
+  - det
+  - dem
+  - clo
+  - sig
+  flow:
+  - e1
+  - e2
+  - e3
+  - e4
+  - e5
+  focus:
+  - sig
 check:
-  - q: Câu nào nêu mục đích đúng trong tin nhắn bạn bè?
-    options:
-      - Je t'écris pour te remercier.
-      - Je écrire pour merci.
-      - Je t'écris pour remercier tu.
-      - Je t'écris à te remercier.
-    answer: 0
-    why: Cấu trúc "pour + nguyên mẫu" và đại từ te đứng trước nguyên mẫu. Các đáp án khác sai cấu trúc.
-  - q: Cách kết thư lịch sự gửi người lạ?
-    options:
-      - Cordialement
-      - Salut
-      - Bises
-      - À bientôt !
-    answer: 0
-    why: Cordialement dùng trong email trang trọng. Bises là kết thân mật chỉ dùng với bạn bè.
-  - q: Câu nào kể việc đã làm đúng?
-    options:
-      - Hier, je suis mangé.
-      - Hier, j'ai mangé au restaurant.
-      - Hier, je mange au restaurant.
-      - Hier, j'ai manger au restaurant.
-    answer: 1
-    why: Passé composé của manger dùng avoir và phân từ mangé. Đáp án 4 nhầm nguyên mẫu với phân từ.
+- q: Câu nào nêu mục đích đúng trong tin nhắn bạn bè?
+  options:
+  - Je t'écris pour te remercier.
+  - Je écrire pour merci.
+  - Je t'écris pour remercier tu.
+  - Je t'écris à te remercier.
+  answer: 0
+  why: Cấu trúc "pour + nguyên mẫu" và đại từ te đứng trước nguyên mẫu. Các đáp án khác sai cấu trúc.
+- q: Email luyện gửi một người phụ trách chưa quen, chọn cách kết phù hợp nhất trong bốn lựa chọn.
+  options:
+  - Cordialement
+  - Bisous, mon amour
+  - Bises, maman
+  - Gros bisous, ma chérie
+  answer: 0
+  why: Cordialement phù hợp quan hệ công việc/lịch sự của tình huống này. Ba cách kia biểu lộ quan hệ thân
+    mật cụ thể; không kết luận À bientôt luôn sai ở mọi email với người mới quen.
+- q: Theo log, chọn câu ở passé composé nói Linh đã viết một đoạn vào thứ bảy.
+  options:
+  - Samedi, Linh a écrire un petit texte.
+  - Samedi, Linh a écrit un petit texte.
+  - Samedi, Linh va écrire un petit texte.
+  - Samedi, Linh écrit un petit texte.
+  answer: 1
+  why: A écrit là passé composé của écrire. A écrire dùng sai nguyên mẫu; va écrire là dự định; écrit ở câu
+    cuối là hiện tại, có thể kể chuyện theo cách khác nhưng không đúng yêu cầu thì của câu hỏi.

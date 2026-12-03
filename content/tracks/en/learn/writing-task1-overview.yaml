@@ -1,91 +1,180 @@
 id: writing-task1-overview
-chapter: Writing
-order: 5
+chapter: Bậc 4 · Writing theo dạng
+order: 8
 title: Writing Task 1, đoạn overview
 level: intermediate
 minutes: 12
-summary: Cấu trúc bài Task 1 và cách viết đoạn overview nêu xu hướng chính của line chart hoặc quy trình, không đưa số liệu chi tiết.
+summary: Chọn key features và viết overview đúng dữ kiện;khung bốn đoạn là gợi ý,phân biệt phần trăm/điểm
+  phần trăm vàchọn thì theo mốc.
 learn:
-  - Bốn đoạn của Task 1
-  - Overview khác gì mô tả chi tiết
-  - Overview cho line chart và cho process
-  - Lỗi thì và lỗi đưa ý kiến cá nhân
+- Khung đoạn linh hoạt của Task1
+- Overview khác gì mô tả chi tiết
+- Overview cho line chart và cho process
+- Lỗi thì và lỗi đưa ý kiến cá nhân
 diagram:
   nodes:
-    - { id: intro, label: Intro, kind: client, x: 10, y: 30 }
-    - { id: overview, label: Overview, kind: service, x: 36, y: 30 }
-    - { id: body1, label: Body 1, kind: db, x: 64, y: 12 }
-    - { id: body2, label: Body 2, kind: db, x: 64, y: 48 }
-    - { id: data, label: Dữ liệu biểu đồ, kind: storage, x: 90, y: 30 }
+  - id: intro
+    label: Intro
+    kind: client
+    x: 10
+    y: 30
+  - id: overview
+    label: Overview
+    kind: service
+    x: 36
+    y: 30
+  - id: body1
+    label: Body 1
+    kind: db
+    x: 64
+    y: 12
+  - id: body2
+    label: Body 2
+    kind: db
+    x: 64
+    y: 48
+  - id: data
+    label: Dữ liệu biểu đồ
+    kind: storage
+    x: 90
+    y: 30
   edges:
-    - { id: e1, from: intro, to: overview, label: paraphrase đề }
-    - { id: e2, from: overview, to: body1, label: nhóm 1 }
-    - { id: e3, from: overview, to: body2, label: nhóm 2 }
-    - { id: e4, from: data, to: overview, label: xu hướng chính }
+  - id: e1
+    from: intro
+    to: overview
+    label: paraphrase đề
+  - id: e2
+    from: overview
+    to: body1
+    label: nhóm 1
+  - id: e3
+    from: overview
+    to: body2
+    label: nhóm 2
+  - id: e4
+    from: data
+    to: overview
+    label: xu hướng chính
 steps:
-  - title: Task 1 gồm bốn đoạn ngắn
-    tag: idea
-    body: |
-      Bài cần ít nhất 150 từ, thường dành khoảng 20 phút trong 60 phút Writing. Cấu trúc gồm intro, overview và hai đoạn thân.
-      Chấm theo Task Achievement, Coherence and Cohesion, Lexical Resource, Grammatical Range and Accuracy.
-    show: [intro, overview, body1, body2]
-    focus: [intro]
-  - title: Intro là paraphrase đề, một câu
-    tag: how
-    body: |
-      Đề: "The graph shows the percentage of households with internet access in three countries from 2000 to 2020."
-      Viết lại: "The line graph compares the proportion of homes connected to the internet in three nations over a 20-year period." (Biểu đồ đường so sánh tỉ lệ hộ gia đình có internet ở ba nước trong 20 năm.)
-    show: [intro, overview]
-    flow: [e1]
-    focus: [intro]
-  - title: Overview là 2-3 câu về xu hướng chung
-    tag: idea
-    body: |
-      Overview nói bức tranh lớn: xu hướng chung, điểm cao nhất hay thấp nhất, điều nổi bật. Không đưa nhiều số.
-      Ví dụ: "Overall, internet access rose significantly in all three countries, with Country A remaining the highest throughout." (Nhìn chung, tỉ lệ truy cập internet tăng mạnh ở cả ba nước, nước A luôn cao nhất.)
-    show: [intro, overview, data]
-    flow: [e4]
-    focus: [overview, data]
-    key: Thiếu overview là lỗi nặng nhất của Task 1.
-  - title: Overview cho process
-    tag: how
-    body: |
-      Với sơ đồ quy trình, overview nêu số giai đoạn và điểm đầu, điểm cuối.
-      Ví dụ: "Overall, the process has five stages, beginning with the collection of raw materials and ending with the delivery of the product." (Nhìn chung quy trình có năm giai đoạn, bắt đầu từ thu nguyên liệu và kết thúc bằng giao sản phẩm.)
-    show: [intro, overview, data]
-    focus: [overview]
-  - title: Hai đoạn thân nhóm dữ liệu
-    tag: how
-    body: |
-      Đừng mô tả từng điểm một. Nhóm theo logic, ví dụ một đoạn cho nước tăng mạnh, một đoạn cho nước tăng chậm, hoặc theo thời gian đầu và cuối.
-      Mỗi đoạn có vài số liệu chọn lọc, dùng cụm như "rose from 20% to 65%".
-    show: [intro, overview, body1, body2, data]
-    flow: [e2, e3]
-    focus: [body1, body2]
-  - title: Thì và lỗi người Việt hay gặp
-    tag: tradeoff
-    body: |
-      Dữ liệu quá khứ dùng quá khứ đơn: "increased", "fell". Đừng lẫn thì trong một đoạn. Nếu đề có mốc tương lai như "in 2030" thì dùng "is projected to" (được dự báo sẽ).
-      Cũng đừng nêu ý kiến cá nhân hay nguyên nhân mà biểu đồ không cho: Task 1 chỉ mô tả.
-    show: [intro, overview, body1, body2, data]
-    focus: [body1, body2]
-    note: Xem thêm [Cấu trúc Task 1](/library/en/writing-task1-structure)
-  - title: Tóm tắt
-    tag: recap
-    body: |
-      Intro paraphrase, overview xu hướng chính, hai thân nhóm dữ liệu, thì quá khứ nhất quán, không ý kiến.
-      Tự kiểm tra: đọc riêng overview, nếu một người chưa thấy biểu đồ vẫn hiểu bức tranh chung là bạn đã làm đúng.
-    focus: [overview]
+- title: Một khung bốn đoạn để luyện
+  tag: idea
+  body: Academic Task 1 cần ít nhất 150 từ; thường dành khoảng 20 phút trong tổng 60 phút Writing. Intro,
+    overview và hai đoạn chi tiết là khung luyện, không phải số đoạn bắt buộc. Bốn tiêu chí là Task Achievement,
+    Coherence and Cohesion, Lexical Resource, Grammatical Range and Accuracy. Không suy band từ một câu
+    hoặc quota con số.
+  show:
+  - intro
+  - overview
+  - body1
+  - body2
+  focus:
+  - intro
+- title: Intro giữ đối tượng, đơn vị và thời gian của đề
+  tag: how
+  body: 'Dữ liệu giả định: tỷ lệ hộ dùng internet ở A/B/C năm 2000 lần lượt 10/5/20%, năm 2010 là 50/30/45%,
+    năm 2020 là 90/60/75%. Intro: “The table compares the proportions of households with internet access
+    in three fictional countries in 2000, 2010 and 2020.” (Bảng so tỷ lệ hộ có internet ở ba nước giả
+    định trong ba năm.) Giữ đối tượng, đơn vị và mốc của nguồn.'
+  show:
+  - intro
+  - overview
+  flow:
+  - e1
+  focus:
+  - intro
+- title: Overview nêu bức tranh lớn đã được dữ liệu hỗ trợ
+  tag: idea
+  body: 'Theo bảng giả định: “Overall, access increased in all three countries. A recorded the largest
+    rise and finished highest, although C had the highest initial figure.” (Nhìn chung cả ba nước đều
+    tăng. A tăng nhiều nhất và kết thúc cao nhất, dù C cao nhất ban đầu.) Không viết A remained highest
+    throughout vì năm 2000 C20% lớn hơn A10%. Overview rõ là một yêu cầu, không tự đủ để gán band cả bài.'
+  show:
+  - intro
+  - overview
+  - data
+  flow:
+  - e4
+  focus:
+  - overview
+  - data
+  key: So overview với các mốc; đừng biến cao nhất cuối kỳ thành luôn cao nhất.
+- title: Overview cho process
+  tag: how
+  body: Với sơ đồ quy trình, overview có thể nêu giai đoạn chính, đầu/cuối hoặc tính chu trình. Ví dụ
+    giả định collect → sort → wash → dry → pack có năm giai đoạn, đầu thu gom và cuối đóng gói. Không
+    tự thêm delivery thành giai đoạn thứ sáu. Kiểm cách nhóm hoạt động trước khi đếm; quy trình tự nhiên
+    không bắt mọi câu bị động.
+  show:
+  - intro
+  - overview
+  - data
+  focus:
+  - overview
+- title: Hai đoạn thân nhóm dữ liệu
+  tag: how
+  body: Nhóm dữ liệu theo đặc điểm có ý nghĩa. A tăng 10→90%, tức 80 điểm phần trăm; B tăng 5→60%, tức
+    55 điểm; C tăng 20→75%, cũng 55 điểm. Không gọi mức tăng 80 điểm phần trăm là tăng 80% tương đối.
+    Với chỉ ba mốc, chưa đủ để khẳng định từng năm đều tăng đều. Chọn số để làm rõ so sánh, không liệt
+    kê mọi điểm.
+  show:
+  - intro
+  - overview
+  - body1
+  - body2
+  - data
+  flow:
+  - e2
+  - e3
+  focus:
+  - body1
+  - body2
+- title: Thì và lỗi người Việt hay gặp
+  tag: tradeoff
+  body: Trend thuộc quá khứ đã kết thúc thường dùng quá khứ. “The table shows” ở hiện tại và “values rose”
+    ở quá khứ có thể cùng đúng vì đối tượng tham chiếu khác. Dự báo dùng “is projected/expected to” khi
+    nguồn là dự báo. Không đổi thì vô cớ; cũng không cấm mọi trường hợp nhiều thì trong một đoạn. Không
+    thêm lý do ngoài dữ liệu.
+  show:
+  - intro
+  - overview
+  - body1
+  - body2
+  - data
+  focus:
+  - body1
+  - body2
+  note: Đọc Cấu trúc Task 1 trong Library để xem phần trăm và điểm phần trăm.
+- title: Tóm tắt
+  tag: recap
+  body: Kiểm đối tượng, đơn vị, mốc thời gian; chọn features và overview có bằng chứng; nhóm chi tiết
+    hợp lý. Overview có thể đặt ở vị trí phù hợp, kể cả cuối; không bắt đúng hai hoặc ba câu, không cấm
+    mọi con số. Các bài chuyên dạng B4 cung cấp dữ liệu và bài mẫu riêng; sơ đồ này chưa thay được toàn
+    bộ thực hành.
+  focus:
+  - overview
 check:
-  - q: Overview nên chứa gì?
-    options: ["Mọi số liệu theo thứ tự", "Xu hướng chung và điểm nổi bật, ít số", "Ý kiến cá nhân về nguyên nhân", "Lặp lại đề"]
-    answer: 1
-    why: Overview là bức tranh lớn; số liệu chi tiết thuộc về đoạn thân, ý kiến cá nhân không thuộc Task 1.
-  - q: Biểu đồ về năm 1990-2010. Câu nào đúng thì?
-    options: ["Sales are rising in 2005", "Sales rose in 2005", "Sales will rise in 2005", "Sales have risen in 2005"]
-    answer: 1
-    why: Mốc quá khứ rõ ràng dùng quá khứ đơn. Hiện tại hoàn thành không đi với mốc thời gian đã kết thúc.
-  - q: Task 1 yêu cầu tối thiểu bao nhiêu từ?
-    options: ["100", "150", "200", "250"]
-    answer: 1
-    why: Task 1 ít nhất 150 từ, Task 2 ít nhất 250 từ.
+- q: Overview nên chứa gì?
+  options:
+  - Mọi số liệu theo thứ tự
+  - Xu hướng chung và điểm nổi bật, ít số
+  - Ý kiến cá nhân về nguyên nhân
+  - Lặp lại đề
+  answer: 1
+  why: Overview là bức tranh lớn; số liệu chi tiết thuộc về đoạn thân, ý kiến cá nhân không thuộc Task
+    1.
+- q: Biểu đồ về năm 1990-2010. Câu nào đúng thì?
+  options:
+  - Sales are rising in 2005
+  - Sales rose in 2005
+  - Sales will rise in 2005
+  - Sales have risen in 2005
+  answer: 1
+  why: Mốc quá khứ rõ ràng dùng quá khứ đơn. Hiện tại hoàn thành không đi với mốc thời gian đã kết thúc.
+- q: Task 1 yêu cầu tối thiểu bao nhiêu từ?
+  options:
+  - '100'
+  - '150'
+  - '200'
+  - '250'
+  answer: 1
+  why: Task 1 ít nhất 150 từ, Task 2 ít nhất 250 từ.

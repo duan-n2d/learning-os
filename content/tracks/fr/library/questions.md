@@ -3,14 +3,14 @@ title: "Cách đặt câu hỏi trong tiếng Pháp"
 summary: "Ba cách hỏi (ngữ điệu, est-ce que, đảo ngữ) và các từ để hỏi: qui, que, où, quand, comment, pourquoi, combien."
 category: Ngữ pháp
 level: A1
-minutes: 8
+minutes: 13
 order: 6
 tags: [câu hỏi, từ để hỏi]
 ---
 
 # Đặt câu hỏi
 
-Có ba mức độ trang trọng để hỏi, và bạn nên biết cả ba vì DELF vừa có hội thoại thân mật vừa có thư trang trọng.
+Có ba cách thường gặp để đặt câu hỏi có/không. Cách dùng liên quan văn phong và tình huống, không phải ba mức điểm hoặc một thứ bậc cứ trang trọng hơn là tốt hơn. Bắt đầu với câu lên giọng và est-ce que, rồi học nhận diện đảo ngữ.
 
 ## 1. Câu hỏi có/không (oui/non)
 
@@ -24,7 +24,7 @@ Có ba mức độ trang trọng để hỏi, và bạn nên biết cả ba vì 
 - **Est-ce que** vous habitez à Lyon ? (Bạn sống ở Lyon à?)
 - Avez-vous une réservation ? (Bạn có đặt chỗ không?)
 
-Với đảo ngữ, dùng gạch nối. Nếu động từ kết thúc bằng nguyên âm và chủ ngữ là il/elle/on, thêm **-t-** để nối: A-t-il faim ? Parle-t-elle français ?
+Đảo động từ với đại từ chủ ngữ dùng gạch nối: Avez-vous… ? Với il/elle/on ở mẫu như a hoặc parle, thêm **-t-**: A-t-il… ? Parle-t-elle… ? Không thêm một t khi dạng đã có t/d phù hợp: Est-il… ? Prend-elle… ? Các dạng như convainc-t-il cho thấy không chỉ nhìn chữ cuối là nguyên âm để quyết định.
 
 ## 2. Từ để hỏi
 
@@ -70,16 +70,7 @@ Xem [Passé composé](/library/fr/passe-compose).
 
 - "Oui" / "Non" cho câu hỏi thường.
 - **Si** cho câu hỏi dạng phủ định: Tu n'as pas faim ? — Si, j'ai faim.
-- Với "Pourquoi" dùng "parce que" hoặc "pour + nguyên mẫu".
+- Với pourquoi, parce que nêu nguyên nhân; pour + nguyên mẫu có thể nêu mục đích khi phù hợp: Je viens pour apprendre (Tôi đến để học). Hai cách không luôn thay tự do.
 
-## Lỗi thường gặp
 
-1. ✗ Est-ce que tu viens-tu ? → chọn một cách: Est-ce que tu viens ? hoặc Viens-tu ?
-2. ✗ Quel heure est-il ? → ✓ **Quelle** heure est-il ? (heure giống cái).
-3. ✗ Pourquoi parce que… → trả lời bằng parce que, đừng lặp.
-4. Quên -t- trong A-t-il ? A-t-elle ?
-5. Dùng qui thay que: "Qui" hỏi người, "Que/Qu'est-ce que" hỏi vật.
-
-## Luyện tập
-
-Hỏi về phần gạch dưới: "Elle habite **à Lyon**." → Où est-ce qu'elle habite ? / Où habite-t-elle ? "Ça coûte **cinq euros**." → Combien ça coûte ?
+Tiếp tục [phần thực hành và đối chiếu](/library/fr/questions-pratique-a1);giữ nháp trước khi xem lời giải.

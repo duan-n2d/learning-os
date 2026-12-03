@@ -21,7 +21,7 @@ IELTS Academic Reading có **3 bài đọc, 40 câu, 60 phút**, và không có 
 
 ## True / False / Not Given
 
-Đây là dạng mà người Việt hay mất điểm nhất.
+Đây là nhóm cần phân biệt bằng chứng xác nhận, mâu thuẫn và chưa đủ dữ kiện.
 
 | Đáp án | Điều kiện |
 |---|---|
@@ -36,9 +36,9 @@ Ví dụ: Bài viết *"The library opened in 1887; borrowers initially paid a s
 
 Mẹo:
 1. Đừng dùng kiến thức bên ngoài. Chỉ dựa vào bài.
-2. Chú ý từ định lượng và mức độ: **all, some, most, always, never, only, the main**. Bài nói *most* mà đề nói *all* → thường **False**.
+2. Chú ý từ định lượng và mức độ: **all, some, most, always, never, only, the main**. Không biến most/some thành quy tắc tự động False cho all: kiểm bài có thật sự loại các trường hợp còn lại không. “Most, but not all” mâu thuẫn all rõ ràng; khác lượng từ riêng lẻ có thể chỉ chưa đủ thông tin.
 3. Chú ý từ phủ định và từ chỉ khả năng: *may, might, suggest* khác với *prove*.
-4. Nếu bạn không tìm thấy thông tin liên quan sau khi scan kỹ, khả năng cao là **Not Given**.
+4. Không tìm thấy keyword chưa chứng minh Not Given: đọc đoạn liên quan,paraphrase và references. Nếu vẫn chưa rõ thì đánh dấu quay lại, không lấy hết thời gian làm bằng chứng thiếu thông tin.
 5. Với Yes/No/Not Given (ý kiến người viết): xét **quan điểm của tác giả**, không phải sự thật.
 
 ## Matching Headings
@@ -55,7 +55,7 @@ Ví dụ: Đoạn nói xe điện chỉ sạch khi điện được tạo ra t�
 ## Sentence / Summary Completion
 
 - Xem giới hạn từ (**NO MORE THAN TWO WORDS**, **ONE WORD ONLY**). Viết sai giới hạn là mất điểm.
-- Từ điền phải **chép đúng từ trong bài**, đúng chính tả.
+- Nếu đề yêu cầu lấy từ trong passage, chép đúng từ và chính tả. Nếu summary có danh sách lựa chọn, làm đúng yêu cầu chọn từ/chữ cái trong danh sách; không áp một quy tắc cho mọi completion.
 - Dự đoán loại từ cần điền (danh từ, tính từ, số) dựa vào ngữ pháp.
 
 ## Multiple Choice
@@ -69,7 +69,7 @@ Ví dụ: Đoạn nói xe điện chỉ sạch khi điện được tạo ra t�
 - Matching Information: tìm đoạn chứa thông tin, thường **không theo thứ tự**; một đoạn có thể dùng nhiều lần.
 - Matching Features: ghép nhân vật/ý kiến, đánh dấu tên riêng trong bài trước.
 
-## Quản lý thời gian
+## Quản lý thời gian (gợi ý để thử, không phải luật chấm)
 
 | Bài | Thời gian |
 |---|---|
@@ -88,3 +88,13 @@ Nếu một câu mất hơn 1,5 phút, đánh dấu và quay lại. Không bỏ 
 5. Không luyện bấm giờ.
 
 Hãy làm các câu hỏi Reading trong app theo từng dạng, ghi lại dạng bạn sai nhiều nhất và xem tiếp [lỗi người Việt hay mắc](/library/en/vietnamese-learner-mistakes).
+
+## Phản ví dụ cần phân biệt
+
+Văn bản gốc: *Fewer than half of the surveyed members cycle to work. The
+survey did not ask which transport they preferred.* (Chưa đến nửa người được
+khảo sát đạp xe đi làm. Khảo sát không hỏi họ thích phương tiện nào.)
+“Most members cycle to work” là False; “Most members prefer cycling” là Not
+Given. Hành vi bị giới hạn bởi đường đi/chi phí không đồng nghĩa sở thích.
+Với mọi đáp án, ghi claim,span và lý do entail/contradict/missing;không chỉ ghi
+một keyword. Dùng đoạn tự viết ngắn trước khi thử passage dài theo giờ.

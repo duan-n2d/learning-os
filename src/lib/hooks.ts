@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { api, errMsg } from './api'
+import { api, errMsg, invalidateApiCache } from './api'
 
 export interface Loaded<T> {
   data: T | null
@@ -21,7 +21,7 @@ export function useApi<T>(path: string | null): Loaded<T> {
     let live = true
     setLoading(true)
     setError(null)
-    api<T>(path)
+    api<T>(path, { cacheMs: 15_000 })
       .then((d) => {
         if (live) setData(d)
       })
@@ -36,7 +36,7 @@ export function useApi<T>(path: string | null): Loaded<T> {
     }
   }, [path, n])
 
-  const reload = useCallback(() => setN((x) => x + 1), [])
+  const reload = useCallback(() => { invalidateApiCache(); setN((x) => x + 1) }, [])
   return { data, error, loading, reload, setData }
 }
 

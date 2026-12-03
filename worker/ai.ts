@@ -185,22 +185,67 @@ async function callProvider(env: Env, p: ResolvedProvider, messages: Msg[], maxT
     : callWorkers(env, p.model, messages, maxTokens, temperature)
 }
 
+class ProviderError extends Error {
+  constructor(
+    message: string,
+    readonly kind: 'rate_limit' | 'timeout' | 'unavailable' | 'bad_response' | 'auth' | 'unknown',
+    readonly retryable: boolean,
+  ) {
+    super(message)
+  }
+}
+
+function providerError(e: unknown): ProviderError {
+  if (e instanceof ProviderError) return e
+  if (e instanceof Error && (e.name === 'TimeoutError' || /timeout|timed out|abort/i.test(e.message))) return new ProviderError('timeout', 'timeout', true)
+  return new ProviderError(e instanceof Error ? e.message : String(e), 'unknown', false)
+}
+
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+
+async function callWithRetry(env: Env, p: ResolvedProvider, messages: Msg[], maxTokens: number, temperature: number): Promise<string> {
+  let last: ProviderError | undefined
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      return await callProvider(env, p, messages, maxTokens, temperature)
+    } catch (e) {
+      last = providerError(e)
+      if (!last.retryable || attempt === 1) throw last
+      await wait(250 * (attempt + 1))
+    }
+  }
+  throw last ?? new ProviderError('provider failed', 'unknown', false)
+}
+
 function stripThinking(s: string): string {
   return s.replace(/<think>[\s\S]*?<\/think>/g, '').trim()
 }
 
 async function callOpenAi(url: string, key: string, model: string, messages: Msg[], maxTokens: number, temperature: number): Promise<string> {
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
-    body: JSON.stringify({ model, messages, max_tokens: maxTokens, temperature }),
-    signal: AbortSignal.timeout(60_000),
-  })
+  let res: Response
+  try {
+    res = await fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
+      body: JSON.stringify({ model, messages, max_tokens: maxTokens, temperature }),
+      signal: AbortSignal.timeout(60_000),
+    })
+  } catch (e) {
+    throw providerError(e)
+  }
   const text = await res.text()
-  if (!res.ok) throw new Error(`HTTP ${res.status}: ${text.slice(0, 300)}`)
-  const data = JSON.parse(text) as { choices?: { message?: { content?: string } }[] }
+  if (!res.ok) {
+    const kind = res.status === 429 ? 'rate_limit' : res.status === 401 || res.status === 403 ? 'auth' : res.status >= 500 || res.status === 408 ? 'unavailable' : 'bad_response'
+    throw new ProviderError(`HTTP ${res.status}: ${text.slice(0, 300)}`, kind, kind === 'rate_limit' || kind === 'unavailable')
+  }
+  let data: { choices?: { message?: { content?: string } }[] }
+  try {
+    data = JSON.parse(text) as { choices?: { message?: { content?: string } }[] }
+  } catch {
+    throw new ProviderError('invalid JSON response', 'bad_response', false)
+  }
   const content = data.choices?.[0]?.message?.content
-  if (!content) throw new Error('Phản hồi rỗng')
+  if (!content) throw new ProviderError('empty response', 'bad_response', false)
   return content
 }
 
@@ -244,26 +289,27 @@ export async function complete<T>(
   const maxTokens = opts.maxTokens ?? 2048
   const temperature = opts.temperature ?? 0.4
   const errors: string[] = []
+  const kinds = new Set<ProviderError['kind']>()
   for (const p of await resolveProviders(env)) {
     if (!p.configured) continue
     const t0 = Date.now()
     try {
-      const raw = await callProvider(env, p, messages, maxTokens, temperature)
+      const raw = await callWithRetry(env, p, messages, maxTokens, temperature)
       const value = parse(stripThinking(raw))
       await log(env, task, p.id, p.model, true, Date.now() - t0)
       return Object.assign(value as object, { _provider: p.id }) as T & { _provider?: string }
     } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e)
+      const pe = providerError(e)
+      kinds.add(pe.kind)
+      const msg = pe.message
       errors.push(`${p.id}: ${msg.slice(0, 160)}`)
       await log(env, task, p.id, p.model, false, Date.now() - t0, msg)
     }
   }
-  throw new HttpError(
-    502,
-    errors.length
-      ? `AI chưa trả lời được. Bấm thử lại; nếu vẫn lỗi, vào Cài đặt dán key miễn phí của Gemini hoặc Groq để có model tốt hơn. Chi tiết: ${errors.join(' | ')}`
-      : 'Chưa có nhà cung cấp AI nào dùng được. Vào Cài đặt, dán key miễn phí của Gemini hoặc Groq rồi bấm Kiểm tra.',
-  )
+  if (!errors.length) throw new HttpError(503, 'Chưa có nhà cung cấp AI nào dùng được. Vào Cài đặt, dán key miễn phí của Gemini hoặc Groq rồi bấm Kiểm tra.')
+  const status = kinds.size === 1 && kinds.has('timeout') ? 504 : kinds.size === 1 && kinds.has('rate_limit') ? 429 : kinds.has('unavailable') || kinds.has('rate_limit') ? 503 : 502
+  const message = status === 504 ? 'AI phản hồi quá lâu. Thử lại sau.' : status === 429 ? 'Nhà cung cấp AI đang giới hạn lượt gọi. Thử lại sau ít phút.' : 'Các nhà cung cấp AI hiện chưa trả lời được. Thử lại sau.'
+  throw new HttpError(status, message)
 }
 
 /** Extract the first JSON object/array from model output (handles ``` fences and chatter). */

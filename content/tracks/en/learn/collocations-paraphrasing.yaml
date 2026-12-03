@@ -1,96 +1,193 @@
 id: collocations-paraphrasing
-chapter: Ngữ pháp và từ vựng
-order: 12
+chapter: Bậc 2 · Câu và từ trong ngữ cảnh
+order: 3
 title: Collocation và paraphrasing
 level: intermediate
 minutes: 11
-summary: Học từ theo cụm collocation và paraphrase ý để vừa nâng Lexical Resource vừa tránh lặp từ trong bài viết và nói.
+summary: Học từ theo cụm collocation và paraphrase ý để vừa nâng Lexical Resource vừa tránh lặp từ trong
+  bài viết và nói.
 learn:
-  - Collocation là gì và vì sao học cụm hơn học từ lẻ
-  - Ba cách paraphrase
-  - Dạng từ trong paraphrase
-  - Lỗi dịch từng chữ từ tiếng Việt
+- Collocation là gì và vì sao học cụm hơn học từ lẻ
+- Ba cách paraphrase
+- Dạng từ trong paraphrase
+- Lỗi dịch từng chữ từ tiếng Việt
 diagram:
   nodes:
-    - { id: word, label: Từ lẻ, kind: client, x: 8, y: 30 }
-    - { id: colloc, label: Collocation, kind: service, x: 30, y: 12 }
-    - { id: syn, label: Từ đồng nghĩa, kind: db, x: 30, y: 48 }
-    - { id: form, label: Đổi dạng từ, kind: db, x: 56, y: 48 }
-    - { id: struct, label: Đổi cấu trúc, kind: db, x: 82, y: 48 }
-    - { id: lr, label: Lexical Resource, kind: storage, x: 86, y: 14 }
+  - id: word
+    label: Từ lẻ
+    kind: client
+    x: 8
+    y: 30
+  - id: colloc
+    label: Collocation
+    kind: service
+    x: 30
+    y: 12
+  - id: syn
+    label: Từ đồng nghĩa
+    kind: db
+    x: 30
+    y: 48
+  - id: form
+    label: Đổi dạng từ
+    kind: db
+    x: 56
+    y: 48
+  - id: struct
+    label: Đổi cấu trúc
+    kind: db
+    x: 82
+    y: 48
+  - id: lr
+    label: Lexical Resource
+    kind: storage
+    x: 86
+    y: 14
   edges:
-    - { id: e1, from: word, to: colloc, label: học theo cụm }
-    - { id: e2, from: word, to: syn }
-    - { id: e3, from: syn, to: form }
-    - { id: e4, from: form, to: struct }
-    - { id: e5, from: colloc, to: lr }
-    - { id: e6, from: struct, to: lr }
+  - id: e1
+    from: word
+    to: colloc
+    label: học theo cụm
+  - id: e2
+    from: word
+    to: syn
+  - id: e3
+    from: syn
+    to: form
+  - id: e4
+    from: form
+    to: struct
+  - id: e5
+    from: colloc
+    to: lr
+  - id: e6
+    from: struct
+    to: lr
 steps:
-  - title: Từ lẻ dễ dẫn đến lỗi ghép từ
-    tag: problem
-    body: |
-      Học "make" và "decision" riêng thì dễ viết "do a decision". Cụm đúng là "make a decision" (đưa ra quyết định).
-      Lỗi dịch từng chữ như "open the light" thay vì "turn on the light" cũng xuất phát từ học từ lẻ.
-    show: [word]
-    focus: [word]
-  - title: Học theo cụm collocation
-    tag: idea
-    body: |
-      Collocation là các từ hay đi cùng nhau tự nhiên: "heavy rain" (mưa lớn), "strong opinion", "raise awareness", "pose a threat", "tackle a problem".
-      Khi ôn thẻ, hãy chép cả cụm kèm ví dụ thay vì chép một từ.
-    show: [word, colloc]
-    flow: [e1]
-    focus: [colloc]
-    note: Xem thêm [Word formation](/library/en/word-formation)
-  - title: Paraphrase bằng từ đồng nghĩa
-    tag: how
-    body: |
-      "Increase" có thể là "rise", "grow", "climb". "Important" có thể là "crucial", "essential", "significant". Nhưng đồng nghĩa không phải lúc nào cũng thay được: "a significant increase" tự nhiên, "an important increase" thì không.
-      Luôn kiểm tra cụm.
-    show: [word, colloc, syn]
-    flow: [e2]
-    focus: [syn]
-  - title: Paraphrase bằng đổi dạng từ
-    tag: how
-    body: |
-      Đổi loại từ: "Many people are concerned about pollution" thành "Pollution is a major concern for many people." (Nhiều người lo ngại ô nhiễm.)
-      Đổi động từ sang danh từ hay tính từ giúp tránh lặp và đa dạng cấu trúc.
-    show: [syn, form]
-    flow: [e3]
-    focus: [form]
-  - title: Paraphrase bằng đổi cấu trúc
-    tag: how
-    body: |
-      Chủ động sang bị động, đổi thứ tự mệnh đề: "Although prices rose, demand stayed high" thành "Demand stayed high despite rising prices." (Nhu cầu vẫn cao dù giá tăng.)
-      Kết hợp cả ba cách, đừng chỉ thay từ một cách máy móc.
-    show: [syn, form, struct]
-    flow: [e4]
-    focus: [struct]
-  - title: Mục tiêu là chính xác, không phải từ hiếm
-    tag: tradeoff
-    body: |
-      Thay "good" bằng một từ hiếm nhưng sai sắc thái còn tệ hơn. Dùng từ bạn đã gặp trong ví dụ và biết collocation.
-      Lexical Resource chấm sự chính xác và tự nhiên, không chấm số từ khó.
-    show: [word, colloc, syn, form, struct, lr]
-    flow: [e5, e6]
-    focus: [lr]
-    key: Một cụm dùng đúng hơn mười từ khó dùng sai.
-  - title: Tóm tắt
-    tag: recap
-    body: |
-      Học cụm thay vì từ lẻ, paraphrase bằng từ đồng nghĩa, đổi dạng từ và đổi cấu trúc, kiểm tra collocation trước khi dùng.
-      Mỗi ngày chọn 3 cụm mới và dùng ngay vào một câu của riêng bạn.
-    focus: [lr]
+- title: Từ lẻ dễ dẫn đến lỗi ghép từ
+  tag: problem
+  body: 'Học "make" và "decision" riêng thì dễ viết "do a decision". Cụm đúng là "make a decision" (đưa
+    ra quyết định).
+
+    Lỗi dịch từng chữ như "open the light" thay vì "turn on the light" cũng xuất phát từ học từ lẻ.
+
+    '
+  show:
+  - word
+  focus:
+  - word
+- title: Học theo cụm collocation
+  tag: idea
+  body: 'Collocation là các từ hay đi cùng nhau tự nhiên: "heavy rain" (mưa lớn), "strong opinion", "raise
+    awareness", "pose a threat", "tackle a problem".
+
+    Khi ôn thẻ, hãy chép cả cụm kèm ví dụ thay vì chép một từ.
+
+    '
+  show:
+  - word
+  - colloc
+  flow:
+  - e1
+  focus:
+  - colloc
+  note: Đọc Word formation trong thư viện trước khi đổi loại từ.
+- title: Paraphrase bằng từ đồng nghĩa
+  tag: how
+  body: Paraphrase giữ đúng ý,chủ thể,thời gian,lượng và mức chắc chắn. “A significant increase” có thể
+    nói độ lớn hoặc ý nghĩa thống kê theo bối cảnh;“an important increase” có thể nói tầm quan trọng và
+    không tự sai. Vì vậy không thay important/significant/essential máy móc. Tra nghĩa và collocation
+    rồi so cả câu.
+  show:
+  - word
+  - colloc
+  - syn
+  flow:
+  - e2
+  focus:
+  - syn
+- title: Paraphrase bằng đổi dạng từ
+  tag: how
+  body: “Many people are concerned about pollution” (Nhiều người lo về ô nhiễm) có thể diễn đạt bằng “Pollution
+    is a concern for many people” (Ô nhiễm là điều nhiều người lo ngại). Thêm major sẽ tăng mức độ,nên
+    không coi mọi bản đổi dạng là tương đương hoàn toàn. Đổi cấu trúc chỉ hữu ích khi vẫn giữ ý và register.
+  show:
+  - syn
+  - form
+  flow:
+  - e3
+  focus:
+  - form
+- title: Paraphrase bằng đổi cấu trúc
+  tag: how
+  body: 'Chủ động sang bị động, đổi thứ tự mệnh đề: "Although prices rose, demand stayed high" thành "Demand
+    stayed high despite rising prices." (Nhu cầu vẫn cao dù giá tăng.)
+
+    Kết hợp cả ba cách, đừng chỉ thay từ một cách máy móc.
+
+    '
+  show:
+  - syn
+  - form
+  - struct
+  flow:
+  - e4
+  focus:
+  - struct
+- title: Mục tiêu là chính xác, không phải từ hiếm
+  tag: tradeoff
+  body: 'Thay "good" bằng một từ hiếm nhưng sai sắc thái còn tệ hơn. Dùng từ bạn đã gặp trong ví dụ và
+    biết collocation.
+
+    Lexical Resource chấm sự chính xác và tự nhiên, không chấm số từ khó.
+
+    '
+  show:
+  - word
+  - colloc
+  - syn
+  - form
+  - struct
+  - lr
+  flow:
+  - e5
+  - e6
+  focus:
+  - lr
+  key: Một cụm dùng đúng hơn mười từ khó dùng sai.
+- title: Tóm tắt
+  tag: recap
+  body: 'Học cụm thay vì từ lẻ, paraphrase bằng từ đồng nghĩa, đổi dạng từ và đổi cấu trúc, kiểm tra collocation
+    trước khi dùng.
+
+    Mỗi ngày chọn 3 cụm mới và dùng ngay vào một câu của riêng bạn.
+
+    '
+  focus:
+  - lr
 check:
-  - q: Câu nào đúng?
-    options: ["do a decision", "make a decision", "take a decide", "give a decision to"]
-    answer: 1
-    why: '"Make a decision" là collocation chuẩn. Dịch "đưa ra quyết định" thành do là lỗi thường gặp.'
-  - q: Cách paraphrase nào đổi dạng từ?
-    options: ["big thành large", "concerned about thành a concern for", "rose thành increased", "Thêm dấu phẩy"]
-    answer: 1
-    why: Từ tính từ/động từ "concerned" sang danh từ "concern" là đổi dạng từ. Hai ý còn lại là từ đồng nghĩa.
-  - q: Vì sao không nên thay từ bằng từ hiếm mà bạn không chắc?
-    options: ["Giám khảo ghét từ hiếm", "Dễ sai sắc thái hoặc collocation, mất điểm Lexical Resource", "Từ hiếm luôn sai", "Không ảnh hưởng"]
-    answer: 1
-    why: Lexical Resource chấm độ chính xác và tự nhiên, nên từ hiếm dùng sai làm giảm điểm.
+- q: Câu nào đúng?
+  options:
+  - do a decision
+  - make a decision
+  - take a decide
+  - give a decision to
+  answer: 1
+  why: '"Make a decision" là collocation chuẩn. Dịch "đưa ra quyết định" thành do là lỗi thường gặp.'
+- q: Cách paraphrase nào đổi dạng từ?
+  options:
+  - big thành large
+  - concerned about thành a concern for
+  - rose thành increased
+  - Thêm dấu phẩy
+  answer: 1
+  why: Từ tính từ/động từ "concerned" sang danh từ "concern" là đổi dạng từ. Hai ý còn lại là từ đồng
+    nghĩa.
+- q: Vì sao không nên thay từ bằng từ hiếm mà bạn không chắc?
+  options:
+  - Giám khảo ghét từ hiếm
+  - Dễ sai sắc thái hoặc collocation, mất điểm Lexical Resource
+  - Từ hiếm luôn sai
+  - Không ảnh hưởng
+  answer: 1
+  why: Lexical Resource chấm độ chính xác và tự nhiên, nên từ hiếm dùng sai làm giảm điểm.
