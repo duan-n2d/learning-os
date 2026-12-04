@@ -16,3 +16,5 @@ python tests/ai-prerequisites-release.py --url http://127.0.0.1:4194 --output /t
 Browser mode requires PyYAML, Playwright and Chromium. `CHROME_PATH` optionally selects a browser. Its API fixtures send no learner or AI writes. This checks headings, displayed code, horizontal overflow and code/table scrolling, not physical devices or assistive technology.
 
 Publication uses the existing main-branch workflow, which migrates, seeds the committed source and deploys. A fresh private D1 export and before/after seed identity comparison accompany publication. Database exports, credentials and screenshots are kept outside Git. The native receipt flags describe those earlier review runs; they are not deployment receipts.
+
+Included source and receipt hashes normalize CRLF to LF so they match Git blobs across platforms. Historical original-byte receipt hashes are retained separately. The release check verifies the included native and render receipts as well as article source.

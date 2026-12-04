@@ -29,6 +29,14 @@ def main():
     assert len(files) == 16
     for name, digest in files.items():
         assert hashlib.sha256((ROOT/name).read_bytes().replace(b'\r\n', b'\n')).hexdigest() == digest, name
+    evidence = MANIFEST.parent/'2026-12-05-ai-prerequisites-evidence'
+    for phase in manifest['phases']:
+        receipt = evidence/(phase['phase']+'.json')
+        assert hashlib.sha256(receipt.read_bytes().replace(b'\r\n', b'\n')).hexdigest() == phase['native_receipt_sha256']
+        native = json.loads(receipt.read_text(encoding='utf-8-sig'))
+        assert native['passed'] and native['source_sha256'] == phase['source_sha256']
+    render = MANIFEST.parent/manifest['render_receipt']
+    assert hashlib.sha256(render.read_bytes().replace(b'\r\n', b'\n')).hexdigest() == manifest['render_receipt_sha256']
     base = manifest['base_commit']
     archive = subprocess.check_output(['git', 'archive', base, 'content'], cwd=ROOT)
     with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
