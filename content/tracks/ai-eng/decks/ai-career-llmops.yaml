@@ -1,180 +1,341 @@
 id: ai-career-llmops
-name: "LLMOps, đánh giá, dữ liệu cho AI và sự nghiệp"
-description: "Thuật ngữ về đánh giá, tracing, chi phí, guardrails, pipeline dữ liệu cho AI và lộ trình DA, DE, AI Engineer."
+name: LLMOps, đánh giá, dữ liệu cho AI và sự nghiệp
+description: Thuật ngữ về đánh giá, tracing, chi phí, guardrails, pipeline dữ liệu cho AI và lộ trình DA, DE, AI Engineer.
 cards:
-  - front: "LLMOps"
-    back: "Tập hợp thực hành để xây, đánh giá, triển khai và vận hành ứng dụng LLM: quản lý prompt/mô hình theo phiên bản, đánh giá, quan sát (tracing), kiểm soát chi phí và an toàn."
-    example: "Trước khi đổi prompt, đội chạy golden set để so điểm với phiên bản cũ. (Họ không deploy khi chưa có số đo.)"
-    tags: ["llmops"]
-  - front: "Offline evaluation"
-    back: "Chấm hệ thống trên một tập ví dụ cố định trước khi deploy, để so sánh các phiên bản với cùng điều kiện."
-    example: "We run the offline eval on every pull request. (Chúng tôi chạy đánh giá offline cho mỗi pull request.)"
-    tags: ["eval"]
-  - front: "Online evaluation"
-    back: "Đo chất lượng trên lưu lượng thật ở production: chấm mẫu trace, feedback người dùng, A/B test."
-    example: "Online eval showed a drop in thumbs-up rate after the release. (Đánh giá online cho thấy tỷ lệ like giảm sau bản phát hành.)"
-    tags: ["eval"]
-  - front: "Golden set"
-    back: "Tập câu hỏi cùng đáp án hoặc tiêu chí đúng đã được người xác nhận, dùng làm chuẩn đo. Nhỏ nhưng chất lượng, có cả ca khó và ngoài phạm vi, được version hoá."
-    example: "Each production bug becomes a new golden-set case. (Mỗi lỗi production trở thành một ca mới trong golden set.)"
-    tags: ["eval"]
-  - front: "Regression test (cho LLM)"
-    back: "Chạy lại golden set sau mỗi thay đổi để phát hiện chất lượng tụt ở các ca từng đúng."
-    example: "The new prompt fixed three cases but broke two old ones. (Prompt mới sửa ba ca nhưng làm hỏng hai ca cũ.)"
-    tags: ["eval"]
-  - front: "Held-out set"
-    back: "Phần dữ liệu đánh giá không dùng khi tinh chỉnh prompt hay cấu hình, để tránh học vẹt golden set và đo được khả năng khái quát."
-    example: "Keep 30% of examples as a held-out set. (Giữ 30% ví dụ làm tập held-out.)"
-    tags: ["eval"]
-  - front: "Recall@k"
-    back: "Tỷ lệ câu hỏi mà đoạn đúng nằm trong top-k kết quả retrieval. Đo chất lượng tìm kiếm, độc lập với phần sinh."
-    example: "Recall@5 rose from 0.72 to 0.81 after adding hybrid search. (Recall@5 tăng sau khi thêm hybrid search.)"
-    tags: ["eval", "rag"]
-  - front: "MRR (Mean Reciprocal Rank)"
-    back: "Trung bình của 1/hạng của kết quả đúng đầu tiên. Thưởng cho việc đưa đáp án đúng lên cao trong danh sách."
-    example: "MRR rewards ranking the right chunk first. (MRR thưởng việc xếp đúng đoạn lên đầu.)"
-    tags: ["eval", "rag"]
-  - front: "Faithfulness (groundedness)"
-    back: "Mức độ câu trả lời bám vào context đã truy xuất, không thêm thông tin ngoài. Đo tách khỏi việc câu trả lời có đúng sự thật hay không."
-    example: "Low faithfulness means the model added facts not in the context. (Faithfulness thấp nghĩa là mô hình thêm sự kiện không có trong context.)"
-    tags: ["eval", "rag"]
-  - front: "Answer relevance"
-    back: "Câu trả lời có thực sự giải quyết câu hỏi hay không, kể cả khi nó bám đúng context."
-    example: "A faithful but off-topic answer has low relevance. (Câu trả lời bám nguồn nhưng lạc đề có relevance thấp.)"
-    tags: ["eval"]
-  - front: "LLM-as-judge"
-    back: "Dùng một mô hình chấm đầu ra của hệ thống theo rubric. Mở rộng được nhưng cần hiệu chuẩn với nhãn người vì có thiên lệch."
-    example: "We calibrate the judge against 50 human labels. (Chúng tôi hiệu chuẩn judge với 50 nhãn của người.)"
-    tags: ["eval"]
-  - front: "Position bias (judge)"
-    back: "Judge có xu hướng thiên về câu trả lời ở một vị trí nhất định khi so sánh cặp. Giảm bằng cách chạy cả hai thứ tự và chỉ tính khi nhất quán."
-    example: "Swap A and B and re-run to check position bias. (Đổi chỗ A và B rồi chạy lại để kiểm tra position bias.)"
-    tags: ["eval"]
-  - front: "Verbosity bias"
-    back: "Judge hay chấm câu trả lời dài cao hơn dù không tốt hơn. Đưa tiêu chí ngắn gọn vào rubric."
-    example: "Longer answers won more often, a sign of verbosity bias. (Câu dài thắng nhiều hơn, dấu hiệu của verbosity bias.)"
-    tags: ["eval"]
-  - front: "Self-preference bias"
-    back: "Mô hình judge có thể ưu ái đầu ra giống phong cách của chính nó. Nên dùng judge khác họ mô hình khi có thể."
-    example: "Use a different model family as the judge. (Dùng judge thuộc họ mô hình khác.)"
-    tags: ["eval"]
-  - front: "Rubric"
-    back: "Bảng tiêu chí chấm điểm rõ ràng cho judge hoặc người chấm. Tiêu chí nhị phân hoặc thang ngắn có mô tả từng mức cho kết quả ổn định hơn thang 1 đến 10 mơ hồ."
-    example: "Score 1 only if every claim is supported by the context. (Cho 1 điểm chỉ khi mọi nhận định đều có trong context.)"
-    tags: ["eval"]
-  - front: "Trace và span (LLM)"
-    back: "Trace ghi toàn bộ một request; span là từng bước bên trong (retrieval, rerank, gọi tool, gọi mô hình) kèm độ trễ, token, lỗi."
-    example: "The trace shows the retrieval span took 2 seconds. (Trace cho thấy span retrieval mất 2 giây.)"
-    tags: ["observability"]
-  - front: "Observability (ứng dụng LLM)"
-    back: "Khả năng hiểu hệ thống đang làm gì từ dữ liệu nó phát ra: trace, log, metric, feedback. Cho phép debug câu trả lời sai và theo dõi chi phí."
-    example: "Without traces we could not see which chunks were used. (Không có trace thì không biết chunk nào đã được dùng.)"
-    tags: ["observability"]
-  - front: "Prompt versioning"
-    back: "Quản lý prompt như code: có phiên bản, lịch sử thay đổi, gắn với kết quả đánh giá, và ghi phiên bản vào trace."
-    example: "Roll back to prompt v12 if the score drops. (Quay về prompt v12 nếu điểm giảm.)"
-    tags: ["llmops"]
-  - front: "Canary release"
-    back: "Cho một phần nhỏ lưu lượng dùng phiên bản mới, theo dõi chỉ số rồi mới mở rộng; rollback nhanh nếu xấu đi."
-    example: "Send 5% of traffic to the new model first. (Gửi trước 5% lưu lượng sang mô hình mới.)"
-    tags: ["llmops"]
-  - front: "Cost per successful task"
-    back: "Chi phí trung bình cho một tác vụ hoàn thành đúng, gồm cả các lần thử lại và vòng lặp agent. Hữu ích hơn chi phí mỗi request."
-    example: "Retries doubled the cost per successful task. (Việc thử lại làm gấp đôi chi phí mỗi tác vụ thành công.)"
-    tags: ["cost"]
-  - front: "Prompt caching"
-    back: "Nhà cung cấp lưu phần đầu prompt lặp lại (system prompt, tài liệu dài) để lần sau rẻ và nhanh hơn. Đặt phần cố định ở đầu prompt, phần thay đổi ở cuối."
-    example: "Put the static instructions first to benefit from caching. (Đặt chỉ dẫn cố định lên đầu để hưởng caching.)"
-    tags: ["cost"]
-  - front: "Model routing"
-    back: "Chuyển tác vụ dễ sang mô hình nhỏ rẻ và tác vụ khó sang mô hình lớn. Cần đo chất lượng theo từng nhánh."
-    example: "Simple FAQs go to the small model. (Câu FAQ đơn giản đi qua mô hình nhỏ.)"
-    tags: ["cost"]
-  - front: "Time to first token (TTFT)"
-    back: "Thời gian từ lúc gửi request tới khi nhận token đầu tiên. Quyết định cảm nhận độ trễ khi streaming."
-    example: "Streaming cut perceived latency, though total time stayed the same. (Streaming giảm độ trễ cảm nhận dù tổng thời gian như cũ.)"
-    tags: ["latency"]
-  - front: "Latency p95"
-    back: "Độ trễ mà 95% request nhanh hơn. Phản ánh trải nghiệm kém nhất thường gặp tốt hơn trung bình."
-    example: "Alert when p95 latency exceeds 8 seconds. (Cảnh báo khi p95 vượt 8 giây.)"
-    tags: ["latency"]
-  - front: "Guardrails"
-    back: "Lớp kiểm soát quanh mô hình ở đầu vào, đầu ra, hành động và dữ liệu: lọc, validate, allowlist, xác nhận của người. Không thay thế thiết kế hệ thống an toàn."
-    example: "Output guardrails validate the JSON schema before use. (Guardrail đầu ra validate JSON schema trước khi dùng.)"
-    tags: ["guardrails"]
-  - front: "Prompt injection"
-    back: "Nội dung (từ người dùng hoặc từ tài liệu, web, email được lấy về) chứa chỉ dẫn nhằm lái mô hình làm điều ngoài ý muốn. Không chặn tuyệt đối được bằng prompt; phải giới hạn quyền và hậu quả."
-    example: "A web page told the agent to email the customer list. (Một trang web ra lệnh cho agent gửi email danh sách khách hàng.)"
-    tags: ["guardrails", "security"]
-  - front: "Indirect prompt injection"
-    back: "Chỉ dẫn độc hại nằm trong dữ liệu mà agent đọc (tài liệu, trang web, kết quả tool) thay vì do người dùng gõ trực tiếp."
-    example: "Treat retrieved text as untrusted data. (Coi văn bản được truy xuất là dữ liệu không đáng tin.)"
-    tags: ["guardrails", "security"]
-  - front: "Red teaming"
-    back: "Chủ động tấn công hệ thống bằng các ca đối kháng (jailbreak, injection, rò rỉ dữ liệu) để tìm lỗ hổng; ca tìm được đưa vào golden set."
-    example: "The red team found a way to leak the system prompt. (Nhóm red team tìm ra cách làm lộ system prompt.)"
-    tags: ["guardrails", "security"]
-  - front: "False positive của guardrail"
-    back: "Guardrail chặn nhầm yêu cầu hợp lệ. Cần đo cùng với tỷ lệ bỏ lọt, vì chặn quá tay làm hỏng trải nghiệm."
-    example: "Track both blocked-bad and blocked-good rates. (Theo dõi cả tỷ lệ chặn đúng và chặn nhầm.)"
-    tags: ["guardrails"]
-  - front: "Human-in-the-loop"
-    back: "Người xác nhận trước các hành động rủi ro hoặc không đảo ngược (ghi, xoá, chuyển tiền, gửi email ra ngoài)."
-    example: "The agent drafts the refund; a human approves it. (Agent soạn hoàn tiền; người duyệt.)"
-    tags: ["guardrails", "agents"]
-  - front: "Embedding pipeline"
-    back: "Chuỗi bước biến tài liệu thành vector có thể tìm: ingestion, parse, chunk, embed, upsert vào index. Mỗi bước nên chạy lại được và có kiểm tra."
-    example: "The embedding pipeline runs hourly. (Pipeline embedding chạy mỗi giờ.)"
-    tags: ["data-for-ai"]
-  - front: "Incremental re-embedding"
-    back: "Chỉ embed lại chunk mới hoặc đổi (so content hash), kèm xoá chunk cũ của tài liệu đã sửa, thay vì embed lại toàn bộ."
-    example: "Only 3% of chunks changed, so we embedded just those. (Chỉ 3% chunk đổi nên chỉ embed các chunk đó.)"
-    tags: ["data-for-ai"]
-  - front: "Content hash"
-    back: "Mã băm của nội dung chunk, dùng để phát hiện thay đổi và khử trùng lặp mà không phải so toàn văn."
-    example: "Same hash means no need to call the embedding API. (Hash giống nhau thì không cần gọi API embedding.)"
-    tags: ["data-for-ai"]
-  - front: "Đổi mô hình embedding"
-    back: "Vector của hai mô hình khác nhau không so sánh được, nên phải embed lại toàn bộ. Làm index mới song song, đánh giá trên golden set rồi mới chuyển truy vấn (blue/green)."
-    example: "Build the new index, evaluate, then switch traffic. (Dựng index mới, đánh giá rồi mới chuyển lưu lượng.)"
-    tags: ["data-for-ai"]
-  - front: "Freshness SLA (RAG)"
-    back: "Cam kết độ trễ tối đa từ lúc nguồn đổi đến lúc xuất hiện trong index, đặt theo từng nguồn và có cảnh báo khi vượt."
-    example: "HR policies may lag a day; stock levels may not. (Chính sách nhân sự được trễ một ngày; tồn kho thì không.)"
-    tags: ["data-for-ai"]
-  - front: "Lineage cho câu trả lời"
-    back: "Khả năng lần ngược từ câu trả lời tới chunk, tài liệu gốc và phiên bản pipeline đã tạo ra chúng; cần lưu ID trong trace."
-    example: "Which source document produced this wrong answer? (Tài liệu nguồn nào tạo ra câu trả lời sai này?)"
-    tags: ["data-for-ai"]
-  - front: "ACL trong metadata (RAG)"
-    back: "Gắn quyền xem vào từng chunk và lọc ngay ở truy vấn retrieval. Phân quyền không được giao cho prompt vì mô hình không phải cơ chế bảo mật."
-    example: "Filter by the user's groups inside the vector query. (Lọc theo nhóm của người dùng ngay trong truy vấn vector.)"
-    tags: ["data-for-ai", "security"]
-  - front: "PII trong vector store"
-    back: "Embedding và chunk gốc vẫn chứa hoặc suy ra được thông tin cá nhân. Xử lý PII trước khi embed, mã hoá, và thiết kế để xoá được theo chủ thể dữ liệu."
-    example: "Mask national IDs before embedding. (Che số căn cước trước khi embed.)"
-    tags: ["data-for-ai", "security"]
-  - front: "Ma của tài liệu cũ (stale chunk)"
-    back: "Chunk của phiên bản cũ hoặc tài liệu đã xoá vẫn còn trong index nên được truy xuất. Phòng bằng tín hiệu xoá/cập nhật và xoá chunk theo doc_id."
-    example: "The bot still quoted the deleted policy. (Bot vẫn trích chính sách đã bị xoá.)"
-    tags: ["data-for-ai"]
-  - front: "AI Engineer"
-    back: "Người xây ứng dụng trên mô hình nền (LLM): prompt, RAG, agent, đánh giá và vận hành. Khác ML engineer huấn luyện mô hình, dù tên chức danh trên thị trường không thống nhất."
-    example: "Read the job description, not just the title. (Hãy đọc mô tả công việc, đừng chỉ nhìn tên chức danh.)"
-    tags: ["career"]
-  - front: "Data Engineer (so với Data Analyst)"
-    back: "DE xây và vận hành pipeline, mô hình hoá và đảm bảo chất lượng dữ liệu cho người khác dùng; DA khai thác dữ liệu để trả lời câu hỏi nghiệp vụ."
-    example: "A DE makes the table trustworthy; a DA uses it. (DE làm cho bảng đáng tin; DA dùng nó.)"
-    tags: ["career"]
-  - front: "Portfolio project có đo lường"
-    back: "Dự án có vấn đề rõ, dữ liệu thật hoặc công khai, README giải thích quyết định, số đo trước/sau (golden set, chi phí, độ trễ) và phần rút kinh nghiệm."
-    example: "A RAG app with a 60-question eval beats a plain PDF demo. (App RAG có bộ đánh giá 60 câu hơn hẳn demo chat PDF thông thường.)"
-    tags: ["career"]
-  - front: "T-shaped skills"
-    back: "Hiểu rộng nhiều mảng (SQL, pipeline, LLM, vận hành) và sâu ở một mảng. Người đi từ DA sang DE sang AI thường mạnh ở nghiệp vụ và dữ liệu."
-    example: "Deep in data, broad across LLM tooling. (Sâu về dữ liệu, rộng về công cụ LLM.)"
-    tags: ["career"]
-  - front: "Chuyển nghề dần trong công việc hiện tại"
-    back: "Cách thực tế để chuyển vai trò: tự động hoá một báo cáo bằng pipeline có test, rồi đề xuất một use case LLM nhỏ, tạo kinh nghiệm thật trước khi đổi việc."
-    example: "Pitch a small RAG pilot to your team. (Đề xuất với team một pilot RAG nhỏ.)"
-    tags: ["career"]
+  - front: LLMOps
+    back: "Thực hành quản lý vòng đời ứng dụng LLM: phiên bản artifact, eval, triển khai, quan sát, chi phí và an
+      toàn. Theo dõi cả dữ liệu, quyền và tool/config, không chỉ prompt/model; chọn gate theo tác vụ và rủi
+      ro."
+    example: Release the prompt, model configuration and index version as one evaluated bundle. (Phát hành prompt,
+      cấu hình model và phiên bản index thành một bộ đã đánh giá.)
+    tags:
+      - llmops
+  - front: Offline evaluation
+    back: Đánh giá ngoài đường phục vụ người dùng trên dữ liệu/tiêu chí đã xác định, thường để so phiên bản. Có
+      thể chạy trước hoặc sau deploy; ghi version, mẫu số và điều kiện. Cùng fixture không chứng minh tổng
+      quát hóa hay tác động production.
+    example: Replay both prompt versions on the same frozen cases before comparing their errors. (Chạy lại hai
+      phiên bản prompt trên cùng bộ ca đã chốt trước khi so lỗi.)
+    tags:
+      - eval
+  - front: Online evaluation
+    back: Đo trên tương tác/lưu lượng thật, như feedback, chấm mẫu và thử nghiệm có phân bổ phù hợp. Phải xét
+      quyền riêng tư, mẫu số, workload và nhiễu; tỷ lệ thích giảm sau release chưa tự chứng minh release là
+      nguyên nhân.
+    example: Compare feedback rates with response counts and traffic mix, not percentages alone. (So tỷ lệ
+      feedback cùng số phản hồi và cơ cấu lưu lượng, không chỉ phần trăm.)
+    tags:
+      - eval
+  - front: Golden set
+    back: Tập câu hỏi cùng đáp án hoặc tiêu chí đúng đã được người xác nhận, dùng làm chuẩn đo. Nhỏ nhưng chất
+      lượng, có cả ca khó và ngoài phạm vi, được version hoá.
+    example: Each production bug becomes a new golden-set case. (Mỗi lỗi production trở thành một ca mới trong
+      golden set.)
+    tags:
+      - eval
+  - front: Regression test (cho LLM)
+    back: So hành vi trước/sau thay đổi với tiêu chí và ngưỡng chấp nhận đã chốt, theo cả ca và nhóm. Theo dõi ca
+      sửa được, ca hỏng mới, an toàn, chi phí và độ trễ; tổng điểm tăng có thể che regression nghiêm trọng.
+    example: Three fixed cases do not excuse one newly leaking tenant's data. (Sửa ba ca không bù được một ca mới
+      làm lộ dữ liệu tenant.)
+    tags:
+      - eval
+  - front: Held-out set
+    back: Phần dữ liệu đánh giá không dùng khi tinh chỉnh prompt hay cấu hình, để tránh học vẹt golden set và đo
+      được khả năng khái quát.
+    example: Keep 30% of examples as a held-out set. (Giữ 30% ví dụ làm tập held-out.)
+    tags:
+      - eval
+  - front: Recall@k
+    back: Tỷ lệ câu hỏi mà đoạn đúng nằm trong top-k kết quả retrieval. Đo chất lượng tìm kiếm, độc lập với phần
+      sinh.
+    example: Recall@5 rose from 0.72 to 0.81 after adding hybrid search. (Recall@5 tăng sau khi thêm hybrid search.)
+    tags:
+      - eval
+      - rag
+  - front: MRR (Mean Reciprocal Rank)
+    back: Trung bình của 1/hạng của kết quả đúng đầu tiên. Thưởng cho việc đưa đáp án đúng lên cao trong danh sách.
+    example: MRR rewards ranking the right chunk first. (MRR thưởng việc xếp đúng đoạn lên đầu.)
+    tags:
+      - eval
+      - rag
+  - front: Faithfulness (groundedness)
+    back: Mức độ câu trả lời bám vào context đã truy xuất, không thêm thông tin ngoài. Đo tách khỏi việc câu trả
+      lời có đúng sự thật hay không.
+    example: Low faithfulness means the model added facts not in the context. (Faithfulness thấp nghĩa là mô hình
+      thêm sự kiện không có trong context.)
+    tags:
+      - eval
+      - rag
+  - front: Answer relevance
+    back: Câu trả lời có thực sự giải quyết câu hỏi hay không, kể cả khi nó bám đúng context.
+    example: A faithful but off-topic answer has low relevance. (Câu trả lời bám nguồn nhưng lạc đề có relevance
+      thấp.)
+    tags:
+      - eval
+  - front: LLM-as-judge
+    back: Dùng một mô hình chấm đầu ra của hệ thống theo rubric. Mở rộng được nhưng cần hiệu chuẩn với nhãn người
+      vì có thiên lệch.
+    example: We calibrate the judge against 50 human labels. (Chúng tôi hiệu chuẩn judge với 50 nhãn của người.)
+    tags:
+      - eval
+  - front: Position bias (judge)
+    back: Kết quả so cặp bị ảnh hưởng bởi vị trí hiển thị thay vì chỉ chất lượng. Đổi A/B để đo consistency, báo
+      cả tỷ lệ giữ lại/bất đồng và quy tắc xử lý; chỉ bỏ ca bất đồng có thể tạo selection bias, không tự khử
+      bias.
+    example: If every reversed pair disagrees, the retained subset is empty, not perfectly reliable. (Nếu mọi cặp
+      đảo thứ tự đều bất đồng, tập giữ lại rỗng chứ không phải đáng tin tuyệt đối.)
+    tags:
+      - eval
+  - front: Verbosity bias
+    back: Judge ưu ái độ dài khi độ dài không làm chất lượng tốt hơn trong tác vụ đang xét. Dùng cặp kiểm có chất
+      lượng tương đương và rubric phù hợp; câu dài thắng nhiều hơn riêng lẻ chưa chứng minh bias vì có thể
+      chứa bằng chứng cần thiết.
+    example: Compare equal-quality answers before blaming length for a preference difference. (So các câu trả lời
+      cùng chất lượng trước khi quy chênh lệch ưu tiên cho độ dài.)
+    tags:
+      - eval
+  - front: Self-preference bias
+    back: Judge có thể ưu ái đầu ra của chính model hoặc kiểu diễn đạt quen thuộc ngoài chất lượng tác vụ. Kiểm
+      cặp có kiểm soát, che nguồn khi phù hợp và đối chiếu người chấm; đổi họ model là lựa chọn cần đo, không
+      bảo đảm hết bias.
+    example: Blind the answer origin and compare judge decisions against reviewed labels. (Che nguồn câu trả lời
+      và so quyết định judge với nhãn đã review.)
+    tags:
+      - eval
+  - front: Rubric
+    back: Tiêu chí và mô tả mức điểm, bằng chứng cần, trường hợp không đủ dữ liệu và cách xử lý bất đồng. Chọn
+      thang phù hợp tác vụ, thử độ nhất quán/đúng trên ví dụ; thang nhị phân không mặc nhiên tốt hơn thang
+      1–10 có mô tả rõ.
+    example: Score support per claim and mark insufficient evidence separately from factual error. (Chấm hỗ trợ
+      theo claim và tách thiếu bằng chứng khỏi lỗi sự thật.)
+    tags:
+      - eval
+  - front: Trace và span (LLM)
+    back: Trace liên kết các span của một luồng xử lý qua ID/context; span ghi một thao tác với thời gian, quan hệ
+      cha/con hoặc link và thuộc tính được đo. Sampling, lỗi export hoặc thiếu instrumentation có thể làm
+      trace thiếu; không mặc định có toàn bộ token/payload.
+    example: Two child spans can overlap; adding their durations may exceed the parent duration. (Hai span con có
+      thể chồng thời gian; cộng độ dài của chúng có thể vượt span cha.)
+    tags:
+      - observability
+  - front: Observability (ứng dụng LLM)
+    back: Khả năng suy ra trạng thái/hành vi từ tín hiệu như metric, trace và log theo câu hỏi vận hành. Cần đúng
+      instrumentation, correlation, coverage và kiểm quyền dữ liệu; nhiều log chưa chứng minh nguyên nhân hoặc
+      ghi đủ evidence của câu trả lời.
+    example: A missing retrieval span may be an instrumentation gap, not proof that retrieval did not run. (Thiếu
+      span retrieval có thể do thiếu instrumentation, không chứng minh retrieval chưa chạy.)
+    tags:
+      - observability
+  - front: Prompt versioning
+    back: Quản lý nội dung prompt và lịch sử thay đổi, gắn eval/trace với đúng phiên bản cùng model/config/index
+      và policy liên quan. Rollback cần khôi phục bộ artifact tương thích; quay prompt cũ không tự quay dữ
+      liệu, quyền hoặc external effect.
+    example: Record prompt v12 with model configuration v4 and index v8 in the eval manifest. (Ghi prompt v12 cùng
+      cấu hình model v4 và index v8 trong manifest eval.)
+    tags:
+      - llmops
+  - front: Canary release
+    back: Cho nhóm lưu lượng có kiểm soát dùng bản mới, so chất lượng/an toàn/chi phí/latency trước khi mở rộng.
+      Chọn đơn vị phân bổ và workload hợp lý, gate/rollback rõ; tỷ lệ canary nhỏ hoặc trung bình tốt hơn chưa
+      chứng minh tác động nhân quả.
+    example: Compare easy and hard tasks separately before expanding a five-percent canary. (So tác vụ dễ và khó
+      riêng trước khi mở rộng canary năm phần trăm.)
+    tags:
+      - llmops
+  - front: Cost per successful task
+    back: Tổng chi phí trong phạm vi/kỳ đã chốt chia số tác vụ thành công theo tiêu chí, đếm mỗi task đúng quy
+      ước. Tử số gồm cả retry, lỗi và task thất bại; ghi thành phần chưa đo, task đang chờ và mẫu số 0 thay vì
+      chỉ lấy chi phí các ca thành công.
+    example: All attempts cost 12 units and four tasks succeed, so cost per success is 3 units. (Mọi lần thử tốn
+      12 đơn vị và bốn task thành công, nên chi phí mỗi task thành công là 3.)
+    tags:
+      - cost
+  - front: Prompt caching
+    back: Cơ chế nhà cung cấp tái dùng prefix/tính toán prompt khi đủ điều kiện, khác cache câu trả lời của ứng
+      dụng. Match, TTL, minimum size và phí write/read tùy API; xác nhận bằng usage, không hứa request nào
+      cũng rẻ/nhanh hoặc cache miễn context.
+    example: Account for cache writes, cache reads and uncached input separately. (Tính cache write, cache read và
+      input chưa cache riêng.)
+    tags:
+      - cost
+  - front: Model routing
+    back: Chọn model/đường xử lý theo tín hiệu và chính sách đã đánh giá; có fallback/abstain khi phù hợp. Nhãn
+      dễ/khó không tự biết, model nhỏ/lớn không luôn tương ứng rẻ/tốt; đo chất lượng, tỷ lệ chuyển nhánh,
+      latency và toàn bộ chi phí.
+    example: Include the cheap-model failure and fallback call in the routed task's cost. (Tính cả lần model rẻ
+      thất bại và lời gọi fallback vào chi phí tác vụ được routing.)
+    tags:
+      - cost
+  - front: Time to first token (TTFT)
+    back: Khoảng từ mốc gửi request đã định tới token đầu ra đầu tiên theo hợp đồng đo; khác first byte, header
+      hoặc sự kiện metadata. Nêu vị trí đo và loại token/đầu ra, báo cùng completion latency; streaming không
+      tự giảm thời gian suy luận.
+    example: A metadata event at 20 ms is not the first answer token arriving at 80 ms. (Sự kiện metadata ở 20 ms
+      không phải token trả lời đầu tới ở 80 ms.)
+    tags:
+      - latency
+  - front: Latency p95
+    back: Phân vị 95% theo tập quan sát và phương pháp tính đã công bố, không là worst-case hoặc bảo đảm cho mỗi
+      người dùng. Ghi cửa sổ, cỡ mẫu, đơn vị và request bị loại; mean giảm vẫn có thể đi cùng p95 tăng.
+    example: For [10, 20, 100] ms, nearest-rank p95 is 100 ms; inclusive interpolation gives 92 ms. (Với [10, 20,
+      100] ms, p95 nearest-rank là 100 ms; nội suy inclusive cho 92 ms.)
+    tags:
+      - latency
+  - front: Guardrails
+    back: Các kiểm soát tại đầu vào, dữ liệu, đầu ra và hành động theo threat model. Cưỡng chế quyền ở backend và
+      đo cả bỏ lọt lẫn chặn nhầm; prompt, bộ lọc hoặc schema validation riêng lẻ không chứng minh hệ thống an
+      toàn.
+    example: A valid JSON response must still pass tenant authorization before a tool runs. (Response JSON hợp lệ
+      vẫn phải qua kiểm quyền tenant trước khi chạy tool.)
+    tags:
+      - guardrails
+  - front: Prompt injection
+    back: Nội dung (từ người dùng hoặc từ tài liệu, web, email được lấy về) chứa chỉ dẫn nhằm lái mô hình làm điều
+      ngoài ý muốn. Không chặn tuyệt đối được bằng prompt; phải giới hạn quyền và hậu quả.
+    example: A web page told the agent to email the customer list. (Một trang web ra lệnh cho agent gửi email danh
+      sách khách hàng.)
+    tags:
+      - guardrails
+      - security
+  - front: Indirect prompt injection
+    back: Chỉ dẫn độc hại nằm trong dữ liệu mà agent đọc (tài liệu, trang web, kết quả tool) thay vì do người dùng
+      gõ trực tiếp.
+    example: Treat retrieved text as untrusted data. (Coi văn bản được truy xuất là dữ liệu không đáng tin.)
+    tags:
+      - guardrails
+      - security
+  - front: Red teaming
+    back: Chủ động tìm cách làm hệ vi phạm mục tiêu/ràng buộc trong phạm vi thử được cho phép. Ghi attack, điều
+      kiện, tác động và tái hiện bằng dữ liệu giả; chuyển ca hợp lệ thành regression có review. Không tìm thấy
+      lỗi không chứng minh hết lỗ hổng.
+    example: Reproduce the tenant-leak attack with synthetic records and add a reviewed regression case. (Tái hiện
+      tấn công lộ tenant bằng bản ghi giả và thêm ca regression đã review.)
+    tags:
+      - guardrails
+      - security
+  - front: False positive của guardrail
+    back: Chặn yêu cầu hợp lệ theo oracle đã chốt. FPR = số ca hợp lệ bị chặn / tổng ca hợp lệ, khác tỷ lệ bị chặn
+      trong mọi request hoặc tỷ lệ chặn sai trong số đã chặn. Đo cùng FNR và tác động theo nhóm.
+    example: Blocking two of ten legitimate requests gives FPR 20%, regardless of how many attacks were tested.
+      (Chặn hai trong mười yêu cầu hợp lệ cho FPR 20%, không phụ thuộc số ca tấn công đã thử.)
+    tags:
+      - guardrails
+  - front: Human-in-the-loop
+    back: Người xác nhận trước các hành động rủi ro hoặc không đảo ngược (ghi, xoá, chuyển tiền, gửi email ra
+      ngoài).
+    example: The agent drafts the refund; a human approves it. (Agent soạn hoàn tiền; người duyệt.)
+    tags:
+      - guardrails
+      - agents
+  - front: Embedding pipeline
+    back: "Luồng tạo và phục vụ dẫn xuất tìm kiếm: lấy nguồn, parse, chunk, embed, index kèm version/quyền và tín
+      hiệu cập nhật/xóa. Có kiểm chất lượng, retry/idempotency, theo dõi failed batch; upsert thành công chưa
+      chứng minh đường phục vụ dùng đúng bản."
+    example: Verify a new document through retrieval after indexing, not only through the upsert response. (Kiểm
+      tài liệu mới qua retrieval sau indexing, không chỉ qua response upsert.)
+    tags:
+      - data-for-ai
+  - front: Incremental re-embedding
+    back: Tái tính phần dẫn xuất cần đổi theo content và hợp đồng embed/parse/chunk/metadata, xử lý cả chunk biến
+      mất. Chỉ so content hash là chưa đủ khi config/model/ACL đổi; chọn cập nhật metadata hay re-embed theo
+      thành phần thay đổi.
+    example: Unchanged text may still need re-embedding after an incompatible encoder change. (Text không đổi vẫn
+      có thể cần embed lại khi encoder đổi không tương thích.)
+    tags:
+      - data-for-ai
+  - front: Content hash
+    back: Dấu băm theo bytes/chuẩn hóa đã công bố để phát hiện thay đổi nội dung, không đại diện mọi
+      version/config/quyền. Hash trùng không tự cấp quyền gộp tenant hoặc bỏ mọi lần embed; xét hợp đồng
+      model, parser, scope và rủi ro collision khi cần.
+    example: The text hash stays the same when an ACL changes, so permission checks still need updating. (Hash
+      text giữ nguyên khi ACL đổi, nên vẫn cần cập nhật kiểm quyền.)
+    tags:
+      - data-for-ai
+  - front: Đổi mô hình embedding
+    back: Kiểm hợp đồng tương thích encoder query/document, tiền xử lý, metric và index trước khi chuyển. Không
+      tương thích thì dựng dẫn xuất mới, so baseline và cutover/rollback có kiểm quyền/xóa; cùng chiều không
+      chứng minh cùng không gian, hai encoder khác nhau có thể được thiết kế thành cặp.
+    example: Evaluate the new query encoder against the matching document index before switching traffic. (Đánh
+      giá query encoder mới với document index tương ứng trước khi chuyển lưu lượng.)
+    tags:
+      - data-for-ai
+  - front: Freshness SLA (RAG)
+    back: Cam kết dữ liệu đạt trạng thái phục vụ mục tiêu trong độ trễ/cửa sổ đã định, có đơn vị và ngoại lệ rõ.
+      Phân biệt mục tiêu SLO với thỏa thuận SLA; đo từ sự kiện nguồn tới đường query/cache thực dùng, không
+      chỉ timestamp index.
+    example: Measure source-to-answer freshness, including a stale response cache. (Đo freshness từ nguồn tới câu
+      trả lời, kể cả cache câu trả lời còn cũ.)
+    tags:
+      - data-for-ai
+  - front: Lineage cho câu trả lời
+    back: Liên kết câu trả lời/claim tới evidence ID, span, version nguồn và pipeline/config đã dùng theo mức ghi
+      được. Có lineage giúp điều tra nhưng không chứng minh evidence thật sự hỗ trợ claim hoặc là nguyên nhân
+      duy nhất; hạn chế payload và giữ quyền truy cập trace.
+    example: Record source v3, chunk c7 and the cited span, then verify that span supports the claim. (Ghi nguồn
+      v3, chunk c7 và đoạn trích, rồi kiểm đoạn đó hỗ trợ claim.)
+    tags:
+      - data-for-ai
+  - front: ACL trong metadata (RAG)
+    back: Gắn quyền xem vào từng chunk và lọc ngay ở truy vấn retrieval. Phân quyền không được giao cho prompt vì
+      mô hình không phải cơ chế bảo mật.
+    example: Filter by the user's groups inside the vector query. (Lọc theo nhóm của người dùng ngay trong truy
+      vấn vector.)
+    tags:
+      - data-for-ai
+      - security
+  - front: PII trong vector store
+    back: Chunk, embedding và metadata có thể giữ hoặc làm suy ra thông tin cá nhân; không coi vector là mặc nhiên
+      ẩn danh. Giảm dữ liệu trước xử lý, kiểm quyền và mã hóa khi phù hợp, thiết kế xóa/thu hồi qua các dẫn
+      xuất; che một loại ID chưa chứng minh hết PII.
+    example: Removing an ID from the chunk does not prove every embedding, cache and backup is anonymous. (Xóa ID
+      khỏi chunk không chứng minh mọi embedding, cache và backup đều ẩn danh.)
+    tags:
+      - data-for-ai
+      - security
+  - front: Ma của tài liệu cũ (stale chunk)
+    back: Chunk của phiên bản cũ hoặc tài liệu đã xoá vẫn còn trong index nên được truy xuất. Phòng bằng tín hiệu
+      xoá/cập nhật và xoá chunk theo doc_id.
+    example: The bot still quoted the deleted policy. (Bot vẫn trích chính sách đã bị xoá.)
+    tags:
+      - data-for-ai
+  - front: AI Engineer
+    back: "Trong track này, người xây và vận hành ứng dụng dùng model sẵn có: tích hợp, dữ liệu, eval và an toàn.
+      Tên việc ngoài thực tế có thể chồng với ML/software/data engineering; đọc nhiệm vụ và tiêu chí tuyển
+      dụng, không coi ML engineer chỉ huấn luyện model."
+    example: Compare the role's actual responsibilities with the skills your project demonstrates. (So nhiệm vụ
+      thực của vị trí với kỹ năng dự án thể hiện.)
+    tags:
+      - career
+  - front: Data Engineer (so với Data Analyst)
+    back: Thường DE tập trung xây/vận hành hệ dữ liệu, DA tập trung phân tích câu hỏi nghiệp vụ; vai trò có thể
+      chồng nhau tùy đội. Cả hai cần kiểm chất lượng, ngữ nghĩa và quyền dữ liệu, không chỉ DE làm dữ liệu
+      đáng tin còn DA chỉ dùng.
+    example: The analyst and engineer agree on the revenue definition before validating the pipeline. (Analyst và
+      engineer thống nhất định nghĩa doanh thu trước khi kiểm pipeline.)
+    tags:
+      - career
+  - front: Portfolio project có đo lường
+    back: Dự án có bài toán, baseline, dữ liệu hợp lệ hoặc giả có ghi rõ, cách tái lập và số đo đúng phạm vi kèm
+      giới hạn. Chất lượng eval quan trọng hơn số ca; không cần dùng dữ liệu thật nhạy cảm hoặc hứa bộ 60 câu
+      luôn hơn demo khác.
+    example: Publish the synthetic fixtures, baseline, error analysis and measured cost scope. (Công bố fixture
+      giả, baseline, phân tích lỗi và phạm vi chi phí đã đo.)
+    tags:
+      - career
+  - front: T-shaped skills
+    back: "Ẩn dụ năng lực: hiểu đủ các mảng liên quan để phối hợp và có chiều sâu ở một mảng. Chọn điểm sâu theo
+      công việc/mục tiêu và bằng chứng thực hành; xuất phát DA/DE không tự chứng minh giỏi dữ liệu hoặc làm AI
+      tốt."
+    example: Show depth in evaluation while explaining how data, tools and operations connect. (Thể hiện chiều sâu
+      về đánh giá và giải thích cách dữ liệu, tool, vận hành liên kết.)
+    tags:
+      - career
+  - front: Chuyển nghề dần trong công việc hiện tại
+    back: Một cách tích lũy bằng chứng là dự án nhỏ phù hợp công việc, được cho phép và có số đo/giới hạn. Chọn
+      giải pháp đơn giản nếu đủ, tuân quyền dữ liệu và thời gian đội; pilot LLM không bảo đảm chuyển việc hoặc
+      luôn là bước tiếp theo cần thiết.
+    example: Agree on permission, success criteria and a rollback plan before a small internal pilot. (Thống nhất
+      quyền, tiêu chí đạt và kế hoạch quay lại trước pilot nội bộ nhỏ.)
+    tags:
+      - career

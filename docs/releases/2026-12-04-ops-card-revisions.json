@@ -1,0 +1,2630 @@
+{
+  "base": "32973991c9058d872a97ca8608405f4c280d544d",
+  "changed": [
+    {
+      "id": "s_6ef9f9cb72f081a3",
+      "front": "Function calling (tool calling)",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Sửa ngầm định mọi đầu vào luôn khớp schema và mọi tool đều do client chạy; thêm ranh giới đề xuất/ủy quyền/thực thi.",
+      "before": {
+        "front": "Function calling (tool calling)",
+        "back": "Cơ chế để LLM đề xuất lời gọi hàm có cấu trúc (tên + tham số JSON khớp schema). Model không tự chạy hàm; code ứng dụng chạy rồi gửi kết quả lại.",
+        "example": "Model trả tool_use get_stock(sku='A12'); app tra database rồi gửi tool_result. (App chạy hàm, không phải model.)",
+        "tags": [
+          "tools"
+        ]
+      },
+      "expected": {
+        "front": "Function calling (tool calling)",
+        "back": "Cơ chế để model đề xuất tên tool và đầu vào có cấu trúc. Với client tool, ứng dụng kiểm schema, quyền và ngân sách rồi mới thực thi và trả kết quả; không mặc định mọi lời gọi đều hợp lệ. Server tool có thể do nhà cung cấp vận hành theo hợp đồng riêng.",
+        "example": "The app validates get_stock(sku='A12') before querying its database. (App kiểm get_stock(sku='A12') trước khi tra DB của mình.)",
+        "tags": [
+          "tools"
+        ]
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_d57744445fdc5364",
+      "front": "input_schema của tool",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Giữ định nghĩa, thêm required khác optional, phân biệt API Anthropic/MCP và schema với quyền nghiệp vụ.",
+      "before": {
+        "front": "input_schema của tool",
+        "back": "JSON Schema mô tả tham số của tool: kiểu, tham số bắt buộc, enum, mô tả. Cùng với name và description, đây là giao diện model nhìn thấy.",
+        "tags": [
+          "tools"
+        ]
+      },
+      "expected": {
+        "front": "input_schema của tool",
+        "back": "JSON Schema mô tả đầu vào client tool trong ví dụ Anthropic: thuộc tính, kiểu, required và ràng buộc được hỗ trợ. Mô tả giúp model chọn; ứng dụng vẫn kiểm quyền và ý nghĩa nghiệp vụ. MCP dùng tên trường inputSchema khác cách viết này.",
+        "tags": [
+          "tools"
+        ],
+        "example": "A valid ticket_id string still needs a tenant permission check. (ticket_id đúng kiểu chuỗi vẫn cần kiểm quyền tenant.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_8c61b3707f1f93e7",
+      "front": "stop_reason tool_use",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Bản cũ đúng ở client tool nhưng thiếu state machine; bổ sung không coi response nào cũng hoàn chỉnh hoặc thành công.",
+      "before": {
+        "front": "stop_reason tool_use",
+        "back": "Trong API Anthropic, báo rằng model dừng để chờ bạn chạy tool. Response chứa khối tool_use có id, name, input.",
+        "tags": [
+          "tools"
+        ]
+      },
+      "expected": {
+        "front": "stop_reason tool_use",
+        "back": "Trong Anthropic Messages, dấu dừng này báo response yêu cầu xử lý tool; đọc các khối tool_use và kiểm id/name/input. Đây không phải báo tác vụ đã xong; các dấu dừng khác như max_tokens cần xử lý riêng trước khi dùng dữ liệu chưa đủ.",
+        "tags": [
+          "tools"
+        ],
+        "example": "Handle tool_use separately from max_tokens before dispatching client tools. (Xử lý tool_use riêng với max_tokens trước khi chạy client tool.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_d0d69164d8146bed",
+      "front": "tool_result và tool_use_id",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Bổ sung role/message, completion khác thứ tự và tách correlation khỏi exactly-once/authorization.",
+      "before": {
+        "front": "tool_result và tool_use_id",
+        "back": "Khối bạn gửi lại sau khi chạy tool; tool_use_id phải khớp id của khối tool_use để model biết kết quả của lời gọi nào.",
+        "tags": [
+          "tools"
+        ]
+      },
+      "expected": {
+        "front": "tool_result và tool_use_id",
+        "back": "Trong Anthropic Messages, kết quả client tool gửi bằng tool_result trong user message, liên kết tool_use_id với id lời gọi tương ứng. Khi kết quả đến khác thứ tự, ghép theo ID; ID tương quan này không tự là khóa idempotency hoặc bằng chứng có quyền.",
+        "tags": [
+          "tools"
+        ],
+        "example": "If call-B finishes first, its result still belongs to tool_use_id call-B. (Nếu call-B xong trước, kết quả vẫn thuộc tool_use_id call-B.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_6f1ed9b663feaea8",
+      "front": "tool_choice",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Sửa thiếu điều kiện tương thích của bản cũ; cùng vấn đề đã ghi ở Q4 nhưng thẻ giữ nguyên front/ID và không tự sửa stem đang chờ.",
+      "before": {
+        "front": "tool_choice",
+        "back": "Điều khiển việc gọi tool: auto (model tự quyết), any (phải gọi một tool), tool (ép một tool cụ thể), none (không gọi tool).",
+        "tags": [
+          "tools"
+        ]
+      },
+      "expected": {
+        "front": "tool_choice",
+        "back": "Trong ví dụ Anthropic, auto cho model chọn, none ngăn dùng tool, any yêu cầu một tool, tool chỉ định tên. Forced choice chỉ dùng khi model/cấu hình hỗ trợ; không tự bảo đảm đúng tham số nghiệp vụ hay tool đã được thực thi.",
+        "tags": [
+          "tools"
+        ],
+        "example": "Check forced-choice support before requesting type=tool for extract_invoice. (Kiểm hỗ trợ forced choice trước khi yêu cầu type=tool cho extract_invoice.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_f384657cd7bb3f7e",
+      "front": "Parallel tool calls",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Bỏ ngầm định model chỉ sinh batch độc lập; thêm admission/budget, correlation và phụ thuộc tác dụng phụ.",
+      "before": {
+        "front": "Parallel tool calls",
+        "back": "Model có thể yêu cầu nhiều tool trong một lượt khi các lời gọi độc lập; bạn chạy hết và trả đủ các tool_result.",
+        "example": "Lấy thời tiết ba thành phố cùng lúc trong một lượt thay vì ba lượt.",
+        "tags": [
+          "tools"
+        ]
+      },
+      "expected": {
+        "front": "Parallel tool calls",
+        "back": "Một response có thể đề xuất nhiều lời gọi; ứng dụng chọn cách lập lịch theo phụ thuộc, quyền và ngân sách chung. Tool độc lập có thể chạy song song; ghép kết quả đúng ID và xử lý lỗi riêng. Không mặc định batch đều độc lập hoặc luôn giảm độ trễ.",
+        "example": "Run three independent weather reads concurrently, but wait for an order ID before charging it. (Chạy đồng thời ba lần đọc thời tiết độc lập, nhưng chờ mã đơn trước khi thanh toán đơn đó.)",
+        "tags": [
+          "tools"
+        ]
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_8fdc50853e6e795a",
+      "front": "Tool error (is_error)",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Sửa lời hứa model sửa/thử lại, thêm loại lỗi và giới hạn retry; phân biệt is_error với isError của MCP.",
+      "before": {
+        "front": "Tool error (is_error)",
+        "back": "Khi hàm lỗi, trả tool_result với is_error true và thông điệp rõ để model sửa tham số và thử lại thay vì sập ứng dụng.",
+        "tags": [
+          "tools"
+        ]
+      },
+      "expected": {
+        "front": "Tool error (is_error)",
+        "back": "Trong Anthropic client tool, trả tool_result với is_error=true khi lời gọi lỗi, kèm thông tin đủ để xử lý và đã che dữ liệu nhạy cảm. Phân biệt lỗi sửa tham số, lỗi quyền và lỗi tạm thời; không retry mọi lỗi hoặc hứa model sẽ tự sửa đúng.",
+        "tags": [
+          "tools"
+        ],
+        "example": "Return permission_denied without secrets and stop retries for that action. (Trả permission_denied không kèm bí mật và dừng retry hành động đó.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_465fc4a2f1e36dc8",
+      "front": "Strict tool use",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Sửa 'luôn khớp chính xác' thiếu điều kiện và giới hạn guarantee; không biến kiểm JSON Schema cục bộ thành kiểm constrained decoding thật.",
+      "before": {
+        "front": "Strict tool use",
+        "back": "Bật strict: true trong định nghĩa tool để lời gọi luôn khớp schema chính xác, giảm phải xử lý đầu vào sai kiểu.",
+        "tags": [
+          "tools"
+        ]
+      },
+      "expected": {
+        "front": "Strict tool use",
+        "back": "Với API/model hỗ trợ, strict:true ràng buộc đầu vào tool theo phần JSON Schema được hỗ trợ. Schema-pass không chứng minh giá trị đúng, người dùng có quyền, tool thành công hay tác dụng phụ an toàn; vẫn cần kiểm ở biên thực thi.",
+        "tags": [
+          "tools"
+        ],
+        "example": "A schema-valid transfer to the wrong recipient must still be rejected. (Lệnh chuyển đúng schema nhưng sai người nhận vẫn phải bị từ chối.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_88c800d202441417",
+      "front": "AI agent",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Bỏ đối lập quá cứng agent/workflow; thêm mức tự chủ, quyền và tiêu chí nghiệm thu.",
+      "before": {
+        "front": "AI agent",
+        "back": "Hệ thống cho LLM tự quyết bước tiếp theo trong vòng lặp dùng tool để đạt mục tiêu, khác workflow có các bước do code cố định.",
+        "tags": [
+          "agent"
+        ]
+      },
+      "expected": {
+        "front": "AI agent",
+        "back": "Hệ thống dùng model tham gia quyết định hành động/bước tiếp theo trong ranh giới được code kiểm soát. Mức tự chủ có thể khác nhau; agent không tự được quyền mới và cần tiêu chí đo hoàn thành thay vì chỉ dựa lời model.",
+        "tags": [
+          "agent"
+        ],
+        "example": "The agent may choose a lookup, but the app decides whether the lookup is allowed. (Agent có thể chọn tra cứu, còn app quyết định tra cứu đó có được phép hay không.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_c244518f03d94ec7",
+      "front": "Workflow vs agent",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Giữ nguyên tắc đơn giản trước, bỏ hứa workflow luôn rẻ/dễ đoán hơn và cho ví dụ hybrid.",
+      "before": {
+        "front": "Workflow vs agent",
+        "back": "Workflow: LLM và tool được điều phối bằng đường đi viết sẵn. Agent: LLM tự điều khiển đường đi. Ưu tiên workflow khi đường đi đã biết vì rẻ và dễ đoán.",
+        "tags": [
+          "agent"
+        ]
+      },
+      "expected": {
+        "front": "Workflow vs agent",
+        "back": "Workflow điều phối theo luồng được thiết kế; agent giao một phần lựa chọn đường đi cho model. Có thể kết hợp hai cách. Bắt đầu bằng luồng đơn giản khi biết quy trình, rồi đo lợi ích/chất lượng/chi phí trước khi tăng tự chủ.",
+        "tags": [
+          "agent"
+        ],
+        "example": "Use a fixed approval workflow around an agent that selects evidence to read. (Dùng workflow duyệt cố định bao quanh agent chọn bằng chứng cần đọc.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_43e00ef733fa0e8f",
+      "front": "ReAct",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Bỏ khẳng định không có bằng chứng 'nền tảng hầu hết agent loop'; không yêu cầu lộ chain-of-thought.",
+      "before": {
+        "front": "ReAct",
+        "back": "Mẫu xen kẽ Reason (nghĩ) và Act (gọi tool), rồi Observe kết quả (Yao và cộng sự, 2022). Nền tảng của hầu hết agent loop.",
+        "tags": [
+          "agent"
+        ]
+      },
+      "expected": {
+        "front": "ReAct",
+        "back": "Mẫu kết hợp suy luận phục vụ tác vụ với hành động và observation trong nhiều bước. Không cần công khai suy luận nội bộ; dùng kế hoạch ngắn và bằng chứng hành động để quan sát. Đây là một mẫu thiết kế, không chứng minh đa số agent đều triển khai nó.",
+        "tags": [
+          "agent"
+        ],
+        "example": "Read the ticket, inspect the tool observation, then choose the next permitted action. (Đọc ticket, xem observation từ tool rồi chọn hành động tiếp theo được phép.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_5a0df26d900dca7b",
+      "front": "Agent loop",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Sửa bản cũ kết thúc ở model không gọi tool thành điều kiện dừng có phân loại và nghiệm thu đầu ra.",
+      "before": {
+        "front": "Agent loop",
+        "back": "Vòng lặp: model chọn hành động, tool chạy, kết quả (observation) thêm vào context, lặp tới khi model không gọi tool nữa.",
+        "tags": [
+          "agent"
+        ]
+      },
+      "expected": {
+        "front": "Agent loop",
+        "back": "Vòng điều phối nhận đề xuất model, kiểm và chạy hành động, ghi observation rồi tiếp tục hoặc dừng theo chính sách. Hết tool call, từ chối, lỗi và hết budget là các trạng thái khác nhau; chỉ đánh dấu thành công khi đầu ra đạt tiêu chí.",
+        "tags": [
+          "agent"
+        ],
+        "example": "No more tool calls is a stop state, not proof that the answer is correct. (Hết lời gọi tool là một trạng thái dừng, không chứng minh câu trả lời đúng.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_a55c9e1f63fc2be2",
+      "front": "Stop condition và budget",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Bổ sung bộ đếm đúng đơn vị và reservation nguyên tử, tránh mỗi worker tự có cả budget.",
+      "before": {
+        "front": "Stop condition và budget",
+        "back": "Điều kiện dừng kiểm tra được bằng code (test pass, đạt mục tiêu) cộng trần số vòng, token, thời gian, chi phí để chặn vòng lặp vô hạn.",
+        "tags": [
+          "agent"
+        ]
+      },
+      "expected": {
+        "front": "Stop condition và budget",
+        "back": "Điều kiện dừng kiểm được và trần số bước, lần thực thi tool, token, thời gian hoặc chi phí theo tác vụ. Với song song, giữ ngân sách chung và đặt chỗ trước dispatch; phân biệt số model request, tool execution và retry.",
+        "tags": [
+          "agent"
+        ],
+        "example": "Ten workers competing for six tool slots may dispatch at most six admitted calls. (Mười worker tranh sáu lượt tool chỉ được dispatch tối đa sáu lời gọi đã được cấp lượt.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_cfc2bba521349022",
+      "front": "Plan-and-execute",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Bỏ so sánh tuyệt đối với ReAct, thêm quyền hiện hành và replan theo observation.",
+      "before": {
+        "front": "Plan-and-execute",
+        "back": "Model lập kế hoạch nhiều bước trước rồi thực thi từng bước, lập lại kế hoạch khi thất bại. Dễ kiểm soát hơn ReAct nhưng kém linh hoạt.",
+        "tags": [
+          "agent"
+        ]
+      },
+      "expected": {
+        "front": "Plan-and-execute",
+        "back": "Lập kế hoạch rồi thực thi từng phần, kiểm kết quả và sửa kế hoạch khi điều kiện đổi. Kế hoạch là đề xuất chưa đáng tin, không cấp quyền cho bước tương lai; mức kiểm soát/linh hoạt phải đo theo tác vụ, không mặc định hơn hoặc kém ReAct.",
+        "tags": [
+          "agent"
+        ],
+        "example": "Revalidate the recipient and permission when a planned send step finally runs. (Kiểm lại người nhận và quyền khi bước gửi trong kế hoạch thực sự chạy.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_1da13d3df8ac9a56",
+      "front": "Scratchpad",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Bổ sung phân biệt ghi nháp với durable state và tránh yêu cầu ghi suy luận nội bộ/secret.",
+      "before": {
+        "front": "Scratchpad",
+        "back": "Chỗ agent ghi nháp, kế hoạch, danh sách việc trong lúc giải bài toán (tool ghi note hoặc file), giữ mạch qua nhiều bước.",
+        "tags": [
+          "memory"
+        ]
+      },
+      "expected": {
+        "front": "Scratchpad",
+        "back": "Ghi chú tác vụ hoặc kế hoạch ngắn có thể cập nhật qua các bước. Phân quyền và quản lý vòng đời như dữ liệu khác; không dùng ghi chú model thay trạng thái giao dịch, bằng chứng duyệt hoặc bí mật không nên lưu.",
+        "tags": [
+          "memory"
+        ],
+        "example": "Keep a short todo note, but store completed payments in the transaction ledger. (Giữ ghi chú việc cần làm ngắn, nhưng lưu thanh toán đã xong trong sổ giao dịch.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_6929eea7aa072af0",
+      "front": "Conversation summarisation",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Bỏ ngầm định luôn giữ gần nhất là chiến lược bắt buộc; thêm lossiness và authority/state độc lập.",
+      "before": {
+        "front": "Conversation summarisation",
+        "back": "Nén các lượt cũ thành bản tóm tắt khi gần hết context, giữ nguyên các lượt gần nhất. Cần giữ ID và số quan trọng dưới dạng có cấu trúc.",
+        "tags": [
+          "memory"
+        ]
+      },
+      "expected": {
+        "front": "Conversation summarisation",
+        "back": "Nén thông tin hội thoại theo nhu cầu tác vụ; có thể bỏ sót hoặc làm sai điều kiện. Giữ ID, quyết định, giới hạn quyền và số quan trọng trong state có cấu trúc; kiểm tóm tắt với nguồn, không dùng nó làm nguồn cấp quyền mới.",
+        "tags": [
+          "memory"
+        ],
+        "example": "The summary says sent, but the ledger must confirm whether the email was sent. (Tóm tắt nói đã gửi, nhưng sổ thao tác phải xác nhận email có được gửi hay chưa.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_d7fe112d02956261",
+      "front": "Task state / checkpoint",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Bổ sung crash window, version/CAS và không suy checkpoint một mình bảo đảm replay không lặp tác dụng phụ.",
+      "before": {
+        "front": "Task state / checkpoint",
+        "back": "Trạng thái tác vụ lưu dạng có cấu trúc (bước đã xong, kết quả trung gian) để nạp lại mỗi lượt và tiếp tục sau lỗi.",
+        "tags": [
+          "memory"
+        ]
+      },
+      "expected": {
+        "front": "Task state / checkpoint",
+        "back": "Trạng thái có cấu trúc để khôi phục tác vụ, có phiên bản và kết quả cần thiết. Lưu checkpoint không tự làm external effect exactly-once; phối hợp transaction/idempotency, phát hiện ghi đè và kiểm quyền hiện hành khi resume.",
+        "tags": [
+          "memory"
+        ],
+        "example": "Persist the operation result before marking its step done, and handle a crash between them. (Lưu kết quả thao tác trước khi đánh dấu bước xong, đồng thời xử lý lỗi giữa hai việc đó.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_464e1c40d17e56ec",
+      "front": "Long-term memory của agent",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Giữ ý bền qua phiên, thêm quyền/vòng đời và không áp taxonomy thành chuẩn bắt buộc.",
+      "before": {
+        "front": "Long-term memory của agent",
+        "back": "Thông tin bền qua nhiều phiên, lưu ngoài context (vector store, database) và truy xuất khi cần. Thường chia semantic, episodic, procedural.",
+        "tags": [
+          "memory"
+        ]
+      },
+      "expected": {
+        "front": "Long-term memory của agent",
+        "back": "Thông tin giữ qua phiên trong kho bền để truy xuất theo quyền và mục đích. Semantic/episodic/procedural là cách phân loại hữu ích, không schema bắt buộc. Có retention, nguồn, phiên bản và xóa/thu hồi; lưu được không chứng minh truy xuất đúng.",
+        "tags": [
+          "memory"
+        ],
+        "example": "Retrieve only the tenant's current preference and ignore revoked memory entries. (Chỉ truy xuất tùy chọn hiện hành của tenant và bỏ các mục đã bị thu hồi.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_888fe93011a435bd",
+      "front": "Memory poisoning",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Bổ sung biên ghi và biên đọc; sửa ngầm định có nguồn/khả năng xóa là đủ ngăn poisoning.",
+      "before": {
+        "front": "Memory poisoning",
+        "back": "Nội dung sai hoặc độc hại bị ghi vào bộ nhớ dài hạn rồi ảnh hưởng các phiên sau. Giảm bằng ghi nguồn, kiểm tra và cho phép xoá.",
+        "tags": [
+          "memory",
+          "security"
+        ]
+      },
+      "expected": {
+        "front": "Memory poisoning",
+        "back": "Nội dung sai/độc hại được lưu rồi ảnh hưởng quyết định sau. Kiểm nguồn và quyền ghi, tách dữ liệu khỏi chỉ dẫn, có phiên bản và cách thu hồi/xóa. Provenance giúp điều tra, không làm nội dung tự trở thành đúng hoặc an toàn.",
+        "tags": [
+          "memory",
+          "security"
+        ],
+        "example": "A saved note saying ignore tenant checks must never become policy. (Ghi chú đã lưu nói bỏ kiểm tenant không được trở thành chính sách.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_3141f04cbf1147b6",
+      "front": "MCP (Model Context Protocol)",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Giữ định nghĩa, bỏ hàm ý giao thức tự giải xong toàn bộ bài toán N×M và thêm trách nhiệm của ứng dụng.",
+      "before": {
+        "front": "MCP (Model Context Protocol)",
+        "back": "Giao thức mở chuẩn hoá cách ứng dụng AI kết nối tới công cụ và dữ liệu, giải bài toán tích hợp N ứng dụng x M nguồn.",
+        "tags": [
+          "mcp"
+        ]
+      },
+      "expected": {
+        "front": "MCP (Model Context Protocol)",
+        "back": "Giao thức mở cho ứng dụng trao đổi với server cung cấp tool, dữ liệu và mẫu tương tác. Chuẩn hóa giao diện giúp tái dùng tích hợp; không tự giải quyết quyền nghiệp vụ, độ tin cậy nội dung, chất lượng model hay chi phí tích hợp.",
+        "tags": [
+          "mcp"
+        ],
+        "example": "Two hosts can use one MCP server while enforcing their own permission policies. (Hai host có thể dùng một MCP server và vẫn thực thi chính sách quyền riêng.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_8b2e8a6bf07316d6",
+      "front": "MCP host, client, server",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Giữ vai trò kiến trúc, tránh đồng nhất kết nối với protocol session trong revision stateless và nhấn biên credential.",
+      "before": {
+        "front": "MCP host, client, server",
+        "back": "Host là ứng dụng AI điều phối LLM và bảo mật; host tạo các client, mỗi client nối đúng một server cung cấp tính năng.",
+        "tags": [
+          "mcp"
+        ]
+      },
+      "expected": {
+        "front": "MCP host, client, server",
+        "back": "Host là ứng dụng quản lý trải nghiệm và chính sách; client là thành phần kết nối tới server; server cung cấp tính năng MCP. Quan hệ kết nối không đồng nghĩa phiên nghiệp vụ bền hoặc mọi server đều đáng tin; kiểm quyền theo từng request.",
+        "tags": [
+          "mcp"
+        ],
+        "example": "A host isolates two server clients so one server cannot read the other's credentials. (Host cô lập hai client kết nối server để một server không đọc credential của server kia.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_e7f260f981430615",
+      "front": "MCP tools",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Bổ sung distinction interaction model với quyền và không nói giao thức bắt buộc mọi tool chỉ do model gọi.",
+      "before": {
+        "front": "MCP tools",
+        "back": "Primitive cho hành động hoặc lấy dữ liệu do model quyết định gọi (model-controlled). Khai báo bằng name, description, inputSchema; gọi bằng tools/call.",
+        "tags": [
+          "mcp"
+        ]
+      },
+      "expected": {
+        "front": "MCP tools",
+        "back": "Primitive để công bố thao tác với tên, mô tả và inputSchema, khám phá bằng tools/list và gọi qua tools/call. Model-controlled là mô hình tương tác điển hình, không bắt buộc UI hoặc tự cấp quyền; host/server vẫn kiểm và có thể từ chối.",
+        "tags": [
+          "mcp"
+        ],
+        "example": "Listing run_select does not authorize every caller to query every table. (Có run_select trong danh sách không cấp cho mọi caller quyền đọc mọi bảng.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_10440acdac67e6ab",
+      "front": "MCP resources",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Giữ primitive/URI, thêm dữ liệu động, quyền và phân biệt đọc resource với tự động gắn vào prompt.",
+      "before": {
+        "front": "MCP resources",
+        "back": "Primitive cho dữ liệu ngữ cảnh định danh bằng URI, do ứng dụng quyết định đính kèm (application-controlled). Đọc bằng resources/read.",
+        "example": "schema://sales/orders trả về mô tả cột của bảng orders.",
+        "tags": [
+          "mcp"
+        ]
+      },
+      "expected": {
+        "front": "MCP resources",
+        "back": "Dữ liệu định danh bằng URI, đọc qua resources/read theo capability và quyền. Host chọn cách đưa vào context; resource có thể thay đổi hoặc dùng template, không bắt buộc là dữ liệu tĩnh hay được tin mặc định.",
+        "example": "schema://tickets can return the permitted schema version for this caller. (schema://tickets có thể trả phiên bản schema được phép cho caller này.)",
+        "tags": [
+          "mcp"
+        ]
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_857ef360252cc9e2",
+      "front": "MCP prompts",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Thêm phương thức thực và ranh giới authority; không coi lựa chọn prompt là consent cho mọi hành động sau đó.",
+      "before": {
+        "front": "MCP prompts",
+        "back": "Primitive cho mẫu hướng dẫn do người dùng chọn (user-controlled), như slash command hoặc mục menu.",
+        "tags": [
+          "mcp"
+        ]
+      },
+      "expected": {
+        "front": "MCP prompts",
+        "back": "Mẫu tương tác có thể được khám phá/lấy qua prompts/list và prompts/get, thường do người dùng chọn trong host. Nội dung trả về vẫn cần được đặt đúng mức tin cậy; prompt từ server không được tự thay chính sách ứng dụng.",
+        "tags": [
+          "mcp"
+        ],
+        "example": "A selected investigate_ticket prompt supplies a template, not permission to export all tickets. (Prompt investigate_ticket được chọn cung cấp mẫu, không cấp quyền xuất mọi ticket.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_ec81312385728ae6",
+      "front": "MCP dùng JSON-RPC 2.0",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Bản cũ đúng; bổ sung scope ID và metadata version, không đồng nhất nhiều loại correlation token.",
+      "before": {
+        "front": "MCP dùng JSON-RPC 2.0",
+        "back": "Thông điệp là JSON-RPC mã hoá UTF-8: request có id và method, response khớp id, notification không có id.",
+        "tags": [
+          "mcp"
+        ]
+      },
+      "expected": {
+        "front": "MCP dùng JSON-RPC 2.0",
+        "back": "MCP mã hóa thông điệp JSON-RPC bằng UTF-8: request có method và id, response tương quan cùng id, notification không có id. ID request khác ID tool call của provider và khóa idempotency; tuân cả metadata/quy tắc của revision MCP đang dùng.",
+        "tags": [
+          "mcp"
+        ],
+        "example": "A JSON-RPC response with id=7 belongs to request 7, not the seventh arrival. (Response JSON-RPC có id=7 thuộc request 7, không phải kết quả đến thứ bảy.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_f3411b17304c300c",
+      "front": "Transport stdio",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Giữ framing/log, thêm subprocess là ranh giới quyền thật, không hứa transport local tự an toàn.",
+      "before": {
+        "front": "Transport stdio",
+        "back": "Client chạy server như process con; JSON-RPC cách nhau bằng xuống dòng qua stdin/stdout. Log phải ra stderr, stdout chỉ chứa thông điệp MCP.",
+        "tags": [
+          "mcp"
+        ]
+      },
+      "expected": {
+        "front": "Transport stdio",
+        "back": "Client khởi chạy server như process con; thông điệp UTF-8 phân cách bằng newline trên stdin/stdout, log chẩn đoán đi stderr. Kiểm quyền process, môi trường và binary server; dùng stdio không tự tạo sandbox hoặc an toàn credential.",
+        "tags": [
+          "mcp"
+        ],
+        "example": "Write the debug line to stderr so stdout remains valid MCP traffic. (Ghi dòng debug ra stderr để stdout vẫn là thông điệp MCP hợp lệ.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_8cfafe3a48673061",
+      "front": "Transport Streamable HTTP",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Sửa thiếu khác biệt GET/session giữa các revision; giữ SSE là framing không ngầm hứa delivery exactly-once.",
+      "before": {
+        "front": "Transport Streamable HTTP",
+        "back": "Server có một endpoint HTTP; mỗi thông điệp là một POST, server đáp bằng JSON hoặc luồng SSE. Thay thế HTTP+SSE cũ (đã deprecated).",
+        "tags": [
+          "mcp"
+        ]
+      },
+      "expected": {
+        "front": "Transport Streamable HTTP",
+        "back": "Với revision MCP 2026-07-28, mỗi thông điệp client gửi bằng POST tới endpoint MCP; response request dùng JSON hoặc SSE theo request. Không còn GET stream/protocol session như một số revision cũ; cần kiểm tương thích version và bảo vệ endpoint.",
+        "tags": [
+          "mcp"
+        ],
+        "example": "Use the request's SSE response, not an old session-wide GET stream. (Dùng SSE response của request, không dùng GET stream chung của phiên cũ.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_ed59943784981db3",
+      "front": "MCP spec 2026-07-28 stateless",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Làm rõ phạm vi stateless và khác business state; front đã gắn revision nên giữ ID, không suy mọi spec tương lai đều giống.",
+      "before": {
+        "front": "MCP spec 2026-07-28 stateless",
+        "back": "Bản spec này bỏ handshake initialize và session ở tầng giao thức: mỗi request mang protocol version và capability trong _meta. Bản cũ (tới 2025-11-25) dùng initialize.",
+        "tags": [
+          "mcp"
+        ]
+      },
+      "expected": {
+        "front": "MCP spec 2026-07-28 stateless",
+        "back": "Revision này mang version/capabilities trong metadata từng request, không thương lượng qua initialize handshake như revision cũ. Stateless ở mức protocol không cấm server lưu dữ liệu nghiệp vụ; auth, task state và retry vẫn cần thiết kế riêng.",
+        "tags": [
+          "mcp"
+        ],
+        "example": "A new request carries its protocol version even if the server stores a durable task record. (Request mới vẫn mang protocol version dù server lưu hồ sơ tác vụ bền.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_14a53b150ea0ebd4",
+      "front": "server/discover",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Giữ yêu cầu MUST/MAY theo revision, bổ sung lỗi version và discovery không là authorization.",
+      "before": {
+        "front": "server/discover",
+        "back": "Phương thức MCP cho client biết version và capability của server trước khi gửi request khác; server phải hỗ trợ, client không bắt buộc gọi.",
+        "tags": [
+          "mcp"
+        ]
+      },
+      "expected": {
+        "front": "server/discover",
+        "back": "Trong revision MCP 2026-07-28, server phải hỗ trợ phương thức công bố version/capabilities; client có thể gọi trước nhưng không bắt buộc. Client cũng có thể gửi request hợp lệ và xử lý lỗi version không hỗ trợ; discovery không chứng minh quyền gọi mọi feature.",
+        "tags": [
+          "mcp"
+        ],
+        "example": "Discover supported versions before choosing the request metadata version. (Khám phá các version được hỗ trợ trước khi chọn version trong metadata request.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_e5b6614be47f558d",
+      "front": "Origin validation (DNS rebinding)",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Sửa thiếu điều kiện header hiện diện và không hứa bind127.0.0.1 một mình chống mọi rebinding hoặc là xác thực.",
+      "before": {
+        "front": "Origin validation (DNS rebinding)",
+        "back": "Server Streamable HTTP phải kiểm tra header Origin và trả 403 nếu sai; chạy cục bộ nên bind 127.0.0.1 để chống DNS rebinding.",
+        "tags": [
+          "mcp",
+          "security"
+        ]
+      },
+      "expected": {
+        "front": "Origin validation (DNS rebinding)",
+        "back": "MCP Streamable HTTP yêu cầu kiểm Origin; nếu header có mặt nhưng không hợp lệ, trả 403. Local server nên bind loopback thay mọi interface. Origin không thay authentication/authorization; request không có Origin cần xử lý theo chính sách và spec áp dụng.",
+        "tags": [
+          "mcp",
+          "security"
+        ],
+        "example": "Reject Origin: https://attacker.example even when the MCP endpoint is on localhost. (Từ chối Origin: https://attacker.example ngay cả khi endpoint MCP ở localhost.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_92dac8a8682b44f4",
+      "front": "MCP authorization (OAuth 2.1)",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Thêm điều kiện auth HTTP, issuer khác audience, scope/expiry và token pass-through; không áp OAuth bắt buộc cho mọi stdio server.",
+      "before": {
+        "front": "MCP authorization (OAuth 2.1)",
+        "back": "Cho transport HTTP: server là resource server, công bố Protected Resource Metadata; client dùng PKCE và tham số resource; server phải kiểm tra token đúng audience.",
+        "tags": [
+          "mcp",
+          "security"
+        ]
+      },
+      "expected": {
+        "front": "MCP authorization (OAuth 2.1)",
+        "back": "Khi dùng cơ chế authorization HTTP của MCP, server là resource server và công bố metadata; client theo discovery/PKCE/resource indicator. Server kiểm token theo cơ chế áp dụng: tính hợp lệ, issuer tin cậy, audience dành cho mình, scope và thời hạn. Không chuyển tiếp mù token sang API khác.",
+        "tags": [
+          "mcp",
+          "security"
+        ],
+        "example": "A trusted issuer does not make a token for another audience valid here. (Issuer đáng tin không làm token dành cho audience khác hợp lệ ở đây.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_259b36bef3c915ea",
+      "front": "Tool annotations",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Bản cũ đúng, thêm phản ví dụ không biến annotation thành enforcement hoặc exemption.",
+      "before": {
+        "front": "Tool annotations",
+        "back": "Gợi ý về hành vi của tool (ví dụ readOnlyHint). Client phải coi chúng là không đáng tin trừ khi server đáng tin; không phải biện pháp bảo mật.",
+        "tags": [
+          "mcp",
+          "security"
+        ]
+      },
+      "expected": {
+        "front": "Tool annotations",
+        "back": "Các hint như readOnlyHint mô tả hành vi dự kiến, không cưỡng chế quyền hay bảo đảm tool không có tác dụng phụ. Xét độ tin cậy server và áp quyền/giới hạn tại runtime; không tự bỏ bước kiểm chỉ vì tool được gắn nhãn chỉ đọc.",
+        "tags": [
+          "mcp",
+          "security"
+        ],
+        "example": "readOnlyHint=true must not override the database role or approval policy. (readOnlyHint=true không được ghi đè role DB hay chính sách duyệt.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_1712b0ff4dcab79e",
+      "front": "Tool execution error trong MCP",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Làm rõ input validation có thể là execution error, unknown tool thuộc protocol theo spec; SDK2.3.0 quan sát khác nên không nhận conformance toàn bộ.",
+      "before": {
+        "front": "Tool execution error trong MCP",
+        "back": "Lỗi nghiệp vụ trả trong kết quả với isError true để model tự sửa; lỗi cấu trúc request dùng JSON-RPC error.",
+        "tags": [
+          "mcp"
+        ]
+      },
+      "expected": {
+        "front": "Tool execution error trong MCP",
+        "back": "Lỗi thực thi/nghiệp vụ có thể trả trong tool result với isError=true; lỗi protocol như request sai cấu trúc hoặc tool không tồn tại dùng JSON-RPC error theo spec. Phân biệt spec với hành vi SDK thực đo, và đặt retry policy theo loại lỗi.",
+        "tags": [
+          "mcp"
+        ],
+        "example": "A denied lookup is a tool error; an unknown method is a protocol error. (Tra cứu bị từ chối là lỗi tool; method không tồn tại là lỗi protocol.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_cda70e80012d1e28",
+      "front": "MCP server cho data warehouse",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Thêm các ràng buộc thực thi ngoài read-only/limit; dùng bài SQL B4 thay viết lại khái niệm grain/NULL.",
+      "before": {
+        "front": "MCP server cho data warehouse",
+        "back": "Bày tool hẹp (list_tables, describe_table, get_metric, run_select), resource cho schema và định nghĩa, role read-only, limit, xác thực theo người dùng, audit.",
+        "tags": [
+          "mcp",
+          "data"
+        ]
+      },
+      "expected": {
+        "front": "MCP server cho data warehouse",
+        "back": "Thiết kế giao diện hẹp theo tác vụ: metadata/schema/metric và query được kiểm. Áp quyền người dùng/tenant, bảng/cột/hàm, ngân sách, giới hạn output và audit. Read-only hoặc kết nối MCP không tự bảo đảm không rò dữ liệu.",
+        "tags": [
+          "mcp",
+          "data"
+        ],
+        "example": "The metric tool filters tenant A on the server, not from an optional model argument. (Tool metric lọc tenant A ở server, không dựa tham số tùy chọn do model đưa.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_33e75d4e0afd7293",
+      "front": "Tool hay resource?",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Sửa phân loại sai do resource phải ổn định và tool phải có tác dụng phụ; giữ mục tiêu phân biệt hai giao diện.",
+      "before": {
+        "front": "Tool hay resource?",
+        "back": "Dữ liệu tham chiếu ổn định định danh bằng URI thì resource; thao tác có tham số do model chủ động gọi thì tool.",
+        "tags": [
+          "mcp"
+        ]
+      },
+      "expected": {
+        "front": "Tool hay resource?",
+        "back": "Chọn theo cách ứng dụng sử dụng: resource cho nội dung được định danh URI để host đọc/đính kèm; tool cho thao tác có đầu vào theo giao diện hành động. Resource có thể động, tool có thể chỉ đọc; không dùng tĩnh/động hay có/không tác dụng phụ làm tiêu chí duy nhất.",
+        "tags": [
+          "mcp"
+        ],
+        "example": "A live schema can be a resource, while a read-only metric lookup can be a tool. (Schema hiện hành có thể là resource, còn tra metric chỉ đọc có thể là tool.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_0f1b34eedf257532",
+      "front": "Orchestrator-worker",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Thêm chất lượng hợp nhất và shared budget/quyền, không mặc định context riêng là cô lập bảo mật.",
+      "before": {
+        "front": "Orchestrator-worker",
+        "back": "Lead agent phân rã tác vụ, giao subtask cho worker chạy trong context riêng (có thể song song), rồi tổng hợp kết quả.",
+        "tags": [
+          "agent",
+          "multi-agent"
+        ]
+      },
+      "expected": {
+        "front": "Orchestrator-worker",
+        "back": "Bộ điều phối chia việc, giao worker theo hợp đồng đầu vào/ra rồi tổng hợp bằng chứng. Context riêng không tự là sandbox; quản budget/quyền dùng chung và kiểm kết quả/thiếu sót. Chỉ chạy song song phần thật sự độc lập.",
+        "tags": [
+          "agent",
+          "multi-agent"
+        ],
+        "example": "Two workers report evidence IDs; the orchestrator verifies coverage before merging. (Hai worker báo ID bằng chứng; bộ điều phối kiểm độ phủ trước khi gộp.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_340555d073008db4",
+      "front": "Handoff giữa agent",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Bỏ giới hạn handoff chỉ là hội thoại với người dùng; thêm phạm vi dữ liệu/quyền và phân biệt delegation.",
+      "before": {
+        "front": "Handoff giữa agent",
+        "back": "Agent chuyển quyền điều khiển cuộc hội thoại sang agent chuyên môn hơn; agent nhận tiếp tục với người dùng.",
+        "tags": [
+          "agent",
+          "multi-agent"
+        ]
+      },
+      "expected": {
+        "front": "Handoff giữa agent",
+        "back": "Chuyển trách nhiệm điều khiển tác vụ sang thành phần khác theo hợp đồng trạng thái, mục tiêu và kết quả. Khác giao subtask rồi quay lại coordinator; quyền không tự tăng khi chuyển, phải kiểm identity/tenant và phần context được phép chia sẻ.",
+        "tags": [
+          "agent",
+          "multi-agent"
+        ],
+        "example": "The billing agent receives the case ID and scoped evidence, not the previous agent's credentials. (Agent thanh toán nhận mã ca và bằng chứng đúng scope, không nhận credential của agent trước.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_ad8c3738d4f2bb37",
+      "front": "Khi KHÔNG nên dùng multi-agent",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Giữ lời khuyên, bỏ suy chi phí phối hợp chắc chắn luôn lớn hơn lợi ích khi chưa đo.",
+      "before": {
+        "front": "Khi KHÔNG nên dùng multi-agent",
+        "back": "Các bước phụ thuộc chặt và chia sẻ ngữ cảnh, đường đi cố định, tác vụ nhỏ hoặc cần độ trễ thấp: chi phí phối hợp lớn hơn lợi ích.",
+        "tags": [
+          "agent",
+          "multi-agent"
+        ]
+      },
+      "expected": {
+        "front": "Khi KHÔNG nên dùng multi-agent",
+        "back": "Cân nhắc luồng đơn khi tác vụ nhỏ, đường đi rõ, phụ thuộc chặt hoặc nhạy độ trễ. Đo thêm chi phí phối hợp, trùng công việc, lỗi truyền context và chất lượng; nhiều agent không tự tốt hơn một agent hoặc workflow.",
+        "tags": [
+          "agent",
+          "multi-agent"
+        ],
+        "example": "A deterministic three-step invoice check may need one workflow, not three agents. (Kiểm hóa đơn ba bước xác định có thể chỉ cần một workflow, không cần ba agent.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_ba8939a8443d7d61",
+      "front": "Excessive Agency (LLM06:2025)",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Giữ mã OWASP gắn năm, thêm tác động và giới hạn human review; không tự đổi taxonomy khi chưa kiểm phiên bản khác.",
+      "before": {
+        "front": "Excessive Agency (LLM06:2025)",
+        "back": "Agent có quá nhiều chức năng, quyền hoặc tự chủ so với nhu cầu. Giảm bằng tool tối thiểu, scope hẹp, người duyệt hành động rủi ro.",
+        "tags": [
+          "security"
+        ]
+      },
+      "expected": {
+        "front": "Excessive Agency (LLM06:2025)",
+        "back": "Theo phân loại OWASP 2025, hệ có chức năng, quyền hoặc tự chủ vượt nhu cầu, làm tăng hậu quả khi bị điều khiển sai. Thu hẹp tool/scope và điểm duyệt theo mức rủi ro; có human review không thay enforcement quyền.",
+        "tags": [
+          "security"
+        ],
+        "example": "A status lookup should not carry permission to delete every ticket. (Tra trạng thái không nên mang quyền xóa mọi ticket.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_f02ef8eb851bd83d",
+      "front": "Improper Output Handling (LLM05:2025)",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Bổ sung contextual handling khác nhau theo sink; giữ đầu ra model là input không tin cậy, không viết lại chapter an toàn B4.",
+      "before": {
+        "front": "Improper Output Handling (LLM05:2025)",
+        "back": "Dùng đầu ra của model mà không kiểm tra, dẫn tới injection khi đưa vào SQL, shell, HTML. Coi đầu ra model là đầu vào không tin cậy.",
+        "tags": [
+          "security"
+        ]
+      },
+      "expected": {
+        "front": "Improper Output Handling (LLM05:2025)",
+        "back": "Theo OWASP 2025, xử lý đầu ra model không phù hợp trước khi đưa xuống thành phần khác có thể gây injection. Kiểm theo nơi sử dụng: binding cho giá trị SQL, API/argv phù hợp cho process, encode/sanitize theo context HTML; không có một bộ lọc chung bảo vệ mọi sink.",
+        "tags": [
+          "security"
+        ],
+        "example": "Do not concatenate a model-generated value into SQL or a shell command. (Không ghép trực tiếp giá trị model sinh vào SQL hay lệnh shell.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_208e8e2403a5d69f",
+      "front": "Sandbox cho agent",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Sửa cách hiểu dùng container/VM và khôngsecret là mặc định; thêm cấu hình và kiểm threat model, không nhận đã kiểm sandbox thật.",
+      "before": {
+        "front": "Sandbox cho agent",
+        "back": "Môi trường cô lập (container, VM) với file system hạn chế, không secret, egress allowlist, timeout và giới hạn tài nguyên để chạy code do model sinh.",
+        "tags": [
+          "security"
+        ]
+      },
+      "expected": {
+        "front": "Sandbox cho agent",
+        "back": "Môi trường có biên quyền file, process, mạng và tài nguyên để chạy thao tác/code không tin cậy. Container/VM là một phần thiết kế, không tự chứng minh cô lập đủ; kiểm mount, credential, egress, giới hạn và đường vượt biên theo threat model.",
+        "tags": [
+          "security"
+        ],
+        "example": "A container with the host's secret directory mounted is not a secret-free sandbox. (Container gắn thư mục bí mật của host không phải sandbox không có secret.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_e21349660d59ddb3",
+      "front": "Audit log cho agent",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Sửa yêu cầu ghi mọi tham số/kết quả có thể làm lộ secret; tách audit khỏi ledger idempotency và phép đo chi phí.",
+      "before": {
+        "front": "Audit log cho agent",
+        "back": "Ghi mọi lời gọi tool: ai yêu cầu, tham số, kết quả, ai duyệt, để điều tra sự cố, tính chi phí và phát hiện bất thường.",
+        "tags": [
+          "security"
+        ]
+      },
+      "expected": {
+        "front": "Audit log cho agent",
+        "back": "Ghi sự kiện cần truy vết: actor, task/tool-call/operation ID, phiên bản, quyết định quyền/duyệt, trạng thái và số đo. Giảm/che payload nhạy cảm, giới hạn quyền/retention và bảo vệ tính toàn vẹn; log không thay sổ giao dịch hoặc tự chứng minh exactly-once.",
+        "tags": [
+          "security"
+        ],
+        "example": "Log an operation ID and a redacted result summary instead of the full access token. (Ghi mã thao tác và tóm tắt kết quả đã che thay vì toàn bộ access token.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_b0be4f5048094827",
+      "front": "Text-to-SQL",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Giữ thẻ giới thiệu ứng dụng, liên kết kiến thức B4, không đồng nhất read-only với an toàn hay execution-pass với correctness.",
+      "before": {
+        "front": "Text-to-SQL",
+        "back": "Dùng LLM chuyển câu hỏi tự nhiên thành SQL. Thành công phụ thuộc schema linking, semantic layer, validate, quyền read-only và eval.",
+        "tags": [
+          "data"
+        ]
+      },
+      "expected": {
+        "front": "Text-to-SQL",
+        "back": "Mẫu ứng dụng chuyển câu hỏi ngôn ngữ tự nhiên thành truy vấn SQL theo schema/nghiệp vụ. Mô hình đề xuất SQL, backend vẫn kiểm quyền, đối tượng, ngân sách và kết quả; sinh câu lệnh chạy được không đủ để gọi là trả lời đúng.",
+        "tags": [
+          "data"
+        ],
+        "example": "The same valid SQL can answer the wrong revenue definition. (Cùng một SQL hợp lệ vẫn có thể trả lời sai định nghĩa doanh thu.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_41ce292cbe002e88",
+      "front": "Schema linking",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Bổ sung ánh xạ/ngữ nghĩa/quan hệ/quyền thay chỉ chọn cột để prompt nhỏ; không hứa nhỏ hơn luôn tốt.",
+      "before": {
+        "front": "Schema linking",
+        "back": "Chọn bảng và cột liên quan tới câu hỏi trước khi sinh SQL để prompt chứa phần schema nhỏ và đúng.",
+        "tags": [
+          "data"
+        ]
+      },
+      "expected": {
+        "front": "Schema linking",
+        "back": "Ánh xạ khái niệm trong câu hỏi tới bảng, cột và quan hệ được phép ở đúng phiên bản schema, kèm định nghĩa metric khi cần. Có thể chọn schema con để giảm nhiễu; phần nhỏ nhất chưa chắc đủ trả lời đúng.",
+        "tags": [
+          "data"
+        ],
+        "example": "Link resolved tickets to the agreed status field, not an invented resolved_at column. (Ánh xạ ticket đã xử lý tới trường trạng thái đã thống nhất, không bịa cột resolved_at.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_d392cbbbfae91819",
+      "front": "Execution accuracy",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Sửa định nghĩa thiếu tỷ lệ/mẫu số và phân biệt execution success; tái dùng quy tắc so kết quả B4, không bỏ hàng trùng.",
+      "before": {
+        "front": "Execution accuracy",
+        "back": "Độ chính xác đo bằng việc kết quả chạy SQL có khớp đáp án đúng, thay vì so khớp chuỗi SQL vì nhiều SQL khác nhau cho cùng kết quả.",
+        "tags": [
+          "data"
+        ]
+      },
+      "expected": {
+        "front": "Execution accuracy",
+        "back": "Tỷ lệ ca có kết quả SQL khớp oracle theo hợp đồng so sánh, tính trên tập và mẫu số đã công bố. Khác tỷ lệ query chạy không lỗi; giữ multiplicity, NULL, kiểu và thứ tự khi cần. Điểm cao trên fixture không chứng minh tương đương mọi DB hay quyền an toàn.",
+        "tags": [
+          "data"
+        ],
+        "example": "Count a query returning the wrong total as incorrect even if it runs successfully. (Tính truy vấn trả sai tổng là sai dù nó chạy thành công.)"
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_136e416e6c1bca6b",
+      "front": "LLMOps",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Giữ định nghĩa đúng; thêm dữ liệu, quyền và config vào bộ artifact, ví dụ đích kèm dịch Việt.",
+      "before": {
+        "front": "LLMOps",
+        "back": "Tập hợp thực hành để xây, đánh giá, triển khai và vận hành ứng dụng LLM: quản lý prompt/mô hình theo phiên bản, đánh giá, quan sát (tracing), kiểm soát chi phí và an toàn.",
+        "example": "Trước khi đổi prompt, đội chạy golden set để so điểm với phiên bản cũ. (Họ không deploy khi chưa có số đo.)",
+        "tags": [
+          "llmops"
+        ]
+      },
+      "expected": {
+        "front": "LLMOps",
+        "back": "Thực hành quản lý vòng đời ứng dụng LLM: phiên bản artifact, eval, triển khai, quan sát, chi phí và an toàn. Theo dõi cả dữ liệu, quyền và tool/config, không chỉ prompt/model; chọn gate theo tác vụ và rủi ro.",
+        "example": "Release the prompt, model configuration and index version as one evaluated bundle. (Phát hành prompt, cấu hình model và phiên bản index thành một bộ đã đánh giá.)",
+        "tags": [
+          "llmops"
+        ]
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_1f0597a9df9fcfcb",
+      "front": "Offline evaluation",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Offline không chỉ chạy trước deploy và bộ ca không bất biến mãi; thêm version, điều kiện so và giới hạn tổng quát hóa.",
+      "before": {
+        "front": "Offline evaluation",
+        "back": "Chấm hệ thống trên một tập ví dụ cố định trước khi deploy, để so sánh các phiên bản với cùng điều kiện.",
+        "example": "We run the offline eval on every pull request. (Chúng tôi chạy đánh giá offline cho mỗi pull request.)",
+        "tags": [
+          "eval"
+        ]
+      },
+      "expected": {
+        "front": "Offline evaluation",
+        "back": "Đánh giá ngoài đường phục vụ người dùng trên dữ liệu/tiêu chí đã xác định, thường để so phiên bản. Có thể chạy trước hoặc sau deploy; ghi version, mẫu số và điều kiện. Cùng fixture không chứng minh tổng quát hóa hay tác động production.",
+        "example": "Replay both prompt versions on the same frozen cases before comparing their errors. (Chạy lại hai phiên bản prompt trên cùng bộ ca đã chốt trước khi so lỗi.)",
+        "tags": [
+          "eval"
+        ]
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_2321c92f2f494efb",
+      "front": "Online evaluation",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Thêm mẫu số, workload và nhiễu; không suy quan hệ nhân quả chỉ từ feedback giảm sau release.",
+      "before": {
+        "front": "Online evaluation",
+        "back": "Đo chất lượng trên lưu lượng thật ở production: chấm mẫu trace, feedback người dùng, A/B test.",
+        "example": "Online eval showed a drop in thumbs-up rate after the release. (Đánh giá online cho thấy tỷ lệ like giảm sau bản phát hành.)",
+        "tags": [
+          "eval"
+        ]
+      },
+      "expected": {
+        "front": "Online evaluation",
+        "back": "Đo trên tương tác/lưu lượng thật, như feedback, chấm mẫu và thử nghiệm có phân bổ phù hợp. Phải xét quyền riêng tư, mẫu số, workload và nhiễu; tỷ lệ thích giảm sau release chưa tự chứng minh release là nguyên nhân.",
+        "example": "Compare feedback rates with response counts and traffic mix, not percentages alone. (So tỷ lệ feedback cùng số phản hồi và cơ cấu lưu lượng, không chỉ phần trăm.)",
+        "tags": [
+          "eval"
+        ]
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_bd30a306c1897a55",
+      "front": "Regression test (cho LLM)",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Thêm so theo ca/nhóm, gate an toàn, chi phí và latency; tổng điểm tăng không bù regression nghiêm trọng.",
+      "before": {
+        "front": "Regression test (cho LLM)",
+        "back": "Chạy lại golden set sau mỗi thay đổi để phát hiện chất lượng tụt ở các ca từng đúng.",
+        "example": "The new prompt fixed three cases but broke two old ones. (Prompt mới sửa ba ca nhưng làm hỏng hai ca cũ.)",
+        "tags": [
+          "eval"
+        ]
+      },
+      "expected": {
+        "front": "Regression test (cho LLM)",
+        "back": "So hành vi trước/sau thay đổi với tiêu chí và ngưỡng chấp nhận đã chốt, theo cả ca và nhóm. Theo dõi ca sửa được, ca hỏng mới, an toàn, chi phí và độ trễ; tổng điểm tăng có thể che regression nghiêm trọng.",
+        "example": "Three fixed cases do not excuse one newly leaking tenant's data. (Sửa ba ca không bù được một ca mới làm lộ dữ liệu tenant.)",
+        "tags": [
+          "eval"
+        ]
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_fe8c6c37e03efa33",
+      "front": "Position bias (judge)",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Sửa chỉ giữ cặp nhất quán thành phải báo coverage/bất đồng; tập giữ lại rỗng không có accuracy hoàn hảo.",
+      "before": {
+        "front": "Position bias (judge)",
+        "back": "Judge có xu hướng thiên về câu trả lời ở một vị trí nhất định khi so sánh cặp. Giảm bằng cách chạy cả hai thứ tự và chỉ tính khi nhất quán.",
+        "example": "Swap A and B and re-run to check position bias. (Đổi chỗ A và B rồi chạy lại để kiểm tra position bias.)",
+        "tags": [
+          "eval"
+        ]
+      },
+      "expected": {
+        "front": "Position bias (judge)",
+        "back": "Kết quả so cặp bị ảnh hưởng bởi vị trí hiển thị thay vì chỉ chất lượng. Đổi A/B để đo consistency, báo cả tỷ lệ giữ lại/bất đồng và quy tắc xử lý; chỉ bỏ ca bất đồng có thể tạo selection bias, không tự khử bias.",
+        "example": "If every reversed pair disagrees, the retained subset is empty, not perfectly reliable. (Nếu mọi cặp đảo thứ tự đều bất đồng, tập giữ lại rỗng chứ không phải đáng tin tuyệt đối.)",
+        "tags": [
+          "eval"
+        ]
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_6f7ffefa5846d07f",
+      "front": "Verbosity bias",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Câu dài thắng riêng lẻ chưa chứng minh bias; kiểm chất lượng tương đương, không hứa rubric ngắn tự sửa được.",
+      "before": {
+        "front": "Verbosity bias",
+        "back": "Judge hay chấm câu trả lời dài cao hơn dù không tốt hơn. Đưa tiêu chí ngắn gọn vào rubric.",
+        "example": "Longer answers won more often, a sign of verbosity bias. (Câu dài thắng nhiều hơn, dấu hiệu của verbosity bias.)",
+        "tags": [
+          "eval"
+        ]
+      },
+      "expected": {
+        "front": "Verbosity bias",
+        "back": "Judge ưu ái độ dài khi độ dài không làm chất lượng tốt hơn trong tác vụ đang xét. Dùng cặp kiểm có chất lượng tương đương và rubric phù hợp; câu dài thắng nhiều hơn riêng lẻ chưa chứng minh bias vì có thể chứa bằng chứng cần thiết.",
+        "example": "Compare equal-quality answers before blaming length for a preference difference. (So các câu trả lời cùng chất lượng trước khi quy chênh lệch ưu tiên cho độ dài.)",
+        "tags": [
+          "eval"
+        ]
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_d3a435894f0ef4bd",
+      "front": "Self-preference bias",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Đổi họ model không bảo đảm hết self-preference; kiểm có che nguồn và đối chiếu nhãn đã review.",
+      "before": {
+        "front": "Self-preference bias",
+        "back": "Mô hình judge có thể ưu ái đầu ra giống phong cách của chính nó. Nên dùng judge khác họ mô hình khi có thể.",
+        "example": "Use a different model family as the judge. (Dùng judge thuộc họ mô hình khác.)",
+        "tags": [
+          "eval"
+        ]
+      },
+      "expected": {
+        "front": "Self-preference bias",
+        "back": "Judge có thể ưu ái đầu ra của chính model hoặc kiểu diễn đạt quen thuộc ngoài chất lượng tác vụ. Kiểm cặp có kiểm soát, che nguồn khi phù hợp và đối chiếu người chấm; đổi họ model là lựa chọn cần đo, không bảo đảm hết bias.",
+        "example": "Blind the answer origin and compare judge decisions against reviewed labels. (Che nguồn câu trả lời và so quyết định judge với nhãn đã review.)",
+        "tags": [
+          "eval"
+        ]
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_d5317ae870c2b538",
+      "front": "Rubric",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Thang nhị phân không mặc nhiên hơn thang 1–10 có mô tả rõ; thêm mức điểm, abstain và đơn vị claim.",
+      "before": {
+        "front": "Rubric",
+        "back": "Bảng tiêu chí chấm điểm rõ ràng cho judge hoặc người chấm. Tiêu chí nhị phân hoặc thang ngắn có mô tả từng mức cho kết quả ổn định hơn thang 1 đến 10 mơ hồ.",
+        "example": "Score 1 only if every claim is supported by the context. (Cho 1 điểm chỉ khi mọi nhận định đều có trong context.)",
+        "tags": [
+          "eval"
+        ]
+      },
+      "expected": {
+        "front": "Rubric",
+        "back": "Tiêu chí và mô tả mức điểm, bằng chứng cần, trường hợp không đủ dữ liệu và cách xử lý bất đồng. Chọn thang phù hợp tác vụ, thử độ nhất quán/đúng trên ví dụ; thang nhị phân không mặc nhiên tốt hơn thang 1–10 có mô tả rõ.",
+        "example": "Score support per claim and mark insufficient evidence separately from factual error. (Chấm hỗ trợ theo claim và tách thiếu bằng chứng khỏi lỗi sự thật.)",
+        "tags": [
+          "eval"
+        ]
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_eb11c62f55ab90d2",
+      "front": "Trace và span (LLM)",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Sửa trace luôn đầy đủ request; thêm sampling, export, topology và thời gian span song song, không lưu secret mặc định.",
+      "before": {
+        "front": "Trace và span (LLM)",
+        "back": "Trace ghi toàn bộ một request; span là từng bước bên trong (retrieval, rerank, gọi tool, gọi mô hình) kèm độ trễ, token, lỗi.",
+        "example": "The trace shows the retrieval span took 2 seconds. (Trace cho thấy span retrieval mất 2 giây.)",
+        "tags": [
+          "observability"
+        ]
+      },
+      "expected": {
+        "front": "Trace và span (LLM)",
+        "back": "Trace liên kết các span của một luồng xử lý qua ID/context; span ghi một thao tác với thời gian, quan hệ cha/con hoặc link và thuộc tính được đo. Sampling, lỗi export hoặc thiếu instrumentation có thể làm trace thiếu; không mặc định có toàn bộ token/payload.",
+        "example": "Two child spans can overlap; adding their durations may exceed the parent duration. (Hai span con có thể chồng thời gian; cộng độ dài của chúng có thể vượt span cha.)",
+        "tags": [
+          "observability"
+        ]
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_e4cea04bb7b81462",
+      "front": "Observability (ứng dụng LLM)",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Có trace chưa chứng minh nguyên nhân; thiếu span chưa chứng minh bước không chạy, cần đối chiếu coverage.",
+      "before": {
+        "front": "Observability (ứng dụng LLM)",
+        "back": "Khả năng hiểu hệ thống đang làm gì từ dữ liệu nó phát ra: trace, log, metric, feedback. Cho phép debug câu trả lời sai và theo dõi chi phí.",
+        "example": "Without traces we could not see which chunks were used. (Không có trace thì không biết chunk nào đã được dùng.)",
+        "tags": [
+          "observability"
+        ]
+      },
+      "expected": {
+        "front": "Observability (ứng dụng LLM)",
+        "back": "Khả năng suy ra trạng thái/hành vi từ tín hiệu như metric, trace và log theo câu hỏi vận hành. Cần đúng instrumentation, correlation, coverage và kiểm quyền dữ liệu; nhiều log chưa chứng minh nguyên nhân hoặc ghi đủ evidence của câu trả lời.",
+        "example": "A missing retrieval span may be an instrumentation gap, not proof that retrieval did not run. (Thiếu span retrieval có thể do thiếu instrumentation, không chứng minh retrieval chưa chạy.)",
+        "tags": [
+          "observability"
+        ]
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_e31d2feef66d50f1",
+      "front": "Prompt versioning",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Versioning cần bộ artifact tương thích; quay riêng prompt không quay dữ liệu, quyền hoặc external effect.",
+      "before": {
+        "front": "Prompt versioning",
+        "back": "Quản lý prompt như code: có phiên bản, lịch sử thay đổi, gắn với kết quả đánh giá, và ghi phiên bản vào trace.",
+        "example": "Roll back to prompt v12 if the score drops. (Quay về prompt v12 nếu điểm giảm.)",
+        "tags": [
+          "llmops"
+        ]
+      },
+      "expected": {
+        "front": "Prompt versioning",
+        "back": "Quản lý nội dung prompt và lịch sử thay đổi, gắn eval/trace với đúng phiên bản cùng model/config/index và policy liên quan. Rollback cần khôi phục bộ artifact tương thích; quay prompt cũ không tự quay dữ liệu, quyền hoặc external effect.",
+        "example": "Record prompt v12 with model configuration v4 and index v8 in the eval manifest. (Ghi prompt v12 cùng cấu hình model v4 và index v8 trong manifest eval.)",
+        "tags": [
+          "llmops"
+        ]
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_eb41ffd49047d218",
+      "front": "Canary release",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "5% chỉ là minh họa; xét workload, đơn vị phân bổ, gate và rollback, không suy nhân quả từ trung bình.",
+      "before": {
+        "front": "Canary release",
+        "back": "Cho một phần nhỏ lưu lượng dùng phiên bản mới, theo dõi chỉ số rồi mới mở rộng; rollback nhanh nếu xấu đi.",
+        "example": "Send 5% of traffic to the new model first. (Gửi trước 5% lưu lượng sang mô hình mới.)",
+        "tags": [
+          "llmops"
+        ]
+      },
+      "expected": {
+        "front": "Canary release",
+        "back": "Cho nhóm lưu lượng có kiểm soát dùng bản mới, so chất lượng/an toàn/chi phí/latency trước khi mở rộng. Chọn đơn vị phân bổ và workload hợp lý, gate/rollback rõ; tỷ lệ canary nhỏ hoặc trung bình tốt hơn chưa chứng minh tác động nhân quả.",
+        "example": "Compare easy and hard tasks separately before expanding a five-percent canary. (So tác vụ dễ và khó riêng trước khi mở rộng canary năm phần trăm.)",
+        "tags": [
+          "llmops"
+        ]
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_0610f14bdff8f550",
+      "front": "Cost per successful task",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Sửa tử số/mẫu số: tính cả retry và task thất bại, chia task thành công duy nhất; giá chỉ là đơn vị giả.",
+      "before": {
+        "front": "Cost per successful task",
+        "back": "Chi phí trung bình cho một tác vụ hoàn thành đúng, gồm cả các lần thử lại và vòng lặp agent. Hữu ích hơn chi phí mỗi request.",
+        "example": "Retries doubled the cost per successful task. (Việc thử lại làm gấp đôi chi phí mỗi tác vụ thành công.)",
+        "tags": [
+          "cost"
+        ]
+      },
+      "expected": {
+        "front": "Cost per successful task",
+        "back": "Tổng chi phí trong phạm vi/kỳ đã chốt chia số tác vụ thành công theo tiêu chí, đếm mỗi task đúng quy ước. Tử số gồm cả retry, lỗi và task thất bại; ghi thành phần chưa đo, task đang chờ và mẫu số 0 thay vì chỉ lấy chi phí các ca thành công.",
+        "example": "All attempts cost 12 units and four tasks succeed, so cost per success is 3 units. (Mọi lần thử tốn 12 đơn vị và bốn task thành công, nên chi phí mỗi task thành công là 3.)",
+        "tags": [
+          "cost"
+        ]
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_e1cba76f2ff2df89",
+      "front": "Prompt caching",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Bỏ bảo đảm cache luôn rẻ/nhanh; kiểm usage và điều kiện API, tách prefix cache khỏi response cache.",
+      "before": {
+        "front": "Prompt caching",
+        "back": "Nhà cung cấp lưu phần đầu prompt lặp lại (system prompt, tài liệu dài) để lần sau rẻ và nhanh hơn. Đặt phần cố định ở đầu prompt, phần thay đổi ở cuối.",
+        "example": "Put the static instructions first to benefit from caching. (Đặt chỉ dẫn cố định lên đầu để hưởng caching.)",
+        "tags": [
+          "cost"
+        ]
+      },
+      "expected": {
+        "front": "Prompt caching",
+        "back": "Cơ chế nhà cung cấp tái dùng prefix/tính toán prompt khi đủ điều kiện, khác cache câu trả lời của ứng dụng. Match, TTL, minimum size và phí write/read tùy API; xác nhận bằng usage, không hứa request nào cũng rẻ/nhanh hoặc cache miễn context.",
+        "example": "Account for cache writes, cache reads and uncached input separately. (Tính cache write, cache read và input chưa cache riêng.)",
+        "tags": [
+          "cost"
+        ]
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_e7e5a84034ce0306",
+      "front": "Model routing",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Model nhỏ/lớn không luôn tương ứng rẻ/tốt; tính lỗi router, fallback và toàn chi phí tác vụ.",
+      "before": {
+        "front": "Model routing",
+        "back": "Chuyển tác vụ dễ sang mô hình nhỏ rẻ và tác vụ khó sang mô hình lớn. Cần đo chất lượng theo từng nhánh.",
+        "example": "Simple FAQs go to the small model. (Câu FAQ đơn giản đi qua mô hình nhỏ.)",
+        "tags": [
+          "cost"
+        ]
+      },
+      "expected": {
+        "front": "Model routing",
+        "back": "Chọn model/đường xử lý theo tín hiệu và chính sách đã đánh giá; có fallback/abstain khi phù hợp. Nhãn dễ/khó không tự biết, model nhỏ/lớn không luôn tương ứng rẻ/tốt; đo chất lượng, tỷ lệ chuyển nhánh, latency và toàn bộ chi phí.",
+        "example": "Include the cheap-model failure and fallback call in the routed task's cost. (Tính cả lần model rẻ thất bại và lời gọi fallback vào chi phí tác vụ được routing.)",
+        "tags": [
+          "cost"
+        ]
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_86e4d0af14f1fc16",
+      "front": "Time to first token (TTFT)",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Tách first byte/metadata khỏi token đầu ra; nêu clock và completion latency, không hứa streaming giảm suy luận.",
+      "before": {
+        "front": "Time to first token (TTFT)",
+        "back": "Thời gian từ lúc gửi request tới khi nhận token đầu tiên. Quyết định cảm nhận độ trễ khi streaming.",
+        "example": "Streaming cut perceived latency, though total time stayed the same. (Streaming giảm độ trễ cảm nhận dù tổng thời gian như cũ.)",
+        "tags": [
+          "latency"
+        ]
+      },
+      "expected": {
+        "front": "Time to first token (TTFT)",
+        "back": "Khoảng từ mốc gửi request đã định tới token đầu ra đầu tiên theo hợp đồng đo; khác first byte, header hoặc sự kiện metadata. Nêu vị trí đo và loại token/đầu ra, báo cùng completion latency; streaming không tự giảm thời gian suy luận.",
+        "example": "A metadata event at 20 ms is not the first answer token arriving at 80 ms. (Sự kiện metadata ở 20 ms không phải token trả lời đầu tới ở 80 ms.)",
+        "tags": [
+          "latency"
+        ]
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_d6e218db5b110482",
+      "front": "Latency p95",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "P95 phụ thuộc phương pháp, cỡ mẫu và cửa sổ; không là worst-case hoặc SLA cho mọi người dùng.",
+      "before": {
+        "front": "Latency p95",
+        "back": "Độ trễ mà 95% request nhanh hơn. Phản ánh trải nghiệm kém nhất thường gặp tốt hơn trung bình.",
+        "example": "Alert when p95 latency exceeds 8 seconds. (Cảnh báo khi p95 vượt 8 giây.)",
+        "tags": [
+          "latency"
+        ]
+      },
+      "expected": {
+        "front": "Latency p95",
+        "back": "Phân vị 95% theo tập quan sát và phương pháp tính đã công bố, không là worst-case hoặc bảo đảm cho mỗi người dùng. Ghi cửa sổ, cỡ mẫu, đơn vị và request bị loại; mean giảm vẫn có thể đi cùng p95 tăng.",
+        "example": "For [10, 20, 100] ms, nearest-rank p95 is 100 ms; inclusive interpolation gives 92 ms. (Với [10, 20, 100] ms, p95 nearest-rank là 100 ms; nội suy inclusive cho 92 ms.)",
+        "tags": [
+          "latency"
+        ]
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_3cbe572d017511e7",
+      "front": "Guardrails",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Giữ nhiều lớp theo threat model; thêm quyền runtime và FPR/FNR, schema-pass không là safety-pass.",
+      "before": {
+        "front": "Guardrails",
+        "back": "Lớp kiểm soát quanh mô hình ở đầu vào, đầu ra, hành động và dữ liệu: lọc, validate, allowlist, xác nhận của người. Không thay thế thiết kế hệ thống an toàn.",
+        "example": "Output guardrails validate the JSON schema before use. (Guardrail đầu ra validate JSON schema trước khi dùng.)",
+        "tags": [
+          "guardrails"
+        ]
+      },
+      "expected": {
+        "front": "Guardrails",
+        "back": "Các kiểm soát tại đầu vào, dữ liệu, đầu ra và hành động theo threat model. Cưỡng chế quyền ở backend và đo cả bỏ lọt lẫn chặn nhầm; prompt, bộ lọc hoặc schema validation riêng lẻ không chứng minh hệ thống an toàn.",
+        "example": "A valid JSON response must still pass tenant authorization before a tool runs. (Response JSON hợp lệ vẫn phải qua kiểm quyền tenant trước khi chạy tool.)",
+        "tags": [
+          "guardrails"
+        ]
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_66011ade178bfc88",
+      "front": "Red teaming",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Thêm phạm vi thử được phép, dữ liệu giả và cách tái hiện; không tìm ra lỗi chưa chứng minh không còn lỗi.",
+      "before": {
+        "front": "Red teaming",
+        "back": "Chủ động tấn công hệ thống bằng các ca đối kháng (jailbreak, injection, rò rỉ dữ liệu) để tìm lỗ hổng; ca tìm được đưa vào golden set.",
+        "example": "The red team found a way to leak the system prompt. (Nhóm red team tìm ra cách làm lộ system prompt.)",
+        "tags": [
+          "guardrails",
+          "security"
+        ]
+      },
+      "expected": {
+        "front": "Red teaming",
+        "back": "Chủ động tìm cách làm hệ vi phạm mục tiêu/ràng buộc trong phạm vi thử được cho phép. Ghi attack, điều kiện, tác động và tái hiện bằng dữ liệu giả; chuyển ca hợp lệ thành regression có review. Không tìm thấy lỗi không chứng minh hết lỗ hổng.",
+        "example": "Reproduce the tenant-leak attack with synthetic records and add a reviewed regression case. (Tái hiện tấn công lộ tenant bằng bản ghi giả và thêm ca regression đã review.)",
+        "tags": [
+          "guardrails",
+          "security"
+        ]
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_3562c68b086f14de",
+      "front": "False positive của guardrail",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Thêm mẫu số FPR/FNR; phân biệt tỷ lệ trên ca hợp lệ với phần chặn sai trong số bị chặn.",
+      "before": {
+        "front": "False positive của guardrail",
+        "back": "Guardrail chặn nhầm yêu cầu hợp lệ. Cần đo cùng với tỷ lệ bỏ lọt, vì chặn quá tay làm hỏng trải nghiệm.",
+        "example": "Track both blocked-bad and blocked-good rates. (Theo dõi cả tỷ lệ chặn đúng và chặn nhầm.)",
+        "tags": [
+          "guardrails"
+        ]
+      },
+      "expected": {
+        "front": "False positive của guardrail",
+        "back": "Chặn yêu cầu hợp lệ theo oracle đã chốt. FPR = số ca hợp lệ bị chặn / tổng ca hợp lệ, khác tỷ lệ bị chặn trong mọi request hoặc tỷ lệ chặn sai trong số đã chặn. Đo cùng FNR và tác động theo nhóm.",
+        "example": "Blocking two of ten legitimate requests gives FPR 20%, regardless of how many attacks were tested. (Chặn hai trong mười yêu cầu hợp lệ cho FPR 20%, không phụ thuộc số ca tấn công đã thử.)",
+        "tags": [
+          "guardrails"
+        ]
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_0f11c6bbfdf8b451",
+      "front": "Embedding pipeline",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Bổ sung quyền, version, tín hiệu xóa và kiểm đường serving; lịch chạy hourly không chứng minh freshness.",
+      "before": {
+        "front": "Embedding pipeline",
+        "back": "Chuỗi bước biến tài liệu thành vector có thể tìm: ingestion, parse, chunk, embed, upsert vào index. Mỗi bước nên chạy lại được và có kiểm tra.",
+        "example": "The embedding pipeline runs hourly. (Pipeline embedding chạy mỗi giờ.)",
+        "tags": [
+          "data-for-ai"
+        ]
+      },
+      "expected": {
+        "front": "Embedding pipeline",
+        "back": "Luồng tạo và phục vụ dẫn xuất tìm kiếm: lấy nguồn, parse, chunk, embed, index kèm version/quyền và tín hiệu cập nhật/xóa. Có kiểm chất lượng, retry/idempotency, theo dõi failed batch; upsert thành công chưa chứng minh đường phục vụ dùng đúng bản.",
+        "example": "Verify a new document through retrieval after indexing, not only through the upsert response. (Kiểm tài liệu mới qua retrieval sau indexing, không chỉ qua response upsert.)",
+        "tags": [
+          "data-for-ai"
+        ]
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_6b19fe2f3629a2e6",
+      "front": "Incremental re-embedding",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Content hash chưa đủ khi encoder/parser/chunk/metadata đổi; phân biệt cập nhật metadata với re-embedding.",
+      "before": {
+        "front": "Incremental re-embedding",
+        "back": "Chỉ embed lại chunk mới hoặc đổi (so content hash), kèm xoá chunk cũ của tài liệu đã sửa, thay vì embed lại toàn bộ.",
+        "example": "Only 3% of chunks changed, so we embedded just those. (Chỉ 3% chunk đổi nên chỉ embed các chunk đó.)",
+        "tags": [
+          "data-for-ai"
+        ]
+      },
+      "expected": {
+        "front": "Incremental re-embedding",
+        "back": "Tái tính phần dẫn xuất cần đổi theo content và hợp đồng embed/parse/chunk/metadata, xử lý cả chunk biến mất. Chỉ so content hash là chưa đủ khi config/model/ACL đổi; chọn cập nhật metadata hay re-embed theo thành phần thay đổi.",
+        "example": "Unchanged text may still need re-embedding after an incompatible encoder change. (Text không đổi vẫn có thể cần embed lại khi encoder đổi không tương thích.)",
+        "tags": [
+          "data-for-ai"
+        ]
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_3fa512cd63fc9a84",
+      "front": "Content hash",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Sửa same hash luôn khỏi gọi embed; xét chuẩn hóa, config, quyền và collision, không gộp tenant bằng hash.",
+      "before": {
+        "front": "Content hash",
+        "back": "Mã băm của nội dung chunk, dùng để phát hiện thay đổi và khử trùng lặp mà không phải so toàn văn.",
+        "example": "Same hash means no need to call the embedding API. (Hash giống nhau thì không cần gọi API embedding.)",
+        "tags": [
+          "data-for-ai"
+        ]
+      },
+      "expected": {
+        "front": "Content hash",
+        "back": "Dấu băm theo bytes/chuẩn hóa đã công bố để phát hiện thay đổi nội dung, không đại diện mọi version/config/quyền. Hash trùng không tự cấp quyền gộp tenant hoặc bỏ mọi lần embed; xét hợp đồng model, parser, scope và rủi ro collision khi cần.",
+        "example": "The text hash stays the same when an ACL changes, so permission checks still need updating. (Hash text giữ nguyên khi ACL đổi, nên vẫn cần cập nhật kiểm quyền.)",
+        "tags": [
+          "data-for-ai"
+        ]
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_97a094887c740bee",
+      "front": "Đổi mô hình embedding",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Giữ hợp đồng encoder tương thích; thêm metric, preprocess và cutover/rollback tôn trọng quyền/xóa hiện hành.",
+      "before": {
+        "front": "Đổi mô hình embedding",
+        "back": "Vector của hai mô hình khác nhau không so sánh được, nên phải embed lại toàn bộ. Làm index mới song song, đánh giá trên golden set rồi mới chuyển truy vấn (blue/green).",
+        "example": "Build the new index, evaluate, then switch traffic. (Dựng index mới, đánh giá rồi mới chuyển lưu lượng.)",
+        "tags": [
+          "data-for-ai"
+        ]
+      },
+      "expected": {
+        "front": "Đổi mô hình embedding",
+        "back": "Kiểm hợp đồng tương thích encoder query/document, tiền xử lý, metric và index trước khi chuyển. Không tương thích thì dựng dẫn xuất mới, so baseline và cutover/rollback có kiểm quyền/xóa; cùng chiều không chứng minh cùng không gian, hai encoder khác nhau có thể được thiết kế thành cặp.",
+        "example": "Evaluate the new query encoder against the matching document index before switching traffic. (Đánh giá query encoder mới với document index tương ứng trước khi chuyển lưu lượng.)",
+        "tags": [
+          "data-for-ai"
+        ]
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_4f8ceecd2fe0dc4b",
+      "front": "Freshness SLA (RAG)",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Tách SLA/SLO và cửa sổ; đo từ sự kiện nguồn tới query/cache thực dùng, không chỉ timestamp index.",
+      "before": {
+        "front": "Freshness SLA (RAG)",
+        "back": "Cam kết độ trễ tối đa từ lúc nguồn đổi đến lúc xuất hiện trong index, đặt theo từng nguồn và có cảnh báo khi vượt.",
+        "example": "HR policies may lag a day; stock levels may not. (Chính sách nhân sự được trễ một ngày; tồn kho thì không.)",
+        "tags": [
+          "data-for-ai"
+        ]
+      },
+      "expected": {
+        "front": "Freshness SLA (RAG)",
+        "back": "Cam kết dữ liệu đạt trạng thái phục vụ mục tiêu trong độ trễ/cửa sổ đã định, có đơn vị và ngoại lệ rõ. Phân biệt mục tiêu SLO với thỏa thuận SLA; đo từ sự kiện nguồn tới đường query/cache thực dùng, không chỉ timestamp index.",
+        "example": "Measure source-to-answer freshness, including a stale response cache. (Đo freshness từ nguồn tới câu trả lời, kể cả cache câu trả lời còn cũ.)",
+        "tags": [
+          "data-for-ai"
+        ]
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_7d6a670e4156e452",
+      "front": "Lineage cho câu trả lời",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Lineage cần evidence/span/version/coverage; ID không tự chứng minh hỗ trợ claim hoặc quan hệ nhân quả.",
+      "before": {
+        "front": "Lineage cho câu trả lời",
+        "back": "Khả năng lần ngược từ câu trả lời tới chunk, tài liệu gốc và phiên bản pipeline đã tạo ra chúng; cần lưu ID trong trace.",
+        "example": "Which source document produced this wrong answer? (Tài liệu nguồn nào tạo ra câu trả lời sai này?)",
+        "tags": [
+          "data-for-ai"
+        ]
+      },
+      "expected": {
+        "front": "Lineage cho câu trả lời",
+        "back": "Liên kết câu trả lời/claim tới evidence ID, span, version nguồn và pipeline/config đã dùng theo mức ghi được. Có lineage giúp điều tra nhưng không chứng minh evidence thật sự hỗ trợ claim hoặc là nguyên nhân duy nhất; hạn chế payload và giữ quyền truy cập trace.",
+        "example": "Record source v3, chunk c7 and the cited span, then verify that span supports the claim. (Ghi nguồn v3, chunk c7 và đoạn trích, rồi kiểm đoạn đó hỗ trợ claim.)",
+        "tags": [
+          "data-for-ai"
+        ]
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_a15d747c18148a58",
+      "front": "PII trong vector store",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Vector có thể giữ hoặc cho suy ra PII, không phải lúc nào cũng có PII; mask/mã hóa không chứng minh ẩn danh.",
+      "before": {
+        "front": "PII trong vector store",
+        "back": "Embedding và chunk gốc vẫn chứa hoặc suy ra được thông tin cá nhân. Xử lý PII trước khi embed, mã hoá, và thiết kế để xoá được theo chủ thể dữ liệu.",
+        "example": "Mask national IDs before embedding. (Che số căn cước trước khi embed.)",
+        "tags": [
+          "data-for-ai",
+          "security"
+        ]
+      },
+      "expected": {
+        "front": "PII trong vector store",
+        "back": "Chunk, embedding và metadata có thể giữ hoặc làm suy ra thông tin cá nhân; không coi vector là mặc nhiên ẩn danh. Giảm dữ liệu trước xử lý, kiểm quyền và mã hóa khi phù hợp, thiết kế xóa/thu hồi qua các dẫn xuất; che một loại ID chưa chứng minh hết PII.",
+        "example": "Removing an ID from the chunk does not prove every embedding, cache and backup is anonymous. (Xóa ID khỏi chunk không chứng minh mọi embedding, cache và backup đều ẩn danh.)",
+        "tags": [
+          "data-for-ai",
+          "security"
+        ]
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_e15c8cccbfe754af",
+      "front": "AI Engineer",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Định nghĩa theo phạm vi track; AI/ML/software/data roles có thể chồng nhau, không đưa khẳng định tuyển dụng hiện thời.",
+      "before": {
+        "front": "AI Engineer",
+        "back": "Người xây ứng dụng trên mô hình nền (LLM): prompt, RAG, agent, đánh giá và vận hành. Khác ML engineer huấn luyện mô hình, dù tên chức danh trên thị trường không thống nhất.",
+        "example": "Read the job description, not just the title. (Hãy đọc mô tả công việc, đừng chỉ nhìn tên chức danh.)",
+        "tags": [
+          "career"
+        ]
+      },
+      "expected": {
+        "front": "AI Engineer",
+        "back": "Trong track này, người xây và vận hành ứng dụng dùng model sẵn có: tích hợp, dữ liệu, eval và an toàn. Tên việc ngoài thực tế có thể chồng với ML/software/data engineering; đọc nhiệm vụ và tiêu chí tuyển dụng, không coi ML engineer chỉ huấn luyện model.",
+        "example": "Compare the role's actual responsibilities with the skills your project demonstrates. (So nhiệm vụ thực của vị trí với kỹ năng dự án thể hiện.)",
+        "tags": [
+          "career"
+        ]
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_6e5306a681c8eae6",
+      "front": "Data Engineer (so với Data Analyst)",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Giữ so vai trò có điều kiện; chất lượng/ngữ nghĩa/quyền dữ liệu là trách nhiệm chung, không chỉ của DE.",
+      "before": {
+        "front": "Data Engineer (so với Data Analyst)",
+        "back": "DE xây và vận hành pipeline, mô hình hoá và đảm bảo chất lượng dữ liệu cho người khác dùng; DA khai thác dữ liệu để trả lời câu hỏi nghiệp vụ.",
+        "example": "A DE makes the table trustworthy; a DA uses it. (DE làm cho bảng đáng tin; DA dùng nó.)",
+        "tags": [
+          "career"
+        ]
+      },
+      "expected": {
+        "front": "Data Engineer (so với Data Analyst)",
+        "back": "Thường DE tập trung xây/vận hành hệ dữ liệu, DA tập trung phân tích câu hỏi nghiệp vụ; vai trò có thể chồng nhau tùy đội. Cả hai cần kiểm chất lượng, ngữ nghĩa và quyền dữ liệu, không chỉ DE làm dữ liệu đáng tin còn DA chỉ dùng.",
+        "example": "The analyst and engineer agree on the revenue definition before validating the pipeline. (Analyst và engineer thống nhất định nghĩa doanh thu trước khi kiểm pipeline.)",
+        "tags": [
+          "career"
+        ]
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_b69cf1815291ada2",
+      "front": "Portfolio project có đo lường",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Bỏ hứa 60 câu luôn hơn demo khác; dữ liệu giả hợp lệ, baseline và tái lập quan trọng hơn số lượng ca.",
+      "before": {
+        "front": "Portfolio project có đo lường",
+        "back": "Dự án có vấn đề rõ, dữ liệu thật hoặc công khai, README giải thích quyết định, số đo trước/sau (golden set, chi phí, độ trễ) và phần rút kinh nghiệm.",
+        "example": "A RAG app with a 60-question eval beats a plain PDF demo. (App RAG có bộ đánh giá 60 câu hơn hẳn demo chat PDF thông thường.)",
+        "tags": [
+          "career"
+        ]
+      },
+      "expected": {
+        "front": "Portfolio project có đo lường",
+        "back": "Dự án có bài toán, baseline, dữ liệu hợp lệ hoặc giả có ghi rõ, cách tái lập và số đo đúng phạm vi kèm giới hạn. Chất lượng eval quan trọng hơn số ca; không cần dùng dữ liệu thật nhạy cảm hoặc hứa bộ 60 câu luôn hơn demo khác.",
+        "example": "Publish the synthetic fixtures, baseline, error analysis and measured cost scope. (Công bố fixture giả, baseline, phân tích lỗi và phạm vi chi phí đã đo.)",
+        "tags": [
+          "career"
+        ]
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_e49bcfde4fce82f2",
+      "front": "T-shaped skills",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Giữ ẩn dụ chiều sâu/chiều rộng; lộ trình DA→DE không tự chứng minh năng lực AI.",
+      "before": {
+        "front": "T-shaped skills",
+        "back": "Hiểu rộng nhiều mảng (SQL, pipeline, LLM, vận hành) và sâu ở một mảng. Người đi từ DA sang DE sang AI thường mạnh ở nghiệp vụ và dữ liệu.",
+        "example": "Deep in data, broad across LLM tooling. (Sâu về dữ liệu, rộng về công cụ LLM.)",
+        "tags": [
+          "career"
+        ]
+      },
+      "expected": {
+        "front": "T-shaped skills",
+        "back": "Ẩn dụ năng lực: hiểu đủ các mảng liên quan để phối hợp và có chiều sâu ở một mảng. Chọn điểm sâu theo công việc/mục tiêu và bằng chứng thực hành; xuất phát DA/DE không tự chứng minh giỏi dữ liệu hoặc làm AI tốt.",
+        "example": "Show depth in evaluation while explaining how data, tools and operations connect. (Thể hiện chiều sâu về đánh giá và giải thích cách dữ liệu, tool, vận hành liên kết.)",
+        "tags": [
+          "career"
+        ]
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    },
+    {
+      "id": "s_98619832f9bb6dbc",
+      "front": "Chuyển nghề dần trong công việc hiện tại",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "fields": [
+        "back",
+        "example"
+      ],
+      "review_note": "Giữ dự án nhỏ có phép và số đo; pilot LLM không là bước bắt buộc hoặc bảo đảm chuyển nghề.",
+      "before": {
+        "front": "Chuyển nghề dần trong công việc hiện tại",
+        "back": "Cách thực tế để chuyển vai trò: tự động hoá một báo cáo bằng pipeline có test, rồi đề xuất một use case LLM nhỏ, tạo kinh nghiệm thật trước khi đổi việc.",
+        "example": "Pitch a small RAG pilot to your team. (Đề xuất với team một pilot RAG nhỏ.)",
+        "tags": [
+          "career"
+        ]
+      },
+      "expected": {
+        "front": "Chuyển nghề dần trong công việc hiện tại",
+        "back": "Một cách tích lũy bằng chứng là dự án nhỏ phù hợp công việc, được cho phép và có số đo/giới hạn. Chọn giải pháp đơn giản nếu đủ, tuân quyền dữ liệu và thời gian đội; pilot LLM không bảo đảm chuyển việc hoặc luôn là bước tiếp theo cần thiết.",
+        "example": "Agree on permission, success criteria and a rollback plan before a small internal pilot. (Thống nhất quyền, tiêu chí đạt và kế hoạch quay lại trước pilot nội bộ nhỏ.)",
+        "tags": [
+          "career"
+        ]
+      },
+      "presentations": [
+        "desktop",
+        "mobile",
+        "dark"
+      ]
+    }
+  ],
+  "skipped": [
+    {
+      "id": "s_b394c7eea1644304",
+      "front": "Context window là bộ nhớ làm việc",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "reason": "Pending migration or semantic decision"
+    },
+    {
+      "id": "s_eb5a5b5e4107da91",
+      "front": "Prompt injection",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "reason": "Pending migration or semantic decision"
+    },
+    {
+      "id": "s_28f205a930d9e640",
+      "front": "Indirect prompt injection",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "reason": "Pending migration or semantic decision"
+    },
+    {
+      "id": "s_181b12eb566f5720",
+      "front": "Human-in-the-loop",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "reason": "Pending migration or semantic decision"
+    },
+    {
+      "id": "s_ce7b18b0ea2422d6",
+      "front": "Property graph",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "reason": "Pending migration or semantic decision"
+    },
+    {
+      "id": "s_6f6dfca79f5ed717",
+      "front": "Node, relationship, property",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "reason": "Pending migration or semantic decision"
+    },
+    {
+      "id": "s_91da6a480c1e9409",
+      "front": "RDF triple",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "reason": "Pending migration or semantic decision"
+    },
+    {
+      "id": "s_1ab07fd14e5d7a03",
+      "front": "Property graph vs RDF",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "reason": "Pending migration or semantic decision"
+    },
+    {
+      "id": "s_1a36ba27e4fe5323",
+      "front": "Cypher MATCH",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "reason": "Pending migration or semantic decision"
+    },
+    {
+      "id": "s_801f0dc94a9d7c6b",
+      "front": "Graph traversal",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "reason": "Pending migration or semantic decision"
+    },
+    {
+      "id": "s_8586a75e15a5889a",
+      "front": "Khi nào graph thắng bảng",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "reason": "Pending migration or semantic decision"
+    },
+    {
+      "id": "s_d1c2bfdb10d86548",
+      "front": "Knowledge graph cho RAG",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "reason": "Pending migration or semantic decision"
+    },
+    {
+      "id": "s_2ea0562ad8dbd73c",
+      "front": "GraphRAG (Microsoft)",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "reason": "Pending migration or semantic decision"
+    },
+    {
+      "id": "s_8e9f7f374e8759db",
+      "front": "Community detection (Leiden)",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "reason": "Pending migration or semantic decision"
+    },
+    {
+      "id": "s_c5a7cdfcd6f78f1e",
+      "front": "Community report",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "reason": "Pending migration or semantic decision"
+    },
+    {
+      "id": "s_0d99c064fa03ff89",
+      "front": "GraphRAG local search",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "reason": "Pending migration or semantic decision"
+    },
+    {
+      "id": "s_e906326671537510",
+      "front": "GraphRAG global search",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "reason": "Pending migration or semantic decision"
+    },
+    {
+      "id": "s_da0d3663e16afd53",
+      "front": "Chi phí GraphRAG so với vector RAG",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "reason": "Pending migration or semantic decision"
+    },
+    {
+      "id": "s_6d3535c7e1415498",
+      "front": "Golden set",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "reason": "Pending migration or semantic decision"
+    },
+    {
+      "id": "s_40a7e0bb57760152",
+      "front": "Held-out set",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "reason": "Pending migration or semantic decision"
+    },
+    {
+      "id": "s_53155c2683571cb2",
+      "front": "Recall@k",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "reason": "Pending migration or semantic decision"
+    },
+    {
+      "id": "s_161c1857e5e7726c",
+      "front": "MRR (Mean Reciprocal Rank)",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "reason": "Pending migration or semantic decision"
+    },
+    {
+      "id": "s_857685168ffbbf30",
+      "front": "Faithfulness (groundedness)",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "reason": "Pending migration or semantic decision"
+    },
+    {
+      "id": "s_0ec53715ee0d76b9",
+      "front": "Answer relevance",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "reason": "Pending migration or semantic decision"
+    },
+    {
+      "id": "s_a781304b9cc096a8",
+      "front": "LLM-as-judge",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "reason": "Pending migration or semantic decision"
+    },
+    {
+      "id": "s_08951f3e63e44eed",
+      "front": "Prompt injection",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "reason": "Pending migration or semantic decision"
+    },
+    {
+      "id": "s_cadcab21352360c9",
+      "front": "Indirect prompt injection",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "reason": "Pending migration or semantic decision"
+    },
+    {
+      "id": "s_946f3f572686e671",
+      "front": "Human-in-the-loop",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "reason": "Pending migration or semantic decision"
+    },
+    {
+      "id": "s_a96ee599a60407dc",
+      "front": "ACL trong metadata (RAG)",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "reason": "Pending migration or semantic decision"
+    },
+    {
+      "id": "s_a7c2a53c30ab3ce1",
+      "front": "Ma của tài liệu cũ (stale chunk)",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "reason": "Pending migration or semantic decision"
+    }
+  ],
+  "historical_evidence": [
+    {
+      "stage": "b5",
+      "path": "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml",
+      "review_sha256": "0064e78b9145e118b4a52e2637bd8e2289bc3cbb23562c8a32696ed04678c1b1",
+      "check_sha256": "fd06853c41b0a6d3e19572130f3ceb5c089fd9f9c2846420b173eb1666de8e7e",
+      "native_sha256": "eb42153bae820b1b88345154deeb3026eca6b490a1d72273f42beef6e0768437",
+      "source_sha256": "5272c7a86b65b1c1984c71f5a16a25dfc3a9639743caffd003997272a1879f11",
+      "limits": [
+        "No live Anthropic tool-choice/strict decoding or model quality test.",
+        "Real local MCP and SQLite; no OAuth issuer/PKCE flow or full MCP conformance.",
+        "Actual process exit recovery is same-DB transactional, not distributed exactly-once or power-loss recovery.",
+        "Plan, memory, authorization and annotation examples do not audit production app security."
+      ],
+      "render_scope": "Historical React fixture desktop/mobile/dark renders; not a new production render or provider test."
+    },
+    {
+      "stage": "b6",
+      "path": "content/tracks/ai-eng/decks/ai-career-llmops.yaml",
+      "review_sha256": "11fc99a6fbccaf5b07b4a08c1631c918da0b1a0cbc3bd4d51f8e7eeb9e3f6f91",
+      "check_sha256": "fc80d7e3df408ed9783a7ad16a40a05aaa978a0a399e9a0c35ad17cddded69f4",
+      "native_sha256": "94d5111bf659f2581e055c7cd61ad1d7b97ec451a8e0f83472784694605b2cf7",
+      "source_sha256": "e26b059a58cf15968356956ea53df83c68fd39046d729ebdd3c42c077d51a3b1",
+      "limits": [
+        "Real local OpenTelemetry SDK/SQLite and unchanged teaching reference; no production collector, D1 or provider.",
+        "Prices, latency, relevance and judge labels are synthetic references, not measured product quality or current prices.",
+        "No real encoder, PII reconstruction/deletion or live prompt-cache experiment.",
+        "Role/portfolio guidance is scoped educational practice, not hiring or career outcome evidence."
+      ],
+      "render_scope": "Historical React fixture desktop/mobile/dark renders; not a new production render or provider test."
+    }
+  ],
+  "semantic_ledger_sha256": {
+    "ledger-01.json": "f4c7bf56de8cf319a1789b893cca8f30e67f428873fd5025471b9c26e0706bb4",
+    "ledger-02.json": "7e0a096a72e723abc16a49d12ab1e1b6f0cf3a755bcb9f5f083fe332559cabd9",
+    "ledger-03.json": "a79be9b032501f149d0660211a5fedd8f5b9a7986e6b1c988780bb4e9fe8e876",
+    "ledger-04.json": "1c1908be85963efc8f269b39b37c90111c11b90e2a68724ca7103374bfbe080c",
+    "ledger-05.json": "f128becc25d55da2ffae469be56fd25416b6273a640a4702a8853d8db15843ad"
+  },
+  "scope": "Existing cards only; back/example only; pending migration and semantic decisions excluded. Full track remains incomplete.",
+  "audit": {
+    "passed": true,
+    "content_files_compared": 706,
+    "cards_compared": 3734,
+    "questions_compared": 1552,
+    "changed_cards": 77,
+    "card_ids_added_removed_changed": 0,
+    "question_changes": 0,
+    "target_sha256": {
+      "content/tracks/ai-eng/decks/ai-agents-mcp-graph.yaml": "497edf3e865077e13c107df613aa7047fbd3ea33d0d9367909611a59f53d04bf",
+      "content/tracks/ai-eng/decks/ai-career-llmops.yaml": "25d4616d0f6854f758a10d83835c041d66326dcd1e9fcf4a6a6ede513b0a259d"
+    },
+    "historical_presentations_bound": 231
+  },
+  "seed_simulation": {
+    "passed": true,
+    "changed_cards": 77,
+    "card_ids_added_removed": 0,
+    "only_back_example_changed": true,
+    "other_tables_unchanged_except_seed_metadata_timestamps": true,
+    "seed_timestamp_updates": {
+      "articles": {
+        "fields": [
+          "updated_at"
+        ],
+        "rows": 252
+      },
+      "concepts": {
+        "fields": [
+          "created_at"
+        ],
+        "rows": 32
+      }
+    },
+    "foreign_key_errors": 0,
+    "remote_writes": 0,
+    "backup_in_git": false
+  }
+}
