@@ -87,10 +87,10 @@ export function ReviewScreen() {
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       const t = e.target as HTMLElement
-      if (t.closest('input, textarea, select, [contenteditable]') || e.metaKey || e.ctrlKey || e.altKey) return
+      if (t.closest('input, textarea, select, [contenteditable]') || document.querySelector('.chat[role="dialog"]') || e.metaKey || e.ctrlKey || e.altKey) return
       if (!card) return
       if ((e.code === 'Space' || e.key === 'Enter') && !flipped) {
-        if (t.closest('button, a') && e.key === 'Enter') return
+        if (t.closest('button, a')) return
         e.preventDefault()
         flip()
       } else if (flipped && ['1', '2', '3', '4'].includes(e.key)) {
@@ -134,9 +134,16 @@ export function ReviewScreen() {
     </label>
   )
 
+  const chatButton = (
+    <button type="button" className="btn btn--quiet" aria-label="Mở khung chat hỏi AI" onClick={() => window.dispatchEvent(new Event('open-chat'))}>
+      Hỏi AI
+    </button>
+  )
+
   if (loading && !data) {
     return (
       <Page>
+        <Row>{chatButton}</Row>
         <Loading>Đang lấy thẻ đến hạn…</Loading>
       </Page>
     )
@@ -144,6 +151,7 @@ export function ReviewScreen() {
   if (error || !data) {
     return (
       <Page>
+        <Row>{chatButton}</Row>
         <Failure error={error ?? 'Chưa lấy được thẻ.'} retry={reload} />
       </Page>
     )
@@ -167,6 +175,7 @@ export function ReviewScreen() {
                 : 'Thẻ tiếp theo sẽ đến hạn vào những ngày tới. Ngày mai mở lại trang này.'}
             </p>
             <div className="inline">
+              {chatButton}
               <Link className="btn btn--primary" to="/">
                 Về Hôm nay
               </Link>
@@ -195,7 +204,7 @@ export function ReviewScreen() {
   const now = Date.now()
 
   return (
-    <Page bare topEnd={<Link to="/">Thoát về Hôm nay</Link>}>
+    <Page bare topEnd={<span className="inline">{chatButton}<Link to="/">Thoát về Hôm nay</Link></span>}>
       <Row m={<span>còn {queue.length} thẻ</span>}>{filter}</Row>
 
       <Row m={<span>{card.track_name}</span>} gap>

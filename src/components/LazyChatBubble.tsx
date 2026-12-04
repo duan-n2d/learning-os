@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { useLocation } from 'react-router'
 
 const ChatBubble = lazy(() => import('./ChatBubble').then((m) => ({ default: m.ChatBubble })))
@@ -7,6 +7,11 @@ const ChatBubble = lazy(() => import('./ChatBubble').then((m) => ({ default: m.C
 export function LazyChatBubble() {
   const [activated, setActivated] = useState(false)
   const { pathname } = useLocation()
+  useEffect(() => {
+    const open = () => setActivated(true)
+    window.addEventListener('open-chat', open)
+    return () => window.removeEventListener('open-chat', open)
+  }, [])
   if (pathname === '/chat') return null
   const launcher = (loading = false) => (
     <button type="button" className="chat__fab" disabled={loading} onClick={() => setActivated(true)} aria-label={loading ? 'Đang tải khung chat' : 'Mở khung chat hỏi AI'} title="Hỏi AI">
@@ -15,5 +20,7 @@ export function LazyChatBubble() {
       </svg>
     </button>
   )
-  return activated ? <Suspense fallback={launcher(true)}><ChatBubble initiallyOpen /></Suspense> : launcher()
+  const fallback = pathname === '/review' ? <span className="visually-hidden" role="status">Đang tải khung chat…</span> : launcher(true)
+  if (activated) return <Suspense fallback={fallback}><ChatBubble initiallyOpen /></Suspense>
+  return pathname === '/review' ? null : launcher()
 }

@@ -44,6 +44,13 @@ export function ChatBubble({ page = false, initiallyOpen = false }: { page?: boo
   const end = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLTextAreaElement>(null)
 
+  useEffect(() => {
+    if (page) return
+    const open = () => setOpen(true)
+    window.addEventListener('open-chat', open)
+    return () => window.removeEventListener('open-chat', open)
+  }, [page])
+
   const loadThreads = useCallback(async () => {
     try {
       setThreads(await api<ChatThread[]>(`/chat/threads${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ''}`))
@@ -302,7 +309,7 @@ export function ChatBubble({ page = false, initiallyOpen = false }: { page?: boo
 
   const panel = (
     <>
-      {!open && !page && (
+      {!open && !page && loc.pathname !== '/review' && (
         <button type="button" className="chat__fab" onClick={() => setOpen(true)} aria-label="Mở khung chat hỏi AI" title="Hỏi AI">
           <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" />
