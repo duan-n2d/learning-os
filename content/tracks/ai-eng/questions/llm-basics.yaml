@@ -2,84 +2,186 @@ domain: llm-basics
 questions:
   - type: single
     difficulty: 1
-    stem: "Hoá đơn API của bạn tăng mạnh sau khi chuyển chatbot từ tiếng Anh sang tiếng Việt với cùng lượng nội dung. Nguyên nhân khả dĩ nhất?"
-    options: ["Temperature cao hơn", "Văn bản tiếng Việt thường bị tách thành nhiều token hơn cho cùng nội dung", "Model có nhiều tham số hơn", "Context window nhỏ đi"]
-    answer: 1
-    explanation: "API tính tiền theo token và tokenizer thường tốn nhiều token hơn cho tiếng Việt. Temperature không ảnh hưởng số token tính tiền."
+    stem: Hoá đơn API của bạn tăng mạnh sau khi chuyển chatbot từ tiếng Anh sang tiếng Việt với cùng lượng nội
+      dung. Nguyên nhân khả dĩ nhất?
+    options:
+      - Context window nhỏ đi
+      - Model có nhiều tham số hơn
+      - Temperature cao hơn
+      - Văn bản tiếng Việt thường bị tách thành nhiều token hơn cho cùng nội dung
+    answer: 3
+    explanation: Một giả thuyết cần kiểm là tokenizer của model tách bản tiếng Việt thành nhiều token hơn. So
+      usage input/output/cached, model, cấu hình và số request thực trước khi kết luận nguyên nhân tăng tiền.
+      Temperature không phải đơn vị tính phí, nhưng thay đổi sampling có thể làm độ dài output thay đổi; không
+      nói nó không bao giờ ảnh hưởng số token hoặc chi phí.
   - type: single
     difficulty: 1
-    stem: "Người dùng nói 'nhớ tên tôi là Lan' ở request đầu. Ở request thứ hai (gọi API mới, không gửi lại lịch sử) họ hỏi 'tên tôi là gì?' và model không biết. Giải thích đúng?"
-    options: ["Model bị lỗi", "API LLM là stateless, lịch sử phải được gửi lại trong context", "Temperature quá thấp", "Cần fine-tune"]
-    answer: 1
-    explanation: "Model chỉ thấy nội dung trong context window của request hiện tại. Ứng dụng phải gửi lại lịch sử cần thiết."
-  - type: single
-    difficulty: 2
-    stem: "Bạn cần model trích xuất mã hoá đơn từ email với đầu ra ổn định, lặp lại được. Thiết lập sampling hợp lý?"
-    options: ["Temperature cao để đa dạng", "Tăng max tokens", "Tắt system prompt", "Temperature thấp (gần 0)"]
+    stem: Người dùng nói 'nhớ tên tôi là Lan' ở request đầu. Ở request thứ hai (gọi API mới, không gửi lại lịch
+      sử) họ hỏi 'tên tôi là gì?' và model không biết. Giải thích đúng?
+    options:
+      - Cần fine-tune
+      - Model bị lỗi
+      - Temperature quá thấp
+      - Request này chưa truyền hoặc tham chiếu lịch sử/state chứa tên Lan; cần dùng đúng cơ chế context của
+        API
     answer: 3
-    explanation: "Tác vụ trích xuất cần tính nhất quán nên temperature thấp. Max tokens chỉ giới hạn độ dài đầu ra."
+    explanation: Ở tình huống này, request mới chưa mang hoặc tham chiếu thông tin tên Lan nên model không có căn
+      cứ nhớ tên. Có API yêu cầu gửi lại lịch sử, cũng có dịch vụ giữ conversation state hoặc nối bằng
+      response ID; phải dùng đúng hợp đồng và kiểm dữ liệu được đưa vào lượt hiện tại. Không khái quát mọi API
+      LLM đều stateless, cũng không cần fine-tune để nhớ một tên trong phiên.
   - type: single
     difficulty: 2
-    stem: "Chatbot trả lời tự tin về một 'API endpoint' không hề tồn tại trong tài liệu sản phẩm. Hiện tượng và giải thích đúng nhất?"
-    options: ["Overfitting vì dữ liệu ít", "Lỗi tokenizer", "Hallucination: model sinh chuỗi có xác suất cao dù thiếu thông tin thật", "Cache hỏng"]
+    stem: Bạn cần model trích xuất mã hoá đơn từ email với đầu ra ổn định, lặp lại được. Thiết lập sampling hợp lý?
+    options:
+      - Tăng max tokens
+      - Temperature cao để đa dạng
+      - Tắt system prompt
+      - Temperature thấp (gần 0)
+    answer: 3
+    explanation: Nếu model/API hỗ trợ tham số sampling này, temperature thấp là lựa chọn hợp lý trong các phương
+      án để giảm độ ngẫu nhiên. Nó không bảo đảm lặp y hệt, đúng mã hóa đơn hoặc đúng schema. Cần kiểm dữ
+      liệu, schema, nguồn và eval; max output tokens là giới hạn ngân sách chứ không thay validation.
+  - type: single
+    difficulty: 2
+    stem: Chatbot trả lời tự tin về một 'API endpoint' không hề tồn tại trong tài liệu sản phẩm. Hiện tượng và
+      giải thích đúng nhất?
+    options:
+      - Overfitting vì dữ liệu ít
+      - "Hallucination: model sinh chuỗi có xác suất cao dù thiếu thông tin thật"
+      - Lỗi tokenizer
+      - Cache hỏng
+    answer: 1
+    explanation: "Đây là hallucination: câu trả lời có vẻ hợp lý nhưng endpoint không được tài liệu hỗ trợ.
+      Grounding bằng tài liệu hiện hành và kiểm citation/source có thể giảm lỗi, kèm abstention khi thiếu bằng
+      chứng; không hứa cứ có tài liệu hoặc model lớn là hết bịa."
+  - type: single
+    difficulty: 2
+    stem: Đội muốn chatbot trả lời đúng chính sách nội bộ thay đổi hàng tuần. Cách tiếp cận phù hợp nhất?
+    options:
+      - Fine-tune lại model mỗi tuần
+      - Tăng temperature
+      - "RAG: lấy tài liệu hiện hành và đưa vào context"
+      - Tăng max output tokens
     answer: 2
-    explanation: "Model tối ưu cho văn bản hợp lý, không kiểm chứng sự thật; thiếu dữ liệu nó vẫn điền chỗ trống. Cách giảm: grounding bằng tài liệu thật."
-  - type: single
-    difficulty: 2
-    stem: "Đội muốn chatbot trả lời đúng chính sách nội bộ thay đổi hàng tuần. Cách tiếp cận phù hợp nhất?"
-    options: ["Fine-tune lại model mỗi tuần", "Tăng temperature", "Tăng max output tokens", "RAG: lấy tài liệu hiện hành và đưa vào context"]
-    answer: 3
-    explanation: "Dữ liệu thay đổi thường xuyên hợp với RAG: cập nhật index, không cần huấn luyện lại. Fine-tune tốn kém và dữ liệu nhanh cũ."
+    explanation: RAG cho phép đưa chính sách hiện hành vào context mà không cần huấn luyện lại chỉ để cập nhật tri
+      thức. Cần quản lý phiên bản, ngày hiệu lực, quyền tài liệu và eval retrieval/answer; index mới không tự
+      bảo đảm câu trả lời đúng. Fine-tuning có thể phục vụ hành vi khác, không bị cấm cho mọi dự án có dữ liệu
+      thay đổi.
   - type: multi
     difficulty: 2
-    stem: "Chọn các thành phần thường nằm trong context window của một request."
-    options: ["System prompt", "Lịch sử hội thoại được gửi lại", "Trọng số của model", "Phần model sinh ra trong lượt đó"]
-    answer: [0, 1, 3]
-    explanation: "Context gồm chỉ dẫn, lịch sử, tài liệu đưa vào và cả output đang sinh. Trọng số model không nằm trong context."
+    stem: Chọn các thành phần thường nằm trong context window của một request.
+    options:
+      - Phần model sinh ra trong lượt đó
+      - Trọng số của model
+      - System prompt
+      - Lịch sử hội thoại được gửi lại
+    answer:
+      - 0
+      - 2
+      - 3
+    explanation: Ngân sách context thường gồm chỉ dẫn, lịch sử/tài liệu được cung cấp hoặc dịch vụ truy xuất và
+      phần sinh đang dùng ngân sách của model. Tham số model không phải token context. Giới hạn input/output
+      và token reasoning có hợp đồng riêng theo model; không đồng nhất context window với mọi token được tính
+      tiền.
   - type: single
     difficulty: 2
-    stem: "Bạn nhồi 200 trang tài liệu vào prompt cho mỗi câu hỏi. Câu trả lời chậm, đắt và thỉnh thoảng bỏ sót ý nằm giữa tài liệu. Hướng cải thiện hợp lý?"
-    options: ["Chọn lọc vài đoạn liên quan bằng retrieval", "Tăng temperature", "Dùng tokenizer khác", "Xoá system prompt"]
-    answer: 0
-    explanation: "Context dài tốn tiền, chậm và model dùng kém thông tin ở giữa (lost in the middle). Retrieval đưa đúng đoạn cần."
+    stem: Bạn nhồi 200 trang tài liệu vào prompt cho mỗi câu hỏi. Câu trả lời chậm, đắt và thỉnh thoảng bỏ sót ý
+      nằm giữa tài liệu. Hướng cải thiện hợp lý?
+    options:
+      - Tăng temperature
+      - Xoá system prompt
+      - Chọn lọc vài đoạn liên quan bằng retrieval
+      - Dùng tokenizer khác
+    answer: 2
+    explanation: "Retrieval chọn đoạn liên quan có thể giảm context dư thừa và chi phí/độ trễ. Không hứa tự lấy
+      đúng đoạn: cần kiểm recall, quyền và tính đủ bằng chứng, so với baseline long-context phù hợp. Lost in
+      the middle là một dạng hành vi đã quan sát, không luật buộc mọi model luôn bỏ phần giữa."
   - type: single
     difficulty: 2
-    stem: "Hai đoạn tiếng Việt 'hoàn trả tiền' và 'refund policy' được embed bằng cùng một model đa ngôn ngữ. Kỳ vọng hợp lý?"
-    options: ["Hai vector không liên quan vì khác ngôn ngữ", "Vector khá gần nhau vì cùng nghĩa, nếu model hỗ trợ đa ngôn ngữ tốt", "Luôn giống hệt nhau", "Không thể embed tiếng Việt"]
+    stem: Hai đoạn tiếng Việt 'hoàn trả tiền' và 'refund policy' được embed bằng cùng một model đa ngôn ngữ. Kỳ
+      vọng hợp lý?
+    options:
+      - Hai vector không liên quan vì khác ngôn ngữ
+      - Vector khá gần nhau vì cùng nghĩa, nếu model hỗ trợ đa ngôn ngữ tốt
+      - Luôn giống hệt nhau
+      - Không thể embed tiếng Việt
     answer: 1
-    explanation: "Embedding đa ngôn ngữ đặt các câu cùng nghĩa gần nhau, chất lượng tuỳ model nên cần kiểm tra trên dữ liệu thật."
+    explanation: Embedding đa ngôn ngữ đặt các câu cùng nghĩa gần nhau, chất lượng tuỳ model nên cần kiểm tra trên
+      dữ liệu thật.
   - type: single
     difficulty: 2
-    stem: "Vector search với vector đã chuẩn hoá độ dài 1. Đội muốn tính nhanh hơn mà không đổi thứ hạng kết quả. Lựa chọn đúng?"
-    options: ["Dùng dot product thay cosine", "Giảm số chiều xuống 2", "Đổi sang BM25", "Tăng k lên gấp đôi"]
-    answer: 0
-    explanation: "Với vector chuẩn hoá, dot product bằng cosine similarity nên thứ hạng giống nhau và dot product rẻ hơn."
-  - type: single
-    difficulty: 3
-    stem: "Đội đổi embedding model sang bản mới (khác số chiều) và chỉ embed lại câu hỏi, giữ nguyên vector tài liệu cũ. Kết quả?"
-    options: ["Chất lượng tăng vì model mới tốt hơn", "Không hợp lệ: vector cũ và mới khác không gian (và số chiều) nên không so sánh được", "Chỉ chậm hơn một chút", "Chỉ cần tăng ef_search"]
-    answer: 1
-    explanation: "Các model khác nhau học không gian khác nhau. Phải embed lại toàn bộ tài liệu bằng model mới và dựng lại index."
-  - type: single
-    difficulty: 3
-    stem: "Một request yêu cầu JSON nhưng phản hồi dừng giữa chừng, thiếu dấu đóng ngoặc, stop reason cho biết chạm giới hạn độ dài. Cách khắc phục?"
-    options: ["Giảm temperature về 0", "Thêm few-shot thứ 10", "Đổi sang cosine distance", "Tăng giới hạn max output tokens và/hoặc rút gọn schema, rồi kiểm tra stop reason"]
+    stem: Vector search với vector đã chuẩn hoá độ dài 1. Đội muốn tính nhanh hơn mà không đổi thứ hạng kết quả.
+      Lựa chọn đúng?
+    options:
+      - Đổi sang BM25
+      - Tăng k lên gấp đôi
+      - Giảm số chiều xuống 2
+      - Dùng dot product thay cosine
     answer: 3
-    explanation: "Đáp án đúng là tăng max tokens và rút gọn đầu ra. Giảm temperature không đổi giới hạn độ dài; thuộc tính này chỉ ảnh hưởng cách chọn token."
+    explanation: Nếu cả query và document vector đều có norm1 và khác vector0, dot product bằng cosine similarity
+      về mặt toán học, nên exact scoring giữ thứ hạng ngoài sai số/tie. Không tự cam kết backend/ANN chạy
+      nhanh hơn hoặc trả cùng tập candidates; phải kiểm cấu hình engine và đo. Vector0 không có cosine xác
+      định theo công thức chuẩn.
+  - type: single
+    difficulty: 3
+    stem: Đội đổi embedding model sang bản mới (khác số chiều) và chỉ embed lại câu hỏi, giữ nguyên vector tài
+      liệu cũ. Kết quả?
+    options:
+      - Chỉ chậm hơn một chút
+      - Chỉ cần tăng ef_search
+      - "Không hợp lệ: vector cũ và mới khác không gian (và số chiều) nên không so sánh được"
+      - Chất lượng tăng vì model mới tốt hơn
+    answer: 2
+    explanation: Trong tình huống này, query mới khác số chiều và chưa có hợp đồng tương thích với index cũ nên
+      không so trực tiếp được. Cần dùng cặp encoder tương thích; nếu đổi không gian của document, re-embed và
+      dựng index mới rồi đánh giá.
+  - type: single
+    difficulty: 3
+    stem: Một request yêu cầu JSON nhưng phản hồi dừng giữa chừng, thiếu dấu đóng ngoặc, stop reason cho biết chạm
+      giới hạn độ dài. Cách khắc phục?
+    options:
+      - Giảm temperature về 0
+      - Tăng giới hạn max output tokens và/hoặc rút gọn schema, rồi kiểm tra stop reason
+      - Thêm few-shot thứ 10
+      - Đổi sang cosine distance
+    answer: 1
+    explanation: Stop reason đã cho biết đầu ra chạm giới hạn nên kiểm output budget và rút gọn yêu cầu/schema khi
+      phù hợp, rồi validate lại. Còn phải xét giới hạn context, hỗ trợ API và budget reasoning nếu có. Không
+      dùng prefix JSON như kết quả hoàn chỉnh; refusal hoặc lỗi khác cần nhánh riêng, không chữa tất cả bằng
+      tăng token.
   - type: multi
     difficulty: 2
-    stem: "Chọn những phát biểu đúng về hallucination."
-    options: ["Có thể giảm bằng grounding kèm trích nguồn", "Temperature 0 loại bỏ hoàn toàn", "Model có thể bịa với giọng rất tự tin", "Chỉ xảy ra ở model nhỏ"]
-    answer: [0, 2]
-    explanation: "Grounding giúp giảm, nhưng không xoá hẳn. Temperature 0 không đảm bảo đúng sự thật. Model lớn cũng vẫn bịa."
+    stem: Chọn những phát biểu đúng về hallucination.
+    options:
+      - Model có thể bịa với giọng rất tự tin
+      - Chỉ xảy ra ở model nhỏ
+      - Có thể giảm bằng grounding kèm trích nguồn
+      - Temperature 0 loại bỏ hoàn toàn
+    answer:
+      - 0
+      - 2
+    explanation: Grounding và citation có thể giảm hallucination nhưng citation cũng cần đúng nguồn, nội dung và
+      phiên bản. Temperature0 không xác minh sự thật; model lớn vẫn có thể bịa. Đánh giá bằng ca có/thiếu bằng
+      chứng và rubric rõ, không chỉ xem giọng trả lời tự tin.
   - type: text
     difficulty: 1
-    stem: "Đơn vị văn bản mà LLM xử lý và API dùng để tính phí là gì? (một từ tiếng Anh)"
-    answer: [token, tokens]
-    explanation: "Token là đơn vị của tokenizer. Cả input và output đều tính theo token."
+    stem: Đơn vị văn bản mà LLM xử lý và API dùng để tính phí là gì? (một từ tiếng Anh)
+    answer:
+      - token
+      - tokens
+    explanation: Token là đơn vị tokenizer xử lý. Với API đo usage theo token, input/output và token cached hoặc
+      reasoning nếu có phải đọc theo hợp đồng của dịch vụ; không hứa mọi API hoặc mọi thành phần hóa đơn đều
+      chỉ có một đơn giá token. Không suy số token cố định từ số từ hoặc số chữ tiếng Việt.
   - type: single
     difficulty: 3
-    stem: "Bạn cần tăng độ đa dạng khi sinh 5 phương án tiêu đề marketing, nhưng không muốn nội dung lạc đề. Điều chỉnh hợp lý nhất?"
-    options: ["Temperature = 0", "Tăng temperature vừa phải và giữ chỉ dẫn rõ ràng", "Giảm context window", "Bỏ system prompt"]
-    answer: 1
-    explanation: "Temperature cao hơn vừa phải tăng đa dạng; chỉ dẫn rõ giữ nội dung đúng hướng. Temperature 0 cho các phương án gần giống nhau."
+    stem: Bạn cần tăng độ đa dạng khi sinh 5 phương án tiêu đề marketing, nhưng không muốn nội dung lạc đề. Điều
+      chỉnh hợp lý nhất?
+    options:
+      - Temperature = 0
+      - Giảm context window
+      - Bỏ system prompt
+      - Tăng temperature vừa phải và giữ chỉ dẫn rõ ràng
+    answer: 3
+    explanation: Nếu model hỗ trợ sampling, temperature cao hơn vừa phải có thể tăng đa dạng, kèm chỉ dẫn rõ và
+      kiểm mức liên quan. Đây là xu hướng xác suất, không bảo đảm năm tiêu đề khác nhau hoặc luôn đúng chủ đề;
+      temperature0 cũng không làm mọi nội dung giống nhau trong mọi cách gọi.
