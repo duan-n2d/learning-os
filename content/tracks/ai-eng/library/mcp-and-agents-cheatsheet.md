@@ -3,7 +3,7 @@ title: "Cheatsheet MCP và AI agents"
 summary: "Tool calling, vòng lặp agent, bộ nhớ và state, MCP (tools, resources, prompts, transport), multi-agent và an toàn."
 category: "Cheatsheet"
 level: "intermediate"
-minutes: 8
+minutes: 35
 order: 5
 concepts: [ai/agents]
 tags: ["MCP", "agents", "tool calling", "cheatsheet"]
@@ -48,13 +48,7 @@ Bắt buộc có: **điều kiện dừng**, giới hạn số vòng, giới h�
 
 ## Bộ nhớ và state
 
-| Loại | Ý nghĩa | Cách làm |
-|---|---|---|
-| Ngắn hạn | Lịch sử hội thoại/các bước trong một phiên | Nằm trong context; cắt bớt hoặc tóm tắt khi dài |
-| Dài hạn | Sự kiện/sở thích giữ qua các phiên | Lưu ngoài (DB, vector store), truy xuất khi cần |
-| State của tác vụ | Tiến độ, kết quả trung gian | Lưu có cấu trúc (DB, state object), để có thể resume sau lỗi |
-
-Context window hữu hạn và đắt: chỉ đưa vào thứ cần thiết. Dữ liệu người dùng lưu lâu dài cần cùng chuẩn quyền riêng tư với phần còn lại của hệ thống.
+State tác vụ có version được lưu bền ngoài context; memory không cấp quyền. Xem [workflow và phục hồi](/library/ai-eng/workflow-recovery).
 
 ## MCP: Model Context Protocol
 
@@ -83,22 +77,127 @@ Context window hữu hạn và đắt: chỉ đưa vào thứ cần thiết. D�
 - Quyền tối thiểu cho từng tool; xác nhận của người cho hành động ghi.
 - Tránh "tam giác chết": một agent vừa đọc dữ liệu riêng tư, vừa đọc nội dung không tin cậy, vừa có khả năng gửi dữ liệu ra ngoài.
 
+## Ba file nhỏ để kiểm MCP thật và hợp đồng kết quả
+
+Ví dụ dưới được thiết kế cho Python SDK `mcp==2.3.0`; dùng môi trường thực hành riêng, cài SDK rồi ghi version Pydantic/SDK và protocol thực tế. Mục tiêu là hợp đồng bền, không học sâu framework. API SDK hoặc protocol phiên bản khác có thể cần đổi cách khởi tạo; không ghép mã của nhiều phiên bản mà không kiểm. Tất cả dữ liệu là số đếm giả, không nối database hay model.
+
+Đầu tiên lưu `mcp_contract.py`. Contract riêng của tool demo yêu cầu đúng một text block chứa JSON bằng structuredContent. Điều này không có nghĩa mọi text content trong MCP đều phải là JSON. outputSchema mô tả structuredContent; `isError=false` không thay validation hoặc invariant giữa hai biểu diễn. Bài này dùng Count chung cho server và client để không sao chép định nghĩa schema ở nhiều nơi.
+
+```python
+import json
+from pydantic import BaseModel, ConfigDict
+
+class Count(BaseModel):
+    model_config = ConfigDict(strict=True, extra='forbid')
+    count: int
+
+def check_result(result):
+    if result.get('isError', False):
+        raise ValueError('tool_error')
+    structured = Count.model_validate(result['structuredContent']).model_dump()
+    text_blocks = [block['text'] for block in result['content'] if block['type'] == 'text']
+    if len(text_blocks) != 1:
+        raise ValueError('text_contract')
+    text_value = Count.model_validate(json.loads(text_blocks[0])).model_dump()
+    if text_value != structured:
+        raise ValueError('representations_disagree')
+    return structured
+```
+
+Sau đó lưu `mcp_count_server.py` cùng thư mục. Server trả count=3 của fixture, không đếm ticket thật. Không print vào stdout khi dùng stdio vì đó là kênh protocol; log chẩn đoán cần đi stderr theo cách SDK hỗ trợ.
+
+```python
+from mcp.server import MCPServer
+from mcp_contract import Count
+
+server = MCPServer('demo-docs', version='1.0-demo', log_level='WARNING')
+
+@server.tool(structured_output=True)
+def count_tickets() -> Count:
+    """Return the fixed count of the synthetic teaching fixture."""
+    return Count(count=3)
+
+if __name__ == '__main__':
+    server.run('stdio')
+```
+
+Cuối cùng lưu `mcp_count_client.py`, chạy `python mcp_count_client.py`. Client mở hai tiến trình server từ cùng file và đóng chúng khi thoát context. Không tự chạy thêm hai server trong terminal. `configured-A/B` là identity cấu hình do host của bài tự đặt, không lấy từ text model hoặc tên hiển thị server.
+
+```python
+import asyncio
+import json
+import sys
+from pathlib import Path
+from mcp import Client, StdioServerParameters
+from mcp_contract import check_result
+
+async def main():
+    server_file = Path(__file__).with_name('mcp_count_server.py')
+    params = StdioServerParameters(command=sys.executable, args=['-u', str(server_file)])
+    catalog, counts, protocols, names = [], [], [], []
+    async with Client(params) as first, Client(params) as second:
+        for connection_id, client in [('configured-A', first), ('configured-B', second)]:
+            listing = await client.list_tools()
+            tool = next(tool for tool in listing.tools if tool.name == 'count_tickets')
+            if tool.output_schema is None:
+                raise ValueError('missing_output_schema')
+            result = await client.call_tool('count_tickets', {})
+            counts.append(check_result(result.model_dump(by_alias=True)))
+            catalog.append((connection_id, tool.name))
+            protocols.append(client.protocol_version)
+            names.append(client.server_info.name)
+    assert counts == [{'count': 3}, {'count': 3}]
+    assert len(set(catalog)) == 2
+    assert len({tool_name for _, tool_name in catalog}) == 1
+    assert names == ['demo-docs', 'demo-docs']
+    print(json.dumps({'catalog': catalog, 'counts': counts,
+                      'protocols': protocols, 'display_names': names}))
+
+if __name__ == '__main__':
+    asyncio.run(asyncio.wait_for(main(), timeout=20))
+```
+
+Kết quả đúng: hai count=3, hai khóa catalog khác nhau nhưng cùng tool name và display name. Chọn tool bằng cặp identity kết nối + tool name trong ví dụ host; dùng riêng `count_tickets` hoặc `demo-docs` sẽ làm mất phân biệt. Trong sản phẩm thật, identity phải gắn cấu hình/đích xác thực và lifecycle kết nối đáng tin; namespace không tự cấp authorization hoặc làm server đáng tin.
+
+Tự kiểm contract: cho structuredContent count=3 nhưng text JSON count=4 phải lỗi `representations_disagree`; chuỗi `"3"` thay số nguyên hoặc thiếu count phải bị từ chối theo schema. Trả text giải thích tự do có thể hợp lệ với một MCP tool khác, nhưng không khớp contract demo này. Nếu có nhiều text block/image/resource thì phải thiết kế cách dùng theo tool, không chọn bừa phần tử đầu tiên. Contract trên là kiểm hẹp trên object từ SDK, chưa phải validator mọi response không tin cậy.
+
+Các khái niệm tên tool/outputSchema đối chiếu [Tools, protocol2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/server/tools). Chỉ dùng thông tin client/server/version thực sự ghi được để báo tương thích; chạy hai server local chưa chứng minh HTTP OAuth, remote identity hoặc mọi host đều dùng cùng kiểu khóa catalog.
+
+## Notification không có JSON-RPC response, kể cả khi lỗi
+
+JSON-RPC2.0 phân biệt message không có member id với request có id. Hai frame dưới chỉ minh họa JSON-RPC, chưa phải request MCP hoàn chỉnh: MCP còn có method, metadata/header và lifecycle theo phiên bản. Method trong ví dụ cũng không được mặc định server nào đều hỗ trợ.
+
+```json
+{"jsonrpc":"2.0","method":"notifications/demo","params":{"note":"synthetic"}}
+```
+
+```json
+{"jsonrpc":"2.0","id":"request-demo","method":"demo/check","params":{}}
+```
+
+Notification ở frame đầu không nhận JSON-RPC result/error response, dù method không được hỗ trợ. Sự im lặng không chứng minh nghiệp vụ thành công. Nếu cần acknowledgement, chọn request/method được hỗ trợ có hợp đồng phản hồi, theo dõi response/timeout; không chỉ gắn id vào một tên notification MCP rồi cho rằng đã có method request hợp lệ. `id:null` vẫn là có member id, không phải cùng loại với bỏ id; tránh dùng null làm ID request theo khuyến nghị JSON-RPC.
+
+HTTP có status riêng: ví dụ nhận notification có thể trả202 với body rỗng; đó không phải result nghiệp vụ và không chứng minh thao tác đã thực hiện. Với protocol2026-07-28, request MCP còn có metadata bắt buộc theo spec; SDK đảm nhiệm nhiều chi tiết đó. Không tự gửi frame minh họa thiếu metadata vào server rồi dùng lỗi transport để kết luận JSON-RPC sai. Đối chiếu [JSON-RPC notification](https://www.jsonrpc.org/specification#notification).
+
+Hủy cũng có hợp đồng riêng: theo [cancellation protocol2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/cancellation), cách báo hủy phụ thuộc transport. Không suy local `Task.cancel()` tự chứng minh server ngoài hệ đã dừng hoặc rollback. Bài [vòng tool và hủy có thể kiểm](/library/ai-eng/tool-loop-worked-example) tách rõ request/cleanup/terminal/side effect.
+
 ## Multi-agent
 
-- Dùng khi tác vụ chia song song được, hoặc cần ngữ cảnh/chuyên môn tách biệt (orchestrator chia việc cho worker).
-- Giá phải trả: nhiều token hơn, khó debug, lỗi lan truyền, khó đồng bộ state.
-- Với nhiều bài toán, một agent với vài tool tốt là đủ. Đừng thêm agent chỉ vì kiến trúc nghe hấp dẫn.
-- Cần: giao thức giao việc rõ (đầu vào/đầu ra có cấu trúc), giới hạn vòng lặp, và trace xuyên suốt các agent.
-- Framework: [LangGraph](https://langchain-ai.github.io/langgraph/) biểu diễn agent như đồ thị trạng thái; có thể cũng tự viết vòng lặp đơn giản bằng SDK của nhà cung cấp.
+Chỉ giới thiệu giới hạn và khi nào cần phân công. Không yêu cầu dựng multi-agent để qua bậc; so workflow/một agent trước. Xem [workflow và phục hồi](/library/ai-eng/workflow-recovery).
 
 ## An toàn agent (tóm tắt)
 
-- Quyền tối thiểu; tách tool đọc và tool ghi; xác nhận người cho hành động không đảo ngược.
-- Sandbox cho code do agent sinh ra.
-- Giới hạn ngân sách (bước, token, tiền, thời gian).
-- Coi nội dung lấy về (web, email, tài liệu) là dữ liệu không đáng tin.
-- Ghi log đầy đủ để kiểm toán; thử nghiệm red-team. Xem [LLMOps](/library/ai-eng/llmops-evaluation-guardrails).
+An toàn là chapter riêng bắt buộc B4. Xem [prompt injection](/library/ai-eng/injection-boundaries) và [PII, quyền sử dụng, bias](/library/ai-eng/pii-rights-bias).
 
 ## Agent cho việc dữ liệu
 
 Các use case: hỏi đáp qua [text-to-SQL](/library/data-eng/text-to-sql), điều tra chất lượng dữ liệu, tóm tắt lineage, sinh tài liệu schema. Xem [AI agents cho công việc dữ liệu](/library/data-eng/ai-agents-for-data-work).
+
+
+## Thực hành có lời giải
+
+Đọc [vòng tool Python và timeline checkpoint](/library/ai-eng/tool-loop-worked-example) rồi lưu đầu vào, kết quả và giới hạn của bài làm riêng.
+
+## Khi nào KHÔNG nên dùng
+
+Không dùng agent hoặc MCP khi một hàm Python/workflow cố định đáp ứng đủ. Graph/Cypher là tùy chọn; thông tin phiên bản giao thức cần kiểm ở tài liệu chính thức lúc thực hành.

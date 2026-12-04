@@ -3,7 +3,7 @@ title: Vòng tool calling Python thuần và checkpoint có thể kiểm
 summary: Theo dõi proposal, quyền, thực thi, kết quả và khoảng crash bằng ticket mẫu.
 category: Thực hành
 level: intermediate
-minutes: 15
+minutes: 25
 order: 55
 concepts:
 - ai/tool-calling
@@ -62,6 +62,56 @@ Với câu hỏi cần cả SQL và chính sách, expected là c1/query_sql thà
 Xét timeline: ghi ý định call c1 → tool hoàn thành → lưu kết quả → đánh dấu completed. Crash sau lưu kết quả nhưng trước completed có thể được xử lý bằng đọc kết quả bền và không chạy lại. Crash sau tool nhưng trước lưu kết quả vẫn chưa biết tác động đã xảy ra. Với tool ghi, cần idempotency key được dịch vụ đích hỗ trợ hoặc reconciliation; lưu file state đơn thuần không bảo đảm exactly-once.
 
 Trong fixture B5, c19 thử khoảng sau lưu kết quả; c20 thử hết budget. Đó là phạm vi kiểm cụ thể, chưa phủ mọi vị trí crash. Ghi riêng tool_attempts, executions và retries để không che việc model lặp call. Thử thay query với cùng call_id: cache phải từ chối xung đột, không trả kết quả cũ cho câu mới.
+
+## Yêu cầu hủy chưa phải xác nhận đã dừng
+
+Coordinator gửi cancel rồi ghi task đã dừng có thể tạo báo cáo sai: một nhánh còn cleanup, một thao tác ngoài hệ đã được nhận, hoặc kết quả đang trên đường về. Tách `cancel_requested` với trạng thái terminal được xác nhận. ACK “đã nhận yêu cầu hủy” cũng chưa mặc nhiên là “mọi tác động đã dừng/đảo ngược”; ý nghĩa ACK phải được định nghĩa trong hợp đồng dịch vụ.
+
+Ví dụ độc lập sau chạy bằng `python cancel_demo.py`, dùng asyncio của Python, không cần LLM/MCP hoặc dịch vụ thật. Event giữ timeline xác định, không dựa vào ngủ một số mili giây rồi đoán worker đã dừng. `effects` chỉ là danh sách ghi nhận một tác động giả trong cleanup.
+
+```python
+import asyncio
+
+async def demo():
+    started, cleanup, finish_cleanup = asyncio.Event(), asyncio.Event(), asyncio.Event()
+    events, effects = [], []
+
+    async def worker():
+        started.set()
+        try:
+            await asyncio.Event().wait()
+        except asyncio.CancelledError:
+            events.append('cleanup_started')
+            cleanup.set()
+            await finish_cleanup.wait()
+            effects.append('synthetic_late_effect')
+            events.append('late_effect')
+            raise  # Khong nuot cancellation sau cleanup.
+
+    task = asyncio.create_task(worker())
+    await started.wait()
+    cancel_accepted = task.cancel()
+    assert cancel_accepted is True
+    events.append('cancel_requested')
+    await cleanup.wait()
+    assert not task.done() and not task.cancelled()
+    assert effects == []
+    finish_cleanup.set()
+    try:
+        await task
+    except asyncio.CancelledError:
+        events.append('terminal_cancelled')
+    assert task.done() and task.cancelled()
+    assert effects == ['synthetic_late_effect']
+    assert events == ['cancel_requested', 'cleanup_started', 'late_effect', 'terminal_cancelled']
+    print(events, effects)
+
+asyncio.run(asyncio.wait_for(demo(), timeout=3))
+```
+
+Tại `cleanup_started`, yêu cầu hủy đã gửi nhưng task chưa terminal. Tại `terminal_cancelled`, coroutine đã kết thúc nhưng danh sách vẫn chứa tác động giả: trạng thái hủy không chứng minh rollback. Đây là hành vi local asyncio, chưa kiểm một thao tác ghi ngoài hệ hoặc hủy MCP qua transport. Đối chiếu [Python Task.cancel](https://docs.python.org/3/library/asyncio-task.html#asyncio.Task.cancel).
+
+Với dịch vụ thật, giữ operation ID/idempotency key, đối soát trạng thái đích và chọn compensation nếu hợp đồng cần. Nếu chưa xác định tác động, báo pending/unknown kèm việc phải đối soát thay vì bịa “đã hủy sạch”. Đừng đợi vô hạn: hết ngân sách theo dõi phải giữ một trạng thái không chắc chắn có thể tiếp tục điều tra. Không coi đóng UI hoặc bỏ kết quả nhánh là dừng tác vụ.
 
 ## MCP đứng ở đâu?
 

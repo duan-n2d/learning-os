@@ -1,0 +1,158 @@
+{
+  "passed": true,
+  "python_blocks": [
+    {
+      "slug": "retrieval-worked-example",
+      "block": 1,
+      "passed": true,
+      "stdout": "",
+      "code_sha256": "e3db73887cfe0125adaaad650fda7bec86b5c4fd2285366c90bf2d339df34993"
+    },
+    {
+      "slug": "retrieval-worked-example",
+      "block": 2,
+      "passed": true,
+      "stdout": "['document', 'query']\n",
+      "code_sha256": "b9dec4c8199257fa1b4c7aca507fa44c058c7f35adce41b23991f6abe77f8eb3"
+    },
+    {
+      "slug": "retrieval-worked-example",
+      "block": 3,
+      "passed": true,
+      "stdout": "{'D1': 0.03227, 'D3': 0.03252, 'D2': 0.032}\n",
+      "code_sha256": "131ee23795c6a3967af6f87c5573ea52e68fb13d48b5f4e8de749e48e5d1c1cd"
+    },
+    {
+      "slug": "retrieval-worked-example",
+      "block": 4,
+      "passed": true,
+      "stdout": "0.5 1.0\n",
+      "code_sha256": "06059cdbea00cbfe234694c50a25aefeb323410439b70c9cd6a05b14489f9256"
+    },
+    {
+      "slug": "retrieval-worked-example",
+      "block": 5,
+      "passed": true,
+      "stdout": "0.4444444444444444\n",
+      "code_sha256": "76b5b4e5f3dfae699e708bfcad780cf0ad4af3f1b798f3428f764ced376e15fa"
+    },
+    {
+      "slug": "ingestion-acl-freshness",
+      "block": 1,
+      "passed": true,
+      "stdout": "A12\n",
+      "code_sha256": "053c61047405c4a4f00c2d4b4218be165740239939c5cbc7ca0211422b645fef"
+    }
+  ],
+  "boundary_cases": [
+    {
+      "name": "cosine_dimension_mismatch",
+      "expected_error": "dimension_mismatch",
+      "passed": true
+    },
+    {
+      "name": "cosine_zero_vector",
+      "expected_error": "zero_vector",
+      "passed": true
+    },
+    {
+      "name": "encoder_unknown_role",
+      "expected_error": "unknown_encoder_role",
+      "passed": true
+    },
+    {
+      "name": "rrf_duplicate_id",
+      "expected_error": "duplicate_rank_id",
+      "passed": true
+    },
+    {
+      "name": "rrf_negative_constant",
+      "expected_error": "negative_c",
+      "passed": true
+    },
+    {
+      "name": "rrf_missing_branch_contribution_zero_and_equal_score",
+      "passed": true
+    },
+    {
+      "name": "mrr_cutoff_two",
+      "expected": "1/3",
+      "passed": true
+    },
+    {
+      "name": "mrr_zero_cutoff",
+      "expected_error": "invalid_metric_scope",
+      "passed": true
+    },
+    {
+      "name": "mrr_no_relevant_oracle",
+      "expected_error": "invalid_metric_scope",
+      "passed": true
+    },
+    {
+      "name": "mrr_duplicate_id",
+      "expected_error": "duplicate_rank_id",
+      "passed": true
+    },
+    {
+      "name": "empty_ranking_for_answerable_query_is_no_hit",
+      "passed": true
+    },
+    {
+      "name": "changed_source_id",
+      "expected_error": "source_version_mismatch",
+      "passed": true
+    },
+    {
+      "name": "changed_version",
+      "expected_error": "source_version_mismatch",
+      "passed": true
+    },
+    {
+      "name": "normalization_changed",
+      "expected_error": "content_mismatch",
+      "passed": true
+    },
+    {
+      "name": "citation_byte_unit",
+      "expected_error": "offset_unit_mismatch",
+      "passed": true
+    },
+    {
+      "name": "citation_negative_start",
+      "expected_error": "invalid_span",
+      "passed": true
+    },
+    {
+      "name": "citation_past_end",
+      "expected_error": "invalid_span",
+      "passed": true
+    },
+    {
+      "name": "citation_empty_span",
+      "expected_error": "invalid_span",
+      "passed": true
+    },
+    {
+      "name": "citation_bool_start",
+      "expected_error": "invalid_span",
+      "passed": true
+    },
+    {
+      "name": "citation_float_end",
+      "expected_error": "invalid_span",
+      "passed": true
+    }
+  ],
+  "source_sha256": {
+    "library/retrieval-worked-example.md": "42baf9b725af9a6365d80b07c4468e223f91dba885d4e68fd4b03c9cc7d0b0c7",
+    "library/ingestion-acl-freshness.md": "99e68ff8b2d4a7c53449c69a59949ff51432f6121dc382b2f74d0bf36f19f1a1"
+  },
+  "helper_sha256": "6809c65b047ce25ba202e122f3247e6cb20bd5006d52b7287e2f2234c5032715",
+  "real_encoder_or_ann_index": false,
+  "real_retrieval_or_generation_quality_measured": false,
+  "external_api_requests": 0,
+  "database_writes": 0,
+  "seeded": false,
+  "deployed": false
+}

@@ -1,0 +1,300 @@
+{
+  "passed": true,
+  "sqlite_version": "3.50.4",
+  "python_blocks": [
+    {
+      "slug": "sql-minimum",
+      "block": 1,
+      "passed": true,
+      "stdout": "[('B',)]\n",
+      "code_sha256": "ab41966315641280431b1dbb2738159c72746688d98d7630e7100c95d779df82"
+    },
+    {
+      "slug": "sqlite-ticket-lab",
+      "block": 1,
+      "passed": true,
+      "stdout": "",
+      "code_sha256": "25727f4a1199142c6631cc75e7153683f27ca08c313b73b919f3bdb4fa1c98fb"
+    },
+    {
+      "slug": "sqlite-ticket-lab",
+      "block": 2,
+      "passed": true,
+      "stdout": "100 200\n",
+      "code_sha256": "ab72a521539da2a24742f0b335216044bcefcd9896c12d2ccc0c4221e1886562"
+    },
+    {
+      "slug": "sqlite-ticket-lab",
+      "block": 3,
+      "passed": true,
+      "stdout": "[('T001', 'E1'), ('T002', None), ('T003', None)]\n",
+      "code_sha256": "1c86cda6642675db5dbf4623a16b9f918a93e30054cd577d0d2516a058e8fcaf"
+    }
+  ],
+  "displayed_sql_statements": [
+    {
+      "sql": "SELECT id, amount FROM tickets WHERE customer_id='A' ORDER BY id",
+      "rows": [
+        [
+          "T001",
+          100
+        ],
+        [
+          "T002",
+          200
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "sql": "SELECT customer_id, COUNT(*), SUM(amount)\nFROM tickets GROUP BY customer_id ORDER BY customer_id",
+      "rows": [
+        [
+          "A",
+          2,
+          300
+        ],
+        [
+          "B",
+          1,
+          900
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "sql": "SELECT id FROM tickets WHERE closed_at IS NULL ORDER BY id",
+      "rows": [
+        [
+          "T002"
+        ],
+        [
+          "T003"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "sql": "SELECT COUNT(*), SUM(t.amount)\nFROM tickets t JOIN events e ON e.ticket_id=t.id\nWHERE t.customer_id='A'",
+      "rows": [
+        [
+          4,
+          500
+        ]
+      ],
+      "passed": true
+    }
+  ],
+  "boundary_cases": [
+    {
+      "name": "left_join_on",
+      "event": "E4",
+      "rows": [
+        [
+          "T001",
+          null
+        ],
+        [
+          "T002",
+          "E4"
+        ],
+        [
+          "T003",
+          null
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "name": "left_join_where",
+      "event": "E4",
+      "rows": [
+        [
+          "T002",
+          "E4"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "name": "left_join_or_null",
+      "event": "E4",
+      "rows": [
+        [
+          "T002",
+          "E4"
+        ],
+        [
+          "T003",
+          null
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "name": "left_join_on",
+      "event": "absent",
+      "rows": [
+        [
+          "T001",
+          null
+        ],
+        [
+          "T002",
+          null
+        ],
+        [
+          "T003",
+          null
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "name": "left_join_where",
+      "event": "absent",
+      "rows": [],
+      "passed": true
+    },
+    {
+      "name": "left_join_or_null",
+      "event": "absent",
+      "rows": [
+        [
+          "T003",
+          null
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "name": "amount_fixture_restored_after_distinct_experiment",
+      "passed": true
+    },
+    {
+      "name": "new_ticket_without_event_included_only_in_all_ticket_metric",
+      "passed": true
+    },
+    {
+      "name": "not_in",
+      "excluded_state": "with_null",
+      "rows": [],
+      "passed": true
+    },
+    {
+      "name": "not_exists_nonnull",
+      "excluded_state": "with_null",
+      "rows": [
+        [
+          "B"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "name": "filtered_not_in",
+      "excluded_state": "with_null",
+      "rows": [
+        [
+          "B"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "name": "not_in",
+      "excluded_state": "without_null",
+      "rows": [
+        [
+          "B"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "name": "not_exists_nonnull",
+      "excluded_state": "without_null",
+      "rows": [
+        [
+          "B"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "name": "filtered_not_in",
+      "excluded_state": "without_null",
+      "rows": [
+        [
+          "B"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "name": "not_in",
+      "excluded_state": "empty",
+      "rows": [
+        [
+          null
+        ],
+        [
+          "A"
+        ],
+        [
+          "B"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "name": "not_exists_nonnull",
+      "excluded_state": "empty",
+      "rows": [
+        [
+          "A"
+        ],
+        [
+          "B"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "name": "filtered_not_in",
+      "excluded_state": "empty",
+      "rows": [
+        [
+          "A"
+        ],
+        [
+          "B"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "name": "not_exists_without_nonnull_outer_policy",
+      "rows": [
+        [
+          null
+        ],
+        [
+          "B"
+        ]
+      ],
+      "passed": true
+    }
+  ],
+  "source_sha256": {
+    "library/sql-minimum.md": "432de52252f32a3b9f2c5455f4d30b9e3350597cb74244c8b69c235ef2353e73",
+    "library/sqlite-ticket-lab.md": "05b24363ed90706fc1e81e8eb964bab5cd27d2f6abae7ce46ae842e8077213d9"
+  },
+  "helper_sha256": "4fb3bcc4b2dfce58482ac55e5bd27e17a8c71eac8685f290590ecd9510b72bdd",
+  "database_scope": "SQLite :memory: synthetic fixtures only",
+  "real_warehouse_or_model_tested": false,
+  "external_api_requests": 0,
+  "production_or_app_database_writes": 0,
+  "seeded": false,
+  "deployed": false
+}

@@ -1,0 +1,192 @@
+{
+  "passed": true,
+  "python_blocks": [
+    {
+      "slug": "tool-loop-worked-example",
+      "block": 1,
+      "passed": true,
+      "stdout": "",
+      "code_sha256": "4ad72530f6b6c4b8763db7ea6807de7fe8af546e25c671b43065b80737446b62"
+    },
+    {
+      "slug": "tool-loop-worked-example",
+      "block": 2,
+      "passed": true,
+      "stdout": "['cancel_requested', 'cleanup_started', 'late_effect', 'terminal_cancelled'] ['synthetic_late_effect']\n",
+      "code_sha256": "85a176c43ab96de93f140a3475fd70c2e1b14956d469632cbd1d55dda10541be"
+    },
+    {
+      "slug": "mcp-and-agents-cheatsheet",
+      "block": 1,
+      "course_file": "mcp_contract.py",
+      "passed": true,
+      "code_sha256": "479c6da6d80ece3360ad264b27de63cc1728f8844883d6e97d4917178f4dfcec"
+    },
+    {
+      "slug": "mcp-and-agents-cheatsheet",
+      "block": 2,
+      "course_file": "mcp_count_server.py",
+      "passed": true,
+      "code_sha256": "8a5667b7fe40910f7c2eb6c27a9b101072b279dd2155855e0d823d4198ced678"
+    },
+    {
+      "slug": "mcp-and-agents-cheatsheet",
+      "block": 3,
+      "course_file": "mcp_count_client.py",
+      "passed": true,
+      "code_sha256": "aa18eb1bbf0606b4f75bf08356e71248d8b915f02ebe957ff9eed8a84c8291ef"
+    }
+  ],
+  "boundary_cases": [
+    {
+      "name": "blocked_before_execute",
+      "passed": true
+    },
+    {
+      "name": "six_attempt_budget",
+      "passed": true
+    },
+    {
+      "name": "mismatched_text",
+      "rejected": true,
+      "passed": true
+    },
+    {
+      "name": "tool_error",
+      "rejected": true,
+      "passed": true
+    },
+    {
+      "name": "multiple_text_blocks",
+      "rejected": true,
+      "passed": true
+    },
+    {
+      "name": "structured_string",
+      "rejected": true,
+      "passed": true
+    },
+    {
+      "name": "structured_bool",
+      "rejected": true,
+      "passed": true
+    },
+    {
+      "name": "missing_count",
+      "rejected": true,
+      "passed": true
+    }
+  ],
+  "actual_mcp_stdio_server_instances": 2,
+  "stdio": {
+    "catalog": [
+      [
+        "configured-A",
+        "count_tickets"
+      ],
+      [
+        "configured-B",
+        "count_tickets"
+      ]
+    ],
+    "counts": [
+      {
+        "count": 3
+      },
+      {
+        "count": 3
+      }
+    ],
+    "protocols": [
+      "2026-07-28",
+      "2026-07-28"
+    ],
+    "display_names": [
+      "demo-docs",
+      "demo-docs"
+    ]
+  },
+  "actual_mcp_http_server_instances": 1,
+  "http_wire": [
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "method": "notifications/course_probe",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "b5-article-check",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "http_status": 202,
+      "body": ""
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "method": "ping",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "b5-article-check",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        },
+        "id": "course-ping"
+      },
+      "http_status": 404,
+      "body": "{\"jsonrpc\":\"2.0\",\"id\":\"course-ping\",\"error\":{\"code\":-32601,\"message\":\"Method not found\",\"data\":\"ping\"}}"
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "method": "tools/list",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "b5-article-check",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        },
+        "id": "course-list"
+      },
+      "http_status": 200,
+      "body": "{\"jsonrpc\":\"2.0\",\"id\":\"course-list\",\"result\":{\"cacheScope\":\"private\",\"resultType\":\"complete\",\"tools\":[{\"description\":\"Return the fixed count of the synthetic teaching fixture.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"title\":\"count_ticketsArguments\"},\"name\":\"count_tickets\",\"outputSchema\":{\"additionalProperties\":false,\"properties\":{\"count\":{\"title\":\"Count\",\"type\":\"integer\"}},\"required\":[\"count\"],\"title\":\"Count\",\"type\":\"object\"}}],\"ttlMs\":0,\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"demo-docs\",\"version\":\"1.0-demo\"}}}}"
+    }
+  ],
+  "mcp_sdk": "2.3.0",
+  "pydantic": "2.14.4",
+  "owned_http_process_exited": true,
+  "http_port_closed": true,
+  "course_stdio_server_processes_remaining": 0,
+  "owned_http_pid": 23924,
+  "port_shutdown_observations": 1,
+  "source_sha256": {
+    "library/tool-loop-worked-example.md": "9a5caa3d944f6473eebc1ad75d631b1365fa8ac174cbb5588daaacdb106292fb",
+    "library/mcp-and-agents-cheatsheet.md": "836b8336701ef4f38992c5c684354f32f67b5a66cf89972950a31b39fc76afb5"
+  },
+  "helper_sha256": "30a6e621b15b75ed566aaa9c0156b7284bbffdb4c85c001f24fe4f79c1c64d14",
+  "course_file_sha256": {
+    "mcp_contract.py": "a1d0b78be2506d8cccfebd2017ecc9f96e214909fc2c4e5ce9a557524623ac10",
+    "mcp_count_client.py": "8fb07b093a12f0c7aaafb3ac9f50bc76f0131adc21d8c42524bfa78d9fa076c7",
+    "mcp_count_server.py": "449fc6552260a342af9bb58cc97677c5a496fa8e0b372fbd8ed203df38579628"
+  },
+  "private_venv_dependency_link_sha256": "bc738aa25d690826cb4300a4a42fa8d3a6f2ebb11f72819fc9f02bd8b0d143b7",
+  "real_mcp_cancellation_or_external_side_effect_rollback_tested": false,
+  "oauth_or_remote_identity_or_full_protocol_conformance_tested": false,
+  "production_database_writes": 0,
+  "real_model_calls": 0,
+  "seeded": false,
+  "deployed": false
+}

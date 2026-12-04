@@ -1,0 +1,111 @@
+{
+  "passed": true,
+  "python_blocks": [
+    {
+      "article": "python-data-contracts",
+      "block": 1,
+      "passed": true,
+      "stdout": "2\n",
+      "code_sha256": "48509c0c97c6d85a09a604bcc79f0b868d32131a1a12b998956732cf7ec60487"
+    },
+    {
+      "article": "python-data-contracts",
+      "block": 2,
+      "passed": true,
+      "stdout": "1 'a,b\\nc and \"quoted\"'\n",
+      "code_sha256": "4fdb29f612fe73269d038dc0f4e7982b037eb165f8af4b6af0196b78a633b11b"
+    },
+    {
+      "article": "http-api-failures",
+      "block": 1,
+      "passed": true,
+      "stdout": "{'state': 'done', 'result_id': 'R1'}\n",
+      "code_sha256": "e660d7d0ec492977997809eed204ab2bb0c4078b99311ec84087bf260a973307"
+    },
+    {
+      "article": "http-api-failures",
+      "block": 2,
+      "passed": true,
+      "stdout": "",
+      "code_sha256": "e0686911ee06b221448528207fa71bff738ffa0dfc50c0e9e2ea14725c9af883"
+    }
+  ],
+  "real_loopback_fault_cases": [
+    {
+      "case": "always_pending",
+      "result": {
+        "state": "pending",
+        "job_id": "J1",
+        "reason": "poll_limit"
+      },
+      "trace": [
+        [
+          "POST",
+          "/exports"
+        ],
+        [
+          "GET",
+          "/exports/J1"
+        ],
+        [
+          "GET",
+          "/exports/J1"
+        ],
+        [
+          "GET",
+          "/exports/J1"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "case": "empty_result",
+      "result": {
+        "error": "result_contract"
+      },
+      "trace": [
+        [
+          "POST",
+          "/exports"
+        ],
+        [
+          "GET",
+          "/exports/J1"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "case": "unexpected_state",
+      "result": {
+        "error": "unexpected_job_state"
+      },
+      "trace": [
+        [
+          "POST",
+          "/exports"
+        ],
+        [
+          "GET",
+          "/exports/J1"
+        ]
+      ],
+      "passed": true
+    }
+  ],
+  "extra_invalid_retry_after_inputs": 3,
+  "zero_delay_header": true,
+  "source_sha256": {
+    "library/python-data-contracts.md": "cda12e90502346de39d65a90d1351478537d974522edbfb08131874f589bafcf",
+    "library/http-api-failures.md": "e001ececb4f9be32b98ea8988d0460a1d373c52904a02626270af7d2d1722da9"
+  },
+  "helper_sha256": "acda4fcd4eda8b448a14b265c6dcae5ca4c4eb130d5a7261bbd42f11d7a0d485",
+  "external_api_requests": 0,
+  "database_writes": 0,
+  "seeded": false,
+  "deployed": false,
+  "limits": [
+    "No absolute wall-clock deadline test against arbitrary/trickling servers.",
+    "Email date parser is not a strict HTTP-date grammar validator."
+  ]
+}

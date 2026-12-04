@@ -1,12 +1,9 @@
 ---
 title: Tracing có ích và che dữ liệu trước khi ghi
-summary: Dùng tracing khi một tác vụ gồm retrieval, model và tool nên một điểm latency tổng không đủ xác định lỗi.
-  Trace nối các bước theo task; span ghi thời gian và trạng thái của một hoạt động. Không cần thu toàn raw prompt
-  để có ích. Mục tiêu bài thực hành là tái dựng đường đi, biết bước nào chậm hoặc lỗi và kiểm rằng dữ liệu nhạy
-  cảm không đi vào log hay export.
+summary: Đọc timeline song song, phân biệt sampling với thiếu instrumentation và che dữ liệu trước export.
 category: Công cụ
 level: advanced
-minutes: 10
+minutes: 25
 order: 60
 concepts:
 - ai/llmops
@@ -33,6 +30,63 @@ Chạy 20 tác vụ gồm thành công, từ chối và lỗi. Yêu cầu 20/20 
 
 ## Đọc latency
 Đo duration từng span và toàn task. Call song song có thể có tổng duration lớn hơn wall time, nên không cộng mù để gọi đó là độ trễ người dùng. Báo p50/p95 cùng cỡ mẫu, concurrency, warmup và điều kiện cache. Một mẫu ba request không đủ đại diện p95 production. Dùng phép đo tải nhỏ để học cách ghi điều kiện chứ không đưa ra cam kết SLA từ demo.
+
+## Nhánh song song và điểm join của trợ lý ticket
+
+Tái dùng trợ lý B5: sau chuẩn bị, read_ticket và retrieve_policy độc lập chạy song song; answer chỉ chạy khi cả hai xong. Timeline giả định không có queue/retry hoặc khoảng trống khác: prepare0–20ms, read_ticket20–90ms, retrieve_policy20–70ms, answer90–130ms. Root là0–130ms. Mốc này dùng để học cách đọc trace, không phải benchmark tác vụ thật.
+
+| Span | Bắt đầu ms | Kết thúc ms | Duration ms |
+|---|---:|---:|---:|
+| task/root |0|130|130|
+| prepare |0|20|20|
+| read_ticket |20|90|70|
+| retrieve_policy |20|70|50|
+| answer |90|130|40|
+
+```python
+intervals = {'prepare': (0, 20), 'read_ticket': (20, 90),
+             'retrieve_policy': (20, 70), 'answer': (90, 130)}
+durations = {name: end-start for name, (start, end) in intervals.items()}
+root_ms = 130 - 0
+sum_children_ms = sum(durations.values())
+critical_path_ms = (durations['prepare']
+                    + max(durations['read_ticket'], durations['retrieve_policy'])
+                    + durations['answer'])
+assert root_ms == critical_path_ms == 130
+assert sum_children_ms == 180
+assert intervals['answer'][0] == max(intervals['read_ticket'][1],
+                                   intervals['retrieve_policy'][1])
+print(root_ms, sum_children_ms, critical_path_ms)  # 130 180 130
+```
+
+50ms và70ms của hai nhánh chồng nhau; tổng180ms không phải latency người dùng130ms. Nếu chỉ làm retrieve_policy nhanh thêm10ms, read_ticket vẫn là nhánh dài hơn nên root chưa giảm theo10ms đó. Nếu read_ticket nhanh từ70 xuống40ms, retrieve_policy50ms trở thành nhánh dài hơn, root lý tưởng mới là20+50+40=110ms. Đo lại khi có queue, serialization, retry hoặc thay phụ thuộc; không dùng công thức max cho mọi pipeline.
+
+Parent span cho biết quan hệ trace, chưa tự là đồ thị dependency đầy đủ. Phải biết hai read độc lập và answer chờ join để gọi đây là đường quyết định wall time trong fixture. Không cộng duration root thêm vào duration con để báo latency, cũng không lấy p95 từng nhánh rồi cộng thành p95 end-to-end. Đối chiếu [OpenTelemetry traces](https://opentelemetry.io/docs/concepts/signals/traces/).
+
+## Đủ instrumentation vẫn có thể export lệch theo outcome
+
+Giả sử pipeline ghi root cho mọi task nhưng sau khi biết outcome chỉ xuất các task success. Dashboard thấy4 trace đều thành công; có thể toàn bộ workload chỉ có4 task success, cũng có thể có thêm12 task lỗi đã bị lọc. Nhìn4/4 exported không xác định được success rate của toàn workload.
+
+```python
+from fractions import Fraction
+
+successes = [{'task_id': f'S{i}', 'outcome': 'success'} for i in range(4)]
+small_workload = list(successes)
+large_workload = successes + [
+    {'task_id': f'F{i}', 'outcome': 'error'} for i in range(12)]
+
+def export_success_only(tasks):
+    return [task for task in tasks if task['outcome'] == 'success']
+
+assert export_success_only(small_workload) == export_success_only(large_workload)
+assert Fraction(len(export_success_only(small_workload)), len(small_workload)) == 1
+assert Fraction(len(export_success_only(large_workload)), len(large_workload)) == Fraction(1, 4)
+print(len(export_success_only(large_workload)), len(large_workload))  # 4 16
+```
+
+Đây là mô phỏng lọc export sau outcome, không phải cấu hình Collector tail sampler production. Head sampling ra quyết định sớm có thông tin khác tail sampling/lọc sau khi đã có kết quả. Ghi rõ policy, tầng lọc, mẫu số task upstream và tính đầy đủ span của trace được giữ. Không gọi mọi trace vắng trên dashboard là thiếu instrumentation, cũng không dùng sampling để che lỗi exception làm mất span. Xem [OpenTelemetry sampling](https://opentelemetry.io/docs/concepts/sampling/).
+
+Muốn báo tỷ lệ lỗi trên workload, cần counter/tập đối soát đầy đủ hoặc thiết kế ước lượng phù hợp policy và xác suất chọn đã biết; không suy ra từ4 success trace được giữ. Task không được export không vì vậy mà miễn usage/chi phí. Xem [so A/B cùng mẫu](/library/ai-eng/evaluation-rubric-lab) khi đọc thay đổi chất lượng; số đo production còn cần điều kiện tải và nguồn dữ liệu rõ.
 
 ## Trace JSON và thời gian thực tế
 Ví dụ đã bỏ payload: {task_id: T001, trace_id: tr1, span_id: s2, parent: s1, kind: model, status: timeout, attempt: 1, duration_ms: 5000}. Retrieval span s3 cùng parent có duration 40 ms. Retry thêm span khác, không ghi đè s2 để che attempt thất bại. Nếu hai hoạt động song song, lấy root wall time từ mốc bắt đầu/kết thúc, không cộng duration một cách mù quáng. [Bài cache/cost](/library/ai-eng/cache-cost-worked-example) có năm số để tính p50/p95 và ghi rõ phương pháp phân vị.

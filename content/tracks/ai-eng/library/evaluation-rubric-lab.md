@@ -4,7 +4,7 @@ summary: Dùng nhãn cụ thể để phân biệt đúng, được hỗ trợ, 
   nhóm.
 category: Thực hành
 level: intermediate
-minutes: 15
+minutes: 25
 order: 45
 concepts:
 - ai/evaluation
@@ -40,6 +40,40 @@ Thêm ca hỏi “thời hạn cho sản phẩm Z” nhưng corpus không có Z.
 Giả sử sáu ca có nhãn người [1,1,0,0,1,0], judge chấm [1,0,0,1,1,0]. Có bốn đồng thuận trên sáu, bằng 4/6≈0.667. Đọc hai bất đồng trước khi dùng judge chấm hàng nghìn ca. Có thể do rubric, nguồn tham chiếu, người gán nhãn hoặc judge; không tự sửa nhãn người chỉ để khớp model.
 
 Rubric nhị phân mẫu: “Mọi khẳng định về thời hạn có được context version đã chỉ định hỗ trợ không? Trả supported=true/false và ID bằng chứng; không coi độ dài hay giọng văn là bằng chứng.” Dùng ID/đoạn bằng chứng ngắn, tránh yêu cầu lưu toàn lập luận nội bộ của model. Với A/B, đổi vị trí hai đáp án để phát hiện position bias; giữ cả trường hợp không nhất quán và báo mẫu số, không bỏ chúng để tăng tỷ lệ thắng.
+
+## B6: so cặp cùng task, quy ước tie trước khi tính
+
+Chạy A cũ và B mới trên cùng task/source version, cùng rubric; không so hai tập câu dễ/khó khác nhau rồi gọi chênh lệch là hiệu quả phiên bản. Trong fixture dưới, mỗi cặp là `(A_correct, B_correct)` đã chấm bằng oracle. B thắng nếu chỉ B đúng, thua nếu chỉ A đúng, hòa nếu cả hai cùng đúng hoặc cùng sai. Đây là quy ước theo correctness nhị phân của bài, không đồng nhất với mọi bài chấm preference bằng judge.
+
+```python
+from fractions import Fraction
+
+def paired_report(pairs):
+    if not pairs:
+        raise ValueError('empty_pairs')
+    if any(len(pair) != 2 or any(type(value) is not bool for value in pair)
+           for pair in pairs):
+        raise ValueError('binary_outcomes_required')
+    wins = sum(new and not old for old, new in pairs)
+    losses = sum(old and not new for old, new in pairs)
+    ties = sum(old == new for old, new in pairs)
+    n = len(pairs)
+    return {'wins': wins, 'losses': losses, 'ties': ties,
+            'half_credit_score': (Fraction(wins) + Fraction(ties, 2)) / n,
+            'accuracy_B': Fraction(sum(new for _, new in pairs), n)}
+
+pairs = [(False, True), (False, True), (False, True), (True, False),
+         (True, True), (False, False), (False, False), (False, False)]
+report = paired_report(pairs)
+assert (report['wins'], report['losses'], report['ties']) == (3, 1, 4)
+assert report['half_credit_score'] == Fraction(5, 8)
+assert report['accuracy_B'] == Fraction(1, 2)
+print(report)
+```
+
+Score B=(win+0.5×tie)/N=5/8, trong khi accuracy B=4/8. Chỉ lấy win/(win+loss)=3/4 là quy ước bỏ hòa, không phải cùng score. Cả hai đều sai cũng là tie trong fixture này: score0.5 khi mọi cặp cùng sai không có nghĩa mô hình đạt accuracy50%. Báo win/loss/tie, N, quy ước và accuracy riêng trước khi diễn giải. [Fraction](https://docs.python.org/3/library/fractions.html) chỉ giúp giữ phép tính chính xác, không quyết định quy ước metric hoặc ý nghĩa thống kê.
+
+Đây chưa phải kiểm ý nghĩa thống kê hoặc mức cải thiện production. Bản chấm preference thật có thể hòa hoặc bất định theo rubric khác; không ép mọi trường hợp thành correctness Boolean. Nếu đảo vị trí A/B khiến judge đổi ý, giữ ca đó trong báo cáo và chốt cách xử lý bất định trước, không loại sau khi thấy điểm. Không dùng mẫu chọn prompt làm tập đánh giá giữ riêng, và không lấy score tương đối tốt để bù một lỗi quyền/safety.
 
 ## Đọc chênh lệch nhóm ở B4
 

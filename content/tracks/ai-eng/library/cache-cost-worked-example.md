@@ -4,7 +4,7 @@ summary: Tính bằng số giả có nhãn rõ và kiểm cache không vượt q
   cũ.
 category: Thực hành
 level: intermediate
-minutes: 15
+minutes: 25
 order: 65
 concepts:
 - ai/llm-observability
@@ -48,6 +48,34 @@ Hàm này chỉ minh họa một phần key; khi model/config ảnh hưởng out
 Giả sử workload có 10 tác vụ; 8 đạt rubric, 2 thất bại. Tổng usage gồm lần đầu và retry; đơn giá giả cho tổng chi phí 12 đơn vị. Cost per successful task là 12/8=1.5. Nếu lần sau cache giảm tổng chi phí còn 8 nhưng chỉ 4 tác vụ đúng vì dữ liệu cũ, con số trên thành công là 8/4=2: rẻ trên request nhưng kém trên nhiệm vụ.
 
 Báo cost per attempted task riêng nếu cần, không đổi tên mẫu số. Nếu số thành công bằng 0, ghi undefined/N/A, không chia cho 1 để tránh lỗi rồi công bố con số đó. Replay không có usage inference nên ghi N/A; có thể báo số request mới bằng 0 và thời gian code local, không gắn giá API vào response synthetic.
+
+## N gồm lượt ghi đầu: hòa vốn khác rẻ hơn
+
+Giả sử một nhóm request dùng cùng prefix, quyền và version, không bị TTL/eviction. Chi phí giả định cho toàn request đầu ghi cache là5 đơn vị, mỗi lượt cache read sau là1, không cache mỗi request là2. Đây là đơn vị bài tập, không phải bảng giá nhà cung cấp; lượt ghi đầu đã nằm trong N, không được tính thêm thành N+1 request. Tổng có cache là5+(N−1), không cache là2N. Dùng [Fraction trong Python](https://docs.python.org/3/library/fractions.html) để kiểm bằng phân số chính xác.
+
+```python
+from fractions import Fraction
+
+def totals(n):
+    if type(n) is not int or n < 1:
+        raise ValueError('positive_request_count_required')
+    cache = Fraction(5) + (n-1) * Fraction(1)
+    plain = n * Fraction(2)
+    return cache, plain
+
+assert totals(1) == (5, 2)
+assert totals(4) == (8, 8)
+assert totals(5) == (9, 10)
+not_more_expensive = next(n for n in range(1, 8) if totals(n)[0] <= totals(n)[1])
+strictly_cheaper = next(n for n in range(1, 8) if totals(n)[0] < totals(n)[1])
+assert not_more_expensive == 4
+assert strictly_cheaper == 5
+print(not_more_expensive, strictly_cheaper)  # 4 5
+```
+
+N=4 hòa vốn, chưa rẻ hơn; N=5 mới có tổng thấp hơn. Nếu yêu cầu “không đắt hơn”, dấu so là≤, khác yêu cầu “rẻ hơn” dùng<. Số liệu giả ở đây gộp toàn request; khi đọc hóa đơn thật phải tách đúng phí read/write, phần không cache, output và retry theo hợp đồng dịch vụ. Không gắn giá giả vào response replay hoặc gọi kết quả này là số tiền đã tiết kiệm thực tế.
+
+Tự kiểm: nếu chỉ có ba request trước khi cache hết hạn thì tổng có cache7 so với không cache6, chưa hòa vốn. Nếu write lại giữa nhóm hoặc prefix thay đổi, chia nhóm theo lifecycle và tính lại, không tiếp tục áp ngưỡng4/5 cho mọi workload. So chất lượng/safety và chi phí mỗi tác vụ thành công cùng lúc; cache rẻ trên lượt gọi không đủ để chọn cấu hình.
 
 ## Đọc latency không nhầm
 

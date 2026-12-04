@@ -1,0 +1,211 @@
+{
+  "passed": true,
+  "python_blocks": [
+    {
+      "slug": "tracing-redaction",
+      "block": 1,
+      "passed": true,
+      "stdout": "130 180 130\n",
+      "code_sha256": "b043c52a55320dc603bb4244e27cbc410f66c38ce1348106c3765c3bebeafcf3"
+    },
+    {
+      "slug": "tracing-redaction",
+      "block": 2,
+      "passed": true,
+      "stdout": "4 16\n",
+      "code_sha256": "357af6d64e66225525e5e86404e5d701ed095c3c821eac1b9b78bd6a544368dc"
+    },
+    {
+      "slug": "cache-cost-worked-example",
+      "block": 1,
+      "passed": true,
+      "stdout": "",
+      "code_sha256": "ff0d34a7fca0703445a029a861b56affac32bb98b3b35b379fd005f4b4d8d92c"
+    },
+    {
+      "slug": "cache-cost-worked-example",
+      "block": 2,
+      "passed": true,
+      "stdout": "4 5\n",
+      "code_sha256": "6be2a1d1436e86857517cdfd995107039268fb026c5be5f5088ea2650165d8a5"
+    },
+    {
+      "slug": "evaluation-rubric-lab",
+      "block": 1,
+      "passed": true,
+      "stdout": "{'wins': 3, 'losses': 1, 'ties': 4, 'half_credit_score': Fraction(5, 8), 'accuracy_B': Fraction(1, 2)}\n",
+      "code_sha256": "2850d7166d86124b3bd77f3277b71f0c639d41608a705d9672527eb10aaffd3e"
+    }
+  ],
+  "boundary_cases": [
+    {
+      "name": "cache_invalid_n",
+      "input": 0,
+      "passed": true
+    },
+    {
+      "name": "cache_invalid_n",
+      "input": -1,
+      "passed": true
+    },
+    {
+      "name": "cache_invalid_n",
+      "input": true,
+      "passed": true
+    },
+    {
+      "name": "cache_invalid_n",
+      "input": 2.5,
+      "passed": true
+    },
+    {
+      "name": "cache_three_requests_still_more_expensive",
+      "passed": true
+    },
+    {
+      "name": "all_wrong_ties_are_not_accuracy_half",
+      "passed": true
+    },
+    {
+      "name": "all_correct_ties_are_not_accuracy_half",
+      "passed": true
+    },
+    {
+      "name": "swapping_A_B_complements_half_credit_score",
+      "passed": true
+    },
+    {
+      "name": "empty_pairs",
+      "passed": true
+    },
+    {
+      "name": "binary_outcomes_required",
+      "passed": true
+    },
+    {
+      "name": "binary_outcomes_required",
+      "passed": true
+    },
+    {
+      "name": "shorter_bottleneck_switches_critical_branch",
+      "passed": true
+    },
+    {
+      "name": "speeding_noncritical_branch_does_not_change_root",
+      "passed": true
+    }
+  ],
+  "opentelemetry_sdk": "1.45.3",
+  "critical_path_export": {
+    "exported_spans": [
+      {
+        "name": "answer",
+        "start_ms": 90,
+        "end_ms": 130,
+        "span_id": 5,
+        "parent_span_id": 1
+      },
+      {
+        "name": "prepare",
+        "start_ms": 0,
+        "end_ms": 20,
+        "span_id": 2,
+        "parent_span_id": 1
+      },
+      {
+        "name": "read_ticket",
+        "start_ms": 20,
+        "end_ms": 90,
+        "span_id": 3,
+        "parent_span_id": 1
+      },
+      {
+        "name": "retrieve_policy",
+        "start_ms": 20,
+        "end_ms": 70,
+        "span_id": 4,
+        "parent_span_id": 1
+      },
+      {
+        "name": "task",
+        "start_ms": 0,
+        "end_ms": 130,
+        "span_id": 1,
+        "parent_span_id": null
+      }
+    ],
+    "root_ms": 130,
+    "sum_child_ms": 180,
+    "synthetic_timestamps": true,
+    "actual_parallel_io_or_latency_benchmark": false
+  },
+  "outcome_conditioned_export": {
+    "groups": [
+      {
+        "name": "small_workload",
+        "instrumented_root_spans": 4,
+        "kept": [
+          {
+            "task_id": "S0",
+            "outcome": "success"
+          },
+          {
+            "task_id": "S1",
+            "outcome": "success"
+          },
+          {
+            "task_id": "S2",
+            "outcome": "success"
+          },
+          {
+            "task_id": "S3",
+            "outcome": "success"
+          }
+        ],
+        "workload_success_rate": "1"
+      },
+      {
+        "name": "large_workload",
+        "instrumented_root_spans": 16,
+        "kept": [
+          {
+            "task_id": "S0",
+            "outcome": "success"
+          },
+          {
+            "task_id": "S1",
+            "outcome": "success"
+          },
+          {
+            "task_id": "S2",
+            "outcome": "success"
+          },
+          {
+            "task_id": "S3",
+            "outcome": "success"
+          }
+        ],
+        "workload_success_rate": "1/4"
+      }
+    ],
+    "real_sdk_and_custom_exporter": true,
+    "collector_tail_sampler_tested": false,
+    "upstream_sampler": "ALWAYS_ON",
+    "head_sampling_dropped_spans": false,
+    "upstream_instrumentation_deliberately_dropped_spans": false
+  },
+  "source_sha256": {
+    "library/tracing-redaction.md": "d07ff9a67167e96ebfdc32df14c99db3c0cd99d19393d1953292c2bedecc58af",
+    "library/cache-cost-worked-example.md": "54a893a97d751d5c055aeed5ecd657e85e97934ae4bdfa5ac4233bef3b9a41e6",
+    "library/evaluation-rubric-lab.md": "e123d2b2a84710b2af1d3365100ba29194885904dc85ee8f292ab6addff05442",
+    "library/llmops-evaluation-guardrails.md": "0978880cd18c4e4c3bbee589d19b492211a04af6e7667773f70e8ff36139a4ba"
+  },
+  "helper_sha256": "14dd5c794d4b5760a28828d89007f2ab6a77fca7d24e394606e35f27b209d44a",
+  "actual_provider_prices_or_usage_or_latency_benchmark": false,
+  "live_judge_or_statistical_significance_tested": false,
+  "external_collector_or_network_export": false,
+  "production_database_writes": 0,
+  "real_model_calls": 0,
+  "seeded": false,
+  "deployed": false
+}

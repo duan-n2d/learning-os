@@ -3,7 +3,7 @@ title: SQL local từ bảng mẫu đến lỗi join cộng trùng
 summary: Tạo bảng, chạy SELECT/JOIN/GROUP BY và đối chiếu kết quả trước Text-to-SQL.
 category: Thực hành
 level: intermediate
-minutes: 15
+minutes: 30
 order: 45
 concepts:
 - data/semantic-layer
@@ -66,13 +66,62 @@ WHERE t.customer_id='A';
 -- 4,500: T001 bị lặp ba lần, T002 một lần
 ```
 
-Nếu cần số ticket có event, `COUNT(DISTINCT t.id)` trả 2. Nếu cần tổng amount của hai ticket đó, đừng dùng SUM(DISTINCT amount) như mẹo tổng quát: hai ticket khác nhau có thể cùng amount. Chọn tập ticket ID riêng hoặc tổng hợp event theo ticket trước join, rồi sum amount ở grain ticket. Tự đổi amount T002 thành 100 để thấy vì sao SUM(DISTINCT) làm mất tiền hợp lệ.
+Nếu cần số ticket có event, `COUNT(DISTINCT t.id)` trả 2. Nếu cần tổng tiền của các ticket đó, phải giữ grain ticket trước khi cộng; phép thử và truy vấn đối chiếu nằm ngay phần tiếp theo.
+
+## Hai ticket cùng amount: DISTINCT theo giá trị không thay grain
+
+Chạy tiếp block Python dưới trên biến `db` từ phần dựng dữ liệu. Tạm cho T002 amount bằng 100 như T001 rồi khôi phục trong `finally`, để các bài sau vẫn có dữ liệu gốc. `SUM(DISTINCT amount)` chỉ cộng các giá trị amount khác nhau, không biết hai ticket ID khác nhau cần được tính hai lần.
+
+```python
+db.execute("UPDATE tickets SET amount=100 WHERE id='T002'")
+try:
+    wrong = db.execute('''SELECT SUM(DISTINCT t.amount)
+        FROM tickets t JOIN events e ON e.ticket_id=t.id
+        WHERE t.customer_id=?''', ('A',)).fetchone()[0]
+    correct = db.execute('''SELECT SUM(t.amount) FROM tickets t
+        WHERE t.customer_id=? AND EXISTS (
+            SELECT 1 FROM events e WHERE e.ticket_id=t.id)''', ('A',)).fetchone()[0]
+    assert wrong == 100
+    assert correct == 200
+    assert db.execute('''SELECT COUNT(DISTINCT t.id)
+        FROM tickets t JOIN events e ON e.ticket_id=t.id
+        WHERE t.customer_id=?''', ('A',)).fetchone()[0] == 2
+    print(wrong, correct)  # 100 200
+finally:
+    db.execute("UPDATE tickets SET amount=200 WHERE id='T002'")
+```
+
+EXISTS chỉ chọn ticket có ít nhất một event, không nhân bản ticket theo số event. Nếu yêu cầu tính cả ticket chưa có event thì bỏ điều kiện EXISTS theo đúng định nghĩa metric, không coi nó là mẹo áp cho mọi tổng. Nếu amount có thể NULL hoặc có nhiều đơn vị tiền, còn phải chốt chính sách tương ứng; fixture chỉ dùng số nguyên cùng đơn vị. SQL khác chuỗi nhưng đúng kết quả ở một fixture vẫn chưa chứng minh tương đương mọi dữ liệu.
+
+## LEFT JOIN: điều kiện trong ON khác lọc sau join
+
+Yêu cầu: liệt kê mọi ticket và chỉ hiện event E1 nếu ticket có event đó. T001 có E1/E2/E3, T002 có E4, T003 chưa có event. Điều kiện chọn E1 nằm trong ON quyết định hàng event nào được ghép; ticket không có event thỏa điều kiện vẫn được giữ bằng hàng mở rộng NULL. Điều kiện trong WHERE được xét sau bước đó và có thể loại hàng NULL vừa được giữ.
+
+```python
+on_rows = db.execute('''SELECT t.id, e.id FROM tickets t
+    LEFT JOIN events e ON e.ticket_id=t.id AND e.id=?
+    ORDER BY t.id''', ('E1',)).fetchall()
+where_rows = db.execute('''SELECT t.id, e.id FROM tickets t
+    LEFT JOIN events e ON e.ticket_id=t.id
+    WHERE e.id=? ORDER BY t.id''', ('E1',)).fetchall()
+or_null_rows = db.execute('''SELECT t.id, e.id FROM tickets t
+    LEFT JOIN events e ON e.ticket_id=t.id
+    WHERE e.id=? OR e.id IS NULL ORDER BY t.id''', ('E1',)).fetchall()
+assert on_rows == [('T001', 'E1'), ('T002', None), ('T003', None)]
+assert where_rows == [('T001', 'E1')]
+assert or_null_rows == [('T001', 'E1'), ('T003', None)]
+print(on_rows)
+```
+
+Mẹo thêm `OR e.id IS NULL` chưa khôi phục T002: nó đã có hàng ghép với E4 nên không có hàng NULL mở rộng; WHERE loại E4 và không tạo lại một hàng T002 mới. T003 được giữ ở câu thứ ba vì thật sự chưa có event. Dùng cả hai loại ticket trong fixture để phân biệt query sai, thay vì chỉ thử một ticket không có event.
+
+Nếu yêu cầu chỉ lấy ticket có E1 thì WHERE có thể đúng mục tiêu đó; SQL không sai chỉ vì khác cách viết. Với INNER JOIN, một số predicate có thể chuyển vị trí mà giữ kết quả, nhưng không suy điều đó cho mọi LEFT JOIN hoặc mọi biểu thức. Đối chiếu [FROM, outer join và WHERE của SQLite](https://www.sqlite.org/lang_select.html). Đây là mô tả ngữ nghĩa, không khẳng định optimizer vật lý chạy các bước đúng thứ tự minh họa.
 
 ## Bind giá trị và kiểm kết quả
 
 Trong Python, dùng `db.execute('SELECT id FROM tickets WHERE customer_id=? ORDER BY id', ('A',))`; tham số không được ghép trực tiếp vào SQL. Binding giá trị không cho phép dùng placeholder thay tên bảng tùy ý. Với câu top một, nêu quy tắc hòa bằng `ORDER BY amount DESC, id`.
 
-Rubric phải quyết định so list hay multiset, cách xử lý NULL, kiểu số và tolerance nếu dùng số thực. So kết quả trên fixture phân biệt được lỗi, không chỉ một bảng rỗng. Thêm một ticket không có event để kiểm khác biệt INNER JOIN với LEFT JOIN; expected là ticket vẫn có mặt khi yêu cầu liệt kê mọi ticket.
+Rubric phải quyết định so list hay multiset, cách xử lý NULL, kiểu số và tolerance nếu dùng số thực. So kết quả trên fixture phân biệt được lỗi, không chỉ một bảng rỗng. Fixture đã có T003 không event; tự thêm T004 của khách A với amount 100 và không event. Tổng tiền A khi yêu cầu mọi ticket phải thành 400, còn tổng chỉ ticket có event vẫn 300. T004 vẫn có mặt khi yêu cầu LEFT JOIN liệt kê mọi ticket.
 
 ## An toàn là bài tiếp theo
 

@@ -3,7 +3,7 @@ title: Pydantic và hai prompt trích xuất ticket
 summary: Một hợp đồng bốn trường, sáu phản hồi và cách chấm riêng schema với nội dung.
 category: Thực hành
 level: beginner
-minutes: 15
+minutes: 20
 order: 25
 concepts:
 - ai/structured-output
@@ -56,6 +56,54 @@ assert item.due_date is None
 ```
 
 Không gán default cho due_date: khóa phải có nhưng giá trị được null. `extra='forbid'` cấm trường ngoài hợp đồng, còn strict giảm ép kiểu ngầm. Hành vi strict có khác biệt giữa kiểu và đường vào JSON/Python; kiểm bằng ca cụ thể, không suy rằng mọi coercion đều giống nhau. Xem [model configuration](https://docs.pydantic.dev/latest/concepts/models/) và [strict mode](https://docs.pydantic.dev/latest/concepts/strict_mode/).
+
+## Strict không có nghĩa tự sửa được mọi kiểu dữ liệu
+
+Giả sử hệ thống hoàn tiền sau này cần trường `qty` là số lượng đơn vị. Chọn `int` nghĩa là hợp đồng muốn số nguyên; chuỗi `"3"`, số `3` và boolean `true` là ba dạng input khác nhau. Nếu nguồn là CSV, parser B1 trả ô dạng chuỗi: cần một bước chuẩn hóa được quy định rõ trước schema strict, không dựa vào ép kiểu ngầm để âm thầm sửa input. Ví dụ dưới là hợp đồng số lượng riêng để học kiểu; không thêm `qty` vào schema Ticket bốn trường bên trên.
+
+Lưu đoạn độc lập này thành `check_qty.py`, chạy trong cùng môi trường Pydantic v2. Chỉ in version và mã lỗi an toàn, không in nguyên `ValidationError` có thể mang theo dữ liệu đầu vào.
+
+```python
+import pydantic
+from pydantic import BaseModel, ConfigDict, ValidationError
+
+class StrictQty(BaseModel):
+    model_config = ConfigDict(strict=True, extra='forbid')
+    qty: int
+
+class LaxQty(BaseModel):
+    qty: int
+
+assert StrictQty.model_validate({'qty': 3}).qty == 3
+assert StrictQty.model_validate_json('{"qty":3}').qty == 3
+
+for payload in [{'qty': '3'}, {'qty': True}]:
+    try:
+        StrictQty.model_validate(payload)
+    except ValidationError as exc:
+        errors = [(tuple(error['loc']), error['type']) for error in exc.errors()]
+        assert errors == [(('qty',), 'int_type')]
+    else:
+        raise AssertionError('strict_should_reject')
+
+try:
+    StrictQty.model_validate_json('{"qty":"3"}')
+except ValidationError as exc:
+    assert [error['type'] for error in exc.errors()] == ['int_type']
+else:
+    raise AssertionError('quoted_json_number_should_be_rejected')
+
+assert LaxQty.model_validate({'qty': '3'}).qty == 3
+print(pydantic.__version__, 'strict_rejected_string_and_bool')
+```
+
+Trong các ca đã cho, lax chấp nhận chuyển chuỗi `"3"` sang số nguyên, còn strict từ chối; JSON số `3` được nhận nhưng JSON chuỗi `"3"` không được nhận. Đây là kết quả cho field `int`, đường vào và cấu hình nêu trên. Không suy rằng mọi kiểu date/UUID hoặc mọi input JSON có hành vi giống input Python. [Tài liệu strict mode](https://docs.pydantic.dev/latest/concepts/strict_mode/) và bảng conversion theo từng kiểu là nơi đối chiếu khi đổi hợp đồng hoặc phiên bản.
+
+Trong Python, `isinstance(True, int)` cho True vì quan hệ kiểu của ngôn ngữ; điều đó không làm `True` thành số lượng hợp lệ trong hợp đồng strict này. Cũng không dùng `int(value)` vô điều kiện để “sửa” schema: `int(True)` thành 1 có thể tạo một giao dịch sai mà validator sau đó chỉ thấy một số nguyên hợp lệ. Nếu hệ thống cho phép đọc qty từ CSV, hãy quy định tập ký tự, dấu, miền giá trị và lỗi trước khi chuyển, rồi giữ mã nguồn/phiên bản để truy nguyên.
+
+Strict chỉ kiểm kiểu theo hợp đồng. `qty=0` hoặc `qty=-1` vẫn là số nguyên và được model tối thiểu trên nhận; nếu nghiệp vụ yêu cầu số lượng dương phải bổ sung ràng buộc rõ ràng. Tương tự, một ngày đúng định dạng vẫn có thể là ngày model bịa. Bảng chấm nội dung bên dưới vẫn cần thiết, không được gộp thành “schema pass thì đúng”.
+
+Tự kiểm: lập bảng expected cho Python `3`, `"3"`, `True`, `0`, `-1` và JSON `3`, `"3"` trước khi chạy. Giải thích riêng ca được nhận về kiểu nhưng không đạt chính sách số lượng dương. Không thay bài trích xuất ticket bằng bài nhớ tên thư viện; mục tiêu là làm rõ ranh giới dữ liệu, chuẩn hóa và kiểm nghiệp vụ.
 
 ## Phân biệt hai phép chấm
 
