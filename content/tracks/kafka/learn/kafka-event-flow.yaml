@@ -15,12 +15,12 @@ diagram:
     - { id: topic, label: Topic orders, kind: queue, x: 32, y: 30 }
     - { id: p0, label: Partition 0, kind: queue, x: 55, y: 18 }
     - { id: p1, label: Partition 1, kind: queue, x: 55, y: 42 }
-    - { id: consumer, label: Consumer, kind: service, x: 80, y: 30 }
+    - { id: consumer, label: Consumer, kind: service, x: 76, y: 30 }
     - { id: sink, label: Data sink, kind: storage, x: 96, y: 30 }
   edges:
     - { id: e1, from: app, to: topic, label: "key = order_id" }
     - { id: e2, from: topic, to: p0, label: "hash key" }
-    - { id: e3, from: topic, to: p1, label: "other keys" }
+    - { id: e3, from: topic, to: p1 }
     - { id: e4, from: p0, to: consumer, label: "offset 42" }
     - { id: e5, from: p1, to: consumer, label: "offset 19" }
     - { id: e6, from: consumer, to: sink, label: "process then commit" }
@@ -37,6 +37,7 @@ steps:
     tag: how
     body: |
       Topic là tên logic; dữ liệu thực tế nằm trong các partition. Mỗi partition có log và offset riêng, nên hai partition không có thứ tự chung.
+    note: "other keys: nhánh tới Partition 1 biểu diễn các key khác."
     show: [app, topic, p0, p1]
     flow: [e2, e3]
     focus: [p0, p1]

@@ -21,7 +21,7 @@ diagram:
   edges:
     - { id: e1, from: dev, to: repo, label: commit }
     - { id: e2, from: repo, to: feat, label: branch out }
-    - { id: e3, from: feat, to: repo, label: pull request }
+    - { id: e3, from: feat, to: repo }
     - { id: e4, from: repo, to: dev, label: update }
     - { id: e5, from: dev, to: test, label: deploy }
     - { id: e6, from: test, to: prod, label: deploy }
@@ -59,6 +59,7 @@ steps:
     show: [repo, dev, feat, test, prod]
     flow: [e3, e4]
     focus: [dev]
+    note: "pull request: Feature workspace → Git repo"
   - title: Deployment pipeline đưa qua stage
     tag: how
     body: |

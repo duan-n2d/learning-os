@@ -43,7 +43,7 @@ steps:
   - title: Stream đọc và ghi vào Delta
     tag: how
     body: |
-      Code: `spark.readStream.format("cloudFiles").option("cloudFiles.format", "json").load(path)` rồi `writeStream` vào bảng Delta bronze.
+      Bắt đầu từ `spark.readStream`, lần lượt thêm `.format("cloudFiles")`, `.option("cloudFiles.format", "json")` và `.load(path)`, rồi dùng `writeStream` ghi vào bảng Delta bronze.
       Bạn chỉ khai báo định dạng nguồn, phần theo dõi file do Auto Loader lo.
     show: [store, detect, stream, bronze]
     flow: [e2, e3]

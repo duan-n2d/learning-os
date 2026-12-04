@@ -21,7 +21,7 @@ diagram:
     - { id: e2, from: lb, to: pri, label: traffic }
     - { id: e3, from: pri, to: sby, label: replication }
     - { id: e4, from: mon, to: pri, label: "health check" }
-    - { id: e5, from: lb, to: sby, label: "traffic sau failover" }
+    - { id: e5, from: lb, to: sby }
 steps:
   - title: Một máy là một điểm chết
     tag: problem
@@ -55,6 +55,7 @@ steps:
     show: [client, lb, pri, sby, mon]
     flow: [e5]
     focus: [sby, lb]
+    note: "traffic sau failover: Load balancer → Standby"
   - title: Replication lag và RPO
     tag: tradeoff
     body: |

@@ -21,7 +21,7 @@ diagram:
     - { id: e1, from: t1, to: db, label: BEGIN và write }
     - { id: e2, from: t2, to: db, label: read }
     - { id: e3, from: db, to: log, label: ghi log }
-    - { id: e4, from: db, to: mvcc, label: kiểm soát đồng thời }
+    - { id: e4, from: db, to: mvcc }
 steps:
   - title: Transaction gom nhiều thao tác thành một
     tag: problem
@@ -73,6 +73,7 @@ steps:
     show: [t1, db, log, t2, mvcc]
     flow: [e2, e4]
     focus: [mvcc]
+    note: "kiểm soát đồng thời: Database → MVCC / locks"
   - title: Snapshot isolation vẫn có write skew
     tag: tradeoff
     body: |

@@ -22,7 +22,7 @@ diagram:
   edges:
     - { id: e1, from: files, to: lh, label: Spark ghi }
     - { id: e2, from: lh, to: ep, label: tự có }
-    - { id: e3, from: lh, to: wh, label: cross-DB query }
+    - { id: e3, from: lh, to: wh }
     - { id: e4, from: stream, to: eh, label: eventstream }
     - { id: e5, from: ep, to: bi, label: đọc }
     - { id: e6, from: wh, to: bi, label: đọc }
@@ -67,6 +67,7 @@ steps:
     show: [files, stream, lh, ep, wh]
     flow: [e3]
     focus: [lh, wh]
+    note: "cross-DB query: Lakehouse → Warehouse"
   - title: Eventhouse cho streaming
     tag: how
     body: |

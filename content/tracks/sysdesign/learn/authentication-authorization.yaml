@@ -23,7 +23,7 @@ diagram:
     - { id: e_sess, from: app, to: sessions, label: lưu session }
     - { id: e_redir, from: app, to: idp, label: redirect + code }
     - { id: e_tok, from: idp, to: api, label: access token }
-    - { id: e_role, from: api, to: rbac, label: tra role }
+    - { id: e_role, from: api, to: rbac }
     - { id: e_cookie, from: browser, to: idp, label: đăng nhập }
 steps:
   - title: Hai câu hỏi khác nhau
@@ -88,6 +88,7 @@ steps:
     show: [browser, app, sessions, idp, api, rbac]
     flow: [e_role]
     focus: [rbac]
+    note: "tra role: Resource API → Role / policy DB"
   - title: Tóm tắt lựa chọn
     tag: recap
     body: |

@@ -28,7 +28,7 @@ diagram:
     - { id: e_route, from: chat, to: gw2, label: chuyển tiếp }
     - { id: e_push, from: gw2, to: bob, label: đẩy tin }
     - { id: e_ack, from: bob, to: gw2, label: ack }
-    - { id: e_bus, from: chat, to: bus, label: offline/push }
+    - { id: e_bus, from: chat, to: bus }
 steps:
   - title: Vì sao không dùng HTTP thường
     tag: problem
@@ -92,6 +92,7 @@ steps:
     show: [alice, gw1, chat, store, presence, gw2, bob, bus]
     flow: [e_bus]
     focus: [bus]
+    note: "offline/push: Chat service → Message bus"
   - title: Lưu trữ lịch sử
     tag: recap
     body: |

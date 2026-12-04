@@ -21,7 +21,13 @@ Semantic model trong capacity Fabric/Premium chạy trên engine Analysis Servic
 
 Ngoài ra tenant cần bật **Allow XMLA endpoints and Analyze in Excel with on-premises semantic models** (mặc định bật).
 
-Chuỗi kết nối workspace: `powerbi://api.powerbi.com/v1.0/<tenant>/<workspace>` (tên workspace mã hóa URI); lấy bằng Workspace settings, Premium, Workspace Connection. Dùng như tên server Analysis Services.
+Chuỗi kết nối workspace (tên workspace mã hóa URI):
+
+```text
+powerbi://api.powerbi.com/v1.0/<tenant>/<workspace>
+```
+
+Lấy bằng Workspace settings, Premium, Workspace Connection. Dùng như tên server Analysis Services.
 
 ## Quyền
 

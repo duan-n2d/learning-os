@@ -23,7 +23,7 @@ diagram:
     - { id: e2, from: delta, to: vp, label: nạp cột }
     - { id: e3, from: vp, to: report, label: trả kết quả }
     - { id: e4, from: sm, to: ep, label: fallback }
-    - { id: e5, from: ep, to: dq, label: truy vấn SQL }
+    - { id: e5, from: ep, to: dq }
     - { id: e6, from: dq, to: report, label: chậm hơn }
 steps:
   - title: Direct Lake trả lời một câu hỏi khó
@@ -58,7 +58,7 @@ steps:
     show: [delta, sm, vp, report, ep, dq]
     flow: [e4, e5, e6]
     focus: [ep, dq]
-    note: Kết quả vẫn đúng nhưng chậm hơn.
+    note: "Kết quả vẫn đúng nhưng chậm hơn. · truy vấn SQL: SQL endpoint → DirectQuery"
   - title: Những nguyên nhân gây fallback
     tag: how
     body: |

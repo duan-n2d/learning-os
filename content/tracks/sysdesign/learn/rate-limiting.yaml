@@ -19,7 +19,7 @@ diagram:
   edges:
     - { id: e1, from: client, to: rl, label: request }
     - { id: e2, from: rl, to: api, label: "cho qua" }
-    - { id: e3, from: rl, to: rej, label: "vượt giới hạn" }
+    - { id: e3, from: rl, to: rej }
     - { id: e4, from: rl, to: redis, label: "đếm / token" }
 steps:
   - title: Một client có thể nuốt hết tài nguyên
@@ -35,6 +35,7 @@ steps:
     show: [client, rl, api, rej]
     flow: [e1, e2, e3]
     focus: [rl, rej]
+    note: "vượt giới hạn: Rate limiter → 429 Too Many Requests"
   - title: Fixed window counter
     tag: how
     body: |

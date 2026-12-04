@@ -23,7 +23,7 @@ diagram:
   edges:
     - { id: e_post, from: author, to: post, label: đăng bài }
     - { id: e_save, from: post, to: posts, label: lưu }
-    - { id: e_q, from: post, to: fanout, label: sự kiện }
+    - { id: e_q, from: post, to: fanout }
     - { id: e_fol, from: fanout, to: graph, label: lấy followers }
     - { id: e_push, from: fanout, to: feedcache, label: đẩy vào feed }
     - { id: e_read, from: reader, to: feedsvc, label: mở feed }
@@ -61,6 +61,7 @@ steps:
     show: [author, post, posts, reader, feedsvc, feedcache, fanout, graph]
     flow: [e_q, e_fol, e_push]
     focus: [fanout, graph]
+    note: "sự kiện: Post service → Fan-out worker"
   - title: Vấn đề người nổi tiếng
     tag: tradeoff
     body: |

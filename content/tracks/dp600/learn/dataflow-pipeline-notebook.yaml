@@ -20,7 +20,7 @@ diagram:
     - { id: wh, label: Warehouse, kind: db, x: 92, y: 10 }
   edges:
     - { id: e1, from: need, to: df, label: low-code }
-    - { id: e2, from: need, to: pipe, label: copy / điều phối }
+    - { id: e2, from: need, to: pipe }
     - { id: e3, from: need, to: nb, label: code }
     - { id: e4, from: df, to: lh, label: ghi bảng }
     - { id: e5, from: pipe, to: lh, label: copy }
@@ -52,6 +52,7 @@ steps:
     show: [need, df, pipe, lh]
     flow: [e2, e5]
     focus: [pipe]
+    note: "copy / điều phối: Nhu cầu dữ liệu → Pipeline"
   - title: Notebook cho logic phức tạp và dữ liệu lớn
     tag: how
     body: |

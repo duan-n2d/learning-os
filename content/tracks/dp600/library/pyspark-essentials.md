@@ -89,7 +89,13 @@ OPTIMIZE gộp file nhỏ; VACUUM xóa file cũ quá retention (mặc định 7 
 ## Tham số và điều phối
 
 - Đánh dấu cell là **parameter cell** để Notebook activity của pipeline ghi đè giá trị (ví dụ `load_date`).
-- `notebookutils.notebook.run("Clean_Silver", 600, {"load_date": "2026-11-29"})` chạy notebook khác; `runMultiple` chạy song song.
+- `notebookutils.notebook.run` chạy notebook khác; `runMultiple` chạy song song:
+
+  ```python
+  notebookutils.notebook.run(
+      "Clean_Silver", 600, {"load_date": "2026-11-29"}
+  )
+  ```
 - `notebookutils.credentials` lấy token/secret (Key Vault); `notebookutils.fs` thao tác file.
 
 Xem cách đặt notebook vào pipeline ở [Dataflows vs pipelines vs notebooks](/library/dp600/dataflows-pipelines-notebooks).
