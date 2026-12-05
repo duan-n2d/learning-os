@@ -13,6 +13,16 @@ Giới hạn daily rows read/written là **cấp tài khoản**, không phải d
 
 ## Runbook
 
+### Giảm ghi trước khi chạm quota
+
+Seed hiện dùng UPSERT có điều kiện: chỉ cập nhật khi trường dữ liệu thực sự đổi, dùng so sánh an toàn với NULL. Concept còn trong manifest được giữ lại thay vì xóa rồi tạo lại, giúp giữ liên kết cá nhân đã duyệt. Các câu hỏi legacy có ID lặp chỉ phát lệnh ghi cuối cùng theo đúng hành vi cũ; có cảnh báo, không đổi ID hay coi nguồn nội dung đã hết trùng. Việc review nguồn vẫn cần hoàn tất riêng.
+
+Replay trên bản giáo trình đã commit đo được **6.941 → 698 thay đổi SQLite (giảm 89,94%)**, cùng payload cuối và ID. Mười nhóm bảng nội dung cốt lõi không có mutation khi seed lại nguyên trạng; 698 thay đổi còn lại là xóa/tạo lại các quan hệ seed. Đây chưa phải seed theo diff hoàn toàn và chưa đo chi phí rows_written/index thật của Cloudflare. Không seed production để benchmark.
+
+Tiến độ bài học/checkpoint và phản hồi tuần không cập nhật timestamp nếu giá trị không đổi. Cấu hình semantic đã xử lý thành công không xếp hàng reindex toàn kho khi gửi lại; transition bị gián đoạn vẫn có thể thử lại. Counter embedding có điều kiện nguyên tử để không tiếp tục tăng khi hết ngân sách. Các lần ôn FSRS và đáp án mới vẫn được ghi bình thường, không gộp mất sự kiện học tập.
+
+Có thể tạo SQL để kiểm thử mà không kết nối database: `node scripts/seed.mjs --emit-sql <temporary.sql>`, sau đó `python tests/seed-write-budget.py <temporary.sql>`. CI chạy replay trên SQLite riêng, kiểm dữ liệu thay đổi vẫn cập nhật, ID/SRS giữ nguyên và liên kết cá nhân tới concept còn dùng không bị xóa. Đây không phải lệnh seed production.
+
 1. Khi có mail 80–98%: kiểm dashboard theo **database và khung giờ**, tìm seed/deploy, truy vấn ghi nhiều, index/trigger và job retry; không quy trách nhiệm cho một chức năng khi chưa có metrics. Tạm ngưng seed/re-index toàn bộ, bật pause nền hoặc chỉ đọc nếu cần giữ quota cho thao tác quan trọng. Không xóa index hoặc dữ liệu người học chỉ để giảm quota.
 2. Khi chạm cap: giữ bản nháp ở tab hoặc sao chép ra file cá nhân; không bấm lưu liên tục. Theo dõi dashboard/Workers logs; thông báo lỗi quota chỉ log route và method, không log nội dung nguồn/token. Reset daily là 00:00 UTC, tương ứng 07:00 Việt Nam; giờ reset hiển thị là mốc dự kiến, không phải cam kết phục hồi.
 3. Sau reset hoặc khôi phục: kiểm một truy vấn nhỏ, xem usage và migration ledger; bỏ pause nếu đã bật. Rà job queued/fetching/indexing/failed và lease trước khi retry chọn lọc. Kiểm tra dữ liệu trước khi phát lại thao tác ghi đã lỗi. Không tự chạy seed, re-embed toàn bộ hoặc phát lại mọi request.
@@ -24,7 +34,7 @@ Database hiện có bảng ảo FTS5 nên export D1 mặc định có thể báo
 
 | Giải pháp | Phù hợp | Đánh đổi / trạng thái |
 |---|---|---|
-| Seed theo diff/hash, UPSERT chỉ khi dữ liệu đổi | Giáo trình lớn, cập nhật nhỏ | Chưa triển khai; phải giữ ID và xử lý xóa/quan hệ an toàn, đo rows_written thật cả FTS/index |
+| Seed theo diff/hash, UPSERT chỉ khi dữ liệu đổi | Giáo trình lớn, cập nhật nhỏ | UPSERT bỏ qua dữ liệu không đổi đã có; diff quan hệ và đo rows_written thật cả FTS/index còn cần làm |
 | Đưa nội dung bất biến ra static assets/R2; D1 giữ metadata và tiến độ | Bài học/nguồn dài | R2 không thay SQL, cần đồng bộ revision/quyền truy cập; chưa chuyển dữ liệu |
 | Cache dữ liệu đọc ổn định, invalidation sau ghi | Danh sách/bài đọc | Cache hiện có ở client; cache server phải phân biệt nội dung riêng và công khai, không dùng cache công cộng cho dữ liệu cá nhân |
 | Bộ giới hạn tập trung ở gateway/Durable Object | Nhiều người dùng, chống flood | Không dùng D1 để ghi counter cho mọi request bị từ chối; có chi phí/giới hạn riêng, chưa tích hợp |
