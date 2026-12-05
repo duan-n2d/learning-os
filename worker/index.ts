@@ -21,9 +21,18 @@ import { semanticApi, recoverSemantic } from './semantic'
 import { buildQueue, resetCard, reviewCard } from './srs'
 import { type Env, HttpError, clampInt, getSettings, optStr, parseJson, slug, str, uid } from './util'
 
+import { isD1QuotaError, noteD1Quota, storageState, backgroundPaused, storageUnavailableMessage } from './storage-pressure'
+
 const app = new Hono<{ Bindings: Env }>().basePath('/api')
 
 app.onError((err, c) => {
+  if (isD1QuotaError(err)) {
+    noteD1Quota(c.env)
+    c.header('Retry-After', '60')
+    c.header('Cache-Control', 'no-store')
+    console.warn('storage_quota_exceeded', { method: c.req.method, path: c.req.routePath })
+    return c.json({ error: storageUnavailableMessage, code: 'D1_QUOTA_EXCEEDED', ...storageState(c.env) }, 503)
+  }
   if (err instanceof HttpError) return c.json({ error: err.message }, err.status as 400)
   console.error(err)
   return c.json({ error: `Lỗi máy chủ: ${err instanceof Error ? err.message : String(err)}` }, 500)
@@ -45,6 +54,19 @@ app.use('*', async (c, next) => {
   if (!same) throw new HttpError(401, 'Mã truy cập không đúng.')
   await next()
 })
+
+app.use('*', async (c, next) => {
+  if (['/api/health', '/api/auth/check', '/api/storage/status', '/api/knowledge/image'].includes(c.req.path)) return next()
+  const state = storageState(c.env)
+  const paused = state.writes_paused && !['GET', 'HEAD', 'OPTIONS'].includes(c.req.method)
+  if (state.quota_cooldown || paused) {
+    c.header('Retry-After', String(state.retry_after || 60))
+    c.header('Cache-Control', 'no-store')
+    return c.json({ error: state.quota_cooldown ? storageUnavailableMessage : 'Hệ thống đang tạm dừng ghi dữ liệu. Giữ bản nháp và thử lại sau.', code: state.quota_cooldown ? 'D1_QUOTA_EXCEEDED' : 'D1_WRITES_PAUSED', ...state }, 503)
+  }
+  return next()
+})
+app.get('/storage/status', (c) => { c.header('Cache-Control', 'no-store'); return c.json(storageState(c.env)) })
 
 app.get('/auth/check', (c) => c.json({ ok: true }))
 app.route('/', planApi)
@@ -577,5 +599,9 @@ export { app }
 export default {
   fetch: app.fetch,
   queue: consumeKnowledgeQueue,
-  scheduled: (_event: ScheduledController, env: Env, ctx: ExecutionContext) => ctx.waitUntil(Promise.allSettled([recoverKnowledgeImports(env), recoverSemantic(env)])),
+  scheduled: (_event: ScheduledController, env: Env, ctx: ExecutionContext) => ctx.waitUntil((async () => {
+    if (backgroundPaused(env)) return
+    try { await recoverKnowledgeImports(env); if (!backgroundPaused(env)) await recoverSemantic(env) }
+    catch (e) { if (isD1QuotaError(e)) noteD1Quota(env); else throw e }
+  })()),
 } satisfies ExportedHandler<Env>

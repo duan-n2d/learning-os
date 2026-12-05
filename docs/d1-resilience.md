@@ -1,0 +1,32 @@
+# Vận hành khi D1 gần hoặc vượt quota
+
+Giới hạn daily rows read/written là **cấp tài khoản**, không phải dung lượng file. Cả index và trigger có thể làm tăng số hàng ghi. Chia thêm database cùng tài khoản không tạo thêm quota miễn phí. Khi vượt daily read hoặc write cap, D1 có thể từ chối cả truy vấn đọc: chế độ chỉ đọc không bảo đảm app vẫn truy vấn được D1. [Cloudflare pricing/FAQ](https://developers.cloudflare.com/d1/platform/pricing/) và [giới hạn](https://developers.cloudflare.com/d1/platform/limits/).
+
+## Biện pháp đã triển khai trong code
+
+- Push app thông thường chạy migration rồi deploy, **không seed toàn bộ giáo trình**. Seed chỉ chạy qua lệnh riêng hoặc `workflow_dispatch` với `seed_content=true`; người vận hành phải rà nội dung và quota trước. `deploy:full` vẫn là thao tác ghi lớn có chủ đích, không dùng để phát hành app hằng ngày.
+- Quota lỗi D1 được nhận diện riêng: HTTP 503, mã `D1_QUOTA_EXCEEDED`, `Retry-After: 60`, thông báo giữ bản nháp; không tự phát lại POST/PUT/DELETE vì thao tác có thể đã ghi một phần trước lỗi. Không báo lưu thành công nếu server chưa xác nhận.
+- Circuit trong từng Worker isolate tạm chặn truy vấn API trong 60 giây sau lỗi quota, không ghi trạng thái circuit vào D1. Đây là giảm tải best-effort, không phải bộ đếm quota toàn tài khoản hay ngắt mạch phân tán. Sau cooldown, yêu cầu tiếp theo thử lại bình thường; không đợi cứng tới ngày sau nếu operator đã khôi phục dịch vụ.
+- Queue gặp quota chờ tối đa một giờ, gần reset thì chờ tới reset; không ghi thêm trạng thái lỗi vào D1 khi D1 đang từ chối. Job lease còn hạn được tôn trọng. Cron vẫn phục hồi các job bền trong D1 sau khi dịch vụ trở lại. Số lần delivery, retention và retry của Queue vẫn hữu hạn: job chưa xong cần được rà sau outage; không hứa xử lý vô hạn.
+- `D1_WRITE_MODE=read-only` chặn API có phương thức ghi và tác vụ nền trước khi truy cập D1. GET vẫn có thể lỗi nếu quota đã hết. `D1_BACKGROUND_PAUSED=true` chỉ tạm dừng nhập URL/semantic nền. Hai biến này do operator cấu hình, không do người dùng gửi qua API. Bỏ biến hoặc đổi `normal`/`false` để mở lại. `/api/storage/status` có xác thực, không truy vấn D1, chỉ báo cấu hình và circuit của isolate hiện tại; không giả làm analytics quota.
+- Health/auth và ảnh qua proxy không cần D1. Các trang/assets đã tải có thể còn xem được; app chưa có chế độ offline đầy đủ hoặc hàng đợi lưu ngoại tuyến.
+
+## Runbook
+
+1. Khi có mail 80–98%: kiểm dashboard theo **database và khung giờ**, tìm seed/deploy, truy vấn ghi nhiều, index/trigger và job retry; không quy trách nhiệm cho một chức năng khi chưa có metrics. Tạm ngưng seed/re-index toàn bộ, bật pause nền hoặc chỉ đọc nếu cần giữ quota cho thao tác quan trọng. Không xóa index hoặc dữ liệu người học chỉ để giảm quota.
+2. Khi chạm cap: giữ bản nháp ở tab hoặc sao chép ra file cá nhân; không bấm lưu liên tục. Theo dõi dashboard/Workers logs; thông báo lỗi quota chỉ log route và method, không log nội dung nguồn/token. Reset daily là 00:00 UTC, tương ứng 07:00 Việt Nam; giờ reset hiển thị là mốc dự kiến, không phải cam kết phục hồi.
+3. Sau reset hoặc khôi phục: kiểm một truy vấn nhỏ, xem usage và migration ledger; bỏ pause nếu đã bật. Rà job queued/fetching/indexing/failed và lease trước khi retry chọn lọc. Kiểm tra dữ liệu trước khi phát lại thao tác ghi đã lỗi. Không tự chạy seed, re-embed toàn bộ hoặc phát lại mọi request.
+4. Migration/deploy: backup trước, áp dụng migration còn thiếu một lần, kiểm ledger; app deploy không seed. Khi có migration content-review, cấu hình khóa riêng trước khi đưa code đó lên. Không đưa giáo trình đang review vào bản phát hành nền tảng.
+
+## Các bước mở rộng khi lượng dùng tăng
+
+| Giải pháp | Phù hợp | Đánh đổi / trạng thái |
+|---|---|---|
+| Seed theo diff/hash, UPSERT chỉ khi dữ liệu đổi | Giáo trình lớn, cập nhật nhỏ | Chưa triển khai; phải giữ ID và xử lý xóa/quan hệ an toàn, đo rows_written thật cả FTS/index |
+| Đưa nội dung bất biến ra static assets/R2; D1 giữ metadata và tiến độ | Bài học/nguồn dài | R2 không thay SQL, cần đồng bộ revision/quyền truy cập; chưa chuyển dữ liệu |
+| Cache dữ liệu đọc ổn định, invalidation sau ghi | Danh sách/bài đọc | Cache hiện có ở client; cache server phải phân biệt nội dung riêng và công khai, không dùng cache công cộng cho dữ liệu cá nhân |
+| Bộ giới hạn tập trung ở gateway/Durable Object | Nhiều người dùng, chống flood | Không dùng D1 để ghi counter cho mọi request bị từ chối; có chi phí/giới hạn riêng, chưa tích hợp |
+| Workers Paid | Usage đều đặn vượt free sau tối ưu | Người dùng tự quyết chi phí; không tự nâng gói. Theo dõi rows đọc/ghi và ngân sách thực tế |
+| Postgres hoặc backend local riêng | Cần nhiều tenant, truy vấn/khối lượng vượt D1 | Dự án hiện gắn D1/SQLite/FTS; không phải đổi connection string là xong, cần thiết kế migration và vận hành |
+
+Không dùng nhiều tài khoản/database như cách né quota. Ưu tiên ngừng ghi dư, đo đạc rồi chọn mức hạ tầng phù hợp. Báo cáo triển khai phải phân biệt code trên main và phiên bản thực sự đang live.

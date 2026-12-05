@@ -1,3 +1,5 @@
+import { consumeQuota } from './util'
+import { isD1QuotaError } from './storage-pressure'
 import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import type { KnowledgeHit } from '../shared/knowledge'
@@ -118,10 +120,8 @@ export function fuseKnowledge(keyword: KnowledgeHit[], semantic: KnowledgeHit[])
 
 export async function semanticMatches(env: Env, query: string, trackId: string | null): Promise<KnowledgeHit[]> {
   if (!query.trim() || !env.KNOWLEDGE_VECTORS || !env.AI || !await semanticEnabled(env)) return []
-  const now = Date.now(), minute = `semantic-m:${Math.floor(now / 60_000)}`, day = `semantic-d:${dayStart(env, now)}`
-  await env.DB.batch([minute, day].map((key) => env.DB.prepare('INSERT INTO chat_rate_limits(bucket,requests,updated_at) VALUES (?1,1,?2) ON CONFLICT(bucket) DO UPDATE SET requests=requests+1,updated_at=?2').bind(key, now)))
-  const counts = (await env.DB.prepare('SELECT bucket,requests FROM chat_rate_limits WHERE bucket IN (?1,?2)').bind(minute, day).all<{ bucket: string; requests: number }>()).results
-  if (counts.some((r) => r.requests > (r.bucket === minute ? 30 : 300))) return []
+  try { await consumeQuota(env, 'semantic-', 30, 300) }
+  catch (e) { if (e instanceof HttpError && e.status === 429) return []; throw e }
   // On timeout/failure the caller keeps lexical results. A dispatched AI call cannot be cancelled.
   const started = Date.now()
   const [values] = await embed(env, [query.slice(0, 500)], 'embedding_query', 3000)
@@ -215,7 +215,8 @@ export async function processSemanticSource(env: Env, sourceId: string): Promise
     if (!pending) await env.DB.prepare(`DELETE FROM knowledge_vector_jobs WHERE source_id=?1
       AND NOT EXISTS(SELECT 1 FROM knowledge_sources WHERE id=?1) AND NOT EXISTS(SELECT 1 FROM knowledge_vector_ids WHERE source_id=?1)`).bind(sourceId).run()
     return pending ? retryDelay : null
-  } catch {
+  } catch (e) {
+    if (isD1QuotaError(e)) throw e
     const failures = job.failures + 1
     await env.DB.prepare("UPDATE knowledge_vector_jobs SET state=CASE WHEN generation!=?7 THEN 'queued' ELSE ?3 END,failures=CASE WHEN generation!=?7 THEN 0 ELSE ?4 END,lease_token=NULL,lease_until=0,next_attempt_at=?5,updated_at=?6 WHERE source_id=?1 AND lease_token=?2").bind(sourceId, token, failures >= 3 ? 'failed' : 'queued', failures, Date.now() + 30_000, Date.now(), job.generation).run()
     return failures >= 3 ? null : 30

@@ -96,7 +96,7 @@ Checks: `npm run validate`, `npm run content:check`, `npm run typecheck`, `pytho
 4. `npm run build && npm run deploy:full` (applies migrations, loads content, deploys the Worker).
 
 **Continuous deployment:** add the repository secrets `CLOUDFLARE_API_TOKEN` (permissions: Workers Scripts Edit + D1 Edit) and `CLOUDFLARE_ACCOUNT_ID`.
-On every push to `main`, [deploy.yml](.github/workflows/deploy.yml) validates content, typechecks and builds; the deploy job then migrates D1, loads content and deploys.
+On every push to `main`, [deploy.yml](.github/workflows/deploy.yml) validates content, typechecks and builds; the deploy job then migrates D1 and deploys **without seeding content**. Full content seeds require an explicit command or manual workflow input `seed_content=true`, after reviewing content and quota. See [D1 quota controls and recovery](docs/d1-resilience.md) for emergency read-only/background-pause switches and capacity options.
 Without `CLOUDFLARE_API_TOKEN` the deploy job is skipped and only the checks run.
 
 Cloudflare Access can add an outer access layer. The current Worker still requires `APP_TOKEN`; Access does not replace that check or add separate learner accounts in this code.
