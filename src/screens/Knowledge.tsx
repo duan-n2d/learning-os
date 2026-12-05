@@ -93,7 +93,7 @@ export function KnowledgeScreen() {
     <p className="lead muted">Lưu ghi chú, tài liệu Markdown và nguồn tham khảo. Bạn có thể bổ sung kiến thức ngoài các lộ trình có sẵn.</p>
     <SemanticSettings onChange={() => { semantic.reload(); found.reload() }} />
     {semantic.data?.enabled && <label className="inline"><input type="checkbox" checked={keywordOnly} onChange={(e) => setKeywordOnly(e.target.checked)} />Chỉ tìm theo từ khóa cho câu hỏi này</label>}
-    <form className="inline" onSubmit={(e) => { e.preventDefault(); setSearch(query.trim()) }}>
+    <form className="inline" onSubmit={(e) => { e.preventDefault(); const next = query.trim(); if (next === search) found.reload(); else setSearch(next) }}>
       <label className="field" style={{ flex: 1 }}>Tìm trong nguồn cá nhân<input className="input" maxLength={500} value={query} onChange={(e) => setQuery(e.target.value)} /></label>
       <button className="btn">Tìm</button>
       {search && <button type="button" className="btn btn--quiet" onClick={() => { setSearch(''); setQuery('') }}>Xóa bộ lọc</button>}
