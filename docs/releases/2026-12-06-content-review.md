@@ -1,0 +1,11 @@
+# Content admission review — verified implementation, rollout pending
+
+User-approved policy: block pornography, fraud, incitement to violence and actionable harm; consider educational discussion of sensitive topics. This is an AI-assisted policy decision with errors possible, not a universal content-safety guarantee.
+
+The implementation is committed separately from the schema-0014 media hotfix. It checks new/changed source text before admission, requires a short-lived body-bound signed receipt, invalidates approval after edits, and excludes unaudited legacy sources from assistant retrieval until reviewed. The reviewer is operator-pinned, independent of editable chat settings. Cloud text review requires explicit consent; local review requires explicit operator configuration. Preview itself calls no model. Images have no OCR, vision or semantic moderation.
+
+Validation: TypeScript and 51 second-brain test groups pass. Native browser checks use actual local D1/Queue plus Chrome at 390/light and 1440/dark: blocked-save state, changed-body invalidation, direct API bypass rejection, original image URL storage, no automatic external image requests, and preservation of six bundled SVGs. The original AI Builder URL was imported, previewed with its real diagram and saved locally. Two synthetic snippets were also tested against the actual Workers AI reviewer: education allowed, fraud blocked. Fixtures and real-model cases are labeled separately in the receipt. No production source writes or seed were used for these tests.
+
+Rollout requires D1 migrations 0015/0016 and a separate server-only `CONTENT_REVIEW_SECRET` of at least 32 characters. The previous 0015 attempt failed on the daily write quota; a read-only probe confirmed no migration record or graph tables. At preparation time the reset is 2026-12-06 00:00 UTC / 07:00 Vietnam. Do not deploy full main before prerequisites succeed. Do not seed pending curriculum. No paid-plan change or automatic future deployment is scheduled.
+
+The app remains an owner-controlled personal workspace. Shared APP_TOKEN is not per-user authorization; a public multi-user service needs separate identity, isolation and distributed abuse controls. Operator host lists and bounded image proxying reduce exposure but do not classify image pixels or establish URL reputation.

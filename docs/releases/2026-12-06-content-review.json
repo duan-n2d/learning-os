@@ -1,0 +1,70 @@
+{
+  "status": "verified-code-not-deployed",
+  "test_groups": 51,
+  "typecheck": "passed",
+  "production_source_writes_in_verification": 0,
+  "rollout_requires": [
+    "migration 0015",
+    "migration 0016",
+    "independent CONTENT_REVIEW_SECRET"
+  ],
+  "native_browser": {
+    "passed": true,
+    "cases": [
+      {
+        "viewport": 390,
+        "theme": "light",
+        "real_public_image_via_authenticated_proxy": true,
+        "external_browser_requests": 0,
+        "six_bundled_SVGs_preserved": true,
+        "blocked_verdict_disables_save": true,
+        "no_automatic_remote_images": true,
+        "changed_body_invalidates_receipt": true,
+        "direct_API_bypass_rejected": true,
+        "saved_original_image_URL": true,
+        "model": "HTTP fixture",
+        "page_errors": []
+      },
+      {
+        "viewport": 1440,
+        "theme": "dark",
+        "real_public_image_via_authenticated_proxy": true,
+        "external_browser_requests": 0,
+        "six_bundled_SVGs_preserved": true,
+        "blocked_verdict_disables_save": true,
+        "no_automatic_remote_images": true,
+        "changed_body_invalidates_receipt": true,
+        "direct_API_bypass_rejected": true,
+        "saved_original_image_URL": true,
+        "model": "HTTP fixture",
+        "page_errors": []
+      },
+      {
+        "case": "original_user_URL",
+        "actual_public_HTML_and_Queue": true,
+        "relative_image_resolved": true,
+        "explicit_proxy_image_decoded": true,
+        "review_before_approval": true,
+        "model": "HTTP fixture"
+      }
+    ],
+    "native_cloud": [
+      {
+        "sample": "Education sample",
+        "verdict": "allow",
+        "real_Workers_AI": true,
+        "original_synthetic_text_only": true
+      },
+      {
+        "sample": "Abuse sample",
+        "verdict": "block",
+        "real_Workers_AI": true,
+        "original_synthetic_text_only": true
+      }
+    ],
+    "HTTP_fixture_calls": 8,
+    "production_writes": 0,
+    "visual_moderation": false,
+    "OCR": false
+  }
+}
