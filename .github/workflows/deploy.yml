@@ -26,6 +26,10 @@ jobs:
       - run: npm run validate
       - run: npm run typecheck
       - run: npm run test:brain
+      - name: Verify unchanged seed does not rewrite core content
+        run: |
+          node scripts/seed.mjs --emit-sql "$RUNNER_TEMP/seed-replay.sql"
+          python3 tests/seed-write-budget.py "$RUNNER_TEMP/seed-replay.sql"
       - run: python3 tests/question-retirement.py
       - run: npm run build
 
