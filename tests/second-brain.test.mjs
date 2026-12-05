@@ -631,3 +631,40 @@ test('operator read-only and background pause avoid D1 writes and preserve queue
   await consumeKnowledgeQueue({ messages: [message()] }, { ...failing, D1_BACKGROUND_PAUSED: 'true' })
   assert.equal(calls, 0)
 })
+
+
+test('identical progress saves perform no additional writes and real advances still persist', async () => {
+  const f = graphFixture()
+  f.DB.db.exec("UPDATE learn_lessons SET steps=5; UPDATE lessons SET id='checkpoint' WHERE id='ai-eng/check'")
+  const send = async (path, body) => {
+    const r = await application.request('http://test/api'+path, {method:'PUT', headers:{Authorization:'Bearer test','Content-Type':'application/json'},body:JSON.stringify(body)}, {...f.env,APP_TOKEN:'test'})
+    assert.equal(r.status,200,await r.text())
+  }
+  await send('/learn/ai-eng/lab/progress',{step:3,done:true,checked:[1],quiz_score:80})
+  await send('/lessons/checkpoint/progress',{status:'mastered'})
+  const before = f.DB.db.prepare('SELECT total_changes() n').get().n
+  const timestamp = f.DB.db.prepare("SELECT mastered_at FROM lesson_progress WHERE lesson_id='checkpoint'").get().mastered_at
+  for(let i=0;i<20;i++) {
+    await send('/learn/ai-eng/lab/progress',{step:1,done:true,checked:[1],quiz_score:80})
+    await send('/lessons/checkpoint/progress',{status:'mastered'})
+  }
+  assert.equal(f.DB.db.prepare('SELECT total_changes() n').get().n,before)
+  assert.equal(f.DB.db.prepare("SELECT mastered_at FROM lesson_progress WHERE lesson_id='checkpoint'").get().mastered_at,timestamp)
+  await send('/learn/ai-eng/lab/progress',{step:4})
+  assert.equal(f.DB.db.prepare("SELECT step FROM learn_progress WHERE lesson_id='ai-eng/lab'").get().step,4)
+  assert.equal(f.DB.db.prepare('SELECT total_changes() n').get().n,before+1)
+})
+
+test('completed semantic settings repeats do not requeue or write; unfinished transitions can resume', async () => {
+  const f=semanticFixture()
+  await f.request('/knowledge/sources',{title:'Stable',body:'Stable evidence'},'POST',f.extra)
+  await enableSemantic(f)
+  const before=f.DB.db.prepare('SELECT total_changes() n').get().n, sent=f.sent.length
+  for(let i=0;i<20;i++) await enableSemantic(f)
+  assert.equal(f.DB.db.prepare('SELECT total_changes() n').get().n,before)
+  assert.equal(f.sent.length,sent)
+  f.DB.db.exec("DELETE FROM settings WHERE key='knowledge_semantic_applied'")
+  await enableSemantic(f)
+  assert.equal(f.DB.db.prepare("SELECT value FROM settings WHERE key='knowledge_semantic_applied'").get().value,'true')
+  assert.ok(f.sent.length>sent)
+})

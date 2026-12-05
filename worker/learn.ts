@@ -94,7 +94,10 @@ learnApi.put('/learn/:track/:slug/progress', async (c) => {
     `INSERT INTO learn_progress (lesson_id, step, done, checked, quiz_score, updated_at) VALUES (?1, ?2, coalesce(?3, 0), coalesce(?4, '[]'), ?5, ?6)
      ON CONFLICT(lesson_id) DO UPDATE SET step = max(learn_progress.step, excluded.step),
        done = coalesce(?3, learn_progress.done), checked = coalesce(?4, learn_progress.checked),
-       quiz_score = coalesce(?5, learn_progress.quiz_score), updated_at = excluded.updated_at`,
+       quiz_score = coalesce(?5, learn_progress.quiz_score), updated_at = excluded.updated_at
+     WHERE learn_progress.step < excluded.step OR learn_progress.done IS NOT coalesce(?3, learn_progress.done)
+       OR learn_progress.checked IS NOT coalesce(?4, learn_progress.checked)
+       OR learn_progress.quiz_score IS NOT coalesce(?5, learn_progress.quiz_score)`,
   )
     .bind(id, step, done, checked, quiz, Date.now())
     .run()

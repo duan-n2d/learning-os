@@ -112,7 +112,8 @@ async function setProgress(env: Env, lessonId: string, status: LessonStatus) {
     `INSERT INTO lesson_progress (lesson_id, status, started_at, mastered_at, updated_at) VALUES (?1, ?2, ?3, ?4, ?3)
      ON CONFLICT(lesson_id) DO UPDATE SET status = ?2, updated_at = ?3,
        started_at = coalesce(started_at, CASE WHEN ?2 != 'todo' THEN ?3 END),
-       mastered_at = CASE WHEN ?2 = 'mastered' THEN ?3 ELSE NULL END`,
+       mastered_at = CASE WHEN ?2 = 'mastered' THEN ?3 ELSE NULL END
+       WHERE lesson_progress.status IS NOT excluded.status`,
   )
     .bind(lessonId, status, now, status === 'mastered' ? now : null)
     .run()
@@ -517,7 +518,7 @@ planApi.put('/week/:start', async (c) => {
   const a = (b.answers ?? {}) as Record<string, unknown>
   const answers = { fast: str(a.fast, 5000), stuck: str(a.stuck, 5000), next: str(a.next, 5000) }
   await c.env.DB.prepare(
-    'INSERT INTO weekly_reflections (week_start, answers, updated_at) VALUES (?1, ?2, ?3) ON CONFLICT(week_start) DO UPDATE SET answers = ?2, updated_at = ?3',
+    'INSERT INTO weekly_reflections (week_start, answers, updated_at) VALUES (?1, ?2, ?3) ON CONFLICT(week_start) DO UPDATE SET answers = ?2, updated_at = ?3 WHERE weekly_reflections.answers IS NOT excluded.answers',
   )
     .bind(start, JSON.stringify(answers), Date.now())
     .run()
