@@ -17,7 +17,7 @@ def main():
     rows = []
     cases = [
         ('https://www.aibuilderclub.com/blog/graph-engineering-with-claude-code', 'Graph', 10000),
-        ('https://learn.microsoft.com/en-us/training/paths/implement-data-streaming-with-asa/', 'Stream Analytics', 1000),
+        ('https://learn.microsoft.com/en-us/training/paths/implement-data-streaming-with-asa/?ns-enrollment-type=Collection&ns-enrollment-id=5pwdtdyxm5o4mw', 'Stream Analytics', 1000),
     ]
     base = 'http://127.0.0.1:4197'
     with sync_playwright() as pw:
@@ -32,12 +32,12 @@ def main():
                 page.goto(base + '/knowledge/imports')
                 field = page.get_by_label('URL tài liệu', exact=True)
                 field.fill('https://learn.microsoft.com.evil.org/article')
-                expect(page.get_by_role('status')).to_contain_text('chưa được hỗ trợ')
+                expect(page.get_by_role('status').filter(has_text='Host ')).to_contain_text('chưa được hỗ trợ')
                 field.fill(url)
-                expect(page.get_by_role('status')).to_contain_text('Host được hỗ trợ:')
+                expect(page.get_by_role('status').filter(has_text='Host ')).to_contain_text('Host được hỗ trợ:')
                 page.get_by_role('button', name='Tải bản nháp', exact=True).click()
-                expect(page.get_by_label('Nội dung bản nháp', exact=True)).to_be_visible(timeout=60000)
-                body = page.get_by_label('Nội dung bản nháp', exact=True).input_value()
+                expect(page.get_by_role('textbox', name='Nội dung bản nháp', exact=True)).to_be_visible(timeout=60000)
+                body = page.get_by_role('textbox', name='Nội dung bản nháp', exact=True).input_value()
                 assert len(body) >= minimum and term in body, (url, len(body))
                 job_id = page.url.rsplit('/', 1)[-1]
                 job = ctx.request.get(base + '/api/knowledge/imports/' + job_id).json()
