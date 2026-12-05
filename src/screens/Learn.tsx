@@ -6,6 +6,7 @@ import { Diagram, visibleAt } from '../components/Diagram'
 import { Failure, Loading, Markdown } from '../components/bits'
 import { api, errMsg } from '../lib/api'
 import { useApi, useTitle } from '../lib/hooks'
+import { ContentConnections } from '../components/LearningLinks'
 
 const LEVEL: Record<string, string> = { beginner: 'Cơ bản', intermediate: 'Trung cấp', advanced: 'Nâng cao' }
 const TAG: Record<string, string> = { problem: 'Vấn đề', idea: 'Ý tưởng', how: 'Cách làm', tradeoff: 'Đánh đổi', recap: 'Tóm lại' }
@@ -380,6 +381,7 @@ export function LessonScreen() {
         <Link to="/learn">Bài học</Link> / <Link to={`/learn?track=${lesson.track_id}`}>{lesson.track_name}</Link> / {lesson.chapter}
       </p>
       <PageHeader title={lesson.title} sub={lesson.summary} />
+      <ContentConnections key={lesson.id} type="learn" id={lesson.id} />
       <div className="pills">
         <span className="pill">{lesson.minutes} phút</span>
         {lesson.level && <span className="pill">{LEVEL[lesson.level] ?? lesson.level}</span>}

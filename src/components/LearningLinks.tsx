@@ -12,6 +12,17 @@ export function LearningLinks({ hits, citations = false }: { hits: LearningHit[]
   </li>)}</ul>
 }
 
+export function ContentConnections({ type, id }: { type: 'article' | 'learn'; id: string }) {
+  const data = useApi<{ concepts: { id: string; title: string }[]; resources: LearningHit[] }>(`/learning/content?type=${type}&id=${encodeURIComponent(id)}`)
+  return <section className="card stack" aria-label="Kết nối với kho và bài học">
+    <h2>Kết nối với kho và bài học</h2>
+    {data.error && <Failure error={data.error} retry={data.reload} />}
+    {data.loading && <Loading>Đang tìm liên kết…</Loading>}
+    {!!data.data?.concepts.length && <p>{data.data.concepts.map((c) => <Link className="chip" to={'/concepts/' + c.id} key={c.id}>{c.title}</Link>)}</p>}
+    {data.data?.resources.length ? <LearningLinks hits={data.data.resources} /> : data.data && <p className="muted">Chưa có nguồn nối qua concept. Tài liệu cá nhân sẽ xuất hiện khi bạn duyệt liên kết tương ứng trong Kho.</p>}
+  </section>
+}
+
 export function LearningRecommendations({ cardId }: { cardId?: string }) {
   const data = useApi<ReviewRecommendation[]>(cardId ? '/learning/cards/' + encodeURIComponent(cardId) : '/learning/recommendations')
   return <section className="stack" aria-label="Gợi ý học lại">

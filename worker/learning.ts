@@ -9,12 +9,13 @@ export async function conceptCatalog(env: Env) {
   return rows.map((r) => ({ ...r, aliases: JSON.parse(r.aliases) as string[] }))
 }
 
-const DOCUMENTS = `
+const CURRICULUM_DOCUMENTS = `
  SELECT 'article' AS type,id,title,body,track_id,NULL AS revision FROM articles
  UNION ALL SELECT 'learn',id,title,summary || char(10) || coalesce((SELECT group_concat(json_extract(value,'$.body'),char(10)) FROM json_each(data,'$.steps')),''),track_id,NULL FROM learn_lessons
  UNION ALL SELECT 'lesson',id,title,guide,track_id,NULL FROM lessons
  UNION ALL SELECT 'deck',id,name,description,track_id,NULL FROM decks
- UNION ALL SELECT 'question',id,stem,explanation,track_id,NULL FROM questions WHERE active=1
+ UNION ALL SELECT 'question',id,stem,explanation,track_id,NULL FROM questions WHERE active=1`
+const DOCUMENTS = `SELECT * FROM curriculum
  UNION ALL SELECT 'knowledge',s.id,s.title,r.body,s.track_id,s.revision FROM knowledge_sources s JOIN knowledge_revisions r ON r.source_id=s.id AND r.revision=s.revision`
 const MATCHES = `
  SELECT content_type AS type,content_id AS id,concept_id FROM content_concepts
@@ -34,17 +35,19 @@ export async function learningResources(env: Env, concepts: string[], track: str
   const terms = [...new Set(query.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) ?? [])].slice(0, 4)
   const ids = JSON.stringify(concepts.slice(0, 16))
   const words = JSON.stringify(terms)
-  const rows = (await env.DB.prepare(`WITH docs AS (${DOCUMENTS}), links AS (${MATCHES}), matched AS (
-    SELECT d.type,d.id,d.title,substr(d.body,1,12000) AS body,d.track_id,d.revision,
+  // D1 allows five SELECT terms per compound; keep the five curriculum types
+  // materialized separately before adding personal sources in a second compound.
+  const rows = (await env.DB.prepare(`WITH curriculum AS MATERIALIZED (${CURRICULUM_DOCUMENTS}), docs AS MATERIALIZED (${DOCUMENTS}), links AS MATERIALIZED (${MATCHES}), matched AS (
+    SELECT d.type,d.id,d.title,d.body,d.track_id,d.revision,
+      coalesce((SELECT min(nullif(instr(lower(d.body),value),0)) FROM json_each(?3)),1) AS hit_offset,
       coalesce((SELECT json_group_array(DISTINCT concept_id) FROM links l WHERE l.type=d.type AND l.id=d.id AND l.concept_id IN (SELECT value FROM json_each(?1))),'[]') AS via
     FROM docs d WHERE (?2 IS NULL OR d.track_id IS NULL OR d.track_id=?2) AND (
       EXISTS(SELECT 1 FROM links l WHERE l.type=d.type AND l.id=d.id AND l.concept_id IN (SELECT value FROM json_each(?1)))
       OR EXISTS(SELECT 1 FROM json_each(?3) w WHERE instr(lower(d.title || ' ' || d.body), w.value)>0)))
-    SELECT * FROM (SELECT *,row_number() OVER(PARTITION BY type ORDER BY (via!='[]') DESC,id) AS type_rank FROM matched)
-    ORDER BY (via!='[]') DESC,type_rank,type,id LIMIT ?4`).bind(ids, track, words, Math.min(12, limit)).all<{ type: LearningHit['type']; id: string; title: string; body: string; track_id: string | null; via: string; revision: number | null }>()).results
+    SELECT type,id,title,substr(body,max(1,hit_offset-120),1100) AS body,track_id,revision,via FROM (SELECT *,row_number() OVER(PARTITION BY type ORDER BY (via!='[]') DESC,id) AS type_rank FROM matched)
+    ORDER BY (via!='[]') DESC,type_rank,CASE type WHEN 'article' THEN 0 WHEN 'learn' THEN 1 WHEN 'knowledge' THEN 2 WHEN 'lesson' THEN 3 WHEN 'deck' THEN 4 ELSE 5 END,id LIMIT ?4`).bind(ids, track, words, Math.min(12, limit)).all<{ type: LearningHit['type']; id: string; title: string; body: string; track_id: string | null; via: string; revision: number | null }>()).results
   return rows.map((r) => {
-    const offset = Math.max(0, terms.map((t) => r.body.toLowerCase().indexOf(t)).find((i) => i >= 0) ?? 0)
-    return { ...r, body: r.body.slice(Math.max(0, offset - 120), offset + 900), href: href(r.type, r.id, r.track_id) + (r.type === 'knowledge' ? `?revision=${r.revision}` : ''), via: JSON.parse(r.via) }
+    return { ...r, href: href(r.type, r.id, r.track_id) + (r.type === 'knowledge' ? `?revision=${r.revision}` : ''), via: JSON.parse(r.via) }
   })
 }
 
@@ -99,6 +102,17 @@ export async function reviewRecommendations(env: Env, cardId?: string): Promise<
 learningApi.get('/learning/search', async (c) => c.json(await searchLearning(c.env, (c.req.query('q') ?? '').slice(0, 500), c.req.query('track_id') || null)))
 learningApi.get('/learning/recommendations', async (c) => c.json(await reviewRecommendations(c.env)))
 learningApi.get('/learning/cards/:id', async (c) => c.json(await reviewRecommendations(c.env, c.req.param('id'))))
+learningApi.get('/learning/content', async (c) => {
+  const type = c.req.query('type') ?? '', id = (c.req.query('id') ?? '').slice(0, 200)
+  const tables: Record<string, string> = { article: 'articles', learn: 'learn_lessons', lesson: 'lessons', deck: 'decks', question: 'questions' }
+  const table = Object.hasOwn(tables, type) ? tables[type] : null
+  if (!table) throw new HttpError(400, 'Loại nội dung không hợp lệ.')
+  const content = await c.env.DB.prepare(`SELECT track_id FROM ${table} WHERE id=?1${type === 'question' ? ' AND active=1' : ''}`).bind(id).first<{ track_id: string }>()
+  if (!content) throw new HttpError(404, 'Không tìm thấy nội dung.')
+  const concepts = (await c.env.DB.prepare(`SELECT c.id,c.title FROM content_concepts cc JOIN concepts c ON c.id=cc.concept_id WHERE cc.content_type=?1 AND cc.content_id=?2 ORDER BY c.title LIMIT 8`).bind(type, id).all<{ id: string; title: string }>()).results
+  const resources = await learningResources(c.env, await expandConcepts(c.env, concepts.map((x) => x.id), content.track_id), content.track_id)
+  return c.json({ concepts, resources: resources.filter((r) => r.type !== type || r.id !== id) })
+})
 learningApi.get('/knowledge/sources/:id/related', async (c) => {
   const source = await c.env.DB.prepare('SELECT track_id FROM knowledge_sources WHERE id=?1').bind(c.req.param('id')).first<{ track_id: string | null }>()
   if (!source) throw new HttpError(404, 'Nguồn không tồn tại.')

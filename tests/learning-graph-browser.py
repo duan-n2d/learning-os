@@ -59,6 +59,10 @@ def main():
                 page.on('pageerror', lambda e: errors.append(str(e)))
                 page.on('dialog', lambda dialog: dialog.accept())
                 title = f'Original graph fixture {width}'
+                existing = ctx.request.get(base + '/api/knowledge').json()['items']
+                for item in existing:
+                    if item['title'] == title:
+                        assert ctx.request.delete(base + '/api/knowledge/sources/' + item['id']).ok
                 page.goto(base + '/knowledge/new')
                 page.get_by_role('textbox', name='Tiêu đề', exact=True).fill(title)
                 page.get_by_role('textbox', name='Nội dung (Markdown hoặc văn bản)', exact=True).fill(BODY + f'\nCase {width}.')
@@ -77,6 +81,8 @@ def main():
                 page.screenshot(path=str(output.parent / f'graph-proposal-{width}.png'), full_page=True)
                 graph.get_by_role('button', name='Áp dụng các liên kết đã chọn', exact=True).click()
                 expect(graph).to_contain_text('Đã áp dụng các liên kết', timeout=15000)
+                stored = ctx.request.get(base + '/api/knowledge/sources/' + source_id + '/links').json()
+                assert next(l for l in stored['links'] if l['concept_id'] == 'ai/rag')['role'] == 'practices'
                 expect(graph.get_by_role('link', name='Evidence manual', exact=True)).to_be_visible()
                 expect(graph.get_by_role('link', name='Evidence lab', exact=True)).to_be_visible()
                 assert not page.evaluate('document.documentElement.scrollWidth > innerWidth + 1')
@@ -84,6 +90,12 @@ def main():
                 graph.get_by_role('link', name='Retrieval-Augmented Generation', exact=True).click()
                 expect(page.get_by_role('heading', name='Retrieval-Augmented Generation', exact=True)).to_be_visible()
                 expect(page.get_by_role('link', name=re.compile(re.escape(title)))).to_be_visible()
+                page.goto(base + '/library/ai-eng/reading')
+                connections = page.get_by_role('region', name='Kết nối với kho và bài học', exact=True)
+                expect(connections.get_by_role('link', name=title, exact=True)).to_be_visible()
+                connections.get_by_role('link', name='Evidence lab', exact=True).click()
+                expect(page.get_by_role('heading', name='Evidence lab', exact=True)).to_be_visible()
+                expect(page.get_by_role('region', name='Kết nối với kho và bài học', exact=True).get_by_role('link', name=title, exact=True)).to_be_visible()
                 page.goto(base + '/knowledge')
                 recommendations = page.get_by_role('region', name='Gợi ý học lại', exact=True)
                 expect(recommendations).to_contain_text('Evidence question')

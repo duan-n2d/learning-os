@@ -140,6 +140,10 @@ test('graph proposal analysis requires consent, is cached, and only reviewed lin
   const related=(await f.request(`/knowledge/sources/${source.id}/related`)).json
   for(const type of ['article','learn','lesson','deck','question']) assert.ok(related.some(r=>r.type===type),type)
   assert.ok(!related.some(r=>r.track_id==='other'))
+  const reverse=(await f.request('/learning/content?type=article&id=ai-eng%2Freading')).json
+  assert.ok(reverse.resources.some(r=>r.type==='knowledge'&&r.id===source.id))
+  assert.equal((await f.request('/learning/content?type=__proto__&id=x')).status,400)
+  assert.equal((await f.request('/learning/content?type=learn&id=missing')).status,404)
   await f.request(`/knowledge/sources/${source.id}/links`,undefined,'DELETE')
   assert.deepEqual(await sourceConcepts(f.env,[source.id]),[])
   assert.ok(!(await f.request('/concepts/ai/rag')).json.content.some(c=>c.content_id===source.id))
@@ -195,6 +199,8 @@ test('unified retrieval spans library, steps, paths, decks, questions and approv
   assert.ok(!hits.some(h=>h.type==='question'||h.track_id==='other'))
   assert.deepEqual(await learningResources(f.env,[],'ai-eng',"%'); DROP TABLE cards;--"),[])
   assert.equal(f.DB.db.prepare('SELECT total_changes() n').get().n,before)
+  f.DB.db.prepare('UPDATE articles SET body=? WHERE id=?').run('Unrelated prefix. '.repeat(1200)+'laterneedle is explained here.','ai-eng/reading')
+  assert.ok((await searchLearning(f.env,'laterneedle','ai-eng')).some(h=>h.body.includes('laterneedle is explained here.')),'Excerpt must include matches beyond the first 12k characters')
 })
 
 test('review recommendations use the latest graded result and actual links, without changing grades or FSRS', async () => {
@@ -247,6 +253,17 @@ test('approved new labels can be corrected to an existing alias; a name collisio
   assert.equal(collision.status,409)
   assert.equal(g.DB.db.prepare("SELECT count(*) n FROM concepts WHERE kind='personal'").get().n,0)
   assert.equal(g.DB.db.prepare('SELECT count(*) n FROM knowledge_concept_links').get().n,0)
+})
+
+test('maximum approval batches group alias writes and keep the statement count bounded', async () => {
+  const f=graphFixture(),out={concepts:Array.from({length:8},(_,i)=>({concept_id:'',title:`Novel concept ${i}`,summary:'',aliases:Array.from({length:5},(_,j)=>`Alias ${i} ${j}`),role:'explains',position:0,quote:GRAPH_BODY})),edges:Array.from({length:8},(_,i)=>({from:i,to:(i+1)%8,type:'related'}))}
+  const {source,p}=await stagedGraph(f,out)
+  let size=0;const batch=f.DB.batch.bind(f.DB)
+  f.DB.batch=async s=>{size=s.length;return batch(s)}
+  const result=await f.request(`/knowledge/sources/${source.id}/links/approve`,{revision:1,selected:p.draft.concepts.map((c,index)=>({index,concept_id:c.id,role:c.role})),edges:[0,1,2,3,4,5,6,7]})
+  assert.equal(result.status,200,JSON.stringify(result.json))
+  assert.ok(size<=33,size)
+  assert.equal(f.DB.db.prepare('SELECT count(*) n FROM concept_name_keys').get().n,48)
 })
 
 test('agent learning/review tools carry cited resources into saved runs; graph backups round-trip with integrity', async () => {

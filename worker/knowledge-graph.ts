@@ -139,7 +139,8 @@ knowledgeGraphApi.post('/knowledge/sources/:id/links/approve', async (c) => {
   for (const x of picked.values()) {
     if (x.is_new) {
       statements.push(c.env.DB.prepare(`INSERT INTO concepts(id,title,kind,summary,aliases,source,created_at) SELECT ?3,?4,'personal',?5,?6,'user',?7 WHERE ${gate} ON CONFLICT(id) DO NOTHING`).bind(source.id, source.revision, x.id, x.title, x.summary, JSON.stringify(x.aliases), now))
-      for (const name of new Set([x.title, ...x.aliases].map(normalizeConcept).filter(Boolean))) statements.push(c.env.DB.prepare(`INSERT OR IGNORE INTO concept_name_keys(normalized_name,concept_id) SELECT ?3,?4 WHERE ${gate}`).bind(source.id, source.revision, name, x.id))
+      const names = [...new Set([x.title, ...x.aliases].map(normalizeConcept).filter(Boolean))]
+      statements.push(c.env.DB.prepare(`INSERT OR IGNORE INTO concept_name_keys(normalized_name,concept_id) SELECT value,?4 FROM json_each(?3) WHERE ${gate}`).bind(source.id, source.revision, JSON.stringify(names), x.id))
     }
     statements.push(c.env.DB.prepare(`INSERT INTO knowledge_concept_links(source_id,revision,concept_id,role,position,quote,provider,approved_at) SELECT ?1,?2,?3,?4,?5,?6,?7,?8 WHERE ${gate}`).bind(source.id, source.revision, x.id, x.role, x.position, x.quote, row.provider, now))
   }

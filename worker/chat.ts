@@ -50,9 +50,9 @@ async function answer(env: Env, t: ChatThread, text: string, page: string | null
   const hist = await env.DB.prepare('SELECT role, content FROM chat_messages WHERE thread_id = ?1 AND (?2 IS NULL OR id < ?2) ORDER BY id DESC LIMIT 14').bind(t.id, beforeId ?? null).all<{ role: 'user' | 'assistant'; content: string }>()
   const context: string[] = []
   const personal = await searchKnowledge(env, text.slice(0, 500), t.track_id)
-  for (const hit of personal.slice(0, 3)) context.push(`[Nguồn: ${hit.title}; /knowledge/${hit.source_id}; phiên bản ${hit.revision}; đoạn ${hit.position + 1}] ${hit.body}`)
+  for (const hit of personal.slice(0, 2)) context.push(`[Nguồn: ${hit.title}; /knowledge/${hit.source_id}; phiên bản ${hit.revision}; đoạn ${hit.position + 1}] ${hit.body}`)
   const learning = await searchLearning(env, text.slice(0, 500), t.track_id, personal.map((s) => s.source_id))
-  for (const hit of learning.slice(0, 3)) context.push(`[Nguồn: ${hit.title}; ${hit.href}; concept: ${hit.via.join(', ') || 'khớp từ khóa'}] ${hit.body}`)
+  for (const hit of learning.filter((h) => h.type !== 'knowledge' || !personal.some((p) => p.source_id === h.id)).slice(0, 4)) context.push(`[Nguồn: ${hit.title}; ${hit.href}; concept: ${hit.via.join(', ') || 'khớp từ khóa'}] ${hit.body}`)
   const sources = [...new Set(context)].slice(0, 6)
   const messages: Msg[] = [
     {

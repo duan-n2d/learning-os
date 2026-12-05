@@ -6,6 +6,7 @@ import { Failure, InlineError, Loading, Markdown } from '../components/bits'
 import { api, errMsg } from '../lib/api'
 import { useApi, useTitle } from '../lib/hooks'
 import { renderMarkdown } from '../lib/markdown'
+import { ContentConnections } from '../components/LearningLinks'
 
 const SOURCE: Record<ArticleSummary['source'], string> = { seed: '', upload: 'Bạn nhập', user: 'Bạn viết' }
 
@@ -279,6 +280,7 @@ export function ArticleScreen() {
       <article className="article">
         <Markdown text={a.body} className="prose prose--article" breaks={false} />
       </article>
+      <ContentConnections key={a.id} type="article" id={a.id} />
       <nav className="article-nav" aria-label="Bài trước và bài sau">
         {a.prev ? (
           <Link to={`/library/${a.prev.id}`}>
