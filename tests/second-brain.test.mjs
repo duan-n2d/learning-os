@@ -617,7 +617,7 @@ test('ordinary chat retrieves personal evidence even without a selected track', 
 
 test('URL gate enforces exact trusted HTTPS hosts, no credentials/ports/literals or redirect bypass', async () => {
   assert.equal(importUrl('https://docs.python.org/3/tutorial/?x=1#top',{}).href,'https://docs.python.org/3/tutorial/?x=1')
-  for (const host of ['learn.microsoft.com', 'www.aibuilderclub.com', 'aibuilderclub.com']) {
+  for (const host of ['learn.microsoft.com', 'www.aibuilderclub.com', 'aibuilderclub.com', 'www.baeldung.com']) {
     assert.equal(importUrl(`https://${host}/article#section`, {}).href, `https://${host}/article`)
     assert.throws(() => importUrl(`https://${host}.evil.org/article`, {}))
     assert.throws(() => importUrl(`https://evil.${host}/article`, {}))
