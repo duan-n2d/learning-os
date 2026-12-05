@@ -3,43 +3,77 @@
 **English** · [Tiếng Việt](README.vi.md)
 
 A personal study desk on the web. Open it in the evening and it tells you what to review, what to learn next, and how long it will take.
-Built for learning languages (English, French, Chinese), data engineering, and preparing for the Databricks certification:
+The repository includes ten tracks: English, French, Chinese, German, AI engineering, data engineering, Databricks, Microsoft Fabric DP-600, Kafka, and system design. Content is reviewed and published in batches; a track's presence does not mean its full curriculum has been accepted.
 
 - **Today** — a standard app shell (sidebar, main column, side rail). The app plans tonight's session (due flashcards → next lesson on your path → a short test on your weakest exam domain) and estimates the minutes.
 - **Focus session** — one 25-minute block with the lesson guide, links to the material, and an auto-saving scratch note.
 - **Learning path** — chapters and lessons per track, marked as in progress or mastered.
+- **Step-by-step lessons** — explanations, interactive SVG diagrams and short checks; separate from path guides and reading articles.
+- **Concepts** — shared definitions and prerequisite/related links across tracks, stored in the content registry and D1.
 - **Notes** — long-form notes linked to lessons; turn a note into flashcards with AI.
 - **Review** — flashcards scheduled with FSRS-7, read aloud, Chinese characters in a 田 practice grid, pinyin, IPA and Sino-Vietnamese readings.
 - **Short tests** (graded per question) and **timed mock exams** weighted by the exam blueprint; wrong answers become flashcards; AI grades written answers.
 - **Library** — reading articles (grammar guides, concept explainers, exam strategy) in Markdown, searchable, with a table of contents, read/unread tracking and "make flashcards from this article" with AI. The data-engineering articles are synced from [learning-data-platform](https://github.com/duan-n2d/learning-data-platform) with `node scripts/sync-knowledge.mjs`.
 - **Import** — upload your own CSV/YAML/JSON/Markdown or paste text; preview first, then import. Each upload can be removed as a unit.
 - **Tests** — one page to start a short test or a mock exam for any track.
+- **AI chat** — a full conversation page and a floating assistant, saved history with pagination, edit/regenerate/feedback controls, and actions to turn an answer into cards or a reading lesson. Replies can use keyword-retrieved articles and concepts from the selected track.
 - **Weekly review** — a timetable of minutes per subject plus three reflection questions. No streaks, no badges.
 
-The app's interface is in Vietnamese; the code, docs and content format are in English.
+The interface and teaching explanations are in Vietnamese. Code and schema field names are in English; this README is also available in Vietnamese.
 
-Plan: [docs/PLAN.md](docs/PLAN.md) · Design: [docs/DESIGN.md](docs/DESIGN.md) · API: [docs/API.md](docs/API.md) · Writing content: [content/README.md](content/README.md)
+Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Plan: [docs/PLAN.md](docs/PLAN.md) · Design: [docs/DESIGN.md](docs/DESIGN.md) · API: [docs/API.md](docs/API.md) · Writing content: [content/README.md](content/README.md)
 
 ## Preview
 
-![Learning OS overview](docs/screenshots/learning-os-overview.svg)
+Actual React UI, captured on 2026-12-05 with deterministic demo API fixtures. Study counts, progress and conversation text are illustrative. No personal data or live AI responses are shown. [Capture script and metadata](docs/screenshots/README.md).
 
-## Architecture (free tiers only)
+![Today on desktop: study plan, tracks and weekly activity](docs/screenshots/today-desktop.png)
+
+<details>
+<summary>Mobile, diagram lesson and AI chat</summary>
+
+<img src="docs/screenshots/today-mobile.png" width="320" alt="Today on mobile with the six-tab navigation" />
+
+![Step-by-step lesson with an SVG diagram in dark mode](docs/screenshots/lesson-desktop.png)
+
+![AI chat page with an explicitly illustrative conversation](docs/screenshots/chat-desktop.png)
+
+</details>
+
+## Architecture
+
+The app runs as a React SPA plus a TypeScript API on Cloudflare. Node handles development/build/content tooling; the optional Rust CLI audits content locally.
+
+```mermaid
+flowchart LR
+    Browser["Browser · React SPA"] -->|static files| Assets["Workers Assets · dist/"]
+    Browser -->|Bearer token · /api| Worker["Worker · Hono / TypeScript"]
+    Worker --> D1["D1 · content and learner state"]
+    Worker --> AI["AI adapters · configured providers"]
+    Content["content/ · YAML and Markdown"] --> Seed["Node validation and seed"]
+    Seed -->|local setup or release| D1
+    Rust["Optional Rust audit CLI"] -. reads .-> Content
+```
 
 | Part | Built with |
 |---|---|
-| UI | React 19 + Vite, plain CSS with design tokens |
-| API | Cloudflare Worker (Hono), which also serves the static app |
-| Database | Cloudflare D1 (SQLite) |
-| AI | Gemini / Groq / OpenRouter free tiers when a key is set → Cloudflare Workers AI (no key needed); falls back to the next provider on error |
-| Backup | Weekly GitHub Action → private Hugging Face dataset |
+| UI | React 19, React Router, Vite and CSS tokens; route-level lazy loading and on-demand chat |
+| API and assets | Hono Worker under `/api`; Workers Assets serves the built SPA from `dist/` on the same origin |
+| Database | D1/SQLite holds seeded and user-created content, FSRS-7 state, exams, learning progress, notes, chat and settings |
+| AI | Server-side Gemini, Groq, OpenRouter and Workers AI adapters; configured providers are tried in order, with bounded retry/fallback |
+| Browser requests | Bounded in-memory GET cache and in-flight deduplication; writes and authentication changes invalidate it |
+| Content | YAML/Markdown sources → Node validators/seed → D1; concept references connect reusable material |
+| Optional tools | Rust read-only content audit; Python verification, screenshot and backup scripts |
+| Backup | Opt-in weekly GitHub Action → private Hugging Face dataset, using the app's JSON export |
+
+Chat retrieves local context with SQL keyword matching and includes recent conversation history plus a stored summary. The app is a single-learner workspace protected by `APP_TOKEN`. AI availability and cost depend on the selected provider/model and account; the current fallback does not enforce a free-only budget. See [architecture and data flows](docs/ARCHITECTURE.md) and [performance changes](docs/performance.md).
 
 ## Run locally
 
-Requires Node 22+.
+Requires **Node 24+** and npm. Rust is optional; Python is needed for the Python checks, screenshot capture and backup scripts.
 
 ```bash
-npm install
+npm ci
 cp .dev.vars.example .dev.vars        # set APP_TOKEN; optionally GEMINI_API_KEY / GROQ_API_KEY
 npm run db:migrate:local
 npm run seed:local
@@ -48,9 +82,9 @@ npm run dev                           # API on :8787 + Vite dev server
 
 Open the URL Vite prints and sign in with the `APP_TOKEN` from `.dev.vars`.
 Local mode has no Workers AI (it needs a Cloudflare login); AI works if a Gemini, Groq or OpenRouter key is set.
-To try Workers AI locally: `npx wrangler login`, then `npm run dev:remote-ai`.
+`npm run dev:remote-ai` starts Wrangler with the default config and AI binding. It requires a Cloudflare login, built assets and an initialized local D1 for that config; it is separate from the offline `--env local` setup. See [local environments](docs/ARCHITECTURE.md#local-environments).
 
-Checks: `npm run typecheck`, `npm run validate` (content YAML), `npm run build`.
+Checks: `npm run validate`, `npm run content:check`, `npm run typecheck`, `python tests/question-retirement.py`, `npm run build`. Cache/SQL regression checks: `npm run test:performance`.
 
 ## Deploy to Cloudflare
 
@@ -63,11 +97,11 @@ Checks: `npm run typecheck`, `npm run validate` (content YAML), `npm run build`.
 On every push to `main`, [deploy.yml](.github/workflows/deploy.yml) validates content, typechecks and builds; the deploy job then migrates D1, loads content and deploys.
 Without `CLOUDFLARE_API_TOKEN` the deploy job is skipped and only the checks run.
 
-To sign in with email instead of a token, put Cloudflare Access (free for up to 50 users) in front of the Worker's domain.
+Cloudflare Access can add an outer access layer. The current Worker still requires `APP_TOKEN`; Access does not replace that check or add separate learner accounts in this code.
 
-### Free AI keys
-Easiest: open **Cài đặt** (Settings) in the app, paste a Gemini key (https://aistudio.google.com/apikey) or Groq key (https://console.groq.com/keys) and press **Kiểm tra** (Test).
-Keys are encrypted with AES-GCM (key derived from `APP_TOKEN`) before they are stored in D1. They are never returned to the browser and are excluded from exports and backups.
+### AI provider keys
+Open **Cài đặt** (Settings), configure a supported provider's key/model and press **Kiểm tra** (Test). Provider signup links are available there. Workers AI uses the Worker binding rather than a provider key entered in the browser.
+Keys are encrypted with AES-GCM (key derived from `APP_TOKEN`) before storage in D1. Settings returns hints, not key values. The app's JSON export and Hugging Face backup omit `ai_key_*` rows. Full D1 SQL exports include database state, including encrypted key rows.
 Changing `APP_TOKEN` makes stored keys unreadable; enter them again.
 Keys can also be set with `wrangler secret put GEMINI_API_KEY`; a key entered in the app takes precedence.
 
@@ -82,9 +116,11 @@ Set the repository variable `BACKUP_ENABLED=true` and the secrets `APP_URL`, `AP
 Restore by posting the JSON file to `POST /api/import`.
 
 ## Adding content
-Write YAML and Markdown under `content/tracks/<track>/` (decks, questions, path, library; see [content/README.md](content/README.md)), run `npm run validate`, then `npm run seed:local` or push to `main`.
+Write YAML and Markdown under `content/tracks/<track>/` (decks, questions, path, library, learn and month plans), with shared concepts under `content/concepts/`. Run `npm run validate` and `npm run content:check`, then test locally with `npm run seed:local`.
 Cards, questions and articles you, the AI or an upload add in the app live in D1 and are not overwritten when content is reloaded.
 To add content without Git, use the **Nhập nội dung** page in the app.
+
+Publication is selective: a local worktree may include unreleased material and QA artifacts. Review content-derived IDs, question option/answer compatibility and retirement mappings before publishing. A push to `main` can seed production through the workflow above. [Release records](docs/releases/) document the published batches.
 
 The certification questions in this repo are original, written against the public exam outline; they are not real exam items.
 Check the Databricks domain weights and pass mark against the current official exam guide.

@@ -1,0 +1,77 @@
+# Architecture
+
+This describes the implemented application as of 2026-12-05. The READMEs show the main request/content flow. Plans and content-review reports describe additional work separately.
+
+## Runtime and source map
+
+| Layer | Responsibility | Entry points |
+|---|---|---|
+| React SPA | Route-level chunks, study screens, Markdown, SVG lesson diagrams and chat | [App](../src/App.tsx), [screens](../src/screens/), [Diagram](../src/components/Diagram.tsx) |
+| Browser API client | Bearer authentication, JSON requests, bounded GET cache and invalidation | [api.ts](../src/lib/api.ts), [request-cache.ts](../src/lib/request-cache.ts) |
+| Hono Worker | `/api` routes, single-learner token check, settings, export/import | [index.ts](../worker/index.ts), [util.ts](../worker/util.ts) |
+| Study logic | Today/focus planning, FSRS-7 scheduling, exams and progress | [plan.ts](../worker/plan.ts), [srs.ts](../worker/srs.ts), [exam.ts](../worker/exam.ts) |
+| Learning content | Library articles, step lessons and shared concepts | [library.ts](../worker/library.ts), [learn.ts](../worker/learn.ts), [concepts.ts](../worker/concepts.ts) |
+| AI | Provider selection/retry/fallback, generation/grading, persistent chat | [ai.ts](../worker/ai.ts), [chat.ts](../worker/chat.ts) |
+| D1 | SQLite content and learner state; schema evolves through numbered SQL migrations | [migrations](../migrations/) |
+| Build and content tooling | Node 24/npm, Vite build, YAML/Markdown validation and seed | [package.json](../package.json), [seed.mjs](../scripts/seed.mjs), [content-report.mjs](../scripts/content-report.mjs) |
+| Optional tooling | Rust read-only audit and Python verification/backup/screenshot scripts | [Rust CLI](../tools/content-audit/README.md), [scripts](../scripts/), [tests](../tests/) |
+
+The deployment uses a Worker plus Workers Assets on one origin. `/api/*` reaches the Worker first; built files and SPA navigation are served from `dist/`. The production asset and binding configuration lives in [wrangler.jsonc](../wrangler.jsonc).
+
+## Browser requests and study data
+
+1. The learner enters `APP_TOKEN`; the browser stores it locally and sends it as a bearer token. The Worker checks it for API routes other than health.
+2. A screen loads its route chunk and calls the relevant API. Opted-in GETs share a memory cache: 15-second TTL, at most 100 entries and in-flight deduplication. Authentication identity is part of the key.
+3. Writes invalidate before and after completion. Token changes, 401 responses and manual reload clear cached data. Abortable requests stay independent. This cache is per browser tab; mounted screens still perform their own state updates/reloads.
+4. The Worker reads/writes D1. FSRS-7 is selected by `worker/srs.ts`; Today builds a study plan from due cards, path progress and exam-domain results.
+
+The application is a single-learner workspace. Cloudflare Access can be placed outside it, while the current API continues to require `APP_TOKEN`. Study records use the app's existing shared database rather than separate learner accounts.
+
+The current exam creation API takes track, mode, count and optional domain. Proposed curriculum maps in content-review reports are not runtime chapter filters. Question IDs, option order, answers and retirement/version handling need to be reviewed together when publishing changed assessments.
+
+## AI and chat
+
+The browser sends a task to the Worker. Provider keys entered in Settings are encrypted in D1 using AES-GCM with a key derived from `APP_TOKEN`; environment secrets are another key source. Settings returns key hints. Workers AI uses the `AI` binding.
+
+`worker/ai.ts` resolves configured providers in the selected order: Gemini, Groq, OpenRouter and Workers AI are registered adapters. Transient failures have bounded retries, then the task can move to the next configured provider. Model IDs and provider order come from settings/configuration. Account eligibility, quotas and pricing remain provider-specific; the application currently has no free-only routing policy.
+
+For chat, `worker/chat.ts` selects keyword-matching article/concept snippets in the chosen track, adds recent messages and the stored conversation summary, then calls the provider adapter. Threads, messages and feedback persist in D1. History uses a `before` cursor; initial pages contain up to 100 messages. The learner can edit/regenerate replies and save selected text as cards or a reading lesson.
+
+Full-page chat is a route chunk. The floating launcher loads the larger chat/Markdown UI on demand. [Performance notes](performance.md) record the measured splitting/cache changes and their test limits. The README's chat screenshot uses a fixed illustrative conversation, not a live provider response.
+
+## Content and publication
+
+`content/tracks/<track>/` holds deck/question/path/learn/month YAML and library Markdown. `content/concepts/` is the shared concept registry. The Node tools validate references and schemas; seed writes content to D1. User-created/imported material has its own source and is kept when seed content is reloaded. Data-platform articles can be synchronized with [sync-knowledge.mjs](../scripts/sync-knowledge.mjs); local edits need coordination with the upstream source.
+
+Rust is an optional, read-only audit executable. It reports counts, normalized duplicate candidates and reference errors as JSON. Its scope differs from the Node validators and manual semantic/teaching review. It does not connect to D1 or alter content/IDs.
+
+A local worktree can contain unpublished proposals and QA artifacts. A release should select the reviewed inputs and verify identity/assessment compatibility before committing them. The [release records](releases/) identify published batches and their evidence; content-review receipts do not by themselves indicate production publication.
+
+## Local environments
+
+`npm run dev` creates `dist/` if necessary, then runs Wrangler with `--env local` on 8787 plus Vite. Vite proxies `/api` to Wrangler. `db:migrate:local` and `seed:local` target that same named local environment, which has local D1 and no Workers AI binding. Provider keys can be set through `.dev.vars` or Settings.
+
+`npm run dev:remote-ai` uses the default Wrangler config, including the AI binding and built `dist/` assets. Its local D1 identity differs from the offline environment's configured database ID. To prepare both local configurations with the same seed inputs:
+
+```sh
+npx wrangler login
+npm run db:migrate:local
+npm run seed:local
+# seed:local also writes the ignored .seed.sql file.
+npx wrangler d1 migrations apply learning_os --local
+npx wrangler d1 execute learning_os --local --file .seed.sql --yes
+npm run build
+npm run dev:remote-ai
+```
+
+These D1 commands use `--local`; the AI binding requires the Cloudflare account. UI changes need another build when using this default-config Wrangler command. No cloud inference is needed to build the app or capture the fixture-backed README screenshots.
+
+## CI, deployment and backup
+
+[deploy.yml](../.github/workflows/deploy.yml) checks a checkout with Node 24: `npm ci`, content validation, TypeScript checks, question-retirement tests and a production build. Pushes to `main` and manual runs can then build, apply remote D1 migrations, seed committed content and deploy. The deployment steps run when `CLOUDFLARE_API_TOKEN` is configured; pull requests run checks without deployment.
+
+[backup.yml](../.github/workflows/backup.yml) is opt-in through `BACKUP_ENABLED`. Its Python job obtains the app's JSON export and uploads it to a private Hugging Face dataset. The JSON export has a table allowlist and omits encrypted provider-key rows. JSON import inserts/replaces supplied records. Full D1 SQL exports are a separate database backup mechanism and include encrypted key rows. Changing `APP_TOKEN` changes the derived key needed to decrypt keys stored through Settings.
+
+## Screenshots
+
+[Preview assets](screenshots/README.md) are captured from the actual built SPA using deterministic API fixtures. No production learner records or provider keys are needed. The capture metadata records source and image hashes, viewport/theme settings and intercepted request counts. Runtime QA image collections under track practice directories are separate from these README assets.

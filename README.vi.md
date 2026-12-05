@@ -3,34 +3,74 @@
 [English](README.md) · **Tiếng Việt**
 
 Bàn học cá nhân chạy trên web: mỗi tối mở ra là biết nên ôn gì, học gì, trong bao lâu.
-Học ngoại ngữ (Anh, Pháp, Trung), kiến thức data engineering và ôn chứng chỉ Databricks, với:
+Repo có mười track: Anh, Pháp, Trung, Đức, AI engineering, data engineering, Databricks, Microsoft Fabric DP-600, Kafka và thiết kế hệ thống. Nội dung được review và phát hành theo từng batch; có track trong repo không đồng nghĩa toàn bộ giáo trình đã nghiệm thu.
 
 - **Hôm nay**: app tự xếp kế hoạch tối nay (ôn thẻ đến hạn → bài tiếp theo của lộ trình → test ngắn domain yếu nhất) và ước tính số phút.
 - **Phiên học tập trung** 25 phút: hướng dẫn bài, link tài liệu, ô ghi nhanh tự lưu.
 - **Lộ trình** chương–bài cho từng track, đánh dấu đang học / đã nắm.
+- **Bài học từng bước**: giải thích, sơ đồ SVG tương tác và câu kiểm tra ngắn; tách riêng với guide trong lộ trình và bài đọc.
+- **Thư viện**: bài Markdown, tìm kiếm, mục lục, trạng thái đã đọc và tạo thẻ bằng AI. Bài data engineering có thể đồng bộ từ learning-data-platform.
+- **Khái niệm dùng chung**: định nghĩa, kiến thức tiên quyết và liên kết giữa các track, lưu trong registry và D1.
 - **Ghi chú** dài, gắn với bài học; nhờ AI tạo thẻ từ ghi chú.
 - **Ôn tập** flashcard theo FSRS-7, đọc to, chữ Hán trong ô 田, pinyin, IPA, âm Hán Việt.
 - **Test ngắn** (chấm từng câu) và **thi thử** có giờ theo blueprint của kỳ thi; câu sai tự thành thẻ ôn; AI chấm bài viết.
 - **Nhìn lại tuần**: thời khoá biểu số phút theo môn và ba câu hỏi phản tư.
+- **Hỏi AI**: trang hội thoại và khung chat nổi, lịch sử có phân trang, sửa/tạo lại/đánh giá câu trả lời, lưu thành thẻ hoặc bài đọc. Trợ lý có thể dùng bài đọc và khái niệm tìm theo từ khóa trong track đã chọn.
+- **Nhập nội dung**: xem trước CSV/YAML/JSON/Markdown rồi nhập vào app; quản lý nội dung theo từng lần tải lên.
 
-Kế hoạch: [docs/PLAN.md](docs/PLAN.md) · Thiết kế: [docs/DESIGN.md](docs/DESIGN.md) · API: [docs/API.md](docs/API.md) · Soạn nội dung: [content/README.md](content/README.md)
+Kiến trúc: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Kế hoạch: [docs/PLAN.md](docs/PLAN.md) · Thiết kế: [docs/DESIGN.md](docs/DESIGN.md) · API: [docs/API.md](docs/API.md) · Soạn nội dung: [content/README.md](content/README.md)
 
-## Kiến trúc (toàn bộ dùng gói miễn phí)
+## Giao diện hiện tại
+
+Ảnh chụp React UI thật ngày 2026-12-05, dùng API fixture với dữ liệu demo cố định. Số liệu học, tiến độ và hội thoại chỉ để minh họa; không chứa dữ liệu cá nhân hoặc câu trả lời từ lần gọi AI thật. [Script chụp và metadata](docs/screenshots/README.md).
+
+![Hôm nay trên desktop: kế hoạch học, lộ trình và hoạt động tuần](docs/screenshots/today-desktop.png)
+
+<details>
+<summary>Mobile, bài học sơ đồ và trang Hỏi AI</summary>
+
+<img src="docs/screenshots/today-mobile.png" width="320" alt="Hôm nay trên mobile với thanh điều hướng sáu mục" />
+
+![Bài học từng bước với sơ đồ SVG ở dark mode](docs/screenshots/lesson-desktop.png)
+
+![Trang Hỏi AI với hội thoại được ghi rõ là minh họa](docs/screenshots/chat-desktop.png)
+
+</details>
+
+## Kiến trúc
+
+App gồm React SPA và API TypeScript trên Cloudflare. Node phục vụ phát triển/build/nạp nội dung; Rust CLI là công cụ audit local tùy chọn.
+
+```mermaid
+flowchart LR
+    Browser["Trình duyệt · React SPA"] -->|file tĩnh| Assets["Workers Assets · dist/"]
+    Browser -->|Bearer token · /api| Worker["Worker · Hono / TypeScript"]
+    Worker --> D1["D1 · nội dung và dữ liệu học"]
+    Worker --> AI["AI adapters · provider đã cấu hình"]
+    Content["content/ · YAML và Markdown"] --> Seed["Node validate và seed"]
+    Seed -->|local hoặc phát hành| D1
+    Rust["Rust audit CLI tùy chọn"] -. đọc .-> Content
+```
 
 | Phần | Dùng |
 |---|---|
-| Giao diện | React 19 + Vite, CSS thuần theo token |
-| API | Cloudflare Worker (Hono), phục vụ luôn file tĩnh |
-| Database | Cloudflare D1 (SQLite) |
-| AI | Gemini / Groq / OpenRouter (free tier, có key thì dùng) → Workers AI (không cần key); lỗi thì tự chuyển nhà cung cấp |
-| Backup | GitHub Actions hằng tuần → Hugging Face dataset private |
+| Giao diện | React 19, React Router, Vite, CSS token; tải từng màn hình và tải chat khi mở |
+| API và assets | Hono Worker dưới `/api`; Workers Assets phục vụ SPA trong `dist/` cùng origin |
+| Database | D1/SQLite lưu nội dung seed và người dùng tạo, FSRS-7, bài kiểm tra, tiến độ, ghi chú, chat và cài đặt |
+| AI | Adapter phía server cho Gemini/Groq/OpenRouter/Workers AI; thử provider đã cấu hình theo thứ tự, có retry/fallback giới hạn |
+| Request trình duyệt | Cache GET trong bộ nhớ có giới hạn, gộp request đang chờ; thao tác ghi và đổi xác thực làm mất hiệu lực cache |
+| Nội dung | YAML/Markdown → Node validate/seed → D1; concept liên kết tài liệu dùng chung |
+| Công cụ tùy chọn | Rust CLI audit chỉ đọc; Python cho kiểm chứng, chụp ảnh và backup |
+| Backup | Bật riêng GitHub Action hằng tuần → Hugging Face dataset private, dùng JSON export của app |
+
+Chat lấy ngữ cảnh bằng SQL tìm từ khóa, kết hợp lịch sử gần đây và bản tóm tắt đã lưu. Đây là workspace một người học, bảo vệ bằng `APP_TOKEN`. Khả năng dùng và chi phí AI phụ thuộc model/provider/tài khoản; fallback hiện chưa cưỡng chế chế độ chỉ miễn phí. Xem [luồng dữ liệu](docs/ARCHITECTURE.md) và [các thay đổi hiệu năng](docs/performance.md).
 
 ## Chạy trên máy
 
-Cần Node 22+.
+Cần **Node 24+** và npm. Rust là tùy chọn; Python dùng cho các kiểm tra Python, chụp screenshot và script backup.
 
 ```bash
-npm install
+npm ci
 cp .dev.vars.example .dev.vars        # đặt APP_TOKEN, tuỳ chọn GEMINI_API_KEY / GROQ_API_KEY
 npm run db:migrate:local
 npm run seed:local
@@ -38,9 +78,9 @@ npm run dev                           # API :8787 + giao diện Vite
 ```
 
 Mở địa chỉ Vite in ra, nhập `APP_TOKEN` trong `.dev.vars`.
-Chế độ local không có Workers AI (cần đăng nhập Cloudflare); AI chạy nếu có key Gemini/Groq/OpenRouter. Muốn thử Workers AI: `npx wrangler login` rồi `npm run dev:remote-ai`.
+Chế độ local không có Workers AI; AI có thể dùng key Gemini/Groq/OpenRouter. `npm run dev:remote-ai` dùng cấu hình Wrangler mặc định có AI binding: cần đăng nhập Cloudflare, build assets và khởi tạo D1 local tương ứng. Cấu hình này tách với `--env local`; xem [môi trường local](docs/ARCHITECTURE.md#local-environments).
 
-Kiểm tra: `npm run typecheck`, `npm run validate` (kiểm tra YAML nội dung), `npm run build`.
+Kiểm tra: `npm run validate`, `npm run content:check`, `npm run typecheck`, `python tests/question-retirement.py`, `npm run build`. Kiểm tra hồi quy cache/SQL: `npm run test:performance`.
 
 ## Deploy lên Cloudflare
 
@@ -54,16 +94,16 @@ Deploy tự động: thêm secrets `CLOUDFLARE_API_TOKEN` (quyền Workers Scrip
 mỗi lần push `main`, workflow [deploy.yml](.github/workflows/deploy.yml) kiểm tra nội dung, typecheck, build, rồi migrate, nạp nội dung và deploy.
 Chưa có `CLOUDFLARE_API_TOKEN` thì bước deploy được bỏ qua, chỉ chạy phần kiểm tra.
 
-Muốn đăng nhập bằng email thay vì token: bật Cloudflare Access (free tới 50 người) cho domain của Worker.
+Cloudflare Access có thể thêm lớp kiểm soát bên ngoài. Worker hiện vẫn yêu cầu `APP_TOKEN`; Access không tự thay kiểm tra này hoặc tạo tài khoản học riêng trong code.
 
 ### Backup sang Hugging Face (tuỳ chọn)
 Đặt repository variable `BACKUP_ENABLED=true` và secrets `APP_URL`, `APP_TOKEN`, `HF_TOKEN` (quyền write), `HF_DATASET` (vd `ten-ban/learning-os-backup`).
 Workflow [backup.yml](.github/workflows/backup.yml) chạy mỗi thứ Hai 03:00 giờ Việt Nam, tạo dataset **private** nếu chưa có và từ chối upload nếu dataset đang public.
 Khôi phục: gửi file JSON tới `POST /api/import`.
 
-### Key AI miễn phí
-Cách dễ nhất: mở **Cài đặt** trong app, dán key Gemini (https://aistudio.google.com/apikey) hoặc Groq (https://console.groq.com/keys), bấm **Kiểm tra**.
-Key được mã hoá AES-GCM (khoá suy ra từ `APP_TOKEN`) trước khi lưu vào D1, không bao giờ trả về trình duyệt và không có trong file export/backup.
+### Key nhà cung cấp AI
+Mở **Cài đặt**, cấu hình key/model của provider được hỗ trợ, bấm **Kiểm tra**. Link đăng ký nằm trong màn hình này. Workers AI dùng binding của Worker thay key provider nhập trên trình duyệt.
+Key được mã hoá AES-GCM (khoá suy ra từ `APP_TOKEN`) trước khi lưu vào D1; API cài đặt trả gợi ý, không trả giá trị key. JSON export và backup Hugging Face của app bỏ các hàng `ai_key_*`; bản xuất SQL toàn bộ D1 vẫn chứa trạng thái DB, gồm các hàng key đã mã hóa.
 Đổi `APP_TOKEN` thì key cũ không giải mã được nữa: nhập lại key.
 Cũng có thể đặt bằng `wrangler secret put GEMINI_API_KEY`; key nhập trong app được ưu tiên.
 
@@ -72,8 +112,10 @@ Cũng có thể đặt bằng `wrangler secret put GEMINI_API_KEY`; key nhập t
 `WORKERS_AI_MODEL` (`@cf/google/gemma-4-26b-a4b-it`), thứ tự thử `AI_PROVIDERS`. Nhà cung cấp hay đổi/ngừng model miễn phí: khi AI báo lỗi, xem `GET /api/ai/status` và cập nhật tên model.
 
 ## Thêm nội dung
-Viết YAML trong `content/tracks/<track>/` (xem [content/README.md](content/README.md)), chạy `npm run validate`, rồi `npm run seed:local` hoặc push lên `main`.
+Viết YAML/Markdown trong `content/tracks/<track>/` cho deck, câu hỏi, path, library, learn và kế hoạch tháng; concept dùng chung nằm trong `content/concepts/`. Chạy `npm run validate`, `npm run content:check`, rồi thử bằng `npm run seed:local`.
 Thẻ và câu hỏi do bạn hoặc AI thêm trong app nằm trong D1, không bị ghi đè khi nạp lại nội dung.
+
+Phát hành theo batch: worktree local có thể chứa nội dung chưa đưa lên và ảnh QA. Kiểm ID suy từ nội dung, tính tương thích lựa chọn/đáp án và mapping retirement trước khi phát hành. Push `main` có thể seed production qua workflow ở trên. [Các bản phát hành](docs/releases/) ghi phạm vi đã đưa lên.
 
 Câu hỏi chứng chỉ trong repo là câu tự soạn theo đề cương công khai, không phải đề thi thật. Tỷ trọng domain và điểm đạt của Databricks cần đối chiếu với exam guide chính thức hiện hành.
 

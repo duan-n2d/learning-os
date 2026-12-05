@@ -28,20 +28,20 @@ Short list of what the literature says keeps people learning on a website, and w
 | settings  |                                    |             |
 +-----------+------------------------------------+-------------+
 ```
-- **Sidebar** (left, 248px), grouped: Học (Hôm nay, Lộ trình, Ghi chú, Ôn tập), Kiểm tra, Tổng kết. Settings at the bottom. A new feature is a new link in the right group.
+- **Sidebar** (left, 248px), grouped: Học (Hôm nay, Lộ trình, Bài học, Thư viện, 5 từ mới, Hỏi AI, Ghi chú, Ôn tập), Kiểm tra, Tổng kết and Bản đồ (Khái niệm, Nhập nội dung). Settings follows the navigation groups.
 - **Main column:** the work in progress. **Rail** (300px): secondary information only; it is the one place that receives new side widgets.
 - **Focus screens** (flashcard review, study session, exams) hide the sidebar and rail. A thin bar at the top shows elapsed time. One link leaves.
-- **Mobile (< 860px):** the sidebar becomes a bottom tab bar with 5 items; the rail stacks under the main column.
+- **At 1100px and below:** the rail moves below the main column. **At 860px and below:** the sidebar becomes a bottom tab bar with six items (Hôm nay, Lộ trình, Thư viện, Ôn tập, Kiểm tra, Cài đặt).
 
 ## Tokens
 All colours live in `src/styles/tokens.css`; nothing else hard-codes colours.
 
-- **One accent** (blue, `--accent`): primary actions and the current location.
+- **One accent** (green, `--accent`): primary actions and the current location. The light palette uses warm paper surfaces; dark mode has its own palette.
 - **Neutrals:** `--bg`, `--surface`, `--text`, `--text-2`, `--border`.
 - **Status colours** only tell state: `--success` (in progress / done), `--warn`, `--danger` (forgot, error). Each has a `-wash` background.
 - Dark mode is a designed palette, not an inversion.
 - **Type:** Be Vietnam Pro (SIL OFL, via `@fontsource`, covers Vietnamese). Fallbacks: "Vo Text" for IPA symbols such as θ, and LXGW WenKai Screen for Chinese characters.
-- **Shape:** 8px radius for controls, 12px for panels, 1px borders, no shadows.
+- **Shape:** 10px radius for controls, 16px for panels, with borders and surfaces defined by the component styles.
 - **Components:** `Card`, `PageHeader`, `.chip` (state), `.bar` (progress), `.track-row` (list row), `.plan-card`, `.stat`.
 
 ## Rules we keep
