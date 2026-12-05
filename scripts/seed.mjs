@@ -23,6 +23,8 @@ const q = (v) => (v == null ? 'NULL' : typeof v === 'number' ? String(v) : `'${S
 const yamlFiles = (dir) => (existsSync(dir) ? readdirSync(dir).filter((f) => /\.ya?ml$/.test(f)).sort() : [])
 
 const sql = []
+const questionSqlIndex = new Map()
+let repeatedQuestionIds = 0
 const now = Date.now()
 let nTracks = 0, nDecks = 0, nCards = 0, nQuestions = 0, nLessons = 0, nArticles = 0, nLearn = 0, nPlans = 0, nConcepts = 0
 const articleIds = new Set()
@@ -350,6 +352,10 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
         opts.splice(0, opts.length, ...order.map((i) => opts[i]))
         answer = x.type === 'multi' ? answer.map(pos).sort((a, b) => a - b) : pos(answer)
       }
+      // Preserve the existing last-writer result for legacy repeated IDs, while
+      // avoiding intermediate overwrites on every seed. Content/IDs stay unchanged.
+      if (questionSqlIndex.has(id)) { sql[questionSqlIndex.get(id)] = ''; repeatedQuestionIds++ }
+      questionSqlIndex.set(id, sql.length)
       sql.push(
         `INSERT INTO questions (id, track_id, domain, type, stem, options, answer, explanation, difficulty, source, created_at) VALUES (${q(id)}, ${q(t.id)}, ${q(domain)}, ${q(x.type)}, ${q(String(x.stem).trim())}, ${q(opts ? JSON.stringify(opts) : null)}, ${q(JSON.stringify(answer))}, ${q(x.explanation ?? '')}, ${Number(x.difficulty ?? 2)}, 'seed', ${now})
          ON CONFLICT(id) DO UPDATE SET domain = excluded.domain, type = excluded.type, options = excluded.options, answer = excluded.answer, explanation = excluded.explanation, difficulty = excluded.difficulty WHERE (questions.domain IS NOT excluded.domain OR questions.type IS NOT excluded.type OR questions.options IS NOT excluded.options OR questions.answer IS NOT excluded.answer OR questions.explanation IS NOT excluded.explanation OR questions.difficulty IS NOT excluded.difficulty);`,
@@ -368,6 +374,7 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
 
 for (const { where, target } of linkChecks) if (!articleIds.has(target)) err(where, `links to /library/${target}, which does not exist`)
 console.log(`${nTracks} tracks, ${nDecks} decks, ${nCards} cards, ${nQuestions} questions, ${nLessons} lessons, ${nArticles} articles, ${nLearn} step lessons, ${nPlans} 30-day plans, ${nConcepts} concepts`)
+if (repeatedQuestionIds) console.warn(`${repeatedQuestionIds} legacy repeated question IDs: only the final existing payload will be emitted; source review remains required.`)
 if (errors.length) {
   console.error(`\n${errors.length} error(s):\n- ${errors.join('\n- ')}`)
   process.exit(1)
