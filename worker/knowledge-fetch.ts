@@ -2,7 +2,7 @@ import { Parser } from 'htmlparser2'
 import { type Env, HttpError } from './util'
 import { publicHttpsUrl } from '../shared/public-url'
 
-export const DEFAULT_IMPORT_HOSTS = ['docs.python.org', 'developer.mozilla.org', 'developers.cloudflare.com', 'docs.ollama.com', 'en.wikipedia.org', 'vi.wikipedia.org', 'raw.githubusercontent.com', 'learn.microsoft.com', 'www.aibuilderclub.com', 'aibuilderclub.com']
+export const DEFAULT_IMPORT_HOSTS = ['docs.python.org', 'developer.mozilla.org', 'developers.cloudflare.com', 'docs.ollama.com', 'en.wikipedia.org', 'vi.wikipedia.org', 'raw.githubusercontent.com', 'learn.microsoft.com', 'www.aibuilderclub.com', 'aibuilderclub.com', 'www.baeldung.com']
 
 export function importHosts(env: Env): string[] {
   return [...new Set((env.KNOWLEDGE_IMPORT_HOSTS ?? DEFAULT_IMPORT_HOSTS.join(',')).split(',').map((h) => h.trim().toLowerCase()).filter((h) => !!h && !hostBlocked(h, env)))]
@@ -29,7 +29,7 @@ function hostBlocked(host: string, env: Env) {
 }
 export function assertHostNotBlocked(url: URL, env: Env) { if (hostBlocked(url.hostname, env)) throw new HttpError(400, 'Tên miền đã bị quản trị viên chặn.') }
 
-export const DEFAULT_IMAGE_HOSTS = ['docs.python.org', 'developer.mozilla.org', 'developers.cloudflare.com', 'docs.ollama.com', 'learn.microsoft.com', 'www.aibuilderclub.com', 'aibuilderclub.com']
+export const DEFAULT_IMAGE_HOSTS = ['docs.python.org', 'developer.mozilla.org', 'developers.cloudflare.com', 'docs.ollama.com', 'learn.microsoft.com', 'www.aibuilderclub.com', 'aibuilderclub.com', 'www.baeldung.com']
 export function imageHosts(env: Env) { return [...new Set((env.KNOWLEDGE_IMAGE_HOSTS ?? DEFAULT_IMAGE_HOSTS.join(',')).split(',').map((x) => x.trim().toLowerCase()).filter((h) => !!h && !hostBlocked(h, env)))] }
 export function imageUrl(raw: string, env: Env): URL {
   let url: URL
@@ -134,8 +134,9 @@ export async function fetchKnowledge(raw: string, env: Env): Promise<{ title: st
       if (!/^(text\/html|application\/xhtml\+xml|text\/plain|text\/markdown)(?:;|$)/.test(type)) { await response.body?.cancel(); throw new ImportFailure('Chưa hỗ trợ loại tài liệu này. Đợt này nhận HTML, Markdown và văn bản; chưa nhận PDF.') }
       const charset = /charset\s*=\s*["']?([^;\s"']+)/.exec(type)?.[1]
       if (charset && !['utf-8', 'utf8', 'us-ascii'].includes(charset)) { await response.body?.cancel(); throw new ImportFailure('Trang chưa dùng UTF-8. Hãy dán nội dung hoặc nhập file văn bản UTF-8.') }
-      const max = 512_000
-      if (Number(response.headers.get('content-length')) > max) { await response.body?.cancel(); throw new ImportFailure('Trang vượt 512 KB. Hãy nhập phần nội dung cần học bằng Markdown.') }
+      const max = url.hostname === 'www.baeldung.com' ? 1_024_000 : 512_000
+      const limitLabel = `${max / 1000} KB`
+      if (Number(response.headers.get('content-length')) > max) { await response.body?.cancel(); throw new ImportFailure(`Trang vượt ${limitLabel}. Hãy nhập phần nội dung cần học bằng Markdown.`) }
       const reader = response.body?.getReader()
       if (!reader) throw new ImportFailure('Trang không có nội dung.')
       let size = 0
@@ -145,7 +146,7 @@ export async function fetchKnowledge(raw: string, env: Env): Promise<{ title: st
           const { done, value } = await reader.read()
           if (done) break
           size += value.byteLength
-          if (size > max) { await reader.cancel(); throw new ImportFailure('Trang vượt 512 KB. Không cắt âm thầm nội dung.') }
+          if (size > max) { await reader.cancel(); throw new ImportFailure(`Trang vượt ${limitLabel}. Không cắt âm thầm nội dung.`) }
           parts.push(value)
         }
       } finally { reader.releaseLock() }
