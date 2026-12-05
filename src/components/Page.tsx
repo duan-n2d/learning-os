@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { NavLink } from 'react-router'
+import { NavLink, useLocation } from 'react-router'
 
 type IconName = 'home' | 'route' | 'notes' | 'cards' | 'test' | 'week' | 'settings' | 'library' | 'upload' | 'words' | 'steps' | 'chat'
 
@@ -88,6 +88,8 @@ interface PageProps {
 }
 
 export function Page({ children, bare, ink, topEnd, rail }: PageProps) {
+  const { pathname } = useLocation()
+  const studyChat = pathname.startsWith('/exam/') || pathname.startsWith('/focus/')
   return (
     <div className={'shell' + (bare ? ' shell--bare' : '')}>
       <a className="skip-link" href="#main">
@@ -123,14 +125,19 @@ export function Page({ children, bare, ink, topEnd, rail }: PageProps) {
         </aside>
       )}
       <div className="shell__main">
-        {bare && (
+        {(bare || studyChat) && (
           <header className="barebar">
             {ink != null && (
               <div className="barebar__track" aria-hidden="true">
                 <div className="barebar__fill" style={{ width: `${Math.min(1, Math.max(0, ink)) * 100}%` }} />
               </div>
             )}
-            <div className="barebar__row">{topEnd && <span className="barebar__end">{topEnd}</span>}</div>
+            <div className="barebar__row">
+              {(topEnd || studyChat) && <span className="barebar__end inline">
+                {studyChat && <button type="button" className="btn btn--quiet" aria-label="Mở khung chat hỏi AI" onClick={() => window.dispatchEvent(new Event('open-chat'))}>Hỏi AI</button>}
+                {topEnd}
+              </span>}
+            </div>
           </header>
         )}
         <div className={'content' + (rail ? ' content--rail' : '') + (bare ? ' content--bare' : '')}>

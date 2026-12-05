@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useLocation } from 'react-router'
+import { studyChatRoute } from '../lib/chat-launcher'
 
 const ChatBubble = lazy(() => import('./ChatBubble').then((m) => ({ default: m.ChatBubble })))
 
@@ -7,6 +8,7 @@ const ChatBubble = lazy(() => import('./ChatBubble').then((m) => ({ default: m.C
 export function LazyChatBubble() {
   const [activated, setActivated] = useState(false)
   const { pathname } = useLocation()
+  const study = studyChatRoute(pathname)
   useEffect(() => {
     const open = () => setActivated(true)
     window.addEventListener('open-chat', open)
@@ -20,7 +22,7 @@ export function LazyChatBubble() {
       </svg>
     </button>
   )
-  const fallback = pathname === '/review' ? <span className="visually-hidden" role="status">Đang tải khung chat…</span> : launcher(true)
+  const fallback = study ? <span className="visually-hidden" role="status">Đang tải khung chat…</span> : launcher(true)
   if (activated) return <Suspense fallback={fallback}><ChatBubble initiallyOpen /></Suspense>
-  return pathname === '/review' ? null : launcher()
+  return study ? null : launcher()
 }

@@ -1,0 +1,73 @@
+{
+  "passed": true,
+  "python_blocks": [
+    {
+      "index": 1,
+      "sha256": "919cb7685a76c22adf1512a021eecddd0026e55e2855c34aaa8fe7a53afae8f3",
+      "stdout": "SQLite 3.50.4\nprefix plan [(4, 0, 63, 'SEARCH sales USING INDEX sales_tenant_time (tenant=?)')]\nrange plan [(4, 0, 50, 'SEARCH sales USING INDEX sales_tenant_time (tenant=? AND created_at>? AND created_at<?)')]\nVM progress callbacks 60220 527\n"
+    },
+    {
+      "index": 2,
+      "sha256": "6689017117c8ebc2f11c55dbea1cef9e89b6ff88e85067ae91f37ab7757f9fe6",
+      "stdout": "aggregate_scope_checked\n"
+    }
+  ],
+  "sqlite_version": "3.50.4",
+  "plan_semantic_cases": 204,
+  "prefix_plan": [
+    [
+      4,
+      0,
+      63,
+      "SEARCH sales USING INDEX sales_tenant_time (tenant=?)"
+    ]
+  ],
+  "range_plan": [
+    [
+      4,
+      0,
+      50,
+      "SEARCH sales USING INDEX sales_tenant_time (tenant=? AND created_at>? AND created_at<?)"
+    ]
+  ],
+  "prefix_VM_callbacks": 60220,
+  "range_VM_callbacks": 527,
+  "policy_cases": 48,
+  "denied_before_SQL": 45,
+  "tenant_mutation_invariance": true,
+  "next_request_revocation_checked": true,
+  "mappings": [
+    {
+      "bank": "text-to-sql",
+      "number": 16,
+      "old_id": "s_65a1b886a2053769",
+      "proposed_new_id": "s_a47deab5590fb82f"
+    },
+    {
+      "bank": "text-to-sql",
+      "number": 20,
+      "old_id": "s_73391ff325f05140",
+      "proposed_new_id": "s_9e357ab518eae940"
+    }
+  ],
+  "source_changes": {
+    "path.yaml": {
+      "before": "3bd90adc16cd1a2fe84913b7b70db009abe7ebdfd104c6b47c9a752ecf1c891b",
+      "after": "e886b9b6189df47e0217679b14c0aa1e1c0a893468f3ec4861215d9dedabcc76"
+    }
+  },
+  "source_additions": {
+    "library/sql-plans-and-tenant-boundaries.md": "fd3d1f960f06ca665caa9bf48d023d6474423e073c63478d4476c6a7e9ea9647"
+  },
+  "source_sha256": {
+    "path.yaml": "e886b9b6189df47e0217679b14c0aa1e1c0a893468f3ec4861215d9dedabcc76",
+    "library/sql-plans-and-tenant-boundaries.md": "fd3d1f960f06ca665caa9bf48d023d6474423e073c63478d4476c6a7e9ea9647"
+  },
+  "old_path_lessons_preserved": 75,
+  "new_path_lessons": 2,
+  "old_drafts_preserved": 79,
+  "helper_sha256": "272335a0fe2e94a7c04d853c1c37d94c283e216e2475b66caeadc708d0822753",
+  "real_database_writes": 0,
+  "local_sqlite_in_memory": true,
+  "real_ai_requests": 0
+}

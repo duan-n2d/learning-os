@@ -3,7 +3,7 @@ title: Ingest, quyền và độ mới của RAG
 summary: Quản lý phiên bản, quyền, xóa dữ liệu và vị trí citation để RAG không dùng nguồn cũ hoặc trích sai đoạn.
 category: Khái niệm
 level: intermediate
-minutes: 40
+minutes: 55
 order: 30
 concepts:
 - ai/rag
@@ -72,6 +72,81 @@ Một tài liệu ghi chữ public trong body không được tự nâng quyền
 ## Cập nhật và xóa
 Thay một tài liệu từ version 1 sang 2, nạp chunk mới và loại bản cũ theo quy tắc đã định. Khi đổi model embedding, query và document phải thuộc không gian tương thích theo hợp đồng model; hai encoder/nhánh có thể khác nhau nhưng được thiết kế đi cùng. Không trộn vector tùy ý chỉ vì cùng số chiều. Với xóa nguồn, lan truyền tombstone tới index, cache và nơi dẫn xuất cần quản lý. Kiểm bằng truy vấn sau cập nhật, không chỉ nhìn thư mục nguồn đã mất file.
 
+## Event đến lệch thứ tự: giữ tombstone và chặn chunk cũ
+
+Đọc riêng phần “Tại sao MERGE theo key vẫn có thể sai?” trong [lab CDC dùng chung](/library/data-eng/b3-cdc-replay-lab). Không cần học SQL, trigger hoặc toàn dự án data-eng để làm phần B3 này; lab SQL là nguồn đối chiếu triển khai sau. Ở đây dùng list/tuple/dict Python đã học và thêm một hợp đồng phục vụ chunk theo manifest.
+
+Ví dụ nguồn refund có ba event tin cậy: version1 upsert chunk r1; version2 upsert r2; version3 delete. Version là số thứ tự **do nguồn cấp cho cùng một source_id**, so được trong fixture; không phải thời gian worker nhận, hash, số thứ tự giữa hai nguồn hoặc watermark hoàn tất mọi partition. Tới worker theo thứ tự 3→1→2→3, trạng thái cuối vẫn phải là deleted ở version3. Xóa cả metadata phiên bản sẽ khiến upsert cũ trông như nguồn chưa từng tồn tại.
+
+| Nhận event | Manifest refund | Các chunk giả còn trong index | Được phục vụ qua gate phiên bản? |
+|---|---|---|---|
+| Delete v3 trước | v3, deleted | r1@v1, r2@v2 | Không |
+| Upsert v1 đến muộn | Giữ v3, deleted | Vẫn còn vật lý | Không |
+| Upsert v2 đến muộn | Giữ v3, deleted | Vẫn còn vật lý | Không |
+| Replay delete v3 | Giữ v3, deleted | Vẫn còn vật lý | Không |
+
+Giữ tombstone chưa đủ nếu đường đọc không kiểm nó. Hàm visible_chunks dưới chỉ cho qua chunk khớp source_id, version hiện hành và danh sách chunk trong manifest live. Fixture cố ý để index cũ tồn tại, nhằm phân biệt “không phục vụ qua gate” với “đã xóa vật lý mọi bản dẫn xuất”. Chưa kiểm vector DB, cache, backup, ACL hoặc API thật.
+
+Block này độc lập và chỉ dùng Python chuẩn; chạy ở bất kỳ thư mục nào. Hàm trả bản sao state, không ghi database và không chứng minh durability/transaction/concurrency. Event ID/version/payload là input tin cậy từ ingest; model không được tự đưa version lớn hơn để phục hồi tài liệu.
+
+```python
+def apply_event(latest, seen, event):
+    source, version, op, chunks = event
+    if (type(source) is not str or not source or source != source.strip()
+            or type(version) is not int or version <= 0
+            or op not in ('upsert','delete') or type(chunks) is not tuple
+            or any(type(c) is not str or not c or c != c.strip() for c in chunks)
+            or len(chunks) != len(set(chunks))
+            or (op == 'delete' and chunks)
+            or (op == 'upsert' and not chunks)):
+        raise ValueError('Invalid event')
+    key, payload = (source, version), (op, chunks)
+    if key in seen:
+        if seen[key] != payload:
+            raise ValueError('Conflicting source version')
+        return dict(latest), dict(seen), 'replay'
+    next_seen = dict(seen)
+    next_seen[key] = payload
+    next_latest = dict(latest)
+    if source not in latest or version > latest[source][0]:
+        next_latest[source] = (version, op, chunks)
+        return next_latest, next_seen, 'applied'
+    return next_latest, next_seen, 'stale'
+
+def visible_chunks(source, latest, indexed):
+    current = latest.get(source)
+    if current is None or current[1] == 'delete':
+        return []
+    version, _, allowed_chunks = current
+    return sorted({chunk for chunk, owner, v in indexed
+                   if owner == source and v == version and chunk in allowed_chunks})
+
+events = [
+    ('refund',1,'upsert',('r1',)),
+    ('refund',2,'upsert',('r2',)),
+    ('refund',3,'delete',()),
+]
+indexed = [('r1','refund',1), ('r2','refund',2)]
+latest, seen = {}, {}
+statuses = []
+for i in (2,0,1,2):
+    latest, seen, status = apply_event(latest, seen, events[i])
+    statuses.append(status)
+    assert visible_chunks('refund', latest, indexed) == []
+assert latest == {'refund': (3,'delete',())}
+assert statuses == ['applied','stale','stale','replay']
+assert len(seen) == 3
+print(latest, statuses)
+```
+
+seen giữ payload tối thiểu cho từng version đã nhận để nhận diện replay/xung đột. Cùng version, khác op hoặc chunk list là conflict, không chọn bản đến sau. Event cũ chưa nhận trước đó được ghi nhận trong seen nhưng không hạ latest. Vì payload đã là tuple được chốt, đổi thứ tự chunk cũng là khác payload trong contract này; nếu muốn coi thứ tự không có nghĩa, phải canonicalize trước khi tạo version/fingerprint.
+
+Tự sửa: thử đủ sáu hoán vị ba event; thêm replay trước/sau; thử cùng source/version3 nhưng op upsert; kiểm state cũ không đổi khi lỗi. Với một nguồn live v2, chỉ r2@v2 hợp manifest được phục vụ, không phải r1@v1, chunk owner khác hoặc chunk lạ cùng version. Unknown source trả rỗng theo lab. Không dùng filter version thay ACL.
+
+Một upsert mới hơn chỉ được phép mở lại nguồn nếu policy nguồn cho phục hồi; xóa theo quyền riêng tư có thể cần deny registry riêng. Không đặt retention tombstone/seen vô hạn chỉ vì tiện dedup; xóa metadata quá sớm lại có thể cho event cũ hồi sinh. Cần chốt retention/replay horizon và các bản PII liên quan theo governance, không suy con số từ ví dụ này.
+
+Phần mới cần khoảng15 phút đọc nằm trong tổng55 phút toàn bài, một phiên focus25 phút dành đọc/giải thích. Dành thêm25–40 phút thực hành hoán vị/gate; không bắt học phần complete-through B6 tiếp theo để qua mốc B3.
+
 ## Complete-through theo manifest partition, không theo event lớn nhất
 
 Ở phần kiểm chứng B6, giả sử job ingest được chia partition và backend tin cậy cấp **complete-through**: mọi thay đổi có timestamp không vượt mốc của partition đã được xử lý theo contract này. Đây là giả định mạnh của fixture, không mặc định mọi watermark streaming có cùng nghĩa. Event timestamp lớn nhất đã nhìn thấy chỉ nói đã thấy một event, không chứng minh các event trước nó ở mọi partition đã hoàn tất.
@@ -108,7 +183,7 @@ Manifest phải đến từ cấu hình/epoch job đáng tin, không cho một p
 
 Tự kiểm: xóa shard-right rồi thêm shard-other với marker lớn hơn để vẫn có hai hàng; kết quả vẫn phải unknown. Marker0 là mốc được xác nhận nếu contract cho, khác NULL chưa xác nhận. Empty/duplicate manifest bị từ chối. Timestamp ở đây là integer cùng timeline giả định, không parser UTC/DST hoặc giao thức checkpoint phân tán.
 
-Đọc [lab Spark watermark của data engineering](/library/data-eng/b4-spark-watermark-lab) để phân biệt policy event-time/late data thực tế với complete-through mạnh đã giả định ở đây; không sao chép Spark lab hoặc coi ví dụ SQLite chứng minh Spark conformance. Xem [SQLite aggregate](https://www.sqlite.org/lang_aggfunc.html) cho MIN/NULL. Reading toàn bài40 phút chia hai lượt khoảng20 phút; dành thêm15–25 phút thực hành manifest/NULL, phần code mới học trước mốc ops portfolio B6, không bắt dùng trước khi dạy ở B3.
+Đọc [lab Spark watermark của data engineering](/library/data-eng/b4-spark-watermark-lab) để phân biệt policy event-time/late data thực tế với complete-through mạnh đã giả định ở đây; không sao chép Spark lab hoặc coi ví dụ SQLite chứng minh Spark conformance. Xem [SQLite aggregate](https://www.sqlite.org/lang_aggfunc.html) cho MIN/NULL. Phần cũ của bài cần40 phút đọc chia hai lượt khoảng20 phút; cộng15 phút replay B3 thành55 phút toàn bài. Dành thêm15–25 phút thực hành manifest/NULL cho B6, không bắt dùng trước khi dạy ở B3.
 
 ## Đo hai tầng
 Với 20 câu có nguồn chuẩn, hit@5 là phần câu có ít nhất một nguồn đúng trong top năm. Nếu 16 câu có hit thì tỷ lệ là 16/20=0.8. Đây không phải recall đủ mọi tài liệu cần cho câu nhiều nguồn. Chấm generation riêng theo tính đúng và trích dẫn hỗ trợ từng khẳng định. Thêm năm câu không có đáp án để kiểm từ chối, không tính chúng vào mẫu số hit có nguồn.
