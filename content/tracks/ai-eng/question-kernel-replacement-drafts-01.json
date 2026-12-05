@@ -1,0 +1,188 @@
+{
+  "scope": "Ba nháp thay cho foundations36/43/49 sau review projection. Không sửa câu live hoặc 71 nháp cũ.",
+  "applied": false,
+  "drafts": [
+    {
+      "bank": "foundations",
+      "number": 36,
+      "kind": "duplicate-replacement",
+      "question": {
+        "type": "single",
+        "difficulty": 2,
+        "stem": "Sổ trạng thái (ledger) của bài là nguồn có thẩm quyền, giữ mọi key, payload và kết quả. Kiểm và đặt chỗ theo key là thao tác nguyên tử. Quy ước: pending → chờ/tra trạng thái, không chạy thêm hiệu ứng; committed → trả kết quả đã lưu; absent → đặt chỗ bằng chính key rồi thực hiện một lần. Sau timeout, tra đúng key/payload thấy A=pending, B=committed với kết quả R7, C=absent. Bộ xử lý nào đúng? Không giả định API bên ngoài có cùng quy ước.",
+        "options": [
+          "Chạy lại hiệu ứng cho A và B vì client chưa nhận response; đổi key mới cho C",
+          "A chờ/tra trạng thái; B trả lại R7, không tạo hiệu ứng mới; C đặt chỗ bằng key C rồi thực hiện",
+          "Coi A và C đã hoàn thành; trả R7 cho cả ba key vì cùng bị timeout",
+          "Xóa ledger của B và chạy lại bằng key B; pending của A chứng minh tác vụ chưa từng bắt đầu"
+        ],
+        "answer": 1,
+        "explanation": "Phân biệt trạng thái server với timeout mà client quan sát được. A đang pending nên không chạy thêm; B đã committed nên lấy lại R7; C thật sự absent trong ledger đầy đủ nên đặt chỗ bằng chính key rồi thực hiện. Đổi key làm mất liên kết với tác vụ cũ. Pending không chứng minh công việc chưa bắt đầu; committed không trở thành failed vì mất response. Ví dụ SQLite chỉ kiểm hiệu ứng nằm trong cùng transaction, không chứng minh exactly-once cho email, HTTP hoặc hiệu ứng ngoài transaction."
+      },
+      "new_skill": "Áp dụng bảng trạng thái có thẩm quyền vào ba nhánh phục hồi cụ thể; khác chỉ chọn dùng lại idempotency key hoặc hiểu HTTP 202 chưa hoàn tất.",
+      "prerequisite_status": "Chưa đủ: cần ví dụ ledger pending/committed/absent, đặt chỗ nguyên tử, kết quả đã lưu và giới hạn với hiệu ứng ngoài transaction trước checkpoint.",
+      "prerequisite_targets": [
+        "library/http-api-failures.md"
+      ],
+      "proposed_earliest_checkpoint": "python-api-checkpoint",
+      "sources": [],
+      "oracle": {
+        "kind": "authoritative-operation-ledger",
+        "initial": {
+          "A": "pending",
+          "B": "committed",
+          "C": "absent"
+        },
+        "expected_statuses": [
+          "pending",
+          "replayed",
+          "executed"
+        ],
+        "B_result": "R7",
+        "effect_keys_after": [
+          "B",
+          "C"
+        ]
+      }
+    },
+    {
+      "bank": "foundations",
+      "number": 43,
+      "kind": "duplicate-replacement",
+      "question": {
+        "type": "single",
+        "difficulty": 2,
+        "stem": "Bốn bản ghi e1/e2/e3/e4 có customer_id khác nhau. Kiểm tra đã xác nhận các liên kết trùng e1–e2 và e2–e3 nối cùng một nhóm không được tách qua train/validation; quan hệ này có tính bắc cầu. e4 không có liên kết. Mỗi bản ghi phải nằm đúng một tập. Cách chia nào không làm rò rỉ nhóm theo quy ước này?",
+        "options": [
+          "Train={e1, e2}; validation={e3, e4}, vì không có link trực tiếp e1–e3",
+          "Train={e1, e4}; validation={e2, e3}, vì customer_id của hai tập đều khác nhau",
+          "Train={e1, e2, e3}; validation={e4}, giữ trọn thành phần liên thông {e1, e2, e3}",
+          "Train={e1, e2, e4}; validation={e3}, vì chỉ cần tránh trùng record_id"
+        ],
+        "answer": 2,
+        "explanation": "Các liên kết tạo thành phần liên thông {e1, e2, e3}. Qua e2, e1 và e3 vẫn thuộc cùng nhóm dù không có cạnh trực tiếp. Chỉ cách thứ ba giữ trọn nhóm này trong một tập và đặt e4 ở tập còn lại. Gom nhóm trực tiếp bằng customer_id sẽ bỏ sót liên kết trùng đi qua nhiều ID. Đề chỉ kiểm rò rỉ nhóm theo các liên kết đã xác nhận; chưa chứng minh cách chia đại diện phân phối, đúng thời gian hoặc có đủ nhãn để huấn luyện."
+      },
+      "new_skill": "Tính thành phần liên thông từ các liên kết bắc cầu rồi kiểm cách chia; khác kiểm giao hai tập group_id trực tiếp.",
+      "prerequisite_status": "Chưa đủ: cần dạy thành phần liên thông và tính bắc cầu, ví dụ Python adjacency/BFS và kiểm phủ đủ bản ghi trước khi chia; không cần graph database.",
+      "prerequisite_targets": [
+        "library/baseline-and-metrics.md"
+      ],
+      "proposed_earliest_checkpoint": "ml-evaluation-checkpoint",
+      "sources": [],
+      "oracle": {
+        "kind": "duplicate-link-components",
+        "records": [
+          "e1",
+          "e2",
+          "e3",
+          "e4"
+        ],
+        "links": [
+          [
+            "e1",
+            "e2"
+          ],
+          [
+            "e2",
+            "e3"
+          ]
+        ],
+        "expected_components": [
+          [
+            "e1",
+            "e2",
+            "e3"
+          ],
+          [
+            "e4"
+          ]
+        ],
+        "candidate_train_sets": [
+          [
+            "e1",
+            "e2"
+          ],
+          [
+            "e1",
+            "e4"
+          ],
+          [
+            "e1",
+            "e2",
+            "e3"
+          ],
+          [
+            "e1",
+            "e2",
+            "e4"
+          ]
+        ],
+        "valid_option_indices": [
+          2
+        ]
+      }
+    },
+    {
+      "bank": "foundations",
+      "number": 49,
+      "kind": "duplicate-replacement",
+      "question": {
+        "type": "single",
+        "difficulty": 2,
+        "stem": "Năm nhóm phải giữ nguyên. Số bản ghi (nhãn dương, nhãn âm) là G1=(40, 0), G2=(1, 0), G3=(0, 100), G4=(0, 2), G5=(0, 1). Muốn chia k≥2 tập kiểm định (validation folds), mỗi nhóm thuộc đúng một fold và mỗi fold phải có ít nhất một bản ghi dương VÀ một bản ghi âm. Không xét cân bằng kích thước. k lớn nhất khả thi là bao nhiêu?",
+        "options": [
+          "k=5 vì có năm nhóm, không cần xét nhãn nằm ở nhóm nào",
+          "k=3 vì tổng 41 bản ghi dương đủ lớn để chia ba fold dù không tách nhóm",
+          "Không có k≥2 vì G1 lớn hơn các group còn lại",
+          "k=2: chỉ hai nhóm có nhãn dương; ví dụ fold1={G1, G3}, fold2={G2, G4, G5}"
+        ],
+        "answer": 3,
+        "explanation": "Chỉ G1 và G2 chứa nhãn dương nên không thể cấp nhãn dương cho hơn hai fold khi không được tách nhóm. Hai fold ở đáp án đều có cả hai lớp và dùng đủ năm nhóm, nên k=2 đạt cận. Đếm 41 bản ghi dương hoặc chỉ đếm năm nhóm bỏ qua phân bố nhãn theo nhóm. Kích thước nhóm lệch không làm bài bất khả thi vì đề không yêu cầu cân bằng. Kết quả này không bảo đảm một thuật toán chia cụ thể sẽ tìm đúng hoặc metric trên tập nhỏ đáng tin cậy."
+      },
+      "new_skill": "Kiểm tính khả thi từ các nhóm chứa lớp hiếm và đưa cách phân nhóm làm chứng; khác chỉ tránh trùng nhóm giữa các fold.",
+      "prerequisite_status": "Chưa đủ: cần ví dụ số nhãn theo nhóm, cận số fold và cách phân nhóm làm chứng; không coi nhắc cross-validation là đã dạy tính khả thi.",
+      "prerequisite_targets": [
+        "library/baseline-and-metrics.md"
+      ],
+      "proposed_earliest_checkpoint": "ml-evaluation-checkpoint",
+      "sources": [],
+      "oracle": {
+        "kind": "group-fold-label-feasibility",
+        "groups": {
+          "G1": [
+            40,
+            0
+          ],
+          "G2": [
+            1,
+            0
+          ],
+          "G3": [
+            0,
+            100
+          ],
+          "G4": [
+            0,
+            2
+          ],
+          "G5": [
+            0,
+            1
+          ]
+        },
+        "max_k": 2,
+        "witness": [
+          [
+            "G1",
+            "G3"
+          ],
+          [
+            "G2",
+            "G4",
+            "G5"
+          ]
+        ]
+      }
+    }
+  ]
+}

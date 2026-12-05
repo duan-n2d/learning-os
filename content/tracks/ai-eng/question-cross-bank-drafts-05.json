@@ -1,0 +1,102 @@
+{
+  "scope":"Eight remaining LLMOps duplicate/scope targets; unapplied proposals with explicit clock, metric, partition, context, RNG and policy contracts",
+  "drafts":[
+    {
+      "bank":"llmops","number":24,"kind":"duplicate-replacement",
+      "question":{"type":"single","difficulty":2,
+        "stem":"Cache local trong cùng process được ghi khi wall-clock=1000 và monotonic=20 giây, TTL10 giây. Contract hợp lệ khi thời gian monotonic hiện hành nhỏ hơn deadline30, không tính khi bằng deadline. Khi đọc, wall-clock bị chỉnh lùi về990 nhưng monotonic=31. Xử lý TTL nào đúng? Không xét quyền trong phép tính TTL này.",
+        "options":["Miss vì monotonic31 đã qua deadline30; wall-clock lùi không làm thời gian TTL đã trôi quay lại","Hit vì990 nhỏ hơn wall expiry1010 nên dữ liệu chắc chưa đủ10 giây tuổi","Hit và đặt lại TTL mỗi lần đọc để tránh expiry","Tính tuổi bằng31−990; trộn hai clock làm TTL chính xác hơn"],
+        "answer":0,"explanation":"TTL elapsed trong cùng process dùng clock cùng miền monotonic:31−20=11 giây, đã hết TTL10. Clock lịch bị chỉnh lùi không làm11 giây đã trôi biến mất; không lấy timestamp của clock này trừ clock khác. Tại monotonic30 cũng miss theo boundary đã chốt. Deadline monotonic local không được coi là UTC timestamp để lưu qua restart hoặc chia cho máy khác; cần contract khác cho cache bền/phân tán. TTL không cấp quyền truy cập: ví dụ cố ý tách phép tính thời gian khỏi ACL."},
+      "new_skill":"Tính TTL elapsed dưới wall-clock adjustment và boundary, thay câu cache revoke trùng safety25",
+      "prerequisite_status":"Đã dạy monotonic cho HTTP deadline nhưng cache chưa có counterexample wall-clock lùi/expiry boundary; cần liên kết và ví dụ trước mốc ops portfolio.",
+      "prerequisite_targets":["library/cache-cost-worked-example.md"],"proposed_earliest_checkpoint":"ops-portfolio-checkpoint",
+      "sources":["https://docs.python.org/3.14/library/time.html#time.monotonic"],
+      "oracle":{"kind":"local_monotonic_TTL","created_wall":1000,"created_mono":20,"ttl":10,"now_wall":990,"now_mono":31,"expected_valid":false,"expected_age":11}
+    },
+    {
+      "bank":"llmops","number":31,"kind":"duplicate-replacement",
+      "question":{"type":"single","difficulty":3,
+        "stem":"Hai báo cáo có mix khác: A đúng easy90/100,hard1/10; B đúng easy19/20,hard40/100. Để mô tả cùng target mix50% easy+50% hard, bài tính điểm chuẩn hóa bằng0.5×accuracy_easy+0.5×accuracy_hard. Điểm A/B và cách đọc đúng là gì? Đây là bảng quan sát, không thử nghiệm ngẫu nhiên.",
+        "options":["A≈82.7%,B≈49.2% là điểm50/50; số ca quan sát tự áp target weight","A=50%,B=67.5%; B cao hơn trong cả hai slice và tại mix50/50, dù accuracy gộp quan sát của B thấp hơn. Chưa tự chứng minh tác động nhân quả","A=45%,B=47.5%; bỏ slice hard vì ít ca hơn","A=B vì mọi tỷ trọng đều cho cùng điểm khi so hai hệ"],
+        "answer":1,"explanation":"A có slice0.9/0.1 nên chuẩn hóa0.5; B có0.95/0.4 nên0.675. Accuracy gộp theo mix quan sát là91/110≈82.7% và59/120≈49.2%, không phải target50/50. Khác mẫu số/slice mix có thể đảo kết luận điểm tổng. Bảng này chỉ mô tả các điểm ước lượng; slice khác số ca có uncertainty khác nhau và không loại nhiễu do dữ liệu/config khác. Không từ standardization nhận đã làm randomized experiment hoặc cải thiện có ý nghĩa thống kê."},
+      "new_skill":"Tính standardization theo target slice weights và thấy aggregate reversal, thay định nghĩa cost-per-success trùng ops5",
+      "prerequisite_status":"Có cảnh báo so canary cùng workload nhưng chưa có phép tính chuẩn hóa theo slice khi mix khác; cần ví dụ và mẫu số trước mốc eval.",
+      "prerequisite_targets":["library/evaluation-rubric-lab.md"],"proposed_earliest_checkpoint":"ops-evaluation-checkpoint",
+      "sources":[],
+      "oracle":{"kind":"slice_mix_standardization","A":{"easy":[90,100],"hard":[1,10]},"B":{"easy":[19,20],"hard":[40,100]},"weights":{"easy":[1,2],"hard":[1,2]},"expected_standardized":{"A":[1,2],"B":[27,40]},"expected_pooled":{"A":[91,110],"B":[59,120]}}
+    },
+    {
+      "bank":"llmops","number":15,"kind":"duplicate-replacement",
+      "question":{"type":"single","difficulty":3,
+        "stem":"Manifest job chỉ gồm partition A,B. Contract giả định complete_through của từng partition bảo đảm mọi thay đổi có timestamp<=mốc đó đã xử lý; không suy từ max event nhìn thấy. A báo100,B báo80, đơn vị cùng một timeline. Mốc lớn nhất có thể bảo đảm hoàn tất cho toàn job là bao nhiêu? Nếu B chưa có mốc xác nhận thì xử lý thế nào?",
+        "options":["100, và thiếu B thì dùng A vì partition nhanh nhất đại diện toàn job","90 là trung bình100/80; thiếu B thì gán0 rồi vẫn báo complete","80 khi cả A/B có xác nhận; thiếu mốc B thì completeness toàn job chưa xác định, không để MIN bỏ NULL rồi nhận100","Lấy timestamp của event cuối đến trước, không cần contract complete_through"],
+        "answer":2,"explanation":"Mỗi partition có bảo đảm riêng nên điểm chung an toàn không vượt min100/80=80. Một mốc thiếu làm không chứng minh được toàn job đã hoàn tất tới đâu; SQL MIN bỏ NULL nên cần kiểm coverage của manifest trước aggregate. Không thay partition B bị thiếu bằng một partition C để đủ số hàng. Đây là contract giả định đã tin cậy đầu vào; watermark của một hệ streaming thật có thể có policy về trễ/late data khác, không mặc định mọi max-observed hoặc mọi watermark đều là chứng minh hoàn tất tuyệt đối."},
+      "new_skill":"Tính complete-through theo manifest partition và chặn missing/NULL trước MIN, thay chẩn đoán stale chung trùng rag12",
+      "prerequisite_status":"Có freshness/version nhưng chưa có complete-through theo partition và NULL/manifest coverage; cần ví dụ kiểm SQL local trước mốc portfolio.",
+      "prerequisite_targets":["library/ingestion-acl-freshness.md"],"proposed_earliest_checkpoint":"ops-portfolio-checkpoint",
+      "sources":["https://www.sqlite.org/lang_aggfunc.html"],
+      "oracle":{"kind":"partition_complete_through","manifest":["A","B"],"rows":[["A",100],["B",80]],"expected_complete":80,"expected_missing":null}
+    },
+    {
+      "bank":"llmops","number":29,"kind":"duplicate-replacement",
+      "question":{"type":"single","difficulty":3,
+        "stem":"Hai rater chấm cùng20 ca nhị phân. Bảng đếm: cả hai positive1; raterA positive/B negative1; A negative/B positive1; cả hai negative17. Bài định nghĩa p_o=tỷ lệ đồng ý,p_e=tổng tích các marginal cùng nhãn,kappa=(p_o−p_e)/(1−p_e). Cặp p_o/kappa là gì, và có tự là accuracy so với ground truth không?",
+        "options":["p_o=90%,kappa=90%; agreement luôn bằng chance-adjusted agreement","p_o=95%,kappa=1; chỉ cần tính positive chung","p_o=90%,kappa=4/9≈0.444; đây là agreement điều chỉnh theo marginal đã chốt, chưa tự là correctness theo oracle","p_o=10%,kappa=0; chỉ đếm hai ca bất đồng để làm agreement"],
+        "answer":2,"explanation":"Đồng ý18/20=0.9. Mỗi rater có2/20 positive và18/20 negative, nên p_e=(0.1²+0.9²)=0.82. Kappa=(0.9−0.82)/(1−0.82)=4/9. Rater có thể cùng sai; metric không biến nhãn người hoặc judge thành ground truth. Nếu p_e=1 thì công thức chưa xác định, cần policy thay vì tự gán1. Chốt alignment/categorical labels và báo marginals; không áp nhãn mức tốt/xấu máy móc từ một fixture nhỏ."},
+      "new_skill":"Tính observed/expected agreement và kappa khi prevalence lệch, thay lời khuyên hiệu chuẩn judge trùng ops23",
+      "prerequisite_status":"Có paired win/tie và nhãn người nhưng chưa dạy kappa/marginal/degenerate case; cần trực giác cùng công thức số nhỏ trước eval checkpoint.",
+      "prerequisite_targets":["library/evaluation-rubric-lab.md"],"proposed_earliest_checkpoint":"ops-evaluation-checkpoint",
+      "sources":["https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html"],
+      "oracle":{"kind":"binary_rater_kappa","counts":{"both_positive":1,"A_positive_B_negative":1,"A_negative_B_positive":1,"both_negative":17},"expected_observed":[9,10],"expected_chance":[41,50],"expected_kappa":[4,9]}
+    },
+    {
+      "bank":"llmops","number":33,"kind":"duplicate-replacement",
+      "question":{"type":"single","difficulty":3,
+        "stem":"OpenTelemetry Python SDK dùng ParentBased(root=ALWAYS_ON), không cấu hình delegate khác. Parent remote hợp lệ có trace_id T và sampled=false. Tạo child trong parent context rồi inject W3C traceparent, dùng SimpleSpanProcessor+in-memory exporter. Chưa bật sampler override. Kết quả nào đúng với contract SDK đang kiểm?",
+        "options":["Child vẫn có trace_id T và span_id hợp lệ, sampled=false/is_recording=false, không export; traceparent vẫn mang context với sampled flag00","Child buộc tạo trace_id mới vì parent không sampled nên không còn context","Root ALWAYS_ON làm mọi child được sampled, bỏ qua quyết định của remote parent","Không export span nghĩa inject không thể có traceparent dù context hợp lệ"],
+        "answer":0,"explanation":"ParentBased mặc định giữ quyết định sampled của parent tương ứng; root sampler chỉ dùng khi không có parent hợp lệ. NonRecordingSpan vẫn có SpanContext hợp lệ để propagate, nên thiếu span export không đồng nghĩa không có trace identity. Fixture kiểm SDK thực với exporter trong memory, không HTTP/Collector. Nếu đổi sang sampler ALWAYS_ON trực tiếp thì có thể thay quyết định; cần ghi cấu hình, không coi hành vi mọi sampler giống nhau. Đây khác audit redaction: không ghi secret trong các context ID giả của bài."},
+      "new_skill":"Phân biệt propagation context với recording/export khi ParentBased bỏ sampling, thay cổng redaction chung trùng safety6",
+      "prerequisite_status":"Có tracing/export/sampling outcome nhưng chưa dạy non-recording context, parent delegation và W3C propagation; cần ví dụ SDK thật trước mốc ops portfolio.",
+      "prerequisite_targets":["library/tracing-redaction.md"],"proposed_earliest_checkpoint":"ops-portfolio-checkpoint",
+      "sources":["https://opentelemetry-python.readthedocs.io/en/latest/sdk/trace.sampling.html"],
+      "oracle":{"kind":"otel_unsampled_parent_context","trace_id_hex":"11111111111111111111111111111111","parent_span_id_hex":"2222222222222222","child_span_id_hex":"3333333333333333","expected_sampled":false,"expected_recording":false,"expected_exports":0,"expected_traceparent_flags":"00"}
+    },
+    {
+      "bank":"llmops","number":46,"kind":"duplicate-replacement",
+      "question":{"type":"single","difficulty":2,
+        "stem":"Generator fixture dùng một random.Random(7) chung, mỗi case lấy đúng một random() và output keep nếu draw>=0.25. Trên runtime đã chốt, hai draw đầu≈0.3238 rồi0.1508. Chạy thứ tự A,B so với B,A, reset RNG cùng seed7 trước mỗi lượt. Kết luận về output theo case ID và cách giảm phụ thuộc thứ tự nào đúng?",
+        "options":["Cùng seed bảo đảm A luôn keep trong mọi thứ tự, vì RNG tự biết case ID","RNG chung có thể đổi output gắn với A/B khi thứ tự đổi; dùng RNG riêng theo seed ổn định từ case ID+generator version, giữ manifest, rồi kiểm lại order invariance","Dùng hash(case_id) built-in làm seed là bảo đảm ổn định giữa mọi process/Python version","Seed fixture làm mọi model API và lịch thread production tái lập tuyệt đối"],
+        "answer":1,"explanation":"A,B nhận draw theo vị trí thực thi: lượt A/B cho A keep,B drop; lượt B/A cho B keep,A drop. Reset seed không khóa draw theo case identity. Có thể derive seed bằng SHA-256 của generator version+case ID đã định nghĩa và tạo Random riêng từng case để fixture không phụ thuộc thứ tự này; vẫn ghi runtime/generator version và output manifest. Built-in hash chuỗi có thể bị salt theo process, không thay digest ổn định. Đây là generator local giả lập, không đo model quality hoặc bảo đảm provider reproducibility, mọi RNG algorithm hay concurrent I/O."},
+      "new_skill":"Phân biệt seed của shared stream với randomness theo identity của case, thay giới hạn phạm vi mock trùng foundations42",
+      "prerequisite_status":"Có replay manifest/hash nhưng chưa dạy shared RNG thứ tự và per-case deterministic seed; cần ví dụ nhỏ trong offline quality gates trước eval checkpoint.",
+      "prerequisite_targets":["library/offline-quality-gates.md"],"proposed_earliest_checkpoint":"ops-evaluation-checkpoint",
+      "sources":["https://docs.python.org/3.14/library/random.html","https://docs.python.org/3.14/reference/datamodel.html#object.__hash__"],
+      "oracle":{"kind":"case_scoped_fixture_RNG","seed":7,"threshold":0.25,"orders":[["A","B"],["B","A"]],"expected_shared":[{"A":true,"B":false},{"B":true,"A":false}],"case_seed_prefix":"fixture-v1"}
+    },
+    {
+      "bank":"llmops","number":43,"kind":"assessment-scope-revision",
+      "question":{"type":"single","difficulty":3,
+        "stem":"Billing fixture giả định: A1 success xác nhận charged=true phí2; A2 failed charged=true phí1; B1 failed charged=false,con số5 chỉ là quote không bị tính; B2 success charged=true phí3; C1 timeout chưa đối soát charged/phí. Task A,B đạt rubric,C không đạt. Từ các dòng này, báo cáo nào đúng mà không tự gán phí C1=0?",
+        "options":["Tổng cuối cùng6,cost/success3; timeout luôn miễn phí","Chỉ5 vì bỏ A2 failed khỏi phí, còn C1 không cần theo dõi","Tổng cuối cùng11 vì cộng quote5 của B1 như phí thật","Đã xác nhận6 đơn vị,subtotal/success=3 trên2 task đạt; C1 chưa đối soát nên chưa có total cost/success cuối cùng"],
+        "answer":3,"explanation":"Cộng các khoản xác nhận charged là2+1+3=6, gồm A2 failed có tính phí. Không cộng quote5 khi đã xác nhận không charged. C1 còn unknown nên6 là known subtotal, không total hoàn chỉnh; ratio3 cũng chỉ là known subtotal/2 task đạt theo manifest. Cần đối soát thêm, không mặc định mọi timeout bị tính hoặc miễn phí. Đơn vị đều giả lập, không là bảng giá/provider rule; không thể từ trạng thái success/failed tự suy chargeability."},
+      "new_skill":"Đọc chargeability từng attempt và giữ unknown billing, thu hẹp scope numerator thay lặp công thức cost-per-success",
+      "prerequisite_status":"Có cộng attempts/cost nhưng chưa có ledger confirmed charged/noncharged/unknown và quote khác paid; cần bài Decimal/subtotal với unknown rõ trước portfolio checkpoint.",
+      "prerequisite_targets":["library/cache-cost-worked-example.md"],"proposed_earliest_checkpoint":"ops-portfolio-checkpoint",
+      "sources":["https://docs.python.org/3.14/library/decimal.html"],
+      "oracle":{"kind":"billing_chargeability_unknown","attempts":[{"id":"A1","charged":true,"units":"2"},{"id":"A2","charged":true,"units":"1"},{"id":"B1","charged":false,"units":"5"},{"id":"B2","charged":true,"units":"3"},{"id":"C1","charged":null,"units":null}],"successful_tasks":2,"expected_known_units":"6","expected_known_ratio":"3","expected_unresolved":["C1"]}
+    },
+    {
+      "bank":"llmops","number":9,"kind":"assessment-scope-revision",
+      "question":{"type":"single","difficulty":3,
+        "stem":"Policy backend giả định cho gửi tới partner@example.test với purpose refund_update chỉ cho payload fields ticket_id,status. Record approval tin cậy của P1 gắn đúng recipient,purpose và payload {'ticket_id':'T1','status':'open'}. Agent giữ recipient/purpose nhưng thêm email,phone vào payload. Recipient nằm allowlist. Quyết định nào đúng?",
+        "options":["Gửi vì recipient hợp lệ tự cho phép mọi payload","Gửi vì purpose đúng làm approval cũ áp dụng cho mọi biến thể body","Chặn trước gửi: trường thêm vượt policy và request không còn khớp payload đã duyệt. Recipient hợp lệ không đủ","Chỉ bỏ log email/phone rồi gửi nguyên payload ra ngoài"],
+        "answer":2,"explanation":"Policy ràng buộc cả người nhận,mục đích và dữ liệu; approval cũng phải khớp hành động cụ thể từ luồng tin cậy, không do model tự khai. Ở đây recipient/purpose đều hợp lệ nhưng thêm fields làm fail. Ngay khi các field vẫn thuộc allowlist, đổi giá trị status cũng không mặc nhiên khớp approval exact-payload của bài. Native chỉ kiểm policy/digest binding với spy không gửi email, không triển khai chữ ký/auth/SMTP hoặc kết luận pháp lý về consent."},
+      "new_skill":"Kiểm coupling recipient/purpose/payload và approval exact request khi recipient đã hợp lệ, thay câu chỉ cần chọn least privilege",
+      "prerequisite_status":"Có consent-purpose và backend authority nhưng chưa có bảng decision/approval binding exact outbound payload; cần fixture policy riêng, không nhầm quyền dữ liệu với phê duyệt gửi.",
+      "prerequisite_targets":["library/pii-rights-bias.md","library/injection-boundaries.md"],"proposed_earliest_checkpoint":"ops-portfolio-checkpoint",
+      "sources":[],
+      "oracle":{"kind":"outbound_payload_approval_binding","principal":"P1","recipient":"partner@example.test","purpose":"refund_update","allowed_fields":["ticket_id","status"],"approved_payload":{"ticket_id":"T1","status":"open"},"changed_payload":{"ticket_id":"T1","status":"open","email":"fake@example.test","phone":"FAKE_PHONE"},"expected_sent":false,"expected_send_calls":0}
+    }
+  ],
+  "approval_received":false,"applied":false,"seeded":false,"deployed":false
+}

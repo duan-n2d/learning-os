@@ -1,0 +1,186 @@
+{
+  "scope":"Ten full replacement drafts for previously adjudicated pairs, outside question YAML; no identity changes applied.",
+  "drafts":[
+    {
+      "bank":"llm-basics","number":35,"semantic_pair":4,"old_id":"s_0084f94ace42f974",
+      "question":{
+        "type":"single","difficulty":1,
+        "stem":"Query vector trong attention của Transformer và query embedding trong hệ retrieval khác nhau đúng nhất ở điểm nào?",
+        "options":[
+          "Cả hai đều là câu SQL chạy trực tiếp trên bảng tài liệu",
+          "Query attention tham gia so với key của các vị trí để tổng hợp value; query embedding được dùng so với biểu diễn ứng viên retrieval theo hợp đồng encoder/metric",
+          "Query attention là API key bí mật, còn query embedding là mật khẩu database",
+          "Cả hai đều tự cấp quyền đọc mọi nguồn có điểm tương đồng cao"
+        ],
+        "answer":1,
+        "explanation":"Từ query được dùng ở hai tầng. Trong attention minh họa, query/key/value là các vector của cơ chế tổng hợp thông tin trong model; trong retrieval, query được encode để so với ứng viên bên ngoài theo hợp đồng. Không dùng score attention làm oracle relevance retrieval hoặc quyền dữ liệu. Cùng tên query không chứng minh hai vector thuộc cùng không gian hay có cùng mục đích."
+      },
+      "prerequisite_status":"B2 đã dạy query/key/value và embedding; nên thêm đối chiếu hai nghĩa query ngay tại mục Query,key,value trước checkpoint để tránh chỉ học suy từ tên.",
+      "prerequisite_targets":["library/attention-and-context.md","learn/attention-intuition-flow.yaml"],
+      "sources":["https://arxiv.org/abs/1706.03762"]
+    },
+    {
+      "bank":"llm-basics","number":32,"semantic_pair":5,"old_id":"s_c151bb15f1486931",
+      "question":{
+        "type":"single","difficulty":1,
+        "stem":"Model Pydantic có ConfigDict(strict=True), field qty:int và không có validator tùy chỉnh. Với model_validate nhận Python dict {'qty':'3'}, kết quả nào phù hợp?",
+        "options":[
+          "Luôn tự đổi chuỗi thành int3 vì nội dung có dạng số",
+          "Chấp nhận nguyên chuỗi vì type hint không bao giờ được kiểm ở runtime",
+          "Chấp nhận qty=None vì strict đồng nghĩa nullable",
+          "Từ chối qty dạng chuỗi; dict {'qty':3} mới phù hợp kiểu int trong ví dụ này"
+        ],
+        "answer":3,
+        "explanation":"Strict validation cho field int trong đường model_validate Python dict này không nhận chuỗi'3' như int3. Type hint trên hàm Python thuần không tự validate, nhưng Pydantic model đang thực hiện runtime validation. Nullable là quy tắc khác. Không suy mọi kiểu/đường vào JSON có cùng coercion; ví dụ đã cố định kiểu int, Python dict và không có validator tùy chỉnh."
+      },
+      "prerequisite_status":"B2 có ConfigDict(strict=True) và cảnh báo khác biệt JSON/Python; cần thêm cặp qty='3'/qty=3 trước checkpoint nếu áp dụng.",
+      "prerequisite_targets":["library/ticket-schema-worked-example.md","library/python-for-ai-engineers.md"],
+      "sources":["https://docs.pydantic.dev/latest/concepts/strict_mode/"]
+    },
+    {
+      "bank":"rag","number":45,"semantic_pair":6,"old_id":"s_6f0b2d0175f38490",
+      "question":{
+        "type":"single","difficulty":2,
+        "stem":"Source version v1 là chuỗi 'Mã A12' với chữ ã dựng sẵn thành một Unicode code point. Citation lưu span[start,end)=[3,6) tính theo code point của chuỗi Python, không theo byte UTF-8. Trích dẫn đúng là gì?",
+        "options":[
+          "'A12', vì dùng source_v1[3:6] theo đúng đơn vị của span",
+          "' A1', vì phải encode UTF-8 trước rồi cắt bytes[3:6] dù span được ghi theo code point",
+          "'Mã A12', vì span chỉ là gợi ý có thể bỏ qua",
+          "Chuỗi bất kỳ cùng chủ đề, miễn source_id không đổi"
+        ],
+        "answer":0,
+        "explanation":"Các vị trí code point là M=0,ã=1,space=2,A=3,1=4,2=5 nên[3,6) lấy A12. UTF-8 dùng hai byte cho ã; cắt byte cùng số3:6 cho đoạn khác, không đúng hợp đồng span. Phải giữ source version và đơn vị offset. Code point cũng không luôn bằng ký tự người dùng nhìn thấy/grapheme; đề cố định chữã dựng sẵn để không nhập nhằng normalization."
+      },
+      "prerequisite_status":"B3 có citation/source version nhưng chưa dạy đơn vị offset Unicode/UTF-8; cần bài chuẩn bị ngắn trước khi đưa phép đọc span vào checkpoint.",
+      "prerequisite_targets":["library/ingestion-acl-freshness.md","library/retrieval-worked-example.md"],
+      "sources":["https://docs.python.org/3/library/stdtypes.html#text-sequence-type-str"]
+    },
+    {
+      "bank":"rag","number":46,"semantic_pair":7,"old_id":"s_a6ad0d251b9046d1",
+      "question":{
+        "type":"single","difficulty":2,
+        "stem":"Trên cùng tập ứng viên có quyền, exact top3 theo metric là {A,B,C}, ANN trả {A,D,E}, còn oracle relevance của câu hỏi chỉ gồm {D,E}. Bài này tính ANN recall@3 bằng giao với exact chia3; relevance recall bằng số nguồn relevant tìm được chia2. Hai giá trị là gì?",
+        "options":[
+          "ANN recall=1 và relevance recall=1/3",
+          "ANN recall=1/3 và relevance recall=1/3",
+          "ANN recall=1/3 và relevance recall=1",
+          "ANN recall=0 và relevance recall=1"
+        ],
+        "answer":2,
+        "explanation":"ANN giữ A trong ba láng giềng exact nên neighbor recall=1/3. Nó trả đủ D vàE theo oracle relevance nên relevance recall=2/2=1. Láng giềng exact là oracle theo metric, không tự là oracle nghiệp vụ. Đây là tập ID và oracle giả lập được cho sẵn; không kết luận ANN tốt hơn exact về chất lượng chung từ một ca."
+      },
+      "prerequisite_status":"B3 đã dạy relevance recall và exact kNN; cần ví dụ đối chiếu hai oracle trong phần retrieval để người học không chỉ đoán mẫu số từ tên recall.",
+      "prerequisite_targets":["library/retrieval-worked-example.md","learn/embeddings-vector-search.yaml"],
+      "sources":[]
+    },
+    {
+      "bank":"rag","number":43,"semantic_pair":8,"old_id":"s_65dcb3b9780a818b",
+      "question":{
+        "type":"single","difficulty":2,
+        "stem":"Hai ranking cùng ba document ID không trùng: lexical=[A,B,C], dense=[B,C,A]. Dùng RRF score(d)=tổng1/(c+rank), rank bắt đầu1, c=1 cho ví dụ tính tay. Document nào đứng đầu và có điểm bao nhiêu?",
+        "options":[
+          "A với3/4 vì lexical luôn thắng dense",
+          "B với5/6, từ1/(1+2)+1/(1+1)",
+          "C với7/12 vì document cuối luôn nhận thưởng",
+          "A,B,C bằng điểm vì đều xuất hiện hai lần"
+        ],
+        "answer":1,
+        "explanation":"A có1/2+1/4=3/4;B có1/3+1/2=5/6;C có1/4+1/3=7/12 nênB đứng đầu. c=1 chỉ là hằng giả lập được chốt cho phép tính, không phải khuyến nghị production hoặc top-k. RRF cộng theo ID và hạng, không ưu tiên mặc định một nhánh. Việc biết tên RRF ở câu khác chưa đủ nếu không tính đúng đóng góp của hai hạng."
+      },
+      "prerequisite_status":"B3 đã có công thức và bài tính RRF; đây là phép tính trên dữ liệu mới, không chỉ hỏi lại tên thuật toán như ragQ4.",
+      "prerequisite_targets":["library/retrieval-worked-example.md","learn/chunking-and-retrieval.yaml"],
+      "sources":[]
+    },
+    {
+      "bank":"rag","number":41,"semantic_pair":9,"old_id":"s_50de729641b52241",
+      "question":{
+        "type":"single","difficulty":2,
+        "stem":"Ba query có vị trí nguồn relevant đầu tiên trong top3 lần lượt là1,2,và không có hit. Bài quy định reciprocal rank=0 khi không hit trong top3, MRR là trung bình trên đủ ba query. MRR bằng bao nhiêu?",
+        "options":[
+          "0.75 vì bỏ query không hit khỏi mẫu số",
+          "1 vì hai query có hit đều đúng",
+          "1/3 vì chỉ query đứng đầu được điểm",
+          "0.5 vì(1+1/2+0)/3"
+        ],
+        "answer":3,
+        "explanation":"Reciprocal rank của ba query là1,1/2,0;trung bình trên đủ ba query bằng0.5. Bỏ ca no-hit cho0.75 là metric có điều kiện khác, không đúng MRR theo hợp đồng đề. Hit rate trong ví dụ là2/3, cũng không phải MRR. Đây chỉ là phép tính với cutoff và mẫu số đã cho, không suy chất lượng toàn kho."
+      },
+      "prerequisite_status":"B3 giới thiệu MRR theo vị trí hit đầu; cần nêu rõ no-hit=0/cutoff và mẫu số trước checkpoint để phép tính không là kiến thức chưa dạy.",
+      "prerequisite_targets":["learn/rag-evaluation.yaml","library/retrieval-worked-example.md"],
+      "sources":[]
+    },
+    {
+      "bank":"rag","number":32,"semantic_pair":10,"old_id":"s_fe8a1287a70e35a6",
+      "question":{
+        "type":"single","difficulty":2,
+        "stem":"Hợp đồng encoder E yêu cầu tài liệu dùng input_type='document', câu hỏi dùng input_type='query'. Index đã dùng đúng document và không thay đổi. Adapter mới gửi câu hỏi với role document dù số chiều đúng. Sửa nào đúng hợp đồng trước khi đo lại?",
+        "options":[
+          "Sửa query adapter gửi role query, giữ provenance/config và kiểm eval; không tự dựng lại document vectors vốn không đổi hợp đồng",
+          "Giữ role document vì cùng số chiều chứng minh tương đương ngữ nghĩa",
+          "Cắt bớt chiều query để biến document role thành query role",
+          "Đổi tên source_id thànhquery mà không sửa request encoder"
+        ],
+        "answer":0,
+        "explanation":"Đề đã cố định hợp đồng E và index đúng. Cần sửa role của request query rồi kiểm request trace/eval; tên role không được suy từ số chiều. Không có thay đổi encoder/document contract trong giả định nên chưa có căn cứ bắt buộc re-embed toàn bộ tài liệu. Encoder khác có thể không có input_type hoặc có quy ước khác; không khẳng định bỏ role luôn làm giảm chất lượng ở mọi API."
+      },
+      "prerequisite_status":"B3 có card input_type nhưng library/learn chưa có ví dụ adapter role; cần bổ sung một hợp đồng minh họa trước checkpoint, không gán role này cho mọi provider.",
+      "prerequisite_targets":["library/retrieval-worked-example.md","learn/embeddings-vector-search.yaml"],
+      "sources":[]
+    },
+    {
+      "bank":"text-to-sql","number":29,"semantic_pair":11,"old_id":"s_0f4bd8240743603d",
+      "question":{
+        "type":"single","difficulty":2,
+        "stem":"orders có(O1,amount100),(O2,amount100);events có hai hàng choO1 và một hàng choO2. Cần tổng amount của hai order, mỗi order đếm một lần. Sau join, SUM(DISTINCT amount)=100. Nhận định và cách sửa nào đúng?",
+        "options":[
+          "100 đúng vì hai amount bằng nhau biểu diễn cùng một order",
+          "300 đúng vì mỗi event được tính là một order mới",
+          "Đúng phải là200; chọn tập order_id phù hợp hoặc aggregate event về grain order trước join, không dedup giá trị amount",
+          "Chỉ đổi LIMIT2 sẽ luôn sửa tổng tiền thành200"
+        ],
+        "answer":2,
+        "explanation":"O1 vàO2 là hai order hợp lệ dù cùngamount100 nên tổng đúng200. Join trực tiếp tạo ba hàng amount100 vàSUM=300;SUM(DISTINCT amount) lại chỉ giữ giá trị100 một lần. DISTINCTorder identity trong tập phù hợp hoặc pre-aggregate event về order sửa grain; DISTINCTamount không là thay thế tương đương. LIMIT kết quả không thay số lần góp vào SUM trước đó."
+      },
+      "prerequisite_status":"B4 sqlite-ticket-lab đã yêu cầu đổi hai amount bằng nhau để thấy SUM(DISTINCT) sai; đề này kiểm phép tính và identity thay vì lặp COUNTDISTINCT ticket ởQ9.",
+      "prerequisite_targets":["library/sqlite-ticket-lab.md","library/portfolio-answer-lab.md"],
+      "sources":["https://www.sqlite.org/lang_aggfunc.html"]
+    },
+    {
+      "bank":"text-to-sql","number":38,"semantic_pair":12,"old_id":"s_df9e4c2d18fcd76f",
+      "question":{
+        "type":"single","difficulty":3,
+        "stem":"SQLite có customers(id) gồm 'A','B' không NULL; orders(customer_id) gồm 'A',NULL. Q1: SELECT c.id FROM customers c WHERE c.id NOT IN (SELECT customer_id FROM orders) ORDER BY c.id. Q2: SELECT c.id FROM customers c WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id=c.id) ORDER BY c.id. Q1 và Q2 trả gì?",
+        "options":[
+          "Cả hai trả['B'] vì NULL không bao giờ ảnh hưởng NOT IN",
+          "Q1 trả[];Q2 trả['B'], vì NULL trong tập NOT IN làm điều kiện choB không thành TRUE",
+          "Cả hai trả[] vì NOT EXISTS cấm mọi NULL trongorders",
+          "Q1 trả['A'];Q2 trả['A','B']"
+        ],
+        "answer":1,
+        "explanation":"A có hàng match nên bị loại ở cả hai. VớiB,không có so sánh bằng TRUE trong tập'A',NULL, nhưng NULL làm NOT IN cho kết quả NULL/unknown thay vì TRUE, nên WHERE loạiB. NOT EXISTS kiểm có hàng nào thỏa o.customer_id=c.id hay không; NULL không match B nênB được giữ. Đây là schema/fixture cố định, không suy hai phép luôn thay thế nhau khi điều kiện hoặc nullability khác."
+      },
+      "prerequisite_status":"B4 đã dạy ISNULL nhưng chưa đủ NOTIN/NOTEXISTS/logic ba giá trị; cần mục chuẩn bị với bảng TRUE/FALSE/NULL và thực thi fixture trước dùng câu này.",
+      "prerequisite_targets":["library/sql-minimum.md","library/sqlite-ticket-lab.md"],
+      "sources":["https://www.sqlite.org/lang_expr.html#the_in_and_not_in_operators","https://www.sqlite.org/lang_expr.html#the_exists_operator"]
+    },
+    {
+      "bank":"text-to-sql","number":36,"semantic_pair":13,"old_id":"s_0b4e6893aad71b7e",
+      "question":{
+        "type":"single","difficulty":3,
+        "stem":"SQLite có tickets(id)=[T1,T2,T3],events(ticket_id,kind)=[(T1,paid),(T2,cancelled)]. A: SELECT t.id FROM tickets t LEFT JOIN events e ON e.ticket_id=t.id AND e.kind='paid' ORDER BY t.id. B: SELECT t.id FROM tickets t LEFT JOIN events e ON e.ticket_id=t.id WHERE e.kind='paid' ORDER BY t.id. Hai danh sách id là gì?",
+        "options":[
+          "A=[T1],B=[T1,T2,T3] vì WHERE giữ hàng khôngmatch",
+          "A=B=[T1,T2,T3] vì LEFT JOIN vô hiệu mọiWHERE",
+          "A=B=[T1] vì đặt predicate ởON hoặcWHERE luôn tương đương",
+          "A=[T1,T2,T3],B=[T1];ON giữ các ticket không có matchpaid,WHERE sau join loại các hàng không thỏa"
+        ],
+        "answer":3,
+        "explanation":"A chỉ match eventpaid ởON rồi LEFTJOIN thêm hàng bên phải NULL choT2/T3 nên vẫn liệt kê cả ba ticket. B match event trước rồiWHERE e.kind='paid' loại eventcancelled củaT2 và hàngNULL củaT3, chỉ cònT1. Khác nhau nằm ở thời điểm predicate và null-extension, không phải tên model hay độ dài SQL. Nếu có nhiều eventpaid thì multiplicity có thể đổi; fixture này đã cho mỗi ticket tối đa một event."
+      },
+      "prerequisite_status":"B4 đã giới thiệu LEFTJOIN giữ ticket khôngevent; cần thêm ca predicateON so vớiWHERE và giải thích null-extension trước checkpoint nếu duyệt.",
+      "prerequisite_targets":["library/sqlite-ticket-lab.md","library/sql-minimum.md"],
+      "sources":["https://www.sqlite.org/lang_select.html#whereclause"]
+    }
+  ],
+  "approval_received":false,"applied":false,"seeded":false,"deployed":false
+}

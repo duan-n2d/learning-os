@@ -1,0 +1,111 @@
+{
+  "scope": "Five remaining agent duplicate targets; unapplied proposals with executable byte, pagination, event-loop and state contracts",
+  "drafts": [
+    {
+      "bank": "agents", "number": 39, "kind": "duplicate-replacement",
+      "question": {
+        "type": "single", "difficulty": 2,
+        "stem": "Tool có hai row theo thứ tự ['ã','b']. Body chỉ là object có key rows, serialize bằng json.dumps(...,ensure_ascii=False,separators=(',',':')) rồi UTF-8, không newline. Contract giới hạn body 18 byte và giữ nguyên row, chọn prefix dài nhất có JSON hoàn chỉnh. Kết quả nào đúng? Không tính envelope MCP hoặc HTTP trong budget bài này.",
+        "options": [
+          "Giữ cả hai row vì chuỗi JSON có 18 ký tự nên cũng có 18 byte",
+          "Giữ cả hai rồi cắt mảng byte còn 18; JSON vẫn luôn hợp lệ",
+          "Giữ ['ã']; body 15 byte. Cả hai là 19 byte nên vượt budget dù chỉ có 18 ký tự",
+          "Không giữ row nào vì một ký tự tiếng Việt luôn vượt budget 18 byte"
+        ],
+        "answer": 2,
+        "explanation": "Các body cho prefix 0/1/2 row dài lần lượt 11/15/19 byte. Chữ ã dựng sẵn chiếm hai byte UTF-8 nhưng một Python code point, nên len(str) không là byte budget. Prefix một row là dài nhất còn hợp lệ. Cắt raw bytes có thể làm JSON thiếu dấu đóng hoặc cắt giữa ký tự; cần serialize tập row được chọn và kiểm lại toàn body theo contract. Đây chỉ là body fixture nhỏ, không chứng minh đã giới hạn memory khi đọc nguồn, token model hay toàn message MCP. Nếu thêm metadata continuation/overhead, phải tính nó trong budget tương ứng, không dùng nguyên con số 15 của bài."
+      },
+      "new_skill": "Tính chính xác UTF-8 serialized-body budget và prefix JSON nguyên vẹn, thay câu cap/default chung trùng agents16",
+      "prerequisite_status": "Có nhắc cap rows/bytes nhưng chưa có ví dụ serialize/đếm byte và chọn prefix hợp lệ; cần bổ sung trước mốc workflow.",
+      "prerequisite_targets": ["library/tool-loop-worked-example.md"],
+      "proposed_earliest_checkpoint": "workflow-reliability-checkpoint",
+      "sources": ["https://docs.python.org/3.14/library/json.html"],
+      "oracle": {"kind":"utf8_json_prefix_budget","rows":["ã","b"],"budget":18,"expected_byte_lengths":[11,15,19],"expected_prefix":["ã"],"expected_body_bytes":15}
+    },
+    {
+      "bank": "agents", "number": 15, "kind": "duplicate-replacement",
+      "question": {
+        "type": "single", "difficulty": 2,
+        "stem": "Client cần thu đủ catalog tools/list trong một phiên MCP. Fixture server trả: request không cursor → tools=[a],nextCursor='cursor::1'; gửi nguyên cursor::1 → tools=[],nextCursor='cursor::2'; gửi nguyên cursor::2 → tools=[b],không nextCursor. Không lỗi hoặc thay catalog giữa chừng. Theo contract dùng nextCursor để tiếp tục, client cần bao nhiêu request và thu tool nào?",
+        "options": [
+          "Hai request, chỉ a; trang rỗng luôn kết thúc pagination",
+          "Ba request, a và b; trang rỗng vẫn tiếp tục khi có nextCursor, không tự giải mã/sửa cursor",
+          "Một request, a; tools/list luôn trả toàn bộ catalog",
+          "Ba request nhưng tự cộng số trong cursor để tạo token kế tiếp; đây là yêu cầu của cursor opaque"
+        ],
+        "answer": 1,
+        "explanation": "Chuỗi request dùng cursor None,cursor::1,cursor::2 và thu a,b. Dừng theo thiếu nextCursor của fixture, không theo số item hoặc page size đoán trước. Cursor là opaque token: client chuyển nguyên chuỗi server trả, không tự tăng suffix hoặc tái dùng tùy tiện ở phiên khác. Cần thêm giới hạn số trang/deadline và phát hiện cursor lặp để không loop vô hạn trên server lỗi; fixture gốc không có vòng lặp. Đây là kiểm pagination tools/list, không chứng minh authorization, catalog đầy đủ trên mọi server hoặc mọi bản đặc tả đều được kiểm conformance."
+      },
+      "new_skill": "Theo dõi continuation qua trang rỗng và opaque cursor, thay câu DB read-only trùng text-to-sql5",
+      "prerequisite_status": "Bài MCP có client/server thật và list_tools một lần nhưng chưa dạy pagination/cursor/cycle guard; cần bổ sung trước mốc MCP.",
+      "prerequisite_targets": ["library/mcp-and-agents-cheatsheet.md"],
+      "proposed_earliest_checkpoint": "agents-mcp-checkpoint",
+      "sources": ["https://modelcontextprotocol.io/specification/2025-06-18/server/utilities/pagination"],
+      "oracle": {"kind":"mcp_opaque_cursor_empty_page","pages":[{"cursor":null,"tools":["a"],"next":"cursor::1"},{"cursor":"cursor::1","tools":[],"next":"cursor::2"},{"cursor":"cursor::2","tools":["b"],"next":null}],"expected_requests":[null,"cursor::1","cursor::2"],"expected_tools":["a","b"]}
+    },
+    {
+      "bank": "agents", "number": 47, "kind": "duplicate-replacement",
+      "question": {
+        "type": "single", "difficulty": 2,
+        "stem": "Trong coroutine đang chạy trên event loop, gọi loop.call_soon(heartbeat) rồi gọi sync_tool() đang chặn I/O và không nhường loop; một watchdog thread độc lập sẽ nhả I/O để test không treo. So với await asyncio.to_thread(sync_tool), khi chỉ xét heartbeat trên chính event loop ấy, kết luận nào đúng? Giả sử không có loop khác chạy heartbeat.",
+        "options": [
+          "Cả hai cách đều chặn heartbeat vì viết trong async def tự biến mọi lời gọi thành đồng bộ",
+          "Gọi sync_tool() trực tiếp tự đưa hàm sang worker thread vì tên coroutine có async",
+          "to_thread bảo đảm CPU-bound Python chạy song song và hủy await cũng giết worker thread ngay",
+          "Gọi trực tiếp giữ loop bận tới khi tool trả; await to_thread nhường loop để heartbeat chạy trong khi I/O ở thread. Không suy ra thread bị giết khi hủy await"
+        ],
+        "answer": 3,
+        "explanation": "async def không tự làm hàm SDK đồng bộ nhường event loop. Callback call_soon chỉ được loop chạy sau khi control quay lại loop; chặn I/O trực tiếp có thể trì hoãn heartbeat, timeout callback và coroutine khác trên cùng loop. Await to_thread chuyển hàm blocking sang thread và nhường loop, phù hợp I/O-bound khi thư viện thread-safe. Watchdog ở thread riêng chỉ là cơ chế chặn test treo, không biến đường trực tiếp thành không blocking. Đây không phải benchmark latency hoặc bảo đảm tăng tốc CPU-bound; hủy await không tự dừng side effect/thread đang chạy, vẫn cần cơ chế theo dõi và giới hạn ở đích."
+      },
+      "new_skill": "Đọc scheduling boundary giữa sync I/O và event loop bằng marker thực thi, thay câu giữ quyền backend trùng rag14",
+      "prerequisite_status": "Có asyncio cancellation nhưng chưa có ví dụ blocking SDK làm callback không chạy và I/O offload; cần dạy trước mốc workflow, không coi async def là đã hiểu scheduler.",
+      "prerequisite_targets": ["library/tool-loop-worked-example.md"],
+      "proposed_earliest_checkpoint": "workflow-reliability-checkpoint",
+      "sources": ["https://docs.python.org/3.14/library/asyncio-task.html#asyncio.to_thread"],
+      "oracle": {"kind":"event_loop_blocking_vs_thread","expected_direct":["tool_start","tool_end","heartbeat"],"expected_thread_heartbeat_before_tool_end":true,"timing_benchmark":false}
+    },
+    {
+      "bank": "agents", "number": 30, "kind": "duplicate-replacement",
+      "question": {
+        "type": "single", "difficulty": 2,
+        "stem": "Server giả định lưu idempotency theo (tenant,key) và canonical payload. Tenant X gọi key K với payload {'sku':'A','qty':1}, đã tạo result R1. Cùng tenant X dùng lại K nhưng đổi qty thành2. Contract chỉ replay khi key và payload cùng khớp; khác payload là conflict, không thực thi. Xử lý nào đúng?",
+        "options": [
+          "Trả conflict, giữ R1 và không thêm side effect; sửa payload không còn là retry cùng operation theo contract này",
+          "Trả R1 như thành công của qty2 vì trùng key đủ chứng minh mọi nội dung giống nhau",
+          "Ghi đè payload lưu cũ rồi replay R1 mà không báo khác biệt",
+          "Tạo effect thứ hai nhưng vẫn ghi cùng key K; unique key tự làm hai effect thành một"
+        ],
+        "answer": 0,
+        "explanation": "Payload khác dưới cùng identity X/K phải bị từ chối theo contract đã chốt; replay R1 như đáp án qty2 sẽ nói sai thao tác được thực hiện. Canonicalization cần rõ scope/type: trong fixture, đổi thứ tự object key không đổi payload nhưng qty1 khác qty2; tenant Y/K là namespace khác. ID JSON-RPC hay call_id không tự là idempotency key được đích cưỡng chế. Native SQLite chỉ kiểm transaction/unique key và effect trong cùng DB local; không nhận nó là exactly-once trên dịch vụ bên ngoài, hết TTL hoặc mọi cuộc đua concurrent."
+      },
+      "new_skill": "Phân biệt replay cùng payload với conflict cùng key/khác payload, thay quyết định retry/reconcile chung trùng foundations36",
+      "prerequisite_status": "Workflow có nói không đổi args rồi nhận cache cũ nhưng chưa có ledger transaction/payload-conflict runnable; cần bổ sung trước mốc workflow.",
+      "prerequisite_targets": ["library/workflow-recovery.md"],
+      "proposed_earliest_checkpoint": "workflow-reliability-checkpoint",
+      "sources": ["https://www.sqlite.org/lang_transaction.html"],
+      "oracle": {"kind":"idempotency_payload_conflict","tenant":"X","key":"K","first":{"sku":"A","qty":1},"changed":{"sku":"A","qty":2},"expected_first":"created","expected_retry":"replayed","expected_changed":"conflict","expected_effects_same_tenant":1}
+    },
+    {
+      "bank": "agents", "number": 36, "kind": "duplicate-replacement",
+      "question": {
+        "type": "single", "difficulty": 3,
+        "stem": "Fixture DB có lease token hiện hành7 và row task.last_fence=7. Worker W1 giữ token7. Trong transaction tin cậy, W2 nhận quyền mới và nâng lease token thành8 nhưng chưa ghi row task. W1 quay lại muốn ghi. Contract đích chỉ nhận token bằng lease token hiện hành. Guard nào từ chối được W1 ngay lúc này?",
+        "options": [
+          "Cho ghi nếu incoming token >= task.last_fence; 7>=7 nên chắc vẫn còn quyền hiện hành",
+          "Cho ghi nếu model nói W1 là owner, không đọc lease state",
+          "Trong transaction tại đích, đối chiếu incoming token với lease token hiện hành8; token7 bị từ chối dù row.last_fence vẫn7",
+          "Đợi W2 ghi row trước rồi mới cần kiểm stale worker; trước đó W1 tự nhiên không thể chạy"
+        ],
+        "answer": 2,
+        "explanation": "W2 đã nâng authority epoch lên8; W1 có thể còn chạy nhưng không còn được ghi. So với last_fence trên row không đủ ở khoảng W2 chưa ghi: stale7 vẫn qua 7>=7. Trong fixture, transaction ghi phải kiểm authoritative lease token8 tại đích trước update; W2/token8 được nhận, W1/token7 bị chặn. Token không phải credential tự cấp quyền: xác thực worker/quyền lấy lease là giả định đầu vào. Native kiểm hai SQLite connection, interleaving có commit và conditional write trong cùng DB, không chứng minh distributed lease, đồng bộ clock, mọi network partition hay dịch vụ đích bên ngoài."
+      },
+      "new_skill": "Đối chiếu epoch quyền hiện hành với last-written fence trong khoảng owner mới chưa ghi, thay quy tắc mẫu số lỗi trùng foundations35",
+      "prerequisite_status": "Có lost update/CAS/state nhưng chưa có lease epoch/fencing cùng khoảng chưa ghi này; cần bài số nhỏ, thứ tự commit và assumption quyền trước mốc workflow.",
+      "prerequisite_targets": ["library/workflow-recovery.md"],
+      "proposed_earliest_checkpoint": "workflow-reliability-checkpoint",
+      "sources": ["https://www.sqlite.org/lang_update.html", "https://www.sqlite.org/lang_transaction.html"],
+      "oracle": {"kind":"authoritative_lease_fencing","initial_token":7,"new_token":8,"row_last_fence_before_new_write":7,"expected_stale_accepted":false,"expected_current_accepted":true,"row_only_guard_would_accept_stale":true}
+    }
+  ],
+  "approval_received": false, "applied": false, "seeded": false, "deployed": false
+}

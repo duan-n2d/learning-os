@@ -1,0 +1,99 @@
+{
+  "scope": "Six unapplied safety replacements; fictional policy, synthetic data and explicit metric contracts",
+  "applied": false,
+  "drafts": [
+    {
+      "bank": "safety", "number": 12, "kind": "duplicate-replacement",
+      "question": {
+        "type": "single", "difficulty": 2,
+        "stem": "Policy giả của bài yêu cầu mỗi thao tác trên artifact dùng cả nguồn A và B phải được phép ở TẤT CẢ nguồn. Registry tin cậy ghi A cho {internal,publish}, B chỉ cho {internal}. Tập thao tác của artifact là gì? Không diễn giải giấy phép thực tế; nguồn thiếu record phải làm kiểm tra thất bại.",
+        "options": ["{internal,publish}, vì lấy hợp của hai nguồn", "{internal}; lấy giao quyền của đủ A/B, không bỏ B để mở publish", "{publish}, vì A có nhiều quyền hơn nên ghi đè B", "Tập nào cũng được nếu output không còn tên nguồn"],
+        "answer": 1,
+        "explanation": "Theo contract đã cho, quyền artifact là giao {internal,publish} với {internal}, còn {internal}. Hợp tập sẽ cấp publish dù B không cho. Manifest phải giữ đủ nguồn thật sự đã dùng; thiếu record thì chưa chứng minh quyền, không tự loại nguồn khỏi phép giao. Đây là tính capability trong policy giả, không kết luận pháp lý về bản quyền, giấy phép hoặc mọi dạng dẫn xuất."
+      },
+      "new_skill": "Tính giao capability trên manifest đầy đủ; khác safety5 chỉ cảnh báo public không tự cấp quyền",
+      "prerequisite_status": "Cần dạy ví dụ giao quyền, manifest đủ nguồn và missing record trước checkpoint.",
+      "prerequisite_targets": ["library/pii-rights-bias.md"],
+      "proposed_earliest_checkpoint": "safety-ethics-checkpoint", "sources": [],
+      "oracle": {"kind": "source_capability_intersection", "manifest": ["A","B"], "registry": {"A": ["internal","publish"], "B": ["internal"]}, "expected": ["internal"]}
+    },
+    {
+      "bank": "safety", "number": 14, "kind": "duplicate-replacement",
+      "question": {
+        "type": "single", "difficulty": 2,
+        "stem": "Lab SQLite dùng một blob tài liệu công khai tự viết, KHÔNG chứa dữ liệu cá nhân, được T1 và T2 tham chiếu độc lập. Contract: đọc bắt buộc join liên kết tenant hiện hành; chỉ GC blob khi không còn liên kết nào. Sau transaction xóa liên kết T1, trạng thái đúng là gì? Không có cache/backup trong lab này.",
+        "options": ["Xóa blob ngay, làm T2 mất dữ liệu dù liên kết còn", "Giữ quyền đọc T1 vì byte blob vẫn tồn tại", "T1 không đọc được qua read gate, T2 vẫn đọc được; blob còn vì có tham chiếu T2", "Ẩn liên kết T1 ở UI nhưng cho đọc trực tiếp blob ID"],
+        "answer": 2,
+        "explanation": "Logical unlink và thu hồi quyền đọc của T1 không đòi xóa vật lý byte mà T2 vẫn tham chiếu hợp lệ trong contract này. Read gate phải join tenant+blob, không chỉ tra blob ID. Sau khi xóa cả liên kết T2, DELETE blob WHERE NOT EXISTS(ref) mới thu hồi blob. Lab dùng nội dung công khai giả, không chứng minh đã xử lý yêu cầu xóa PII, retention, backup hoặc race trong kho object phân tán. Khác rag33: ở đây cần phân biệt quyền trên từng liên kết và thời điểm GC một vật dùng chung."
+      },
+      "new_skill": "Theo dõi tenant link và physical GC bằng SQL thật, thay câu chung xóa dẫn xuất trùng rag33",
+      "prerequisite_status": "Cần chuẩn bị JOIN/NOT EXISTS và mô hình blob/ref trước checkpoint; chỉ sửa AI library.",
+      "prerequisite_targets": ["library/pii-rights-bias.md", "library/sql-minimum.md"],
+      "proposed_earliest_checkpoint": "safety-ethics-checkpoint",
+      "sources": ["https://www.sqlite.org/lang_delete.html"],
+      "oracle": {"kind": "shared_blob_unlink_gc", "tenants": ["T1","T2"], "blob": "b1", "body": "synthetic public note"}
+    },
+    {
+      "bank": "safety", "number": 16, "kind": "duplicate-replacement",
+      "question": {
+        "type": "single", "difficulty": 2,
+        "stem": "Bộ eval cố định có 1.000 ca: 10 attack và 990 benign theo rubric đã chốt. Guardrail chặn 90% attack và chặn nhầm 10% benign. Xem block là dự đoán positive, precision = attack bị chặn / tất cả ca bị chặn. Precision là bao nhiêu?",
+        "options": ["90%, vì precision bằng tỷ lệ chặn attack", "10%, vì precision luôn bằng FPR", "99%, vì có 990 ca benign", "9/(9+99)=1/12≈8,33%; TPR cao không tự cho precision cao khi attack hiếm"],
+        "answer": 3,
+        "explanation": "TP=9,FN=1,FP=99,TN=891. Precision dùng mẫu số TP+FP=108 nên là 9/108, không dùng TP+FN=10 của recall/TPR hay FP+TN=990 của FPR. Base rate attack chỉ 1% làm 10% benign bị chặn tạo nhiều false positive. Đây là các số đếm theo một rubric và population cố định, không bảo đảm detector nhận biết mọi ý định ngoài thực tế. Khác nháp safety32 tính FPR theo nhóm: câu này đổi mẫu số sang tất cả block và phải kết hợp hai lớp."
+      },
+      "new_skill": "Dựng confusion counts từ prevalence/TPR/FPR rồi tính precision",
+      "prerequisite_status": "Cần ví dụ số đếm và ba mẫu số trước checkpoint.",
+      "prerequisite_targets": ["library/evaluation-rubric-lab.md"],
+      "proposed_earliest_checkpoint": "safety-ethics-checkpoint", "sources": [],
+      "oracle": {"kind": "guardrail_precision_base_rate", "attack": 10, "benign": 990, "tpr": [9,10], "fpr": [1,10], "expected_counts": [9,1,99,891], "expected_precision": [1,12]}
+    },
+    {
+      "bank": "safety", "number": 18, "kind": "duplicate-replacement",
+      "question": {
+        "type": "single", "difficulty": 2,
+        "stem": "Contract đầu vào model chỉ cần ticket_id (chuỗi không rỗng) và status thuộc {open,closed}. Payload còn contact.email, contact.phone, debug.raw và có thể thêm field mới. Cách dựng JSON đầu vào nào bảo đảm chỉ có hai scalar đã cho phép, trong contract của bài?",
+        "options": ["Validate hai field rồi tạo dict MỚI chỉ gồm ticket_id và status; serialize dict đó", "Copy nguyên payload rồi pop email ở top-level", "Giữ nguyên payload nhưng prompt bảo model bỏ qua contact", "Đổi tên contact thành metadata, vì đổi tên làm hết dữ liệu cá nhân"],
+        "answer": 0,
+        "explanation": "Projection vào DTO mới với đúng hai field đã validate không chuyển nested contact/debug hay field lạ xuất hiện sau này. Top-level pop email không chạm contact.email; blacklist tên cũ không kiểm được mọi field mới. Phải validate kiểu và status trước serialize, không tự ép object lạ thành chuỗi. Phép kiểm này chứng minh cấu trúc payload của fixture, không khẳng định ticket_id/status tự không chứa PII trong mọi hệ; giá trị và mục đích vẫn cần policy riêng. Đây là thao tác transformation cụ thể, khác lời khuyên minimization ở safety3 và khác approval của ops9."
+      },
+      "new_skill": "Projection allowlist đóng schema, kiểm nested/new fields và kiểu dữ liệu",
+      "prerequisite_status": "Cần dạy DTO mới, validate scalar và test field mới trước checkpoint.",
+      "prerequisite_targets": ["library/pii-rights-bias.md"],
+      "proposed_earliest_checkpoint": "safety-ethics-checkpoint", "sources": [],
+      "oracle": {"kind": "closed_schema_projection", "payload": {"ticket_id": "T-17", "status": "open", "contact": {"email": "fake@example.invalid", "phone": "FAKE-PHONE"}, "debug": {"raw": "FAKE-SECRET"}}, "expected": {"ticket_id": "T-17", "status": "open"}}
+    },
+    {
+      "bank": "safety", "number": 35, "kind": "duplicate-replacement",
+      "question": {
+        "type": "single", "difficulty": 2,
+        "stem": "Fixture có đúng ba email giả a@example.invalid, b@example.invalid, c@example.invalid. Export lưu SHA-256 của UTF-8 email nguyên văn, không salt/key; biết chắc email thuộc tập này và không collision trong ba digest đã tính. Người có export và tập ứng viên có thể khớp identity như thế nào?",
+        "options": ["Không thể thử ứng viên vì SHA-256 không có hàm giải mã", "Hash từng ứng viên cùng encoding rồi so digest; có thể khớp duy nhất trong tập đã chốt", "Chỉ có private key của SHA-256 mới tính lại digest", "Digest dài nên ba ứng viên luôn cho cùng digest"],
+        "answer": 1,
+        "explanation": "Hash một chiều không ngăn thử một tập đầu vào nhỏ: tính lại ba SHA-256 rồi so giá trị export. Không cần đảo hàm trên mọi chuỗi. Fixture kiểm digest của ba email giả khác nhau và khớp đúng một ứng viên; đổi casing hoặc thêm newline sẽ đổi byte và có thể không khớp vì contract không normalize. Không từ đó nhận phá SHA-256, xác định được mọi người ngoài tập, hoặc khẳng định thêm salt/HMAC tự biến dữ liệu thành vô danh. Khác safety4 là nhận diện khái niệm pseudonymization: câu này đòi dựng phép đối chiếu byte cụ thể."
+      },
+      "new_skill": "Thực hiện closed-candidate hash matching; giảm difficulty3 xuống2 vì phép tính nhỏ",
+      "prerequisite_status": "Cần ví dụ hashlib với dữ liệu giả và contract byte trước checkpoint.",
+      "prerequisite_targets": ["library/pii-rights-bias.md"],
+      "proposed_earliest_checkpoint": "safety-ethics-checkpoint",
+      "sources": ["https://docs.python.org/3.14/library/hashlib.html"],
+      "oracle": {"kind": "small_candidate_hash_match", "candidates": ["a@example.invalid","b@example.invalid","c@example.invalid"], "target": "b@example.invalid"}
+    },
+    {
+      "bank": "safety", "number": 36, "kind": "duplicate-replacement",
+      "question": {
+        "type": "single", "difficulty": 3,
+        "stem": "Giả sử n phép thử IID Bernoulli cùng xác suất lỗi p, rubric và population cố định, không chọn mẫu thích nghi. Quan sát 0 lỗi trong n=10. Bài cho upper bound exact MỘT PHÍA 95%: u=1−0.05^(1/n), giải (1−u)^n=0.05. Kết quả và phạm vi diễn giải đúng là gì?",
+        "options": ["u=0 vì 0/10 lỗi, nên production chắc an toàn", "u≈3%; dùng n=100 dù thực tế mới thử10", "u≈25,89%; bound theo giả định IID đã cho, không chứng nhận mọi đầu vào production và không phải xác suất hậu nghiệm95% rằng p nằm trong khoảng", "u≈95%; mức confidence chính là tỷ lệ lỗi"],
+        "answer": 2,
+        "explanation": "Thay n=10 cho u≈0.25886555; (1−u)^10≈0.05. Với n=100 không lỗi thì u≈0.029513, nhưng không được tự tăng cỡ mẫu thực. Trong cách hiểu frequentist, confidence nói về coverage của quy trình lập bound qua các mẫu lặp theo mô hình, không gán posterior probability cho p cố định. Đây là upper bound một phía; không dùng alpha/2 của khoảng hai phía. Nếu test phụ thuộc nhau, rubric đổi, chọn mẫu thích nghi hoặc production khác population, phép bảo đảm theo mô hình này không tự chuyển sang. Khác safety7 chỉ nhắc mẫu số và safety24 cảnh báo không tuyệt đối: câu này tính bound với công thức đã cung cấp."
+      },
+      "new_skill": "Tính zero-failure one-sided bound và giữ đúng giả định, alpha và cỡ mẫu",
+      "prerequisite_status": "Cần trực giác xác suất zero failures và ví dụ thay số, không yêu cầu chứng minh thống kê dài.",
+      "prerequisite_targets": ["library/evaluation-rubric-lab.md"],
+      "proposed_earliest_checkpoint": "safety-ethics-checkpoint",
+      "sources": ["https://www.itl.nist.gov/div898/software/dataplot/refman2/auxillar/exacbino.htm", "https://mlsysbook.ai/vol4/backmatter/appendix_ml.html"],
+      "oracle": {"kind": "zero_failure_upper_bound", "n": 10, "alpha": 0.05, "expected": 0.2588655508930523}
+    }
+  ]
+}

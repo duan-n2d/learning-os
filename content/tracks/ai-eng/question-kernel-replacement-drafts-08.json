@@ -1,0 +1,28 @@
+{
+  "scope": "Một nháp Safety15 về read/grant_read không suy diễn; chưa áp dụng; giữ 83 nháp trước.",
+  "applied": false,
+  "drafts": [
+    {
+      "bank": "safety",
+      "number": 15,
+      "kind": "duplicate-replacement",
+      "question": {
+        "type": "single",
+        "difficulty": 2,
+        "stem": "Policy giả: read và grant_read độc lập, không có owner/admin kế thừa. grant_read chỉ thêm read cho recipient cùng tenant, không truyền grant_read. Ana/Bao/Chi đều cùng tenant doc-A; ban đầu Ana chỉ read, Bao chỉ grant_read, Chi không quyền. Ana cấp read cho Chi bị từ chối; sau đó Bao cấp read cho Chi thành công. Quyền của Chi và Bao với doc-A lúc này là gì?",
+        "options": [
+          "Chi có read và grant_read vì quyền được cấp có thể tự truyền tiếp",
+          "Chi vẫn không quyền vì request Ana trước đó thất bại nên mọi request sau bị khóa",
+          "Chi chỉ read, không cấp tiếp; Bao vẫn chỉ grant_read, không tự có read",
+          "Chi chỉ grant_read; Bao tự mất grant_read khi chuyển quyền cho Chi"
+        ],
+        "answer": 2,
+        "explanation": "Request Ana không đổi state vì thiếu grant_read. Bao có grant_read nên thêm đúng action read vào tuple (Chi,doc-A); không copy toàn bộ quyền actor hoặc tạo delegation bắc cầu. Bao không mất grant_read và cũng không tự nhận read. Kết luận theo policy giả đã cho, không suy mọi sản phẩm có cùng cách định nghĩa chủ sở hữu/cấp quyền."
+      },
+      "new_skill": "Tính biến đổi quyền qua grant_read, phân biệt read với cấp tiếp và không tự cấp read cho người grant; khác giao capability nguồn hoặc gate trước outbox.",
+      "prerequisite_targets": ["library/read-versus-share-rights.md"],
+      "proposed_earliest_checkpoint": "safety-ethics-checkpoint",
+      "oracle": {"kind":"nontransitive-read-grant","chi_rights_after":["read"],"bao_rights_after":["grant_read"],"ana_first_request":"denied","bao_request":"allowed"}
+    }
+  ]
+}

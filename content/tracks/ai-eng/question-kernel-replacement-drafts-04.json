@@ -1,0 +1,60 @@
+{
+  "scope": "Hai nháp B4 về SQLite affinity/identity và result bag; chưa áp dụng; giữ 77 nháp trước và toàn bộ câu đang dùng.",
+  "applied": false,
+  "drafts": [
+    {
+      "bank": "text-to-sql",
+      "number": 31,
+      "kind": "duplicate-replacement",
+      "question": {
+        "type": "single",
+        "difficulty": 2,
+        "stem": "SQLite có codes(id TEXT PRIMARY KEY, code TEXT COLLATE BINARY NOT NULL), dữ liệu (A,'01'),(B,'1'),(C,'001'); ba mã là ba identity khác nhau. Chạy A: SELECT id FROM codes WHERE code=? ORDER BY id với parameter integer 1; B: cùng SQL với parameter text '01'; C: SELECT id FROM codes WHERE CAST(code AS INTEGER)=? ORDER BY id với integer 1. Ba danh sách ID lần lượt là gì?",
+        "options": [
+          "A=[B]; B=[A]; C=[A,B,C]",
+          "A=[A,B,C]; B=[A]; C=[B]",
+          "A=[]; B=[A]; C=[A,B,C]",
+          "A=[B]; B=[B]; C=[B]"
+        ],
+        "answer": 0,
+        "explanation": "Ở phép code=? này, cột TEXT áp TEXT affinity lên parameter integer 1, nên so với '1' và chỉ khớp B. Parameter text '01' khớp A. CAST(code AS INTEGER) đổi cả ba mã thành 1 nên C lấy A/B/C, làm mất phân biệt identity nếu dùng để tìm mã chuỗi. Binding tách giá trị khỏi cú pháp nhưng không tự bảo đảm đúng ý nghĩa nghiệp vụ. Không suy mọi literal/kiểu cột/parameter số đều có cùng kết quả; ví dụ real 1.0 hoặc so literal '1'=1 là các phép khác."
+      },
+      "new_skill": "Dự đoán ID thực tế từ DDL TEXT, kiểu bind và CAST SQLite; khác giữ ID CSV ở Python, value-vs-identifier và integer division.",
+      "prerequisite_targets": ["library/sql-result-contracts.md"],
+      "proposed_earliest_checkpoint": "sql-apps-checkpoint",
+      "oracle": {
+        "kind": "sqlite-affinity-versus-cast",
+        "rows": [["A", "01"], ["B", "1"], ["C", "001"]],
+        "expected": [["B"], ["A"], ["A", "B", "C"]]
+      }
+    },
+    {
+      "bank": "text-to-sql",
+      "number": 35,
+      "kind": "duplicate-replacement",
+      "question": {
+        "type": "single",
+        "difficulty": 3,
+        "stem": "Báo cáo yêu cầu một tuple (region,status) cho mỗi ticket, không yêu cầu thứ tự, giữ số lần lặp. Gold=[(east,open),(east,open),(west,closed)]; predicted=[(east,open),(west,closed),(west,closed)]. Cả hai có 3 hàng và cùng set giá trị; các field là text đã đúng kiểu/case, không chuẩn hóa thêm. Chấm theo Counter(tuple) thì kết luận và chênh lệch đúng là gì?",
+        "options": [
+          "Đạt vì số hàng và set bằng nhau; không còn thiếu hoặc thừa",
+          "Không đạt; thiếu một (east,open), thừa một (west,closed)",
+          "Không đạt chỉ vì thứ tự khác; sort hai list sẽ làm chúng bằng nhau",
+          "Đạt sau DISTINCT vì mỗi tuple chỉ được phép xuất hiện một lần"
+        ],
+        "answer": 1,
+        "explanation": "Bag gold đếm east/open=2, west/closed=1; predicted đếm 1 và 2. Gold−predicted thiếu một east/open; predicted−gold thừa một west/closed. Cardinality và set cùng nhau vẫn không xác định multiplicity. Sort chỉ đổi thứ tự, không sửa counts; DISTINCT phá yêu cầu mỗi ticket khi hai ticket hợp lệ có cùng tuple. Phép này đánh giá hai cột output, không tự biết ticket ID nào sai và không thay kiểm quyền/lineage."
+      },
+      "new_skill": "Tính hai Counter differences khi cardinality lẫn set trùng mà multiplicity sai; khác gọi tên execution accuracy, grain/fanout hoặc source coverage.",
+      "prerequisite_targets": ["library/sql-result-contracts.md"],
+      "proposed_earliest_checkpoint": "sql-apps-checkpoint",
+      "oracle": {
+        "kind": "result-bag-difference",
+        "gold": [["east", "open"], ["east", "open"], ["west", "closed"]],
+        "actual": [["east", "open"], ["west", "closed"], ["west", "closed"]],
+        "missing": [["east", "open", 1]],
+        "extra": [["west", "closed", 1]]
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "scope": "Một nháp B3 về version/tombstone và serving gate, chưa áp dụng; 81 nháp trước giữ nguyên.",
+  "applied": false,
+  "drafts": [
+    {
+      "bank": "rag",
+      "number": 26,
+      "kind": "duplicate-replacement",
+      "old_difficulty": 1,
+      "proposed_difficulty": 2,
+      "difficulty_change_requires_approval": true,
+      "question": {
+        "type": "single",
+        "difficulty": 2,
+        "stem": "Nguồn refund có event tin cậy: v1 upsert r1, v2 upsert r2, v3 delete. Worker nhận v3→v1→v2→v3. Contract: latest chỉ tăng version, giữ tombstone; cùng source/version/payload là replay, khác payload là conflict; gate chỉ phục vụ chunk khớp manifest live. Index vật lý vẫn còn r1@v1,r2@v2, chưa có cache/ACL trong phép kiểm này. Trạng thái cuối, cách xử lý lần v3 cuối và chunk được phục vụ là gì?",
+        "options": [
+          "Latest v3 deleted; lần cuối là replay; không phục vụ chunk nào qua gate",
+          "Latest v2 live vì đó là upsert nhận gần nhất; phục vụ r2",
+          "Xóa metadata sau v3 rồi nhận lại v1/v2; phục vụ cả r1 và r2 để tránh mất dữ liệu",
+          "Latest v3 deleted nhưng vẫn phục vụ r2 vì chunk còn vật lý và có version lớn nhất trong index"
+        ],
+        "answer": 0,
+        "explanation": "Sau delete v3, các upsert v1/v2 stale không được hạ latest hoặc làm nguồn live trở lại. V3 cùng payload đã nhận là replay; latest vẫn (3,delete,()). Gate đọc manifest deleted nên không cho r1/r2 qua dù chúng chưa được xóa vật lý. Đây chưa chứng minh đã xóa vector store/cache/backup hoặc kiểm ACL thật; cùng version khác payload phải lỗi theo contract, không dùng thứ tự nhận làm tie-break."
+      },
+      "new_skill": "Theo dõi event lệch thứ tự, replay và serving gate khi index còn dữ liệu cũ; khác khái niệm source delete hoặc CDC operation-set đầy đủ ở LLMOps11.",
+      "prerequisite_targets": ["library/ingestion-acl-freshness.md"],
+      "proposed_earliest_checkpoint": "rag-data-checkpoint",
+      "oracle": {"kind": "versioned-tombstone-serving-gate", "delivery_indices": [2,0,1,2], "latest_version": 3, "deleted": true, "statuses": ["applied","stale","stale","replay"], "visible_chunks": []}
+    }
+  ]
+}

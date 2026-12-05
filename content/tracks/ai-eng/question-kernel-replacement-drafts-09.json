@@ -1,0 +1,28 @@
+{
+  "scope": "Một nháp Agents28 về oneOf/anyOf và server validation; chưa áp dụng, giữ 84 nháp trước.",
+  "applied": false,
+  "drafts": [
+    {
+      "bank": "agents",
+      "number": 28,
+      "kind": "duplicate-replacement",
+      "question": {
+        "type": "single",
+        "difficulty": 2,
+        "stem": "MCP inputSchema có parent type=object, properties ticket_id/customer_id là string minLength1, additionalProperties=false; oneOf gồm hai nhánh object: nhánh1 required=[ticket_id], nhánh2 required=[customer_id], không cấm key còn lại trong nhánh. Payload {ticket_id:'T1',customer_id:'C1'} qua các ràng buộc parent. Số nhánh khớp, kết quả oneOf và kết quả nếu chỉ thay oneOf bằng anyOf là gì?",
+        "options": [
+          "Một nhánh khớp vì chọn nhánh đầu; oneOf đạt và anyOf đạt",
+          "Không nhánh nào khớp vì required cấm mọi key khác; cả hai không đạt",
+          "Hai nhánh khớp; oneOf đạt vì cần ít nhất một, anyOf không đạt vì cần đúng một",
+          "Hai nhánh khớp; oneOf không đạt, anyOf đạt; server phải từ chối theo oneOf trước business execution"
+        ],
+        "answer": 3,
+        "explanation": "Mỗi nhánh chỉ yêu cầu key của mình, cả T1/C1 đều text hợp lệ nên hai nhánh cùng khớp. oneOf cần đúng một nên thất bại; anyOf cần ít nhất một nên đạt, nếu các ràng buộc parent giữ nguyên. required không tự cấm key còn lại. Không chọn nhánh đầu tùy ý hoặc coi schema công bố đã thay validation tại server; schema đạt vẫn chưa cấp quyền với tài nguyên."
+      },
+      "new_skill": "Tính số nhánh JSON Schema và phân biệt exactly-one/at-least-one, kiểm rejected call không tăng business counter trên MCP stdio thật.",
+      "prerequisite_targets": ["library/mcp-schema-alternatives.md"],
+      "proposed_earliest_checkpoint": "agents-mcp-checkpoint",
+      "oracle": {"kind":"oneof-versus-anyof","payload":{"ticket_id":"T1","customer_id":"C1"},"matching_branches":2,"oneof_valid":false,"anyof_valid":true}
+    }
+  ]
+}

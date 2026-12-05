@@ -1,0 +1,131 @@
+{
+  "scope":"Seven LLMOps/optional-Graph replacement drafts, completing the 29 previously adjudicated pairs. Not a full-bank dedup acceptance or an applied migration.",
+  "drafts":[
+    {
+      "bank":"llmops","number":7,"semantic_pair":23,"old_id":"s_473297552c2fbc09",
+      "question":{
+        "type":"single","difficulty":3,
+        "stem":"Trace giả lập tính từ lúc nhận request: retrieval chạy0–40ms; toolA và toolB cùng bắt đầu ở40ms, lần lượt xong110ms và100ms; generation đợi cả hai rồi chạy110–150ms. Không có bước khác. Latency toàn task và đường quyết định thời điểm generation bắt đầu là gì?",
+        "options":[
+          "210ms và tổng mọi span, vì span song song phải cộng vào latency root",
+          "150ms và nhánh retrieval→toolA→generation; không cộng thời gian chồng lấp của toolB như chạy nối tiếp",
+          "140ms vì chỉ lấy span child lâu nhất rồi bỏ retrieval",
+          "70ms vì toolA là span lâu nhất nên đó cũng là toàn task"
+        ],
+        "answer":1,
+        "explanation":"Retrieval40ms, toolA70ms, toolB60ms, generation40ms. Vì hai tool song song và generation đợi cả hai, thời gian toàn task=40+max(70,60)+40=150ms. Tổng child duration210ms đo lượng thời gian span cộng gộp, không là latency root khi có overlap. Theo phụ thuộc đã cho, toolA quyết định thời điểm join; chỉ nhìn timestamp mà không biết phụ thuộc chưa đủ suy nhân quả chung. Đây là timing giả định, không là benchmark ứng dụng thật."
+      },
+      "prerequisite_status":"B6 có trace/span và latency nhưng cần ví dụ critical path với nhánh song song và join trước checkpoint, không chỉ định nghĩa p95.",
+      "prerequisite_targets":["library/llmops-evaluation-guardrails.md","learn/trace-redaction-pipeline.yaml"],
+      "sources":["https://opentelemetry.io/docs/concepts/signals/traces/"]
+    },
+    {
+      "bank":"llmops","number":20,"semantic_pair":24,"old_id":"s_2b4f7c25e03835c5",
+      "question":{
+        "type":"single","difficulty":1,
+        "stem":"Giá giả lập cho cùng prefix: không cache tốn2 đơn vị mỗi request; có cache tốn4 cho request đầu vừa phục vụ vừa ghi, rồi1 cho mỗi request đọc cache. Mọi lượt đều đủ điều kiện, không hết TTL và không có phí khác. Tổng số request tối thiểu N, kể cả request ghi đầu tiên, để chi phí có cache không cao hơn không cache là bao nhiêu?",
+        "options":[
+          "N=1 vì có cache luôn rẻ ngay từ request đầu",
+          "N=2 vì mọi lần đọc đều giá1",
+          "N=4 vì phải cộng thêm một request ngoài tổng N",
+          "N=3 vì4+(3−1)×1=3×2=6"
+        ],
+        "answer":3,
+        "explanation":"Cache cost=4+(N−1)=N+3;không cache=2N. Điều kiệnN+3≤2N choN≥3. VớiN=2,có cache5 lớn hơn không cache4;N=3 hòa vốn6. Đây là giá và điều kiện tự đặt để tính tay, không phải giá provider hoặc khẳng định mọi request đều cache hit. Nếu hỏi rẻ hơn hẳn thay vì không cao hơn thì cầnN≥4."
+      },
+      "prerequisite_status":"B6 đã có cache write/read/plain trong cache-cost-worked-example; cần làm rõ N gồm lượt ghi và phân biệt hòa vốn với rẻ hơn trước checkpoint.",
+      "prerequisite_targets":["library/cache-cost-worked-example.md"],"sources":[]
+    },
+    {
+      "bank":"llmops","number":18,"semantic_pair":25,"old_id":"s_bb3707e2869b4703",
+      "question":{
+        "type":"single","difficulty":1,
+        "stem":"Trace exporter chỉ giữ task có status success, bỏ toàn bộ task failed. Sáu trace được giữ đều success; chưa có số lượng task từ nguồn khác. Có thể kết luận tỷ lệ task thành công toàn hệ là100% không?",
+        "options":[
+          "Không; bộ trace đã được chọn theo chính kết quả, cần outcome counter/ledger độc lập hoặc thiết kế sampling thích hợp để đánh giá toàn hệ",
+          "Có vì sáu trace đều có đủ root và child span",
+          "Có nếu mỗi trace có task_id duy nhất",
+          "Chỉ cần vẽ histogram của sáu trace là biết số task failed đã bỏ"
+        ],
+        "answer":0,
+        "explanation":"Cùng sáu trace success có thể đến từ hệ6success/0failed hoặc6success/94failed nếu exporter chỉ giữ success. Sample không xác định mẫu số toàn hệ; instrumentation đầy đủ trong các trace còn lại không sửa selection bias. Cần số đo outcome không bị cùng quy tắc lọc, hoặc sampling có thiết kế/inclusion phù hợp. Không suy mỗi trace đã lưu có đủ span thành hệ không có lỗi."
+      },
+      "prerequisite_status":"B6 có trace coverage và selection bias canary nhưng cần ví dụ sampling theo outcome khác instrumentation thiếu span trước checkpoint.",
+      "prerequisite_targets":["library/llmops-evaluation-guardrails.md"],
+      "sources":["https://opentelemetry.io/docs/concepts/sampling/"]
+    },
+    {
+      "bank":"llmops","number":40,"semantic_pair":26,"old_id":"s_d658f85e83beaf8f",
+      "question":{
+        "type":"single","difficulty":3,
+        "stem":"Hai prompt cũ A và mới B chạy trên cùng6 ca có oracle cố định. B thắng2 ca, thua1 ca, hòa3 ca. Báo cáo quy định score thắng của B=(wins+0.5×ties)/tổng6ca. Score là gì và có tự chứng minh cải thiện có ý nghĩa thống kê không?",
+        "options":[
+          "2/3≈66.7%;bỏ toàn bộ hòa và mặc định đủ chứng minh cải thiện",
+          "5/6≈83.3%;cộng cả ba hòa như ca B thắng",
+          "7/12≈58.3%;đây là score theo quy ước, chưa tự chứng minh ý nghĩa thống kê hoặc đủ điều kiện release",
+          "1/3≈33.3%;chỉ wins được điểm dù quy tắc cho hòa nửa điểm"
+        ],
+        "answer":2,
+        "explanation":"(2+0.5×3)/6=3.5/6=7/12. Quy tắc nửa điểm cho hòa đã được chốt trong đề; không tự loại ties hoặc đổi mẫu số sau xem kết quả. Score pairwise khác accuracy/task success tuyệt đối: cả hai cùng sai vẫn có thể là tie nên phải báo metric chất lượng riêng. Sáu ca và một tỷ lệ không tự cho kiểm định/cỡ hiệu ứng/quần thể hoặc quyền bỏ safety gate."
+      },
+      "prerequisite_status":"B6 có so prompt/nhãn người nhưng cần bài paired outcomes và tie convention, tách pairwise score khỏi accuracy và significance trước checkpoint.",
+      "prerequisite_targets":["library/evaluation-rubric-lab.md","library/llmops-evaluation-guardrails.md"],"sources":[]
+    },
+    {
+      "bank":"graph","number":14,"semantic_pair":27,"old_id":"s_88c004500edcbb09",
+      "question":{
+        "type":"single","difficulty":2,
+        "stem":"Graph có đúng bốn cạnh KNOWS có hướng:A→B,A→C,B→D,C→D;không có cạnh khác và id của node duy nhất. Q1:MATCH (:Person {id:'A'})-[:KNOWS*2]->(b:Person) RETURN b.id. Q2 giốngQ1 nhưng RETURN DISTINCT b.id. Mỗi query trả bao nhiêu hàng?",
+        "options":[
+          "Q1=1,Q2=1 vì RETURN luôn tự khử cùng node",
+          "Q1=2,Q2=1 vì có hai đường dài2 cùng tớiD nhưng chỉ một id đích duy nhất",
+          "Q1=4,Q2=4 vì cứ đếm mọi cạnh trong graph",
+          "Q1=0,Q2=0 vì không có cạnh trực tiếpA→D"
+        ],
+        "answer":1,
+        "explanation":"Có hai path đúng hai cạnh:A→B→D vàA→C→D. Q1 có một hàng cho mỗi match nênD xuất hiện hai lần;DISTINCT trongQ2 còn một hàngD. Đây khác khẳng định mọi node xuất hiện một lần hoặc mọi đường tớiD là cạnh trực tiếp. DISTINCT thay tập kết quả, không tự sửa node trùng do ingest hoặc bảo đảm đếm path là mục tiêu nghiệp vụ đúng."
+      },
+      "prerequisite_status":"Graph đã dạy path và RETURN có thể lặp, nhưng cần fixture đếm path so với distinct node trước checkpoint; không chỉ hỏi lại hướng/phạm vi1..3 như graphQ4.",
+      "prerequisite_targets":["library/cypher-worked-example.md","learn/knowledge-graph-basics.yaml"],
+      "sources":["https://neo4j.com/docs/cypher-manual/current/clauses/return/"]
+    },
+    {
+      "bank":"graph","number":24,"semantic_pair":28,"old_id":"s_c97664e38de7b0c7",
+      "question":{
+        "type":"single","difficulty":3,
+        "stem":"Trong Cypher, node Person duy nhất có id='P',name='Lan',field='legacy'. Parameter $field='name'. Q1:MATCH (p:Person {id:'P'}) RETURN p.field. Q2:MATCH (p:Person {id:'P'}) RETURN p[$field]. Hai giá trị lần lượt là gì?",
+        "options":[
+          "Q1='Lan',Q2='legacy' vì dấu chấm luôn đọc parameter",
+          "Cả hai='Lan' vì tên parameter tự thay mọi token field trong query",
+          "Cả hai='legacy' vì Cypher không hỗ trợ truy cập property động",
+          "Q1='legacy',Q2='Lan';p.field đọc property tên field còn p[$field] dùng giá trị parameter làm khóa property"
+        ],
+        "answer":3,
+        "explanation":"Dot access p.field dùng tên property tĩnh field; bracket access p[$field] lấy khóa name từ parameter rồi trả Lan. Parameter không là macro thay văn bản Cypher hoặc quyền đọc mọi property. Nếu khóa không tồn tại, property access có thể trả null; app vẫn phải allowlist field và kiểm scope dữ liệu phù hợp. Không dùng ghép chuỗi query để giả lập property lookup này."
+      },
+      "objective_change_reason":"Bỏ hướng OPTIONALMATCH/WHERE vì quá gần đề SQLQ36 mới về null-extension/predicate placement; dùng static/dynamic property lookup để có kỹ năng ngôn ngữ khác.",
+      "prerequisite_status":"Graph có value parameter nhưng chưa dạy p.field so với p[$field]; cần bài chuẩn bị property lookup động và allowlist trước checkpoint.",
+      "prerequisite_targets":["library/cypher-worked-example.md","learn/knowledge-graph-basics.yaml"],
+      "sources":["https://neo4j.com/docs/cypher-manual/current/expressions/node-relationship-operators/"]
+    },
+    {
+      "bank":"graph","number":27,"semantic_pair":29,"old_id":"s_31ea91a979607cf7",
+      "question":{
+        "type":"single","difficulty":3,
+        "stem":"Hai tài liệu Turtle độc lập đều viết subject _:b0;file1 gán ex:name 'Lan',file2 gán ex:name 'Binh'. Chỉ biết nhãn cục bộ trùng, không có bằng chứng identity chung. Khi hợp dữ liệu RDF1.1, nhận định nào đúng?",
+        "options":[
+          "Không tự đồng nhất hai blank node từ nhãn _:b0;giữ scope riêng khi hợp graph, dùng IRI/identity contract thích hợp nếu nguồn thực sự muốn cùng thực thể",
+          "Bắt buộc gộp thành một người vì mọi nhãn blank node là ID toàn cục",
+          "Chọn tên dài hơn và bỏ triple còn lại để tránh mâu thuẫn",
+          "Mọi blank node phải đổi thành cùng một IRI cố định khi parse"
+        ],
+        "answer":0,
+        "explanation":"Blank-node label trong cú pháp là định danh cục bộ của tài liệu/scope, không mang nghĩa IRI toàn cục. Hai tài liệu độc lập có thể tái dùng chữb0 mà không chỉ cùng node; parser/merge cần giữ khác biệt khi chưa có identity chung. IRI ổn định theo thỏa thuận có thể biểu diễn cùng subject nhưng cũng không tự chứng minh hai hồ sơ ngoài đời là một người. Đổi mọi blank node về cùng nhãn/IRI sẽ tạo false merge."
+      },
+      "prerequisite_status":"Graph mới giới thiệu RDF triple/blank node, chưa có scope giữa hai tài liệu Turtle và chuẩn hóa merge; cần ví dụ parse hai nguồn trước checkpoint.",
+      "prerequisite_targets":["library/graph-decision.md","learn/knowledge-graph-basics.yaml"],
+      "sources":["https://www.w3.org/TR/rdf11-concepts/#section-blank-nodes"]
+    }
+  ],
+  "approval_received":false,"applied":false,"seeded":false,"deployed":false
+}

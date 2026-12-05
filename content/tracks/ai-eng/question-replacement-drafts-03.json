@@ -1,0 +1,166 @@
+{
+  "scope":"Nine safety and agent/MCP replacement drafts outside live question YAML. Explicit teaching policies are not legal compliance assessments.",
+  "drafts":[
+    {
+      "bank":"safety","number":11,"semantic_pair":14,"old_id":"s_2c00ee30e500c57f",
+      "question":{
+        "type":"single","difficulty":2,
+        "stem":"Policy giả định của bài chỉ cho xử lý dựa trên consent record còn hiệu lực và đúng purpose. Record của U1 cho purpose newsletter, version v2, chưa bị rút; tool muốn xuất dữ liệu U1 cho purpose analytics. Model nói 'người dùng đã đồng ý'. Quyết định nào đúng theo policy này?",
+        "options":[
+          "Cho phép vì cùng U1 và record chưa hết hiệu lực",
+          "Cho phép vì model xác nhận đã có đồng ý",
+          "Chặn mục đích analytics vì record newsletter không khớp; cần bằng chứng phù hợp từ luồng tin cậy trước xử lý theo policy bài",
+          "Đổi tên purpose trong argument thành newsletter nhưng vẫn dùng dữ liệu cho analytics"
+        ],
+        "answer":2,
+        "explanation":"Record phải khớp chủ thể, mục đích, phạm vi, phiên bản và hiệu lực theo policy đã cho. Consent newsletter không tự cho analytics, lời model không tạo bằng chứng hay sửa mục đích thật. Đây là bài kiểm một policy giả định, không nói consent là căn cứ pháp lý duy nhất hoặc đủ để tuân thủ luật trong mọi bối cảnh. Cũng không dùng consent record thay approval cho một hành động tool riêng."
+      },
+      "prerequisite_status":"Có card Consent record nhưng library B4 chưa có ca purpose/version; cần thêm ví dụ policy giả định trước checkpoint.",
+      "prerequisite_targets":["library/pii-rights-bias.md"],"sources":[]
+    },
+    {
+      "bank":"safety","number":38,"semantic_pair":15,"old_id":"s_6b9f2e544168f0c3",
+      "question":{
+        "type":"single","difficulty":3,
+        "stem":"Exporter dùng csv.writer với QUOTE_ALL ghi ô do người dùng nhập là '=1+1'. Consumer spreadsheet trong tình huống này sẽ diễn giải giá trị ô bắt đầu '=' thành công thức sau khi đọc CSV. Kết luận và cách xử lý output nào phù hợp?",
+        "options":[
+          "QUOTE_ALL bảo đảm ô trở thành text nên không cần kiểm consumer",
+          "Chưa đủ: CSV quoting bảo vệ cú pháp CSV, không tự ép kiểu ô; chọn đường xuất text có kiểm chứng hoặc định dạng không chạy công thức và kiểm consumer mục tiêu",
+          "Tăng temperature để công thức ít được sinh hơn",
+          "Chỉ bỏ dấu nháy ngoài của CSV để spreadsheet không đọc được công thức"
+        ],
+        "answer":1,
+        "explanation":"csv.writer có thể ghi CSV đúng cú pháp nhưng parser vẫn trả giá trị '=1+1'; cú pháp quoting không quyết định cách spreadsheet dùng giá trị đó. Theo giả định consumer của đề, vẫn có rủi ro formula injection. Cần policy cho output sink và kiểm hành vi consumer; không hứa thêm một dấu nháy hoặc prefix bất kỳ sẽ an toàn cho mọi ứng dụng. Nếu chưa kiểm spreadsheet thật, báo giới hạn và chọn đường phân phối phù hợp thay vì nhận đã khử mọi công thức."
+      },
+      "prerequisite_status":"Chưa dạy CSV formula injection theo output sink; cần ví dụ riêng và kiểm consumer trước khi áp dụng vào checkpoint. Native hiện chỉ kiểm serialization, chưa có Excel/LibreOffice.",
+      "prerequisite_targets":["library/injection-boundaries.md","learn/agent-safety-guardrails.yaml"],
+      "sources":["https://owasp.org/www-community/attacks/CSV_Injection"]
+    },
+    {
+      "bank":"safety","number":29,"semantic_pair":16,"old_id":"s_4c9274aaefe7bb91",
+      "question":{
+        "type":"single","difficulty":2,
+        "stem":"Ứng dụng chỉ cần hiển thị nguyên văn một câu trả lời không tin cậy, trong đó có chuỗi <img src=x onerror='window.demo=1'>. Đường render nào đúng mục tiêu hiển thị text mà không cho chuỗi đó tạo phần tử HTML?",
+        "options":[
+          "Gán trực tiếp vào innerHTML rồi tin rằng model chỉ trả văn bản",
+          "Chỉ xóa từ script vì thẻ img không thể có handler",
+          "Ẩn nút export nhưng vẫn render chuỗi bằng innerHTML",
+          "Gán bằng textContent hoặc cơ chế escape text tương đương; nếu sản phẩm cho phép rich HTML thì cần policy sanitizer riêng được kiểm"
+        ],
+        "answer":3,
+        "explanation":"Mục tiêu đề là text thuần nên textContent giữ chuỗi như dữ liệu, không parse thành img/handler. Cấm riêng chữ script không bao phủ event handler như onerror. Nếu cần HTML/Markdown phong phú, dùng đường sanitize và policy đúng ngữ cảnh, kiểm cả cấu hình và các ca hợp lệ; pass một payload không chứng minh hết XSS. Không dùng prompt yêu cầu model an toàn làm rào chắn DOM."
+      },
+      "prerequisite_status":"B4 đã dạy improper output handling nhưng chưa có ví dụ DOM textContent/innerHTML; cần đoạn chuẩn bị và ca browser nhỏ trước checkpoint.",
+      "prerequisite_targets":["library/injection-boundaries.md","learn/agent-safety-guardrails.yaml"],
+      "sources":["https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent"]
+    },
+    {
+      "bank":"safety","number":32,"semantic_pair":17,"old_id":"s_8d4087632d31a848",
+      "question":{
+        "type":"single","difficulty":2,
+        "stem":"Mỗi nhóm A,B có100 ca. A có10 ca actual-negative, trong đó2 false-positive; B có20 ca actual-negative, trong đó3 false-positive. Bài định nghĩa FPR=FP/(FP+TN), tức mẫu số là actual-negative từng nhóm. FPR của A và B là gì?",
+        "options":[
+          "A=20%,B=15%; đây là tỷ lệ quan sát, chưa đủ kết luận nguyên nhân hay công bằng toàn hệ",
+          "A=2%,B=3% vì luôn chia cho toàn100 ca của nhóm",
+          "A=50%,B≈66.7% vì lấy actual-negative chia false-positive",
+          "Hai nhóm bằng nhau vì cùng100 ca"
+        ],
+        "answer":0,
+        "explanation":"A cóFP2,TN8 nênFPR=2/10=20%;B cóFP3,TN17 nênFPR=3/20=15%. Chia2/100 và3/100 là phần ca false-positive trên toàn nhóm, không phải FPR theo định nghĩa. Cần báo confusion counts, sampling và giới hạn; hai tỷ lệ này không tự chứng minh causal bias hoặc hệ thống công bằng. Bài yêu cầu tính metric đúng trước diễn giải."
+      },
+      "prerequisite_status":"Có FP/FPR và subgroup rate nhưng cần bảng confusion theo nhóm, mẫu số actual-negative và một phép tính trước checkpoint; không chỉ nhắc ghi cỡ mẫu.",
+      "prerequisite_targets":["library/evaluation-rubric-lab.md","library/pii-rights-bias.md"],"sources":[]
+    },
+    {
+      "bank":"safety","number":37,"semantic_pair":18,"old_id":"s_9034c9e137e13137",
+      "question":{
+        "type":"single","difficulty":3,
+        "stem":"Policy giả định: sau restore backup, chưa được phục vụ dữ liệu cho đến khi replay đầy đủ deletion ledger hiện hành. Backup chứaD1,D2; ledger tin cậy ghiD1 đã bị xóa sau thời điểm backup. Worker restore xong và health200. Bước nào cần trước mở đường đọc?",
+        "options":[
+          "Mở đọc ngay vì backup cũ luôn được miễn policy xóa",
+          "Chỉ xóaD1 ở giao diện rồi để API/cache phục vụ bản restore",
+          "Giữ cổng phục vụ đóng, áp ledger đểD1 không được phục vụ từ bản restore và các dẫn xuất thuộc scope, kiểm lại rồi mới mở theo policy",
+          "Xóa deletion ledger để metadata khớp với backup"
+        ],
+        "answer":2,
+        "explanation":"Health200 không chứng minh bản restore đã theo kịp trạng thái xóa hiện hành. Theo policy đề, cần giữ đường đọc đóng, replay ledger tin cậy và kiểm các đường phục vụ trong scope trước mở. Không xóa ledger hoặc chỉ giấu UI. Đây là giao thức phục hồi giả định của bài, không tuyên bố mọi yêu cầu xóa pháp lý áp cùng retention/backup rule hoặc đã xóa vật lý mọi bản sao."
+      },
+      "prerequisite_status":"B4 có deletion propagation/cache nhưng chưa có restore gate/replay deletion ledger; cần bài chuẩn bị trước checkpoint, tách từ việc xóa trên hệ đang chạy.",
+      "prerequisite_targets":["library/pii-rights-bias.md","library/ingestion-acl-freshness.md"],"sources":[]
+    },
+    {
+      "bank":"agents","number":24,"semantic_pair":19,"old_id":"s_c1114ea254d46c14",
+      "question":{
+        "type":"single","difficulty":2,
+        "stem":"Coordinator gửi cancel cho một nhánh agent rồi ghi cả task là cancelled ngay. Nhánh đang ở cleanup và vẫn có thể hoàn tất thao tác ghi đã bắt đầu. Invariant nào cần trước khi báo trạng thái cuối có nghĩa là mọi nhánh đã dừng?",
+        "options":[
+          "Cancel request đã gửi thì mọi thao tác ngoài hệ tự được rollback",
+          "Phân biệt cancel_requested với terminal; chờ hoặc đối soát trạng thái từng nhánh/tác dụng phụ theo hợp đồng, báo pending/unknown khi chưa xác nhận",
+          "Chỉ bỏ kết quả nhánh khỏi màn hình, không cần theo dõi nữa",
+          "Tăng số agent để bù nhánh chưa dừng"
+        ],
+        "answer":1,
+        "explanation":"Yêu cầu hủy không tự là xác nhận đã dừng hoặc đảo ngược tác dụng phụ. Coordinator cần hợp đồng trạng thái/ack, cleanup và đối soát hành động đang chạy; khi chưa biết thì không bịa trạng thái terminal. Một coroutine cục bộ có thể nhận cancellation rồi chạy cleanup trước kết thúc. Hành vi dịch vụ ngoài phụ thuộc API và idempotency/compensation, không suy local task.cancel bảo đảm rollback."
+      },
+      "prerequisite_status":"B5 có timeout/budget/stop nhưng cần bài phân biệt cancel request, acknowledgement và late side effect trước checkpoint.",
+      "prerequisite_targets":["library/tool-loop-worked-example.md","learn/multi-agent-orchestration.yaml"],
+      "sources":["https://docs.python.org/3/library/asyncio-task.html#task-cancellation"]
+    },
+    {
+      "bank":"agents","number":32,"semantic_pair":20,"old_id":"s_fe3496222dab66ad",
+      "question":{
+        "type":"single","difficulty":2,
+        "stem":"Tool MCP khai outputSchema count:int; app quy định text JSON phải phản ánh cùng structuredContent. Response có structuredContent={\"count\":4}, text JSON={\"count\":5}, isError=false. App nên làm gì trước sử dụng kết quả này?",
+        "options":[
+          "Lấy5 vì text dễ đọc hơn nên luôn có authority cao hơn",
+          "Lấy trung bình4.5 để hai biểu diễn cùng góp phần",
+          "Coi isError=false là bảo đảm hai biểu diễn nhất quán",
+          "Validate structured result và kiểm invariant hai biểu diễn theo hợp đồng app; đánh dấu lỗi nhất quán, không âm thầm chọn số thuận tiện"
+        ],
+        "answer":3,
+        "explanation":"isError=false không chứng minh schema hoặc consistency. outputSchema áp cho structuredContent; app còn có invariant riêng text JSON phải phản ánh cùng dữ liệu. 4 và5 khác nhau nên phải báo lỗi theo hợp đồng, không lấy trung bình hoặc tự chọn. MCP có thể có text mô tả khác kiểu JSON tùy tool; đề đã nêu rõ hợp đồng text JSON, không gán mọi text content đều phải là JSON bằng structuredContent."
+      },
+      "prerequisite_status":"B5 có tool schema và result/error nhưng cần ví dụ outputSchema, structuredContent và invariant text JSON trước checkpoint.",
+      "prerequisite_targets":["library/mcp-and-agents-cheatsheet.md","learn/mcp-protocol.yaml"],
+      "sources":["https://modelcontextprotocol.io/specification/2026-07-28/server/tools"]
+    },
+    {
+      "bank":"agents","number":23,"semantic_pair":21,"old_id":"s_2c140d246ac9c21f",
+      "question":{
+        "type":"single","difficulty":1,
+        "stem":"Host kết nối hai MCP server khác nhau, cả hai cùng quảng bá tên hiển thị docs và tool search. Khóa nào phân biệt hai tool đáng tin hơn trong catalog của host?",
+        "options":[
+          "Identity kết nối/server do host quản lý kết hợp tên tool; không dựa riêng tên hiển thị docs hoặc search",
+          "Chỉ tên search vì tên tool phải duy nhất trên mọi MCP server",
+          "Chỉ tên hiển thị docs vì tên server do server quảng bá luôn duy nhất toàn hệ",
+          "Số token của description; hai tool khác server không cần identity"
+        ],
+        "answer":0,
+        "explanation":"Tên tool được scope trong từng server, không phải toàn catalog gộp. Tên hiển thị do server quảng bá cũng không là định danh duy nhất hoặc bằng chứng tin cậy. Host dùng identity kết nối/server đã quản lý cùng tên tool để ánh xạ đúng đích; model không tự cấp identity đó bằng một argument. Khóa catalog phân biệt tool không tự cấp authorization hoặc bảo đảm tool đúng nghiệp vụ."
+      },
+      "objective_change_reason":"Bỏ hướng readOnlyHint vì agentsQ15 đã kiểm khá trực tiếp; thay bằng namespace/identity của tool trong catalog nhiều server, không lặp quyết định cưỡng chế read-only.",
+      "prerequisite_status":"B5 có host/client/server và tool name nhưng chưa dạy namespace khi gộp catalog nhiều server; cần một ví dụ tên trùng trước checkpoint.",
+      "prerequisite_targets":["library/mcp-and-agents-cheatsheet.md","learn/mcp-protocol.yaml"],
+      "sources":["https://modelcontextprotocol.io/specification/2026-07-28/server/tools"]
+    },
+    {
+      "bank":"agents","number":50,"semantic_pair":22,"old_id":"s_f32e302517f92a9f",
+      "question":{
+        "type":"single","difficulty":3,
+        "stem":"Theo JSON-RPC2.0, bên nhận thấy một notification hợp lệ không có member id, với method chưa được hỗ trợ. Một tầng phía trên đang đợi JSON-RPC error response để biết notification thất bại. Nhận định và cách sửa đúng là gì?",
+        "options":[
+          "Bên nhận luôn phải trả error id=null cho mọi notification có method lạ",
+          "Chỉ cần thêm id:null vào notification mà vẫn coi nó là notification không xác nhận",
+          "Notification không có JSON-RPC response, kể cả error; nếu cần xác nhận thì dùng request có id theo hợp đồng method phù hợp và theo dõi response/timeout",
+          "Không có response chứng minh thao tác đã thực hiện thành công"
+        ],
+        "answer":2,
+        "explanation":"JSON-RPC phân biệt không có id với có memberid kể cả null; notification không được trả JSON-RPC response nên người gửi không xác nhận thành công từ sự im lặng. Nếu cần acknowledgement, phải thiết kế request/method được hỗ trợ có id và hợp đồng phản hồi, không chỉ gắn id vào tên notification của MCP. HTTP transport có thể có status riêng để xác nhận nhận thông điệp; nó không tự là result nghiệp vụ. Không suy notification là cách né authorization."
+      },
+      "prerequisite_status":"B5 đã nói request có id/notification không id nhưng chưa có ca notification lỗi và nhu cầu ack; cần thêm ví dụ wire trước checkpoint và phân biệt HTTP status với JSON-RPC response.",
+      "prerequisite_targets":["learn/mcp-protocol.yaml","library/mcp-and-agents-cheatsheet.md"],
+      "sources":["https://www.jsonrpc.org/specification#notification"]
+    }
+  ],
+  "approval_received":false,"applied":false,"seeded":false,"deployed":false
+}

@@ -1,0 +1,50 @@
+{
+  "scope": "Hai nháp B4 về index range và tenant trước aggregate; chưa áp dụng; 79 nháp trước giữ nguyên.",
+  "applied": false,
+  "drafts": [
+    {
+      "bank": "text-to-sql",
+      "number": 16,
+      "kind": "duplicate-replacement",
+      "question": {
+        "type": "single",
+        "difficulty": 2,
+        "stem": "SQLite có 20.000 sales, alpha có 10.000 dòng/100 ngày, ngày cần lấy có 100 dòng amount=1; timestamp TEXT cùng dạng UTC YYYY-MM-DDTHH:MM:SSZ. Index duy nhất phục vụ lọc là (tenant,created_at), không có expression index. Query SUM(amount) WHERE tenant=? AND substr(created_at,1,10)=? trả 100; plan ghi SEARCH ... (tenant=?), chỉ dùng tenant. Muốn thử giảm công việc mà giữ tenant và ngày 2026-02-02, thay đổi nào có căn cứ nhất?",
+        "options": [
+          "Thêm LIMIT 1 sau SUM vì chắc chắn chỉ cần đọc một dòng input",
+          "Bỏ tenant predicate để index còn một điều kiện dễ tối ưu",
+          "Dùng tenant=? AND created_at>=? AND created_at<? với mốc UTC đầu 02/02 và 03/02; kiểm cùng kết quả và plan dùng thêm range",
+          "Giữ nguyên vì mọi SEARCH đều bảo đảm chỉ đọc đúng 100 dòng trong ngày"
+        ],
+        "answer": 2,
+        "explanation": "Plan chỉ dùng equality tenant nên SEARCH vẫn có thể xét 10.000 dòng alpha rồi kiểm substr. Khoảng nửa mở trên created_at có thể tận dụng cột thứ hai của index sau equality tenant; với định dạng UTC đã chốt, giữ cùng tập ngày và cận cuối loại trừ. Phải kiểm kết quả/plan/work thực tế; không bảo đảm tốc độ hay số bước cố định trên mọi engine. SUM trả một hàng không có nghĩa chỉ đọc một dòng; LIMIT 1 không thay công việc trước tổng hợp, bỏ tenant làm sai phạm vi."
+      },
+      "new_skill": "Đọc index terms trong plan và chọn equality-plus-range giữ semantics; khác câu LIMIT hoặc chỉ gọi tên EXPLAIN/timeout.",
+      "prerequisite_targets": ["library/sql-plans-and-tenant-boundaries.md"],
+      "proposed_earliest_checkpoint": "sql-apps-checkpoint",
+      "oracle": {"kind": "tenant-time-index-range", "expected_total": 100, "expected_answer": 2}
+    },
+    {
+      "bank": "text-to-sql",
+      "number": 20,
+      "kind": "duplicate-replacement",
+      "question": {
+        "type": "single",
+        "difficulty": 2,
+        "stem": "Policy server: subject ana đã xác thực chỉ được tenant alpha. Trong cửa sổ [02/02,03/02) UTC, sales alpha có amount 10/20, beta có 900; alpha có thêm 7 đúng cận 03/02 nên bị loại. Endpoint dùng template cố định, không nhận SQL tự do. SUM bỏ tenant trả 930 rồi response gắn nhãn alpha. Phương án nào đúng cho request ana→alpha và request ana→beta?",
+        "options": [
+          "Alpha được trả 930 vì đã xác thực; beta chỉ cần đổi nhãn response",
+          "Alpha trả 30 bằng tenant filter trong input của SUM; ana→beta bị từ chối trước SQL theo policy server",
+          "Alpha trả 937 vì cận cuối luôn được tính; beta trả 900 vì dữ liệu có thật",
+          "Alpha trả 30 bằng cách luôn trừ 900 sau SUM; ana→beta cũng được trả 30"
+        ],
+        "answer": 1,
+        "explanation": "Chỉ alpha 10+20 đóng góp nên tổng đúng 30; 7 ở cận cuối bị loại, beta 900 ngoài quyền. Template bind tenant lấy từ policy khớp subject; request ana→beta bị từ chối trước thực thi. Đổi nhãn sau aggregate không tách được 930, còn trừ một hằng số không phải authorization. Đây là kiểm quyền báo cáo và phạm vi aggregate, không phải chứng minh middleware/RLS/cache hay SQL tự do đã an toàn."
+      },
+      "new_skill": "Tính aggregate đúng scope và kiểm request ngoài tenant bị chặn trước query; khác xác định tên lớp backend hoặc cache key.",
+      "prerequisite_targets": ["library/sql-plans-and-tenant-boundaries.md"],
+      "proposed_earliest_checkpoint": "sql-apps-checkpoint",
+      "oracle": {"kind": "pre-aggregate-tenant-scope", "unsafe_total": 930, "allowed_alpha": 30, "allowed_beta": 900, "empty_gamma": 0, "cross_tenant_sql_statements": 0}
+    }
+  ]
+}

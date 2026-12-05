@@ -1,0 +1,165 @@
+{
+  "scope": "Five additional RAG/LLM duplicate targets; unapplied proposals with explicit metric/input contracts",
+  "drafts": [
+    {
+      "bank": "llm-basics",
+      "number": 37,
+      "kind": "duplicate-replacement",
+      "question": {
+        "type": "single",
+        "difficulty": 2,
+        "stem": "Cùng bốn record, mỗi record có hai field cần đúng. Ma trận correctness X theo từng record là [(1,1),(1,1),(0,0),(0,0)]; Y là [(1,0),(1,0),(0,1),(0,1)]. 1 nghĩa field đúng theo oracle. Exact-match record chỉ đạt khi cả hai field cùng đúng. Tỷ lệ exact-match record của X,Y là gì, dù accuracy của từng field ở cả hai đều 50%?",
+        "options": [
+          "Cả X,Y đều 25%; luôn nhân hai accuracy 50% để ra exact-match",
+          "Cả X,Y đều 50%; lấy trung bình độ đúng từng field",
+          "X=50%, Y=0%; cần giữ alignment hai field trong cùng record để chấm cả record",
+          "X=0%, Y=50%; hai field đúng ở hai record khác nhau cũng được ghép thành một record đúng"
+        ],
+        "answer": 2,
+        "explanation": "X có hai record cùng đúng cả hai field trên bốn; Y không có record nào có cả hai field đúng. Mỗi field vẫn đúng 2/4 ở cả hai, và micro field accuracy cùng 4/8. Các marginal field score không xác định joint correctness nếu không có giả định/bằng chứng bổ sung. Không nhân 0.5×0.5 như thể hai lỗi độc lập, hoặc ghép field từ record khác. Fixture đã chốt bốn record và hai field; missing/timeout phải có policy theo task trước khi chấm, không tự bỏ record khó khỏi mẫu số."
+      },
+      "new_skill": "Tính joint record correctness từ alignment từng ca khi per-field score giống nhau, thay câu so hai prompt trên tập khác nhau trùng canonical",
+      "prerequisite_status": "Có nhắc exact-match và field-level accuracy nhưng cần counterexample ma trận giữ case ID để thấy cùng marginal khác exact-match; chưa coi nhắc tên metric là đã dạy phép tính.",
+      "prerequisite_targets": ["library/structured-contracts-eval.md", "library/ticket-schema-worked-example.md"],
+      "proposed_earliest_checkpoint": "llm-apps-checkpoint",
+      "sources": [],
+      "oracle": {
+        "kind": "record_vs_field_alignment",
+        "X": [[true,true],[true,true],[false,false],[false,false]],
+        "Y": [[true,false],[true,false],[false,true],[false,true]],
+        "expected_field_accuracy": [0.5,0.5],
+        "expected_micro": 0.5,
+        "expected_exact": {"X": 0.5,"Y": 0.0}
+      }
+    },
+    {
+      "bank": "rag",
+      "number": 50,
+      "kind": "duplicate-replacement",
+      "question": {
+        "type": "single",
+        "difficulty": 2,
+        "stem": "Adapter Python nhận vector float: q=(1,0), D1=(0,1), D2=(NaN,1), D3=(0,0). NaN là giá trị không hữu hạn. Contract chỉ nhận vector cùng dimension, mọi tọa độ hữu hạn và norm khác 0 trước khi tính cosine/rank. Xử lý nào đúng?",
+        "options": [
+          "D1 hợp lệ, cosine=0; D2 bị loại vì không hữu hạn và D3 bị loại vì norm=0, ghi lỗi theo contract thay vì ép score hợp lệ",
+          "D1 và D3 đều cosine=0 hợp lệ vì zero score đồng nghĩa zero vector",
+          "Đổi NaN score của D2 thành 1 để nó đứng đầu; đó là chuẩn hóa an toàn",
+          "Cả D1,D2,D3 đều bị loại vì score không dương hoặc chưa có score; chỉ vector gần q mới được coi hợp lệ"
+        ],
+        "answer": 0,
+        "explanation": "D1 có norm 1 và vuông góc q nên cosine 0 vẫn xác định. D2 vi phạm tính hữu hạn; D3 không có norm dương để chia. Validity của vector khác relevance hoặc độ cao của similarity score. Ép NaN thành 1 có thể đưa dữ liệu hỏng lên đầu; thêm epsilon để âm thầm nhận zero vector cũng đổi contract. Bài chỉ kiểm input guard trên vector đồ chơi, không kết luận model embedding hoặc ANN thật đạt quality nào. 'NaN' trong oracle file là nhãn fixture để dựng float NaN, không tuyên bố đây là JSON number chuẩn."
+      },
+      "new_skill": "Phân biệt cosine 0 hợp lệ với vector zero/non-finite không hợp lệ, thay câu rollback config trùng canonical",
+      "prerequisite_status": "Bài retrieval hiện có zero/dimension guard và ví dụ vector vuông góc; cần bổ sung finite guard và đối chiếu ba loại input. Hàm hiện hành tự ghi rõ chưa kiểm mọi input không hữu hạn, chưa được coi đã đáp ứng contract mới.",
+      "prerequisite_targets": ["library/retrieval-worked-example.md"],
+      "proposed_earliest_checkpoint": "rag-checkpoint",
+      "sources": ["https://docs.python.org/3.14/library/math.html#math.isfinite"],
+      "oracle": {
+        "kind": "finite_zero_orthogonal_vectors",
+        "query": [1,0],
+        "vectors": {"D1": [0,1],"D2": ["NaN",1],"D3": [0,0]},
+        "expected_valid": ["D1"],
+        "expected_score": {"D1": 0.0},
+        "expected_rejections": {"D2": "non_finite_vector","D3": "zero_vector"}
+      }
+    },
+    {
+      "bank": "rag",
+      "number": 47,
+      "kind": "duplicate-replacement",
+      "question": {
+        "type": "single",
+        "difficulty": 2,
+        "stem": "Fixture latency giả lập có batch A gồm 10 request, mỗi request 100 ms; batch B gồm 190 request, mỗi request 1 ms. P95 nearest-rank được định nghĩa là phần tử ở vị trí ceil(0.95*N) sau sort tăng dần, vị trí bắt đầu từ 1. Khi gộp đúng từng request của A+B, p95 là bao nhiêu?",
+        "options": [
+          "50.5 ms, vì lấy trung bình hai p95 batch 100 và 1",
+          "100 ms, vì p95 gộp luôn là max hai p95 batch",
+          "1 ms, vì N=200 và phần tử thứ 190 vẫn thuộc 190 request 1 ms",
+          "5.95 ms, vì trung bình có trọng số hai p95 cũng chính là percentile gộp"
+        ],
+        "answer": 2,
+        "explanation": "Rank=ceil(0.95×200)=190. Sau sort, vị trí 1–190 là 1 ms, vị trí 191–200 là 100 ms, nên p95=1 ms theo phương pháp đã chốt. Mean, weighted mean hoặc max của các percentile batch không phải công thức chung để gộp percentile. Dữ liệu này vẫn có 10 request chậm và max=100 ms, cần báo tail/slice tương ứng. Đây là fixture rời rạc, không đo vector DB hay chứng minh SLO production ổn định; phương pháp nội suy khác có thể cho kết quả khác."
+      },
+      "new_skill": "Tính percentile từ population request đã gộp thay vì gộp các percentile, khác chỉ yêu cầu benchmark cùng điều kiện",
+      "prerequisite_status": "Có nearest-rank ở B6 nhưng B3 chưa có ví dụ gộp batch/khác N; cần dạy phương pháp và ca biên trước checkpoint RAG, không dùng prerequisite B6 ngầm cho B3.",
+      "prerequisite_targets": ["library/retrieval-worked-example.md", "library/vector-search-and-rag-cheatsheet.md"],
+      "proposed_earliest_checkpoint": "rag-data-checkpoint",
+      "sources": ["https://numpy.org/doc/stable/reference/generated/numpy.percentile.html"],
+      "oracle": {
+        "kind": "pooled_nearest_rank_p95",
+        "batches": [{"count":10,"latency_ms":100},{"count":190,"latency_ms":1}],
+        "percentile": 95,
+        "expected_rank": 190,
+        "expected_ms": 1
+      }
+    },
+    {
+      "bank": "rag",
+      "number": 10,
+      "kind": "duplicate-replacement",
+      "question": {
+        "type": "single",
+        "difficulty": 3,
+        "stem": "Một query có đúng hai tài liệu H,L. Relevance grade H=2,L=1; cả hai đều relevant cho MRR. Bài quy định gain(g)=2^g−1, DCG@2=Σ gain(g_i)/log2(i+1) với i từ 1, nDCG=DCG/IDCG và ideal order theo grade giảm dần. A xếp [L,H], B xếp [H,L], không tie. Nhận xét nào đúng? Có thể dùng 1/log2(3)≈0.63093.",
+        "options": [
+          "MRR của cả hai đều 1; nDCG A≈0.797, B=1 vì graded gain phân biệt thứ tự H/L",
+          "MRR và nDCG của cả hai đều 1 vì tài liệu đầu tiên đều relevant",
+          "MRR A=0.5, B=1; nDCG chỉ đếm vị trí đầu tiên có grade>0",
+          "nDCG A=1, B≈0.797 vì ideal order luôn theo tên ID tăng dần"
+        ],
+        "answer": 0,
+        "explanation": "MRR nhìn relevant đầu tiên nên cả hai có reciprocal rank 1. Đặt d=1/log2(3); IDCG=3+d, DCG A=1+3d, DCG B=3+d. Vì vậy A=(1+3d)/(3+d)≈0.7967 còn B=1. Công thức gain/discount/ideal đã được chốt trong đề, không giả mọi thư viện tự dùng cùng phép biến grade; ví dụ sklearn DCG dùng true-score được cung cấp nên phải truyền/chuẩn bị gain theo contract nếu muốn so cùng định nghĩa. Đây là phép đo ranking trên nhãn giả, không là xác suất câu trả lời đúng hoặc kiểm chất lượng judge."
+      },
+      "new_skill": "So binary first-hit metric với graded ranking metric theo gain/discount rõ ràng, thay câu hiệu chuẩn judge trùng canonical",
+      "prerequisite_status": "Cheatsheet liệt kê nDCG nhưng chưa có công thức và ví dụ graded gain; cần bổ sung trước mốc, gồm IDCG=0/tie/cutoff policy thay vì yêu cầu học thuộc tên metric.",
+      "prerequisite_targets": ["library/retrieval-worked-example.md", "library/vector-search-and-rag-cheatsheet.md"],
+      "proposed_earliest_checkpoint": "rag-checkpoint",
+      "sources": ["https://scikit-learn.org/stable/modules/generated/sklearn.metrics.ndcg_score.html", "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.dcg_score.html"],
+      "oracle": {
+        "kind": "graded_ndcg_vs_first_hit",
+        "grades": {"H":2,"L":1},
+        "rankings": {"A":["L","H"],"B":["H","L"]},
+        "k": 2,
+        "gain_contract": "2**grade-1",
+        "discount_contract": "1/log2(rank+1), one-based",
+        "expected_rr": {"A":1.0,"B":1.0},
+        "expected_ndcg": {"A":0.7967075809905066,"B":1.0}
+      }
+    },
+    {
+      "bank": "rag",
+      "number": 49,
+      "kind": "duplicate-replacement",
+      "question": {
+        "type": "single",
+        "difficulty": 3,
+        "stem": "Sau kiểm quyền, có ba chunk đúng theo oracle: A cost=6, hỗ trợ claim price; B cost=4, hỗ trợ claim refund; C cost=4, hỗ trợ claim price. Score retrieval A>B>C. Ngân sách còn riêng cho chunk là 8 đơn vị token giả lập; mỗi cost đã gồm marker/separator, không có chi phí khác. Mục tiêu chỉ tối đa số claim khác nhau được ít nhất một chunk hỗ trợ, không chia chunk. Chọn tập nào?",
+        "options": [
+          "Chỉ A vì score retrieval cao nhất luôn tối ưu mọi mục tiêu packing",
+          "B và C, tổng cost 8 và phủ cả refund/price",
+          "A và B, phủ hai claim dù tổng cost 10 vượt ngân sách",
+          "Chỉ C vì ít token hơn mọi tập hai chunk, nên luôn phủ nhiều claim nhất"
+        ],
+        "answer": 1,
+        "explanation": "B+C tốn 4+4=8 và phủ hai claim, là mức tối đa vì chỉ có hai claim. A tốn 6 nhưng chỉ phủ price; ghép A với B hoặc C đều vượt 8. Greedy lấy score cao trước có thể giữ A rồi không còn chỗ cho B, nên không tối ưu objective coverage trong fixture này. Coverage oracle không thay checking quyền, truth hoặc citation; giả định chunk đã hợp lệ và quyền đã kiểm là điều kiện đầu vào, không cho packing tự cấp quyền. Token cost là fixture, chưa đo tokenizer/model/context-window thật."
+      },
+      "new_skill": "Chọn subset bằng evidence coverage dưới budget thay vì luôn lấy score cao trước, khác safety gate và định nghĩa packing chung",
+      "prerequisite_status": "Có định nghĩa packing và giữ nhiều nguồn nhưng chưa có counterexample budget/subset; cần bài số nhỏ và xác minh cost/coverage trước khi đưa câu này vào mốc.",
+      "prerequisite_targets": ["library/retrieval-worked-example.md", "library/ingestion-acl-freshness.md"],
+      "proposed_earliest_checkpoint": "rag-data-checkpoint",
+      "sources": [],
+      "oracle": {
+        "kind": "budgeted_claim_coverage",
+        "budget":8,
+        "chunks": [{"id":"A","cost":6,"claims":["price"]},{"id":"B","cost":4,"claims":["refund"]},{"id":"C","cost":4,"claims":["price"]}],
+        "expected_best": [["B","C"]],
+        "expected_cost":8,
+        "expected_claims": ["price","refund"]
+      }
+    }
+  ],
+  "approval_received": false,
+  "applied": false,
+  "seeded": false,
+  "deployed": false
+}

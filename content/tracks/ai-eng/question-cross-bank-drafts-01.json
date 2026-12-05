@@ -1,0 +1,165 @@
+{
+  "scope": "Six of 42 additional cross-bank replacement/scope targets; proposals only, no live question changes",
+  "drafts": [
+    {
+      "bank": "llm-basics",
+      "number": 29,
+      "kind": "duplicate-replacement",
+      "question": {
+        "type": "single",
+        "difficulty": 2,
+        "stem": "Cùng 10 ca đều có đáp án theo oracle, policy có thể trả lời hoặc abstain. Coverage = số ca trả lời/10; accuracy-answered = số trả lời đúng/số ca trả lời. Cổng yêu cầu coverage ≥ 80% VÀ accuracy-answered ≥ 90%. P1 trả lời 9 ca, đúng 8; P2 trả lời 6 ca, đúng cả 6; P3 trả lời 8 ca, đúng cả 8. Policy nào qua cả hai điều kiện trên fixture này?",
+        "options": [
+          "Chỉ P1, vì trả lời nhiều ca nhất",
+          "Chỉ P2, vì accuracy-answered đạt 100% nên không cần xét coverage",
+          "Chỉ P3: coverage 80% và accuracy-answered 100%",
+          "Cả ba, vì đều có ít nhất 6 câu đúng"
+        ],
+        "answer": 2,
+        "explanation": "P1 có coverage 9/10 nhưng accuracy-answered 8/9 < 90%; P2 có accuracy-answered 6/6 nhưng coverage 6/10 < 80%. P3 có 8/10 và 8/8, qua cả hai cổng. Không chỉ tối đa số câu trả lời hoặc bỏ mẫu số các ca abstain. Đề cố định mọi ca đều có đáp án và quy ước hai metric; không áp kết luận này cho nhiệm vụ mà abstention đúng được oracle tính là success. Đây là kết quả fixture, chưa là chứng minh chất lượng trên quần thể."
+      },
+      "new_skill": "Tính hai mẫu số và chọn policy theo đồng thời hai cổng, thay vì chỉ nhận biết nên abstain khi thiếu evidence",
+      "prerequisite_status": "Chưa đủ: cần bài/ví dụ riêng về coverage và accuracy trên tập trả lời, ngưỡng đồng thời, không có ca trả lời; không coi nhắc coverage trong explanation cũ là đã dạy.",
+      "prerequisite_targets": ["library/structured-contracts-eval.md", "library/ticket-schema-worked-example.md"],
+      "proposed_earliest_checkpoint": "llm-apps-checkpoint",
+      "sources": [],
+      "oracle": {
+        "kind": "selective_policy_gate",
+        "total": 10,
+        "policies": {"P1": [9, 8], "P2": [6, 6], "P3": [8, 8]},
+        "coverage_min": [4, 5],
+        "accuracy_answered_min": [9, 10],
+        "expected_pass": ["P3"]
+      }
+    },
+    {
+      "bank": "llm-basics",
+      "number": 40,
+      "kind": "duplicate-replacement",
+      "question": {
+        "type": "single",
+        "difficulty": 2,
+        "stem": "Hợp đồng ứng dụng từ chối mọi JSON object có key lặp trong cùng object, kể cả khi hai giá trị bằng nhau. Phản hồi thô là {\"ticket_id\":\"T1\",\"priority\":\"low\",\"priority\":\"high\"}; low và high đều thuộc enum. Ở bước parse bằng Python json.loads, cách kiểm nào giữ được bằng chứng key lặp trước khi validate schema?",
+        "options": [
+          "Giữ giá trị cuối trong dict rồi validate enum; enum hợp lệ chứng minh không có key lặp",
+          "Tự giữ giá trị đầu trong dict; chọn first-wins là đã đáp ứng policy từ chối key lặp",
+          "Dùng object_pairs_hook để kiểm danh sách cặp key/value và từ chối key đã xuất hiện trong chính object đó",
+          "Đếm chuỗi priority bằng regex trên toàn response; hai object khác nhau dùng cùng key cũng phải bị từ chối"
+        ],
+        "answer": 2,
+        "explanation": "json.loads mặc định giữ giá trị cuối khi object lặp key, nên dict đã mất bằng chứng priority xuất hiện hai lần. Enum kiểm giá trị còn lại không khôi phục được thông tin đó. object_pairs_hook nhận các cặp của từng object, cho phép chặn lặp đúng scope trước khi tạo dict. First-wins vẫn âm thầm nhận dữ liệu trái policy; regex toàn response nhầm key của hai object hoặc chuỗi nội dung. Đây là policy ứng dụng đã nêu, không khẳng định mọi parser JSON bắt buộc từ chối key lặp."
+      },
+      "new_skill": "Kiểm tính không mơ hồ ở bước parse trước khi thông tin key lặp bị mất, khác thiếu evidence và khác enum membership",
+      "prerequisite_status": "Chưa đủ: cần ví dụ raw JSON → ordered pairs → dict, scope object lồng nhau và policy key lặp trước validation.",
+      "prerequisite_targets": ["library/structured-contracts-eval.md", "library/ticket-schema-worked-example.md"],
+      "proposed_earliest_checkpoint": "llm-apps-checkpoint",
+      "sources": ["https://docs.python.org/3.14/library/json.html#repeated-names-within-an-object"],
+      "oracle": {
+        "kind": "duplicate_json_keys",
+        "raw": "{\"ticket_id\":\"T1\",\"priority\":\"low\",\"priority\":\"high\"}",
+        "default_priority": "high",
+        "reject_duplicate_key": "priority"
+      }
+    },
+    {
+      "bank": "llm-basics",
+      "number": 30,
+      "kind": "duplicate-replacement",
+      "question": {
+        "type": "single",
+        "difficulty": 2,
+        "stem": "Adapter nhận body UTF-8 theo chunk byte. Chữ ã (U+00E3) có hai byte C3 A3, nhưng lần đọc đầu chỉ có b'\\xc3', lần sau có b'\\xa3'. Đây là ranh giới vận chuyển, chưa phải kết thúc stream. Cách nào giữ nguyên chữ mà vẫn phát hiện stream thiếu byte khi kết thúc thật?",
+        "options": [
+          "Decode từng chunk với errors='ignore' để xóa byte chưa giải mã được",
+          "Dùng incremental UTF-8 decoder strict có state, final=False khi còn chunk và final=True khi kết thúc thật",
+          "Decode từng chunk với errors='replace'; ký tự thay thế luôn bằng nội dung gốc",
+          "Tạo decoder mới cho từng chunk và đặt final=True mỗi lần đọc"
+        ],
+        "answer": 1,
+        "explanation": "Incremental decoder giữ byte C3 đang dở qua lần gọi; sau A3 mới tạo ã. Khi hết stream thật, final=True buộc kiểm phần buffer còn thiếu; C3 đơn độc phải báo lỗi dưới strict. Ignore làm mất dữ liệu, replace đổi dữ liệu thành ký tự thay thế, còn reset decoder làm mất state. Ranh giới chunk byte không phải ranh giới ký tự, token model hoặc JSON document. Ví dụ kiểm lớp decode byte local, chưa kiểm SSE framing, network retry hay provider streaming."
+      },
+      "new_skill": "Giữ state decode qua ranh giới byte và phân biệt tạm thiếu byte với stream kết thúc lỗi, khác phản hồi JSON chạm output budget",
+      "prerequisite_status": "Chưa đủ: cần giới thiệu byte stream/incremental decoder và flush ở kết thúc thật trước phần SDK; Unicode span B3 không thay bài này.",
+      "prerequisite_targets": ["library/structured-contracts-eval.md", "library/http-api-failures.md"],
+      "proposed_earliest_checkpoint": "llm-apps-checkpoint",
+      "sources": ["https://docs.python.org/3.14/library/codecs.html#incrementaldecoder-objects"],
+      "oracle": {"kind": "incremental_utf8", "chunks_hex": ["c3", "a3"], "expected_text": "ã", "incomplete_hex": "c3"}
+    },
+    {
+      "bank": "llm-basics",
+      "number": 36,
+      "kind": "duplicate-replacement",
+      "question": {
+        "type": "single",
+        "difficulty": 2,
+        "stem": "Model Pydantic v2 Batch có items:list[Ticket], Ticket.priority nhận Literal['low','high']. Payload có ba ticket, chỉ ticket thứ hai mang priority='critical'. ValidationError.errors() cho loc=('items',1,'priority'). Cách đọc vị trí lỗi đúng là gì?",
+        "options": [
+          "Trường priority của items[1], tức ticket thứ hai vì index list bắt đầu từ 0; Batch chưa validate thành công",
+          "Trường priority của ticket thứ nhất vì số 1 luôn là số thứ tự hiển thị cho người dùng",
+          "Mọi ticket đều sai priority; loc không xác định phần tử nào",
+          "Có một field tên chuỗi '1' ở cấp Batch; loc không biểu diễn index list"
+        ],
+        "answer": 0,
+        "explanation": "loc là đường dẫn qua field items, index 1 của list rồi field priority. Nó định vị lỗi ở phần tử thứ hai, không tự nói hai phần tử còn lại cũng sai hoặc cho phép bỏ lỗi rồi nhận cả Batch là hợp lệ. Có thể dùng loc/type đã chọn để báo lỗi an toàn; không mặc định log toàn errors() vì input/ctx có thể chứa dữ liệu nhạy cảm. Đề kiểm cách đọc đường dẫn lỗi lồng nhau, không chỉ nhận biết critical nằm ngoài enum."
+      },
+      "new_skill": "Định vị lỗi field trong list/model lồng nhau qua loc, khác enum constraint và xử lý validation-error chung",
+      "prerequisite_status": "Chưa đủ: cần ví dụ lỗi lồng nhau và zero-based index; không suy người học đã biết loc chỉ vì đã dùng Pydantic.",
+      "prerequisite_targets": ["library/ticket-schema-worked-example.md"],
+      "proposed_earliest_checkpoint": "llm-apps-checkpoint",
+      "sources": ["https://docs.pydantic.dev/latest/errors/errors/"],
+      "oracle": {"kind": "pydantic_error_location", "priorities": ["low", "critical", "high"], "expected_loc": ["items", 1, "priority"]}
+    },
+    {
+      "bank": "foundations",
+      "number": 20,
+      "kind": "duplicate-replacement",
+      "question": {
+        "type": "single",
+        "difficulty": 2,
+        "stem": "Tiến trình Python cha có APP_KEY và MODE trong environment; tool local không cần APP_KEY. Khi subprocess.run(...,env=child_env) được gọi với đường dẫn executable đã xác định, ta muốn child vẫn có MODE và các biến runtime tối thiểu của nền tảng nhưng không nhận APP_KEY. Cách thiết lập nào thực hiện đúng ranh giới truyền environment này?",
+        "options": [
+          "child_env={**os.environ,'MODE':'offline'}; thêm MODE tự loại APP_KEY",
+          "Truyền toàn environment nhưng che APP_KEY trong stdout sau khi child chạy; child sẽ không nhận key",
+          "Dùng env=None để child luôn có environment rỗng",
+          "Tạo child_env từ allowlist MODE và biến runtime thật sự cần; không sao chép APP_KEY rồi truyền mapping đó qua env"
+        ],
+        "answer": 3,
+        "explanation": "Mapping env chỉ định environment cho child; lấy toàn os.environ vẫn mang APP_KEY theo, còn env=None dùng quy tắc kế thừa mặc định. Allowlist giữ các biến đã xác định là cần, bỏ APP_KEY trước khi tạo child. Che stdout chỉ giảm một đường xuất, không thay dữ liệu child đã nhận. Với Windows cần giữ runtime như SystemRoot khi môi trường yêu cầu; đường dẫn executable xác định tránh phụ thuộc tìm kiếm PATH trong ví dụ. Đây chỉ là ranh giới environment, không phải sandbox hoặc bằng chứng child không thể đọc secret từ file, argument hay nguồn khác."
+      },
+      "new_skill": "Giới hạn secret được truyền cho process con, khác redaction log sau khi tác vụ đã có secret",
+      "prerequisite_status": "Chưa đủ: cần giải thích kế thừa environment và mapping env của subprocess bằng secret giả, cùng giới hạn không phải sandbox.",
+      "prerequisite_targets": ["library/python-for-ai-engineers.md"],
+      "proposed_earliest_checkpoint": "python-api-checkpoint",
+      "sources": ["https://docs.python.org/3.14/library/subprocess.html"],
+      "oracle": {"kind": "child_environment_allowlist", "fake_secret": "fixture-key-only-not-a-credential", "required_mode": "offline"}
+    },
+    {
+      "bank": "foundations",
+      "number": 47,
+      "kind": "assessment-scope-revision",
+      "question": {
+        "type": "single",
+        "difficulty": 2,
+        "stem": "Trên fixture nhị phân có cả urgent/normal, output model được mã hóa urgent=1,normal=0. Nhãn train dùng cùng quy ước, nhưng manifest validation ghi urgent=0,normal=1; evaluator lại so trực tiếp hai cột số. Train F1=1, validation F1=0. Chưa đổi model, phép kiểm đầu tiên nào phân biệt lỗi hợp đồng nhãn với kết luận overfitting chỉ từ gap?",
+        "options": [
+          "Tăng model size ngay vì mọi gap train/validation đều chứng minh thiếu tham số",
+          "Đảo output model để validation F1 cao, không cần đọc manifest nhãn",
+          "Ánh xạ nhãn validation theo nghĩa urgent/normal về cùng quy ước với output, chấm lại chính output đã khóa và lưu mapping; sau đó mới đánh giá giả thuyết overfitting/shift/leakage còn lại",
+          "Thay validation bằng train vì train F1 cao chứng minh đánh giá đã đúng"
+        ],
+        "answer": 2,
+        "explanation": "Hai cột số chưa cùng nghĩa nên F1 trước mapping không so sánh cùng bài toán. Phải dùng manifest tin cậy để chuẩn hóa ngữ nghĩa nhãn rồi chấm lại output đã khóa, không đảo nhãn chỉ để tăng điểm. Fixture có thể hết gap sau sửa evaluator mà không đổi model. Điều này phân biệt được một lỗi contract cụ thể với suy đoán từ train cao/validation thấp; không chứng minh mọi gap đều do mapping, cũng không loại trừ overfitting, distribution shift hoặc leakage ở dữ liệu thực."
+      },
+      "new_skill": "Dùng evidence về hợp đồng nhãn và đối chứng chấm lại output cố định để chẩn đoán gap, khác định nghĩa overfitting",
+      "prerequisite_status": "Chưa đủ: cần ví dụ manifest nhãn có version, normalize theo nghĩa và đối chứng evaluator trên output cố định trước khi suy nguyên nhân từ gap.",
+      "prerequisite_targets": ["library/baseline-and-metrics.md", "library/splits-and-leakage.md"],
+      "proposed_earliest_checkpoint": "ml-evaluation-checkpoint",
+      "sources": [],
+      "oracle": {"kind": "label_contract_differential", "predictions": [1, 0, 1, 0], "train_labels": [1, 0, 1, 0], "validation_labels_raw": [0, 1, 0, 1], "validation_meaning": {"0": "urgent", "1": "normal"}, "prediction_encoding": {"urgent": 1, "normal": 0}, "expected_f1_before": [0, 1], "expected_f1_after": [1, 1]}
+    }
+  ],
+  "approval_received": false,
+  "applied": false,
+  "seeded": false,
+  "deployed": false
+}

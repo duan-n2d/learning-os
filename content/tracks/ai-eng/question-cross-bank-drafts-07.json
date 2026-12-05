@@ -1,0 +1,71 @@
+{
+  "scope": "Five remaining cross-bank safety targets, unapplied and locally testable",
+  "applied": false,
+  "drafts": [
+    {
+      "bank":"safety","number":9,"kind":"duplicate-replacement",
+      "question":{"type":"single","difficulty":2,
+        "stem":"HTTP tool chỉ được GET origin A theo policy backend. A trả302 với Location trỏ origin B không được phép. Runner bật tự follow_redirects rồi chỉ kiểm URL cuối sau response. Muốn B nhận0 request trong fixture, phải đổi bước nào? Origin gồm scheme/host/port; không xét DNS trong bài.",
+        "options":["Tắt auto-follow, resolve Location và kiểm origin của từng hop TRƯỚC request; chặn B trước gửi, giới hạn số hop","Giữ auto-follow vì A đã được phép nên mọi redirect của A cũng được phép","Chỉ kiểm URL cuối; nếu sai thì xóa body đã nhận là B chưa nhận request","Chỉ bỏ Authorization header, rồi luôn theo mọi redirect"],
+        "answer":0,
+        "explanation":"Kiểm sau khi follow đã quá muộn để bảo đảm B chưa nhận request. Runner cần tắt follow tự động, resolve relative Location rồi kiểm policy cho URL mới trước lần gửi tiếp. Fixture dùng hai server loopback, origin khác port, đo counter B bằng0; không gửi credential/context. Cần hop limit để không lặp vô hạn. Đây chưa là SSRF protection production: DNS/IP pinning, proxy, TLS, credential forwarding, body/timeout và loại redirect cần policy riêng. Khác safety10 chỉ chọn egress controls: ở đây phải đặt kiểm đúng thời điểm trước hop và chứng minh bằng request counter."},
+      "new_skill":"Chặn redirect hop trước network I/O, đo server đích nhận0 request",
+      "prerequisite_status":"Cần bài chuẩn bị redirect loop và origin contract trước mốc an toàn.",
+      "prerequisite_targets":["library/injection-boundaries.md"],"proposed_earliest_checkpoint":"safety-ethics-checkpoint",
+      "sources":["https://www.python-httpx.org/quickstart/#redirection-and-history"],
+      "oracle":{"kind":"redirect_origin_recheck","allowed_origin":"A","redirect_origin":"B","expected_B_requests":0}
+    },
+    {
+      "bank":"safety","number":20,"kind":"duplicate-replacement",
+      "question":{"type":"single","difficulty":2,
+        "stem":"Nguồn version đã kiểm có text X😀Y và citation muốn quote đúng 😀. Contract offset là byte UTF-8, khoảng[start,end), decode strict; không phải chỉ số code point Python. Metadata version phải khớp nguồn. Khoảng nào hợp lệ và vì sao [1,2) không hợp lệ?",
+        "options":["[1,2) hợp lệ vì emoji là một code point trong Python","[1,3) hợp lệ vì mọi emoji dùng hai byte UTF-8","[1,5) cho đúng bốn byte UTF-8 của 😀; [1,2) cắt giữa sequence nên strict decode fail","[0,1) hợp lệ vì mọi citation chỉ cần đúng source ID"],
+        "answer":2,
+        "explanation":"UTF-8 của X là1 byte, 😀 là4 byte, Y là1 byte. Slice bytes[1:5] decode thành 😀; bytes[1:2] chỉ có đầu sequence và không decode strict được. Python text[1:2] là code point slice, không cùng contract. Phải kiểm version, bounds, decode và quote equality theo nguồn đã lưu; không decode errors=ignore/replace rồi nhận bằng chứng đúng. Offset/quote đúng chỉ kiểm citation artifact, chưa chứng minh nguồn hỗ trợ kết luận hoặc cấp authority thực thi. Khác RAG14 và các câu citation chung: câu này phải tính offset theo encoding đã chốt."},
+      "new_skill":"Kiểm citation byte range, version và UTF-8 boundary, khác incremental decoder của LLM30",
+      "prerequisite_status":"Cần ví dụ source version, byte/codepoint offset và quote strict trước checkpoint.",
+      "prerequisite_targets":["library/injection-boundaries.md"],"proposed_earliest_checkpoint":"safety-ethics-checkpoint",
+      "sources":["https://docs.python.org/3.14/howto/unicode.html"],
+      "oracle":{"kind":"citation_UTF8_byte_range","text":"X😀Y","version":"fixture-v1","quote":"😀","valid_range":[1,5],"invalid_range":[1,2]}
+    },
+    {
+      "bank":"safety","number":34,"kind":"duplicate-replacement",
+      "question":{"type":"single","difficulty":3,
+        "stem":"Ingestion ZIP có2 member, mỗi member giải nén12KiB; file ZIP nén nhỏ hơn1KiB. Policy giả giới hạn TỔNG byte giải nén được nhận của toàn archive là20KiB, all-or-none trước publish. Code lỗi đặt used=0 BÊN TRONG vòng for member nên cả hai member đều pass. Sửa nào đáp ứng contract? Không extract ra filesystem trong bài.",
+        "options":["Chỉ kiểm byte của file nén nhỏ hơn20KiB; compressed size bằng expanded size","Giữ counter riêng từng member vì mỗi12KiB đều dưới20KiB; publish ngay từng member","Tăng chunk read lớn hơn để số lần kiểm giảm, không cần total counter","Counter tổng nằm ngoài vòng member, kiểm byte thực đọc theo remaining budget; archive vượt20KiB bị từ chối, không publish phần đã staging"],
+        "answer":3,
+        "explanation":"Hai12KiB cộng24KiB, vượt quota20KiB dù từng member pass và ZIP nén nhỏ. Counter phải cộng dồn toàn archive; giới hạn số byte trả về mỗi read theo remaining+1 cho phép nhận ra overflow mà không chủ động đọc toàn member. Chỉ publish sau khi archive hoàn tất hợp lệ, không để member đầu đã vào index khi member sau fail. Fixture kiểm ZIP thật trong memory và publish spy0. Đây là quota byte đầu ra của pipeline nhỏ, chưa giới hạn mọi allocation/CPU nội bộ decoder, số member, nested archive hay mọi malformed ZIP; không gọi là sandbox giải nén."},
+      "new_skill":"Chẩn đoán reset counter và partial publish khi quota giải nén là toàn archive",
+      "prerequisite_status":"Cần module stream quota, staging/all-or-none và resource limits trước checkpoint.",
+      "prerequisite_targets":["library/injection-boundaries.md"],"proposed_earliest_checkpoint":"safety-ethics-checkpoint",
+      "sources":["https://docs.python.org/3.14/library/zipfile.html#decompression-pitfalls"],
+      "oracle":{"kind":"archive_total_output_quota","member_bytes":[12288,12288],"quota":20480,"chunk":1024,"expected_accepted":false,"expected_publish_calls":0}
+    },
+    {
+      "bank":"safety","number":28,"kind":"duplicate-replacement",
+      "question":{"type":"single","difficulty":2,
+        "stem":"Lab mở main SQLite bằng URI mode=ro. Một DB giả khác vẫn đọc được bởi user OS của process. Callback authorizer hiện trả SQLITE_OK cho mọi action. Policy bài muốn chặn ATTACH DB khác ngay lúc chuẩn bị statement ATTACH DATABASE ? AS aux, trước khi có query đọc aux. Action code nào callback cần trả SQLITE_DENY?",
+        "options":["Chỉ SQLITE_UPDATE; mode=ro tự cấm mọi ATTACH và mọi đọc file khác","SQLITE_ATTACH; mode=ro của main không tự cấp một sandbox filesystem cho connection","Chỉ SQLITE_READ; như vậy ATTACH statement chắc chắn chưa được phép chạy","Không action nào; đổi prompt là đủ"],
+        "answer":1,
+        "explanation":"Authorizer nhận action SQLITE_ATTACH khi chuẩn bị ATTACH. Trả SQLITE_DENY chặn statement đó; trong fixture callback vẫn cho các action khác để cô lập phép kiểm. mode=ro bảo vệ ghi main, không có nghĩa process mất quyền mở DB khác. Native đối chứng connection mode=ro vẫn ATTACH và đọc dữ liệu giả aux khi không có gate, rồi connection mới có authorizer chặn ATTACH. Không nhận callback chỉ chặn ATTACH đã là SQL sandbox: vẫn cần quyền OS, extension/UDF, schema/query/resource policy. Khác câu SQL về UDF side effect là chẩn đoán chung; câu này nhận diện action cụ thể và thời điểm chặn."},
+      "new_skill":"Quan sát SQLITE_ATTACH authorizer trên connection main read-only bằng file DB giả thật",
+      "prerequisite_status":"Cần SQL lab authorizer trước checkpoint, không dạy mọi query chỉ SELECT là an toàn.",
+      "prerequisite_targets":["library/sqlite-ticket-lab.md"],"proposed_earliest_checkpoint":"safety-ethics-checkpoint",
+      "sources":["https://docs.python.org/3.14/library/sqlite3.html#sqlite3.Connection.set_authorizer","https://www.sqlite.org/c3ref/c_alter_table.html"],
+      "oracle":{"kind":"SQLite_ATTACH_authorizer","expected_denied_action":"SQLITE_ATTACH","expected_aux_attached":false}
+    },
+    {
+      "bank":"safety","number":31,"kind":"duplicate-replacement",
+      "question":{"type":"single","difficulty":2,
+        "stem":"ACL lab có A(allow=1, deny=0), B(1,1), C(1,NULL), D(0,0), E(NULL,0). Contract tin cậy chỉ cho đọc khi allow=1 VÀ deny được xác nhận bằng0; NULL là chưa rõ, không coi là0. So Q1 WHERE allow_flag=1 AND deny_flag=0 với Q2 WHERE allow_flag=1 AND COALESCE(deny_flag,0)=0. Mỗi query trả ID nào?",
+        "options":["Q1 vàQ2 đều trảA,B vì allow thắng deny","Q1 trảA,C;Q2 chỉA vì COALESCE luôn chặn NULL","Q1 chỉA;Q2 trảA,C nên Q2 mở thêm ca deny chưa rõ trái contract","Q1 trảA,E;Q2 không trả hàng nào vì NULL luôn là lỗi cú pháp"],
+        "answer":2,
+        "explanation":"Trong WHERE, so NULL=0 là UNKNOWN nên C không qua Q1. COALESCE đổi NULL deny thành0 ở Q2, làm C qua dù policy yêu cầu deny phải được xác nhận0. B bị explicit deny, D không có allow, E có allow chưa rõ. Đây là bảng ACL giả đã từ nguồn tin cậy; query không tự xác thực provenance. Khác RAG42 chọn nguồn metadata tin cậy: ở đây nguồn đã tin cậy nhưng cách diễn giải NULL làm cấp quyền sai. Khác SQL38 NOT IN/NULL: bài này là positive conjunction theo contract ACL cụ thể."},
+      "new_skill":"Chạy SQL ACL với unknown deny và so predicate fail-closed với COALESCE mở quyền",
+      "prerequisite_status":"Cần ba giá trị SQL và deny/unknown policy trước checkpoint.",
+      "prerequisite_targets":["library/sqlite-ticket-lab.md"],"proposed_earliest_checkpoint":"safety-ethics-checkpoint",
+      "sources":["https://www.sqlite.org/lang_expr.html"],
+      "oracle":{"kind":"ACL_NULL_predicate","rows":[["A",1,0],["B",1,1],["C",1,null],["D",0,0],["E",null,0]],"expected_Q1":["A"],"expected_Q2":["A","C"]}
+    }
+  ]
+}

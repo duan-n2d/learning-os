@@ -1,0 +1,63 @@
+{
+  "scope":"Three reviewable drafts outside question YAML. No approval or application; prerequisite additions still needed before adoption.",
+  "drafts":[
+    {
+      "bank":"foundations","number":39,"semantic_pair":3,
+      "old_id":"s_955fb8557ace365c",
+      "question":{
+        "type":"single","difficulty":2,
+        "stem":"CSV dùng dấu phẩy làm delimiter và dấu nháy kép để quote trường. Dữ liệu là ticket_id,note\\nT1,\"a,b\\nc\"\\n, trong đó mỗi \\n biểu diễn một newline thật. Cách nào đọc đúng một ticket có note bằng a,b rồi newline rồi c?",
+        "options":[
+          "splitlines() rồi split(',') từng dòng để mỗi dòng vật lý thành một ticket",
+          "Xóa mọi newline và dấu phẩy trước khi tạo dictionary",
+          "Dùng csv.DictReader trên stream với delimiter và quotechar đúng hợp đồng, giữ newline bên trong trường quoted",
+          "Đếm mỗi dấu phẩy thành một ranh giới trường, kể cả ở trong dấu nháy"
+        ],
+        "answer":2,
+        "explanation":"CSV có thể có delimiter và newline trong trường quoted. Với fixture đã nêu, parser trả đúng một hàng dữ liệu: ticket_id='T1', note='a,b\\nc' với newline thật. splitlines rồi split dấu phẩy phá một record thành nhiều phần; xóa dấu làm mất nội dung. Khi mở file thật dùng newline='' theo tài liệu csv. Quy tắc của đề đã cố định dialect; không suy mọi file CSV dùng cùng delimiter/quotechar."
+      },
+      "prerequisite_status":"B1 có csv.DictReader nhưng chưa có ví dụ quoted delimiter/newline; cần bổ sung ví dụ trước checkpoint nếu duyệt câu này.",
+      "prerequisite_targets":["library/python-data-contracts.md","library/python-for-ai-engineers.md#0-b1-csv-json-và-kiểm-dữ-liệu-thuần-python"],
+      "source":"https://docs.python.org/3/library/csv.html"
+    },
+    {
+      "bank":"foundations","number":40,"semantic_pair":1,
+      "old_id":"s_11f7ba6c84e0f98e",
+      "question":{
+        "type":"single","difficulty":2,
+        "stem":"API nhận POST /exports trả 202 với {\"job_id\":\"J1\",\"state\":\"pending\"}. Hợp đồng quy định GET /exports/J1 trả pending hoặc done; chỉ done kèm result_id đã kiểm mới là hoàn thành. Client nên làm gì trong ngân sách còn lại?",
+        "options":[
+          "Giữ J1 ở trạng thái đang xử lý, poll status resource theo lịch và deadline đã chốt, chỉ công nhận hoàn thành khi hợp đồng done/result đạt",
+          "Đánh dấu hoàn thành ngay vì mọi status 2xx chứng minh đã có kết quả",
+          "Gửi lại POST bằng job_id mới mỗi lần thấy pending để tác vụ chạy nhanh hơn",
+          "Bỏ job_id rồi suy kết quả từ thông báo đã nhận request"
+        ],
+        "answer":0,
+        "explanation":"202 Accepted cho biết request đã được chấp nhận xử lý, chưa khẳng định xử lý xong hoặc chắc chắn sẽ thành công. Status endpoint và ý nghĩa done/result_id là hợp đồng giả định được nêu trong đề, không tự được HTTP bảo đảm. Client giữ identity J1, poll có giới hạn và ghi pending/budget_exhausted nếu chưa xong; không bịa success hoặc tạo job mới bằng POST lặp. Nếu response báo lỗi thì xử lý theo hợp đồng lỗi, không tiếp tục coi pending là thành công."
+      },
+      "prerequisite_status":"B1 có status200/401/429/timeout nhưng chưa dạy202 và status resource; cần bổ sung mục chuẩn bị trước checkpoint, không đưa câu vào test trước bài dạy.",
+      "prerequisite_targets":["library/http-api-failures.md"],
+      "source":"https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.3"
+    },
+    {
+      "bank":"foundations","number":41,"semantic_pair":2,
+      "old_id":"s_eca762ac97e63208",
+      "question":{
+        "type":"single","difficulty":2,
+        "stem":"Một GET nhận 429 lúc Fri, 04 Dec 2026 12:00:00 GMT và Retry-After: Fri, 04 Dec 2026 12:00:12 GMT. Hai đồng hồ được giả định đồng bộ; task chỉ còn 5 giây, không được vượt deadline. Quyết định đúng là gì?",
+        "options":[
+          "Chờ 5 giây rồi retry vì deadline cho phép rút ngắn Retry-After",
+          "Retry ngay vì GET không sửa dữ liệu",
+          "Chờ đủ 12 giây rồi retry dù vượt deadline",
+          "Tính thời gian chờ là 12 giây, dừng lần retry này với trạng thái hết ngân sách vì không còn đủ deadline"
+        ],
+        "answer":3,
+        "explanation":"Retry-After có thể là số giây hoặc HTTP-date. Với thời điểm và đồng hồ đã cho, chênh lệch là12 giây, lớn hơn5 giây còn lại nên không lên lịch retry trong task này. Deadline không cho phép tự giảm thời gian server yêu cầu chờ; GET an toàn về ngữ nghĩa không miễn rate limit. Không ngủ12 giây rồi gọi tiếp vượt ngân sách. Client thật còn phải xử lý header lỗi, clock skew, attempts và thời gian thực hiện request; các yếu tố đó không được mặc định đã kiểm bởi fixture này."
+      },
+      "prerequisite_status":"B1 đã dạy Retry-After vượt deadline. Dạng HTTP-date hiện chỉ giải thích ở phần Python B2; cần đưa ví dụ parse ngày UTC về B1 hoặc giữ quy tắc/chênh lệch đủ rõ trong bài chuẩn bị.",
+      "prerequisite_targets":["library/http-api-failures.md"],
+      "source":"https://www.rfc-editor.org/rfc/rfc9110.html#section-10.2.3"
+    }
+  ],
+  "approval_received":false,"applied":false,"seeded":false,"deployed":false
+}

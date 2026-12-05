@@ -1,0 +1,38 @@
+{
+  "scope": "Một nháp thay llm-basics14 sau review kernel; chưa áp dụng hoặc đổi ID live. 74 nháp trước giữ nguyên.",
+  "applied": false,
+  "drafts": [
+    {
+      "bank": "llm-basics",
+      "number": 14,
+      "kind": "duplicate-replacement",
+      "question": {
+        "type": "single",
+        "difficulty": 2,
+        "stem": "Một bước sinh token có phân phối ngay trước top-p: P=0.35, Q=0.25, R=0.25, S=0.10, T=0.05. Không có bộ lọc khác. Quy ước bài: sắp giảm theo xác suất, nếu bằng nhau giữ thứ tự P/Q/R/S/T, rồi giữ tiền tố ngắn nhất có tổng đạt hoặc vượt p. Với p=0.60, tập giữ và tổng trước chuẩn hóa nào đúng? Chưa lấy mẫu token.",
+        "options": [
+          "{P}, tổng 0.35",
+          "{P, Q, R}, tổng 0.85 vì Q bằng R nên luôn phải giữ cả hai",
+          "{P, Q}, tổng 0.60",
+          "{Q, R, S}, tổng 0.60 vì chỉ cần đủ tổng, không cần tiền tố xác suất cao nhất"
+        ],
+        "answer": 2,
+        "explanation": "Sau sort, P/Q/R/S/T vẫn theo thứ tự đó vì Q đứng trước R khi bằng xác suất theo quy ước đề. P mới đạt 0.35; thêm Q đạt đúng 0.60 nên dừng. Không cần vượt hẳn ngưỡng hoặc thêm R cho đủ cả nhóm tie. {Q,R,S} đủ tổng nhưng bỏ P nên không phải tiền tố. Sau chuẩn hóa P có xác suất 7/12, Q có 5/12; đề chưa yêu cầu chọn token và không thể khẳng định chắc chắn P được sinh. Đây là quy ước minh họa, không cam kết tie handling của mọi API hoặc rằng token có xác suất cao là đúng về sự thật."
+      },
+      "new_skill": "Tính tiền tố tối thiểu tại đúng ngưỡng và xử lý tie theo quy tắc cho trước, khác chỉ chọn tăng/giảm temperature để đổi đa dạng.",
+      "prerequisite_status": "Đã bổ sung bảng tích lũy, dừng tại dấu bằng, chuẩn hóa và tie ở article hiện có; cần kiểm code/render cuối trước khi xác nhận bằng chứng.",
+      "prerequisite_targets": ["library/attention-and-context.md"],
+      "proposed_earliest_checkpoint": "llm-foundations-checkpoint",
+      "sources": ["https://huggingface.co/docs/transformers/main_classes/text_generation"],
+      "oracle": {
+        "kind": "minimal-nucleus-prefix",
+        "distribution": [["P", "0.35"], ["Q", "0.25"], ["R", "0.25"], ["S", "0.10"], ["T", "0.05"]],
+        "threshold": "0.60",
+        "tie_break": "input_order",
+        "expected_tokens": ["P", "Q"],
+        "expected_mass": "3/5",
+        "expected_normalized": ["7/12", "5/12"]
+      }
+    }
+  ]
+}

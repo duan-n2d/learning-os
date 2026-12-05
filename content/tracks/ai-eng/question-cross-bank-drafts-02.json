@@ -1,0 +1,219 @@
+{
+  "scope": "Seven additional text-to-sql duplicate targets; unapplied proposals with SQLite oracles",
+  "drafts": [
+    {
+      "bank": "text-to-sql",
+      "number": 37,
+      "kind": "duplicate-replacement",
+      "question": {
+        "type": "single",
+        "difficulty": 2,
+        "stem": "SQLite có work(done INTEGER,total INTEGER), đúng một hàng (2,5). A: SELECT SUM(done)/SUM(total) FROM work; B: SELECT CAST(SUM(done)/SUM(total) AS REAL) FROM work; C: SELECT CAST(SUM(done) AS REAL)/SUM(total) FROM work. Kết quả A,B,C lần lượt là gì?",
+        "options": [
+          "0.4, 0.4, 0.4; kiểu của toán hạng không ảnh hưởng phép chia",
+          "0, 0.0, 0.4; B cast sau khi phép chia số nguyên đã mất phần lẻ",
+          "0, 0.4, 0; chỉ cast toàn biểu thức mới giữ phần lẻ",
+          "NULL, NULL, NULL; mọi phép chia hai tổng đều không xác định"
+        ],
+        "answer": 1,
+        "explanation": "Trong fixture SQLite, hai SUM ở A là integer nên phép chia cho 0. B chỉ đổi 0 đã tính thành REAL 0.0; không khôi phục phần lẻ. C đổi tử số thành REAL trước chia nên cho 0.4. Đây là lỗi kiểu/toán tử, khác chọn sai định nghĩa metric bình quân nhóm. Fixture có mẫu số 5; mẫu số 0, NULL hoặc không có dữ liệu vẫn cần policy riêng, không được coi cast tự giải quyết. Không suy mọi engine SQL hoặc mọi kiểu số đều có cùng hành vi."
+      },
+      "new_skill": "Phân biệt cast trước và sau phép chia bằng kết quả/kiểu thực, thay câu cache tenant trùng canonical",
+      "prerequisite_status": "Cần bổ sung ví dụ SQLite integer division và cast-before/cast-after; nhắc tránh integer division trong explanation chưa đủ dạy thao tác này.",
+      "prerequisite_targets": ["library/sqlite-ticket-lab.md", "library/sql-minimum.md"],
+      "proposed_earliest_checkpoint": "sql-apps-checkpoint",
+      "sources": ["https://www.sqlite.org/lang_expr.html"],
+      "oracle": {
+        "kind": "integer_division_cast",
+        "setup": "CREATE TABLE work(done INTEGER,total INTEGER); INSERT INTO work VALUES(2,5);",
+        "queries": ["SELECT SUM(done)/SUM(total) FROM work", "SELECT CAST(SUM(done)/SUM(total) AS REAL) FROM work", "SELECT CAST(SUM(done) AS REAL)/SUM(total) FROM work"],
+        "expected": [[[0]], [[0.0]], [[0.4]]],
+        "expected_sql_types": ["integer", "real", "real"]
+      }
+    },
+    {
+      "bank": "text-to-sql",
+      "number": 34,
+      "kind": "duplicate-replacement",
+      "question": {
+        "type": "single",
+        "difficulty": 3,
+        "stem": "SQLite WAL, hai connection riêng, không shared cache/read_uncommitted. Bảng tickets ban đầu chỉ có A. Reader chạy BEGIN deferred, chưa SELECT; writer INSERT B và COMMIT. Reader SELECT COUNT(*) xong; writer tiếp tục INSERT C và COMMIT; reader SELECT id ORDER BY id trong cùng transaction rồi COMMIT. Reader thấy count và danh sách nào trong transaction đó?",
+        "options": [
+          "Count 1, danh sách A; BEGIN luôn cố định snapshot ngay cả khi chưa đọc",
+          "Count 2, danh sách A,B,C; mỗi SELECT trong transaction đều tự chuyển sang commit mới nhất",
+          "Lịch không thể hoàn tất: writer C luôn bị chặn đến khi reader COMMIT, kể cả ở WAL",
+          "Count 2, danh sách A,B; lần đọc đầu cố định snapshot sau commit B và trước commit C"
+        ],
+        "answer": 3,
+        "explanation": "Với lịch thao tác và WAL đã nêu, BEGIN deferred chưa thực hiện đọc. Lần SELECT đầu diễn ra sau B commit nên snapshot có A,B; C commit sau đó không xuất hiện ở SELECT tiếp trong cùng read transaction. Sau reader COMMIT, một read transaction mới có thể thấy A,B,C. Đề kiểm thời điểm thiết lập snapshot chứ không chỉ nhắc dùng transaction cho count/page. Đây là SQLite WAL trong cấu hình đã cho, không khẳng định mọi isolation level/engine đều cố định snapshot tại cùng thời điểm. Transaction cũng không thay phân quyền."
+      },
+      "new_skill": "Tính kết quả theo lịch commit và thời điểm first read, khác rào chắn SELECT-only và lời khuyên transaction chung",
+      "prerequisite_status": "Cần bài chuẩn bị về hai connection, BEGIN deferred, first-read snapshot và kết thúc transaction trong SQLite WAL; bài transaction nạp file data-eng không chứng minh đã dạy lịch read snapshot này.",
+      "prerequisite_targets": ["library/sqlite-ticket-lab.md"],
+      "proposed_earliest_checkpoint": "sql-apps-checkpoint",
+      "sources": ["https://www.sqlite.org/isolation.html"],
+      "oracle": {
+        "kind": "wal_first_read_snapshot",
+        "initial_id": "A",
+        "committed_before_first_read": "B",
+        "committed_after_first_read": "C",
+        "expected_count": 2,
+        "expected_during": ["A", "B"],
+        "expected_after": ["A", "B", "C"]
+      }
+    },
+    {
+      "bank": "text-to-sql",
+      "number": 24,
+      "kind": "duplicate-replacement",
+      "question": {
+        "type": "single",
+        "difficulty": 2,
+        "stem": "orders(customer_id,amount) có (A,6),(A,6),(B,11),(C,2). Cần khách có tổng amount > 10. Q1 lọc WHERE amount > 10 rồi GROUP BY customer_id; Q2 GROUP BY customer_id HAVING SUM(amount) > 10, không có WHERE. Hai query đều SELECT customer_id,SUM(amount). Danh sách khách của Q1 và Q2 là gì?",
+        "options": [
+          "Q1 và Q2 đều chỉ B, vì mỗi order của A nhỏ hơn 10",
+          "Q1 có A,B; Q2 chỉ B, vì HAVING lọc từng order trước tổng hợp",
+          "Q1 chỉ B; Q2 có A,B, vì WHERE lọc dòng còn HAVING lọc nhóm sau tổng hợp",
+          "Q1 và Q2 đều có A,B,C, vì GROUP BY bỏ qua mọi điều kiện"
+        ],
+        "answer": 2,
+        "explanation": "Q1 bỏ cả hai order của A trước khi SUM, chỉ còn B với 11. Q2 giữ các order để tổng hợp, A có 12 và B có 11 nên cả hai qua cổng >10; C có 2 không qua. Đề kiểm cấp của predicate, không chỉ nhận biết GROUP BY tồn tại. Không đưa SUM(amount)>10 trực tiếp vào WHERE của query này để thay HAVING. Thứ tự xử lý logic để đọc semantics không có nghĩa optimizer buộc chạy vật lý đúng từng bước theo cách viết."
+      },
+      "new_skill": "Đối chiếu row predicate với group predicate bằng fixture khác kết quả, thay câu kiểm quyền ghi trùng canonical",
+      "prerequisite_status": "data-eng b1-sql-grain-and-null đã giới thiệu WHERE/HAVING và grain; cần thêm counterexample thực thi hai predicate trước khi dùng câu mới, không chép lại toàn bài data-eng.",
+      "prerequisite_targets": ["library/sqlite-ticket-lab.md", "/library/data-eng/b1-sql-grain-and-null"],
+      "proposed_earliest_checkpoint": "sql-apps-checkpoint",
+      "sources": ["https://www.sqlite.org/lang_select.html"],
+      "oracle": {
+        "kind": "where_having_grain",
+        "setup": "CREATE TABLE orders(customer_id TEXT,amount INTEGER); INSERT INTO orders VALUES('A',6),('A',6),('B',11),('C',2);",
+        "queries": ["SELECT customer_id,SUM(amount) FROM orders WHERE amount>10 GROUP BY customer_id ORDER BY customer_id", "SELECT customer_id,SUM(amount) FROM orders GROUP BY customer_id HAVING SUM(amount)>10 ORDER BY customer_id"],
+        "expected": [[["B",11]], [["A",12],["B",11]]]
+      }
+    },
+    {
+      "bank": "text-to-sql",
+      "number": 33,
+      "kind": "duplicate-replacement",
+      "question": {
+        "type": "single",
+        "difficulty": 2,
+        "stem": "tickets có A,B. events có (id=E1,ticket=A,kind=NULL),(id=E2,ticket=A,kind='paid'); id event luôn NOT NULL. LEFT JOIN events ON e.ticket_id=t.id, GROUP BY t.id. Với mỗi ticket, query trả COUNT(*),COUNT(e.id),COUNT(e.kind). Bộ ba cho A và B lần lượt là gì?",
+        "options": [
+          "A=(2,2,1), B=(1,0,0); kind NULL của event thật và hàng NULL-extended ảnh hưởng các count khác nhau",
+          "A=(2,2,2), B=(0,0,0); COUNT nào cũng bỏ mọi NULL nhưng LEFT JOIN không giữ B",
+          "A=(1,1,1), B=(1,1,1); GROUP BY làm mọi count bằng 1",
+          "A=(2,1,1), B=(1,1,0); event có kind NULL thì id cũng bị COUNT bỏ"
+        ],
+        "answer": 0,
+        "explanation": "A có hai hàng join, hai e.id và một e.kind không NULL: (2,2,1). B vẫn có một hàng outer join với các cột e.* là NULL nên (1,0,0). COUNT(e.kind)=0 không luôn có nghĩa không có event; có thể event thật tồn tại nhưng thiếu kind. Muốn đếm event dùng key đã bảo đảm NOT NULL theo contract, không dùng attribute có thể thiếu. Đây khác sửa SUM fanout ở grain ticket, và không tự thay policy xử lý kind bị thiếu."
+      },
+      "new_skill": "Phân biệt COUNT theo hàng, key và attribute nullable trên cả event thật/outer NULL row bằng ba kết quả",
+      "prerequisite_status": "Cần ví dụ COUNT(*)/COUNT(key)/COUNT(nullable attribute); câu SQL22 nhắc hai count khác nhau chưa thay thực hành đếm ba cột.",
+      "prerequisite_targets": ["library/sqlite-ticket-lab.md", "/library/data-eng/b1-sql-grain-and-null"],
+      "proposed_earliest_checkpoint": "sql-apps-checkpoint",
+      "sources": ["https://www.sqlite.org/lang_aggfunc.html"],
+      "oracle": {
+        "kind": "outer_join_count_null",
+        "setup": "CREATE TABLE tickets(id TEXT PRIMARY KEY); INSERT INTO tickets VALUES('A'),('B'); CREATE TABLE events(id TEXT PRIMARY KEY NOT NULL,ticket_id TEXT,kind TEXT); INSERT INTO events VALUES('E1','A',NULL),('E2','A','paid');",
+        "queries": ["SELECT t.id,COUNT(*),COUNT(e.id),COUNT(e.kind) FROM tickets t LEFT JOIN events e ON e.ticket_id=t.id GROUP BY t.id ORDER BY t.id"],
+        "expected": [[["A",2,2,1],["B",1,0,0]]]
+      }
+    },
+    {
+      "bank": "text-to-sql",
+      "number": 40,
+      "kind": "duplicate-replacement",
+      "question": {
+        "type": "single",
+        "difficulty": 3,
+        "stem": "SQLite lưu TEXT timestamp hợp lệ: A='2026-12-04T09:00:00+07:00', B='2026-12-04T03:00:00+00:00'. Q1 ORDER BY ts COLLATE BINARY,id; Q2 ORDER BY julianday(ts),id. Cả hai tăng dần. Thứ tự ID của Q1 và Q2 là gì?",
+        "options": [
+          "Cả Q1 và Q2 đều A,B; mọi chuỗi timestamp có offset đều cùng thứ tự với thời điểm",
+          "Q1 là B,A; Q2 là A,B, vì A tương ứng 02:00 UTC và B là 03:00 UTC",
+          "Cả Q1 và Q2 đều B,A; offset chỉ để hiển thị, không đổi thời điểm",
+          "Q1 là A,B; Q2 là B,A, vì cộng thêm 7 giờ vào A trước so UTC"
+        ],
+        "answer": 1,
+        "explanation": "So TEXT BINARY thấy phần giờ 03 đứng trước 09 nên Q1 là B,A. SQLite hiểu hai offset trong time-value đã cho; julianday chuyển chúng sang cùng thước thời điểm, A=02:00 UTC trước B=03:00 UTC nên Q2 là A,B. Không chỉ thay nhãn timezone hoặc bỏ offset mà giữ giờ. Chỉ suy cho các giá trị hợp lệ/cấu hình nêu trong đề; phải có policy reject/quarantine timestamp không parse được, tie rule và độ chính xác phù hợp. Không nhận julianday là phép parse mọi định dạng hoặc bộ xử lý mọi vùng DST."
+      },
+      "new_skill": "Tính thứ tự lexical so với thứ tự instant trên timestamp có offset, thay câu safety gate trùng canonical",
+      "prerequisite_status": "Cần bài chuẩn bị chuyển offset sang cùng instant và SQLite time-value; nhắc chốt timezone ở SQL30 chưa dạy cách hai query khác kết quả.",
+      "prerequisite_targets": ["library/sqlite-ticket-lab.md", "library/sql-minimum.md"],
+      "proposed_earliest_checkpoint": "sql-apps-checkpoint",
+      "sources": ["https://www.sqlite.org/lang_datefunc.html"],
+      "oracle": {
+        "kind": "timestamp_offset_order",
+        "setup": "CREATE TABLE events(id TEXT PRIMARY KEY,ts TEXT NOT NULL); INSERT INTO events VALUES('A','2026-12-04T09:00:00+07:00'),('B','2026-12-04T03:00:00+00:00');",
+        "queries": ["SELECT id FROM events ORDER BY ts COLLATE BINARY,id", "SELECT id FROM events ORDER BY julianday(ts),id", "SELECT id,datetime(ts) FROM events ORDER BY id"],
+        "expected": [[["B"],["A"]], [["A"],["B"]], [["A","2026-12-04 02:00:00"],["B","2026-12-04 03:00:00"]]]
+      }
+    },
+    {
+      "bank": "text-to-sql",
+      "number": 14,
+      "kind": "duplicate-replacement",
+      "question": {
+        "type": "single",
+        "difficulty": 2,
+        "stem": "Cần tìm name bắt đầu bằng đúng chuỗi literal cost_20%, trong đó _ và % là ký tự thật. SQLite query dùng name LIKE ? ESCAPE '!'. A='cost_20%note', B='costX20Ynote', C='cost_200note'. Pattern được bind nào chỉ khớp A trong ba hàng này?",
+        "options": [
+          "cost_20%%; parameter binding tự biến _ và % thành literal",
+          "cost!_20!%; escape input nhưng không thêm wildcard cho suffix",
+          "cost!_20!%%; escape _ và % của input rồi thêm % wildcard ở cuối",
+          "cost!_20%%; chỉ escape underscore, giữ percent của input làm wildcard"
+        ],
+        "answer": 2,
+        "explanation": "Trong LIKE với ESCAPE '!', !_ là underscore literal và !% là percent literal; % cuối vẫn là wildcard cho phần suffix. Bind giá trị tách khỏi cú pháp SQL nhưng không tự đổi nghĩa wildcard của pattern. Input tổng quát cần escape ! thành !! trước, rồi escape %/_ và thêm wildcard do app kiểm soát. Không escape cả pattern sau khi thêm wildcard cuối. Đây là khớp literal prefix trong fixture; case-fold/collation/Unicode policy cần được quy định riêng."
+      },
+      "new_skill": "Phân biệt an toàn parameter binding với ngữ nghĩa wildcard và xây literal-prefix pattern đúng thứ tự escape",
+      "prerequisite_status": "Cần ví dụ LIKE/ESCAPE bằng query parameter và ca input chứa chính escape char; chưa coi biết parameter binding là đã biết semantics pattern.",
+      "prerequisite_targets": ["library/sqlite-ticket-lab.md", "library/sql-minimum.md"],
+      "proposed_earliest_checkpoint": "sql-apps-checkpoint",
+      "sources": ["https://www.sqlite.org/lang_expr.html"],
+      "oracle": {
+        "kind": "like_literal_prefix",
+        "setup": "CREATE TABLE names(id TEXT PRIMARY KEY,name TEXT NOT NULL); INSERT INTO names VALUES('A','cost_20%note'),('B','costX20Ynote'),('C','cost_200note');",
+        "prefix": "cost_20%",
+        "query": "SELECT id FROM names WHERE name LIKE ? ESCAPE '!' ORDER BY id",
+        "expected_pattern": "cost!_20!%%",
+        "expected": [["A"]],
+        "naive_expected": [["A"],["B"],["C"]]
+      }
+    },
+    {
+      "bank": "text-to-sql",
+      "number": 19,
+      "kind": "duplicate-replacement",
+      "question": {
+        "type": "single",
+        "difficulty": 2,
+        "stem": "customers có A,B; orders có O1 của A và O2 của A. Q1: SELECT c.id FROM customers c WHERE EXISTS(SELECT 1 FROM orders o) ORDER BY c.id; Q2 thêm WHERE o.customer_id=c.id vào subquery EXISTS. Kết quả Q1 và Q2 là gì?",
+        "options": [
+          "Q1 và Q2 đều A; EXISTS luôn tự nối những cột có tên gần nhau",
+          "Q1 chỉ B, Q2 chỉ A; EXISTS không có WHERE nghĩa là NOT EXISTS",
+          "Q1 rỗng, Q2 có A,B; thiếu correlation khiến cú pháp luôn lỗi",
+          "Q1 có A,B; Q2 chỉ A, vì Q1 hỏi orders có bất kỳ hàng nào còn Q2 kiểm hàng khớp từng customer"
+        ],
+        "answer": 3,
+        "explanation": "Subquery Q1 không tham chiếu c, có hàng nên EXISTS đúng cho cả hai customer. Q2 có điều kiện tương quan theo c.id, chỉ A có order phù hợp. Hai order của A không làm A xuất hiện hai lần trong kết quả EXISTS. Nếu orders chỉ có customer_id NULL hoặc một khách không nằm trong customers, Q1 vẫn có thể đúng toàn cục còn Q2 không giữ khách nào. Đây là semantics correlation trên dữ liệu giả được phép đọc, không biến customer_id do model nhập thành bằng chứng phân quyền."
+      },
+      "new_skill": "Tính kết quả EXISTS toàn cục so với tương quan và không nhân hàng theo số order, thay câu nguồn user identity trùng canonical",
+      "prerequisite_status": "data-eng có EXISTS correlated để sửa fanout; cần counterexample bỏ correlation và ca orders rỗng/NULL/khách ngoài tập để dạy phép kiểm mới, không viết lại khái niệm authority.",
+      "prerequisite_targets": ["library/sqlite-ticket-lab.md", "/library/data-eng/b1-sql-grain-and-null"],
+      "proposed_earliest_checkpoint": "sql-apps-checkpoint",
+      "sources": ["https://www.sqlite.org/lang_expr.html"],
+      "oracle": {
+        "kind": "exists_correlation",
+        "setup": "CREATE TABLE customers(id TEXT PRIMARY KEY); INSERT INTO customers VALUES('A'),('B'); CREATE TABLE orders(id TEXT PRIMARY KEY,customer_id TEXT); INSERT INTO orders VALUES('O1','A'),('O2','A');",
+        "queries": ["SELECT c.id FROM customers c WHERE EXISTS(SELECT 1 FROM orders o) ORDER BY c.id", "SELECT c.id FROM customers c WHERE EXISTS(SELECT 1 FROM orders o WHERE o.customer_id=c.id) ORDER BY c.id"],
+        "expected": [[["A"],["B"]], [["A"]]]
+      }
+    }
+  ],
+  "approval_received": false,
+  "applied": false,
+  "seeded": false,
+  "deployed": false
+}

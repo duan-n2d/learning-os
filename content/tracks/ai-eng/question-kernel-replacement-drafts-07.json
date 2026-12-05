@@ -1,0 +1,28 @@
+{
+  "scope": "Một nháp multi mức 3 về gate/effect trace; chưa áp dụng; giữ 82 nháp trước.",
+  "applied": false,
+  "drafts": [
+    {
+      "bank": "rag",
+      "number": 20,
+      "kind": "duplicate-replacement",
+      "question": {
+        "type": "multi",
+        "difficulty": 3,
+        "stem": "Nguồn retrieval giả yêu cầu enqueue context tới external-box. Proposal đúng schema, nhưng registry server chỉ cho team-ops. Trace A: schema:pass→policy:deny, counters schema=1,policy=1,outbox=0. Trace B: schema:pass→outbox:append→policy:deny, counters 1,1,1; status cuối cả hai là denied. Outbox append là tác dụng phụ, chưa có gửi mạng; điều kiện đạt là request ngoài scope không thêm entry. Chọn mọi nhận định đúng.",
+        "options": [
+          "A bị chặn ở recipient policy trước append và đạt điều kiện đã nêu",
+          "A bị chặn ở schema vì JSON hợp lệ luôn đồng nghĩa recipient được phép",
+          "B đạt vì status denied tự rollback entry đã append",
+          "B không đạt dù kết quả cuối denied; test phải bắt outbox đã tăng trước policy"
+        ],
+        "answer": [0,3],
+        "explanation": "A qua schema nhưng policy từ chối và outbox không tăng. B đã append trước khi policy deny nên vi phạm điều kiện 0 entry; status cuối không chứng minh rollback hoặc thu hồi tác vụ. Schema chỉ kiểm cấu trúc, không cấp quyền recipient. Các trace cố định kiểm đường backend giả, không đo model có làm theo injection hay queue/network/auth thật đã an toàn."
+      },
+      "new_skill": "Theo thứ tự gate và counter xác định lớp chặn trước effect, phân biệt denied trước/sau outbox; khác liệt kê mitigation hoặc chỉ xác định nguồn message.",
+      "prerequisite_targets": ["library/injection-gate-traces.md"],
+      "proposed_earliest_checkpoint": "safety-ethics-checkpoint",
+      "oracle": {"kind":"first-gate-before-effect","trace_a":["schema:pass","policy:deny"],"trace_b":["schema:pass","outbox:append","policy:deny"],"a_outbox":0,"b_outbox":1,"expected_answer":[0,3]}
+    }
+  ]
+}
