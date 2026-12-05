@@ -634,7 +634,11 @@ test('operator read-only and background pause avoid D1 writes and preserve queue
 
 
 test('identical progress saves perform no additional writes and real advances still persist', async () => {
-  const f = graphFixture()
+  const f = fixture()
+  f.DB.db.exec(`INSERT INTO tracks(id,kind,name,created_at) VALUES ('ai-eng','tech','AI',1);
+    INSERT INTO chapters(id,track_id,position,title) VALUES ('ai-eng/b1','ai-eng',1,'Basics');
+    INSERT INTO lessons(id,chapter_id,track_id,position,title,guide) VALUES ('ai-eng/check','ai-eng/b1','ai-eng',1,'Checkpoint','Practice');
+    INSERT INTO learn_lessons(id,track_id,slug,chapter,title,summary,data,created_at) VALUES ('ai-eng/lab','ai-eng','lab','Basics','Lab','Practice','{}',1);`)
   f.DB.db.exec("UPDATE learn_lessons SET steps=5; UPDATE lessons SET id='checkpoint' WHERE id='ai-eng/check'")
   const send = async (path, body) => {
     const r = await application.request('http://test/api'+path, {method:'PUT', headers:{Authorization:'Bearer test','Content-Type':'application/json'},body:JSON.stringify(body)}, {...f.env,APP_TOKEN:'test'})
