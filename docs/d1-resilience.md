@@ -18,6 +18,8 @@ Giới hạn daily rows read/written là **cấp tài khoản**, không phải d
 3. Sau reset hoặc khôi phục: kiểm một truy vấn nhỏ, xem usage và migration ledger; bỏ pause nếu đã bật. Rà job queued/fetching/indexing/failed và lease trước khi retry chọn lọc. Kiểm tra dữ liệu trước khi phát lại thao tác ghi đã lỗi. Không tự chạy seed, re-embed toàn bộ hoặc phát lại mọi request.
 4. Migration/deploy: backup trước, áp dụng migration còn thiếu một lần, kiểm ledger; app deploy không seed. Khi có migration content-review, cấu hình khóa riêng trước khi đưa code đó lên. Không đưa giáo trình đang review vào bản phát hành nền tảng.
 
+Database hiện có bảng ảo FTS5 nên export D1 mặc định có thể báo không hỗ trợ. Cách đã kiểm chứng: liệt kê schema, export từng bảng gốc bằng `wrangler d1 export --remote --table <name> ...`, loại bảng ảo và các shadow table của nó; lưu cả schema FTS. Thử khôi phục SQL ở môi trường riêng, tạo lại virtual table rồi chạy lệnh FTS `rebuild` từ dữ liệu gốc; kiểm tra khóa ngoại và migration trên bản sao. Không coi bản export thiếu FTS là bản khôi phục hoàn chỉnh trước khi kiểm tra bước dựng lại. SQL backup chứa dữ liệu cá nhân và settings, chỉ lưu riêng ngoài Git, không đính kèm issue/log công khai.
+
 ## Các bước mở rộng khi lượng dùng tăng
 
 | Giải pháp | Phù hợp | Đánh đổi / trạng thái |
