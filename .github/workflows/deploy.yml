@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      seed_content:
+        description: 'Explicit full content seed (writes D1; review curriculum and quota first)'
+        type: boolean
+        default: false
 
 concurrency: deploy-${{ github.ref }}
 
@@ -53,4 +58,8 @@ jobs:
       - if: steps.gate.outputs.run == 'true'
         run: npm ci && npm run build
       - if: steps.gate.outputs.run == 'true'
-        run: npm run db:migrate:remote && npm run seed:remote && npx wrangler deploy
+        run: npm run db:migrate:remote
+      - if: steps.gate.outputs.run == 'true' && github.event_name == 'workflow_dispatch' && inputs.seed_content
+        run: npm run seed:remote
+      - if: steps.gate.outputs.run == 'true'
+        run: npx wrangler deploy

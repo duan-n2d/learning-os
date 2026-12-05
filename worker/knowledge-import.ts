@@ -1,3 +1,4 @@
+import { backgroundPaused, isD1QuotaError, noteD1Quota, quotaRetrySeconds } from './storage-pressure'
 import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import type { KnowledgeImportJob } from '../shared/knowledge'
@@ -117,6 +118,7 @@ export async function processKnowledgeImport(env: Env, id: string): Promise<numb
     await env.DB.prepare("UPDATE knowledge_import_jobs SET status='review',title=?3,body=?4,final_url=?5,error=NULL,lease_until=0,lease_token=NULL,updated_at=?6 WHERE id=?1 AND lease_token=?2 AND status='fetching'").bind(id, token, doc.title, doc.body, doc.url, Date.now()).run()
     return null
   } catch (e) {
+    if (isD1QuotaError(e)) throw e
     const retry = e instanceof ImportFailure && e.transient && row.attempts < 3
     const error = e instanceof ImportFailure || e instanceof HttpError ? e.message : 'Không trích được tài liệu. Hãy thử nhập văn bản.'
     await env.DB.prepare('UPDATE knowledge_import_jobs SET status=?3,error=?4,lease_until=0,lease_token=NULL,updated_at=?5 WHERE id=?1 AND lease_token=?2 AND status=\'fetching\'').bind(id, token, retry ? 'queued' : 'failed', error, Date.now()).run()
@@ -126,13 +128,17 @@ export async function processKnowledgeImport(env: Env, id: string): Promise<numb
 
 export async function consumeKnowledgeQueue(batch: MessageBatch<unknown>, env: Env) {
   for (const message of batch.messages) {
+    if (backgroundPaused(env)) { message.retry({ delaySeconds: quotaRetrySeconds() }); continue }
     const body = message.body as { job_id?: unknown; vector_source_id?: unknown } | null
     if (body && typeof body.vector_source_id === 'string' && /^ks_[a-f0-9]{16}$/.test(body.vector_source_id)) {
       try {
         const delay = await processSemanticSource(env, body.vector_source_id)
         if (delay === null) message.ack()
         else message.retry({ delaySeconds: delay })
-      } catch { message.retry({ delaySeconds: 30 }) }
+      } catch (e) {
+        if (isD1QuotaError(e)) noteD1Quota(env)
+        message.retry({ delaySeconds: isD1QuotaError(e) ? quotaRetrySeconds() : 30 })
+      }
       continue
     }
     if (!body || typeof body.job_id !== 'string' || !/^ki_[a-f0-9]{16}$/.test(body.job_id)) { message.ack(); continue }
@@ -140,7 +146,10 @@ export async function consumeKnowledgeQueue(batch: MessageBatch<unknown>, env: E
       const delay = await processKnowledgeImport(env, body.job_id)
       if (delay === null) message.ack()
       else message.retry({ delaySeconds: delay })
-    } catch { message.retry({ delaySeconds: 30 }) }
+    } catch (e) {
+        if (isD1QuotaError(e)) noteD1Quota(env)
+        message.retry({ delaySeconds: isD1QuotaError(e) ? quotaRetrySeconds() : 30 })
+      }
   }
 }
 

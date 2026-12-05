@@ -15,6 +15,7 @@ registerHooks({
     return next(url, context)
   },
 })
+const pressure = await import('../worker/storage-pressure.ts')
 const { knowledgeApi, splitKnowledge, searchExpression, saveKnowledge } = await import('../worker/knowledge.ts')
 const { brainApi, parseBrainAction } = await import('../worker/brain.ts')
 const { Hono } = await import('hono')
@@ -584,4 +585,49 @@ test('retrying failed work preserves ready sources and does not re-embed healthy
   assert.equal(f.DB.db.prepare('SELECT visible_revision FROM knowledge_vector_jobs WHERE source_id=?').get(a.id).visible_revision,1)
   const calls=f.stats.embeddingCalls;await processSemanticSource(f.workerEnv,b.id)
   assert.equal(f.stats.embeddingCalls,calls+1)
+})
+
+test('D1 quota circuit expires, distinguishes real errors, and does not cross database bindings', () => {
+  const env = { DB: {} }, other = { DB: {} }, now = Date.UTC(2026, 11, 6, 0, 0)
+  assert.equal(pressure.isD1QuotaError(new Error("D1_ERROR: Your account has exceeded D1's free tier daily row write limit.")), true)
+  assert.equal(pressure.isD1QuotaError(new Error('wrapped', { cause: new Error('D1 quota exceeded') })), true)
+  assert.equal(pressure.isD1QuotaError(new Error('D1_ERROR: no such table: lessons')), false)
+  assert.equal(pressure.isD1QuotaError(new Error('7500 internal server error')), false)
+  pressure.noteD1Quota(env, now)
+  assert.equal(pressure.storageState(env, now + 1000).retry_after, 59)
+  assert.equal(pressure.storageState(env, now + 60000).quota_cooldown, false)
+  assert.equal(pressure.storageState(other, now).quota_cooldown, false)
+  assert.equal(pressure.quotaRetrySeconds(now), 3600)
+  assert.equal(pressure.quotaRetrySeconds(now + 86400000 - 10000), 60)
+})
+
+test('application returns quota 503 without replay, then circuit bypasses D1 while health/status work', async () => {
+  let calls = 0
+  const env = { APP_TOKEN: 'test', DB: { prepare() { calls++; throw new Error("Your account has exceeded D1's free tier daily row read limit.") } } }
+  const req = (path, method='GET') => application.request('http://test/api' + path, { method, headers: { Authorization: 'Bearer test' } }, env)
+  const first = await req('/tracks')
+  assert.equal(first.status, 503); assert.equal(first.headers.get('retry-after'), '60')
+  assert.equal((await first.json()).code, 'D1_QUOTA_EXCEEDED')
+  assert.equal((await req('/tracks', 'POST')).status, 503)
+  assert.equal(calls, 1)
+  assert.equal((await req('/health')).status, 200)
+  assert.equal((await req('/storage/status')).status, 200)
+  assert.equal(calls, 1)
+})
+
+test('operator read-only and background pause avoid D1 writes and preserve queued work', async () => {
+  const f = fixture()
+  const env = { ...f.env, APP_TOKEN: 'test', D1_WRITE_MODE: 'read-only' }
+  const read = await application.request('http://test/api/tracks', { headers: { Authorization: 'Bearer test' } }, env)
+  assert.equal(read.status, 200)
+  const write = await application.request('http://test/api/tracks', { method:'POST', headers: { Authorization: 'Bearer test' } }, env)
+  assert.equal(write.status, 503); assert.equal((await write.json()).code, 'D1_WRITES_PAUSED')
+  let calls = 0; const delays = []
+  const failing = { DB: { prepare() { calls++; throw new Error('D1 quota exceeded') } } }
+  const message = () => ({ body: { job_id: 'ki_0123456789abcdef' }, ack() { assert.fail('must preserve job') }, retry(o) { delays.push(o.delaySeconds) } })
+  await consumeKnowledgeQueue({ messages: [message(), message()] }, failing)
+  assert.equal(calls, 1); assert.equal(delays.length, 2); assert.ok(delays.every(d => d >= 60 && d <= 3600))
+  calls = 0
+  await consumeKnowledgeQueue({ messages: [message()] }, { ...failing, D1_BACKGROUND_PAUSED: 'true' })
+  assert.equal(calls, 0)
 })

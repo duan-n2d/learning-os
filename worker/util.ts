@@ -3,6 +3,8 @@ import type { KnowledgeQueueMessage } from '../shared/knowledge'
 
 export interface Env {
   DB: D1Database
+  D1_WRITE_MODE?: 'normal' | 'read-only'
+  D1_BACKGROUND_PAUSED?: string
   AI?: { run(model: string, input: unknown): Promise<unknown> }
   ASSETS: Fetcher
   APP_TOKEN?: string
