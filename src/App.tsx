@@ -6,6 +6,7 @@ import { applyTheme } from './lib/theme'
 import { Login } from './screens/Login'
 import { Palette } from './components/Palette'
 import { LazyChatBubble } from './components/LazyChatBubble'
+import { D1UsageNotice } from './components/D1UsageNotice'
 
 const TodayScreen = lazy(() => import('./screens/Today').then((m) => ({ default: m.TodayScreen })))
 const FocusScreen = lazy(() => import('./screens/Focus').then((m) => ({ default: m.FocusScreen })))
@@ -74,6 +75,7 @@ export function App() {
     <>
       <Palette />
       <LazyChatBubble />
+      <D1UsageNotice compact />
     <Suspense fallback={<p role="status">Đang tải…</p>}>
     <Routes>
       <Route path="/" element={<TodayScreen />} />

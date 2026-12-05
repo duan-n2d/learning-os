@@ -22,6 +22,23 @@ const hash = (...parts) => createHash('sha1').update(parts.join('\u0000')).diges
 const q = (v) => (v == null ? 'NULL' : typeof v === 'number' ? String(v) : `'${String(v).replace(/'/g, "''")}'`)
 const yamlFiles = (dir) => (existsSync(dir) ? readdirSync(dir).filter((f) => /\.ya?ml$/.test(f)).sort() : [])
 
+const relations = { content_concepts: new Map(), concept_edges: new Map() }
+function seedRelation(table, values) {
+  const cols = table === 'content_concepts' ? ['content_type','content_id','concept_id','role'] : ['from_id','to_id','type','position']
+  const key = JSON.stringify(values.slice(0, 3)), existing = relations[table].get(key)
+  if (existing) { if (JSON.stringify(existing) !== JSON.stringify(values)) throw Error(`Conflicting seed relation: ${table} ${key}`); return }
+  relations[table].set(key, values)
+  const field = cols[3]
+  sql.push(`INSERT INTO ${table} (${cols.join(',')},source) VALUES (${values.map(q).join(',')},'seed') ON CONFLICT(${cols.slice(0,3).join(',')}) DO UPDATE SET ${field}=excluded.${field} WHERE ${table}.source='seed' AND ${table}.${field} IS NOT excluded.${field};`)
+}
+function pruneRelations(table) {
+  const cols = table === 'content_concepts' ? ['content_type','content_id','concept_id','role'] : ['from_id','to_id','type','position']
+  const rows = [...relations[table].values()]
+  if (!rows.length) return `DELETE FROM ${table} WHERE source='seed';`
+  const result = `WITH desired(${cols.join(',')}) AS (VALUES ${rows.map(row => '('+row.map(q).join(',')+')').join(',')}) DELETE FROM ${table} WHERE source='seed' AND NOT EXISTS(SELECT 1 FROM desired d WHERE ${cols.slice(0,3).map(c => `d.${c}=${table}.${c}`).join(' AND ')});`
+  if (Buffer.byteLength(result) > 90000) throw Error(`Seed relation manifest exceeds safe query size: ${table}; split the manifest before seeding`)
+  return result
+}
 const sql = []
 const questionSqlIndex = new Map()
 let repeatedQuestionIds = 0
@@ -53,8 +70,8 @@ for (const [id, doc] of conceptDocs) {
     for (const target of doc[field] ?? []) if (!conceptDocs.has(target)) err(doc.file, `${field} points to unknown concept: ${target}`)
   }
 }
-sql.push(`DELETE FROM content_concepts WHERE source = 'seed';`)
-sql.push(`DELETE FROM concept_edges WHERE source = 'seed';`)
+const contentRelationsPruneAt = sql.length; sql.push('')
+const conceptRelationsPruneAt = sql.length; sql.push('')
 sql.push(`DELETE FROM concepts WHERE source = 'seed'${conceptDocs.size ? ` AND id NOT IN (${[...conceptDocs.keys()].map(q).join(', ')})` : ''};`)
 for (const [id, doc] of conceptDocs) {
   sql.push(
@@ -66,7 +83,7 @@ for (const [id, doc] of conceptDocs) {
 for (const [id, doc] of conceptDocs) {
   for (const type of ['prerequisite', 'related']) {
     for (const [position, target] of (doc[type === 'prerequisite' ? 'prerequisites' : 'related'] ?? []).entries()) {
-      sql.push(`INSERT INTO concept_edges (from_id, to_id, type, position, source) VALUES (${q(id)}, ${q(target)}, ${q(type)}, ${position}, 'seed');`)
+      seedRelation('concept_edges', [id, target, type, position])
     }
   }
 }
@@ -110,7 +127,7 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
       const concept = typeof ref === 'string' ? ref : ref?.id
       const role = typeof ref === 'object' && ref?.role ? String(ref.role) : 'practices'
       if (!conceptDocs.has(concept)) err(file, `unknown deck concept: ${concept}`)
-      else sql.push(`INSERT INTO content_concepts (content_type, content_id, concept_id, role, source) VALUES ('deck', ${q(d.id)}, ${q(concept)}, ${q(role)}, 'seed');`)
+      else seedRelation('content_concepts', ['deck', d.id, concept, role])
     }
     nDecks++
     const fronts = new Set()
@@ -159,7 +176,7 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
       const concept = typeof ref === 'string' ? ref : ref?.id
       const role = typeof ref === 'object' && ref?.role ? String(ref.role) : 'related'
       if (!conceptDocs.has(concept)) err(file, `unknown article concept: ${concept}`)
-      else sql.push(`INSERT INTO content_concepts (content_type, content_id, concept_id, role, source) VALUES ('article', ${q(id)}, ${q(concept)}, ${q(role)}, 'seed');`)
+      else seedRelation('content_concepts', ['article', id, concept, role])
     }
     nArticles++
   }
@@ -227,7 +244,7 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
       const concept = typeof ref === 'string' ? ref : ref?.id
       const role = typeof ref === 'object' && ref?.role ? String(ref.role) : 'practices'
       if (!conceptDocs.has(concept)) err(file, `unknown learn concept: ${concept}`)
-      else sql.push(`INSERT INTO content_concepts (content_type, content_id, concept_id, role, source) VALUES ('learn', ${q(id)}, ${q(concept)}, ${q(role)}, 'seed');`)
+      else seedRelation('content_concepts', ['learn', id, concept, role])
     }
     nLearn++
   }
@@ -295,7 +312,7 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
           const concept = typeof ref === 'string' ? ref : ref?.id
           const role = typeof ref === 'object' && ref?.role ? String(ref.role) : 'practices'
           if (!conceptDocs.has(concept)) err(where, `unknown lesson concept: ${concept}`)
-          else sql.push(`INSERT INTO content_concepts (content_type, content_id, concept_id, role, source) VALUES ('lesson', ${q(`${t.id}--${l.id}`)}, ${q(concept)}, ${q(role)}, 'seed');`)
+          else seedRelation('content_concepts', ['lesson', `${t.id}--${l.id}`, concept, role])
         }
         nLessons++
       })
@@ -365,12 +382,15 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
         const concept = typeof ref === 'string' ? ref : ref?.id
         const role = typeof ref === 'object' && ref?.role ? String(ref.role) : 'assesses'
         if (!conceptDocs.has(concept)) err(file, `unknown question concept: ${concept}`)
-        else sql.push(`INSERT INTO content_concepts (content_type, content_id, concept_id, role, source) VALUES ('question', ${q(id)}, ${q(concept)}, ${q(role)}, 'seed');`)
+        else seedRelation('content_concepts', ['question', id, concept, role])
       }
       nQuestions++
     })
   }
 }
+
+sql[contentRelationsPruneAt] = pruneRelations('content_concepts')
+sql[conceptRelationsPruneAt] = pruneRelations('concept_edges')
 
 for (const { where, target } of linkChecks) if (!articleIds.has(target)) err(where, `links to /library/${target}, which does not exist`)
 console.log(`${nTracks} tracks, ${nDecks} decks, ${nCards} cards, ${nQuestions} questions, ${nLessons} lessons, ${nArticles} articles, ${nLearn} step lessons, ${nPlans} 30-day plans, ${nConcepts} concepts`)

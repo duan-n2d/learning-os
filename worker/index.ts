@@ -13,6 +13,7 @@ import { conceptsApi } from './concepts'
 import { knowledgeApi } from './knowledge'
 import { brainApi } from './brain'
 import { knowledgeImagesApi } from './knowledge-images'
+import { d1UsageApi } from './d1-usage'
 import { knowledgeImportApi, consumeKnowledgeQueue, recoverKnowledgeImports } from './knowledge-import'
 import { semanticApi, recoverSemantic } from './semantic'
 import { buildQueue, resetCard, reviewCard } from './srs'
@@ -53,7 +54,7 @@ app.use('*', async (c, next) => {
 })
 
 app.use('*', async (c, next) => {
-  if (['/api/health', '/api/auth/check', '/api/storage/status', '/api/knowledge/image'].includes(c.req.path)) return next()
+  if (['/api/health', '/api/auth/check', '/api/storage/status', '/api/storage/usage', '/api/knowledge/image'].includes(c.req.path)) return next()
   const state = storageState(c.env)
   const paused = state.writes_paused && !['GET', 'HEAD', 'OPTIONS'].includes(c.req.method)
   if (state.quota_cooldown || paused) {
@@ -76,6 +77,7 @@ app.route('/', chatApi)
 app.route('/', conceptsApi)
 app.route('/', knowledgeApi)
 app.route('/', knowledgeImagesApi)
+app.route('/', d1UsageApi)
 app.route('/', brainApi)
 app.route('/', knowledgeImportApi)
 app.route('/', semanticApi)

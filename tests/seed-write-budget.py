@@ -43,12 +43,20 @@ for t in core:
 db.executescript(sql)
 replay_changes = db.total_changes - before
 assert all(n == 0 for n in updates.values()), updates
+assert replay_changes == 0, replay_changes
 assert ids == {t: db.execute(f'SELECT * FROM {t} ORDER BY 1').fetchall() for t in core}
 if links is not None:
     assert links == db.execute('SELECT * FROM knowledge_concept_links').fetchall()
 if card:
     assert db.execute('SELECT due FROM card_state WHERE card_id=?', card).fetchone()[0] == 123
 assert not db.execute('PRAGMA foreign_key_check').fetchall()
+# Relation pruning removes only obsolete seed mappings; user ownership is retained.
+if concept:
+    db.execute("INSERT INTO content_concepts(content_type,content_id,concept_id,role,source) VALUES ('article','__manual__',?,'related','user')", concept)
+    db.execute("INSERT INTO content_concepts(content_type,content_id,concept_id,role,source) VALUES ('article','__obsolete__',?,'related','seed')", concept)
+    db.executescript(sql)
+    assert db.execute("SELECT count(*) FROM content_concepts WHERE content_id='__manual__' AND source='user'").fetchone()[0] == 1
+    assert db.execute("SELECT count(*) FROM content_concepts WHERE content_id='__obsolete__'").fetchone()[0] == 0
 # Changed records must still repair correctly; no-op guards must not freeze content.
 db.execute("UPDATE articles SET summary=summary || ' drift' WHERE id=(SELECT id FROM articles WHERE source='seed' LIMIT 1)")
 updates = {t: 0 for t in core}
@@ -56,7 +64,7 @@ db.executescript(sql)
 assert updates['articles'] == (1 if ids['articles'] else 0), updates
 assert ids == {t: db.execute(f'SELECT * FROM {t} ORDER BY 1').fetchall() for t in core}
 result = {'passed': True, 'core_rows': {t: len(rows) for t, rows in ids.items()}, 'identical_replay_core_mutations': 0,
-          'identical_replay_total_SQLite_changes': replay_changes, 'remaining_relation_rebuilds': True,
+          'identical_replay_total_SQLite_changes': replay_changes, 'remaining_relation_rebuilds': False,
           'changed_article_repaired': True, 'IDs_and_SRS_state_preserved': True,
           'private_concept_links_preserved': links is not None, 'production_writes': 0,
           'measurement': 'SQLite mutations, not Cloudflare billed rows/index costs'}
