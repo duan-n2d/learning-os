@@ -1,0 +1,69 @@
+{
+  "deployed": true,
+  "version": "ac573d75-29f9-449b-a0be-452f7a13b769",
+  "source_commit": "f54ba05a1ec1882d912ae14be6b25273cee184b7",
+  "scope": "URL download and editable draft limits; not D1 account usage analytics",
+  "draft_warning_percent": 80,
+  "draft_max_chars": 60000,
+  "default_page_max_bytes": 512000,
+  "baeldung_page_max_bytes": 1024000,
+  "typecheck": "passed",
+  "main_typecheck": "passed",
+  "test_groups": 37,
+  "build": "passed",
+  "dry_run": "passed",
+  "browser": {
+    "passed": true,
+    "cases": [
+      {
+        "width": 390,
+        "per_host_limits": true,
+        "warning_at_80_percent": true,
+        "over_limit_blocks_save_without_truncation": true,
+        "recovers_when_shortened": true,
+        "writes": 0,
+        "errors": []
+      },
+      {
+        "width": 1440,
+        "per_host_limits": true,
+        "warning_at_80_percent": true,
+        "over_limit_blocks_save_without_truncation": true,
+        "recovers_when_shortened": true,
+        "writes": 0,
+        "errors": []
+      }
+    ],
+    "API": "fixtures",
+    "production_writes": 0
+  },
+  "server": {
+    "passed": true,
+    "transport": "fixtures",
+    "cases": [
+      {
+        "case": "declared",
+        "reported_actual_and_limit": true
+      },
+      {
+        "case": "streamed",
+        "reported_actual_and_limit": true,
+        "cancelled": true
+      },
+      {
+        "case": "extracted",
+        "reported_actual_and_limit": true
+      }
+    ],
+    "production_writes": 0
+  },
+  "production_health": 200,
+  "production_asset_hashes_match": [
+    "/assets/index-DQ98UxmL.js",
+    "/assets/index-DXMEbHCn.css",
+    "/assets/KnowledgeImports-C9urqns0.js"
+  ],
+  "production_seeded": false,
+  "production_migrated": false,
+  "production_verification_writes": 0
+}
