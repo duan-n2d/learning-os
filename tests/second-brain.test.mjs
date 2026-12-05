@@ -1055,3 +1055,17 @@ test('completed semantic settings repeats do not requeue or write; unfinished tr
   assert.equal(f.DB.db.prepare("SELECT value FROM settings WHERE key='knowledge_semantic_applied'").get().value,'true')
   assert.ok(f.sent.length>sent)
 })
+
+
+test('exhausted embedding budget rejects before AI without incrementing its counter', async () => {
+  const f=semanticFixture()
+  await enableSemantic(f)
+  const source=(await f.request('/knowledge/sources',{title:'Budget guard',body:'Evidence to index'},'POST',f.extra)).json
+  const { dayStart } = await import('../worker/util.ts')
+  const key=`embedding-chars:${dayStart(f.workerEnv)}`
+  f.DB.db.prepare('INSERT INTO chat_rate_limits(bucket,requests,updated_at) VALUES (?,2000000,1)').run(key)
+  const calls=f.stats.embeddingCalls
+  assert.equal(await processSemanticSource(f.workerEnv,source.id),30)
+  assert.equal(f.stats.embeddingCalls,calls)
+  assert.deepEqual({...f.DB.db.prepare('SELECT requests,updated_at FROM chat_rate_limits WHERE bucket=?').get(key)},{requests:2000000,updated_at:1})
+})
