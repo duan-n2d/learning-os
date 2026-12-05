@@ -9,4 +9,8 @@
 
 109 đề xuất gồm 85 nháp trước và 24 nháp batch 10. Bản mô phỏng 350 câu không có stem/ID trùng chính xác; 1.096 probe dùng thân hàm chấm Worker hiện tại đạt. Review trùng ý bổ sung đã sửa O13/O17 để đo kỹ năng khác câu đang giữ. Kiểm exact-match và grading không thay cho nghiệm thu semantic toàn ngân hàng.
 
+Kiểm bổ sung trên Wrangler/workerd + D1 local riêng, schema 0018, commit `0957c2a`: API chặn 409/422 mà không tạo exam; khi đủ điều kiện lấy đúng 20 câu và bỏ qua override count/domain/mode. Sau khi sửa stem/đáp án và deactivate toàn bộ câu nguồn, GET vẫn trả snapshot cũ; nộp 20 đáp án gốc đạt 20/20. Đây là fixture tổng hợp dưới ID catalog để kiểm runtime/SQL, không phải benchmark chất lượng giáo trình hay kiểm production. Receipt: `2026-12-06-assessment-native.json`.
+
+Checkout sạch ở commit này chạy đạt validate, content:check, typecheck và build. Đã push các commit có phạm vi lên main và nhánh source của bản cảnh báo D1 đã live; không triển khai main cần schema mới khi migration còn vướng quota. Không gom toàn dirty worktree.
+
 Các proof JSON mới được lưu riêng; không sửa lịch sử bằng chứng cũ. Ảnh render và SQL backup giữ ngoài Git. Những thay đổi DE/ZH/các track khác chưa nghiệm thu không được gom vào batch này; không seed toàn dirty worktree.
