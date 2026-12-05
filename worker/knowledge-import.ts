@@ -4,6 +4,7 @@ import type { KnowledgeImportJob } from '../shared/knowledge'
 import { fetchKnowledge, importHosts, importUrl, ImportFailure } from './knowledge-fetch'
 import { knowledgeHash, saveKnowledge } from './knowledge'
 import { type Env, HttpError, dayStart, uid } from './util'
+import { processSemanticSource } from './semantic'
 
 export const knowledgeImportApi = new Hono<{ Bindings: Env }>()
 knowledgeImportApi.use('/knowledge/imports/*', bodyLimit({ maxSize: 300_000 }))
@@ -130,7 +131,15 @@ export async function processKnowledgeImport(env: Env, id: string): Promise<numb
 
 export async function consumeKnowledgeQueue(batch: MessageBatch<unknown>, env: Env) {
   for (const message of batch.messages) {
-    const body = message.body as { job_id?: unknown } | null
+    const body = message.body as { job_id?: unknown; vector_source_id?: unknown } | null
+    if (body && typeof body.vector_source_id === 'string' && /^ks_[a-f0-9]{16}$/.test(body.vector_source_id)) {
+      try {
+        const delay = await processSemanticSource(env, body.vector_source_id)
+        if (delay === null) message.ack()
+        else message.retry({ delaySeconds: delay })
+      } catch { message.retry({ delaySeconds: 30 }) }
+      continue
+    }
     if (!body || typeof body.job_id !== 'string' || !/^ki_[a-f0-9]{16}$/.test(body.job_id)) { message.ack(); continue }
     try {
       const delay = await processKnowledgeImport(env, body.job_id)

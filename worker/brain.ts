@@ -30,7 +30,7 @@ export async function runBrain(env: Env, question: string, mode: 'local' | 'clou
     for (const hit of hits) if (sources.length < 12 && !sources.some((s) => s.source_id === hit.source_id && s.position === hit.position && s.revision === hit.revision)) sources.push(hit)
   }
   const evidence = (hits: KnowledgeHit[]) => hits.map((h) => ({ ...h, citation: `K${sources.findIndex((s) => s.source_id === h.source_id && s.position === h.position && s.revision === h.revision) + 1}` }))
-  const initial = await searchKnowledge(env, question.slice(0, 500))
+  const initial = await searchKnowledge(env, question.slice(0, 500), null, { semantic: mode === 'cloud' })
   remember(initial)
   trace.push({ tool: 'search_knowledge', summary: `${initial.length} đoạn phù hợp` })
   const messages: Msg[] = [{ role: 'system', content: `Bạn là trợ lý học tập cá nhân. Trả lời tiếng Việt. Chỉ trả một JSON object mỗi lượt, không thêm chữ ngoài JSON.
@@ -56,7 +56,7 @@ Bạn có tối đa 3 lượt model và 2 công cụ bổ sung. Lượt cuối p
     messages.push({ role: 'assistant', content: JSON.stringify(action) })
     let result: unknown
     if (action.action === 'search_knowledge') {
-      const hits = await searchKnowledge(env, action.query)
+      const hits = await searchKnowledge(env, action.query, null, { semantic: mode === 'cloud' })
       remember(hits)
       result = evidence(hits).filter((h) => h.citation !== 'K0')
       trace.push({ tool: action.action, summary: `${hits.length} đoạn phù hợp` })

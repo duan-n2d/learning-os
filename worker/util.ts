@@ -1,4 +1,5 @@
 import type { Settings } from '../shared/types'
+import type { KnowledgeQueueMessage } from '../shared/knowledge'
 
 export interface Env {
   DB: D1Database
@@ -17,8 +18,10 @@ export interface Env {
   LOCAL_AI_URL?: string
   LOCAL_AI_MODEL?: string
   LOCAL_AI_KEY?: string
-  KNOWLEDGE_QUEUE?: Queue<{ job_id: string }>
+  KNOWLEDGE_QUEUE?: Queue<KnowledgeQueueMessage>
   KNOWLEDGE_IMPORT_HOSTS?: string
+  KNOWLEDGE_VECTORS?: Vectorize
+  KNOWLEDGE_VECTOR_NAMESPACE?: string
   TZ_OFFSET_MIN?: string
 }
 

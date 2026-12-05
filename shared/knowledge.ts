@@ -38,3 +38,14 @@ export interface KnowledgeImportJob {
   created_at: number
   updated_at: number
 }
+export type KnowledgeQueueMessage = { job_id: string } | { vector_source_id: string }
+export interface SemanticStatus {
+  enabled: boolean
+  available: boolean
+  cleanup_available?: boolean
+  model: string
+  ready: number
+  queued: number
+  failed: number
+  sources: number
+}

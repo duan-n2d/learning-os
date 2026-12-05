@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
-import type { BrainResult, KnowledgeDocument, KnowledgeHit, KnowledgeSource } from '../../shared/knowledge'
+import type { BrainResult, KnowledgeDocument, KnowledgeHit, KnowledgeSource, SemanticStatus } from '../../shared/knowledge'
 import type { TrackSummary } from '../../shared/types'
 import { Card, Page, PageHeader } from '../components/Page'
 import { Failure, Loading, Markdown } from '../components/bits'
 import { api, errMsg } from '../lib/api'
 import { useApi, useTitle } from '../lib/hooks'
+import { SemanticSettings } from '../components/SemanticSettings'
 
 type SourcePage = { items: KnowledgeSource[]; next: string | null }
 
@@ -58,7 +59,7 @@ function BrainPanel() {
         <option value="cloud">AI cloud đã cấu hình</option>
         <option value="local" disabled={!status.data?.local_configured}>LLM local{!status.data?.local_configured ? ' — chưa cấu hình backend' : ''}</option>
       </select></label>
-      <p className="small muted">{mode === 'local' ? 'Chỉ gọi endpoint local do bạn cấu hình; không chuyển sang cloud. Nguồn và lịch sử vẫn lưu ở backend đang dùng.' : 'Câu hỏi, đoạn nguồn và tiến độ được agent đọc có thể gửi đến nhà cung cấp AI đã cấu hình.'}</p>
+      <p className="small muted">{mode === 'local' ? 'Chỉ gọi endpoint local do bạn cấu hình; không chuyển sang cloud. Tìm nguồn bằng từ khóa, không gửi câu hỏi tới embedding cloud. Nguồn và lịch sử vẫn lưu ở backend đang dùng.' : 'Câu hỏi, đoạn nguồn và tiến độ được agent đọc có thể gửi đến nhà cung cấp AI đã cấu hình.'}</p>
       <button className="btn btn--primary" disabled={busy || !question.trim() || (mode === 'local' && !status.data?.local_configured)}>{busy ? 'Đang xử lý…' : 'Hỏi trợ lý'}</button>
     </form>
     {busy && <p role="status">Đang tìm nguồn và xử lý câu hỏi…</p>}
@@ -83,11 +84,15 @@ export function KnowledgeScreen() {
   const [query, setQuery] = useState('')
   const [search, setSearch] = useState('')
   const [cursor, setCursor] = useState('')
+  const [keywordOnly, setKeywordOnly] = useState(false)
+  const semantic = useApi<SemanticStatus>('/knowledge/semantic/status')
   const list = useApi<SourcePage>('/knowledge' + (cursor ? '?before=' + encodeURIComponent(cursor) : ''))
-  const found = useApi<KnowledgeHit[]>(search ? '/knowledge/search?q=' + encodeURIComponent(search) : null)
+  const found = useApi<KnowledgeHit[]>(search ? '/knowledge/search?q=' + encodeURIComponent(search) + (keywordOnly ? '&mode=keyword' : '') : null)
   return <Page>
     <PageHeader title="Kho kiến thức" sub="Second brain của bạn" actions={<div className="inline"><Link className="btn" to="/knowledge/imports">Nhập từ URL</Link><Link className="btn btn--primary" to="/knowledge/new">Thêm kiến thức</Link></div>} />
     <p className="lead muted">Lưu ghi chú, tài liệu Markdown và nguồn tham khảo. Bạn có thể bổ sung kiến thức ngoài các lộ trình có sẵn.</p>
+    <SemanticSettings onChange={() => { semantic.reload(); found.reload() }} />
+    {semantic.data?.enabled && <label className="inline"><input type="checkbox" checked={keywordOnly} onChange={(e) => setKeywordOnly(e.target.checked)} />Chỉ tìm theo từ khóa cho câu hỏi này</label>}
     <form className="inline" onSubmit={(e) => { e.preventDefault(); setSearch(query.trim()) }}>
       <label className="field" style={{ flex: 1 }}>Tìm trong nguồn cá nhân<input className="input" maxLength={500} value={query} onChange={(e) => setQuery(e.target.value)} /></label>
       <button className="btn">Tìm</button>

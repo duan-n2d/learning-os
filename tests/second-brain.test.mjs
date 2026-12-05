@@ -22,6 +22,7 @@ const { HttpError } = await import('../worker/util.ts')
 const { chatApi } = await import('../worker/chat.ts')
 const { knowledgeImportApi, processKnowledgeImport, consumeKnowledgeQueue, recoverKnowledgeImports } = await import('../worker/knowledge-import.ts')
 const { extractHtml, importUrl, fetchKnowledge } = await import('../worker/knowledge-fetch.ts')
+const { semanticApi, processSemanticSource, EMBEDDING_MODEL, recoverSemantic } = await import('../worker/semantic.ts')
 const { app: application } = await import('../worker/index.ts')
 // Workers exposes this method; use the corresponding native Node implementation.
 crypto.subtle.timingSafeEqual = timingSafeEqual
@@ -53,7 +54,7 @@ function fixture() {
   const DB = new D1()
   const app = new Hono()
   app.onError((e,c) => c.json({ error: e.message }, e instanceof HttpError ? e.status : 500))
-  app.route('/', knowledgeApi); app.route('/', brainApi); app.route('/', chatApi); app.route('/', knowledgeImportApi)
+  app.route('/', knowledgeApi); app.route('/', brainApi); app.route('/', chatApi); app.route('/', knowledgeImportApi); app.route('/', semanticApi)
   const env = { DB }
   const request = async (path, body, method = body === undefined ? 'GET' : 'POST', extra = {}) => {
     const res = await app.request('http://test' + path, { method, headers: { 'content-type':'application/json' }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) }, { ...env, ...extra })
@@ -381,4 +382,200 @@ test('URL imports have their own quota and malformed queue messages are acknowle
   let acks=0
   await consumeKnowledgeQueue({messages:[null,{}, {job_id:'x'}, {job_id:123}].map(body=>({body,ack(){acks++},retry(){assert.fail('invalid message retried')}}))},env)
   assert.equal(acks,4)
+})
+
+function semanticFixture() {
+  const f=fixture(), vectors=new Map(), sent=[], stats={embeddingCalls:0,upserts:0,deletes:0,queries:0,lastOptions:null}
+  const extra={
+    AI:{async run(model,input){assert.equal(model,EMBEDDING_MODEL);stats.embeddingCalls++;return {data:input.text.map(()=>[1,...Array(1023).fill(0)])}}},
+    KNOWLEDGE_QUEUE:{async send(body){sent.push(body)}},
+    KNOWLEDGE_VECTORS:{
+      async upsert(items){stats.upserts++;for(const v of items)vectors.set(v.id,v);return {mutationId:'fixture-upsert'}},
+      async query(_values,options){stats.queries++;stats.lastOptions=options;return {matches:[...vectors.values()].map((v,i)=>({id:v.id,score:.9-i*.01})),count:vectors.size}},
+      async deleteByIds(ids){stats.deletes++;for(const id of ids)vectors.delete(id);return {mutationId:'fixture-delete'}},
+      async getByIds(ids){return ids.flatMap(id=>vectors.has(id)?[vectors.get(id)]:[])},
+    },
+  }
+  return {...f,extra,vectors,sent,stats,workerEnv:{...f.env,...extra}}
+}
+async function enableSemantic(f) {
+  const r=await f.request('/knowledge/semantic/settings',{enabled:true,confirm_cloud:true},'POST',f.extra)
+  assert.equal(r.status,200)
+}
+
+test('semantic search is opt-in; source save and keyword search make no cloud call before consent', async () => {
+  const f=semanticFixture()
+  assert.equal((await f.request('/knowledge/semantic/status',undefined,'GET',f.extra)).json.enabled,false)
+  const source=(await f.request('/knowledge/sources',{title:'Index note',body:'Database query optimization'},'POST',f.extra)).json
+  assert.equal((await f.request('/knowledge/search?q=Database',undefined,'GET',f.extra)).json[0].source_id,source.id)
+  assert.equal(f.stats.embeddingCalls,0);assert.equal(f.sent.length,0)
+  assert.equal((await f.request('/knowledge/semantic/settings',{enabled:true},'POST',f.extra)).status,400)
+  assert.equal((await f.request('/knowledge/semantic/settings',{enabled:true,confirm_cloud:true})).status,503)
+  await enableSemantic(f)
+  assert.equal(f.sent.length,1)
+  assert.equal(await processSemanticSource(f.workerEnv,source.id),null)
+  assert.equal(f.stats.embeddingCalls,1)
+  assert.equal((await f.request('/knowledge/semantic/status',undefined,'GET',f.extra)).json.ready,1)
+  const hits=(await f.request('/knowledge/search?q=make%20it%20faster',undefined,'GET',f.extra)).json
+  assert.equal(hits[0].source_id,source.id)
+  assert.equal(f.stats.lastOptions.namespace,'personal-bge-m3-v1')
+  assert.ok(!JSON.stringify([...f.vectors.values()].map(v=>v.metadata)).includes('Database'))
+  const calls=f.stats.embeddingCalls
+  assert.deepEqual((await f.request('/knowledge/search?q=make%20it%20faster&mode=keyword',undefined,'GET',f.extra)).json,[])
+  assert.equal(f.stats.embeddingCalls,calls)
+})
+
+test('current D1 revision, deletion and track boundaries reject stale or out-of-scope vector matches', async () => {
+  const f=semanticFixture()
+  f.DB.db.exec("INSERT INTO tracks(id,kind,name,created_at) VALUES ('a','tech','A',1),('b','tech','B',1)")
+  const source=(await f.request('/knowledge/sources',{title:'Private B',body:'Only for B',track_id:'b'},'POST',f.extra)).json
+  await enableSemantic(f);await processSemanticSource(f.workerEnv,source.id)
+  assert.deepEqual((await f.request('/knowledge/search?q=unrelated&track_id=a',undefined,'GET',f.extra)).json,[])
+  assert.deepEqual(f.stats.lastOptions.filter,{track_key:{$in:['a','_general']}})
+  await f.request('/knowledge/sources/'+source.id,{title:'Version two',body:'Changed payload',base_revision:1,track_id:'b'},'PUT',f.extra)
+  // The vector fixture still returns revision 1, bypassing its filter deliberately.
+  assert.deepEqual((await f.request('/knowledge/search?q=unrelated',undefined,'GET',f.extra)).json,[])
+  await f.request('/knowledge/sources/'+source.id,undefined,'DELETE',f.extra)
+  assert.deepEqual((await f.request('/knowledge/search?q=unrelated',undefined,'GET',f.extra)).json,[])
+  assert.equal(f.DB.db.prepare('SELECT count(*) n FROM knowledge_vector_jobs').get().n,1)
+})
+
+test('disabling stops query embeddings immediately and retires vectors; cleanup journal waits for late mutations', async () => {
+  const f=semanticFixture();const source=(await f.request('/knowledge/sources',{title:'Source',body:'Persistent source body'},'POST',f.extra)).json
+  await enableSemantic(f);await processSemanticSource(f.workerEnv,source.id)
+  const calls=f.stats.embeddingCalls
+  assert.equal((await f.request('/knowledge/semantic/settings',{enabled:false},'POST',f.extra)).status,200)
+  await f.request('/knowledge/search?q=unrelated',undefined,'GET',f.extra)
+  assert.equal(f.stats.embeddingCalls,calls)
+  assert.equal(await processSemanticSource(f.workerEnv,source.id),30)
+  assert.equal(f.vectors.size,0)
+  assert.equal(f.DB.db.prepare('SELECT count(*) n FROM knowledge_vector_ids').get().n,1)
+  f.DB.db.exec('UPDATE knowledge_vector_ids SET retired_at=1;UPDATE knowledge_vector_jobs SET next_attempt_at=0')
+  assert.equal(await processSemanticSource(f.workerEnv,source.id),null)
+  assert.equal(f.DB.db.prepare('SELECT count(*) n FROM knowledge_vector_ids').get().n,0)
+  assert.equal((await f.request('/knowledge/sources/'+source.id)).json.body,'Persistent source body')
+  assert.equal(f.stats.embeddingCalls,calls)
+})
+
+test('embedding/vector failures keep lexical retrieval available; explicit reindex forces a rebuild', async () => {
+  const f=semanticFixture();const source=(await f.request('/knowledge/sources',{title:'Fallback',body:'Lexical fallback evidence'},'POST',f.extra)).json
+  await enableSemantic(f)
+  const good=f.extra.AI.run
+  f.extra.AI.run=async()=>({data:[[NaN]]})
+  for(let i=0;i<3;i++) {await processSemanticSource(f.workerEnv,source.id);f.DB.db.exec('UPDATE knowledge_vector_jobs SET next_attempt_at=0')}
+  assert.equal((await f.request('/knowledge/semantic/status',undefined,'GET',f.extra)).json.failed,1)
+  assert.equal((await f.request('/knowledge/search?q=Lexical',undefined,'GET',f.extra)).json[0].source_id,source.id)
+  f.extra.AI.run=good
+  assert.equal((await f.request('/knowledge/semantic/reindex',{},'POST',f.extra)).status,200)
+  await processSemanticSource(f.workerEnv,source.id)
+  f.vectors.clear() // External index recreated/restored separately.
+  await f.request('/knowledge/semantic/reindex',{},'POST',f.extra)
+  const calls=f.stats.embeddingCalls
+  await processSemanticSource(f.workerEnv,source.id)
+  assert.equal(f.stats.embeddingCalls,calls+1);assert.equal(f.vectors.size,1)
+})
+
+test('an edit while embedding cannot publish the old revision as ready', async () => {
+  const f=semanticFixture();const source=(await f.request('/knowledge/sources',{title:'Before',body:'Initial body'},'POST',f.extra)).json
+  await enableSemantic(f)
+  const good=f.extra.AI.run;let release,started
+  const ready=new Promise(resolve=>{started=resolve})
+  f.extra.AI.run=()=>{started();return new Promise(resolve=>{release=resolve})}
+  const old=processSemanticSource(f.workerEnv,source.id);await ready
+  await f.request('/knowledge/sources/'+source.id,{title:'After',body:'Updated body',base_revision:1},'PUT',f.extra)
+  release({data:[[1,...Array(1023).fill(0)]]});assert.equal(await old,10)
+  assert.equal(f.stats.upserts,0)
+  f.extra.AI.run=good
+  f.DB.db.exec('UPDATE knowledge_vector_jobs SET next_attempt_at=0')
+  assert.equal(await processSemanticSource(f.workerEnv,source.id),null)
+  assert.equal([...f.vectors.keys()][0],source.id+':r2:p0')
+})
+
+test('agent local never invokes cloud embeddings even with global semantic consent and bindings', async () => {
+  const f=semanticFixture()
+  await f.request('/knowledge/sources',{title:'Local source',body:'Local keyword marker'},'POST',f.extra)
+  await enableSemantic(f)
+  const previous=globalThis.fetch
+  try {
+    globalThis.fetch=async()=>Response.json({choices:[{message:{content:'{"action":"answer","answer":"Local response"}'}}]})
+    const r=await f.request('/brain/run',{question:'Local marker',mode:'local'},'POST',{...f.extra,LOCAL_AI_URL:'http://127.0.0.1:11434/v1/chat/completions',LOCAL_AI_MODEL:'fixture'})
+    assert.equal(r.status,200);assert.equal(f.stats.embeddingCalls,0)
+    assert.equal(r.json.sources.length,1)
+  } finally {globalThis.fetch=previous}
+})
+
+test('semantic recovery dispatches durable jobs and independent query/index allowances bound cloud usage', async () => {
+  const f=semanticFixture();const source=(await f.request('/knowledge/sources',{title:'Budget',body:'Budget keyword'},'POST',f.extra)).json
+  await enableSemantic(f);f.sent.length=0
+  await recoverSemantic(f.workerEnv);assert.deepEqual(f.sent,[{vector_source_id:source.id}])
+  const day=Math.floor((Date.now()+420*60000)/86400000)*86400000-420*60000
+  f.DB.db.prepare('INSERT INTO chat_rate_limits(bucket,requests,updated_at) VALUES (?,2000000,1)').run('embedding-chars:'+day)
+  assert.equal(await processSemanticSource(f.workerEnv,source.id),30);assert.equal(f.stats.embeddingCalls,0)
+  f.DB.db.prepare('INSERT INTO chat_rate_limits(bucket,requests,updated_at) VALUES (?,30,1)').run('semantic-m:'+Math.floor(Date.now()/60000))
+  assert.equal((await f.request('/knowledge/search?q=Budget',undefined,'GET',f.extra)).json[0].source_id,source.id)
+  assert.equal(f.stats.embeddingCalls,0)
+})
+
+test('accepted vector writes remain queued until read-back visibility, without embedding the same revision twice', async () => {
+  const f=semanticFixture(), source=(await f.request('/knowledge/sources',{title:'Visibility',body:'Delayed vector visibility'},'POST',f.extra)).json
+  await enableSemantic(f)
+  const query=f.extra.KNOWLEDGE_VECTORS.query
+  f.extra.KNOWLEDGE_VECTORS.query=async()=>({matches:[],count:0})
+  assert.equal(await processSemanticSource(f.workerEnv,source.id),10)
+  assert.equal((await f.request('/knowledge/semantic/status',undefined,'GET',f.extra)).json.ready,0)
+  const calls=f.stats.embeddingCalls
+  f.DB.db.exec('UPDATE knowledge_vector_jobs SET next_attempt_at=0')
+  f.extra.KNOWLEDGE_VECTORS.query=query
+  assert.equal(await processSemanticSource(f.workerEnv,source.id),null)
+  assert.equal(f.stats.embeddingCalls,calls)
+  assert.equal((await f.request('/knowledge/semantic/status',undefined,'GET',f.extra)).json.ready,1)
+})
+
+test('an early queue retry is delayed rather than acknowledged while work is still pending', async () => {
+  const f=semanticFixture(),source=(await f.request('/knowledge/sources',{title:'Early retry',body:'Retain pending work'},'POST',f.extra)).json
+  await enableSemantic(f)
+  f.DB.db.prepare('UPDATE knowledge_vector_jobs SET next_attempt_at=?').run(Date.now()+30000)
+  const delay=await processSemanticSource(f.workerEnv,source.id)
+  assert.ok(delay>=29 && delay<=30)
+  assert.equal(f.stats.embeddingCalls,0)
+})
+
+test('enabling dispatches all initial sources beyond the cron batch, without requeuing empty tombstones', async () => {
+  const f=semanticFixture()
+  for(let i=0;i<12;i++) await f.request('/knowledge/sources',{title:'Bulk '+i,body:'Distinct bulk body '+i},'POST',f.extra)
+  f.DB.db.exec("INSERT INTO knowledge_vector_jobs(source_id,state,updated_at) VALUES ('ks_0000000000000000','ready',0)")
+  await enableSemantic(f)
+  assert.equal(f.sent.length,12)
+  assert.equal(f.DB.db.prepare("SELECT state FROM knowledge_vector_jobs WHERE source_id='ks_0000000000000000'").get().state,'ready')
+})
+
+test('deleting during a vector write cannot restore the source probe; completed cleanup drops the tombstone', async () => {
+  const f=semanticFixture(),source=(await f.request('/knowledge/sources',{title:'Erase',body:'Delete this semantic source'},'POST',f.extra)).json
+  await enableSemantic(f)
+  let release,started;const ready=new Promise(resolve=>{started=resolve})
+  const upsert=f.extra.KNOWLEDGE_VECTORS.upsert
+  f.extra.KNOWLEDGE_VECTORS.upsert=async(items)=>{started();await new Promise(resolve=>{release=resolve});return upsert(items)}
+  const processing=processSemanticSource(f.workerEnv,source.id);await ready
+  await f.request('/knowledge/sources/'+source.id,undefined,'DELETE',f.extra)
+  release();await processing
+  assert.equal(f.DB.db.prepare('SELECT probe_vector FROM knowledge_vector_jobs WHERE source_id=?').get(source.id).probe_vector,null)
+  assert.equal((await f.request('/knowledge/sources/'+source.id)).status,404)
+  f.DB.db.exec('UPDATE knowledge_vector_ids SET retired_at=1;UPDATE knowledge_vector_jobs SET next_attempt_at=0')
+  await processSemanticSource(f.workerEnv,source.id)
+  assert.equal(f.DB.db.prepare('SELECT count(*) n FROM knowledge_vector_ids').get().n,0)
+  assert.equal(f.DB.db.prepare('SELECT count(*) n FROM knowledge_vector_jobs').get().n,0)
+})
+
+test('retrying failed work preserves ready sources and does not re-embed healthy documents', async () => {
+  const f=semanticFixture(),a=(await f.request('/knowledge/sources',{title:'Healthy',body:'Already indexed body'},'POST',f.extra)).json
+  await enableSemantic(f);await processSemanticSource(f.workerEnv,a.id)
+  const b=(await f.request('/knowledge/sources',{title:'Failed',body:'Needs a retry'},'POST',f.extra)).json
+  const good=f.extra.AI.run;f.extra.AI.run=async()=>({data:[]})
+  for(let i=0;i<3;i++){await processSemanticSource(f.workerEnv,b.id);f.DB.db.exec('UPDATE knowledge_vector_jobs SET next_attempt_at=0')}
+  f.extra.AI.run=good;f.sent.length=0
+  assert.equal((await f.request('/knowledge/semantic/retry',{},'POST',f.extra)).status,200)
+  assert.deepEqual(f.sent,[{vector_source_id:b.id}])
+  assert.equal(f.DB.db.prepare('SELECT visible_revision FROM knowledge_vector_jobs WHERE source_id=?').get(a.id).visible_revision,1)
+  const calls=f.stats.embeddingCalls;await processSemanticSource(f.workerEnv,b.id)
+  assert.equal(f.stats.embeddingCalls,calls+1)
 })

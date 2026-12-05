@@ -2,6 +2,7 @@ import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import type { KnowledgeDocument, KnowledgeHit, KnowledgeSource } from '../shared/knowledge'
 import { type Env, HttpError, uid } from './util'
+import { fuseKnowledge, nudgeSemantic, semanticMatches, vectorChangeStatement } from './semantic'
 
 export const knowledgeApi = new Hono<{ Bindings: Env }>()
 knowledgeApi.use('/knowledge/*', bodyLimit({ maxSize: 300_000 }))
@@ -28,7 +29,7 @@ export function searchExpression(query: string): string {
   return terms.map((term) => `"${term}"`).join(' OR ')
 }
 
-export async function searchKnowledge(env: Env, query: string, trackId: string | null = null): Promise<KnowledgeHit[]> {
+export async function searchKnowledge(env: Env, query: string, trackId: string | null = null, options: { semantic?: boolean } = {}): Promise<KnowledgeHit[]> {
   const expression = searchExpression(query)
   if (!expression) return []
   const rows = await env.DB.prepare(`SELECT c.source_id, c.title, c.revision, c.position, c.body, s.url
@@ -36,7 +37,9 @@ export async function searchKnowledge(env: Env, query: string, trackId: string |
     JOIN knowledge_sources s ON s.id = c.source_id AND s.revision = c.revision
     WHERE knowledge_fts MATCH ?1 AND (?2 IS NULL OR s.track_id IS NULL OR s.track_id = ?2)
     ORDER BY bm25(knowledge_fts, 4.0, 1.0), c.source_id, c.position LIMIT 6`).bind(expression, trackId).all<KnowledgeHit>()
-  return rows.results
+  if (options.semantic === false) return rows.results
+  try { return fuseKnowledge(rows.results, await semanticMatches(env, query, trackId)) }
+  catch { return rows.results }
 }
 
 export async function readKnowledge(env: Env, id: string): Promise<KnowledgeDocument> {
@@ -93,11 +96,13 @@ export async function saveKnowledge(env: Env, req: { json(): Promise<unknown> },
     ...splitKnowledge(b.body).map((chunk, position) => env.DB.prepare('INSERT INTO knowledge_chunks (source_id,revision,position,title,body) VALUES (?1,?2,?3,?4,?5)').bind(sourceId, revision, position, b.title, chunk)),
   ]
   if (importJobId) statements.push(env.DB.prepare("UPDATE knowledge_import_jobs SET status='saved',source_id=?2,body='',error=NULL,updated_at=?3 WHERE id=?1 AND status='review'").bind(importJobId, sourceId, now))
+  statements.push(vectorChangeStatement(env, sourceId))
   try { await env.DB.batch(statements) }
   catch (e) {
     if (/UNIQUE|constraint/i.test(String(e))) throw new HttpError(409, 'Nguồn bị trùng hoặc vừa được cập nhật. Tải lại trước khi lưu.')
     throw e
   }
+  await nudgeSemantic(env, sourceId)
   return readKnowledge(env, sourceId)
 }
 
@@ -111,7 +116,7 @@ knowledgeApi.get('/knowledge', async (c) => {
   const last = rows.results[29]
   return c.json({ items: rows.results.slice(0, 30), next: rows.results.length > 30 ? `${last.created_at}.${last.id}` : null })
 })
-knowledgeApi.get('/knowledge/search', async (c) => c.json(await searchKnowledge(c.env, (c.req.query('q') ?? '').slice(0, 500), c.req.query('track_id') || null)))
+knowledgeApi.get('/knowledge/search', async (c) => c.json(await searchKnowledge(c.env, (c.req.query('q') ?? '').slice(0, 500), c.req.query('track_id') || null, { semantic: c.req.query('mode') !== 'keyword' })))
 knowledgeApi.post('/knowledge/sources', async (c) => c.json(await saveKnowledge(c.env, c.req), 201))
 knowledgeApi.get('/knowledge/sources/:id', async (c) => c.json(await readKnowledge(c.env, c.req.param('id'))))
 knowledgeApi.put('/knowledge/sources/:id', async (c) => c.json(await saveKnowledge(c.env, c.req, c.req.param('id'))))
@@ -126,6 +131,9 @@ knowledgeApi.get('/knowledge/sources/:id/revisions/:revision', async (c) => {
 })
 knowledgeApi.delete('/knowledge/sources/:id', async (c) => {
   await readKnowledge(c.env, c.req.param('id'))
-  await c.env.DB.prepare('DELETE FROM knowledge_sources WHERE id=?1').bind(c.req.param('id')).run()
+  await c.env.DB.batch([vectorChangeStatement(c.env, c.req.param('id')),
+    c.env.DB.prepare('UPDATE knowledge_vector_jobs SET probe_vector=NULL,indexed_revision=0,visible_revision=0 WHERE source_id=?1').bind(c.req.param('id')),
+    c.env.DB.prepare('DELETE FROM knowledge_sources WHERE id=?1').bind(c.req.param('id'))])
+  await nudgeSemantic(c.env, c.req.param('id'))
   return c.json({ deleted: true })
 })

@@ -18,9 +18,10 @@
     }
   ],
   "ai": { "binding": "AI" },
+  "vectorize": [{ "binding": "KNOWLEDGE_VECTORS", "index_name": "learning-os-knowledge-bge-m3-v1", "remote": true }],
   "queues": {
     "producers": [{ "binding": "KNOWLEDGE_QUEUE", "queue": "learning-os-knowledge-import" }],
-    "consumers": [{ "queue": "learning-os-knowledge-import", "max_batch_size": 1, "max_batch_timeout": 5, "max_retries": 5 }]
+    "consumers": [{ "queue": "learning-os-knowledge-import", "max_batch_size": 1, "max_batch_timeout": 5, "max_retries": 30 }]
   },
   "triggers": { "crons": ["*/5 * * * *"] },
   "vars": {
@@ -40,7 +41,7 @@
     "local": {
       "queues": {
         "producers": [{ "binding": "KNOWLEDGE_QUEUE", "queue": "learning-os-knowledge-local" }],
-        "consumers": [{ "queue": "learning-os-knowledge-local", "max_batch_size": 1, "max_batch_timeout": 1, "max_retries": 5 }]
+        "consumers": [{ "queue": "learning-os-knowledge-local", "max_batch_size": 1, "max_batch_timeout": 1, "max_retries": 30 }]
       },
       "d1_databases": [
         { "binding": "DB", "database_name": "learning_os", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
