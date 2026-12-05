@@ -15,6 +15,7 @@ registerHooks({
     return next(url, context)
   },
 })
+const { d1Usage, usageLevel } = await import('../worker/d1-usage.ts')
 const pressure = await import('../worker/storage-pressure.ts')
 const { knowledgeApi, splitKnowledge, searchExpression, saveKnowledge, searchKnowledge } = await import('../worker/knowledge.ts')
 const { brainApi, parseBrainAction } = await import('../worker/brain.ts')
@@ -1068,4 +1069,38 @@ test('exhausted embedding budget rejects before AI without incrementing its coun
   assert.equal(await processSemanticSource(f.workerEnv,source.id),30)
   assert.equal(f.stats.embeddingCalls,calls)
   assert.deepEqual({...f.DB.db.prepare('SELECT requests,updated_at FROM chat_rate_limits WHERE bucket=?').get(key)},{requests:2000000,updated_at:1})
+})
+
+
+test('D1 analytics thresholds and missing configuration never imply available quota', async () => {
+  assert.equal(usageLevel(0,79000,5000000,100000),'normal')
+  assert.equal(usageLevel(0,80000,5000000,100000),'warning')
+  assert.equal(usageLevel(4750000,0,5000000,100000),'critical')
+  assert.equal(usageLevel(0,140129,5000000,100000),'exceeded')
+  const r=await d1Usage({DB:{prepare(){assert.fail('analytics must not query D1')}}})
+  assert.equal(r.status,'unconfigured');assert.equal(r.writes,null);assert.equal(r.level,'unknown')
+})
+
+test('D1 account analytics deduplicates calls, retains stale warning and resets unknown across UTC day', async () => {
+  const original=globalThis.fetch;let calls=0
+  const env={DB:{prepare(){assert.fail('must not use D1')}},CF_ACCOUNT_ID:'account',CF_D1_ANALYTICS_TOKEN:'operator-secret'}
+  const now=Date.UTC(2026,11,5,12)
+  try{
+    globalThis.fetch=async(url,init)=>{calls++;assert.equal(url,'https://api.cloudflare.com/client/v4/graphql');assert.equal(init.headers.Authorization,'Bearer operator-secret');assert.ok(!JSON.parse(init.body).query.includes('databaseId'));return Response.json({data:{viewer:{accounts:[{d1AnalyticsAdaptiveGroups:[{sum:{rowsRead:10,rowsWritten:80000}},{sum:{rowsRead:20,rowsWritten:15100}}]}]}}})}
+    const results=await Promise.all([d1Usage(env,now),d1Usage(env,now)])
+    assert.equal(calls,1);assert.equal(results[0].writes,95100);assert.equal(results[0].reads,30);assert.equal(results[0].level,'critical')
+    await d1Usage(env,now+500000);assert.equal(calls,1)
+    globalThis.fetch=()=>{calls++;throw Error('permission denied private provider detail')}
+    const stale=await d1Usage(env,now+601000);assert.equal(stale.stale,true);assert.equal(stale.level,'critical');assert.equal(stale.status,'unavailable')
+    assert.ok(!JSON.stringify(stale).includes('secret'));assert.ok(!JSON.stringify(stale).includes('permission'))
+    const tomorrow=await d1Usage(env,now+86400000);assert.equal(tomorrow.writes,null);assert.equal(tomorrow.level,'unknown');assert.equal(tomorrow.day,'2026-12-06')
+  }finally{globalThis.fetch=original}
+})
+
+test('authenticated usage status stays readable without D1 during a quota circuit', async () => {
+  const env={APP_TOKEN:'test',DB:{prepare(){throw Error('D1 quota exceeded')}}}
+  const request=path=>application.request('http://test/api'+path,{headers:{Authorization:'Bearer test'}},env)
+  assert.equal((await request('/tracks')).status,503)
+  const response=await request('/storage/usage');assert.equal(response.status,200);assert.equal((await response.json()).status,'unconfigured')
+  assert.equal((await application.request('http://test/api/storage/usage',{},env)).status,401)
 })

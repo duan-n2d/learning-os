@@ -1,3 +1,4 @@
+import { D1UsageNotice } from '../components/D1UsageNotice'
 import { useEffect, useState, type FormEvent } from 'react'
 import type { AiStatus, Settings, Theme } from '../../shared/types'
 import { Page, Row } from '../components/Page'
@@ -71,6 +72,7 @@ export function SettingsScreen({ onLogout }: { onLogout: () => void }) {
   if (loading && !data) {
     return (
       <Page>
+      <Row><D1UsageNotice /></Row>
         <Loading>Đang mở cài đặt…</Loading>
       </Page>
     )
@@ -78,6 +80,7 @@ export function SettingsScreen({ onLogout }: { onLogout: () => void }) {
   if (error || !form) {
     return (
       <Page>
+      <Row><D1UsageNotice /></Row>
         <Failure error={error ?? 'Chưa lấy được cài đặt.'} retry={reload} />
       </Page>
     )
@@ -87,6 +90,7 @@ export function SettingsScreen({ onLogout }: { onLogout: () => void }) {
 
   return (
     <Page>
+      <Row><D1UsageNotice /></Row>
       <Row>
         <h1>Cài đặt</h1>
       </Row>

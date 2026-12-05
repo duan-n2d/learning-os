@@ -5,6 +5,10 @@ export interface Env {
   DB: D1Database
   D1_WRITE_MODE?: 'normal' | 'read-only'
   D1_BACKGROUND_PAUSED?: string
+  CF_ACCOUNT_ID?: string
+  CF_D1_ANALYTICS_TOKEN?: string
+  D1_DAILY_READ_LIMIT?: string
+  D1_DAILY_WRITE_LIMIT?: string
   AI?: { run(model: string, input: unknown): Promise<unknown> }
   ASSETS: Fetcher
   APP_TOKEN?: string
