@@ -1,6 +1,7 @@
 import { Parser } from 'htmlparser2'
 import { type Env, HttpError } from './util'
 import { publicHttpsUrl } from '../shared/public-url'
+import { pageMaxBytes, formatKB, IMPORT_BODY_MAX_CHARS } from '../shared/import-limits'
 
 export const DEFAULT_IMPORT_HOSTS = ['docs.python.org', 'developer.mozilla.org', 'developers.cloudflare.com', 'docs.ollama.com', 'en.wikipedia.org', 'vi.wikipedia.org', 'raw.githubusercontent.com', 'learn.microsoft.com', 'www.aibuilderclub.com', 'aibuilderclub.com', 'www.baeldung.com']
 
@@ -134,9 +135,9 @@ export async function fetchKnowledge(raw: string, env: Env): Promise<{ title: st
       if (!/^(text\/html|application\/xhtml\+xml|text\/plain|text\/markdown)(?:;|$)/.test(type)) { await response.body?.cancel(); throw new ImportFailure('Chưa hỗ trợ loại tài liệu này. Đợt này nhận HTML, Markdown và văn bản; chưa nhận PDF.') }
       const charset = /charset\s*=\s*["']?([^;\s"']+)/.exec(type)?.[1]
       if (charset && !['utf-8', 'utf8', 'us-ascii'].includes(charset)) { await response.body?.cancel(); throw new ImportFailure('Trang chưa dùng UTF-8. Hãy dán nội dung hoặc nhập file văn bản UTF-8.') }
-      const max = url.hostname === 'www.baeldung.com' ? 1_024_000 : 512_000
-      const limitLabel = `${max / 1000} KB`
-      if (Number(response.headers.get('content-length')) > max) { await response.body?.cancel(); throw new ImportFailure(`Trang vượt ${limitLabel}. Hãy nhập phần nội dung cần học bằng Markdown.`) }
+      const max = pageMaxBytes(url.hostname)
+      const declaredSize = Number(response.headers.get('content-length'))
+      if (declaredSize > max) { await response.body?.cancel(); throw new ImportFailure(`Vượt mức tải: trang khai báo ${formatKB(declaredSize)}, giới hạn ${formatKB(max)}. Đã dừng tải; hãy chia nhỏ tài liệu hoặc nhập phần cần học bằng Markdown.`) }
       const reader = response.body?.getReader()
       if (!reader) throw new ImportFailure('Trang không có nội dung.')
       let size = 0
@@ -146,7 +147,7 @@ export async function fetchKnowledge(raw: string, env: Env): Promise<{ title: st
           const { done, value } = await reader.read()
           if (done) break
           size += value.byteLength
-          if (size > max) { await reader.cancel(); throw new ImportFailure(`Trang vượt ${limitLabel}. Không cắt âm thầm nội dung.`) }
+          if (size > max) { await reader.cancel(); throw new ImportFailure(`Vượt mức tải: đã nhận ít nhất ${formatKB(size)}, giới hạn ${formatKB(max)}. Đã dừng tải, không cắt rồi lưu một phần. Hãy chia nhỏ hoặc nhập phần cần học bằng Markdown.`) }
           parts.push(value)
         }
       } finally { reader.releaseLock() }
@@ -156,7 +157,7 @@ export async function fetchKnowledge(raw: string, env: Env): Promise<{ title: st
       try { text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(bytes).replace(/^\uFEFF/, '') } catch { throw new ImportFailure('Nội dung không phải UTF-8 hợp lệ.') }
       const parsed = /html/.test(type) ? extractHtml(text, url.href, env) : { title: '', body: text.replace(/\r\n?/g, '\n').trim() }
       if (!parsed.body || parsed.body.includes('\0')) throw new ImportFailure('Không trích được nội dung văn bản. Trang có thể cần JavaScript hoặc đăng nhập.')
-      if (parsed.body.length > 60_000) throw new ImportFailure('Nội dung vượt 60.000 ký tự. Hãy chia nhỏ tài liệu trước khi nhập.')
+      if (parsed.body.length > IMPORT_BODY_MAX_CHARS) throw new ImportFailure(`Nội dung có ${parsed.body.length.toLocaleString('vi-VN')} ký tự, vượt giới hạn 60.000. Chưa tạo bản nháp; hãy chia nhỏ tài liệu trước khi nhập.`)
       return { title: parsed.title || url.hostname, body: parsed.body, url: url.href }
     } catch (e) {
       if (e instanceof ImportFailure || e instanceof HttpError) throw e

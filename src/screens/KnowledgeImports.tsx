@@ -1,3 +1,4 @@
+import { pageMaxBytes, formatKB, IMPORT_BODY_MAX_CHARS } from '../../shared/import-limits'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import type { KnowledgeImportJob } from '../../shared/knowledge'
@@ -37,6 +38,7 @@ export function KnowledgeImportsScreen() {
     <form onSubmit={submit} className="stack">
       <label className="field">URL tài liệu<input className="input" type="url" required maxLength={2000} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://docs.python.org/3/tutorial/…" /></label>
       {supportedHost !== null && <p className="small muted" role="status">{supportedHost ? `Host được hỗ trợ: ${enteredHost}. Trang vẫn cần truy cập công khai và có nội dung phù hợp.` : `Host ${enteredHost} chưa được hỗ trợ. Xem danh sách bên dưới hoặc dán nội dung, nhập file trong kho kiến thức.`}</p>}
+      <p className="small muted" role="status">Giới hạn tải trang{enteredHost ? ` cho ${enteredHost}` : ''}: <strong>{formatKB(pageMaxBytes(enteredHost))}</strong>; nội dung sau trích xuất tối đa 60.000 ký tự. Nếu vượt mức, hệ thống dừng và báo lỗi, không lưu một phần.</p>
       <label className="field">Liên kết lộ trình<select className="input" value={track} onChange={(e) => setTrack(e.target.value)}><option value="">Kiến thức chung</option>{tracks.data?.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
       <p className="small muted">Nhận HTML, Markdown và văn bản UTF-8; giữ ảnh PNG/JPEG/WebP từ host ảnh được phép, chỉ tải khi bạn bấm xem. Chưa hỗ trợ PDF, OCR, trang cần đăng nhập hoặc nội dung chỉ xuất hiện sau khi chạy JavaScript.</p>
       <button className="btn btn--primary" disabled={busy || !config.data?.enabled}>{busy ? 'Đang gửi…' : 'Tải bản nháp'}</button>
@@ -78,7 +80,7 @@ export function KnowledgeImportScreen() {
     return () => clearInterval(timer)
   }, [current?.id, current?.status, detail.reload])
   async function approve(e: FormEvent) {
-    e.preventDefault(); if (moderationReceipt === null) { setError('Cần kiểm tra nội dung trước khi lưu.'); return }; setBusy(true); setError(null)
+    e.preventDefault(); if (body.length > IMPORT_BODY_MAX_CHARS) { setError('Nội dung vượt 60.000 ký tự. Hãy chia nhỏ trước khi lưu.'); return }; if (moderationReceipt === null) { setError('Cần kiểm tra nội dung trước khi lưu.'); return }; setBusy(true); setError(null)
     try { detail.setData(await api<KnowledgeImportJob>('/knowledge/imports/' + id + '/approve', { body: { title, body, moderation_receipt: moderationReceipt } })) }
     catch (e) { setError(errMsg(e)) } finally { setBusy(false) }
   }
@@ -105,11 +107,13 @@ export function KnowledgeImportScreen() {
       {current.status === 'review' && <form className="stack" onSubmit={approve}>
         <p>Kiểm tra xem nội dung có đúng và đầy đủ không. Bước tải chưa gọi AI; kiểm duyệt văn bản bên dưới chỉ chạy khi bạn xác nhận chế độ kiểm tra.</p>
         <label className="field">Tiêu đề bản nháp<input className="input" required maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} /></label>
-        <label className="field">Nội dung bản nháp<textarea className="input" rows={18} required maxLength={60000} value={body} onChange={(e) => setBody(e.target.value)} /></label>
-        <p className="small muted">{body.length.toLocaleString('vi-VN')}/60.000 ký tự. Chỉ bản đã xác nhận mới được đưa vào tìm kiếm.</p>
-        <KnowledgePreview title={title} body={body} />
-        <ContentReview title={title} body={body} url={current.final_url ?? current.url} onChange={setModerationReceipt} />
-        <button className="btn btn--primary" disabled={busy || moderationReceipt === null}>{busy ? 'Đang lưu…' : 'Xác nhận lưu vào kho'}</button>
+        <label className="field">Nội dung bản nháp<textarea className="input" rows={18} required aria-describedby="draft-size" aria-invalid={body.length > IMPORT_BODY_MAX_CHARS} value={body} onChange={(e) => setBody(e.target.value)} /></label>
+        <p id="draft-size" className="small muted">{body.length.toLocaleString('vi-VN')}/60.000 ký tự. Chỉ bản đã xác nhận mới được đưa vào tìm kiếm.</p>
+        <meter min={0} max={IMPORT_BODY_MAX_CHARS} low={48000} high={54000} optimum={0} value={Math.min(body.length, IMPORT_BODY_MAX_CHARS)} aria-label="Mức sử dụng giới hạn bản nháp" style={{ width: '100%' }} />
+        {body.length >= 48000 && <p role={body.length > IMPORT_BODY_MAX_CHARS ? 'alert' : 'status'} className={body.length > IMPORT_BODY_MAX_CHARS ? 'red' : 'small'}>{body.length > IMPORT_BODY_MAX_CHARS ? 'Vượt giới hạn 60.000 ký tự. Chưa thể lưu; hãy chia nhỏ nội dung.' : `Bản nháp đã dùng ${Math.floor(body.length * 100 / IMPORT_BODY_MAX_CHARS)}% giới hạn. Cân nhắc chia nhỏ để dễ học và bổ sung.`}</p>}
+        {body.length <= IMPORT_BODY_MAX_CHARS ? <KnowledgePreview title={title} body={body} /> : <p className="small muted">Tạm dừng preview khi nội dung quá dài. Văn bản trong ô sửa vẫn được giữ nguyên.</p>}
+        {body.length <= IMPORT_BODY_MAX_CHARS && <ContentReview title={title} body={body} url={current.final_url ?? current.url} onChange={setModerationReceipt} />}
+        <button className="btn btn--primary" disabled={busy || body.length > IMPORT_BODY_MAX_CHARS || moderationReceipt === null}>{busy ? 'Đang lưu…' : 'Xác nhận lưu vào kho'}</button>
       </form>}
       {current.status === 'saved' && (current.source_id ? <Link className="btn btn--primary" to={'/knowledge/' + current.source_id}>Mở nguồn trong kho</Link> : <p>Nguồn đã được lưu trước đó nhưng hiện đã bị xóa khỏi kho.</p>)}
       <button className="btn btn--quiet" disabled={busy} onClick={remove}>Xóa lượt nhập</button>
