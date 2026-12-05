@@ -3,7 +3,7 @@ title: Pydantic và hai prompt trích xuất ticket
 summary: Một hợp đồng bốn trường, sáu phản hồi và cách chấm riêng schema với nội dung.
 category: Thực hành
 level: beginner
-minutes: 20
+minutes: 30
 order: 25
 concepts:
 - ai/structured-output
@@ -104,6 +104,39 @@ Trong Python, `isinstance(True, int)` cho True vì quan hệ kiểu của ngôn 
 Strict chỉ kiểm kiểu theo hợp đồng. `qty=0` hoặc `qty=-1` vẫn là số nguyên và được model tối thiểu trên nhận; nếu nghiệp vụ yêu cầu số lượng dương phải bổ sung ràng buộc rõ ràng. Tương tự, một ngày đúng định dạng vẫn có thể là ngày model bịa. Bảng chấm nội dung bên dưới vẫn cần thiết, không được gộp thành “schema pass thì đúng”.
 
 Tự kiểm: lập bảng expected cho Python `3`, `"3"`, `True`, `0`, `-1` và JSON `3`, `"3"` trước khi chạy. Giải thích riêng ca được nhận về kiểu nhưng không đạt chính sách số lượng dương. Không thay bài trích xuất ticket bằng bài nhớ tên thư viện; mục tiêu là làm rõ ranh giới dữ liệu, chuẩn hóa và kiểm nghiệp vụ.
+
+## Đọc đường dẫn lỗi trong batch lồng nhau
+
+Với một field đơn như qty, loc chỉ có tên field. Khi input là list các model, cần biết phần tử nào sai để báo lỗi đúng chỗ. Đường dẫn `('items', 2, 'priority')` nghĩa là field items, index 2 của list rồi priority; index list Python bắt đầu từ 0 nên đây là ticket thứ ba, không phải thứ hai. loc không tự nói các ticket khác sai và cũng không cho phép nhận cả batch là hợp lệ.
+
+Ví dụ độc lập sau chỉ giữ priority để thấy đường dẫn rõ ràng; không thay schema Ticket bốn trường ở đầu bài. Ba nhãn low/normal/high đều được phép, chỉ urgent là ngoài hợp đồng này. `errors()` có thể chứa input/ctx, nên chỉ lấy loc/type cần thiết thay vì xuất nguyên exception. Field name ở ví dụ là tên schema kiểm soát được; với key động hoặc loại lỗi khác vẫn cần chính sách che dữ liệu trước khi log.
+
+```python
+from typing import Literal
+from pydantic import BaseModel, ValidationError
+
+class PriorityItem(BaseModel):
+    priority: Literal['low', 'normal', 'high']
+
+class PriorityBatch(BaseModel):
+    items: list[PriorityItem]
+
+def batch_errors(priorities):
+    payload = {'items': [{'priority': value} for value in priorities]}
+    try:
+        PriorityBatch.model_validate(payload)
+    except ValidationError as error:
+        return [{'loc': tuple(row['loc']), 'type': row['type']}
+                for row in error.errors(include_url=False)]
+    return []
+
+errors = batch_errors(['high', 'normal', 'urgent', 'low'])
+assert errors == [{'loc': ('items', 2, 'priority'), 'type': 'literal_error'}]
+assert batch_errors(['high', 'normal', 'low']) == []
+print(errors)       # chi field/index/type cua fixture, khong in input/ctx
+```
+
+Thử chuyển urgent sang phần tử đầu hoặc thứ hai: index trong loc phải đổi thành 0 hoặc 1. Thử hai phần tử sai: giữ cả hai đường dẫn lỗi, không mặc định chỉ có một. Không dùng số index để xóa ticket rồi nhận batch là đã đạt; nếu sản phẩm cho phép partial success, phải thiết kế hợp đồng status/ID/mẫu số riêng. Việc báo đúng vị trí lỗi không bảo đảm nhãn hợp lệ còn lại đúng nội dung email. Xem [Error handling của Pydantic](https://docs.pydantic.dev/latest/errors/errors/) khi đổi schema hoặc version.
 
 ## Phân biệt hai phép chấm
 

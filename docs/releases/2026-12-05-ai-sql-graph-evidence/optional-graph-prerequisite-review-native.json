@@ -1,0 +1,264 @@
+{
+  "passed": true,
+  "python_blocks": [
+    {
+      "slug": "cypher-worked-example",
+      "block": 1,
+      "code_sha256": "d07e0469cbcf8987cd91c776999a72385bf1d85bc82befe558dbd1dda3fce71b",
+      "passed": true,
+      "real_driver_main_executed": true
+    },
+    {
+      "slug": "graph-decision",
+      "block": 1,
+      "stdout": "2 1\n",
+      "code_sha256": "fcb5332bf48242532faa130c2dc355930ab92a090955a687e8c99d3d151ac03d",
+      "passed": true
+    }
+  ],
+  "displayed_cypher_queries": [
+    {
+      "number": 1,
+      "query": "CREATE (a:Person {id:'A', name:'An'}),\n       (b:Person {id:'B', name:'Bình'}),\n       (c:Person {id:'C', name:'Chi'}),\n       (a)-[:MANAGES {source:'org-v1', active:true}]->(b),\n       (b)-[:MANAGES {source:'org-v1', active:true}]->(c);\n",
+      "parameters": {},
+      "rows": [],
+      "passed": true
+    },
+    {
+      "number": 2,
+      "query": "MATCH (p:Person) RETURN p.id ORDER BY p.id;\n",
+      "parameters": {},
+      "rows": [
+        [
+          "A"
+        ],
+        [
+          "B"
+        ],
+        [
+          "C"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "number": 3,
+      "query": "MATCH (p:Person)-[:MANAGES]->(:Person {id:'C'}) RETURN p.id;\n",
+      "parameters": {},
+      "rows": [
+        [
+          "B"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "number": 4,
+      "query": "MATCH (p:Person)-[:MANAGES]->(:Person)-[:MANAGES]->(:Person {id:'C'})\nRETURN p.id;\n",
+      "parameters": {},
+      "rows": [
+        [
+          "A"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "number": 5,
+      "query": "MATCH (p:Person)-[r:MANAGES]->(:Person {id:'C'})\nWHERE r.active = true\nRETURN p.id, r.source;\n",
+      "parameters": {},
+      "rows": [
+        [
+          "B",
+          "org-v1"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "number": 6,
+      "query": "MATCH (p:Person)-[:MANAGES]->(:Person {id:$person_id}) RETURN p.id;\n",
+      "parameters": {
+        "person_id": "Z"
+      },
+      "rows": [],
+      "passed": true
+    },
+    {
+      "number": 7,
+      "query": "CREATE (s:RouteDemo {id:'S'}), (l:RouteDemo {id:'L'}),\n       (r:RouteDemo {id:'R'}), (t:RouteDemo {id:'T'}),\n       (s)-[:LINK]->(l), (s)-[:LINK]->(r),\n       (l)-[:LINK]->(t), (r)-[:LINK]->(t);\n",
+      "parameters": {},
+      "rows": [],
+      "passed": true
+    },
+    {
+      "number": 8,
+      "query": "MATCH (:RouteDemo {id:'S'})-[:LINK*2]->(target:RouteDemo)\nRETURN target.id ORDER BY target.id;\n",
+      "parameters": {},
+      "rows": [
+        [
+          "T"
+        ],
+        [
+          "T"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "number": 9,
+      "query": "MATCH (:RouteDemo {id:'S'})-[:LINK*2]->(target:RouteDemo)\nRETURN DISTINCT target.id ORDER BY target.id;\n",
+      "parameters": {},
+      "rows": [
+        [
+          "T"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "number": 10,
+      "query": "MATCH path=(:RouteDemo {id:'S'})-[:LINK*2]->(:RouteDemo)\nRETURN [node IN nodes(path) | node.id] AS route ORDER BY route;\n",
+      "parameters": {},
+      "rows": [
+        [
+          [
+            "S",
+            "L",
+            "T"
+          ]
+        ],
+        [
+          [
+            "S",
+            "R",
+            "T"
+          ]
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "number": 11,
+      "query": "MATCH (p:Person {id:'A'}) SET p.field='literal-property';\n",
+      "parameters": {},
+      "rows": [],
+      "passed": true
+    },
+    {
+      "number": 12,
+      "query": "MATCH (p:Person {id:'A'}) RETURN p.field;\n",
+      "parameters": {},
+      "rows": [
+        [
+          "literal-property"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "number": 13,
+      "query": "MATCH (p:Person {id:'A'}) RETURN p[$field];\n",
+      "parameters": {
+        "field": "name"
+      },
+      "rows": [
+        [
+          "An"
+        ]
+      ],
+      "passed": true
+    }
+  ],
+  "boundary_cases": [
+    {
+      "name": "parameter_found_person",
+      "passed": true
+    },
+    {
+      "name": "missing_dynamic_property_is_null",
+      "passed": true
+    },
+    {
+      "name": "parameter_remains_literal_property_name",
+      "passed": true
+    },
+    {
+      "name": "last_edge_inactive_removes_direct_result",
+      "passed": true
+    },
+    {
+      "name": "active_last_edge_does_not_prove_entire_path_active",
+      "passed": true
+    },
+    {
+      "name": "allowlist_denies_before_driver",
+      "field": "field",
+      "passed": true
+    },
+    {
+      "name": "allowlist_denies_before_driver",
+      "field": "secret",
+      "passed": true
+    },
+    {
+      "name": "same_name_different_ids_remain_two_nodes",
+      "passed": true
+    },
+    {
+      "name": "distinct_endpoint_can_hide_duplicate_ingest_but_does_not_fix_nodes",
+      "passed": true
+    },
+    {
+      "name": "independent_blank_label_rename_does_not_merge_subjects",
+      "passed": true
+    },
+    {
+      "name": "manual_bnode_relabel_can_collapse_subjects",
+      "passed": true
+    },
+    {
+      "name": "same_explicit_iri_is_one_rdf_term_not_business_identity_proof",
+      "passed": true
+    }
+  ],
+  "engine": [
+    [
+      "Neo4j Kernel",
+      [
+        "2026.10.2"
+      ],
+      "community"
+    ],
+    [
+      "Cypher",
+      [
+        "5",
+        "25"
+      ],
+      ""
+    ]
+  ],
+  "neo4j_driver": "6.4.1",
+  "rdflib": "7.6.0",
+  "rdf_subject_counts": {
+    "independent_merge": 2,
+    "raw_concatenated_document": 1,
+    "manual_relabel": 1,
+    "same_iri": 1
+  },
+  "cleanup_remaining_nodes": 0,
+  "cleanup_remaining_constraints": 0,
+  "private_runtime_authentication_disabled": true,
+  "real_authorization_or_graphRAG_extraction_or_reasoner_tested": false,
+  "source_sha256": {
+    "library/cypher-worked-example.md": "6848b7d121c2dd9678f4096c6c82837c345ee071ee57e6f3d55de1e76f9ab5b1",
+    "library/graph-decision.md": "2bb752a3c9ad55f94a60d71128f8236dbcf6c178aa87eef9645c0a16aa934da6"
+  },
+  "helper_sha256": "c890e5e8c6b72862c6f76050000d1be063d6a7bc3246c38a441e2feef60c4597",
+  "course_driver_script_sha256": "5ef3438c3c81c5bd5d548915d98b766702a701d799f9a3f5bbbd65ebac7797cd",
+  "production_database_writes": 0,
+  "real_model_calls": 0,
+  "seeded": false,
+  "deployed": false
+}

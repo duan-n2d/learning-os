@@ -1,0 +1,434 @@
+{
+  "passed": true,
+  "python_blocks": [
+    {
+      "slug": "sqlite-ticket-lab",
+      "heading": "## Lọc dòng bằng WHERE khác lọc nhóm bằng HAVING",
+      "code_sha256": "e437f10665b150bb7d14fbab9fa15187bc602f94912f947ebd4dcb27a801bf38",
+      "stdout": "[('B', 9)] [('A', 8), ('B', 9)]\n",
+      "passed": true
+    },
+    {
+      "slug": "sqlite-ticket-lab",
+      "heading": "## EXISTS cần nói rõ đang kiểm cho row nào",
+      "code_sha256": "8b261978e83e054a482b47a2885d1c13ae720195d53d99883bb1109dd78567d3",
+      "stdout": "global_and_correlated_exists_checked\n",
+      "passed": true
+    },
+    {
+      "slug": "sqlite-ticket-lab",
+      "heading": "## COUNT theo hàng, key và thuộc tính thiếu dữ liệu",
+      "code_sha256": "0282db9ad6e9819c4343e91da4349eb2bd11b13da632ffc908cbba5b4c6656ff",
+      "stdout": "outer_row_key_and_nullable_attribute_counts_checked\n",
+      "passed": true
+    },
+    {
+      "slug": "sqlite-ticket-lab",
+      "heading": "## Chia integer: cast sau không khôi phục phần lẻ",
+      "code_sha256": "d860254db99450a1d665bb54f56f05c9137d08445d257319676821c2b1c438fa",
+      "stdout": "[0, 0.0, 0.375]\n",
+      "passed": true
+    },
+    {
+      "slug": "sqlite-ticket-lab",
+      "heading": "## Timestamp có offset: so TEXT khác so thời điểm",
+      "code_sha256": "a80e47d6bc7a241f5517126ab86f90455c75421c87c8781c2dc49de308fc93b5",
+      "stdout": "lexical_and_instant_order_checked\n",
+      "passed": true
+    },
+    {
+      "slug": "sqlite-ticket-lab",
+      "heading": "## LIKE literal-prefix vẫn cần policy sau binding",
+      "code_sha256": "97125b176a6ad3e31b0e8203487243c7dda3b35b5932365a2979577a360c4473",
+      "stdout": "bound_literal_prefix_checked\n",
+      "passed": true
+    },
+    {
+      "slug": "sql-minimum",
+      "heading": "## Count và danh sách: snapshot được cố định lúc nào?",
+      "code_sha256": "25062e2ae3cebb2ab86a10527e688b839c9d606e72a7de0805482e3ab88562f0",
+      "stdout": "2 [('T0',), ('T1',)] [('T0',), ('T1',), ('T2',)]\n",
+      "passed": true
+    }
+  ],
+  "boundary_cases": [
+    {
+      "name": "cast_after_cannot_restore_fraction",
+      "passed": true
+    },
+    {
+      "name": "truncate_negative_towards_zero",
+      "passed": true
+    },
+    {
+      "name": "division_zero_null",
+      "passed": true
+    },
+    {
+      "name": "empty_aggregate_null",
+      "passed": true
+    },
+    {
+      "name": "first_read_before_B_holds_old_snapshot",
+      "passed": true
+    },
+    {
+      "name": "separate_reads_can_see_different_commits",
+      "passed": true
+    },
+    {
+      "name": "deferred_BEGIN_alone_does_not_freeze_data",
+      "passed": true
+    },
+    {
+      "name": "small_orders_form_large_group",
+      "passed": true
+    },
+    {
+      "name": "row_filter_not_group_filter",
+      "passed": true
+    },
+    {
+      "name": "invalid_aggregate_WHERE_rejected",
+      "passed": true
+    },
+    {
+      "name": "empty_group_query",
+      "passed": true
+    },
+    {
+      "name": "event_present_kind_missing",
+      "passed": true
+    },
+    {
+      "name": "extra_null_attribute_does_not_increment_kind",
+      "passed": true
+    },
+    {
+      "name": "outer_rows_remain_without_events",
+      "passed": true
+    },
+    {
+      "name": "equal_instants_different_strings",
+      "passed": true
+    },
+    {
+      "name": "invalid_time_is_not_epoch_zero",
+      "passed": true
+    },
+    {
+      "name": "ID_tie_rule_after_instant",
+      "passed": true
+    },
+    {
+      "name": "binding_does_not_escape_wildcards",
+      "passed": true
+    },
+    {
+      "name": "literal_special_0",
+      "passed": true
+    },
+    {
+      "name": "literal_special_1",
+      "passed": true
+    },
+    {
+      "name": "literal_special_2",
+      "passed": true
+    },
+    {
+      "name": "literal_special_3",
+      "passed": true
+    },
+    {
+      "name": "literal_special_4",
+      "passed": true
+    },
+    {
+      "name": "non_text_prefix_rejected",
+      "passed": true
+    },
+    {
+      "name": "empty_prefix_contract_matches_all",
+      "passed": true
+    },
+    {
+      "name": "bound_quote_keeps_table",
+      "passed": true
+    },
+    {
+      "name": "empty_orders_false_for_both",
+      "passed": true
+    },
+    {
+      "name": "NULL_key_does_not_correlate",
+      "passed": true
+    },
+    {
+      "name": "unmatched_customer_does_not_correlate",
+      "passed": true
+    },
+    {
+      "name": "EXISTS_does_not_fanout",
+      "passed": true
+    }
+  ],
+  "draft_fixture_transfers": [
+    {
+      "number": 37,
+      "kind": "integer_division_cast",
+      "passed": true,
+      "actual": [
+        [
+          [
+            0
+          ]
+        ],
+        [
+          [
+            0.0
+          ]
+        ],
+        [
+          [
+            0.4
+          ]
+        ]
+      ],
+      "fixture_table_rename": null
+    },
+    {
+      "number": 34,
+      "kind": "wal_first_read_snapshot",
+      "passed": true,
+      "actual": [
+        2,
+        [
+          [
+            "A"
+          ],
+          [
+            "B"
+          ]
+        ],
+        [
+          [
+            "A"
+          ],
+          [
+            "B"
+          ],
+          [
+            "C"
+          ]
+        ]
+      ],
+      "supplementary_schedules": [
+        {
+          "count": 1,
+          "during": [
+            [
+              "A"
+            ]
+          ],
+          "after": [
+            [
+              "A"
+            ],
+            [
+              "B"
+            ],
+            [
+              "C"
+            ]
+          ]
+        },
+        {
+          "count": 1,
+          "during": [
+            [
+              "A"
+            ],
+            [
+              "B"
+            ],
+            [
+              "C"
+            ]
+          ],
+          "after": [
+            [
+              "A"
+            ],
+            [
+              "B"
+            ],
+            [
+              "C"
+            ]
+          ]
+        },
+        {
+          "count": 2,
+          "during": [
+            [
+              "A"
+            ],
+            [
+              "B"
+            ]
+          ],
+          "after": [
+            [
+              "A"
+            ],
+            [
+              "B"
+            ],
+            [
+              "C"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "number": 24,
+      "kind": "where_having_grain",
+      "passed": true,
+      "actual": [
+        [
+          [
+            "B",
+            11
+          ]
+        ],
+        [
+          [
+            "A",
+            12
+          ],
+          [
+            "B",
+            11
+          ]
+        ]
+      ],
+      "fixture_table_rename": null
+    },
+    {
+      "number": 33,
+      "kind": "outer_join_count_null",
+      "passed": true,
+      "actual": [
+        [
+          [
+            "A",
+            2,
+            2,
+            1
+          ],
+          [
+            "B",
+            1,
+            0,
+            0
+          ]
+        ]
+      ],
+      "fixture_table_rename": null
+    },
+    {
+      "number": 40,
+      "kind": "timestamp_offset_order",
+      "passed": true,
+      "actual": [
+        [
+          [
+            "B"
+          ],
+          [
+            "A"
+          ]
+        ],
+        [
+          [
+            "A"
+          ],
+          [
+            "B"
+          ]
+        ],
+        [
+          [
+            "A",
+            "2026-12-04 02:00:00"
+          ],
+          [
+            "B",
+            "2026-12-04 03:00:00"
+          ]
+        ]
+      ],
+      "fixture_table_rename": "events -> moments"
+    },
+    {
+      "number": 14,
+      "kind": "like_literal_prefix",
+      "passed": true,
+      "actual": [
+        [
+          "A"
+        ]
+      ],
+      "fixture_table_rename": null
+    },
+    {
+      "number": 19,
+      "kind": "exists_correlation",
+      "passed": true,
+      "actual": [
+        [
+          [
+            "A"
+          ],
+          [
+            "B"
+          ]
+        ],
+        [
+          [
+            "A"
+          ]
+        ]
+      ],
+      "fixture_table_rename": null
+    }
+  ],
+  "preserved_existing_python_blocks": 4,
+  "preserved_existing_sql_fences": 2,
+  "unchanged_blocks_reexecuted_in_this_batch": false,
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "sqlite_version": "3.50.4",
+  "source_sha256": {
+    "library/sqlite-ticket-lab.md": "ccfbd6b797997062afc5e0d3fe2fb7f6189c83fb2a868b1e7bcf2c10d4b09145",
+    "library/sql-minimum.md": "16efb2c1492635dfd4c9a671e3d1fb32a95ed3adc1fbb72db036c668b29a5a6f"
+  },
+  "helper_sha256": "e8783c5216cb92e2daa5651f2b532b2fbc738b6d995bed561d1ae27bfca99c4d",
+  "pending_draft_sha256": {
+    "question-replacement-drafts-01.json": "d9735a1c4f90e0aa9c2d984b7aa7932ae6d670fe9dd1d9cb2f0858cb93b564c4",
+    "question-replacement-drafts-02.json": "b259319cd644b461f0126c716cc9feeb070f11e38d2d494bb06b2d2721c0f719",
+    "question-replacement-drafts-03.json": "90845a1d43c2f584a9d3993c9d0010fde4efaf1b677c9f693a47b03346814879",
+    "question-replacement-drafts-04.json": "41e37ad35d69e7af24b2940935678d90aec335602f1ec05d5509df783b4d5382",
+    "question-cross-bank-drafts-01.json": "8a9bf97ccbd8715cd17f556905e3662ccaa5ac43d72c88718f40d61533ed966d",
+    "question-cross-bank-drafts-02.json": "f2aa86c554d3014991e3c7e73b5b9ffdceca9f4bb5ee181d96298b6881e33eca"
+  },
+  "seven_SQL_draft_prerequisite_topics_taught": true,
+  "actual_private_WAL_file_and_two_connections": true,
+  "multi_thread_race_other_engines_or_model_SQL_quality_tested": false,
+  "all_lock_or_error_paths_tested": false,
+  "production_or_app_database_writes": 0,
+  "question_replacements_applied": false,
+  "seeded": false,
+  "deployed": false
+}
