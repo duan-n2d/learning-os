@@ -12,6 +12,7 @@ export function KnowledgePreview({ title, body }: { title: string; body: string 
     <details>
       <summary>Cách định dạng nội dung</summary>
       <p>Nội dung dùng Markdown hoặc văn bản, không cần YAML. Sửa phần nội dung phía trên để điều chỉnh bản đọc.</p>
+      <p>Ảnh dùng cú pháp <code>![mô tả](URL ảnh)</code>. Ảnh ngoài chỉ tải khi bạn bấm xem, chưa được AI đọc hay kiểm duyệt hình ảnh.</p>
       <pre style={{ overflowX: 'auto' }}>{'## Tiêu đề mục\n\n- Ý thứ nhất\n- Ý thứ hai\n\n**Chữ đậm** và [liên kết](https://docs.python.org)\n\n| Khái niệm | Ví dụ |\n| --- | --- |\n| Retry | Thử lại khi lỗi tạm thời |\n\n```python\nprint("Hello")\n```'}</pre>
     </details>
   </section>
