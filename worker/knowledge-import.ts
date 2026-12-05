@@ -1,9 +1,9 @@
 import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import type { KnowledgeImportJob } from '../shared/knowledge'
-import { fetchKnowledge, importHosts, importUrl, ImportFailure } from './knowledge-fetch'
+import { fetchKnowledge, imageHosts, importHosts, importUrl, ImportFailure } from './knowledge-fetch'
 import { knowledgeHash, saveKnowledge } from './knowledge'
-import { type Env, HttpError, dayStart, uid } from './util'
+import { type Env, HttpError, consumeQuota, uid } from './util'
 import { processSemanticSource } from './semantic'
 
 export const knowledgeImportApi = new Hono<{ Bindings: Env }>()
@@ -21,12 +21,7 @@ async function job(env: Env, id: string) {
   if (!row) throw new HttpError(404, 'Không tìm thấy lượt nhập.')
   return row
 }
-async function consumeImportBudget(env: Env) {
-  const now = Date.now(), minute = `import-m:${Math.floor(now / 60_000)}`, day = `import-d:${dayStart(env, now)}`
-  await env.DB.batch([minute, day].map((key) => env.DB.prepare('INSERT INTO chat_rate_limits(bucket,requests,updated_at) VALUES (?1,1,?2) ON CONFLICT(bucket) DO UPDATE SET requests=requests+1,updated_at=?2').bind(key, now)))
-  const counts = (await env.DB.prepare('SELECT bucket,requests FROM chat_rate_limits WHERE bucket IN (?1,?2)').bind(minute, day).all<{ bucket: string; requests: number }>()).results
-  if (counts.some((c) => c.requests > (c.bucket === minute ? 6 : 30))) throw new HttpError(429, 'Tải URL giới hạn 6 lượt/phút và 30 lượt/ngày. Thử lại sau.')
-}
+async function consumeImportBudget(env: Env) { await consumeQuota(env, 'import-', 6, 30) }
 async function enqueue(env: Env, id: string) {
   if (!env.KNOWLEDGE_QUEUE) throw new HttpError(503, 'Chưa cấu hình hàng đợi nhập kiến thức.')
   try { await env.KNOWLEDGE_QUEUE.send({ job_id: id }) }
@@ -36,7 +31,7 @@ async function enqueue(env: Env, id: string) {
   }
 }
 
-knowledgeImportApi.get('/knowledge/imports/config', (c) => c.json({ enabled: !!c.env.KNOWLEDGE_QUEUE, hosts: importHosts(c.env) }))
+knowledgeImportApi.get('/knowledge/imports/config', (c) => c.json({ enabled: !!c.env.KNOWLEDGE_QUEUE, hosts: importHosts(c.env), image_hosts: imageHosts(c.env) }))
 knowledgeImportApi.post('/knowledge/imports', async (c) => {
   if (!c.env.KNOWLEDGE_QUEUE) throw new HttpError(503, 'Chưa cấu hình hàng đợi nhập kiến thức.')
   const b = await json(c.req)

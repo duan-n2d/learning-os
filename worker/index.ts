@@ -12,6 +12,7 @@ import { chatApi } from './chat'
 import { conceptsApi } from './concepts'
 import { knowledgeApi } from './knowledge'
 import { brainApi } from './brain'
+import { knowledgeImagesApi } from './knowledge-images'
 import { knowledgeImportApi, consumeKnowledgeQueue, recoverKnowledgeImports } from './knowledge-import'
 import { semanticApi, recoverSemantic } from './semantic'
 import { buildQueue, resetCard, reviewCard } from './srs'
@@ -52,6 +53,7 @@ app.route('/', monthApi)
 app.route('/', chatApi)
 app.route('/', conceptsApi)
 app.route('/', knowledgeApi)
+app.route('/', knowledgeImagesApi)
 app.route('/', brainApi)
 app.route('/', knowledgeImportApi)
 app.route('/', semanticApi)

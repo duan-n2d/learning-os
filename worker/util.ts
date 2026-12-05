@@ -19,6 +19,8 @@ export interface Env {
   LOCAL_AI_MODEL?: string
   LOCAL_AI_KEY?: string
   KNOWLEDGE_QUEUE?: Queue<KnowledgeQueueMessage>
+  KNOWLEDGE_IMAGE_HOSTS?: string
+  KNOWLEDGE_BLOCKED_HOSTS?: string
   KNOWLEDGE_IMPORT_HOSTS?: string
   KNOWLEDGE_VECTORS?: Vectorize
   KNOWLEDGE_VECTOR_NAMESPACE?: string
@@ -29,6 +31,20 @@ export class HttpError extends Error {
   constructor(public status: number, message: string) {
     super(message)
   }
+}
+
+/** Rejected over-limit requests never keep incrementing D1 counters. */
+export async function consumeQuota(env: Env, prefix: string, perMinute: number, perDay: number, now = Date.now()) {
+  const keys = [`${prefix}m:${Math.floor(now / 60000)}`, `${prefix}d:${dayStart(env, now)}`]
+  const limits = [perMinute, perDay]
+  const message = `Giới hạn ${perMinute} lượt/phút và ${perDay} lượt/ngày. Thử lại sau.`
+  const rows = (await env.DB.prepare('SELECT bucket,requests FROM chat_rate_limits WHERE bucket IN (?1,?2)').bind(...keys).all<{ bucket: string; requests: number }>()).results
+  if (rows.some((r) => r.requests >= limits[keys.indexOf(r.bucket)])) throw new HttpError(429, message)
+  const statements = keys.map((key, i) => env.DB.prepare(`INSERT INTO chat_rate_limits(bucket,requests,updated_at) VALUES(?1,1,?2)
+    ON CONFLICT(bucket) DO UPDATE SET requests=requests+1,updated_at=excluded.updated_at WHERE requests<?3`).bind(key, now, limits[i]))
+  statements.push(env.DB.prepare('DELETE FROM chat_rate_limits WHERE bucket IN (SELECT bucket FROM chat_rate_limits WHERE updated_at<?1 LIMIT 20)').bind(now - 2 * DAY_MS))
+  const results = await env.DB.batch(statements)
+  if (results.slice(0, 2).some((r) => r.meta.changes !== 1)) throw new HttpError(429, message)
 }
 
 export const DAY_MS = 86_400_000

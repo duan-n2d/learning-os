@@ -1,17 +1,19 @@
 import { Parser } from 'htmlparser2'
 import { type Env, HttpError } from './util'
+import { publicHttpsUrl } from '../shared/public-url'
 
 export const DEFAULT_IMPORT_HOSTS = ['docs.python.org', 'developer.mozilla.org', 'developers.cloudflare.com', 'docs.ollama.com', 'en.wikipedia.org', 'vi.wikipedia.org', 'raw.githubusercontent.com', 'learn.microsoft.com', 'www.aibuilderclub.com', 'aibuilderclub.com']
 
 export function importHosts(env: Env): string[] {
-  return [...new Set((env.KNOWLEDGE_IMPORT_HOSTS ?? DEFAULT_IMPORT_HOSTS.join(',')).split(',').map((h) => h.trim().toLowerCase()).filter(Boolean))]
+  return [...new Set((env.KNOWLEDGE_IMPORT_HOSTS ?? DEFAULT_IMPORT_HOSTS.join(',')).split(',').map((h) => h.trim().toLowerCase()).filter((h) => !!h && !hostBlocked(h, env)))]
 }
 
 /** Exact operator-approved public hostnames, HTTPS/443 only. No wildcard or user-supplied bypass. */
 export function importUrl(raw: string, env: Env): URL {
   let url: URL
   try { url = new URL(raw) } catch { throw new HttpError(400, 'URL không hợp lệ.') }
-  if (raw.length > 2000 || url.protocol !== 'https:' || (url.port && url.port !== '443') || url.username || url.password) throw new HttpError(400, 'Chỉ nhận URL HTTPS công khai, không chứa tài khoản hoặc cổng riêng.')
+  try { url = publicHttpsUrl(raw) } catch { throw new HttpError(400, 'Host hoặc URL không hợp lệ. Chỉ nhận HTTPS công khai, không dùng IP, tài khoản hoặc cổng riêng.') }
+  assertHostNotBlocked(url, env)
   const host = url.hostname.toLowerCase()
   // Reject literals, single-label/local/special-use names even if misconfigured in the host list.
   if (!/^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/.test(host) || !host.includes('.') || /^[\d.]+$/.test(host) || /\.(?:localhost|local|internal|test|invalid|example|onion)$/.test(host) || host.endsWith('.') || !importHosts(env).includes(host)) {
@@ -21,14 +23,38 @@ export function importUrl(raw: string, env: Env): URL {
   return url
 }
 
+function hostBlocked(host: string, env: Env) {
+  const blocked = (env.KNOWLEDGE_BLOCKED_HOSTS ?? '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean)
+  return blocked.some((h) => host === h || host.endsWith('.' + h))
+}
+export function assertHostNotBlocked(url: URL, env: Env) { if (hostBlocked(url.hostname, env)) throw new HttpError(400, 'Tên miền đã bị quản trị viên chặn.') }
+
+export const DEFAULT_IMAGE_HOSTS = ['docs.python.org', 'developer.mozilla.org', 'developers.cloudflare.com', 'docs.ollama.com', 'learn.microsoft.com', 'www.aibuilderclub.com', 'aibuilderclub.com']
+export function imageHosts(env: Env) { return [...new Set((env.KNOWLEDGE_IMAGE_HOSTS ?? DEFAULT_IMAGE_HOSTS.join(',')).split(',').map((x) => x.trim().toLowerCase()).filter((h) => !!h && !hostBlocked(h, env)))] }
+export function imageUrl(raw: string, env: Env): URL {
+  let url: URL
+  try { url = publicHttpsUrl(raw) } catch { throw new HttpError(400, 'URL ảnh cần HTTPS công khai, không dùng IP, tài khoản hoặc cổng riêng.') }
+  assertHostNotBlocked(url, env)
+  const hosts = imageHosts(env)
+  if (!hosts.includes(url.hostname)) throw new HttpError(400, 'Host ảnh chưa được quản trị viên cho phép.')
+  if (url.pathname === '/_next/image') {
+    const nested = url.searchParams.get('url') ?? ''
+    if (!nested.startsWith('/') || nested.startsWith('//') || nested.includes('\\')) throw new HttpError(400, 'Không nhận proxy ảnh trỏ sang host khác.')
+    url = publicHttpsUrl(new URL(nested, url.origin).href)
+  }
+  if (!/\.(?:png|jpe?g|webp)$/i.test(url.pathname)) throw new HttpError(400, 'Chỉ nhận URL ảnh PNG, JPEG hoặc WebP; chưa nhận SVG/ảnh động.')
+  return url
+}
+
 function escapeText(text: string) { return text.replace(/[\\`*_[\]<>#|~]/g, '\\$&') }
 
 /** Static parsing: never executes scripts, loads images/styles, or follows document links. */
-export function extractHtml(html: string): { title: string; body: string } {
+export function extractHtml(html: string, baseUrl?: string, env: Env = {} as Env): { title: string; body: string } {
   const ignored = new Set(['head', 'script', 'style', 'noscript', 'nav', 'header', 'footer', 'form', 'button', 'svg', 'iframe', 'template', 'canvas', 'select'])
   const blocks = new Set(['p', 'div', 'section', 'article', 'main', 'blockquote', 'ul', 'ol', 'li', 'table', 'tr', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'dl', 'dt', 'dd'])
   const stack: { name: string; hidden: boolean; primary: boolean }[] = []
   let whole = '', primary = '', title = '', titleDepth = 0, pre: { text: string; primary: boolean } | null = null
+  let images = 0, primaryImages = 0
   const add = (target: string, text: string) => text === '\n\n' && (target.endsWith('\n\n') || /(?:^|\n)[ \t]*- $/.test(target)) ? target : target + text
   const append = (text: string) => {
     whole = add(whole, text)
@@ -42,6 +68,20 @@ export function extractHtml(html: string): { title: string; body: string } {
       if (hidden) return
       if (name === 'pre') { pre = { text: '', primary: stack.some((s) => s.primary) }; return }
       if (pre) return
+      if (name === 'img') {
+        const w = Number(attrs.width), h = Number(attrs.height)
+        if ((w && w <= 1) || (h && h <= 1) || (w && h && w <= 48 && h <= 48)) return
+        const count = stack.some((s) => s.primary) ? ++primaryImages : ++images
+        if (count > 24) { if (count === 25) append('\n\n[Đã bỏ ảnh vượt giới hạn 24 ảnh.]\n\n'); return }
+        const alt = (attrs.alt || attrs.title || 'Ảnh minh họa').replace(/\s+/g, ' ').slice(0, 300)
+        let source: URL | null = null
+        for (const candidate of [attrs.src, attrs['data-src'], attrs['data-original'], attrs['data-lazy-src']]) {
+          if (!candidate) continue
+          try { source = imageUrl(new URL(candidate, baseUrl).href, env); break } catch { /* Keep a descriptive placeholder, never broaden the host list. */ }
+        }
+        append(source ? `\n\n![${escapeText(alt)}](<${source.href}>)\n\n` : `\n\n[Ảnh: ${escapeText(alt)} — URL hoặc định dạng chưa được hỗ trợ]\n\n`)
+        return
+      }
       if (blocks.has(name) || name === 'br') append('\n\n')
       if (/^h[1-6]$/.test(name)) append('#'.repeat(Number(name[1])) + ' ')
       if (name === 'li') append('  '.repeat(Math.max(0, stack.filter((s) => s.name === 'ul' || s.name === 'ol').length - 1)) + '- ')
@@ -113,7 +153,7 @@ export async function fetchKnowledge(raw: string, env: Env): Promise<{ title: st
       for (const part of parts) { bytes.set(part, offset); offset += part.byteLength }
       let text: string
       try { text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(bytes).replace(/^\uFEFF/, '') } catch { throw new ImportFailure('Nội dung không phải UTF-8 hợp lệ.') }
-      const parsed = /html/.test(type) ? extractHtml(text) : { title: '', body: text.replace(/\r\n?/g, '\n').trim() }
+      const parsed = /html/.test(type) ? extractHtml(text, url.href, env) : { title: '', body: text.replace(/\r\n?/g, '\n').trim() }
       if (!parsed.body || parsed.body.includes('\0')) throw new ImportFailure('Không trích được nội dung văn bản. Trang có thể cần JavaScript hoặc đăng nhập.')
       if (parsed.body.length > 60_000) throw new ImportFailure('Nội dung vượt 60.000 ký tự. Hãy chia nhỏ tài liệu trước khi nhập.')
       return { title: parsed.title || url.hostname, body: parsed.body, url: url.href }
