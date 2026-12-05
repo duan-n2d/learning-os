@@ -3,7 +3,7 @@ title: Baseline, metric và mẫu số đánh giá
 summary: Chọn mẫu số, đọc confusion matrix và kiểm hợp đồng nhãn trước khi dùng metric để so baseline với hệ mới.
 category: Chiến lược
 level: beginner
-minutes: 25
+minutes: 55
 order: 10
 concepts:
 - ai/evaluation
@@ -100,6 +100,128 @@ assert (tp, fp, fn) == (4, 1, 2)
 ```
 
 Tự đổi T007 từ bỏ sót thành nhận đúng: TP=5, FN=1; precision=5/6 và recall=5/6. Nếu code báo recall giữ nguyên, cần xem lại nhãn dương hoặc mẫu số.
+
+## B1: liên kết trùng bắc cầu trước khi chia tập
+
+Gom theo một `customer_id` chỉ đủ khi khóa đó biểu diễn đúng đơn vị phải giữ cùng nhau. Trong dữ liệu ticket, một khách có thể đổi tài khoản; các bản sao còn có thể mang ID khác nhau. Nếu audit xác nhận e1 trùng e2 và e2 trùng e3, ta phải giữ cả e1/e2/e3 trong cùng nhóm khi quy ước trùng có tính bắc cầu. Chỉ so ID trực tiếp hoặc chỉ nhìn cạnh e1–e3 sẽ bỏ sót rò rỉ qua e2.
+
+Dành **20–30 phút thực hành thêm** cho phần này. **Thành phần liên thông** là tập bản ghi nối được với nhau bằng một chuỗi liên kết. Không cần graph database: một dictionary ánh xạ ID sang các ID kề nó là đủ cho ví dụ Python. Liên kết ở đây đã được xác nhận; điểm similarity cao hoặc tên giống nhau chưa tự cho phép coi hai hồ sơ là trùng.
+
+Fixture có e1/e2/e3 thuộc ba customer ID khác nhau nhưng nối thành một component; e4 đứng riêng. Hàm dưới dùng hàng đợi: lấy một bản ghi, tìm các bản ghi kề chưa thăm, rồi lặp đến khi hết nhóm. `seen` ngăn duyệt vô hạn khi có cycle hoặc liên kết tự nối. Ta sắp xếp đầu ra để đối chiếu test, không dùng thứ tự này để quyết định nhãn hay quyền.
+
+```python
+from collections import deque
+
+def duplicate_components(records, links):
+    if any(type(r) is not str or not r for r in records):
+        raise ValueError('string_record_ids_required')
+    if len(records) != len(set(records)):
+        raise ValueError('duplicate_record_id')
+    adjacent = {r: set() for r in records}
+    for pair in links:
+        if not isinstance(pair, (list, tuple)) or len(pair) != 2:
+            raise ValueError('two_endpoints_required')
+        a, b = pair
+        if any(type(x) is not str or x not in adjacent for x in (a, b)):
+            raise ValueError('unknown_endpoint')
+        adjacent[a].add(b)
+        adjacent[b].add(a)
+    remaining, groups = set(records), []
+    while remaining:
+        start = min(remaining)
+        seen, queue = {start}, deque([start])
+        while queue:
+            for other in adjacent[queue.popleft()] - seen:
+                seen.add(other)
+                queue.append(other)
+        remaining -= seen
+        groups.append(sorted(seen))
+    return sorted(groups)
+
+def split_is_group_disjoint(records, links, train, validation):
+    groups = duplicate_components(records, links)
+    if any(type(r) is not str for r in [*train, *validation]):
+        raise ValueError('string_split_ids_required')
+    if len(train) != len(set(train)) or len(validation) != len(set(validation)):
+        return False
+    left, right = set(train), set(validation)
+    return bool(left and right) and not left & right and left | right == set(records) and all(
+        not (set(group) & left and set(group) & right) for group in groups
+    )
+
+records = ['e1', 'e2', 'e3', 'e4']
+links = [('e1', 'e2'), ('e2', 'e3')]
+assert duplicate_components(records, links) == [['e1', 'e2', 'e3'], ['e4']]
+assert not split_is_group_disjoint(records, links, ['e1', 'e2'], ['e3', 'e4'])
+assert split_is_group_disjoint(records, links, ['e1', 'e2', 'e3'], ['e4'])
+print(duplicate_components(records, links))
+```
+
+Phép kiểm cuối cần cả ba điều kiện: hai tập không giao nhau, phủ đủ bản ghi và không cắt đôi component. Nếu chỉ kiểm điều kiện thứ nhất, chia e1/e2 sang train và e3 sang validation vẫn có vẻ hợp lệ vì record ID không trùng. Nếu bỏ kiểm phủ đủ, chương trình có thể làm mất e4 rồi báo không rò rỉ. Nhóm trùng có thể lớn hơn một khách theo ID gốc; ghi lại nguồn xác nhận liên kết để giải thích quyết định nhóm.
+
+Tự thử liên kết đảo chiều, cạnh lặp và cạnh e4–e4: component không được đổi sai. Thử e1–unknown: phải báo lỗi input, không tự tạo bản ghi ngoài manifest. Thử thêm liên kết e3–e4: cả bốn bản ghi thành một nhóm; với yêu cầu hai tập không rỗng và không cắt nhóm, fixture lúc này không có split hợp lệ. Đừng xóa liên kết đã xác nhận chỉ để đủ số fold.
+
+Đây mới là kiểm leakage theo các liên kết đã biết. Nó không chứng minh audit đã tìm hết bản sao, hai tập có đủ lớp, phân phối đại diện khách mới hay thứ tự thời gian đúng. Các mục tiêu đó phải được kiểm riêng trong [chia tập và leakage](/library/ai-eng/splits-and-leakage). Phần này chuẩn bị cho `ml-evaluation-checkpoint`, không đưa GraphRAG hoặc Cypher tùy chọn thành kiến thức bắt buộc.
+
+## B1: số fold khả thi phụ thuộc nhãn theo nhóm
+
+Ngay cả khi đã giữ đúng nhóm, số fold vẫn có thể không khả thi. Giả sử mỗi validation fold phải có ít nhất một bản ghi dương và một bản ghi âm. Có nhiều bản ghi dương không đồng nghĩa có nhiều nhóm chứa nhãn dương: nếu 40 bản ghi dương đều nằm trong một nhóm không được tách, chúng chỉ giúp một validation fold nhận được nhãn dương.
+
+Dành **15–25 phút thực hành thêm**. Ta chỉ xét việc chia đủ các nhóm, không xét cân bằng kích thước, thời gian hoặc tối ưu thuật toán. Bảng số đếm là kết quả sau khi đã xác định đơn vị nhóm đúng; nếu liên kết trùng làm hợp nhiều group, phải tính lại bảng trước khi dùng cận số fold.
+
+| Nhóm | Bản ghi dương | Bản ghi âm |
+|---|---:|---:|
+| G1 | 40 | 0 |
+| G2 | 1 | 0 |
+| G3 | 0 | 100 |
+| G4 | 0 | 2 |
+| G5 | 0 | 1 |
+
+Chỉ G1/G2 có nhãn dương, nên nhiều nhất hai fold có thể cùng nhận ít nhất một nhãn dương khi không tách nhóm. Có ba nhóm chứa nhãn âm. Lấy số nhỏ hơn cho cận trên: k≤2. Để kết luận k=2 thực sự làm được, còn cần đưa cách chia làm chứng: fold1={G1,G3}, fold2={G2,G4,G5}. Cả hai có đủ hai lớp và dùng hết năm nhóm. Cận trên một mình chưa phải bằng chứng mọi bộ dữ liệu đều có cách chia đáp ứng mọi constraint khác.
+
+```python
+def checked_counts(counts):
+    if not isinstance(counts, dict) or not counts:
+        raise ValueError('nonempty_group_counts_required')
+    for group, pair in counts.items():
+        if type(group) is not str or not group:
+            raise ValueError('string_group_ids_required')
+        if not isinstance(pair, (list, tuple)) or len(pair) != 2:
+            raise ValueError('positive_negative_pair_required')
+        if any(type(n) is not int or n < 0 for n in pair) or sum(pair) == 0:
+            raise ValueError('nonnegative_counts_nonempty_group_required')
+    return counts
+
+def folds_have_both_classes(counts, folds):
+    checked_counts(counts)
+    if len(folds) < 2 or any(not fold for fold in folds):
+        return False
+    flat = [g for fold in folds for g in fold]
+    if any(type(g) is not str for g in flat):
+        raise ValueError('string_fold_group_ids_required')
+    if len(flat) != len(set(flat)) or set(flat) != set(counts):
+        return False
+    return all(
+        sum(counts[g][0] for g in fold) > 0
+        and sum(counts[g][1] for g in fold) > 0
+        for fold in folds
+    )
+
+counts = {'G1': (40, 0), 'G2': (1, 0), 'G3': (0, 100),
+          'G4': (0, 2), 'G5': (0, 1)}
+checked_counts(counts)
+positive_groups = sum(p > 0 for p, n in counts.values())
+negative_groups = sum(n > 0 for p, n in counts.values())
+assert min(positive_groups, negative_groups) == 2
+witness = [['G1', 'G3'], ['G2', 'G4', 'G5']]
+assert folds_have_both_classes(counts, witness)
+assert not folds_have_both_classes(counts, [['G1', 'G3'], ['G2'], ['G4', 'G5']])
+print('max_k_in_this_fixture', 2)
+```
+
+Thử bỏ G5, ghi G1 ở hai folds hoặc thêm group chưa có trong bảng: phép kiểm phải thất bại, không tính tổng bằng cách bỏ qua group lạ. Thử số đếm âm, `True` hoặc nhóm rỗng: phải báo input không đúng quy ước. Thử hai nhóm đều có cả hai lớp: hai fold mỗi nhóm một fold có thể hợp lệ; không được giả định mọi nhóm luôn chỉ có một lớp.
+
+Với k=2 trong fixture, train của mỗi vòng là fold còn lại và cũng có đủ hai lớp. Tuy vậy, không phải cứ có đủ lớp là dữ liệu cân bằng hoặc metric có độ chắc chắn cao. Nếu nghiệp vụ bắt buộc validation có đúng ba giai đoạn thời gian hoặc đủ kích thước tối thiểu, phải kiểm thêm; không tách một nhóm có liên kết trùng chỉ để làm thuật toán chạy được. Đây là kiểm tính khả thi trước khi chọn bộ chia, chưa phải huấn luyện hay so sánh model.
 
 ## Bài thực hành
 Viết baseline theo vài từ khóa định trước; dùng validation chọn luật. Tạo báo cáo có số đúng, FP, FN, timeout và số từ chối. Tự tính metric bằng bảng mười dòng rồi so với code. Cố ý đổi một nhãn và một dự đoán để thấy metric thay đổi thế nào. Chỉ sau khi khóa cấu hình mới chạy test và lưu artifact gồm phiên bản, manifest và kết quả từng ca.

@@ -3,7 +3,7 @@ title: HTTP và lỗi API có giới hạn
 summary: Phân biệt lỗi HTTP với trạng thái công việc; chạy job API local và tính lịch retry trong ngân sách.
 category: Công cụ
 level: beginner
-minutes: 25
+minutes: 50
 order: 10
 concepts:
 - ai/evaluation
@@ -168,6 +168,108 @@ assert retry_after_seconds('Fri, 04 Dec 2026 11:59:59 GMT', now) == 0
 Đây là parser tối thiểu cho các input hợp đồng đã cho; thư viện email parser có thể nhận dạng ngày rộng hơn grammar HTTP, nên chưa phải validator HTTP-date nghiêm ngặt. Header sai phải đi qua nhánh lỗi hoặc fallback backoff đã định nghĩa, không mặc nhiên retry tức thì. Ngày quá khứ cho thời gian chờ tối thiểu bằng 0 trong ví dụ; vẫn phải áp giới hạn attempts, nhịp poll/backoff và ngân sách request. Chênh lệch đồng hồ có thể làm phép trừ sai. Dùng thời gian UTC có timezone để diễn giải header; dùng đồng hồ monotonic để đo ngân sách đã trôi, vì đồng hồ hệ thống có thể bị điều chỉnh. Muốn bắt đầu một request còn cần ngân sách thực hiện nó, không chỉ đủ thời gian ngủ.
 
 Đối chiếu [ngữ nghĩa 202 trong RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.3) và [Retry-After trong RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html#section-10.2.3).
+
+## B1: SQL tối thiểu để chạy ledger
+
+Ví dụ tiếp theo dùng SQLite trong thư viện chuẩn Python để quan sát trạng thái và rollback. Trước khi chạy, hãy nhận diện các lệnh dưới đây. Ta chỉ cần đọc được cách chương trình lưu và tra một tác vụ; bài SQL chính của track sẽ học truy vấn và đánh giá kết quả sâu hơn.
+
+- `sqlite3.connect(':memory:')` tạo DB tạm trong bộ nhớ. Đóng connection là mất DB này, nên fixture chỉ minh họa trong một lần chạy; nó chưa là ledger bền qua restart.
+- `CREATE TABLE` tạo bảng gồm các hàng và cột. Bảng `operation` lưu key, payload, state, result; bảng `effect` ghi các key đã có hiệu ứng local. `TEXT` là kiểu lưu chuỗi. `PRIMARY KEY` giữ key duy nhất trong các input không rỗng mà hàm xử lý đã kiểm; `CHECK` giới hạn state được lưu là pending hoặc committed.
+- `INSERT INTO ... VALUES (...)` thêm hàng. Trong fixture, thêm một hàng vào `effect` đại diện cho một hiệu ứng; không có email hay request HTTP thật được gửi từ thao tác đó.
+- `SELECT payload, state, result ... WHERE key=?` đọc ba cột của đúng key. `.fetchone()` trả một tuple nếu tìm thấy hàng, hoặc `None` khi không có hàng. Vì thế `row[0]`, `row[1]`, `row[2]` lần lượt là payload, state, result. Trạng thái absent không phải một hàng mang chữ absent: nó là kết quả không có hàng theo quy ước của ledger đầy đủ.
+- Dấu `?` là chỗ truyền giá trị riêng khỏi câu SQL; `(key,)` là tuple Python một phần tử để đưa key vào chỗ đó. Không ghép key trực tiếp vào chuỗi SQL. Placeholder không tự cấp quyền đọc bảng.
+- `BEGIN IMMEDIATE` mở write transaction trước khi đọc/đặt chỗ; `COMMIT` chốt thay đổi của transaction, `ROLLBACK` bỏ thay đổi chưa chốt trong transaction đó. Với DB tạm này, commit vẫn không biến dữ liệu thành bền qua restart. Khi dùng DB chia sẻ, mở write transaction có thể gặp lỗi bận; fixture chưa giải quyết điều phối nhiều process.
+
+Về Python, `open_ledger()` trả cặp `(db, handle)`. Hàm `handle` được định nghĩa bên trong và giữ tham chiếu tới connection `db`; gọi nó là dùng connection đó để xử lý key. `try/finally` ở ví dụ bảo đảm đóng DB khi xong. Không gọi `handle` sau khi đã đóng connection.
+
+Tự kiểm trước khi đọc tiếp: chỉ ra lệnh nào thêm hiệu ứng, lệnh nào chỉ đọc trạng thái, `fetchone()` biểu diễn không có hàng thế nào, và vì sao rollback hàng trong DB chưa thu hồi được email đã gửi bên ngoài. Phần chuẩn bị này nằm trong 50 phút đọc của bài; không thay đổi 25–40 phút thực hành ledger được ghi ở phần sau.
+
+## B1: timeout, ledger và kết quả đã lưu
+
+Sau timeout, client chỉ biết chưa nhận đủ phản hồi. Nó chưa biết server chưa nhận request, đang xử lý hay đã hoàn tất. Vì vậy “dùng lại key” mới là một phần của cách phục hồi: còn phải đọc trạng thái có thẩm quyền và biết server cam kết điều gì với key đó. Một API không công bố hợp đồng idempotency không tự có hợp đồng này chỉ vì client gửi header mang tên `Idempotency-Key`.
+
+Ví dụ này dành khoảng **25–40 phút thực hành thêm**, ngoài bài kiểm cuối bài. Tưởng tượng tác vụ tạo bản xuất dữ liệu có mã A/B/C. Sổ trạng thái, gọi là **ledger**, giữ key, payload, trạng thái và kết quả. Ta giả định ledger đầy đủ, không hết hạn key, và việc kiểm rồi đặt chỗ theo key là nguyên tử: không có khoảng hở cho một yêu cầu khác chen vào để tạo thêm cùng tác vụ. Đây là quy ước của fixture, chưa phải đặc tính của nhà cung cấp API thực.
+
+| Trạng thái tra được | Điều client có thể kết luận | Hành động theo quy ước của bài |
+|---|---|---|
+| `pending` | Tác vụ đã có chỗ trong ledger, chưa có kết quả cuối | Giữ key, chờ hoặc tra tiếp trong ngân sách; không tạo hiệu ứng mới |
+| `committed` | Kết quả cuối đã được lưu | Trả lại kết quả đó, không chạy lại hiệu ứng |
+| `absent` | Không có tác vụ mang key trong ledger đầy đủ của fixture | Đặt chỗ bằng chính key rồi thực hiện |
+| Không tra được trạng thái tin cậy | Chưa xác định được một trong ba trạng thái trên | Giữ trạng thái chưa rõ; không tự diễn giải thành `absent` |
+
+Trong dịch vụ thật, record có thể đã hết hạn, status replica có thể chậm hoặc người gọi có thể không có quyền tra. “Không thấy” khi ấy chưa chứng minh chưa có hiệu ứng. Key còn phải gắn với đúng phạm vi người gọi và đúng payload; cùng key nhưng nội dung khác phải đi theo chính sách xung đột đã công bố. Không đổi key chỉ để vượt lỗi vì key mới có thể được coi là tác vụ mới.
+
+Đoạn sau dùng **SQLite trong bộ nhớ**, chỉ có hiệu ứng là thêm một hàng vào bảng `effect`. `PRIMARY KEY` ngăn hai hàng cùng key. `BEGIN IMMEDIATE` mở transaction trước khi đọc/đặt chỗ; ghi hiệu ứng và kết quả nằm trong cùng transaction. Tham số `fail_before_commit` chỉ dùng tiêm lỗi để kiểm rollback. Chạy nguyên khối bằng Python chuẩn, không cần API key hoặc thư viện ngoài.
+
+```python
+import sqlite3
+
+def open_ledger():
+    db = sqlite3.connect(':memory:', isolation_level=None)
+    db.executescript("""
+        CREATE TABLE operation(
+            key TEXT PRIMARY KEY, payload TEXT NOT NULL,
+            state TEXT NOT NULL CHECK(state IN ('pending', 'committed')),
+            result TEXT
+        );
+        CREATE TABLE effect(key TEXT PRIMARY KEY);
+        INSERT INTO operation VALUES
+            ('A', 'p1', 'pending', NULL),
+            ('B', 'p2', 'committed', 'R7');
+        INSERT INTO effect VALUES ('B');
+    """)
+
+    def handle(key, payload, fail_before_commit=False):
+        if any(type(x) is not str or not x.strip() for x in (key, payload)):
+            raise ValueError('nonempty_key_and_payload_required')
+        db.execute('BEGIN IMMEDIATE')
+        try:
+            row = db.execute(
+                'SELECT payload, state, result FROM operation WHERE key=?',
+                (key,),
+            ).fetchone()
+            if row is not None:
+                if row[0] != payload:
+                    raise ValueError('payload_conflict')
+                reply = ('pending', None) if row[1] == 'pending' else (
+                    'replayed', row[2]
+                )
+            else:
+                db.execute("INSERT INTO operation VALUES (?, ?, 'pending', NULL)",
+                           (key, payload))
+                db.execute('INSERT INTO effect VALUES (?)', (key,))
+                if fail_before_commit:
+                    raise ValueError('injected_failure')
+                result = 'R-' + key
+                db.execute("UPDATE operation SET state='committed', result=? WHERE key=?",
+                           (result, key))
+                reply = ('executed', result)
+            db.execute('COMMIT')
+            return reply
+        except BaseException:
+            db.execute('ROLLBACK')
+            raise
+
+    return db, handle
+
+db, handle = open_ledger()
+try:
+    replies = [handle('A', 'p1'), handle('B', 'p2'), handle('C', 'p3')]
+    assert replies == [('pending', None), ('replayed', 'R7'), ('executed', 'R-C')]
+    assert handle('C', 'p3') == ('replayed', 'R-C')
+    assert db.execute('SELECT key FROM effect ORDER BY key').fetchall() == [('B',), ('C',)]
+    print(replies)
+finally:
+    db.close()
+```
+
+Đọc kết quả theo từng key: A không sinh thêm hàng hiệu ứng; B nhận lại `R7`; C tạo một hàng và lần gọi tiếp theo nhận lại `R-C`. `replayed` nghĩa là phục vụ lại kết quả, không phải thực hiện lại tác vụ. Client có thể chưa nhận response đầu tiên của C, nhưng ledger đã lưu kết quả trong fixture này.
+
+Tự thêm ba ca trước khi đánh dấu làm được: gọi B với payload khác phải báo `payload_conflict`; gọi D với `fail_before_commit=True` phải không để lại hàng D ở cả hai bảng; sau lỗi đó, gọi lại D bình thường phải tạo đúng một hiệu ứng. So trạng thái bảng trước/sau, đừng chỉ kiểm rằng exception có xuất hiện. Nếu thay `payload` bằng JSON thực, phải định nghĩa cách so payload có cùng nghĩa; ví dụ chuỗi này chưa giải quyết canonical JSON hay dữ liệu nhạy cảm.
+
+Giới hạn quan trọng: SQLite có thể rollback hàng trong transaction này, nhưng không thu hồi email đã gửi hoặc HTTP request đã tới hệ thống khác. Nếu đặt việc gửi email giữa hai câu SQL rồi process chết, bản mẫu không bảo đảm exactly-once cho email. Cũng chưa kiểm tranh chấp nhiều process, độ bền sau restart hay chính sách hết hạn key. Đối chiếu [transaction của Python sqlite3](https://docs.python.org/3.14/library/sqlite3.html#transaction-control) khi thay đổi cách mở transaction; không lấy kết quả fixture làm bảo đảm cho mọi DB hoặc API.
+
+Trước `python-api-checkpoint`, hãy tự giải thích được vì sao pending khác absent, vì sao committed trả kết quả cũ, và khi nào trạng thái tra cứu chưa đủ tin cậy để quyết định retry. Không cần học graph, Pydantic hoặc huấn luyện model cho phần này.
 
 ## Bài kiểm 25 phút
 Chuẩn bị bốn fixture: 200 với JSON đúng, 200 với HTML, 401, và timeout sau khi gửi. Viết kết quả kỳ vọng trước khi chạy. Với mỗi ca, ghi lớp lỗi, quyết định retry và số call tối đa. Thêm một ca 429 có thời gian chờ vượt deadline để chứng minh tác vụ vẫn dừng. Chỉ đánh dấu hoàn tất khi mọi nhánh có trạng thái cuối kiểm được.
