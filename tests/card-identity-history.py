@@ -1,4 +1,4 @@
-﻿"""Verify approved card migration without modifying production or exposing backup data.
+"""Verify approved card migration without modifying production or exposing backup data.
 
 Optional --backup accepts a private base-table D1 export. Reports counts only.
 """
@@ -92,4 +92,3 @@ if args.backup:
 if args.output:
     args.output.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
 print(json.dumps(report))
-

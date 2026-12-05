@@ -17,6 +17,13 @@ registerHooks({
 })
 const { d1Usage, usageLevel } = await import('../worker/d1-usage.ts')
 const { assessmentScopes, chooseScopedQuestions, assessAvailability } = await import('../worker/assessment.ts')
+test('stage gates require their preceding chapter checkpoint and mandatory gates exclude optional graph', () => {
+  for (const [stage, chapter] of [['b1','ml-evaluation'],['b2','llm-apps'],['b3','rag-data'],['b4','safety-ethics'],['b5','workflow-reliability'],['b6','ops-portfolio']]) {
+    const scope = assessmentScopes.find(s => s.id === `ai-eng:${stage}-project-checkpoint`)
+    assert.ok(scope?.required_lessons.includes(`ai-eng--${chapter}-checkpoint`), stage)
+    assert.ok(!scope.required_lessons.some(id => id.includes('graph-optional')), stage)
+  }
+})
 const { createExam, getExam, saveAnswer, submitExam } = await import('../worker/exam.ts')
 const pressure = await import('../worker/storage-pressure.ts')
 const { knowledgeApi, splitKnowledge, searchExpression, saveKnowledge, searchKnowledge } = await import('../worker/knowledge.ts')
