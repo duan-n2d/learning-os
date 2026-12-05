@@ -3,7 +3,7 @@ title: Tracing có ích và che dữ liệu trước khi ghi
 summary: Đọc timeline song song, phân biệt sampling với thiếu instrumentation và che dữ liệu trước export.
 category: Công cụ
 level: advanced
-minutes: 25
+minutes: 50
 order: 60
 concepts:
 - ai/llmops
@@ -13,6 +13,8 @@ tags:
 ---
 
 # Tracing có ích và che dữ liệu trước khi ghi
+
+Đọc hai lượt khoảng25 phút: timeline/instrumentation và sampling/context/export. Dành thêm20–35 phút chạy SDK,đổi parent flag và ghi carrier/export count. Phần SDK dùng ID giả,không kết nối Collector hoặc dịch vụ telemetry thật.
 
 Dùng tracing khi một tác vụ gồm retrieval, model và tool nên một điểm latency tổng không đủ xác định lỗi. Trace nối các bước theo task; span ghi thời gian và trạng thái của một hoạt động. Không cần thu toàn raw prompt để có ích. Mục tiêu bài thực hành là tái dựng đường đi, biết bước nào chậm hoặc lỗi và kiểm rằng dữ liệu nhạy cảm không đi vào log hay export.
 
@@ -62,6 +64,71 @@ print(root_ms, sum_children_ms, critical_path_ms)  # 130 180 130
 50ms và70ms của hai nhánh chồng nhau; tổng180ms không phải latency người dùng130ms. Nếu chỉ làm retrieve_policy nhanh thêm10ms, read_ticket vẫn là nhánh dài hơn nên root chưa giảm theo10ms đó. Nếu read_ticket nhanh từ70 xuống40ms, retrieve_policy50ms trở thành nhánh dài hơn, root lý tưởng mới là20+50+40=110ms. Đo lại khi có queue, serialization, retry hoặc thay phụ thuộc; không dùng công thức max cho mọi pipeline.
 
 Parent span cho biết quan hệ trace, chưa tự là đồ thị dependency đầy đủ. Phải biết hai read độc lập và answer chờ join để gọi đây là đường quyết định wall time trong fixture. Không cộng duration root thêm vào duration con để báo latency, cũng không lấy p95 từng nhánh rồi cộng thành p95 end-to-end. Đối chiếu [OpenTelemetry traces](https://opentelemetry.io/docs/concepts/signals/traces/).
+
+## Không recording vẫn có thể giữ trace context
+
+Trace context gồm identity và flags để nối hoạt động; recording/export là quyết định khác. Với ParentBased(root=ALWAYS_ON),delegate mặc định theo parent hợp lệ. Remote parent sampled=false dẫn tới child không recording/export nhưng vẫn có SpanContext hợp lệ cùng trace ID để propagate. Root sampler chỉ dùng khi không có parent hợp lệ; không từ tên ALWAYS_ON trong cấu hình này suy mọi child đều sampled.
+
+Trong venv bài tập,cặp API dưới đã kiểm bằng opentelemetry-sdk1.45.3 trên Python3.14.6. Cài phiên bản đã kiểm nếu muốn tái chạy cùng contract;không coi đó là thông báo bản mới nhất:
+
+```sh
+python -m pip install opentelemetry-sdk==1.45.3
+```
+
+Block độc lập dùng in-memory exporter. ID generator cố định chỉ để nhìn kết quả fixture,single child trên mỗi provider riêng;không dùng generator này trong production vì không tạo identity unique cho nhiều span.
+
+```python
+from opentelemetry.trace import NonRecordingSpan, SpanContext, TraceFlags, set_span_in_context
+from opentelemetry.trace.propagation.tracecontext import TraceContextTextMapPropagator
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.id_generator import IdGenerator
+from opentelemetry.sdk.trace.sampling import ALWAYS_ON, ParentBased
+from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+
+class FixtureIDs(IdGenerator):
+    def __init__(self, child_span_id):
+        self.child_span_id = child_span_id
+    def generate_span_id(self):
+        return self.child_span_id
+    def generate_trace_id(self):
+        return int('d' * 32, 16)
+
+def sampling_demo(parent_sampled=False, has_parent=True, force_on=False,
+                  trace_id=int('a' * 32, 16), parent_span_id=int('b' * 16, 16),
+                  child_span_id=int('c' * 16, 16)):
+    exporter = InMemorySpanExporter()
+    sampler = ALWAYS_ON if force_on else ParentBased(ALWAYS_ON)
+    provider = TracerProvider(sampler=sampler, id_generator=FixtureIDs(child_span_id))
+    provider.add_span_processor(SimpleSpanProcessor(exporter))
+    try:
+        parent = SpanContext(trace_id=trace_id, span_id=parent_span_id,
+                             is_remote=True, trace_flags=TraceFlags(1 if parent_sampled else 0))
+        context = set_span_in_context(NonRecordingSpan(parent)) if has_parent else None
+        carrier = {}
+        with provider.get_tracer('context-demo-only').start_as_current_span('child', context=context) as child:
+            current = child.get_span_context()
+            TraceContextTextMapPropagator().inject(carrier)
+            result = {'trace_id': f'{current.trace_id:032x}',
+                      'span_id': f'{current.span_id:016x}', 'valid': current.is_valid,
+                      'sampled': current.trace_flags.sampled,
+                      'recording': child.is_recording(), 'carrier': carrier}
+        result['exports'] = len(exporter.get_finished_spans())
+        return result
+    finally:
+        provider.shutdown()
+
+observed = sampling_demo()
+assert observed['trace_id'] == 'a' * 32 and observed['valid']
+assert observed['span_id'] == 'c' * 16
+assert not observed['sampled'] and not observed['recording'] and observed['exports'] == 0
+assert observed['carrier']['traceparent'].endswith('-00')
+print(observed)
+```
+
+W3C traceparent vẫn có trace/span identity và sampled flag00. Nó không là bằng chứng rằng span được lưu trên dashboard,hoặc request thành công. Tự đổi parent_sampled=True:child được recording vàexport theo delegate mặc định;đổi has_parent=False:root sampler được dùng vàtrace ID mới;đổi force_on=True:ALWAYS_ON trực tiếp có thể override quyết định parent. Giữ cấu hình mỗi lần trong artifact,không nhập các kết quả thành một policy duy nhất.
+
+Ví dụ không kiểm HTTP header trên mạng,Collector,tất cả sampler/delegate hoặc tracing của một provider LLM thật. Không ghi prompt/PII để chỉ chứng minh context propagation;context từ bên ngoài vẫn cần policy tại trust boundary. Xem [OpenTelemetry sampling SDK](https://opentelemetry-python.readthedocs.io/en/latest/sdk/trace.sampling.html) cho parent/root delegation. Phần lọc theo outcome phía dưới trả lời câu hỏi khác về mẫu số quan sát,không thay phép kiểm recording/context ở đây.
 
 ## Đủ instrumentation vẫn có thể export lệch theo outcome
 

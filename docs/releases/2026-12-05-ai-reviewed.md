@@ -1,0 +1,11 @@
+# Reviewed AI practice article release
+
+This bounded release updates 14 existing AI library articles on retrieval, structured evaluation, tool loops, MCP, workflow recovery, operations and safety. No article IDs are added or removed. Card, question, path, learn, concept and other track inputs remain identical to base `644a09776841a8ec214662274d9a89a51a712897`. Three other modified career/interview articles lack the same current teaching-chain evidence and are excluded.
+
+The current sources passed the sixteen-phase teaching-review chain in the review workspace before preparation. Included native and render receipts bind the latest reviewed revision of each selected article. Receipts describe historical local practice runs, including actual local MCP, SQLite, HTTP and OpenTelemetry exercises; publication does not rerun every service or claim production LLM quality, complete protocol conformance or a security sandbox. Some receipts also cover earlier revisions of articles subsequently extended; the release manifest identifies which current articles each receipt supports.
+
+Run `python tests/ai-reviewed-release.py` to check source/evidence hashes, retain all existing article IDs and verify that all other seed inputs match the base. Browser mode uses `--url URL --output FILE` to verify the real Library UI in three viewports and two themes (84 presentations), with fixture GET responses and zero learner/model writes. It checks headings, code text, document overflow and code/table scrolling. It does not certify every pixel, interaction, physical device or assistive technology. PyYAML, Playwright and Chromium are required for browser mode.
+
+Expanded reading/practice time is documented in the articles; the formal path time budget is not yet reconciled. Pending card migrations, question replacement drafts, unfinished language tracks and QA image collections are excluded. This release does not declare the AI track complete or duplicate-free.
+
+The existing main-branch workflow runs checks, synchronizes only committed seed inputs and deploys. A fresh private D1 backup, before/after IDs and exact published article comparison accompany publication. Credentials, database backups and screenshots stay outside Git.

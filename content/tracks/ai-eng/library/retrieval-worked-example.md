@@ -3,7 +3,7 @@ title: Tính vector, chia chunk và gộp hạng bằng ví dụ nhỏ
 summary: Theo dõi một câu hỏi hoàn tiền từ vector đồ chơi tới top-k và citation.
 category: Thực hành
 level: intermediate
-minutes: 30
+minutes: 65
 order: 35
 concepts:
 - ai/embeddings
@@ -16,6 +16,8 @@ tags:
 
 # Một lần retrieve có thể giải thích
 
+Chia thành ba lượt đọc khoảng 20–25 phút: vector/encoder và chunk; gộp hạng và metric; chọn bằng chứng dưới budget. Sau mỗi lượt, chạy block độc lập rồi tự đổi một input để dự đoán kết quả trước khi chạy. Thời gian đọc không gồm 45–75 phút thực hành thay fixture và viết báo cáo; không cố hoàn thành cả bài trong một lesson 25 phút.
+
 Người dùng hỏi “đơn ERR_4021 được hoàn tiền trong mấy ngày?”. Kho có D1: quy định hoàn tiền trong 7 ngày; D2: hướng dẫn đăng nhập; D3: ERR_4021 là lỗi thanh toán, áp quy định hoàn tiền; D4: chính sách của tenant khác. D4 phải bị loại theo quyền trước khi đưa vào prompt, dù score cao nhất. Metadata quyền do backend cung cấp, không lấy từ chữ public trong tài liệu.
 
 ## Vector đồ chơi để tính tay
@@ -23,21 +25,48 @@ Người dùng hỏi “đơn ERR_4021 được hoàn tiền trong mấy ngày?�
 Đặt query q=(1,0), D1=(0.8,0.6), D2=(0,1), D3=(0.6,0.8). Đây là số tự chọn để học phép tính, không phải embedding đã đo. Các vector đều có norm 1, nên dot product bằng cosine: D1 được 0.8, D2 được 0, D3 được 0.6. Hạng dense là D1, D3, D2. Không diễn giải 0.8 là xác suất D1 đúng 80%.
 
 ```python
-from math import sqrt
+from math import fsum, hypot, isfinite
 
 def cosine(a, b):
     if len(a) != len(b):
         raise ValueError('dimension_mismatch')
-    na = sqrt(sum(x*x for x in a))
-    nb = sqrt(sum(x*x for x in b))
-    if not na or not nb:
-        raise ValueError('zero_vector')
-    return sum(x*y for x, y in zip(a, b)) / (na*nb)
+    def unit(vector):
+        if not vector:
+            raise ValueError('empty_vector')
+        if any(type(x) not in (int, float) for x in vector):
+            raise ValueError('numeric_coordinates_required')
+        try:
+            values = [float(x) for x in vector]
+        except OverflowError:
+            raise ValueError('coordinate_out_of_float_range') from None
+        if any(not isfinite(x) for x in values):
+            raise ValueError('non_finite_vector')
+        scale = max(abs(x) for x in values)
+        if scale == 0:
+            raise ValueError('zero_vector')
+        scaled = [x / scale for x in values]
+        norm = hypot(*scaled)
+        return [x / norm for x in scaled]
+    ua, ub = unit(a), unit(b)
+    return fsum(x*y for x, y in zip(ua, ub))
 
 assert abs(cosine([1, 0], [0.8, 0.6]) - 0.8) < 1e-9
+assert cosine([1, 0], [0, 1]) == 0
+assert cosine([1, 0], [-1, 0]) == -1
+for bad, reason in [([float('nan'), 1], 'non_finite_vector'),
+                    ([float('inf'), 0], 'non_finite_vector'),
+                    ([0, 0], 'zero_vector')]:
+    try:
+        cosine([1, 0], bad)
+    except ValueError as error:
+        assert str(error) == reason
+    else:
+        raise AssertionError('invalid vector accepted')
 ```
 
-Hàm kiểm độ dài trước khi zip để không cắt âm thầm; đây vẫn là ví dụ tối thiểu, chưa kiểm mọi input/vector không hữu hạn. Khi dùng vector thật, còn phải kiểm hợp đồng query/document trước phép so. Dữ liệu nhỏ có thể quét chính xác; chỉ thêm ANN sau khi có số đo recall và latency.
+Hàm kiểm độ dài trước khi zip để không cắt âm thầm. Vector vuông góc có score 0 hợp lệ, vector ngược hướng có score âm hợp lệ; khác với zero vector không có góc xác định và NaN/infinity không hữu hạn. [math.isfinite](https://docs.python.org/3/library/math.html#math.isfinite) phân biệt ca không hữu hạn, không phán relevance. Ghi lỗi input theo contract, không đổi NaN thành score 1 hoặc thêm epsilon để âm thầm nhận vector zero.
+
+Chia tọa độ cho độ lớn lớn nhất trước khi tính norm giúp tránh bình phương số rất lớn thành infinity hoặc số rất nhỏ thành zero. Ví dụ này chuyển số sang Python float, từ chối bool/text và integer vượt miền chuyển đổi; vẫn không phải validator cho mọi dtype/shape của thư viện bên ngoài. Khi dùng vector thật, còn phải kiểm hợp đồng query/document trước phép so. Dữ liệu nhỏ có thể quét chính xác; chỉ thêm ANN sau khi có số đo recall và latency. Không từ phép tính này nhận model embedding hoặc ANN thật đạt quality nào.
 
 ## Encoder cần đúng vai trò, không chỉ đúng số chiều
 
@@ -169,6 +198,88 @@ print(float(mrr))  # Khoang 0.444; hit rate la 2/3, khong phai MRR.
 ```
 
 Tự kiểm: đổi cutoff thành 2 thì ca thứ hai không còn hit, MRR@2 thành 1/3; không giữ điểm 1/3 cho một nguồn nằm ngoài top2. Với tập query rỗng, dừng báo không có mẫu để đánh giá thay vì chia cho 0. MRR chỉ nhìn hit đầu, không phản ánh đã tìm đủ nhiều nguồn; vì vậy báo cùng relevance recall và lỗi citation/generation theo mục tiêu ứng dụng.
+
+## nDCG giữ mức độ relevant và vị trí
+
+MRR chỉ nhìn relevant đầu tiên. Nếu cả ba đoạn đều relevant nhưng một đoạn trực tiếp trả lời đầy đủ hơn, hoán vị chúng có thể giữ MRR=1 trong khi chất lượng thứ tự thay đổi. Chốt rubric grade trước khi chạy: H=3 hỗ trợ đầy đủ, M=2 hỗ trợ một phần quan trọng, L=1 liên quan nhưng thiếu chi tiết. Đây là nhãn giả định đã được người soạn xác minh, không phải score mà model tự cấp là ground truth.
+
+Bài dùng gain bằng `2**grade-1`: H/M/L nhận 7/3/1. Ở vị trí i bắt đầu từ 1, chia gain cho `log2(i+1)`. DCG@k cộng các gain đã discount trong k vị trí; IDCG@k xếp toàn tập nhãn theo grade giảm dần rồi tính cùng cutoff. nDCG là DCG/IDCG. H ở vị trí đầu được 7, ở vị trí ba chỉ được 7/2; vì vậy mất nguồn quan trọng ở đầu danh sách bị phản ánh dù vẫn có first hit.
+
+```python
+from math import fsum, log2
+
+def ndcg_at_k(grades, ranking, k):
+    if type(k) is not int or k < 1:
+        raise ValueError('positive_integer_cutoff_required')
+    if any(type(g) is not int or g < 0 for g in grades.values()):
+        raise ValueError('nonnegative_integer_grades_required')
+    if len(ranking) != len(set(ranking)):
+        raise ValueError('duplicate_rank_id')
+    if any(doc not in grades for doc in ranking):
+        raise ValueError('unknown_rank_id')
+    def dcg(values):
+        return fsum((2**g - 1) / log2(i + 2)
+                    for i, g in enumerate(values[:k]))
+    actual = dcg([grades[doc] for doc in ranking])
+    ideal = dcg(sorted(grades.values(), reverse=True))
+    return actual / ideal if ideal else None
+
+grades = {'H': 3, 'M': 2, 'L': 1}
+a = ndcg_at_k(grades, ['M', 'L', 'H'], 3)
+b = ndcg_at_k(grades, ['H', 'M', 'L'], 3)
+assert 0 < a < b == 1
+assert ndcg_at_k({'Z': 0}, ['Z'], 1) is None
+assert ndcg_at_k(grades, [], 3) == 0
+print(round(a, 6), b)
+```
+
+Tính tay A: tử số là `3 + 1/log2(3) + 7/2`; ideal là `7 + 3/log2(3) + 1/2`. Cả A/B có first hit ở vị trí 1, nhưng chỉ B xếp đúng ideal. Đổi cutoff thành 1: A chỉ nhận gain 3 so với ideal 7, không được giữ đóng góp H ở vị trí ba. Không tự tính ideal từ riêng những nguồn retriever tình cờ trả về; như vậy có thể che nguồn tốt đã bị bỏ sót.
+
+Policy ở đây trả None khi IDCG=0 và báo riêng số query không có relevant; không bỏ những query đó khỏi mẫu số mà không nói rõ. Danh sách input đã có thứ tự; nếu retrieval score tie, chốt cách sắp ổn định trước, chẳng hạn theo ID, và báo policy vì metric có thể đổi. Không mặc định thư viện nào cũng dùng gain này: [sklearn nDCG](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.ndcg_score.html) nhận true-score được cung cấp; muốn cùng contract phải chuẩn bị gain tương ứng. Bài dùng stdlib, không cần cài sklearn. Grade/metric không chứng minh câu trả lời cuối đúng hoặc judge không bias.
+
+## Chọn bằng chứng theo coverage trong ngân sách
+
+Sau retrieval và kiểm quyền, người dùng cần biết cả giá và hoàn tiền. Có ba chunk đã được oracle xác nhận đúng: A giá, cost 5; B hoàn tiền, cost 3; C giá, cost 3. A có score cao nhất, nhưng budget 6 dành riêng cho chunk. Greedy giữ A xong chỉ còn 1, không đủ B; B+C tốn 6 và phủ hai claim. Một chunk tốt nhất đơn lẻ chưa phải tập bằng chứng tốt nhất cho câu hỏi nhiều ý.
+
+Trong fixture, mỗi cost là đơn vị token giả định **đã gồm** marker/separator. Budget đã trừ system prompt, câu hỏi, phần output dự phòng và overhead khác; không trừ lại hoặc quên phần đó khi chuyển sang tokenizer thật. Mục tiêu duy nhất là tối đa số claim khác nhau được hỗ trợ; chưa thêm mục tiêu cost nhỏ nhất hoặc score tổng lớn nhất.
+
+```python
+from itertools import combinations
+
+def pack_by_coverage(chunks, budget):
+    if type(budget) is not int or budget < 0:
+        raise ValueError('nonnegative_integer_budget_required')
+    if len(chunks) > 12:
+        raise ValueError('toy_example_too_large')
+    if len({c['id'] for c in chunks}) != len(chunks):
+        raise ValueError('duplicate_chunk_id')
+    if any(type(c['cost']) is not int or c['cost'] <= 0 for c in chunks):
+        raise ValueError('positive_integer_cost_required')
+    candidates = []
+    for size in range(len(chunks) + 1):
+        for group in combinations(chunks, size):
+            cost = sum(c['cost'] for c in group)
+            if cost > budget:
+                continue
+            claims = sorted(set().union(*(set(c['claims']) for c in group)))
+            candidates.append({'ids': [c['id'] for c in group],
+                               'cost': cost, 'claims': claims})
+    coverage = max(len(row['claims']) for row in candidates)
+    return [row for row in candidates if len(row['claims']) == coverage]
+
+chunks = [{'id': 'A', 'cost': 5, 'claims': ['price']},
+          {'id': 'B', 'cost': 3, 'claims': ['refund']},
+          {'id': 'C', 'cost': 3, 'claims': ['price']}]
+best = pack_by_coverage(chunks, 6)
+assert best == [{'ids': ['B', 'C'], 'cost': 6,
+                 'claims': ['price', 'refund']}]
+assert pack_by_coverage(chunks, 0) == [{'ids': [], 'cost': 0, 'claims': []}]
+print(best)
+```
+
+Ba chunk có tám subset kể cả tập rỗng; liệt kê bằng tay để kiểm nghiệm duy nhất B+C tại budget 6. Đổi budget thành 8 thì A+B và B+C cùng phủ hai claim: hàm trả cả hai, không tự coi tập tốn ít hơn là yêu cầu đề. Chốt tie-break nếu ứng dụng cần đúng một output. Lặp claim price trong một chunk không tăng coverage; hai nguồn sao chép nhau cũng không thành bằng chứng độc lập.
+
+Duyệt subset tăng theo `2**N`, chỉ dùng để học và làm oracle trên tập nhỏ, không mang thẳng lên corpus lớn. Trước packing, backend phải kiểm quyền và nguồn đúng; metadata claim trong fixture là nhãn đã kiểm, không phải quyền do LLM tự khai. Nếu không có tập nào đủ bằng chứng trong budget, báo thiếu hoặc tách tác vụ theo policy, không tự tạo claim mới cho đủ coverage. Khi dùng tokenizer thật, đo lại cost toàn prompt và kiểm truncation/citation sau generate. Xem [ingestion, ACL và freshness](/library/ai-eng/ingestion-acl-freshness); metric coverage không thay cổng an toàn.
 
 ## Tự kiểm và khi không nên dùng
 

@@ -1,0 +1,315 @@
+{
+  "passed": true,
+  "python_blocks": [
+    {
+      "slug": "cache-cost-worked-example",
+      "heading": "## TTL local dùng cùng miền đồng hồ elapsed",
+      "code_sha256": "04c0e76ac6e1183090ba7df0a31ad98ff8f6a9ebad5713dfd37b5127acc65aea",
+      "stdout": "TTL elapsed expired despite wall-clock moving backward\n",
+      "passed": true
+    },
+    {
+      "slug": "cache-cost-worked-example",
+      "heading": "## Phí xác nhận khác quote và unknown billing",
+      "code_sha256": "402c5689f0470710262f53fddab0f7d8b1939edbe0dd56ad67a87400ee6797b0",
+      "stdout": "{'known_units': Decimal('2.00'), 'known_ratio': Decimal('2.00'), 'unresolved': ['z1'], 'total_complete': False}\n",
+      "passed": true
+    },
+    {
+      "slug": "evaluation-rubric-lab",
+      "heading": "## B6: cùng target mix khác với gộp theo mẫu quan sát",
+      "code_sha256": "a0dd008691c4d011f9978f3cffed3c33473d278264a2f4b228aeaa780433cad7",
+      "stdout": "81/110 13/20 9/20 3/4\n",
+      "passed": true
+    },
+    {
+      "slug": "evaluation-rubric-lab",
+      "heading": "## B6: kappa dùng marginal của hai rater, không tạo ground truth",
+      "code_sha256": "297e491dee08ac72f4fb377b7ca9c27edd88772c7117ff91df406d3bf4398fea",
+      "stdout": "{'observed': Fraction(3, 4), 'chance': Fraction(17, 32), 'kappa': Fraction(7, 15)}\n",
+      "passed": true
+    }
+  ],
+  "added_python_blocks": 4,
+  "preserved_existing_python_blocks": 3,
+  "unchanged_blocks_reexecuted": false,
+  "selected_targets": [
+    [
+      "llmops",
+      24
+    ],
+    [
+      "llmops",
+      43
+    ],
+    [
+      "llmops",
+      31
+    ],
+    [
+      "llmops",
+      29
+    ]
+  ],
+  "draft_fixture_transfers": [
+    {
+      "bank": "llmops",
+      "number": 24,
+      "kind": "local_monotonic_TTL",
+      "result": {
+        "valid": false,
+        "age": 11
+      },
+      "passed": true
+    },
+    {
+      "bank": "llmops",
+      "number": 31,
+      "kind": "slice_mix_standardization",
+      "result": {
+        "standardized": {
+          "A": "1/2",
+          "B": "27/40"
+        },
+        "pooled": {
+          "A": "91/110",
+          "B": "59/120"
+        }
+      },
+      "passed": true
+    },
+    {
+      "bank": "llmops",
+      "number": 29,
+      "kind": "binary_rater_kappa",
+      "result": {
+        "observed": "9/10",
+        "chance": "41/50",
+        "kappa": "4/9"
+      },
+      "passed": true
+    },
+    {
+      "bank": "llmops",
+      "number": 43,
+      "kind": "billing_chargeability_unknown",
+      "result": {
+        "known_units": "6",
+        "known_ratio": "3",
+        "unresolved": [
+          "C1"
+        ],
+        "total_complete": false
+      },
+      "passed": true
+    }
+  ],
+  "boundary_cases": [
+    {
+      "name": "TTL_boundary_is_exclusive",
+      "passed": true
+    },
+    {
+      "name": "TTL_before_boundary_is_valid",
+      "passed": true
+    },
+    {
+      "name": "TTL_zero_expires_at_creation",
+      "passed": true
+    },
+    {
+      "name": "TTL_rejects_negative_ttl",
+      "passed": true
+    },
+    {
+      "name": "TTL_rejects_negative_elapsed",
+      "passed": true
+    },
+    {
+      "name": "TTL_rejects_bool",
+      "passed": true
+    },
+    {
+      "name": "TTL_rejects_NaN",
+      "passed": true
+    },
+    {
+      "name": "TTL_rejects_infinite",
+      "passed": true
+    },
+    {
+      "name": "TTL_rejects_deadline_overflow",
+      "passed": true
+    },
+    {
+      "name": "runtime_monotonic_clock_info",
+      "passed": true
+    },
+    {
+      "name": "Decimal_small_amounts_exact",
+      "passed": true
+    },
+    {
+      "name": "zero_success_ratio_undefined",
+      "passed": true
+    },
+    {
+      "name": "noncharged_quote_not_added",
+      "passed": true
+    },
+    {
+      "name": "charged_missing_amount_unresolved",
+      "passed": true
+    },
+    {
+      "name": "unknown_chargeability_not_zero_fee",
+      "passed": true
+    },
+    {
+      "name": "billing_rejects_duplicate_id",
+      "passed": true
+    },
+    {
+      "name": "billing_rejects_negative_fee",
+      "passed": true
+    },
+    {
+      "name": "billing_rejects_nan_fee",
+      "passed": true
+    },
+    {
+      "name": "billing_rejects_infinite_fee",
+      "passed": true
+    },
+    {
+      "name": "billing_rejects_bad_decimal",
+      "passed": true
+    },
+    {
+      "name": "billing_rejects_integer_amount",
+      "passed": true
+    },
+    {
+      "name": "billing_rejects_integer_chargeability",
+      "passed": true
+    },
+    {
+      "name": "billing_rejects_bool_success",
+      "passed": true
+    },
+    {
+      "name": "standardized_scores_not_raw_pooled",
+      "passed": true
+    },
+    {
+      "name": "slice_order_does_not_change_weighting",
+      "passed": true
+    },
+    {
+      "name": "standardization_rejects_missing_slice",
+      "passed": true
+    },
+    {
+      "name": "standardization_rejects_zero_denominator",
+      "passed": true
+    },
+    {
+      "name": "standardization_rejects_too_many_correct",
+      "passed": true
+    },
+    {
+      "name": "standardization_rejects_bool_correct",
+      "passed": true
+    },
+    {
+      "name": "standardization_rejects_weight_sum",
+      "passed": true
+    },
+    {
+      "name": "standardization_rejects_negative_weight",
+      "passed": true
+    },
+    {
+      "name": "constant_raters_kappa_undefined",
+      "passed": true
+    },
+    {
+      "name": "opposite_balanced_raters_kappa_negative",
+      "passed": true
+    },
+    {
+      "name": "perfect_nonconstant_raters_kappa_one",
+      "passed": true
+    },
+    {
+      "name": "swapping_raters_preserves_agreement",
+      "passed": true
+    },
+    {
+      "name": "kappa_rejects_empty",
+      "passed": true
+    },
+    {
+      "name": "kappa_rejects_negative",
+      "passed": true
+    },
+    {
+      "name": "kappa_rejects_bool",
+      "passed": true
+    },
+    {
+      "name": "kappa_rejects_missing_field",
+      "passed": true
+    },
+    {
+      "name": "proposal_aggregate_reversal_reproduced",
+      "passed": true
+    }
+  ],
+  "all_eight_batch_topics_taught": false,
+  "remaining_untaught_batch_targets": [
+    [
+      "llmops",
+      15
+    ],
+    [
+      "llmops",
+      33
+    ],
+    [
+      "llmops",
+      46
+    ],
+    [
+      "llmops",
+      9
+    ]
+  ],
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "source_sha256": {
+    "library/cache-cost-worked-example.md": "5802e4158f9d95dd08cf65354f1b61e61e7c9073bafbd1dd2669d615564d5efa",
+    "library/evaluation-rubric-lab.md": "482657e34dbf19b719739dbe8e1de4d899d34a9faaedb9babaeba867cf36dfa5"
+  },
+  "helper_sha256": "124ef4c3b5af6b97c6d76a231ec06724fa40dc59b2a601c3a6e3c94134f0beb4",
+  "pending_draft_sha256": {
+    "question-replacement-drafts-01.json": "d9735a1c4f90e0aa9c2d984b7aa7932ae6d670fe9dd1d9cb2f0858cb93b564c4",
+    "question-replacement-drafts-02.json": "b259319cd644b461f0126c716cc9feeb070f11e38d2d494bb06b2d2721c0f719",
+    "question-replacement-drafts-03.json": "90845a1d43c2f584a9d3993c9d0010fde4efaf1b677c9f693a47b03346814879",
+    "question-replacement-drafts-04.json": "41e37ad35d69e7af24b2940935678d90aec335602f1ec05d5509df783b4d5382",
+    "question-cross-bank-drafts-01.json": "8a9bf97ccbd8715cd17f556905e3662ccaa5ac43d72c88718f40d61533ed966d",
+    "question-cross-bank-drafts-02.json": "f2aa86c554d3014991e3c7e73b5b9ffdceca9f4bb5ee181d96298b6881e33eca",
+    "question-cross-bank-drafts-03.json": "cdcfbb5c47462d8837715f90da426ece972bf8916d85c0b8dd5cfdd318eacac0",
+    "question-cross-bank-drafts-04.json": "c431b7215c898fd3c4ff5ed8b7b4886359f952adfbea8092a050d6da2db4dc9d",
+    "question-cross-bank-drafts-05.json": "befbdded7bc4529ab24f4c5b2a63fca067d797477c61750b9f3d10b8a5e24651"
+  },
+  "background_course_services_started": false,
+  "real_system_clock_changed": false,
+  "real_provider_invoice_or_model_quality_tested": false,
+  "live_card_ID_changes": 0,
+  "live_question_ID_changes": 0,
+  "production_or_app_database_writes": 0,
+  "real_ai_requests": 0,
+  "applied_question_replacements": false,
+  "seeded": false,
+  "deployed": false
+}

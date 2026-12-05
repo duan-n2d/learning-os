@@ -3,7 +3,7 @@ title: "Cheatsheet vector search và RAG"
 summary: "Tóm tắt embedding, độ đo, ANN index, chunking, hybrid search, reranking, đánh giá và các lỗi RAG thường gặp."
 category: "Cheatsheet"
 level: "intermediate"
-minutes: 8
+minutes: 20
 order: 4
 concepts: [ai/embeddings, ai/vector-search, ai/rag]
 tags: ["RAG", "embedding", "vector search", "cheatsheet"]
@@ -13,24 +13,21 @@ tags: ["RAG", "embedding", "vector search", "cheatsheet"]
 
 ## RAG là gì
 
-**Retrieval-Augmented Generation**: tìm tài liệu liên quan tới câu hỏi, đưa vào prompt, để mô hình trả lời dựa trên đó. Thuật ngữ đến từ bài báo của Lewis và cộng sự ([arXiv 2005.11401](https://arxiv.org/abs/2005.11401)). Dùng khi cần tri thức riêng/mới, cần trích dẫn nguồn, và dữ liệu thay đổi thường xuyên. Không thay thế cho: tính toán chính xác trên dữ liệu có cấu trúc (dùng SQL/tool), hay dạy mô hình một phong cách (prompt hoặc fine-tuning).
+RAG tìm tài liệu phù hợp rồi đưa vào context để model trả lời, không bảo đảm retrieval luôn đúng. Xem [bài báo gốc](https://arxiv.org/abs/2005.11401). Dùng khi cần tri thức ngoài model và nguồn dẫn; tính toán bảng dùng SQL/tool.
 
 ```
-câu hỏi → (viết lại) → embed → tìm top-k → (rerank) → ghép prompt → LLM → câu trả lời + nguồn
+câu hỏi → embed → retrieve → rerank → context → generate → kiểm bằng chứng
 ```
 
 ## Embedding
 
-- Embedding biến văn bản thành vector số; văn bản gần nghĩa có vector gần nhau.
-- Truy vấn và tài liệu phải dùng **cùng một mô hình embedding**. Đổi mô hình = embed lại tất cả.
-- Số chiều, độ dài đầu vào tối đa và ngôn ngữ hỗ trợ khác nhau theo mô hình; kiểm tra tài liệu của mô hình và thử trên **dữ liệu tiếng Việt của bạn** nếu nội dung là tiếng Việt.
-- Một số mô hình yêu cầu tiền tố khác nhau cho truy vấn và tài liệu; đọc hướng dẫn của mô hình.
+Embedding biểu diễn văn bản bằng vector. Query/document cần **không gian tương thích theo hợp đồng model**; có thể dùng encoder/nhánh khác nhau được thiết kế đi cùng. Cùng số chiều chưa đủ. Nếu đổi không gian làm index cũ mất tương thích, re-embed tài liệu và đánh giá trước chuyển. Tuân thủ input type, tiền tố, phép đo và giới hạn của model; thử trên dữ liệu tiếng Việt thực tế.
 
 ## Độ đo khoảng cách
 
 | Độ đo | Ý nghĩa | Ghi chú |
 |---|---|---|
-| Cosine similarity | Góc giữa hai vector | Phổ biến nhất cho văn bản |
+| Cosine similarity | Cos của góc giữa hai vector khác zero | Phổ biến nhất cho văn bản |
 | Dot product | Tích vô hướng | Với vector đã chuẩn hoá cho thứ hạng giống cosine |
 | Euclidean (L2) | Khoảng cách thẳng | Ít dùng hơn cho văn bản |
 
@@ -54,14 +51,7 @@ Tìm chính xác (brute force) quét mọi vector, chậm khi dữ liệu lớn.
 
 ## Chunking
 
-| Cách | Ưu | Nhược |
-|---|---|---|
-| Kích thước cố định + overlap | Đơn giản | Cắt ngang ý |
-| Theo cấu trúc (heading, đoạn, bảng) | Giữ ngữ cảnh | Cần parse tốt |
-| Theo ngữ nghĩa | Ranh giới tự nhiên | Tốn thêm tính toán |
-| Parent-child (tìm chunk nhỏ, đưa đoạn cha) | Tìm chính xác, ngữ cảnh rộng | Phức tạp hơn |
-
-Chunk quá nhỏ mất ngữ cảnh; quá lớn pha loãng tín hiệu và tốn token. Thử vài cấu hình và đo trên golden set; không có kích thước "đúng" chung. Gắn tiêu đề tài liệu/mục vào chunk giúp rất nhiều. Anthropic mô tả **contextual retrieval**: thêm ngữ cảnh ngắn của tài liệu vào mỗi chunk trước khi embed và lập chỉ mục ([bài viết](https://www.anthropic.com/news/contextual-retrieval)).
+Chia theo cấu trúc, giữ nguồn và version. So cấu hình bằng eval trước khi chọn kích thước; xem [ingest và freshness](/library/ai-eng/ingestion-acl-freshness).
 
 ## Hybrid search và reranking
 
@@ -85,21 +75,52 @@ Chunk quá nhỏ mất ngữ cảnh; quá lớn pha loãng tín hiệu và tốn
 | Generation | faithfulness (bám context), answer relevance, correctness so với đáp án chuẩn |
 | End to end | độ đúng trên golden set, tỷ lệ từ chối đúng, độ trễ, chi phí |
 
-Công cụ tham khảo: [Ragas](https://docs.ragas.io/en/stable/). Chi tiết quy trình xem [LLMOps](/library/ai-eng/llmops-evaluation-guardrails).
+Công cụ tham khảo: [Ragas](https://docs.ragas.io/en/stable/). Chi tiết quy trình xem [LLMOps](/library/ai-eng/llmops-evaluation-guardrails). Công thức và ví dụ graded nDCG nằm ở [bài retrieval](/library/ai-eng/retrieval-worked-example); bảng tên metric không thay phần chuẩn bị đó.
+
+## P95 gộp phải giữ population request
+
+Benchmark thường chia batch có số request khác nhau. Không lấy trung bình p95 từng batch để nhận p95 toàn lượt. Chốt phương pháp trước: trong ví dụ **nearest-rank**, sort N latency tăng dần, lấy vị trí `ceil(p*N/100)` với p từ 1 tới 100, vị trí bắt đầu từ 1. Đây là quy ước của bài; [NumPy percentile](https://numpy.org/doc/stable/reference/generated/numpy.percentile.html) có nhiều phương pháp và mặc định linear, không mặc định nearest-rank.
+
+Fixture nhỏ: batch chậm có 2 request 80 ms, batch nhanh có 18 request 2 ms. Gộp N=20, p90 có rank18 nên bằng2 ms; p95 rank19 bằng80 ms. Trung bình hai p90 batch là41 ms, trung bình có trọng số là9.8 ms; cả hai không phải p90 gộp. Dùng p90 để nhìn ranh giới rồi tự tính p95, tránh chỉ học thuộc một đáp án của một percentile.
+
+```python
+from math import isfinite
+
+def nearest_rank_latency(values, percentile):
+    if not values or type(percentile) is not int or not 1 <= percentile <= 100:
+        raise ValueError('nonempty_values_and_integer_percentile_required')
+    if any(type(v) not in (int, float) or not isfinite(v) or v < 0
+           for v in values):
+        raise ValueError('finite_nonnegative_latency_required')
+    rank = (percentile * len(values) + 99) // 100
+    return {'rank': rank, 'latency_ms': sorted(values)[rank - 1]}
+
+slow, fast = [80] * 2, [2] * 18
+pooled = slow + fast
+assert nearest_rank_latency(pooled, 90) == {'rank': 18, 'latency_ms': 2}
+assert nearest_rank_latency(pooled, 95) == {'rank': 19, 'latency_ms': 80}
+assert nearest_rank_latency(list(reversed(pooled)), 95)['latency_ms'] == 80
+print(nearest_rank_latency(pooled, 95))
+```
+
+Mẫu số ở đây là từng request, không phải từng batch. Nếu chỉ còn p95 và count mỗi batch, nói chung không đủ để khôi phục phân phối và p95 gộp chính xác; cần raw observation hoặc cấu trúc phân phối có quy ước/độ sai số được kiểm. Ví dụ còn giữ toàn observation nên tính exact được, chưa triển khai histogram hay quantile sketch.
+
+Không xóa timeout/error trước khi tính rồi nhận báo cáo toàn request: ghi policy cho observation bị censored, error rate, count và khoảng thời gian đo riêng. Các số này giả lập hoàn toàn, không benchmark vector store. P95 thấp trên mẫu nhỏ không đảm bảo tail/SLO production; báo max và slice chậm, workload, concurrency, warm/cold cache cùng cỡ mẫu. Đọc phần này trước mốc dữ liệu/benchmark RAG ở B3, không chờ B6 mới học cách gộp.
+
+Tự kiểm: thêm một request 80 ms, đổi percentile thành100, dùng input rỗng/âm/NaN. Dự đoán rank và kết quả trước khi chạy; input lỗi phải bị từ chối theo contract. Dành thêm15–25 phút chạy và giải thích các ca đổi input, ngoài20 phút đọc bài.
 
 ## Lỗi thường gặp và cách xử lý
 
-| Triệu chứng | Nguyên nhân hay gặp | Hướng xử lý |
-|---|---|---|
-| Không tìm thấy dù tài liệu có | Parse/chunk kém, mô hình embedding yếu với tiếng Việt, câu hỏi mơ hồ | Kiểm tra chunk bằng mắt, hybrid, query rewriting, thử mô hình khác |
-| Tìm đúng nhưng trả lời sai | Prompt, context nhiễu, mô hình nhỏ | Rerank, giảm k, chỉ dẫn rõ hơn |
-| Bịa thông tin | Không có đoạn liên quan nhưng vẫn ép trả lời | Cho phép "không biết", kiểm tra citation |
-| Trả lời lỗi thời | Index cũ, không xử lý cập nhật/xoá | Pipeline tăng dần, SLA freshness |
-| Lộ dữ liệu | Không lọc quyền ở retrieval | ACL trong metadata ([Data engineering cho AI](/library/ai-eng/data-engineering-for-ai)) |
-| Câu hỏi tổng hợp/đa bước kém | Top-k rời rạc không đủ | Agent nhiều bước, GraphRAG, hoặc truy vấn có cấu trúc |
+Tách lỗi parser, retrieval và generation; kiểm ACL và dữ liệu cũ trước thay model. Xem [bài thực hành RAG](/library/ai-eng/project-b3) và các bài learn rag-evaluation, rag-failure-modes.
 
 ## Khi nào cần hơn RAG cơ bản
 
-- Câu hỏi cần **tổng hợp toàn bộ kho** (ví dụ "các chủ đề chính là gì"): GraphRAG được thiết kế cho dạng này ([From Local to Global, arXiv 2404.16130](https://arxiv.org/abs/2404.16130)), đổi lại tốn chi phí xây chỉ mục.
-- Câu hỏi về số liệu: dùng [text-to-SQL](/library/data-eng/text-to-sql) và semantic layer thay vì RAG trên bảng.
-- Nhiều bước hoặc nhiều nguồn: agent ([MCP và agents cheatsheet](/library/ai-eng/mcp-and-agents-cheatsheet)).
+[Graph/Cypher](/library/ai-eng/graph-decision) là tùy chọn; Text-to-SQL có kiểm soát là phần bắt buộc B4.
+
+## Thực hành có lời giải
+
+Đọc [vector, chunk và RRF có số cụ thể](/library/ai-eng/retrieval-worked-example) rồi lưu đầu vào, kết quả và giới hạn của bài làm riêng.
+
+## Khi nào KHÔNG nên dùng
+
+Không chọn vector DB chuyên dụng chỉ vì tên công nghệ. Đo baseline local trước; tham số và giới hạn sản phẩm phải được kiểm theo phiên bản đang dùng, không coi số liệu trong ví dụ là hằng số.

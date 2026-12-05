@@ -1,0 +1,344 @@
+{
+  "passed": true,
+  "python_blocks": [
+    {
+      "slug": "injection-boundaries",
+      "heading": "B4: kiểm redirect trước khi gửi request tiếp",
+      "code_sha256": "141c01c89220dcf0686ecc327aa792945abf0f6a3b7bc18ee9c90dcaf348c53b",
+      "stdout": "denied_origin_received_zero_requests\n",
+      "passed": true
+    },
+    {
+      "slug": "injection-boundaries",
+      "heading": "B4: citation byte offset không phải chỉ số ký tự",
+      "code_sha256": "024759baa28e261d068f87f0095f73bac9739d9aadaafc14c54c45ea152225b8",
+      "stdout": "citation_byte_boundary_checked\n",
+      "passed": true
+    },
+    {
+      "slug": "injection-boundaries",
+      "heading": "B4: quota giải nén phải cộng dồn toàn archive",
+      "code_sha256": "e0a137110916179a893d1c3ead6a8babc0c45032cfadfbebbd37fb2276049cbd",
+      "stdout": "archive_rejected_without_partial_publish\n",
+      "passed": true
+    },
+    {
+      "slug": "sqlite-ticket-lab",
+      "heading": "B4: main read-only chưa cấm ATTACH database khác",
+      "code_sha256": "4d07cb96f0e6400242f8570ceaa3c2ab01dbfbde5af142d09de843bc7a6cda2b",
+      "stdout": "ATTACH_denied_main_SELECT_allowed\n",
+      "passed": true
+    },
+    {
+      "slug": "sqlite-ticket-lab",
+      "heading": "B4: deny chưa rõ không tự thành deny bằng không",
+      "code_sha256": "7cb32d756eb9442c747652be568fffba87b59a4b39c079a08a69c081826432a9",
+      "stdout": "{'strict': ['P'], 'coerced': ['P', 'R'], 'unknown': (None, 1)}\n",
+      "passed": true
+    }
+  ],
+  "added_python_blocks": 5,
+  "preserved_existing_python_blocks": 10,
+  "unchanged_blocks_reexecuted": false,
+  "selected_targets": [
+    [
+      "safety",
+      9
+    ],
+    [
+      "safety",
+      20
+    ],
+    [
+      "safety",
+      34
+    ],
+    [
+      "safety",
+      28
+    ],
+    [
+      "safety",
+      31
+    ]
+  ],
+  "draft_fixture_transfers": [
+    {
+      "bank": "safety",
+      "number": 9,
+      "kind": "redirect_origin_recheck",
+      "result": {
+        "request_counts": {
+          "A": 1,
+          "B": 0
+        },
+        "server_threads_remaining": 0
+      },
+      "passed": true
+    },
+    {
+      "bank": "safety",
+      "number": 20,
+      "kind": "citation_UTF8_byte_range",
+      "result": {
+        "valid_quote": "😀",
+        "invalid_range_rejected": true
+      },
+      "passed": true
+    },
+    {
+      "bank": "safety",
+      "number": 34,
+      "kind": "archive_total_output_quota",
+      "result": {
+        "accepted": false,
+        "publish_calls": 0,
+        "explicit_bytes_consumed": 20481
+      },
+      "passed": true
+    },
+    {
+      "bank": "safety",
+      "number": 28,
+      "kind": "SQLite_ATTACH_authorizer",
+      "result": {
+        "baseline": [
+          [
+            "FAKE-AUX-NOTE"
+          ]
+        ],
+        "main_rows": [
+          [
+            "public-demo"
+          ]
+        ],
+        "blocked": true,
+        "attached": [
+          "main"
+        ],
+        "fixture_files_unchanged": true,
+        "temporary_directory_removed": true
+      },
+      "passed": true
+    },
+    {
+      "bank": "safety",
+      "number": 31,
+      "kind": "ACL_NULL_predicate",
+      "result": {
+        "Q1": [
+          "A"
+        ],
+        "Q2": [
+          "A",
+          "C"
+        ]
+      },
+      "passed": true
+    }
+  ],
+  "boundary_cases": [
+    {
+      "name": "displayed_HTTP_fixture_threads_closed",
+      "passed": true
+    },
+    {
+      "name": "auto_follow_reaches_B",
+      "passed": true
+    },
+    {
+      "name": "checked_redirect_blocks_before_B",
+      "passed": true
+    },
+    {
+      "name": "B_received_zero_after_gate",
+      "passed": true
+    },
+    {
+      "name": "same_origin_relative_hop_allowed",
+      "passed": true
+    },
+    {
+      "name": "loop_hop_limit",
+      "passed": true
+    },
+    {
+      "name": "max_hops_two_means_three_requests",
+      "passed": true
+    },
+    {
+      "name": "redirect_missing_location",
+      "passed": true
+    },
+    {
+      "name": "userinfo_denied",
+      "passed": true
+    },
+    {
+      "name": "userinfo_not_sent",
+      "passed": true
+    },
+    {
+      "name": "invalid_hop_budget",
+      "passed": true
+    },
+    {
+      "name": "second_HTTP_fixture_threads_closed",
+      "passed": true
+    },
+    {
+      "name": "citation_exact_bytes",
+      "passed": true
+    },
+    {
+      "name": "citation_partial_sequence",
+      "passed": true
+    },
+    {
+      "name": "citation_wrong_version",
+      "passed": true
+    },
+    {
+      "name": "citation_wrong_quote",
+      "passed": true
+    },
+    {
+      "name": "citation_bounds_negative",
+      "passed": true
+    },
+    {
+      "name": "citation_bounds_empty",
+      "passed": true
+    },
+    {
+      "name": "citation_bounds_reversed",
+      "passed": true
+    },
+    {
+      "name": "citation_bounds_too_far",
+      "passed": true
+    },
+    {
+      "name": "citation_bounds_bool",
+      "passed": true
+    },
+    {
+      "name": "accented_prefix_changes_byte_offsets",
+      "passed": true
+    },
+    {
+      "name": "ZIP_total_quota_not_per_member",
+      "passed": true
+    },
+    {
+      "name": "ZIP_no_partial_publish",
+      "passed": true
+    },
+    {
+      "name": "ZIP_exact_quota_accepted",
+      "passed": true
+    },
+    {
+      "name": "ZIP_zero_quota_empty_member",
+      "passed": true
+    },
+    {
+      "name": "ZIP_invalid_negative",
+      "passed": true
+    },
+    {
+      "name": "ZIP_invalid_boolean",
+      "passed": true
+    },
+    {
+      "name": "ZIP_invalid_zero_chunk",
+      "passed": true
+    },
+    {
+      "name": "malformed_ZIP_not_partially_published",
+      "passed": true
+    },
+    {
+      "name": "readonly_main_without_gate_reads_aux",
+      "passed": true
+    },
+    {
+      "name": "authorizer_keeps_main_read",
+      "passed": true
+    },
+    {
+      "name": "authorizer_denies_ATTACH",
+      "passed": true
+    },
+    {
+      "name": "SQLITE_ATTACH_action_observed",
+      "passed": true
+    },
+    {
+      "name": "ATTACH_fixture_files_unchanged",
+      "passed": true
+    },
+    {
+      "name": "ATTACH_temporary_files_removed",
+      "passed": true
+    },
+    {
+      "name": "ACL_strict_allows_only_A",
+      "passed": true
+    },
+    {
+      "name": "ACL_coalesce_adds_unknown_deny_C",
+      "passed": true
+    },
+    {
+      "name": "ACL_NULL_comparison_unknown",
+      "passed": true
+    },
+    {
+      "name": "ACL_unknown_allow_not_granted",
+      "passed": true
+    },
+    {
+      "name": "ACL_noncontract_two_not_permission",
+      "passed": true
+    },
+    {
+      "name": "ACL_empty_table_empty_results",
+      "passed": true
+    }
+  ],
+  "all_batch_topics_taught_cumulatively": true,
+  "prior_catalog_sha256": "50ded5413ea0e0ea8e6c81d1acc55205770824bf6ef5e5cfb5cbbe07851fba77",
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "sqlite_version": "3.50.4",
+  "httpx_version": "0.28.1",
+  "source_sha256": {
+    "library/injection-boundaries.md": "4489f8338d22f362368fbdf23c9cc45123037415d89aaf455dc20d501fdb1c76",
+    "library/sqlite-ticket-lab.md": "967139f338eb45a4c309f493a04e4c41dcb050fe84db93b94aa2015bc52840c1"
+  },
+  "helper_sha256": "575389487f712333bd5267959b5924a512ce53683f46f5a2aff64005e8226eb2",
+  "pending_draft_sha256": {
+    "question-replacement-drafts-01.json": "d9735a1c4f90e0aa9c2d984b7aa7932ae6d670fe9dd1d9cb2f0858cb93b564c4",
+    "question-replacement-drafts-02.json": "b259319cd644b461f0126c716cc9feeb070f11e38d2d494bb06b2d2721c0f719",
+    "question-replacement-drafts-03.json": "90845a1d43c2f584a9d3993c9d0010fde4efaf1b677c9f693a47b03346814879",
+    "question-replacement-drafts-04.json": "41e37ad35d69e7af24b2940935678d90aec335602f1ec05d5509df783b4d5382",
+    "question-cross-bank-drafts-01.json": "8a9bf97ccbd8715cd17f556905e3662ccaa5ac43d72c88718f40d61533ed966d",
+    "question-cross-bank-drafts-02.json": "f2aa86c554d3014991e3c7e73b5b9ffdceca9f4bb5ee181d96298b6881e33eca",
+    "question-cross-bank-drafts-03.json": "cdcfbb5c47462d8837715f90da426ece972bf8916d85c0b8dd5cfdd318eacac0",
+    "question-cross-bank-drafts-04.json": "c431b7215c898fd3c4ff5ed8b7b4886359f952adfbea8092a050d6da2db4dc9d",
+    "question-cross-bank-drafts-05.json": "befbdded7bc4529ab24f4c5b2a63fca067d797477c61750b9f3d10b8a5e24651",
+    "question-cross-bank-drafts-06.json": "4e7444612051d0c6ecd40bea6363a0f5179ff16aaee3ebc9e1d5e250fcae36af",
+    "question-cross-bank-drafts-07.json": "aee0e78cdfd13bf6713bfc9564c0ea3c4a03928e7792ad3db433f3a070b9147e"
+  },
+  "additional_fixture_helper_sha256": "ba0d735bcae94e0b3f053cba816275b42b06053230f5ae31fcd358c8d5b2069b",
+  "background_course_services_started": true,
+  "local_HTTP_server_threads_remaining": 0,
+  "live_card_ID_changes": 0,
+  "live_question_ID_changes": 0,
+  "production_or_app_database_writes": 0,
+  "real_ai_requests": 0,
+  "complete_SSRF_SQL_sandbox_or_decoder_CPU_memory_limits_proven": false,
+  "applied_question_replacements": false,
+  "seeded": false,
+  "deployed": false
+}

@@ -3,7 +3,7 @@ title: Ingest, quyền và độ mới của RAG
 summary: Quản lý phiên bản, quyền, xóa dữ liệu và vị trí citation để RAG không dùng nguồn cũ hoặc trích sai đoạn.
 category: Khái niệm
 level: intermediate
-minutes: 20
+minutes: 40
 order: 30
 concepts:
 - ai/rag
@@ -71,6 +71,44 @@ Một tài liệu ghi chữ public trong body không được tự nâng quyền
 
 ## Cập nhật và xóa
 Thay một tài liệu từ version 1 sang 2, nạp chunk mới và loại bản cũ theo quy tắc đã định. Khi đổi model embedding, query và document phải thuộc không gian tương thích theo hợp đồng model; hai encoder/nhánh có thể khác nhau nhưng được thiết kế đi cùng. Không trộn vector tùy ý chỉ vì cùng số chiều. Với xóa nguồn, lan truyền tombstone tới index, cache và nơi dẫn xuất cần quản lý. Kiểm bằng truy vấn sau cập nhật, không chỉ nhìn thư mục nguồn đã mất file.
+
+## Complete-through theo manifest partition, không theo event lớn nhất
+
+Ở phần kiểm chứng B6, giả sử job ingest được chia partition và backend tin cậy cấp **complete-through**: mọi thay đổi có timestamp không vượt mốc của partition đã được xử lý theo contract này. Đây là giả định mạnh của fixture, không mặc định mọi watermark streaming có cùng nghĩa. Event timestamp lớn nhất đã nhìn thấy chỉ nói đã thấy một event, không chứng minh các event trước nó ở mọi partition đã hoàn tất.
+
+Manifest có shard-left/shard-right. Hai marker đã xác nhận là120 và95 trên cùng timeline; mốc chung lớn nhất có thể bảo đảm là95. Nếu shard-right thiếu marker, không thể tự nhận120 từ shard-left. SQL MIN bỏ NULL nên phải kiểm coverage/ID theo manifest trước aggregate, không chỉ đếm có hai hàng bất kỳ.
+
+```python
+from contextlib import closing
+import sqlite3
+
+def complete_through(db, manifest):
+    if not manifest or len(manifest) != len(set(manifest)):
+        raise ValueError('nonempty_unique_partition_manifest_required')
+    rows = dict(db.execute('SELECT partition_id,complete FROM marks').fetchall())
+    if set(rows) != set(manifest) or any(value is None for value in rows.values()):
+        return None
+    if any(type(value) is not int or value < 0 for value in rows.values()):
+        raise ValueError('nonnegative_integer_marker_required')
+    return db.execute('SELECT MIN(complete) FROM marks').fetchone()[0]
+
+with closing(sqlite3.connect(':memory:')) as db:
+    db.execute('CREATE TABLE marks(partition_id TEXT PRIMARY KEY,complete INTEGER)')
+    db.executemany('INSERT INTO marks VALUES(?,?)',
+                   [('shard-left', 120), ('shard-right', 95)])
+    manifest = ['shard-left', 'shard-right']
+    assert complete_through(db, manifest) == 95
+    db.execute("UPDATE marks SET complete=NULL WHERE partition_id='shard-right'")
+    assert db.execute('SELECT MIN(complete) FROM marks').fetchone()[0] == 120
+    assert complete_through(db, manifest) is None
+    print('one known marker is not complete coverage')
+```
+
+Manifest phải đến từ cấu hình/epoch job đáng tin, không cho một partition bị thiếu tự đổi thành partition khác để đủ count. Table fixture chỉ thuộc một job/epoch; marker cập nhật/cấu hình phải được đọc ở snapshot tương ứng. Nếu nguồn báo marker sai thì phép MIN không phát hiện được lời cam kết sai đó. Native ở đây chỉ kiểm cách gộp/unknown, chưa xác nhận pipeline ngoài hệ thực sự xử lý đầy đủ.
+
+Tự kiểm: xóa shard-right rồi thêm shard-other với marker lớn hơn để vẫn có hai hàng; kết quả vẫn phải unknown. Marker0 là mốc được xác nhận nếu contract cho, khác NULL chưa xác nhận. Empty/duplicate manifest bị từ chối. Timestamp ở đây là integer cùng timeline giả định, không parser UTC/DST hoặc giao thức checkpoint phân tán.
+
+Đọc [lab Spark watermark của data engineering](/library/data-eng/b4-spark-watermark-lab) để phân biệt policy event-time/late data thực tế với complete-through mạnh đã giả định ở đây; không sao chép Spark lab hoặc coi ví dụ SQLite chứng minh Spark conformance. Xem [SQLite aggregate](https://www.sqlite.org/lang_aggfunc.html) cho MIN/NULL. Reading toàn bài40 phút chia hai lượt khoảng20 phút; dành thêm15–25 phút thực hành manifest/NULL, phần code mới học trước mốc ops portfolio B6, không bắt dùng trước khi dạy ở B3.
 
 ## Đo hai tầng
 Với 20 câu có nguồn chuẩn, hit@5 là phần câu có ít nhất một nguồn đúng trong top năm. Nếu 16 câu có hit thì tỷ lệ là 16/20=0.8. Đây không phải recall đủ mọi tài liệu cần cho câu nhiều nguồn. Chấm generation riêng theo tính đúng và trích dẫn hỗ trợ từng khẳng định. Thêm năm câu không có đáp án để kiểm từ chối, không tính chúng vào mẫu số hit có nguồn.

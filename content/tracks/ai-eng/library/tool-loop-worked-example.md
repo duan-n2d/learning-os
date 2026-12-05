@@ -3,7 +3,7 @@ title: Vòng tool calling Python thuần và checkpoint có thể kiểm
 summary: Theo dõi proposal, quyền, thực thi, kết quả và khoảng crash bằng ticket mẫu.
 category: Thực hành
 level: intermediate
-minutes: 25
+minutes: 55
 order: 55
 concepts:
 - ai/tool-calling
@@ -15,6 +15,8 @@ tags:
 ---
 
 # Ai thực hiện lời gọi tool?
+
+Đọc theo hai lượt khoảng25–30 phút: hợp đồng/budget và output; checkpoint/cancellation và I/O đồng bộ. Dành riêng30–50 phút đổi fixture, giải thích marker và ghi giới hạn. Mỗi block dưới chạy độc lập; không coi cả bài55 phút là một lesson25 phút.
 
 Người dùng hỏi “T001 đã đóng chưa, và chính sách áp dụng là gì?”. Model có thể đề xuất query_sql rồi read_document, nhưng backend mới quyết định có cho chạy. Ví dụ này mô phỏng proposal bằng hàm Python, không đo khả năng chọn tool của model thật. Tái dùng SQL runner B4 và retriever B3, không viết lại quyền chỉ trong prompt.
 
@@ -112,6 +114,97 @@ asyncio.run(asyncio.wait_for(demo(), timeout=3))
 Tại `cleanup_started`, yêu cầu hủy đã gửi nhưng task chưa terminal. Tại `terminal_cancelled`, coroutine đã kết thúc nhưng danh sách vẫn chứa tác động giả: trạng thái hủy không chứng minh rollback. Đây là hành vi local asyncio, chưa kiểm một thao tác ghi ngoài hệ hoặc hủy MCP qua transport. Đối chiếu [Python Task.cancel](https://docs.python.org/3/library/asyncio-task.html#asyncio.Task.cancel).
 
 Với dịch vụ thật, giữ operation ID/idempotency key, đối soát trạng thái đích và chọn compensation nếu hợp đồng cần. Nếu chưa xác định tác động, báo pending/unknown kèm việc phải đối soát thay vì bịa “đã hủy sạch”. Đừng đợi vô hạn: hết ngân sách theo dõi phải giữ một trạng thái không chắc chắn có thể tiếp tục điều tra. Không coi đóng UI hoặc bỏ kết quả nhánh là dừng tác vụ.
+
+## Output budget tính sau serialization
+
+Giới hạn row không ngăn một ô dài làm response quá lớn. Khi hợp đồng giới hạn **byte body JSON UTF-8**, phải serialize bằng đúng options rồi đếm byte, không dùng số ký tự hoặc ước lượng token. Ví dụ body chỉ có key rows; mỗi row là chuỗi. Serializer bỏ khoảng trắng và giữ Unicode, không thêm newline. Với row đầu là một chữ Hán, một Python code point có thể cần ba byte UTF-8.
+
+```python
+import json
+
+def encode_rows(rows):
+    return json.dumps({'rows': rows}, ensure_ascii=False,
+                      separators=(',', ':'), allow_nan=False).encode('utf-8')
+
+def bounded_prefix(rows, byte_limit):
+    if not isinstance(rows, list) or type(byte_limit) is not int or byte_limit < 0:
+        raise ValueError('list_and_nonnegative_integer_budget_required')
+    body = encode_rows([])
+    if len(body) > byte_limit:
+        raise ValueError('envelope_exceeds_budget')
+    count = 0
+    for n in range(1, len(rows) + 1):
+        candidate = encode_rows(rows[:n])
+        if len(candidate) > byte_limit:
+            break
+        count, body = n, candidate
+    return {'rows': rows[:count], 'body': body,
+            'truncated': count < len(rows)}
+
+result = bounded_prefix(['漢', 'ok'], 20)
+assert result['rows'] == ['漢'] and result['truncated']
+assert len(result['body']) == 16
+assert len(encode_rows(['漢', 'ok'])) == 21
+assert json.loads(result['body']) == {'rows': ['漢']}
+print(result['body'].decode('utf-8'), len(result['body']))
+```
+
+Chỉ đếm phần `body` mà contract bài quy định. Wrapper Python trả thêm truncated để caller biết chưa đủ; nếu đưa flag/next cursor/source vào response thật thì serializer phải tính cả phần đó cùng envelope tương ứng, không nhận cost16 của ví dụ là toàn message MCP. Budget dưới11 byte không chứa được ngay cả body rỗng nên báo lỗi thay vì cắt dấu đóng JSON. Nếu row đầu quá lớn, prefix rỗng là hợp lệ theo bài, nhưng ứng dụng cần báo tiếp tục/giới hạn rõ, không tạo cursor không tiến triển để loop mãi.
+
+Tự kiểm bằng ký tự dựng sẵn, combining mark, emoji, quote và newline: escape JSON và UTF-8 đều ảnh hưởng cost. Không cắt raw bytes cho vừa vì có thể làm hỏng JSON hoặc ký tự. Đây là oracle trên list nhỏ đã có trong memory, serialize nhiều lần; chưa giới hạn memory khi đọc nguồn, chưa đo tokenizer, và chưa phải streamer cho hàng triệu row. Xem [Python JSON encoder](https://docs.python.org/3.14/library/json.html) cho các options phải giữ ổn định.
+
+## SDK đồng bộ có thể chặn event loop
+
+`async def` không tự biến một lời gọi SDK đồng bộ thành thao tác nhường event loop. Trong lúc hàm đó chặn I/O trực tiếp, callback/timeout trên cùng loop chưa được chạy. Nếu thư viện hỗ trợ API async thì dùng API phù hợp; nếu chỉ có I/O sync và an toàn khi dùng thread, có thể offload bằng `asyncio.to_thread`. Không từ đó suy tăng tốc CPU-bound hoặc tự hủy thread khi hủy coroutine.
+
+Ví dụ dùng threading.Event giả lập I/O đang đợi. Callback loop_tick được đặt trước lời gọi; watchdog thread nhả sau một khoảng hữu hạn nếu loop bị chặn, tránh test treo. Chỉ kiểm thứ tự marker, không coi thời gian watchdog là benchmark latency. Lưu thành file riêng rồi chạy Python, không dán `asyncio.run` vào một notebook đã có loop đang chạy.
+
+```python
+import asyncio
+import threading
+
+async def io_probe(offload):
+    events, lock = [], threading.Lock()
+    started, release = threading.Event(), threading.Event()
+    def mark(value):
+        with lock:
+            events.append(value)
+    def tick():
+        mark('loop_tick')
+        release.set()
+    def blocking_io():
+        mark('io_begin')
+        started.set()
+        if not release.wait(5):
+            raise RuntimeError('fixture_not_released')
+        mark('io_end')
+    def watchdog():
+        if started.wait(5):
+            release.wait(0.25)
+        release.set()
+    guard = threading.Thread(target=watchdog)
+    guard.start()
+    try:
+        asyncio.get_running_loop().call_soon(tick)
+        if offload:
+            await asyncio.to_thread(blocking_io)
+        else:
+            blocking_io()
+        await asyncio.sleep(0)
+    finally:
+        release.set()
+        guard.join(timeout=5)
+        assert not guard.is_alive()
+    return events
+
+direct = asyncio.run(io_probe(False))
+threaded = asyncio.run(io_probe(True))
+assert direct == ['io_begin', 'io_end', 'loop_tick']
+assert threaded.index('loop_tick') < threaded.index('io_end')
+print(direct, threaded)
+```
+
+Ở nhánh threaded, loop_tick có thể trước hoặc sau io_begin tùy scheduler; chỉ invariant trước io_end là điều cần chứng minh. Không áp thứ tự của một lần chạy thành quy luật hai thread. Watchdog chỉ là fixture hỗ trợ, không làm cách gọi trực tiếp thành non-blocking. Với SDK thật, kiểm thread safety và timeout ở đích; hủy await không mặc định dừng worker hoặc đảo tác dụng phụ. [Python to_thread](https://docs.python.org/3.14/library/asyncio-task.html#asyncio.to_thread) và phần hủy phía trên giải quyết hai ranh giới khác nhau.
 
 ## MCP đứng ở đâu?
 

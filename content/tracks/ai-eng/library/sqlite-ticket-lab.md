@@ -3,7 +3,7 @@ title: SQL local từ bảng mẫu đến lỗi join cộng trùng
 summary: Tạo bảng, chạy SELECT/JOIN/GROUP BY và đối chiếu kết quả trước Text-to-SQL.
 category: Thực hành
 level: intermediate
-minutes: 65
+minutes: 95
 order: 45
 concepts:
 - data/semantic-layer
@@ -18,7 +18,7 @@ tags:
 
 Dùng bài này ở đầu B4 nếu mới biết Python. Không cần warehouse hoặc server database. SQLite trong thư viện chuẩn đủ để thấy grain, NULL và join fanout. Lưu code thành `sql_lab.py` rồi chạy `python sql_lab.py` trong repository thực hành. Không dùng database công việc cho bài này.
 
-**Chia lượt đọc:** lượt 1 dựng dữ liệu, WHERE/GROUP BY/HAVING và grain; lượt 2 đọc join, các COUNT và EXISTS; lượt 3 đọc kiểu số, timestamp và LIKE. Mỗi lượt khoảng 20–25 phút đọc, không gồm thời gian tự chạy/sửa lỗi. Giữ các block đầu trên cùng biến db; những block mới ghi “độc lập” tự tạo database riêng. Phần snapshot hai connection ở [SQL minimum](/library/ai-eng/sql-minimum) đọc sau khi đã phân biệt statement và transaction. Không cần làm hết bài trong một focus session.
+**Chia lượt đọc:** lượt 1 dựng dữ liệu, WHERE/GROUP BY/HAVING và grain; lượt 2 đọc join, các COUNT và EXISTS; lượt 3 đọc kiểu số, timestamp và LIKE; lượt 4 đọc authorizer/ACL trước mốc safety B4. Tổng95 phút, mỗi lượt khoảng20–25 phút đọc, không gồm tự chạy/sửa lỗi. Hai module an toàn mới cần riêng35–55 phút thực hành. Đây là ước lượng chưa đo người học, không phải một lesson25 phút. Giữ các block đầu trên cùng biến db; những block mới ghi “độc lập” tự tạo database riêng. Phần snapshot hai connection ở [SQL minimum](/library/ai-eng/sql-minimum) đọc sau khi đã phân biệt statement và transaction.
 
 ## Dựng dữ liệu có thể kiểm tay
 
@@ -287,6 +287,81 @@ Rubric phải quyết định so list hay multiset, cách xử lý NULL, kiểu 
 ## An toàn là bài tiếp theo
 
 Kết nối này có quyền tạo bảng vì đang dựng dữ liệu giả; chưa phải runner cho SQL từ model. Đóng kết nối sau bài. Muốn cho model đề xuất SQL, chuyển sang [runner chỉ đọc](/library/ai-eng/sql-minimum), kiểm quyền và deadline ở backend. Không dùng WHERE tenant do model tự viết làm lớp bảo vệ duy nhất.
+
+## B4: main read-only chưa cấm ATTACH database khác
+
+`mode=ro` áp vào DB được mở, không thu hồi quyền filesystem của process hoặc tự tạo SQL sandbox. Lab độc lập dưới tạo hai DB **giả** trong thư mục tạm. User OS của process đọc được cả hai. Đối chứng đầu mở main read-only vẫn ATTACH rồi đọc aux. Đối chứng sau cài authorizer trước statement: khi action là SQLITE_ATTACH, trả SQLITE_DENY; query SELECT main vẫn chạy. [Python authorizer](https://docs.python.org/3.14/library/sqlite3.html#sqlite3.Connection.set_authorizer) và [action codes SQLite](https://www.sqlite.org/c3ref/c_alter_table.html) mô tả callback này.
+
+```python
+from contextlib import closing
+from pathlib import Path
+import sqlite3
+from tempfile import TemporaryDirectory
+
+authorizer_actions = []
+def deny_attach(action, arg1, arg2, database_name, trigger):
+    authorizer_actions.append(action)
+    return sqlite3.SQLITE_DENY if action == sqlite3.SQLITE_ATTACH else sqlite3.SQLITE_OK
+
+with TemporaryDirectory(prefix='course-sql-') as directory:
+    main_path, other_path = Path(directory) / 'main.db', Path(directory) / 'other.db'
+    with closing(sqlite3.connect(main_path)) as conn:
+        conn.execute('CREATE TABLE tickets(id TEXT)')
+        conn.execute("INSERT INTO tickets VALUES ('public-demo')")
+        conn.commit()
+    with closing(sqlite3.connect(other_path)) as conn:
+        conn.execute('CREATE TABLE notes(body TEXT)')
+        conn.execute("INSERT INTO notes VALUES ('FAKE-AUX-NOTE')")
+        conn.commit()
+    uri = main_path.as_uri() + '?mode=ro'
+    with closing(sqlite3.connect(uri, uri=True, cached_statements=0)) as conn:
+        conn.execute('ATTACH DATABASE ? AS aux', (str(other_path),))
+        assert conn.execute('SELECT body FROM aux.notes').fetchall() == [('FAKE-AUX-NOTE',)]
+    with closing(sqlite3.connect(uri, uri=True, cached_statements=0)) as conn:
+        conn.set_authorizer(deny_attach)
+        assert conn.execute('SELECT id FROM main.tickets').fetchall() == [('public-demo',)]
+        try:
+            conn.execute('ATTACH DATABASE ? AS aux', (str(other_path),))
+        except sqlite3.DatabaseError:
+            pass
+        else:
+            raise AssertionError('ATTACH_not_denied')
+        assert 'aux' not in [row[1] for row in conn.execute('PRAGMA database_list')]
+    assert sqlite3.SQLITE_ATTACH in authorizer_actions
+assert not main_path.exists() and not other_path.exists()
+print('ATTACH_denied_main_SELECT_allowed')
+```
+
+Các connection đóng trước khi thư mục tạm được dọn, không dùng DB công việc. Callback chỉ deny ATTACH để cô lập cơ chế; nó vẫn cho các action khác, **không phải authorizer đầy đủ** cho query từ model. Cần quyền DB/OS, schema/table/column/function policy, extension/UDF và resource budget riêng; main ro không chặn tác dụng ngoài của mọi host function. Tắt statement cache ở lab để dễ quan sát callback khi prepare; không dựa vào thay callback muộn như bằng chứng mọi statement đã chuẩn bị đều có policy mới. Self-test: cho SQLITE_OK ở ATTACH sẽ khôi phục đối chứng đọc aux, không sửa prompt nào mà quyền thực thi đã đổi.
+
+## B4: deny chưa rõ không tự thành deny bằng không
+
+Giả sử policy đã chốt: chỉ cấp đọc nếu `allow_flag=1` **và** `deny_flag=0` được xác nhận; NULL là chưa rõ. Đây là contract ACL giả từ nguồn tin cậy, không suy ra mọi hệ RBAC dùng cùng cách kết hợp. Một refactor `COALESCE(deny_flag,0)` có thể làm code trông gọn nhưng biến “chưa rõ deny” thành “xác nhận không deny”. Metadata tin cậy vẫn có thể bị dùng sai bằng query.
+
+```python
+from contextlib import closing
+import sqlite3
+
+def acl_results(rows):
+    with closing(sqlite3.connect(':memory:')) as conn:
+        conn.execute('CREATE TABLE acl(id TEXT PRIMARY KEY, allow_flag INTEGER, deny_flag INTEGER)')
+        conn.executemany('INSERT INTO acl VALUES (?, ?, ?)', rows)
+        strict = [row[0] for row in conn.execute('''SELECT id FROM acl
+            WHERE allow_flag=1 AND deny_flag=0 ORDER BY id''')]
+        coerced = [row[0] for row in conn.execute('''SELECT id FROM acl
+            WHERE allow_flag=1 AND COALESCE(deny_flag,0)=0 ORDER BY id''')]
+        unknown = conn.execute('SELECT NULL=0, COALESCE(NULL,0)=0').fetchone()
+        return {'strict': strict, 'coerced': coerced, 'unknown': unknown}
+
+rows = [('P', 1, 0), ('Q', 1, 1), ('R', 1, None), ('S', None, 0)]
+report = acl_results(rows)
+assert report == {'strict': ['P'], 'coerced': ['P', 'R'], 'unknown': (None, 1)}
+print(report)
+```
+
+Trong WHERE, chỉ biểu thức TRUE cho hàng đi qua; so NULL=0 cho UNKNOWN. Query strict chặn R vì deny chưa rõ, Q vì deny1, S vì allow chưa rõ. Query COALESCE mở thêm R trái contract. Đây khác câu NOT IN/NULL trong [SQL tối thiểu](/library/ai-eng/sql-minimum): không dùng anti-join ở đây, mà kiểm predicate cấp quyền với định nghĩa unknown cụ thể. [SQLite expressions](https://www.sqlite.org/lang_expr.html) mô tả ngữ nghĩa NULL.
+
+Thử thêm hàng allow0/deny0: không được cấp đọc. Thử allow1/deny2: input ngoài contract0/1/NULL không tự thành deny0. Bảng lab cố ý chưa có constraint để thấy điều đó; ingestion thật cần validation/constraint và xử lý dữ liệu sai theo policy. Query không tự xác thực principal, tenant hoặc provenance ACL, cũng chưa điều phối thu hồi quyền/cache. Không sửa NULL thành0 hàng loạt để làm test xanh; chỉ đổi default khi có quyết định policy đúng và dữ liệu nguồn chứng minh được.
 
 ## Bài tự làm
 

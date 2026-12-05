@@ -1,0 +1,345 @@
+{
+  "passed": true,
+  "python_blocks": [
+    {
+      "slug": "tool-loop-worked-example",
+      "heading": "## Output budget tính sau serialization",
+      "stdout": "{\"rows\":[\"漢\"]} 16\n",
+      "code_sha256": "ff80e4048f4791defc810098b0eeef8d6f480d0640098f02545f5e66820add1e",
+      "passed": true
+    },
+    {
+      "slug": "tool-loop-worked-example",
+      "heading": "## SDK đồng bộ có thể chặn event loop",
+      "stdout": "['io_begin', 'io_end', 'loop_tick'] ['io_begin', 'loop_tick', 'io_end']\n",
+      "code_sha256": "869f09fd37f6c3c9fc66fa88fed784ce6216e0994d7ae408302a0018714d26d5",
+      "passed": true
+    },
+    {
+      "slug": "workflow-recovery",
+      "heading": "## Cùng key nhưng payload khác không còn là retry cùng thao tác",
+      "stdout": "{'status': 'created', 'result': 'R1'} {'status': 'replayed', 'result': 'R1'} {'status': 'conflict', 'result': None}\n",
+      "code_sha256": "22071debece2ff421e4a84de9e6609af9c3e40edd391965c0bf781ef9965f9e9",
+      "passed": true
+    },
+    {
+      "slug": "workflow-recovery",
+      "heading": "## Owner mới chưa ghi vẫn phải chặn worker cũ",
+      "stdout": "stale rejected before new owner wrote\n",
+      "code_sha256": "26bf92f4a6d1486195ecbf77f8d862edbc2d5aee1e585356417c77d8332e8194",
+      "passed": true
+    },
+    {
+      "slug": "mcp-and-agents-cheatsheet",
+      "heading": "## Pagination: trang rỗng chưa chắc đã hết catalog",
+      "course_file": "mcp_page_server.py",
+      "code_sha256": "ea5fde50035a70b9d9ed65494aca2531f041bd9ec046330151de8b554f762223",
+      "passed": true,
+      "real_MCP_stdio_execution_passed": true
+    },
+    {
+      "slug": "mcp-and-agents-cheatsheet",
+      "heading": "## Pagination: trang rỗng chưa chắc đã hết catalog",
+      "course_file": "mcp_page_client.py",
+      "code_sha256": "1ec8ae99261f67d521fc37931cbff19bd0129d49c5d05928868bf632fcdb2747",
+      "passed": true,
+      "real_MCP_stdio_execution_passed": true
+    }
+  ],
+  "added_python_blocks": 6,
+  "preserved_existing_python_blocks": 5,
+  "unchanged_blocks_reexecuted": false,
+  "draft_fixture_transfers": [
+    {
+      "bank": "agents",
+      "number": 39,
+      "kind": "utf8_json_prefix_budget",
+      "result": {
+        "rows": [
+          "ã"
+        ],
+        "body": "{\"rows\":[\"ã\"]}",
+        "truncated": true,
+        "body_bytes": 15
+      },
+      "passed": true
+    },
+    {
+      "bank": "agents",
+      "number": 15,
+      "kind": "mcp_opaque_cursor_empty_page",
+      "result": {
+        "requests": [
+          null,
+          "cursor::1",
+          "cursor::2"
+        ],
+        "tools": [
+          "a",
+          "b"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "bank": "agents",
+      "number": 47,
+      "kind": "event_loop_blocking_vs_thread",
+      "result": {
+        "direct": [
+          "tool_start",
+          "tool_end",
+          "heartbeat"
+        ],
+        "offload": [
+          "tool_start",
+          "heartbeat",
+          "tool_end"
+        ],
+        "timing_benchmark": false
+      },
+      "passed": true
+    },
+    {
+      "bank": "agents",
+      "number": 30,
+      "kind": "idempotency_payload_conflict",
+      "result": {
+        "first": {
+          "status": "created",
+          "result": "R1"
+        },
+        "retry": {
+          "status": "replayed",
+          "result": "R1"
+        },
+        "changed": {
+          "status": "conflict",
+          "result": null
+        },
+        "effects": 1
+      },
+      "passed": true
+    },
+    {
+      "bank": "agents",
+      "number": 36,
+      "kind": "authoritative_lease_fencing",
+      "result": {
+        "row_only_guard_accepts_stale": true,
+        "stale_accepted": false,
+        "current_accepted": true,
+        "second_handoff_stale_rejected": true
+      },
+      "passed": true
+    }
+  ],
+  "boundary_cases": [
+    {
+      "name": "one_full_row_UTF8_not_codepoints",
+      "passed": true
+    },
+    {
+      "name": "empty_envelope_counts_too",
+      "passed": true
+    },
+    {
+      "name": "budget_too_small_even_for_empty",
+      "passed": true
+    },
+    {
+      "name": "prefix_rejects_bool_budget",
+      "passed": true
+    },
+    {
+      "name": "prefix_rejects_negative",
+      "passed": true
+    },
+    {
+      "name": "prefix_rejects_not_list",
+      "passed": true
+    },
+    {
+      "name": "JSON_special_text_roundtrip_0",
+      "passed": true
+    },
+    {
+      "name": "JSON_special_text_roundtrip_1",
+      "passed": true
+    },
+    {
+      "name": "JSON_special_text_roundtrip_2",
+      "passed": true
+    },
+    {
+      "name": "JSON_special_text_roundtrip_3",
+      "passed": true
+    },
+    {
+      "name": "exact_budget_includes_all_rows",
+      "passed": true
+    },
+    {
+      "name": "scheduling_direct_order_0",
+      "passed": true
+    },
+    {
+      "name": "scheduling_thread_loop_progress_0",
+      "passed": true
+    },
+    {
+      "name": "scheduling_direct_order_1",
+      "passed": true
+    },
+    {
+      "name": "scheduling_thread_loop_progress_1",
+      "passed": true
+    },
+    {
+      "name": "scheduling_direct_order_2",
+      "passed": true
+    },
+    {
+      "name": "scheduling_thread_loop_progress_2",
+      "passed": true
+    },
+    {
+      "name": "MCP_real_empty_middle_page_reached_last",
+      "passed": true
+    },
+    {
+      "name": "MCP_one_page_fixture",
+      "passed": true
+    },
+    {
+      "name": "MCP_empty_final_fixture",
+      "passed": true
+    },
+    {
+      "name": "MCP_empty_string_cursor_fixture",
+      "passed": true
+    },
+    {
+      "name": "MCP_cycle_fixture",
+      "passed": true
+    },
+    {
+      "name": "MCP_page_budget_fixture",
+      "passed": true
+    },
+    {
+      "name": "MCP_invalid_page_budget",
+      "passed": true
+    },
+    {
+      "name": "MCP_non_string_cursor",
+      "passed": true
+    },
+    {
+      "name": "ledger_bool_qty_rejected",
+      "passed": true
+    },
+    {
+      "name": "ledger_extra_field_rejected",
+      "passed": true
+    },
+    {
+      "name": "ledger_zero_qty_rejected",
+      "passed": true
+    },
+    {
+      "name": "effect_rollback_before_ledger",
+      "passed": true
+    },
+    {
+      "name": "retry_after_rollback_creates_one_effect",
+      "passed": true
+    },
+    {
+      "name": "tenant_key_namespace_separate",
+      "passed": true
+    },
+    {
+      "name": "displayed_fence_temp_directory_cleaned",
+      "passed": true
+    },
+    {
+      "name": "stale_rejected_before_owner_write",
+      "passed": true
+    },
+    {
+      "name": "future_token_rejected",
+      "passed": true
+    },
+    {
+      "name": "fence_rejects_bool",
+      "passed": true
+    },
+    {
+      "name": "fence_rejects_text",
+      "passed": true
+    },
+    {
+      "name": "fence_rejects_zero",
+      "passed": true
+    },
+    {
+      "name": "second_handoff_rejects_previous_owner_before_write",
+      "passed": true
+    },
+    {
+      "name": "current_value_not_replaced_by_stale",
+      "passed": true
+    },
+    {
+      "name": "transfer_SQLite_temp_directory_cleaned",
+      "passed": true
+    }
+  ],
+  "actual_MCP_course_client": {
+    "requests": [
+      null,
+      "opaque-A",
+      "opaque-B"
+    ],
+    "tools": [
+      "read_alpha",
+      "read_beta"
+    ],
+    "protocol": "2026-07-28"
+  },
+  "actual_MCP_server_observed_cursors": [
+    null,
+    "opaque-A",
+    "opaque-B"
+  ],
+  "MCP_pagination_fixture_transfer_scope": "Course collector with local typed fetch fixture; separate real course server/client also executed",
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "sqlite_version": "3.50.4",
+  "mcp_SDK": "2.3.0",
+  "source_sha256": {
+    "library/tool-loop-worked-example.md": "146fcc128055ca90ead70a28770e74ae5b8ef4443f6182cb3104e5a9b3c87987",
+    "library/mcp-and-agents-cheatsheet.md": "5a99bf9fbf433608cd67189c59cc67590f696a76136b4b090127d6e7a981eba2",
+    "library/workflow-recovery.md": "34d393122aff256b2a43547bfebbeb165a4eb0b159c94b24cd5c10bdffee33c9"
+  },
+  "helper_sha256": "904e82b8169b720f7bef79dd1dde915d9552c16ad2719b4705eb4d9b5cf4272c",
+  "pending_draft_sha256": {
+    "question-replacement-drafts-01.json": "d9735a1c4f90e0aa9c2d984b7aa7932ae6d670fe9dd1d9cb2f0858cb93b564c4",
+    "question-replacement-drafts-02.json": "b259319cd644b461f0126c716cc9feeb070f11e38d2d494bb06b2d2721c0f719",
+    "question-replacement-drafts-03.json": "90845a1d43c2f584a9d3993c9d0010fde4efaf1b677c9f693a47b03346814879",
+    "question-replacement-drafts-04.json": "41e37ad35d69e7af24b2940935678d90aec335602f1ec05d5509df783b4d5382",
+    "question-cross-bank-drafts-01.json": "8a9bf97ccbd8715cd17f556905e3662ccaa5ac43d72c88718f40d61533ed966d",
+    "question-cross-bank-drafts-02.json": "f2aa86c554d3014991e3c7e73b5b9ffdceca9f4bb5ee181d96298b6881e33eca",
+    "question-cross-bank-drafts-03.json": "cdcfbb5c47462d8837715f90da426ece972bf8916d85c0b8dd5cfdd318eacac0",
+    "question-cross-bank-drafts-04.json": "c431b7215c898fd3c4ff5ed8b7b4886359f952adfbea8092a050d6da2db4dc9d"
+  },
+  "five_additional_prerequisite_topics_taught": true,
+  "live_card_ID_changes": 0,
+  "live_question_ID_changes": 0,
+  "real_model_OAuth_external_side_effect_or_distributed_lease_tested": false,
+  "production_or_app_database_writes": 0,
+  "real_ai_requests": 0,
+  "applied_question_replacements": false,
+  "seeded": false,
+  "deployed": false
+}

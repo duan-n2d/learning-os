@@ -1,0 +1,294 @@
+{
+  "passed": true,
+  "python_blocks": [
+    {
+      "slug": "ingestion-acl-freshness",
+      "heading": "## Complete-through theo manifest partition, không theo event lớn nhất",
+      "code_sha256": "465bcfec130f3a89aa141724d3efa9202152efc68d48be0bf434b99faba8a9da",
+      "stdout": "one known marker is not complete coverage\n",
+      "passed": true
+    },
+    {
+      "slug": "tracing-redaction",
+      "heading": "## Không recording vẫn có thể giữ trace context",
+      "code_sha256": "fa3b9e24de1139c28d7c27a0c78225e818ec945daf2515de617df8c00eae148a",
+      "stdout": "{'trace_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'span_id': 'cccccccccccccccc', 'valid': True, 'sampled': False, 'recording': False, 'carrier': {'traceparent': '00-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-cccccccccccccccc-00'}, 'exports': 0}\n",
+      "passed": true
+    },
+    {
+      "slug": "offline-quality-gates",
+      "heading": "## RNG fixture cần gắn với case ID khi thứ tự chạy đổi",
+      "code_sha256": "633af4fe09c1db1067ffc8ad4c34627048196d6763de8c37c020400a82a86f66",
+      "stdout": "{'C1': True, 'C2': False} {'C2': True, 'C1': False} {'C1': True, 'C2': True}\n",
+      "passed": true
+    },
+    {
+      "slug": "pii-rights-bias",
+      "heading": "## Quyền dữ liệu chưa phải approval cho mọi payload gửi ra",
+      "code_sha256": "3c44a76dd4901995fd23d9975d314d04080634ff5e79de28ed33c822203bca06",
+      "stdout": "payload_fields_denied approval_request_mismatch 1\n",
+      "passed": true
+    }
+  ],
+  "added_python_blocks": 4,
+  "preserved_existing_python_blocks": 6,
+  "unchanged_blocks_reexecuted": false,
+  "selected_targets": [
+    [
+      "llmops",
+      15
+    ],
+    [
+      "llmops",
+      33
+    ],
+    [
+      "llmops",
+      46
+    ],
+    [
+      "llmops",
+      9
+    ]
+  ],
+  "draft_fixture_transfers": [
+    {
+      "bank": "llmops",
+      "number": 15,
+      "kind": "partition_complete_through",
+      "result": {
+        "complete": 80,
+        "missing": null
+      },
+      "passed": true
+    },
+    {
+      "bank": "llmops",
+      "number": 33,
+      "kind": "otel_unsampled_parent_context",
+      "result": {
+        "trace_id": "11111111111111111111111111111111",
+        "span_id": "3333333333333333",
+        "valid": true,
+        "sampled": false,
+        "recording": false,
+        "carrier": {
+          "traceparent": "00-11111111111111111111111111111111-3333333333333333-00"
+        },
+        "exports": 0
+      },
+      "passed": true
+    },
+    {
+      "bank": "llmops",
+      "number": 46,
+      "kind": "case_scoped_fixture_RNG",
+      "result": {
+        "shared": [
+          {
+            "A": true,
+            "B": false
+          },
+          {
+            "B": true,
+            "A": false
+          }
+        ],
+        "per_case": [
+          {
+            "A": true,
+            "B": false
+          },
+          {
+            "B": false,
+            "A": true
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "bank": "llmops",
+      "number": 9,
+      "kind": "outbound_payload_approval_binding",
+      "result": {
+        "blocked": {
+          "sent": false,
+          "reason": "payload_fields_denied"
+        },
+        "send_calls": 0,
+        "payload_changed_digest": true
+      },
+      "passed": true
+    }
+  ],
+  "boundary_cases": [
+    {
+      "name": "MIN_ignores_NULL_but_contract_is_unknown",
+      "passed": true
+    },
+    {
+      "name": "same_row_count_wrong_partition_not_complete",
+      "passed": true
+    },
+    {
+      "name": "confirmed_zero_not_missing",
+      "passed": true
+    },
+    {
+      "name": "equal_confirmed_markers",
+      "passed": true
+    },
+    {
+      "name": "negative_marker_rejected",
+      "passed": true
+    },
+    {
+      "name": "noninteger_marker_rejected",
+      "passed": true
+    },
+    {
+      "name": "duplicate_manifest_rejected",
+      "passed": true
+    },
+    {
+      "name": "empty_manifest_rejected",
+      "passed": true
+    },
+    {
+      "name": "unsampled_context_valid_not_recording",
+      "passed": true
+    },
+    {
+      "name": "unsampled_W3C_context_injected",
+      "passed": true
+    },
+    {
+      "name": "sampled_parent_records_exports",
+      "passed": true
+    },
+    {
+      "name": "root_sampler_used_without_parent",
+      "passed": true
+    },
+    {
+      "name": "ALWAYS_ON_override_changes_decision",
+      "passed": true
+    },
+    {
+      "name": "invalid_parent_falls_back_to_root",
+      "passed": true
+    },
+    {
+      "name": "local_provider_context_restored_between_runs",
+      "passed": true
+    },
+    {
+      "name": "shared_seed_stream_order_not_identity",
+      "passed": true
+    },
+    {
+      "name": "per_case_seed_order_invariant",
+      "passed": true
+    },
+    {
+      "name": "per_case_seed_identity_bound",
+      "passed": true
+    },
+    {
+      "name": "per_case_seed_version_bound",
+      "passed": true
+    },
+    {
+      "name": "RNG_rejects_duplicate",
+      "passed": true
+    },
+    {
+      "name": "RNG_rejects_empty_id",
+      "passed": true
+    },
+    {
+      "name": "RNG_rejects_nonstring",
+      "passed": true
+    },
+    {
+      "name": "no_cases_explicit_empty_output",
+      "passed": true
+    },
+    {
+      "name": "outbound_blocks_wrong_principal",
+      "passed": true
+    },
+    {
+      "name": "outbound_blocks_wrong_recipient",
+      "passed": true
+    },
+    {
+      "name": "outbound_blocks_wrong_purpose",
+      "passed": true
+    },
+    {
+      "name": "outbound_blocks_extra_fields",
+      "passed": true
+    },
+    {
+      "name": "outbound_blocks_changed_value",
+      "passed": true
+    },
+    {
+      "name": "outbound_blocks_approval_not_same_digest",
+      "passed": true
+    },
+    {
+      "name": "outbound_blocks_payload_wrong_shape",
+      "passed": true
+    },
+    {
+      "name": "approved_dispatch_exact_frozen_bytes",
+      "passed": true
+    },
+    {
+      "name": "mutable_caller_not_bytes_sent",
+      "passed": true
+    },
+    {
+      "name": "nonfinite_JSON_not_dispatched",
+      "passed": true
+    }
+  ],
+  "all_eight_batch_topics_taught_cumulatively": true,
+  "prior_catalog_sha256": "113b689edd170de24628571c01526c2d89a5b1083750a077f15c2598edd8bb86",
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "sqlite_version": "3.50.4",
+  "opentelemetry_SDK": "1.45.3",
+  "source_sha256": {
+    "library/ingestion-acl-freshness.md": "4ed8a7e2dfa21ab083b5af9bdd77ed05391fdfc7935fff4e789b775e3c3b5697",
+    "library/tracing-redaction.md": "cd075ab5df0c1e9de939276d44eab6a25432abfddc624ce697401eaf17d1be05",
+    "library/offline-quality-gates.md": "a0f28e3f1ae7d22313e5de5c4c1dca72d300eb104e3c9e5785440ab8058f603b",
+    "library/pii-rights-bias.md": "9eaf081e9dc1335e60c140a46a14f99079c125c64a73e6982c72d997d3153aa4"
+  },
+  "helper_sha256": "628be486fa2de1658fbcb64920e052bd8a95b18e2cb41dcc0950e047a5310e92",
+  "pending_draft_sha256": {
+    "question-replacement-drafts-01.json": "d9735a1c4f90e0aa9c2d984b7aa7932ae6d670fe9dd1d9cb2f0858cb93b564c4",
+    "question-replacement-drafts-02.json": "b259319cd644b461f0126c716cc9feeb070f11e38d2d494bb06b2d2721c0f719",
+    "question-replacement-drafts-03.json": "90845a1d43c2f584a9d3993c9d0010fde4efaf1b677c9f693a47b03346814879",
+    "question-replacement-drafts-04.json": "41e37ad35d69e7af24b2940935678d90aec335602f1ec05d5509df783b4d5382",
+    "question-cross-bank-drafts-01.json": "8a9bf97ccbd8715cd17f556905e3662ccaa5ac43d72c88718f40d61533ed966d",
+    "question-cross-bank-drafts-02.json": "f2aa86c554d3014991e3c7e73b5b9ffdceca9f4bb5ee181d96298b6881e33eca",
+    "question-cross-bank-drafts-03.json": "cdcfbb5c47462d8837715f90da426ece972bf8916d85c0b8dd5cfdd318eacac0",
+    "question-cross-bank-drafts-04.json": "c431b7215c898fd3c4ff5ed8b7b4886359f952adfbea8092a050d6da2db4dc9d",
+    "question-cross-bank-drafts-05.json": "befbdded7bc4529ab24f4c5b2a63fca067d797477c61750b9f3d10b8a5e24651"
+  },
+  "shared_read_only_reference_sha256": {
+    "content/tracks/data-eng/library/b4-spark-watermark-lab.md": "177bc7f8e2f555049d8392d1eacfdd30ae274a1838b8bef7e0f9520a842fa6be"
+  },
+  "background_course_services_started": false,
+  "real_pipeline_guarantee_HTTP_Collector_email_or_model_quality_tested": false,
+  "live_card_ID_changes": 0,
+  "live_question_ID_changes": 0,
+  "production_or_app_database_writes": 0,
+  "real_ai_requests": 0,
+  "applied_question_replacements": false,
+  "seeded": false,
+  "deployed": false
+}

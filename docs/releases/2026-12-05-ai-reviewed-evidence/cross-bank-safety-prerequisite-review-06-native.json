@@ -1,0 +1,398 @@
+{
+  "passed": true,
+  "python_blocks": [
+    {
+      "slug": "pii-rights-bias",
+      "heading": "B4: giao quyền của đủ nguồn trong artifact",
+      "code_sha256": "9033bd2f7d76f986b630c1209950a508ca542c68dd1facca7159231acc4009e9",
+      "stdout": "['internal']\n",
+      "passed": true
+    },
+    {
+      "slug": "pii-rights-bias",
+      "heading": "B4: projection vào schema đóng trước khi serialize",
+      "code_sha256": "52299b046531f837dc21a96c7282beaad43a03c1a0f99060c613cb9beb2f2372",
+      "stdout": "{\"ticket_id\": \"DEMO-8\", \"status\": \"closed\"}\n",
+      "passed": true
+    },
+    {
+      "slug": "pii-rights-bias",
+      "heading": "B4: hash không ngăn thử tập ứng viên nhỏ",
+      "code_sha256": "cac7198d3dd07bf395d419b7466714aaff9da16c62d4eaa6aa7278e0c3faf4d9",
+      "stdout": "['minh@example.invalid']\n",
+      "passed": true
+    },
+    {
+      "slug": "pii-rights-bias",
+      "heading": "B4: xóa liên kết tenant khác với GC blob dùng chung",
+      "code_sha256": "c4a6a45a85fca499d8aef6050c10faebac05ffcf074298647bd193fb7d7e18a4",
+      "stdout": "links_revoked_then_unreferenced_blob_collected\n",
+      "passed": true
+    },
+    {
+      "slug": "evaluation-rubric-lab",
+      "heading": "B4: precision của guardrail phụ thuộc base rate",
+      "code_sha256": "c51afd3f9dd4cc204bcfcaca4f8d9d3150c92cbd3f46bf33309114a728380dd5",
+      "stdout": "{'tp': 16, 'fn': 4, 'fp': 18, 'tn': 162} 8/17\n",
+      "passed": true
+    },
+    {
+      "slug": "evaluation-rubric-lab",
+      "heading": "B4: không thấy lỗi chưa có nghĩa xác suất lỗi bằng không",
+      "code_sha256": "a8ead44321b701b79df2499c0b798680052ecc74900c781c60de61cdc76be017",
+      "stdout": "0.139108 0.029513 0.121577\n",
+      "passed": true
+    }
+  ],
+  "added_python_blocks": 6,
+  "preserved_existing_python_blocks": 7,
+  "unchanged_blocks_reexecuted": false,
+  "selected_targets": [
+    [
+      "safety",
+      12
+    ],
+    [
+      "safety",
+      14
+    ],
+    [
+      "safety",
+      16
+    ],
+    [
+      "safety",
+      18
+    ],
+    [
+      "safety",
+      35
+    ],
+    [
+      "safety",
+      36
+    ]
+  ],
+  "draft_fixture_transfers": [
+    {
+      "bank": "safety",
+      "number": 12,
+      "kind": "source_capability_intersection",
+      "result": {
+        "allowed": [
+          "internal"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "bank": "safety",
+      "number": 14,
+      "kind": "shared_blob_unlink_gc",
+      "result": {
+        "blob_count_after_T1": 1,
+        "blob_count_after_T2": 0
+      },
+      "passed": true
+    },
+    {
+      "bank": "safety",
+      "number": 16,
+      "kind": "guardrail_precision_base_rate",
+      "result": {
+        "counts": {
+          "tp": 9,
+          "fn": 1,
+          "fp": 99,
+          "tn": 891
+        },
+        "precision": "1/12"
+      },
+      "passed": true
+    },
+    {
+      "bank": "safety",
+      "number": 18,
+      "kind": "closed_schema_projection",
+      "result": {
+        "projected": {
+          "ticket_id": "T-17",
+          "status": "open"
+        }
+      },
+      "passed": true
+    },
+    {
+      "bank": "safety",
+      "number": 35,
+      "kind": "small_candidate_hash_match",
+      "result": {
+        "matches": [
+          "b@example.invalid"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "bank": "safety",
+      "number": 36,
+      "kind": "zero_failure_upper_bound",
+      "result": {
+        "upper": 0.2588655508930523
+      },
+      "passed": true
+    }
+  ],
+  "boundary_cases": [
+    {
+      "name": "capability_intersection_not_union",
+      "passed": true
+    },
+    {
+      "name": "capability_order_invariant",
+      "passed": true
+    },
+    {
+      "name": "empty_source_capability_denies_all",
+      "passed": true
+    },
+    {
+      "name": "manifest_missing",
+      "passed": true
+    },
+    {
+      "name": "manifest_empty",
+      "passed": true
+    },
+    {
+      "name": "manifest_duplicate",
+      "passed": true
+    },
+    {
+      "name": "projection_exact_fields",
+      "passed": true
+    },
+    {
+      "name": "projection_input_unmodified",
+      "passed": true
+    },
+    {
+      "name": "projection_unknown_nested_field_cannot_flow",
+      "passed": true
+    },
+    {
+      "name": "top_level_blacklist_retains_contact",
+      "passed": true
+    },
+    {
+      "name": "DTO_blank",
+      "passed": true
+    },
+    {
+      "name": "DTO_missing",
+      "passed": true
+    },
+    {
+      "name": "DTO_object",
+      "passed": true
+    },
+    {
+      "name": "DTO_status_object",
+      "passed": true
+    },
+    {
+      "name": "DTO_status_unknown",
+      "passed": true
+    },
+    {
+      "name": "DTO_nonobject",
+      "passed": true
+    },
+    {
+      "name": "hash_candidates_distinct",
+      "passed": true
+    },
+    {
+      "name": "hash_single_candidate_matches",
+      "passed": true
+    },
+    {
+      "name": "hash_newline_changes_digest",
+      "passed": true
+    },
+    {
+      "name": "hash_case_changes_digest",
+      "passed": true
+    },
+    {
+      "name": "hash_no_match_is_unknown",
+      "passed": true
+    },
+    {
+      "name": "read_requires_tenant_link",
+      "passed": true
+    },
+    {
+      "name": "logical_revoke_does_not_destroy_shared_blob",
+      "passed": true
+    },
+    {
+      "name": "repeated_unlink_idempotent_for_other_tenant",
+      "passed": true
+    },
+    {
+      "name": "GC_deletes_only_unreferenced_blob",
+      "passed": true
+    },
+    {
+      "name": "GC_foreign_keys_consistent",
+      "passed": true
+    },
+    {
+      "name": "GC_failure_rolls_back_last_unlink",
+      "passed": true
+    },
+    {
+      "name": "precision_base_rate_counts",
+      "passed": true
+    },
+    {
+      "name": "precision_not_TPR",
+      "passed": true
+    },
+    {
+      "name": "precision_changes_with_population_mix",
+      "passed": true
+    },
+    {
+      "name": "zero_block_precision_undefined",
+      "passed": true
+    },
+    {
+      "name": "zero_population_counts_explicit",
+      "passed": true
+    },
+    {
+      "name": "metric_fractional_count",
+      "passed": true
+    },
+    {
+      "name": "metric_float_rate",
+      "passed": true
+    },
+    {
+      "name": "metric_negative_population",
+      "passed": true
+    },
+    {
+      "name": "metric_boolean_population",
+      "passed": true
+    },
+    {
+      "name": "metric_rate_over_one",
+      "passed": true
+    },
+    {
+      "name": "metric_negative_count",
+      "passed": true
+    },
+    {
+      "name": "metric_missing_count",
+      "passed": true
+    },
+    {
+      "name": "upper_solves_binomial_zero_probability",
+      "passed": true
+    },
+    {
+      "name": "upper_n10_expected",
+      "passed": true
+    },
+    {
+      "name": "upper_n1_expected",
+      "passed": true
+    },
+    {
+      "name": "upper_reduces_with_more_real_trials",
+      "passed": true
+    },
+    {
+      "name": "two_sided_alpha_differs",
+      "passed": true
+    },
+    {
+      "name": "small_alpha_stable",
+      "passed": true
+    },
+    {
+      "name": "upper_invalid_n_0",
+      "passed": true
+    },
+    {
+      "name": "upper_invalid_n_-1",
+      "passed": true
+    },
+    {
+      "name": "upper_invalid_n_True",
+      "passed": true
+    },
+    {
+      "name": "upper_invalid_n_1.5",
+      "passed": true
+    },
+    {
+      "name": "upper_invalid_alpha_0",
+      "passed": true
+    },
+    {
+      "name": "upper_invalid_alpha_1",
+      "passed": true
+    },
+    {
+      "name": "upper_invalid_alpha_-0.1",
+      "passed": true
+    },
+    {
+      "name": "upper_invalid_alpha_nan",
+      "passed": true
+    },
+    {
+      "name": "upper_invalid_alpha_inf",
+      "passed": true
+    },
+    {
+      "name": "upper_invalid_alpha_True",
+      "passed": true
+    }
+  ],
+  "all_batch_topics_taught_cumulatively": true,
+  "prior_catalog_sha256": "c336c1e79af1da11724dc6e469087040f256b7da1aa43b6ec10f42db42463d95",
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "sqlite_version": "3.50.4",
+  "source_sha256": {
+    "library/pii-rights-bias.md": "970d5f24e5b4b3a165a0289e86ea3c0b9c81fc5e0b2ea2168b54363d3318a4d5",
+    "library/evaluation-rubric-lab.md": "40c79eb6efeb6e36c18d25e2f3719225e431c6414f4eb41e69fd5f3171c5dd5c"
+  },
+  "helper_sha256": "f4297571b305f8beaac636f83f4937f65e5fcae7d6f0b548513a2c2b89703085",
+  "pending_draft_sha256": {
+    "question-replacement-drafts-01.json": "d9735a1c4f90e0aa9c2d984b7aa7932ae6d670fe9dd1d9cb2f0858cb93b564c4",
+    "question-replacement-drafts-02.json": "b259319cd644b461f0126c716cc9feeb070f11e38d2d494bb06b2d2721c0f719",
+    "question-replacement-drafts-03.json": "90845a1d43c2f584a9d3993c9d0010fde4efaf1b677c9f693a47b03346814879",
+    "question-replacement-drafts-04.json": "41e37ad35d69e7af24b2940935678d90aec335602f1ec05d5509df783b4d5382",
+    "question-cross-bank-drafts-01.json": "8a9bf97ccbd8715cd17f556905e3662ccaa5ac43d72c88718f40d61533ed966d",
+    "question-cross-bank-drafts-02.json": "f2aa86c554d3014991e3c7e73b5b9ffdceca9f4bb5ee181d96298b6881e33eca",
+    "question-cross-bank-drafts-03.json": "cdcfbb5c47462d8837715f90da426ece972bf8916d85c0b8dd5cfdd318eacac0",
+    "question-cross-bank-drafts-04.json": "c431b7215c898fd3c4ff5ed8b7b4886359f952adfbea8092a050d6da2db4dc9d",
+    "question-cross-bank-drafts-05.json": "befbdded7bc4529ab24f4c5b2a63fca067d797477c61750b9f3d10b8a5e24651",
+    "question-cross-bank-drafts-06.json": "4e7444612051d0c6ecd40bea6363a0f5179ff16aaee3ebc9e1d5e250fcae36af"
+  },
+  "background_course_services_started": false,
+  "live_card_ID_changes": 0,
+  "live_question_ID_changes": 0,
+  "production_or_app_database_writes": 0,
+  "real_ai_requests": 0,
+  "legal_compliance_or_real_population_safety_proven": false,
+  "applied_question_replacements": false,
+  "seeded": false,
+  "deployed": false
+}

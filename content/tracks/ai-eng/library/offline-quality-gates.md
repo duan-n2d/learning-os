@@ -3,7 +3,7 @@ title: Hai tuyến nghiệm thu offline và model thật
 summary: Hoàn thành phần kỹ thuật bằng fixture mà không nhầm kết quả replay với chất lượng LLM.
 category: Dự án
 level: beginner
-minutes: 10
+minutes: 25
 order: 19
 concepts: [ai/evaluation, ai/structured-output, ai/llm-observability]
 tags: [b2, b3, b4, b5, b6, offline]
@@ -45,6 +45,41 @@ Tuyến model thật có thể dùng API khi tài khoản có hạn mức miễn
 
 ## Đọc ba dòng báo cáo mẫu
 Với T001 đúng nhãn: response_status=success, model_correct=true, evaluator_pass=true. Với T009 schema đúng nhưng sai category: response_status=success, model_correct=false, evaluator_pass=true nếu bộ chấm nhận diện lỗi đúng. Với timeout: response_status=error, model_correct=false, evaluator_pass=true nếu trạng thái và attempts khớp chính sách. Ba dòng xanh không phải model accuracy 100%; chỉ dòng đầu là dự đoán nội dung đúng. Kiểm bằng adapter của bạn, cố tình bỏ validator để chứng minh suite đỏ, rồi phục hồi trước khi ghi hoàn tất.
+
+## RNG fixture cần gắn với case ID khi thứ tự chạy đổi
+
+Cùng seed chỉ khóa chuỗi draw của một RNG, chưa khóa draw nào thuộc case nào. Nếu A/B dùng một Random chung, đổi thứ tự thành B/A có thể đổi output theo case ID dù reset cùng seed. Ví dụ dưới dùng local generator giả lập, không gọi model API, không dùng random làm oracle hoặc mục đích bảo mật.
+
+```python
+import hashlib
+import random
+
+def shared_stream(order, seed, threshold):
+    generator = random.Random(seed)
+    return {case: generator.random() >= threshold for case in order}
+
+def case_seed(case_id, generator_version):
+    encoded = (generator_version + '\0' + case_id).encode('utf-8')
+    return int.from_bytes(hashlib.sha256(encoded).digest(), 'big')
+
+def per_case_stream(order, generator_version, threshold):
+    if len(order) != len(set(order)) or any(not isinstance(case, str) or not case for case in order):
+        raise ValueError('nonempty_unique_case_ids_required')
+    return {case: random.Random(case_seed(case, generator_version)).random() >= threshold
+            for case in order}
+
+left = shared_stream(['C1', 'C2'], 7, 0.25)
+right = shared_stream(['C2', 'C1'], 7, 0.25)
+assert left['C1'] != right['C1']
+stable_left = per_case_stream(['C1', 'C2'], 'demo-generator-v1', 0.25)
+stable_right = per_case_stream(['C2', 'C1'], 'demo-generator-v1', 0.25)
+assert stable_left == stable_right
+print(left, right, stable_left)
+```
+
+Hàm nhận case ID unique/nonempty của manifest. Scheme derive seed phải được version hóa cùng generator/runtime; đổi version có thể đổi draw, không hứa output Boolean của mỗi ca nhất định phải đổi. Không dùng built-in hash chuỗi làm manifest bền vì có thể salt theo process; [Python hash](https://docs.python.org/3.14/reference/datamodel.html#object.__hash__) và [Random riêng](https://docs.python.org/3.14/library/random.html) mô tả hai hành vi đó. Khi một case cần nhiều thành phần ngẫu nhiên, chốt thêm identity từng thành phần để sửa component này không vô tình dịch chuỗi component khác.
+
+Đây chỉ kiểm order invariance của generator local có một draw/case. Chưa kiểm concurrency I/O, mọi RNG algorithm/Python version hoặc tái lập provider/model từ seed. Vẫn giữ artifact output/hash để replay thay dựa duy nhất vào seed; oracle được tạo/kiểm riêng, không truyền vào generator để ép mọi ca đúng. Không dùng Mersenne Twister làm token/credential. Bài đọc25 phút và thêm15–25 phút đổi thứ tự/thử ID trùng trong practice B6; các cổng offline/model thật phía trên giữ nguyên.
 
 ## Khi nào KHÔNG nên dùng
 

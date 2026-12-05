@@ -3,13 +3,15 @@ title: "Cheatsheet MCP và AI agents"
 summary: "Tool calling, vòng lặp agent, bộ nhớ và state, MCP (tools, resources, prompts, transport), multi-agent và an toàn."
 category: "Cheatsheet"
 level: "intermediate"
-minutes: 35
+minutes: 60
 order: 5
 concepts: [ai/agents]
 tags: ["MCP", "agents", "tool calling", "cheatsheet"]
 ---
 
 # Cheatsheet MCP và AI agents
+
+Đọc theo ba lượt khoảng20 phút: kiến trúc/contract; chạy stdio; pagination và notification. Phần pagination có thêm20–35 phút thực hành ngoài60 phút đọc. Chạy từng cặp file trong thư mục bài tập riêng, không ghép server Count và server pagination thành một process.
 
 ## Workflow hay agent?
 
@@ -180,6 +182,92 @@ Notification ở frame đầu không nhận JSON-RPC result/error response, dù 
 HTTP có status riêng: ví dụ nhận notification có thể trả202 với body rỗng; đó không phải result nghiệp vụ và không chứng minh thao tác đã thực hiện. Với protocol2026-07-28, request MCP còn có metadata bắt buộc theo spec; SDK đảm nhiệm nhiều chi tiết đó. Không tự gửi frame minh họa thiếu metadata vào server rồi dùng lỗi transport để kết luận JSON-RPC sai. Đối chiếu [JSON-RPC notification](https://www.jsonrpc.org/specification#notification).
 
 Hủy cũng có hợp đồng riêng: theo [cancellation protocol2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/cancellation), cách báo hủy phụ thuộc transport. Không suy local `Task.cancel()` tự chứng minh server ngoài hệ đã dừng hoặc rollback. Bài [vòng tool và hủy có thể kiểm](/library/ai-eng/tool-loop-worked-example) tách rõ request/cleanup/terminal/side effect.
+
+## Pagination: trang rỗng chưa chắc đã hết catalog
+
+Một lần tools/list có thể chỉ là một trang. Theo [mô hình pagination của MCP](https://modelcontextprotocol.io/specification/2025-06-18/server/utilities/pagination), cursor là token opaque do server cấp; client không tự tăng số trang, đoán page size hoặc sửa chuỗi token. Trong contract fixture dưới, chỉ thiếu nextCursor mới kết thúc; trang rỗng nhưng có nextCursor vẫn cần đi tiếp. Giữ page budget/deadline và phát hiện cursor lặp để tránh loop vô hạn trên server lỗi.
+
+Hai file sau đã kiểm với SDK mcp2.3.0 trên Python3.14.6, thương lượng protocol2026-07-28. API lớp/hàm SDK có thể đổi theo phiên bản; ví dụ không tuyên bố kiểm conformance toàn bộ một bản đặc tả. Phần cài interpreter/dependency và cách giữ version dùng lại từ cặp Count ở trên; không cần framework agent. Lưu file server đầu tiên dưới tên `mcp_page_server.py`:
+
+```python
+import asyncio
+import json
+import sys
+from mcp import types
+from mcp.server.lowlevel import Server
+from mcp.server.stdio import stdio_server
+from mcp.shared.exceptions import MCPError
+
+PAGES = {None: (['read_alpha'], 'opaque-A'),
+         'opaque-A': ([], 'opaque-B'),
+         'opaque-B': (['read_beta'], None)}
+
+async def list_tools(context, params):
+    cursor = None if params is None else params.cursor
+    print(json.dumps({'fixture_cursor': cursor}), file=sys.stderr, flush=True)
+    if cursor not in PAGES:
+        raise MCPError(code=-32602, message='Unknown fixture cursor')
+    names, next_cursor = PAGES[cursor]
+    tools = [types.Tool(name=name, inputSchema={'type': 'object'}) for name in names]
+    return types.ListToolsResult(tools=tools, nextCursor=next_cursor)
+
+async def main():
+    server = Server('page-demo-only', version='1-local', on_list_tools=list_tools)
+    async with stdio_server() as (incoming, outgoing):
+        await server.run(incoming, outgoing, server.create_initialization_options())
+
+if __name__ == '__main__':
+    asyncio.run(main())
+```
+
+Server chỉ quảng bá hai tool giả để kiểm catalog, chưa thực thi tool và chưa có OAuth/authorization. Các token giả được ghi stderr để nhìn request thật, không ghi debug vào stdout của stdio. Token pagination thật có thể chứa thông tin nhạy cảm; không bê cách log nguyên token này vào production. Không mang cursor sang phiên khác hoặc coi nó là credential cấp quyền.
+
+File thứ hai `mcp_page_client.py` dùng đúng interpreter đã có SDK để chạy server con. Gọi refresh trong SDK đã kiểm để fixture thực sự gửi request, không suy từ một cache hit rằng server đã thấy cursor:
+
+```python
+import asyncio
+import json
+from pathlib import Path
+import sys
+from mcp import Client, StdioServerParameters
+
+async def collect_tools(fetch, max_pages=8):
+    if type(max_pages) is not int or max_pages < 1:
+        raise ValueError('positive_integer_page_budget_required')
+    cursor, seen, requests, names = None, {None}, [], []
+    for _ in range(max_pages):
+        requests.append(cursor)
+        page = await fetch(cursor)
+        names.extend(tool.name for tool in page.tools)
+        cursor = page.next_cursor
+        if cursor is None:
+            return {'requests': requests, 'tools': names}
+        if not isinstance(cursor, str):
+            raise ValueError('cursor_must_be_string')
+        if cursor in seen:
+            raise ValueError('cursor_cycle')
+        seen.add(cursor)
+    raise ValueError('page_budget_exhausted')
+
+async def main():
+    server = Path(__file__).with_name('mcp_page_server.py')
+    params = StdioServerParameters(command=sys.executable, args=['-u', str(server)])
+    async with Client(params) as client:
+        async def fetch(cursor):
+            return await client.list_tools(cursor=cursor, cache_mode='refresh')
+        result = await collect_tools(fetch)
+        assert result['requests'] == [None, 'opaque-A', 'opaque-B']
+        assert result['tools'] == ['read_alpha', 'read_beta']
+        result['protocol'] = client.protocol_version
+    print(json.dumps(result))
+
+if __name__ == '__main__':
+    asyncio.run(asyncio.wait_for(main(), timeout=20))
+```
+
+Chạy `python mcp_page_client.py`: stdout client phải báo hai tên tool và ba cursor request; stderr server xác nhận None/opaque-A/opaque-B. Nếu dừng ngay khi trang giữa rỗng, chỉ thu read_alpha và bỏ mất read_beta. Nếu sửa token bằng cách tự tăng suffix, server phải trả invalid params, không tự hiểu đó là trang hợp lệ. Không dùng số item ít hơn một giá trị đoán trước làm điều kiện dừng.
+
+Tự kiểm bằng fetch fixture local: chỉ một trang không continuation; trang rỗng cuối; cursor lặp; hết max_pages; token là chuỗi rỗng. Hàm coi chuỗi rỗng là một token opaque nếu contract cho phép, khác None kết thúc; đây không phải tuyên bố mọi server nhận mọi string. App thật còn cần policy khi catalog thay đổi giữa các trang, tool ID trùng, lỗi/timeout và quyền đổi trong phiên. Các vấn đề đó chưa được chứng minh bằng ba trang ổn định này. Page budget không thay timeout mỗi request; outer wait_for chỉ là deadline của bài tập local.
 
 ## Multi-agent
 

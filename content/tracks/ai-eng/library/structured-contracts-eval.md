@@ -3,7 +3,7 @@ title: Hợp đồng đầu ra, validation và eval LLM
 summary: Từ byte stream tới JSON không mơ hồ, schema và phép chấm có mẫu số rõ trước khi dùng kết quả LLM.
 category: Chiến lược
 level: beginner
-minutes: 35
+minutes: 45
 order: 20
 concepts:
 - ai/structured-output
@@ -131,6 +131,43 @@ print('dual_gate_policy_metrics_checked')
 Wide thiếu accuracy, Careful thiếu coverage; Balanced có coverage 5/6 và accuracy 9/10 nên qua cả hai cổng. Chỉ nhìn số câu đúng hoặc chỉ nhìn accuracy của ca trả lời sẽ chọn sai. Kiểm thêm total=20/answered=15/correct=12: hai metric đúng ngưỡng đều được nhận. Giảm correct xuống 11 phải fail. Count âm, correct lớn hơn answered hoặc total=0 phải báo lỗi.
 
 Hai ngưỡng là giả định của bài, không là chuẩn chất lượng chung. Trong sản phẩm có ca ngoài phạm vi, abstention đúng có thể là task success theo oracle; phải chấm nhánh đó riêng và nêu rõ mẫu số, không áp máy móc quy ước 12 ca đều có đáp án. Không dùng policy trả lời ít để giấu nhóm khó, và không loại ca từ chối/timeout khỏi báo cáo toàn tập. Các điểm trên fixture nhỏ không cho biết độ tin cậy thống kê hay kết quả model thật.
+
+## Exact-match cần giữ alignment theo record
+
+Một ticket có ba field được chấm: category, priority và due_date. Giữ case ID của ticket cùng correctness từng field, không cộng field đúng ở ba ticket khác nhau thành một ticket đúng. Giả sử X có correctness ba ca là TTT/FFF/FFF; Y là TFF/FTF/FFT. Cả hai đều đúng 1/3 ở mỗi field và micro field accuracy 3/9, nhưng X có một record đúng toàn bộ, Y không có record nào đúng toàn bộ.
+
+```python
+from fractions import Fraction
+
+def aligned_scores(matrix):
+    if not matrix or not matrix[0]:
+        raise ValueError('empty_matrix')
+    width = len(matrix[0])
+    if any(len(row) != width or any(type(v) is not bool for v in row)
+           for row in matrix):
+        raise ValueError('rectangular_bool_matrix_required')
+    fields = [Fraction(sum(row[i] for row in matrix), len(matrix))
+              for i in range(width)]
+    micro = Fraction(sum(sum(row) for row in matrix), len(matrix) * width)
+    exact = Fraction(sum(all(row) for row in matrix), len(matrix))
+    return {'fields': fields, 'micro': micro, 'exact': exact}
+
+case_ids = ['T101', 'T102', 'T103']
+x = [[True, True, True], [False, False, False], [False, False, False]]
+y = [[True, False, False], [False, True, False], [False, False, True]]
+assert len(case_ids) == len(set(case_ids)) == len(x) == len(y)
+sx, sy = aligned_scores(x), aligned_scores(y)
+assert sx['fields'] == sy['fields'] == [Fraction(1, 3)] * 3
+assert sx['micro'] == sy['micro'] == Fraction(1, 3)
+assert sx['exact'] == Fraction(1, 3) and sy['exact'] == 0
+print(sx['exact'], sy['exact'])
+```
+
+Từng hàng thuộc một case ID, từng cột thuộc một field cố định. Khi join output với oracle, kiểm ID unique, tập ID và mapping field trước khi tạo matrix; sort cột hoặc ghép hàng không đồng bộ sẽ tạo kết quả sai. Đảo thứ tự toàn hàng không đổi metric, nhưng di chuyển một field đúng sang record khác có thể đổi exact-match. Ví dụ không đọc/đánh giá model thật và không phải hàm join để tự phát hiện mọi lỗi alignment.
+
+Không suy exact-match bằng tích các field accuracy nếu chưa có giả định độc lập phù hợp; cùng marginal không quyết định joint correctness. Exact-match nhạy với số field nên không so hai task có schema khác như thể cùng bài toán. Missing/refusal/timeout cần quy ước trước: giữ ca trong manifest, chấm task success và coverage theo mục tiêu, không chỉ đưa những record model đã trả đủ vào matrix để giấu lỗi. Đọc phần coverage phía trên và [schema ticket](/library/ai-eng/ticket-schema-worked-example) để tách schema pass khỏi correctness.
+
+Tự kiểm: tính lại nếu một record có hai field đúng trên ba; field accuracy có thể tăng mà exact-match vẫn 0 cho record đó. Chạy các ca matrix rỗng, row thiếu cột và giá trị 1 thay bool: hàm phải từ chối. Không dùng metric này thay kiểm PII, quyền hoặc safety gate.
 
 ## Bài làm có dữ liệu và kết quả mẫu
 Đọc [schema ticket và hai prompt](/library/ai-eng/ticket-schema-worked-example) để chạy hợp đồng bốn trường. Bảng sáu response tách rõ schema pass nhưng nhãn sai, missing, null, extra và ngày không tồn tại. Với email “T001 bị tính phí hai lần, cần xử lý khẩn, chưa có hạn”, oracle là billing/high/null. Chỉ thay priority thành normal phải làm correctness fail dù parser vẫn pass. Lưu response gốc ở dữ liệu giả, mã lỗi an toàn ở report; không in toàn ValidationError có thể chứa input.

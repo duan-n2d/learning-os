@@ -1,0 +1,347 @@
+{
+  "passed": true,
+  "python_blocks": [
+    {
+      "slug": "retrieval-worked-example",
+      "heading": "## Vector đồ chơi để tính tay",
+      "code_sha256": "549b0265784dd10fe46a0005d7c15a60e83f48191c24a76e33042b342e12cebf",
+      "stdout": "",
+      "passed": true
+    },
+    {
+      "slug": "retrieval-worked-example",
+      "heading": "## nDCG giữ mức độ relevant và vị trí",
+      "code_sha256": "a409f28d41cac3dfe926facd830f8bbf0cbbe855e701e8355477e58aa2e18778",
+      "stdout": "0.759192 1.0\n",
+      "passed": true
+    },
+    {
+      "slug": "retrieval-worked-example",
+      "heading": "## Chọn bằng chứng theo coverage trong ngân sách",
+      "code_sha256": "673d655d11e7bf334445fda7372eb9bc68a86cbbfbfab114c618bb3079c46fa9",
+      "stdout": "[{'ids': ['B', 'C'], 'cost': 6, 'claims': ['price', 'refund']}]\n",
+      "passed": true
+    },
+    {
+      "slug": "structured-contracts-eval",
+      "heading": "## Exact-match cần giữ alignment theo record",
+      "code_sha256": "57ea108c6467f2b481e86f3f82d7b43227d70741f35a2ec55091076638aa60b8",
+      "stdout": "1/3 0\n",
+      "passed": true
+    },
+    {
+      "slug": "vector-search-and-rag-cheatsheet",
+      "heading": "## P95 gộp phải giữ population request",
+      "code_sha256": "06a3fc60ce81e57d9f7aaafcef3fad8222ba33a8b0e00c4983902762fa7b2b91",
+      "stdout": "{'rank': 19, 'latency_ms': 80}\n",
+      "passed": true
+    }
+  ],
+  "added_python_blocks": 4,
+  "revised_python_blocks": 1,
+  "explicitly_replaced_block_before_sha256": "e3db73887cfe0125adaaad650fda7bec86b5c4fd2285366c90bf2d339df34993",
+  "preserved_existing_python_blocks": 7,
+  "unchanged_blocks_reexecuted": false,
+  "draft_fixture_transfers": [
+    {
+      "bank": "llm-basics",
+      "number": 37,
+      "kind": "record_vs_field_alignment",
+      "result": {
+        "X": {
+          "fields": [
+            "1/2",
+            "1/2"
+          ],
+          "micro": "1/2",
+          "exact": "1/2"
+        },
+        "Y": {
+          "fields": [
+            "1/2",
+            "1/2"
+          ],
+          "micro": "1/2",
+          "exact": "0"
+        }
+      },
+      "passed": true
+    },
+    {
+      "bank": "rag",
+      "number": 50,
+      "kind": "finite_zero_orthogonal_vectors",
+      "result": {
+        "scores": {
+          "D1": 0.0
+        },
+        "rejections": {
+          "D2": "non_finite_vector",
+          "D3": "zero_vector"
+        }
+      },
+      "passed": true
+    },
+    {
+      "bank": "rag",
+      "number": 47,
+      "kind": "pooled_nearest_rank_p95",
+      "result": {
+        "rank": 190,
+        "latency_ms": 1
+      },
+      "passed": true
+    },
+    {
+      "bank": "rag",
+      "number": 10,
+      "kind": "graded_ndcg_vs_first_hit",
+      "result": {
+        "A": 0.7967075809905066,
+        "B": 1.0
+      },
+      "passed": true
+    },
+    {
+      "bank": "rag",
+      "number": 49,
+      "kind": "budgeted_claim_coverage",
+      "result": [
+        {
+          "ids": [
+            "B",
+            "C"
+          ],
+          "cost": 8,
+          "claims": [
+            "price",
+            "refund"
+          ]
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "boundary_cases": [
+    {
+      "name": "historical_NaN_gap_reproduced",
+      "passed": true
+    },
+    {
+      "name": "cosine_rejects_nan",
+      "passed": true
+    },
+    {
+      "name": "cosine_rejects_infinity",
+      "passed": true
+    },
+    {
+      "name": "cosine_rejects_negative_infinity",
+      "passed": true
+    },
+    {
+      "name": "cosine_rejects_zero",
+      "passed": true
+    },
+    {
+      "name": "cosine_rejects_empty",
+      "passed": true
+    },
+    {
+      "name": "cosine_rejects_dimension",
+      "passed": true
+    },
+    {
+      "name": "cosine_rejects_bool",
+      "passed": true
+    },
+    {
+      "name": "cosine_rejects_text",
+      "passed": true
+    },
+    {
+      "name": "cosine_rejects_huge_integer",
+      "passed": true
+    },
+    {
+      "name": "large_finite_vector_keeps_cosine_one",
+      "passed": true
+    },
+    {
+      "name": "tiny_nonzero_vector_keeps_direction",
+      "passed": true
+    },
+    {
+      "name": "orthogonal_zero_score_valid",
+      "passed": true
+    },
+    {
+      "name": "negative_score_valid",
+      "passed": true
+    },
+    {
+      "name": "alignment_rejects_empty",
+      "passed": true
+    },
+    {
+      "name": "alignment_rejects_empty_row",
+      "passed": true
+    },
+    {
+      "name": "alignment_rejects_ragged",
+      "passed": true
+    },
+    {
+      "name": "alignment_rejects_numeric_bool",
+      "passed": true
+    },
+    {
+      "name": "single_field_alignment",
+      "passed": true
+    },
+    {
+      "name": "partial_record_not_exact",
+      "passed": true
+    },
+    {
+      "name": "record_order_permutation_invariant",
+      "passed": true
+    },
+    {
+      "name": "cutoff_one_uses_full_ideal",
+      "passed": true
+    },
+    {
+      "name": "missing_high_grade_is_not_ideal",
+      "passed": true
+    },
+    {
+      "name": "zero_ideal_explicit_None",
+      "passed": true
+    },
+    {
+      "name": "same_grade_order_irrelevant",
+      "passed": true
+    },
+    {
+      "name": "ndcg_rejects_duplicate",
+      "passed": true
+    },
+    {
+      "name": "ndcg_rejects_unknown",
+      "passed": true
+    },
+    {
+      "name": "ndcg_rejects_negative_grade",
+      "passed": true
+    },
+    {
+      "name": "ndcg_rejects_bool_grade",
+      "passed": true
+    },
+    {
+      "name": "ndcg_rejects_zero_cutoff",
+      "passed": true
+    },
+    {
+      "name": "percentile_rejects_empty",
+      "passed": true
+    },
+    {
+      "name": "percentile_rejects_negative",
+      "passed": true
+    },
+    {
+      "name": "percentile_rejects_nan",
+      "passed": true
+    },
+    {
+      "name": "percentile_rejects_infinity",
+      "passed": true
+    },
+    {
+      "name": "percentile_rejects_bool_latency",
+      "passed": true
+    },
+    {
+      "name": "percentile_rejects_zero_percentile",
+      "passed": true
+    },
+    {
+      "name": "percentile_rejects_fraction_percentile",
+      "passed": true
+    },
+    {
+      "name": "percentile_100_is_max",
+      "passed": true
+    },
+    {
+      "name": "one_more_slow_changes_p90",
+      "passed": true
+    },
+    {
+      "name": "all_ties",
+      "passed": true
+    },
+    {
+      "name": "all_equal_coverage_optima_retained_at_budget_eight",
+      "passed": true
+    },
+    {
+      "name": "duplicate_claim_no_extra_coverage",
+      "passed": true
+    },
+    {
+      "name": "empty_candidate_pool",
+      "passed": true
+    },
+    {
+      "name": "packing_rejects_negative_budget",
+      "passed": true
+    },
+    {
+      "name": "packing_rejects_bool_budget",
+      "passed": true
+    },
+    {
+      "name": "packing_rejects_zero_cost",
+      "passed": true
+    },
+    {
+      "name": "packing_rejects_duplicate_id",
+      "passed": true
+    },
+    {
+      "name": "packing_rejects_large_example",
+      "passed": true
+    },
+    {
+      "name": "proposal_one_extra_slow_changes_p95",
+      "passed": true
+    }
+  ],
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "source_sha256": {
+    "library/structured-contracts-eval.md": "eb6ae4f61178e0543a72c2302ac74adaec01e2c8f3d2d5c67d3c176b83c26238",
+    "library/retrieval-worked-example.md": "e58b7db00c55e0d979249cd2ed4a728ed8b0cf0cff86c4e42f174ba743a92d34",
+    "library/vector-search-and-rag-cheatsheet.md": "9cde4be656a0d61fcd081e0361c3a9f120bdf1a50495f2e14b0f5d93fc59e765"
+  },
+  "helper_sha256": "53ad6131ce43049835364165def4b2046c5d3b9eb05c38ebf6ea71faf4ae5b78",
+  "pending_draft_sha256": {
+    "question-replacement-drafts-01.json": "d9735a1c4f90e0aa9c2d984b7aa7932ae6d670fe9dd1d9cb2f0858cb93b564c4",
+    "question-replacement-drafts-02.json": "b259319cd644b461f0126c716cc9feeb070f11e38d2d494bb06b2d2721c0f719",
+    "question-replacement-drafts-03.json": "90845a1d43c2f584a9d3993c9d0010fde4efaf1b677c9f693a47b03346814879",
+    "question-replacement-drafts-04.json": "41e37ad35d69e7af24b2940935678d90aec335602f1ec05d5509df783b4d5382",
+    "question-cross-bank-drafts-01.json": "8a9bf97ccbd8715cd17f556905e3662ccaa5ac43d72c88718f40d61533ed966d",
+    "question-cross-bank-drafts-02.json": "f2aa86c554d3014991e3c7e73b5b9ffdceca9f4bb5ee181d96298b6881e33eca",
+    "question-cross-bank-drafts-03.json": "cdcfbb5c47462d8837715f90da426ece972bf8916d85c0b8dd5cfdd318eacac0"
+  },
+  "five_additional_prerequisite_topics_taught": true,
+  "live_card_ID_changes": 0,
+  "live_question_ID_changes": 0,
+  "real_model_embedding_ANN_or_tokenizer_tested": false,
+  "production_or_app_database_writes": 0,
+  "applied_question_replacements": false,
+  "seeded": false,
+  "deployed": false
+}
