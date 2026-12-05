@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import type { KnowledgeImportJob } from '../shared/knowledge'
-import { fetchKnowledge, importHosts, importUrl, ImportFailure } from './knowledge-fetch'
+import { fetchKnowledge, importHosts, imageHosts, importUrl, ImportFailure } from './knowledge-fetch'
 import { knowledgeHash, saveKnowledge } from './knowledge'
 import { type Env, HttpError, consumeQuota, uid } from './util'
 import { processSemanticSource } from './semantic'
@@ -34,7 +34,7 @@ async function enqueue(env: Env, id: string) {
   }
 }
 
-knowledgeImportApi.get('/knowledge/imports/config', (c) => c.json({ enabled: !!c.env.KNOWLEDGE_QUEUE, hosts: importHosts(c.env) }))
+knowledgeImportApi.get('/knowledge/imports/config', (c) => c.json({ enabled: !!c.env.KNOWLEDGE_QUEUE, hosts: importHosts(c.env), image_hosts: imageHosts(c.env) }))
 knowledgeImportApi.post('/knowledge/imports', async (c) => {
   if (!c.env.KNOWLEDGE_QUEUE) throw new HttpError(503, 'Chưa cấu hình hàng đợi nhập kiến thức.')
   const b = await json(c.req)

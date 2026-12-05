@@ -17,7 +17,7 @@ export function KnowledgeImportsScreen() {
   const [track, setTrack] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const config = useApi<{ enabled: boolean; hosts: string[] }>('/knowledge/imports/config')
+  const config = useApi<{ enabled: boolean; hosts: string[]; image_hosts?: string[] }>('/knowledge/imports/config')
   const history = useApi<KnowledgeImportJob[]>('/knowledge/imports')
   const tracks = useApi<TrackSummary[]>('/tracks')
   const navigate = useNavigate()
@@ -46,6 +46,7 @@ export function KnowledgeImportsScreen() {
       <h2>Các host được hỗ trợ ({config.data.hosts.length})</h2>
       <ul>{config.data.hosts.map((host) => <li key={host}><code style={{ overflowWrap: 'anywhere' }}>{host}</code></li>)}</ul>
       <p className="small muted">Chỉ các tên miền chính xác trong danh sách này được tải tự động; tên miền con khác cần được thêm riêng.</p>
+      {!!config.data.image_hosts?.length && <><h3>Host ảnh được hỗ trợ</h3><p className="small" style={{ overflowWrap: 'anywhere' }}>{config.data.image_hosts.join(', ')}</p><p className="small muted">Chỉ tải PNG/JPEG/WebP khi bạn bấm xem; chưa kiểm duyệt hình ảnh, chưa đọc chữ trong ảnh. Host nội dung và host ảnh có thể khác nhau.</p></>}
       <h3>Muốn thêm website khác?</h3>
       <p>Hiện chưa có nút tự thêm host. Gửi URL mẫu cho người quản trị để kiểm tra trang công khai và bổ sung tên miền vào danh sách cho phép.</p>
       <p className="small muted">Trong lúc chờ, bạn có thể <Link to="/knowledge">dán nội dung hoặc nhập file trong kho kiến thức</Link>. Việc thêm host không tự tải toàn bộ website.</p>

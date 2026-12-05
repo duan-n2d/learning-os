@@ -39,7 +39,7 @@ def main():
     server = ThreadingHTTPServer(('127.0.0.1', 8795), Model)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     cases = []; native = []
-    local_svg = '<img src="/content/en/task1-table.svg" alt="Bundled chart" style="max-width:100%; height: auto" />'
+    local_svg = '\n\n'.join(f'<img src="/content/en/task1-{name}.svg" alt="Bundled chart {name}" style="max-width:100%; height: auto" />' for name in ['table', 'bar', 'line', 'pie', 'process', 'map'])
     try:
         with sync_playwright() as pw:
             browser = pw.chromium.launch(executable_path='C:/Program Files/Google/Chrome/Application/chrome.exe', headless=True)
@@ -49,6 +49,8 @@ def main():
                 page = ctx.new_page(); errors = []; external = []
                 page.on('pageerror', lambda e: errors.append(str(e)))
                 page.on('request', lambda req: external.append(req.url) if not req.url.startswith((base, 'blob:')) else None)
+                for item in ctx.request.get(base + '/api/knowledge').json()['items']:
+                    if item['title'] == f'Safety/image native fixture {width}': assert ctx.request.delete(base + '/api/knowledge/sources/' + item['id']).ok
                 page.goto(base + '/knowledge/new')
                 page.get_by_role('textbox', name='Tiêu đề', exact=True).fill(f'Safety/image native fixture {width}')
                 body = f'## Diagram\n\nA learning note about graph diagrams. Case {width}.\n\n![Agent diagram]({IMAGE})\n\n' + local_svg + '\n\n<img src="https://tracker.invalid/pixel.png" onerror="window.badImage=true">\n'
@@ -59,10 +61,11 @@ def main():
                 preview = page.get_by_role('region', name='Xem trước khi lưu', exact=True)
                 expect(preview.locator('img[src^="blob:"]')).to_have_count(0)
                 assert page.locator('img[src^="https:"]').count() == 0
-                bundled = preview.locator('img[src="/content/en/task1-table.svg"]')
-                expect(bundled).to_be_visible()
-                expect(bundled).to_have_js_property('complete', True)
-                assert bundled.evaluate('(img) => img.naturalWidth') > 0
+                expect(preview.locator('img[src^="/content/en/"]')).to_have_count(6)
+                for bundled in preview.locator('img[src^="/content/en/"]').all():
+                    bundled.scroll_into_view_if_needed()
+                    expect(bundled).to_have_js_property('complete', True)
+                    assert bundled.evaluate('(img) => img.naturalWidth') > 0
                 preview.get_by_role('button', name='Tải ảnh: Agent diagram', exact=True).click()
                 loaded = preview.locator('img[src^="blob:"]')
                 expect(loaded).to_be_visible(timeout=30000)
@@ -90,8 +93,44 @@ def main():
                 assert ctx.request.post(base + '/api/knowledge/sources', data={'title': 'Direct bypass fixture', 'body': 'No signed review receipt.'}).status == 428
                 assert ctx.request.get(base + '/api/knowledge/image?url=https%3A%2F%2F127.0.0.1%2Fprivate.png').status == 400
                 assert not errors and not external, (errors, external)
-                cases.append({'viewport': width, 'theme': theme, 'real_public_image_via_authenticated_proxy': True, 'external_browser_requests': 0, 'bundled_SVG_preserved': True, 'no_automatic_remote_images': True, 'changed_body_invalidates_receipt': True, 'direct_API_bypass_rejected': True, 'saved_original_image_URL': True, 'model': 'HTTP fixture', 'page_errors': errors})
+                page.goto(base + '/knowledge/new')
+                page.get_by_role('textbox', name='Tiêu đề', exact=True).fill('Blocked fixture')
+                page.get_by_role('textbox', name='Nội dung (Markdown hoặc văn bản)', exact=True).fill('BLOCKED_FIXTURE')
+                rejected = page.get_by_role('region', name='Kiểm tra nội dung', exact=True)
+                rejected.get_by_role('combobox', name='Kiểm tra bằng', exact=True).select_option('local')
+                rejected.get_by_role('button', name='Kiểm tra nội dung', exact=True).click()
+                expect(rejected).to_contain_text('Không cho phép lưu nội dung này.')
+                expect(page.get_by_role('button', name='Lưu nguồn', exact=True)).to_be_disabled()
+                cases.append({'viewport': width, 'theme': theme, 'real_public_image_via_authenticated_proxy': True, 'external_browser_requests': 0, 'six_bundled_SVGs_preserved': True, 'blocked_verdict_disables_save': True, 'no_automatic_remote_images': True, 'changed_body_invalidates_receipt': True, 'direct_API_bypass_rejected': True, 'saved_original_image_URL': True, 'model': 'HTTP fixture', 'page_errors': errors})
                 ctx.close()
+            # Original user URL: real public HTML -> Queue -> editable image reference
+            # -> explicit proxy load -> text review -> approved source.
+            ctx = browser.new_context(viewport={'width': 1440, 'height': 1000}, extra_http_headers={'Authorization': 'Bearer graph-test-token'})
+            ctx.add_init_script("localStorage.setItem('token','graph-test-token')")
+            job_response = ctx.request.post(base + '/api/knowledge/imports', data={'url': 'https://www.aibuilderclub.com/blog/graph-engineering-with-claude-code'})
+            assert job_response.status == 202, job_response.text()
+            job = job_response.json()
+            page = ctx.new_page()
+            page.goto(base + '/knowledge/imports/' + job['id'])
+            expect(page.get_by_role('textbox', name='Nội dung bản nháp', exact=True)).to_be_visible(timeout=60000)
+            extracted = page.get_by_role('textbox', name='Nội dung bản nháp', exact=True).input_value()
+            assert 'graph-engineering-claude-code-diagram.png' in extracted and '![' in extracted
+            preview = page.get_by_role('region', name='Xem trước khi lưu', exact=True)
+            expect(preview.locator('img[src^="blob:"]')).to_have_count(0)
+            preview.locator('button[data-image-url]').first.click()
+            expect(preview.locator('img[src^="blob:"]').first).to_be_visible(timeout=30000)
+            expect(preview.locator('img[src^="blob:"]').first).to_have_js_property('complete', True)
+            assert preview.locator('img[src^="blob:"]').first.evaluate('(img) => img.naturalWidth') > 0
+            review = page.get_by_role('region', name='Kiểm tra nội dung', exact=True)
+            review.get_by_role('combobox', name='Kiểm tra bằng', exact=True).select_option('local')
+            review.get_by_role('button', name='Kiểm tra nội dung', exact=True).click()
+            approve = page.get_by_role('button', name='Xác nhận lưu vào kho', exact=True)
+            expect(approve).to_be_enabled(timeout=60000)
+            page.screenshot(path=str(output.parent / 'original-url-image-preview.png'), full_page=True)
+            approve.click()
+            expect(page.get_by_role('link', name='Mở nguồn trong kho', exact=True)).to_be_visible()
+            cases.append({'case': 'original_user_URL', 'actual_public_HTML_and_Queue': True, 'relative_image_resolved': True, 'explicit_proxy_image_decoded': True, 'review_before_approval': True, 'model': 'HTTP fixture'})
+            ctx.close()
             browser.close()
         if args.native_cloud:
             def api(path, body):

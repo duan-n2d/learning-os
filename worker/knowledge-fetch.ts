@@ -12,7 +12,7 @@ export function importHosts(env: Env): string[] {
 export function importUrl(raw: string, env: Env): URL {
   let url: URL
   try { url = new URL(raw) } catch { throw new HttpError(400, 'URL không hợp lệ.') }
-  if (raw.length > 2000 || url.protocol !== 'https:' || (url.port && url.port !== '443') || url.username || url.password) throw new HttpError(400, 'Chỉ nhận URL HTTPS công khai, không chứa tài khoản hoặc cổng riêng.')
+  try { url = publicHttpsUrl(raw) } catch { throw new HttpError(400, 'Host hoặc URL không hợp lệ. Chỉ nhận HTTPS công khai, không dùng IP, tài khoản hoặc cổng riêng.') }
   const host = url.hostname.toLowerCase()
   // Reject literals, single-label/local/special-use names even if misconfigured in the host list.
   if (!/^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/.test(host) || !host.includes('.') || /^[\d.]+$/.test(host) || /\.(?:localhost|local|internal|test|invalid|example|onion)$/.test(host) || host.endsWith('.') || !importHosts(env).includes(host)) {
@@ -29,11 +29,12 @@ export function assertHostNotBlocked(url: URL, env: Env) {
 }
 
 export const DEFAULT_IMAGE_HOSTS = ['docs.python.org', 'developer.mozilla.org', 'developers.cloudflare.com', 'docs.ollama.com', 'learn.microsoft.com', 'www.aibuilderclub.com', 'aibuilderclub.com']
+export function imageHosts(env: Env) { return [...new Set((env.KNOWLEDGE_IMAGE_HOSTS ?? DEFAULT_IMAGE_HOSTS.join(',')).split(',').map((x) => x.trim().toLowerCase()).filter(Boolean))] }
 export function imageUrl(raw: string, env: Env): URL {
   let url: URL
   try { url = publicHttpsUrl(raw) } catch { throw new HttpError(400, 'URL ảnh cần HTTPS công khai, không dùng IP, tài khoản hoặc cổng riêng.') }
   assertHostNotBlocked(url, env)
-  const hosts = (env.KNOWLEDGE_IMAGE_HOSTS ?? DEFAULT_IMAGE_HOSTS.join(',')).split(',').map((x) => x.trim().toLowerCase()).filter(Boolean)
+  const hosts = imageHosts(env)
   if (!hosts.includes(url.hostname)) throw new HttpError(400, 'Host ảnh chưa được quản trị viên cho phép.')
   if (url.pathname === '/_next/image') {
     const nested = url.searchParams.get('url') ?? ''
