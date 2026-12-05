@@ -13,11 +13,17 @@ Giới hạn daily rows read/written là **cấp tài khoản**, không phải d
 
 ## Runbook
 
+### Cảnh báo số liệu toàn tài khoản
+
+`GET /api/storage/usage` có xác thực, đọc Cloudflare Analytics trực tiếp, không ghi counter vào D1. App hiển thị mức cảnh báo từ 80%, nghiêm trọng từ 95% và vượt cap từ 100%; Settings có số liệu chi tiết. Kết quả được cache 10 phút trong từng isolate và có thể trễ so với usage thật. Số liệu lỗi hoặc chưa cấu hình được ghi là chưa biết; không hiển thị thành 0%. Mẫu cũ cùng ngày được đánh dấu rõ, không tái dùng mẫu ngày UTC trước.
+
+Operator tạo token riêng giới hạn đúng tài khoản, quyền **Account → Analytics → Read**, rồi chạy `npx wrangler secret put CF_D1_ANALYTICS_TOKEN` từ thư mục dự án. Nhập token trực tiếp vào Wrangler; không gửi qua chat hoặc commit `.env`. `CF_ACCOUNT_ID` đã có trong cấu hình. Bản triển khai `cbae78a5-043f-482d-aabf-b0350dc05d5b` đã có endpoint/UI; lần kiểm tra secret gần nhất chưa thấy token, nên chưa nghiệm thu số liệu tự đọc trên server. Người dùng đã nhận cấu hình token riêng. Tính năng này là cảnh báo trong app, chưa gửi email/push hoặc tự nâng gói.
+
 ### Giảm ghi trước khi chạm quota
 
 Seed hiện dùng UPSERT có điều kiện: chỉ cập nhật khi trường dữ liệu thực sự đổi, dùng so sánh an toàn với NULL. Concept còn trong manifest được giữ lại thay vì xóa rồi tạo lại, giúp giữ liên kết cá nhân đã duyệt. Các câu hỏi legacy có ID lặp chỉ phát lệnh ghi cuối cùng theo đúng hành vi cũ; có cảnh báo, không đổi ID hay coi nguồn nội dung đã hết trùng. Việc review nguồn vẫn cần hoàn tất riêng.
 
-Replay trên bản giáo trình đã commit đo được **6.941 → 698 thay đổi SQLite (giảm 89,94%)**, cùng payload cuối và ID. Mười nhóm bảng nội dung cốt lõi không có mutation khi seed lại nguyên trạng; 698 thay đổi còn lại là xóa/tạo lại các quan hệ seed. Đây chưa phải seed theo diff hoàn toàn và chưa đo chi phí rows_written/index thật của Cloudflare. Không seed production để benchmark.
+Replay trên bản giáo trình đã commit đo được **6.941 → 698 → 0 thay đổi SQLite** khi seed lại nguyên trạng. Bước cuối so sánh cả quan hệ seed, chỉ cập nhật quan hệ đổi role/position và xóa quan hệ seed đã rời manifest; giữ quan hệ do người dùng tạo. Payload cuối, ID và SRS được giữ nguyên; dữ liệu sửa thật vẫn cập nhật. Đây là số mutation SQLite, chưa phải chi phí rows_written/index thật của Cloudflare. Không seed production để benchmark.
 
 Tiến độ bài học/checkpoint và phản hồi tuần không cập nhật timestamp nếu giá trị không đổi. Cấu hình semantic đã xử lý thành công không xếp hàng reindex toàn kho khi gửi lại; transition bị gián đoạn vẫn có thể thử lại. Counter embedding có điều kiện nguyên tử để không tiếp tục tăng khi hết ngân sách. Các lần ôn FSRS và đáp án mới vẫn được ghi bình thường, không gộp mất sự kiện học tập.
 
@@ -34,7 +40,7 @@ Database hiện có bảng ảo FTS5 nên export D1 mặc định có thể báo
 
 | Giải pháp | Phù hợp | Đánh đổi / trạng thái |
 |---|---|---|
-| Seed theo diff/hash, UPSERT chỉ khi dữ liệu đổi | Giáo trình lớn, cập nhật nhỏ | UPSERT bỏ qua dữ liệu không đổi đã có; diff quan hệ và đo rows_written thật cả FTS/index còn cần làm |
+| Seed theo diff/hash, UPSERT chỉ khi dữ liệu đổi | Giáo trình lớn, cập nhật nhỏ | Diff dữ liệu và quan hệ đã có; replay nguyên trạng đạt 0 mutation SQLite. Còn cần đo rows_written thật cả FTS/index |
 | Đưa nội dung bất biến ra static assets/R2; D1 giữ metadata và tiến độ | Bài học/nguồn dài | R2 không thay SQL, cần đồng bộ revision/quyền truy cập; chưa chuyển dữ liệu |
 | Cache dữ liệu đọc ổn định, invalidation sau ghi | Danh sách/bài đọc | Cache hiện có ở client; cache server phải phân biệt nội dung riêng và công khai, không dùng cache công cộng cho dữ liệu cá nhân |
 | Bộ giới hạn tập trung ở gateway/Durable Object | Nhiều người dùng, chống flood | Không dùng D1 để ghi counter cho mọi request bị từ chối; có chi phí/giới hạn riêng, chưa tích hợp |

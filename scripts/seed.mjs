@@ -45,9 +45,29 @@ function pruneRelations(table) {
   const cols = table === 'content_concepts' ? ['content_type','content_id','concept_id','role'] : ['from_id','to_id','type','position']
   const rows = [...relations[table].values()]
   if (!rows.length) return `DELETE FROM ${table} WHERE source='seed';`
-  const result = `WITH desired(${cols.join(',')}) AS (VALUES ${rows.map(row => '('+row.map(q).join(',')+')').join(',')}) DELETE FROM ${table} WHERE source='seed' AND NOT EXISTS(SELECT 1 FROM desired d WHERE ${cols.slice(0,3).map(c => `d.${c}=${table}.${c}`).join(' AND ')});`
-  if (Buffer.byteLength(result) > 90000) throw Error(`Seed relation manifest exceeds safe query size: ${table}; split the manifest before seeding`)
-  return result
+  // Disjoint binary-collation ranges cover the entire key space, including old
+  // keys absent from the manifest. Each statement stays below D1's query limit.
+  // Do not prune against independent VALUES chunks: that would delete rows in
+  // the other chunks and recreate the write amplification on every replay.
+  const keyIndex = table === 'content_concepts' ? 1 : 0, keyColumn = cols[keyIndex]
+  const compare = (a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b))
+  rows.sort((a, b) => compare(a[keyIndex], b[keyIndex]))
+  function range(values, lower, upper) {
+    const bounds = [lower == null ? '' : `${keyColumn}>=${q(lower)} COLLATE BINARY`, upper == null ? '' : `${keyColumn}<${q(upper)} COLLATE BINARY`].filter(Boolean)
+    const result = `WITH desired(${cols.join(',')}) AS (VALUES ${values.map(row => '('+row.map(q).join(',')+')').join(',')}) DELETE FROM ${table} WHERE source='seed'${bounds.map(b => ` AND ${b}`).join('')} AND NOT EXISTS(SELECT 1 FROM desired d WHERE ${cols.slice(0,3).map(c => `d.${c}=${table}.${c}`).join(' AND ')});`
+    if (Buffer.byteLength(result) <= 90000) return result
+    if (values.length < 2) throw Error(`Single seed relation exceeds safe query size: ${table}`)
+    let split = Math.floor(values.length / 2)
+    while (split < values.length && values[split][keyIndex] === values[split - 1][keyIndex]) split++
+    if (split === values.length) {
+      split = Math.floor(values.length / 2)
+      while (split > 0 && values[split][keyIndex] === values[split - 1][keyIndex]) split--
+    }
+    if (!split || split === values.length) throw Error(`Single seed relation key exceeds safe query size: ${table}; reduce associations before seeding`)
+    const boundary = values[split][keyIndex]
+    return range(values.slice(0, split), lower, boundary) + '\n' + range(values.slice(split), boundary, upper)
+  }
+  return range(rows, null, null)
 }
 const sql = []
 const questionSqlIndex = new Map()

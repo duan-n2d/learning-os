@@ -54,9 +54,28 @@ assert not db.execute('PRAGMA foreign_key_check').fetchall()
 if concept:
     db.execute("INSERT INTO content_concepts(content_type,content_id,concept_id,role,source) VALUES ('article','__manual__',?,'related','user')", concept)
     db.execute("INSERT INTO content_concepts(content_type,content_id,concept_id,role,source) VALUES ('article','__obsolete__',?,'related','seed')", concept)
+    # Range-partitioned pruning must cover absent keys below, between and above
+    # desired keys. User rows in the same ranges must survive unchanged.
+    range_keys = ['', '000-old', 'ai-eng/missing-range-key', '~old', '\u03a9-old']
+    for key in range_keys:
+        db.execute("INSERT INTO content_concepts(content_type,content_id,concept_id,role,source) VALUES ('article',?,?,'related','seed')", (key, concept[0]))
+        db.execute("INSERT INTO content_concepts(content_type,content_id,concept_id,role,source) VALUES ('lesson',?,?,'related','user')", (key, concept[0]))
     db.executescript(sql)
     assert db.execute("SELECT count(*) FROM content_concepts WHERE content_id='__manual__' AND source='user'").fetchone()[0] == 1
     assert db.execute("SELECT count(*) FROM content_concepts WHERE content_id='__obsolete__'").fetchone()[0] == 0
+    for key in range_keys:
+        assert db.execute("SELECT count(*) FROM content_concepts WHERE content_type='article' AND content_id=? AND source='seed'", (key,)).fetchone()[0] == 0
+        assert db.execute("SELECT count(*) FROM content_concepts WHERE content_type='lesson' AND content_id=? AND source='user'", (key,)).fetchone()[0] == 1
+    # sqlite3.complete_statement respects quoted newlines and semicolons in
+    # article bodies; splitting on semicolons would produce false measurements.
+    pending, prune_sizes = '', []
+    for line in sql.splitlines(keepends=True):
+        pending += line
+        if sqlite3.complete_statement(pending):
+            if pending.lstrip().startswith('WITH desired('):
+                prune_sizes.append(len(pending.strip().encode('utf-8')))
+            pending = ''
+    assert prune_sizes and max(prune_sizes) <= 90000, prune_sizes
 # Changed records must still repair correctly; no-op guards must not freeze content.
 db.execute("UPDATE articles SET summary=summary || ' drift' WHERE id=(SELECT id FROM articles WHERE source='seed' LIMIT 1)")
 updates = {t: 0 for t in core}
