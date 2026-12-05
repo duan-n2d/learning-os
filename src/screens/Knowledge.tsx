@@ -96,6 +96,7 @@ export function KnowledgeScreen() {
   return <Page>
     <PageHeader title="Kho kiến thức" sub="Second brain của bạn" actions={<div className="inline"><Link className="btn" to="/knowledge/imports">Nhập từ URL</Link><Link className="btn btn--primary" to="/knowledge/new">Thêm kiến thức</Link></div>} />
     <p className="lead muted">Lưu ghi chú, tài liệu Markdown và nguồn tham khảo. Bạn có thể bổ sung kiến thức ngoài các lộ trình có sẵn.</p>
+    <p className="small muted">Tìm kiếm và trợ lý chỉ dùng nguồn đã kiểm duyệt. Nguồn cũ chưa kiểm tra vẫn ở danh sách bên dưới; mở nguồn để kiểm tra trước khi dùng với AI.</p>
     <SemanticSettings onChange={() => { semantic.reload(); found.reload() }} />
     {semantic.data?.enabled && <label className="inline"><input type="checkbox" checked={keywordOnly} onChange={(e) => setKeywordOnly(e.target.checked)} />Chỉ tìm theo từ khóa cho câu hỏi này</label>}
     <form className="inline" onSubmit={(e) => { e.preventDefault(); const next = query.trim(); if (next === search) found.reload(); else setSearch(next) }}>
@@ -108,7 +109,7 @@ export function KnowledgeScreen() {
     </section> : <section aria-label="Nguồn đã lưu" className="stack">
       {list.loading ? <Loading>Đang tải nguồn…</Loading> : list.error ? <Failure error={list.error} retry={list.reload} /> : <>
         {!list.data?.items.length && <Card><p>Chưa có nguồn ở trang này. Thêm ghi chú hoặc nhập file Markdown để bắt đầu.</p></Card>}
-        {list.data?.items.map((s) => <Card key={s.id}><Link to={'/knowledge/' + s.id}><strong>{s.title}</strong></Link><p className="small muted">Bản {s.revision} · {new Date(s.updated_at).toLocaleDateString('vi-VN')}{s.track_id ? ' · ' + s.track_id : ' · Kiến thức chung'}</p></Card>)}
+        {list.data?.items.map((s) => <Card key={s.id}><Link to={'/knowledge/' + s.id}><strong>{s.title}</strong></Link><p className="small muted">Bản {s.revision} · {new Date(s.updated_at).toLocaleDateString('vi-VN')}{s.track_id ? ' · ' + s.track_id : ' · Kiến thức chung'}{s.reviewed === false ? ' · Cần kiểm duyệt trước khi dùng AI' : ''}</p></Card>)}
         <div className="inline">{cursor && <button className="btn" onClick={() => setCursor('')}>Trang đầu</button>}{list.data?.next && <button className="btn" onClick={() => setCursor(list.data!.next!)}>Trang tiếp</button>}</div>
       </>}
     </section>}

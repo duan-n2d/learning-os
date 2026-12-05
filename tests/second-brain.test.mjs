@@ -168,6 +168,7 @@ test('legacy sources stay readable but are excluded from FTS, graph and semantic
   assert.ok(!(await searchLearning(strict,'RAG')).some(h=>h.type==='knowledge'))
   assert.ok(!(await f.request('/concepts/ai/rag',undefined,'GET',model.extra)).json.content.some(h=>h.content_type==='knowledge'))
   assert.equal((await f.request('/knowledge/sources/'+source.id,undefined,'GET',model.extra)).status,200)
+  assert.equal((await f.request('/knowledge',undefined,'GET',model.extra)).json.items.find(s=>s.id===source.id).reviewed,false)
   const allowed=await f.request('/knowledge/policy/review',{title:source.title,body:source.body,mode:'cloud',confirm_cloud:true},'POST',model.extra)
   assert.equal((await f.request(`/knowledge/sources/${source.id}/safety`,{revision:2,receipt:allowed.json.receipt},'POST',model.extra)).status,409)
   assert.equal((await f.request(`/knowledge/sources/${source.id}/safety`,{revision:1,receipt:allowed.json.receipt},'POST',model.extra)).status,200)

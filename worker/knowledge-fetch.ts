@@ -5,7 +5,7 @@ import { publicHttpsUrl } from '../shared/public-url'
 export const DEFAULT_IMPORT_HOSTS = ['docs.python.org', 'developer.mozilla.org', 'developers.cloudflare.com', 'docs.ollama.com', 'en.wikipedia.org', 'vi.wikipedia.org', 'raw.githubusercontent.com', 'learn.microsoft.com', 'www.aibuilderclub.com', 'aibuilderclub.com']
 
 export function importHosts(env: Env): string[] {
-  return [...new Set((env.KNOWLEDGE_IMPORT_HOSTS ?? DEFAULT_IMPORT_HOSTS.join(',')).split(',').map((h) => h.trim().toLowerCase()).filter(Boolean))]
+  return [...new Set((env.KNOWLEDGE_IMPORT_HOSTS ?? DEFAULT_IMPORT_HOSTS.join(',')).split(',').map((h) => h.trim().toLowerCase()).filter((h) => !!h && !hostBlocked(h, env)))]
 }
 
 /** Exact operator-approved public hostnames, HTTPS/443 only. No wildcard or user-supplied bypass. */
@@ -13,23 +13,24 @@ export function importUrl(raw: string, env: Env): URL {
   let url: URL
   try { url = new URL(raw) } catch { throw new HttpError(400, 'URL không hợp lệ.') }
   try { url = publicHttpsUrl(raw) } catch { throw new HttpError(400, 'Host hoặc URL không hợp lệ. Chỉ nhận HTTPS công khai, không dùng IP, tài khoản hoặc cổng riêng.') }
+  assertHostNotBlocked(url, env)
   const host = url.hostname.toLowerCase()
   // Reject literals, single-label/local/special-use names even if misconfigured in the host list.
   if (!/^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/.test(host) || !host.includes('.') || /^[\d.]+$/.test(host) || /\.(?:localhost|local|internal|test|invalid|example|onion)$/.test(host) || host.endsWith('.') || !importHosts(env).includes(host)) {
     throw new HttpError(400, 'Host chưa được phép tải tự động. Xem danh sách host hỗ trợ; bạn vẫn có thể dán nội dung hoặc nhập file.')
   }
   url.hash = ''
-  assertHostNotBlocked(url, env)
   return url
 }
 
-export function assertHostNotBlocked(url: URL, env: Env) {
+function hostBlocked(host: string, env: Env) {
   const blocked = (env.KNOWLEDGE_BLOCKED_HOSTS ?? '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean)
-  if (blocked.some((h) => url.hostname === h || url.hostname.endsWith('.' + h))) throw new HttpError(400, 'Tên miền đã bị quản trị viên chặn.')
+  return blocked.some((h) => host === h || host.endsWith('.' + h))
 }
+export function assertHostNotBlocked(url: URL, env: Env) { if (hostBlocked(url.hostname, env)) throw new HttpError(400, 'Tên miền đã bị quản trị viên chặn.') }
 
 export const DEFAULT_IMAGE_HOSTS = ['docs.python.org', 'developer.mozilla.org', 'developers.cloudflare.com', 'docs.ollama.com', 'learn.microsoft.com', 'www.aibuilderclub.com', 'aibuilderclub.com']
-export function imageHosts(env: Env) { return [...new Set((env.KNOWLEDGE_IMAGE_HOSTS ?? DEFAULT_IMAGE_HOSTS.join(',')).split(',').map((x) => x.trim().toLowerCase()).filter(Boolean))] }
+export function imageHosts(env: Env) { return [...new Set((env.KNOWLEDGE_IMAGE_HOSTS ?? DEFAULT_IMAGE_HOSTS.join(',')).split(',').map((x) => x.trim().toLowerCase()).filter((h) => !!h && !hostBlocked(h, env)))] }
 export function imageUrl(raw: string, env: Env): URL {
   let url: URL
   try { url = publicHttpsUrl(raw) } catch { throw new HttpError(400, 'URL ảnh cần HTTPS công khai, không dùng IP, tài khoản hoặc cổng riêng.') }

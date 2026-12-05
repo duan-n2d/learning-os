@@ -121,10 +121,11 @@ knowledgeApi.get('/knowledge', async (c) => {
   const cursor = c.req.query('before') ?? ''
   const parts = cursor ? /^(\d+)\.(ks_[a-f0-9]{16})$/.exec(cursor) : null
   if (cursor && (!parts || !Number.isSafeInteger(Number(parts[1])))) throw new HttpError(400, 'Trang nguồn không hợp lệ.')
-  const rows = await c.env.DB.prepare(`SELECT id,title,url,track_id,revision,created_at,updated_at FROM knowledge_sources
-    WHERE (?1 = 0 OR created_at < ?1 OR (created_at = ?1 AND id < ?2)) ORDER BY created_at DESC,id DESC LIMIT 31`).bind(parts ? Number(parts[1]) : 0, parts?.[2] ?? '').all<KnowledgeSource>()
+  const rows = await c.env.DB.prepare(`SELECT id,title,url,track_id,revision,created_at,updated_at,
+    CASE WHEN ?3=0 THEN 1 ELSE EXISTS(SELECT 1 FROM knowledge_safety k WHERE k.source_id=knowledge_sources.id AND k.revision=knowledge_sources.revision AND k.policy=?4) END AS reviewed FROM knowledge_sources
+    WHERE (?1 = 0 OR created_at < ?1 OR (created_at = ?1 AND id < ?2)) ORDER BY created_at DESC,id DESC LIMIT 31`).bind(parts ? Number(parts[1]) : 0, parts?.[2] ?? '', Number(c.env.KNOWLEDGE_CONTENT_POLICY !== 'off'), POLICY).all<KnowledgeSource>()
   const last = rows.results[29]
-  return c.json({ items: rows.results.slice(0, 30), next: rows.results.length > 30 ? `${last.created_at}.${last.id}` : null })
+  return c.json({ items: rows.results.slice(0, 30).map((s) => ({ ...s, reviewed: !!s.reviewed })), next: rows.results.length > 30 ? `${last.created_at}.${last.id}` : null })
 })
 knowledgeApi.get('/knowledge/search', async (c) => c.json(await searchKnowledge(c.env, (c.req.query('q') ?? '').slice(0, 500), c.req.query('track_id') || null, { semantic: c.req.query('mode') !== 'keyword' })))
 knowledgeApi.post('/knowledge/sources', async (c) => c.json(await saveKnowledge(c.env, c.req), 201))
