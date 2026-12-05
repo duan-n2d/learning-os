@@ -293,6 +293,11 @@ async function callWorkers(env: Env, model: string, messages: Msg[], maxTokens: 
   return content
 }
 
+/** Operator-pinned reviewer transport: deliberately bypasses editable provider settings. */
+export async function operatorWorkersText(env: Env, model: string, messages: Msg[]) {
+  return stripThinking(await callWorkers(env, model, messages, 500, 0))
+}
+
 async function log(env: Env, task: string, provider: string, model: string, ok: boolean, ms: number, error?: string) {
   await env.DB.prepare('INSERT INTO ai_log (task, provider, model, ok, ms, error, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)')
     .bind(task, provider, model, ok ? 1 : 0, ms, error?.slice(0, 500) ?? null, Date.now())

@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
-import { completeLocal, extractJson, type Msg } from './ai'
+import { completeLocal, operatorWorkersText, extractJson, type Msg } from './ai'
 import { type Env, HttpError, consumeQuota } from './util'
 import { publicHttpsUrl } from '../shared/public-url'
 import { assertHostNotBlocked } from './knowledge-fetch'
@@ -112,9 +112,7 @@ contentPolicyApi.post('/knowledge/policy/review', async (c) => {
         else {
           if (!c.env.AI) throw Error('Review binding unavailable')
           // Never consult user-editable chat provider/model settings for admission decisions.
-          const out = await bounded(c.env.AI.run(model, { messages, max_tokens: 500, temperature: 0 }), Math.max(1, deadline - Date.now())) as { response?: string; choices?: { message?: { content?: string } }[] }
-          const raw = out?.response ?? out?.choices?.[0]?.message?.content
-          if (typeof raw !== 'string') throw Error('Invalid reviewer response')
+          const raw = await bounded(operatorWorkersText(c.env, model, messages), Math.max(1, deadline - Date.now()))
           result = verdict(raw); providers.add('workers')
         }
         ok = true
