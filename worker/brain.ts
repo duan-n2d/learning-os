@@ -6,6 +6,7 @@ import { consumeBudget } from './chat'
 import { searchKnowledge } from './knowledge'
 import { searchLearning, reviewRecommendations } from './learning'
 import type { LearningHit } from '../shared/learning'
+import { CONTENT_POLICY_VERSION } from '../shared/content-safety'
 import { type Env, HttpError, uid } from './util'
 
 export const brainApi = new Hono<{ Bindings: Env }>()
@@ -80,7 +81,7 @@ Bạn có tối đa 3 lượt model và 2 công cụ bổ sung. Lượt cuối p
       // A model may only expand sources already discovered by a search. Bound output size.
       const known = sources.find((s) => s.source_id === action.source_id)
       const rows = known ? (await env.DB.prepare(`SELECT c.source_id,c.title,c.revision,c.position,c.body,s.url FROM knowledge_chunks c
-        JOIN knowledge_sources s ON s.id=c.source_id AND s.revision=c.revision WHERE c.source_id=?1 ORDER BY c.position LIMIT 6`).bind(action.source_id).all<KnowledgeHit>()).results : []
+        JOIN knowledge_sources s ON s.id=c.source_id AND s.revision=c.revision WHERE c.source_id=?1 AND (?2=0 OR EXISTS(SELECT 1 FROM knowledge_safety k WHERE k.source_id=s.id AND k.revision=s.revision AND k.policy=?3)) ORDER BY c.position LIMIT 6`).bind(action.source_id, Number(env.KNOWLEDGE_CONTENT_POLICY !== 'off'), CONTENT_POLICY_VERSION).all<KnowledgeHit>()).results : []
       remember(rows)
       result = known ? evidence(rows).filter((h) => h.citation !== 'K0') : { error: 'Hãy tìm nguồn bằng search_knowledge trước.' }
       trace.push({ tool: action.action, summary: `${rows.length} đoạn đọc được` })

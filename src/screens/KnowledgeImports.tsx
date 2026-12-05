@@ -5,6 +5,7 @@ import type { TrackSummary } from '../../shared/types'
 import { Card, Page, PageHeader } from '../components/Page'
 import { Failure, Loading } from '../components/bits'
 import { KnowledgePreview } from '../components/KnowledgePreview'
+import { ContentReview } from '../components/ContentReview'
 import { api, errMsg } from '../lib/api'
 import { useApi, useTitle } from '../lib/hooks'
 
@@ -37,7 +38,7 @@ export function KnowledgeImportsScreen() {
       <label className="field">URL tài liệu<input className="input" type="url" required maxLength={2000} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://docs.python.org/3/tutorial/…" /></label>
       {supportedHost !== null && <p className="small muted" role="status">{supportedHost ? `Host được hỗ trợ: ${enteredHost}. Trang vẫn cần truy cập công khai và có nội dung phù hợp.` : `Host ${enteredHost} chưa được hỗ trợ. Xem danh sách bên dưới hoặc dán nội dung, nhập file trong kho kiến thức.`}</p>}
       <label className="field">Liên kết lộ trình<select className="input" value={track} onChange={(e) => setTrack(e.target.value)}><option value="">Kiến thức chung</option>{tracks.data?.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
-      <p className="small muted">Nhận HTML, Markdown và văn bản UTF-8. Chưa tải PDF, trang cần đăng nhập hoặc nội dung chỉ xuất hiện sau khi chạy JavaScript.</p>
+      <p className="small muted">Nhận HTML, Markdown và văn bản UTF-8; giữ ảnh PNG/JPEG/WebP từ host ảnh được phép, chỉ tải khi bạn bấm xem. Chưa hỗ trợ PDF, OCR, trang cần đăng nhập hoặc nội dung chỉ xuất hiện sau khi chạy JavaScript.</p>
       <button className="btn btn--primary" disabled={busy || !config.data?.enabled}>{busy ? 'Đang gửi…' : 'Tải bản nháp'}</button>
     </form>
     {config.error && <Failure error={config.error} retry={config.reload} />}
@@ -64,6 +65,7 @@ export function KnowledgeImportScreen() {
   const { id = '' } = useParams()
   const detail = useApi<KnowledgeImportJob>('/knowledge/imports/' + id)
   const [title, setTitle] = useState(''), [body, setBody] = useState('')
+  const [moderationReceipt, setModerationReceipt] = useState<string | null>(null)
   const [busy, setBusy] = useState(false), [error, setError] = useState<string | null>(null)
   const navigate = useNavigate()
   const current = detail.data
@@ -75,8 +77,8 @@ export function KnowledgeImportScreen() {
     return () => clearInterval(timer)
   }, [current?.id, current?.status, detail.reload])
   async function approve(e: FormEvent) {
-    e.preventDefault(); setBusy(true); setError(null)
-    try { detail.setData(await api<KnowledgeImportJob>('/knowledge/imports/' + id + '/approve', { body: { title, body } })) }
+    e.preventDefault(); if (moderationReceipt === null) { setError('Cần kiểm tra nội dung trước khi lưu.'); return }; setBusy(true); setError(null)
+    try { detail.setData(await api<KnowledgeImportJob>('/knowledge/imports/' + id + '/approve', { body: { title, body, moderation_receipt: moderationReceipt } })) }
     catch (e) { setError(errMsg(e)) } finally { setBusy(false) }
   }
   async function retry() {
@@ -100,12 +102,13 @@ export function KnowledgeImportScreen() {
       {current.error && <p className="red" role="alert">{current.error}</p>}
       {current.status === 'failed' && <button className="btn" disabled={busy} onClick={retry}>Thử lại</button>}
       {current.status === 'review' && <form className="stack" onSubmit={approve}>
-        <p>Kiểm tra xem nội dung có đúng và đầy đủ không. Bạn có thể sửa trước khi lưu; chưa có model AI nào được gọi trong bước tải này.</p>
+        <p>Kiểm tra xem nội dung có đúng và đầy đủ không. Bước tải chưa gọi AI; kiểm duyệt văn bản bên dưới chỉ chạy khi bạn xác nhận chế độ kiểm tra.</p>
         <label className="field">Tiêu đề bản nháp<input className="input" required maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} /></label>
         <label className="field">Nội dung bản nháp<textarea className="input" rows={18} required maxLength={60000} value={body} onChange={(e) => setBody(e.target.value)} /></label>
         <p className="small muted">{body.length.toLocaleString('vi-VN')}/60.000 ký tự. Chỉ bản đã xác nhận mới được đưa vào tìm kiếm.</p>
         <KnowledgePreview title={title} body={body} />
-        <button className="btn btn--primary" disabled={busy}>{busy ? 'Đang lưu…' : 'Xác nhận lưu vào kho'}</button>
+        <ContentReview title={title} body={body} url={current.final_url ?? current.url} onChange={setModerationReceipt} />
+        <button className="btn btn--primary" disabled={busy || moderationReceipt === null}>{busy ? 'Đang lưu…' : 'Xác nhận lưu vào kho'}</button>
       </form>}
       {current.status === 'saved' && (current.source_id ? <Link className="btn btn--primary" to={'/knowledge/' + current.source_id}>Mở nguồn trong kho</Link> : <p>Nguồn đã được lưu trước đó nhưng hiện đã bị xóa khỏi kho.</p>)}
       <button className="btn btn--quiet" disabled={busy} onClick={remove}>Xóa lượt nhập</button>

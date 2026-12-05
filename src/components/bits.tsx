@@ -1,7 +1,8 @@
-import { useMemo, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { Row } from './Page'
 import { renderMarkdown } from '../lib/markdown'
+import { getToken } from '../lib/api'
 
 /** Loading line: the margin line is already there; the body says what is being fetched. */
 export function Loading({ children }: { children: ReactNode }) {
@@ -43,20 +44,55 @@ export function InlineError({ error }: { error: string | null }) {
 /** Markdown block. Links that start with "/" move inside the app instead of reloading the page. */
 export function Markdown({ text, className = 'prose', breaks = true }: { text: string; className?: string; breaks?: boolean }) {
   const nav = useNavigate()
-  const html = useMemo(() => renderMarkdown(text, breaks).html, [text, breaks])
+  const [images, setImages] = useState<Record<string, string>>({})
+  const [imageError, setImageError] = useState<string | null>(null)
+  const pending = useRef(new Map<string, AbortController>()), urls = useRef<string[]>([])
+  const currentText = useRef(text); currentText.current = text
+  useEffect(() => {
+    setImages({}); setImageError(null)
+    return () => { for (const controller of pending.current.values()) controller.abort(); pending.current.clear(); for (const url of urls.current) URL.revokeObjectURL(url); urls.current = [] }
+  }, [text])
+  const html = useMemo(() => renderMarkdown(text, breaks, images).html, [text, breaks, images])
+  async function loadImage(url: string, button: HTMLButtonElement) {
+    if (pending.current.has(url)) return
+    if (urls.current.length + pending.current.size >= 6) { setImageError('Tối đa 6 ảnh ngoài cùng lúc. Ẩn một ảnh trước khi tải tiếp.'); return }
+    const controller = new AbortController(), snapshot = text
+    pending.current.set(url, controller); button.disabled = true; setImageError(null)
+    try {
+      const token = getToken()
+      const res = await fetch('/api/knowledge/image?url=' + encodeURIComponent(url), { headers: token ? { Authorization: 'Bearer ' + token } : {}, signal: controller.signal, credentials: 'same-origin' })
+      if (!res.ok) { const json = await res.json().catch(() => ({})); throw Error(json.error || 'Không tải được ảnh.') }
+      if (!['image/png','image/jpeg','image/webp'].includes(res.headers.get('content-type') ?? '')) throw Error('Loại ảnh không hợp lệ.')
+      const blob = await res.blob()
+      if (blob.size > 2000000) throw Error('Ảnh vượt 2 MB.')
+      if (currentText.current !== snapshot || controller.signal.aborted) return
+      const objectUrl = URL.createObjectURL(blob); urls.current.push(objectUrl)
+      setImages((old) => ({ ...old, [url]: objectUrl }))
+    } catch (e) { if (!controller.signal.aborted) setImageError(e instanceof Error ? e.message : 'Không tải được ảnh.') }
+    finally { pending.current.delete(url); button.disabled = false }
+  }
   return (
+    <>
     <div
       className={className}
       dangerouslySetInnerHTML={{ __html: html }}
+      onErrorCapture={(e) => { const target = e.target as HTMLElement; if (target.tagName === 'IMG') setImageError('Trình duyệt không giải mã được ảnh. Hãy kiểm tra URL nguồn hoặc dùng ảnh khác.') }}
       onClick={(e) => {
+        const unload = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-image-unload]')?.dataset.imageUnload
+        if (unload) { const blob = images[unload]; if (blob) { URL.revokeObjectURL(blob); urls.current = urls.current.filter((s) => s !== blob); setImages((old) => { const next = { ...old }; delete next[unload]; return next }) }; return }
+        const button = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-image-url]')
+        if (button?.dataset.imageUrl) { e.preventDefault(); void loadImage(button.dataset.imageUrl, button); return }
         const a = (e.target as HTMLElement).closest('a')
         const href = a?.getAttribute('href')
+        if (href?.startsWith('https://') && !window.confirm('Mở trang bên ngoài? Hãy kiểm tra địa chỉ:\n' + href)) { e.preventDefault(); return }
         if (href && href.startsWith('/') && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
           e.preventDefault()
           nav(href)
         }
       }}
     />
+    {imageError && <p className="red small" role="alert">{imageError}</p>}
+    </>
   )
 }
 

@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import type { Concept, ConceptContent, ConceptEdge, ConceptSummary } from '../shared/types'
 import { type Env, HttpError, parseJson } from './util'
+import { CONTENT_POLICY_VERSION } from '../shared/content-safety'
 
 export const conceptsApi = new Hono<{ Bindings: Env }>()
 
@@ -33,7 +34,7 @@ const CONTENT_SELECT = `
 async function personalContent(env: Env, id: string): Promise<ConceptContent[]> {
   return (await env.DB.prepare(`SELECT 'knowledge' AS content_type,k.source_id AS content_id,k.role,s.title,s.track_id,t.name AS track_name
     FROM knowledge_concept_links k JOIN knowledge_sources s ON s.id=k.source_id AND s.revision=k.revision LEFT JOIN tracks t ON t.id=s.track_id
-    WHERE k.concept_id=?1 ORDER BY s.title LIMIT 30`).bind(id).all<ConceptContent>()).results
+    WHERE k.concept_id=?1 AND (?2=0 OR EXISTS(SELECT 1 FROM knowledge_safety ks WHERE ks.source_id=s.id AND ks.revision=s.revision AND ks.policy=?3)) ORDER BY s.title LIMIT 30`).bind(id, Number(env.KNOWLEDGE_CONTENT_POLICY !== 'off'), CONTENT_POLICY_VERSION).all<ConceptContent>()).results
 }
 
 conceptsApi.get('/concepts', async (c) => {
@@ -82,7 +83,7 @@ conceptsApi.get('/concepts/:namespace/:slug', async (c) => {
   concept.content.push(...await personalContent(c.env, id))
   const approvedEdges = (await c.env.DB.prepare(`SELECT DISTINCT e.from_id,e.to_id,e.type,0 AS position,c.title FROM knowledge_concept_edges e
     JOIN knowledge_sources s ON s.id=e.source_id AND s.revision=e.revision JOIN concepts c ON c.id=CASE WHEN e.from_id=?1 THEN e.to_id ELSE e.from_id END
-    WHERE e.from_id=?1 OR e.to_id=?1 LIMIT 30`).bind(id).all<ConceptEdge & { title: string }>()).results
+    WHERE (e.from_id=?1 OR e.to_id=?1) AND (?2=0 OR EXISTS(SELECT 1 FROM knowledge_safety k WHERE k.source_id=s.id AND k.revision=s.revision AND k.policy=?3)) LIMIT 30`).bind(id, Number(c.env.KNOWLEDGE_CONTENT_POLICY !== 'off'), CONTENT_POLICY_VERSION).all<ConceptEdge & { title: string }>()).results
   for (const e of approvedEdges) if (!concept.edges.some((x) => x.from_id === e.from_id && x.to_id === e.to_id && x.type === e.type)) concept.edges.push(e)
   return c.json(concept)
 })

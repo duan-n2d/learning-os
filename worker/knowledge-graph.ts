@@ -6,6 +6,7 @@ import { consumeBudget } from './chat'
 import { knowledgeHash, readKnowledge, splitKnowledge } from './knowledge'
 import { conceptCatalog, normalizeConcept } from './learning'
 import { type Env, HttpError, uid } from './util'
+import { assertSourceReviewed } from './content-policy'
 
 export const knowledgeGraphApi = new Hono<{ Bindings: Env }>()
 knowledgeGraphApi.use('/knowledge/sources/:id/links/*', bodyLimit({ maxSize: 8000 }))
@@ -68,6 +69,7 @@ knowledgeGraphApi.post('/knowledge/sources/:id/links/analyze', async (c) => {
   if (b.mode === 'local' && (!c.env.LOCAL_AI_URL || !c.env.LOCAL_AI_MODEL)) throw new HttpError(503, 'Chưa cấu hình model local.')
   const source = await readKnowledge(c.env, c.req.param('id'))
   const cached = await proposal(c.env, source.id, source.revision)
+  await assertSourceReviewed(c.env, source.id, source.revision)
   if (cached && cached.state !== 'failed' && !(cached.state === 'rejected' && b.retry === true) && (cached.state !== 'analyzing' || cached.updated_at > Date.now() - 90_000)) return c.json(response(cached))
   const lease = uid('gl'), now = Date.now()
   const claim = await c.env.DB.prepare(`INSERT INTO knowledge_link_proposals(source_id,revision,state,mode,lease,updated_at) VALUES(?1,?2,'analyzing',?3,?4,?5)
@@ -108,6 +110,7 @@ knowledgeGraphApi.post('/knowledge/sources/:id/links/approve', async (c) => {
   const b = await body(c.req)
   const source = await readKnowledge(c.env, c.req.param('id'))
   if (b.revision !== source.revision) throw new HttpError(409, 'Nguồn đã đổi; không áp dụng đề xuất cũ.')
+  await assertSourceReviewed(c.env, source.id, source.revision)
   const row = await proposal(c.env, source.id, source.revision)
   if (row?.state === 'approved') return c.json(response(row))
   if (!row || row.state !== 'ready') throw new HttpError(409, 'Chưa có đề xuất để duyệt.')

@@ -2,6 +2,7 @@ import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import type { KnowledgeHit } from '../shared/knowledge'
 import { type Env, HttpError, dayStart, uid } from './util'
+import { CONTENT_POLICY_VERSION } from '../shared/content-safety'
 
 export const EMBEDDING_MODEL = '@cf/baai/bge-m3'
 export const EMBEDDING_DIMENSIONS = 1024
@@ -133,8 +134,9 @@ export async function semanticMatches(env: Env, query: string, trackId: string |
     // External IDs/metadata are not authoritative. Current D1 version and scope are always checked.
     const row = await env.DB.prepare(`SELECT c.source_id,c.title,c.revision,c.position,c.body,s.url FROM knowledge_chunks c
       JOIN knowledge_sources s ON s.id=c.source_id AND s.revision=c.revision
-      WHERE c.source_id=?1 AND c.revision=?2 AND c.position=?3 AND (?4 IS NULL OR s.track_id IS NULL OR s.track_id=?4)`)
-      .bind(parsed[1], Number(parsed[2]), Number(parsed[3]), trackId).first<KnowledgeHit>()
+      WHERE c.source_id=?1 AND c.revision=?2 AND c.position=?3 AND (?4 IS NULL OR s.track_id IS NULL OR s.track_id=?4)
+      AND (?5=0 OR EXISTS(SELECT 1 FROM knowledge_safety k WHERE k.source_id=s.id AND k.revision=s.revision AND k.policy=?6))`)
+      .bind(parsed[1], Number(parsed[2]), Number(parsed[3]), trackId, Number(env.KNOWLEDGE_CONTENT_POLICY !== 'off'), CONTENT_POLICY_VERSION).first<KnowledgeHit>()
     if (row) hits.push(row)
   }
   return await semanticEnabled(env) ? hits : []
@@ -156,7 +158,7 @@ export async function processSemanticSource(env: Env, sourceId: string): Promise
   }
   try {
     const enabled = await semanticEnabled(env)
-    const source = enabled ? await env.DB.prepare('SELECT revision,track_id FROM knowledge_sources WHERE id=?1').bind(sourceId).first<{ revision: number; track_id: string | null }>() : null
+    const source = enabled ? await env.DB.prepare(`SELECT revision,track_id FROM knowledge_sources s WHERE id=?1 AND (?2=0 OR EXISTS(SELECT 1 FROM knowledge_safety k WHERE k.source_id=s.id AND k.revision=s.revision AND k.policy=?3))`).bind(sourceId, Number(env.KNOWLEDGE_CONTENT_POLICY !== 'off'), CONTENT_POLICY_VERSION).first<{ revision: number; track_id: string | null }>() : null
     const revision = source?.revision ?? 0
     const chunks = source ? (await env.DB.prepare('SELECT title,body,position FROM knowledge_chunks WHERE source_id=?1 AND revision=?2 ORDER BY position').bind(sourceId, revision).all<{ title: string; body: string; position: number }>()).results : []
     const registered = (await env.DB.prepare('SELECT id,revision,retired_at FROM knowledge_vector_ids WHERE source_id=?1').bind(sourceId).all<Registry>()).results

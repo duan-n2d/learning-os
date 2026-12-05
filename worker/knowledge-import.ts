@@ -3,8 +3,9 @@ import { bodyLimit } from 'hono/body-limit'
 import type { KnowledgeImportJob } from '../shared/knowledge'
 import { fetchKnowledge, importHosts, importUrl, ImportFailure } from './knowledge-fetch'
 import { knowledgeHash, saveKnowledge } from './knowledge'
-import { type Env, HttpError, dayStart, uid } from './util'
+import { type Env, HttpError, consumeQuota, uid } from './util'
 import { processSemanticSource } from './semantic'
+import { assertContentReviewed, assertSourceReviewed } from './content-policy'
 
 export const knowledgeImportApi = new Hono<{ Bindings: Env }>()
 knowledgeImportApi.use('/knowledge/imports/*', bodyLimit({ maxSize: 300_000 }))
@@ -22,10 +23,7 @@ async function job(env: Env, id: string) {
   return row
 }
 async function consumeImportBudget(env: Env) {
-  const now = Date.now(), minute = `import-m:${Math.floor(now / 60_000)}`, day = `import-d:${dayStart(env, now)}`
-  await env.DB.batch([minute, day].map((key) => env.DB.prepare('INSERT INTO chat_rate_limits(bucket,requests,updated_at) VALUES (?1,1,?2) ON CONFLICT(bucket) DO UPDATE SET requests=requests+1,updated_at=?2').bind(key, now)))
-  const counts = (await env.DB.prepare('SELECT bucket,requests FROM chat_rate_limits WHERE bucket IN (?1,?2)').bind(minute, day).all<{ bucket: string; requests: number }>()).results
-  if (counts.some((c) => c.requests > (c.bucket === minute ? 6 : 30))) throw new HttpError(429, 'Tải URL giới hạn 6 lượt/phút và 30 lượt/ngày. Thử lại sau.')
+  await consumeQuota(env, 'import-', 6, 30)
 }
 async function enqueue(env: Env, id: string) {
   if (!env.KNOWLEDGE_QUEUE) throw new HttpError(503, 'Chưa cấu hình hàng đợi nhập kiến thức.')
@@ -47,6 +45,8 @@ knowledgeImportApi.post('/knowledge/imports', async (c) => {
   if (track && !await c.env.DB.prepare('SELECT id FROM tracks WHERE id=?1').bind(track).first()) throw new HttpError(400, 'Track không tồn tại.')
   const active = await c.env.DB.prepare("SELECT id FROM knowledge_import_jobs WHERE url=?1 AND status IN ('queued','fetching','review')").bind(url).first<{ id: string }>()
   if (active) return c.json(await job(c.env, active.id), 202)
+  const pending = await c.env.DB.prepare("SELECT count(*) AS n FROM knowledge_import_jobs WHERE status!='saved'").first<{ n: number }>()
+  if ((pending?.n ?? 0) >= 200) throw new HttpError(413, 'Đã có 200 lượt nhập chưa hoàn tất. Xóa lượt cũ không cần thiết trước khi nhập thêm.')
   await consumeImportBudget(c.env)
   const id = uid('ki'), now = Date.now()
   try { await c.env.DB.prepare("INSERT INTO knowledge_import_jobs(id,url,track_id,status,created_at,updated_at) VALUES (?1,?2,?3,'queued',?4,?4)").bind(id, url, track, now).run() }
@@ -80,12 +80,14 @@ knowledgeImportApi.post('/knowledge/imports/:id/approve', async (c) => {
   const title = b.title ?? row.title, body = b.body ?? row.body
   if (typeof title !== 'string' || !title.trim() || title.length > 200 || typeof body !== 'string' || !body.trim() || body.length > 60_000) throw new HttpError(400, 'Cần tiêu đề 1–200 ký tự và nội dung 1–60.000 ký tự.')
   const normalized = body.replace(/\r\n?/g, '\n').trim()
+  await assertContentReviewed(c.env, title, normalized, row.final_url ?? row.url, b.moderation_receipt)
   const hash = await knowledgeHash(normalized)
-  const existing = await c.env.DB.prepare('SELECT id FROM knowledge_sources WHERE content_hash=?1').bind(hash).first<{ id: string }>()
+  const existing = await c.env.DB.prepare('SELECT id,revision FROM knowledge_sources WHERE content_hash=?1').bind(hash).first<{ id: string; revision: number }>()
   if (existing) {
+    await assertSourceReviewed(c.env, existing.id, existing.revision)
     await c.env.DB.prepare("UPDATE knowledge_import_jobs SET status='saved',source_id=?2,body='',error=NULL,updated_at=?3 WHERE id=?1 AND status='review'").bind(row.id, existing.id, Date.now()).run()
   } else {
-    try { await saveKnowledge(c.env, { json: async () => ({ title, body: normalized, url: row.final_url ?? row.url, track_id: row.track_id }) }, undefined, row.id) }
+    try { await saveKnowledge(c.env, { json: async () => ({ title, body: normalized, url: row.final_url ?? row.url, track_id: row.track_id, moderation_receipt: b.moderation_receipt }) }, undefined, row.id) }
     catch (e) {
       // A concurrent approval is idempotent; unrelated validation/conflicts remain visible.
       let current = await job(c.env, row.id)

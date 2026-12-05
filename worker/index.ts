@@ -14,6 +14,8 @@ import { knowledgeApi } from './knowledge'
 import { brainApi } from './brain'
 import { knowledgeGraphApi } from './knowledge-graph'
 import { learningApi } from './learning'
+import { contentPolicyApi } from './content-policy'
+import { knowledgeImagesApi } from './knowledge-images'
 import { knowledgeImportApi, consumeKnowledgeQueue, recoverKnowledgeImports } from './knowledge-import'
 import { semanticApi, recoverSemantic } from './semantic'
 import { buildQueue, resetCard, reviewCard } from './srs'
@@ -56,6 +58,8 @@ app.route('/', conceptsApi)
 app.route('/', knowledgeApi)
 app.route('/', knowledgeGraphApi)
 app.route('/', learningApi)
+app.route('/', contentPolicyApi)
+app.route('/', knowledgeImagesApi)
 app.route('/', brainApi)
 app.route('/', knowledgeImportApi)
 app.route('/', semanticApi)
@@ -532,7 +536,7 @@ app.put('/settings', async (c) => {
   return c.json(await getSettings(c.env))
 })
 
-const TABLES = ['tracks', 'decks', 'cards', 'card_state', 'review_log', 'questions', 'exams', 'exam_answers', 'chapters', 'lessons', 'lesson_progress', 'focus_sessions', 'notes', 'weekly_reflections', 'goals', 'imports', 'articles', 'article_progress', 'learn_lessons', 'learn_progress', 'chat_threads', 'chat_messages', 'chat_rate_limits', 'chat_feedback', 'settings', 'concepts', 'concept_edges', 'content_concepts', 'concept_name_keys', 'knowledge_sources', 'knowledge_revisions', 'knowledge_chunks', 'brain_runs', 'knowledge_import_jobs', 'knowledge_vector_jobs', 'knowledge_vector_ids', 'knowledge_link_proposals', 'knowledge_concept_links', 'knowledge_concept_edges'] as const
+const TABLES = ['tracks', 'decks', 'cards', 'card_state', 'review_log', 'questions', 'exams', 'exam_answers', 'chapters', 'lessons', 'lesson_progress', 'focus_sessions', 'notes', 'weekly_reflections', 'goals', 'imports', 'articles', 'article_progress', 'learn_lessons', 'learn_progress', 'chat_threads', 'chat_messages', 'chat_rate_limits', 'chat_feedback', 'settings', 'concepts', 'concept_edges', 'content_concepts', 'concept_name_keys', 'knowledge_sources', 'knowledge_revisions', 'knowledge_chunks', 'brain_runs', 'knowledge_import_jobs', 'knowledge_vector_jobs', 'knowledge_vector_ids', 'knowledge_link_proposals', 'knowledge_concept_links', 'knowledge_concept_edges', 'knowledge_safety'] as const
 
 app.get('/export', async (c) => {
   const out: Record<string, unknown[]> = {}
@@ -547,8 +551,13 @@ app.get('/export', async (c) => {
 app.post('/import', async (c) => {
   const b = await body<{ tables?: Record<string, Record<string, unknown>[]> }>(c)
   if (!b.tables) throw new HttpError(400, 'File không đúng định dạng xuất của learning-os (thiếu "tables").')
+  // Backup JSON is caller supplied: imported audit rows cannot authorize content.
+  // Imported source/chunk changes must be reviewed again under the current policy.
+  const policyRequired = c.env.KNOWLEDGE_CONTENT_POLICY !== 'off'
+  if (policyRequired && ['knowledge_sources', 'knowledge_revisions', 'knowledge_chunks', 'knowledge_safety'].some((t) => (b.tables?.[t]?.length ?? 0) > 0)) await c.env.DB.prepare('DELETE FROM knowledge_safety').run()
   let rows = 0
   for (const t of TABLES) {
+    if (policyRequired && t === 'knowledge_safety') continue
     const list = (b.tables[t] ?? []).filter((r) => t !== 'settings' || !String(r.key).startsWith('ai_key_'))
     for (let i = 0; i < list.length; i += 50) {
       const stmts = list.slice(i, i + 50).map((r) => {

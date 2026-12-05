@@ -10,6 +10,7 @@ import { SemanticSettings } from '../components/SemanticSettings'
 import { KnowledgePreview } from '../components/KnowledgePreview'
 import { KnowledgeGraph } from '../components/KnowledgeGraph'
 import { LearningLinks, LearningRecommendations } from '../components/LearningLinks'
+import { ContentReview, SourceSafety } from '../components/ContentReview'
 
 type SourcePage = { items: KnowledgeSource[]; next: string | null }
 
@@ -134,6 +135,7 @@ export function KnowledgeSourceScreen() {
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [editing, setEditing] = useState(isNew)
+  const [moderationReceipt, setModerationReceipt] = useState<string | null>(null), [sourceReviewed, setSourceReviewed] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
   useTitle(isNew ? 'Thêm kiến thức' : detail.data?.title ?? 'Nguồn kiến thức')
   useEffect(() => {
@@ -144,9 +146,9 @@ export function KnowledgeSourceScreen() {
     }
   }, [id, version, isNew, detail.data, detail.loading])
   async function save(e: FormEvent) {
-    e.preventDefault(); setBusy(true); setError(null)
+    e.preventDefault(); if (moderationReceipt === null) { setError('Cần kiểm tra nội dung trước khi lưu.'); return }; setBusy(true); setError(null)
     try {
-      const r = await api<KnowledgeDocument>('/knowledge/sources' + (isNew ? '' : '/' + id), { method: isNew ? 'POST' : 'PUT', body: { title, body, url, track_id: track || null, base_revision: detail.data?.revision } })
+      const r = await api<KnowledgeDocument>('/knowledge/sources' + (isNew ? '' : '/' + id), { method: isNew ? 'POST' : 'PUT', body: { title, body, url, track_id: track || null, base_revision: detail.data?.revision, moderation_receipt: moderationReceipt } })
       if (isNew) navigate('/knowledge/' + r.id)
       else { detail.setData(r); history.reload(); setEditing(false) }
     } catch (e) { setError(errMsg(e)) } finally { setBusy(false) }
@@ -179,14 +181,16 @@ export function KnowledgeSourceScreen() {
       <label className="field">Nội dung (Markdown hoặc văn bản)<textarea className="input" rows={16} required maxLength={60000} value={body} onChange={(e) => setBody(e.target.value)} /></label>
       <p className="small muted">{body.length.toLocaleString('vi-VN')}/60.000 ký tự. Nội dung được lưu nguyên văn; định dạng Markdown hiển thị trong bản xem trước.</p>
       <KnowledgePreview title={title} body={body} />
-      <div className="inline"><button className="btn btn--primary" disabled={busy}>{busy ? 'Đang lưu…' : 'Lưu nguồn'}</button>{!isNew && <button type="button" className="btn btn--quiet" disabled={busy} onClick={() => { setTitle(detail.data!.title); setBody(detail.data!.body); setUrl(detail.data!.url ?? ''); setTrack(detail.data!.track_id ?? ''); setEditing(false) }}>Hủy</button>}</div>
+      <ContentReview title={title} body={body} url={url || null} onChange={setModerationReceipt} />
+      <div className="inline"><button className="btn btn--primary" disabled={busy || moderationReceipt === null}>{busy ? 'Đang lưu…' : 'Lưu nguồn'}</button>{!isNew && <button type="button" className="btn btn--quiet" disabled={busy} onClick={() => { setTitle(detail.data!.title); setBody(detail.data!.body); setUrl(detail.data!.url ?? ''); setTrack(detail.data!.track_id ?? ''); setEditing(false) }}>Hủy</button>}</div>
     </form> : detail.data && <>
       <p className="muted">Phiên bản {detail.data.revision}{version ? ' · Đang xem bản lưu lịch sử' : ''}</p>
       {detail.data.url && <p><a href={detail.data.url} target="_blank" rel="noreferrer">Mở URL nguồn</a></p>}
       <Markdown text={detail.data.body} />
       <div className="inline">{version ? <Link className="btn" to={'/knowledge/' + id}>Mở bản hiện tại</Link> : <button className="btn" onClick={() => setEditing(true)}>Sửa nguồn</button>}<button className="btn btn--quiet" disabled={busy} onClick={remove}>Xóa nguồn</button></div>
       <details><summary>Các phiên bản đã lưu (100 bản gần nhất)</summary>{history.error && <Failure error={history.error} retry={history.reload} />}<ul>{history.data?.map((r) => <li key={r.revision}><Link to={`/knowledge/${id}?revision=${r.revision}`}>Bản {r.revision} — {r.title}</Link></li>)}</ul></details>
-      {!version && <KnowledgeGraph key={`${id}:${detail.data.revision}`} sourceId={id} />}
+      {!version && <SourceSafety key={`safety:${id}:${detail.data.revision}`} id={id} revision={detail.data.revision} title={detail.data.title} body={detail.data.body} url={detail.data.url} onReviewed={setSourceReviewed} />}
+      {!version && sourceReviewed && <KnowledgeGraph key={`${id}:${detail.data.revision}`} sourceId={id} />}
     </>}
     {error && <Failure error={error} />}
   </Page>

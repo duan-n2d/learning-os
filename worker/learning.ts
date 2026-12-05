@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import type { LearningHit, ReviewRecommendation } from '../shared/learning'
 import { type Env, HttpError } from './util'
+import { CONTENT_POLICY_VERSION } from '../shared/content-safety'
 
 export const learningApi = new Hono<{ Bindings: Env }>()
 export const normalizeConcept = (s: string) => s.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
@@ -16,10 +17,10 @@ const CURRICULUM_DOCUMENTS = `
  UNION ALL SELECT 'deck',id,name,description,track_id,NULL FROM decks
  UNION ALL SELECT 'question',id,stem,explanation,track_id,NULL FROM questions WHERE active=1`
 const DOCUMENTS = `SELECT * FROM curriculum
- UNION ALL SELECT 'knowledge',s.id,s.title,r.body,s.track_id,s.revision FROM knowledge_sources s JOIN knowledge_revisions r ON r.source_id=s.id AND r.revision=s.revision`
+ UNION ALL SELECT 'knowledge',s.id,s.title,r.body,s.track_id,s.revision FROM knowledge_sources s JOIN knowledge_revisions r ON r.source_id=s.id AND r.revision=s.revision WHERE (?5=0 OR EXISTS(SELECT 1 FROM knowledge_safety k WHERE k.source_id=s.id AND k.revision=s.revision AND k.policy=?6))`
 const MATCHES = `
  SELECT content_type AS type,content_id AS id,concept_id FROM content_concepts
- UNION ALL SELECT 'knowledge',k.source_id,k.concept_id FROM knowledge_concept_links k JOIN knowledge_sources s ON s.id=k.source_id AND s.revision=k.revision`
+ UNION ALL SELECT 'knowledge',k.source_id,k.concept_id FROM knowledge_concept_links k JOIN knowledge_sources s ON s.id=k.source_id AND s.revision=k.revision WHERE (?5=0 OR EXISTS(SELECT 1 FROM knowledge_safety ks WHERE ks.source_id=s.id AND ks.revision=s.revision AND ks.policy=?6))`
 
 function href(type: string, id: string, track: string | null) {
   if (type === 'knowledge') return `/knowledge/${id}`
@@ -45,7 +46,7 @@ export async function learningResources(env: Env, concepts: string[], track: str
       EXISTS(SELECT 1 FROM links l WHERE l.type=d.type AND l.id=d.id AND l.concept_id IN (SELECT value FROM json_each(?1)))
       OR EXISTS(SELECT 1 FROM json_each(?3) w WHERE instr(lower(d.title || ' ' || d.body), w.value)>0)))
     SELECT type,id,title,substr(body,max(1,hit_offset-120),1100) AS body,track_id,revision,via FROM (SELECT *,row_number() OVER(PARTITION BY type ORDER BY (via!='[]') DESC,id) AS type_rank FROM matched)
-    ORDER BY (via!='[]') DESC,type_rank,CASE type WHEN 'article' THEN 0 WHEN 'learn' THEN 1 WHEN 'knowledge' THEN 2 WHEN 'lesson' THEN 3 WHEN 'deck' THEN 4 ELSE 5 END,id LIMIT ?4`).bind(ids, track, words, Math.min(12, limit)).all<{ type: LearningHit['type']; id: string; title: string; body: string; track_id: string | null; via: string; revision: number | null }>()).results
+    ORDER BY (via!='[]') DESC,type_rank,CASE type WHEN 'article' THEN 0 WHEN 'learn' THEN 1 WHEN 'knowledge' THEN 2 WHEN 'lesson' THEN 3 WHEN 'deck' THEN 4 ELSE 5 END,id LIMIT ?4`).bind(ids, track, words, Math.min(12, limit), Number(env.KNOWLEDGE_CONTENT_POLICY !== 'off'), CONTENT_POLICY_VERSION).all<{ type: LearningHit['type']; id: string; title: string; body: string; track_id: string | null; via: string; revision: number | null }>()).results
   return rows.map((r) => {
     return { ...r, href: href(r.type, r.id, r.track_id) + (r.type === 'knowledge' ? `?revision=${r.revision}` : ''), via: JSON.parse(r.via) }
   })
@@ -56,16 +57,16 @@ export async function expandConcepts(env: Env, ids: string[], track: string | nu
   if (!ids.length) return []
   const rows = (await env.DB.prepare(`WITH edges AS (
     SELECT from_id,to_id,type FROM concept_edges
-    UNION ALL SELECT e.from_id,e.to_id,e.type FROM knowledge_concept_edges e JOIN knowledge_sources s ON s.id=e.source_id AND s.revision=e.revision WHERE (?2 IS NULL OR s.track_id IS NULL OR s.track_id=?2))
+    UNION ALL SELECT e.from_id,e.to_id,e.type FROM knowledge_concept_edges e JOIN knowledge_sources s ON s.id=e.source_id AND s.revision=e.revision WHERE (?2 IS NULL OR s.track_id IS NULL OR s.track_id=?2) AND (?3=0 OR EXISTS(SELECT 1 FROM knowledge_safety k WHERE k.source_id=s.id AND k.revision=s.revision AND k.policy=?4)))
     SELECT DISTINCT CASE WHEN from_id IN (SELECT value FROM json_each(?1)) THEN to_id ELSE from_id END AS id FROM edges
-    WHERE from_id IN (SELECT value FROM json_each(?1)) OR (type='related' AND to_id IN (SELECT value FROM json_each(?1))) LIMIT 8`).bind(JSON.stringify(ids.slice(0, 8)), track).all<{ id: string }>()).results
+    WHERE from_id IN (SELECT value FROM json_each(?1)) OR (type='related' AND to_id IN (SELECT value FROM json_each(?1))) LIMIT 8`).bind(JSON.stringify(ids.slice(0, 8)), track, Number(env.KNOWLEDGE_CONTENT_POLICY !== 'off'), CONTENT_POLICY_VERSION).all<{ id: string }>()).results
   return [...new Set([...ids, ...rows.map((r) => r.id)])].slice(0, 16)
 }
 
 export async function sourceConcepts(env: Env, sourceIds: string[], track: string | null = null) {
   if (!sourceIds.length) return []
   return (await env.DB.prepare(`SELECT DISTINCT k.concept_id AS id FROM knowledge_concept_links k JOIN knowledge_sources s ON s.id=k.source_id AND s.revision=k.revision
-    WHERE k.source_id IN (SELECT value FROM json_each(?1)) AND (?2 IS NULL OR s.track_id IS NULL OR s.track_id=?2) LIMIT 8`).bind(JSON.stringify(sourceIds), track).all<{ id: string }>()).results.map((r) => r.id)
+    WHERE k.source_id IN (SELECT value FROM json_each(?1)) AND (?2 IS NULL OR s.track_id IS NULL OR s.track_id=?2) AND (?3=0 OR EXISTS(SELECT 1 FROM knowledge_safety ks WHERE ks.source_id=s.id AND ks.revision=s.revision AND ks.policy=?4)) LIMIT 8`).bind(JSON.stringify(sourceIds), track, Number(env.KNOWLEDGE_CONTENT_POLICY !== 'off'), CONTENT_POLICY_VERSION).all<{ id: string }>()).results.map((r) => r.id)
 }
 
 export async function searchLearning(env: Env, query: string, track: string | null = null, personalIds: string[] = []) {

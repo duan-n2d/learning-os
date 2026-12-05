@@ -44,6 +44,8 @@ def main():
                     elif path == '/tracks': value = []
                     elif path == '/concepts': value = []
                     elif path == '/brain/status': value = {'local_configured': False}
+                    elif path == '/knowledge/policy': value = {'required': False}
+                    elif path == '/knowledge/sources/' + source['id'] + '/safety': value = {'required': False, 'reviewed': True, 'revision': source['revision']}
                     elif path == '/knowledge/sources/' + source['id'] + '/links': value = {'revision': source['revision'], 'proposal': None, 'links': []}
                     elif path == '/knowledge/sources/' + source['id'] + '/related': value = []
                     elif path == '/knowledge/sources/' + source['id']: value = source

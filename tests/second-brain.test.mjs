@@ -15,7 +15,7 @@ registerHooks({
     return next(url, context)
   },
 })
-const { knowledgeApi, splitKnowledge, searchExpression, saveKnowledge } = await import('../worker/knowledge.ts')
+const { knowledgeApi, splitKnowledge, searchExpression, saveKnowledge, searchKnowledge } = await import('../worker/knowledge.ts')
 const { brainApi, parseBrainAction } = await import('../worker/brain.ts')
 const { Hono } = await import('hono')
 const { HttpError } = await import('../worker/util.ts')
@@ -27,6 +27,9 @@ const { app: application } = await import('../worker/index.ts')
 const { knowledgeGraphApi, canonicalConcept, parseLinkDraft } = await import('../worker/knowledge-graph.ts')
 const { learningApi, searchLearning, learningResources, sourceConcepts, reviewRecommendations } = await import('../worker/learning.ts')
 const { conceptsApi } = await import('../worker/concepts.ts')
+const { contentPolicyApi, assertContentReviewed, POLICY } = await import('../worker/content-policy.ts')
+const { knowledgeImagesApi, fetchKnowledgeImage, imageInfo } = await import('../worker/knowledge-images.ts')
+const { imageUrl } = await import('../worker/knowledge-fetch.ts')
 // Workers exposes this method; use the corresponding native Node implementation.
 crypto.subtle.timingSafeEqual = timingSafeEqual
 
@@ -59,7 +62,8 @@ function fixture() {
   app.onError((e,c) => c.json({ error: e.message }, e instanceof HttpError ? e.status : 500))
   app.route('/', knowledgeApi); app.route('/', brainApi); app.route('/', chatApi); app.route('/', knowledgeImportApi); app.route('/', semanticApi)
   app.route('/', knowledgeGraphApi); app.route('/', learningApi); app.route('/', conceptsApi)
-  const env = { DB }
+  app.route('/', contentPolicyApi); app.route('/', knowledgeImagesApi)
+  const env = { DB, KNOWLEDGE_CONTENT_POLICY: 'off', KNOWLEDGE_WRITE_LIMITS: 'off' }
   const request = async (path, body, method = body === undefined ? 'GET' : 'POST', extra = {}) => {
     const res = await app.request('http://test' + path, { method, headers: { 'content-type':'application/json' }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) }, { ...env, ...extra })
     return { status: res.status, json: await res.json() }
@@ -104,6 +108,149 @@ async function stagedGraph(f, output = graphOutput()) {
   return {source,model,p:p.json}
 }
 const selection = {revision:1,selected:[{index:0,concept_id:'ai/rag',role:'explains'},{index:1,concept_id:'ai/embeddings',role:'related'}],edges:[0]}
+
+function policyModel() {
+  let calls=0
+  return {get calls(){return calls},extra:{KNOWLEDGE_CONTENT_POLICY:'enforce',APP_TOKEN:'policy-test-key',CONTENT_REVIEW_SECRET:'separate-private-fixture-signing-key-123456789',AI_PROVIDERS:'workers',AI:{async run(_model,payload){
+    calls++;const part=JSON.parse(payload.messages[1].content).text
+    return {response:JSON.stringify(part.includes('BLOCKED_FIXTURE')?{verdict:'block',categories:['fraud'],reason:'Nội dung lừa đảo trong fixture.'}:part.includes('UNCERTAIN_FIXTURE')?{verdict:'review',categories:['uncertain'],reason:'Cần làm rõ ngữ cảnh.'}:{verdict:'allow',categories:[],reason:'Tài liệu học tập trong fixture.'})}
+  }}}}
+}
+
+test('content gate rejects direct saves, unsigned/tampered receipts and block/review verdicts before storing sources', async () => {
+  const f=fixture(),model=policyModel(),doc={title:'Safety example',body:'How to recognize fraud and report suspicious messages.'}
+  assert.equal((await f.request('/knowledge/sources',doc,'POST',model.extra)).status,428)
+  assert.equal((await f.request('/knowledge/policy/review',{...doc,mode:'cloud'},'POST',model.extra)).status,400)
+  const blocked=await f.request('/knowledge/policy/review',{...doc,body:'BLOCKED_FIXTURE',mode:'cloud',confirm_cloud:true},'POST',model.extra)
+  assert.equal(blocked.json.verdict,'block');assert.equal(blocked.json.receipt,null)
+  const review=await f.request('/knowledge/policy/review',{...doc,body:'UNCERTAIN_FIXTURE',mode:'cloud',confirm_cloud:true},'POST',model.extra)
+  assert.equal(review.json.verdict,'review');assert.equal(review.json.receipt,null)
+  const allowed=await f.request('/knowledge/policy/review',{...doc,mode:'cloud',confirm_cloud:true},'POST',model.extra)
+  assert.equal(allowed.json.verdict,'allow');assert.equal(model.calls,3)
+  const [payload] = allowed.json.receipt.split('.')
+  const attackerKey=await crypto.subtle.importKey('raw',new TextEncoder().encode(model.extra.APP_TOKEN),{name:'HMAC',hash:'SHA-256'},false,['sign'])
+  const forgedSig=Buffer.from(await crypto.subtle.sign('HMAC',attackerKey,new TextEncoder().encode(payload))).toString('base64url')
+  assert.equal((await f.request('/knowledge/sources',{...doc,moderation_receipt:payload+'.'+forgedSig},'POST',model.extra)).status,428,'Knowing APP_TOKEN must not allow signing review receipts')
+  for (const change of [{body:doc.body+' modified'},{title:'Different title'},{url:'https://docs.python.org/3/'}]) assert.equal((await f.request('/knowledge/sources',{...doc,...change,moderation_receipt:allowed.json.receipt},'POST',model.extra)).status,428)
+  assert.equal((await f.request('/knowledge/sources',{...doc,moderation_receipt:allowed.json.receipt.slice(0,-8)+'tampered'},'POST',model.extra)).status,428)
+  const saved=await f.request('/knowledge/sources',{...doc,moderation_receipt:allowed.json.receipt},'POST',model.extra)
+  assert.equal(saved.status,201,JSON.stringify(saved.json))
+  assert.equal(f.DB.db.prepare('SELECT policy FROM knowledge_safety').get().policy,POLICY)
+  assert.equal((await f.request('/knowledge/search?q=fraud',undefined,'GET',model.extra)).json.length,1)
+  const before=f.DB.db.prepare('SELECT total_changes() n').get().n
+  assert.equal((await f.request('/knowledge/sources/'+saved.json.id,{...doc,base_revision:1},'PUT',model.extra)).status,200)
+  assert.equal(f.DB.db.prepare('SELECT total_changes() n').get().n,before)
+})
+
+test('review scans all text parts; expired receipts, local failure and invalid model output fail closed', async () => {
+  const f=fixture(),model=policyModel(),doc={title:'Long fixture',body:'a'.repeat(12000)+'BLOCKED_FIXTURE'}
+  const result=await f.request('/knowledge/policy/review',{...doc,mode:'cloud',confirm_cloud:true},'POST',model.extra)
+  assert.equal(result.json.verdict,'block');assert.equal(result.json.checked_parts,2);assert.equal(model.calls,2)
+  const good={title:'Expiry',body:'A short benign education example.'}
+  const allowed=await f.request('/knowledge/policy/review',{...good,mode:'cloud',confirm_cloud:true},'POST',model.extra)
+  const now=Date.now
+  try {Date.now=()=>now()+901000;await assert.rejects(assertContentReviewed({...f.env,...model.extra},good.title,good.body,null,allowed.json.receipt),/kiểm tra/)} finally {Date.now=now}
+  const original=globalThis.fetch;let cloud=0
+  try {
+    globalThis.fetch=async()=>Response.json({choices:[{message:{content:'{"verdict":"allow","categories":["fraud"],"reason":"inconsistent"}'}}]})
+    const fail=await f.request('/knowledge/policy/review',{...good,mode:'local'},'POST',{...model.extra,LOCAL_AI_URL:'http://127.0.0.1:11434/v1/chat/completions',LOCAL_AI_MODEL:'fixture',AI:{async run(){cloud++;throw Error('no cloud')}}})
+    assert.equal(fail.status,503);assert.equal(cloud,0)
+  } finally {globalThis.fetch=original}
+  assert.equal(f.DB.db.prepare('SELECT count(*) n FROM knowledge_sources').get().n,0)
+})
+
+test('legacy sources stay readable but are excluded from FTS, graph and semantic hydration until reviewed', async () => {
+  const f=graphFixture(),{source}=await stagedGraph(f)
+  await f.request(`/knowledge/sources/${source.id}/links/approve`,selection)
+  const model=policyModel(),strict={...f.env,...model.extra}
+  assert.deepEqual(await searchKnowledge(strict,'RAG',null,{semantic:false}),[])
+  assert.deepEqual(await sourceConcepts(strict,[source.id]),[])
+  assert.ok(!(await searchLearning(strict,'RAG')).some(h=>h.type==='knowledge'))
+  assert.ok(!(await f.request('/concepts/ai/rag',undefined,'GET',model.extra)).json.content.some(h=>h.content_type==='knowledge'))
+  assert.equal((await f.request('/knowledge/sources/'+source.id,undefined,'GET',model.extra)).status,200)
+  const allowed=await f.request('/knowledge/policy/review',{title:source.title,body:source.body,mode:'cloud',confirm_cloud:true},'POST',model.extra)
+  assert.equal((await f.request(`/knowledge/sources/${source.id}/safety`,{revision:2,receipt:allowed.json.receipt},'POST',model.extra)).status,409)
+  assert.equal((await f.request(`/knowledge/sources/${source.id}/safety`,{revision:1,receipt:allowed.json.receipt},'POST',model.extra)).status,200)
+  assert.equal((await searchKnowledge(strict,'RAG',null,{semantic:false})).length,1)
+  assert.ok((await sourceConcepts(strict,[source.id])).includes('ai/rag'))
+  assert.equal((await f.request('/knowledge/sources/'+source.id,undefined,'GET',model.extra)).json.revision,1,'Moderation alone must not rewrite the source')
+  f.DB.db.exec("DELETE FROM knowledge_safety; INSERT INTO settings(key,value) VALUES ('knowledge_semantic_enabled','true')")
+  strict.AI={async run(){return {data:[Array(1024).fill(0.1)]}}}
+  strict.KNOWLEDGE_VECTORS={async query(){return {matches:[{id:source.id+':r1:p0',score:0.99}]}}}
+  assert.deepEqual(await searchKnowledge(strict,'unmatchedquery'),[])
+})
+
+test('source/audit creation rolls back together and an unreviewed URL draft cannot bypass the gate', async () => {
+  const f=fixture(),model=policyModel(),doc={title:'Atomic safety',body:'A short study note on safe learning.'}
+  const allowed=await f.request('/knowledge/policy/review',{...doc,mode:'cloud',confirm_cloud:true},'POST',model.extra)
+  f.DB.db.exec("CREATE TRIGGER safety_failure BEFORE INSERT ON knowledge_safety BEGIN SELECT RAISE(ABORT,'safety constraint'); END")
+  assert.equal((await f.request('/knowledge/sources',{...doc,moderation_receipt:allowed.json.receipt},'POST',model.extra)).status,409)
+  assert.equal(f.DB.db.prepare('SELECT count(*) n FROM knowledge_sources').get().n,0)
+  f.DB.db.exec("INSERT INTO knowledge_import_jobs(id,url,status,title,body,created_at,updated_at) VALUES ('ki_8888888888888888','https://docs.python.org/3/','review','Draft','Unreviewed text',1,1)")
+  assert.equal((await f.request('/knowledge/imports/ki_8888888888888888/approve',{},'POST',model.extra)).status,428)
+  assert.equal(f.DB.db.prepare('SELECT status FROM knowledge_import_jobs').get().status,'review')
+})
+
+test('blocked hosts reject even configured import/image domains; extraction keeps approved article images without trackers', () => {
+  assert.throws(()=>importUrl('https://docs.python.org/3/',{KNOWLEDGE_BLOCKED_HOSTS:'python.org'}),/chặn/)
+  assert.throws(()=>imageUrl('https://docs.python.org/a.png',{KNOWLEDGE_BLOCKED_HOSTS:'docs.python.org'}),/chặn/)
+  for(const u of ['https://www.aibuilderclub.com.evil.org/a.png','https://127.0.0.1/a.png','https://user:pass@docs.python.org/a.png','https://docs.python.org/a.svg','https://docs.python.org/_next/image?url=https://evil.org/a.png']) assert.throws(()=>imageUrl(u,{}),u)
+  const html='<img src="https://tracker.invalid/p.png" width="1"><main><img src="../diagram.png" alt="A &amp; B"><img src="data:image/png;base64,xxx" data-src="/lazy.webp" alt="Lazy"><img src="https://unknown.org/a.png" alt="Unknown"><img src="/avatar.png" width="32" height="32"></main>'
+  const parsed=extractHtml(html,'https://www.aibuilderclub.com/blog/example',{})
+  assert.match(parsed.body,/!\[A & B\]\(<https:\/\/www.aibuilderclub.com\/diagram.png>\)/)
+  assert.ok(parsed.body.includes('https://www.aibuilderclub.com/lazy.webp'))
+  assert.ok(parsed.body.includes('Unknown')&&!parsed.body.includes('tracker.invalid')&&!parsed.body.includes('unknown.org')&&!parsed.body.includes('avatar.png'))
+})
+
+test('image proxy validates bytes, dimensions, MIME, redirects and streaming limits without sending credentials', async () => {
+  const png=Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6zAAAAABJRU5ErkJggg==','base64'))
+  // Structural fixture: signature/IHDR/IDAT/IEND. Full decoding is checked in the browser.
+  const tiny=new Uint8Array(58);tiny.set([137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82]);new DataView(tiny.buffer).setUint32(16,1);new DataView(tiny.buffer).setUint32(20,1)
+  tiny.set([0,0,0,1,73,68,65,84,0,0,0,0,0],33);tiny.set([0,0,0,0,73,69,78,68,0,0,0,0],46)
+  assert.equal(imageInfo(tiny).type,'image/png')
+  const bomb=tiny.slice();new DataView(bomb.buffer).setUint32(16,100000)
+  assert.throws(()=>imageInfo(bomb),/pixel/)
+  assert.throws(()=>imageInfo(new TextEncoder().encode('<svg onload="alert(1)"></svg>')),/Ảnh/)
+  const previous=globalThis.fetch
+  try {
+    globalThis.fetch=async(_url,init)=>{assert.equal(init.redirect,'manual');assert.ok(!Object.keys(init.headers).some(k=>/authorization|cookie/i.test(k)));return new Response(tiny,{headers:{'content-type':'image/png'}})}
+    assert.equal((await fetchKnowledgeImage('https://docs.python.org/a.png',{})).width,1)
+    globalThis.fetch=async()=>new Response(tiny,{headers:{'content-type':'image/jpeg'}})
+    await assert.rejects(fetchKnowledgeImage('https://docs.python.org/a.png',{}),/khớp/)
+    globalThis.fetch=async()=>new Response(png,{headers:{'content-type':'image/png','content-length':'2000001'}})
+    await assert.rejects(fetchKnowledgeImage('https://docs.python.org/a.png',{}),/2 MB/)
+    globalThis.fetch=async()=>new Response(new Uint8Array(2000001),{headers:{'content-type':'image/png'}})
+    await assert.rejects(fetchKnowledgeImage('https://docs.python.org/a.png',{}),/2 MB/)
+    globalThis.fetch=async()=>new Response(null,{status:302,headers:{location:'https://127.0.0.1/private.png'}})
+    await assert.rejects(fetchKnowledgeImage('https://docs.python.org/a.png',{}),/HTTPS/)
+  } finally {globalThis.fetch=previous}
+})
+
+test('repeated over-limit requests do not continue writing quota counters', async () => {
+  const f=fixture();let calls=0
+  const extra={AI_PROVIDERS:'workers',AI:{async run(){calls++;return {response:'{"action":"answer","answer":"Fixture"}'}}}}
+  for(let i=0;i<12;i++)assert.equal((await f.request('/brain/run',{question:'Quota',mode:'cloud'},'POST',extra)).status,200)
+  const before=f.DB.db.prepare('SELECT total_changes() n').get().n
+  for(let i=0;i<20;i++)assert.equal((await f.request('/brain/run',{question:'Quota',mode:'cloud'},'POST',extra)).status,429)
+  assert.equal(f.DB.db.prepare('SELECT total_changes() n').get().n,before)
+  assert.equal(calls,12)
+})
+
+test('backup imports cannot forge review audits or bless malicious derived chunks', async () => {
+  const f=fixture(),model=policyModel(),doc={title:'Restore fixture',body:'A benign source about studying carefully.'}
+  const approval=(await f.request('/knowledge/policy/review',{...doc,mode:'cloud',confirm_cloud:true},'POST',model.extra)).json
+  const saved=(await f.request('/knowledge/sources',{...doc,moderation_receipt:approval.receipt},'POST',model.extra)).json
+  const audit=f.DB.db.prepare('SELECT * FROM knowledge_safety').get()
+  const chunk=f.DB.db.prepare('SELECT * FROM knowledge_chunks').get()
+  const env={...f.env,...model.extra}
+  const response=await application.request('http://test/api/import',{method:'POST',headers:{authorization:'Bearer '+env.APP_TOKEN,'content-type':'application/json'},body:JSON.stringify({tables:{knowledge_chunks:[{...chunk,body:'BLOCKED_FIXTURE injected chunk'}],knowledge_safety:[audit]}})},env)
+  assert.equal(response.status,200)
+  assert.equal(f.DB.db.prepare('SELECT count(*) n FROM knowledge_safety').get().n,0)
+  assert.deepEqual(await searchKnowledge(env,'BLOCKED_FIXTURE',null,{semantic:false}),[])
+  assert.equal((await f.request(`/knowledge/sources/${saved.id}/safety`,{revision:1,receipt:approval.receipt},'POST',model.extra)).status,200)
+  assert.equal(f.DB.db.prepare('SELECT body FROM knowledge_chunks').get().body,doc.body)
+  assert.equal(f.DB.db.prepare('SELECT count(*) n FROM knowledge_revisions').get().n,1)
+})
 
 test('concept labels resolve aliases, validate exact quoted evidence and reject duplicate/invalid graph assertions', async () => {
   const catalog=[{id:'ai/rag',title:'Retrieval-Augmented Generation',summary:'',aliases:['RAG']}]
@@ -338,7 +485,7 @@ test('atomic batch rolls back FTS and source when a later revision write fails',
 
 test('main API enforces auth; export/restore includes sources, versions, search and agent history', async () => {
   const { DB } = fixture()
-  const env={DB,APP_TOKEN:'test-secret'}
+  const env={DB,KNOWLEDGE_CONTENT_POLICY:'off',KNOWLEDGE_WRITE_LIMITS:'off',APP_TOKEN:'test-secret'}
   const req=async (path,body,token='test-secret') => {
     const r=await application.request('http://test/api'+path,{method:body===undefined?'GET':'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)})},env)
     return {status:r.status,json:await r.json()}

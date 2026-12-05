@@ -1,7 +1,10 @@
 import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import type { KnowledgeDocument, KnowledgeHit, KnowledgeSource } from '../shared/knowledge'
-import { type Env, HttpError, uid } from './util'
+import { type Env, HttpError, consumeQuota, uid } from './util'
+import { assertContentReviewed, POLICY, approveExistingSource } from './content-policy'
+import { publicHttpsUrl } from '../shared/public-url'
+import { assertHostNotBlocked } from './knowledge-fetch'
 import { fuseKnowledge, nudgeSemantic, semanticMatches, vectorChangeStatement } from './semantic'
 
 export const knowledgeApi = new Hono<{ Bindings: Env }>()
@@ -36,7 +39,8 @@ export async function searchKnowledge(env: Env, query: string, trackId: string |
     FROM knowledge_fts JOIN knowledge_chunks c ON c.id = knowledge_fts.rowid
     JOIN knowledge_sources s ON s.id = c.source_id AND s.revision = c.revision
     WHERE knowledge_fts MATCH ?1 AND (?2 IS NULL OR s.track_id IS NULL OR s.track_id = ?2)
-    ORDER BY bm25(knowledge_fts, 4.0, 1.0), c.source_id, c.position LIMIT 6`).bind(expression, trackId).all<KnowledgeHit>()
+    AND (?3=0 OR EXISTS(SELECT 1 FROM knowledge_safety k WHERE k.source_id=s.id AND k.revision=s.revision AND k.policy=?4))
+    ORDER BY bm25(knowledge_fts, 4.0, 1.0), c.source_id, c.position LIMIT 6`).bind(expression, trackId, Number(env.KNOWLEDGE_CONTENT_POLICY !== 'off'), POLICY).all<KnowledgeHit>()
   if (options.semantic === false) return rows.results
   try { return fuseKnowledge(rows.results, await semanticMatches(env, query, trackId)) }
   catch { return rows.results }
@@ -59,13 +63,13 @@ async function input(req: { json(): Promise<unknown> }) {
   let url: string | null = null
   if (b.url != null && b.url !== '') {
     if (typeof b.url !== 'string' || b.url.length > 2000) throw new HttpError(400, 'URL nguồn không hợp lệ.')
-    try { const u = new URL(b.url); if (!['https:', 'http:'].includes(u.protocol) || u.username || u.password) throw Error(); url = u.href }
-    catch { throw new HttpError(400, 'URL nguồn phải là http/https, không chứa mật khẩu.') }
+    try { url = publicHttpsUrl(b.url).href }
+    catch { throw new HttpError(400, 'URL nguồn phải là HTTPS công khai, không chứa tài khoản hoặc IP riêng.') }
   }
   if (b.track_id != null && b.track_id !== '' && typeof b.track_id !== 'string') throw new HttpError(400, 'Track không hợp lệ.')
   return { title: b.title.trim(), body: b.body.replace(/\r\n?/g, '\n').trim(), url,
     track_id: typeof b.track_id === 'string' && b.track_id.trim() ? b.track_id.trim() : null,
-    base_revision: b.base_revision }
+    base_revision: b.base_revision, moderation_receipt: b.moderation_receipt }
 }
 
 export async function knowledgeHash(body: string) {
@@ -75,13 +79,18 @@ export async function knowledgeHash(body: string) {
 
 export async function saveKnowledge(env: Env, req: { json(): Promise<unknown> }, id?: string, importJobId?: string) {
   const b = await input(req)
+  if (b.url) assertHostNotBlocked(new URL(b.url), env)
   if (b.track_id && !await env.DB.prepare('SELECT id FROM tracks WHERE id = ?1').bind(b.track_id).first()) throw new HttpError(400, 'Track không tồn tại.')
   const old = id ? await readKnowledge(env, id) : null
   if (old && b.base_revision !== old.revision) throw new HttpError(409, 'Nguồn đã thay đổi. Mở lại bản mới trước khi lưu.')
   const hash = await knowledgeHash(b.body)
   const duplicate = await env.DB.prepare('SELECT id FROM knowledge_sources WHERE content_hash = ?1 AND id != ?2').bind(hash, id ?? '').first<{ id: string }>()
   if (duplicate) throw new HttpError(409, `Nội dung này đã có: ${duplicate.id}. Mở nguồn đó để bổ sung.`)
-  if (old && old.body === b.body && old.title === b.title && old.url === b.url && old.track_id === b.track_id) return old
+  if (old && old.body === b.body && old.title === b.title && old.url === b.url && old.track_id === b.track_id) { await approveExistingSource(env, old, b.moderation_receipt); return old }
+  const safety = await assertContentReviewed(env, b.title, b.body, b.url, b.moderation_receipt)
+  const capacity = await env.DB.prepare(`SELECT (SELECT count(*) FROM knowledge_sources) AS sources,(SELECT coalesce(sum(length(body)),0) FROM knowledge_revisions) AS history`).first<{ sources: number; history: number }>()
+  if ((!old && (capacity?.sources ?? 0) >= 500) || (capacity?.history ?? 0) + b.body.length > 24000000 || (old?.revision ?? 0) >= 50) throw new HttpError(413, 'Kho đạt giới hạn 500 nguồn, 50 phiên bản/nguồn hoặc 24 triệu ký tự lịch sử. Xuất backup và quản lý nguồn trước khi thêm.')
+  if (env.KNOWLEDGE_WRITE_LIMITS !== 'off') await consumeQuota(env, 'knowledge-', 6, 60)
   const sourceId = id ?? (importJobId ? `ks_${importJobId.slice(3)}` : uid('ks'))
   const revision = (old?.revision ?? 0) + 1
   const now = Date.now()
@@ -95,6 +104,7 @@ export async function saveKnowledge(env: Env, req: { json(): Promise<unknown> },
     env.DB.prepare('DELETE FROM knowledge_chunks WHERE source_id=?1').bind(sourceId),
     ...splitKnowledge(b.body).map((chunk, position) => env.DB.prepare('INSERT INTO knowledge_chunks (source_id,revision,position,title,body) VALUES (?1,?2,?3,?4,?5)').bind(sourceId, revision, position, b.title, chunk)),
   ]
+  if (safety) statements.push(env.DB.prepare('INSERT INTO knowledge_safety(source_id,revision,policy,provider,mode,assessed_at) VALUES(?1,?2,?3,?4,?5,?6)').bind(sourceId, revision, safety.policy, safety.provider, safety.mode, safety.assessed_at))
   if (importJobId) statements.push(env.DB.prepare("UPDATE knowledge_import_jobs SET status='saved',source_id=?2,body='',error=NULL,updated_at=?3 WHERE id=?1 AND status='review'").bind(importJobId, sourceId, now))
   statements.push(vectorChangeStatement(env, sourceId))
   try { await env.DB.batch(statements) }
