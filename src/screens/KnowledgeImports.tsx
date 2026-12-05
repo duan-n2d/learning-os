@@ -40,7 +40,14 @@ export function KnowledgeImportsScreen() {
       <button className="btn btn--primary" disabled={busy || !config.data?.enabled}>{busy ? 'Đang gửi…' : 'Tải bản nháp'}</button>
     </form>
     {config.error && <Failure error={config.error} retry={config.reload} />}
-    {config.data && <details><summary>Các host được hỗ trợ</summary><ul>{config.data.hosts.map((host) => <li key={host}>{host}</li>)}</ul><p className="small muted">Nếu trang chưa được hỗ trợ, bạn có thể dán nội dung hoặc nhập file trong kho kiến thức.</p></details>}
+    {config.data && <Card>
+      <h2>Các host được hỗ trợ ({config.data.hosts.length})</h2>
+      <ul>{config.data.hosts.map((host) => <li key={host}><code style={{ overflowWrap: 'anywhere' }}>{host}</code></li>)}</ul>
+      <p className="small muted">Chỉ các tên miền chính xác trong danh sách này được tải tự động; tên miền con khác cần được thêm riêng.</p>
+      <h3>Muốn thêm website khác?</h3>
+      <p>Hiện chưa có nút tự thêm host. Gửi URL mẫu cho người quản trị để kiểm tra trang công khai và bổ sung tên miền vào danh sách cho phép.</p>
+      <p className="small muted">Trong lúc chờ, bạn có thể <Link to="/knowledge">dán nội dung hoặc nhập file trong kho kiến thức</Link>. Việc thêm host không tự tải toàn bộ website.</p>
+    </Card>}
     {config.data && !config.data.enabled && <p role="status">Backend chưa bật hàng đợi nhập URL. Bạn vẫn có thể thêm ghi chú và file.</p>}
     {error && <Failure error={error} />}
     <h2>Các lượt nhập gần đây</h2>
