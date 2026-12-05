@@ -41,6 +41,16 @@ Full-page chat is a route chunk. The floating launcher loads the larger chat/Mar
 
 ## Content and publication
 
+### Personal knowledge and learning agent
+
+`/knowledge` is a separate personal source workspace, implemented by `worker/knowledge.ts` and `src/screens/Knowledge.tsx`. Source records, immutable revisions, and current text chunks are written in one D1 batch. An exact normalized-body hash rejects duplicate current bodies; revision checks reject stale edits. FTS5 indexes current chunks via triggers, and old source revisions remain available to citation links. Removing a source cascades to its revisions and searchable chunks. Saved agent answers retain evidence snapshots until those runs are deleted separately.
+
+`worker/brain.ts` implements a bounded, read-only agent with JSON actions (`search_knowledge`, `read_source`, `get_learning_progress`, `answer`). It performs an initial source search and permits up to three model decisions and two further tools, within a 55-second deadline for model dispatch. Cloud provider retries/fallback may make additional transport attempts. An already dispatched Workers AI invocation cannot be cancelled by this application. The selected endpoint receives only bounded tool results; no arbitrary SQL, URL fetch, shell command, or write tool is exposed. This is application-level tool orchestration, not a connected MCP client/server.
+
+The inbox agent searches personal sources; ordinary chat retrieves personal sources plus existing track articles/concepts. Both use keyword retrieval, not embeddings. Cloud mode uses the existing provider adapter; explicit local mode calls an operator-configured OpenAI-compatible endpoint and never falls back to cloud. The Worker cannot reach a user's laptop through its own `localhost`; run the backend next to Ollama or provide a separately authenticated private connection. This release does not implement the proposed laptop job connector. Local inference does not make a hosted D1 database local.
+
+JSON export/import includes personal source records, all revisions, current chunks, and saved agent runs; FTS shadow tables are maintained by chunk triggers. These tables are independent of content seeding. Further work includes background extraction, URL/PDF ingestion, embeddings, user-controlled long-term memories, confirmed write tools, and per-user authorization before shared hosting.
+
 `content/tracks/<track>/` holds deck/question/path/learn/month YAML and library Markdown. `content/concepts/` is the shared concept registry. The Node tools validate references and schemas; seed writes content to D1. User-created/imported material has its own source and is kept when seed content is reloaded. Data-platform articles can be synchronized with [sync-knowledge.mjs](../scripts/sync-knowledge.mjs); local edits need coordination with the upstream source.
 
 Rust is an optional, read-only audit executable. It reports counts, normalized duplicate candidates and reference errors as JSON. Its scope differs from the Node validators and manual semantic/teaching review. It does not connect to D1 or alter content/IDs.
@@ -70,7 +80,7 @@ These D1 commands use `--local`; the AI binding requires the Cloudflare account.
 
 [deploy.yml](../.github/workflows/deploy.yml) checks a checkout with Node 24: `npm ci`, content validation, TypeScript checks, question-retirement tests and a production build. Pushes to `main` and manual runs can then build, apply remote D1 migrations, seed committed content and deploy. The deployment steps run when `CLOUDFLARE_API_TOKEN` is configured; pull requests run checks without deployment.
 
-[backup.yml](../.github/workflows/backup.yml) is opt-in through `BACKUP_ENABLED`. Its Python job obtains the app's JSON export and uploads it to a private Hugging Face dataset. The JSON export has a table allowlist and omits encrypted provider-key rows. JSON import inserts/replaces supplied records. Full D1 SQL exports are a separate database backup mechanism and include encrypted key rows. Changing `APP_TOKEN` changes the derived key needed to decrypt keys stored through Settings.
+[backup.yml](../.github/workflows/backup.yml) is opt-in through `BACKUP_ENABLED`. Its Python job obtains the app's JSON export and uploads it to a private Hugging Face dataset. The JSON export has a table allowlist and omits encrypted provider-key rows. JSON import inserts/replaces supplied records. After adding FTS5, SQL snapshots require `--compatibility sqlite3_cli_only`; these include encrypted key rows but cannot be directly imported into D1. Use JSON restore on a migrated database for application data; see [backup limits and recovery](second-brain.md). Changing `APP_TOKEN` changes the derived key needed to decrypt keys stored through Settings.
 
 ## Screenshots
 

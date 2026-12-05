@@ -1,0 +1,52 @@
+{
+  "base_commit": "30a0f2422df4a157b0570a2d1e6a61e16ec36bef",
+  "scope": "Personal knowledge inbox and read-only learning agent MVP",
+  "files": {
+    ".dev.vars.example": "ec9d5abccd9e6f18daec9bcf0dc23ff1290d8b84329781463f6b8b096b370cac",
+    ".github/workflows/deploy.yml": "c0b1f3f1856e15940d5a41da32d46e1cdae111f5085e756996237533d0b96395",
+    "README.md": "7e35d9ca76306f57ddbe42abdeab443e680e71baada1e3b2a92b7fea9f549db0",
+    "docs/ARCHITECTURE.md": "6122b60d2bb3bea83f547f65fbd6038c615cd976b569bd93afba7d4cedfac31a",
+    "docs/second-brain.md": "c1fd7b1141917811e1c064f252c1b17d96ef61acb2c5d8c582d42635d36264a3",
+    "migrations/0012_personal_knowledge.sql": "44ab96edb48cd2a208d734168c9fc3cabb52b842c509739e1ac56805d63697e3",
+    "package.json": "20c3ee538c7a7d31b82f3b8885964a7d5704117e0e255c00f79757965d497653",
+    "shared/knowledge.ts": "5f2fe4ba2ec0d0f970a1b351415d4b0727144ad846ad672223bd682c03c35239",
+    "src/App.tsx": "77879ab07fecc0be904f616cdf60662297dc6a1bcb0291f4a9e7fc22c10f7087",
+    "src/components/Page.tsx": "c1fcaa0e69c768734f046825f9806dd10b8ebb47391aab930867f3fea4e5ccee",
+    "src/components/Palette.tsx": "27d423893958b8bfcebebb88a02f203ac614b9560a08f9792ef4c62beb1893d0",
+    "src/components/LazyChatBubble.tsx": "03423cd5c32a920fe33c1b151fabb46d34663bd0edab67ba53c3b7333b5bac8e",
+    "src/screens/Library.tsx": "99244ddef9449014cdf9bd7dbed8db9cf275d8a0f2d8612414d5e425a0def31d",
+    "src/screens/Knowledge.tsx": "08c671d49ef6eae7b42c2b9e5fed25e58de9d1af6b7463ccc43259444a364555",
+    "tests/second-brain.test.mjs": "308d045323fd80591139bc30ee80a9165b41a35826fb84c63f90230550ccdeb0",
+    "tests/second-brain-browser.py": "fd694c8945881d70789cc8cf61f052c571bb0f211e4482c1035b6a6b3b0bcb8b",
+    "worker/ai.ts": "237cd37211c824185e81bce4cce51b289afec0b80a42eb600efbcf08fb98707e",
+    "worker/brain.ts": "8e89915bd33a5bba7ce157fb101a4e6475e5c46e640a898bfb646899d79ee28e",
+    "worker/chat.ts": "1b73b40c15cca980c02c66d26734e2dc6e427cc21390e5f03250f6129c9afe14",
+    "worker/index.ts": "677008a8f70dbffd70e248b0ad1db7578647821eb787e8a044ff8a73416dc95c",
+    "worker/knowledge.ts": "0ad31d325f5e1a9dfd6db5f903d191df8a1b7d50129ed5aeb81364524f3f5e5f",
+    "worker/util.ts": "04b3e1d5940aaf0841d4751b1d58d3f9f883fdcc4771f79a718b7eda62c82184"
+  },
+  "migration": "0012_personal_knowledge.sql",
+  "checks": {
+    "backend_test_groups": 10,
+    "browser_cases": 8,
+    "model_fixture_HTTP_calls": 16,
+    "live_model_quality_assessed": false,
+    "local_ollama_installed_or_downloaded": false,
+    "validate": "passed",
+    "content_check": "passed",
+    "typecheck": "passed",
+    "build": "passed",
+    "performance_regressions": "passed",
+    "question_retirement": "passed"
+  },
+  "limits": [
+    "Keyword retrieval, no embeddings",
+    "URL provenance only, no automatic URL/PDF extraction",
+    "No MCP connection or laptop connector",
+    "No automatic writes from agent",
+    "Single learner",
+    "Cloud fallback may retry provider calls; no monetary budget enforcement",
+    "FTS SQL snapshot requires sqlite3_cli_only and is not directly D1-restorable; use application JSON restore"
+  ],
+  "pending_curriculum_included": false
+}

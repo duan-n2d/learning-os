@@ -68,6 +68,8 @@ flowchart LR
 
 Chat retrieves local context with SQL keyword matching and includes recent conversation history plus a stored summary. The app is a single-learner workspace protected by `APP_TOKEN`. AI availability and cost depend on the selected provider/model and account; the current fallback does not enforce a free-only budget. See [architecture and data flows](docs/ARCHITECTURE.md) and [performance changes](docs/performance.md).
 
+The **personal knowledge inbox** at `/knowledge` accepts notes and Markdown/text files without editing the repository or choosing a track. It keeps source revisions, detects identical bodies, and indexes the current text with SQLite FTS5. The read-only learning agent searches/expands personal sources and reads learning progress before answering with source references and a visible tool trace. Suggestions remain drafts; they do not change cards, grades, or study plans. Ordinary chat can also retrieve personal sources. [Setup, local LLM mode, and current limits](docs/second-brain.md).
+
 ## Run locally
 
 Requires **Node 24+** and npm. Rust is optional; Python is needed for the Python checks, screenshot capture and backup scripts.

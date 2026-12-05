@@ -1,0 +1,123 @@
+import { Hono } from 'hono'
+import { bodyLimit } from 'hono/body-limit'
+import type { KnowledgeDocument, KnowledgeHit, KnowledgeSource } from '../shared/knowledge'
+import { type Env, HttpError, uid } from './util'
+
+export const knowledgeApi = new Hono<{ Bindings: Env }>()
+knowledgeApi.use('/knowledge/*', bodyLimit({ maxSize: 300_000 }))
+
+/** No overlap: every character belongs to exactly one source position. */
+export function splitKnowledge(body: string): string[] {
+  const chunks: string[] = []
+  for (let start = 0; start < body.length;) {
+    let end = Math.min(start + 1800, body.length)
+    if (end < body.length) {
+      const boundary = body.lastIndexOf('\n', end)
+      if (boundary > start + 900) end = boundary + 1
+      // Never split a UTF-16 surrogate pair.
+      if (/[\uD800-\uDBFF]/.test(body[end - 1])) end--
+    }
+    chunks.push(body.slice(start, end))
+    start = end
+  }
+  return chunks
+}
+
+export function searchExpression(query: string): string {
+  const terms = [...new Set(query.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [])].slice(0, 12)
+  return terms.map((term) => `"${term}"`).join(' OR ')
+}
+
+export async function searchKnowledge(env: Env, query: string, trackId: string | null = null): Promise<KnowledgeHit[]> {
+  const expression = searchExpression(query)
+  if (!expression) return []
+  const rows = await env.DB.prepare(`SELECT c.source_id, c.title, c.revision, c.position, c.body, s.url
+    FROM knowledge_fts JOIN knowledge_chunks c ON c.id = knowledge_fts.rowid
+    JOIN knowledge_sources s ON s.id = c.source_id AND s.revision = c.revision
+    WHERE knowledge_fts MATCH ?1 AND (?2 IS NULL OR s.track_id IS NULL OR s.track_id = ?2)
+    ORDER BY bm25(knowledge_fts, 4.0, 1.0), c.source_id, c.position LIMIT 6`).bind(expression, trackId).all<KnowledgeHit>()
+  return rows.results
+}
+
+export async function readKnowledge(env: Env, id: string): Promise<KnowledgeDocument> {
+  const row = await env.DB.prepare(`SELECT s.*, r.body FROM knowledge_sources s JOIN knowledge_revisions r
+    ON r.source_id = s.id AND r.revision = s.revision WHERE s.id = ?1`).bind(id).first<KnowledgeDocument>()
+  if (!row) throw new HttpError(404, 'Không tìm thấy nguồn kiến thức.')
+  return row
+}
+
+async function input(req: { json(): Promise<unknown> }) {
+  let raw: unknown
+  try { raw = await req.json() } catch { throw new HttpError(400, 'Dữ liệu JSON không hợp lệ.') }
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new HttpError(400, 'Cần một tài liệu.')
+  const b = raw as Record<string, unknown>
+  if (typeof b.title !== 'string' || !b.title.trim() || b.title.length > 200) throw new HttpError(400, 'Tiêu đề cần 1–200 ký tự.')
+  if (typeof b.body !== 'string' || !b.body.trim() || b.body.length > 60_000) throw new HttpError(400, 'Nội dung cần 1–60.000 ký tự.')
+  let url: string | null = null
+  if (b.url != null && b.url !== '') {
+    if (typeof b.url !== 'string' || b.url.length > 2000) throw new HttpError(400, 'URL nguồn không hợp lệ.')
+    try { const u = new URL(b.url); if (!['https:', 'http:'].includes(u.protocol) || u.username || u.password) throw Error(); url = u.href }
+    catch { throw new HttpError(400, 'URL nguồn phải là http/https, không chứa mật khẩu.') }
+  }
+  if (b.track_id != null && b.track_id !== '' && typeof b.track_id !== 'string') throw new HttpError(400, 'Track không hợp lệ.')
+  return { title: b.title.trim(), body: b.body.replace(/\r\n?/g, '\n').trim(), url,
+    track_id: typeof b.track_id === 'string' && b.track_id.trim() ? b.track_id.trim() : null,
+    base_revision: b.base_revision }
+}
+
+async function save(env: Env, req: { json(): Promise<unknown> }, id?: string) {
+  const b = await input(req)
+  if (b.track_id && !await env.DB.prepare('SELECT id FROM tracks WHERE id = ?1').bind(b.track_id).first()) throw new HttpError(400, 'Track không tồn tại.')
+  const old = id ? await readKnowledge(env, id) : null
+  if (old && b.base_revision !== old.revision) throw new HttpError(409, 'Nguồn đã thay đổi. Mở lại bản mới trước khi lưu.')
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(b.body))
+  const hash = Array.from(new Uint8Array(digest), (x) => x.toString(16).padStart(2, '0')).join('')
+  const duplicate = await env.DB.prepare('SELECT id FROM knowledge_sources WHERE content_hash = ?1 AND id != ?2').bind(hash, id ?? '').first<{ id: string }>()
+  if (duplicate) throw new HttpError(409, `Nội dung này đã có: ${duplicate.id}. Mở nguồn đó để bổ sung.`)
+  if (old && old.body === b.body && old.title === b.title && old.url === b.url && old.track_id === b.track_id) return old
+  const sourceId = id ?? uid('ks')
+  const revision = (old?.revision ?? 0) + 1
+  const now = Date.now()
+  const statements = [old
+    ? env.DB.prepare('UPDATE knowledge_sources SET title=?2, url=?3, track_id=?4, revision=?5, content_hash=?6, updated_at=?7 WHERE id=?1 AND revision=?8').bind(sourceId, b.title, b.url, b.track_id, revision, hash, now, old.revision)
+    : env.DB.prepare('INSERT INTO knowledge_sources (id,title,url,track_id,revision,content_hash,created_at,updated_at) VALUES (?1,?2,?3,?4,?5,?6,?7,?7)').bind(sourceId, b.title, b.url, b.track_id, revision, hash, now),
+    env.DB.prepare('INSERT INTO knowledge_revisions (source_id,revision,title,url,track_id,body,content_hash,created_at) VALUES (?1,?2,?3,?4,?5,?6,?7,?8)').bind(sourceId, revision, b.title, b.url, b.track_id, b.body, hash, now),
+    env.DB.prepare('DELETE FROM knowledge_chunks WHERE source_id=?1').bind(sourceId),
+    ...splitKnowledge(b.body).map((chunk, position) => env.DB.prepare('INSERT INTO knowledge_chunks (source_id,revision,position,title,body) VALUES (?1,?2,?3,?4,?5)').bind(sourceId, revision, position, b.title, chunk)),
+  ]
+  try { await env.DB.batch(statements) }
+  catch (e) {
+    if (/UNIQUE|constraint/i.test(String(e))) throw new HttpError(409, 'Nguồn bị trùng hoặc vừa được cập nhật. Tải lại trước khi lưu.')
+    throw e
+  }
+  return readKnowledge(env, sourceId)
+}
+
+knowledgeApi.get('/knowledge', async (c) => {
+  // Stable cursor avoids skipping rows with identical timestamps.
+  const cursor = c.req.query('before') ?? ''
+  const parts = cursor ? /^(\d+)\.(ks_[a-f0-9]{16})$/.exec(cursor) : null
+  if (cursor && (!parts || !Number.isSafeInteger(Number(parts[1])))) throw new HttpError(400, 'Trang nguồn không hợp lệ.')
+  const rows = await c.env.DB.prepare(`SELECT id,title,url,track_id,revision,created_at,updated_at FROM knowledge_sources
+    WHERE (?1 = 0 OR created_at < ?1 OR (created_at = ?1 AND id < ?2)) ORDER BY created_at DESC,id DESC LIMIT 31`).bind(parts ? Number(parts[1]) : 0, parts?.[2] ?? '').all<KnowledgeSource>()
+  const last = rows.results[29]
+  return c.json({ items: rows.results.slice(0, 30), next: rows.results.length > 30 ? `${last.created_at}.${last.id}` : null })
+})
+knowledgeApi.get('/knowledge/search', async (c) => c.json(await searchKnowledge(c.env, (c.req.query('q') ?? '').slice(0, 500), c.req.query('track_id') || null)))
+knowledgeApi.post('/knowledge/sources', async (c) => c.json(await save(c.env, c.req), 201))
+knowledgeApi.get('/knowledge/sources/:id', async (c) => c.json(await readKnowledge(c.env, c.req.param('id'))))
+knowledgeApi.put('/knowledge/sources/:id', async (c) => c.json(await save(c.env, c.req, c.req.param('id'))))
+knowledgeApi.get('/knowledge/sources/:id/revisions', async (c) => {
+  await readKnowledge(c.env, c.req.param('id'))
+  return c.json((await c.env.DB.prepare('SELECT revision,title,created_at FROM knowledge_revisions WHERE source_id=?1 ORDER BY revision DESC LIMIT 100').bind(c.req.param('id')).all()).results)
+})
+knowledgeApi.get('/knowledge/sources/:id/revisions/:revision', async (c) => {
+  const row = await c.env.DB.prepare('SELECT * FROM knowledge_revisions WHERE source_id=?1 AND revision=?2').bind(c.req.param('id'), Number(c.req.param('revision'))).first()
+  if (!row) throw new HttpError(404, 'Không tìm thấy phiên bản.')
+  return c.json(row)
+})
+knowledgeApi.delete('/knowledge/sources/:id', async (c) => {
+  await readKnowledge(c.env, c.req.param('id'))
+  await c.env.DB.prepare('DELETE FROM knowledge_sources WHERE id=?1').bind(c.req.param('id')).run()
+  return c.json({ deleted: true })
+})

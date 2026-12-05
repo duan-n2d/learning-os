@@ -17,6 +17,7 @@ const PAGES: Item[] = [
   ['Lộ trình', '/tracks'],
   ['Bài học từng bước', '/learn'],
   ['Thư viện', '/library'],
+  ['Kho kiến thức cá nhân', '/knowledge'],
   ['5 từ mới', '/words'],
   ['Hỏi AI (chat)', '/chat'],
   ['Ôn tập thẻ', '/review'],

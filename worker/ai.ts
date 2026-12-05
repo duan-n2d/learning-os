@@ -178,11 +178,34 @@ export async function testProvider(env: Env, id: string): Promise<AiTestResult> 
   }
 }
 
-async function callProvider(env: Env, p: ResolvedProvider, messages: Msg[], maxTokens: number, temperature: number): Promise<string> {
+async function callProvider(env: Env, p: ResolvedProvider, messages: Msg[], maxTokens: number, temperature: number, deadlineAt?: number): Promise<string> {
   const def = PROVIDERS[p.id]
-  return def.url
-    ? callOpenAi(def.url, p.key!, p.model, messages, maxTokens, temperature)
-    : callWorkers(env, p.model, messages, maxTokens, temperature)
+  const timeout = Math.min(60_000, Math.max(1, (deadlineAt ?? Date.now() + 60_000) - Date.now()))
+  if (def.url) return callOpenAi(def.url, p.key!, p.model, messages, maxTokens, temperature, timeout)
+  if (!deadlineAt) return callWorkers(env, p.model, messages, maxTokens, temperature)
+  let timer: ReturnType<typeof setTimeout> | undefined
+  try {
+    return await Promise.race([callWorkers(env, p.model, messages, maxTokens, temperature), new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new ProviderError('timeout', 'timeout', false)), timeout)
+    })])
+  } finally { if (timer) clearTimeout(timer) }
+}
+
+/** Local mode is explicit: no cloud fallback and no user-supplied destination. */
+export async function completeLocal(env: Env, messages: Msg[], deadlineAt: number): Promise<string> {
+  if (!env.LOCAL_AI_URL || !env.LOCAL_AI_MODEL) throw new HttpError(503, 'Chưa cấu hình LLM local. Cần LOCAL_AI_URL và LOCAL_AI_MODEL ở backend.')
+  let url: URL
+  try { url = new URL(env.LOCAL_AI_URL) } catch { throw new HttpError(503, 'LOCAL_AI_URL không hợp lệ.') }
+  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) throw new HttpError(503, 'LOCAL_AI_URL không hợp lệ.')
+  const remaining = deadlineAt - Date.now()
+  if (remaining <= 0) throw new HttpError(504, 'Đã hết thời gian xử lý.')
+  try {
+    return stripThinking(await callOpenAi(url.href, env.LOCAL_AI_KEY ?? 'ollama', env.LOCAL_AI_MODEL, messages, 1200, 0.2, Math.min(60_000, remaining)))
+  } catch (e) {
+    const pe = providerError(e)
+    // Never expose the configured endpoint, its response body, or credential.
+    throw new HttpError(pe.kind === 'timeout' ? 504 : 502, 'LLM local chưa trả lời được. Kiểm tra backend và model; không chuyển sang cloud.')
+  }
 }
 
 class ProviderError extends Error {
@@ -203,11 +226,12 @@ function providerError(e: unknown): ProviderError {
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
-async function callWithRetry(env: Env, p: ResolvedProvider, messages: Msg[], maxTokens: number, temperature: number): Promise<string> {
+async function callWithRetry(env: Env, p: ResolvedProvider, messages: Msg[], maxTokens: number, temperature: number, deadlineAt?: number): Promise<string> {
   let last: ProviderError | undefined
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      return await callProvider(env, p, messages, maxTokens, temperature)
+      if (deadlineAt && Date.now() >= deadlineAt) throw new ProviderError('timeout', 'timeout', false)
+      return await callProvider(env, p, messages, maxTokens, temperature, deadlineAt)
     } catch (e) {
       last = providerError(e)
       if (!last.retryable || attempt === 1) throw last
@@ -221,14 +245,14 @@ function stripThinking(s: string): string {
   return s.replace(/<think>[\s\S]*?<\/think>/g, '').trim()
 }
 
-async function callOpenAi(url: string, key: string, model: string, messages: Msg[], maxTokens: number, temperature: number): Promise<string> {
+async function callOpenAi(url: string, key: string, model: string, messages: Msg[], maxTokens: number, temperature: number, timeoutMs = 60_000): Promise<string> {
   let res: Response
   try {
     res = await fetch(url, {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
       body: JSON.stringify({ model, messages, max_tokens: maxTokens, temperature }),
-      signal: AbortSignal.timeout(60_000),
+      signal: AbortSignal.timeout(Math.max(1, timeoutMs)),
     })
   } catch (e) {
     throw providerError(e)
@@ -284,7 +308,7 @@ export async function complete<T>(
   task: string,
   messages: Msg[],
   parse: (text: string) => T,
-  opts: { maxTokens?: number; temperature?: number } = {},
+  opts: { maxTokens?: number; temperature?: number; deadlineAt?: number } = {},
 ): Promise<T & { _provider?: string }> {
   const maxTokens = opts.maxTokens ?? 2048
   const temperature = opts.temperature ?? 0.4
@@ -292,9 +316,10 @@ export async function complete<T>(
   const kinds = new Set<ProviderError['kind']>()
   for (const p of await resolveProviders(env)) {
     if (!p.configured) continue
+    if (opts.deadlineAt && Date.now() >= opts.deadlineAt) break
     const t0 = Date.now()
     try {
-      const raw = await callWithRetry(env, p, messages, maxTokens, temperature)
+      const raw = await callWithRetry(env, p, messages, maxTokens, temperature, opts.deadlineAt)
       const value = parse(stripThinking(raw))
       await log(env, task, p.id, p.model, true, Date.now() - t0)
       return Object.assign(value as object, { _provider: p.id }) as T & { _provider?: string }
@@ -306,6 +331,7 @@ export async function complete<T>(
       await log(env, task, p.id, p.model, false, Date.now() - t0, msg)
     }
   }
+  if (opts.deadlineAt && Date.now() >= opts.deadlineAt) throw new HttpError(504, 'AI đã hết thời gian xử lý. Thử câu hỏi cụ thể hơn.')
   if (!errors.length) throw new HttpError(503, 'Chưa có nhà cung cấp AI nào dùng được. Vào Cài đặt, dán key miễn phí của Gemini hoặc Groq rồi bấm Kiểm tra.')
   const status = kinds.size === 1 && kinds.has('timeout') ? 504 : kinds.size === 1 && kinds.has('rate_limit') ? 429 : kinds.has('unavailable') || kinds.has('rate_limit') ? 503 : 502
   const message = status === 504 ? 'AI phản hồi quá lâu. Thử lại sau.' : status === 429 ? 'Nhà cung cấp AI đang giới hạn lượt gọi. Thử lại sau ít phút.' : 'Các nhà cung cấp AI hiện chưa trả lời được. Thử lại sau.'

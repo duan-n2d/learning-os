@@ -2,6 +2,7 @@ import { Hono } from 'hono'
 import type { ChatFeedback, ChatMessage, ChatSaveResult, ChatThread, ChatThreadFull } from '../shared/types'
 import { type Msg, SYSTEM_TUTOR, asText, complete, extractJson } from './ai'
 import { type Env, HttpError, dayStart, optStr, str, uid } from './util'
+import { searchKnowledge } from './knowledge'
 
 export const chatApi = new Hono<{ Bindings: Env }>()
 
@@ -26,7 +27,7 @@ const trackOf = (env: Env, id: string | null) =>
 const CHAT_PER_MINUTE = 12
 const CHAT_PER_DAY = 100
 
-async function consumeBudget(env: Env, now: number) {
+export async function consumeBudget(env: Env, now: number) {
   const minute = `m:${Math.floor(now / 60_000)}`
   const day = `d:${dayStart(env, now)}`
   await env.DB.batch([
@@ -47,6 +48,8 @@ async function answer(env: Env, t: ChatThread, text: string, page: string | null
   const track = await trackOf(env, t.track_id)
   const hist = await env.DB.prepare('SELECT role, content FROM chat_messages WHERE thread_id = ?1 AND (?2 IS NULL OR id < ?2) ORDER BY id DESC LIMIT 14').bind(t.id, beforeId ?? null).all<{ role: 'user' | 'assistant'; content: string }>()
   const context: string[] = []
+  const personal = await searchKnowledge(env, text.slice(0, 500), t.track_id)
+  for (const hit of personal.slice(0, 3)) context.push(`[Nguồn: ${hit.title}; /knowledge/${hit.source_id}; phiên bản ${hit.revision}; đoạn ${hit.position + 1}] ${hit.body}`)
   if (t.track_id) {
     const terms = text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((x) => x.length >= 4).slice(0, 5)
     for (const term of terms) {

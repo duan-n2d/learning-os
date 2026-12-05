@@ -52,6 +52,7 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
       { to: '/tracks', label: 'Lộ trình', icon: 'route' },
       { to: '/learn', label: 'Bài học', icon: 'steps' },
       { to: '/library', label: 'Thư viện', icon: 'library' },
+      { to: '/knowledge', label: 'Kho kiến thức', icon: 'notes' },
       { to: '/words', label: '5 từ mới', icon: 'words' },
       { to: '/chat', label: 'Hỏi AI', icon: 'chat' },
       { to: '/notes', label: 'Ghi chú', icon: 'notes' },

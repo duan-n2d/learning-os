@@ -13,6 +13,10 @@ export interface Env {
   OPENROUTER_API_KEY?: string
   OPENROUTER_MODEL?: string
   WORKERS_AI_MODEL?: string
+  // Operator-controlled endpoint only; never accepted from a browser request.
+  LOCAL_AI_URL?: string
+  LOCAL_AI_MODEL?: string
+  LOCAL_AI_KEY?: string
   TZ_OFFSET_MIN?: string
 }
 

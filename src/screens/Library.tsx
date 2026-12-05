@@ -85,7 +85,7 @@ export function LibraryScreen() {
 
   return (
     <Page rail={rail}>
-      <PageHeader title="Thư viện" sub="Bài đọc về ngữ pháp, từ vựng, khái niệm và chiến lược thi" />
+      <PageHeader title="Thư viện" sub="Bài đọc về ngữ pháp, từ vựng, khái niệm và chiến lược thi" actions={<Link className="btn" to="/knowledge">Kho kiến thức cá nhân</Link>} />
       <div className="lib-tools">
         <label className="field lib-tools__q">
           <span className="visually-hidden">Tìm bài đọc</span>

@@ -29,6 +29,8 @@ const MonthScreen = lazy(() => import('./screens/Month').then((m) => ({ default:
 const LearnScreen = lazy(() => import('./screens/Learn').then((m) => ({ default: m.LearnScreen })))
 const LessonScreen = lazy(() => import('./screens/Learn').then((m) => ({ default: m.LessonScreen })))
 const ChatScreen = lazy(() => import('./screens/Chat').then((m) => ({ default: m.ChatScreen })))
+const KnowledgeScreen = lazy(() => import('./screens/Knowledge').then((m) => ({ default: m.KnowledgeScreen })))
+const KnowledgeSourceScreen = lazy(() => import('./screens/Knowledge').then((m) => ({ default: m.KnowledgeSourceScreen })))
 const SettingsScreen = lazy(() => import('./screens/Settings').then((m) => ({ default: m.SettingsScreen })))
 const NotFound = lazy(() => import('./screens/NotFound').then((m) => ({ default: m.NotFound })))
 
@@ -91,6 +93,8 @@ export function App() {
       <Route path="/concepts/:namespace/:slug" element={<ConceptScreen />} />
       <Route path="/uploads" element={<UploadsScreen />} />
       <Route path="/chat" element={<ChatScreen />} />
+      <Route path="/knowledge" element={<KnowledgeScreen />} />
+      <Route path="/knowledge/:id" element={<KnowledgeSourceScreen />} />
       <Route path="/words" element={<WordsScreen />} />
       <Route path="/learn" element={<LearnScreen />} />
       <Route path="/learn/:track/:slug" element={<LessonScreen />} />
