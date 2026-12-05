@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import type { MonthReport } from '../../shared/types'
 import { Card, Page, PageHeader } from '../components/Page'
 import { Failure, Loading } from '../components/bits'
@@ -10,7 +10,7 @@ import { dayMonthYear } from '../lib/format'
 const VERDICT: Record<MonthReport['verdict'], [string, string]> = {
   not_started: ['Chưa bắt đầu', 'Bấm “Bắt đầu ngày 1” để đồng hồ 30 ngày chạy. Mọi số đo tính từ ngày đó.'],
   on_track: ['Đúng tiến độ', 'Bạn đang đi đúng nhịp so với số ngày đã trôi qua. Giữ đều mỗi ngày.'],
-  behind: ['Đang chậm', 'Tiến độ thấp hơn nhịp 30 ngày. Tăng thẻ mới mỗi ngày hoặc làm thêm một bài học từng bước.'],
+  behind: ['Đang chậm', 'Xem bài còn thiếu và lỗi cần ôn, chọn nhiệm vụ vừa sức. Không cần tăng số thẻ hay làm đề vượt bậc để bù tiến độ.'],
   done: ['Đạt mục tiêu', 'Bạn đã chạm ≥ 90% các chỉ tiêu. Làm bài thi thử để xác nhận, rồi nâng mục tiêu tháng sau.'],
 }
 
@@ -24,7 +24,9 @@ function loadTicks(id: string): number[] {
 
 export function MonthScreen() {
   const { id = '' } = useParams()
-  const { data, error, loading, reload, setData } = useApi<MonthReport>(`/tracks/${id}/month`)
+  const [search, setSearch] = useSearchParams()
+  const stage = search.get('stage') ?? ''
+  const { data, error, loading, reload, setData } = useApi<MonthReport>(`/tracks/${id}/month${stage ? `?stage=${encodeURIComponent(stage)}` : ''}`)
   useTitle('Kế hoạch 30 ngày')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
@@ -60,7 +62,7 @@ export function MonthScreen() {
     setBusy(true)
     setErr(null)
     try {
-      setData(await api<MonthReport>(`/tracks/${id}/month/start`, { method: 'POST' }))
+      setData(await api<MonthReport>(`/tracks/${id}/month/start${stage ? `?stage=${encodeURIComponent(stage)}` : ''}`, { method: 'POST' }))
     } catch (e) {
       setErr(errMsg(e))
     } finally {
@@ -119,12 +121,14 @@ export function MonthScreen() {
       </Card>
 
       <h2>Số đo sau 30 ngày</h2>
+      {!!r.available_stages?.length && <label className="field">Bậc theo dõi điểm kiểm tra<select className="input" value={r.assessment_stage ?? ''} onChange={e => setSearch({ stage: e.target.value })}>{r.available_stages.map(s => <option key={s} value={s}>{s}</option>)}</select></label>}
+      {r.assessment_stage && <p className="small muted">Điểm quiz/mock chỉ lấy đề có phạm vi {r.assessment_stage} trong tháng hiện tại. Đề ôn rộng cũ không chứng minh đã qua bậc; số thẻ/bài học vẫn là hoạt động toàn track kể từ ngày bắt đầu.</p>}
       <div className="month__metrics">
         {r.metrics.map((m) => (
           <Card key={m.key} className="month__metric">
             <span className="small muted">{m.label}</span>
             <strong className="month__num">
-              {m.actual}
+              {m.actual == null ? 'Chưa đo' : m.actual}
               <span className="small muted">
                 {' '}
                 / {m.target}
@@ -154,7 +158,7 @@ export function MonthScreen() {
       <h2>Đo trước và sau</h2>
       <Card className="month__mock">
         {r.mock.count === 0 ? (
-          <p className="muted">Chưa có bài thi thử nào. Làm một bài thi thử ngay ngày 1 làm điểm gốc, rồi làm lại ở ngày 30 để thấy mình tăng bao nhiêu điểm.</p>
+          <p className="muted">Chưa có bài thi thử đúng phạm vi trong giai đoạn này. Học các bài tiên quyết rồi chọn mốc phù hợp; không cần làm đề bậc sau để lấy điểm gốc.</p>
         ) : (
           <p>
             Điểm gốc <strong>{r.mock.first}%</strong> → mới nhất <strong>{r.mock.latest}%</strong>

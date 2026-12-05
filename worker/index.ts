@@ -1,3 +1,4 @@
+import { assessmentApi } from './assessment'
 import { Hono } from 'hono'
 import type { Card, ConceptSummary, DeckSummary, DomainStat, ExamBlueprint, Track, TrackDetail, TrackSummary, BankQuestion } from '../shared/types'
 import { aiStatus, saveOrder, saveProvider, testProvider, explain, generateCards, generateQuestions, validateQuestion, type TrackCtx } from './ai'
@@ -84,6 +85,7 @@ app.route('/', learningApi)
 app.route('/', contentPolicyApi)
 app.route('/', knowledgeImagesApi)
 app.route('/', d1UsageApi)
+app.route('/', assessmentApi)
 app.route('/', brainApi)
 app.route('/', knowledgeImportApi)
 app.route('/', semanticApi)

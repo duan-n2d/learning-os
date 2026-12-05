@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { useEffect, useState, type FormEvent } from 'react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import type { FocusSession, Goal, LearnLesson, Lesson, LessonStatus, Settings, TrackDetail, TrackKind, TrackPath, TrackSummary } from '../../shared/types'
 import { Card, Page, PageHeader, Row } from '../components/Page'
 import { Failure, InlineError, Loading, Markdown } from '../components/bits'
@@ -348,7 +348,10 @@ export function TrackScreen() {
 // ---------------------------------------------------------------- table of contents
 
 function Toc({ path, sessionMin, reload }: { path: TrackPath; sessionMin: number; reload: () => void }) {
+  const [query] = useSearchParams()
+  const requested = query.get('lesson')
   const [open, setOpen] = useState<string | null>(path.current_lesson_id)
+  useEffect(() => { if (requested && path.chapters.some(c => c.lessons.some(l => l.id === requested))) setOpen(requested) }, [requested, path.chapters])
   if (path.chapters.length === 0) {
     return (
       <Row>

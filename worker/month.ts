@@ -1,3 +1,4 @@
+import { assessmentScopes } from './assessment'
 import { Hono } from 'hono'
 import type { MonthMetric, MonthPlan, MonthReport, MonthTargets } from '../shared/types'
 import { DAY_MS, type Env, HttpError, dayStart, parseJson, tzOffsetMs } from './util'
@@ -15,11 +16,14 @@ const LABELS: Record<keyof MonthTargets, [string, string]> = {
   active_days: ['Ngày có học', 'ngày'],
 }
 
-async function report(env: Env, id: string): Promise<MonthReport> {
+async function report(env: Env, id: string, requestedStage?: string): Promise<MonthReport> {
   const track = await env.DB.prepare('SELECT id, name FROM tracks WHERE id = ?1').bind(id).first<{ id: string; name: string }>()
   if (!track) throw new HttpError(404, 'Không tìm thấy khoá học.')
   const planRow = await env.DB.prepare('SELECT data FROM track_plans WHERE track_id = ?1').bind(id).first<{ data: string }>()
   const plan = planRow ? parseJson<MonthPlan | null>(planRow.data, null) : null
+  const availableStages = [...new Set(assessmentScopes.filter(s => s.track_id === id && !s.optional).map(s => s.stage))].sort()
+  const stage = requestedStage || availableStages[0] || null
+  if (requestedStage && !availableStages.includes(requestedStage)) throw new HttpError(400, 'Chưa có phạm vi kiểm tra cho bậc này.')
   const off = tzOffsetMs(env)
 
   // Day 1 is the day the learner pressed "Bắt đầu"; without that, the day of the first study activity.
@@ -57,11 +61,11 @@ async function report(env: Env, id: string): Promise<MonthReport> {
     env.DB.prepare(`SELECT l.slug FROM learn_progress p JOIN learn_lessons l ON l.id = p.lesson_id WHERE l.track_id = ?1 AND p.done = 1 AND p.updated_at >= ?2`)
       .bind(id, since)
       .all<{ slug: string }>(),
-    env.DB.prepare(`SELECT AVG(100.0 * score / max_score) AS pct FROM exams WHERE track_id = ?1 AND mode = 'short' AND submitted_at >= ?2 AND max_score > 0`)
-      .bind(id, since)
+    env.DB.prepare(`SELECT AVG(100.0 * score / max_score) AS pct FROM exams WHERE track_id = ?1 AND mode = 'short' AND submitted_at >= ?2 AND max_score > 0 AND (?3 IS NULL OR json_extract(scope_json,'$.stage')=?3)`)
+      .bind(id, since, stage)
       .first<{ pct: number | null }>(),
-    env.DB.prepare(`SELECT 100.0 * score / max_score AS pct FROM exams WHERE track_id = ?1 AND mode = 'long' AND submitted_at IS NOT NULL AND max_score > 0 ORDER BY submitted_at`)
-      .bind(id)
+    env.DB.prepare(`SELECT 100.0 * score / max_score AS pct FROM exams WHERE track_id = ?1 AND mode = 'long' AND submitted_at >= ?2 AND max_score > 0 AND (?3 IS NULL OR json_extract(scope_json,'$.stage')=?3) ORDER BY submitted_at`)
+      .bind(id, since, stage)
       .all<{ pct: number }>(),
     env.DB.prepare(
       `SELECT DISTINCT d FROM (
@@ -87,13 +91,13 @@ async function report(env: Env, id: string): Promise<MonthReport> {
   ])
 
   const mockPct = mocks.results.map((r) => Math.round(r.pct))
-  const mockSince = mockPct // lifetime list: first = baseline, last = latest
-  const actual: Record<keyof MonthTargets, number> = {
+  const mockSince = mockPct // current month and selected assessment stage only
+  const actual: Record<keyof MonthTargets, number | null> = {
     words: words?.n ?? 0,
     mastered: mastered?.n ?? 0,
     lessons: lessonRows.results.length,
-    quiz_pct: quiz?.pct == null ? 0 : Math.round(quiz.pct),
-    mock_pct: mockPct.length ? Math.max(...mockPct) : 0,
+    quiz_pct: quiz?.pct == null ? null : Math.round(quiz.pct),
+    mock_pct: mockPct.length ? Math.max(...mockPct) : null,
     active_days: activeRows.results.length,
   }
   const targets = plan?.targets
@@ -104,7 +108,7 @@ async function report(env: Env, id: string): Promise<MonthReport> {
         unit: LABELS[key][1],
         actual: actual[key],
         target: targets[key],
-        ratio: targets[key] > 0 ? Math.min(1, actual[key] / targets[key]) : 0,
+        ratio: targets[key] > 0 ? Math.min(1, (actual[key] ?? 0) / targets[key]) : 0,
       }))
     : []
   const overall = metrics.length ? metrics.reduce((a, m) => a + m.ratio, 0) / metrics.length : 0
@@ -114,6 +118,8 @@ async function report(env: Env, id: string): Promise<MonthReport> {
   const startDay = start == null ? 0 : Math.floor((start + off) / DAY_MS)
 
   return {
+    assessment_stage: stage,
+    available_stages: availableStages,
     track_id: id,
     track_name: track.name,
     plan,
@@ -133,7 +139,7 @@ async function report(env: Env, id: string): Promise<MonthReport> {
   }
 }
 
-monthApi.get('/tracks/:id/month', async (c) => c.json(await report(c.env, c.req.param('id'))))
+monthApi.get('/tracks/:id/month', async (c) => c.json(await report(c.env, c.req.param('id'), c.req.query('stage'))))
 
 /** Day 1 = today. Restarting resets the counters (everything is measured from the start date). */
 monthApi.post('/tracks/:id/month/start', async (c) => {
@@ -141,5 +147,5 @@ monthApi.post('/tracks/:id/month/start', async (c) => {
   const ok = await c.env.DB.prepare('SELECT 1 AS x FROM tracks WHERE id = ?1').bind(id).first()
   if (!ok) throw new HttpError(404, 'Không tìm thấy khoá học.')
   await c.env.DB.prepare('INSERT INTO settings (key, value) VALUES (?1, ?2) ON CONFLICT(key) DO UPDATE SET value = ?2').bind(KEY(id), String(dayStart(c.env))).run()
-  return c.json(await report(c.env, id))
+  return c.json(await report(c.env, id, c.req.query('stage')))
 })

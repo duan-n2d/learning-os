@@ -134,6 +134,7 @@ export interface ExamResult {
 }
 
 export interface Exam {
+  scope?: import('./assessment').AssessmentSnapshot | null
   id: string
   track_id: string
   track_name: string
@@ -476,12 +477,14 @@ export interface MonthMetric {
   key: keyof MonthTargets
   label: string
   unit: string
-  actual: number
+  actual: number | null
   target: number
   /** 0..1, capped */
   ratio: number
 }
 export interface MonthReport {
+  assessment_stage?: string | null
+  available_stages?: string[]
   track_id: string
   track_name: string
   plan: MonthPlan | null

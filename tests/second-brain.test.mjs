@@ -16,6 +16,8 @@ registerHooks({
   },
 })
 const { d1Usage, usageLevel } = await import('../worker/d1-usage.ts')
+const { assessmentScopes, chooseScopedQuestions, assessAvailability } = await import('../worker/assessment.ts')
+const { createExam, getExam, saveAnswer, submitExam } = await import('../worker/exam.ts')
 const pressure = await import('../worker/storage-pressure.ts')
 const { knowledgeApi, splitKnowledge, searchExpression, saveKnowledge, searchKnowledge } = await import('../worker/knowledge.ts')
 const { brainApi, parseBrainAction } = await import('../worker/brain.ts')
@@ -1103,4 +1105,73 @@ test('authenticated usage status stays readable without D1 during a quota circui
   assert.equal((await request('/tracks')).status,503)
   const response=await request('/storage/usage');assert.equal(response.status,200);assert.equal((await response.json()).status,'unconfigured')
   assert.equal((await application.request('http://test/api/storage/usage',{},env)).status,401)
+})
+
+
+function assessmentFixture() {
+  const f=fixture()
+  f.DB.db.exec(`INSERT INTO tracks(id,kind,name,created_at) VALUES ('scope-test','tech','Scope',1);
+    INSERT INTO chapters(id,track_id,position,title) VALUES ('chapter','scope-test',1,'Prerequisites');
+    INSERT INTO lessons(id,chapter_id,track_id,position,title) VALUES ('prerequisite','chapter','scope-test',1,'Read first');`)
+  const rows=[]
+  for(let i=1;i<=6;i++){
+    const q={id:'s_'+String(i).padStart(16,'0'),domain:i<=3?'a':'b',type:'single',difficulty:1}
+    rows.push(q)
+    f.DB.db.prepare('INSERT INTO questions(id,track_id,domain,type,stem,options,answer,created_at,difficulty) VALUES (?,?,?,?,?,?,?,?,?)').run(q.id,'scope-test',q.domain,q.type,'Original '+i,'["yes","no"]','0',1,1)
+  }
+  const scope={id:'scope-test:gate',track_id:'scope-test',title:'Gate',stage:'B1',kind:'stage',lesson_id:'gate',optional:false,minutes:15,pass_pct:70,targets:{a:2,b:2},domain_pass_pct:{b:70},required_lessons:['prerequisite'],questions:rows}
+  const master=()=>f.DB.db.exec("INSERT INTO lesson_progress(lesson_id,status,updated_at) VALUES ('prerequisite','mastered',1) ON CONFLICT(lesson_id) DO UPDATE SET status='mastered'")
+  return {...f,scope,rows,master}
+}
+
+test('scoped selection rejects unfinished lessons and shortages without future-question fallback or writes',async()=>{
+  const f=assessmentFixture()
+  await assert.rejects(chooseScopedQuestions(f.env,'scope-test',f.scope.id,f.scope),e=>e.status===409)
+  f.master()
+  const narrow={...f.scope,questions:f.rows.filter(q=>q.domain==='a'||q.id.endsWith('4'))}
+  await assert.rejects(chooseScopedQuestions(f.env,'scope-test',narrow.id,narrow),e=>e.status===422)
+  assert.equal(f.DB.db.prepare('SELECT count(*) n FROM exams').get().n,0)
+  assert.equal(assessAvailability(f.scope,{questions:f.rows,lessons:new Map()}).unpublished_lessons.length,1)
+  const picked=await chooseScopedQuestions(f.env,'scope-test',f.scope.id,f.scope)
+  assert.equal(new Set(picked.question_ids).size,4)
+  assert.equal(picked.selected_questions.filter(q=>q.domain==='a').length,2)
+  await assert.rejects(chooseScopedQuestions(f.env,'another-track',f.scope.id,f.scope),e=>e.status===404)
+})
+
+test('scoped exams freeze question versions, hide answers and ignore client count/domain overrides',async()=>{
+  const f=assessmentFixture();f.master();assessmentScopes.push(f.scope)
+  try{
+    const {id}=await createExam(f.env,{track_id:'scope-test',scope_id:f.scope.id,count:50,domain:'future',mode:'short'})
+    const before=await getExam(f.env,id)
+    assert.equal(before.mode,'long');assert.equal(before.questions.length,4);assert.equal(before.time_limit_s,900)
+    assert.ok(before.questions.every(q=>!('answer'in q)));assert.ok(!('question_snapshots'in before.scope))
+    f.DB.db.exec("UPDATE questions SET stem='Changed after exam',answer='1',active=0")
+    const during=await getExam(f.env,id);assert.ok(during.questions.every(q=>q.stem.startsWith('Original')))
+    for(const q of during.questions)await saveAnswer(f.env,id,q.id,{response:0})
+    const done=await submitExam(f.env,id);assert.equal(done.score,4);assert.equal(done.result.passed,true)
+    assert.ok(done.questions.every(q=>q.answer===0))
+  }finally{assessmentScopes.pop()}
+})
+
+test('scoped per-domain pass condition cannot be bypassed by a high overall score',async()=>{
+  const f=assessmentFixture();f.master();const scope={...f.scope,targets:{a:3,b:1}};assessmentScopes.push(scope)
+  try{
+    const {id}=await createExam(f.env,{track_id:'scope-test',scope_id:scope.id})
+    const exam=await getExam(f.env,id)
+    for(const q of exam.questions)await saveAnswer(f.env,id,q.id,{response:q.domain==='a'?0:1})
+    const done=await submitExam(f.env,id);assert.equal(done.result.pct,75);assert.equal(done.result.passed,false)
+  }finally{assessmentScopes.pop()}
+})
+
+test('month scores exclude old, future-stage and unscoped mocks; absent measurements stay null',async()=>{
+  const f=graphFixture();const start=Date.now()-3600000
+  f.DB.db.prepare("INSERT INTO settings(key,value) VALUES ('month_start:ai-eng',?)").run(String(start))
+  f.DB.db.prepare('INSERT INTO track_plans(track_id,data) VALUES (?,?)').run('ai-eng',JSON.stringify({title:'Month',targets:{words:10,mastered:5,lessons:2,quiz_pct:70,mock_pct:70,active_days:10}}))
+  const add=(id,submitted,stage,score)=>f.DB.db.prepare('INSERT INTO exams(id,track_id,mode,title,question_ids,pass_pct,started_at,submitted_at,score,max_score,scope_json) VALUES (?,? ,?,?,?,?,?,?,?,?,?)').run(id,'ai-eng','long','Mock','[]',70,submitted-1000,submitted,score,10,stage?JSON.stringify({stage}):null)
+  add('old',start-86400000,'B1',10);add('future',Date.now(),'B2',10);add('current',Date.now(),'B1',4);add('broad',Date.now(),null,10)
+  const r=await application.request('http://test/api/tracks/ai-eng/month',{headers:{Authorization:'Bearer test'}},{...f.env,APP_TOKEN:'test'})
+  assert.equal(r.status,200);const report=await r.json();assert.equal(report.assessment_stage,'B1');assert.equal(report.mock.count,1);assert.equal(report.mock.best,40)
+  assert.equal(report.metrics.find(m=>m.key==='quiz_pct').actual,null)
+  const b2=await application.request('http://test/api/tracks/ai-eng/month?stage=B2',{headers:{Authorization:'Bearer test'}},{...f.env,APP_TOKEN:'test'})
+  assert.equal((await b2.json()).mock.best,100)
 })

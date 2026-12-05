@@ -6,6 +6,7 @@ import { Failure, InlineError, Loading } from '../components/bits'
 import { api, errMsg } from '../lib/api'
 import { useApi, useTitle } from '../lib/hooks'
 import { dayMonth } from '../lib/format'
+import { AssessmentPicker } from '../components/AssessmentPicker'
 
 export function TestsScreen() {
   useTitle('Kiểm tra')
@@ -74,6 +75,7 @@ export function TestsScreen() {
     >
       <PageHeader title="Kiểm tra" sub="Test ngắn chấm ngay từng câu. Thi thử có đồng hồ và chỉ cho điểm khi nộp." />
       <InlineError error={err} />
+      <p className="small muted">Test/thi thử toàn lộ trình là ôn rộng. Để kiểm chapter hoặc bậc đã học, chọn “Mốc học theo phạm vi”; hệ thống kiểm bài tiên quyết và chỉ lấy câu được ánh xạ.</p>
       {withQuestions.length === 0 && (
         <Card>
           <p className="muted">
@@ -91,6 +93,7 @@ export function TestsScreen() {
               <div className="track-row__meta">
                 {t.questions} câu hỏi{t.exam ? `, thi thử ${t.exam.questions} câu trong ${t.exam.minutes} phút, đạt từ ${t.exam.pass_pct}%` : ''}
               </div>
+              <AssessmentPicker trackId={t.id} />
             </div>
             <div className="inline test-row__actions">
               <button type="button" className="btn" onClick={() => start(t.id, 'short')} disabled={busy !== null}>

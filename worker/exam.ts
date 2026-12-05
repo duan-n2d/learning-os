@@ -1,8 +1,11 @@
+import { chooseScopedQuestions } from './assessment'
+import type { AssessmentSnapshot } from '../shared/assessment'
   import type { CheckResult, Exam, ExamAnswer, ExamBlueprint, ExamQuestion, ExamResult, ExamSummary, QuestionType } from '../shared/types'
 import { gradeEssay, judgeText } from './ai'
 import { type Env, HttpError, clampInt, parseJson, shuffle, uid } from './util'
 
-interface QRow {
+export interface QRow {
+  active?: number
   id: string
   track_id: string
   domain: string
@@ -54,9 +57,21 @@ function apportion(total: number, weights: number[]): number[] {
 
 export async function createExam(
   env: Env,
-  body: { track_id?: unknown; mode?: unknown; count?: unknown; domain?: unknown },
+  body: { track_id?: unknown; mode?: unknown; count?: unknown; domain?: unknown; scope_id?: unknown },
 ): Promise<{ id: string }> {
   const track = await loadTrack(env, String(body.track_id ?? ''))
+  if (body.scope_id != null) {
+    if (typeof body.scope_id !== 'string' || !body.scope_id) throw new HttpError(400, 'Mốc học không hợp lệ.')
+    const scope = await chooseScopedQuestions(env, track.id, body.scope_id)
+    const versions = [...(await loadQuestions(env, scope.question_ids)).values()]
+    if (versions.length !== scope.question_ids.length || versions.some(q => { const expected = scope.selected_questions.find(x => x.id === q.id); return q.active === 0 || !expected || expected.domain !== q.domain || expected.type !== q.type || expected.difficulty !== q.difficulty })) throw new HttpError(409, 'Ngân hàng vừa thay đổi. Tải lại phạm vi trước khi tạo đề.')
+    const snapshot = JSON.stringify({ ...scope, question_snapshots: versions })
+    if (new TextEncoder().encode(snapshot).length > 1_500_000) throw new HttpError(413, 'Đề quá lớn để lưu phiên bản an toàn. Cần chia nhỏ phạm vi.')
+    const id = uid('ex')
+    await env.DB.prepare(`INSERT INTO exams (id,track_id,mode,title,question_ids,time_limit_s,pass_pct,started_at,scope_json) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9)`)
+      .bind(id,track.id,scope.kind === 'stage' ? 'long' : 'short',scope.title,JSON.stringify(scope.question_ids),scope.minutes*60,scope.pass_pct,scope.created_at,snapshot).run()
+    return { id }
+  }
   const mode = body.mode === 'long' ? 'long' : 'short'
   const domainFilter = typeof body.domain === 'string' && body.domain ? body.domain : null
   const blueprint = parseJson<ExamBlueprint | null>(track.exam, null)
@@ -141,6 +156,7 @@ export async function createExam(
 }
 
 interface ExamRow {
+  scope_json: string | null
   id: string
   track_id: string
   mode: 'short' | 'long'
@@ -153,6 +169,25 @@ interface ExamRow {
   score: number | null
   max_score: number | null
   result: string | null
+}
+
+function scopedSnapshot(e: ExamRow): (AssessmentSnapshot & { question_snapshots: QRow[] }) | null {
+  if (!e.scope_json) return null
+  const parsed = parseJson<(AssessmentSnapshot & { question_snapshots: QRow[] }) | null>(e.scope_json, null)
+  if (!parsed || parsed.version !== 1 || !Array.isArray(parsed.question_snapshots)) throw new HttpError(500, 'Phiên bản đề mốc không hợp lệ; không chấm bằng dữ liệu thay thế.')
+  return parsed
+}
+async function examQuestions(env: Env, e: ExamRow, ids: string[]) {
+  const scope = scopedSnapshot(e)
+  if (!scope) return loadQuestions(env, ids)
+  const wanted = new Set(ids)
+  return new Map(scope.question_snapshots.filter(q => wanted.has(q.id)).map(q => [q.id,q]))
+}
+function publicScope(e: ExamRow): AssessmentSnapshot | null {
+  const scope = scopedSnapshot(e)
+  if (!scope) return null
+  const { question_snapshots: _answers, ...metadata } = scope
+  return metadata
 }
 
 async function loadExam(env: Env, id: string): Promise<ExamRow> {
@@ -189,7 +224,7 @@ export async function getExam(env: Env, id: string): Promise<Exam> {
   const e = await loadExam(env, id)
   const track = await loadTrack(env, e.track_id)
   const ids = parseJson<string[]>(e.question_ids, [])
-  const qs = await loadQuestions(env, ids)
+  const qs = await examQuestions(env, e, ids)
   const answers = (await env.DB.prepare('SELECT * FROM exam_answers WHERE exam_id = ?1').bind(id).all<AnswerRow>()).results
   const graded = new Set(answers.filter((a) => a.correct != null || a.score != null).map((a) => a.question_id))
   const done = e.submitted_at != null
@@ -216,6 +251,7 @@ export async function getExam(env: Env, id: string): Promise<Exam> {
 
   return {
     id: e.id,
+    scope: publicScope(e),
     track_id: e.track_id,
     track_name: track.name,
     lang: track.lang,
@@ -331,7 +367,7 @@ export async function checkAnswer(env: Env, examId: string, qid: string, respons
     .bind(examId, qid)
     .first<{ correct: number | null }>()
   if (prev && prev.correct != null) throw new HttpError(409, 'Câu này đã chấm.')
-  const q = (await loadQuestions(env, [qid])).get(qid)!
+  const q = (await examQuestions(env, e, [qid])).get(qid)!
   const track = await loadTrack(env, e.track_id)
   const g = await grade(env, q, response, track.name)
   await env.DB.prepare(
@@ -360,7 +396,7 @@ export function answerText(q: { type: QuestionType; options: string | null; answ
 
 async function computeResult(env: Env, e: ExamRow, mistakesAdded: number) {
   const ids = parseJson<string[]>(e.question_ids, [])
-  const qs = await loadQuestions(env, ids)
+  const qs = await examQuestions(env, e, ids)
   const track = await loadTrack(env, e.track_id)
   const blueprint = parseJson<ExamBlueprint | null>(track.exam, null)
   const names = new Map((blueprint?.domains ?? []).map((d) => [d.id, d.name]))
@@ -383,7 +419,7 @@ async function computeResult(env: Env, e: ExamRow, mistakesAdded: number) {
   const pct = max ? Math.round((score / max) * 1000) / 10 : 0
   const result: ExamResult = {
     pct,
-    passed: pct >= e.pass_pct,
+    passed: pct >= e.pass_pct && Object.entries(publicScope(e)?.domain_pass_pct ?? {}).every(([id, minimum]) => { const d = domains.get(id); return !!d && d.max > 0 && 100*d.score/d.max >= minimum }),
     domains: [...domains.values()].map((d) => ({ ...d, score: Math.round(d.score * 100) / 100 })),
     mistakes_added: mistakesAdded,
   }
@@ -394,7 +430,7 @@ export async function submitExam(env: Env, examId: string): Promise<Exam> {
   const e = await loadExam(env, examId)
   if (e.submitted_at) return getExam(env, examId)
   const ids = parseJson<string[]>(e.question_ids, [])
-  const qs = await loadQuestions(env, ids)
+  const qs = await examQuestions(env, e, ids)
   const track = await loadTrack(env, e.track_id)
   const answers = new Map(
     (await env.DB.prepare('SELECT * FROM exam_answers WHERE exam_id = ?1').bind(examId).all<AnswerRow>()).results.map((a) => [a.question_id, a]),
@@ -463,7 +499,7 @@ export async function regradeEssay(env: Env, examId: string, qid: string): Promi
   const e = await loadExam(env, examId)
   if (!e.submitted_at) throw new HttpError(400, 'Nộp bài trước rồi mới chấm lại.')
   assertInExam(e, qid)
-  const q = (await loadQuestions(env, [qid])).get(qid)
+  const q = (await examQuestions(env, e, [qid])).get(qid)
   if (!q || q.type !== 'essay') throw new HttpError(400, 'Chỉ chấm lại được bài viết.')
   const a = await env.DB.prepare('SELECT response FROM exam_answers WHERE exam_id = ?1 AND question_id = ?2')
     .bind(examId, qid)

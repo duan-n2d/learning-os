@@ -46,9 +46,15 @@ export function ExamScreen() {
       </Page>
     )
   }
-  if (data.submitted_at) return <ResultView exam={data} setExam={setData} />
-  if (data.mode === 'short') return <ShortTest exam={data} setExam={setData} />
-  return <LongExam exam={data} setExam={setData} />
+  return <>
+    {data.scope && <aside className="card stack" role="status" style={{ margin: '1rem auto', maxWidth: '76rem' }}>
+      <strong>{data.scope.stage} · {data.scope.title}{data.scope.optional ? ' · tùy chọn' : ''}</strong>
+      <p>Đề lưu phạm vi và phiên bản câu hỏi khi tạo; không lấy câu ngoài danh sách bù vào. Điểm test không thay thế rubric sản phẩm hoặc đánh giá năng lực thực tế.</p>
+      {!!Object.keys(data.scope.domain_pass_pct).length && <p>Ngưỡng riêng: {Object.entries(data.scope.domain_pass_pct).map(([d,p]) => `${d} ≥ ${p}%`).join('; ')}.</p>}
+      {!!data.submitted_at && !data.result?.passed && <details><summary>Bài cần ôn lại</summary><ul>{data.scope.required_lessons.map(id => <li key={id}><Link to={'/tracks/'+data.track_id+'?lesson='+encodeURIComponent(id)}>{id.replace(data.track_id+'--','')}</Link></li>)}</ul></details>}
+    </aside>}
+    {data.submitted_at ? <ResultView exam={data} setExam={setData} /> : data.mode === 'short' ? <ShortTest exam={data} setExam={setData} /> : <LongExam exam={data} setExam={setData} />}
+  </>
 }
 
 // ---------------------------------------------------------------- answer input
