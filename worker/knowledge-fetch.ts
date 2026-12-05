@@ -1,7 +1,7 @@
 import { Parser } from 'htmlparser2'
 import { type Env, HttpError } from './util'
 
-export const DEFAULT_IMPORT_HOSTS = ['docs.python.org', 'developer.mozilla.org', 'developers.cloudflare.com', 'docs.ollama.com', 'en.wikipedia.org', 'vi.wikipedia.org', 'raw.githubusercontent.com']
+export const DEFAULT_IMPORT_HOSTS = ['docs.python.org', 'developer.mozilla.org', 'developers.cloudflare.com', 'docs.ollama.com', 'en.wikipedia.org', 'vi.wikipedia.org', 'raw.githubusercontent.com', 'learn.microsoft.com', 'www.aibuilderclub.com', 'aibuilderclub.com']
 
 export function importHosts(env: Env): string[] {
   return [...new Set((env.KNOWLEDGE_IMPORT_HOSTS ?? DEFAULT_IMPORT_HOSTS.join(',')).split(',').map((h) => h.trim().toLowerCase()).filter(Boolean))]

@@ -230,6 +230,12 @@ test('ordinary chat retrieves personal evidence even without a selected track', 
 
 test('URL gate enforces exact trusted HTTPS hosts, no credentials/ports/literals or redirect bypass', async () => {
   assert.equal(importUrl('https://docs.python.org/3/tutorial/?x=1#top',{}).href,'https://docs.python.org/3/tutorial/?x=1')
+  for (const host of ['learn.microsoft.com', 'www.aibuilderclub.com', 'aibuilderclub.com']) {
+    assert.equal(importUrl(`https://${host}/article#section`, {}).href, `https://${host}/article`)
+    assert.throws(() => importUrl(`https://${host}.evil.org/article`, {}))
+    assert.throws(() => importUrl(`https://evil.${host}/article`, {}))
+    assert.throws(() => importUrl(`https://${host}/article`, { KNOWLEDGE_IMPORT_HOSTS: 'docs.python.org' }), 'Explicit operator override must still replace defaults')
+  }
   for(const url of ['http://docs.python.org','https://user:secret@docs.python.org','https://docs.python.org:8443','https://evil.docs.python.org','https://docs.python.org.evil.org','https://127.0.0.1','https://2130706433','https://[::1]','https://localhost','https://x.local','file:///etc/passwd']) {
     assert.throws(()=>importUrl(url,{KNOWLEDGE_IMPORT_HOSTS:'docs.python.org,127.0.0.1,localhost,x.local'}),url)
   }

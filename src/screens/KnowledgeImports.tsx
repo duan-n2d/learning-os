@@ -19,6 +19,9 @@ export function KnowledgeImportsScreen() {
   const history = useApi<KnowledgeImportJob[]>('/knowledge/imports')
   const tracks = useApi<TrackSummary[]>('/tracks')
   const navigate = useNavigate()
+  let enteredHost = ''
+  try { enteredHost = new URL(url).hostname } catch { /* Native URL input reports malformed addresses. */ }
+  const supportedHost = enteredHost && config.data ? config.data.hosts.includes(enteredHost) : null
   async function submit(e: FormEvent) {
     e.preventDefault(); setBusy(true); setError(null)
     try {
@@ -31,6 +34,7 @@ export function KnowledgeImportsScreen() {
     <p className="lead muted">Dán địa chỉ trang công khai. Hệ thống tải ở nền, rồi để bạn xem và sửa nội dung trước khi đưa vào kho của trợ lý.</p>
     <form onSubmit={submit} className="stack">
       <label className="field">URL tài liệu<input className="input" type="url" required maxLength={2000} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://docs.python.org/3/tutorial/…" /></label>
+      {supportedHost !== null && <p className="small muted" role="status">{supportedHost ? `Host được hỗ trợ: ${enteredHost}. Trang vẫn cần truy cập công khai và có nội dung phù hợp.` : `Host ${enteredHost} chưa được hỗ trợ. Xem danh sách bên dưới hoặc dán nội dung, nhập file trong kho kiến thức.`}</p>}
       <label className="field">Liên kết lộ trình<select className="input" value={track} onChange={(e) => setTrack(e.target.value)}><option value="">Kiến thức chung</option>{tracks.data?.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
       <p className="small muted">Nhận HTML, Markdown và văn bản UTF-8. Chưa tải PDF, trang cần đăng nhập hoặc nội dung chỉ xuất hiện sau khi chạy JavaScript.</p>
       <button className="btn btn--primary" disabled={busy || !config.data?.enabled}>{busy ? 'Đang gửi…' : 'Tải bản nháp'}</button>
