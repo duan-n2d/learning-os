@@ -31,6 +31,8 @@ const LessonScreen = lazy(() => import('./screens/Learn').then((m) => ({ default
 const ChatScreen = lazy(() => import('./screens/Chat').then((m) => ({ default: m.ChatScreen })))
 const KnowledgeScreen = lazy(() => import('./screens/Knowledge').then((m) => ({ default: m.KnowledgeScreen })))
 const KnowledgeSourceScreen = lazy(() => import('./screens/Knowledge').then((m) => ({ default: m.KnowledgeSourceScreen })))
+const KnowledgeImportsScreen = lazy(() => import('./screens/KnowledgeImports').then((m) => ({ default: m.KnowledgeImportsScreen })))
+const KnowledgeImportScreen = lazy(() => import('./screens/KnowledgeImports').then((m) => ({ default: m.KnowledgeImportScreen })))
 const SettingsScreen = lazy(() => import('./screens/Settings').then((m) => ({ default: m.SettingsScreen })))
 const NotFound = lazy(() => import('./screens/NotFound').then((m) => ({ default: m.NotFound })))
 
@@ -94,6 +96,8 @@ export function App() {
       <Route path="/uploads" element={<UploadsScreen />} />
       <Route path="/chat" element={<ChatScreen />} />
       <Route path="/knowledge" element={<KnowledgeScreen />} />
+      <Route path="/knowledge/imports" element={<KnowledgeImportsScreen />} />
+      <Route path="/knowledge/imports/:id" element={<KnowledgeImportScreen />} />
       <Route path="/knowledge/:id" element={<KnowledgeSourceScreen />} />
       <Route path="/words" element={<WordsScreen />} />
       <Route path="/learn" element={<LearnScreen />} />

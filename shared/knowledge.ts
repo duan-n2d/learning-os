@@ -24,3 +24,17 @@ export interface BrainResult {
   mode: 'local' | 'cloud'
   stopped_by_limit: boolean
 }
+export interface KnowledgeImportJob {
+  id: string
+  url: string
+  final_url: string | null
+  track_id: string | null
+  status: 'queued' | 'fetching' | 'review' | 'saved' | 'failed'
+  title: string
+  body: string
+  error: string | null
+  attempts: number
+  source_id: string | null
+  created_at: number
+  updated_at: number
+}

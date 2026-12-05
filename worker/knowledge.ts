@@ -65,26 +65,34 @@ async function input(req: { json(): Promise<unknown> }) {
     base_revision: b.base_revision }
 }
 
-async function save(env: Env, req: { json(): Promise<unknown> }, id?: string) {
+export async function knowledgeHash(body: string) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(body))
+  return Array.from(new Uint8Array(digest), (x) => x.toString(16).padStart(2, '0')).join('')
+}
+
+export async function saveKnowledge(env: Env, req: { json(): Promise<unknown> }, id?: string, importJobId?: string) {
   const b = await input(req)
   if (b.track_id && !await env.DB.prepare('SELECT id FROM tracks WHERE id = ?1').bind(b.track_id).first()) throw new HttpError(400, 'Track không tồn tại.')
   const old = id ? await readKnowledge(env, id) : null
   if (old && b.base_revision !== old.revision) throw new HttpError(409, 'Nguồn đã thay đổi. Mở lại bản mới trước khi lưu.')
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(b.body))
-  const hash = Array.from(new Uint8Array(digest), (x) => x.toString(16).padStart(2, '0')).join('')
+  const hash = await knowledgeHash(b.body)
   const duplicate = await env.DB.prepare('SELECT id FROM knowledge_sources WHERE content_hash = ?1 AND id != ?2').bind(hash, id ?? '').first<{ id: string }>()
   if (duplicate) throw new HttpError(409, `Nội dung này đã có: ${duplicate.id}. Mở nguồn đó để bổ sung.`)
   if (old && old.body === b.body && old.title === b.title && old.url === b.url && old.track_id === b.track_id) return old
-  const sourceId = id ?? uid('ks')
+  const sourceId = id ?? (importJobId ? `ks_${importJobId.slice(3)}` : uid('ks'))
   const revision = (old?.revision ?? 0) + 1
   const now = Date.now()
   const statements = [old
     ? env.DB.prepare('UPDATE knowledge_sources SET title=?2, url=?3, track_id=?4, revision=?5, content_hash=?6, updated_at=?7 WHERE id=?1 AND revision=?8').bind(sourceId, b.title, b.url, b.track_id, revision, hash, now, old.revision)
-    : env.DB.prepare('INSERT INTO knowledge_sources (id,title,url,track_id,revision,content_hash,created_at,updated_at) VALUES (?1,?2,?3,?4,?5,?6,?7,?7)').bind(sourceId, b.title, b.url, b.track_id, revision, hash, now),
+    : importJobId
+      ? env.DB.prepare(`INSERT INTO knowledge_sources (id,title,url,track_id,revision,content_hash,created_at,updated_at)
+        SELECT ?1,?2,?3,?4,?5,?6,?7,?7 WHERE EXISTS(SELECT 1 FROM knowledge_import_jobs WHERE id=?8 AND status='review')`).bind(sourceId, b.title, b.url, b.track_id, revision, hash, now, importJobId)
+      : env.DB.prepare('INSERT INTO knowledge_sources (id,title,url,track_id,revision,content_hash,created_at,updated_at) VALUES (?1,?2,?3,?4,?5,?6,?7,?7)').bind(sourceId, b.title, b.url, b.track_id, revision, hash, now),
     env.DB.prepare('INSERT INTO knowledge_revisions (source_id,revision,title,url,track_id,body,content_hash,created_at) VALUES (?1,?2,?3,?4,?5,?6,?7,?8)').bind(sourceId, revision, b.title, b.url, b.track_id, b.body, hash, now),
     env.DB.prepare('DELETE FROM knowledge_chunks WHERE source_id=?1').bind(sourceId),
     ...splitKnowledge(b.body).map((chunk, position) => env.DB.prepare('INSERT INTO knowledge_chunks (source_id,revision,position,title,body) VALUES (?1,?2,?3,?4,?5)').bind(sourceId, revision, position, b.title, chunk)),
   ]
+  if (importJobId) statements.push(env.DB.prepare("UPDATE knowledge_import_jobs SET status='saved',source_id=?2,body='',error=NULL,updated_at=?3 WHERE id=?1 AND status='review'").bind(importJobId, sourceId, now))
   try { await env.DB.batch(statements) }
   catch (e) {
     if (/UNIQUE|constraint/i.test(String(e))) throw new HttpError(409, 'Nguồn bị trùng hoặc vừa được cập nhật. Tải lại trước khi lưu.')
@@ -104,9 +112,9 @@ knowledgeApi.get('/knowledge', async (c) => {
   return c.json({ items: rows.results.slice(0, 30), next: rows.results.length > 30 ? `${last.created_at}.${last.id}` : null })
 })
 knowledgeApi.get('/knowledge/search', async (c) => c.json(await searchKnowledge(c.env, (c.req.query('q') ?? '').slice(0, 500), c.req.query('track_id') || null)))
-knowledgeApi.post('/knowledge/sources', async (c) => c.json(await save(c.env, c.req), 201))
+knowledgeApi.post('/knowledge/sources', async (c) => c.json(await saveKnowledge(c.env, c.req), 201))
 knowledgeApi.get('/knowledge/sources/:id', async (c) => c.json(await readKnowledge(c.env, c.req.param('id'))))
-knowledgeApi.put('/knowledge/sources/:id', async (c) => c.json(await save(c.env, c.req, c.req.param('id'))))
+knowledgeApi.put('/knowledge/sources/:id', async (c) => c.json(await saveKnowledge(c.env, c.req, c.req.param('id'))))
 knowledgeApi.get('/knowledge/sources/:id/revisions', async (c) => {
   await readKnowledge(c.env, c.req.param('id'))
   return c.json((await c.env.DB.prepare('SELECT revision,title,created_at FROM knowledge_revisions WHERE source_id=?1 ORDER BY revision DESC LIMIT 100').bind(c.req.param('id')).all()).results)

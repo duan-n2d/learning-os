@@ -17,6 +17,8 @@ export interface Env {
   LOCAL_AI_URL?: string
   LOCAL_AI_MODEL?: string
   LOCAL_AI_KEY?: string
+  KNOWLEDGE_QUEUE?: Queue<{ job_id: string }>
+  KNOWLEDGE_IMPORT_HOSTS?: string
   TZ_OFFSET_MIN?: string
 }
 

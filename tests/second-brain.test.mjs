@@ -15,12 +15,14 @@ registerHooks({
     return next(url, context)
   },
 })
-const { knowledgeApi, splitKnowledge, searchExpression } = await import('../worker/knowledge.ts')
+const { knowledgeApi, splitKnowledge, searchExpression, saveKnowledge } = await import('../worker/knowledge.ts')
 const { brainApi, parseBrainAction } = await import('../worker/brain.ts')
 const { Hono } = await import('hono')
 const { HttpError } = await import('../worker/util.ts')
 const { chatApi } = await import('../worker/chat.ts')
-const { default: application } = await import('../worker/index.ts')
+const { knowledgeImportApi, processKnowledgeImport, consumeKnowledgeQueue, recoverKnowledgeImports } = await import('../worker/knowledge-import.ts')
+const { extractHtml, importUrl, fetchKnowledge } = await import('../worker/knowledge-fetch.ts')
+const { app: application } = await import('../worker/index.ts')
 // Workers exposes this method; use the corresponding native Node implementation.
 crypto.subtle.timingSafeEqual = timingSafeEqual
 
@@ -51,7 +53,7 @@ function fixture() {
   const DB = new D1()
   const app = new Hono()
   app.onError((e,c) => c.json({ error: e.message }, e instanceof HttpError ? e.status : 500))
-  app.route('/', knowledgeApi); app.route('/', brainApi); app.route('/', chatApi)
+  app.route('/', knowledgeApi); app.route('/', brainApi); app.route('/', chatApi); app.route('/', knowledgeImportApi)
   const env = { DB }
   const request = async (path, body, method = body === undefined ? 'GET' : 'POST', extra = {}) => {
     const res = await app.request('http://test' + path, { method, headers: { 'content-type':'application/json' }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) }, { ...env, ...extra })
@@ -113,17 +115,20 @@ test('main API enforces auth; export/restore includes sources, versions, search 
   assert.equal((await req('/knowledge',undefined,'wrong')).status,401)
   assert.equal((await req('/brain/run',{question:'x',mode:'cloud'},'wrong')).status,401)
   await req('/knowledge/sources',{title:'Backup knowledge',body:'Knowledge restore evidence'})
+  DB.db.exec("INSERT INTO knowledge_import_jobs(id,url,status,title,body,created_at,updated_at) VALUES ('ki_3333333333333333','https://docs.python.org','review','Staged backup','Staged draft text',1,1)")
   DB.db.exec("INSERT INTO settings(key,value) VALUES ('ai_key_groq','private-key');")
   const backup=await req('/export')
   assert.equal(backup.status,200)
   assert.equal(backup.json.tables.knowledge_sources.length,1)
   assert.equal(backup.json.tables.knowledge_revisions.length,1)
+  assert.equal(backup.json.tables.knowledge_import_jobs[0].body,'Staged draft text')
   assert.ok(!JSON.stringify(backup.json).includes('private-key'))
   // Restore into the same DB twice to exercise FTS trigger behavior under replacement.
   for (let i=0;i<2;i++) {
     assert.equal((await req('/import',backup.json)).status,200)
     assert.equal((await req('/knowledge/search?q=restore')).json.length,1)
     assert.deepEqual(DB.db.prepare('PRAGMA foreign_key_check').all(),[])
+    assert.equal(DB.db.prepare('SELECT body FROM knowledge_import_jobs').get().body,'Staged draft text')
     DB.db.exec("INSERT INTO knowledge_fts(knowledge_fts,rank) VALUES ('integrity-check',1)")
   }
 })
@@ -220,4 +225,160 @@ test('ordinary chat retrieves personal evidence even without a selected track', 
   assert.equal(r.status,200)
   assert.equal(seen,true)
   assert.equal(r.json.messages[1].content,'Theo nguồn cá nhân: offset marker.')
+})
+
+test('URL gate enforces exact trusted HTTPS hosts, no credentials/ports/literals or redirect bypass', async () => {
+  assert.equal(importUrl('https://docs.python.org/3/tutorial/?x=1#top',{}).href,'https://docs.python.org/3/tutorial/?x=1')
+  for(const url of ['http://docs.python.org','https://user:secret@docs.python.org','https://docs.python.org:8443','https://evil.docs.python.org','https://docs.python.org.evil.org','https://127.0.0.1','https://2130706433','https://[::1]','https://localhost','https://x.local','file:///etc/passwd']) {
+    assert.throws(()=>importUrl(url,{KNOWLEDGE_IMPORT_HOSTS:'docs.python.org,127.0.0.1,localhost,x.local'}),url)
+  }
+  const previous=globalThis.fetch;let calls=0
+  try {
+    globalThis.fetch=async (_url,init)=>{calls++;assert.equal(init.redirect,'manual');assert.ok(!Object.keys(init.headers).some(k=>/authorization|cookie/i.test(k)));return new Response(null,{status:302,headers:{location:'https://127.0.0.1/admin'}})}
+    await assert.rejects(fetchKnowledge('https://docs.python.org',{}),/Host/)
+    assert.equal(calls,1)
+  } finally {globalThis.fetch=previous}
+})
+
+test('HTML extraction prefers main, drops hidden/navigation/scripts, preserves code indentation and nested content once', () => {
+  const result=extractHtml('<html><head><title>A &amp; B</title></head><body><nav>NO_NAV</nav><header>NO_HEADER</header><main><article><h1>Offset</h1><p>A &amp; B.</p><div hidden>NO_HIDDEN</div><script>NO_SCRIPT</script><pre><code>if ready:\n    commit()\n\n\n    end()</code></pre><p>&lt;img src=x&gt;</p></article></main><footer>NO_FOOTER</footer></body></html>')
+  assert.equal(result.title,'A & B')
+  for(const word of ['NO_NAV','NO_HEADER','NO_HIDDEN','NO_SCRIPT','NO_FOOTER']) assert.ok(!result.body.includes(word))
+  assert.equal(result.body.match(/Offset/g).length,1)
+  assert.ok(result.body.includes('    commit()\n\n\n    end()'))
+  assert.ok(result.body.includes('\\<img src=x\\>'))
+  const list=extractHtml('<main><h2>Title<a class="headerlink">¶</a></h2><ul><li><p>First</p></li><li><p>Second</p></li></ul></main>').body
+  assert.match(list,/- First/);assert.match(list,/- Second/);assert.ok(!list.includes('¶'))
+})
+
+test('fetcher bounds streamed bytes, decoded size, content type, UTF-8 and redirect count', async () => {
+  const previous=globalThis.fetch
+  try {
+    globalThis.fetch=async()=>new Response('ok',{headers:{'content-type':'application/pdf'}})
+    await assert.rejects(fetchKnowledge('https://docs.python.org',{}),/PDF/)
+    globalThis.fetch=async()=>new Response('x'.repeat(512001),{headers:{'content-type':'text/plain'}})
+    await assert.rejects(fetchKnowledge('https://docs.python.org',{}),/512/)
+    globalThis.fetch=async()=>new Response('x'.repeat(60001),{headers:{'content-type':'text/plain'}})
+    await assert.rejects(fetchKnowledge('https://docs.python.org',{}),/60.000/)
+    globalThis.fetch=async()=>new Response(new Uint8Array([255]),{headers:{'content-type':'text/plain; charset=utf-8'}})
+    await assert.rejects(fetchKnowledge('https://docs.python.org',{}),/UTF-8/)
+    globalThis.fetch=async()=>new Response('x',{headers:{'content-type':'text/plain; charset=latin1'}})
+    await assert.rejects(fetchKnowledge('https://docs.python.org',{}),/UTF-8/)
+    let n=0;globalThis.fetch=async()=>{n++;return new Response(null,{status:302,headers:{location:'/again'}})}
+    await assert.rejects(fetchKnowledge('https://docs.python.org',{}),/chuyển hướng/)
+    assert.equal(n,4)
+  } finally {globalThis.fetch=previous}
+})
+
+test('queued import stages a review draft; duplicate delivery does not fetch twice; approval is idempotent', async () => {
+  const {DB,env,request}=fixture(), sent=[]
+  const extra={KNOWLEDGE_QUEUE:{async send(message){sent.push(message)}}}
+  const r=await request('/knowledge/imports',{url:'https://docs.python.org/3/tutorial/'},'POST',extra)
+  assert.equal(r.status,202);const id=r.json.id
+  assert.equal((await request('/knowledge/imports',{url:'https://docs.python.org/3/tutorial/#same'},'POST',extra)).json.id,id)
+  assert.equal(sent.length,1)
+  const previous=globalThis.fetch;let calls=0
+  try {
+    globalThis.fetch=async()=>{calls++;return new Response('<main><h1>Checkpoint</h1><p>review unique evidence</p></main>',{headers:{'content-type':'text/html; charset=utf-8'}})}
+    assert.equal(await processKnowledgeImport(env,id),null)
+    let acks=0
+    await consumeKnowledgeQueue({messages:[{body:{job_id:id},ack(){acks++},retry(){assert.fail('must not retry completed job')}}]},env)
+    assert.equal(acks,1);assert.equal(calls,1)
+  } finally {globalThis.fetch=previous}
+  assert.equal((await request('/knowledge/imports/'+id)).json.status,'review')
+  assert.deepEqual((await request('/knowledge/search?q=Checkpoint')).json,[])
+  assert.ok(!('body' in (await request('/knowledge/imports')).json[0]))
+  const saved=await request('/knowledge/imports/'+id+'/approve',{title:'Reviewed title',body:'Edited evidence after review'})
+  assert.equal(saved.status,200);assert.equal(saved.json.status,'saved')
+  assert.equal((await request('/knowledge/imports/'+id+'/approve',{})).json.source_id,saved.json.source_id)
+  assert.equal((await request('/knowledge/search?q=Edited')).json.length,1)
+  assert.equal(DB.db.prepare('SELECT count(*) n FROM knowledge_sources').get().n,1)
+  await request('/knowledge/imports/'+id,undefined,'DELETE')
+  assert.equal((await request('/knowledge/sources/'+saved.json.source_id)).status,200)
+})
+
+test('approval reuses an existing exact body and no new source/ID is created', async () => {
+  const {DB,request}=fixture()
+  const source=(await request('/knowledge/sources',{title:'Original',body:'Already saved body'})).json
+  const id='ki_2222222222222222'
+  DB.db.prepare("INSERT INTO knowledge_import_jobs(id,url,status,title,body,created_at,updated_at) VALUES (?,?,'review',?,?,1,1)").run(id,'https://docs.python.org','Imported','Already saved body')
+  const a=await request('/knowledge/imports/'+id+'/approve',{})
+  assert.equal(a.json.source_id,source.id)
+  assert.equal(DB.db.prepare('SELECT count(*) n FROM knowledge_sources').get().n,1)
+  assert.equal((await request('/knowledge/sources/'+source.id)).json.title,'Original')
+})
+
+test('transient failures retry at most three times, permanent failures stop, and deleted jobs cannot publish', async () => {
+  const {DB,env,request}=fixture()
+  const extra={KNOWLEDGE_QUEUE:{async send(){}}}
+  const id=(await request('/knowledge/imports',{url:'https://docs.python.org/retry'},'POST',extra)).json.id
+  const previous=globalThis.fetch
+  try {
+    globalThis.fetch=async()=>new Response(null,{status:503})
+    assert.equal(await processKnowledgeImport(env,id),30)
+    assert.equal(await processKnowledgeImport(env,id),30)
+    assert.equal(await processKnowledgeImport(env,id),null)
+    const failed=(await request('/knowledge/imports/'+id)).json
+    assert.equal(failed.status,'failed');assert.equal(failed.attempts,3)
+    assert.equal((await request('/knowledge/imports/'+id+'/retry',{},'POST',extra)).json.attempts,0)
+    globalThis.fetch=async()=>new Response(null,{status:404})
+    assert.equal(await processKnowledgeImport(env,id),null)
+    assert.equal((await request('/knowledge/imports/'+id)).json.status,'failed')
+    await request('/knowledge/imports/'+id,undefined,'DELETE')
+    globalThis.fetch=async()=>{assert.fail('deleted job must not fetch')}
+    assert.equal(await processKnowledgeImport(env,id),null)
+    assert.equal(DB.db.prepare('SELECT count(*) n FROM knowledge_sources').get().n,0)
+  } finally {globalThis.fetch=previous}
+})
+
+test('expired lease recovery rejects results from the older worker', async () => {
+  const {DB,env,request}=fixture()
+  const id=(await request('/knowledge/imports',{url:'https://docs.python.org/lease'},'POST',{KNOWLEDGE_QUEUE:{async send(){}}})).json.id
+  const previous=globalThis.fetch;let release,started
+  const ready=new Promise(resolve=>{started=resolve})
+  try {
+    globalThis.fetch=()=>{started();return new Promise(resolve=>{release=resolve})}
+    const first=processKnowledgeImport(env,id);await ready
+    DB.db.prepare('UPDATE knowledge_import_jobs SET lease_until=0 WHERE id=?').run(id)
+    globalThis.fetch=async()=>new Response('new worker result',{headers:{'content-type':'text/plain'}})
+    await processKnowledgeImport(env,id)
+    release(new Response('stale worker result',{headers:{'content-type':'text/plain'}}));await first
+    const row=(await request('/knowledge/imports/'+id)).json
+    assert.equal(row.body,'new worker result');assert.equal(row.attempts,2)
+  } finally {globalThis.fetch=previous}
+})
+
+test('enqueue failure is visible and recoverable; scheduled repair dispatches stranded jobs', async () => {
+  const {DB,env,request}=fixture()
+  assert.equal((await request('/knowledge/imports',{url:'https://docs.python.org'})).status,503)
+  const failed=await request('/knowledge/imports',{url:'https://docs.python.org'},'POST',{KNOWLEDGE_QUEUE:{async send(){throw Error('private queue credential')}}})
+  assert.equal(failed.status,503);assert.ok(!failed.json.error.includes('credential'))
+  const jobs=(await request('/knowledge/imports')).json;assert.equal(jobs[0].status,'failed')
+  const sent=[];const extra={KNOWLEDGE_QUEUE:{async send(m){sent.push(m)}}}
+  assert.equal((await request('/knowledge/imports/'+jobs[0].id+'/retry',{},'POST',extra)).status,202)
+  DB.db.prepare('UPDATE knowledge_import_jobs SET updated_at=0').run()
+  await recoverKnowledgeImports({...env,...extra})
+  assert.equal(sent.length,2)
+})
+
+test('approval batch rollback retains draft; a stale approval cannot create an orphan source', async () => {
+  const {DB,env,request}=fixture(),id='ki_4444444444444444'
+  DB.db.prepare("INSERT INTO knowledge_import_jobs(id,url,status,title,body,created_at,updated_at) VALUES (?,?,'review','Draft','Pending body',1,1)").run(id,'https://docs.python.org')
+  DB.db.exec("CREATE TRIGGER reject_import_revision BEFORE INSERT ON knowledge_revisions BEGIN SELECT RAISE(ABORT,'constraint rollback'); END;")
+  assert.equal((await request('/knowledge/imports/'+id+'/approve',{})).status,409)
+  assert.equal((await request('/knowledge/imports/'+id)).json.status,'review')
+  assert.equal(DB.db.prepare('SELECT count(*) n FROM knowledge_sources').get().n,0)
+  DB.db.exec("DROP TRIGGER reject_import_revision; UPDATE knowledge_import_jobs SET status='saved'")
+  await assert.rejects(saveKnowledge(env,{json:async()=>({title:'Stale',body:'Different body',url:'https://docs.python.org'})},undefined,id))
+  assert.equal(DB.db.prepare('SELECT count(*) n FROM knowledge_sources').get().n,0)
+})
+
+test('URL imports have their own quota and malformed queue messages are acknowledged without fetching', async () => {
+  const {DB,env,request}=fixture(),extra={KNOWLEDGE_QUEUE:{async send(){}}}
+  for(let i=0;i<6;i++) assert.equal((await request('/knowledge/imports',{url:'https://docs.python.org/'+i},'POST',extra)).status,202)
+  assert.equal((await request('/knowledge/imports',{url:'https://docs.python.org/7'},'POST',extra)).status,429)
+  assert.equal(DB.db.prepare('SELECT count(*) n FROM knowledge_import_jobs').get().n,6)
+  let acks=0
+  await consumeKnowledgeQueue({messages:[null,{}, {job_id:'x'}, {job_id:123}].map(body=>({body,ack(){acks++},retry(){assert.fail('invalid message retried')}}))},env)
+  assert.equal(acks,4)
 })

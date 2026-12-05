@@ -86,7 +86,7 @@ export function KnowledgeScreen() {
   const list = useApi<SourcePage>('/knowledge' + (cursor ? '?before=' + encodeURIComponent(cursor) : ''))
   const found = useApi<KnowledgeHit[]>(search ? '/knowledge/search?q=' + encodeURIComponent(search) : null)
   return <Page>
-    <PageHeader title="Kho kiến thức" sub="Second brain của bạn" actions={<Link className="btn btn--primary" to="/knowledge/new">Thêm kiến thức</Link>} />
+    <PageHeader title="Kho kiến thức" sub="Second brain của bạn" actions={<div className="inline"><Link className="btn" to="/knowledge/imports">Nhập từ URL</Link><Link className="btn btn--primary" to="/knowledge/new">Thêm kiến thức</Link></div>} />
     <p className="lead muted">Lưu ghi chú, tài liệu Markdown và nguồn tham khảo. Bạn có thể bổ sung kiến thức ngoài các lộ trình có sẵn.</p>
     <form className="inline" onSubmit={(e) => { e.preventDefault(); setSearch(query.trim()) }}>
       <label className="field" style={{ flex: 1 }}>Tìm trong nguồn cá nhân<input className="input" maxLength={500} value={query} onChange={(e) => setQuery(e.target.value)} /></label>
