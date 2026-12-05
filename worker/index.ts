@@ -12,6 +12,8 @@ import { chatApi } from './chat'
 import { conceptsApi } from './concepts'
 import { knowledgeApi } from './knowledge'
 import { brainApi } from './brain'
+import { knowledgeGraphApi } from './knowledge-graph'
+import { learningApi } from './learning'
 import { knowledgeImportApi, consumeKnowledgeQueue, recoverKnowledgeImports } from './knowledge-import'
 import { semanticApi, recoverSemantic } from './semantic'
 import { buildQueue, resetCard, reviewCard } from './srs'
@@ -52,6 +54,8 @@ app.route('/', monthApi)
 app.route('/', chatApi)
 app.route('/', conceptsApi)
 app.route('/', knowledgeApi)
+app.route('/', knowledgeGraphApi)
+app.route('/', learningApi)
 app.route('/', brainApi)
 app.route('/', knowledgeImportApi)
 app.route('/', semanticApi)
@@ -528,7 +532,7 @@ app.put('/settings', async (c) => {
   return c.json(await getSettings(c.env))
 })
 
-const TABLES = ['tracks', 'decks', 'cards', 'card_state', 'review_log', 'questions', 'exams', 'exam_answers', 'chapters', 'lessons', 'lesson_progress', 'focus_sessions', 'notes', 'weekly_reflections', 'goals', 'imports', 'articles', 'article_progress', 'learn_lessons', 'learn_progress', 'chat_threads', 'chat_messages', 'chat_rate_limits', 'chat_feedback', 'settings', 'knowledge_sources', 'knowledge_revisions', 'knowledge_chunks', 'brain_runs', 'knowledge_import_jobs', 'knowledge_vector_jobs', 'knowledge_vector_ids'] as const
+const TABLES = ['tracks', 'decks', 'cards', 'card_state', 'review_log', 'questions', 'exams', 'exam_answers', 'chapters', 'lessons', 'lesson_progress', 'focus_sessions', 'notes', 'weekly_reflections', 'goals', 'imports', 'articles', 'article_progress', 'learn_lessons', 'learn_progress', 'chat_threads', 'chat_messages', 'chat_rate_limits', 'chat_feedback', 'settings', 'concepts', 'concept_edges', 'content_concepts', 'concept_name_keys', 'knowledge_sources', 'knowledge_revisions', 'knowledge_chunks', 'brain_runs', 'knowledge_import_jobs', 'knowledge_vector_jobs', 'knowledge_vector_ids', 'knowledge_link_proposals', 'knowledge_concept_links', 'knowledge_concept_edges'] as const
 
 app.get('/export', async (c) => {
   const out: Record<string, unknown[]> = {}

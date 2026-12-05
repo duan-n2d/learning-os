@@ -17,6 +17,7 @@ export interface KnowledgeHit {
   url: string | null
 }
 export interface BrainResult {
+  learning_sources?: import('./learning').LearningHit[]
   answer: string
   sources: KnowledgeHit[]
   trace: { tool: string; summary: string }[]

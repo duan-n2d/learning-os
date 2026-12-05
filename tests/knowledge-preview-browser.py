@@ -42,6 +42,10 @@ def main():
                         value = job if path.endswith('/approve') else source
                     elif path == '/settings': value = {'theme': theme}
                     elif path == '/tracks': value = []
+                    elif path == '/concepts': value = []
+                    elif path == '/brain/status': value = {'local_configured': False}
+                    elif path == '/knowledge/sources/' + source['id'] + '/links': value = {'revision': source['revision'], 'proposal': None, 'links': []}
+                    elif path == '/knowledge/sources/' + source['id'] + '/related': value = []
                     elif path == '/knowledge/sources/' + source['id']: value = source
                     elif path == '/knowledge/sources/' + source['id'] + '/revisions': value = []
                     elif path == '/knowledge/imports/' + job['id']: value = job

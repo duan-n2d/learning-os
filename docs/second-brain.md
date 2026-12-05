@@ -64,7 +64,7 @@ Run `npm run test:brain` for SQLite-backed API/tool-loop tests. Model outputs in
 
 For that browser test, serve the production build with Vite preview on `127.0.0.1:4197` and proxy `/api` to the task-owned Wrangler instance on `127.0.0.1:8794`. Give Wrangler the test token and endpoint/model specified in the test's header. The test itself hosts the HTTP model fixture on port 8795. Put its screenshots and JSON output in a temporary directory, not the source tree. Do not point the test at production.
 
-Next increments: PDF extraction and richer document formats; broader retrieval/answer evaluations; links to existing notes/library; reviewed long-term memory and confirmed write actions; local embeddings, a laptop connector and MCP integrations. The current application remains single-learner. Adding more people requires identity-based isolation across sources, search, tools, backups and model context; adding a user ID only to the interface is insufficient.
+Reviewed AI concept links now connect personal sources to existing library/lesson/review concept annotations. The agent retrieves across these sources and can read review-based learning recommendations; see [the learning graph flow](learning-graph.md). Next increments: PDF extraction and richer document formats; broader retrieval/answer evaluations; reviewed long-term memory and confirmed write actions; local embeddings, a laptop connector and MCP integrations. The current application remains single-learner. Adding more people requires identity-based isolation across sources, search, tools, backups and model context; adding a user ID only to the interface is insufficient.
 
 ### Deferred requests and quota follow-up (2026-12-05)
 

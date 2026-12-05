@@ -6,6 +6,7 @@ import { Failure, HanBoxes, InlineError, Loading, Markdown, speak } from '../com
 import { api, errMsg } from '../lib/api'
 import { useApi, useTitle } from '../lib/hooks'
 import { contentLang, isAllHan, untilText } from '../lib/format'
+import { LearningRecommendations } from '../components/LearningLinks'
 
 interface Queue {
   cards: ReviewCard[]
@@ -39,6 +40,7 @@ export function ReviewScreen() {
   const [counts, setCounts] = useState<Record<Rating, number>>({ 1: 0, 2: 0, 3: 0, 4: 0 })
   const [rateErr, setRateErr] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
+  const [reviewHelp, setReviewHelp] = useState<string | null>(null)
   const [explain, setExplain] = useState<{ id: string; text: string | null; error: string | null; busy: boolean } | null>(null)
   const shownAt = useRef(Date.now())
   const [ttsMissing, setTtsMissing] = useState(false)
@@ -71,6 +73,7 @@ export function ReviewScreen() {
           return res.due < Date.now() + 20 * 60000 ? [...rest, { ...card, preview: res.preview, due: res.due }] : rest
         })
         setDone((n) => n + 1)
+        if (r <= 2) setReviewHelp(card.id)
         setCounts((c) => ({ ...c, [r]: c[r] + 1 }))
         setFlipped(false)
         setExplain(null)
@@ -164,6 +167,7 @@ export function ReviewScreen() {
         <Row m={total ? 'xong' : null}>
           <div className="stack-lg measure">
             <h1>{total ? `Ôn xong ${total} lượt thẻ` : 'Hôm nay không còn thẻ đến hạn'}</h1>
+            {reviewHelp && <LearningRecommendations key={reviewHelp} cardId={reviewHelp} />}
             {total > 0 && (
               <p className="ui">
                 {RATINGS.filter((x) => counts[x.r]).map((x) => `${x.label} ${counts[x.r]}`).join(', ')}.
@@ -281,6 +285,7 @@ export function ReviewScreen() {
         </article>
         <InlineError error={rateErr} />
       </Row>
+      {reviewHelp && <Row gap><div className="stack"><button className="btn btn--quiet" onClick={() => setReviewHelp(null)}>Đóng gợi ý học lại</button><LearningRecommendations key={reviewHelp} cardId={reviewHelp} /></div></Row>}
 
     </Page>
   )

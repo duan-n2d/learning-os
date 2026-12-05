@@ -24,6 +24,9 @@ const { knowledgeImportApi, processKnowledgeImport, consumeKnowledgeQueue, recov
 const { extractHtml, importUrl, fetchKnowledge } = await import('../worker/knowledge-fetch.ts')
 const { semanticApi, processSemanticSource, EMBEDDING_MODEL, recoverSemantic } = await import('../worker/semantic.ts')
 const { app: application } = await import('../worker/index.ts')
+const { knowledgeGraphApi, canonicalConcept, parseLinkDraft } = await import('../worker/knowledge-graph.ts')
+const { learningApi, searchLearning, learningResources, sourceConcepts, reviewRecommendations } = await import('../worker/learning.ts')
+const { conceptsApi } = await import('../worker/concepts.ts')
 // Workers exposes this method; use the corresponding native Node implementation.
 crypto.subtle.timingSafeEqual = timingSafeEqual
 
@@ -55,6 +58,7 @@ function fixture() {
   const app = new Hono()
   app.onError((e,c) => c.json({ error: e.message }, e instanceof HttpError ? e.status : 500))
   app.route('/', knowledgeApi); app.route('/', brainApi); app.route('/', chatApi); app.route('/', knowledgeImportApi); app.route('/', semanticApi)
+  app.route('/', knowledgeGraphApi); app.route('/', learningApi); app.route('/', conceptsApi)
   const env = { DB }
   const request = async (path, body, method = body === undefined ? 'GET' : 'POST', extra = {}) => {
     const res = await app.request('http://test' + path, { method, headers: { 'content-type':'application/json' }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) }, { ...env, ...extra })
@@ -62,6 +66,215 @@ function fixture() {
   }
   return { DB, env, request }
 }
+
+function graphFixture() {
+  const f = fixture()
+  f.DB.db.exec(`
+    INSERT INTO tracks(id,kind,name,created_at) VALUES ('ai-eng','tech','AI',1),('other','tech','Other',1);
+    INSERT INTO concepts(id,title,aliases,created_at) VALUES ('ai/rag','Retrieval-Augmented Generation','["RAG"]',1),('ai/embeddings','Embeddings','[]',1);
+    INSERT INTO concept_edges(from_id,to_id,type) VALUES ('ai/rag','ai/embeddings','prerequisite');
+    INSERT INTO articles(id,track_id,slug,title,body,created_at,updated_at) VALUES ('ai-eng/reading','ai-eng','reading','Evidence manual','Retrieve evidence before generating an answer.',1,1),('other/reading','other','reading','Private scope other','Other track source must not cross the selected track.',1,1);
+    INSERT INTO learn_lessons(id,track_id,slug,chapter,title,summary,data,created_at) VALUES ('ai-eng/lab','ai-eng','lab','Basics','Evidence lab','Practice finding evidence.','{"steps":[{"body":"Compare an answer against the retrieved passage."}]}',1);
+    INSERT INTO chapters(id,track_id,position,title) VALUES ('ai-eng/b1','ai-eng',1,'Basics');
+    INSERT INTO lessons(id,chapter_id,track_id,position,title,guide) VALUES ('ai-eng/check','ai-eng/b1','ai-eng',1,'Evidence checkpoint','Explain how retrieval grounds the answer.');
+    INSERT INTO decks(id,track_id,name,created_at) VALUES ('ai-eng/deck','ai-eng','Evidence deck',1);
+    INSERT INTO cards(id,deck_id,front,back,created_at) VALUES ('card-a','ai-eng/deck','Evidence question','Ground claims in evidence.',1);
+    INSERT INTO questions(id,track_id,domain,type,stem,answer,created_at) VALUES ('question-a','ai-eng','rag','text','How do we ground an answer?','["evidence"]',1);
+    INSERT INTO content_concepts(content_type,content_id,concept_id) VALUES ('article','ai-eng/reading','ai/rag'),('article','other/reading','ai/rag'),('learn','ai-eng/lab','ai/rag'),('lesson','ai-eng/check','ai/rag'),('deck','ai-eng/deck','ai/rag'),('question','question-a','ai/rag');
+  `)
+  return f
+}
+const GRAPH_BODY = 'RAG retrieves evidence before generating an answer. Embeddings represent meaning as vectors.'
+function graphOutput() {
+  return { concepts: [
+    { concept_id:'',title:'RAG',summary:'',aliases:[],role:'explains',position:0,quote:'RAG retrieves evidence before generating an answer.' },
+    { concept_id:'ai/embeddings',title:'Embeddings',summary:'',aliases:[],role:'related',position:0,quote:'Embeddings represent meaning as vectors.' },
+  ], edges:[{from:0,to:1,type:'prerequisite'}] }
+}
+function graphModel(output = graphOutput()) {
+  let calls = 0
+  const extra = { AI_PROVIDERS:'workers',AI:{async run(_model,payload){calls++;assert.ok(payload.messages.some(m=>m.content.includes('chunks')));return {response:JSON.stringify(output)}}} }
+  return {extra,get calls(){return calls}}
+}
+async function stagedGraph(f, output = graphOutput()) {
+  const source=(await f.request('/knowledge/sources',{title:'My evidence notes',body:GRAPH_BODY,track_id:'ai-eng'})).json
+  const model=graphModel(output)
+  const p=await f.request(`/knowledge/sources/${source.id}/links/analyze`,{mode:'cloud',confirm_cloud:true},'POST',model.extra)
+  assert.equal(p.status,200,JSON.stringify(p.json))
+  return {source,model,p:p.json}
+}
+const selection = {revision:1,selected:[{index:0,concept_id:'ai/rag',role:'explains'},{index:1,concept_id:'ai/embeddings',role:'related'}],edges:[0]}
+
+test('concept labels resolve aliases, validate exact quoted evidence and reject duplicate/invalid graph assertions', async () => {
+  const catalog=[{id:'ai/rag',title:'Retrieval-Augmented Generation',summary:'',aliases:['RAG']}]
+  assert.equal(canonicalConcept(catalog,'',['rag']).id,'ai/rag')
+  assert.equal(canonicalConcept(catalog,'',['unrelated']),null)
+  assert.throws(()=>canonicalConcept([...catalog,{id:'x/ambiguous',title:'Other',summary:'',aliases:['RAG']}],'',['RAG']))
+  const draft=await parseLinkDraft(JSON.stringify(graphOutput()),catalog,[GRAPH_BODY],9)
+  assert.equal(draft.concepts[0].id,'ai/rag');assert.equal(draft.concepts[0].is_new,false)
+  assert.equal(draft.analyzed_chunks,1);assert.equal(draft.total_chunks,9)
+  assert.ok(draft.concepts[1].id.startsWith('personal/'))
+  const bad=graphOutput();bad.concepts[0].quote='This invented quote is absent.'
+  await assert.rejects(parseLinkDraft(JSON.stringify(bad),catalog,[GRAPH_BODY],1),/dẫn chứng/)
+  const duplicate=graphOutput();duplicate.concepts[1]={...duplicate.concepts[0]}
+  await assert.rejects(parseLinkDraft(JSON.stringify(duplicate),catalog,[GRAPH_BODY],1),/trùng/)
+  const edge=graphOutput();edge.edges[0].to=5
+  await assert.rejects(parseLinkDraft(JSON.stringify(edge),catalog,[GRAPH_BODY],1),/Quan hệ/)
+})
+
+test('graph proposal analysis requires consent, is cached, and only reviewed links become searchable in both directions', async () => {
+  const f=graphFixture();const {source,model,p}=await stagedGraph(f)
+  assert.equal(p.state,'ready');assert.equal(model.calls,1)
+  assert.equal(f.DB.db.prepare('SELECT count(*) n FROM knowledge_concept_links').get().n,0)
+  assert.equal((await f.request(`/knowledge/sources/${source.id}/links/analyze`,{mode:'cloud'},'POST',model.extra)).status,400)
+  await f.request(`/knowledge/sources/${source.id}/links/analyze`,{mode:'cloud',confirm_cloud:true},'POST',model.extra)
+  assert.equal(model.calls,1,'No repeated AI calls for the same source revision')
+  assert.equal((await f.request(`/knowledge/sources/${source.id}/links/approve`,{...selection,selected:[{index:0,concept_id:'missing/id',role:'explains'}]})).status,400)
+  const result=await f.request(`/knowledge/sources/${source.id}/links/approve`,selection)
+  assert.equal(result.status,200,JSON.stringify(result.json));assert.equal(result.json.state,'approved')
+  const changes=f.DB.db.prepare('SELECT total_changes() n').get().n
+  await f.request(`/knowledge/sources/${source.id}/links/approve`,selection)
+  assert.equal(f.DB.db.prepare('SELECT total_changes() n').get().n,changes,'Approval is idempotent')
+  assert.deepEqual((await sourceConcepts(f.env,[source.id])).sort(),['ai/embeddings','ai/rag'])
+  assert.ok((await f.request('/concepts/ai/rag')).json.content.some(c=>c.content_type==='knowledge'&&c.content_id===source.id))
+  const related=(await f.request(`/knowledge/sources/${source.id}/related`)).json
+  for(const type of ['article','learn','lesson','deck','question']) assert.ok(related.some(r=>r.type===type),type)
+  assert.ok(!related.some(r=>r.track_id==='other'))
+  await f.request(`/knowledge/sources/${source.id}/links`,undefined,'DELETE')
+  assert.deepEqual(await sourceConcepts(f.env,[source.id]),[])
+  assert.ok(!(await f.request('/concepts/ai/rag')).json.content.some(c=>c.content_id===source.id))
+})
+
+test('new concepts are created only on approval; stale versions and a raced approval cannot publish links', async () => {
+  const f=graphFixture(), out=graphOutput();out.concepts=[{...out.concepts[0],concept_id:'',title:'Evidence provenance',summary:'Track evidence origin',aliases:['source lineage']}];out.edges=[]
+  const {source,p}=await stagedGraph(f,out)
+  assert.ok(p.draft.concepts[0].is_new)
+  const id=p.draft.concepts[0].id
+  assert.equal(f.DB.db.prepare('SELECT count(*) n FROM concepts WHERE id=?').get(id).n,0)
+  const picked={revision:1,selected:[{index:0,concept_id:id,role:'explains'}],edges:[]}
+  const batch=f.DB.batch.bind(f.DB);let raced=false
+  f.DB.batch=async statements=>{if(!raced){raced=true;await f.request('/knowledge/sources/'+source.id,{title:source.title,body:'Changed during approval.',base_revision:1,track_id:'ai-eng'},'PUT')}return batch(statements)}
+  const race=await f.request(`/knowledge/sources/${source.id}/links/approve`,picked)
+  assert.equal(race.status,409)
+  assert.equal(f.DB.db.prepare('SELECT count(*) n FROM concepts WHERE id=?').get(id).n,0)
+  assert.equal(f.DB.db.prepare('SELECT count(*) n FROM knowledge_concept_links').get().n,0)
+  const g=graphFixture(), staged=await stagedGraph(g,out), next=staged.source
+  assert.equal((await g.request(`/knowledge/sources/${next.id}/links/approve`,picked)).status,200)
+  assert.equal(g.DB.db.prepare('SELECT source FROM concepts WHERE id=?').get(id).source,'user')
+  await g.request('/knowledge/sources/'+next.id,{title:next.title,body:'A changed source without the prior assertion.',track_id:'ai-eng',base_revision:1},'PUT')
+  assert.equal((await g.request(`/knowledge/sources/${next.id}/links/approve`,picked)).status,409)
+  assert.deepEqual(await sourceConcepts(g.env,[next.id]),[])
+  assert.equal((await g.request(`/knowledge/sources/${next.id}/links`)).json.proposal,null)
+  await g.request('/knowledge/sources/'+next.id,undefined,'DELETE')
+  assert.equal(g.DB.db.prepare('SELECT count(*) n FROM knowledge_link_proposals').get().n,0)
+  assert.equal(g.DB.db.prepare('SELECT count(*) n FROM knowledge_concept_links').get().n,0)
+})
+
+test('graph approval rolls back as a batch; source edits hide prior-version graph edges and quoted links', async () => {
+  const f=graphFixture();const {source}=await stagedGraph(f)
+  f.DB.db.exec("CREATE TRIGGER fail_graph BEFORE INSERT ON knowledge_concept_edges BEGIN SELECT RAISE(ABORT,'graph failed'); END")
+  assert.equal((await f.request(`/knowledge/sources/${source.id}/links/approve`,selection)).status,500)
+  assert.equal(f.DB.db.prepare('SELECT count(*) n FROM knowledge_concept_links').get().n,0)
+  assert.equal((await f.request(`/knowledge/sources/${source.id}/links`)).json.proposal.state,'ready')
+  f.DB.db.exec('DROP TRIGGER fail_graph')
+  await f.request(`/knowledge/sources/${source.id}/links/approve`,selection)
+  await f.request('/knowledge/sources/'+source.id,{title:source.title,body:'Unrelated updated material with a distinct body.',base_revision:1,track_id:'ai-eng'},'PUT')
+  assert.ok(!(await f.request('/concepts/ai/rag')).json.content.some(r=>r.content_id===source.id))
+  assert.deepEqual((await f.request(`/knowledge/sources/${source.id}/related`)).json,[])
+})
+
+test('unified retrieval spans library, steps, paths, decks, questions and approved personal sources without writes or track leaks', async () => {
+  const f=graphFixture();const {source}=await stagedGraph(f)
+  await f.request(`/knowledge/sources/${source.id}/links/approve`,selection)
+  f.DB.db.exec("UPDATE questions SET active=0 WHERE id='question-a'")
+  const before=f.DB.db.prepare('SELECT total_changes() n').get().n
+  const hits=await searchLearning(f.env,'RAG','ai-eng',[source.id])
+  assert.ok(hits.some(h=>h.type==='learn'&&h.body.includes('Compare an answer')))
+  assert.ok(hits.some(h=>h.type==='knowledge'&&h.href.includes('revision=1')))
+  assert.ok(hits.some(h=>h.type==='article'&&h.via.includes('ai/rag')))
+  assert.ok(!hits.some(h=>h.type==='question'||h.track_id==='other'))
+  assert.deepEqual(await learningResources(f.env,[],'ai-eng',"%'); DROP TABLE cards;--"),[])
+  assert.equal(f.DB.db.prepare('SELECT total_changes() n').get().n,before)
+})
+
+test('review recommendations use the latest graded result and actual links, without changing grades or FSRS', async () => {
+  const f=graphFixture()
+  f.DB.db.exec(`INSERT INTO review_log(card_id,rating,prev_state,next_due,revlog,reviewed_at) VALUES ('card-a',1,0,100,'{}',10);
+    INSERT INTO exams(id,track_id,mode,title,question_ids,started_at,submitted_at) VALUES ('exam-a','ai-eng','short','Test','["question-a"]',1,11);
+    INSERT INTO exam_answers(exam_id,question_id,correct,answered_at) VALUES ('exam-a','question-a',0,11);`)
+  const changes=f.DB.db.prepare('SELECT total_changes() n').get().n
+  const recommendations=await reviewRecommendations(f.env)
+  assert.equal(recommendations.length,2)
+  assert.ok(recommendations.every(r=>r.resources.some(h=>h.type==='article')))
+  assert.equal(f.DB.db.prepare('SELECT total_changes() n').get().n,changes)
+  f.DB.db.exec(`INSERT INTO review_log(card_id,rating,prev_state,next_due,revlog,reviewed_at) VALUES ('card-a',3,0,200,'{}',20);
+    INSERT INTO exams(id,track_id,mode,title,question_ids,started_at,submitted_at) VALUES ('exam-b','ai-eng','short','Test','["question-a"]',2,21);
+    INSERT INTO exam_answers(exam_id,question_id,correct,answered_at) VALUES ('exam-b','question-a',1,21);`)
+  assert.deepEqual(await reviewRecommendations(f.env),[])
+})
+
+test('simultaneous graph analysis reserves one model call; local analysis never calls a cloud provider', async () => {
+  const f=graphFixture()
+  const source=(await f.request('/knowledge/sources',{title:'Lease test',body:GRAPH_BODY})).json
+  let entered,release,calls=0
+  const started=new Promise(resolve=>{entered=resolve}), blocked=new Promise(resolve=>{release=resolve})
+  const extra={AI_PROVIDERS:'workers',AI:{async run(){calls++;entered();await blocked;return {response:JSON.stringify(graphOutput())}}}}
+  const pending=f.request(`/knowledge/sources/${source.id}/links/analyze`,{mode:'cloud',confirm_cloud:true},'POST',extra)
+  await started
+  const concurrent=await f.request(`/knowledge/sources/${source.id}/links/analyze`,{mode:'cloud',confirm_cloud:true},'POST',extra)
+  assert.equal(concurrent.json.state,'analyzing');assert.equal(calls,1)
+  release();assert.equal((await pending).json.state,'ready')
+  const g=graphFixture(), original=globalThis.fetch
+  const s=(await g.request('/knowledge/sources',{title:'Local graph',body:GRAPH_BODY})).json
+  let cloud=0
+  try {
+    globalThis.fetch=async url=>{assert.equal(url,'http://127.0.0.1:11434/v1/chat/completions');return Response.json({choices:[{message:{content:JSON.stringify(graphOutput())}}]})}
+    const result=await g.request(`/knowledge/sources/${s.id}/links/analyze`,{mode:'local'},'POST',{LOCAL_AI_URL:'http://127.0.0.1:11434/v1/chat/completions',LOCAL_AI_MODEL:'fixture',AI_PROVIDERS:'workers',AI:{async run(){cloud++;throw Error('Cloud forbidden')}}})
+    assert.equal(result.status,200);assert.equal(result.json.provider,'local');assert.equal(cloud,0)
+  } finally {globalThis.fetch=original}
+})
+
+test('approved new labels can be corrected to an existing alias; a name collision rolls back all new concepts', async () => {
+  const f=graphFixture(),out=graphOutput();out.concepts=[{...out.concepts[0],title:'Novel label',aliases:[]}];out.edges=[]
+  const {source,p}=await stagedGraph(f,out)
+  const accepted=await f.request(`/knowledge/sources/${source.id}/links/approve`,{revision:1,selected:[{index:0,concept_id:p.draft.concepts[0].id,title:'rag',aliases:[],role:'related'}],edges:[]})
+  assert.equal(accepted.status,200)
+  assert.equal(accepted.json.draft.concepts[0].id,'ai/rag')
+  assert.equal(f.DB.db.prepare("SELECT count(*) n FROM concepts WHERE kind='personal'").get().n,0)
+  const g=graphFixture(),staged=await stagedGraph(g,out)
+  g.DB.db.prepare('INSERT INTO concept_name_keys(normalized_name,concept_id) VALUES (?,?)').run('novel label','ai/embeddings')
+  const collision=await g.request(`/knowledge/sources/${staged.source.id}/links/approve`,{revision:1,selected:[{index:0,concept_id:staged.p.draft.concepts[0].id,role:'explains'}],edges:[]})
+  assert.equal(collision.status,409)
+  assert.equal(g.DB.db.prepare("SELECT count(*) n FROM concepts WHERE kind='personal'").get().n,0)
+  assert.equal(g.DB.db.prepare('SELECT count(*) n FROM knowledge_concept_links').get().n,0)
+})
+
+test('agent learning/review tools carry cited resources into saved runs; graph backups round-trip with integrity', async () => {
+  const f=graphFixture(),out=graphOutput();out.concepts.push({...out.concepts[0],title:'Evidence lineage',aliases:[]});out.edges.push({from:2,to:0,type:'related'})
+  const {source,p}=await stagedGraph(f,out)
+  const accepted=await f.request(`/knowledge/sources/${source.id}/links/approve`,{...selection,selected:[...selection.selected,{index:2,concept_id:p.draft.concepts[2].id,role:'explains'}],edges:[0,1]})
+  assert.equal(accepted.status,200)
+  f.DB.db.exec("INSERT INTO review_log(card_id,rating,prev_state,next_due,revlog,reviewed_at) VALUES ('card-a',1,0,100,'{}',10)")
+  let calls=0
+  const run=await f.request('/brain/run',{question:'RAG evidence study plan',mode:'cloud'},'POST',{AI_PROVIDERS:'workers',AI:{async run(_model,payload){
+    calls++
+    if(calls===1) {assert.ok(payload.messages.some(m=>m.content.includes('learning_evidence')));return {response:'{"action":"get_review_recommendations"}'}}
+    assert.ok(payload.messages.some(m=>m.content.includes('Evidence manual')))
+    return {response:'{"action":"answer","answer":"Read the evidence manual [L1]. No schedule changed."}'}
+  }}})
+  assert.equal(run.status,200);assert.equal(run.json.learning_sources.length>0,true)
+  assert.deepEqual((await f.request('/brain/runs/'+run.json.id)).json.learning_sources,run.json.learning_sources)
+  const env={...f.env,APP_TOKEN:'graph-backup'}
+  const req=async(path,body)=>{const r=await application.request('http://test/api'+path,{method:body===undefined?'GET':'POST',headers:{authorization:'Bearer graph-backup','content-type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)})},env);return {status:r.status,json:await r.json()}}
+  const backup=await req('/export')
+  assert.equal(backup.status,200);assert.ok(backup.json.tables.concept_name_keys.length>0)
+  for(let i=0;i<2;i++){
+    assert.equal((await req('/import',backup.json)).status,200)
+    assert.equal(f.DB.db.prepare('SELECT count(*) n FROM knowledge_concept_links').get().n,3)
+    assert.equal(f.DB.db.prepare('SELECT count(*) n FROM knowledge_concept_edges').get().n,2)
+    assert.deepEqual(f.DB.db.prepare('PRAGMA foreign_key_check').all(),[])
+  }
+})
 
 test('versioned source lifecycle: dedup, optimistic lock, search replacement, historic body, deletion', async () => {
   const { DB, request } = fixture()

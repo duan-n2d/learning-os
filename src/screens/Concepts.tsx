@@ -93,6 +93,7 @@ export function ConceptScreen() {
 }
 
 function contentHref(item: Concept['content'][number]) {
+  if (item.content_type === 'knowledge') return `/knowledge/${item.content_id}`
   if (item.content_type === 'article') return `/library/${item.content_id}`
   if (item.content_type === 'learn') return `/learn/${item.content_id}`
   if (item.content_type === 'deck') return `/decks/${item.content_id}`

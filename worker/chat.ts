@@ -3,6 +3,7 @@ import type { ChatFeedback, ChatMessage, ChatSaveResult, ChatThread, ChatThreadF
 import { type Msg, SYSTEM_TUTOR, asText, complete, extractJson } from './ai'
 import { type Env, HttpError, dayStart, optStr, str, uid } from './util'
 import { searchKnowledge } from './knowledge'
+import { searchLearning } from './learning'
 
 export const chatApi = new Hono<{ Bindings: Env }>()
 
@@ -50,15 +51,8 @@ async function answer(env: Env, t: ChatThread, text: string, page: string | null
   const context: string[] = []
   const personal = await searchKnowledge(env, text.slice(0, 500), t.track_id)
   for (const hit of personal.slice(0, 3)) context.push(`[Nguồn: ${hit.title}; /knowledge/${hit.source_id}; phiên bản ${hit.revision}; đoạn ${hit.position + 1}] ${hit.body}`)
-  if (t.track_id) {
-    const terms = text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((x) => x.length >= 4).slice(0, 5)
-    for (const term of terms) {
-      const articles = await env.DB.prepare('SELECT slug, title, summary, body FROM articles WHERE track_id = ?1 AND (lower(title) LIKE ?2 OR lower(summary) LIKE ?2 OR lower(body) LIKE ?2) ORDER BY updated_at DESC LIMIT 2').bind(t.track_id, `%${term}%`).all<{ slug: string; title: string; summary: string; body: string }>()
-      for (const a of articles.results) context.push(`[Nguồn: ${a.title}] ${a.summary || a.body.slice(0, 700)}`)
-      const concepts = await env.DB.prepare('SELECT c.title, c.summary FROM concepts c JOIN content_concepts cc ON cc.concept_id = c.id WHERE cc.content_id LIKE ?1 AND (lower(c.title) LIKE ?2 OR lower(c.summary) LIKE ?2) LIMIT 2').bind(`${t.track_id}%`, `%${term}%`).all<{ title: string; summary: string }>()
-      for (const c of concepts.results) context.push(`[Khái niệm: ${c.title}] ${c.summary}`)
-    }
-  }
+  const learning = await searchLearning(env, text.slice(0, 500), t.track_id, personal.map((s) => s.source_id))
+  for (const hit of learning.slice(0, 3)) context.push(`[Nguồn: ${hit.title}; ${hit.href}; concept: ${hit.via.join(', ') || 'khớp từ khóa'}] ${hit.body}`)
   const sources = [...new Set(context)].slice(0, 6)
   const messages: Msg[] = [
     {

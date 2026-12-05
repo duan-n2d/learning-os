@@ -8,6 +8,8 @@ import { api, errMsg } from '../lib/api'
 import { useApi, useTitle } from '../lib/hooks'
 import { SemanticSettings } from '../components/SemanticSettings'
 import { KnowledgePreview } from '../components/KnowledgePreview'
+import { KnowledgeGraph } from '../components/KnowledgeGraph'
+import { LearningLinks, LearningRecommendations } from '../components/LearningLinks'
 
 type SourcePage = { items: KnowledgeSource[]; next: string | null }
 
@@ -53,7 +55,7 @@ function BrainPanel() {
   }
   return <section aria-labelledby="brain-title" className="stack">
     <h2 id="brain-title">Hỏi kho kiến thức</h2>
-    <p className="muted">Trợ lý có thể tìm và đọc nguồn cá nhân, xem tiến độ và đề xuất cách học. Các đề xuất chưa tự lưu vào thẻ hay lịch học.</p>
+    <p className="muted">Trợ lý tìm nguồn cá nhân, Thư viện, Bài học và mục ôn qua từ khóa/concept, xem tiến độ và đề xuất học lại. Các đề xuất chưa tự lưu vào thẻ hay lịch học.</p>
     <form onSubmit={ask} className="stack">
       <label className="field">Câu hỏi<textarea className="input" rows={3} required maxLength={2000} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="Đối chiếu ghi chú Kafka của tôi và đề xuất một bài tập 20 phút…" /></label>
       <label className="field">Xử lý bằng<select className="input" value={mode} onChange={(e) => setMode(e.target.value as 'cloud' | 'local')}>
@@ -70,7 +72,8 @@ function BrainPanel() {
       <Markdown text={result.answer} />
       <h3>Nguồn đã cung cấp cho trợ lý</h3>
       {result.sources.length ? <SourceLinks hits={result.sources} /> : <p>Không tìm được nguồn cá nhân phù hợp. Câu trả lời có thể dựa trên kiến thức chung.</p>}
-      <details><summary>Các bước đã thực hiện</summary><ul>{result.trace.map((t, i) => <li key={i}>{{ search_knowledge: 'Tìm nguồn', read_source: 'Đọc thêm nguồn', get_learning_progress: 'Xem tiến độ học tập' }[t.tool] ?? t.tool}: {t.summary}</li>)}</ul></details>
+      {!!result.learning_sources?.length && <><h3>Nguồn học tập</h3><LearningLinks hits={result.learning_sources} citations /></>}
+      <details><summary>Các bước đã thực hiện</summary><ul>{result.trace.map((t, i) => <li key={i}>{{ search_knowledge: 'Tìm nguồn', search_learning: 'Tìm qua concept', get_review_recommendations: 'Tìm nguồn học lại', read_source: 'Đọc thêm nguồn', get_learning_progress: 'Xem tiến độ học tập' }[t.tool] ?? t.tool}: {t.summary}</li>)}</ul></details>
       <button type="button" className="btn btn--quiet" disabled={busy} onClick={removeRun}>Xóa lượt hỏi này</button>
     </Card>}
     <details><summary>Lịch sử gần đây</summary>
@@ -110,6 +113,8 @@ export function KnowledgeScreen() {
     </section>}
     <hr />
     <BrainPanel />
+    <hr />
+    <LearningRecommendations />
   </Page>
 }
 
@@ -181,6 +186,7 @@ export function KnowledgeSourceScreen() {
       <Markdown text={detail.data.body} />
       <div className="inline">{version ? <Link className="btn" to={'/knowledge/' + id}>Mở bản hiện tại</Link> : <button className="btn" onClick={() => setEditing(true)}>Sửa nguồn</button>}<button className="btn btn--quiet" disabled={busy} onClick={remove}>Xóa nguồn</button></div>
       <details><summary>Các phiên bản đã lưu (100 bản gần nhất)</summary>{history.error && <Failure error={history.error} retry={history.reload} />}<ul>{history.data?.map((r) => <li key={r.revision}><Link to={`/knowledge/${id}?revision=${r.revision}`}>Bản {r.revision} — {r.title}</Link></li>)}</ul></details>
+      {!version && <KnowledgeGraph key={`${id}:${detail.data.revision}`} sourceId={id} />}
     </>}
     {error && <Failure error={error} />}
   </Page>
