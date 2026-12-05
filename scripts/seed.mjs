@@ -16,6 +16,16 @@ const emitAt = process.argv.indexOf('--emit-sql')
 if (emitAt >= 0 && (!process.argv[emitAt + 1] || process.argv[emitAt + 1].startsWith('--'))) throw Error('--emit-sql requires an output path')
 const mode = emitAt >= 0 ? 'emit' : process.argv.includes('--remote') ? 'remote' : process.argv.includes('--local') ? 'local' : 'check'
 
+const identityFile = join(ROOT, 'content', 'identities', 'cards.json')
+const identities = existsSync(identityFile) ? JSON.parse(readFileSync(identityFile, 'utf8')) : { overrides: [], retirements: [] }
+const identityKeys = new Set(), identityIds = new Set()
+for (const row of identities.overrides) {
+  const key = JSON.stringify([row.deck_id, row.front.trim()])
+  if (!/^s_[a-f0-9]{16}$/.test(row.id) || identityKeys.has(key) || identityIds.has(row.id)) throw Error('Invalid/duplicate stable card identity')
+  identityKeys.add(key); identityIds.add(row.id)
+}
+const seenIdentityKeys = new Set()
+
 const errors = []
 const err = (file, msg) => errors.push(`${file}: ${msg}`)
 const hash = (...parts) => createHash('sha1').update(parts.join('\u0000')).digest('hex').slice(0, 16)
@@ -136,12 +146,15 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
       const front = String(c.front).trim()
       if (fronts.has(front)) return err(file, `duplicate card front: ${front}`)
       fronts.add(front)
-      const id = `s_${hash(d.id, front)}`
+      const identityKey = JSON.stringify([d.id, front])
+      const identity = identities.overrides.find(row => row.deck_id === d.id && row.front.trim() === front)
+      if (identity) { if (identity.track_id !== t.id) return err(file, 'Stable card identity belongs to another track'); seenIdentityKeys.add(identityKey) }
+      const id = identity?.id ?? `s_${hash(d.id, front)}`
       const tags = JSON.stringify(Array.isArray(c.tags) ? c.tags.map(String) : [])
       const extra = c.extra && typeof c.extra === 'object' ? JSON.stringify(c.extra) : null
       sql.push(
         `INSERT INTO cards (id, deck_id, front, back, reading, han_viet, example, tags, position, source, created_at, extra) VALUES (${q(id)}, ${q(d.id)}, ${q(front)}, ${q(String(c.back).trim())}, ${q(c.reading ?? null)}, ${q(c.han_viet ?? null)}, ${q(c.example ?? null)}, ${q(tags)}, ${i}, 'seed', ${now}, ${q(extra)})
-         ON CONFLICT(id) DO UPDATE SET extra = COALESCE(excluded.extra, cards.extra), back = excluded.back, reading = excluded.reading, han_viet = excluded.han_viet, example = excluded.example, tags = excluded.tags, position = excluded.position WHERE (cards.back IS NOT excluded.back OR cards.reading IS NOT excluded.reading OR cards.han_viet IS NOT excluded.han_viet OR cards.example IS NOT excluded.example OR cards.tags IS NOT excluded.tags OR cards.position IS NOT excluded.position OR cards.extra IS NOT COALESCE(excluded.extra, cards.extra));`,
+         ON CONFLICT(id) DO UPDATE SET deck_id = excluded.deck_id, extra = COALESCE(excluded.extra, cards.extra), back = excluded.back, reading = excluded.reading, han_viet = excluded.han_viet, example = excluded.example, tags = excluded.tags, position = excluded.position WHERE cards.source = 'seed' AND (cards.deck_id IS NOT excluded.deck_id OR cards.back IS NOT excluded.back OR cards.reading IS NOT excluded.reading OR cards.han_viet IS NOT excluded.han_viet OR cards.example IS NOT excluded.example OR cards.tags IS NOT excluded.tags OR cards.position IS NOT excluded.position OR cards.extra IS NOT COALESCE(excluded.extra, cards.extra));`,
       )
       nCards++
     })
@@ -387,6 +400,12 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
       nQuestions++
     })
   }
+}
+
+for (const row of identities.overrides) if (!seenIdentityKeys.has(JSON.stringify([row.deck_id, row.front.trim()]))) err(identityFile, `Pinned card missing from source: ${row.front}`)
+for (const row of identities.retirements) {
+  if (!/^s_[a-f0-9]{16}$/.test(row.id) || !/^s_[a-f0-9]{16}$/.test(row.canonical_id) || row.id === row.canonical_id) throw Error('Invalid retired card mapping')
+  sql.push(`UPDATE cards SET suspended=1 WHERE id=${q(row.id)} AND source='seed' AND suspended!=1 AND EXISTS(SELECT 1 FROM cards canonical WHERE canonical.id=${q(row.canonical_id)} AND canonical.source='seed');`)
 }
 
 sql[contentRelationsPruneAt] = pruneRelations('content_concepts')

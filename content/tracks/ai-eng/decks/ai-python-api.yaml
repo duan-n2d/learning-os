@@ -1,0 +1,204 @@
+id: ai-python-api
+name: Python, HTTP và dữ liệu
+description: Thuật ngữ và ví dụ cho python, http và dữ liệu.
+concepts:
+- ai/evaluation
+- ai/data-leakage
+cards:
+- front: HTTP method
+  back: Method nêu ngữ nghĩa hành động request yêu cầu, như GET để lấy representation; không tự cấp quyền hoặc
+    chứng minh server thực thi đúng.
+  example: Use GET to read ticket T001; still check authorization. (Dùng GET đọc ticket T001; vẫn kiểm quyền.)
+  tags:
+  - b1
+  - term
+- front: HTTP status
+  back: Mã trạng thái mô tả kết quả ở lớp HTTP; 2xx không tự chứng minh JSON đúng schema hoặc tác vụ đúng nghiệp
+    vụ.
+  example: HTTP 200 may contain an invalid amount field. (HTTP 200 vẫn có thể chứa trường số tiền không hợp
+    lệ.)
+  tags:
+  - b1
+  - term
+- front: JSON object
+  back: Đối tượng JSON gồm các cặp tên chuỗi và giá trị; không dùng thứ tự khóa làm ý nghĩa nghiệp vụ, nên
+    từ chối tên khóa trùng theo hợp đồng.
+  example: Parse {"ticket_id":"T001"} as an object, not a string. (Đọc giá trị này như đối tượng, không phải
+    chuỗi.)
+  tags:
+  - b1
+  - term
+- front: JSON null
+  back: Giá trị null hiện diện trong JSON, khác khóa bị thiếu, chuỗi rỗng và số 0; ý nghĩa nghiệp vụ do hợp
+    đồng quy định.
+  example: '{"due_date":null} has a date key; {} does not. (Đối tượng đầu có khóa ngày với giá trị null; đối
+    tượng sau không có khóa.)'
+  tags:
+  - b1
+  - term
+- front: Content-Type
+  back: Header mô tả media type của representation trong request hoặc response; giá trị khai báo không tự bảo
+    đảm body parse được hoặc đúng schema.
+  example: A JSON Content-Type does not validate the amount field. (Content-Type JSON không kiểm tính hợp lệ
+    của trường số tiền.)
+  tags:
+  - b1
+  - term
+- front: Request header
+  back: Trường HTTP mang thông tin của request, như Accept hoặc Authorization; header do client gửi không tự
+    là danh tính đã được xác thực.
+  example: Validate the credential in Authorization; do not log it. (Kiểm credential trong Authorization; không
+    ghi nó vào log.)
+  tags:
+  - b1
+  - term
+- front: Query parameter
+  back: Tham số trong phần query của URL, cần encode/parse theo hợp đồng; URL có thể vào log nên không mặc
+    định phù hợp cho secret.
+  example: Encode a search for A&B as q=A%26B. (Mã hóa giá trị tìm kiếm A&B thành q=A%26B.)
+  tags:
+  - b1
+  - term
+- front: Request body
+  back: Nội dung request theo media type/hợp đồng API; cần parse, giới hạn kích thước và validate trước xử
+    lý, không mặc định luôn là JSON.
+  example: Reject a ticket body with a non-numeric amount. (Từ chối body ticket có số tiền không phải kiểu
+    số.)
+  tags:
+  - b1
+  - term
+- front: Connection timeout
+  back: Giới hạn chờ thiết lập kết nối theo client; không đồng nghĩa deadline toàn request. Các giai đoạn khác
+    có giới hạn riêng.
+  example: Set separate connect and read timeouts for the ticket API. (Đặt timeout kết nối và đọc riêng cho
+    API ticket.)
+  tags:
+  - b1
+  - term
+- front: Read timeout
+  back: Giới hạn chờ dữ liệu đọc theo client; ví dụ HTTPX giới hạn chờ một chunk, không mặc định giới hạn tổng
+    thời gian tải response.
+  example: A response can exceed one second while each read gap stays below one second. (Tổng phản hồi có thể
+    hơn một giây dù mỗi khoảng chờ đọc dưới một giây.)
+  tags:
+  - b1
+  - term
+- front: HTTP 429
+  back: 'Too Many Requests: server từ chối vì giới hạn request theo chính sách; có thể kèm Retry-After, nhưng
+    không bắt buộc luôn có header này.'
+  example: Handle 429 without Retry-After using a bounded retry policy. (Xử lý 429 không có Retry-After bằng
+    chính sách retry có giới hạn.)
+  tags:
+  - b1
+  - term
+- front: Retry-After
+  back: Header cho thời gian chờ trước request tiếp theo, bằng số giây hoặc HTTP-date; vẫn phải xét deadline,
+    lỗi và an toàn retry của thao tác.
+  example: 'Retry-After: 120 exceeds a task with five seconds left. (Chờ120 giây vượt ngân sách tác vụ chỉ
+    còn5 giây.)'
+  tags:
+  - b1
+  - term
+- front: Exponential backoff
+  back: Tăng khoảng chờ theo cấp số nhân qua các lần retry, thường có cap; không thay giới hạn attempts/deadline
+    hoặc idempotency.
+  example: Use waits of 1, 2 and 4 seconds, then apply the cap. (Dùng các khoảng chờ1,2,4 giây rồi áp trần.)
+  tags:
+  - b1
+  - term
+- front: Retry jitter
+  back: Ngẫu nhiên hóa khoảng chờ retry để giảm khả năng nhiều client thử lại đồng loạt; không bảo đảm loại
+    hết va chạm hoặc tự tạo deadline.
+  example: Jitter reduces synchronized retries; some clients may still collide. (Jitter giảm retry đồng loạt;
+    vài client vẫn có thể trùng thời điểm.)
+  tags:
+  - b1
+  - term
+- front: Idempotency key
+  back: Khóa giúp phía thực thi nhận diện retry cùng thao tác trong scope/thời hạn đã quy định; server phải
+    cưỡng chế khử lặp và kiểm payload tương ứng.
+  example: Retry the same payment body with the same key; reject a changed body. (Retry cùng giao dịch bằng
+    cùng khóa; từ chối body đã đổi.)
+  tags:
+  - b1
+  - term
+- front: CSV header
+  back: Bản ghi tên cột khi hợp đồng CSV có header; CSV không bắt buộc mọi file đều có. Cần parser xử lý dấu
+    phân cách, quote và encoding phù hợp.
+  example: Read customer_id as text so 0012 keeps its leading zeros. (Đọc customer_id như chuỗi để0012 giữ
+    số0 đầu.)
+  tags:
+  - b1
+  - term
+- front: Schema validation
+  back: Kiểm cấu trúc, kiểu và ràng buộc đã khai báo; schema-pass không tự chứng minh dữ liệu đúng nguồn, đúng
+    quyền hoặc đúng mọi quy tắc nghiệp vụ.
+  example: Reject amount="ten" when the contract requires a number. (Từ chối amount là chuỗi ten khi hợp đồng
+    yêu cầu số.)
+  tags:
+  - b1
+  - term
+- front: Environment variable
+  back: Giá trị cấu hình trong môi trường tiến trình, thường đọc bằng API hệ điều hành; không tự mã hóa secret
+    hoặc ngăn tiến trình/log làm lộ giá trị.
+  example: Read API_KEY from the environment without printing its value. (Đọc API_KEY từ môi trường mà không
+    in giá trị.)
+  tags:
+  - b1
+  - term
+- front: Virtual environment
+  back: Môi trường Python tách bộ package của dự án theo cấu hình; không là sandbox bảo mật và không tự cô
+    lập mạng, tệp hoặc mọi dependency hệ điều hành.
+  example: Install the exercise packages in a venv; it can still read your files. (Cài package bài tập trong
+    venv; nó vẫn có thể đọc tệp của bạn.)
+  tags:
+  - b1
+  - term
+- front: Dependency pinning
+  back: Chốt phiên bản dependency theo cơ chế quản lý đã chọn; để tái lập còn cần dependency gián tiếp, Python/OS
+    và artifact/hashes khi phù hợp.
+  example: Record Python and resolved package versions with the result. (Ghi phiên bản Python và package đã
+    resolve cùng kết quả.)
+  tags:
+  - b1
+  - term
+- front: Exception boundary
+  back: Ranh giới bắt các lỗi dự kiến và chuyển thành trạng thái rõ, giữ nguyên thông tin cần debug đã lọc;
+    không bắt mọi lỗi rồi coi là thành công.
+  example: Map an SDK timeout to a failed task, not an empty success. (Chuyển timeout SDK thành task thất bại,
+    không phải thành công rỗng.)
+  tags:
+  - b1
+  - term
+- front: Input normalization
+  back: Chuẩn hóa theo hợp đồng trước xử lý/so khớp; biến đổi có thể làm mất thông tin nên không tùy tiện bỏ
+    số0, dấu hoặc khác biệt định danh.
+  example: Do not turn customer ID 0012 into 12 during normalization. (Không đổi ID khách0012 thành12 khi chuẩn
+    hóa.)
+  tags:
+  - b1
+  - term
+- front: Pagination
+  back: Chia kết quả thành trang theo cursor/offset và điều kiện kết thúc API; cần thứ tự/snapshot phù hợp,
+    quyền và giới hạn tổng requests/rows.
+  example: Stop if the next cursor repeats instead of looping forever. (Dừng khi cursor tiếp theo lặp lại thay
+    vì chạy vô hạn.)
+  tags:
+  - b1
+  - term
+- front: Mock response
+  back: Phản hồi giả lập để kiểm code quanh dependency với dữ liệu/trạng thái đã chọn; không chứng minh dịch
+    vụ thật hoặc chất lượng model.
+  example: Mock a 429 response; simulate a timeout by raising the client error separately. (Giả phản hồi429;
+    mô phỏng timeout riêng bằng lỗi client.)
+  tags:
+  - b1
+  - term
+- front: Secret scanning
+  back: Quét mã/artifact/lịch sử theo detector để tìm secret có thể bị lộ; có thể bỏ sót hoặc báo nhầm, không
+    thay thu hồi/rotation secret thật đã lộ.
+  example: A clean scan does not prove that no secret was exposed. (Lượt quét sạch không chứng minh chưa từng
+    lộ secret.)
+  tags:
+  - b1
+  - term

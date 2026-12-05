@@ -1,0 +1,198 @@
+id: ai-ml-evaluation
+name: Baseline và đánh giá
+description: Thuật ngữ và ví dụ cho baseline và đánh giá.
+concepts:
+- ai/evaluation
+- ai/data-leakage
+cards:
+- front: Training split
+  back: Phần dữ liệu dùng học tham số hoặc xây luật/thống kê từ dữ liệu; không được lấy nhãn test để chọn baseline
+    hoặc fit preprocessing.
+  example: Learn the majority label from training data, not from the test labels. (Chọn nhãn đa số từ train,
+    không lấy nhãn test.)
+  tags:
+  - b1
+  - term
+- front: Validation split
+  back: Tập dùng chọn prompt, ngưỡng hoặc cấu hình trong quá trình phát triển; chỉnh quá nhiều trên tập này
+    có thể overfit, nên còn cần test giữ riêng.
+  example: Choose the alert threshold on validation, then freeze it before test. (Chọn ngưỡng cảnh báo trên
+    validation rồi khóa trước test.)
+  tags:
+  - b1
+  - term
+- front: Test split
+  back: Tập giữ riêng cho đánh giá phương án đã chốt theo giao thức; nếu kết quả test đã ảnh hưởng tuning thì
+    nó không còn là test độc lập cho lần đó.
+  example: Do not edit the prompt after inspecting test errors and call it the same blind test. (Không sửa
+    prompt sau khi xem lỗi test rồi gọi đó là cùng phép test mù.)
+  tags:
+  - b1
+  - term
+- front: Baseline
+  back: Phương án tham chiếu đo trên cùng tác vụ, dữ liệu khả dụng và tiêu chí; thường bắt đầu đơn giản, nhưng
+    baseline không bắt buộc luôn là phương án yếu.
+  example: Compare the new model with the same rule baseline on the held-out tasks. (So model mới với cùng
+    baseline luật trên task giữ riêng.)
+  tags:
+  - b1
+  - term
+- front: Data leakage
+  back: 'Trong ML/eval: thông tin không khả dụng hoặc không được dùng theo giao thức lọt vào fit, chọn cấu
+    hình hay chấm, làm kết quả có thể lạc quan giả.'
+  example: Using tomorrow's resolution label to predict today's urgency leaks future information. (Dùng nhãn
+    xử lý ngày mai dự đoán độ khẩn hôm nay làm lộ thông tin tương lai.)
+  tags:
+  - b1
+  - term
+- front: Overfitting
+  back: Phương án bám quá sát dữ liệu train hoặc dữ liệu đã dùng chọn cấu hình, kể cả nhiễu/đặc điểm riêng,
+    nên có nguy cơ khái quát kém trên dữ liệu mới.
+  example: Perfect training scores can coexist with poor held-out scores. (Điểm train hoàn hảo vẫn có thể đi
+    cùng điểm giữ riêng thấp.)
+  tags:
+  - b1
+  - term
+- front: Confusion matrix
+  back: Bảng đếm kết hợp nhãn thật và dự đoán theo lớp; ghi quy ước hàng/cột và lớp dương, có thể tách TP/FP/FN/TN
+    trong bài nhị phân.
+  example: For urgent=positive, count TP=2, FP=1, FN=1 and TN=6. (Với khẩn là dương, đếm TP2,FP1,FN1,TN6.)
+  tags:
+  - b1
+  - term
+- front: True positive
+  back: Ca thuộc lớp dương thật và được dự đoán dương; phải chốt lớp dương trước khi đếm.
+  example: An urgent ticket predicted urgent is a true positive. (Ticket khẩn được dự đoán khẩn là dương đúng.)
+  tags:
+  - b1
+  - term
+- front: False positive
+  back: Ca thật sự âm nhưng bị dự đoán dương theo lớp dương đã chốt; số FP khác tỷ lệ FP hoặc1−precision.
+  example: A normal ticket predicted urgent is a false positive. (Ticket thường bị dự đoán khẩn là dương giả.)
+  tags:
+  - b1
+  - term
+- front: False negative
+  back: Ca thật sự dương nhưng bị dự đoán âm theo hợp đồng bài phân loại; nếu có abstention cần quy tắc tính
+    riêng rõ ràng.
+  example: An urgent ticket predicted normal is a false negative. (Ticket khẩn bị dự đoán thường là âm giả.)
+  tags:
+  - b1
+  - term
+- front: Precision (classification)
+  back: 'Với lớp dương nhị phân: TP/(TP+FP), tỷ lệ dự đoán dương thật sự đúng; quy định cách xử lý khi không
+    có dự đoán dương.'
+  example: Two correct urgent alerts out of three give precision 2/3. (Hai cảnh báo khẩn đúng trong ba cảnh
+    báo cho precision2/3.)
+  tags:
+  - b1
+  - term
+- front: Recall (classification)
+  back: 'Với lớp dương nhị phân: TP/(TP+FN), tỷ lệ ca dương thật được nhận diện; cần nêu quy ước nếu tập không
+    có ca dương.'
+  example: Finding two of three urgent tickets gives recall 2/3. (Tìm đúng hai trong ba ticket khẩn cho recall2/3.)
+  tags:
+  - b1
+  - term
+- front: F1 score
+  back: F1 nhị phân của cùng lớp dương là2PR/(P+R), với P=precision và R=recall; nêu quy ước zero division
+    và kiểu average nếu dùng nhiều lớp.
+  example: With P=2/3 and R=2/3, F1 is 2/3. (Với P=2/3 và R=2/3, F1 bằng2/3.)
+  tags:
+  - b1
+  - term
+- front: Class imbalance
+  back: Phân bố lớp lệch; accuracy tổng có thể cao dù bỏ sót lớp hiếm, nên xem support, metric từng lớp và
+    chi phí sai theo tác vụ.
+  example: Predicting normal for 95 normal and 5 urgent tickets yields 95% accuracy but zero urgent recall.
+    (Đoán tất cả thường đạt95% accuracy nhưng recall khẩn bằng0.)
+  tags:
+  - b1
+  - term
+- front: Majority-class baseline
+  back: Baseline luôn đoán lớp phổ biến được xác định từ train theo quy tắc xử lý hòa; không đọc nhãn test
+    để chọn lớp.
+  example: A training majority of normal predicts every test ticket as normal. (Nếu train đa số là thường,
+    baseline đoán mọi ticket test là thường.)
+  tags:
+  - b1
+  - term
+- front: Group split
+  back: Chia để một group không nằm ở cả train và phần giữ riêng, theo đơn vị cần khái quát; không tự ngăn
+    mọi dạng leakage khác.
+  example: Keep both records for customer C01 in one split. (Giữ cả hai bản ghi của khách C01 trong cùng một
+    tập.)
+  tags:
+  - b1
+  - term
+- front: Temporal split
+  back: Chia train trước, đánh giá sau theo thời gian dự đoán và thời điểm dữ liệu khả dụng; có thể cần gap/purge
+    để tránh nhãn tương lai hoặc cửa sổ chồng.
+  example: Do not use a next-day resolution feature for a morning prediction. (Không dùng feature kết quả ngày
+    mai cho dự đoán buổi sáng.)
+  tags:
+  - b1
+  - term
+- front: Cross-validation
+  back: Đánh giá qua nhiều fold để chọn/ước lượng theo giao thức phù hợp nhóm/thời gian; fit preprocessing
+    chỉ trên train của từng fold, không dùng test cuối để tune.
+  example: Fit the scaler separately inside each training fold. (Fit bộ scale riêng bên trong phần train của
+    từng fold.)
+  tags:
+  - b1
+  - term
+- front: Feature
+  back: Thông tin đầu vào dùng cho dự đoán, phải khả dụng và được phép dùng tại thời điểm tác vụ; không bao
+    gồm kết quả tương lai chưa biết lúc đó.
+  example: Use the ticket text at creation, not the later resolution label. (Dùng nội dung lúc tạo ticket,
+    không dùng nhãn xử lý về sau.)
+  tags:
+  - b1
+  - term
+- front: Target label
+  back: Nhãn/kết quả mục tiêu dùng học hoặc chấm theo định nghĩa nhiệm vụ; nhãn gán có thể sai/mơ hồ nên cần
+    quy trình kiểm và provenance.
+  example: Two annotators disagree on urgency; review the label before scoring. (Hai người bất đồng độ khẩn;
+    kiểm nhãn trước chấm.)
+  tags:
+  - b1
+  - term
+- front: Label agreement
+  back: Mức nhất trí của các nhãn theo phép đo đã chọn, ví dụ tỷ lệ trùng; agreement cao không tự chứng minh
+    đúng, cần cỡ mẫu và xử lý ngẫu nhiên/mất cân bằng khi phù hợp.
+  example: Matching on 8 of 10 labels gives 80% raw agreement, not 80% accuracy. (Trùng8/10 nhãn là80% đồng
+    thuận thô, không phải80% accuracy.)
+  tags:
+  - b1
+  - term
+- front: Error slice
+  back: Nhóm ca theo đặc điểm để đo/phân tích lỗi; mẫu số là các ca thuộc slice theo metric, không chỉ lấy
+    những ca đã sai.
+  example: Two failures among ten short messages give a 20% slice failure rate. (Hai ca lỗi trong mười tin
+    ngắn cho tỷ lệ lỗi slice20%.)
+  tags:
+  - b1
+  - term
+- front: Evaluation denominator
+  back: Số ca hoặc trọng số được metric/giao thức quy định ở mẫu số; cần báo phạm vi, ca bỏ sót/timeout và
+    metric có điều kiện riêng nếu dùng.
+  example: Eight successes and two timeouts mean task success 8/10. (Tám ca đạt và hai timeout cho task success8/10.)
+  tags:
+  - b1
+  - term
+- front: Test contamination
+  back: Thông tin từ test hoặc dữ liệu liên quan đã đi vào fit/chọn cấu hình trái giao thức; cần đánh giá ảnh
+    hưởng và bộ nghiệm thu độc lập phù hợp.
+  example: Do not treat a test question copied into the prompt as unseen evidence. (Không coi câu test đã chép
+    vào prompt là bằng chứng chưa thấy.)
+  tags:
+  - b1
+  - term
+- front: Deterministic fixture
+  back: Đầu vào và oracle/điều kiện kiểm được cố định để tái chạy ca kỹ thuật; không tự làm model, network
+    hoặc mọi đầu ra hệ thống thành deterministic.
+  example: A fixed JSON fixture tests parsing without proving live-model quality. (Fixture JSON cố định kiểm
+    parser, không chứng minh chất lượng model thật.)
+  tags:
+  - b1
+  - term

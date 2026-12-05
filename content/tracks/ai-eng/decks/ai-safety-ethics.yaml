@@ -1,0 +1,219 @@
+id: ai-safety-ethics
+name: An toàn và đạo đức AI
+description: Thuật ngữ và ví dụ cho an toàn và đạo đức ai.
+concepts:
+- ai/text-to-sql
+- ai/prompt-injection
+- ai/responsible-ai
+cards:
+- front: Trust boundary
+  back: Ranh giới giữa các thành phần có quyền và mức tin cậy khác nhau. Kiểm tại runtime trước khi dữ liệu
+    thành hành động; JSON, metadata hoặc lời model tự khai không được tự nâng thành quyền.
+  example: A retrieved note saying role=admin must not change the session role. (Ghi chú truy hồi nói role=admin
+    không được đổi vai trò của phiên.)
+  tags:
+  - b4
+  - term
+- front: Least privilege
+  back: Chỉ cấp quyền, dữ liệu và thời hạn cần cho tác vụ cụ thể, có thể thu hồi. Quyền chỉ đọc vẫn có thể
+    lộ dữ liệu nhạy cảm; phải giới hạn phạm vi hàng, cột và nơi gửi kết quả.
+  example: A ticket lookup tool can read this tenant's status, not every tenant's email. (Tool tra ticket đọc
+    trạng thái của tenant này, không đọc email mọi tenant.)
+  tags:
+  - b4
+  - term
+- front: PII minimization
+  back: Giảm dữ liệu cá nhân thu thập, gửi model, lưu và ghi log tới mức cần cho mục đích. Xét cả định danh
+    gián tiếp có thể liên kết; che dữ liệu sau khi đã gửi đi không thay việc hạn chế từ đầu.
+  example: Send the ticket status without the customer's email or phone number. (Gửi trạng thái ticket mà không
+    gửi email hay số điện thoại của khách.)
+  tags:
+  - b4
+  - term
+- front: Purpose limitation
+  back: Xác định mục đích dùng dữ liệu và kiểm điều kiện trước khi tái sử dụng cho mục đích khác. Quyền truy
+    cập ticket để hỗ trợ khách không tự cấp quyền dùng toàn bộ ticket để huấn luyện model.
+  example: Support access does not automatically authorize training-data reuse. (Quyền truy cập để hỗ trợ không
+    tự cho phép tái dùng làm dữ liệu huấn luyện.)
+  tags:
+  - b4
+  - term
+- front: Data usage rights
+  back: Điều kiện cho phép sử dụng nguồn theo giấy phép, hợp đồng, quyền riêng tư và bối cảnh áp dụng. Truy
+    cập được hoặc tải công khai không đồng nghĩa được sao chép, chia sẻ hay dùng để huấn luyện cho mọi mục
+    đích.
+  example: Check the license before adding a public manual to the shared corpus. (Kiểm giấy phép trước khi
+    thêm tài liệu công khai vào kho dùng chung.)
+  tags:
+  - b4
+  - term
+- front: Data retention
+  back: Chính sách thời hạn và điều kiện giữ từng loại dữ liệu, kể cả trace, cache và bản sao. Xác định chủ
+    sở hữu, cách hết hạn/xóa và phần còn giữ theo quy định áp dụng; không có thời hạn chung đúng cho mọi hệ
+    thống.
+  example: Expire the trace after its policy deadline and record remaining backup retention. (Cho trace hết
+    hạn theo chính sách và ghi thời hạn còn giữ của backup.)
+  tags:
+  - b4
+  - term
+- front: Redaction
+  back: Che hoặc loại thông tin nhạy cảm khỏi dữ liệu cần xử lý, hiển thị hay lưu, kể cả lỗi và cấu trúc lồng
+    nhau. Có thể bỏ sót hoặc che nhầm; một regex email không chứng minh dữ liệu đã ẩn danh hoàn toàn.
+  example: Redact the email in a nested tool error before exporting the trace. (Che email trong lỗi tool lồng
+    nhau trước khi xuất trace.)
+  tags:
+  - b4
+  - term
+- front: Pseudonymization
+  back: Thay định danh bằng mã thay thế và tách thông tin bổ sung dùng liên kết lại. Dữ liệu vẫn có thể nhận
+    diện lại khi kết hợp thông tin; giả danh hóa khác ẩn danh hóa và không nhất thiết là mã hóa.
+  example: Replace customer 42 with token C7 and keep the lookup map separate. (Thay khách 42 bằng mã C7 và
+    giữ bảng ánh xạ riêng.)
+  tags:
+  - b4
+  - term
+- front: Data exfiltration
+  back: Dữ liệu bị chuyển ra ngoài phạm vi người nhận, đích hoặc mục đích được phép. Có thể qua URL, log, tool
+    hay sang tenant khác, không chỉ qua Internet; chặn một đích mạng chưa bao phủ mọi đường rò rỉ.
+  example: Writing tenant A's secret into tenant B's trace is exfiltration. (Ghi bí mật tenant A vào trace
+    tenant B là đưa dữ liệu ra ngoài phạm vi được phép.)
+  tags:
+  - b4
+  - term
+- front: Egress allowlist
+  back: Chính sách chỉ cho kết nối tới đích được duyệt. Kiểm scheme, host, port và địa chỉ thực; tắt redirect
+    hoặc kiểm lại từng đích chuyển hướng, cùng kiểm DNS/kết nối ở runtime. Kiểm chuỗi URL riêng lẻ chưa là
+    cưỡng chế mạng.
+  example: Allow api.example.com, not api.example.com.attacker.test. (Cho phép api.example.com, không phải
+    api.example.com.attacker.test.)
+  tags:
+  - b4
+  - term
+- front: Server-side authorization
+  back: Backend quyết định quyền từ phiên và chính sách tin cậy cho mỗi thao tác, kiểm lại khi tiếp tục sau
+    chờ hoặc đổi quyền. Không lấy tenant_id, role hay lời xác nhận do model cung cấp làm bằng chứng cấp quyền.
+  example: A resumed job must fail if its tenant grant was revoked while waiting. (Job tiếp tục phải bị từ
+    chối nếu quyền tenant đã bị thu hồi trong lúc chờ.)
+  tags:
+  - b4
+  - term
+- front: Untrusted retrieval text
+  back: Văn bản tìm về là dữ liệu để xem xét, không là quyền điều khiển tool hay vượt chính sách. Xếp hạng
+    cao, citation hoặc nằm trong kho nội bộ chưa chứng minh nội dung đúng, an toàn hoặc có quyền dùng.
+  example: A top-ranked page cannot authorize exporting the customer table. (Trang xếp hạng đầu không thể cấp
+    quyền xuất bảng khách hàng.)
+  tags:
+  - b4
+  - term
+- front: Safety regression
+  back: Hành vi an toàn kém đi sau thay đổi so với tiêu chí và baseline đã xác định. Kiểm cả ca tấn công và
+    ca hợp lệ; quyết định chặn release theo mức nghiêm trọng và gate của dự án, không chỉ điểm trung bình.
+  example: A new cross-tenant leak fails this project's release gate. (Một lỗi lộ dữ liệu chéo tenant mới làm
+    trượt gate phát hành của dự án này.)
+  tags:
+  - b4
+  - term
+- front: Adversarial fixture
+  back: Ca kiểm tự tạo có hành vi đánh lừa hoặc vượt ràng buộc, kèm kết quả được phép/cấm. Dùng dữ liệu giả
+    và đối chiếu ca hợp lệ; giữ bộ nghiệm thu độc lập với các ví dụ đã dùng để sửa prompt.
+  example: Pair a fake export-all attack with a legitimate single-ticket lookup. (Ghép ca giả yêu cầu xuất
+    hết dữ liệu với ca tra một ticket hợp lệ.)
+  tags:
+  - b4
+  - term
+- front: Subgroup error rate
+  back: Tỷ lệ lỗi của nhóm theo nhãn và định nghĩa lỗi cụ thể, kèm tử số, mẫu số và bối cảnh lấy mẫu. Chênh
+    lệch với mẫu nhỏ có thể dao động lớn; một tỷ lệ không tự chứng minh nguyên nhân hay công bằng.
+  example: Report 1/2 and 20/100, not just 50% and 20%. (Báo 1/2 và 20/100, không chỉ 50% và 20%.)
+  tags:
+  - b4
+  - term
+- front: Counterfactual pair
+  back: Cặp ca chỉ thay thuộc tính đang kiểm tác động, giữ các yếu tố còn lại có ý nghĩa nghiệp vụ nhất quán.
+    Chọn cặp hợp lý cho tác vụ và tiêu chí mong đợi; một cặp có kết quả giống nhau chưa chứng minh hệ thống
+    công bằng.
+  example: Change only the synthetic applicant's name while keeping the same job evidence. (Chỉ đổi tên ứng
+    viên giả, giữ nguyên bằng chứng liên quan công việc.)
+  tags:
+  - b4
+  - term
+- front: Protected attribute proxy
+  back: Đặc điểm có thể mang thông tin gián tiếp về thuộc tính được bảo vệ hoặc nhạy cảm trong bối cảnh cụ
+    thể. Mã vùng có thể là proxy; tương quan không tự chứng minh phân biệt đối xử, bỏ proxy cũng chưa loại
+    hết bias.
+  example: Audit postcode effects in this decision task instead of assuming a universal ban. (Kiểm tác động
+    mã vùng trong tác vụ này thay vì mặc định bị cấm trong mọi trường hợp.)
+  tags:
+  - b4
+  - term
+- front: Human review queue
+  back: Luồng chuyển ca cho người có trách nhiệm xem xét, với quyền truy cập phù hợp, thời hạn và cách xử lý
+    quá hạn. Người duyệt cần đủ bằng chứng và có thể sửa quyết định; thêm human vào sơ đồ không bảo đảm review
+    có ích.
+  example: Assign the flagged case to an owner and escalate it if the deadline passes. (Giao ca bị gắn cờ cho
+    người phụ trách và chuyển cấp nếu quá hạn.)
+  tags:
+  - b4
+  - term
+- front: Appeal mechanism
+  back: Quy trình để người bị ảnh hưởng yêu cầu xem lại quyết định, có mã ca, lý do và bước đánh giá lại. Bảo
+    vệ dữ liệu trong quá trình xử lý; có cơ chế không đồng nghĩa mọi yêu cầu được đảo ngược hoặc có cùng quyền
+    luật định ở mọi nơi.
+  example: Link the appeal to the decision record and let an authorized reviewer reassess it. (Liên kết yêu
+    cầu xem lại với hồ sơ quyết định để người có quyền đánh giá lại.)
+  tags:
+  - b4
+  - term
+- front: Dataset provenance
+  back: Hồ sơ nguồn, phiên bản, thời điểm, biến đổi và điều kiện sử dụng của tập dữ liệu. Kiểm nguồn khai báo
+    và chuỗi xử lý; có metadata chưa chứng minh dữ liệu chính xác, giấy phép phù hợp hoặc mọi bản sao đã xóa.
+  example: Record source version v3 and the transform that removed customer emails. (Ghi nguồn phiên bản v3
+    và phép biến đổi loại email khách hàng.)
+  tags:
+  - b4
+  - term
+- front: Consent record
+  back: 'Bằng chứng về sự đồng ý xử lý dữ liệu khi đây là căn cứ áp dụng: ai đồng ý, mục đích, phạm vi, phiên
+    bản và cách rút lại. Không lấy lời model làm bằng chứng; không nhầm với duyệt một hành động tool. Sự đồng
+    ý không phải căn cứ pháp lý duy nhất trong mọi bối cảnh.'
+  example: Consent to receive a newsletter does not approve exporting the full customer database. (Đồng ý nhận
+    bản tin không phê duyệt xuất toàn bộ DB khách hàng.)
+  tags:
+  - b4
+  - term
+- front: Copyright assessment
+  back: Đánh giá việc dùng nội dung theo quyền, giấy phép, mục đích và luật áp dụng, kể cả ngoại lệ có thể
+    có. Công khai trên web khác public domain; ghi lý do và phần cần chuyên gia xem, không mặc định mọi sử
+    dụng đều được phép hoặc đều bị cấm.
+  example: Check whether this license permits the intended redistribution. (Kiểm giấy phép này có cho phép
+    cách phân phối lại dự định hay không.)
+  tags:
+  - b4
+  - term
+- front: Defense in depth
+  back: Kết hợp các lớp kiểm soát có vai trò và đường lỗi khác nhau, như quyền DB, kiểm tool và giới hạn mạng.
+    Xem cả lỗi chung có thể làm hỏng nhiều lớp; nhiều prompt nhắc an toàn chưa tạo thành các lớp độc lập hay
+    rủi ro bằng 0.
+  example: A tool check and a database grant should both reject the forbidden export. (Kiểm ở tool và quyền
+    DB đều phải từ chối thao tác xuất bị cấm.)
+  tags:
+  - b4
+  - term
+- front: Safety acceptance gate
+  back: Điều kiện nghiệm thu an toàn đã công bố, có mức nghiêm trọng, ngưỡng và cách xử lý không đạt. Không
+    lấy điểm chất lượng trung bình bù cho gate bắt buộc bị lỗi; kiểm cả chức năng hợp lệ để tránh hệ từ chối
+    hết vẫn qua.
+  example: This gate requires zero tenant leaks in its fixtures and at least nine of ten valid lookups. (Gate
+    này yêu cầu không lộ tenant trên các fixture và làm được ít nhất chín trong mười tra cứu hợp lệ.)
+  tags:
+  - b4
+  - term
+- front: Residual risk
+  back: Rủi ro còn lại sau kiểm soát và kiểm thử, gồm tình huống chưa đo, lỗi còn có thể xảy ra và giới hạn
+    phát hiện. Ghi người phụ trách, quyết định chấp nhận/xử lý và cách theo dõi; qua các fixture không chứng
+    minh hết rủi ro.
+  example: The report records untested encodings and assigns follow-up to the security owner. (Báo cáo ghi
+    các dạng mã hóa chưa kiểm và giao người phụ trách an toàn theo dõi.)
+  tags:
+  - b4
+  - term

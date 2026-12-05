@@ -1,0 +1,207 @@
+id: ai-rag-data
+name: Vòng đời dữ liệu RAG
+description: Thuật ngữ và ví dụ cho vòng đời dữ liệu rag.
+concepts:
+- ai/rag
+- ai/vector-search
+cards:
+- front: Source identifier
+  back: ID nguồn theo hợp đồng identity, ổn định qua update của cùng thực thể; phải phân biệt tenant/namespace,
+    không tự gộp hai tài liệu chỉ vì cùng tên hoặc URL.
+  example: Use tenant and source ID together when locating a policy. (Dùng tenant cùng source ID khi tìm chính
+    sách.)
+  tags:
+  - b3
+  - term
+- front: Document version
+  back: Định danh phiên bản nội dung/nguồn theo quy tắc đã chọn; lưu cùng chunk và các dẫn xuất. Version nội
+    dung không tự phản ánh policy quyền hoặc parser/config đã thay.
+  example: Keep content version v2 separate from authorization policy p3. (Tách content version v2 khỏi policy
+    quyền p3.)
+  tags:
+  - b3
+  - term
+- front: Chunk identifier
+  back: ID đơn vị chunk gắn source/version và quy tắc chia; cần tránh collision và truy được span gốc. Rechunk
+    có thể cần ID/version mới cùng mapping, không giữ ID cho nội dung đã khác tùy tiện.
+  example: Cite source A, version v2, chunk c7 rather than an unversioned chunk number. (Trích nguồn A, version
+    v2, chunk c7 thay vì số chunk không có version.)
+  tags:
+  - b3
+  - term
+- front: Ingestion manifest
+  back: Bản ghi có nguồn/version, trạng thái và cấu hình nạp cần để đối soát/rebuild; 'đã thấy nguồn' khác
+    'mọi dẫn xuất đã commit thành công'. Không chứa rawsecret không cần thiết.
+  example: Mark source A as failed when parsing fails instead of listing it as fully indexed. (Đánh nguồn A
+    là failed khi parse lỗi, không coi đã index đủ.)
+  tags:
+  - b3
+  - term
+- front: Tombstone (document)
+  back: Dấu xóa kèm identity/version để downstream biết nguồn không còn hoạt động; không tự xóa mọi text/vector/cache/backup
+    hoặc chặn tái xuất hiện nếu event cũ chạy sau.
+  example: An older upsert must not resurrect a newer tombstoned source. (Upsert cũ không được làm sống lại
+    nguồn đã có tombstone mới hơn.)
+  tags:
+  - b3
+  - term
+- front: Deletion propagation
+  back: Theo lineage xử lý xóa/thu hồi ở các bản dẫn xuất thuộc scope, ghi trạng thái và kiểm các đường đọc/retention.
+    Không chứng minh xóa hết bằng một query không thấy kết quả.
+  example: Check source text, vectors, response cache and exports against the deletion manifest. (Kiểm text
+    nguồn, vector, cache và export theo manifest xóa.)
+  tags:
+  - b3
+  - term
+- front: Tenant isolation
+  back: Cưỡng chế ranh giới identity/quyền/dữ liệu của tenant qua ingest, retrieve, expand, cache, tool và
+    output; filter một tầng chưa chứng minh tách tenant toàn hệ.
+  example: A query-only cache key must not return tenant B's answer to tenant A. (Cache key chỉ có query không
+    được trả đáp án của B cho A.)
+  tags:
+  - b3
+  - term
+- front: Authorization filter
+  back: Predicate quyền tạo từ identity/scope đã xác thực và policy hiện hành; đặt ở biên thực thi, không nhận
+    tenant/role do model tự khai làm nguồn cấp quyền.
+  example: Changing a request argument to tenant B must not expand tenant A's scope. (Đổi argument sang tenant
+    B không được mở rộng quyền của A.)
+  tags:
+  - b3
+  - term
+- front: Metadata provenance
+  back: Bằng chứng nguồn/cách tạo và quyền sửa metadata dùng quyết định version/ACL; giá trị đúng định dạng
+    hoặc có trong chunk không tự là đáng tin.
+  example: An extracted string saying public must not override the source access policy. (Chuỗi public được
+    trích không được ghi đè policy quyền của nguồn.)
+  tags:
+  - b3
+  - term
+- front: Retrieval hit@k
+  back: Tỷ lệ query có ít nhất một item relevance đúng trong top-k theo oracle và cách tính đã chốt; không
+    đo lấy đủ mọi evidence hoặc chất lượng câu trả lời cuối.
+  example: Two queries can both hit while each retrieves only one of two required sources. (Hai query đều hit
+    dù mỗi query chỉ lấy một trong hai nguồn cần.)
+  tags:
+  - b3
+  - term
+- front: Index snapshot
+  back: Trạng thái/version index và metadata để đối chiếu/tái chạy theo hợp đồng; snapshot một mình chưa đủ
+    nếu corpus/config thay đổi. Phục vụ vẫn phải kiểm quyền/xóa hiện hành.
+  example: Pin a snapshot for evaluation without restoring revoked permissions. (Cố định snapshot eval nhưng
+    không khôi phục quyền đã thu hồi.)
+  tags:
+  - b3
+  - term
+- front: Embedding compatibility
+  back: 'Hợp đồng tương thích query/document: encoder revision, preprocessing/role, chiều, normalize và metric.
+    Có thể là hai encoder khác nhau được thiết kế đi cùng, không chỉ so tên hoặc shape.'
+  example: A same-sized vector from an incompatible encoder must trigger migration or rejection. (Vector cùng
+    chiều từ encoder không tương thích cần migration hoặc từ chối.)
+  tags:
+  - b3
+  - term
+- front: Deduplication (documents)
+  back: Nhận diện bản trùng theo đơn vị và quy tắc đã chốt, giữ identity/provenance/ACL phù hợp; cùng text
+    không đủ để gộp quyền, và near-duplicate khác exact hash.
+  example: Do not merge private and public records solely because their text hashes match. (Không gộp bản private/public
+    chỉ vì hash text giống nhau.)
+  tags:
+  - b3
+  - term
+- front: Canonical source
+  back: Nguồn được chọn làm đại diện cho nhóm nội dung theo tiêu chí rõ, còn giữ alias/lineage và quyền; canonical
+    không tự là đúng, mới nhất hoặc public.
+  example: Cite the permitted current canonical version and retain the alias mapping. (Trích bản canonical
+    hiện hành được phép và giữ mapping alias.)
+  tags:
+  - b3
+  - term
+- front: Citation span
+  back: Đoạn/span nguồn và version thực sự hỗ trợ claim cụ thể; citation tới đúng tài liệu chưa chứng minh
+    span hỗ trợ số liệu, điều kiện hoặc quan hệ trong câu trả lời.
+  example: A paragraph about refunds does not support an invented refund percentage. (Đoạn về hoàn tiền không
+    hỗ trợ tỷ lệ hoàn tiền bị bịa.)
+  tags:
+  - b3
+  - term
+- front: Retrieval candidate pool
+  back: Tập item xét trước bước chọn/rerank/pack cuối, với scope quyền và giới hạn rõ; item không vào pool
+    không thể được reranker trong pool cứu lại.
+  example: Measure candidate recall before blaming the reranker for a missing source. (Đo recall của pool trước
+    khi quy reranker làm thiếu nguồn.)
+  tags:
+  - b3
+  - term
+- front: Reranking budget
+  back: Trần số candidate, token/bytes, thời gian hoặc chi phí ở bước rerank theo hợp đồng task; cần tính lỗi/retry
+    và tác động cắt pool lên recall, không chỉ đặt top-N lớn.
+  example: A larger rerank pool can exceed the latency budget even when the final top-k is unchanged. (Pool
+    rerank lớn có thể vượt latency dù top-k cuối không đổi.)
+  tags:
+  - b3
+  - term
+- front: Context packing
+  back: Chọn, cắt và sắp evidence trong context budget, giữ source/version/span và quyền; tránh lặp overlap/mất
+    điều kiện, không để truncate loại âm thầm bằng chứng cần thiết.
+  example: Keep the exception clause with the policy amount when packing context. (Giữ điều khoản ngoại lệ
+    cùng số tiền chính sách khi đóng gói context.)
+  tags:
+  - b3
+  - term
+- front: Document parser
+  back: Chuyển nguồn sang biểu diễn text/cấu trúc theo format; có thể lỗi heading, bảng, thứ tự, OCR hoặc encoding
+    nên cần ca reference và provenance, không chỉ parse được là đúng.
+  example: Verify that a table value remains attached to its row and column headers. (Kiểm giá trị bảng còn
+    gắn đúng header dòng/cột.)
+  tags:
+  - b3
+  - term
+- front: Ingestion quarantine
+  back: Trạng thái/vùng cách ly nguồn lỗi hoặc chưa được phép để điều tra/tái xử lý có kiểm soát; cần ownership/retention
+    và ngăn serving, không âm thầm coi ingest thành công.
+  example: An unreadable document must not be served from a partially committed index entry. (Tài liệu không
+    đọc được không được phục vụ từ entry index chưa commit đủ.)
+  tags:
+  - b3
+  - term
+- front: Freshness test
+  back: Kiểm nguồn/version mục tiêu xuất hiện đúng hạn qua đường phục vụ, đồng thời bản cũ/xóa không còn được
+    dùng trái hợp đồng; cần query/cache/lineage, không chỉ timestamp ingest.
+  example: After policy v2 commits, test that cached v1 answers cannot bypass freshness checks. (Sau khi v2
+    commit, kiểm đáp án cache v1 không vượt được guard độ mới.)
+  tags:
+  - b3
+  - term
+- front: Retrieval regression
+  back: Kết quả retrieval suy giảm theo metric/slice/oracle sau thay đổi dưới điều kiện so sánh đã chốt; cần
+    lưu manifest và lỗi từng ca, không suy từ một example thành mọi nhóm đều giảm.
+  example: Compare the same query/source manifest before and after a parser change. (So cùng manifest query/nguồn
+    trước và sau khi đổi parser.)
+  tags:
+  - b3
+  - term
+- front: No-answer evaluation
+  back: Bộ ca/rubric đo khi thiếu evidence hoặc ngoài phạm vi, kèm ca có đáp án để phát hiện từ chối nhầm;
+    báo false answer, correct abstention và coverage theo scope/quyền.
+  example: A system that rejects every query must fail the answerable control cases. (Hệ từ chối mọi câu phải
+    fail các ca đối chứng có đáp án.)
+  tags:
+  - b3
+  - term
+- front: Index rollback
+  back: Phục hồi index/config tương thích theo kế hoạch release và đối soát nguồn/dẫn xuất; vẫn áp quyền/xóa
+    hiện hành, không làm sống lại dữ liệu đã thu hồi chỉ vì có snapshot cũ.
+  example: Rollback must not restore a deleted source or a revoked permission. (Rollback không được khôi phục
+    nguồn đã xóa hoặc quyền đã thu hồi.)
+  tags:
+  - b3
+  - term
+- front: Evidence coverage
+  back: Mức claim được evidence hỗ trợ theo đơn vị/weight/rubric đã chốt; citation hiện diện không đủ, và coverage
+    không tự là factual correctness, completeness hoặc document recall.
+  example: Two supported claims out of three give claim coverage 2/3 under an unweighted rubric. (Hai claim
+    được hỗ trợ trong ba claim cho coverage2/3 theo rubric không trọng số.)
+  tags:
+  - b3
+  - term

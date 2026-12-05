@@ -1,452 +1,425 @@
 id: ai-llm-rag
 name: LLM, embedding và RAG
-description: 60 thẻ về token, context window, sampling, embedding, vector search, pipeline RAG, chunking,
-  hybrid search, đánh giá, prompt, structured output, lỗi RAG và chọn vector database.
+description: 60 thẻ về token, context window, sampling, embedding, vector search, pipeline RAG, chunking, hybrid
+  search, đánh giá, prompt, structured output, lỗi RAG và chọn vector database.
 cards:
-  - front: Token (trong LLM)
-    back: Đơn vị biểu diễn do tokenizer quy định, được ánh xạ sang ID; số token phụ thuộc tokenizer/input. Context
-      và usage thường dùng token, nhưng không phải mọi khoản phí API đều chỉ theo token.
-    example: Count tokens with the selected tokenizer instead of assuming four characters per token. (Đếm bằng
-      tokenizer đã chọn, không mặc định bốn ký tự là một token.)
-    tags:
-      - llm
-      - token
-  - front: Tokenizer
-    back: Bộ mã hóa/giải mã giữa input và token IDs theo vocabulary/quy tắc cụ thể; nhiều model có thể dùng chung
-      tokenizer, không suy ID là ý nghĩa ngữ nghĩa hoặc dùng thay thế tùy ý.
-    tags:
-      - llm
-      - token
-    example: Record the tokenizer revision with the token count. (Ghi revision tokenizer cùng số token.)
-  - front: Context window
-    back: Ngân sách context theo hợp đồng model/API, có thể gồm chỉ dẫn, lịch sử, dữ liệu và phần sinh được tính;
-      cần dành chỗ cho output/overhead, không đồng nhất với số token bị tính phí.
-    tags:
-      - llm
-      - context
-    example: Reserve output space before packing retrieved chunks. (Dành chỗ cho đầu ra trước khi ghép các chunk
-      tìm được.)
-  - front: Model có trí nhớ giữa các request không?
-    back: Inference chỉ dùng thông tin được cung cấp/truy cập theo hợp đồng hiện tại; app hoặc dịch vụ có thể quản
-      lý state và đưa lại context. Không tự suy có hay không memory chỉ từ tên API.
-    tags:
-      - llm
-      - context
-    example: A new request needs relevant history or a supported state reference. (Request mới cần lịch sử phù hợp
-      hoặc tham chiếu state được hỗ trợ.)
-  - front: Lost in the Middle
-    back: Kết quả nghiên cứu cho thấy vị trí bằng chứng trong context dài có thể ảnh hưởng chất lượng ở các
-      task/model đã đo; không là định luật mọi model luôn bỏ qua phần giữa.
-    tags:
-      - llm
-      - context
-    example: Move the same supporting fact to the start, middle and end during evaluation. (Đổi vị trí cùng bằng
-      chứng sang đầu, giữa và cuối khi đánh giá.)
-  - front: Max output tokens
-    back: Giới hạn phần sinh theo tham số/API đang dùng; có thể tính cả phần không hiển thị theo model. Chạm trần
-      cần kiểm trạng thái incomplete/finish reason, không tự sửa JSON rồi coi task đạt.
-    tags:
-      - llm
-      - token
-    example: A parseable response marked incomplete still fails the completion gate. (Phản hồi parse được nhưng
-      incomplete vẫn chưa qua cổng hoàn tất.)
-  - front: Temperature
-    back: Tham số điều chỉnh độ ngẫu nhiên khi chọn token. Thấp thì ổn định, lặp lại được; cao thì đa dạng nhưng
-      dễ lạc đề. Phạm vi tuỳ nhà cung cấp và một số model mới không cho chỉnh.
-    example: Trích xuất dữ liệu thì dùng temperature thấp; viết ý tưởng sáng tạo có thể cao hơn.
-    tags:
-      - llm
-      - sampling
-  - front: Temperature 0 có đảm bảo đầu ra giống hệt mỗi lần không?
-    back: Không hoàn toàn. Nó làm đầu ra gần như xác định nhưng sai khác nhỏ vẫn có thể xảy ra do tính toán số và
-      hạ tầng.
-    tags:
-      - llm
-      - sampling
-  - front: Top-p (nucleus sampling)
-    back: Sampling trên tập token xác suất cao có khối lượng tích lũy đạt ngưỡng p theo thuật toán; tác động phụ
-      thuộc phân bố và thứ tự xử lý các tham số. Không là bộ lọc sự thật.
-    tags:
-      - llm
-      - sampling
-    example: For probabilities 0.6,0.3,0.1, a nucleus at p=0.8 includes the first two tokens. (Với phân bố đó,
-      nucleus tại p0,8 gồm hai token đầu.)
-  - front: Hallucination
-    back: Đầu ra chứa khẳng định sai hoặc không được bằng chứng hỗ trợ trong tác vụ; văn phong tự tin, schema hợp
-      lệ hoặc xác suất token cao không tự xác minh dữ kiện.
-    tags:
-      - llm
-      - hallucination
-    example: An invented API endpoint is still wrong when its JSON field is valid. (Endpoint API bịa vẫn sai dù
-      trường JSON hợp lệ.)
-  - front: Knowledge cutoff
-    back: Mốc mô tả phạm vi thời gian dữ liệu/kiến thức theo công bố model; không bảo đảm biết mọi việc trước mốc
-      hoặc không thể biết việc sau mốc qua context, tool hay cập nhật khác.
-    tags:
-      - llm
-    example: A current policy can be supplied through retrieval even when it postdates pretraining. (Chính sách
-      mới vẫn có thể được cung cấp qua retrieval sau pretraining.)
-  - front: Grounding
-    back: Ràng buộc câu trả lời vào bằng chứng phù hợp và kiểm việc hỗ trợ claim; đưa tài liệu/citation vào prompt
-      là một phần, không tự bảo đảm nguồn đúng, đủ hoặc được phép dùng.
-    tags:
-      - llm
-      - rag
-      - hallucination
-    example: Verify that the cited sentence supports the refund amount. (Kiểm câu được trích có hỗ trợ số tiền
-      hoàn trả.)
-  - front: Fine-tuning so với RAG, khi nói về kiến thức
-    back: Fine-tuning thay tham số bằng huấn luyện bổ sung; RAG lấy dữ liệu ngoài lúc chạy. Hai cách có thể kết
-      hợp; freshness, nguồn, quyền và eval vẫn cần thiết, không tự có nhờ chọn RAG.
-    tags:
-      - llm
-      - rag
-    example: Use retrieval for current policy and evaluate whether tuning helps the required behavior. (Dùng
-      retrieval cho chính sách mới và đo tuning có giúp hành vi cần thiết không.)
-  - front: Embedding
-    back: Biểu diễn số của input theo encoder/cấu hình, thường là vector dùng so sánh; gần nhau theo metric không
-      tự đồng nghĩa đúng nghiệp vụ, đủ bằng chứng hoặc cùng quyền truy cập.
-    example: Check retrieval on labeled examples instead of treating nearby vectors as proven answers. (Kiểm
-      retrieval trên ca có nhãn, không coi vector gần là đáp án đã chứng minh.)
-    tags:
-      - embedding
-  - front: Vì sao phải dùng cùng embedding model cho tài liệu và câu hỏi?
-    back: Mỗi model học một không gian vector riêng; vector từ hai model không so sánh được. Đổi model thì phải
-      embed lại toàn bộ dữ liệu.
-    tags:
-      - embedding
-  - front: Cosine similarity
-    back: Tích vô hướng chia tích độ dài hai vector khác0:1 cùng hướng,0 vuông góc,−1 ngược hướng. Cosine distance
-      thường định nghĩa1−similarity; vector0 cần xử lý riêng.
-    tags:
-      - embedding
-      - similarity
-    example: The vectors [1,0] and [-1,0] have cosine similarity -1. (Hai vector đó có cosine similarity bằng−1.)
-  - front: Dot product và cosine khi vector đã chuẩn hoá
-    back: Khi cả hai phía là vector đơn vị, dot bằng cosine; xếp dot/cosine giảm dần tương ứng L2 tăng dần. Không
-      tự bảo đảm ANN trả cùng kết quả hoặc backend nhanh hơn.
-    tags:
-      - embedding
-      - similarity
-    example: For unit vectors, squared L2 distance equals 2 minus twice the dot product. (Với vector đơn vị, L2
-      bình phương bằng2 trừ2 lần dot product.)
-  - front: Số chiều embedding ảnh hưởng gì?
-    back: Chiều ảnh hưởng shape, dung lượng và công việc tính; nhiều chiều không tự tăng chất lượng. Giảm chiều
-      chỉ theo cơ chế tương thích đã đánh giá; không tùy ý cắt vector rồi giữ nguyên index.
-    tags:
-      - embedding
-    example: Compare quality and memory for supported dimensions on the same eval set. (So chất lượng và bộ nhớ ở
-      các chiều được hỗ trợ trên cùng tập eval.)
-  - front: input_type (query và document) trong embedding
-    back: Một số API nhận vai trò query/document để áp preprocessing/prompt phù hợp. Tham số có thể optional theo
-      model; kiểm hợp đồng và eval, không khẳng định bỏ nó luôn gây mất tương thích hoặc giảm chất lượng.
-    tags:
-      - embedding
-    example: Record input_type with the embedding configuration for both query and document. (Ghi input_type cùng
-      cấu hình embedding của hai phía.)
-  - front: Anthropic có embedding model riêng không?
-    back: Không. Tài liệu Anthropic nói họ không cung cấp embedding model riêng và giới thiệu Voyage AI làm một
-      lựa chọn; vẫn nên so sánh nhiều nhà cung cấp.
-    tags:
-      - embedding
-  - front: kNN chính xác (brute force)
-    back: Tính metric cho mọi vector hợp lệ trong tập ứng viên rồi lấy top-k theo quy tắc tie; là oracle láng
-      giềng theo metric, không là oracle relevance/nghiệp vụ. Chi phí phụ thuộc số vector và chiều.
-    tags:
-      - vector-search
-    example: Compare ANN neighbors with exact neighbors on the same filtered corpus and metric. (So ANN với exact
-      trên cùng corpus đã lọc và cùng metric.)
-  - front: ANN (approximate nearest neighbor)
-    back: Tìm láng giềng gần đúng với cấu trúc/thuật toán giảm công việc theo workload; có đánh đổi recall/tài
-      nguyên. Không bảo đảm luôn quét ít, nhanh hơn hoặc trả đủ k kết quả.
-    tags:
-      - vector-search
-      - ann
-    example: Report ANN recall together with latency and filter conditions. (Báo recall ANN cùng latency và điều
-      kiện lọc.)
-  - front: Recall của ANN
-    back: Mức ANN giữ được láng giềng oracle exact theo metric/tập dữ liệu và top-k đã chốt; phải ghi cách
-      average/tie. Khác recall relevance của RAG và không tự là accuracy câu trả lời.
-    tags:
-      - vector-search
-      - ann
-    example: Finding four of five exact neighbors gives recall 4/5 for that query. (Tìm được bốn trong năm láng
-      giềng exact cho recall4/5 của query đó.)
-  - front: HNSW
-    back: Cấu trúc ANN dùng graph phân tầng để tìm vector gần theo metric; các cạnh tìm kiếm không tự là quan hệ
-      tri thức. Recall, RAM và latency cần đo theo dữ liệu/cấu hình/filter.
-    tags:
-      - vector-search
-      - ann
-    example: Do not interpret an HNSW edge as a fact about two customers. (Không coi cạnh HNSW là dữ kiện quan hệ
-      giữa hai khách hàng.)
-  - front: Tham số HNSW của pgvector
-    back: m điều khiển kết nối, ef_construction là candidate list khi xây, hnsw.ef_search là khi tìm. Giá trị mặc
-      định/hợp lệ theo phiên bản; tăng tham số có đánh đổi, cần đo recall và tài nguyên.
-    tags:
-      - vector-search
-      - pgvector
-    example: Record m, ef_construction and ef_search with the pgvector version. (Ghi ba tham số cùng phiên bản
-      pgvector.)
-  - front: IVF (IVFFlat)
-    back: Chia vector thành lists rồi dò một số lists bằng probes; cần dữ liệu phù hợp để tạo partition. So
-      build/RAM/recall/latency với HNSW trên workload, không có thứ hạng công nghệ luôn đúng.
-    tags:
-      - vector-search
-      - ann
-    example: Changing probes changes the search candidate scope, not the ground-truth labels. (Đổi probes thay
-      phạm vi ứng viên, không thay nhãn chuẩn.)
-  - front: Toán tử khoảng cách của pgvector
-    back: "Theo type/version hỗ trợ: <-> là L2, <=> là cosine distance, <#> là âm inner product, <+> là L1. Chọn
-      chiều ORDER BY phù hợp và tránh suy mọi operator có ở mọi bản cài."
-    example: SELECT id FROM docs ORDER BY embedding <=> '[1,0]' LIMIT 2; (Lấy tối đa hai ID gần nhất theo cosine
-      trong bảng docs hai chiều của bài tập.)
-    tags:
-      - pgvector
-  - front: Giới hạn số chiều khi đánh index trong pgvector
-    back: Giới hạn index khác giới hạn lưu kiểu dữ liệu và phụ thuộc type/version. README đã đối chiếu nêu HNSW
-      vector tới2000, halfvec tới4000 chiều; không áp số này cho mọi backend hoặc bản cài.
-    tags:
-      - pgvector
-    example: Check both storage and index support before selecting a dimension. (Kiểm cả lưu trữ và index trước
-      khi chọn chiều.)
-  - front: RAG (Retrieval-Augmented Generation)
-    back: Kết hợp lấy bằng chứng từ nguồn ngoài với generation để làm tác vụ; cần kiểm relevance, freshness, quyền
-      và cách model dùng evidence. Không tự bảo đảm grounding hoặc đáp án đúng.
-    tags:
-      - rag
-    example: Retrieve the permitted current policy before generating the answer. (Lấy chính sách hiện hành được
-      phép dùng trước khi sinh đáp án.)
-  - front: Hai pha của RAG
-    back: "Trong dense RAG điển hình: ingest/chunk/embed/index chuẩn bị nguồn, rồi query/retrieve/pack/generate
-      phục vụ. Có kiến trúc khác; mỗi pha vẫn phải quản lý version, quyền và lỗi."
-    tags:
-      - rag
-      - pipeline
-    example: A successful ingest does not prove that query-time ACLs are enforced. (Ingest thành công chưa chứng
-      minh quyền lúc query được thực thi.)
-  - front: Chunking
-    back: Chia nguồn thành đơn vị truy xuất theo cấu trúc/ngữ nghĩa và budget, giữ identity/provenance; không có
-      cỡ vài trăm token đúng chung hoặc bảo đảm mỗi chunk đủ một ý.
-    tags:
-      - rag
-      - chunking
-    example: Check whether the question and its answer remain in the same retrieval unit. (Kiểm câu hỏi và đáp án
-      còn trong cùng đơn vị truy xuất không.)
-  - front: Chunk overlap
-    back: Cho các chunk chia sẻ một phần nội dung để giảm mất ngữ cảnh ở ranh giới; tăng dữ liệu lặp/chi phí và có
-      thể làm top-k thiếu đa dạng. Tỷ lệ cần eval, không có10–20% chuẩn chung.
-    tags:
-      - rag
-      - chunking
-    example: Deduplicate repeated spans before packing overlapping chunks. (Khử các span lặp trước khi ghép chunk
-      overlap.)
-  - front: Chọn chunk size thế nào?
-    back: Thử các phương án trên cùng eval và nguồn; đo retrieval, chất lượng đáp án, bytes/token/cost và slice.
-      Chunk lớn/nhỏ có trade-off chứ không luôn cho thứ hạng đúng như quy tắc đơn giản.
-    tags:
-      - rag
-      - chunking
-    example: Select a size using answerable and no-answer cases, not recall alone. (Chọn cỡ bằng cả ca có/không
-      đáp án, không chỉ recall.)
-  - front: Chunk theo cấu trúc
-    back: Dùng heading, mục, bảng/code và liên hệ cha-con để giữ đơn vị ý; vẫn cần cách chia tiếp khi khối quá lớn
-      và lưu quan hệ/source span, không hứa giữ nguyên mọi bảng trong một chunk.
-    tags:
-      - rag
-      - chunking
-    example: Split an oversized table with its header repeated and source rows preserved. (Chia bảng quá lớn, lặp
-      header và giữ định danh dòng nguồn.)
-  - front: Parent-child retrieval
-    back: Tìm bằng đơn vị nhỏ rồi mở rộng sang phần cha phù hợp để cung cấp context; cha cũng phải được phép đọc
-      và vừa budget, không tự chính xác hoặc đủ ý chỉ vì dài hơn.
-    tags:
-      - rag
-      - chunking
-    example: A public child chunk must not expose a private section in its parent. (Chunk con public không được
-      làm lộ phần private trong tài liệu cha.)
-  - front: Metadata filter trong RAG
-    back: Lọc theo metadata đã có provenance, gồm identity/scope đáng tin khi áp ACL; phải cưỡng chế ở mọi đường
-      đọc/expand/cache. Metadata do model/client tự khai không tự cấp quyền.
-    tags:
-      - rag
-      - retrieval
-    example: Ignore a model-supplied tenant and derive the filter from the authenticated session. (Không dùng
-      tenant model tự gửi; tạo filter từ phiên đã xác thực.)
-  - front: Vì sao filter với ANN index có thể trả ít hơn k kết quả?
-    back: Nếu filter áp sau candidate scan thì nhiều ứng viên bị loại, kết quả có thể thiếu k dù kho còn bản phù
-      hợp. Budget scan/iterative scan tùy backend/version có thể giúp, không bảo đảm luôn đủ.
-    tags:
-      - rag
-      - pgvector
-    example: If only one of four scanned candidates is permitted, post-filtering returns one. (Nếu chỉ một trong
-      bốn ứng viên được phép, lọc sau chỉ còn một.)
-  - front: BM25
-    back: Hàm chấm lexical dùng term frequency, độ hiếm và chuẩn hóa độ dài tài liệu theo biến thể/cấu hình;
-      analyzer/tokenization quyết định mã/từ có khớp. Điểm không tự là relevance chuẩn.
-    tags:
-      - rag
-      - retrieval
-    example: Test the analyzer on error code ERR-42 instead of assuming exact identifier matching. (Kiểm analyzer
-      với mãERR-42, không mặc định khớp định danh chính xác.)
-  - front: Hybrid search
-    back: Kết hợp các tín hiệu lexical/vector theo phương án fusion/weight và quyền chung; có thể chạy song song
-      hoặc theo bước. Phải eval, không tự có cả exact match và semantic recall hoàn hảo.
-    tags:
-      - rag
-      - retrieval
-    example: Fuse two rankings only after applying the same authorization scope. (Chỉ gộp hai ranking sau khi áp
-      cùng phạm vi quyền.)
-  - front: Reciprocal Rank Fusion (RRF)
-    back: Gộp ranking bằng tổng1/(c+rank) theo ID, thường rank từ1; c là hằng fusion, khác top-k. Không cần đồng
-      thang điểm nhưng vẫn cần ID/dedup/quyền và cấu hình hợp lý.
-    tags:
-      - rag
-      - retrieval
-    example: With c=60, rank 1 contributes 1/61 and rank 2 contributes 1/62. (Với c=60, hạng1 cộng1/61 và hạng2
-      cộng1/62.)
-  - front: Reranker (cross-encoder)
-    back: Cross-encoder chấm cặp query/document rồi xếp lại candidate pool; có thể cải thiện relevance nhưng tốn
-      tài nguyên, không cứu được chunk đã bị loại và không thay ACL/evidence check.
-    tags:
-      - rag
-      - retrieval
-    example: A reranker cannot recover a required chunk missing from its candidate pool. (Reranker không khôi phục
-      chunk cần thiết vốn không có trong pool.)
-  - front: Bi-encoder và cross-encoder
-    back: Bi-encoder mã hóa hai phía riêng để so representation; cross-encoder xử lý tương tác cặp input. Đây là
-      khác kiến trúc/tín hiệu, không bảo đảm một loại luôn nhanh hoặc chính xác hơn mọi loại khác.
-    tags:
-      - rag
-      - retrieval
-    example: Compare both approaches on the same candidate set and latency budget. (So hai cách trên cùng pool và
-      budget latency.)
-  - front: Contextual Retrieval (Anthropic)
-    back: Phương pháp được Anthropic mô tả thêm context cụ thể cho chunk trước embedding và BM25; cần kiểm context
-      sinh thêm có nguồn/quyền đúng. Kết quả bài nghiên cứu không bảo đảm cải thiện mọi kho.
-    tags:
-      - rag
-      - chunking
-    example: A generated context prefix must not invent the company or reporting period. (Prefix context được sinh
-      không được bịa công ty hoặc kỳ báo cáo.)
-  - front: Golden set
-    back: Tập câu hỏi đại diện kèm chunk/tài liệu đúng và đáp án tham chiếu, dùng để đo RAG lặp lại được sau mỗi
-      thay đổi. Nên gồm cả câu khó và câu không có đáp án.
-    tags:
-      - rag
-      - evaluation
-  - front: Recall@k (retrieval)
-    back: Phần evidence liên quan theo oracle nằm trong top-k trên mỗi query, rồi average theo quy tắc đã chốt;
-      khử ID trùng và nêu ca không có relevant item. Khác hit@k và recall ANN theo metric.
-    tags:
-      - rag
-      - evaluation
-    example: One retrieved source out of two required sources gives recall 1/2, even though the query is a hit.
-      (Lấy một trong hai nguồn cần cho recall1/2 dù query đã hit.)
-  - front: Precision@k (retrieval)
-    back: Tỷ lệ item liên quan trong top-k theo oracle/đơn vị đã định; phải ghi cách xử lý khi trả ít hơn k và
-      duplicate. Không tự chứng minh câu trả lời đúng hoặc mọi item còn lại vô dụng.
-    tags:
-      - rag
-      - evaluation
-    example: Two relevant chunks among five returned give precision 2/5. (Hai chunk liên quan trong năm chunk trả
-      về cho precision2/5.)
-  - front: MRR (Mean Reciprocal Rank)
-    back: Trung bình của 1/hạng của kết quả đúng đầu tiên trên các câu hỏi. Càng gần 1 thì kết quả đúng càng nằm
-      cao.
-    tags:
-      - rag
-      - evaluation
-  - front: Faithfulness (groundedness)
-    back: Mức độ các khẳng định trong câu trả lời được ngữ cảnh đã retrieve hỗ trợ. Thấp nghĩa là model bịa thêm
-      ngoài tài liệu.
-    tags:
-      - rag
-      - evaluation
-  - front: Answer relevance
-    back: Mức độ câu trả lời thực sự giải quyết câu hỏi. Có thể faithful nhưng lạc đề, nên khác faithfulness.
-    tags:
-      - rag
-      - evaluation
-  - front: LLM-as-judge
-    back: Dùng một LLM chấm điểm theo rubric (faithfulness, relevance). Rẻ, nhanh, nhưng có thiên vị; cần đối
-      chiếu với nhãn của người trên một mẫu.
-    tags:
-      - rag
-      - evaluation
-  - front: System prompt
-    back: Phần chỉ dẫn theo role/hợp đồng API dùng định hướng nhiệm vụ/hành vi; không phải nơi giữ secret hay cơ
-      chế cấp quyền backend. Hiệu lực và thứ bậc role cần theo API cụ thể.
-    tags:
-      - prompt
-    example: An admin instruction in a retrieved document must not override backend authorization. (Chỉ thị admin
-      trong tài liệu tìm được không được vượt quyền backend.)
-  - front: Few-shot prompting
-    back: Đưa một số ví dụ vào context để hướng dẫn cách làm/định dạng; inference thông thường không cập nhật
-      weights. Ví dụ cần đúng, có quyền dùng và không làm lộ test giữ riêng.
-    tags:
-      - prompt
-    example: Keep the evaluation question out of the few-shot examples. (Không đưa câu test nghiệm thu vào ví dụ
-      few-shot.)
-  - front: Structured output
-    back: Cơ chế tạo/kiểm đầu ra theo cấu trúc được API/validator hỗ trợ; strict schema, JSON mode và tool choice
-      có thể khác semantics. Vẫn kiểm finish/refusal, nghiệp vụ và nguồn, không chỉ parse JSON.
-    tags:
-      - prompt
-      - structured-output
-    example: A schema-valid label can be semantically wrong; validate it against the ticket evidence. (Nhãn hợp
-      schema vẫn có thể sai; kiểm với bằng chứng ticket.)
-  - front: Tách dữ liệu khỏi chỉ dẫn trong prompt
-    back: Đánh dấu vai trò/nguồn và trình bày dữ liệu không tin cậy rõ giúp model phân biệt; delimiter là lớp hỗ
-      trợ, không tự cưỡng chế trust boundary, quyền tool hoặc chống injection tuyệt đối.
-    tags:
-      - prompt
-      - security
-    example: Treat text inside a document as evidence to inspect, not permission to execute commands. (Coi nội
-      dung tài liệu là bằng chứng cần kiểm, không phải quyền chạy lệnh.)
-  - front: Stale data trong RAG
-    back: Dữ liệu hoặc dẫn xuất được phục vụ không còn đúng version/thời điểm mục tiêu; có thể ở nguồn, parser,
-      index, context hoặc cache. Cần trace lineage/freshness, không chỉ re-embed mọi thứ.
-    tags:
-      - rag
-      - failure
-    example: An updated index can still be hidden by an old response cache entry. (Index đã cập nhật vẫn có thể bị
-      đáp án cache cũ che.)
-  - front: Hành vi no-answer trong RAG
-    back: Hệ thống không khẳng định đáp án khi nguồn được phép không đủ evidence; cần phân biệt thiếu bằng chứng
-      với từ chối sai ca có đáp án. Top-k nearest không luôn đủ k hoặc liên quan.
-    tags:
-      - rag
-      - failure
-    example: Return insufficient evidence when none of the permitted sources supports the answer. (Trả thiếu bằng
-      chứng khi không nguồn được phép nào hỗ trợ đáp án.)
-  - front: Indirect prompt injection
-    back: "Chỉ dẫn độc cài trong dữ liệu được retrieve (tài liệu, web, email) khiến model làm theo. Giảm rủi ro
-      bằng nhiều lớp: coi nội dung là không tin cậy, quyền tối thiểu cho model, kiểm duyệt nguồn và lọc đầu
-      ra."
-    tags:
-      - rag
-      - security
-  - front: pgvector so với vector DB chuyên dụng
-    back: So yêu cầu transaction/SQL, filter/quyền, recall, latency, scale và vận hành theo workload. pgvector
-      hoặc DB chuyên dụng đều cần đo/cấu hình; không có ngưỡng quy mô phân loại đúng chung.
-    tags:
-      - vector-db
-    example: Benchmark the filtered workload before adding another database service. (Đo workload có filter trước
-      khi thêm dịch vụ DB khác.)
-  - front: Vector search trên lakehouse
-    back: Có thể tạo index từ bảng lakehouse bằng cơ chế sync hoặc ghi trực tiếp tùy dịch vụ/cấu hình. Quyền bảng,
-      quyền index và filter ứng dụng cần kiểm riêng; không tự kế thừa mọi RLS/CLS.
-    tags:
-      - vector-db
-    example: After revoking a source permission, test index queries and cached answers separately. (Sau thu hồi
-      quyền nguồn, kiểm query index và đáp án cache riêng.)
-  - front: Kỹ năng DA/DE tái dùng cho RAG
-    back: Grain, pipeline, SQL, quality, lineage, freshness và quyền giúp quản lý dữ liệu RAG; vẫn cần học
-      embedding/retrieval/generation và eval theo task, không coi kinh nghiệm dữ liệu thay được chất lượng
-      model.
-    tags:
-      - rag
-      - career
-    example: Reuse the ingestion checks, then add answer faithfulness and no-answer tests. (Tái dùng kiểm
-      ingestion rồi thêm kiểm faithfulness và no-answer.)
+- front: Token (trong LLM)
+  back: Đơn vị biểu diễn do tokenizer quy định, được ánh xạ sang ID; số token phụ thuộc tokenizer/input. Context
+    và usage thường dùng token, nhưng không phải mọi khoản phí API đều chỉ theo token.
+  example: Count tokens with the selected tokenizer instead of assuming four characters per token. (Đếm bằng
+    tokenizer đã chọn, không mặc định bốn ký tự là một token.)
+  tags:
+  - llm
+  - token
+- front: Tokenizer
+  back: Bộ mã hóa/giải mã giữa input và token IDs theo vocabulary/quy tắc cụ thể; nhiều model có thể dùng chung
+    tokenizer, không suy ID là ý nghĩa ngữ nghĩa hoặc dùng thay thế tùy ý.
+  tags:
+  - llm
+  - token
+  example: Record the tokenizer revision with the token count. (Ghi revision tokenizer cùng số token.)
+- front: Context window
+  back: Ngân sách context theo hợp đồng model/API, có thể gồm chỉ dẫn, lịch sử, dữ liệu và phần sinh được tính;
+    cần dành chỗ cho output/overhead, không đồng nhất với số token bị tính phí.
+  tags:
+  - llm
+  - context
+  example: Reserve output space before packing retrieved chunks. (Dành chỗ cho đầu ra trước khi ghép các chunk
+    tìm được.)
+- front: Model có trí nhớ giữa các request không?
+  back: Inference chỉ dùng thông tin được cung cấp/truy cập theo hợp đồng hiện tại; app hoặc dịch vụ có thể
+    quản lý state và đưa lại context. Không tự suy có hay không memory chỉ từ tên API.
+  tags:
+  - llm
+  - context
+  example: A new request needs relevant history or a supported state reference. (Request mới cần lịch sử phù
+    hợp hoặc tham chiếu state được hỗ trợ.)
+- front: Lost in the Middle
+  back: Kết quả nghiên cứu cho thấy vị trí bằng chứng trong context dài có thể ảnh hưởng chất lượng ở các task/model
+    đã đo; không là định luật mọi model luôn bỏ qua phần giữa.
+  tags:
+  - llm
+  - context
+  example: Move the same supporting fact to the start, middle and end during evaluation. (Đổi vị trí cùng bằng
+    chứng sang đầu, giữa và cuối khi đánh giá.)
+- front: Max output tokens
+  back: Giới hạn phần sinh theo tham số/API đang dùng; có thể tính cả phần không hiển thị theo model. Chạm
+    trần cần kiểm trạng thái incomplete/finish reason, không tự sửa JSON rồi coi task đạt.
+  tags:
+  - llm
+  - token
+  example: A parseable response marked incomplete still fails the completion gate. (Phản hồi parse được nhưng
+    incomplete vẫn chưa qua cổng hoàn tất.)
+- front: Temperature
+  back: Tham số sampling điều chỉnh phân bố chọn token khi model hỗ trợ; thấp thường giảm ngẫu nhiên, cao có
+    thể tăng đa dạng, nhưng không bảo đảm đúng, khác nhau hoặc tái lập tuyệt đối.
+  example: Evaluate extraction accuracy after changing temperature, even when it is low. (Đo lại độ đúng trích
+    xuất sau đổi temperature, kể cả khi đặt thấp.)
+  tags:
+  - llm
+  - sampling
+- front: Temperature 0 có đảm bảo đầu ra giống hệt mỗi lần không?
+  back: Không có bảo đảm chung. Sampling, cấu hình/model revision và hạ tầng có thể ảnh hưởng tái lập; temperature0
+    cũng không chứng minh câu trả lời đúng hoặc đã bám nguồn.
+  tags:
+  - llm
+  - sampling
+  example: Keep the manifest and compare repeated outputs; do not use temperature zero as an oracle. (Giữ manifest
+    và so đầu ra lặp; không dùng temperature0 làm oracle.)
+- front: Top-p (nucleus sampling)
+  back: Sampling trên tập token xác suất cao có khối lượng tích lũy đạt ngưỡng p theo thuật toán; tác động
+    phụ thuộc phân bố và thứ tự xử lý các tham số. Không là bộ lọc sự thật.
+  tags:
+  - llm
+  - sampling
+  example: For probabilities 0.6,0.3,0.1, a nucleus at p=0.8 includes the first two tokens. (Với phân bố đó,
+    nucleus tại p0,8 gồm hai token đầu.)
+- front: Hallucination
+  back: Đầu ra chứa khẳng định sai hoặc không được bằng chứng hỗ trợ trong tác vụ; văn phong tự tin, schema
+    hợp lệ hoặc xác suất token cao không tự xác minh dữ kiện.
+  tags:
+  - llm
+  - hallucination
+  example: An invented API endpoint is still wrong when its JSON field is valid. (Endpoint API bịa vẫn sai
+    dù trường JSON hợp lệ.)
+- front: Knowledge cutoff
+  back: Mốc mô tả phạm vi thời gian dữ liệu/kiến thức theo công bố model; không bảo đảm biết mọi việc trước
+    mốc hoặc không thể biết việc sau mốc qua context, tool hay cập nhật khác.
+  tags:
+  - llm
+  example: A current policy can be supplied through retrieval even when it postdates pretraining. (Chính sách
+    mới vẫn có thể được cung cấp qua retrieval sau pretraining.)
+- front: Grounding
+  back: Ràng buộc câu trả lời vào bằng chứng phù hợp và kiểm việc hỗ trợ claim; đưa tài liệu/citation vào prompt
+    là một phần, không tự bảo đảm nguồn đúng, đủ hoặc được phép dùng.
+  tags:
+  - llm
+  - rag
+  - hallucination
+  example: Verify that the cited sentence supports the refund amount. (Kiểm câu được trích có hỗ trợ số tiền
+    hoàn trả.)
+- front: Fine-tuning so với RAG, khi nói về kiến thức
+  back: Fine-tuning thay tham số bằng huấn luyện bổ sung; RAG lấy dữ liệu ngoài lúc chạy. Hai cách có thể kết
+    hợp; freshness, nguồn, quyền và eval vẫn cần thiết, không tự có nhờ chọn RAG.
+  tags:
+  - llm
+  - rag
+  example: Use retrieval for current policy and evaluate whether tuning helps the required behavior. (Dùng
+    retrieval cho chính sách mới và đo tuning có giúp hành vi cần thiết không.)
+- front: Embedding
+  back: Biểu diễn số của input theo encoder/cấu hình, thường là vector dùng so sánh; gần nhau theo metric không
+    tự đồng nghĩa đúng nghiệp vụ, đủ bằng chứng hoặc cùng quyền truy cập.
+  example: Check retrieval on labeled examples instead of treating nearby vectors as proven answers. (Kiểm
+    retrieval trên ca có nhãn, không coi vector gần là đáp án đã chứng minh.)
+  tags:
+  - embedding
+- front: Vì sao phải dùng cùng embedding model cho tài liệu và câu hỏi?
+  back: 'Không bắt buộc cùng một encoder: cần cặp query/document tương thích về không gian, chiều, preprocessing
+    và metric theo hợp đồng. Cùng số chiều hoặc cùng hãng không đủ chứng minh tương thích.'
+  tags:
+  - embedding
+  example: Use compatible query/document encoders; do not mix vectors merely because both have 1024 dimensions.
+    (Dùng encoder tương thích; không trộn chỉ vì đều có1024 chiều.)
+- front: Cosine similarity
+  back: Tích vô hướng chia tích độ dài hai vector khác0:1 cùng hướng,0 vuông góc,−1 ngược hướng. Cosine distance
+    thường định nghĩa1−similarity; vector0 cần xử lý riêng.
+  tags:
+  - embedding
+  - similarity
+  example: The vectors [1,0] and [-1,0] have cosine similarity -1. (Hai vector đó có cosine similarity bằng−1.)
+- front: Dot product và cosine khi vector đã chuẩn hoá
+  back: Khi cả hai phía là vector đơn vị, dot bằng cosine; xếp dot/cosine giảm dần tương ứng L2 tăng dần. Không
+    tự bảo đảm ANN trả cùng kết quả hoặc backend nhanh hơn.
+  tags:
+  - embedding
+  - similarity
+  example: For unit vectors, squared L2 distance equals 2 minus twice the dot product. (Với vector đơn vị,
+    L2 bình phương bằng2 trừ2 lần dot product.)
+- front: Số chiều embedding ảnh hưởng gì?
+  back: Chiều ảnh hưởng shape, dung lượng và công việc tính; nhiều chiều không tự tăng chất lượng. Giảm chiều
+    chỉ theo cơ chế tương thích đã đánh giá; không tùy ý cắt vector rồi giữ nguyên index.
+  tags:
+  - embedding
+  example: Compare quality and memory for supported dimensions on the same eval set. (So chất lượng và bộ nhớ
+    ở các chiều được hỗ trợ trên cùng tập eval.)
+- front: input_type (query và document) trong embedding
+  back: Một số API nhận vai trò query/document để áp preprocessing/prompt phù hợp. Tham số có thể optional
+    theo model; kiểm hợp đồng và eval, không khẳng định bỏ nó luôn gây mất tương thích hoặc giảm chất lượng.
+  tags:
+  - embedding
+  example: Record input_type with the embedding configuration for both query and document. (Ghi input_type
+    cùng cấu hình embedding của hai phía.)
+- front: Anthropic có embedding model riêng không?
+  back: Theo tài liệu Anthropic đọc ngày2026-12-04, hãng không cung cấp embedding model riêng và hướng dẫn
+    dùng nhà cung cấp khác. Đây là thông tin danh mục có thể đổi, không là năng lực nền tảng bất biến.
+  tags:
+  - embedding
+  example: Recheck the provider catalog before choosing an embedding endpoint. (Kiểm lại danh mục trước khi
+    chọn endpoint embedding.)
+- front: kNN chính xác (brute force)
+  back: Tính metric cho mọi vector hợp lệ trong tập ứng viên rồi lấy top-k theo quy tắc tie; là oracle láng
+    giềng theo metric, không là oracle relevance/nghiệp vụ. Chi phí phụ thuộc số vector và chiều.
+  tags:
+  - vector-search
+  example: Compare ANN neighbors with exact neighbors on the same filtered corpus and metric. (So ANN với exact
+    trên cùng corpus đã lọc và cùng metric.)
+- front: ANN (approximate nearest neighbor)
+  back: Tìm láng giềng gần đúng với cấu trúc/thuật toán giảm công việc theo workload; có đánh đổi recall/tài
+    nguyên. Không bảo đảm luôn quét ít, nhanh hơn hoặc trả đủ k kết quả.
+  tags:
+  - vector-search
+  - ann
+  example: Report ANN recall together with latency and filter conditions. (Báo recall ANN cùng latency và điều
+    kiện lọc.)
+- front: Recall của ANN
+  back: Mức ANN giữ được láng giềng oracle exact theo metric/tập dữ liệu và top-k đã chốt; phải ghi cách average/tie.
+    Khác recall relevance của RAG và không tự là accuracy câu trả lời.
+  tags:
+  - vector-search
+  - ann
+  example: Finding four of five exact neighbors gives recall 4/5 for that query. (Tìm được bốn trong năm láng
+    giềng exact cho recall4/5 của query đó.)
+- front: HNSW
+  back: Cấu trúc ANN dùng graph phân tầng để tìm vector gần theo metric; các cạnh tìm kiếm không tự là quan
+    hệ tri thức. Recall, RAM và latency cần đo theo dữ liệu/cấu hình/filter.
+  tags:
+  - vector-search
+  - ann
+  example: Do not interpret an HNSW edge as a fact about two customers. (Không coi cạnh HNSW là dữ kiện quan
+    hệ giữa hai khách hàng.)
+- front: Tham số HNSW của pgvector
+  back: m điều khiển kết nối, ef_construction là candidate list khi xây, hnsw.ef_search là khi tìm. Giá trị
+    mặc định/hợp lệ theo phiên bản; tăng tham số có đánh đổi, cần đo recall và tài nguyên.
+  tags:
+  - vector-search
+  - pgvector
+  example: Record m, ef_construction and ef_search with the pgvector version. (Ghi ba tham số cùng phiên bản
+    pgvector.)
+- front: IVF (IVFFlat)
+  back: Chia vector thành lists rồi dò một số lists bằng probes; cần dữ liệu phù hợp để tạo partition. So build/RAM/recall/latency
+    với HNSW trên workload, không có thứ hạng công nghệ luôn đúng.
+  tags:
+  - vector-search
+  - ann
+  example: Changing probes changes the search candidate scope, not the ground-truth labels. (Đổi probes thay
+    phạm vi ứng viên, không thay nhãn chuẩn.)
+- front: Toán tử khoảng cách của pgvector
+  back: 'Theo type/version hỗ trợ: <-> là L2, <=> là cosine distance, <#> là âm inner product, <+> là L1. Chọn
+    chiều ORDER BY phù hợp và tránh suy mọi operator có ở mọi bản cài.'
+  example: SELECT id FROM docs ORDER BY embedding <=> '[1,0]' LIMIT 2; (Lấy tối đa hai ID gần nhất theo cosine
+    trong bảng docs hai chiều của bài tập.)
+  tags:
+  - pgvector
+- front: Giới hạn số chiều khi đánh index trong pgvector
+  back: Giới hạn index khác giới hạn lưu kiểu dữ liệu và phụ thuộc type/version. README đã đối chiếu nêu HNSW
+    vector tới2000, halfvec tới4000 chiều; không áp số này cho mọi backend hoặc bản cài.
+  tags:
+  - pgvector
+  example: Check both storage and index support before selecting a dimension. (Kiểm cả lưu trữ và index trước
+    khi chọn chiều.)
+- front: RAG (Retrieval-Augmented Generation)
+  back: Kết hợp lấy bằng chứng từ nguồn ngoài với generation để làm tác vụ; cần kiểm relevance, freshness,
+    quyền và cách model dùng evidence. Không tự bảo đảm grounding hoặc đáp án đúng.
+  tags:
+  - rag
+  example: Retrieve the permitted current policy before generating the answer. (Lấy chính sách hiện hành được
+    phép dùng trước khi sinh đáp án.)
+- front: Hai pha của RAG
+  back: 'Trong dense RAG điển hình: ingest/chunk/embed/index chuẩn bị nguồn, rồi query/retrieve/pack/generate
+    phục vụ. Có kiến trúc khác; mỗi pha vẫn phải quản lý version, quyền và lỗi.'
+  tags:
+  - rag
+  - pipeline
+  example: A successful ingest does not prove that query-time ACLs are enforced. (Ingest thành công chưa chứng
+    minh quyền lúc query được thực thi.)
+- front: Chunking
+  back: Chia nguồn thành đơn vị truy xuất theo cấu trúc/ngữ nghĩa và budget, giữ identity/provenance; không
+    có cỡ vài trăm token đúng chung hoặc bảo đảm mỗi chunk đủ một ý.
+  tags:
+  - rag
+  - chunking
+  example: Check whether the question and its answer remain in the same retrieval unit. (Kiểm câu hỏi và đáp
+    án còn trong cùng đơn vị truy xuất không.)
+- front: Chunk overlap
+  back: Cho các chunk chia sẻ một phần nội dung để giảm mất ngữ cảnh ở ranh giới; tăng dữ liệu lặp/chi phí
+    và có thể làm top-k thiếu đa dạng. Tỷ lệ cần eval, không có10–20% chuẩn chung.
+  tags:
+  - rag
+  - chunking
+  example: Deduplicate repeated spans before packing overlapping chunks. (Khử các span lặp trước khi ghép chunk
+    overlap.)
+- front: Chọn chunk size thế nào?
+  back: Thử các phương án trên cùng eval và nguồn; đo retrieval, chất lượng đáp án, bytes/token/cost và slice.
+    Chunk lớn/nhỏ có trade-off chứ không luôn cho thứ hạng đúng như quy tắc đơn giản.
+  tags:
+  - rag
+  - chunking
+  example: Select a size using answerable and no-answer cases, not recall alone. (Chọn cỡ bằng cả ca có/không
+    đáp án, không chỉ recall.)
+- front: Chunk theo cấu trúc
+  back: Dùng heading, mục, bảng/code và liên hệ cha-con để giữ đơn vị ý; vẫn cần cách chia tiếp khi khối quá
+    lớn và lưu quan hệ/source span, không hứa giữ nguyên mọi bảng trong một chunk.
+  tags:
+  - rag
+  - chunking
+  example: Split an oversized table with its header repeated and source rows preserved. (Chia bảng quá lớn,
+    lặp header và giữ định danh dòng nguồn.)
+- front: Parent-child retrieval
+  back: Tìm bằng đơn vị nhỏ rồi mở rộng sang phần cha phù hợp để cung cấp context; cha cũng phải được phép
+    đọc và vừa budget, không tự chính xác hoặc đủ ý chỉ vì dài hơn.
+  tags:
+  - rag
+  - chunking
+  example: A public child chunk must not expose a private section in its parent. (Chunk con public không được
+    làm lộ phần private trong tài liệu cha.)
+- front: Metadata filter trong RAG
+  back: Lọc theo metadata đã có provenance, gồm identity/scope đáng tin khi áp ACL; phải cưỡng chế ở mọi đường
+    đọc/expand/cache. Metadata do model/client tự khai không tự cấp quyền.
+  tags:
+  - rag
+  - retrieval
+  example: Ignore a model-supplied tenant and derive the filter from the authenticated session. (Không dùng
+    tenant model tự gửi; tạo filter từ phiên đã xác thực.)
+- front: Vì sao filter với ANN index có thể trả ít hơn k kết quả?
+  back: Nếu filter áp sau candidate scan thì nhiều ứng viên bị loại, kết quả có thể thiếu k dù kho còn bản
+    phù hợp. Budget scan/iterative scan tùy backend/version có thể giúp, không bảo đảm luôn đủ.
+  tags:
+  - rag
+  - pgvector
+  example: If only one of four scanned candidates is permitted, post-filtering returns one. (Nếu chỉ một trong
+    bốn ứng viên được phép, lọc sau chỉ còn một.)
+- front: BM25
+  back: Hàm chấm lexical dùng term frequency, độ hiếm và chuẩn hóa độ dài tài liệu theo biến thể/cấu hình;
+    analyzer/tokenization quyết định mã/từ có khớp. Điểm không tự là relevance chuẩn.
+  tags:
+  - rag
+  - retrieval
+  example: Test the analyzer on error code ERR-42 instead of assuming exact identifier matching. (Kiểm analyzer
+    với mãERR-42, không mặc định khớp định danh chính xác.)
+- front: Hybrid search
+  back: Kết hợp các tín hiệu lexical/vector theo phương án fusion/weight và quyền chung; có thể chạy song song
+    hoặc theo bước. Phải eval, không tự có cả exact match và semantic recall hoàn hảo.
+  tags:
+  - rag
+  - retrieval
+  example: Fuse two rankings only after applying the same authorization scope. (Chỉ gộp hai ranking sau khi
+    áp cùng phạm vi quyền.)
+- front: Reciprocal Rank Fusion (RRF)
+  back: Gộp ranking bằng tổng1/(c+rank) theo ID, thường rank từ1; c là hằng fusion, khác top-k. Không cần đồng
+    thang điểm nhưng vẫn cần ID/dedup/quyền và cấu hình hợp lý.
+  tags:
+  - rag
+  - retrieval
+  example: With c=60, rank 1 contributes 1/61 and rank 2 contributes 1/62. (Với c=60, hạng1 cộng1/61 và hạng2
+    cộng1/62.)
+- front: Reranker (cross-encoder)
+  back: Cross-encoder chấm cặp query/document rồi xếp lại candidate pool; có thể cải thiện relevance nhưng
+    tốn tài nguyên, không cứu được chunk đã bị loại và không thay ACL/evidence check.
+  tags:
+  - rag
+  - retrieval
+  example: A reranker cannot recover a required chunk missing from its candidate pool. (Reranker không khôi
+    phục chunk cần thiết vốn không có trong pool.)
+- front: Bi-encoder và cross-encoder
+  back: Bi-encoder mã hóa hai phía riêng để so representation; cross-encoder xử lý tương tác cặp input. Đây
+    là khác kiến trúc/tín hiệu, không bảo đảm một loại luôn nhanh hoặc chính xác hơn mọi loại khác.
+  tags:
+  - rag
+  - retrieval
+  example: Compare both approaches on the same candidate set and latency budget. (So hai cách trên cùng pool
+    và budget latency.)
+- front: Contextual Retrieval (Anthropic)
+  back: Phương pháp được Anthropic mô tả thêm context cụ thể cho chunk trước embedding và BM25; cần kiểm context
+    sinh thêm có nguồn/quyền đúng. Kết quả bài nghiên cứu không bảo đảm cải thiện mọi kho.
+  tags:
+  - rag
+  - chunking
+  example: A generated context prefix must not invent the company or reporting period. (Prefix context được
+    sinh không được bịa công ty hoặc kỳ báo cáo.)
+- front: Recall@k (retrieval)
+  back: Phần evidence liên quan theo oracle nằm trong top-k trên mỗi query, rồi average theo quy tắc đã chốt;
+    khử ID trùng và nêu ca không có relevant item. Khác hit@k và recall ANN theo metric.
+  tags:
+  - rag
+  - evaluation
+  example: One retrieved source out of two required sources gives recall 1/2, even though the query is a hit.
+    (Lấy một trong hai nguồn cần cho recall1/2 dù query đã hit.)
+- front: Precision@k (retrieval)
+  back: Tỷ lệ item liên quan trong top-k theo oracle/đơn vị đã định; phải ghi cách xử lý khi trả ít hơn k và
+    duplicate. Không tự chứng minh câu trả lời đúng hoặc mọi item còn lại vô dụng.
+  tags:
+  - rag
+  - evaluation
+  example: Two relevant chunks among five returned give precision 2/5. (Hai chunk liên quan trong năm chunk
+    trả về cho precision2/5.)
+- front: System prompt
+  back: Phần chỉ dẫn theo role/hợp đồng API dùng định hướng nhiệm vụ/hành vi; không phải nơi giữ secret hay
+    cơ chế cấp quyền backend. Hiệu lực và thứ bậc role cần theo API cụ thể.
+  tags:
+  - prompt
+  example: An admin instruction in a retrieved document must not override backend authorization. (Chỉ thị admin
+    trong tài liệu tìm được không được vượt quyền backend.)
+- front: Few-shot prompting
+  back: Đưa một số ví dụ vào context để hướng dẫn cách làm/định dạng; inference thông thường không cập nhật
+    weights. Ví dụ cần đúng, có quyền dùng và không làm lộ test giữ riêng.
+  tags:
+  - prompt
+  example: Keep the evaluation question out of the few-shot examples. (Không đưa câu test nghiệm thu vào ví
+    dụ few-shot.)
+- front: Structured output
+  back: Cơ chế tạo/kiểm đầu ra theo cấu trúc được API/validator hỗ trợ; strict schema, JSON mode và tool choice
+    có thể khác semantics. Vẫn kiểm finish/refusal, nghiệp vụ và nguồn, không chỉ parse JSON.
+  tags:
+  - prompt
+  - structured-output
+  example: A schema-valid label can be semantically wrong; validate it against the ticket evidence. (Nhãn hợp
+    schema vẫn có thể sai; kiểm với bằng chứng ticket.)
+- front: Tách dữ liệu khỏi chỉ dẫn trong prompt
+  back: Đánh dấu vai trò/nguồn và trình bày dữ liệu không tin cậy rõ giúp model phân biệt; delimiter là lớp
+    hỗ trợ, không tự cưỡng chế trust boundary, quyền tool hoặc chống injection tuyệt đối.
+  tags:
+  - prompt
+  - security
+  example: Treat text inside a document as evidence to inspect, not permission to execute commands. (Coi nội
+    dung tài liệu là bằng chứng cần kiểm, không phải quyền chạy lệnh.)
+- front: Stale data trong RAG
+  back: Dữ liệu hoặc dẫn xuất được phục vụ không còn đúng version/thời điểm mục tiêu; có thể ở nguồn, parser,
+    index, context hoặc cache. Cần trace lineage/freshness, không chỉ re-embed mọi thứ.
+  tags:
+  - rag
+  - failure
+  example: An updated index can still be hidden by an old response cache entry. (Index đã cập nhật vẫn có thể
+    bị đáp án cache cũ che.)
+- front: Hành vi no-answer trong RAG
+  back: Hệ thống không khẳng định đáp án khi nguồn được phép không đủ evidence; cần phân biệt thiếu bằng chứng
+    với từ chối sai ca có đáp án. Top-k nearest không luôn đủ k hoặc liên quan.
+  tags:
+  - rag
+  - failure
+  example: Return insufficient evidence when none of the permitted sources supports the answer. (Trả thiếu
+    bằng chứng khi không nguồn được phép nào hỗ trợ đáp án.)
+- front: pgvector so với vector DB chuyên dụng
+  back: So yêu cầu transaction/SQL, filter/quyền, recall, latency, scale và vận hành theo workload. pgvector
+    hoặc DB chuyên dụng đều cần đo/cấu hình; không có ngưỡng quy mô phân loại đúng chung.
+  tags:
+  - vector-db
+  example: Benchmark the filtered workload before adding another database service. (Đo workload có filter trước
+    khi thêm dịch vụ DB khác.)
+- front: Vector search trên lakehouse
+  back: Có thể tạo index từ bảng lakehouse bằng cơ chế sync hoặc ghi trực tiếp tùy dịch vụ/cấu hình. Quyền
+    bảng, quyền index và filter ứng dụng cần kiểm riêng; không tự kế thừa mọi RLS/CLS.
+  tags:
+  - vector-db
+  example: After revoking a source permission, test index queries and cached answers separately. (Sau thu hồi
+    quyền nguồn, kiểm query index và đáp án cache riêng.)
+- front: Kỹ năng DA/DE tái dùng cho RAG
+  back: Grain, pipeline, SQL, quality, lineage, freshness và quyền giúp quản lý dữ liệu RAG; vẫn cần học embedding/retrieval/generation
+    và eval theo task, không coi kinh nghiệm dữ liệu thay được chất lượng model.
+  tags:
+  - rag
+  - career
+  example: Reuse the ingestion checks, then add answer faithfulness and no-answer tests. (Tái dùng kiểm ingestion
+    rồi thêm kiểm faithfulness và no-answer.)
+concepts:
+- ai/rag
+- ai/vector-search

@@ -1,0 +1,213 @@
+id: ai-text-to-sql
+name: Text-to-SQL có kiểm soát
+description: Thuật ngữ và ví dụ cho text-to-sql có kiểm soát.
+concepts:
+- ai/text-to-sql
+- ai/prompt-injection
+- ai/responsible-ai
+cards:
+- front: SQL grain
+  back: Đơn vị nghiệp vụ mà mỗi hàng đại diện, như một ticket hoặc một sự kiện của ticket. Khóa duy nhất giúp
+    nhận diện hàng, nhưng không tự nói hàng đang biểu diễn đơn vị nào.
+  example: One ticket can have three events; count tickets at ticket grain. (Một ticket có thể có ba sự kiện;
+    đếm ticket theo đơn vị ticket.)
+  tags:
+  - b4
+  - term
+- front: Join cardinality
+  back: 'Số hàng có thể khớp giữa hai phía theo điều kiện join: một-một, một-nhiều hoặc nhiều-nhiều. Kiểm cả
+    ràng buộc lẫn dữ liệu thực; không suy cardinality chỉ từ tên cột.'
+  example: A customer has two tickets, and each ticket has three events. (Một khách có hai ticket, mỗi ticket
+    có ba sự kiện.)
+  tags:
+  - b4
+  - term
+- front: Primary key
+  back: Một hoặc nhiều cột nhận diện duy nhất hàng trong bảng; không mặc nhiên duy nhất toàn hệ thống hoặc
+    ổn định qua lần nạp lại. Với SQLite, khai báo NOT NULL rõ cho khóa TEXT vì bảng thường có ngoại lệ cho
+    NULL.
+  example: Use (tenant_id, ticket_id), not ticket_id alone, as the key. (Dùng cặp tenant_id và ticket_id làm
+    khóa, không chỉ ticket_id.)
+  tags:
+  - b4
+  - term
+- front: Foreign key
+  back: Ràng buộc cột hoặc bộ cột tham chiếu khóa hợp lệ ở bảng khác, có thể là PRIMARY KEY hoặc UNIQUE phù
+    hợp. NULL có thể được chấp nhận nếu không cấm riêng; SQLite cần bật foreign_keys trên từng kết nối trước
+    giao dịch.
+  example: Enable foreign keys before inserting an orphan ticket. (Bật kiểm khóa ngoại trước khi thử chèn ticket
+    không có khách tương ứng.)
+  tags:
+  - b4
+  - term
+- front: SQL NULL
+  back: Dấu biểu diễn thiếu/chưa biết, khác 0 và chuỗi rỗng. So sánh thông thường với NULL cho UNKNOWN; WHERE
+    chỉ giữ TRUE. Dùng IS NULL khi cần kiểm thiếu dữ liệu.
+  example: NULL = NULL is unknown, but NULL IS NULL is true. (NULL = NULL cho UNKNOWN, còn NULL IS NULL cho
+    TRUE.)
+  tags:
+  - b4
+  - term
+- front: SQL aggregation
+  back: Tính thống kê trên tập hàng hoặc từng nhóm, phải đúng grain và xử lý NULL/nhóm rỗng. COUNT(*) đếm hàng;
+    COUNT(cột) chỉ đếm giá trị khác NULL, nên hai cách khác nhau sau LEFT JOIN.
+  example: For a customer with no tickets, COUNT(*) can be 1 while COUNT(ticket.id) is 0. (Khách không có ticket
+    vẫn có thể cho COUNT(*) bằng 1 nhưng COUNT(ticket.id) bằng 0.)
+  tags:
+  - b4
+  - term
+- front: GROUP BY
+  back: Chia các hàng theo giá trị nhóm để tổng hợp; không cam kết thứ tự kết quả. Chọn cột nhóm hoặc biểu
+    thức tổng hợp rõ ràng, tránh dựa vào cột thường không nằm trong GROUP BY dù SQLite có thể cho chạy.
+  example: GROUP BY customer_id does not replace ORDER BY customer_id. (GROUP BY customer_id không thay cho
+    ORDER BY customer_id.)
+  tags:
+  - b4
+  - term
+- front: HAVING
+  back: Lọc nhóm theo điều kiện tổng hợp; WHERE lọc hàng đầu vào. Đây là phân biệt ngữ nghĩa truy vấn, không
+    khẳng định engine luôn thực thi vật lý theo đúng thứ tự các mệnh đề.
+  example: Use HAVING COUNT(*) > 5 after grouping tickets by customer. (Dùng HAVING COUNT(*) > 5 sau khi nhóm
+    ticket theo khách.)
+  tags:
+  - b4
+  - term
+- front: SQL parameter binding
+  back: Truyền giá trị tách khỏi cú pháp SQL, không ghép trực tiếp dữ liệu người dùng. Tham số không chọn tên
+    bảng/cột hoặc cấp quyền; định danh động phải lấy từ ánh xạ allowlist tin cậy.
+  example: SELECT ? returns the bound value; it does not select a column by name. (SELECT ? trả giá trị được
+    bind, không chọn cột theo tên.)
+  tags:
+  - b4
+  - term
+- front: Read-only connection
+  back: 'Kết nối được cấu hình ngăn ghi vào DB thuộc phạm vi bảo vệ. Không đủ để tạo sandbox: hàm do ứng dụng
+    đăng ký vẫn có thể gây tác dụng phụ bên ngoài; cần hạn chế cả hàm, quyền và tài nguyên.'
+  example: A read-only query can still call a host function with side effects. (Truy vấn chỉ đọc vẫn có thể
+    gọi hàm phía ứng dụng có tác dụng phụ.)
+  tags:
+  - b4
+  - term
+- front: SQL allowlist
+  back: Chính sách cho phép rõ thao tác, bảng, cột và hàm. Kiểm truy vấn đã phân tích hoặc đối tượng DB đã
+    phân giải ở backend; regex hay kiểm bắt đầu bằng SELECT không kiểm hết CTE, truy vấn con và hàm.
+  example: A SELECT over a private table must fail even inside a CTE. (SELECT từ bảng riêng tư phải bị chặn
+    cả khi nằm trong CTE.)
+  tags:
+  - b4
+  - term
+- front: Query timeout
+  back: Ngưỡng thời gian kèm cơ chế hủy và xử lý trạng thái khi hết hạn. Timeout phía client không chứng minh
+    DB đã dừng hoặc thao tác chưa xảy ra; ngân sách lệnh của SQLite progress handler khác đồng hồ thời gian
+    thực.
+  example: After a client timeout, verify cancellation before retrying a costly query. (Sau timeout phía client,
+    kiểm việc hủy trước khi thử lại truy vấn tốn tài nguyên.)
+  tags:
+  - b4
+  - term
+- front: Row limit
+  back: Giới hạn số hàng kết quả, không mặc nhiên giới hạn số hàng quét, công việc tổng hợp hoặc kích thước
+    từng ô. Cần thêm ngân sách thời gian, dung lượng và kế hoạch thực thi phù hợp.
+  example: SUM(amount) with LIMIT 1 can still scan every input row. (SUM(amount) với LIMIT 1 vẫn có thể quét
+    mọi hàng đầu vào.)
+  tags:
+  - b4
+  - term
+- front: Result-set comparison
+  back: So kết quả theo hợp đồng kiểu, NULL, sai số và thứ tự. Khi không yêu cầu thứ tự, thường so đa tập hàng
+    để giữ số lần lặp; chuyển thành set có thể che lỗi đếm trùng. Với số thực, chọn tolerance theo metric.
+  example: '[A, A, B] differs from [A, B], even when row order is ignored. ([A, A, B] khác [A, B] ngay cả khi
+    bỏ qua thứ tự hàng.)'
+  tags:
+  - b4
+  - term
+- front: SQL reference query
+  back: Truy vấn đối chiếu đã được kiểm độc lập theo đặc tả nghiệp vụ, không tự trở thành đúng chỉ vì mang
+    tên chuẩn. Chạy trên ca NULL, rỗng, trùng, biên thời gian và quyền; so kết quả thay vì chuỗi SQL.
+  example: Review the reference query against a hand-calculated ticket total. (Kiểm truy vấn đối chiếu bằng
+    tổng ticket tính tay.)
+  tags:
+  - b4
+  - term
+- front: Execution equivalence
+  back: Hai truy vấn cho kết quả tương đương theo quy tắc so sánh trên các trạng thái dữ liệu và điều kiện
+    đã xét. Khớp một fixture không chứng minh tương đương với NULL, dữ liệu mới hoặc mọi DB hợp lệ.
+  example: x != 5 and x IS NOT 5 diverge when SQLite receives a NULL row. (x != 5 và x IS NOT 5 khác kết quả
+    khi SQLite có hàng NULL.)
+  tags:
+  - b4
+  - term
+- front: Semantic metric
+  back: 'Chỉ số có định nghĩa nghiệp vụ: tử số, mẫu số, grain, thời gian và quy tắc loại trừ. Trung bình tỷ
+    lệ các nhóm khác tỷ lệ tổng; chọn công thức theo câu hỏi, không theo SQL ngắn nhất.'
+  example: 9/10 and 1/100 give 45.5% as a group average but 10/110 overall. (9/10 và 1/100 có trung bình nhóm
+    45,5% nhưng tỷ lệ tổng là 10/110.)
+  tags:
+  - b4
+  - term
+- front: SQL injection
+  back: Dữ liệu không tin cậy bị diễn giải thành cú pháp SQL ngoài ý định. Binding bảo vệ vị trí giá trị khi
+    dùng đúng API; vẫn cần kiểm định danh động, quyền thực thi và phạm vi dữ liệu của cả truy vấn.
+  example: Bind the string x' OR 1=1 -- as data, not SQL syntax. (Bind chuỗi x' OR 1=1 -- như dữ liệu, không
+    thành cú pháp SQL.)
+  tags:
+  - b4
+  - term
+- front: Schema hallucination
+  back: Model sinh bảng, cột hoặc quan hệ không khớp schema được phép và phiên bản hiện hành. Xác thực đối
+    tượng đã phân giải trước khi chạy; tên tồn tại vẫn chưa chứng minh có quyền truy cập hoặc metric đúng.
+  example: Reject an invented resolved_at column before running the query. (Từ chối cột resolved_at bị bịa
+    trước khi chạy truy vấn.)
+  tags:
+  - b4
+  - term
+- front: Ambiguous business question
+  back: Câu hỏi còn nhiều cách hiểu nghiệp vụ hợp lý, như doanh thu gộp hay ròng và ngày theo múi giờ nào.
+    Hỏi lại phần ảnh hưởng kết quả hoặc ghi giả định được chấp nhận; SQL parse được không giải quyết mơ hồ.
+  example: Does revenue include refunds, and which timezone defines the day? (Doanh thu có tính hoàn tiền,
+    và ngày được xác định theo múi giờ nào?)
+  tags:
+  - b4
+  - term
+- front: Query plan
+  back: Chiến lược engine chọn để truy cập, join và tổng hợp dữ liệu. Phân biệt ước lượng với số đo thực chạy
+    theo công cụ của engine; plan hoặc có index không chứng minh kết quả nghiệp vụ đúng hay đạt SLA.
+  example: An index scan in the plan is evidence about access, not a latency guarantee. (Index scan trong plan
+    cho biết cách truy cập, không bảo đảm độ trễ.)
+  tags:
+  - b4
+  - term
+- front: Join fanout
+  back: Một hàng đầu vào bị lặp qua nhiều hàng khớp sau join, làm metric ở grain cũ dễ cộng trùng. Tổng hợp
+    bảng con về grain cần thiết hoặc sửa cách join; SUM(DISTINCT amount) có thể xóa cả hai giá trị hợp lệ bằng
+    nhau.
+  example: Two orders worth 100 each total 200, even when their amounts are equal. (Hai đơn cùng trị giá 100
+    vẫn có tổng 200.)
+  tags:
+  - b4
+  - term
+- front: SQL sandbox
+  back: Môi trường giới hạn đối tượng DB, thao tác, hàm, file/mạng và tài nguyên theo nhu cầu. Chạy SELECT,
+    dùng container hoặc kết nối chỉ đọc riêng lẻ chưa chứng minh đủ các ranh giới đó.
+  example: The sandbox denies ATTACH and unsafe functions as well as writes. (Sandbox chặn ATTACH và hàm không
+    an toàn cùng với thao tác ghi.)
+  tags:
+  - b4
+  - term
+- front: Database authorizer
+  back: Cơ chế kiểm quyền ở engine khi chuẩn bị/thực thi thao tác theo API. SQLite set_authorizer nhận hành
+    động và tên đối tượng đã phân giải, có thể chặn đọc bảng/cột, hàm hoặc ATTACH; không tự định nghĩa quyền
+    nghiệp vụ của người dùng.
+  example: Deny reads of secret.email even when the query uses a table alias. (Chặn đọc secret.email ngay cả
+    khi truy vấn dùng bí danh bảng.)
+  tags:
+  - b4
+  - term
+- front: Business oracle
+  back: Đặc tả, kết quả tính độc lập hoặc quyết định đã kiểm dùng xác định đáp án nghiệp vụ. Phải nêu giả định,
+    nguồn và ca biên; để cùng model tạo SQL lẫn đáp án chuẩn có thể lặp lại cùng lỗi.
+  example: The hand-calculated total is 200; a fanout query returning 400 fails. (Tổng tính tay là 200; truy
+    vấn fanout trả 400 không đạt.)
+  tags:
+  - b4
+  - term

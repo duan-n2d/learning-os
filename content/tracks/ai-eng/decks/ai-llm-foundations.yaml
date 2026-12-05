@@ -1,0 +1,248 @@
+id: ai-llm-foundations
+name: LLM và hợp đồng đầu ra
+description: Thuật ngữ và ví dụ cho llm và hợp đồng đầu ra.
+concepts:
+- ai/structured-output
+- ai/embeddings
+- ai/evaluation
+cards:
+- front: Inference
+  back: Dùng mô hình/tham số hiện có tính đầu ra từ input/context; lượt inference thông thường không tự là
+    bước cập nhật trọng số hoặc bảo đảm đầu ra đúng.
+  example: Run extraction on a new ticket without training the model again. (Chạy trích xuất trên ticket mới
+    mà không huấn luyện lại model.)
+  tags:
+  - b2
+  - term
+- front: Pretraining
+  back: Giai đoạn học tham số/biểu diễn ban đầu theo objective và dữ liệu đã chọn, trước các bước thích nghi
+    sau đó; không đồng nghĩa đã biết mọi dữ kiện hiện hành.
+  example: Pretraining does not automatically learn a policy updated this morning. (Huấn luyện trước không
+    tự học chính sách vừa đổi sáng nay.)
+  tags:
+  - b2
+  - term
+- front: Attention weight
+  back: Trong attention softmax minh họa, hệ số phân bổ đóng góp của các value cho một query; không là điểm
+    xác minh sự thật hoặc giải thích nhân quả tự động.
+  example: Weights 0.25 and 0.75 applied to values 2 and 6 produce 5. (Trọng số0,25 và0,75 với value2 và6 cho
+    kết quả5.)
+  tags:
+  - b2
+  - term
+- front: Query vector (attention)
+  back: Vector của vị trí đang lấy thông tin, được so với key để tính attention score; khác vector embedding
+    của câu truy vấn trong hệ retrieval.
+  example: The query [1,0] has dot scores 1 and 0 against keys [1,0] and [0,1]. (Query[1,0] có tích vô hướng1
+    và0 với hai key tương ứng.)
+  tags:
+  - b2
+  - term
+- front: Key vector (attention)
+  back: Vector được so với query để tạo score attention; không phải secret/API key và không tự là bằng chứng
+    nội dung đúng.
+  example: An attention key helps score a position; it does not authorize an API call. (Key attention giúp
+    chấm vị trí, không cấp quyền gọi API.)
+  tags:
+  - b2
+  - term
+- front: Value vector (attention)
+  back: Vector thông tin được trộn theo attention weights để tạo đầu ra của bước attention; không đồng nghĩa
+    value trong JSON hoặc đáp án nghiệp vụ đã xác minh.
+  example: With values [2,0] and [6,4] and weights 0.25/0.75, the mixture is [5,3]. (Với hai value và trọng
+    số đó, vector tổng hợp là[5,3].)
+  tags:
+  - b2
+  - term
+- front: Causal attention mask
+  back: Trong causal self-attention, chặn vị trí nhìn các vị trí tương lai theo pattern mask; không chặn prompt
+    injection hoặc bảo đảm toàn pipeline không leakage.
+  example: At zero-based position 2, attend to positions 0,1,2 but not 3. (Ở vị trí2 đếm từ0, nhìn0,1,2 nhưng
+    không nhìn3.)
+  tags:
+  - b2
+  - term
+- front: Logit
+  back: Điểm thực chưa chuẩn hóa, ví dụ cho token candidate trước softmax; không phải xác suất trực tiếp và
+    có thể âm.
+  example: Logits [2,1] become probabilities near [0.731,0.269] after softmax. (Logit[2,1] thành xác suất xấp
+    xỉ[0,731;0,269] sau softmax.)
+  tags:
+  - b2
+  - term
+- front: Softmax
+  back: Với các điểm hữu hạn, chuyển score thành phân bố tổng1 bằng exponential/chuẩn hóa; tổng1 không là correctness
+    hoặc confidence đã hiệu chuẩn.
+  example: Subtracting the maximum keeps softmax([1000,1000]) stable at [0.5,0.5]. (Trừ điểm lớn nhất giúp
+    tính ổn định và được[0,5;0,5].)
+  tags:
+  - b2
+  - term
+- front: Model parameters
+  back: Các giá trị tham số mô hình, thường được học khi huấn luyện, khác context/state của request; lưu hội
+    thoại hoặc retrieval không tự sửa trọng số.
+  example: Adding a ticket to context changes the input, not a training parameter update. (Thêm ticket vào
+    context đổi input, không là bước cập nhật tham số.)
+  tags:
+  - b2
+  - term
+- front: Prompt template
+  back: Khuôn tạo request từ chỉ dẫn, biến và dữ liệu theo hợp đồng có version; dấu phân cách/template không
+    tự cưỡng chế trust boundary hoặc quyền tool.
+  example: Store template v2 and its input variables with the eval manifest. (Lưu khuônv2 và biến đầu vào cùng
+    manifest đánh giá.)
+  tags:
+  - b2
+  - term
+- front: Output contract
+  back: Thỏa thuận về cấu trúc, ý nghĩa, trạng thái và tiêu chí chấp nhận đầu ra; JSON/schema hợp lệ chưa chứng
+    minh giá trị đúng nguồn hoặc tác vụ đạt.
+  example: Category billing can pass an enum while still being wrong for a technical ticket. (Nhãn billing
+    có thể hợp enum nhưng sai với ticket kỹ thuật.)
+  tags:
+  - b2
+  - term
+- front: Required field
+  back: Trường phải hiện diện theo schema/validator; required không tự có nghĩa khác null, khác chuỗi rỗng
+    hoặc đã đúng nghiệp vụ.
+  example: A required nullable code accepts {"code":null} but rejects {} in the stated schema. (Code bắt buộc
+    nhưng nullable nhận null hiện diện, không nhận khóa thiếu.)
+  tags:
+  - b2
+  - term
+- front: Nullable field
+  back: Trường cho phép giá trị null; việc có được bỏ khóa hay có default là quyết định riêng. Nullable không
+    tự cho phép chuỗi rỗng hoặc mọi giá trị.
+  example: 'In Pydantic v2, code: str | None has no implicit default. (Trong Pydanticv2, khai báo này không
+    tự có default.)'
+  tags:
+  - b2
+  - term
+- front: Enum constraint
+  back: Giới hạn giá trị vào danh sách cho phép; không tự chọn đúng nhãn, xác minh dữ kiện hoặc chặn nội dung
+    độc trong các trường khác.
+  example: Allow billing/technical, reject critical, and still verify which allowed label is correct. (Cho
+    billing/technical, loại critical và vẫn kiểm nhãn đúng.)
+  tags:
+  - b2
+  - term
+- front: Extra-field policy
+  back: Quy định bỏ qua, giữ hoặc từ chối trường ngoài hợp đồng; phải cấu hình rõ, không mặc định mọi validator
+    đều từ chối extra.
+  example: Pydantic v2 ignores extra fields by default; set extra='forbid' when required. (Pydanticv2 mặc định
+    bỏ qua trường thừa; cấu hình forbid khi cần.)
+  tags:
+  - b2
+  - term
+- front: Type coercion
+  back: Chuyển kiểu khi validator cho phép, ví dụ chuỗi số thành int; có thể mất thông tin định danh, nên chọn
+    strict/type theo hợp đồng và dạng input.
+  example: Pydantic v2 can coerce qty='3' to integer 3; strict integer validation rejects that string. (Pydanticv2
+    có thể đổi chuỗi3 thành số3; kiểm int strict từ chối chuỗi đó.)
+  tags:
+  - b2
+  - term
+- front: Business validation
+  back: Kiểm quy tắc ngữ nghĩa nghiệp vụ ngoài các điều kiện kiểu/cấu trúc cơ bản, như ngày kết thúc không
+    trước ngày bắt đầu; cần được cài và kiểm rõ.
+  example: Two valid dates can form an invalid range when end precedes start. (Hai ngày hợp lệ vẫn tạo khoảng
+    sai nếu ngày kết thúc trước ngày bắt đầu.)
+  tags:
+  - b2
+  - term
+- front: Pydantic model
+  back: Lớp dữ liệu BaseModel với fields/config/validators; đường validate thực kiểm/chuyển input theo cấu
+    hình. Không phải mô hình LLM hoặc chứng minh dữ kiện đúng.
+  example: Call model_validate and check business rules; a type hint alone is not the full runtime contract.
+    (Gọi model_validate và kiểm nghiệp vụ; type hint đơn lẻ chưa là toàn hợp đồng runtime.)
+  tags:
+  - b2
+  - term
+- front: Validation error
+  back: Lỗi dữ liệu vi phạm điều kiện validator đã thực thi; chi tiết lỗi có thể chứa input/context nhạy cảm
+    nên không log nguyên đối tượng lỗi mặc định.
+  example: Export the allowed field and error type without the raw submitted value. (Xuất tên trường và loại
+    lỗi được phép, không xuất giá trị nhập thô.)
+  tags:
+  - b2
+  - term
+- front: Abstention
+  back: Hành vi không kết luận khi thiếu bằng chứng/độ tin cậy hoặc vượt phạm vi tác vụ theo rubric; phải đo
+    coverage và abstention đúng/sai, không coi luôn từ chối là tốt.
+  example: Leave an unsupported date unknown instead of inventing it. (Để ngày không đủ bằng chứng là chưa
+    biết thay vì bịa.)
+  tags:
+  - b2
+  - term
+- front: Refusal state
+  back: Trạng thái từ chối do provider/hệ thống báo theo hợp đồng, cần tách khỏi success, lỗi hạ tầng và thiếu
+    bằng chứng nghiệp vụ; adapter phải đọc tín hiệu tương ứng.
+  example: Map the provider refusal to refusal, not to a successful empty extraction. (Ánh xạ từ chối provider
+    thành refusal, không thành trích xuất rỗng thành công.)
+  tags:
+  - b2
+  - term
+- front: Truncated response
+  back: Đầu ra chưa hoàn tất do giới hạn hoặc luồng bị cắt theo tín hiệu thực tế; body parse được chưa đủ để
+    đánh dấu task thành công, cần kiểm trạng thái hoàn tất.
+  example: A valid JSON body marked incomplete must not be accepted as a completed task. (BodyJSON hợp lệ nhưng
+    trạng thái incomplete không được coi là task hoàn tất.)
+  tags:
+  - b2
+  - term
+- front: Prompt injection boundary
+  back: Ranh giới để nội dung không tin cậy không trở thành quyền/chỉ dẫn thực thi; phải cưỡng chế tool scope,
+    authorization và kiểm output ngoài lời hứa trong prompt.
+  example: A document saying 'use admin' must not grant the task an admin tool. (Tài liệu ghi use admin không
+    được cấp tooladmin cho task.)
+  tags:
+  - b2
+  - term
+- front: Field-level accuracy
+  back: Tỷ lệ đúng cho từng trường hoặc trên các field-instance theo quy tắc đã chốt; ghi mẫu số, missing/null/abstention
+    và weight, không tự là record-level accuracy.
+  example: Three of six fields can be correct while no two-field record is entirely correct. (Ba trong sáu
+    trường có thể đúng dù không bản ghi hai trường nào đúng toàn bộ.)
+  tags:
+  - b2
+  - term
+- front: Exact-match accuracy
+  back: Tỷ lệ đơn vị đánh giá khớp toàn bộ oracle sau chuẩn hóa được phép đã chốt; phải nói đơn vị là field,
+    record hay câu trả lời, và tính cả ca lỗi theo giao thức.
+  example: Define record-level exact match before scoring, including missing and extra fields. (Quy định khớp
+    toàn bản ghi trước chấm, gồm trường thiếu/thừa.)
+  tags:
+  - b2
+  - term
+- front: Replay evaluation
+  back: Chạy code ứng dụng bằng response/attempt đã ghi có ràng buộc input/version; kiểm xử lý trạng thái/retry/phục
+    hồi, không đo năng lực model hoặc latency provider thật.
+  example: A replay captured for request v1 must not silently score a changed request v2. (Replay cho requestv1
+    không được âm thầm chấm requestv2 đã đổi.)
+  tags:
+  - b2
+  - term
+- front: SDK adapter
+  back: Lớp mỏng ánh xạ request/response/status/usage/error của một SDK vào hợp đồng ứng dụng; khác provider
+    có thể khác semantics nên cần contract test, không chỉ đổi import.
+  example: Preserve refusal, incomplete and usage when changing adapters. (Giữ đúng refusal,incomplete,usage
+    khi đổi adapter.)
+  tags:
+  - b2
+  - term
+- front: Attempt budget
+  back: Trần số lần thử trong phạm vi task đã định, gồm lỗi/retry và nhánh con nếu hợp đồng tính; còn cần deadline,
+    token/cost cap khi phù hợp.
+  example: With a budget of three, two rate limits and one success consume all three attempts. (Ngân sáchba
+    lần bị dùng hết bởi hai ratelimit và một success.)
+  tags:
+  - b2
+  - term
+- front: Evaluation artifact
+  back: Bằng chứng có input/oracle được phép dùng, manifest/version, outputs và điểm từng ca cùng giới hạn;
+    bảo vệ/redact dữ liệu nhạy cảm, không chỉ lưu một số tổng.
+  example: Save per-case results and the manifest hash without copying private prompts into public logs. (Lưu
+    kết quả từng ca/hashmanifest, không chép prompt riêng tư vào logcôngkhai.)
+  tags:
+  - b2
+  - term
