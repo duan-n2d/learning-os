@@ -7,6 +7,7 @@ import { Failure, Loading, Markdown } from '../components/bits'
 import { api, errMsg } from '../lib/api'
 import { useApi, useTitle } from '../lib/hooks'
 import { SemanticSettings } from '../components/SemanticSettings'
+import { KnowledgePreview } from '../components/KnowledgePreview'
 
 type SourcePage = { items: KnowledgeSource[]; next: string | null }
 
@@ -171,7 +172,8 @@ export function KnowledgeSourceScreen() {
       <label className="field">Liên kết lộ trình<select className="input" value={track} onChange={(e) => setTrack(e.target.value)}><option value="">Kiến thức chung</option>{tracks.data?.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
       <label className="field">Nhập file văn bản<input ref={fileRef} type="file" accept=".md,.markdown,.txt" onChange={(e) => readFile(e.target.files?.[0])} /></label>
       <label className="field">Nội dung (Markdown hoặc văn bản)<textarea className="input" rows={16} required maxLength={60000} value={body} onChange={(e) => setBody(e.target.value)} /></label>
-      <p className="small muted">{body.length.toLocaleString('vi-VN')}/60.000 ký tự. Nội dung được lưu tại backend của workspace này.</p>
+      <p className="small muted">{body.length.toLocaleString('vi-VN')}/60.000 ký tự. Nội dung được lưu nguyên văn; định dạng Markdown hiển thị trong bản xem trước.</p>
+      <KnowledgePreview title={title} body={body} />
       <div className="inline"><button className="btn btn--primary" disabled={busy}>{busy ? 'Đang lưu…' : 'Lưu nguồn'}</button>{!isNew && <button type="button" className="btn btn--quiet" disabled={busy} onClick={() => { setTitle(detail.data!.title); setBody(detail.data!.body); setUrl(detail.data!.url ?? ''); setTrack(detail.data!.track_id ?? ''); setEditing(false) }}>Hủy</button>}</div>
     </form> : detail.data && <>
       <p className="muted">Phiên bản {detail.data.revision}{version ? ' · Đang xem bản lưu lịch sử' : ''}</p>

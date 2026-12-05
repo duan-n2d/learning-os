@@ -3,7 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router'
 import type { KnowledgeImportJob } from '../../shared/knowledge'
 import type { TrackSummary } from '../../shared/types'
 import { Card, Page, PageHeader } from '../components/Page'
-import { Failure, Loading, Markdown } from '../components/bits'
+import { Failure, Loading } from '../components/bits'
+import { KnowledgePreview } from '../components/KnowledgePreview'
 import { api, errMsg } from '../lib/api'
 import { useApi, useTitle } from '../lib/hooks'
 
@@ -103,7 +104,7 @@ export function KnowledgeImportScreen() {
         <label className="field">Tiêu đề bản nháp<input className="input" required maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} /></label>
         <label className="field">Nội dung bản nháp<textarea className="input" rows={18} required maxLength={60000} value={body} onChange={(e) => setBody(e.target.value)} /></label>
         <p className="small muted">{body.length.toLocaleString('vi-VN')}/60.000 ký tự. Chỉ bản đã xác nhận mới được đưa vào tìm kiếm.</p>
-        <details><summary>Xem bản đọc</summary><Markdown text={body} /></details>
+        <KnowledgePreview title={title} body={body} />
         <button className="btn btn--primary" disabled={busy}>{busy ? 'Đang lưu…' : 'Xác nhận lưu vào kho'}</button>
       </form>}
       {current.status === 'saved' && (current.source_id ? <Link className="btn btn--primary" to={'/knowledge/' + current.source_id}>Mở nguồn trong kho</Link> : <p>Nguồn đã được lưu trước đó nhưng hiện đã bị xóa khỏi kho.</p>)}

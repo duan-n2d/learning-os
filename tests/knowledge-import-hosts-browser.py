@@ -43,7 +43,7 @@ def main():
                 job = ctx.request.get(base + '/api/knowledge/imports/' + job_id).json()
                 assert job['status'] == 'review' and not job.get('source_id')
                 assert ctx.request.get(base + '/api/knowledge/search?q=Graph').json() == []
-                page.get_by_text('Xem bản đọc', exact=True).click()
+                expect(page.get_by_role('region', name='Xem trước khi lưu', exact=True)).to_be_visible()
                 assert not page.evaluate('document.documentElement.scrollWidth > innerWidth + 1')
                 assert not errors, errors
                 assert ctx.request.delete(base + '/api/knowledge/imports/' + job_id).ok

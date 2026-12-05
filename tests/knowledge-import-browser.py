@@ -40,7 +40,7 @@ def main():
                 assert not before, 'Unapproved preview became searchable'
                 page.get_by_role('textbox', name='Tiêu đề bản nháp', exact=True).fill('Python URL ' + name)
                 page.get_by_role('textbox', name='Nội dung bản nháp', exact=True).fill(body + '\n\nReviewed import ' + name)
-                page.get_by_text('Xem bản đọc', exact=True).click()
+                expect(page.get_by_role('region', name='Xem trước khi lưu', exact=True)).to_be_visible()
                 assert not page.evaluate('document.documentElement.scrollWidth > innerWidth + 1')
                 expect(page.locator('.chat__fab')).to_have_count(0)
                 page.screenshot(path=str(output.parent / ('preview-' + name + '.png')), full_page=True)
