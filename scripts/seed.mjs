@@ -12,7 +12,9 @@ import { parse } from 'yaml'
 const ROOT = join(import.meta.dirname, '..')
 const TRACKS = join(ROOT, 'content', 'tracks')
 const CONCEPTS = join(ROOT, 'content', 'concepts')
-const mode = process.argv.includes('--remote') ? 'remote' : process.argv.includes('--local') ? 'local' : 'check'
+const emitAt = process.argv.indexOf('--emit-sql')
+if (emitAt >= 0 && (!process.argv[emitAt + 1] || process.argv[emitAt + 1].startsWith('--'))) throw Error('--emit-sql requires an output path')
+const mode = emitAt >= 0 ? 'emit' : process.argv.includes('--remote') ? 'remote' : process.argv.includes('--local') ? 'local' : 'check'
 
 const errors = []
 const err = (file, msg) => errors.push(`${file}: ${msg}`)
@@ -51,11 +53,11 @@ for (const [id, doc] of conceptDocs) {
 }
 sql.push(`DELETE FROM content_concepts WHERE source = 'seed';`)
 sql.push(`DELETE FROM concept_edges WHERE source = 'seed';`)
-sql.push(`DELETE FROM concepts WHERE source = 'seed';`)
+sql.push(`DELETE FROM concepts WHERE source = 'seed'${conceptDocs.size ? ` AND id NOT IN (${[...conceptDocs.keys()].map(q).join(', ')})` : ''};`)
 for (const [id, doc] of conceptDocs) {
   sql.push(
     `INSERT INTO concepts (id, title, kind, summary, aliases, source, created_at) VALUES (${q(id)}, ${q(String(doc.title ?? id))}, ${q(String(doc.kind ?? 'concept'))}, ${q(String(doc.summary ?? ''))}, ${q(JSON.stringify(Array.isArray(doc.aliases) ? doc.aliases.map(String) : []))}, 'seed', ${now + nConcepts})
-     ON CONFLICT(id) DO UPDATE SET title = excluded.title, kind = excluded.kind, summary = excluded.summary, aliases = excluded.aliases WHERE concepts.source = 'seed';`,
+     ON CONFLICT(id) DO UPDATE SET title = excluded.title, kind = excluded.kind, summary = excluded.summary, aliases = excluded.aliases WHERE concepts.source = 'seed' AND (concepts.title IS NOT excluded.title OR concepts.kind IS NOT excluded.kind OR concepts.summary IS NOT excluded.summary OR concepts.aliases IS NOT excluded.aliases);`,
   )
   nConcepts++
 }
@@ -88,7 +90,7 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
     : null
   sql.push(
     `INSERT INTO tracks (id, kind, name, description, lang, exam, source, created_at) VALUES (${q(t.id)}, ${q(t.kind)}, ${q(t.name)}, ${q(t.description ?? '')}, ${q(t.lang ?? null)}, ${q(exam ? JSON.stringify(exam) : null)}, 'seed', ${now + nTracks})
-     ON CONFLICT(id) DO UPDATE SET kind = excluded.kind, name = excluded.name, description = excluded.description, lang = excluded.lang, exam = excluded.exam;`,
+     ON CONFLICT(id) DO UPDATE SET kind = excluded.kind, name = excluded.name, description = excluded.description, lang = excluded.lang, exam = excluded.exam WHERE (tracks.kind IS NOT excluded.kind OR tracks.name IS NOT excluded.name OR tracks.description IS NOT excluded.description OR tracks.lang IS NOT excluded.lang OR tracks.exam IS NOT excluded.exam);`,
   )
   nTracks++
 
@@ -99,7 +101,7 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
     if (!d?.id) { err(file, 'missing id'); continue }
     sql.push(
       `INSERT INTO decks (id, track_id, name, description, source, created_at) VALUES (${q(d.id)}, ${q(t.id)}, ${q(d.name ?? d.id)}, ${q(d.description ?? '')}, 'seed', ${now + nDecks})
-       ON CONFLICT(id) DO UPDATE SET name = excluded.name, description = excluded.description;`,
+       ON CONFLICT(id) DO UPDATE SET name = excluded.name, description = excluded.description WHERE (decks.name IS NOT excluded.name OR decks.description IS NOT excluded.description);`,
     )
     if (d.concepts != null && !Array.isArray(d.concepts)) err(file, 'concepts must be a list')
     for (const ref of d.concepts ?? []) {
@@ -120,7 +122,7 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
       const extra = c.extra && typeof c.extra === 'object' ? JSON.stringify(c.extra) : null
       sql.push(
         `INSERT INTO cards (id, deck_id, front, back, reading, han_viet, example, tags, position, source, created_at, extra) VALUES (${q(id)}, ${q(d.id)}, ${q(front)}, ${q(String(c.back).trim())}, ${q(c.reading ?? null)}, ${q(c.han_viet ?? null)}, ${q(c.example ?? null)}, ${q(tags)}, ${i}, 'seed', ${now}, ${q(extra)})
-         ON CONFLICT(id) DO UPDATE SET extra = COALESCE(excluded.extra, cards.extra), back = excluded.back, reading = excluded.reading, han_viet = excluded.han_viet, example = excluded.example, tags = excluded.tags, position = excluded.position;`,
+         ON CONFLICT(id) DO UPDATE SET extra = COALESCE(excluded.extra, cards.extra), back = excluded.back, reading = excluded.reading, han_viet = excluded.han_viet, example = excluded.example, tags = excluded.tags, position = excluded.position WHERE (cards.back IS NOT excluded.back OR cards.reading IS NOT excluded.reading OR cards.han_viet IS NOT excluded.han_viet OR cards.example IS NOT excluded.example OR cards.tags IS NOT excluded.tags OR cards.position IS NOT excluded.position OR cards.extra IS NOT COALESCE(excluded.extra, cards.extra));`,
       )
       nCards++
     })
@@ -148,7 +150,7 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
     const tags = JSON.stringify(Array.isArray(meta.tags) ? meta.tags.map(String) : [])
     sql.push(
       `INSERT INTO articles (id, track_id, slug, title, summary, category, level, minutes, position, tags, body, source, created_at, updated_at) VALUES (${q(id)}, ${q(t.id)}, ${q(slug)}, ${q(title)}, ${q(String(meta.summary ?? meta.description ?? ''))}, ${q(String(meta.category ?? ''))}, ${q(meta.level == null ? null : String(meta.level))}, ${minutes}, ${Number(meta.order ?? 0) || 0}, ${q(tags)}, ${q(body)}, 'seed', ${now}, ${now})
-       ON CONFLICT(id) DO UPDATE SET title = excluded.title, summary = excluded.summary, category = excluded.category, level = excluded.level, minutes = excluded.minutes, position = excluded.position, tags = excluded.tags, body = excluded.body, updated_at = excluded.updated_at WHERE articles.source = 'seed';`,
+       ON CONFLICT(id) DO UPDATE SET title = excluded.title, summary = excluded.summary, category = excluded.category, level = excluded.level, minutes = excluded.minutes, position = excluded.position, tags = excluded.tags, body = excluded.body, updated_at = excluded.updated_at WHERE articles.source = 'seed' AND (articles.title IS NOT excluded.title OR articles.summary IS NOT excluded.summary OR articles.category IS NOT excluded.category OR articles.level IS NOT excluded.level OR articles.minutes IS NOT excluded.minutes OR articles.position IS NOT excluded.position OR articles.tags IS NOT excluded.tags OR articles.body IS NOT excluded.body);`,
     )
     if (meta.concepts != null && !Array.isArray(meta.concepts)) err(file, 'concepts must be a list')
     for (const ref of meta.concepts ?? []) {
@@ -216,7 +218,7 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
     for (const l of JSON.stringify(data).matchAll(/\]\(\/library\/([a-z0-9-]+\/[a-z0-9-]+)(?:#[^)]*)?\)/g)) linkChecks.push({ where: file, target: l[1] })
     sql.push(
       `INSERT INTO learn_lessons (id, track_id, slug, chapter, position, title, level, minutes, summary, steps, data, source, created_at) VALUES (${q(id)}, ${q(t.id)}, ${q(slug)}, ${q(String(L.chapter))}, ${Number(L.order ?? 0) || 0}, ${q(String(L.title))}, ${q(L.level ?? null)}, ${Number(L.minutes) > 0 ? Number(L.minutes) : 10}, ${q(String(L.summary ?? ''))}, ${steps.length}, ${q(JSON.stringify(data))}, 'seed', ${now})
-       ON CONFLICT(id) DO UPDATE SET chapter = excluded.chapter, position = excluded.position, title = excluded.title, level = excluded.level, minutes = excluded.minutes, summary = excluded.summary, steps = excluded.steps, data = excluded.data;`,
+       ON CONFLICT(id) DO UPDATE SET chapter = excluded.chapter, position = excluded.position, title = excluded.title, level = excluded.level, minutes = excluded.minutes, summary = excluded.summary, steps = excluded.steps, data = excluded.data WHERE (learn_lessons.chapter IS NOT excluded.chapter OR learn_lessons.position IS NOT excluded.position OR learn_lessons.title IS NOT excluded.title OR learn_lessons.level IS NOT excluded.level OR learn_lessons.minutes IS NOT excluded.minutes OR learn_lessons.summary IS NOT excluded.summary OR learn_lessons.steps IS NOT excluded.steps OR learn_lessons.data IS NOT excluded.data);`,
     )
     if (L.concepts != null && !Array.isArray(L.concepts)) err(file, 'concepts must be a list')
     for (const ref of L.concepts ?? []) {
@@ -254,7 +256,7 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
         outcomes: (M.outcomes ?? []).map(String),
         weeks: (M.weeks ?? []).map((w) => ({ title: String(w.title ?? ''), goal: String(w.goal ?? ''), lessons: (w.lessons ?? []).map(String), decks: (w.decks ?? []).map(String), daily: (w.daily ?? []).map(String), checkpoint: String(w.checkpoint ?? '') })),
       }
-      sql.push(`INSERT INTO track_plans (track_id, data) VALUES (${q(t.id)}, ${q(JSON.stringify(plan))}) ON CONFLICT(track_id) DO UPDATE SET data = excluded.data;`)
+      sql.push(`INSERT INTO track_plans (track_id, data) VALUES (${q(t.id)}, ${q(JSON.stringify(plan))}) ON CONFLICT(track_id) DO UPDATE SET data = excluded.data WHERE (track_plans.data IS NOT excluded.data);`)
       nPlans++
     }
   } else sql.push(`DELETE FROM track_plans WHERE track_id = ${q(t.id)};`)
@@ -269,7 +271,7 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
       const chId = `${t.id}--${ch.id}`
       sql.push(
         `INSERT INTO chapters (id, track_id, position, title) VALUES (${q(chId)}, ${q(t.id)}, ${ci + 1}, ${q(ch.title)})
-         ON CONFLICT(id) DO UPDATE SET position = excluded.position, title = excluded.title;`,
+         ON CONFLICT(id) DO UPDATE SET position = excluded.position, title = excluded.title WHERE (chapters.position IS NOT excluded.position OR chapters.title IS NOT excluded.title);`,
       )
       ;(ch.lessons ?? []).forEach((l, li) => {
         const where = `${pathFile} ${ch.id} lesson #${li + 1}`
@@ -284,7 +286,7 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
         if (l.domain && domainIds.size && !domainIds.has(l.domain)) err(where, `domain "${l.domain}" is not in exam.domains`)
         sql.push(
           `INSERT INTO lessons (id, chapter_id, track_id, position, title, minutes, guide, resources, deck_id, domain) VALUES (${q(`${t.id}--${l.id}`)}, ${q(chId)}, ${q(t.id)}, ${li + 1}, ${q(l.title)}, ${Number(l.minutes ?? 25)}, ${q(l.guide ?? '')}, ${q(JSON.stringify(resources))}, ${q(l.deck ?? null)}, ${q(l.domain ?? null)})
-           ON CONFLICT(id) DO UPDATE SET chapter_id = excluded.chapter_id, position = excluded.position, title = excluded.title, minutes = excluded.minutes, guide = excluded.guide, resources = excluded.resources, deck_id = excluded.deck_id, domain = excluded.domain;`,
+           ON CONFLICT(id) DO UPDATE SET chapter_id = excluded.chapter_id, position = excluded.position, title = excluded.title, minutes = excluded.minutes, guide = excluded.guide, resources = excluded.resources, deck_id = excluded.deck_id, domain = excluded.domain WHERE (lessons.chapter_id IS NOT excluded.chapter_id OR lessons.position IS NOT excluded.position OR lessons.title IS NOT excluded.title OR lessons.minutes IS NOT excluded.minutes OR lessons.guide IS NOT excluded.guide OR lessons.resources IS NOT excluded.resources OR lessons.deck_id IS NOT excluded.deck_id OR lessons.domain IS NOT excluded.domain);`,
         )
         if (l.concepts != null && !Array.isArray(l.concepts)) err(where, 'concepts must be a list')
         for (const ref of l.concepts ?? []) {
@@ -350,7 +352,7 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
       }
       sql.push(
         `INSERT INTO questions (id, track_id, domain, type, stem, options, answer, explanation, difficulty, source, created_at) VALUES (${q(id)}, ${q(t.id)}, ${q(domain)}, ${q(x.type)}, ${q(String(x.stem).trim())}, ${q(opts ? JSON.stringify(opts) : null)}, ${q(JSON.stringify(answer))}, ${q(x.explanation ?? '')}, ${Number(x.difficulty ?? 2)}, 'seed', ${now})
-         ON CONFLICT(id) DO UPDATE SET domain = excluded.domain, type = excluded.type, options = excluded.options, answer = excluded.answer, explanation = excluded.explanation, difficulty = excluded.difficulty;`,
+         ON CONFLICT(id) DO UPDATE SET domain = excluded.domain, type = excluded.type, options = excluded.options, answer = excluded.answer, explanation = excluded.explanation, difficulty = excluded.difficulty WHERE (questions.domain IS NOT excluded.domain OR questions.type IS NOT excluded.type OR questions.options IS NOT excluded.options OR questions.answer IS NOT excluded.answer OR questions.explanation IS NOT excluded.explanation OR questions.difficulty IS NOT excluded.difficulty);`,
       )
       const refs = [...new Map([...(Array.isArray(doc.concepts) ? doc.concepts : []), ...(Array.isArray(x.concepts) ? x.concepts : [])].map((ref) => [typeof ref === 'string' ? ref : ref?.id, ref])).values()]
       for (const ref of refs) {
@@ -371,6 +373,7 @@ if (errors.length) {
   process.exit(1)
 }
 if (mode === 'check') process.exit(0)
+if (mode === 'emit') { writeFileSync(process.argv[emitAt + 1], sql.join('\n') + '\n'); console.log('SQL generated only; no database was contacted.'); process.exit(0) }
 
 const out = join(ROOT, '.seed.sql')
 writeFileSync(out, sql.join('\n') + '\n')

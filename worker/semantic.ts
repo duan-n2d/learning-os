@@ -34,8 +34,9 @@ async function embed(env: Env, texts: string[], task: string, ms: number): Promi
   if (!env.AI) throw Error('Embedding binding unavailable')
   if (task === 'embedding_index') {
     const key = `embedding-chars:${dayStart(env)}`, size = texts.reduce((n, text) => n + text.length, 0)
-    const counter = await env.DB.prepare('INSERT INTO chat_rate_limits(bucket,requests,updated_at) VALUES (?1,?2,?3) ON CONFLICT(bucket) DO UPDATE SET requests=requests+?2,updated_at=?3 RETURNING requests').bind(key, size, Date.now()).first<{ requests: number }>()
-    if ((counter?.requests ?? 0) > 2_000_000) throw Error('Daily embedding character allowance exhausted')
+    const counter = await env.DB.prepare(`INSERT INTO chat_rate_limits(bucket,requests,updated_at) SELECT ?1,?2,?3 WHERE ?2<=2000000
+      ON CONFLICT(bucket) DO UPDATE SET requests=requests+?2,updated_at=?3 WHERE requests+?2<=2000000 RETURNING requests`).bind(key, size, Date.now()).first<{ requests: number }>()
+    if (!counter) throw Error('Daily embedding character allowance exhausted')
   }
   const started = Date.now()
   let ok = false
@@ -91,8 +92,12 @@ semanticApi.post('/knowledge/semantic/settings', async (c) => {
   if (!b || typeof b.enabled !== 'boolean') throw new HttpError(400, 'Cần chọn bật hoặc tắt tìm kiếm ngữ nghĩa.')
   if (b.enabled && b.confirm_cloud !== true) throw new HttpError(400, 'Cần xác nhận gửi nguồn cá nhân tới dịch vụ embedding cloud.')
   if (b.enabled && (!c.env.AI || !c.env.KNOWLEDGE_VECTORS || !c.env.KNOWLEDGE_QUEUE)) throw new HttpError(503, 'Backend chưa có đủ dịch vụ lập chỉ mục ngữ nghĩa.')
-  await c.env.DB.prepare("INSERT INTO settings(key,value) VALUES ('knowledge_semantic_enabled',?1) ON CONFLICT(key) DO UPDATE SET value=?1").bind(String(b.enabled)).run()
+  const applied = await c.env.DB.prepare("SELECT value FROM settings WHERE key='knowledge_semantic_applied'").first<{ value: string }>()
+  if (await semanticEnabled(c.env) === b.enabled && applied?.value === String(b.enabled)) return c.json({ enabled: b.enabled })
+  await c.env.DB.prepare("INSERT INTO settings(key,value) VALUES ('knowledge_semantic_enabled',?1) ON CONFLICT(key) DO UPDATE SET value=?1 WHERE value IS NOT excluded.value").bind(String(b.enabled)).run()
   await queueAll(c.env)
+  // Mark only a completed transition. Retrying a partially failed transition still repairs jobs.
+  await c.env.DB.prepare("INSERT INTO settings(key,value) VALUES ('knowledge_semantic_applied',?1) ON CONFLICT(key) DO UPDATE SET value=excluded.value WHERE value IS NOT excluded.value").bind(String(b.enabled)).run()
   return c.json({ enabled: b.enabled })
 })
 semanticApi.post('/knowledge/semantic/reindex', async (c) => {

@@ -1,0 +1,65 @@
+"""Replay generated seed in private SQLite; never call a production database.
+Usage: node scripts/seed.mjs --emit-sql <temp.sql>
+       python tests/seed-write-budget.py <temp.sql> [--output <receipt.json>]
+"""
+import argparse
+import json
+import sqlite3
+from pathlib import Path
+
+p = argparse.ArgumentParser()
+p.add_argument('sql', type=Path)
+p.add_argument('--output', type=Path)
+args = p.parse_args()
+root = Path(__file__).resolve().parent.parent
+db = sqlite3.connect(':memory:')
+db.execute('PRAGMA foreign_keys=ON')
+for migration in sorted((root / 'migrations').glob('*.sql')):
+    db.executescript(migration.read_text(encoding='utf-8'))
+sql = args.sql.read_text(encoding='utf-8')
+db.executescript(sql)
+core = ['concepts', 'tracks', 'decks', 'cards', 'articles', 'learn_lessons', 'track_plans', 'chapters', 'lessons', 'questions']
+ids = {t: db.execute(f'SELECT * FROM {t} ORDER BY 1').fetchall() for t in core}
+concept = db.execute("SELECT id FROM concepts WHERE source='seed' LIMIT 1").fetchone()
+# A private source linked to a retained registry concept must survive every seed.
+if concept and db.execute("SELECT 1 FROM sqlite_master WHERE name='knowledge_concept_links'").fetchone():
+    db.execute("INSERT INTO knowledge_sources(id,title,revision,content_hash,created_at,updated_at) VALUES ('ks_0000000000000001','Private',1,'hash',1,1)")
+    db.execute("INSERT INTO knowledge_revisions(source_id,revision,title,body,content_hash,created_at) VALUES ('ks_0000000000000001',1,'Private','Private evidence','hash',1)")
+    db.execute("INSERT INTO knowledge_concept_links(source_id,revision,concept_id,role,position,quote,provider,approved_at) VALUES ('ks_0000000000000001',1,?,'related',0,'Private evidence','fixture',1)", concept)
+    links = db.execute('SELECT * FROM knowledge_concept_links').fetchall()
+else:
+    links = None
+card = db.execute('SELECT id FROM cards LIMIT 1').fetchone()
+if card:
+    db.execute("INSERT INTO card_state(card_id,due,state,fsrs,updated_at) VALUES (?,123,2,'{}',1)", card)
+before = db.total_changes
+updates = {t: 0 for t in core}
+def count_write(table):
+    updates[table] += 1
+db.create_function('count_write', 1, count_write)
+for t in core:
+    for op in ['INSERT', 'UPDATE', 'DELETE']:
+        db.execute(f"CREATE TEMP TRIGGER watch_{t}_{op} AFTER {op} ON {t} BEGIN SELECT count_write('{t}'); END")
+db.executescript(sql)
+replay_changes = db.total_changes - before
+assert all(n == 0 for n in updates.values()), updates
+assert ids == {t: db.execute(f'SELECT * FROM {t} ORDER BY 1').fetchall() for t in core}
+if links is not None:
+    assert links == db.execute('SELECT * FROM knowledge_concept_links').fetchall()
+if card:
+    assert db.execute('SELECT due FROM card_state WHERE card_id=?', card).fetchone()[0] == 123
+assert not db.execute('PRAGMA foreign_key_check').fetchall()
+# Changed records must still repair correctly; no-op guards must not freeze content.
+db.execute("UPDATE articles SET summary=summary || ' drift' WHERE id=(SELECT id FROM articles WHERE source='seed' LIMIT 1)")
+updates = {t: 0 for t in core}
+db.executescript(sql)
+assert updates['articles'] == (1 if ids['articles'] else 0), updates
+assert ids == {t: db.execute(f'SELECT * FROM {t} ORDER BY 1').fetchall() for t in core}
+result = {'passed': True, 'core_rows': {t: len(rows) for t, rows in ids.items()}, 'identical_replay_core_mutations': 0,
+          'identical_replay_total_SQLite_changes': replay_changes, 'remaining_relation_rebuilds': True,
+          'changed_article_repaired': True, 'IDs_and_SRS_state_preserved': True,
+          'private_concept_links_preserved': links is not None, 'production_writes': 0,
+          'measurement': 'SQLite mutations, not Cloudflare billed rows/index costs'}
+print(json.dumps(result))
+if args.output:
+    args.output.write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
