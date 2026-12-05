@@ -153,10 +153,18 @@ test('review scans all text parts; expired receipts, local failure and invalid m
   const original=globalThis.fetch;let cloud=0
   try {
     globalThis.fetch=async()=>Response.json({choices:[{message:{content:'{"verdict":"allow","categories":["fraud"],"reason":"inconsistent"}'}}]})
-    const fail=await f.request('/knowledge/policy/review',{...good,mode:'local'},'POST',{...model.extra,LOCAL_AI_URL:'http://127.0.0.1:11434/v1/chat/completions',LOCAL_AI_MODEL:'fixture',AI:{async run(){cloud++;throw Error('no cloud')}}})
+    const fail=await f.request('/knowledge/policy/review',{...good,mode:'local'},'POST',{...model.extra,LOCAL_AI_URL:'http://127.0.0.1:11434/v1/chat/completions',CONTENT_REVIEW_LOCAL_MODEL:'fixture',AI:{async run(){cloud++;throw Error('no cloud')}}})
     assert.equal(fail.status,503);assert.equal(cloud,0)
   } finally {globalThis.fetch=original}
   assert.equal(f.DB.db.prepare('SELECT count(*) n FROM knowledge_sources').get().n,0)
+})
+
+test('admission reviewer uses operator configuration, not caller/chat provider or model settings', async () => {
+  const f=fixture(),model=policyModel();let called=false
+  const result=await f.request('/knowledge/policy/review',{title:'Education',body:'A benign learning fixture.',mode:'cloud',confirm_cloud:true,model:'caller-controlled-model',provider:'openrouter'},'POST',{...model.extra,AI_PROVIDERS:'unconfigured-provider',CONTENT_REVIEW_MODEL:'operator-approved-fixture',AI:{async run(name){called=true;assert.equal(name,'operator-approved-fixture');return {response:'{"verdict":"allow","categories":[],"reason":"Fixture"}'}}}})
+  assert.equal(result.status,200);assert.equal(called,true)
+  const missingSecret=await f.request('/knowledge/policy/review',{title:'Education',body:'A benign learning fixture.',mode:'cloud',confirm_cloud:true},'POST',{...model.extra,CONTENT_REVIEW_SECRET:undefined})
+  assert.equal(missingSecret.status,503)
 })
 
 test('legacy sources stay readable but are excluded from FTS, graph and semantic hydration until reviewed', async () => {

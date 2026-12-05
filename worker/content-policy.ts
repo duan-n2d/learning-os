@@ -1,11 +1,11 @@
 import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
-import { complete, completeLocal, extractJson, type Msg } from './ai'
+import { completeLocal, extractJson, type Msg } from './ai'
 import { type Env, HttpError, consumeQuota } from './util'
 import { publicHttpsUrl } from '../shared/public-url'
 import { assertHostNotBlocked } from './knowledge-fetch'
 import { CONTENT_POLICY_VERSION } from '../shared/content-safety'
-import { nudgeSemantic, vectorChangeStatement } from './semantic'
+import { bounded, nudgeSemantic, vectorChangeStatement } from './semantic'
 
 export const POLICY = CONTENT_POLICY_VERSION
 export const contentPolicyApi = new Hono<{ Bindings: Env }>()
@@ -82,12 +82,12 @@ function verdict(raw: string): SafetyVerdict {
   if (!value || !['allow', 'review', 'block'].includes(value.verdict) || !Array.isArray(value.categories) || value.categories.length > 8 || value.categories.some((x) => !allowed.includes(x)) || typeof value.reason !== 'string' || !value.reason.trim() || value.reason.length > 500 || (value.verdict === 'allow' && value.categories.length)) throw new Error('Kết quả kiểm duyệt không hợp lệ')
   return { verdict: value.verdict, categories: value.categories, reason: value.reason }
 }
-contentPolicyApi.get('/knowledge/policy', (c) => c.json({ required: c.env.KNOWLEDGE_CONTENT_POLICY !== 'off', available: !!c.env.CONTENT_REVIEW_SECRET && c.env.CONTENT_REVIEW_SECRET.length >= 32 && c.env.CONTENT_REVIEW_SECRET !== c.env.APP_TOKEN, policy: POLICY, max_chunk_characters: 12000, expires_seconds: 900 }))
+contentPolicyApi.get('/knowledge/policy', (c) => c.json({ required: c.env.KNOWLEDGE_CONTENT_POLICY !== 'off', available: !!c.env.CONTENT_REVIEW_SECRET && c.env.CONTENT_REVIEW_SECRET.length >= 32 && c.env.CONTENT_REVIEW_SECRET !== c.env.APP_TOKEN, cloud_available: !!c.env.AI, local_available: !!c.env.LOCAL_AI_URL && !!c.env.CONTENT_REVIEW_LOCAL_MODEL, policy: POLICY, max_chunk_characters: 12000, expires_seconds: 900 }))
 contentPolicyApi.post('/knowledge/policy/review', async (c) => {
   let b: Record<string, unknown>
   try { b = await c.req.json() } catch { throw new HttpError(400, 'JSON không hợp lệ.') }
   if (!b || typeof b.title !== 'string' || !b.title.trim() || b.title.length > 200 || typeof b.body !== 'string' || !b.body.trim() || b.body.length > 60000 || !['cloud', 'local'].includes(String(b.mode)) || (b.mode === 'cloud' && b.confirm_cloud !== true)) throw new HttpError(400, 'Cần tiêu đề, nội dung và xác nhận chế độ kiểm duyệt.')
-  if (b.mode === 'local' && (!c.env.LOCAL_AI_URL || !c.env.LOCAL_AI_MODEL)) throw new HttpError(503, 'Chưa cấu hình model local.')
+  if (b.mode === 'local' && (!c.env.LOCAL_AI_URL || !c.env.CONTENT_REVIEW_LOCAL_MODEL)) throw new HttpError(503, 'Chưa cấu hình model kiểm duyệt local do quản trị viên chọn.')
   await signingKey(c.env)
   let url: string | null = null
   if (b.url) {
@@ -104,9 +104,21 @@ contentPolicyApi.post('/knowledge/policy/review', async (c) => {
       { role: 'user', content: JSON.stringify({ title, source_url: url, document_intro: body.slice(0, 800), previous_context: body.slice(Math.max(0, start - 500), start), part: Math.floor(start / 12000) + 1, text: body.slice(start, start + 12000) }) },
     ]
     let result: SafetyVerdict
+    const model = b.mode === 'local' ? c.env.CONTENT_REVIEW_LOCAL_MODEL! : c.env.CONTENT_REVIEW_MODEL || '@cf/google/gemma-4-26b-a4b-it'
+    const started = Date.now(); let ok = false
     try {
-      if (b.mode === 'local') { result = verdict(await completeLocal(c.env, messages, deadline)); providers.add('local') }
-      else { const out = await complete(c.env, 'content_review', messages, verdict, { maxTokens: 500, temperature: 0, deadlineAt: deadline }); result = out; providers.add(out._provider ?? 'cloud') }
+      try {
+        if (b.mode === 'local') { result = verdict(await completeLocal({ ...c.env, LOCAL_AI_MODEL: model }, messages, deadline)); providers.add('local') }
+        else {
+          if (!c.env.AI) throw Error('Review binding unavailable')
+          // Never consult user-editable chat provider/model settings for admission decisions.
+          const out = await bounded(c.env.AI.run(model, { messages, max_tokens: 500, temperature: 0 }), Math.max(1, deadline - Date.now())) as { response?: string; choices?: { message?: { content?: string } }[] }
+          const raw = out?.response ?? out?.choices?.[0]?.message?.content
+          if (typeof raw !== 'string') throw Error('Invalid reviewer response')
+          result = verdict(raw); providers.add('workers')
+        }
+        ok = true
+      } finally { await c.env.DB.prepare('INSERT INTO ai_log(task,provider,model,ok,ms,error,created_at) VALUES(\'content_review\',?1,?2,?3,?4,?5,?6)').bind(b.mode === 'local' ? 'local' : 'workers', model, Number(ok), Date.now() - started, ok ? null : 'review_failed', Date.now()).run() }
     } catch { throw new HttpError(503, 'Chưa kiểm tra được nội dung. Chưa cấp xác nhận lưu; thử lại sau hoặc dùng model local đã cấu hình.') }
     if (result.verdict !== 'allow') return c.json({ ...result, policy: POLICY, checked_parts: Math.floor(start / 12000) + 1, total_parts: Math.ceil(body.length / 12000), receipt: null })
   }

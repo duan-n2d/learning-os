@@ -14,6 +14,10 @@ OPENROUTER_API_KEY=
 # Required for content review: independent random server-only secret, at least 32 characters.
 # Never reuse APP_TOKEN or send this value to the browser. Production: wrangler secret put CONTENT_REVIEW_SECRET.
 # CONTENT_REVIEW_SECRET=replace-with-an-independent-random-secret
+# Optional operator-selected cloud reviewer (never taken from user chat settings).
+# CONTENT_REVIEW_MODEL=@cf/google/gemma-4-26b-a4b-it
+# Local review additionally requires LOCAL_AI_URL and a trusted reviewer model:
+# CONTENT_REVIEW_LOCAL_MODEL=your-evaluated-reviewer-model
 # Optional exact image hosts (defaults exclude user-upload hosts, Wikipedia and raw GitHub).
 # KNOWLEDGE_IMAGE_HOSTS=docs.python.org,developer.mozilla.org,developers.cloudflare.com,docs.ollama.com,learn.microsoft.com,www.aibuilderclub.com,aibuilderclub.com
 # Operator denylist applies to import, source provenance and image URLs, including subdomains.

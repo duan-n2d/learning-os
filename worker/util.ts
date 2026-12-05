@@ -25,6 +25,8 @@ export interface Env {
   KNOWLEDGE_CONTENT_POLICY?: 'enforce' | 'off'
   KNOWLEDGE_WRITE_LIMITS?: 'off'
   CONTENT_REVIEW_SECRET?: string
+  CONTENT_REVIEW_MODEL?: string
+  CONTENT_REVIEW_LOCAL_MODEL?: string
   KNOWLEDGE_VECTORS?: Vectorize
   KNOWLEDGE_VECTOR_NAMESPACE?: string
   TZ_OFFSET_MIN?: string

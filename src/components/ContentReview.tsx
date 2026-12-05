@@ -5,8 +5,7 @@ import { useApi } from '../lib/hooks'
 import { Failure } from './bits'
 
 export function ContentReview({ title, body, url, onChange }: { title: string; body: string; url: string | null; onChange: (receipt: string | null) => void }) {
-  const policy = useApi<{ required: boolean; available?: boolean }>('/knowledge/policy')
-  const local = useApi<{ local_configured: boolean }>('/brain/status')
+  const policy = useApi<{ required: boolean; available?: boolean; cloud_available?: boolean; local_available?: boolean }>('/knowledge/policy')
   const [mode, setMode] = useState<'cloud' | 'local'>('cloud'), [consent, setConsent] = useState(false)
   const [result, setResult] = useState<ContentReviewResult | null>(null), [error, setError] = useState<string | null>(null), [busy, setBusy] = useState(false)
   const fingerprint = JSON.stringify([title, body, url]), current = useRef(fingerprint); current.current = fingerprint
@@ -25,11 +24,11 @@ export function ContentReview({ title, body, url, onChange }: { title: string; b
   return <section className="card stack" aria-label="Kiểm tra nội dung">
     <h2>Kiểm tra nội dung trước khi lưu</h2>
     <p className="small muted">Không nhận khiêu dâm, lừa đảo, kích động bạo lực hay hướng dẫn gây hại. Tài liệu giáo dục về chủ đề nhạy cảm được xét theo ngữ cảnh. AI có thể đánh giá sai; kết quả này chưa kiểm duyệt hình ảnh hoặc uy tín website.</p>
-    <label className="field">Kiểm tra bằng<select className="input" value={mode} onChange={(e) => setMode(e.target.value as 'cloud' | 'local')}><option value="cloud">AI cloud đã cấu hình</option><option value="local" disabled={!local.data?.local_configured}>LLM local{!local.data?.local_configured ? ' — chưa cấu hình' : ''}</option></select></label>
+    <label className="field">Kiểm tra bằng<select className="input" value={mode} onChange={(e) => setMode(e.target.value as 'cloud' | 'local')}><option value="cloud" disabled={policy.data?.cloud_available === false}>Cloudflare Workers AI</option><option value="local" disabled={!policy.data?.local_available}>Model kiểm duyệt local{!policy.data?.local_available ? ' — chưa cấu hình' : ''}</option></select></label>
     {mode === 'cloud' ? <label className="inline"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />Tôi đồng ý gửi tiêu đề, URL tham khảo và toàn bộ văn bản tới AI cloud để kiểm tra nội dung.</label> : <p className="small muted">Chỉ gọi model local, không chuyển sang cloud.</p>}
     <p className="small muted">Tối đa {Math.max(1, Math.ceil(body.trim().length / 12000))} lượt kiểm tra theo từng phần; dùng chung hạn mức AI. Sửa nội dung hoặc URL cần kiểm tra lại. Xác nhận có hiệu lực 15 phút.</p>
     {policy.data?.available === false && <p role="status">Quản trị viên chưa cấu hình khóa kiểm duyệt ở backend. Chưa thể xác nhận lưu.</p>}
-    <button type="button" className="btn" disabled={busy || !policy.data || policy.data.available === false || !title.trim() || !body.trim() || (mode === 'cloud' && !consent)} onClick={review}>{busy ? 'Đang kiểm tra…' : 'Kiểm tra nội dung'}</button>
+    <button type="button" className="btn" disabled={busy || !policy.data || policy.data.available === false || !title.trim() || !body.trim() || (mode === 'cloud' && (!consent || policy.data.cloud_available === false))} onClick={review}>{busy ? 'Đang kiểm tra…' : 'Kiểm tra nội dung'}</button>
     {result && <p role="status">{result.verdict === 'allow' ? 'Đã kiểm tra — có thể xác nhận lưu.' : result.verdict === 'block' ? 'Không cho phép lưu nội dung này.' : 'Chưa đủ cơ sở cho phép lưu; hãy làm rõ ngữ cảnh học tập và kiểm tra lại.'} {result.reason}</p>}
     {policy.error && <Failure error={policy.error} retry={policy.reload} />}
     {error && <Failure error={error} />}
