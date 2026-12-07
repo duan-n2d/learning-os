@@ -104,3 +104,11 @@ Pipeline có thể chạy trên serverless compute, và kết quả được pub
 4. Khác nhau giữa triggered và continuous.
 
 Xem thêm [Auto Loader và COPY INTO](/library/databricks-de/auto-loader-and-copy-into) cho nguồn bronze và [Jobs và Workflows](/library/databricks-de/jobs-and-workflows) để biết cách lên lịch pipeline cùng các task khác.
+
+## When not to use this approach
+
+Do not select a declarative pipeline solely because it is the branded default. If the workload requires unsupported control flow, external side effects, or custom orchestration, compare a job-based design and state what the declarative model cannot express cleanly.
+
+## Worked example
+
+A raw event table feeds a cleaned table with a schema expectation and a downstream aggregate. Define input contract and quarantine behavior, then compare accepted/rejected counts; a pipeline marked successful is not a substitute for checking output measures.

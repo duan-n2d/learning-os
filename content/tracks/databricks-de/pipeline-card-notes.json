@@ -1,0 +1,33 @@
+{
+  "notes": [
+    "Giữ cloudFiles/readStream/Delta sink; ví dụ cần catalog/schema/volume/quyền và checkpoint/schema durable riêng. Chưa chạy Auto Loader.",
+    "Giữ phân biệt schema và tiến độ. Không biến việc cùng thư mục thành yêu cầu bắt buộc; ghi lifecycle và quyền từng query.",
+    "Giữ inferColumnTypes nhưng inference là sampled, không xác nhận mọi record; thêm kiểm schema, type mismatch và dữ liệu rescue.",
+    "schemaHints hướng dẫn reader, không bảo đảm cast hay business validity; mismatch cần rescue/quarantine theo format.",
+    "addNewColumns mặc định khi không supplied schema là đúng scope; none không luôn mất field nếu rescuedDataColumn đang bật. Sink evolution là bước khác.",
+    "Giữ giới hạn micro-batch và byte soft-limit; không cam kết giới hạn bộ nhớ tuyệt đối hoặc event-time latency.",
+    "Sửa phạm vi classic notification: managed file events tự backfill, không dùng backfillInterval cùng useManagedFileEvents. Listing có thể có chiến lược/version khác, không khẳng định luôn full listing.",
+    "AvailableNow có ranh giới dữ liệu cho lần trigger và checkpoint lifecycle; không exactly-once mọi side effect hay luôn tiết kiệm trên mọi workload.",
+    "useNotifications là classic; thêm managed file events, external location và runtime support. Tài nguyên SNS/SQS ở AWS khác các cloud khác.",
+    "Ví dụ multiline thiếu ngoặc nối biểu thức: AST hiện lỗi IndentationError, bọc ngoặc parse được. Chọn metadata fields tường minh tránh schema drift; chưa chạy Auto Loader.",
+    "File-load idempotency không business dedup; không có cutoff nghìn/triệu tuyệt đối. Cần target/load-state và source identity không đổi.",
+    "Giữ force có thể reprocess/trùng; dùng fixture riêng, không trình bày như biện pháp retry mặc định.",
+    "CAST lúc nạp có thể fail trước kiểm chất lượng; cần header/schema và quarantine/try_cast theo policy. SQL chưa chạy trên DBR.",
+    "Giữ read_files TVF; format/support/runtime và UC quyền là tiền đề. Batch ad hoc khác streaming consumption semantics.",
+    "Streaming append source hợp mục tiêu; source updates/deletes không tự thành CDC. Refresh/full refresh và retention cần dạy riêng.",
+    "Giữ MV aggregate; incremental là lựa chọn engine theo query/cost/compute hỗ trợ, không bảo đảm mọi refresh chỉ đọc dữ liệu mới.",
+    "Khuyến nghị decorator rõ table cho streaming, materialized_view cho batch; legacy table/batch behavior cần scope. Dataset function không collect/write/external side effects.",
+    "DAG từ references đúng; dependencies phải tồn tại và catalog/schema được resolve đúng. Không gọi function tự chạy để materialize.",
+    "Warn giữ dòng vi phạm, metric có giới hạn operator/flow/run. Predicate nullable cần policy explicit; không đồng nhất với Delta CHECK.",
+    "Drop loại dòng sai nhưng không tạo quarantine tự động; lưu input/reason để điều tra và đặt ngưỡng mất dữ liệu. Chưa kiểm native Lakeflow metrics.",
+    "Sửa dừng cả update/rollback thành phạm vi failed flow/table transaction; triggered parallel flows có thể hoàn tất. Không hứa rollback toàn DAG hay side effects.",
+    "Giữ các decorator expectations là Lakeflow extension; ví dụ batch nên dùng materialized_view rõ ý. Import module OSS không bảo đảm có expect; không gọi runtime đã kiểm.",
+    "Event log cho metrics/state/lineage; fail không ghi metric như warn/drop, standalone SQL object không có Data quality tab. Query cần quyền/support.",
+    "SEQUENCE BY phải phản ánh thứ tự nguồn đáng tin, tie dùng STRUCT/tie policy; target streaming và CDC edition/runtime prerequisites. Chưa chạy AUTO CDC.",
+    "Giữ SCD1/2 nhưng phân biệt source effective order với wall-clock ingest và history tracking columns. Không dùng bài này thay toàn bộ nền tảng SCD data-eng.",
+    "Sửa mọi dataset publish: PRIVATE tables không publish metastore. Default catalog/schema không đồng nghĩa mọi tên multi-part đều bị ép cùng đích.",
+    "Phân biệt MV refresh có thể recompute, ST chỉ phần mới; full refresh chỉ tái tạo phần nguồn còn retention. Reset checkpoints riêng không xóa target nên có rủi ro replay/trùng.",
+    "Giữ triggered/continuous và serverless/classic scope; không cam kết triggered luôn rẻ hơn. UI/API/Jobs trigger còn có retry/restart behavior khác.",
+    "Giữ so sánh theo nhu cầu, tránh cutoff file cứng hoặc cho rằng COPY INTO không schema evolution. SQL streaming read_files cần support/permissions."
+  ]
+}

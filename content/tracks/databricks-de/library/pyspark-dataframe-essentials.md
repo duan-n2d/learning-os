@@ -128,3 +128,11 @@ def initials(name):
 - Gọi `count()` liên tục trong vòng lặp làm kế hoạch chạy lại nhiều lần.
 
 Phiên bản SQL của các mẫu này nằm ở [Spark SQL cheat sheet](/library/databricks-de/spark-sql-cheat-sheet).
+
+## When not to use this approach
+
+Do not reach for a Python UDF or pandas UDF for an operation already expressed by a built-in Spark function. Use a UDF only when required semantics cannot be expressed natively, then measure serialization, null behavior, and execution-plan impact.
+
+## Worked example
+
+For decimal prices, use explicit decimal arithmetic and a native conditional expression to apply tax. Compare schema, null handling, and a small expected-output fixture before considering a UDF; Python overhead is not justified for a simple expression.

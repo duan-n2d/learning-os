@@ -96,3 +96,11 @@ UC tự thu thập lineage mức bảng và mức cột cho truy vấn chạy tr
 | Hive metastore là một phần của UC | Là catalog legacy `hive_metastore`, quyền yếu hơn |
 
 Xem thêm bài [Delta Lake essentials](/library/databricks-de/delta-lake-essentials) cho phần bảng và [Medallion architecture](/library/databricks-de/medallion-architecture) để biết cách bố trí catalog và schema theo lớp dữ liệu.
+
+## When not to use this approach
+
+Do not treat a tag, owner label, or discoverable catalog entry as an access grant. Test effective privileges of the execution identity, including namespace prerequisites and object-level permissions; a governance label and authorization policy are different things.
+
+## Worked example
+
+A service principal can see a catalog in search but cannot select its table. Check USE CATALOG, USE SCHEMA, and the required table privilege under that principal, then run both an allowed read and a denied read to verify the boundary.

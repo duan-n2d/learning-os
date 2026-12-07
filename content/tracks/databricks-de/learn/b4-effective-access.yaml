@@ -1,0 +1,191 @@
+id: b4-effective-access
+chapter: Advanced governance
+order: 11
+title: Resolve effective access in Unity Catalog
+level: professional
+minutes: 12
+summary: Trace identity, workspace binding, inherited privileges, and ABAC policies to diagnose effective access.
+learn:
+- Distinguish the active identity and groups from the requested object
+- Verify that the workspace is bound to the catalog
+- Check USE CATALOG, USE SCHEMA, and the object privilege
+- Add ABAC policies and test outcomes for each identity
+diagram:
+  nodes:
+  - id: principal
+    label: Identity
+    kind: user
+    x: 8
+    y: 50
+  - id: ws
+    label: Workspace
+    kind: cloud
+    x: 27
+    y: 50
+  - id: catalog
+    label: Catalog
+    kind: db
+    x: 47
+    y: 50
+  - id: schema
+    label: Schema
+    kind: db
+    x: 66
+    y: 50
+  - id: table
+    label: Governed table
+    kind: db
+    x: 84
+    y: 30
+  - id: policy
+    label: ABAC policy
+    kind: generic
+    x: 85
+    y: 12
+  edges:
+  - id: e1
+    from: principal
+    to: ws
+  - id: e2
+    from: ws
+    to: catalog
+  - id: e3
+    from: catalog
+    to: schema
+  - id: e4
+    from: schema
+    to: table
+  - id: e5
+    from: policy
+    to: table
+steps:
+- title: Start with an observable case
+  tag: problem
+  body: 'An analyst can see `main.finance.payroll`, but the query fails. Seeing the name proves only that metadata
+    is discoverable; it does not prove that rows are readable.
+
+    '
+  show:
+  - principal
+  - table
+  focus:
+  - table
+- title: Confirm identity and workspace
+  tag: how
+  body: 'Check the principal actually used by the session, its effective groups, and the current workspace. A job
+    running as a service principal can have different access from the notebook owner.
+
+    '
+  show:
+  - principal
+  - ws
+  flow:
+  - e1
+  focus:
+  - principal
+  - ws
+- title: Check the workspace boundary
+  tag: how
+  body: 'Confirm that the catalog is bound to the workspace running the query. A valid permission does not override
+    workspace binding isolation.
+
+    '
+  show:
+  - principal
+  - ws
+  - catalog
+  flow:
+  - e1
+  - e2
+  focus:
+  - ws
+  - catalog
+- title: Trace privileges from parent to object
+  tag: how
+  body: 'To read a table, check catalog and schema usage, then `SELECT` on the table or an applicable parent. `BROWSE`,
+    `MANAGE`, and ownership do not automatically mean `SELECT`.
+
+    '
+  show:
+  - catalog
+  - schema
+  - table
+  flow:
+  - e3
+  - e4
+  focus:
+  - schema
+  - table
+- title: Include policies and test their effects
+  tag: how
+  body: 'Evaluate matching ABAC policies, governed tags, and filters or masks. Run a test matrix with representative
+    identities, rows, and columns; results can be filtered or masked even when `SELECT` is granted.
+
+    '
+  show:
+  - principal
+  - catalog
+  - schema
+  - table
+  - policy
+  flow:
+  - e3
+  - e4
+  - e5
+  focus:
+  - policy
+  - table
+  note: Privileges and policies are separate controls
+- title: Triage in a repeatable order
+  tag: recap
+  body: 'Record the identity, workspace, bindings, inherited privileges, policies, and each test result. Fix the
+    first missing control and rerun the same matrix.
+
+    '
+  show:
+  - principal
+  - ws
+  - catalog
+  - schema
+  - table
+  - policy
+  focus:
+  - principal
+  - table
+  - policy
+  key: Visible metadata ≠ readable data ≠ unfiltered data.
+- title: Check your understanding
+  tag: quiz
+  body: 'Which check comes before interpreting a denied `SELECT`? Why is `BROWSE` insufficient? Which test confirms
+    that an ABAC mask applies to the intended principal?
+
+    '
+  show:
+  - principal
+  - ws
+  - catalog
+  - schema
+  - table
+  - policy
+  focus:
+  - principal
+  - ws
+  - table
+  - policy
+check:
+- q: Which workspace boundary should be checked before changing a table grant?
+  options:
+  - Catalog workspace binding
+  - Dashboard color
+  - Notebook language
+  - Table description
+  answer: 0
+  why: A catalog can be isolated from a workspace even when grants appear correct.
+- q: What does BROWSE establish by itself?
+  options:
+  - Permission to read rows
+  - Metadata discoverability
+  - Permission to modify data
+  - Ownership of the catalog
+  answer: 1
+  why: BROWSE supports metadata discovery and does not imply SELECT.

@@ -1,0 +1,104 @@
+id: dbx-b4-governance
+name: Professional B4 — Governance and ABAC
+description: Effective access, inheritance, metadata privileges, governed tags, ABAC, row filters and column masks.
+cards:
+  - front: Metastore grant is not a data-object grant
+    back: Không suy rộng grant ở metastore thành quyền trên bảng; privilege metastore chủ yếu điều khiển operation có scope metastore.
+    example: CREATE CATALOG tại metastore không cấp SELECT trên catalog vừa tạo.
+    tags: [professional-b4, governance, inheritance]
+  - front: Usage privileges before table access
+    back: Đọc bảng thường cần USE CATALOG và USE SCHEMA ở parent cùng privilege dữ liệu như SELECT trên object phù hợp.
+    example: Có SELECT nhưng thiếu USE SCHEMA thì query vẫn bị từ chối.
+    tags: [professional-b4, governance, privileges]
+  - front: Metastore grants do not inherit to child data
+    back: Privilege ở metastore điều khiển một số thao tác scope metastore; không kế thừa như grant trên catalog/schema.
+    example: CREATE CATALOG ở metastore không tự cấp SELECT các bảng trong catalog.
+    tags: [professional-b4, governance, inheritance]
+  - front: Ownership versus ALL PRIVILEGES
+    back: Owner có capability ngầm trên object của mình; điều đó không nhất thiết hiện thành một grant ALL PRIVILEGES.
+    example: SHOW GRANTS không liệt kê ALL PRIVILEGES không chứng minh object owner mất quyền.
+    tags: [professional-b4, governance, ownership]
+  - front: Ownership does not cascade
+    back: Owner của catalog không tự trở thành owner của schema/table con; quản lý child và ownership là hai khái niệm khác nhau.
+    example: Group sở hữu catalog vẫn cần kiểm owner của schema do team khác tạo.
+    tags: [professional-b4, governance, ownership]
+  - front: MANAGE is not a data-read privilege
+    back: MANAGE cho phép quản lý grants; bản thân nó không đồng nghĩa SELECT, dù người có MANAGE có thể tự cấp quyền nếu được phép.
+    example: Reviewer có MANAGE phải được kiểm tra thêm trước khi query payroll.
+    tags: [professional-b4, governance, least-privilege]
+  - front: ALL PRIVILEGES does not include MANAGE
+    back: Không dùng ALL PRIVILEGES như cách gọi tắt cho mọi khả năng quản trị; MANAGE có ý nghĩa riêng.
+    example: Grant ALL PRIVILEGES không tự thay thế phân tích ai được grant/revoke.
+    tags: [professional-b4, governance, privileges]
+  - front: BROWSE privilege
+    back: BROWSE hỗ trợ discovery metadata ở catalog mà không tự cấp quyền đọc row của bảng.
+    example: Analyst tìm thấy schema nhưng vẫn không SELECT được orders.
+    tags: [professional-b4, governance, metadata]
+  - front: READ METADATA privilege
+    back: READ METADATA cho phép đọc metadata theo phạm vi privilege; vì metadata có thể nhạy cảm nên chỉ cấp cho principal đáng tin.
+    example: Auditor kiểm tên object nhưng không nhận SELECT vào nội dung PII.
+    tags: [professional-b4, governance, metadata]
+  - front: Governed tag versus free-form tag
+    back: ABAC policy match governed tags; nhãn tự do giúp discovery nhưng không tự trở thành policy condition.
+    example: Tag `PII` do team tự đặt không tương đương governed tag được policy quản lý.
+    tags: [professional-b4, governance, tags]
+  - front: Governed-tag assignment is a security boundary
+    back: Thay governed tag có thể đổi policy áp dụng; giới hạn quyền assign và chuẩn hóa value.
+    example: Chỉ steward được assign sensitivity=confidential cho cột salary.
+    tags: [professional-b4, governance, tags]
+  - front: Governed-tag value policy
+    back: Tag policy giới hạn giá trị được dùng và ai được assign để tránh nhiều nhãn tương đương sai khác.
+    example: Chuẩn hóa `confidential` thay vì `Confidential`, `secret`, `PII-high`.
+    tags: [professional-b4, governance, taxonomy]
+  - front: Governed-tag inheritance at column scope
+    back: Governed tags có thể kế thừa từ catalog/schema tới securable con; tag ở column không tự kế thừa từ table.
+    example: Gắn sensitivity cho bảng không thay cho tagging trực tiếp cột salary theo quy tắc column.
+    tags: [professional-b4, governance, tags]
+  - front: ABAC policy scope
+    back: Policy gắn ở scope phù hợp và điều kiện tag có thể áp dụng cho nhiều object match trong phạm vi, kể cả object tạo sau.
+    example: Policy ở schema curated lọc bảng mới khi tag và condition khớp.
+    tags: [professional-b4, governance, abac]
+  - front: Table-level filter versus centralized ABAC
+    back: ABAC phù hợp quy tắc tag-based dùng chung nhiều bảng; table-level filter/mask phù hợp logic riêng một bảng.
+    example: Region mask chung theo taxonomy dùng ABAC; ngoại lệ payroll cụ thể có thể cần policy table-level.
+    tags: [professional-b4, governance, abac]
+  - front: Missing identity in a row-filter UDF
+    back: Nếu user không có identity mapping, policy phải theo behavior fail-closed đã duyệt thay vì bỏ điều kiện lọc.
+    example: Analyst không map region nhận 0 row và event/alert phù hợp, không nhận mọi vùng.
+    tags: [professional-b4, governance, row-filter]
+  - front: Column-mask return-type contract
+    back: Giá trị UDF mask phải tương thích kiểu cột và test trên mọi role/query path có thể đọc cột.
+    example: Mask STRING không trả cấu trúc khác kiểu khi query payroll qua view.
+    tags: [professional-b4, governance, column-mask]
+  - front: Missing identity mapping in a policy
+    back: Xác định và test rõ behavior khi mapping identity/region thiếu; policy bảo mật nên thất bại đóng theo yêu cầu đã duyệt.
+    example: User không map region không được mặc định thấy mọi region.
+    tags: [professional-b4, governance, fail-closed]
+  - front: Test an ABAC policy on an untagged table
+    back: Bảng thiếu tag phải có test riêng; không suy ra behavior chỉ từ một positive case đã gắn nhãn.
+    example: Tạo bảng mới không tag rồi xác nhận policy không vô tình mở dữ liệu.
+    tags: [professional-b4, governance, testing]
+  - front: Test policy function versus policy attachment
+    back: Unit test UDF kiểm logic; query object được policy áp dụng mới kiểm tra đường enforcement tích hợp.
+    example: Function trả false đúng nhưng table chưa gắn filter vẫn có thể lộ row.
+    tags: [professional-b4, governance, testing]
+  - front: Audit access with a principal matrix
+    back: Kiểm từng principal, membership, workspace, parent usage, object grants và filter/mask.
+    example: User thuộc readers nhưng workspace không bound vẫn bị từ chối.
+    tags: [professional-b4, governance, access-review]
+  - front: Future objects under a container grant
+    back: Grant kế thừa ở container có thể ảnh hưởng object được tạo về sau; review cả future-object exposure.
+    example: SELECT ở catalog có thể rộng hơn ý định của một nhóm chỉ cần một schema.
+    tags: [professional-b4, governance, least-privilege]
+  - front: Group ownership for governed objects
+    back: Dùng group làm owner giảm phụ thuộc cá nhân và giúp quản trị liên tục.
+    example: Catalog owner là data-platform-owners thay vì tài khoản của tác giả ban đầu.
+    tags: [professional-b4, governance, ownership]
+  - front: Negative access test
+    back: Một policy review cần kiểm cả thao tác phải bị chặn, không chỉ xác nhận user hợp lệ truy vấn được.
+    example: Auditor xem metadata thành công nhưng SELECT row nhạy cảm phải fail.
+    tags: [professional-b4, governance, testing]
+  - front: Effective-access evidence
+    back: Ghi principal, workspace, object, privilege source, policy/tag match và expected/actual result.
+    example: Lưu query ID cùng kết quả deny thay vì screenshot một GRANT đơn lẻ.
+    tags: [professional-b4, governance, audit]

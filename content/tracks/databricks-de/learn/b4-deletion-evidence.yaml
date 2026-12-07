@@ -1,0 +1,191 @@
+id: b4-deletion-evidence
+chapter: Advanced security
+order: 12
+title: Trace a deletion through to its evidence
+level: professional
+minutes: 12
+summary: Distinguish logical deletion, dependent copies, Delta retention, VACUUM, and execution evidence
+  before promising erasure.
+learn:
+- Identify tables and systems containing the data in scope
+- Distinguish logical deletion from physical purge
+- Check copies, shares, CDF, snapshots, and retention constraints
+- Schedule VACUUM after dependencies and recovery windows expire
+- Keep verifiable evidence without copying deleted data
+diagram:
+  nodes:
+  - id: request
+    label: Request scope
+    kind: user
+    x: 7
+    y: 38
+  - id: inventory
+    label: Tables / copies
+    kind: generic
+    x: 27
+    y: 38
+  - id: logical
+    label: DELETE / rewrite
+    kind: db
+    x: 47
+    y: 38
+  - id: deps
+    label: CDF / snapshots
+    kind: cloud
+    x: 66
+    y: 14
+  - id: retention
+    label: Retention / hold
+    kind: generic
+    x: 66
+    y: 48
+  - id: vacuum
+    label: VACUUM
+    kind: db
+    x: 87
+    y: 32
+  - id: evidence
+    label: Audit evidence
+    kind: generic
+    x: 87
+    y: 49
+  edges:
+  - id: e1
+    from: request
+    to: inventory
+  - id: e2
+    from: inventory
+    to: logical
+  - id: e3
+    from: logical
+    to: deps
+  - id: e4
+    from: logical
+    to: retention
+  - id: e5
+    from: deps
+    to: vacuum
+  - id: e6
+    from: retention
+    to: vacuum
+  - id: e7
+    from: vacuum
+    to: evidence
+steps:
+- title: Define the request precisely
+  tag: problem
+  body: 'A request targets one customer''s events in `prod.crm.events`. Specify identifiers, affected
+    columns, covered systems, and legal constraints before any destructive operation.
+
+    '
+  show:
+  - request
+  focus:
+  - request
+- title: Map dependencies
+  tag: how
+  body: 'Find derived tables, shares, exports, downstream readers, snapshots, and Change Data Feed consumers.
+    Deleting from one table does not automatically remove copies already exported.
+
+    '
+  show:
+  - request
+  - inventory
+  flow:
+  - e1
+  focus:
+  - inventory
+- title: Apply and verify the logical change
+  tag: how
+  body: 'Use a targeted delete or an appropriate rewrite, then verify current rows, predicate scope, and
+    derived tables. Deleted records can remain in data files until physical cleanup.
+
+    '
+  show:
+  - inventory
+  - logical
+  flow:
+  - e2
+  focus:
+  - logical
+- title: Respect dependencies and retention
+  tag: how
+  body: 'Check CDF, time travel, active readers, retention windows, and legal holds. Do not use `VACUUM`
+    to bypass required retention or run it before consumers finish.
+
+    '
+  show:
+  - logical
+  - deps
+  - retention
+  flow:
+  - e3
+  - e4
+  focus:
+  - deps
+  - retention
+- title: Purge at the right time
+  tag: how
+  body: 'After dependencies and applicable delays are validated, schedule physical cleanup under the approved
+    policy. `VACUUM` removes old unreferenced files beyond the configured retention threshold; it does
+    not replace the inventory of external copies.
+
+    '
+  show:
+  - deps
+  - retention
+  - vacuum
+  flow:
+  - e5
+  - e6
+  focus:
+  - vacuum
+- title: Produce evidence without recreating the data
+  tag: recap
+  body: 'Record the request ID, scope, operations, timestamps, before/after checks, retention exceptions,
+    and cleanup results. Avoid copying the deleted value into logs or screenshots.
+
+    '
+  show:
+  - vacuum
+  - evidence
+  flow:
+  - e7
+  focus:
+  - evidence
+  key: Logical deletion, retention, and physical purge are separate steps.
+- title: Check your understanding
+  tag: quiz
+  body: 'Which checks must precede `VACUUM`? Why does deleting a table row not prove an export was deleted?
+    What evidence proves scope without exposing PII?
+
+    '
+  show:
+  - request
+  - inventory
+  - logical
+  - deps
+  - retention
+  - vacuum
+  - evidence
+  focus:
+  - deps
+  - retention
+  - evidence
+check:
+- q: What must be inventoried beyond the current table before claiming erasure?
+  options:
+  - Only the table owner
+  - Downstream copies and exports
+  - Dashboard titles
+  - Cluster labels
+  answer: 1
+  why: Copies, shares, and exports are separate data locations.
+- q: What does VACUUM do after its retention threshold?
+  options:
+  - Remove old unreferenced data files
+  - Delete every backup
+  - Revoke table grants
+  - Erase all recipient copies
+  answer: 0
+  why: VACUUM removes eligible unreferenced files and does not cover external copies.

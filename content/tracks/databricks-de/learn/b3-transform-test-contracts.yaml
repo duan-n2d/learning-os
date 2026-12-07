@@ -1,0 +1,175 @@
+id: b3-transform-test-contracts
+chapter: Professional B3
+order: 1
+title: Contract và test cho transformation
+level: intermediate
+minutes: 12
+summary: Tách phép biến đổi khỏi I/O và kiểm schema, giá trị, invariant trên fixture có oracle.
+concepts:
+- data/data-quality
+- data/sql-querying
+learn:
+- Grain và schema là một phần của contract
+- NULL, dữ liệu sai kiểu và quarantine phải có quy tắc riêng
+- Unit test cần oracle cho cả giá trị và schema
+- Native expression và UDF có trade-off khác nhau
+diagram:
+  nodes:
+  - id: input
+    label: Input fixture
+    kind: storage
+    x: 8
+    y: 30
+  - id: transform
+    label: Pure transform
+    kind: service
+    x: 32
+    y: 30
+  - id: contract
+    label: Schema + rules
+    kind: generic
+    x: 56
+    y: 16
+  - id: accepted
+    label: Accepted rows
+    kind: db
+    x: 82
+    y: 16
+  - id: quarantine
+    label: Reject + reason
+    kind: db
+    x: 82
+    y: 50
+  - id: test
+    label: Oracle tests
+    kind: client
+    x: 56
+    y: 50
+  edges:
+  - id: e1
+    from: input
+    to: transform
+    label: rows
+  - id: e2
+    from: transform
+    to: contract
+    label: validate
+  - id: e3
+    from: contract
+    to: accepted
+    label: pass
+  - id: e4
+    from: contract
+    to: quarantine
+    label: fail + reason
+  - id: e5
+    from: test
+    to: transform
+steps:
+- title: Đặt grain và schema trước code
+  tag: idea
+  body: 'Ví dụ line-item output có một hàng cho mỗi cặp `(order_id, line_id)`. Ghi kiểu cho `qty`, `unit_price_cents`,
+    `line_total_cents` và quy tắc NULL trước khi viết biểu thức.
+
+    '
+  show:
+  - input
+  - transform
+  flow:
+  - e1
+  focus:
+  - input
+  - transform
+- title: Tách hàm thuần khỏi I/O
+  tag: how
+  body: 'Hàm nhận DataFrame và trả DataFrame; đọc file, lấy quyền và ghi đích nằm ở điều phối. Cùng một logic có
+    thể chạy bằng fixture mà không cần workspace.
+
+    '
+  show:
+  - input
+  - transform
+  - test
+  flow:
+  - e1
+  - e5
+  focus:
+  - transform
+  - test
+- title: Kiểm contract đầu ra
+  tag: how
+  body: '`qty = 3`, `unit_price_cents = 125` phải cho `line_total_cents = 375`. Kiểm schema cùng số tiền; nếu qty
+    NULL là lỗi thì đừng âm thầm đổi thành 0.
+
+    '
+  show:
+  - input
+  - transform
+  - contract
+  - test
+  flow:
+  - e2
+  - e5
+  focus:
+  - contract
+  - test
+- title: Chia nhánh có lý do
+  tag: how
+  body: 'Dòng đạt contract đi vào accepted; dòng sai schema hoặc invariant vào quarantine với reason và provenance.
+    Đừng loại record mà không để lại dấu vết.
+
+    '
+  show:
+  - input
+  - transform
+  - contract
+  - accepted
+  - quarantine
+  flow:
+  - e1
+  - e2
+  - e3
+  - e4
+  focus:
+  - accepted
+  - quarantine
+- title: Đối soát trước publish
+  tag: recap
+  body: 'Khi nhóm loại trừ nhau, kiểm `raw = accepted + rejected`. So schema, grain, giá trị và count; fixture test
+    không thay integration test trên managed runtime.
+
+    '
+  show:
+  - input
+  - transform
+  - contract
+  - accepted
+  - quarantine
+  - test
+  flow:
+  - e1
+  - e2
+  - e3
+  - e4
+  - e5
+  focus:
+  - accepted
+  - quarantine
+  - test
+check:
+- q: Fixture có qty=3 và unit_price_cents=125. Giá trị line_total_cents là bao nhiêu?
+  options:
+  - 128
+  - 375
+  - 3125
+  - null
+  answer: 1
+  why: 3 × 125 = 375 cent; 128 là cộng hai input và 3125 đảo nhầm phép tính.
+- q: Một test transformation đáng tin cần kiểm những gì ngoài số hàng?
+  options:
+  - Chỉ wall-clock time
+  - Schema và giá trị theo oracle
+  - Màu giao diện
+  - Số file trong repo
+  answer: 1
+  why: Schema và giá trị bắt được sai kiểu, mất cột và phép tính lệch; row count riêng không bắt được các lỗi này.

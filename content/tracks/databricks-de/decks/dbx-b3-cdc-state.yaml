@@ -1,0 +1,104 @@
+id: dbx-b3-cdc-state
+name: Professional B3 — CDC state and replay
+description: Event identity, business key, source version, event history, current state, tombstones and replay.
+cards:
+  - front: Event ID versus business key
+    back: Event ID nhận diện thông điệp; business key nhận diện thực thể. Một business key có thể nhận nhiều event ID.
+    example: M-001 và M-003 là hai event khác nhau cùng cập nhật O-001.
+    tags: [professional-b3, cdc, identity]
+  - front: Source event version
+    back: Version hoặc sequence do nguồn cung cấp dùng xác định thứ tự nghiệp vụ của các thay đổi cho cùng key.
+    example: Version 2 của O-001 mới hơn version 1 dù được gửi trước.
+    tags: [professional-b3, cdc, ordering]
+  - front: Arrival order versus source order
+    back: Thứ tự hệ thống nhận event có thể khác thứ tự thay đổi tại nguồn; không dùng arrival order thay version nếu có late data.
+    example: M-003 version 1 đến sau M-001 version 2 nhưng không thắng.
+    tags: [professional-b3, cdc, late-data]
+  - front: Stable version tie-breaker
+    back: Khi hai event cùng version, hợp đồng cần tie-breaker xác định; nếu không thể phân xử an toàn thì cách ly thay vì chọn ngẫu nhiên.
+    example: Quy tắc nguồn dùng sequence rồi event_id làm tie-breaker cuối.
+    tags: [professional-b3, determinism, cdc]
+  - front: Processed-event ledger
+    back: Ledger giữ event ID đã xử lý để delivery lại cùng thông điệp không áp side effect hai lần.
+    example: PRIMARY KEY(event_id) bỏ qua lần nhận lặp M-002.
+    tags: [professional-b3, idempotency, cdc]
+  - front: Current-state projection
+    back: Projection lưu phiên bản mới nhất theo business key để truy vấn trạng thái hiện tại; nó không thay thế event history.
+    example: orders_current có tối đa một trạng thái cho mỗi order_id.
+    tags: [professional-b3, cdc, modeling]
+  - front: Immutable event history
+    back: Event history giữ các thay đổi đã nhận theo identity/version; dùng audit và xây lại projection khi quy tắc thay đổi.
+    example: Lưu M-001 rồi M-003 dù M-003 không đổi current state.
+    tags: [professional-b3, cdc, audit]
+  - front: SCD Type 2 history versus current state
+    back: SCD2 giữ các khoảng hiệu lực của từng phiên bản; current state chỉ giữ trạng thái mới nhất, nên chọn theo nhu cầu truy vấn.
+    example: Báo cáo “tại thời điểm” cần lịch sử; dashboard hôm nay có thể dùng current state.
+    tags: [professional-b3, scd2, modeling]
+  - front: Delete tombstone
+    back: Tombstone giữ business key, version xóa và dấu deleted để event cũ đến muộn không tạo lại record.
+    example: O-003 có tombstone version 2 sau M-004.
+    tags: [professional-b3, delete, cdc]
+  - front: Stale event
+    back: Event stale có version không mới hơn current state; có thể lưu audit nhưng không được lùi projection.
+    example: O-002 version 1 bị bỏ qua khi state đã ở version 2.
+    tags: [professional-b3, cdc, ordering]
+  - front: Duplicate delivery
+    back: Duplicate delivery là cùng event ID được gửi lại; ledger event ID nhận diện nó khác với event mới nhưng có version cũ.
+    example: M-004 xuất hiện lần hai vẫn chỉ tạo một event ledger row.
+    tags: [professional-b3, idempotency]
+  - front: Same-key multiple source rows
+    back: Nhiều source row cùng merge key cần được chuẩn hóa thành đầu vào xác định trước khi cập nhật current state.
+    example: Chọn version lớn nhất cho mỗi order_id rồi kiểm uniqueness.
+    tags: [professional-b3, merge, cdc]
+  - front: Logical delete versus physical delete
+    back: Logical delete để lại marker/tombstone; physical delete loại row khỏi projection hoặc storage và có thể mất dấu chặn replay.
+    example: Xóa O-003 khỏi bảng mà không giữ version có thể làm event cũ chèn lại.
+    tags: [professional-b3, delete, retention]
+  - front: Tombstone retention boundary
+    back: Thời hạn giữ tombstone phải dài đủ theo hợp đồng late event/replay; xóa tombstone cần bằng chứng cửa sổ cũ đã đóng.
+    example: Không vacuum tombstone khi producer còn được phép gửi lại event tháng trước.
+    tags: [professional-b3, retention, replay]
+  - front: Operation idempotency key
+    back: Key ổn định đại diện một operation/input version để sink hoặc API ngoài nhận ra retry cùng thao tác.
+    example: "`orders:batch-2026-12-06:v3` dùng lại cho cùng lần publish."
+    tags: [professional-b3, idempotency, operations]
+  - front: Event timestamp versus source sequence
+    back: Timestamp diễn tả thời gian; sequence/version có thể cho thứ tự nhân quả ổn định hơn nếu nguồn cam kết đơn điệu.
+    example: Hai update cùng millisecond cần source_sequence để phân xử.
+    tags: [professional-b3, cdc, ordering]
+  - front: Source cursor
+    back: Cursor xác định vị trí đã đọc trong nguồn, như offset/version; phải lưu bền và cập nhật cùng output semantics.
+    example: Resume từ source offset 814 thay vì đọc lại không giới hạn.
+    tags: [professional-b3, streaming, replay]
+  - front: Snapshot-to-CDC handoff
+    back: Ranh giới snapshot và CDC phải nhất quán để không bỏ sót hoặc áp lặp thay đổi xảy ra trong lúc bootstrap.
+    example: Chốt snapshot version V rồi chỉ áp CDC có sequence lớn hơn V.
+    tags: [professional-b3, cdc, bootstrap]
+  - front: Bounded replay window
+    back: Replay window xác định khoảng input có thể chạy lại; giữ input/version/checkpoint đủ để khôi phục trong phạm vi đó.
+    example: Backfill từ offset 800 đến 850 rồi đối soát trước khi advance cursor.
+    tags: [professional-b3, replay, operations]
+  - front: Exactly-once effect versus delivery
+    back: Hệ thống có thể giao message nhiều lần; exactly-once effect cần dedup/idempotency và ràng buộc sink, không chỉ dựa vào transport.
+    example: Cùng M-002 giao hai lần nhưng event ledger và projection chỉ đổi một lần.
+    tags: [professional-b3, idempotency, cdc]
+  - front: Out-of-order replay test
+    back: Test phát cùng event set theo nhiều thứ tự để xác nhận current state cuối phụ thuộc version chứ không phụ thuộc arrival order.
+    example: Chạy [v2,v1] và [v1,v2]; cả hai phải ra v2.
+    tags: [professional-b3, testing, cdc]
+  - front: Event identity contract
+    back: Producer và consumer cần thống nhất event ID có ổn định qua retry không và khi payload đổi thì ID có đổi không.
+    example: Retry cùng event giữ M-007; correction là event ID mới với version mới.
+    tags: [professional-b3, cdc, contract]
+  - front: SCD2 delete interval
+    back: Delete trong SCD2 cần đóng khoảng phiên bản đang mở và biểu diễn trạng thái xóa theo quy tắc lịch sử đã thống nhất.
+    example: Đóng `valid_to` của customer rồi thêm phiên bản deleted nếu báo cáo cần biết lúc xóa.
+    tags: [professional-b3, scd2, delete]
+  - front: CDC outcome counters
+    back: Đếm inserted, applied, stale, duplicate và invalid riêng để phân biệt event không mới với event lỗi.
+    example: Batch sáu event có 4 applied và 2 stale; replay tiếp có 0 insert.
+    tags: [professional-b3, observability, cdc]
+  - front: Projection rebuild from history
+    back: Projection có thể được dựng lại từ event history nếu logic reducer, ordering và version boundary được giữ đủ.
+    example: Tính lại current_state từ event ledger sau khi sửa quy tắc tie-breaker.
+    tags: [professional-b3, cdc, recovery]

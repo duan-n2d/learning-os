@@ -1,0 +1,210 @@
+id: modeling-grain-metrics
+chapter: Databricks Intelligence Platform
+order: 4
+title: Grain, joins and trustworthy metrics
+level: beginner
+minutes: 18
+summary: Build a small order model, detect fan-out joins, and calculate ratios at the requested reporting grain.
+learn:
+- State one row per fact row before selecting measures or joining dimensions
+- Separate order-line facts from payment-event facts when their grains differ
+- Test dimension-key uniqueness and effective-date intervals before joining
+- Recompute ratios and distinct counts from components at the requested scope
+- Use a governed Metric View for reusable dimensions and aggregate measures
+diagram:
+  nodes:
+  - id: source
+    label: Order lines
+    kind: storage
+    x: 8
+    y: 28
+  - id: grain
+    label: Set grain
+    kind: generic
+    x: 34
+    y: 28
+  - id: dimension
+    label: Customer row
+    kind: storage
+    x: 60
+    y: 10
+  - id: metric
+    label: Revenue/orders
+    kind: generic
+    x: 60
+    y: 46
+  - id: report
+    label: Month and region
+    kind: client
+    x: 88
+    y: 28
+  edges:
+  - id: e1
+    from: source
+    to: grain
+    label: identify one row
+  - id: e2
+    from: grain
+    to: dimension
+    label: key plus valid time
+  - id: e3
+    from: grain
+    to: metric
+    label: reconcile components
+  - id: e4
+    from: dimension
+    to: report
+    label: group safely
+  - id: e5
+    from: metric
+    to: report
+    label: recompute ratio
+steps:
+- title: Start with a concrete grain
+  tag: problem
+  body: 'Suppose `order_line` has one row for each item on an order. Its key is `(order_id, line_id)`, and `net_amount`
+    is the amount for that line after discounts. A header-level `order_total` repeated on every line is not additive
+    at this grain.
+
+    Before writing a query, write the sentence “one row represents …” and list the key that should make that sentence
+    true.
+
+    '
+  show:
+  - source
+  - grain
+  flow:
+  - e1
+  focus:
+  - source
+  - grain
+  note: order_line key = (order_id, line_id)
+- title: Keep different business processes at their own grain
+  tag: how
+  body: 'An order with three lines and two payment attempts produces six rows if raw line and payment tables are
+    joined on `order_id`. Both revenue and payment amounts then repeat. First aggregate each process with its own
+    rule, or query each fact separately through shared dimensions.
+
+    Example diagnostic: compare row count and `SUM(net_amount)` before and after every join. If either unexpectedly
+    grows, stop and inspect key uniqueness and join cardinality.
+
+    '
+  key: A join is safe only when its cardinality preserves the measure's intended grain.
+  show:
+  - source
+  - grain
+  - metric
+  flow:
+  - e1
+  - e3
+  focus:
+  - grain
+  - metric
+- title: Resolve a historical dimension row
+  tag: how
+  body: 'If customer addresses are versioned, join an order to the customer row valid at `order_ts`: `order_ts >=
+    valid_from AND order_ts < valid_to`. Use a documented representation for the open-ended current interval. Check
+    that intervals do not overlap and that each fact row matches no more than one version.
+
+    A join on `customer_id` alone can multiply historical orders when the dimension contains several versions. Picking
+    the newest address for every order silently rewrites history.
+
+    '
+  show:
+  - grain
+  - dimension
+  flow:
+  - e2
+  focus:
+  - dimension
+  note: half-open interval [valid_from, valid_to)
+- title: Recompute ratios from components
+  tag: idea
+  body: 'Average order value is total net revenue divided by distinct orders in the same filter scope. For April,
+    if revenue is 12,000 and there are 300 orders, AOV is 40. Do not average product-level AOV values unless they
+    are weighted by their order counts.
+
+    Distinct buyers and balances at a point in time are also non-additive across some groupings. Keep numerator,
+    denominator, entity key and snapshot date available so the query can recompute the metric at the selected month/region
+    grain.
+
+    '
+  show:
+  - grain
+  - metric
+  - report
+  flow:
+  - e3
+  - e5
+  focus:
+  - metric
+  - report
+  note: AOV = SUM(net_amount) / COUNT(DISTINCT order_id)
+- title: Govern reusable definitions
+  tag: tradeoff
+  body: 'A Unity Catalog Metric View can expose dimensions for grouping and aggregate measures for analysis. It
+    centralizes definitions, but it cannot repair duplicate source rows, incorrect grain, or a broken dimension
+    join. Validate those first, then test representative groupings and reconcile the output to source totals.
+
+    If the same costly aggregate is repeatedly queried, assess a materialized view separately: verify supported
+    incremental behavior, freshness needs and refresh cost in the target runtime.
+
+    '
+  show:
+  - dimension
+  - metric
+  - report
+  flow:
+  - e4
+  - e5
+  focus:
+  - metric
+  note: semantic definition does not replace data-quality tests
+- title: Practice with an explicit acceptance check
+  tag: exercise
+  body: 'Create tiny fixtures with two orders: one order has two lines and two payment events; the other has one
+    line and one payment event. Include a customer with two non-overlapping address versions. Write the expected
+    line revenue and payment totals on paper before querying.
+
+    Your model passes when line revenue and payments reconcile independently, each order resolves to one address
+    at its timestamp, and the month-level AOV equals total revenue divided by distinct orders. Record row counts
+    at each join.
+
+    '
+  show:
+  - source
+  - grain
+  - dimension
+  - metric
+  - report
+  flow:
+  - e1
+  - e2
+  - e3
+  - e4
+  - e5
+  focus:
+  - report
+  note: never infer correctness from a plausible-looking dashboard
+check:
+- q: An order has two lines and two payment events. What can a raw join on order_id produce?
+  options:
+  - Two rows with correct independent sums
+  - Four rows that can multiply both measures
+  - One row per customer
+  - No rows because the keys differ
+  answer: 1
+- q: Which formula gives average order value for the selected reporting scope?
+  options:
+  - Average of the subgroup averages
+  - SUM(net_amount) / COUNT(DISTINCT order_id)
+  - SUM(order_total) across line rows
+  - COUNT(line_id) / SUM(net_amount)
+  answer: 1
+- q: What should be checked after a fact-to-dimension join?
+  options:
+  - That each fact resolves to at most one applicable dimension row
+  - That the joined row count always doubles
+  - That every dimension has a numeric key
+  - That the dashboard rounds all measures
+  answer: 0

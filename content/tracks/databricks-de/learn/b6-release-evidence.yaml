@@ -1,0 +1,72 @@
+id: b6-release-evidence
+chapter: Debug-deploy B6
+order: 15
+title: Release, repair, trace, and compare
+level: professional
+minutes: 12
+summary: Separate validation and deployment from execution, then connect a safe repair to output, regression, and cost evidence.
+learn:
+  - Freeze source, input, target, identity, and expected output before release
+  - Validate configuration and tests before an isolated deployment
+  - Classify a failed task and verify side effects before repair
+  - Link commit, run, statement, and output identifiers
+  - Compare B5 results and report cost with its observed scope
+diagram:
+  nodes:
+    - { id: freeze, label: Freeze, kind: generic, x: 7, y: 34 }
+    - { id: validate, label: Validate, kind: generic, x: 24, y: 34 }
+    - { id: deploy, label: Deploy, kind: cloud, x: 41, y: 34 }
+    - { id: run, label: Run status, kind: generic, x: 58, y: 34 }
+    - { id: repair, label: Repair, kind: generic, x: 58, y: 48 }
+    - { id: trace, label: Trace IDs, kind: db, x: 78, y: 34 }
+    - { id: compare, label: Compare, kind: generic, x: 78, y: 48 }
+  edges:
+    - { id: e1, from: freeze, to: validate }
+    - { id: e2, from: validate, to: deploy }
+    - { id: e3, from: deploy, to: run }
+    - { id: e4, from: run, to: repair }
+    - { id: e5, from: repair, to: trace }
+    - { id: e6, from: run, to: trace }
+    - { id: e7, from: trace, to: compare }
+steps:
+  - title: Freeze the acceptance contract
+    tag: problem
+    body: |
+      The B5 query was faster on one snapshot, but the candidate deployment uses a new target and identity. Capture commit, input hash, output checksum, permissions, compute, and target before comparing release results.
+    show: [freeze]
+    focus: [freeze]
+  - title: Put validation gates before deployment
+    tag: how
+    body: |
+      Validate configuration, then run static, unit, and contract tests with isolated fixtures. Deployment success means resources were applied; it does not prove that the job ran or preserved output semantics.
+    show: [freeze, validate, deploy]
+    flow: [e1, e2]
+    focus: [validate]
+  - title: Classify the failure before repairing
+    tag: why
+    body: |
+      A task failed after an upstream write. Check the attempt, error class, dependency graph, and committed side effects. Select a narrow repair only if prior output and inputs are still valid; otherwise rerun the required dependency scope.
+    show: [deploy, run, repair]
+    flow: [e3, e4]
+    focus: [repair]
+  - title: Connect execution to the final result
+    tag: how
+    body: |
+      Link commit/build to run, task attempt, query statement, input snapshot, and output version/checksum. Preserve missing identifiers as gaps and use the workspace/region scope when consulting query history.
+    show: [run, repair, trace, compare]
+    flow: [e5, e6, e7]
+    focus: [trace, compare]
+  - title: Check
+    tag: check
+    body: |
+      Name one item that must be checked before retrying a failed task. What does a successful deployment command prove, and what does it not prove?
+    show: [freeze, validate, deploy, run, repair, trace, compare]
+check:
+  - q: Before retrying a failed task after an apparent timeout, what must be checked?
+    options: ["Whether the side effect committed", "Only the cluster name", "The dashboard color", "The task title"]
+    answer: 0
+    why: A timeout does not prove that output was not committed; verify state and retry safety.
+  - q: What does a successful deployment command prove?
+    options: ["The job output is correct", "The resources were applied", "The production data passed its contract", "The rollback succeeded"]
+    answer: 1
+    why: Resource deployment is distinct from workload execution and output verification.

@@ -1,0 +1,669 @@
+domain: ingestion
+questions:
+- type: single
+  difficulty: 1
+  stem: A producer writes each delivery to a unique object key and publishes a completion manifest only after all
+    bytes are uploaded. What does this contract primarily help the ingestion job determine?
+  options:
+  - Whether the Delta target has a business-key constraint
+  - Whether the source object is ready to be consumed as a complete immutable input
+  - Whether Auto Loader has inferred every business rule
+  - Whether the checkpoint can be deleted after one run
+  answer: 1
+  explanation: A completion signal plus immutable object identity gives the consumer a stable input boundary and
+    avoids reading a partially published object. It does not validate business keys or replace checkpoint and target-state
+    design. Keep the publication contract and replay manifest with the source owner. See [Auto Loader production
+    considerations](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/production).
+  concepts:
+  - data/object-storage
+  - data/idempotency
+- type: single
+  difficulty: 1
+  stem: A team moves its Auto Loader checkpoint to a new empty path during a routine restart while keeping the same
+    source directory. What is the safest expectation?
+  options:
+  - The new path automatically imports the old file-discovery state
+  - The new query state may discover and process source files again, so replay and target effects must be planned
+  - Only the inferred schema is reset; file progress is preserved elsewhere
+  - The target Delta table is automatically truncated
+  answer: 1
+  explanation: Checkpoint state belongs to the streaming query and is not copied just because the source and target
+    are unchanged. Starting with a new checkpoint can cause previously seen input to be considered again; use a
+    controlled replay target or verify sink idempotency and reconciliation. It does not truncate the table. See
+    [Structured Streaming checkpoints](https://docs.databricks.com/aws/en/structured-streaming/checkpoints).
+  concepts:
+  - data/idempotency
+  - data/object-storage
+- type: single
+  difficulty: 1
+  stem: An Auto Loader stream should ingest at most 500 newly discovered files in each micro-batch. Which source
+    option expresses this file-count limit?
+  options:
+  - cloudFiles.maxFilesPerTrigger
+  - cloudFiles.schemaLocation
+  - cloudFiles.inferColumnTypes
+  - spark.sql.shuffle.partitions
+  answer: 0
+  explanation: '`cloudFiles.maxFilesPerTrigger` limits the number of files processed in a trigger. It is a throughput
+    control, not a promise about bytes, rows, runtime or total backlog; monitor those separately and avoid treating
+    the configured number as a capacity guarantee. See [Auto Loader options](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/options).'
+  concepts:
+  - data/object-storage
+- type: single
+  difficulty: 1
+  stem: A landing directory contains Spark marker files such as `_SUCCESS`. Which reader behavior should the team verify before treating these as business input?
+  options:
+  - The default hidden-path filter skips names that start with `_` or `.`
+  - Auto Loader always ingests marker files as rows
+  - "`_SUCCESS` is stored in the stream checkpoint"
+  - The file is automatically converted into rescued data
+  answer: 0
+  explanation: The default ignored-path-segment rule skips hidden names beginning with `_` or `.` during file listing. Do not disable this filter casually, because Spark marker and temporary files can then enter the input set. See [Spark API options](https://docs.databricks.com/aws/en/spark/api-options).
+  concepts:
+  - data/object-storage
+- type: single
+  difficulty: 1
+  stem: A source path uses folders such as `event_date=2026-12-06/region=west/`. The team wants those path values
+    available as columns while loading files. Which design should it investigate?
+  options:
+  - Configure Auto Loader partition columns to match the Hive-style directory keys
+  - Set `cloudFiles.schemaLocation` to the Delta table path
+  - Enable `COPY_OPTIONS ('force' = 'true')`
+  - Use `_rescued_data` as the partition parser
+  answer: 0
+  explanation: Auto Loader supports extracting Hive-style directory partitions as columns when configured for the
+    relevant partition keys. Validate the actual directory layout and schema evolution behavior; folder names are
+    source metadata and do not prove that every file contains a consistent business value. See [Auto Loader schema
+    inference and evolution](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/schema).
+  concepts:
+  - data/object-storage
+  - data/data-quality
+- type: single
+  difficulty: 1
+  stem: A high-volume Auto Loader stream uses a short `cloudFiles.maxFileAge`, but the source can be offline longer
+    than that window. What risk should the team account for?
+  options:
+  - Old unseen files can be ignored after an outage, and expired state can allow previously processed files to be
+    read again
+  - The Delta target restores missing files automatically
+  - Only the schema sample is affected
+  - File notifications are disabled
+  answer: 0
+  explanation: An aggressive file-age window can cause missing files or duplicate ingestion when the stream is offline
+    or file state expires. Databricks recommends a conservative value; it is a state-cost control, not source retention.
+    See [production guidance](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/production).
+  concepts:
+  - data/object-storage
+  - data/idempotency
+- type: single
+  difficulty: 1
+  stem: An input object disappears from cloud storage while Auto Loader is reading it. What does the default `ignoreMissingFiles = false` setting imply?
+  options:
+  - The query does not silently skip the missing input; the read can fail and requires investigation
+  - The missing object is recreated from the checkpoint
+  - The rest of the batch is always committed as complete
+  - Auto Loader changes the setting to true automatically
+  answer: 0
+  explanation: Auto Loader defaults to not ignoring missing files, so a source object disappearing during a read is surfaced as an error rather than silently treated as complete. Investigate source cleanup and recovery policy; do not change this to skip missing data without an explicit completeness decision. See [Spark API options](https://docs.databricks.com/aws/en/spark/api-options).
+  concepts:
+  - data/object-storage
+- type: single
+  difficulty: 1
+  stem: A new stream uses managed file events and sets `cloudFiles.includeExistingFiles = false`. What happens on
+    its first run?
+  options:
+  - Auto Loader still performs a full directory listing to establish a read position; the flag controls which files
+    are ingested relative to stream start time
+  - No scan or cache synchronization occurs
+  - Every historical file is ingested regardless
+  - The checkpoint is not created
+  answer: 0
+  explanation: With managed file events, the first run lists the directory to establish a valid position in the
+    event cache, even when existing-file ingestion is disabled. Subsequent runs can use the cached position until
+    resynchronization is needed. See [file events](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/file-events-explained).
+  concepts:
+  - data/object-storage
+- type: single
+  difficulty: 1
+  stem: When Auto Loader first infers a schema for JSON or CSV, what sample limit is used by default?
+  options:
+  - The first 50 GB or 1,000 discovered files, whichever limit is reached first
+  - Exactly one file
+  - Every file in the bucket without a limit
+  - Only the newest 10 records
+  answer: 0
+  explanation: Auto Loader samples up to 50 GB or 1,000 files for initial inference. Rare fields can fall outside
+    the sample, so compare the inferred schema with the source contract and representative data. See [schema inference](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/schema).
+  concepts:
+  - data/object-storage
+  - data/data-quality
+- type: single
+  difficulty: 1
+  stem: A Unity Catalog external location already grants the job read access to cloud storage. What additional state
+    path should be kept durable for an Auto Loader stream?
+  options:
+  - A dedicated checkpoint location, with schema location configured when required by the schema strategy
+  - The notebook's local temporary directory
+  - The target table's `_delta_log` used as the Auto Loader schema store
+  - A new checkpoint location for every micro-batch
+  answer: 0
+  explanation: Source permissions do not replace durable streaming state. Store the query checkpoint in supported
+    persistent storage and configure the schema location for the selected Auto Loader schema workflow; keep each
+    query's state isolated. See [Auto Loader production considerations](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/production).
+  concepts:
+  - data/object-storage
+  - security/access-control
+- type: single
+  difficulty: 2
+  stem: A job has 30,000 files waiting, but each run should process no more than 2,000 files before yielding. Which
+    operational design best meets the requirement?
+  options:
+  - Use a stable checkpoint and set `cloudFiles.maxFilesPerTrigger`, then monitor backlog and per-file processing
+    cost
+  - Use a new checkpoint for each run so the file limit resets
+  - Set `cloudFiles.maxFilesPerTrigger` and assume it limits bytes and runtime exactly
+  - Use `cloudFiles.schemaLocation` as the row-count limit
+  answer: 0
+  explanation: The file-count trigger limit can bound files per batch while a stable checkpoint tracks remaining
+    progress. File size and processing cost vary, so a file cap alone cannot guarantee a runtime or compute ceiling;
+    observe backlog and batch metrics. A new checkpoint risks replay rather than safely resetting throughput. See
+    [Auto Loader options](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/options).
+  concepts:
+  - data/object-storage
+  - data/idempotency
+- type: single
+  difficulty: 2
+  stem: A producer sometimes reuses the same object path and overwrites its contents. The ingestion team expects
+    every intermediate version to be processed. What should the team do first?
+  options:
+  - Change the producer contract to publish immutable versioned paths or a durable change feed
+  - Assume Auto Loader always observes every overwrite between scans
+  - Delete the checkpoint every hour
+  - Enable schema inference
+  answer: 0
+  explanation: A file-discovery stream cannot guarantee observation of every intermediate object version when a
+    path is overwritten; behavior depends on source and discovery timing. Use immutable versioned objects or a durable
+    change log if each change matters, then define replay and deduplication semantics. See [Auto Loader FAQ](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/faq).
+  concepts:
+  - data/object-storage
+  - data/idempotency
+- type: single
+  difficulty: 2
+  stem: A team changes `cloudFiles.schemaLocation` but leaves the query checkpoint unchanged. Which response is
+    most appropriate before production restart?
+  options:
+  - Treat schema state and stream progress as separate state; review the schema migration and test restart against
+    a copy of source/state
+  - Assume the checkpoint automatically reconstructs every schema version
+  - Assume changing schema location forces a full reload into an empty target
+  - Share the new schema location with all unrelated streams
+  answer: 0
+  explanation: Schema tracking and streaming progress serve different purposes. Changing schema state can alter
+    how later files are interpreted, while the checkpoint remains tied to query progress; validate the supported
+    migration path and use isolated test state before production. See [Auto Loader schema location](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/schema)
+    and [checkpoint guidance](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/production).
+  concepts:
+  - data/object-storage
+  - data/data-quality
+- type: single
+  difficulty: 2
+  stem: A stream has an explicit schema and `cloudFiles.schemaEvolutionMode = "none"`. A new source column arrives,
+    and no rescued-data column was configured. What happens?
+  options:
+  - The new column is ignored and the stream does not fail because of that schema change
+  - The stream always adds the column and restarts
+  - A dead-letter table is created automatically
+  - The target is replaced with inferred schema
+  answer: 0
+  explanation: With `none`, Auto Loader does not evolve the schema; new columns are ignored and are not rescued
+    unless a rescued-data column is explicitly configured. Choose this only when ignoring unknown fields is intentional.
+    See [schema evolution modes](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/schema).
+  concepts:
+  - data/object-storage
+  - data/data-quality
+- type: single
+  difficulty: 2
+  stem: A CSV source has no header row. Which reader option tells Auto Loader to treat the first line as data?
+  options:
+  - '`header = false`'
+  - '`cloudFiles.schemaEvolutionMode = "rescue"`'
+  - '`cloudFiles.maxFilesPerTrigger = 1`'
+  - '`checkpointLocation = "false"`'
+  answer: 0
+  explanation: For headerless CSV input, set the CSV format option `header` to false. This controls parsing and
+    is separate from Auto Loader discovery, schema evolution and checkpoint state. See [schema and format options](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/schema).
+  concepts:
+  - data/object-storage
+  - data/data-quality
+- type: single
+  difficulty: 2
+  stem: A COPY INTO pipeline must reprocess a previously loaded object because the object was corrected in place.
+    What is the key risk of adding `COPY_OPTIONS ('force' = 'true')`?
+  options:
+  - The file can be loaded again, so downstream duplicate or correction handling must be explicit
+  - The command changes the source file's schema location
+  - The target is guaranteed to merge by business key
+  - The command deletes the old target rows automatically
+  answer: 0
+  explanation: Force can cause previously loaded files to be processed again; COPY INTO does not infer a business-key
+    merge or delete prior output for you. Prefer immutable corrected versions plus an explicit correction/reconciliation
+    strategy, and check whether duplicate rows or changed rows are expected. See [COPY INTO](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/copy-into).
+  concepts:
+  - data/idempotency
+  - data/object-storage
+- type: single
+  difficulty: 1
+  stem: A COPY INTO statement filters a landing folder to only files matching `daily-*.json`. What is the purpose
+    of the `PATTERN` clause?
+  options:
+  - Select source file paths by pattern; it does not validate the JSON business schema
+  - Create a checkpoint for Structured Streaming
+  - Enable Delta target schema evolution
+  - Deduplicate records by a business key
+  answer: 0
+  explanation: '`PATTERN` narrows which files a COPY INTO operation reads. File selection and file parsing/schema
+    options are separate, and neither performs business-key deduplication by itself. See [COPY INTO examples](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/copy-into/examples).'
+  concepts:
+  - data/object-storage
+  - data/data-quality
+- type: single
+  difficulty: 2
+  stem: A platform team creates two independent Auto Loader queries for the same source but accidentally assigns
+    them the same checkpoint directory. What is the correct fix?
+  options:
+  - Give each independent streaming query its own durable checkpoint location
+  - Keep the shared checkpoint and vary only the schema location
+  - Disable checkpointing for one query
+  - Use the target Delta log as both checkpoints
+  answer: 0
+  explanation: A checkpoint represents a query's progress and state and must not be shared by independent queries.
+    Use a unique durable checkpoint per query and decide whether both queries should consume the source independently
+    or share an upstream table. See [Structured Streaming checkpoint guidance](https://docs.databricks.com/aws/en/structured-streaming/checkpoints).
+  concepts:
+  - data/idempotency
+  - data/object-storage
+- type: single
+  difficulty: 2
+  stem: The ingestion team needs a deterministic count of records rejected by JSON parsing, separate from valid
+    rows. Which design should it use?
+  options:
+  - Define explicit parse/quarantine behavior and write rejected inputs with reason and source provenance
+  - Assume `_rescued_data` captures every malformed JSON document in a separate table
+  - Count only the files that Auto Loader discovered
+  - Set `cloudFiles.maxFilesPerTrigger` to zero
+  answer: 0
+  explanation: Rescued data and malformed-record handling are distinct concerns, and neither automatically creates
+    the team's audit table. Define parser mode and a quarantine output containing the raw input or safe reference,
+    error reason and source identity, then reconcile input with accepted and rejected records. See [Auto Loader
+    schema behavior](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/schema).
+  concepts:
+  - data/data-quality
+  - data/object-storage
+- type: single
+  difficulty: 1
+  stem: A classic file-notification stream has a completeness SLA because notifications can be missed. Which option
+    schedules periodic directory backfills?
+  options:
+  - '`cloudFiles.backfillInterval`'
+  - '`cloudFiles.schemaLocation`'
+  - '`cloudFiles.partitionColumns`'
+  - '`cloudFiles.inferColumnTypes`'
+  answer: 0
+  explanation: '`cloudFiles.backfillInterval` schedules asynchronous relisting in directory-listing and classic
+    notification modes. A backfill is a full listing with cost proportional to source size; managed file events
+    perform their own reconciliation and do not support this option. See [production guidance](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/production).'
+  concepts:
+  - data/object-storage
+  - data/data-quality
+- type: single
+  difficulty: 1
+  stem: An ingestion dashboard reports zero malformed rows, but the parser's malformed-record metric was not collected
+    in this run. How should the status be represented?
+  options:
+  - Unknown or not measured, not zero
+  - Zero, because an empty metric means no malformed rows
+  - One, as a conservative default
+  - The previous run's value copied without a timestamp
+  answer: 0
+  explanation: Missing telemetry does not prove that no records failed. Represent the metric as unavailable, attach
+    a run identifier and create an observability gap alert; only report zero when the parser actually measured zero
+    rejects. See [Auto Loader monitoring guidance](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/production).
+  concepts:
+  - data/data-quality
+  - data/object-storage
+- type: single
+  difficulty: 2
+  stem: A cloud storage event notification arrives twice for a new object. Which design principle protects the pipeline
+    from duplicate delivery signals?
+  options:
+  - Keep durable source-discovery/checkpoint state and make downstream side effects idempotent
+  - Assume the notification service guarantees exactly one delivery forever
+  - Delete the object after the first event before the stream commits
+  - Use the notification message ID as the order business key
+  answer: 0
+  explanation: Event-based discovery is a way to find files, not a business-level exactly-once guarantee for every
+    downstream effect. Retain query state and use an idempotent sink or transaction key; validate notification semantics
+    and recovery behavior for the selected cloud integration. See [Auto Loader file notification mode](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/file-notification-mode).
+  concepts:
+  - data/idempotency
+  - data/object-storage
+- type: multi
+  difficulty: 2
+  stem: A team enables cloud notification mode for Auto Loader. Which setup items may need to be validated for the
+    selected cloud and deployment? (Choose all that apply.)
+  options:
+  - Required cloud notification or queue resources and their permissions
+  - The workspace/runtime supports the selected discovery mode
+  - The stream still has durable checkpoint state and a recovery plan
+  - The mode eliminates every initial or fallback directory listing in all circumstances
+  - A separate schema policy is no longer needed
+  answer:
+  - 0
+  - 1
+  - 2
+  explanation: Event-based discovery has deployment prerequisites and does not remove the need for query state or
+    schema handling. Listing may still occur for initial discovery or fallback depending on the documented mode
+    and configuration, so do not promise zero listing universally. See [file notification mode](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/file-notification-mode)
+    and [file events](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/file-events-explained).
+  concepts:
+  - data/object-storage
+  - security/access-control
+- type: single
+  difficulty: 2
+  stem: A managed file-events stream has not run for eight days. What should the operator expect at the next start?
+  options:
+  - It resumes from the cached position without checking storage
+  - It performs a full directory listing to resynchronize the event-cache position
+  - It deletes the checkpoint and starts a new query
+  - It reprocesses every object unconditionally
+  answer: 1
+  explanation: Managed file events should run at least every seven days to keep incremental discovery; after a longer
+    gap, the cached read position can be invalid and Auto Loader performs a full listing to resynchronize. This does not
+    mean every file is reingested. See [file events](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/file-events-explained).
+  concepts:
+  - data/object-storage
+- type: multi
+  difficulty: 2
+  stem: An Auto Loader batch sets both `cloudFiles.maxFilesPerTrigger` and `cloudFiles.maxBytesPerTrigger`. Which
+    statements are true? (Choose all that apply.)
+  options:
+  - The file-count limit is hard
+  - The byte limit is soft and a batch can exceed it
+  - When both are set, processing can stop when either limit is reached
+  - The byte limit guarantees an exact runtime ceiling
+  - The limits replace checkpoint state
+  answer:
+  - 0
+  - 1
+  - 2
+  explanation: The file count is a hard limit, while the byte limit is soft and can be exceeded. With both configured,
+    processing stops when either limit is reached; neither guarantees a runtime ceiling or replaces checkpointing.
+    See [Auto Loader rate limits](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/production).
+  concepts:
+  - data/object-storage
+- type: multi
+  difficulty: 2
+  stem: A Bronze ingestion audit must support reconciliation and traceability. Which values should be retained for
+    each input batch? (Choose all that apply.)
+  options:
+  - A stable batch/run identifier
+  - Source object identity and expected file/record counts
+  - Accepted, rescued/quarantined and failed counts when measured
+  - Only the final clean row count, with raw files deleted immediately
+  - The target commit/version or equivalent output reference
+  answer:
+  - 0
+  - 1
+  - 2
+  - 4
+  explanation: A useful batch audit connects stable input identity and measured counts to the output commit so operators
+    can reconcile and replay. Preserve the required raw evidence under the retention policy; a final clean count
+    alone cannot explain missing or rejected inputs. See [Auto Loader production considerations](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/production).
+  concepts:
+  - data/data-quality
+  - data/object-storage
+- type: multi
+  difficulty: 2
+  stem: A team enables `cloudFiles.cleanSource` to reduce a growing landing directory. Which safeguards belong in
+    the change review? (Choose all that apply.)
+  options:
+  - Confirm the required Databricks Runtime and whether files will be moved or deleted
+  - Check whether another stream or client still reads the source directory
+  - Set retention/archive and recovery policy before cleanup
+  - Assume a `foreachBatch` callback that returns successfully consumed every source file
+  - Treat source cleanup as a substitute for preserving required raw data
+  answer:
+  - 0
+  - 1
+  - 2
+  explanation: Source cleanup can move or delete files and has runtime requirements. Multiple readers can conflict,
+    and a successful `foreachBatch` callback can make files cleanup candidates even if application logic consumed
+    only part of the batch. Preserve required audit data and test recovery before enabling it. See [Auto Loader
+    production source retention](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/production).
+  concepts:
+  - data/object-storage
+  - data/data-quality
+- type: multi
+  difficulty: 2
+  stem: A team proposes increasing `cloudFiles.maxFilesPerTrigger` to reduce a growing backlog. What should it inspect
+    before treating that as the solution? (Choose all that apply.)
+  options:
+  - Whether discovery or parsing/transformation is the bottleneck
+  - File-size distribution and compute capacity
+  - Downstream sink throughput and batch duration
+  - Whether the checkpoint can be disabled to avoid backlog state
+  - Whether the change preserves SLA, cost and retry limits
+  answer:
+  - 0
+  - 1
+  - 2
+  - 4
+  explanation: A larger file cap only changes one input-rate control. Diagnose discovery, file sizes, processing
+    and sink capacity, then compare latency and cost under the same workload; disabling the checkpoint does not
+    remove backlog safely. See [Auto Loader options](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/options).
+  concepts:
+  - data/object-storage
+  - data/data-quality
+- type: single
+  difficulty: 3
+  stem: A high-volume feed has immutable versioned objects, but event delivery is delayed and occasionally unavailable.
+    The service-level objective is to recover without missing files while avoiding repeated broad scans. Which design
+    is strongest?
+  options:
+  - Use supported event-based discovery with durable query state, documented fallback/reconciliation scans, and
+    backlog alerts
+  - Use event messages as the only record of truth and discard them after one attempt
+  - Disable checkpoints and scan the entire bucket after every failure
+  - Delete source files as soon as a notification is received
+  answer: 0
+  explanation: The event path can reduce routine listing, while durable state, supported fallback/reconciliation
+    and backlog observability cover delivery gaps. Exact event and fallback behavior must be confirmed for the chosen
+    cloud, runtime and mode; immutable source versions make repair auditable. See [Auto Loader file events](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/file-events-explained)
+    and [production considerations](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/production).
+  concepts:
+  - data/object-storage
+  - data/idempotency
+- type: single
+  difficulty: 3
+  stem: An Auto Loader stream has processed a large backlog. A lifecycle rule is proposed to delete checkpoint files
+    older than 30 days, while the query may remain active for a year. What is the best decision?
+  options:
+  - Reject the age-only cleanup; retain state required by the live query and define a tested migration/recovery
+    procedure
+  - Approve it because a checkpoint is only a disposable cache
+  - Approve it if the Delta target has a transaction log
+  - Move the checkpoint to the source directory so source cleanup removes both together
+  answer: 0
+  explanation: The checkpoint contains progress and state needed for the query to recover; deleting it can break
+    restart or cause reprocessing. Keep its lifecycle aligned with the stream and test any migration or rebootstrap
+    with source and sink reconciliation. See [Auto Loader production considerations](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/production).
+  concepts:
+  - data/idempotency
+  - data/object-storage
+- type: single
+  difficulty: 3
+  stem: A compliance feed overwrites object paths, and auditors require every published revision to be represented
+    exactly once downstream. Which architectural change best satisfies the requirement?
+  options:
+  - Publish immutable revision-specific objects or a durable change log with revision IDs, then deduplicate/reconcile
+    by source revision
+  - Increase the Auto Loader file trigger limit
+  - Use `cloudFiles.schemaLocation` as a version history
+  - Rely on directory listing to observe every intermediate overwrite
+  answer: 0
+  explanation: A reused mutable path does not provide a durable history of every intermediate version to a file
+    discovery stream. Immutable revision identities or a change log make the required events observable; downstream
+    idempotency should key on the revision and preserve an audit trail. See [Auto Loader FAQ](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/faq).
+  concepts:
+  - data/object-storage
+  - data/idempotency
+- type: single
+  difficulty: 2
+  stem: A production migration changes the parser schema, checkpoint path and target table in one release. What
+    release plan provides the clearest rollback and data-integrity evidence?
+  options:
+  - Separate state/schema and sink changes into a tested migration; replay into an isolated target, reconcile counts
+    and business totals, then cut over with a recorded rollback point
+  - Deploy all changes together and delete the old checkpoint after the first successful batch
+  - Write to production and compare only the final row count
+  - Disable schema validation until the backlog is empty
+  answer: 0
+  explanation: Separating state and sink transitions makes replay behavior diagnosable and provides a rollback boundary.
+    Test with a representative source slice, compare file/record counts and business totals, and retain the prior
+    state until the cutover is accepted; a green run or final row count alone is insufficient. See [Auto Loader
+    production considerations](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/production)
+    and [schema evolution](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/schema).
+  concepts:
+  - data/idempotency
+  - data/data-quality
+- type: single
+  difficulty: 1
+  stem: A source file has a field named `customer_name`. What does `_metadata.file_name` return for a row read from
+    that file?
+  options:
+  - The source object name with its extension
+  - The business customer name
+  - The Delta transaction version
+  - The full checkpoint state
+  answer: 0
+  explanation: '`_metadata.file_name` is the source object name including its extension; it is file metadata, not
+    a business field or full path. Select metadata fields explicitly and store them under a stable output name.
+    See [File metadata column](https://docs.databricks.com/aws/en/ingestion/file-metadata-column).'
+  concepts:
+  - data/object-storage
+- type: single
+  difficulty: 1
+  stem: A table stores both the producer's `event_time` and the time the ingestion job read the row. Which statement
+    correctly distinguishes these values?
+  options:
+  - '`event_time` describes the source event; ingestion time describes when this pipeline observed or processed
+    it'
+  - They are interchangeable if both use UTC
+  - Ingestion time is always the business event time
+  - The checkpoint supplies the producer's event time
+  answer: 0
+  explanation: Event time comes from the source contract and may arrive late; ingestion time records pipeline observation/processing.
+    Keeping both allows latency and late-arrival analysis without rewriting business chronology. See [Auto Loader
+    production considerations](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/production).
+  concepts:
+  - data/object-storage
+  - data/data-quality
+- type: single
+  difficulty: 1
+  stem: An engineer wants the source object's last-modified timestamp for file-level diagnostics. Which field should
+    the engineer inspect?
+  options:
+  - '`_metadata.file_modification_time`'
+  - The business event's `event_time`
+  - '`_rescued_data`'
+  - The Delta table's `created_at` business column
+  answer: 0
+  explanation: The file metadata struct exposes file properties such as file modification time. That value describes
+    the object, not necessarily when the business event occurred or when this job ingested it; record separate timestamps
+    when each meaning matters. See [File metadata column](https://docs.databricks.com/aws/en/ingestion/file-metadata-column).
+  concepts:
+  - data/object-storage
+- type: single
+  difficulty: 1
+  stem: A notification arrives as soon as a file is published, but parsing and the Delta write take several minutes.
+    Which metric measures end-to-end ingestion delay most directly?
+  options:
+  - Target commit time minus the source event or publication time, with the chosen timestamp defined
+  - Number of notifications received
+  - The schema location's modification time
+  - The number of rows in the checkpoint directory
+  answer: 0
+  explanation: A notification is a discovery signal, not evidence that data is already parsed and committed. Define
+    the latency endpoints—often publication/event time to target commit—and report the timestamp source and missing-value
+    behavior. See [Auto Loader monitoring guidance](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/production).
+  concepts:
+  - data/object-storage
+  - data/data-quality
+- type: single
+  difficulty: 1
+  stem: A stream has an explicit schema and `cloudFiles.schemaEvolutionMode = "failOnNewColumns"`. A new field appears
+    in the source. What should the operator expect?
+  options:
+  - The stream fails until the provided schema is updated or the offending file is removed
+  - The stream adds the field and resumes without interruption
+  - The field is always rescued and the stream continues
+  - The field is silently ignored
+  answer: 0
+  explanation: '`failOnNewColumns` deliberately stops when an unrecognized column appears; the operator must update
+    the supplied schema or remove the offending input before restart. This is a contract-enforcement choice, distinct
+    from rescue or automatic add-column behavior. See [Auto Loader schema evolution modes](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/schema).'
+  concepts:
+  - data/object-storage
+  - data/data-quality
+- type: single
+  difficulty: 1
+  stem: An operator needs to inspect file metadata discovered by an Auto Loader stream using its checkpoint location.
+    Which SQL function is intended for this?
+  options:
+  - '`cloud_files_state`'
+  - '`DESCRIBE HISTORY`'
+  - '`input_file_name`'
+  - '`_rescued_data`'
+  answer: 0
+  explanation: '`cloud_files_state` queries file metadata associated with an Auto Loader checkpoint. It complements,
+    but does not replace, raw-row reconciliation and runtime metrics; confirm the function is available in the target
+    runtime. See [Querying discovered files](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/production).'
+  concepts:
+  - data/object-storage
+  - data/data-quality
+- type: single
+  difficulty: 1
+  stem: A batch's raw table has 28 rows, but the classification output reports 24 clean, 2 duplicate and 1 invalid
+    row. What is the immediate conclusion?
+  options:
+  - The reconciliation is short by one row and the batch must not be marked fully accounted for
+  - The batch is valid because clean rows are the only important category
+  - The missing row can be assumed to be a duplicate
+  - The checkpoint can be deleted to align the totals
+  answer: 0
+  explanation: The categories sum to 27, not 28, so at least one raw record lacks an explicit disposition. Keep
+    the batch incomplete until the record is located and classified or an exclusion is documented; never infer the
+    missing category from the total. See [Auto Loader production considerations](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/production).
+  concepts:
+  - data/data-quality
+  - data/object-storage
+- type: multi
+  difficulty: 3
+  stem: A `foreachBatch` callback writes to Delta and calls a third-party HTTP API. Which controls make retries
+    safer? (Choose all that apply.)
+  options:
+  - Use a stable idempotency key per external request
+  - Assume the streaming checkpoint can roll back a successful HTTP request
+  - Make the API idempotent or use a durable outbox/reconciliation pattern
+  - Test failure after the API succeeds but before batch completion is recorded
+  - Treat the Delta commit and HTTP call as one atomic transaction by default
+  answer:
+  - 0
+  - 2
+  - 3
+  explanation: The checkpoint and Delta sink do not include an external HTTP system in the same transaction. A retry
+    can repeat a successful side effect if the stream failed before recording completion. Use an idempotency key
+    and idempotent API or outbox/reconciliation, then test the failure boundary. See [processing guarantees](https://docs.databricks.com/aws/en/ldp/best-practices/processing-guarantees).
+  concepts:
+  - data/exactly-once
+  - data/idempotency

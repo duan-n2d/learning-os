@@ -1,0 +1,549 @@
+domain: governance
+questions:
+- type: single
+  domain: governance
+  difficulty: 1
+  stem: A reviewer sees MANAGE on a table but no SELECT grant. What should the reviewer conclude before
+    a read test?
+  options:
+  - MANAGE itself is not a data-read privilege; check whether the principal separately has SELECT and
+    parent usage
+  - The principal can read because MANAGE is identical to ALL PRIVILEGES
+  - The principal can read only if the table is external
+  - MANAGE automatically grants SELECT to every group member
+  answer: 0
+  explanation: MANAGE permits managing grants but is distinct from data access. Verify explicit or inherited
+    SELECT and USE CATALOG/USE SCHEMA, then test from the target workspace and identity.
+- type: single
+  domain: governance
+  difficulty: 1
+  stem: A user needs to discover table names in a catalog but must not query rows. Which design best separates
+    those needs?
+  options:
+  - Grant MODIFY on every schema
+  - Grant catalog-level SELECT and rely on a dashboard filter
+  - Use an appropriate metadata-discovery privilege such as BROWSE, then test that row queries remain
+    denied
+  - Make the user owner of the catalog
+  answer: 2
+  explanation: Discovery metadata and row access are separate. Select a metadata privilege that meets
+    the discovery need, and verify with a negative SELECT test; do not grant broad data privileges.
+- type: single
+  domain: governance
+  difficulty: 1
+  stem: A governed tag is attached to a table and an ABAC policy targets tagged columns. What should the
+    reviewer verify for a sensitive column?
+  options:
+  - That the tag value is present in a YAML comment
+  - That the column itself has the needed governed tag because column tags do not inherit from the table
+  - That every user has APPLY TAG
+  - That the catalog name contains the word sensitive
+  answer: 1
+  explanation: Governed tags can inherit through parent scopes, but column tags do not inherit from the
+    table. Verify direct column tagging and the policy's column condition.
+- type: single
+  domain: governance
+  difficulty: 2
+  stem: A team adds a free-form tag `PII` to a column, but the ABAC policy only matches governed tags.
+    Why might the policy not target that column?
+  options:
+  - ABAC policy conditions can only read catalog names
+  - The column must be stored as JSON
+  - Free-form tags automatically override governed tags
+  - The tag is not a governed tag recognized by the policy condition
+  answer: 3
+  explanation: ABAC conditions use governed tags. A discovery label with the same text is not automatically
+    a governed tag or policy input; verify tag type and allowed value.
+- type: multi
+  domain: governance
+  difficulty: 2
+  stem: A schema-level SELECT grant is proposed for `analytics-readers`. Which review checks help bound
+    the effective access? Select all that apply.
+  options:
+  - Check membership and inherited grants for the actual group
+  - Check USE CATALOG/USE SCHEMA and workspace-catalog binding
+  - Assume every table now and later should be readable because the request mentions one table
+  - Inspect ABAC/table filters and test an object outside the requested scope
+  answer:
+  - 0
+  - 1
+  - 3
+  explanation: A schema grant may reach existing and future child tables. Review group membership, usage
+    prerequisites, binding and policies; test both intended and out-of-scope objects.
+- type: single
+  domain: governance
+  difficulty: 2
+  stem: An ABAC policy should mask tagged columns in every current and future table in `curated`, while
+    one unrelated table keeps its own rule. Which design fits best?
+  options:
+  - Put one broad mask on the metastore and assume every object is covered
+  - Apply a table-level mask to one existing table only
+  - Use a tag-scoped ABAC policy at the highest appropriate shared scope, and retain a table-specific
+    policy for the exception
+  - Rename the unrelated table so the policy skips it
+  answer: 2
+  explanation: A shared tag-driven policy can scale across matching objects in its scope, including new
+    objects; table-level controls suit a local exception. Confirm tag match and scope by query tests.
+- type: single
+  domain: governance
+  difficulty: 2
+  stem: A query returns fewer rows after a policy is enabled, but the salary column still contains values.
+    Which control should the reviewer inspect first?
+  options:
+  - The row filter, because it controls which rows appear
+  - The column mask, because it changes a selected column's value
+  - The table owner, because ownership removes values from query output
+  - The catalog comment, because it masks PII by description
+  answer: 1
+  explanation: Row filters restrict rows; column masks alter the returned value for selected columns.
+    Verify the correct policy is attached and test under the affected principal.
+- type: single
+  domain: governance
+  difficulty: 3
+  stem: An ABAC row-filter UDF looks up a user's region. The mapping table has no row for a new analyst.
+    Which behavior is safest unless a different rule is explicitly approved?
+  options:
+  - Treat the missing region as all regions
+  - Skip the filter for users absent from the mapping
+  - Return the table owner's region
+  - Fail closed and return no protected rows, while surfacing the unmapped identity for remediation
+  answer: 3
+  explanation: Missing identity data must not broaden access. Fail closed, log/alert through the approved
+    path, and test the missing-mapping case separately from normal identities.
+- type: single
+  domain: governance
+  difficulty: 3
+  stem: 'Two grants allow `SELECT` on a table: one is inherited from its schema and one is direct. The
+    schema grant is revoked, but the query still succeeds. What is the next correct investigation?'
+  options:
+  - Assume the revocation failed and repeatedly revoke at the metastore
+  - Check remaining direct/inherited grants, group membership, ownership, bindings and policy behavior
+    for the tested identity
+  - Drop and recreate the table to clear access
+  - Disable Unity Catalog for the workspace
+  answer: 1
+  explanation: Revoking one source does not remove other effective grants or implicit ownership capabilities.
+    Enumerate the actual principal's access paths and confirm the workspace and compute context.
+- type: multi
+  domain: governance
+  difficulty: 3
+  stem: A governed-tag change could alter which ABAC policies match payroll tables. Which controls belong
+    in the change plan? Select all that apply.
+  options:
+  - Restrict who can assign the governed tag and approved values
+  - Test before/after access for allowed and denied roles on current and newly created tables
+  - Treat a tag rename as metadata-only with no access review
+  - Record affected objects, policy owners, rollback steps and evidence of enforcement
+  answer:
+  - 0
+  - 1
+  - 3
+  explanation: Tag assignment can change policy targeting, so treat the change as a security-boundary
+    change. Bound assigners, exercise positive and negative cases, and retain an impact/rollback record.
+- type: single
+  domain: governance
+  difficulty: 1
+  stem: A steward can apply a governed tag to a column only after which two permissions are confirmed?
+  options:
+  - ASSIGN on the governed tag and APPLY TAG on the securable object
+  - SELECT on the column and MODIFY on the catalog
+  - BROWSE on the metastore and CREATE TABLE on the schema
+  - MANAGE on the workspace and READ VOLUME on the schema
+  answer: 0
+  explanation: Applying a governed tag requires permission to assign that tag and privilege to apply tags
+    on the object. These permissions should be restricted because tag changes can alter ABAC policy matching.
+- type: single
+  domain: governance
+  difficulty: 1
+  stem: A catalog owner asks whether they also own each schema and table created beneath it. Which statement
+    is accurate?
+  options:
+  - No; ownership does not cascade, although the catalog owner can have management capabilities on child
+    objects
+  - Yes, ownership automatically propagates to every descendant
+  - Only external tables inherit catalog ownership
+  - Ownership is assigned to the metastore admin only
+  answer: 0
+  explanation: Ownership is per object and does not cascade as ownership. A parent owner can have implied
+    management capabilities on child objects, which is distinct from being the child owner.
+- type: single
+  domain: governance
+  difficulty: 1
+  stem: A policy condition should match `sensitivity=confidential`. Why define allowed values for the
+    governed tag instead of accepting arbitrary strings?
+  options:
+  - It makes every tagged object readable by default
+  - It removes the need to review who can assign tags
+  - It prevents spelling/case variants from silently bypassing the intended policy condition
+  - It automatically masks every column without a policy
+  answer: 2
+  explanation: A governed taxonomy constrains assignments and prevents semantically equivalent but unmatched
+    values from fragmenting policy behavior. It does not itself grant or mask data.
+- type: single
+  domain: governance
+  difficulty: 2
+  stem: A schema has an ABAC policy whose table condition matches governed tag `domain=finance`; its column
+    condition matches `sensitivity=confidential`. A table matches the first tag but none of its columns
+    match the second. What should the reviewer expect?
+  options:
+  - The policy must mask every column because the table matched
+  - The policy condition can be ignored when the table has SELECT grants
+  - The tag value is converted into a row filter automatically
+  - The policy's column condition has no matching target; test and correct the tagging/condition rather
+    than assuming a mask applied
+  answer: 3
+  explanation: ABAC table and column conditions target different scopes. A table match does not prove
+    a column-level mask matched; inspect tags and test the actual result.
+- type: multi
+  domain: governance
+  difficulty: 2
+  stem: A table-level exception is being replaced by a shared ABAC policy. Which migration checks reduce
+    the chance of widening access? Select all that apply.
+  options:
+  - Compare current policy behavior for every role with the proposed tag-based behavior
+  - Test a newly created matching table and an untagged/nonmatching table
+  - Assume tag presence is equivalent to proof that the policy executed
+  - Check tag assigners, policy scope, UDF behavior and rollback evidence
+  answer:
+  - 0
+  - 1
+  - 3
+  explanation: Compare old/new effective results, include both matching and nonmatching objects, and audit
+    the tag and policy change paths. Tags alone do not prove enforcement.
+- type: single
+  domain: governance
+  difficulty: 2
+  stem: An owner grants ALL PRIVILEGES on a catalog to a new steward. Which sensitive capability still
+    needs separate review rather than being inferred from that phrase?
+  options:
+  - Whether the catalog has a name
+  - Whether the steward can manage grants through the distinct MANAGE capability
+  - Whether the catalog contains schemas
+  - Whether a table can have columns
+  answer: 1
+  explanation: ALL PRIVILEGES does not include MANAGE. Review the actual manage/grant capability explicitly
+    instead of treating the label as all-powerful.
+- type: single
+  domain: governance
+  difficulty: 2
+  stem: An auditor has BROWSE on a catalog and can see a table name, but SELECT fails. Which interpretation
+    is correct?
+  options:
+  - Discovery succeeded; data access still requires the appropriate usage/data privileges and must pass
+    other boundaries
+  - BROWSE is corrupt because it should reveal the rows
+  - The auditor must become owner to read metadata
+  - A failed SELECT means BROWSE granted write access
+  answer: 0
+  explanation: BROWSE supports discovery and does not itself grant row access. Continue checking explicit/inherited
+    data permissions, usage privileges, binding and policies.
+- type: single
+  domain: governance
+  difficulty: 3
+  stem: A central mask policy is attached at catalog scope, but a new table in another workspace returns
+    an unmasked value. Which response is the strongest first diagnosis?
+  options:
+  - Assume the policy is universal and the query result is impossible
+  - Grant the user ownership of the table
+  - Check catalog binding, supported compute, policy scope, governed column tags and actual principal
+    before changing grants
+  - Rename the column to `masked_value`
+  answer: 2
+  explanation: Enforcement depends on workspace/compute support, scope and tag conditions as well as identity.
+    Trace those boundaries and reproduce with controlled positive/negative principals before adjusting
+    privileges.
+- type: single
+  domain: governance
+  difficulty: 3
+  stem: A reviewer validates a masking UDF with unit tests but never queries the protected table as a
+    reader. What key evidence is still missing?
+  options:
+  - A screenshot of the function source
+  - A table comment describing the policy
+  - A second owner for the function
+  - An integration test proving the policy is attached and enforced for allowed and denied principals
+    on supported compute
+  answer: 3
+  explanation: Unit tests verify the function's logic but not policy attachment, identity context, scope
+    or runtime enforcement. The protected object must be queried using representative roles.
+- type: multi
+  domain: governance
+  difficulty: 3
+  stem: A deny policy is proposed to block access when a governed tag matches. Which release safeguards
+    should be part of the design? Select all that apply.
+  options:
+  - Verify the policy type's current availability/status and supported scope in the target workspace
+  - Test both a matching and nonmatching principal/object and define a rollback path
+  - Assume DENY policy behavior is GA everywhere because it appears in documentation
+  - Record policy owner, tag assigners and expected impact on inherited grants
+  answer:
+  - 0
+  - 1
+  - 3
+  explanation: Policy feature availability can vary by release/status. Validate it in the target environment,
+    test both outcomes, bound tag assignment and understand interactions with inherited grants.
+- type: single
+  domain: governance
+  difficulty: 2
+  stem: A team needs an ABAC policy to grant a privilege based on governed tags, without filtering rows
+    or masking column values. Which policy family should it evaluate?
+  options:
+  - A row filter policy implemented with a UDF
+  - A column mask policy implemented with a UDF
+  - An ABAC GRANT policy, after verifying its availability and scope in the target environment
+  - A Data Classification scan, which automatically grants privileges
+  answer: 2
+  explanation: ABAC has separate row filter, column mask, GRANT and DENY policy types. Row filters/masks
+    control query output and use UDF logic; GRANT policies target privileges. Verify current support/status
+    before depending on a policy type.
+- type: single
+  domain: governance
+  difficulty: 2
+  stem: A newly created table should be masked by a central ABAC policy but its sensitive column has no
+    matching governed tag. What is the safest conclusion?
+  options:
+  - All columns are masked because the table exists in the schema
+  - Do not assume the column policy matches; fix or verify the tag and run an integration test
+  - The user must run VACUUM
+  - The column is automatically considered confidential by name
+  answer: 1
+  explanation: The policy's scope and tag condition determine targeting. A missing match can leave the
+    column unaffected; validate taxonomy, assignment and actual query enforcement.
+- type: single
+  domain: governance
+  difficulty: 2
+  stem: A user owns a table but cannot query it from the current workspace. Which check is still necessary?
+  options:
+  - Whether the table has a comment
+  - Whether the user can rename the catalog
+  - Whether the parent usage privileges and workspace-catalog binding allow this access path
+  - Whether the user has a second email address
+  answer: 2
+  explanation: Object ownership does not remove parent usage requirements or workspace binding restrictions.
+    Diagnose using the actual workspace, principal and supported compute.
+- type: single
+  domain: governance
+  difficulty: 2
+  stem: A service principal has READ METADATA at metastore scope but no SELECT on a table. What is the
+    intended distinction?
+  options:
+  - It can write rows but cannot read metadata
+  - It inherits ownership of every catalog
+  - It can only create a workspace
+  - It may inspect metadata under that privilege, but that grant is not a table data-read grant
+  answer: 3
+  explanation: READ METADATA is designed for inspection of metadata and is an exception to common inheritance/usage
+    expectations; it does not grant SELECT on table contents. Limit it because metadata may be sensitive.
+- type: single
+  domain: governance
+  difficulty: 2
+  stem: A request says an analyst needs one view, but the proposed grant is SELECT on the entire catalog.
+    Which risk should be called out?
+  options:
+  - Catalog-level SELECT can inherit broadly to current and future data objects, exceeding the stated
+    scope
+  - SELECT on a catalog only affects comments
+  - The grant is narrower than a view-level grant
+  - Catalog-level grants cannot inherit
+  answer: 0
+  explanation: Container grants can apply to descendants and future objects. Match the grant scope to
+    the request and test that unrelated schemas remain inaccessible.
+- type: multi
+  domain: governance
+  difficulty: 2
+  stem: A newly created payroll table unexpectedly matches an ABAC mask. Which evidence helps identify
+    whether tag assignment or policy scope caused the match? Select all that apply.
+  options:
+  - Review the governed-tag assignment history, including actor, value and time
+  - Inspect the active policy predicate, scope and deployed policy version
+  - Infer the root cause solely from the masked query result
+  - Compare the table tag with an otherwise similar nonmatching table and rerun the same identity test
+  answer:
+  - 0
+  - 1
+  - 3
+  explanation: Tag-driven policies can alter access. Review scope, assigners, allowed values and actual
+    enforcement results; do not treat governed tags as harmless labels.
+- type: single
+  domain: governance
+  difficulty: 2
+  stem: A data estate uses several metastores in one Databricks account and wants a shared governed-tag
+    taxonomy. At what scope are governed tags defined?
+  options:
+  - Independently inside each table
+  - At the account level, so the taxonomy can be shared across metastores in that account
+  - Only inside an individual workspace
+  - Only in a SQL warehouse configuration
+  answer: 1
+  explanation: Governed tags are account-level objects, enabling a shared taxonomy across metastores in
+    the account. Object-level assignment and policy enforcement still need their own permissions and tests.
+- type: single
+  domain: governance
+  difficulty: 2
+  stem: A SQL UDF implementing a row filter has passed unit tests. What additional test distinguishes
+    a correct function from an enforced table policy?
+  options:
+  - A syntax-highlighted screenshot
+  - A test that the UDF has a description
+  - Query the protected table as allowed, denied and unmapped principals on supported compute
+  - Run the UDF as the table owner only
+  answer: 2
+  explanation: Unit tests do not prove attachment, identity context, policy scope or enforcement. Exercise
+    the protected object with representative identities and negative cases.
+- type: single
+  domain: governance
+  difficulty: 2
+  stem: A finance schema grant should not expose a future HR table accidentally. Which step is most useful
+    before approving it?
+  options:
+  - Rename the HR table to include a warning
+  - Assume grants apply only to objects present today
+  - Remove all inherited privileges from the metastore
+  - Test the grant's scope on existing and newly created children, or narrow it to the requested securable
+  answer: 3
+  explanation: Container privileges may reach future child objects. Test anticipated creation paths or
+    narrow the grant to the specific view/object requested.
+- type: single
+  domain: governance
+  difficulty: 2
+  stem: A column-mask ABAC policy has two matching column expressions. Only one expression matches a column's
+    governed tags. What should the reviewer expect?
+  options:
+  - The policy's column conditions must satisfy the documented matching rules; one match alone is not
+    proof the mask targets that column
+  - The mask applies only to the table owner
+  - The mask applies because one expression matched
+  - The tag is copied into every column automatically
+  answer: 0
+  explanation: ABAC column targeting can combine multiple expressions, and Databricks documents matching
+    requirements for those expressions. Evaluate effective tags and the complete policy condition rather
+    than treating one match as sufficient.
+- type: single
+  domain: governance
+  difficulty: 2
+  stem: A governed-tag steward role is being granted APPLY TAG broadly. Which least-privilege correction
+    is strongest?
+  options:
+  - Give the role ownership of the metastore
+  - Scope assignment rights to approved governed tags/objects and separate tag-definition, assignment
+    and policy duties
+  - Remove all access review requirements
+  - Allow every analyst to assign tags so work is faster
+  answer: 1
+  explanation: Tag changes can affect policy targeting. Constrain assignment scope and separate duties
+    so broad label manipulation cannot silently change data access.
+- type: single
+  domain: governance
+  difficulty: 2
+  stem: A row policy uses a mapping table to find the caller's region. Which data-quality rule matters
+    directly to authorization correctness?
+  options:
+  - The mapping table must be sorted alphabetically
+  - Every region name must be uppercase regardless of policy
+  - Each supported principal should resolve deterministically to the intended access scope, with missing/duplicate
+    mappings tested
+  - The table must have more rows than the protected table
+  answer: 2
+  explanation: Ambiguous or missing identity mappings can broaden, deny or destabilize access. Define
+    uniqueness, missing-value behavior and role-change tests as part of the policy contract.
+- type: single
+  domain: governance
+  difficulty: 2
+  stem: An ABAC mask is intended to match a column inherited-tag value, but an explicit column tag overrides
+    the parent value. Why can the output differ from expectation?
+  options:
+  - Parent tags always win over a column assignment
+  - ABAC ignores all column tags
+  - The table owner automatically disables masks
+  - The explicit column tag changes the evaluated attribute; inspect effective tags at the column and
+    policy condition
+  answer: 3
+  explanation: Effective tagging at each level matters; column tags are assigned directly and can alter
+    which conditions match. Review the column's effective attributes, not only the parent table's display.
+- type: single
+  domain: governance
+  difficulty: 3
+  stem: A catalog grants SELECT to a broad group, while an ABAC policy masks a sensitive column. Which
+    statement best describes the combined control?
+  options:
+  - The SELECT grant provides object access while the policy may transform the selected value; both must
+    be tested and neither makes the other redundant
+  - The mask revokes SELECT on the table
+  - SELECT automatically disables the ABAC policy
+  - The policy removes the underlying value from storage
+  answer: 0
+  explanation: Object privileges and fine-grained row/column policies are separate controls that compose
+    at query time. Validate effective access and returned values for each role.
+- type: single
+  domain: governance
+  difficulty: 3
+  stem: A DENY policy is documented as Beta in the target environment. What is the appropriate production
+    review action?
+  options:
+  - Assume every workspace supports it because the feature name is documented
+  - Check current support/limitations in the exact target environment and use an approved alternative
+    if the dependency is unacceptable
+  - Skip integration testing because the policy is declarative
+  - Treat Beta as the same as a manually revoked table grant
+  answer: 1
+  explanation: Feature lifecycle and supported conditions can vary. Confirm status and limitations for
+    the exact workspace/runtime, exercise behavior and decide whether Beta dependency fits the risk policy.
+- type: single
+  domain: governance
+  difficulty: 3
+  stem: A table-level row filter and a catalog-level ABAC row filter both affect the same user and rows.
+    What should deployment verify?
+  options:
+  - The documented interaction/composition in the target environment using tests for each relevant role
+    and row
+  - That one filter can be silently ignored
+  - Only whichever filter was created most recently
+  - That all users become table owners
+  answer: 0
+  explanation: Multiple controls may interact; do not infer precedence from creation order. Verify documented
+    behavior and integration results in the target feature/runtime scope before rollout.
+- type: single
+  domain: governance
+  difficulty: 3
+  stem: A policy change reduces visible rows for an analyst. Which evidence distinguishes intended least-privilege
+    behavior from a broken identity mapping?
+  options:
+  - The total table row count only
+  - The policy author's own query result
+  - The ABAC policy description
+  - Expected-versus-actual results for that analyst and control identities, plus the resolved mapping
+    and audit context
+  answer: 3
+  explanation: Compare the affected identity with allowed/denied controls and inspect resolved attributes.
+    A policy description or owner's result does not prove the analyst was mapped correctly.
+- type: multi
+  domain: governance
+  difficulty: 3
+  stem: A team configures ABAC row filters and column masks alongside tag-based privilege policies. Which
+    implementation statements are correct? Select all that apply.
+  options:
+  - Row-filter and column-mask policies use UDF logic for their query-output behavior
+  - Tag-based GRANT/DENY policies do not use those row/mask UDFs
+  - A governed tag by itself filters query rows even when no policy targets it
+  - Test policy attachment and effective output/privileges for matching and nonmatching identities and
+    objects
+  answer:
+  - 0
+  - 1
+  - 3
+  explanation: ABAC row filters and masks use UDF logic; privilege GRANT/DENY policy types use tag-based
+    policy conditions instead. Tags alone are metadata, not enforcement; integration tests must prove
+    actual targeting and results.
+- type: single
+  domain: governance
+  difficulty: 3
+  stem: An owner transfers a catalog to a group. Which statement about existing child tables is safest?
+  options:
+  - The group automatically becomes owner of every child table
+  - Review child ownership and management capabilities separately; catalog ownership does not equal child
+    ownership
+  - All child grants are deleted
+  - The transfer guarantees every workspace is bound
+  answer: 1
+  explanation: Ownership does not cascade. Parent owners can have implied management capabilities over
+    children, but child ownership and workspace/data privileges remain distinct and should be inspected.

@@ -77,3 +77,11 @@ Giá trị `spark_version` và `node_type_id` chỉ minh hoạ; chọn bản và
 - Cho analyst chạy BI trên cluster đa dụng thay vì SQL warehouse.
 
 Xem thêm [Jobs và Workflows](/library/databricks-de/jobs-and-workflows) về cluster dùng chung trong job và [Medallion architecture](/library/databricks-de/medallion-architecture) về xử lý incremental theo lớp.
+
+## When not to use this approach
+
+Do not choose compute from one fastest run or from a table-size rule of thumb. If queueing, startup, concurrency, and scan dominate different workloads, separate those signals and compare the workload objective and cost unit.
+
+## Worked example
+
+For a dashboard with 40 concurrent readers and a nightly batch, record queue time, execution time, concurrency, and usage separately for each workload. A setting that helps the batch but breaches interactive p95 is not a blanket improvement.

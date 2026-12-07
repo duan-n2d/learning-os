@@ -10,7 +10,8 @@ questions:
       - "Use Auto Loader (cloudFiles) with a checkpoint and schema location"
       - "Read the directory with spark.read.json and append the result each hour"
     answer: 2
-    explanation: "Auto Loader được thiết kế cho lượng file rất lớn, tăng dần, exactly-once qua checkpoint và có suy luận/tiến hoá schema. COPY INTO cũng idempotent nhưng phù hợp lượng file nhỏ hơn (cỡ nghìn file); đọc lại cả thư mục thì gây trùng hoặc tốn kém."
+    explanation: "Auto Loader (cloudFiles) theo dõi các file đã phát hiện trong checkpoint; với nguồn file bất biến, checkpoint bền và Delta sink được hỗ trợ, nó có thể tiếp tục incremental sau lỗi. Điều đó không gộp cùng business record xuất hiện ở hai file khác nhau và không làm HTTP/email trong foreachBatch exactly-once. Ví dụ order O-17 có trong file A và file B vẫn cần khóa nghiệp vụ hoặc quy tắc dedup riêng. COPY INTO cũng có load-state idempotency; chọn theo workload/schema, không theo cutoff số file cố định. Xem [Auto Loader processing guarantees](https://docs.databricks.com/aws/en/ldp/best-practices/processing-guarantees)."
+    concepts: [data/exactly-once, data/object-storage]
   - type: single
     domain: ingestion
     difficulty: 1
@@ -21,7 +22,7 @@ questions:
       - "The command fails because the files were already loaded"
       - "The target table is truncated and reloaded"
     answer: 0
-    explanation: "COPY INTO idempotent: nó ghi nhớ file đã nạp và bỏ qua khi chạy lại (trừ khi đặt COPY_OPTIONS ('force' = 'true')). Không lỗi và không truncate bảng."
+    explanation: "Với cùng target/load state, source file identity không đổi và không dùng force, COPY INTO bỏ qua các file đã load nên không thêm cùng rows lần nữa. Đây là file-load idempotency, không phải business-key dedup cho payload giống nhau ở file mới. Reset/recreate state hoặc COPY_OPTIONS force có thể làm reprocess; lệnh không tự truncate target trong tình huống đề."
   - type: single
     domain: ingestion
     difficulty: 2
@@ -32,7 +33,8 @@ questions:
       - "cloudFiles.useNotifications"
       - "cloudFiles.schemaLocation"
     answer: 3
-    explanation: "cloudFiles.schemaLocation lưu schema đã suy luận và các phiên bản tiến hoá của nó (thường đặt cùng thư mục với checkpoint). cloudFiles.format chỉ định định dạng file nguồn; useNotifications bật chế độ file notification."
+    explanation: "`cloudFiles.schemaLocation` lưu schema đã suy luận và phiên bản schema tiến hóa, ví dụ `/Volumes/main/ops/schema/orders`. `checkpointLocation` lưu tiến độ và state của stream, còn `cloudFiles.format` chọn JSON/CSV/Parquet; chúng có vai trò khác nhau. Lakeflow pipelines tự quản lý các đường dẫn liên quan. Xem [Auto Loader schema inference](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/schema)."
+    concepts: [data/object-storage]
   - type: single
     domain: ingestion
     difficulty: 3
@@ -43,7 +45,8 @@ questions:
       - "The whole target table is rewritten with the new schema automatically without stopping"
       - "The new column's values go only to the _rescued_data column forever"
     answer: 1
-    explanation: "Chế độ mặc định addNewColumns: stream dừng với lỗi (UnknownFieldException) sau khi cập nhật schema ở schemaLocation; khởi động lại (thường do job retry) thì cột mới được thêm. Đưa vào _rescued_data là hành vi của mode 'rescue'."
+    explanation: "Với schema inference và default `addNewColumns`, Auto Loader ghi cột mới vào schema location rồi dừng với `UnknownFieldException`; restart stream sẽ đọc theo schema đã cập nhật. Ví dụ schema ban đầu có `order_id, amount`, batch mới thêm `currency`; source schema được tiến hóa nhưng target Delta vẫn phải cho phép schema evolution tương thích. Nếu cung cấp schema tường minh, default thường là `none`, nên không áp kết quả này cho mọi stream. Xem [schema evolution modes](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/schema)."
+    concepts: [data/object-storage, data/data-quality]
   - type: single
     domain: ingestion
     difficulty: 2
@@ -54,7 +57,8 @@ questions:
       - "In the _rescued_data column"
       - "In a separate dead-letter Delta table created automatically"
     answer: 2
-    explanation: "_rescued_data giữ lại dữ liệu không khớp schema (sai kiểu, cột lạ, khác hoa thường) dưới dạng JSON để không mất dữ liệu. Auto Loader không tự tạo bảng dead-letter riêng."
+    explanation: "Khi schema đã suy ra `amount DOUBLE`, chuỗi `N/A` là type mismatch và được đưa vào `_rescued_data` nếu cột rescue đang bật như trong cấu hình suy luận mặc định. Ví dụ record vẫn có `order_id` để downstream kiểm tra và quarantine theo business rule; Auto Loader không tự tạo dead-letter table. Đây khác JSON bị cắt/malformed, hành vi của nó còn phụ thuộc parser mode. Xem [rescued data behavior](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/schema)."
+    concepts: [data/data-quality, data/object-storage]
   - type: single
     domain: ingestion
     difficulty: 2
@@ -65,9 +69,9 @@ questions:
       - "Use trigger(availableNow=True)"
       - "Increase spark.sql.shuffle.partitions"
     answer: 0
-    explanation: "Với định dạng không mang kiểu (CSV, JSON, XML), Auto Loader mặc định suy mọi cột là STRING; bật cloudFiles.inferColumnTypes để suy kiểu, schemaHints để ép kiểu từng cột. Trigger và chế độ phát hiện file không ảnh hưởng suy luận kiểu."
+    explanation: "inferColumnTypes yêu cầu Auto Loader suy kiểu cho các format không mang schema types; schemaHints có thể hướng dẫn reader ở các cột cụ thể. Hint không phải phép cast business validation tự bảo đảm mọi giá trị hợp lệ, và inference là sampled. Trigger/discovery mode không thay thế type inference; với kiểu nghiệp vụ tiền/timestamp cần kiểm schema và rescue/quarantine."
   - type: single
-    domain: ingestion
+    domain: code-processing
     difficulty: 2
     stem: "A streaming ingestion job should run once per hour from a scheduled job, process all data that has arrived since the last run (possibly in several micro-batches), and then stop so the compute can shut down. Which trigger should be used?"
     options:
@@ -78,7 +82,7 @@ questions:
     answer: 1
     explanation: "availableNow xử lý hết dữ liệu đang có rồi tự dừng — phù hợp chạy theo lịch. processingTime giữ stream chạy liên tục (compute luôn bật); mặc định cũng chạy liên tục micro-batch."
   - type: single
-    domain: ingestion
+    domain: code-processing
     difficulty: 1
     stem: "What is the purpose of the checkpointLocation option when writing a Structured Streaming query to a Delta table?"
     options:
@@ -87,9 +91,9 @@ questions:
       - "It sets the location of the target table"
       - "It stores the stream's progress (offsets) and state so it can recover from failures with exactly-once guarantees"
     answer: 3
-    explanation: "Checkpoint lưu offset/tiến độ và state để khôi phục sau lỗi, đảm bảo exactly-once với sink Delta. Mỗi stream cần một checkpoint riêng; nó không phải bản sao dữ liệu."
+    explanation: "Checkpoint giữ offsets/state/query progress để khôi phục stream; cùng nguồn ổn định và Delta sink/transaction được hỗ trợ có exactly-once effect theo semantics của đường xử lý. Không suy rằng checkpoint tự bảo đảm callback, email, HTTP hoặc mọi business record chỉ xuất hiện một lần. Mỗi query cần checkpoint lifecycle bền và riêng; đây không là backup target data hoặc schemaLocation đơn thuần."
   - type: single
-    domain: troubleshooting
+    domain: optimization
     difficulty: 3
     stem: "An Auto Loader stream monitors a very large directory receiving a high volume of new files, and directory listing has become slow and costly. Which Auto Loader configuration addresses this?"
     options:
@@ -98,7 +102,7 @@ questions:
       - "File notification mode, which uses cloud notification and queue services to discover new files"
       - "Set cloudFiles.inferColumnTypes to false"
     answer: 2
-    explanation: "File notification mode nhận sự kiện file mới qua dịch vụ thông báo/hàng đợi của cloud thay vì liệt kê thư mục — hiệu quả với thư mục lớn. Tắt checkpoint làm mất exactly-once."
+    explanation: "Event-based discovery giúp giảm chi phí listing trong tình huống này. Cần phân biệt classic useNotifications với managed file events qua external location, runtime, quyền và option phù hợp; DBR18.1 có thể tự dùng events khi được hỗ trợ và không có override. Event mode vẫn có initial/fallback/periodic listing trong các điều kiện tài liệu nêu, không phải không bao giờ list. Tắt checkpoint hoặc force reloading không giải quyết discovery cost đúng cách."
   - type: text
     domain: ingestion
     difficulty: 1
@@ -115,7 +119,8 @@ questions:
       - "COPY_OPTIONS ('force' = 'true')"
       - "PATTERN = '*.csv'"
     answer: 0
-    explanation: "mergeSchema trong COPY_OPTIONS cho phép tiến hoá schema bảng đích. 'force' = 'true' chỉ buộc nạp lại cả file đã nạp (phá tính idempotent), không đổi schema."
+    explanation: "`COPY_OPTIONS ('mergeSchema' = 'true')` cho phép schema của bảng Delta đích nhận cột mới từ input. `FORMAT_OPTIONS` điều khiển parse/schema của file nguồn; đây là hai điểm cấu hình khác nhau. `force = true` buộc nạp lại file đã nạp, không tiến hóa schema và có thể tạo lại dữ liệu. Xem [COPY INTO schema evolution](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/copy-into/examples)."
+    concepts: [data/lakehouse, data/storage-formats]
   - type: single
     domain: ingestion
     difficulty: 1
@@ -137,9 +142,10 @@ questions:
       - "A nightly CREATE OR REPLACE TABLE ... AS SELECT over all files in the directory"
       - "A streaming table in a Lakeflow Declarative Pipeline that reads files with Auto Loader"
     answer: [0, 1, 3]
-    explanation: "Auto Loader, COPY INTO và streaming table (dùng Auto Loader bên dưới) đều theo dõi file đã xử lý. CREATE OR REPLACE TABLE AS SELECT đọc lại toàn bộ thư mục mỗi lần — full reload."
+    explanation: "Auto Loader, COPY INTO và Lakeflow streaming table có thể xử lý file incremental khi checkpoint/load state, source và sink được cấu hình phù hợp. Reset checkpoint, COPY force, overwrite file hoặc full refresh có thể làm dữ liệu được đọc lại. Chúng không thay thế business-key dedup: nếu `order_id=17` xuất hiện trong hai đường dẫn khác nhau, cả hai file đều có thể được nạp. Lệnh CREATE OR REPLACE TABLE trên cả thư mục là full reload trong tình huống này. Xem [Auto Loader](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader) và [COPY INTO](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/copy-into)."
+    concepts: [data/idempotency, data/object-storage]
   - type: single
-    domain: jobs
+    domain: code-processing
     difficulty: 2
     stem: "A notebook run as a job task must receive a run_date parameter. Inside the notebook, how is the parameter value typically read?"
     options:
@@ -150,7 +156,7 @@ questions:
     answer: 3
     explanation: "Tham số job/task được truyền vào notebook dưới dạng widget, đọc bằng dbutils.widgets.get. Chúng không tự trở thành Spark config hay biến môi trường."
   - type: single
-    domain: ingestion
+    domain: code-processing
     difficulty: 2
     stem: "An Auto Loader job must process all files currently in the landing folder, then stop so the cluster can shut down, while still remembering which files were processed. Which trigger should be used?"
     options:
@@ -159,7 +165,7 @@ questions:
       - "trigger(continuous='1 second')"
       - "No trigger and rely on a manual stop"
     answer: 1
-    explanation: "availableNow xử lý hết dữ liệu sẵn có rồi dừng; checkpoint ghi nhớ file đã xử lý nên lần chạy sau chỉ lấy file mới."
+    explanation: "AvailableNow xử lý backlog xác định cho lần trigger, có thể qua nhiều micro-batch, rồi dừng. Checkpoint bền giữ tiến độ cho lần sau khi nguồn/sink và query lifecycle phù hợp; không tự bảo đảm business-key dedup hay side effects đúng một lần. File tới sau ranh giới của lần chạy có thể chờ lần sau."
   - type: single
     domain: ingestion
     difficulty: 2
@@ -170,7 +176,8 @@ questions:
       - "addNewColumns"
       - "none, with no rescued data column"
     answer: 1
-    explanation: "Mode rescue giữ nguyên schema và đưa dữ liệu thừa vào cột _rescued_data, stream không dừng. addNewColumns làm stream dừng để cập nhật schema; failOnNewColumns báo lỗi."
+    explanation: "Mode `rescue` giữ schema hiện tại và ghi field mới vào rescued-data column cho format/reader được hỗ trợ, nên không dừng chỉ vì cột `currency` vừa xuất hiện. Đây không phải bảo đảm cho lỗi file malformed, quyền truy cập hay sink. `addNewColumns` cập nhật schema rồi dừng để restart; `failOnNewColumns` yêu cầu xử lý schema trước khi tiếp tục. Xem [schema evolution modes](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/schema)."
+    concepts: [data/object-storage, data/data-quality]
   - type: single
     domain: ingestion
     difficulty: 1
@@ -183,7 +190,7 @@ questions:
     answer: 1
     explanation: "COPY INTO idempotent: theo dõi file đã nạp và bỏ qua chúng, trừ khi dùng force=true."
   - type: single
-    domain: ingestion
+    domain: code-processing
     difficulty: 2
     stem: "A SQL-only team wants incremental ingestion of new JSON files from a volume into a managed table, refreshed on a schedule, with minimal code. Which is the best fit?"
     options:
@@ -192,9 +199,9 @@ questions:
       - "A CREATE TABLE AS SELECT run by hand each time"
       - "A Python UDF that lists the folder"
     answer: 0
-    explanation: "Streaming table với STREAM read_files xử lý incremental, chỉ lấy file mới mỗi lần refresh. CTAS/temp view đọc lại hết hoặc không lưu."
+    explanation: "Streaming table với STREAM read_files là lựa chọn incremental trong môi trường Databricks hỗ trợ, đã chuẩn bị catalog/schema/volume và quyền, lịch refresh và source schema. Không tự dedup cùng business record ở hai file mới. CTAS được chạy thủ công trong đề không giữ stream progress; temp view không thay target persisted."
   - type: single
-    domain: ingestion
+    domain: code-processing
     difficulty: 2
     stem: "In a Lakeflow Declarative Pipeline, which code produces a streaming table?"
     options:
@@ -203,9 +210,9 @@ questions:
       - "A function with no decorator returning a DataFrame"
       - "A call to df.collect()"
     answer: 1
-    explanation: "Hàm trả về streaming DataFrame (readStream) tạo streaming table; trả batch DataFrame tạo materialized view. Không có decorator thì không phải dataset của pipeline."
+    explanation: "Trong pipeline hợp lệ, @dp.table trên hàm trả streaming DataFrame tạo streaming table. Dùng @dp.materialized_view rõ ý khi trả batch DataFrame, tránh phụ thuộc hành vi legacy. Module/decorator được import không tự materialize dataset; engine phân tích dependency graph và chạy update, function không nên collect hoặc tạo external side effects."
   - type: single
-    domain: transformation
+    domain: manipulation
     difficulty: 2
     stem: "A pipeline expectation should keep invalid rows out of the target table but let the update continue. Which clause is needed?"
     options:
@@ -214,9 +221,9 @@ questions:
       - "EXPECT (cond) ON VIOLATION FAIL UPDATE"
       - "CHECK (cond)"
     answer: 1
-    explanation: "DROP ROW loại dòng vi phạm nhưng pipeline tiếp tục. EXPECT thuần chỉ ghi metric (dòng vẫn vào bảng); FAIL UPDATE dừng cả update."
+    explanation: "DROP ROW bỏ các dòng vi phạm trước ghi target và cho flow tiếp tục, có metrics khi được hỗ trợ. EXPECT mặc định giữ dòng sai. FAIL UPDATE làm failed flow/table update không thành công, không bảo đảm rollback mọi nhánh song song hoặc side effects của cả pipeline. Drop không tự tạo quarantine; phải thiết kế đường lưu rejected rows nếu cần."
   - type: single
-    domain: transformation
+    domain: code-processing
     difficulty: 3
     stem: "A CDC feed can deliver changes out of order. Which setting in a pipeline's AUTO CDC / APPLY CHANGES flow lets it apply the correct latest change per key?"
     options:
@@ -225,9 +232,9 @@ questions:
       - "cloudFiles.maxFilesPerTrigger"
       - "mergeSchema"
     answer: 0
-    explanation: "SEQUENCE BY (sequence_by) chỉ cột thứ tự để xử lý bản ghi đến trễ/đảo thứ tự đúng cách. Các tuỳ chọn còn lại không liên quan CDC."
+    explanation: "SEQUENCE BY cung cấp thứ tự nguồn để xử lý sự kiện đảo thứ tự theo key. Cột phải phản ánh ordering nghiệp vụ đáng tin; timestamp trùng cần tie-breaker, chẳng hạn STRUCT với sequence bổ sung. Keys, target và CDC runtime/edition phải hợp lệ; sequence không tự giải quyết conflicting events cùng thứ tự hoặc mọi retention window."
   - type: single
-    domain: jobs
+    domain: debug-deploy
     difficulty: 3
     stem: "After fixing a bug in the transformation logic of a streaming table in a pipeline, the team wants to reprocess all source data into it from scratch. What should they run?"
     options:
@@ -236,7 +243,7 @@ questions:
       - "VACUUM with RETAIN 0 HOURS"
       - "OPTIMIZE ZORDER BY"
     answer: 1
-    explanation: "Full refresh xoá dữ liệu/checkpoint của bảng và xử lý lại toàn bộ nguồn. Refresh thường chỉ xử lý dữ liệu mới."
+    explanation: "Full refresh streaming table xóa dữ liệu target và reset flow checkpoints để đọc lại nguồn còn khả dụng. Chỉ tái tạo đầy đủ khi source retention/lifecycle còn đủ lịch sử và permissions/cấu hình phù hợp. Reset checkpoint riêng có thể giữ target rồi replay, khác full refresh và có rủi ro trùng. VACUUM/OPTIMIZE không chạy lại transformation từ nguồn."
   - type: multi
     domain: ingestion
     difficulty: 2
@@ -247,7 +254,8 @@ questions:
       - "The team wants to avoid checkpoints entirely"
       - "Streaming-style, scalable file discovery is required"
     answer: [0, 1, 3]
-    explanation: "Auto Loader mạnh ở quy mô file lớn, schema evolution và rescued data, file discovery hiệu quả. Nó vẫn cần checkpoint."
+    explanation: "Auto Loader phù hợp incremental streaming discovery ở quy mô lớn và schema/rescued-data needs khi môi trường có quyền và feature hỗ trợ. Hàng triệu file là tín hiệu cần benchmark, không phải cutoff cứng; COPY INTO cũng có schema/load-state options. Auto Loader vẫn cần checkpoint lifecycle bền, không giúp bỏ quản lý tiến độ. Xem [Auto Loader capabilities](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader) và [file detection modes](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/file-notification-mode)."
+    concepts: [data/object-storage]
   - type: single
     domain: ingestion
     difficulty: 2
@@ -258,7 +266,7 @@ questions:
       - "mergeSchema = true"
       - "cloudFiles.maxBytesPerTrigger"
     answer: 0
-    explanation: "inferColumnTypes=true bật suy luận kiểu cho JSON/CSV. Mặc định chúng là STRING."
+    explanation: "inferColumnTypes=true yêu cầu inference kiểu cho JSON/CSV thay cho mặc định string ở các format này. Inference dùng sample và không xác nhận mọi giá trị của dữ liệu tương lai; schema hints, rescue và business validation vẫn cần thiết. Discovery mode, batch byte limit hoặc sink mergeSchema không thay reader type inference."
   - type: single
     domain: ingestion
     difficulty: 2
@@ -269,9 +277,10 @@ questions:
       - "Read the _delta_log folder of the source"
       - "Add the file name manually after the write"
     answer: 0
-    explanation: "Cột _metadata cung cấp file_path, file_name, file_modification_time để lưu nguồn gốc dòng dữ liệu."
+    explanation: "Chọn tường minh `_metadata.file_path` từ file reader rồi ghi thành cột `source_file`, ví dụ để truy ngược record ở bronze về `landing/2026/12/orders-01.json`. Không parse Spark UI hay source Delta log. Nếu input đã có cột tên `_metadata`, hãy rename nó trước; tránh lưu toàn bộ metadata struct khi không cần mọi field. File path không thay business key hoặc CDC row identity. Xem [file metadata column](https://docs.databricks.com/aws/en/ingestion/file-metadata-column)."
+    concepts: [data/object-storage, data/lakehouse]
   - type: single
-    domain: troubleshooting
+    domain: optimization
     difficulty: 2
     stem: "An Auto Loader stream in directory listing mode is slow because the source folder has an enormous number of files. What is a recommended fix?"
     options:
@@ -280,4 +289,4 @@ questions:
       - "Use COPY INTO with force"
       - "Convert the files to CSV"
     answer: 0
-    explanation: "File notification dùng sự kiện từ cloud để phát hiện file mới nên hiệu quả hơn khi thư mục rất lớn; cần quyền tạo hạ tầng thông báo."
+    explanation: "Trong các options của đề, classic file notification qua useNotifications phù hợp để giảm listing cost khi hạ tầng/quyền hỗ trợ. Với managed file events phải dùng external location/runtime/options tương ứng, không đồng nhất với classic resource creation. Events không có nghĩa tuyệt đối không listing; xóa checkpoint, force hoặc đổi CSV không sửa discovery design đúng cách."

@@ -92,3 +92,11 @@ Cấu hình thông báo email/Slack/webhook cho start, success, failure và dura
 - Để job chạy bằng tài khoản cá nhân rồi người đó rời công ty.
 
 Để đóng gói job thành mã và triển khai nhiều môi trường, xem [Asset Bundles và CI/CD](/library/databricks-de/asset-bundles-and-cicd).
+
+## When not to use this approach
+
+Do not split every SQL statement into an independently scheduled task when there is no useful dependency, retry boundary, ownership boundary, or observable output. Excess task boundaries add orchestration and make recovery harder to reason about.
+
+## Worked example
+
+A daily flow stages files, validates schema, merges the target, then publishes a quality summary. Make merge depend on validation; on a transient publish failure, retry only publish if its input is immutable and earlier outputs remain valid.

@@ -84,3 +84,11 @@ Quyền được cấp theo lớp: engineer ghi bronze/silver, analyst chỉ có
 - Không đặt tên rõ ràng hoặc tách quyền theo lớp.
 
 Đọc thêm [Delta Lake essentials](/library/databricks-de/delta-lake-essentials) cho bảo trì bảng và [Lakeflow Declarative Pipelines](/library/databricks-de/lakeflow-declarative-pipelines) để dựng cả ba lớp trong một pipeline.
+
+## When not to use this approach
+
+Do not create three physical copies of every small source just to satisfy a diagram. A layer is useful when it has a distinct contract, quality boundary, access policy, or recovery purpose; otherwise document the simpler design and trade-offs.
+
+## Worked example
+
+For order events, retain landed source unchanged, normalize types and quarantine invalid order IDs in the cleaned layer, then publish daily revenue at a stated grain. Test accepted + quarantined + excluded rows against raw input.

@@ -1,0 +1,31 @@
+{
+  "notes": [
+    "Giữ job/task/run và state riêng; một run thất bại không tự rollback mọi table hoặc external effect đã commit.",
+    "Giữ DAG; task độc lập có thể song song theo compute/concurrency quotas, không đảm bảo bắt đầu đồng thời hoặc tăng tốc tuyến tính.",
+    "Bổ sung None failed cần ít nhất một dependency đã chạy; all-excluded dẫn task excluded kể cả All done. Phân biệt failed/upstream_failed/canceled/excluded.",
+    "Giữ If/else và For each; đặt concurrency theo idempotency, rate limits và compute, không chỉ tối đa hóa parallelism.",
+    "Widgets áp notebook task, không mọi task dùng cùng cách truyền. Job dynamic references là parameter/config substitution, không Python expressions; giữ task.name nếu được support, không tự gọi sai.",
+    "set/get dùng Python notebooks, JSON value tối đa 48 KiB theo docs; ưu tiên dynamic parameter reference cho consumer. debugValue chỉ hỗ trợ debug, không defaultValue che lỗi production.",
+    "Retry cần idempotent side effects, delay/backoff và timeout budget; không tự sửa data/schema/permission bugs. Partial write có thể đã commit trước task lỗi.",
+    "Giữ repair nhưng chọn subset/support multi-task run và lưu ý dùng settings hiện hành. Giữ successful result không chứng minh input snapshot/tính nhất quán không đổi; duplicate front với key-facts còn chờ xử lý.",
+    "Queueing/default phụ thuộc cách tạo/API/mode. max concurrent 1 không kết luận luôn skipped, dev bundle CLI vừa quan sát default 4. Queue không giải quyết overload vô hạn.",
+    "Giữ các trigger nhưng file/table update có prerequisites/debounce/limits, không exactly-once business effect hoặc lập tức từng object event.",
+    "Giữ notifications theo event/task; thông báo thành công không thay kiểm output và billing. Không nhét token/PII vào webhook payload minh họa.",
+    "Giữ service principal recommendation; tách deployer, run_as, data grants, job permissions và SP User role. Không hứa SP luôn chạy nếu bị thu hồi quyền.",
+    "Giữ UI/API permission mapping, job rights khác SELECT/storage quyền của run_as. Người trigger không tự quyết execution data permissions.",
+    "Serverless vẫn có environment/performance/task support và config cần chọn, không hoàn toàn không cấu hình. Classic job compute/pools khởi động và cloud costs cần đo.",
+    "Giữ notebook context khác nhau, trả chuỗi qua exit; ephemeral notebook run không thay multi-task orchestration, importable modules phù hợp reuse code lớn.",
+    "Giữ bundles-as-code; docs hiện gọi Declarative Automation Bundles, không tự đổi target chứng chỉ. Bundle không bao trùm mọi account infrastructure hoặc rollback business data.",
+    "Ví dụ notebook_path ../src/ingest.py sai khi block ở root databricks.yml như bài mô tả; native CLI từ chối ngoài sync root. Nếu nằm resources/daily_job.yml thì đường dẫn tương đối khác, phải ghi rõ layout.",
+    "validate không deploy job/pipeline nhưng không thuần offline/read-only: CLI1.29 thử workspace mkdirs khi validate layout đã sửa. destroy có tác dụng phá tài nguyên, chỉ lab riêng sau xác nhận scope.",
+    "Development prefix/paused là defaults có presets overrides và không mọi file/notebook đều thêm prefix. Production khuyến nghị SP, không bắt buộc mọi target có explicit run_as/root_path.",
+    "Giữ staging/integration/approval và cùng reviewed artifact; workflow article validate thiếu auth env vì chỉ gán ở deploy step. Pin action/CLI, chia env dùng đúng scope hoặc OIDC federation nếu được cấu hình.",
+    "Giữ Git folders và remote source jobs nhưng branch ref có thể thay đổi; pin reviewed commit khi cần reproducibility. Git folder không tự triển khai production.",
+    "Giữ separate dev folder/PR. Không khẳng định UI không có lịch sử/audit nào; bundle/Git tạo reviewable desired configuration hơn click-ops rời rạc.",
+    "Pool idle có thể vẫn tốn cloud instance cost; autoscale/auto-termination không được hỗ trợ giống nhau cho mọi job/streaming/serverless loại compute.",
+    "Giữ LTS sau compatibility/security checks; không mọi runtime cài Photon hoặc mọi operation được Photon tăng tốc. Nêu exact runtime khi bài thực hành cần nó.",
+    "Tách classic cluster/job/notebook libraries với serverless environments. %pip có thể cần restart Python; pin dependency theo compatibility, không coi requests2.32.3 trong ví dụ là khuyến nghị phiên bản hiện hành.",
+    "Secret redaction là best-effort, không ngăn user có quyền lấy rồi encode/transform/output. Hạn chế ACL, credentials lifecycle và logs; tuyệt đối không dùng dữ liệu thật trong fixture.",
+    "System tables có region/retention/permission/availability scope. Job success status không chứng minh dữ liệu đúng; đo output, retries, duration và cost, đối chiếu tags với billing metadata."
+  ]
+}

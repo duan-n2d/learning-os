@@ -1,0 +1,183 @@
+{
+  "scope": "Review-only replacements for sixteen identified duplicate decisions;not applied teaching content or an approved exam blueprint",
+  "approval_received": false,
+  "applied": false,
+  "rows": [
+    {
+      "file":"ingestion","number":17,
+      "stem":"A streaming table contains 100 rows loaded from immutable source files. A storage lifecycle policy removes files containing 80 of those rows, and no replay archive exists. What should an engineer conclude before requesting a full refresh?",
+      "options":["The full refresh cannot reconstruct all 100 rows from the remaining source files; the missing history must be recovered or the loss accepted explicitly","A full refresh always preserves all existing target rows and adds only the remaining source rows","The checkpoint contains complete copies of the deleted source records","Running OPTIMIZE recreates the deleted source files"],
+      "answer":0,
+      "explanation":"Full refresh streaming table xóa/rebuild target theo nguồn còn khả dụng và reset flow state; không là kho lưu toàn bộ source records. Nguồn chỉ còn20 rows nên không được hứa dựng lại đủ100 nếu80 rows không còn archive. Cần khôi phục lịch sử hoặc chốt rõ phạm vi mất dữ liệu trước thao tác; OPTIMIZE/checkpoint không thay source backup. Chưa chạy managed full refresh trong lô review.",
+      "distinct_skill":"Kiểm đủ dữ liệu nguồn trước rebuild, không chọn COPY retry behavior",
+      "why_not_repeat":"Canonical ingestion Q2 kiểm file-load idempotency; câu mới kiểm giới hạn khôi phục khi source đã hết retention.",
+      "verification_kind":"official-document-only",
+      "sources":["https://docs.databricks.com/aws/en/ldp/updates"]
+    },
+    {
+      "file":"ingestion","number":15,
+      "stem":"A custom ingestion callback commits a 'batch completed' flag before writing the target. It crashes between these two actions. On replay, it skips every batch with that flag. What is the defect?",
+      "options":["The callback must increase the number of shuffle partitions","The pre-written flag can cause missing target effects to be skipped; completion needs a supported atomic or idempotent protocol tied to confirmed sink effects","The checkpoint automatically fills in the missing target rows","A flag committed before the target guarantees end-to-end exactly-once delivery"],
+      "answer":1,
+      "explanation":"Flag đã commit không chứng minh sink effect đã có. Nếu crash trước target rồi replay chỉ nhìn flag, rows có thể mất mà callback vẫn báo đã xử lý. Cần thiết kế transaction/idempotent receiver/reconciliation theo sink hỗ trợ, không giả định mọi external call và ledger có cùng transaction. SQLite reference chỉ tái hiện lỗi mark-before-effect và một protocol cùng transaction cục bộ, không chứng minh Databricks/custom API đã triển khai exactly-once.",
+      "distinct_skill":"Phát hiện mark-before-effect làm mất tác dụng khi replay",
+      "why_not_repeat":"Canonical ingestion Q7 kiểm chọn AvailableNow; câu mới kiểm correctness của completion protocol, không đổi trigger name.",
+      "verification_kind":"local-reference-and-official-document",
+      "sources":["https://docs.databricks.com/aws/en/structured-streaming/foreach"]
+    },
+    {
+      "file":"ingestion","number":24,
+      "stem":"An ingestion query uses strict CAST(raw_amount AS DOUBLE) before an expectation checks amount >= 0. A record contains raw_amount = 'N/A', and ANSI cast errors are enabled. Why is changing the expectation to DROP ROW not sufficient by itself?",
+      "options":["DROP ROW disables the input parser and therefore cannot read numbers","Every expectation must be replaced with a primary key","The cast can fail before a result row reaches the expectation; parsing and invalid-value handling must be designed explicitly, for example with supported try_cast plus a validity rule or quarantine","Enabling file notifications converts N/A into zero"],
+      "answer":2,
+      "explanation":"Upstream strict CAST có thể ném lỗi trước khi quality rule đánh giá row kết quả. DROP không tự biến exception thành rejected row. Supported try_cast có thể trả NULL, nhưng vẫn cần explicit validity/null policy và quarantine/metrics khi phù hợp; không tự coi NULL là tiền0. Native DuckDB reference kiểm cast/try_cast logic, chưa chạy Lakeflow expectation với DBR ANSI engine.",
+      "distinct_skill":"Tách parse failure khỏi row-quality policy",
+      "why_not_repeat":"Canonical ingestion Q6 chọn inferColumnTypes cho reader; câu mới kiểm exception upstream và đường xử lý dữ liệu không parse được.",
+      "verification_kind":"local-reference-and-official-document",
+      "sources":["https://docs.databricks.com/aws/en/sql/language-manual/functions/try_cast","https://docs.databricks.com/aws/en/ldp/expectations"]
+    },
+    {
+      "file":"ingestion","number":26,
+      "stem":"An Auto Loader stream is explicitly configured with cloudFiles.useManagedFileEvents = true on a supported external location. An engineer copies cloudFiles.backfillInterval = '1 day' from an older classic-notification example. What is the appropriate configuration review?",
+      "options":["Do not use backfillInterval with managed file events; follow the managed-events backfill behavior and its documented monitoring requirements","Delete the checkpoint every day to perform the backfill","Keep both options because all classic-notification options apply unchanged to managed file events","Set COPY_OPTIONS force=true to make managed events work"],
+      "answer":0,
+      "explanation":"Reference hiện hành nói không dùng cloudFiles.backfillInterval khi useManagedFileEvents=true; managed events có behavior/backfill do dịch vụ quản lý. Không suy mode events là không bao giờ listing hoặc mọi classic option dùng lại nguyên. Cần supported runtime/location/quyền, theo dõi completeness và recovery instructions; xóa checkpoint hay COPY force không sửa compatibility này. Chưa chạy Auto Loader cloud service.",
+      "distinct_skill":"Kiểm option compatibility giữa classic và managed events",
+      "why_not_repeat":"Canonical ingestion Q9 chọn event discovery để giảm listing cost; câu mới kiểm tổ hợp options không nên dùng cùng nhau.",
+      "verification_kind":"official-document-only",
+      "sources":["https://docs.databricks.com/aws/en/spark/api-options"]
+    },
+    {
+      "file":"governance","number":14,
+      "stem":"The analysts group has SELECT on schema main.sales and the required usage privileges. An administrator revokes a separate SELECT grant on main.sales.orders, but the group can still query orders. No row filter, deny policy or other grant changes. What explains this?",
+      "options":["REVOKE always takes seven days to become effective","The schema-level SELECT still grants access; revoking the table grant does not negate inherited access, so the effective grant paths must be reviewed","Unity Catalog ignores all REVOKE statements on managed tables","Running VACUUM is required before SELECT can be revoked"],
+      "answer":1,
+      "explanation":"Direct grant ở bảng và inherited schema grant là các đường cấp quyền khác nhau. Thu hồi direct SELECT không tự tạo DENY phủ schema-level access. Rà group memberships/parent grants và thiết kế scope đúng; không tùy tiện thu hồi schema grant rộng nếu ảnh hưởng bảng khác chưa được duyệt. Câu không giả lập policy engine UC bằng SQLite.",
+      "distinct_skill":"Chẩn đoán quyền còn hiệu lực sau partial revoke",
+      "why_not_repeat":"Canonical governance Q4 kiểm bảng mới thừa hưởng quyền; câu mới kiểm thu hồi grant không đồng nghĩa chặn mọi access path.",
+      "verification_kind":"official-document-only",
+      "sources":["https://docs.databricks.com/aws/en/data-governance/unity-catalog/access-control/permissions-concepts"]
+    },
+    {
+      "file":"governance","number":20,
+      "stem":"An analyst has BROWSE on catalog main and can discover the name, description and tags of main.hr.salaries. The analyst also has USE CATALOG and USE SCHEMA but no SELECT, ownership or other data-access grant. Why can discovering the table coexist with a denied SELECT?",
+      "options":["BROWSE automatically grants SELECT only after the table is optimized","Seeing metadata proves the SELECT error is a file-format problem","USE SCHEMA alone authorizes reading all salaries","BROWSE permits metadata discovery without granting access to the underlying data"],
+      "answer":3,
+      "explanation":"BROWSE phục vụ discovery/metadata, không tự cấp SELECT. Đã có usage privileges vẫn cần data privilege tương ứng; không nhầm nhìn thấy tên/tag với đọc được records. Việc request/cấp SELECT sau đó phải theo scope được duyệt. Đây là permission reasoning theo tài liệu, chưa kiểm người dùng thật trong UC.",
+      "distinct_skill":"Phân biệt metadata visibility với data access",
+      "why_not_repeat":"Canonical governance Q6 hỏi lineage impact analysis; câu mới kiểm semantics BROWSE/SELECT, không hỏi công cụ lineage.",
+      "verification_kind":"official-document-only",
+      "sources":["https://docs.databricks.com/aws/en/data-governance/unity-catalog/access-control/privileges-reference"]
+    },
+    {
+      "file":"governance","number":21,
+      "stem":"A Delta table's quantity column is nullable. The business rule explicitly permits NULL (unknown), zero and positive values but rejects negative values. Which CHECK expression states that policy explicitly?",
+      "options":["quantity < 0","quantity IS NOT NULL AND quantity >= 0","quantity IS NULL OR quantity >= 0","quantity = NULL OR quantity < 0"],
+      "answer":2,
+      "explanation":"IS NULL OR >=0 chấp nhận unknown và non-negative theo policy đã nêu. IS NOT NULL AND >=0 loại unknown nên khác yêu cầu; =NULL không là kiểm NULL đúng. Native delta-rs fixture đã kiểm predicate này nhận NULL và từ chối-1; không suy NULL behavior của CHECK trên mọi SQL engine hay Lakeflow expectation đều giống nhau. Giữ domain transformation của câu gốc.",
+      "distinct_skill":"Viết null policy của constraint theo business rule",
+      "why_not_repeat":"Canonical governance Q12 chọn enforced constraint để chặn negative write; câu mới phân biệt NULL hợp lệ với invalid negative bằng predicate cụ thể.",
+      "verification_kind":"existing-native-delta-receipt",
+      "sources":["https://docs.databricks.com/aws/en/tables/constraints"]
+    },
+    {
+      "file":"governance","number":23,
+      "stem":"A table owner adds the ordinary tag pii = true to an email column. Existing readers already have SELECT. No mask, row filter or matching ABAC policy is configured. What does the tag alone guarantee about the values returned to those readers?",
+      "options":["It does not by itself mask or deny the values; an applicable enforcement policy must be configured","It automatically replaces every email with an encrypted string","It immediately revokes every reader's SELECT privilege","It prevents readers from saving any query results"],
+      "answer":0,
+      "explanation":"Tag phân loại thông thường là metadata, không tự thành row/column access policy hoặc encryption. Phải cấu hình supported mask/filter/ABAC cùng identity/grants đúng để enforcement; đề đã nói không có matching policy. Không hứa metadata tag chống export. Khác câu audit-source cũ: đây là phân biệt labeling và protection, không chọn system.access.audit.",
+      "distinct_skill":"Phân biệt phân loại PII với enforcement",
+      "why_not_repeat":"Canonical governance Q11 hỏi nơi tra audit; câu mới kiểm tag không tự tạo policy bảo vệ dữ liệu.",
+      "verification_kind":"official-document-only",
+      "sources":["https://docs.databricks.com/aws/en/data-governance/unity-catalog/tags","https://docs.databricks.com/aws/en/data-governance/unity-catalog/filters-and-masks"]
+    },
+    {
+      "file":"productionizing","number":16,
+      "stem":"A Python notebook consumer calls dbutils.jobs.taskValues.get(taskKey='ingest', key='rows', default=0). The ingest task exists, but a bug prevented it from setting rows. Why does the returned zero not prove that zero rows were ingested?",
+      "options":["Task values are always strings, so every zero means a type error","Zero is the configured fallback for a missing key; validate the producer/key contract and handle missing values explicitly instead of treating the fallback as observed data","A returned default automatically reruns the producer","Increasing the cluster size makes the missing key appear"],
+      "answer":1,
+      "explanation":"default=0 trả giá trị khi key thiếu trong task được tìm thấy; nó không đo dữ liệu source. Cần sửa contract/dependency/key và xử lý missing theo policy thay im lặng coi0 là observation. API keyword là default, không defaultValue; debugValue phục vụ notebook ngoài job và là khái niệm khác. Chưa chạy taskValues trong Databricks Jobs thật.",
+      "distinct_skill":"Phân biệt fallback value với measurement",
+      "why_not_repeat":"Canonical productionizing Q10 hỏi cách truyền row count; câu mới kiểm lỗi contract khi giá trị đó chưa được producer ghi.",
+      "verification_kind":"official-document-only",
+      "sources":["https://docs.databricks.com/aws/en/dev-tools/databricks-utils"]
+    },
+    {
+      "file":"productionizing","number":20,
+      "stem":"A cleanup task in a Lakeflow Job depends on tasks A and B and uses Run if = All done. Both A and B finish with the Excluded result state. Under the documented all-dependencies-excluded rule, what happens to cleanup?",
+      "options":["It must run because All done overrides every exclusion rule","It changes the result of A and B to Failed","It is also excluded; All done is not an unconditional guarantee that cleanup executes on every path","It creates a new file-arrival trigger"],
+      "answer":2,
+      "explanation":"Khi mọi dependencies excluded, task cũng excluded bất kể Run if condition. All done không thay mọi cancellation/exclusion/reconciliation behavior. Thiết kế cleanup cần cover paths và quan sát run states thực, không chỉ chọn label. Canonical Q11 vẫn kiểm file-arrival selection; câu mới kiểm control-flow exception, không phải trigger khác tên.",
+      "distinct_skill":"Suy trạng thái downstream khi mọi parent bị excluded",
+      "why_not_repeat":"Khác canonical file-arrival Q11 và khác Q14 chọn All done sau success/failure thông thường: case mới kiểm ngoại lệ all-excluded.",
+      "verification_kind":"official-document-only",
+      "sources":["https://docs.databricks.com/aws/en/jobs/run-if"]
+    },
+    {
+      "file":"productionizing","number":2,
+      "stem":"In a triggered Lakeflow pipeline, two independent flows write different tables. Flow B has committed its output. Flow A then fails an expect_or_fail validation. Which conclusion is justified about B?",
+      "options":["B's committed output must be rolled back because every pipeline update is one multi-table transaction","B must be converted into a materialized view before the failure can be reported","The expectation failure deletes the entire external source","The failure does not by itself establish rollback of B; independent committed output can remain, so recovery must respect the actual flow/table transaction boundaries"],
+      "answer":3,
+      "explanation":"Expectation fail không tạo một transaction chung cho mọi independent flows/table writes. Trong triggered pipeline, failure một flow không tự làm parallel flows khác thất bại; không suy B đã commit sẽ rollback. Cần xem states/outputs và recovery contract thật. Chưa chạy Lakeflow runtime; không gọi SQLite/Delta two-table examples là kiểm orchestration UC.",
+      "distinct_skill":"Nhận diện transaction boundary khi quality validation thất bại",
+      "why_not_repeat":"Canonical ingestion Q20 chọn DROP ROW để tiếp tục flow; câu mới kiểm tác động lên independent committed output, không chỉ chọn một trong ba action names.",
+      "verification_kind":"official-document-only",
+      "sources":["https://docs.databricks.com/aws/en/ldp/expectations"]
+    },
+    {
+      "file":"processing","number":27,
+      "stem":"With ANSI array-index errors enabled, a table has three rows whose tags arrays are ['a','b'], [], and NULL. Which expression returns the first element when present, otherwise NULL, while preserving one result row per input row?",
+      "options":["tags[0]","element_at(tags, 0)","explode_outer(tags)","get(tags, 0)"],
+      "answer":3,
+      "explanation":"get(tags,0) là safe zero-based access trên engine hỗ trợ, cho a/NULL/NULL và giữ3 rows. tags[0] có thể lỗi ở empty array khi ANSI bật; element_at index0 không hợp lệ; explode_outer đổi grain và fixture ra4rows. Native Spark4.3 fixture đã kiểm get/ANSI empty-index và outer cardinality; chưa chứng minh mọi runtime cũ đều có cùng API support.",
+      "distinct_skill":"Truy cập mảng an toàn mà không đổi grain",
+      "why_not_repeat":"Canonical processing Q8 yêu cầu explode một row mỗi item; câu mới đòi giữ cardinality và xử lý empty/NULL, không chọn explode lại.",
+      "verification_kind":"existing-native-spark-receipt",
+      "sources":["https://spark.apache.org/docs/4.3.0/api/sql/index.html#get"]
+    },
+    {
+      "file":"platform","number":20,
+      "stem":"A query uses an operation that the current Photon support matrix does not accelerate. What is the appropriate interpretation when reviewing execution and performance?",
+      "options":["Supported fallback can execute that operation in Spark; do not assume the whole workload is Photon-native or faster without inspecting the profile and measuring it","Photon must convert the table to a proprietary file format","Every unsupported operation changes the business query result by definition","The Photon checkbox guarantees that no Spark execution is possible"],
+      "answer":0,
+      "explanation":"Photon có support/fallback boundaries; API compatibility không hứa mọi operation chạy native hoặc mọi query nhanh/rẻ hơn. Xem query profile/actual plan, output correctness và representative cost/runtime. Không gọi native OSS Spark lab là benchmark Photon. Câu giữ lại platform Q5 vẫn chọn SQL endpoint cho BI, không trùng quyết định fallback này.",
+      "distinct_skill":"Phân biệt Photon enablement với coverage/performance thực",
+      "why_not_repeat":"Khác canonical SQL warehouse Q5; khác Q4 định nghĩa Photon vì case mới kiểm điều kiện fallback và cách đọc profile.",
+      "verification_kind":"official-document-only",
+      "sources":["https://docs.databricks.com/aws/en/compute/photon"]
+    },
+    {
+      "file":"platform","number":22,
+      "stem":"On a supported Delta table using manually chosen liquid-clustering keys, an engineer changes the keys with ALTER TABLE ... CLUSTER BY. No write or maintenance operation has run afterwards. What should the engineer assume about historical data files?",
+      "options":["All old data files have already been physically rewritten as part of the metadata change","Changing the keys does not by itself rewrite all historical files; use the documented supported reclustering procedure when that rewrite is required","The change automatically runs VACUUM RETAIN 0 HOURS","The table no longer needs any data files"],
+      "answer":1,
+      "explanation":"Đổi clustering metadata không tự reorganize toàn bộ existing data. Future writes/OPTIMIZE behavior và full reclustering còn theo supported runtime/table feature; kiểm docs như OPTIMIZE FULL khi phù hợp và đo cost/benefit. Không cam kết mọi key change miễn phí hoặc không bao giờ rewrite. Chưa chạy DBR liquid-clustering operation trong lô.",
+      "distinct_skill":"Phân biệt thay metadata keys với physical reclustering",
+      "why_not_repeat":"Canonical platform Q12 chọn predictive maintenance; processing Q7 chọn liquid clustering theo workload. Câu mới kiểm trạng thái file sau ALTER, không chọn lại tên feature.",
+      "verification_kind":"official-document-only",
+      "sources":["https://docs.databricks.com/aws/en/tables/clustering","https://docs.databricks.com/aws/en/tables/operations/optimize"]
+    },
+    {
+      "file":"platform","number":16,
+      "stem":"A non-owner user on supported Unity Catalog compute has USE CATALOG, USE SCHEMA and WRITE VOLUME on a volume, but no READ VOLUME and no other applicable grants or policies. Which additional volume privilege is required to create or update files under the documented operation permissions?",
+      "options":["MODIFY on an unrelated table","No additional privilege; WRITE VOLUME alone includes all read permissions","CREATE TABLE on every schema in the metastore","READ VOLUME, because file create/update/delete operations require both READ VOLUME and WRITE VOLUME plus the parent usage privileges"],
+      "answer":3,
+      "explanation":"Volume operation table hiện yêu cầu cả READ VOLUME/WRITE VOLUME và usage privileges cho create/update/delete files. Đề đã loại owner/inherited/other policy paths nên thiếu READ là điểm cần sửa. Không cấp ALL hoặc chuyển DBFS root để né quyền. Đây là documented permission case, chưa test actual UC principal.",
+      "distinct_skill":"Suy quyền còn thiếu cho một thao tác volume cụ thể",
+      "why_not_repeat":"Canonical governance Q9 chỉ chọn object volume cho file; câu mới kiểm least privileges và loại bỏ claim any UC-enabled compute của stem cũ.",
+      "verification_kind":"official-document-only",
+      "sources":["https://docs.databricks.com/aws/en/volumes/privileges"]
+    },
+    {
+      "file":"productionizing","number":24,
+      "stem":"A classic instance pool keeps idle VMs ready, but no cluster is currently using them. Which cost assumption should a job owner avoid?",
+      "options":["The instance provider may still bill for those idle VMs","Idle pool instances must always be treated separately from active cluster workload usage","No active cluster means the idle pool VMs have no cost at all","Pool capacity and idle settings affect the cost and startup trade-off"],
+      "answer":2,
+      "explanation":"Không active cluster không làm mọi pool cost về0: Databricks không tính DBU cho idle pool instances theo docs, nhưng instance-provider billing vẫn áp dụng. Theo dõi capacity/idle termination và workload needs; không dùng điều này như live price quote hay kết luận pool luôn tốt/xấu hơn serverless. Khác canonical platform Q3 chọn job compute thay interactive shared cluster.",
+      "distinct_skill":"Tách DBU của workload khỏi cloud bill của idle pool",
+      "why_not_repeat":"Không chọn lại jobs compute cho nightly job; case mới kiểm tài nguyên vẫn tốn tiền khi job/cluster không chạy.",
+      "verification_kind":"official-document-only",
+      "sources":["https://docs.databricks.com/aws/en/lakehouse-architecture/cost-optimization/best-practices"]
+    }
+  ]
+}

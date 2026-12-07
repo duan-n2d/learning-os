@@ -141,3 +141,11 @@ WHEN NOT MATCHED THEN INSERT *;
 - Chỉ số array bắt đầu từ 0 trong `arr[0]`.
 
 Luyện cùng phiên bản API trong [PySpark DataFrame essentials](/library/databricks-de/pyspark-dataframe-essentials).
+
+## Worked example
+
+Given orders with grain one row per order line, aggregate line revenue by order before joining to one row per order. Check output grain and row count after the join; joining raw order rows to multiple lines duplicates order-level values.
+
+## When not to use this approach
+
+Do not paste a syntax fragment into production without checking its engine/version, input grain, null semantics, and execution plan. A syntactically valid query can still multiply rows or return an unintended result.

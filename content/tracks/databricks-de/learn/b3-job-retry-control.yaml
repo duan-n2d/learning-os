@@ -1,0 +1,181 @@
+id: b3-job-retry-control
+chapter: Professional B3
+order: 4
+title: Điều khiển DAG và chạy lại job
+level: intermediate
+minutes: 12
+summary: Dùng output contract, task dependency và idempotency để quyết định retry, repair hoặc rerun.
+concepts:
+- data/orchestration
+- data/idempotency
+learn:
+- Dependency xác định task nào có thể chạy song song
+- Parameter khác task output
+- Retry, repair và full rerun phục vụ tình huống khác nhau
+- Task success cần được đối soát với output contract
+diagram:
+  nodes:
+  - id: trigger
+    label: Schedule / event
+    kind: user
+    x: 8
+    y: 30
+  - id: ingest
+    label: Ingest tasks
+    kind: service
+    x: 30
+    y: 16
+  - id: validate
+    label: Validate task
+    kind: service
+    x: 52
+    y: 30
+  - id: publish
+    label: Publish task
+    kind: db
+    x: 76
+    y: 30
+  - id: ledger
+    label: Run/output ledger
+    kind: storage
+    x: 52
+    y: 51
+  - id: repair
+    label: Retry/repair/rerun
+    kind: generic
+    x: 30
+    y: 51
+  edges:
+  - id: e1
+    from: trigger
+    to: ingest
+    label: run parameters
+  - id: e2
+    from: ingest
+    to: validate
+    label: output contract
+  - id: e3
+    from: validate
+    to: publish
+    label: only if valid
+  - id: e4
+    from: ingest
+    to: ledger
+  - id: e5
+    from: ledger
+    to: repair
+    label: inspect failed scope
+  - id: e6
+    from: repair
+    to: ingest
+    label: bounded action
+steps:
+- title: Chốt dependency và parameter
+  tag: idea
+  body: 'Hai ingest độc lập có thể chạy song song; validate cần cả hai output. Ngày xử lý là parameter đầu vào,
+    còn số dòng là task output.
+
+    '
+  show:
+  - trigger
+  - ingest
+  - validate
+  flow:
+  - e1
+  - e2
+  focus:
+  - trigger
+  - ingest
+  - validate
+- title: Kiểm output trước publish
+  tag: how
+  body: 'Validate schema, count và quality gate rồi mới publish. Job success không thay cho kiểm dữ liệu.
+
+    '
+  show:
+  - trigger
+  - ingest
+  - validate
+  - publish
+  flow:
+  - e1
+  - e2
+  - e3
+  focus:
+  - validate
+  - publish
+- title: Ghi run evidence
+  tag: how
+  body: 'Lưu run ID, input version, task output, checksum và trạng thái để điều tra lần chạy lại.
+
+    '
+  show:
+  - trigger
+  - ingest
+  - validate
+  - ledger
+  flow:
+  - e1
+  - e2
+  - e4
+  focus:
+  - ledger
+- title: Chọn action phục hồi
+  tag: tradeoff
+  body: 'Retry cho lỗi tạm thời có giới hạn; repair cho phần thất bại khi task thành công còn hợp lệ; full rerun
+    khi input/logic upstream đã đổi.
+
+    '
+  show:
+  - ingest
+  - validate
+  - ledger
+  - repair
+  flow:
+  - e4
+  - e5
+  - e6
+  focus:
+  - repair
+  - ledger
+- title: Bảo vệ side effect
+  tag: recap
+  body: 'Trước retry, kiểm task nào đã commit. Dùng operation key ổn định cho write và API ngoài; fault test sau
+    commit nhưng trước success để phát hiện duplicate.
+
+    '
+  show:
+  - trigger
+  - ingest
+  - validate
+  - publish
+  - ledger
+  - repair
+  flow:
+  - e1
+  - e2
+  - e3
+  - e4
+  - e5
+  - e6
+  focus:
+  - ledger
+  - repair
+  - publish
+check:
+- q: Hai ingest task độc lập, validate cần output cả hai. Cách sắp DAG phù hợp là gì?
+  options:
+  - Chạy ingest tuần tự bắt buộc
+  - Chạy ingest song song rồi validate phụ thuộc cả hai
+  - Bỏ dependency
+  - Cho publish chạy trước
+  answer: 1
+  why: DAG giữ concurrency cho nhánh độc lập nhưng chặn validate đến khi cả hai hoàn tất.
+- q: Khi nào repair một phần job hợp lý?
+  options:
+  - Khi mọi output upstream đều sai
+  - Khi task thất bại riêng và output task thành công còn hợp lệ
+  - Mọi lần retry đều phải full rerun
+  - Khi chưa biết input version
+  answer: 1
+  why: Repair giữ output hợp lệ và chạy lại scope thất bại; nếu upstream/input sai cần đánh giá full rerun.

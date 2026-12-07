@@ -101,3 +101,11 @@ Streaming table dùng Auto Loader bên dưới và mỗi lần refresh chỉ x�
 - Dùng file notification mà không có quyền tạo tài nguyên thông báo trên cloud.
 
 Sau bước nạp, dữ liệu thường đi qua [Lakeflow Declarative Pipelines](/library/databricks-de/lakeflow-declarative-pipelines) hoặc [Structured Streaming](/library/databricks-de/structured-streaming-basics) để biến đổi.
+
+## When not to use this approach
+
+Do not choose a continuously managed discovery pattern for a single, immutable backfill merely because it is newer. A bounded batch with a known file set can be simpler; choose the ingest mode from arrival pattern, replay requirements, schema behavior, and operational ownership.
+
+## Worked example
+
+For a recurring directory that receives new daily files, record the source path, checkpoint, schema policy, and target key before enabling discovery. Replay the same fixture twice and assert the second pass does not duplicate business rows. For a one-time fixed set, compare the explicit file manifest and target count instead of assuming the same pattern is needed.

@@ -1,0 +1,628 @@
+domain: optimization
+questions:
+- type: single
+  domain: optimization
+  difficulty: 1
+  stem: A query has a 70-second queue wait and a 20-second execution. Which area dominates the observed delay?
+  options:
+  - Queueing
+  - The join operator
+  - File compaction
+  - Result checksum
+  answer: 0
+  explanation: The measured breakdown attributes most elapsed time to queueing, not SQL execution.
+- type: single
+  domain: optimization
+  difficulty: 1
+  stem: Which comparison best isolates a query rewrite's effect?
+  options:
+  - Different day of data and a larger warehouse
+  - Same snapshot, semantics, identity, compute/config, with one SQL change
+  - Change SQL and permissions together
+  - Compare only the fastest run
+  answer: 1
+  explanation: Hold other conditions constant and change one factor.
+- type: single
+  domain: optimization
+  difficulty: 1
+  stem: A warm query takes 4 seconds while a cold-start run takes 40 seconds. How should results be reported?
+  options:
+  - Average them without labels
+  - Report only the 4-second run
+  - Separate cold-start and warm measurements
+  - Call startup time query execution
+  answer: 2
+  explanation: Cold and warm runs answer different operational questions.
+- type: single
+  domain: optimization
+  difficulty: 1
+  stem: Three comparable baseline runs take 10, 11, and 30 seconds. Which summary resists the single outlier?
+  options:
+  - Fastest time only
+  - Mean without the raw runs
+  - The expected SLA
+  - Median and range, with the outlier retained for investigation
+  answer: 3
+  explanation: Median and range provide a robust summary without hiding the outlier.
+- type: single
+  domain: optimization
+  difficulty: 1
+  stem: A rewritten join is faster but returns 4% fewer keys. What is the result?
+  options:
+  - It fails correctness and cannot be accepted as an optimization
+  - It passes because elapsed time improved
+  - It passes if the count is close
+  - It needs only a larger cluster
+  answer: 0
+  explanation: Equivalent output is a gate for performance claims.
+- type: single
+  domain: optimization
+  difficulty: 2
+  stem: A filtered dimension is 40 MB, but a many-to-many join expands it to 2 GB. What should be checked before
+    broadcast?
+  options:
+  - Only the unfiltered table's catalog size
+  - Actual build-side size after filtering/join preparation and memory headroom
+  - The number of SQL lines
+  - The table owner's title
+  answer: 1
+  explanation: Broadcast suitability depends on the actual build side and available memory.
+- type: multi
+  domain: optimization
+  difficulty: 2
+  stem: Before broadcasting a filtered dimension, which evidence should be checked? Select all that apply.
+  options:
+  - Unfiltered catalog size only
+  - Actual build-side size after filtering
+  - SQL capitalization
+  - Memory headroom and key multiplicity
+  answer:
+  - 1
+  - 3
+  explanation: Broadcast suitability depends on the actual build side, memory, and join cardinality.
+- type: single
+  domain: optimization
+  difficulty: 2
+  stem: A physical plan shows a broadcast join, but the profile shows memory pressure and spill. What is the safest
+    conclusion?
+  options:
+  - Broadcast is always optimal
+  - The output is automatically correct
+  - The broadcast strategy may be unsuitable under actual runtime conditions
+  - The query needs more columns
+  answer: 2
+  explanation: Runtime memory evidence can outweigh an assumed benefit from avoiding a shuffle.
+- type: single
+  domain: optimization
+  difficulty: 2
+  stem: A selective predicate scans nearly every file. Which evidence should be examined first?
+  options:
+  - The name of the target table
+  - The notebook language
+  - The number of groups in the dashboard
+  - Predicate pattern, file statistics, and files/bytes scanned
+  answer: 3
+  explanation: Data skipping effectiveness depends on predicate and file-statistics alignment.
+- type: single
+  domain: optimization
+  difficulty: 2
+  stem: A team wants to cluster by a column used only once a year. What trade-off should be considered?
+  options:
+  - Rare query benefit versus rewrite and ongoing maintenance cost
+  - Clustering is free after creation
+  - Column cardinality alone guarantees improvement
+  - The query profile can be skipped
+  answer: 0
+  explanation: Layout decisions should reflect workload frequency and maintenance cost.
+- type: single
+  domain: optimization
+  difficulty: 2
+  stem: A small table is broadcast in a test but production has 200 concurrent queries. What additional factor matters?
+  options:
+  - The test's SQL formatting
+  - Concurrency and aggregate memory pressure
+  - The table's display name
+  - The current calendar month
+  answer: 1
+  explanation: Per-query suitability can change under concurrent resource pressure.
+- type: single
+  domain: optimization
+  difficulty: 2
+  stem: A query profile reports many scanned files but few matching rows. Which change should be tested against
+    a baseline?
+  options:
+  - A wider SELECT list
+  - A random repartition
+  - A layout/statistics adjustment aligned to the stable filter predicates
+  - A different user's permissions
+  answer: 2
+  explanation: A selective filter with broad scans motivates a measured data-skipping/layout hypothesis.
+- type: single
+  domain: optimization
+  difficulty: 2
+  stem: An optimization test changes SQL and warehouse size simultaneously. What can the result establish?
+  options:
+  - The SQL rewrite alone caused the difference
+  - The warehouse size alone caused the difference
+  - Nothing about correctness can be checked
+  - Only the combined change's outcome, not either factor's individual effect
+  answer: 3
+  explanation: Changing two variables confounds attribution.
+- type: multi
+  domain: optimization
+  difficulty: 2
+  stem: Which checks should gate acceptance of a faster rewritten join? Select all that apply.
+  options:
+  - Compare query text length
+  - Compare key set and value checksum
+  - Compare duplicate multiplicity and access behavior
+  - Compare only the fastest runtime
+  answer:
+  - 1
+  - 2
+  explanation: Correctness includes values, keys, multiplicity, and access; a fast but changed result fails.
+- type: single
+  domain: optimization
+  difficulty: 2
+  stem: A table rewrite improves one dashboard but slows three batch jobs. What should guide the decision?
+  options:
+  - Workload-level benefit, cost, concurrency, and agreed objectives
+  - Keep the change because one query improved
+  - Keep the change because the table is smaller
+  - Ignore the batch jobs
+  answer: 0
+  explanation: Optimization should account for the workload portfolio, not one query in isolation.
+- type: single
+  domain: optimization
+  difficulty: 2
+  stem: A query becomes faster after caching, but the production workload is mostly first-time reads. What is the
+    limitation?
+  options:
+  - Cache makes outputs nondeterministic by definition
+  - The warm-cache result may not represent production's cold-read pattern
+  - The query cannot use a profile
+  - The warm result proves a layout change
+  answer: 1
+  explanation: Cache state must match the workload being evaluated.
+- type: single
+  domain: optimization
+  difficulty: 2
+  stem: A layout/index takes 0.3 seconds to build and saves 0.1 seconds per repeated query. When does it break even
+    approximately?
+  options:
+  - Before the first query
+  - Never, because indexes cannot amortize
+  - After about three saved queries, ignoring other maintenance costs
+  - Only after 30,000 queries
+  answer: 2
+  explanation: Three 0.1-second savings offset a 0.3-second build cost before ongoing costs.
+- type: single
+  domain: optimization
+  difficulty: 2
+  stem: A team reports a 25% speedup from one run before and one after. What is the main evidence gap?
+  options:
+  - The query must have more comments
+  - The table needs a new name
+  - A speedup cannot be measured
+  - Run-to-run variability and comparable repeated trials are unknown
+  answer: 3
+  explanation: Repeated runs and a robust summary help distinguish signal from noise.
+- type: single
+  domain: optimization
+  difficulty: 2
+  stem: Adaptive execution changes the planned join at runtime. Which plan should be used to explain observed behavior?
+  options:
+  - The executed plan/profile together with relevant runtime metrics
+  - Only the original logical SQL
+  - Only the initial estimate
+  - A plan from a different input snapshot
+  answer: 0
+  explanation: Runtime adaptations mean the executed plan may differ from the initial plan.
+- type: single
+  domain: optimization
+  difficulty: 2
+  stem: A table is reclustered before hourly MERGE updates. Which trade-off should be measured?
+  options:
+  - Only the SQL text length
+  - Read-scan savings against bytes/files rewritten by frequent updates
+  - Only the number of dashboard users
+  - The catalog description
+  answer: 1
+  explanation: A layout may reduce reads while increasing rewrite work under a high-churn update pattern.
+- type: multi
+  domain: optimization
+  difficulty: 2
+  stem: A join has one key with 35% of input rows. Which evidence supports a skew diagnosis? Select all that apply.
+  options:
+  - The SQL alias names
+  - Task/partition work is uneven
+  - The table comment
+  - A small number of stragglers dominate stage completion
+  answer:
+  - 1
+  - 3
+  explanation: Skew is supported by uneven task or partition work and straggler behavior, not naming details.
+- type: single
+  domain: optimization
+  difficulty: 2
+  stem: A larger warehouse reduces runtime but doubles observed usage. Which conclusion is valid?
+  options:
+  - The faster run is always cheaper
+  - Usage should be omitted
+  - Report latency and usage trade-off against the workload objective
+  - The result is invalid because compute changed
+  answer: 2
+  explanation: Compute sizing trades off response time and resource usage; the target objective decides.
+- type: single
+  domain: optimization
+  difficulty: 2
+  stem: A broadcast hint makes a query slower on the full data set. What should happen next?
+  options:
+  - Increase the hint strength
+  - Claim success from the small sample
+  - Ignore result-equivalence checks
+  - Retain the baseline and inspect actual size/profile before revising the hypothesis
+  answer: 3
+  explanation: Evidence contradicted the hypothesis; investigate before making another controlled change.
+- type: single
+  domain: optimization
+  difficulty: 2
+  stem: A benchmark selects the fastest of 20 runs and omits the rest. What is the bias?
+  options:
+  - Best-case selection hides typical variability and performance
+  - The sample is too large
+  - The profile is over-detailed
+  - The input checksum is unnecessary
+  answer: 0
+  explanation: Cherry-picking the fastest trial exaggerates typical performance.
+- type: single
+  domain: optimization
+  difficulty: 2
+  stem: A SQL rewrite removes a LEFT JOIN that supplies no selected columns. What must be verified?
+  options:
+  - That the query has the same whitespace
+  - That join multiplicity and row-preservation semantics do not change
+  - That the table has a new owner
+  - That the warehouse is stopped
+  answer: 1
+  explanation: Even unused columns can affect row multiplicity and outer-join behavior.
+- type: single
+  domain: optimization
+  difficulty: 2
+  stem: A predicate filters on `event_date`, but files are organized by unrelated customer ranges. What is the likely
+    result?
+  options:
+  - All files are guaranteed to be skipped
+  - The query is automatically cached
+  - The layout may not prune many files for that predicate
+  - The result becomes an approximate count
+  answer: 2
+  explanation: Physical organization and collected statistics must align with common predicates.
+- type: single
+  domain: optimization
+  difficulty: 2
+  stem: A profile shows an aggregate dominates after a join is improved. What is the next experiment?
+  options:
+  - Keep changing join hints
+  - Change input and compute together
+  - Declare the query fully optimized
+  - Form a new single-variable hypothesis for the aggregate stage
+  answer: 3
+  explanation: Once the bottleneck shifts, investigate the new critical stage with a separate controlled change.
+- type: multi
+  domain: optimization
+  difficulty: 2
+  stem: After a join improvement, aggregation becomes the dominant stage. What should the next experiment do? Select
+    all that apply.
+  options:
+  - Continue changing the old join hint
+  - Form a new hypothesis for the aggregate stage
+  - Keep input and semantics fixed while testing one factor
+  - Change input and compute together
+  answer:
+  - 1
+  - 2
+  explanation: A shifted bottleneck calls for a separate, controlled hypothesis about the new critical stage.
+- type: single
+  domain: optimization
+  difficulty: 2
+  stem: A one-million-row local Python benchmark shows an indexed lookup win. What does it prove about Databricks?
+  options:
+  - Only the local fixture's behavior; managed Spark/Delta performance remains untested
+  - It proves Databricks will be faster
+  - It proves cluster sizing is optimal
+  - It proves billing cost is lower
+  answer: 0
+  explanation: A local algorithm experiment is not evidence of managed runtime performance.
+- type: single
+  domain: optimization
+  difficulty: 2
+  stem: A statistics update is proposed, but the query filters on a different column than the collected statistics.
+    What should be expected?
+  options:
+  - All queries will improve equally
+  - The proposed change may not improve pruning for that predicate
+  - The result checksum changes
+  - Statistics remove the need for profiling
+  answer: 1
+  explanation: Statistics help only where they support the relevant predicates and engine decisions.
+- type: single
+  domain: optimization
+  difficulty: 2
+  stem: A candidate optimization lowers median time 12% but increases p95 latency 40%. What should the review include?
+  options:
+  - Only the median
+  - Only the fastest run
+  - Both distribution changes and the workload's latency objective
+  - A claim of universal improvement
+  answer: 2
+  explanation: Tail latency can matter even when the median improves.
+- type: single
+  domain: optimization
+  difficulty: 3
+  stem: A query profile says most time is in result transfer after execution. What is a sensible next step?
+  options:
+  - Rewrite the join immediately
+  - Change table clustering
+  - Increase statistics collection
+  - Check result volume and client consumption before tuning the scan plan
+  answer: 3
+  explanation: The measured slow stage is after execution; result size/client transfer should be investigated.
+- type: single
+  domain: optimization
+  difficulty: 3
+  stem: A dynamic filter is selective in one day but not another. What should the benchmark represent?
+  options:
+  - Representative predicate selectivity and data distribution across workload periods
+  - Only the smallest day
+  - A random row count without predicates
+  - The query text alone
+  answer: 0
+  explanation: Performance conclusions should reflect realistic selectivity and distribution variation.
+- type: multi
+  domain: optimization
+  difficulty: 3
+  stem: A predicate's selectivity varies greatly by season. What should a representative benchmark include? Select
+    all that apply.
+  options:
+  - Representative data distributions
+  - Only the smallest day
+  - The actual predicate and multiple workload periods
+  - A random row count without filter predicates
+  answer:
+  - 0
+  - 2
+  explanation: A performance result should reflect realistic data and selectivity variation for the workload.
+- type: single
+  domain: optimization
+  difficulty: 3
+  stem: A table has millions of sparse partitions by `user_id`, while most queries filter by date. What should be
+    investigated?
+  options:
+  - Whether to add even more user partitions
+  - Whether high-cardinality partitions add overhead without pruning the common date workload
+  - The SQL capitalization
+  - The dashboard theme
+  answer: 1
+  explanation: Partition strategy should match common access patterns; sparse high-cardinality partitions can add
+    overhead.
+- type: single
+  domain: optimization
+  difficulty: 3
+  stem: A join test has identical output rows but different duplicate multiplicity. Which check detects the issue?
+  options:
+  - Compare only distinct key sets
+  - Compare the table comment
+  - Compare key multiplicities or grouped counts, not only distinct keys
+  - Compare the number of query stages
+  answer: 2
+  explanation: Distinct keys can match while duplicate counts change.
+- type: single
+  domain: optimization
+  difficulty: 3
+  stem: A cluster setting change improves one test but increases startup delay for short jobs. What should be compared?
+  options:
+  - Execution time only
+  - The fastest long-running query
+  - The cluster display name
+  - End-to-end objective including startup, execution, concurrency, and usage
+  answer: 3
+  explanation: Short jobs may be dominated by startup; compare the full workload objective.
+- type: single
+  domain: optimization
+  difficulty: 3
+  stem: A pipeline doubles throughput after a tuning change and uses 1.5 times the DBU quantity. Which normalized
+    measure best assesses compute efficiency?
+  options:
+  - DBU quantity per million processed rows, alongside total usage and latency
+  - Total DBU quantity alone
+  - Elapsed time divided by number of SQL lines
+  - The fastest single-run latency only
+  answer: 0
+  explanation: Normalizing usage by work processed reveals efficiency while total usage and latency retain operational
+    context.
+- type: single
+  domain: optimization
+  difficulty: 3
+  stem: A hypothesis says a broadcast will reduce shuffle. Which observed metric most directly tests it?
+  options:
+  - Number of comments in SQL
+  - Shuffle bytes/records or exchange work in the executed profile
+  - Table owner
+  - Dashboard refresh color
+  answer: 1
+  explanation: The expected mechanism is less shuffle, so inspect shuffle/exchange evidence.
+- type: multi
+  domain: optimization
+  difficulty: 3
+  stem: A broadcast hint appears in SQL, but the executed plan shows a shuffle join. Which checks are useful? Select
+    all that apply.
+  options:
+  - Inspect the executed plan/profile rather than infer from the hint text
+  - Assume the hint was honored
+  - Compare only the SQL comment
+  - Check hint eligibility, build-side size, and optimizer/runtime decisions
+  answer:
+  - 0
+  - 3
+  explanation: A hint does not prove the runtime used that strategy; inspect the executed plan and relevant eligibility
+    evidence.
+- type: single
+  domain: optimization
+  difficulty: 3
+  stem: A data-skipping change helps one selective query but increases maintenance time beyond the SLA window. What
+    is the decision criterion?
+  options:
+  - Keep it because the query is faster
+  - Ignore maintenance because it is offline
+  - Net workload benefit under both query and maintenance objectives
+  - Report only scanned bytes
+  answer: 2
+  explanation: Maintenance competes for resources and must be included in the workload-level decision.
+- type: single
+  domain: optimization
+  difficulty: 3
+  stem: A single query is already below its latency objective; another optimization has no measurable effect and
+    adds complexity. What is the sound choice?
+  options:
+  - Keep tuning indefinitely
+  - Claim a speedup from noise
+  - Increase compute by default
+  - Stop and retain the simpler design unless a measured need appears
+  answer: 3
+  explanation: Stop when objectives are met and added complexity has no evidence-backed benefit.
+- type: single
+  domain: optimization
+  difficulty: 3
+  stem: A selective query touches thousands of tiny files. Which issue should be investigated?
+  options:
+  - File/partition overhead and whether compaction fits the workload
+  - SQL keyword capitalization
+  - The user's display name
+  - The number of dashboard colors
+  answer: 0
+  explanation: Many tiny files can add planning and read overhead; measure the effect before changing layout.
+- type: single
+  domain: optimization
+  difficulty: 3
+  stem: An executed plan scans the same filtered dimension twice because two consumers reuse a CTE. What should
+    be tested?
+  options:
+  - Assume a CTE is always materialized
+  - Verify whether the engine reuses the scan; test a reuse/materialization strategy only if it preserves output
+    and reduces measured work
+  - Change the input snapshot and compare runtimes
+  - Add a broadcast hint without checking the plan
+  answer: 1
+  explanation: SQL syntax does not guarantee physical reuse; inspect the executed plan and measure any candidate
+    while preserving semantics.
+- type: single
+  domain: optimization
+  difficulty: 3
+  stem: The team proposes refreshing statistics, but the slow query filters on an unrelated column. What should
+    they verify?
+  options:
+  - That the table has a descriptive comment
+  - That the SQL is lowercase
+  - That the statistics support the actual predicate or planning decision
+  - That the dashboard refreshes hourly
+  answer: 2
+  explanation: Statistics are useful only when they inform the relevant optimizer decision.
+- type: multi
+  domain: optimization
+  difficulty: 3
+  stem: A join's estimated build side is 40 MB but its actual size is 1.2 GB. Which follow-up checks are most relevant?
+    Select all that apply.
+  options:
+  - The query's line count
+  - Statistics freshness on filtered/join columns
+  - Actual versus estimated cardinality after filters and joins
+  - Whether the table has an emoji in its name
+  answer:
+  - 1
+  - 2
+  explanation: A large estimate error can cause a poor join choice; inspect statistics and actual cardinality at
+    the relevant stage.
+- type: single
+  domain: optimization
+  difficulty: 3
+  stem: A new layout improves one selective report but increases rewrite duration and competes with ingestion. Which
+    comparison is needed?
+  options:
+  - Only the report's fastest run
+  - Only total table size
+  - The new layout's name
+  - Read benefit, maintenance cost, concurrency, and agreed workload objectives
+  answer: 3
+  explanation: Layout changes affect both query and maintenance workloads.
+- type: single
+  domain: optimization
+  difficulty: 3
+  stem: A query meets p50 latency but misses its p95 objective. Which result should guide the next change?
+  options:
+  - Tail-latency evidence and the SLA's percentile objective
+  - Only the median
+  - The fastest of all trials
+  - A list-price cost without time range
+  answer: 0
+  explanation: The workload objective is p95, so median alone cannot establish success.
+- type: single
+  domain: optimization
+  difficulty: 3
+  stem: A join rewrite changes NULL handling but keeps the same non-NULL rows. How should it be treated?
+  options:
+  - An automatic pass if it's faster
+  - A semantic change requiring correctness review, not a pure performance comparison
+  - A cache improvement
+  - A storage-layout change
+  answer: 1
+  explanation: NULL semantics are part of query correctness and must remain equivalent for an optimization claim.
+- type: single
+  domain: optimization
+  difficulty: 3
+  stem: A compute increase improves one long query but worsens concurrent dashboard queueing. What should the next
+    experiment include?
+  options:
+  - Only the long query's operator time
+  - A single warm run
+  - The concurrent workload and end-to-end latency distribution
+  - The cluster display label
+  answer: 2
+  explanation: Sizing decisions should reflect concurrency and user-facing latency, not one isolated query.
+- type: single
+  domain: optimization
+  difficulty: 3
+  stem: A selective index-like layout helps repeated queries but is rebuilt after every batch. Which cost is missing
+    from a read-only benchmark?
+  options:
+  - The SQL text hash
+  - The query's output schema
+  - The user's group membership
+  - Build and ongoing maintenance cost
+  answer: 3
+  explanation: Repeated setup and maintenance can outweigh per-query savings.
+- type: single
+  domain: optimization
+  difficulty: 3
+  stem: A tuning change lowers scanned bytes but violates the workload's freshness window due to longer maintenance.
+    What is the correct decision?
+  options:
+  - Reject or revise it against the combined freshness and query objectives
+  - Accept because bytes scanned fell
+  - Ignore the maintenance run
+  - Report the query as universally optimized
+  answer: 0
+  explanation: A local query improvement cannot override a missed end-to-end workload objective.
+- type: multi
+  domain: optimization
+  difficulty: 3
+  stem: When should a team stop tuning a query that already meets its objective? Select all that apply.
+  options:
+  - A noisy single run looks faster
+  - Further changes show no measurable benefit
+  - The query has fewer lines
+  - Added complexity or cost exceeds the supported benefit
+  answer:
+  - 1
+  - 3
+  explanation: Stop when evidence no longer supports additional complexity or cost; avoid claims based on noise.

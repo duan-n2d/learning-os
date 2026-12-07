@@ -1,0 +1,178 @@
+id: b3-streaming-watermark-recovery
+chapter: Professional B3
+order: 3
+title: Watermark, state và phục hồi
+level: intermediate
+minutes: 12
+summary: Đặt giới hạn dữ liệu trễ, nhận diện state và khôi phục checkpoint dựa trên runbook cùng oracle.
+concepts:
+- data/streaming
+- data/idempotency
+learn:
+- Event time khác processing time
+- Watermark giới hạn state và dữ liệu trễ theo semantics của query
+- Checkpoint thuộc về query identity và state shape
+- Reset có thể gây replay hoặc mất state
+diagram:
+  nodes:
+  - id: source
+    label: Event source
+    kind: queue
+    x: 8
+    y: 30
+  - id: query
+    label: Stateful query
+    kind: service
+    x: 32
+    y: 30
+  - id: state
+    label: Window state
+    kind: db
+    x: 56
+    y: 16
+  - id: checkpoint
+    label: Checkpoint/offset
+    kind: storage
+    x: 56
+    y: 50
+  - id: sink
+    label: Output sink
+    kind: db
+    x: 82
+    y: 30
+  - id: metrics
+    label: Late/state metrics
+    kind: generic
+    x: 32
+    y: 51
+  edges:
+  - id: e1
+    from: source
+    to: query
+    label: event time
+  - id: e2
+    from: query
+    to: state
+    label: aggregate
+  - id: e3
+    from: query
+    to: checkpoint
+    label: progress
+  - id: e4
+    from: state
+    to: sink
+    label: finalized result
+  - id: e5
+    from: checkpoint
+    to: query
+    label: recover
+  - id: e6
+    from: query
+    to: metrics
+steps:
+- title: Phân biệt hai đồng hồ
+  tag: idea
+  body: 'Một event xảy ra 10:04 nhưng đến 10:17: event time là 10:04, processing time là 10:17. Quy tắc window dựa
+    trên event time không thể suy từ thời điểm nhận.
+
+    '
+  show:
+  - source
+  - query
+  flow:
+  - e1
+  focus:
+  - source
+  - query
+- title: Tạo và cập nhật state
+  tag: how
+  body: 'Query gom sự kiện theo key/window và duy trì state. Dữ liệu trễ có thể cập nhật kết quả còn mở; quy tắc
+    biên cần được kiểm bằng fixture.
+
+    '
+  show:
+  - source
+  - query
+  - state
+  flow:
+  - e1
+  - e2
+  focus:
+  - state
+- title: Đặt watermark có giả định
+  tag: tradeoff
+  body: 'Watermark đặt giới hạn xử lý trễ và cho phép dọn một phần state theo semantics query. Nó không đảm bảo
+    lưu event trễ vô hạn.
+
+    '
+  show:
+  - source
+  - query
+  - state
+  - metrics
+  flow:
+  - e1
+  - e2
+  - e6
+  focus:
+  - state
+  - metrics
+- title: Lưu tiến độ và khôi phục
+  tag: how
+  body: 'Checkpoint lưu progress/state cho query tiếp tục. Ghi source, sink, checkpoint path và shape; không cho
+    hai owner cùng dùng checkpoint nếu chưa có cơ chế điều phối.
+
+    '
+  show:
+  - source
+  - query
+  - state
+  - checkpoint
+  flow:
+  - e2
+  - e3
+  - e5
+  focus:
+  - checkpoint
+- title: Đối soát sau recovery
+  tag: recap
+  body: 'So source range, count, sink version và event trễ sau restart. Reset checkpoint là thay đổi có chủ ý, không
+    phải thao tác retry mặc định.
+
+    '
+  show:
+  - source
+  - query
+  - state
+  - checkpoint
+  - sink
+  - metrics
+  flow:
+  - e1
+  - e2
+  - e3
+  - e4
+  - e5
+  - e6
+  focus:
+  - checkpoint
+  - sink
+  - metrics
+check:
+- q: Event xảy ra lúc 10:04 nhưng được nhận lúc 10:17. Mốc nào là event time?
+  options:
+  - 604
+  - 617
+  - Thời điểm job kết thúc
+  - Không mốc nào
+  answer: 0
+  why: Event time ghi lúc sự kiện xảy ra; 10:17 là processing/arrival time.
+- q: Vì sao không nên xóa checkpoint như một retry thông thường?
+  options:
+  - Checkpoint chỉ lưu log giao diện
+  - Reset có thể làm replay hoặc mất state
+  - Nó đổi schema nguồn
+  - Nó tắt quyền người dùng
+  answer: 1
+  why: Checkpoint chứa progress/state; reset có thể khiến đọc lại dữ liệu hoặc không còn trạng thái cần để tiếp
+    tục.
