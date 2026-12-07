@@ -10,7 +10,7 @@ tags: [过, kinh nghiệm, 没, 了]
 
 # Trợ từ 过: kinh nghiệm đã từng
 
-Khi bạn muốn nói "đã từng làm gì" (trải nghiệm trong quá khứ, có thể không còn lặp lại), dùng **động từ + 过 (guo)**. Đây là một điểm ngữ pháp rất hữu ích khi giới thiệu bản thân hoặc kể chuyện du lịch.
+Khi bạn muốn nói "đã từng làm gì" (trải nghiệm trước mốc đang nói đến, không phải lời hứa chuyện đó sẽ không lặp lại), dùng **động từ + 过 (guo)**. Đây là một điểm ngữ pháp rất hữu ích khi giới thiệu bản thân hoặc kể chuyện du lịch.
 
 ## 1. Cấu trúc
 
@@ -19,7 +19,7 @@ Khi bạn muốn nói "đã từng làm gì" (trải nghiệm trong quá khứ, 
 - 我去过北京。 Wǒ qùguo Běijīng. (Tôi đã từng đến Bắc Kinh.)
 - 他吃过北京烤鸭。 Tā chīguo Běijīng kǎoyā. (Anh ấy đã từng ăn vịt quay Bắc Kinh.)
 - 我学过汉语。 Wǒ xuéguo Hànyǔ. (Tôi đã từng học tiếng Trung.)
-- 你看过这个电影吗？ Nǐ kànguo zhège diànyǐng ma? (Bạn đã xem bộ phim này chưa?)
+- 你看过这部电影吗？ Nǐ kànguo zhè bù diànyǐng ma? (Bạn đã xem bộ phim này chưa?)
 
 过 ở đây đọc **khinh thanh (guo)**. Nó khác với 过 thanh 4 (guò) nghĩa là "đi qua, trải qua": 过马路 guò mǎlù (qua đường), 过生日 guò shēngrì (mừng sinh nhật).
 
@@ -30,7 +30,7 @@ Thêm số lần sau 过:
 - 我去过两次中国。 Wǒ qùguo liǎng cì Zhōngguó. (Tôi đã đến Trung Quốc hai lần.)
 - 她来过一次我家。 Tā láiguo yí cì wǒ jiā. (Cô ấy đã đến nhà tôi một lần.)
 
-Nếu tân ngữ là đại từ (他, 她) thì số lần đặt sau tân ngữ: 我见过他一次。
+Với đại từ chỉ người, mẫu thông dụng đặt số lần sau tân ngữ: 我见过他一次。 Wǒ jiànguo tā yí cì. (Tôi đã gặp anh ấy một lần.)
 
 ## 3. Phủ định: 没(有)…过
 
@@ -54,15 +54,15 @@ Câu trả lời: 去过 (đã từng) / 没去过 (chưa từng).
 
 | | 过 | 了 |
 |---|---|---|
-| Trọng tâm | đã trải qua, có kinh nghiệm | đã hoàn thành, có kết quả |
+| Trọng tâm | từng trải qua | nhìn một sự kiện như một lượt đã xảy ra, hoặc báo tình huống mới |
 | Ví dụ | 我去过北京 | 我去了北京 |
 | Nghĩa | Tôi từng đến Bắc Kinh (có thể không còn ở đó) | Tôi đã đi Bắc Kinh (và có thể vẫn đang ở đó, hoặc đã xong chuyến) |
 | Phủ định | 没…过 | 没 + động từ |
 
 Một cách nhớ: 过 giống từ "từng" trong tiếng Việt. Nếu có thể thay bằng "đã từng", dùng 过.
 
-- 我去年去了北京。 (một sự việc cụ thể trong quá khứ)
-- 我去过北京，没去过上海。 (kinh nghiệm chung)
+- 我去年去了北京。 Wǒ qùnián qù le Běijīng. (Năm ngoái tôi đã đi Bắc Kinh: kể một sự kiện.)
+- 我去过北京，没去过上海。 Wǒ qùguo Běijīng, méi qùguo Shànghǎi. (Tôi từng đến Bắc Kinh, chưa từng đến Thượng Hải: đối chiếu kinh nghiệm.)
 
 Xem thêm bài về [了](/library/zh/le-particle).
 
@@ -74,12 +74,16 @@ Xem thêm bài về [了](/library/zh/le-particle).
 
 ## 7. Lưu ý về nghĩa
 
-- Việc xảy ra mỗi ngày như ăn cơm thì nói 我吃饭了 (tôi ăn cơm rồi), không cần 过.
-- 过 nhấn vào việc hiện tại không còn tiếp diễn. Nếu việc vẫn đang là sự thật thì không dùng 过: 我住在河内 (tôi đang sống ở Hà Nội), 我住过河内 (tôi từng sống ở Hà Nội, nay không còn).
+- Chọn theo ý muốn kể: bữa ăn đã diễn ra có thể nói 我吃饭了。 Wǒ chī fàn le. (Tôi ăn cơm rồi.) Trải nghiệm món mới dùng 我吃过饺子。 Wǒ chīguo jiǎozi. (Tôi từng ăn sủi cảo.) Không cấm 过 chỉ vì động từ là ăn.
+- 住过 thường kể một giai đoạn cư trú như kinh nghiệm đã qua; không đủ để suy toàn bộ địa chỉ hiện tại hoặc tương lai. Có thể kể từng sống rồi chuyển về: 我以前在北京住过三年，去年又搬回来了。 Wǒ yǐqián zài Běijīng zhùguo sān nián, qùnián yòu bān huílai le. (Trước đây tôi từng sống ở Bắc Kinh ba năm, năm ngoái lại chuyển về.)
 
 ## Lỗi thường gặp
 
 - Dùng 不 thay 没: 我不吃过 (sai), phải là 我没吃过.
 - Quên giữ 过 khi phủ định.
-- Dùng 过 cho sự việc xảy ra một lần cụ thể có thời gian rõ ràng và kết quả: 昨天我吃过早饭 không tự nhiên bằng 昨天我吃了早饭.
+- Cấm 过 chỉ vì thấy 昨天/去年. 我去年去过北京。 Wǒ qùnián qùguo Běijīng. (Năm ngoái tôi từng đến Bắc Kinh.) nêu kinh nghiệm trong một khoảng xác định. Chọn 了 khi muốn kể lượt đi cụ thể, không chọn chỉ bằng việc câu có năm/tháng.
 - Đặt số lần trước 过: 我去两次过 (sai), phải là 我去过两次.
+
+## Tự kiểm theo tình huống
+
+Viết hai câu giới thiệu: một trải nghiệm đã có, một trải nghiệm chưa có. Mẫu giả định: 我吃过饺子，没吃过北京烤鸭。 Wǒ chīguo jiǎozi, méi chīguo Běijīng kǎoyā. (Tôi từng ăn sủi cảo, chưa từng ăn vịt quay Bắc Kinh.) Tự chấm: dùng 过 sau động từ, giữ 过 khi phủ định, nói rõ món ăn. Có thể đổi món theo trải nghiệm thật; không tự nhận một kinh nghiệm chưa có. Nếu kể riêng bữa hôm qua, quay lại so 了/过 theo trọng tâm câu.

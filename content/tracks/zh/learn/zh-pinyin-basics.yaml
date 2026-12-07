@@ -1,116 +1,265 @@
 id: zh-pinyin-basics
 chapter: Phát âm và chữ Hán
 order: 1
-title: "Pinyin: phụ âm đầu, vần, thanh điệu"
+title: 'Pinyin: phụ âm đầu, vần, thanh điệu'
 level: beginner
 minutes: 10
-summary: Hiểu một âm tiết tiếng Trung được ghép từ phụ âm đầu + vần + thanh điệu, và những âm người Việt hay đọc sai (b/p, zh/ch/sh, j/q/x, ü).
+summary: Tách âm tiết, nhận âm tiết không có thanh mẫu; phân biệt bật hơi, nhóm âm và cách viết ü qua ví dụ có nghĩa.
 learn:
-  - Âm tiết = 声母 (phụ âm đầu) + 韵母 (vần) + 声调 (thanh điệu)
-  - Cặp không bật hơi / bật hơi (b-p, d-t, g-k) khác với b/p tiếng Việt
-  - Nhóm zh ch sh r, nhóm j q x và quy tắc viết ü
-  - Cách đọc to một từ từ pinyin mà không cần nhìn chữ Hán
+- Thanh mẫu khi có, vận mẫu và thanh điệu/khinh thanh; sơ đồ minh họa âm tiết mā
+- Cặp không bật hơi / bật hơi (b-p, d-t, g-k) khác với b/p tiếng Việt
+- Nhóm zh ch sh r, nhóm j q x và quy tắc viết ü
+- Cách đọc to một từ từ pinyin mà không cần nhìn chữ Hán
 diagram:
   nodes:
-    - { id: init, label: "声母 phụ âm đầu", kind: generic, x: 12, y: 30 }
-    - { id: fin, label: "韵母 vần", kind: generic, x: 42, y: 30 }
-    - { id: tone, label: "声调 thanh điệu", kind: cache, x: 42, y: 10 }
-    - { id: syl, label: "音节 âm tiết", kind: service, x: 72, y: 30 }
-    - { id: han, label: "汉字 chữ Hán", kind: client, x: 92, y: 30 }
-    - { id: retro, label: "zh ch sh r", kind: generic, x: 12, y: 8 }
-    - { id: pal, label: "j q x", kind: generic, x: 12, y: 52 }
-    - { id: uu, label: "ü", kind: generic, x: 42, y: 52 }
+  - id: init
+    label: 声母 phụ âm đầu
+    kind: generic
+    x: 12
+    y: 30
+  - id: fin
+    label: 韵母 vần
+    kind: generic
+    x: 42
+    y: 30
+  - id: tone
+    label: 声调 thanh điệu
+    kind: cache
+    x: 42
+    y: 10
+  - id: syl
+    label: 音节 âm tiết
+    kind: service
+    x: 72
+    y: 30
+  - id: han
+    label: 汉字 chữ Hán
+    kind: client
+    x: 92
+    y: 30
+  - id: retro
+    label: zh ch sh r
+    kind: generic
+    x: 12
+    y: 8
+  - id: pal
+    label: j q x
+    kind: generic
+    x: 12
+    y: 52
+  - id: uu
+    label: ü
+    kind: generic
+    x: 42
+    y: 52
   edges:
-    - { id: e1, from: init, to: syl, label: "đứng đầu" }
-    - { id: e2, from: fin, to: syl, label: "phần còn lại" }
-    - { id: e3, from: tone, to: syl, label: "dấu trên vần" }
-    - { id: e4, from: syl, to: han, label: "1 chữ = 1 âm tiết" }
-    - { id: e5, from: retro, to: init, label: "lưỡi cuốn" }
-    - { id: e6, from: pal, to: fin, label: "chỉ đi với i, ü" }
-    - { id: e7, from: uu, to: fin, label: "tròn môi" }
+  - id: e1
+    from: init
+    to: syl
+  - id: e2
+    from: fin
+    to: syl
+    label: phần còn lại
+  - id: e3
+    from: tone
+    to: syl
+    label: dấu trên vần
+  - id: e4
+    from: syl
+    to: han
+    label: gợi cách đọc
+  - id: e5
+    from: retro
+    to: init
+    label: lưỡi cuốn
+  - id: e6
+    from: pal
+    to: fin
+    label: chỉ đi với i, ü
+  - id: e7
+    from: uu
+    to: fin
+    label: tròn môi
 steps:
-  - title: Một âm tiết gồm ba phần
-    tag: idea
-    body: |
-      Mỗi chữ Hán đọc thành đúng một âm tiết. Âm tiết ghép từ phụ âm đầu (声母), vần (韵母) và thanh điệu (声调).
-      Ví dụ 妈 **mā** (mẹ) = m + a + thanh 1. Có âm tiết không có phụ âm đầu, như 爱 **ài** (yêu).
-    key: Đọc pinyin là ghép ba mảnh, không đoán theo chữ cái tiếng Việt.
-    show: [init, fin, tone, syl]
-    flow: [e1, e2, e3]
-    focus: [syl]
-    note: "mā = m + a + thanh 1"
-  - title: Phụ âm đầu giống tiếng Việt
-    tag: how
-    body: |
-      Có 21 phụ âm đầu. Nhiều âm quen thuộc: m, f, n, l, h, s... như 妈妈 **māma**, 你 **nǐ**, 好 **hǎo** (tốt).
-      Học theo nhóm: b p m f / d t n l / g k h / j q x / zh ch sh r / z c s.
-    show: [init, fin, tone, syl]
-    focus: [init]
-    note: "b p m f | d t n l | g k h"
-  - title: Bật hơi và không bật hơi
-    tag: problem
-    body: |
-      Người Việt hay đọc b/d/g của pinyin như b/đ/g tiếng Việt. Thực ra khác biệt chính là **bật hơi**.
-      Không bật hơi: b d g (như "p, t, k" nhẹ). Bật hơi: p t k, có luồng hơi mạnh; đặt tờ giấy trước miệng, đọc **pà** 怕 (sợ) thì giấy bay, đọc **bā** 八 (tám) thì không.
-      Cặp cần luyện: **dà** 大 (to) / **tā** 他 (anh ấy), **gē** 哥 (anh trai) / **kě** 可 (có thể).
-    show: [init, fin, tone, syl]
-    focus: [init]
-    note: "b d g không hơi | p t k có hơi"
-  - title: Nhóm lưỡi cuốn zh ch sh r
-    tag: how
-    body: |
-      Khi đọc zh, ch, sh, r, đầu lưỡi cong lên gần ngạc cứng. Đừng đọc thành "d, ch, x" của tiếng Việt.
-      Ví dụ: 中 **zhōng** (giữa), 吃 **chī** (ăn), 是 **shì** (là), 热 **rè** (nóng).
-      Phân biệt với z c s (lưỡi phẳng): 四 **sì** (bốn) khác 是 **shì** (là).
-    show: [init, fin, tone, syl, retro]
-    flow: [e5]
-    focus: [retro]
-  - title: Nhóm j q x chỉ đi với i và ü
-    tag: how
-    body: |
-      j, q, x luôn đi với vần bắt đầu bằng i hoặc ü, lưỡi áp ngạc, môi dẹt. Q đọc bật hơi, không giống chữ "q" tiếng Việt.
-      Ví dụ: 九 **jiǔ** (chín), 七 **qī** (bảy), 谢谢 **xièxie** (cảm ơn).
-      Cặp bật hơi: j (không hơi) và q (có hơi).
-    show: [init, fin, tone, syl, retro, pal]
-    flow: [e6]
-    focus: [pal]
-  - title: "Vần: đơn, kép và vần mũi"
-    tag: problem
-    body: |
-      Vần đơn: a o e i u ü. Vần kép: ai ei ao ou. Vần mũi: an en ang eng ong.
-      Lỗi thường gặp: nuốt đuôi mũi. an (n đầu lưỡi) khác ang (ng cuối họng): 山 **shān** (núi) và 上 **shàng** (lên). Tương tự in / ing: 新 **xīn** (mới) và 星 **xīng** (sao).
-      e đọc như "ơ" kéo về phía sau, ví dụ 喝 **hē** (uống).
-    show: [init, fin, tone, syl, retro, pal]
-    focus: [fin]
-    note: "an/ang, en/eng, in/ing"
-  - title: Chữ ü và quy tắc bỏ hai chấm
-    tag: how
-    body: |
-      ü đọc như "i" nhưng chu tròn môi và giữ nguyên. Chỉ đi cùng n, l: 女 **nǚ** (nữ), 绿 **lǜ** (xanh lá).
-      Sau j, q, x, y thì ü viết thành u (bỏ hai chấm) nhưng vẫn đọc ü: 去 **qù** (đi) đọc như "qü".
-    show: [init, fin, tone, syl, retro, pal, uu]
-    flow: [e7]
-    focus: [uu]
-    note: "qu = qü, nu giữ ü: nǚ"
-  - title: Ghép lại và đọc to
-    tag: recap
-    body: |
-      Đọc thử: 我 **wǒ** (tôi), 是 **shì**, 学生 **xuésheng** (học sinh), 你好 **nǐ hǎo** (xin chào).
-      y và w là cách viết khi không có phụ âm đầu: y + i = yī 一 (một), w + u = wǔ 五 (năm).
-      Xem thêm bảng chi tiết ở [Pinyin: phụ âm đầu và vần](/library/zh/pinyin-initials-finals).
-    show: [init, fin, tone, syl, han, retro, pal, uu]
-    flow: [e1, e2, e3, e4]
-    focus: [han]
+- title: Một âm tiết gồm ba phần
+  tag: idea
+  body: Một âm tiết thường được phân tích bằng phụ âm đầu (声母),vần (韵母) và thanh điệu (声调);có âm tiết không có phụ
+    âm đầu,như 爱 ài (yêu). 妈 mā (mẹ) minh họa m+a+thanh1. Chữ và âm tiết không phải lúc nào cũng tương ứng1:1:花儿
+    huār (hoa,có âm cuốn lưỡi) có thể gồm hai chữ trong một âm tiết;học cách đọc của từ trong ngữ cảnh.
+  key: Sơ đồ minh họa mā; âm tiết như ài không có mảnh thanh mẫu.
+  show:
+  - init
+  - fin
+  - tone
+  - syl
+  flow:
+  - e1
+  - e2
+  - e3
+  focus:
+  - syl
+  note: mā=m+a+thanh1;thanh mẫu đứng đầu khi có.
+- title: Bảng 21 thanh mẫu phụ âm
+  tag: how
+  body: 'Bảng trong bài gồm 21 thanh mẫu phụ âm: b p m f / d t n l / g k h / j q x / zh ch sh r / z c s. Không cộng
+    y/w vào bảng này; chúng tham gia chính tả của âm tiết không thanh mẫu. Ví dụ 妈妈 māma (mẹ), 你 nǐ (bạn), 好 hǎo
+    (tốt). Các chữ Latin giống nhau không bảo đảm phát âm như tiếng Việt.
+
+    '
+  show:
+  - init
+  - fin
+  - tone
+  - syl
+  focus:
+  - init
+  note: b p m f | d t n l | g k h
+- title: Bật hơi và không bật hơi
+  tag: problem
+  body: 'Trong các cặp b/p, d/t, g/k, j/q, zh/ch, z/c, âm thứ hai bật hơi, âm thứ nhất không bật hơi. b/d/g ở đây
+    không đơn giản là b/đ/g hữu thanh của tiếng Việt.
+
+    Đọc 怕 pà (sợ) và 八 bā (tám) trước giấy nhẹ để cảm nhận luồng hơi tương đối; giấy rung không phải phép chấm phát
+    âm chuẩn. Với cặp khác, nghe 大 dà (to) / 他 tā (anh ấy), rồi đối chiếu cách nhả hơi.
+
+    '
+  show:
+  - init
+  - fin
+  - tone
+  - syl
+  focus:
+  - init
+  note: b d g không hơi | p t k có hơi
+- title: Nhóm lưỡi cuốn zh ch sh r
+  tag: how
+  body: 'zh/ch/sh/r thường được gọi là nhóm uốn lưỡi: đầu lưỡi lùi về vùng sau lợi. Không ép kín cho mọi âm: sh/r
+    có cách tạo âm khác zh/ch.
+
+    中 zhōng (giữa), 吃 chī (ăn), 是 shì (là), 热 rè (nóng). So 四 sì (bốn) với 是 shì (là), nghe và so vị trí/cách xát;
+    không thay cả nhóm bằng một chữ tr/ch/s/r Việt rồi coi là tương đương.
+
+    '
+  show:
+  - init
+  - fin
+  - tone
+  - syl
+  - retro
+  flow:
+  - e5
+  focus:
+  - retro
+- title: Nhóm j q x chỉ đi với i và ü
+  tag: how
+  body: 'j/q/x đi với các vần bắt đầu bằng i hoặc ü trong hệ đang học. Phần trước lưỡi gần ngạc cứng; x có khe xát,
+    j/q có đoạn tắc rồi xát. Môi phụ thuộc vần sau, không luôn dẹt nếu là ü.
+
+    九 jiǔ (chín), 七 qī (bảy), 谢谢 xièxie (cảm ơn), 去 qù (đi). q bật hơi khác j; chữ q pinyin không đọc theo tên chữ
+    q tiếng Việt.
+
+    '
+  show:
+  - init
+  - fin
+  - tone
+  - syl
+  - retro
+  - pal
+  flow:
+  - e6
+  focus:
+  - pal
+- title: 'Vần: đơn, kép và vần mũi'
+  tag: problem
+  body: 'Vần đơn: a o e i u ü. Vần kép: ai ei ao ou. Vần mũi: an en ang eng ong.
+
+    Lỗi thường gặp: nuốt đuôi mũi. an (n đầu lưỡi) khác ang (ng cuối họng): 山 **shān** (núi) và 上 **shàng** (lên).
+    Tương tự in / ing: 新 **xīn** (mới) và 星 **xīng** (sao).
+
+    e đọc như "ơ" kéo về phía sau, ví dụ 喝 **hē** (uống).
+
+    '
+  show:
+  - init
+  - fin
+  - tone
+  - syl
+  - retro
+  - pal
+  focus:
+  - fin
+  note: an/ang, en/eng, in/ing
+- title: Chữ ü và quy tắc bỏ hai chấm
+  tag: how
+  body: Đọc ü bằng vị trí lưỡi gần i và môi tròn,khác u:女 nǚ (nữ),绿 lǜ (xanh lá). Sau n/l vẫn viết hai chấm;với
+    j/q/x,hai chấm được lược trong chính tả như 去 qù (đi). Dạng không có thanh mẫu dùng y như 鱼 yú (cá);không coi
+    chữ v của cách gõ IME là một chữ cái pinyin thay ü.
+  show:
+  - init
+  - fin
+  - tone
+  - syl
+  - retro
+  - pal
+  - uu
+  flow:
+  - e7
+  focus:
+  - uu
+  note: nǚ giữ hai chấm;qù viết u cho âm ü.
+- title: Ghép lại và đọc to
+  tag: recap
+  body: 'Thử đọc 我 wǒ (tôi),是 shì (là),学生 xuésheng (học sinh),你好 nǐ hǎo (xin chào). Y/w tham gia cách viết âm tiết
+    không có thanh mẫu,theo quy tắc chính tả;không ghép tùy ý từng chữ cái như tiếng Việt. Dùng [bảng pinyin](/library/zh/pinyin-initials-finals),nghe
+    và so cách đọc thay vì suy chắc phát âm từ Hán Việt.
+
+
+    Tự làm: tách 去 qù (đi) thành thanh mẫu q, vần ü, thanh 4; tách 女 nǚ (nữ) thành n, ü, thanh 3. Đạt nếu nhận ra
+    u sau q biểu diễn ü nhưng sau n phải giữ hai chấm. Viết đúng chưa chứng minh phát âm đúng; đối chiếu mẫu âm
+    khi luyện đọc.
+
+    '
+  show:
+  - init
+  - fin
+  - tone
+  - syl
+  - han
+  - retro
+  - pal
+  - uu
+  flow:
+  - e1
+  - e2
+  - e3
+  - e4
+  focus:
+  - han
 check:
-  - q: "Âm nào sau đây là âm BẬT HƠI?"
-    options: ["b trong bā 八", "d trong dà 大", "g trong gē 哥", "p trong pà 怕"]
-    answer: 3
-    why: "p, t, k, c, ch, q là nhóm bật hơi. b, d, g, z, zh, j là nhóm không bật hơi, nên b trong bā không có luồng hơi mạnh."
-  - q: "Vì sao 去 được viết là qù chứ không phải qǜ?"
-    options: ["Vì q không bao giờ đi với ü", "Sau j, q, x, y thì ü viết thành u nhưng vẫn đọc ü", "Vì đây là thanh nhẹ", "Vì chữ này đọc là qu như tiếng Việt"]
-    answer: 1
-    why: "Quy tắc chính tả pinyin: sau j q x y bỏ hai chấm của ü. Sau n, l thì giữ: nǚ 女, lǜ 绿."
-  - q: "Âm tiết mā (妈) gồm những phần nào?"
-    options: ["m + a + thanh 1", "ma + thanh điệu của tiếng Việt", "chỉ có vần a", "m + a, thanh điệu không quan trọng"]
-    answer: 0
-    why: "Âm tiết = phụ âm đầu + vần + thanh điệu. Đổi thanh là đổi từ: mā 妈 (mẹ), mǎ 马 (ngựa)."
+- q: Âm nào sau đây là âm BẬT HƠI?
+  options:
+  - b trong bā 八
+  - d trong dà 大
+  - g trong gē 哥
+  - p trong pà 怕
+  answer: 3
+  why: p, t, k, c, ch, q là nhóm bật hơi. b, d, g, z, zh, j là nhóm không bật hơi, nên b trong bā không có luồng
+    hơi mạnh.
+- q: Vì sao 去 được viết là qù chứ không phải qǜ?
+  options:
+  - Vì q không bao giờ đi với ü
+  - Sau j, q, x, y thì ü viết thành u nhưng vẫn đọc ü
+  - Vì đây là thanh nhẹ
+  - Vì chữ này đọc là qu như tiếng Việt
+  answer: 1
+  why: 'Quy tắc chính tả pinyin: sau j q x y bỏ hai chấm của ü. Sau n, l thì giữ: nǚ 女, lǜ 绿.'
+- q: Âm tiết mā (妈) gồm những phần nào?
+  options:
+  - m + a + thanh 1
+  - ma + thanh điệu của tiếng Việt
+  - chỉ có vần a
+  - m + a, thanh điệu không quan trọng
+  answer: 0
+  why: 'Riêng mā gồm m + a + thanh 1. Có âm tiết không thanh mẫu như ài. Đổi thanh có thể đổi nghĩa hoặc làm khó
+    hiểu: mā 妈 (mẹ), mǎ 马 (ngựa); không suy mọi cách đổi thanh đều thành một từ có nghĩa.'

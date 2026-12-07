@@ -10,24 +10,24 @@ tags: [了, hoàn thành, phủ định, 没]
 
 # Trợ từ 了
 
-了 là một trong những điểm ngữ pháp dễ gây nhầm lẫn nhất. Điều quan trọng đầu tiên: **了 không đơn thuần là "thì quá khứ"**. Tiếng Trung không có thì như tiếng Anh. 了 báo hiệu một hành động **đã hoàn thành** hoặc một **tình huống đã thay đổi**.
+了 là một trong những điểm ngữ pháp dễ gây nhầm lẫn nhất. Điều quan trọng đầu tiên: **了 không đơn thuần là "thì quá khứ"**. Không thêm 了 cho mọi mốc quá khứ. Bài này phân biệt cách nhìn một sự việc như một lượt/sự kiện đã xảy ra với việc báo tình huống mới. Trợ từ 了 đọc nhẹ le, khác liǎo trong 了解 liǎojiě (hiểu).
 
-## 1. 了 sau động từ: hành động hoàn thành
+## 1. 了 sau động từ: nhìn sự việc thành một lượt/sự kiện
 
 > **Chủ ngữ + động từ + 了 + (số lượng/định ngữ) + tân ngữ**
 
 - 我买了一件衣服。 Wǒ mǎi le yí jiàn yīfu. (Tôi đã mua một chiếc áo.)
 - 他喝了两杯咖啡。 Tā hē le liǎng bēi kāfēi. (Anh ấy đã uống hai cốc cà phê.)
-- 我昨天看了一个电影。 Wǒ zuótiān kàn le yí ge diànyǐng. (Hôm qua tôi đã xem một bộ phim.)
+- 我昨天看了一部电影。 Wǒ zuótiān kàn le yí bù diànyǐng. (Hôm qua tôi đã xem một bộ phim.)
 
-Lưu ý: khi tân ngữ là một danh từ trơn (không có số lượng hay định ngữ), câu thường chưa "kết thúc" nếu chỉ có 了 sau động từ. Khi đó hoặc thêm thành phần, hoặc thêm câu nối, hoặc thêm 了 cuối câu:
+Một câu ngắn với danh từ trơn có thể cần ngữ cảnh hoặc phần nối để người nghe hiểu thông báo. Không dùng số lượng làm công tắc bắt buộc thêm 了. Với câu kể chuyện, đây là các cách mở rộng hữu ích:
 
 - 我吃了饭就去。 Wǒ chī le fàn jiù qù. (Ăn xong tôi sẽ đi liền.)
-- 我吃饭了。 Wǒ chī fàn le. (Tôi ăn cơm rồi.)
+- 我吃饭了。 Wǒ chī fàn le. (Tôi ăn cơm rồi/tôi ăn cơm đây, tùy ngữ cảnh.) Câu có thể báo bữa ăn đã diễn ra hoặc việc chuyển sang ăn; riêng chữ 了 chưa quyết định hết bản dịch.
 
 ## 2. 了 cuối câu: tình huống mới
 
-了 ở cuối câu cho biết có thay đổi hoặc một việc đã xảy ra:
+了 cuối câu có thể báo tình huống mới so với trước hoặc với dự kiến. Nó không tự chứng minh mọi hành động đã làm xong:
 
 - 天黑了。 Tiān hēi le. (Trời tối rồi.)
 - 我有手机了。 Wǒ yǒu shǒujī le. (Tôi có điện thoại rồi, trước đây thì chưa.)
@@ -46,45 +46,5 @@ Câu hỏi thường gặp:
 - 火车要开了。 Huǒchē yào kāi le. (Tàu sắp chạy rồi.)
 - 快十二点了。 Kuài shí'èr diǎn le. (Sắp mười hai giờ rồi.)
 
-## 4. Phủ định: 没 và bỏ 了
 
-Hành động chưa xảy ra hoặc đã không xảy ra dùng **没(有)** trước động từ và **bỏ 了**:
-
-- 我昨天没去学校。 Wǒ zuótiān méi qù xuéxiào. (Hôm qua tôi không đến trường.)
-- 他还没吃饭。 Tā hái méi chī fàn. (Anh ấy vẫn chưa ăn cơm.)
-
-Nói **我没去了** là sai. Khi muốn nói "không còn nữa" mới dùng 不…了: 我不去了 (tôi không đi nữa).
-
-## 5. Khi nào KHÔNG dùng 了
-
-- **Hành động thường xuyên hoặc thói quen** trong quá khứ: 去年我每天跑步 (năm ngoái tôi chạy bộ mỗi ngày): không cần 了.
-- **Trạng thái**: 我以前很忙 (trước đây tôi rất bận): không có 了 vì không phải hành động hoàn thành.
-- **Động từ như 是, 在, 有** thường không có 了 (昨天他在家, không nói 他在了家).
-- **Quá khứ + 过**: 我去过北京 (kinh nghiệm), xem [bài về 过](/library/zh/guo-experience).
-
-## 6. So sánh: 了 và 过
-
-| | 了 | 过 |
-|---|---|---|
-| Ý nghĩa | hoàn thành | từng trải qua |
-| Ví dụ | 我吃了北京烤鸭 (tôi đã ăn vịt quay) | 我吃过北京烤鸭 (tôi từng ăn vịt quay) |
-| Phủ định | 没吃 | 没吃过 |
-
-## 7. Mẹo nhớ
-
-1. Hỏi: việc này đã xong hoặc thay đổi chưa? Nếu có, dùng 了.
-2. Có số lượng/định ngữ → 了 ngay sau động từ. Không có thì thường thêm 了 cuối câu.
-3. Phủ định: 没 + động từ, bỏ 了.
-
-## Ví dụ luyện
-
-- 我昨天去了超市。 Wǒ zuótiān qù le chāoshì. (Hôm qua tôi đã đi siêu thị.)
-- 他今天没来上班。 Tā jīntiān méi lái shàngbān. (Hôm nay anh ấy không đến làm.)
-- 我们吃了饭再去。 Wǒmen chī le fàn zài qù. (Chúng ta ăn cơm xong rồi đi.)
-
-## Lỗi thường gặp
-
-- Dùng 了 cho mọi câu quá khứ: 我去年在北京工作了三年 là đúng vì có thời lượng, nhưng 我昨天很忙了 là sai.
-- Dùng 不 + 了 khi nói hành động quá khứ chưa xảy ra (phải dùng 没).
-- Vừa dùng 没 vừa giữ 了.
-- Quên 了 khi đã có số lượng, khi nói việc hoàn thành.
+Tiếp tục [Phủ định, thói quen và ngữ cảnh của 了](/library/zh/le-negation-and-context). Phần nối tiếp giữ các ví dụ, giải thích và bài tự kiểm của chủ đề; đọc theo thứ tự để phân biệt các cấu trúc.
