@@ -15,7 +15,7 @@ registerHooks({
     return next(url, context)
   },
 })
-const { d1Usage, usageLevel } = await import('../worker/d1-usage.ts')
+const { d1Usage, usageLevel, shouldLogD1UsageAlert } = await import('../worker/d1-usage.ts')
 const { assessmentScopes, chooseScopedQuestions, assessAvailability } = await import('../worker/assessment.ts')
 test('stage gates require their preceding chapter checkpoint and mandatory gates exclude optional graph', () => {
   for (const [stage, chapter] of [['b1','ml-evaluation'],['b2','llm-apps'],['b3','rag-data'],['b4','safety-ethics'],['b5','workflow-reliability'],['b6','ops-portfolio']]) {
@@ -35,6 +35,7 @@ const { knowledgeImportApi, processKnowledgeImport, consumeKnowledgeQueue, recov
 const { extractHtml, importUrl, fetchKnowledge } = await import('../worker/knowledge-fetch.ts')
 const { semanticApi, processSemanticSource, EMBEDDING_MODEL, recoverSemantic } = await import('../worker/semantic.ts')
 const { app: application } = await import('../worker/index.ts')
+const { default: worker } = await import('../worker/index.ts')
 const { knowledgeGraphApi, canonicalConcept, parseLinkDraft } = await import('../worker/knowledge-graph.ts')
 const { learningApi, searchLearning, learningResources, sourceConcepts, reviewRecommendations } = await import('../worker/learning.ts')
 const { conceptsApi } = await import('../worker/concepts.ts')
@@ -1126,6 +1127,45 @@ test('D1 account analytics deduplicates calls, retains stale warning and resets 
   }finally{globalThis.fetch=original}
 })
 
+test('scheduled D1 alerts log only rising account-wide threshold levels per warm Worker isolate/day', () => {
+  const db = {}
+  const usage = (day, level, status = 'ok') => ({ status, day, checked_at: 1, stale: status !== 'ok', reads: 0, writes: 80_000,
+    read_limit: 5_000_000, write_limit: 100_000, level, reset_at: day + 'T00:00:00.000Z' })
+  assert.equal(shouldLogD1UsageAlert(db, usage('2026-12-06', 'warning')), true)
+  assert.equal(shouldLogD1UsageAlert(db, usage('2026-12-06', 'warning')), false)
+  assert.equal(shouldLogD1UsageAlert(db, usage('2026-12-06', 'critical')), true)
+  assert.equal(shouldLogD1UsageAlert(db, usage('2026-12-06', 'warning')), false)
+  assert.equal(shouldLogD1UsageAlert(db, usage('2026-12-06', 'exceeded', 'unavailable')), false)
+  assert.equal(shouldLogD1UsageAlert(db, usage('2026-12-07', 'warning')), true)
+})
+
+test('scheduled worker reads account analytics and logs a threshold without touching D1', async () => {
+  const originalFetch = globalThis.fetch, originalWarn = console.warn
+  const db = { prepare() { assert.fail('usage alerts and paused recovery must not write/query D1') } }
+  const env = { DB: db, CF_ACCOUNT_ID: 'account', CF_D1_ANALYTICS_TOKEN: 'secret-test-token', D1_BACKGROUND_PAUSED: 'true' }
+  let calls = 0, task
+  const warnings = []
+  try {
+    globalThis.fetch = async (url, init) => {
+      calls++; assert.equal(url, 'https://api.cloudflare.com/client/v4/graphql')
+      assert.equal(init.headers.Authorization, 'Bearer secret-test-token')
+      return Response.json({ data: { viewer: { accounts: [{ d1AnalyticsAdaptiveGroups: [{ sum: { rowsRead: 10, rowsWritten: 80_000 } }] }] } } })
+    }
+    console.warn = (...args) => warnings.push(args)
+    worker.scheduled({ cron: '*/5 * * * *' }, env, { waitUntil(promise) { task = promise } })
+    await task
+    assert.equal(calls, 1)
+    assert.equal(warnings.length, 1)
+    assert.equal(warnings[0][0], 'd1_usage_threshold')
+    assert.equal(warnings[0][1].level, 'warning')
+    assert.equal(warnings[0][1].dedupe_scope, 'worker-isolate')
+    worker.scheduled({ cron: '*/5 * * * *' }, env, { waitUntil(promise) { task = promise } })
+    await task
+    assert.equal(calls, 1)
+    assert.equal(warnings.length, 1)
+  } finally { globalThis.fetch = originalFetch; console.warn = originalWarn }
+})
+
 test('authenticated usage status stays readable without D1 during a quota circuit', async () => {
   const env={APP_TOKEN:'test',DB:{prepare(){throw Error('D1 quota exceeded')}}}
   const request=path=>application.request('http://test/api'+path,{headers:{Authorization:'Bearer test'}},env)
@@ -1178,6 +1218,30 @@ test('scoped exams freeze question versions, hide answers and ignore client coun
     const done=await submitExam(f.env,id);assert.equal(done.score,4);assert.equal(done.result.passed,true)
     assert.ok(done.questions.every(q=>q.answer===0))
   }finally{assessmentScopes.pop()}
+})
+
+test('domain checkpoint exams apply count, time, pass threshold, and never fall back outside the selected domain',async()=>{
+  const f=assessmentFixture()
+  f.DB.db.prepare('UPDATE tracks SET exam=? WHERE id=?').run(JSON.stringify({title:'System Design exam',questions:30,minutes:45,pass_pct:70,domains:[{id:'a',name:'Foundations',weight:1},{id:'b',name:'Scaling',weight:1}]}),'scope-test')
+  for(let i=1;i<=12;i++){
+    const id='s_a'+String(i).padStart(14,'0')
+    f.DB.db.prepare('INSERT INTO questions(id,track_id,domain,type,stem,options,answer,created_at,difficulty) VALUES (?,?,?,?,?,?,?,?,?)').run(id,'scope-test','a','single','Checkpoint A '+i,'["yes","no"]','0',2,1)
+  }
+  const {id}=await createExam(f.env,{track_id:'scope-test',mode:'long',count:10,domain:'a',time_limit_s:600,pass_pct:80})
+  const exam=await getExam(f.env,id)
+  assert.equal(exam.title,'Checkpoint: Foundations')
+  assert.equal(exam.questions.length,10)
+  assert.ok(exam.questions.every(q=>q.domain==='a'))
+  assert.equal(exam.time_limit_s,600)
+  assert.equal(exam.pass_pct,80)
+  for(const [i,q] of exam.questions.entries()) await saveAnswer(f.env,id,q.id,{response:i<8?0:1})
+  const passed=await submitExam(f.env,id)
+  assert.equal(passed.score,8);assert.equal(passed.max_score,10);assert.equal(passed.result.passed,true)
+  const second=await createExam(f.env,{track_id:'scope-test',mode:'long',count:10,domain:'a',time_limit_s:600,pass_pct:80})
+  const retake=await getExam(f.env,second.id)
+  for(const [i,q] of retake.questions.entries()) await saveAnswer(f.env,second.id,q.id,{response:i<7?0:1})
+  const failed=await submitExam(f.env,second.id)
+  assert.equal(failed.score,7);assert.equal(failed.max_score,10);assert.equal(failed.result.passed,false)
 })
 
 test('scoped per-domain pass condition cannot be bypassed by a high overall score',async()=>{

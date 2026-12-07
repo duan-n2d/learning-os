@@ -638,6 +638,10 @@
 .track-overview__stats { grid-template-columns: repeat(3, 1fr); }
 .track-overview__stats span { color: var(--text-2); font-size: var(--t-small); }
 .track-overview__stats b { display: block; color: var(--text); font: 700 1.2rem var(--font-code); }
+@media (max-width: 640px) {
+  .track-overview { grid-template-columns: minmax(0, 1fr); }
+  .track-overview__lead, .track-overview__stats { min-width: 0; }
+}
 .track-concepts { margin: var(--s5) 0; }
 .track-concepts__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--s3); }
 .track-concept { display: grid; gap: var(--s1); padding: var(--s3); border: 1px solid var(--border); border-radius: var(--r-card); color: var(--text); text-decoration: none; }
