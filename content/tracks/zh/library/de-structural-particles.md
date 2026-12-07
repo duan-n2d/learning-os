@@ -10,7 +10,7 @@ tags: [的, 得, 地, trợ từ kết cấu]
 
 # Ba chữ 的, 得, 地
 
-Cả ba chữ này đều đọc là **de** (khinh thanh), nên khi nghe và nói không phân biệt được. Nhưng khi viết, chúng có chức năng khác nhau. Ở trình độ HSK 1–2 bạn chủ yếu dùng **的** và **得**; **地** xuất hiện nhiều hơn từ HSK 3 nhưng nên hiểu ngay từ đầu.
+Trong các chức năng trợ từ kết cấu ở bài này, ba chữ đều đọc **de** nhẹ. Có thể phân biệt chức năng nhờ cấu trúc/ngữ cảnh, dù âm riêng lẻ giống nhau. Bài không gán thứ tự học theo một phiên bản HSK chưa được chọn. Cùng chữ 得 còn đọc dé/děi; 地 đọc dì khi chỉ đất/nơi như 地方 dìfang.
 
 ## Bảng tổng hợp
 
@@ -34,7 +34,7 @@ Khi quan hệ rất thân thiết (gia đình, cơ quan), có thể bỏ 的: �
 - 漂亮的衣服 piàoliang de yīfu (bộ quần áo đẹp).
 - 很大的房间 hěn dà de fángjiān (căn phòng rất rộng).
 
-Tính từ một âm tiết bổ nghĩa danh từ thường không cần 的: 好朋友, 新手机, nhưng khi học có thể giữ 的 để an toàn.
+Một số cụm tính từ ngắn dùng trực tiếp: 好朋友 hǎo péngyou (bạn tốt), 新手机 xīn shǒujī (điện thoại mới). Không tự chèn 的 vào mọi cụm để “an toàn”: học cả cụm và sắc thái, không chỉ đếm âm tiết.
 
 **Mệnh đề + 的 + danh từ**:
 
@@ -53,40 +53,16 @@ Cấu trúc bổ ngữ trạng thái: **Động từ + 得 + (很) + tính từ*
 - 她唱得非常好。 Tā chàng de fēicháng hǎo. (Cô ấy hát rất hay.)
 - 你说得对。 Nǐ shuō de duì. (Bạn nói đúng.)
 
-Nếu động từ có tân ngữ thì lặp động từ:
+Khi có tân ngữ, một mẫu thông dụng là lặp động từ:
 
 - 他说汉语说得很好。 Tā shuō Hànyǔ shuō de hěn hǎo. (Anh ấy nói tiếng Trung rất giỏi.)
 - 她做饭做得不错。 Tā zuò fàn zuò de búcuò. (Cô ấy nấu ăn khá giỏi.)
 
-Phủ định đặt trước phần tính từ: 他跑得不快 (anh ấy chạy không nhanh), chứ không phải 他不跑得快.
+Cũng có thể đưa tân ngữ lên làm phần được nói đến: 他汉语说得很好。 Tā Hànyǔ shuō de hěn hǎo. (Anh ấy nói tiếng Trung rất giỏi.) Vì thế không bắt lặp động từ trong mọi câu có tân ngữ.
 
-Ngoài ra 得 còn đọc **děi** (phải, cần) hay **dé** (được) trong những từ khác, nhưng đó là chữ khác về nghĩa. Ở cấp độ này chỉ cần nhớ khi nó nằm giữa động từ và tính từ thì đọc nhẹ de.
+Phủ định mức độ trong mẫu này: 他跑得不快。 Tā pǎo de bú kuài. (Anh ấy chạy không nhanh.) Không đổi thành 他不跑得快 nếu ý muốn phủ định tốc độ chứ không phải việc chạy.
 
-## 3. 地: trạng ngữ + động từ
+Ngoài ra 得 còn đọc **děi** (phải, cần) hay **dé** (được) trong những từ khác, đó là cùng một hình chữ với cách đọc/chức năng khác. Không chỉ nhìn hai từ liền kề: xem cả cấu trúc đang dùng.
 
-**Tính từ + 地 + động từ**: miêu tả cách thức hành động.
 
-- 他高兴地说：“谢谢！” Tā gāoxìng de shuō: "Xièxie!" (Anh ấy vui vẻ nói: "Cảm ơn!")
-- 请慢慢地走。 Qǐng mànmàn de zǒu. (Xin hãy đi thong thả.)
-- 孩子认真地写字。 Háizi rènzhēn de xiě zì. (Đứa trẻ nghiêm túc viết chữ.)
-
-Trong khẩu ngữ và nhiều văn bản, người ta cũng hay dùng 的 thay 地, nhưng bài thi và văn viết chuẩn vẫn phân biệt rõ.
-
-## 4. Mẹo phân biệt
-
-1. Nhìn từ đứng **sau** chữ de: là danh từ → 的; là tính từ làm kết quả → 得; là động từ → 地.
-2. Hỏi "de này nối động từ với gì?": nếu động từ đứng **trước** de thì thường là 得; nếu động từ đứng **sau** de thì 地.
-3. Thử thay bằng tiếng Việt: "của / mà" → 的; "đến mức" → 得; "một cách" → 地.
-
-## 5. Ví dụ so sánh trong một đoạn
-
-- 这是我的朋友。 Zhè shì wǒ de péngyou. (Đây là bạn của tôi.)
-- 他说得很慢。 Tā shuō de hěn màn. (Anh ấy nói rất chậm.)
-- 他慢慢地说。 Tā mànmàn de shuō. (Anh ấy nói chậm rãi.)
-
-## Lỗi thường gặp
-
-- Dùng 的 sau động từ: 他说的很好 (khi muốn nói "anh ấy nói rất giỏi") nên viết 他说得很好.
-- Thêm 的 vào giữa số từ và lượng từ: 三的书 (sai).
-- Bỏ 得 trong bổ ngữ: 他跑很快 (thiếu 得).
-- Quên 的 sau tính từ hai âm tiết: 漂亮的衣服 (không viết 漂亮衣服 khi mới học).
+Tiếp tục [Trạng ngữ 地 và tự kiểm ba chữ de](/library/zh/de-adverbials-and-practice). Phần nối tiếp giữ các ví dụ, giải thích và bài tự kiểm của chủ đề; đọc theo thứ tự để phân biệt các cấu trúc.

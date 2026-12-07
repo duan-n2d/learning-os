@@ -1,6 +1,6 @@
 ---
 title: Quy tắc thứ tự nét khi viết chữ Hán
-summary: Tám nét cơ bản và bảy quy tắc thứ tự nét giúp viết đúng, viết đẹp và nhớ chữ lâu hơn.
+summary: Nhận các kiểu nét và dùng quy tắc chung có ngoại lệ; kiểm đủ bảy nét của 我 bằng mẫu thứ tự nét.
 category: Chữ Hán
 level: HSK 1
 minutes: 8
@@ -10,7 +10,7 @@ tags: [thứ tự nét, nét cơ bản, viết chữ]
 
 # Quy tắc thứ tự nét
 
-Mỗi chữ Hán được viết bằng một số nét theo trình tự cố định. Viết đúng thứ tự không chỉ để đẹp mà còn giúp chữ cân đối, viết nhanh và dễ nhớ. Ngay cả khi bạn chủ yếu gõ bằng bàn phím, hãy tập viết tay ít nhất các chữ HSK 1 để nhận mặt chữ chắc hơn. Bài này đi cùng bộ thẻ bộ thủ và bài [Chữ Hán hoạt động thế nào](/library/zh/how-characters-work).
+Mỗi chữ Hán được viết bằng một số nét theo trình tự cố định. Thứ tự nét hỗ trợ luyện viết và đối chiếu dạng chữ; không bảo đảm tốc độ hoặc trí nhớ của từng người. Ngay cả khi bạn chủ yếu gõ bằng bàn phím, hãy tập viết tay ít nhất các chữ HSK 1 để nhận mặt chữ chắc hơn. Bài này đi cùng bộ thẻ bộ thủ và bài [Chữ Hán hoạt động thế nào](/library/zh/how-characters-work).
 
 ## 1. Các nét cơ bản
 
@@ -32,7 +32,7 @@ Nhiều nét còn kết hợp với nhau, ví dụ ngang gập móc, sổ gập.
 ### Quy tắc 1: Ngang trước, sổ sau (先横后竖)
 
 - 十 shí (mười): viết ngang rồi sổ.
-- 干 gàn: hai nét ngang rồi sổ.
+- 干 gān (khô): hai nét ngang rồi sổ; chữ này còn có cách đọc gàn trong từ khác.
 
 ### Quy tắc 2: Phẩy trước, mác sau (先撇后捺)
 
@@ -56,7 +56,7 @@ Nhiều nét còn kết hợp với nhau, ví dụ ngang gập móc, sổ gập.
 
 ### Quy tắc 6: Giữa trước, hai bên sau (先中间后两边)
 
-- 小 xiǎo (nhỏ): sổ giữa trước, rồi hai chấm hai bên.
+- 小 xiǎo (nhỏ): sổ móc giữa trước, rồi chấm trái và chấm phải; không bỏ móc khi chép theo mẫu.
 - 水 shuǐ (nước): sổ móc giữa trước, rồi các nét hai bên.
 
 ### Quy tắc 7: Vào nhà rồi mới đóng cửa (先进后关)
@@ -66,30 +66,5 @@ Chữ có khung bao kín (囗) thì viết khung trái, trên, phải trước; 
 - 国 guó (nước): khung ngoài, bên trong 玉, cuối cùng nét đáy.
 - 回 huí (về): khung ngoài, khung trong, nét đáy.
 
-## 3. Một số ngoại lệ cần nhớ
 
-- Chữ có khung bao ba mặt mở xuống (như 月, 同) thì viết phần ngoài trước.
-- Chữ có nét chấm: chấm ở trên cùng thường viết trước (六), chấm ở góc phải viết sau (太: viết 大 rồi chấm cuối).
-- Nét xuyên qua chữ thường viết cuối: 中 zhōng (giữa): khung 口 rồi nét sổ xuyên qua; 女 nǚ: viết các nét theo thứ tự chuẩn: phẩy chấm, phẩy, ngang.
-- Bộ **辶** (sước) viết sau phần còn lại: 这 zhè (này), 过 guò (qua).
-
-## 4. Cách luyện hiệu quả
-
-1. Dùng công cụ minh hoạ nét (Hanzi Writer) để xem hoạt hình từng nét rồi viết theo.
-2. Mỗi ngày viết 5 chữ mới, mỗi chữ 5 lần: nhìn, che lại, viết, đối chiếu.
-3. Viết nhẩm tên nét ("ngang, sổ, phẩy, mác") khi viết.
-4. Ôn lại chữ cũ trước khi học chữ mới. Dùng bộ thẻ HSK 1 để lật mặt chữ và viết ra giấy từ pinyin.
-
-## 5. Ví dụ luyện tập
-
-- 我 wǒ (tôi): phẩy, ngang, sổ móc, hất, phẩy, chấm (lưu ý nét hất ở bên trái).
-- 你 nǐ (bạn).
-- 好 hǎo (tốt).
-- 学习 xuéxí (học tập).
-
-## Lỗi thường gặp
-
-- Viết nét sổ trước nét ngang trong chữ 十 làm chữ mất cân đối.
-- Quên đóng nét đáy sau cùng trong chữ có khung bao kín như 国.
-- Viết nét hất thành nét mác.
-- Không chú ý hướng nét: ngang từ trái sang phải, sổ từ trên xuống, phẩy từ phải trên xuống trái dưới.
+Tiếp tục [Ngoại lệ thứ tự nét và luyện bảy nét của 我](/library/zh/stroke-exceptions-and-practice).
