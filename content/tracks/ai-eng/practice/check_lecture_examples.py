@@ -80,7 +80,7 @@ results.append('Service local: health/work/fail/404/429 and slot recovery PASS')
 if args.with_pydantic:
     # Original Python article modified Pydantic block, without installing or running its pytest section.
     scope={'__name__':'lesson_example'}
-    for block in blocks('python-for-ai-engineers')[:3]:exec(block,scope)
+    for block in blocks('python-for-ai-engineers')[:4]:exec(block,scope)
     try:scope['Invoice'].model_validate({'vendor':'ACME','total':1.0,'currency':'VND','extra':'x'})
     except ValidationError:pass
     else:raise AssertionError('Invoice extra accepted')

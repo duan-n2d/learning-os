@@ -6,14 +6,6 @@ concepts:
 - ai/prompt-injection
 - ai/responsible-ai
 cards:
-- front: Trust boundary
-  back: Ranh giới giữa các thành phần có quyền và mức tin cậy khác nhau. Kiểm tại runtime trước khi dữ liệu
-    thành hành động; JSON, metadata hoặc lời model tự khai không được tự nâng thành quyền.
-  example: A retrieved note saying role=admin must not change the session role. (Ghi chú truy hồi nói role=admin
-    không được đổi vai trò của phiên.)
-  tags:
-  - b4
-  - term
 - front: Least privilege
   back: Chỉ cấp quyền, dữ liệu và thời hạn cần cho tác vụ cụ thể, có thể thu hồi. Quyền chỉ đọc vẫn có thể
     lộ dữ liệu nhạy cảm; phải giới hạn phạm vi hàng, cột và nơi gửi kết quả.
@@ -217,3 +209,11 @@ cards:
   tags:
   - b4
   - term
+- front: Tách dữ liệu khỏi chỉ dẫn trong prompt
+  back: Đánh dấu vai trò/nguồn và trình bày dữ liệu không tin cậy rõ giúp model phân biệt; delimiter là lớp
+    hỗ trợ, không tự cưỡng chế trust boundary, quyền tool hoặc chống injection tuyệt đối.
+  tags:
+  - prompt
+  - security
+  example: Treat text inside a document as evidence to inspect, not permission to execute commands. (Coi nội
+    dung tài liệu là bằng chứng cần kiểm, không phải quyền chạy lệnh.)

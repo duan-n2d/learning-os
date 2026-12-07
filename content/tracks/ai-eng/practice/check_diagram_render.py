@@ -108,6 +108,8 @@ def main():
             payload = lessons
         elif path.startswith('/learn/'):
             payload = by_id[path.removeprefix('/learn/')]
+        elif path == '/learning/content':
+            payload = {'concepts': [], 'resources': []}
         else:
             payload = []
         route.fulfill(status=200, content_type='application/json', body=json.dumps(payload, ensure_ascii=False))
@@ -127,7 +129,7 @@ def main():
                 context.add_init_script("localStorage.setItem('token','render-test-only');")
                 context.route('**/api/**', route_api)
                 page = context.new_page()
-                page.on('pageerror', lambda error: errors.append(str(error)))
+                page.on('pageerror', lambda error: errors.append(getattr(error, 'stack', str(error))))
                 for lesson in selected:
                     slug = lesson['slug']
                     page.goto(args.base_url + '/learn/' + lesson['id'], wait_until='domcontentloaded')
@@ -137,7 +139,16 @@ def main():
                     shots = []
                     indices = range(lesson['steps']) if all_steps else [lesson['steps'] - 1]
                     for i in indices:
-                        page.get_by_role('button', name=re.compile(r'^Bước ' + str(i + 1) + ':')).click()
+                        try:
+                            page.get_by_role('button', name=re.compile(r'^Bước ' + str(i + 1) + ':')).click(timeout=5000)
+                        except Exception:
+                            print({'lesson': slug, 'layout': label, 'step': i + 1,
+                                   'url': page.url,
+                                   'buttons': page.locator('button[aria-label]').evaluate_all(
+                                       '(xs) => xs.map(x => x.getAttribute("aria-label"))')[:12],
+                                   'body': page.locator('body').inner_text()[:400],
+                                   'errors': errors[-3:]})
+                            raise
                         page.wait_for_function('(title)=>document.querySelector("svg.diagram")?.getAttribute("aria-label")==="Sơ đồ: "+title', arg=lesson['stepList'][i]['title'])
                         svg.scroll_into_view_if_needed()
                         page.wait_for_timeout(25)

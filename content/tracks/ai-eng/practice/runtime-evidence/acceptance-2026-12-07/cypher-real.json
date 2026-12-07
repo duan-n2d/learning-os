@@ -1,0 +1,375 @@
+{
+  "engine": [
+    [
+      "Neo4j Kernel",
+      [
+        "2026.10.2"
+      ],
+      "community"
+    ],
+    [
+      "Cypher",
+      [
+        "5",
+        "25"
+      ],
+      ""
+    ]
+  ],
+  "transport": "Bolt TCP",
+  "uri": "bolt://127.0.0.1:17687",
+  "source": "D:\\Project\\github_duan-n2d\\learning-os-ai-eng-release-20261207\\content\\tracks\\ai-eng\\library\\cypher-worked-example.md",
+  "checks": [
+    {
+      "id": "created-3-nodes",
+      "query": "MATCH (p:Person) RETURN count(p)",
+      "parameters": {},
+      "expected": [
+        [
+          3
+        ]
+      ],
+      "actual": [
+        [
+          3
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "created-2-edges",
+      "query": "MATCH ()-[r:MANAGES]->() RETURN count(r)",
+      "parameters": {},
+      "expected": [
+        [
+          2
+        ]
+      ],
+      "actual": [
+        [
+          2
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "lesson-1-list",
+      "query": "MATCH (p:Person) RETURN p.id ORDER BY p.id;",
+      "parameters": {},
+      "expected": [
+        [
+          "A"
+        ],
+        [
+          "B"
+        ],
+        [
+          "C"
+        ]
+      ],
+      "actual": [
+        [
+          "A"
+        ],
+        [
+          "B"
+        ],
+        [
+          "C"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "lesson-2-direct",
+      "query": "MATCH (p:Person)-[:MANAGES]->(:Person {id:'C'}) RETURN p.id;",
+      "parameters": {},
+      "expected": [
+        [
+          "B"
+        ]
+      ],
+      "actual": [
+        [
+          "B"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "lesson-3-two-hop",
+      "query": "MATCH (p:Person)-[:MANAGES]->(:Person)-[:MANAGES]->(:Person {id:'C'})\nRETURN p.id;",
+      "parameters": {},
+      "expected": [
+        [
+          "A"
+        ]
+      ],
+      "actual": [
+        [
+          "A"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "lesson-4-source-active",
+      "query": "MATCH (p:Person)-[r:MANAGES]->(:Person {id:'C'})\nWHERE r.active = true\nRETURN p.id, r.source;",
+      "parameters": {},
+      "expected": [
+        [
+          "B",
+          "org-v1"
+        ]
+      ],
+      "actual": [
+        [
+          "B",
+          "org-v1"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "lesson-5-missing-parameter",
+      "query": "MATCH (p:Person)-[:MANAGES]->(:Person {id:$person_id}) RETURN p.id;",
+      "parameters": {
+        "person_id": "Z"
+      },
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "id": "lesson-5-present-parameter",
+      "query": "MATCH (p:Person)-[:MANAGES]->(:Person {id:$person_id}) RETURN p.id;",
+      "parameters": {
+        "person_id": "C"
+      },
+      "expected": [
+        [
+          "B"
+        ]
+      ],
+      "actual": [
+        [
+          "B"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "revoked-edge",
+      "query": "MATCH (p:Person)-[r:MANAGES]->(:Person {id:'C'})\nWHERE r.active = true\nRETURN p.id, r.source;",
+      "parameters": {},
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "id": "all-edges-need-active",
+      "query": "MATCH (p:Person)-[a:MANAGES]->(:Person)-[b:MANAGES]->(:Person {id:'C'}) WHERE a.active AND b.active RETURN p.id",
+      "parameters": {},
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "id": "restored-active-path",
+      "query": "MATCH (p:Person)-[a:MANAGES]->(:Person)-[b:MANAGES]->(:Person {id:'C'}) WHERE a.active AND b.active RETURN p.id",
+      "parameters": {},
+      "expected": [
+        [
+          "A"
+        ]
+      ],
+      "actual": [
+        [
+          "A"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "same-name-different-id",
+      "query": "MATCH (p:Person {name:'An'}) RETURN p.id ORDER BY p.id",
+      "parameters": {},
+      "expected": [
+        [
+          "A"
+        ],
+        [
+          "A2"
+        ]
+      ],
+      "actual": [
+        [
+          "A"
+        ],
+        [
+          "A2"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "knowledge-graph-lesson-inline",
+      "query": "MATCH (p:Person)-[:WORKS_AT]->(c:Company)-[:LOCATED_IN]->(:City {name: 'Hanoi'}) RETURN p.name",
+      "parameters": {},
+      "expected": [
+        [
+          "Alice"
+        ]
+      ],
+      "actual": [
+        [
+          "Alice"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "two-paths-retain-bag-rows",
+      "query": "MATCH (:RouteDemo {id:'S'})-[:LINK*2]->(target:RouteDemo)\nRETURN target.id ORDER BY target.id;",
+      "parameters": {},
+      "expected": [
+        [
+          "T"
+        ],
+        [
+          "T"
+        ]
+      ],
+      "actual": [
+        [
+          "T"
+        ],
+        [
+          "T"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "distinct-target",
+      "query": "MATCH (:RouteDemo {id:'S'})-[:LINK*2]->(target:RouteDemo)\nRETURN DISTINCT target.id ORDER BY target.id;",
+      "parameters": {},
+      "expected": [
+        [
+          "T"
+        ]
+      ],
+      "actual": [
+        [
+          "T"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "route-paths",
+      "query": "MATCH path=(:RouteDemo {id:'S'})-[:LINK*2]->(:RouteDemo)\nRETURN [node IN nodes(path) | node.id] AS route ORDER BY route;",
+      "parameters": {},
+      "expected": [
+        [
+          [
+            "S",
+            "L",
+            "T"
+          ]
+        ],
+        [
+          [
+            "S",
+            "R",
+            "T"
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          [
+            "S",
+            "L",
+            "T"
+          ]
+        ],
+        [
+          [
+            "S",
+            "R",
+            "T"
+          ]
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "literal-property",
+      "query": "MATCH (p:Person {id:'A'}) RETURN p.field;",
+      "parameters": {},
+      "expected": [
+        [
+          "literal-property"
+        ]
+      ],
+      "actual": [
+        [
+          "literal-property"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "dynamic-property",
+      "query": "MATCH (p:Person {id:'A'}) RETURN p[$field];",
+      "parameters": {
+        "field": "name"
+      },
+      "expected": [
+        [
+          "An"
+        ]
+      ],
+      "actual": [
+        [
+          "An"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "create-is-not-idempotent",
+      "query": "MATCH (p:Person) RETURN count(p)",
+      "parameters": {},
+      "expected": [
+        [
+          8
+        ]
+      ],
+      "actual": [
+        [
+          8
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "scoped-cleanup",
+      "query": "MATCH (n) RETURN count(n)",
+      "parameters": {},
+      "expected": [
+        [
+          0
+        ]
+      ],
+      "actual": [
+        [
+          0
+        ]
+      ],
+      "passed": true
+    }
+  ],
+  "passed": true
+}

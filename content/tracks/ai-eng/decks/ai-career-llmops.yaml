@@ -42,23 +42,6 @@ cards:
     mới làm lộ dữ liệu tenant.)
   tags:
   - eval
-- front: Held-out set
-  back: Phần dữ liệu giữ ngoài quá trình phát triển đang xét để đánh giá độc lập theo giao thức. Nếu dùng kết
-    quả để chọn prompt/config thì nó thành dữ liệu phục vụ tuning cho vòng đó; muốn báo cáo độc lập cần bộ
-    chưa dùng, tách nhóm/thời gian phù hợp.
-  example: Do not call a repeatedly tuned-on set an untouched final evaluation. (Không gọi tập đã dùng tuning
-    nhiều lần là đánh giá cuối chưa từng dùng.)
-  tags:
-  - eval
-- front: Recall@k
-  back: Tỷ lệ evidence liên quan theo oracle có trong top-k, tính theo đơn vị và cách tổng hợp đã công bố.
-    Khử ID trùng và quy định ca không có evidence đúng; tìm 1/2 nguồn cho recall 0,5 dù hit@k bằng 1, không
-    phải recall ANN.
-  example: One of two required sources yields recall 0.5 and hit rate 1 for that query. (Tìm một trong hai
-    nguồn cần thiết cho recall 0,5 và hit rate 1 của câu đó.)
-  tags:
-  - eval
-  - rag
 - front: MRR (Mean Reciprocal Rank)
   back: Trung bình nghịch đảo hạng của kết quả liên quan đầu tiên trên tập query; quy định cutoff, tie và query
     không có hit, thường gán 0 khi không có hit trong phạm vi. Không đo được toàn bộ độ phủ nhiều nguồn.
@@ -312,14 +295,6 @@ cards:
   tags:
   - data-for-ai
   - security
-- front: Ma của tài liệu cũ (stale chunk)
-  back: Chunk lỗi thời/xóa còn được dùng sau thời điểm hợp đồng cho phép, do index, version mapping, cache
-    hoặc sự kiện cập nhật đến muộn. Theo version/tombstone và kiểm serving/replay; xóa theo doc_id không cẩn
-    thận có thể xóa cả bản mới hoặc để event cũ tái tạo bản cũ.
-  example: A late upsert of v1 must not revive a document deleted at v2. (Upsert v1 đến muộn không được làm
-    sống lại tài liệu đã xóa ở v2.)
-  tags:
-  - data-for-ai
 - front: AI Engineer
   back: 'Trong track này, người xây và vận hành ứng dụng dùng model sẵn có: tích hợp, dữ liệu, eval và an toàn.
     Tên việc ngoài thực tế có thể chồng với ML/software/data engineering; đọc nhiệm vụ và tiêu chí tuyển dụng,

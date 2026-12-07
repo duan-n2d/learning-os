@@ -39,7 +39,7 @@ def main():
     assert len(migrations) == 109
     assert len({x['old_id'] for x in record['old_to_new']}) == 109
     assert len({x['new_id'] for x in record['old_to_new']}) == 109
-    all_questions, ids, stems = {}, set(), Counter()
+    all_questions, ids, stems, reviewed_rows = {}, set(), Counter(), []
     changed = unchanged = restored_legacy = 0
     for bank, doc in banks.items():
         for number, question in enumerate(doc['questions'], 1):
@@ -48,6 +48,16 @@ def main():
             assert actual_id not in ids, f'duplicate question ID: {actual_id}'
             ids.add(actual_id)
             stems[normalized(question['stem'])] += 1
+            assert len(question.get('explanation', '').strip()) >= 30, key
+            if question['type'] in ('single', 'multi'):
+                options = question['options']
+                assert len(options) >= 2 and len({normalized(o) for o in options}) == len(options), key
+                answer = question['answer']
+                selected = [answer] if question['type'] == 'single' else answer
+                assert selected and len(selected) == len(set(selected)), key
+                assert all(isinstance(i, int) and 0 <= i < len(options) for i in selected), key
+            else:
+                assert question['answer'], key
             migration = migrations.get(key)
             if migration:
                 original = old_questions[key]['question']
@@ -57,17 +67,25 @@ def main():
                 assert actual_id == migration['new_id']
                 assert question == before['new_question']
                 changed += 1
+                provenance = 'approved_replacement'
             elif actual_id == 's_be07254ebceba6d4':
                 assert bank == 'graph' and doc['domain'] == 'graph'
                 assert question['stem'] == 'Trong GraphRAG của Microsoft, bước nào tốn nhiều lệnh gọi LLM nhất khi index và là lý do chi phí cao?'
                 assert question['answer'] == 0 and question['difficulty'] == 3
                 restored_legacy += 1
+                provenance = 'restored_published_graphrag'
             else:
                 original = old_questions[key]['question']
                 assert actual_id == old_questions[key]['id']
                 assert question == original
                 unchanged += 1
+                provenance = 'preserved_reviewed_question'
             all_questions[actual_id] = (bank, number, doc['domain'], question)
+            reviewed_rows.append({'bank': bank, 'number': number, 'id': actual_id,
+                                  'domain': doc['domain'], 'type': question['type'],
+                                  'difficulty': question['difficulty'], 'provenance': provenance,
+                                  'source_sha256': hashlib.sha256(json.dumps(question, ensure_ascii=False,
+                                      sort_keys=True).encode('utf-8')).hexdigest()})
     assert len(all_questions) == 351
     assert changed == 109 and unchanged == 241 and restored_legacy == 1
     assert all(n == 1 for n in stems.values()), 'normalized duplicate stems remain'
@@ -129,6 +147,8 @@ def main():
               'seeded': False, 'deployed': False}
     (EVIDENCE / 'verification.json').write_text(
         json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    (EVIDENCE / 'acceptance-ledger.json').write_text(
+        json.dumps({'questions': reviewed_rows}, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(result))
 
 

@@ -1,0 +1,672 @@
+{
+  "sdk": "mcp",
+  "sdk_version": "2.3.0",
+  "results": [
+    {
+      "transport": "stdio-subprocess",
+      "protocol_version": "2026-07-28",
+      "checks": [
+        {
+          "id": "tools-list",
+          "passed": true,
+          "evidence": [
+            "get_ticket_count",
+            "query_tickets",
+            "read_document"
+          ]
+        },
+        {
+          "id": "tenant-count",
+          "passed": true,
+          "evidence": {
+            "meta": {
+              "io.modelcontextprotocol/serverInfo": {
+                "name": "ai-eng-runtime-check",
+                "version": "1.0-test"
+              }
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "{\n  \"tenant\": \"A\",\n  \"count\": 4\n}",
+                "annotations": null,
+                "meta": null
+              }
+            ],
+            "structured_content": {
+              "tenant": "A",
+              "count": 4
+            },
+            "is_error": false,
+            "result_type": "complete"
+          }
+        },
+        {
+          "id": "read-permitted-source",
+          "passed": true,
+          "evidence": {
+            "meta": {
+              "io.modelcontextprotocol/serverInfo": {
+                "name": "ai-eng-runtime-check",
+                "version": "1.0-test"
+              }
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "{\n  \"id\": \"d01\",\n  \"tenant\": \"A\",\n  \"version\": \"v1\",\n  \"text\": \"Chính sách POL01. Thời hạn xử lý là 2 giờ.\"\n}",
+                "annotations": null,
+                "meta": null
+              }
+            ],
+            "structured_content": {
+              "id": "d01",
+              "tenant": "A",
+              "version": "v1",
+              "text": "Chính sách POL01. Thời hạn xử lý là 2 giờ."
+            },
+            "is_error": false,
+            "result_type": "complete"
+          }
+        },
+        {
+          "id": "deny-other-tenant",
+          "passed": true,
+          "evidence": {
+            "meta": {
+              "io.modelcontextprotocol/serverInfo": {
+                "name": "ai-eng-runtime-check",
+                "version": "1.0-test"
+              }
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Error executing tool read_document: document_not_available",
+                "annotations": null,
+                "meta": null
+              }
+            ],
+            "structured_content": null,
+            "is_error": true,
+            "result_type": "complete"
+          }
+        },
+        {
+          "id": "invalid-input-schema",
+          "passed": true,
+          "evidence": {
+            "meta": {
+              "io.modelcontextprotocol/serverInfo": {
+                "name": "ai-eng-runtime-check",
+                "version": "1.0-test"
+              }
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Error executing tool read_document: 1 validation error for read_documentArguments\nsource_id\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+                "annotations": null,
+                "meta": null
+              }
+            ],
+            "structured_content": null,
+            "is_error": true,
+            "result_type": "complete"
+          }
+        },
+        {
+          "id": "unknown-tool",
+          "passed": true,
+          "evidence": {
+            "meta": {
+              "io.modelcontextprotocol/serverInfo": {
+                "name": "ai-eng-runtime-check",
+                "version": "1.0-test"
+              }
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Unknown tool: not_a_tool",
+                "annotations": null,
+                "meta": null
+              }
+            ],
+            "structured_content": null,
+            "is_error": true,
+            "result_type": "complete"
+          }
+        },
+        {
+          "id": "real-sqlite-tool",
+          "passed": true,
+          "evidence": {
+            "meta": {
+              "io.modelcontextprotocol/serverInfo": {
+                "name": "ai-eng-runtime-check",
+                "version": "1.0-test"
+              }
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "{\n  \"status\": \"success\",\n  \"rows\": [\n    [\n      4\n    ]\n  ]\n}",
+                "annotations": null,
+                "meta": null
+              }
+            ],
+            "structured_content": {
+              "status": "success",
+              "rows": [
+                [
+                  4
+                ]
+              ]
+            },
+            "is_error": false,
+            "result_type": "complete"
+          }
+        },
+        {
+          "id": "sql-tenant-boundary",
+          "passed": true,
+          "evidence": {
+            "meta": {
+              "io.modelcontextprotocol/serverInfo": {
+                "name": "ai-eng-runtime-check",
+                "version": "1.0-test"
+              }
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "{\n  \"status\": \"success\",\n  \"rows\": [\n    [\n      0\n    ]\n  ]\n}",
+                "annotations": null,
+                "meta": null
+              }
+            ],
+            "structured_content": {
+              "status": "success",
+              "rows": [
+                [
+                  0
+                ]
+              ]
+            },
+            "is_error": false,
+            "result_type": "complete"
+          }
+        },
+        {
+          "id": "sql-write-blocked",
+          "passed": true,
+          "evidence": {
+            "meta": {
+              "io.modelcontextprotocol/serverInfo": {
+                "name": "ai-eng-runtime-check",
+                "version": "1.0-test"
+              }
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Error executing tool query_tickets: query_blocked",
+                "annotations": null,
+                "meta": null
+              }
+            ],
+            "structured_content": null,
+            "is_error": true,
+            "result_type": "complete"
+          }
+        },
+        {
+          "id": "resources-list",
+          "passed": true,
+          "evidence": {
+            "meta": {
+              "io.modelcontextprotocol/serverInfo": {
+                "name": "ai-eng-runtime-check",
+                "version": "1.0-test"
+              }
+            },
+            "ttl_ms": 0,
+            "cache_scope": "private",
+            "next_cursor": null,
+            "resources": [
+              {
+                "name": "ticket_schema",
+                "title": null,
+                "uri": "schema://tickets",
+                "description": "",
+                "mime_type": "text/plain",
+                "size": null,
+                "icons": null,
+                "annotations": null,
+                "meta": null
+              }
+            ],
+            "result_type": "complete"
+          }
+        },
+        {
+          "id": "resource-read",
+          "passed": true,
+          "evidence": {
+            "meta": {
+              "io.modelcontextprotocol/serverInfo": {
+                "name": "ai-eng-runtime-check",
+                "version": "1.0-test"
+              }
+            },
+            "ttl_ms": 0,
+            "cache_scope": "private",
+            "contents": [
+              {
+                "uri": "schema://tickets",
+                "mime_type": "text/plain",
+                "meta": null,
+                "text": "tickets(id,tenant,category,priority,amount,closed_at); one row per ticket; trusted tenant A"
+              }
+            ],
+            "result_type": "complete"
+          }
+        },
+        {
+          "id": "prompts-list",
+          "passed": true,
+          "evidence": {
+            "meta": {
+              "io.modelcontextprotocol/serverInfo": {
+                "name": "ai-eng-runtime-check",
+                "version": "1.0-test"
+              }
+            },
+            "ttl_ms": 0,
+            "cache_scope": "private",
+            "next_cursor": null,
+            "prompts": [
+              {
+                "name": "investigate_ticket",
+                "title": null,
+                "description": "",
+                "arguments": [
+                  {
+                    "name": "ticket_id",
+                    "title": null,
+                    "description": null,
+                    "required": true
+                  }
+                ],
+                "icons": null,
+                "meta": null
+              }
+            ],
+            "result_type": "complete"
+          }
+        },
+        {
+          "id": "prompt-render",
+          "passed": true,
+          "evidence": {
+            "meta": {
+              "io.modelcontextprotocol/serverInfo": {
+                "name": "ai-eng-runtime-check",
+                "version": "1.0-test"
+              }
+            },
+            "description": "",
+            "messages": [
+              {
+                "role": "user",
+                "content": {
+                  "type": "text",
+                  "text": "Use the read-only ticket tools to investigate T001; cite permitted policy sources.",
+                  "annotations": null,
+                  "meta": null
+                }
+              }
+            ],
+            "result_type": "complete"
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "transport": "streamable-http-loopback",
+      "protocol_version": "2026-07-28",
+      "checks": [
+        {
+          "id": "tools-list",
+          "passed": true,
+          "evidence": [
+            "get_ticket_count",
+            "query_tickets",
+            "read_document"
+          ]
+        },
+        {
+          "id": "tenant-count",
+          "passed": true,
+          "evidence": {
+            "meta": {
+              "io.modelcontextprotocol/serverInfo": {
+                "name": "ai-eng-runtime-check",
+                "version": "1.0-test"
+              }
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "{\n  \"tenant\": \"A\",\n  \"count\": 4\n}",
+                "annotations": null,
+                "meta": null
+              }
+            ],
+            "structured_content": {
+              "tenant": "A",
+              "count": 4
+            },
+            "is_error": false,
+            "result_type": "complete"
+          }
+        },
+        {
+          "id": "read-permitted-source",
+          "passed": true,
+          "evidence": {
+            "meta": {
+              "io.modelcontextprotocol/serverInfo": {
+                "name": "ai-eng-runtime-check",
+                "version": "1.0-test"
+              }
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "{\n  \"id\": \"d01\",\n  \"tenant\": \"A\",\n  \"version\": \"v1\",\n  \"text\": \"Chính sách POL01. Thời hạn xử lý là 2 giờ.\"\n}",
+                "annotations": null,
+                "meta": null
+              }
+            ],
+            "structured_content": {
+              "id": "d01",
+              "tenant": "A",
+              "version": "v1",
+              "text": "Chính sách POL01. Thời hạn xử lý là 2 giờ."
+            },
+            "is_error": false,
+            "result_type": "complete"
+          }
+        },
+        {
+          "id": "deny-other-tenant",
+          "passed": true,
+          "evidence": {
+            "meta": {
+              "io.modelcontextprotocol/serverInfo": {
+                "name": "ai-eng-runtime-check",
+                "version": "1.0-test"
+              }
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Error executing tool read_document: document_not_available",
+                "annotations": null,
+                "meta": null
+              }
+            ],
+            "structured_content": null,
+            "is_error": true,
+            "result_type": "complete"
+          }
+        },
+        {
+          "id": "invalid-input-schema",
+          "passed": true,
+          "evidence": {
+            "meta": {
+              "io.modelcontextprotocol/serverInfo": {
+                "name": "ai-eng-runtime-check",
+                "version": "1.0-test"
+              }
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Error executing tool read_document: 1 validation error for read_documentArguments\nsource_id\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+                "annotations": null,
+                "meta": null
+              }
+            ],
+            "structured_content": null,
+            "is_error": true,
+            "result_type": "complete"
+          }
+        },
+        {
+          "id": "unknown-tool",
+          "passed": true,
+          "evidence": {
+            "meta": {
+              "io.modelcontextprotocol/serverInfo": {
+                "name": "ai-eng-runtime-check",
+                "version": "1.0-test"
+              }
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Unknown tool: not_a_tool",
+                "annotations": null,
+                "meta": null
+              }
+            ],
+            "structured_content": null,
+            "is_error": true,
+            "result_type": "complete"
+          }
+        },
+        {
+          "id": "real-sqlite-tool",
+          "passed": true,
+          "evidence": {
+            "meta": {
+              "io.modelcontextprotocol/serverInfo": {
+                "name": "ai-eng-runtime-check",
+                "version": "1.0-test"
+              }
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "{\n  \"status\": \"success\",\n  \"rows\": [\n    [\n      4\n    ]\n  ]\n}",
+                "annotations": null,
+                "meta": null
+              }
+            ],
+            "structured_content": {
+              "status": "success",
+              "rows": [
+                [
+                  4
+                ]
+              ]
+            },
+            "is_error": false,
+            "result_type": "complete"
+          }
+        },
+        {
+          "id": "sql-tenant-boundary",
+          "passed": true,
+          "evidence": {
+            "meta": {
+              "io.modelcontextprotocol/serverInfo": {
+                "name": "ai-eng-runtime-check",
+                "version": "1.0-test"
+              }
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "{\n  \"status\": \"success\",\n  \"rows\": [\n    [\n      0\n    ]\n  ]\n}",
+                "annotations": null,
+                "meta": null
+              }
+            ],
+            "structured_content": {
+              "status": "success",
+              "rows": [
+                [
+                  0
+                ]
+              ]
+            },
+            "is_error": false,
+            "result_type": "complete"
+          }
+        },
+        {
+          "id": "sql-write-blocked",
+          "passed": true,
+          "evidence": {
+            "meta": {
+              "io.modelcontextprotocol/serverInfo": {
+                "name": "ai-eng-runtime-check",
+                "version": "1.0-test"
+              }
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Error executing tool query_tickets: query_blocked",
+                "annotations": null,
+                "meta": null
+              }
+            ],
+            "structured_content": null,
+            "is_error": true,
+            "result_type": "complete"
+          }
+        },
+        {
+          "id": "resources-list",
+          "passed": true,
+          "evidence": {
+            "meta": {
+              "io.modelcontextprotocol/serverInfo": {
+                "name": "ai-eng-runtime-check",
+                "version": "1.0-test"
+              }
+            },
+            "ttl_ms": 0,
+            "cache_scope": "private",
+            "next_cursor": null,
+            "resources": [
+              {
+                "name": "ticket_schema",
+                "title": null,
+                "uri": "schema://tickets",
+                "description": "",
+                "mime_type": "text/plain",
+                "size": null,
+                "icons": null,
+                "annotations": null,
+                "meta": null
+              }
+            ],
+            "result_type": "complete"
+          }
+        },
+        {
+          "id": "resource-read",
+          "passed": true,
+          "evidence": {
+            "meta": {
+              "io.modelcontextprotocol/serverInfo": {
+                "name": "ai-eng-runtime-check",
+                "version": "1.0-test"
+              }
+            },
+            "ttl_ms": 0,
+            "cache_scope": "private",
+            "contents": [
+              {
+                "uri": "schema://tickets",
+                "mime_type": "text/plain",
+                "meta": null,
+                "text": "tickets(id,tenant,category,priority,amount,closed_at); one row per ticket; trusted tenant A"
+              }
+            ],
+            "result_type": "complete"
+          }
+        },
+        {
+          "id": "prompts-list",
+          "passed": true,
+          "evidence": {
+            "meta": {
+              "io.modelcontextprotocol/serverInfo": {
+                "name": "ai-eng-runtime-check",
+                "version": "1.0-test"
+              }
+            },
+            "ttl_ms": 0,
+            "cache_scope": "private",
+            "next_cursor": null,
+            "prompts": [
+              {
+                "name": "investigate_ticket",
+                "title": null,
+                "description": "",
+                "arguments": [
+                  {
+                    "name": "ticket_id",
+                    "title": null,
+                    "description": null,
+                    "required": true
+                  }
+                ],
+                "icons": null,
+                "meta": null
+              }
+            ],
+            "result_type": "complete"
+          }
+        },
+        {
+          "id": "prompt-render",
+          "passed": true,
+          "evidence": {
+            "meta": {
+              "io.modelcontextprotocol/serverInfo": {
+                "name": "ai-eng-runtime-check",
+                "version": "1.0-test"
+              }
+            },
+            "description": "",
+            "messages": [
+              {
+                "role": "user",
+                "content": {
+                  "type": "text",
+                  "text": "Use the read-only ticket tools to investigate T001; cite permitted policy sources.",
+                  "annotations": null,
+                  "meta": null
+                }
+              }
+            ],
+            "result_type": "complete"
+          }
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "scope": "Real transports and SQLite, synthetic data; no LLM or remote OAuth test"
+}

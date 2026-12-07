@@ -93,14 +93,6 @@ cards:
   tags:
   - b3
   - term
-- front: Embedding compatibility
-  back: 'Hợp đồng tương thích query/document: encoder revision, preprocessing/role, chiều, normalize và metric.
-    Có thể là hai encoder khác nhau được thiết kế đi cùng, không chỉ so tên hoặc shape.'
-  example: A same-sized vector from an incompatible encoder must trigger migration or rejection. (Vector cùng
-    chiều từ encoder không tương thích cần migration hoặc từ chối.)
-  tags:
-  - b3
-  - term
 - front: Deduplication (documents)
   back: Nhận diện bản trùng theo đơn vị và quy tắc đã chốt, giữ identity/provenance/ACL phù hợp; cùng text
     không đủ để gộp quyền, và near-duplicate khác exact hash.
@@ -197,11 +189,19 @@ cards:
   tags:
   - b3
   - term
-- front: Evidence coverage
-  back: Mức claim được evidence hỗ trợ theo đơn vị/weight/rubric đã chốt; citation hiện diện không đủ, và coverage
-    không tự là factual correctness, completeness hoặc document recall.
-  example: Two supported claims out of three give claim coverage 2/3 under an unweighted rubric. (Hai claim
-    được hỗ trợ trong ba claim cho coverage2/3 theo rubric không trọng số.)
+- front: Metadata filter trong RAG
+  back: Lọc theo metadata đã có provenance, gồm identity/scope đáng tin khi áp ACL; phải cưỡng chế ở mọi đường
+    đọc/expand/cache. Metadata do model/client tự khai không tự cấp quyền.
   tags:
-  - b3
-  - term
+  - rag
+  - retrieval
+  example: Ignore a model-supplied tenant and derive the filter from the authenticated session. (Không dùng
+    tenant model tự gửi; tạo filter từ phiên đã xác thực.)
+- front: Vì sao filter với ANN index có thể trả ít hơn k kết quả?
+  back: Nếu filter áp sau candidate scan thì nhiều ứng viên bị loại, kết quả có thể thiếu k dù kho còn bản
+    phù hợp. Budget scan/iterative scan tùy backend/version có thể giúp, không bảo đảm luôn đủ.
+  tags:
+  - rag
+  - pgvector
+  example: If only one of four scanned candidates is permitted, post-filtering returns one. (Nếu chỉ một trong
+    bốn ứng viên được phép, lọc sau chỉ còn một.)

@@ -56,7 +56,8 @@ def load_fixtures(directory=FIXTURES):
     manifest = json.loads((directory / 'manifest.json').read_text(encoding='utf-8'))
     data = {}
     for name, expected in manifest['files'].items():
-        raw = (directory / name).read_bytes()
+        # Git checkouts may use either line ending. Hash the logical UTF-8 fixture.
+        raw = (directory / name).read_bytes().replace(b'\r\n', b'\n')
         if hashlib.sha256(raw).hexdigest() != expected:
             raise ValueError('Fixture checksum mismatch: ' + name)
         text = raw.decode('utf-8')

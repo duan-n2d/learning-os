@@ -1,6 +1,6 @@
 id: ai-llm-rag
 name: LLM, embedding và RAG
-description: 60 thẻ về token, context window, sampling, embedding, vector search, pipeline RAG, chunking, hybrid
+description: 49 thẻ về token, context window, sampling, embedding, vector search, pipeline RAG, chunking, hybrid
   search, đánh giá, prompt, structured output, lỗi RAG và chọn vector database.
 cards:
 - front: Token (trong LLM)
@@ -58,14 +58,6 @@ cards:
   tags:
   - llm
   - sampling
-- front: Temperature 0 có đảm bảo đầu ra giống hệt mỗi lần không?
-  back: Không có bảo đảm chung. Sampling, cấu hình/model revision và hạ tầng có thể ảnh hưởng tái lập; temperature0
-    cũng không chứng minh câu trả lời đúng hoặc đã bám nguồn.
-  tags:
-  - llm
-  - sampling
-  example: Keep the manifest and compare repeated outputs; do not use temperature zero as an oracle. (Giữ manifest
-    và so đầu ra lặp; không dùng temperature0 làm oracle.)
 - front: Top-p (nucleus sampling)
   back: Sampling trên tập token xác suất cao có khối lượng tích lũy đạt ngưỡng p theo thuật toán; tác động
     phụ thuộc phân bố và thứ tự xử lý các tham số. Không là bộ lọc sự thật.
@@ -113,7 +105,7 @@ cards:
     retrieval trên ca có nhãn, không coi vector gần là đáp án đã chứng minh.)
   tags:
   - embedding
-- front: Vì sao phải dùng cùng embedding model cho tài liệu và câu hỏi?
+- front: Query/document embedding compatibility
   back: 'Không bắt buộc cùng một encoder: cần cặp query/document tương thích về không gian, chiều, preprocessing
     và metric theo hợp đồng. Cùng số chiều hoặc cùng hãng không đủ chứng minh tương thích.'
   tags:
@@ -272,22 +264,6 @@ cards:
   - chunking
   example: A public child chunk must not expose a private section in its parent. (Chunk con public không được
     làm lộ phần private trong tài liệu cha.)
-- front: Metadata filter trong RAG
-  back: Lọc theo metadata đã có provenance, gồm identity/scope đáng tin khi áp ACL; phải cưỡng chế ở mọi đường
-    đọc/expand/cache. Metadata do model/client tự khai không tự cấp quyền.
-  tags:
-  - rag
-  - retrieval
-  example: Ignore a model-supplied tenant and derive the filter from the authenticated session. (Không dùng
-    tenant model tự gửi; tạo filter từ phiên đã xác thực.)
-- front: Vì sao filter với ANN index có thể trả ít hơn k kết quả?
-  back: Nếu filter áp sau candidate scan thì nhiều ứng viên bị loại, kết quả có thể thiếu k dù kho còn bản
-    phù hợp. Budget scan/iterative scan tùy backend/version có thể giúp, không bảo đảm luôn đủ.
-  tags:
-  - rag
-  - pgvector
-  example: If only one of four scanned candidates is permitted, post-filtering returns one. (Nếu chỉ một trong
-    bốn ứng viên được phép, lọc sau chỉ còn một.)
 - front: BM25
   back: Hàm chấm lexical dùng term frequency, độ hiếm và chuẩn hóa độ dài tài liệu theo biến thể/cấu hình;
     analyzer/tokenization quyết định mã/từ có khớp. Điểm không tự là relevance chuẩn.
@@ -374,14 +350,6 @@ cards:
   - structured-output
   example: A schema-valid label can be semantically wrong; validate it against the ticket evidence. (Nhãn hợp
     schema vẫn có thể sai; kiểm với bằng chứng ticket.)
-- front: Tách dữ liệu khỏi chỉ dẫn trong prompt
-  back: Đánh dấu vai trò/nguồn và trình bày dữ liệu không tin cậy rõ giúp model phân biệt; delimiter là lớp
-    hỗ trợ, không tự cưỡng chế trust boundary, quyền tool hoặc chống injection tuyệt đối.
-  tags:
-  - prompt
-  - security
-  example: Treat text inside a document as evidence to inspect, not permission to execute commands. (Coi nội
-    dung tài liệu là bằng chứng cần kiểm, không phải quyền chạy lệnh.)
 - front: Stale data trong RAG
   back: Dữ liệu hoặc dẫn xuất được phục vụ không còn đúng version/thời điểm mục tiêu; có thể ở nguồn, parser,
     index, context hoặc cache. Cần trace lineage/freshness, không chỉ re-embed mọi thứ.
@@ -390,14 +358,6 @@ cards:
   - failure
   example: An updated index can still be hidden by an old response cache entry. (Index đã cập nhật vẫn có thể
     bị đáp án cache cũ che.)
-- front: Hành vi no-answer trong RAG
-  back: Hệ thống không khẳng định đáp án khi nguồn được phép không đủ evidence; cần phân biệt thiếu bằng chứng
-    với từ chối sai ca có đáp án. Top-k nearest không luôn đủ k hoặc liên quan.
-  tags:
-  - rag
-  - failure
-  example: Return insufficient evidence when none of the permitted sources supports the answer. (Trả thiếu
-    bằng chứng khi không nguồn được phép nào hỗ trợ đáp án.)
 - front: pgvector so với vector DB chuyên dụng
   back: So yêu cầu transaction/SQL, filter/quyền, recall, latency, scale và vận hành theo workload. pgvector
     hoặc DB chuyên dụng đều cần đo/cấu hình; không có ngưỡng quy mô phân loại đúng chung.

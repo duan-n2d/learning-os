@@ -14,8 +14,8 @@ p.add_argument('--backup', type=Path)
 p.add_argument('--output', type=Path)
 args = p.parse_args()
 registry = json.loads((root / 'content/identities/cards.json').read_text('utf-8'))
-moves, retired = registry['overrides'], registry['retirements']
-assert len(moves) == 14 and len(retired) == 9
+moves, retired = registry['overrides'][:14], registry['retirements'][:9]
+assert len(registry['overrides']) == 18 and len(registry['retirements']) == 18
 migration = (root / 'migrations/0018_ai_card_identity.sql').read_text('utf-8')
 
 
