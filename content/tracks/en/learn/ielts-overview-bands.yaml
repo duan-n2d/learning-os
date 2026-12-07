@@ -43,6 +43,11 @@ diagram:
     kind: generic
     x: 88
     y: 29
+  - id: pattern
+    label: Mẫu lỗi
+    kind: generic
+    x: 84
+    y: 52
   edges:
   - id: e1
     from: listen
@@ -60,17 +65,21 @@ diagram:
     from: overall
     to: plan
     label: kế hoạch luyện
+  - id: e6
+    from: write
+    to: pattern
+    label: rà lỗi
 steps:
 - title: Bốn phần, bốn loại kỹ năng
   tag: idea
-  body: 'IELTS Academic có Listening, Reading, Writing và Speaking. Reading/Writing mỗi phần60 phút; Speaking11–14
-    phút; Listening khoảng30 phút. App chỉ kiểm nội dung văn bản, không đo nghe/phát âm thật. Thông báo
-    IELTS2026 chuyển khỏi thi toàn bộ trên giấy theo lịch từng thị trường; Writing on Paper làtùy chọn
-    phầnWriting, không tạo10 phút chuyển đáp án Listening. Xem cập nhật và bài thực hành B5 trước khi
-    lên lịch thi.
-
-
-    Nguồn:[Thông báo IELTS2026](https://ielts.org/news-and-insights/updates-to-ielts-test-delivery).'
+  body: >-
+    IELTS Academic có Listening, Reading, Writing và Speaking. Reading và Writing mỗi phần 60 phút;
+    Speaking kéo dài 11–14 phút; Listening khoảng 30 phút. App chỉ kiểm nội dung văn bản, không đo nghe
+    hay phát âm thật. IELTS thông báo chuyển khỏi thi toàn bộ trên giấy theo lịch riêng từng thị trường;
+    Writing on Paper là lựa chọn viết tay cho riêng phần Writing ở nơi được cung cấp, không tạo thêm 10
+    phút để chuyển đáp án Listening. Hãy kiểm lịch của trung tâm thi trước khi lên kế hoạch. Xem
+    [thông báo IELTS về cách tổ chức bài thi](https://ielts.org/news-and-insights/updates-to-ielts-test-delivery)
+    và bài thực hành ở B5.
   show:
   - listen
   - read
@@ -81,12 +90,17 @@ steps:
   - read
 - title: Writing và Speaking do người chấm
   tag: how
-  body: 'Listening và Reading chấm theo số câu đúng nên bạn đo được tiến bộ bằng đề thử.
+  body: >-
+    Writing được đánh giá theo bốn tiêu chí: Task Achievement (Task 1) hoặc Task Response (Task 2),
+    Coherence and Cohesion, Lexical Resource, và Grammatical Range and Accuracy. Speaking được đánh giá
+    theo Fluency and Coherence, Lexical Resource, Grammatical Range and Accuracy, và Pronunciation.
+    Descriptor công khai mô tả bằng chứng trong toàn bài/diễn biến Speaking, không phải bảng quy đổi một
+    lỗi thành số band cố định. Ví dụ, từ vựng đa dạng nhưng ý khó theo dõi có thể cho thấy Lexical
+    Resource và Coherence cần được xem riêng. Pronunciation đánh giá mức độ dễ hiểu và cách dùng đặc
+    điểm âm thanh để truyền nghĩa; không đòi người học xóa accent. Xem [Writing Band
+    Descriptors](https://ielts.org/cdn/ielts-downloadable-assets/ielts-guidance-and-support/ielts-guides/ielts-writing-band-descriptors.pdf) và [Speaking Band
+    Descriptors](https://ielts.org/cdn/ielts-guides/ielts-speaking-band-descriptors.pdf).
 
-    Writing chấm theo bốn tiêu chí: Task Response (Task 1 là Task Achievement), Coherence and Cohesion,
-    Lexical Resource, Grammatical Range and Accuracy, viết tắt TR/CC/LR/GRA.
-
-    '
   show:
   - listen
   - read
@@ -98,9 +112,14 @@ steps:
   note: Speaking cũng chấm theo bốn tiêu chí riêng
 - title: Overall band là trung bình bốn kỹ năng
   tag: how
-  body: Overall là trung bình bốn band, làm tròn đến nửa band gần nhất; trung bình kết thúc .25 lên nửa
-    band kế, .75 lên band nguyên kế. Ví dụ7.0,7.0,6.5,6.0 có trung bình6.625, làm tròn thành6.5 (không
-    phải làm tròn lên). Đây là quy tắc điểm IELTS thật, khác điểm phần trăm của bài luyện trong app.
+  body: >-
+    Overall là trung bình bốn band, làm tròn đến nửa band gần nhất. Nếu trung bình kết thúc ở .25, IELTS
+    làm tròn lên nửa band kế; nếu kết thúc ở .75, làm tròn lên band nguyên kế. Ví dụ 7.0, 7.0, 6.5, 6.0
+    có tổng 26.5; chia bốn được 6.625. Mốc này gần 6.5 hơn 7.0 nên kết quả là 6.5, không phải luôn làm
+    tròn lên. Xem [quy tắc tính overall chính
+    thức](https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail). Đây là quy tắc IELTS
+    thật, khác điểm phần trăm của bài luyện trong app.
+
   show:
   - listen
   - read
@@ -116,11 +135,16 @@ steps:
   - overall
 - title: Đánh giá cả bài, không gán band cho một câu
   tag: problem
-  body: 'Tiêu chí công khai đánh giá mức đáp ứng đề, tổ chức, từ vựng và ngữ pháp của cả bài Writing.
-    Một câu đơn đúng có thể rất phù hợp; đổi nó thành câu dài không tự tạo band7. Ví dụ luyện do tác giả
-    đặt: “The library offers evening classes.” (Thư viện mở lớp buổi tối.) → “The library, which opened
-    last year, offers evening classes.” (Thư viện mở năm ngoái hiện có lớp buổi tối.) Câu sau thêm thông
-    tin, chỉ nên dùng khi đúng bối cảnh; chưa đủ căn cứ chấm band cả bài.'
+  body: >-
+    Dùng descriptor để chẩn đoán phần cần sửa trên toàn bài, không chấm band từ một câu. Ví dụ đề Task 2
+    hỏi “Discuss both views and give your own opinion.” Một đoạn chỉ giải thích quan điểm A rồi nêu ý
+    kiến riêng đã bỏ sót quan điểm B, nên cần xem Task Response; nếu đủ cả hai phía nhưng trình tự khiến
+    lập luận khó theo dõi, xem Coherence and Cohesion. Đây là chẩn đoán tiêu chí, không phải dự đoán
+    band từ vài câu. Một câu đơn đúng có thể phù hợp; đổi nó thành câu dài không tự tạo band cao. Ví dụ
+    luyện do tác giả đặt: “The library offers evening classes.” (Thư viện mở lớp buổi tối.) → “The
+    library, which opened last year, offers evening classes.” (Thư viện mở năm ngoái hiện có lớp buổi
+    tối.) Câu sau thêm thông tin, chỉ nên dùng khi đúng bối cảnh; chưa đủ căn cứ chấm band cả bài.
+
   show:
   - write
   - overall
@@ -135,15 +159,19 @@ steps:
   show:
   - write
   - overall
+  - pattern
+  flow:
+  - e6
   focus:
-  - write
+  - pattern
   note: Đọc bài Lỗi thường gặp của người Việt trong thư viện.
 - title: Từ mục tiêu đến thói quen hằng ngày
   tag: how
-  body: 'Kế hoạch30 ngày tổ chức việc học: từ vựng có ngữ cảnh, một kỹ thuật mỗi buổi và bài viết được
-    sửa theo tiêu chí. Nó không bảo đảm đạt7.0 sau một tháng. Lưu bản đầu, phản hồi và bản sửa để chứng
-    minh thay đổi; kỹ năng nghe/nói cần thực hành audio và người phản hồi ngoài khả năng hiện tại của
-    app.'
+  body: >-
+    Kế hoạch 30 ngày tổ chức việc học: từ vựng có ngữ cảnh, một kỹ thuật mỗi buổi và bài viết được sửa
+    theo tiêu chí. Kế hoạch không bảo đảm đạt band 7.0 sau một tháng. Hãy lưu bản đầu, phản hồi và bản
+    sửa để theo dõi thay đổi; kỹ năng nghe và nói cần luyện audio và nhận phản hồi bên ngoài vì app hiện
+    chỉ kiểm nội dung văn bản.
   show:
   - listen
   - read
@@ -190,3 +218,19 @@ check:
   answer: 1
   why: Đoạn học thuộc thường không khớp đề nên lạc đề (Task Response) và không chứng minh được khả năng
     dùng ngôn ngữ linh hoạt.
+- q: Trung bình đúng 6.75 được làm tròn thành band nào?
+  options:
+  - 6.5
+  - 7.0
+  - 7.5
+  - 6.75
+  answer: 1
+  why: IELTS làm tròn trung bình kết thúc .75 lên band nguyên kế; 6.75 trở thành 7.0.
+- q: Pronunciation trong tiêu chí Speaking chủ yếu đánh giá điều gì?
+  options:
+  - Việc loại bỏ accent vùng miền
+  - Không bao giờ ngập ngừng
+  - Mức độ dễ hiểu và cách dùng đặc điểm phát âm để truyền nghĩa
+  - Tốc độ nói nhanh nhất có thể
+  answer: 2
+  why: Descriptor xét mức độ dễ hiểu và việc dùng đặc điểm âm thanh để truyền nghĩa; không yêu cầu xóa accent.

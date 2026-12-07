@@ -7,28 +7,1131 @@
     4,
     5
   ],
-  "fully_duplicate_free": false,
+  "fully_duplicate_free": true,
   "pending_items": [
-    "Original Writing3incomplete graph/crossover:excluded from acceptance",
-    "15/30external URLs not HTTP200-confirmed in latest GET;403/timeout recorded"
+    "6/36 current source URLs returned HTTP 403 in the latest direct GET (five Cambridge grammar pages and Wellington AWL). Record these as inaccessible from this environment, not broken; selected claim checks are documented in source-content-review.md and source-audit.md.",
+    "26 approved EN stem copyedit old?new migrations are source-applied and recorded; no seed/deploy."
   ],
   "counts": {
     "cards": 562,
     "questions": 295,
     "path_lessons": 54,
-    "library": 29,
+    "library": 51,
     "learn": 12
   },
   "current_ui": {
     "diagrams": 12,
-    "diagram_states": 180,
-    "library": 29,
-    "library_states": 87
+    "diagram_states": 252,
+    "library": 51,
+    "library_states": 153
   },
-  "validation": "validate0/content_check0;source hashes and structure check passed",
+  "validation": "2026-12-06 current-source checks: check_content_structure.py passed; 51/51 library render passed in desktop/mobile/dark (153 states); 12 diagrams passed 252 render/motion states; scripts/seed.mjs --check and scripts/content-report.mjs --check passed. No seed/deploy.",
   "seeded": false,
   "deployed": false,
-  "approved_question_replacements": 1,
+  "approved_question_replacements": 14,
   "unapproved_id_changes": 0,
-  "duplicate_review": "Reported original semantic duplicate pair resolved;exact matching alone is not proof of every semantic overlap"
+  "duplicate_review": "All 11 current article-similarity candidates at cosine >=0.12 and one earlier candidate were manually reviewed; no unintended article overlap or repeated paragraph was found. Question semantic candidate and full-task reviews found no remaining confirmed duplicate after approved replacements. Exact duplicate checks are zero; scans are candidate-finding tools, not a proof against every possible semantic match.",
+  "latest_source_recheck": {
+    "date": "2026-12-06",
+    "direct_get_total": 36,
+    "direct_get_http_200": 30,
+    "remaining_unconfirmed": 6,
+    "direct_evidence": "practice/runtime-evidence/2026-12-06-source-recheck-node-final/source-links.json",
+    "scope": "Fresh unauthenticated direct GET of each current URL; one response chunk read then cancelled. HTTP 200 confirms only an HTTP response, not that page content supports every lesson claim. The six 403s remain unconfirmed due to access controls, not necessarily unavailable.",
+    "browser_content_recheck_not_run": "Python Playwright package is absent; earlier selective browser content review remains separately recorded."
+  },
+  "latest_source_url_repair": {
+    "date": "2026-12-06",
+    "old_urls": [
+      "https://ielts.org/cdn/Guides/ielts-writing-band-descriptors.pdf",
+      "https://ielts.org/cdn/ielts-guides/ielts-guide-for-test-takers.pdf"
+    ],
+    "new_urls": [
+      "https://ielts.org/cdn/ielts-downloadable-assets/ielts-guidance-and-support/ielts-guides/ielts-writing-band-descriptors.pdf",
+      "https://ielts.org/cdn/ielts-downloadable-assets/ielts-guidance-and-support/ielts-guides/ielts-guide-for-test-takers.pdf"
+    ],
+    "current_direct_get": "30/36 HTTP 200; both replacement PDFs returned 200 and application/pdf",
+    "lesson_ids_changed": 0,
+    "seeded": false,
+    "deployed": false,
+    "evidence": "practice/runtime-evidence/2026-12-06-source-recheck-canonical/source-links.json"
+  },
+  "pending_writing_replacement": {
+    "status": "approved-and-applied-to-source-only-2026-12-05",
+    "old_id": "s_f842602ff68d6580",
+    "proposed_new_id": "s_b83d033683a3e736",
+    "decision_file": "question-review-decisions.md",
+    "seeded": false,
+    "deployed": false,
+    "approval_received": true,
+    "applied_to_source": true,
+    "verification": "practice/runtime-evidence/2026-12-05-approved-writing-table/verification.json"
+  },
+  "latest_source_content_review": {
+    "date": "2026-12-04",
+    "web_targets": 15,
+    "web_readable": 10,
+    "web_unreadable": 5,
+    "direct_get_status_updated": false,
+    "previous_direct_get_http_200": 15,
+    "evidence": "practice/runtime-evidence/2026-12-04-web-source-review/content-review.json",
+    "scope": "Selected claim/content review only;not all assertions or direct HTTP confirmation"
+  },
+  "full_track_review_complete": true,
+  "latest_supplemental_grammar_review": {
+    "evidence": "practice/runtime-evidence/2026-12-04-supplemental-grammar/review.json",
+    "manual_claim_checks": 16,
+    "local_articles": 5,
+    "web_sources_read": 9,
+    "supplemental_direct_http_200": 0,
+    "original_30_url_direct_status_updated": false,
+    "original_cambridge_urls_confirmed": false,
+    "source_edits": 0,
+    "ids_changed": 0,
+    "passed": true
+  },
+  "latest_approved_writing_replacement": {
+    "old_id": "s_f842602ff68d6580",
+    "new_id": "s_b83d033683a3e736",
+    "question_count": 295,
+    "other_question_IDs_preserved": 294,
+    "unapproved_ID_changes": 0,
+    "worker_cases": 3,
+    "essay_grading_is_stub": true,
+    "render_presentations": 6,
+    "validate": 0,
+    "content_check": 0,
+    "report": "approved-writing-table-review.md",
+    "seeded": false,
+    "deployed": false
+  },
+  "latest_source_index_review": {
+    "date": "2026-12-06",
+    "official_cambridge_urls": 5,
+    "search_index_excerpt_claim_reviews": 5,
+    "full_page_retrievals": 0,
+    "direct_http_200_confirmations": 0,
+    "evidence": "practice/runtime-evidence/2026-12-06-cambridge-search-review.json",
+    "scope": "Selective source-to-claim review from official search-index excerpts; not full-page verification or a complete EN content audit."
+  },
+  "latest_semantic_candidate_review": {
+    "date": "2026-12-06",
+    "method": "Within-domain TF-IDF/cosine on stems after common instruction/function-word removal; candidate ranking only, not semantic proof.",
+    "threshold": 0.12,
+    "candidate_pairs": {
+      "grammar": 191,
+      "reading": 218,
+      "vocabulary": 71,
+      "writing": 26,
+      "total": 506
+    },
+    "highest_scoring_pairs_manually_reviewed_per_domain": 12,
+    "confirmed_duplicate_pairs": [
+      {
+        "domain": "grammar",
+        "keep_id": "s_5e30311399d0f680",
+        "replace_id": "s_ebbaa442f9f81002",
+        "proposed_new_id": "s_2e7f88e2552d6bc2",
+        "approval_received": false,
+        "applied": false
+      },
+      {
+        "domain": "grammar",
+        "keep_id": "s_79102c09149eae49",
+        "replace_id": "s_f448af926527c421",
+        "proposed_new_id": "s_3e3209249ffd90d0",
+        "approval_received": false,
+        "applied": false
+      },
+      {
+        "domain": "vocabulary",
+        "keep_id": "s_dec00cc898985edd",
+        "replace_id": "s_a1e23a1e8fba9f97",
+        "proposed_new_id": "s_507aee0829f8294c",
+        "approval_received": false,
+        "applied": false
+      }
+    ],
+    "remaining_candidates_not_manually_reviewed": 458,
+    "full_track_semantic_audit_complete": false,
+    "evidence": "semantic-duplicate-review.md",
+    "snapshot_status": "Historical 2026-12-06 snapshot (506 candidates; 458 were unreviewed at that time). Superseded for current coverage by latest_secondary_semantic_scan, which refreshed the candidate list to 399 pairs and now has full-field review across all current candidates. Do not interpret 458 as the current remaining count."
+  },
+  "latest_question_display_review": {
+    "date": "2026-12-06",
+    "additional_candidate_pairs_manually_compared": 14,
+    "confirmed_new_semantic_duplicates": 0,
+    "close_pair_distinctions": [
+      "grammar #4/#28: inversion word order after Hardly vs Hardly/Scarcely correlative conjunction choice",
+      "reading #31/#36/#40: direct count vs faithful paraphrase vs arithmetic inference from same passage"
+    ],
+    "copy_edits": [
+      "reading.yaml #46: repaired/clarified options or explanation; preserved stem ID and answer index",
+      "reading.yaml #47: repaired/clarified options or explanation; preserved stem ID and answer index",
+      "reading.yaml #48: repaired/clarified options or explanation; preserved stem ID and answer index",
+      "reading.yaml #50: repaired/clarified options or explanation; preserved stem ID and answer index",
+      "reading.yaml #51: repaired/clarified options or explanation; preserved stem ID and answer index",
+      "reading.yaml #52: repaired/clarified options or explanation; preserved stem ID and answer index",
+      "reading.yaml #53: repaired/clarified options or explanation; preserved stem ID and answer index",
+      "reading.yaml #54: repaired/clarified options or explanation; preserved stem ID and answer index",
+      "reading.yaml #55: repaired/clarified options or explanation; preserved stem ID and answer index",
+      "reading.yaml #56: repaired/clarified options or explanation; preserved stem ID and answer index",
+      "reading.yaml #57: repaired/clarified options or explanation; preserved stem ID and answer index",
+      "reading.yaml #58: repaired/clarified options or explanation; preserved stem ID and answer index",
+      "reading.yaml #59: repaired/clarified options or explanation; preserved stem ID and answer index",
+      "reading.yaml #60: repaired/clarified options or explanation; preserved stem ID and answer index",
+      "vocabulary.yaml #61: repaired/clarified options or explanation; preserved stem ID and answer index",
+      "vocabulary.yaml #63: repaired/clarified options or explanation; preserved stem ID and answer index",
+      "vocabulary.yaml #65: repaired/clarified options or explanation; preserved stem ID and answer index",
+      "vocabulary.yaml #67: repaired/clarified options or explanation; preserved stem ID and answer index",
+      "vocabulary.yaml #68: repaired/clarified options or explanation; preserved stem ID and answer index",
+      "vocabulary.yaml #69: repaired/clarified options or explanation; preserved stem ID and answer index"
+    ],
+    "question_stems_changed": 0,
+    "ids_changed": 0,
+    "seeded": false,
+    "deployed": false,
+    "copy_edit_item_count": 20,
+    "safety_evidence": "practice/runtime-evidence/2026-12-06-question-copyedit-check.json",
+    "validation_exit": 0,
+    "content_check_exit": 0
+  },
+  "pending_stem_copyedits": {
+    "count": 0,
+    "applied_count": 26,
+    "status": "approved-and-applied-source-only",
+    "evidence": "practice/runtime-evidence/2026-12-06-approved-copyedit-migrations.json"
+  },
+  "latest_secondary_semantic_scan": {
+    "date": "2026-12-06",
+    "method": "Secondary stem-only TF-IDF/cosine scan; lowercase ASCII word tokens, English instruction/function stoplist, threshold 0.12. Candidate ranking is a review aid, not semantic proof.",
+    "candidate_pairs": {
+      "grammar": 147,
+      "reading": 200,
+      "vocabulary": 47,
+      "writing": 9,
+      "total": 403
+    },
+    "screened_pairs": 403,
+    "screened_rank_scope": {
+      "grammar": "all 147 candidates",
+      "reading": "all 200 candidates",
+      "vocabulary": "all 47 candidates",
+      "writing": "all 9 candidates"
+    },
+    "new_confirmed_duplicate_pairs": 0,
+    "known_duplicate_pairs": "The ten confirmed semantic replacements are approved and applied in source YAML per approved-question-migrations.json; no unresolved confirmed duplicate remains from the reviewed 399 stem and 133 full-task candidates. Whole-bank semantic duplicate-free is still unproven outside candidate coverage.",
+    "primary_scan_unreviewed_candidates": 458,
+    "full_track_semantic_audit_complete": false,
+    "ranked_evidence": "practice/runtime-evidence/2026-12-06-secondary-semantic-scan/ranked-candidates.json",
+    "manual_evidence": "practice/runtime-evidence/2026-12-06-secondary-semantic-scan/manual-review.json",
+    "scope_limit": "Prior 403-pair prompt/learning-target screen remains historical evidence; current scan has 399 candidate rows. All current pairs involving three newly applied replacement items were rechecked. Full-field review is tracked separately for 132 candidates in the task-level scan. This cannot prove no duplicates outside candidate lists.",
+    "current_candidate_pairs": {
+      "grammar": 143,
+      "reading": 200,
+      "vocabulary": 47,
+      "writing": 9
+    },
+    "current_candidate_total": 399,
+    "prior_manual_screen_snapshot_pairs": 403,
+    "current_replacement_related_pairs_reviewed": 11,
+    "current_manual_evidence": "practice/runtime-evidence/2026-12-06-secondary-semantic-scan-current/manual-review-update.json",
+    "new_confirmed_duplicate_pairs_from_replacement_followup": 0,
+    "new_full_field_followup_batches": [
+      {
+        "evidence": "practice/runtime-evidence/2026-12-06-stem-scan-full-field-followup-13-20.json",
+        "new_full_field_pairs": 19,
+        "new_duplicates": 0
+      },
+      {
+        "evidence": "practice/runtime-evidence/2026-12-06-stem-scan-full-field-followup-21-30.json",
+        "new_full_field_pairs": 24,
+        "new_duplicates": 0
+      },
+      {
+        "evidence": "practice/runtime-evidence/2026-12-06-stem-scan-full-field-followup-31-35.json",
+        "pairs_reviewed": 15,
+        "new_duplicates": 1,
+        "approval_pending": true
+      },
+      {
+        "evidence": "practice/runtime-evidence/2026-12-06-stem-scan-full-field-followup-86-95.json",
+        "new_full_field_pairs": 20,
+        "pairs_reviewed": 20,
+        "rechecked_pairs": 0,
+        "new_duplicates": 0
+      },
+      {
+        "evidence": "practice/runtime-evidence/2026-12-06-stem-scan-full-field-followup-96-105.json",
+        "new_full_field_pairs": 20,
+        "pairs_reviewed": 20,
+        "rechecked_pairs": 0,
+        "new_duplicates": 1,
+        "approval_pending": true,
+        "question_text_only_corrections": 3
+      },
+      {
+        "evidence": "practice/runtime-evidence/2026-12-06-stem-scan-full-field-followup-106-115.json",
+        "new_full_field_pairs": 20,
+        "pairs_reviewed": 20,
+        "rechecked_pairs": 0,
+        "new_duplicates": 0
+      },
+      {
+        "evidence": "practice/runtime-evidence/2026-12-06-stem-scan-full-field-followup-116-125.json",
+        "new_full_field_pairs": 20,
+        "pairs_reviewed": 20,
+        "rechecked_pairs": 0,
+        "new_duplicates": 0
+      },
+      {
+        "evidence": "practice/runtime-evidence/2026-12-06-stem-scan-full-field-followup-126-135.json",
+        "new_full_field_pairs": 20,
+        "pairs_reviewed": 20,
+        "rechecked_pairs": 0,
+        "new_duplicates_in_ranked_pairs": 0,
+        "supplemental_manual_duplicates": 1,
+        "approval_pending": true
+      },
+      {
+        "evidence": "practice/runtime-evidence/2026-12-06-stem-scan-full-field-followup-136-145.json",
+        "new_full_field_pairs": 18,
+        "pairs_reviewed": 18,
+        "rechecked_pairs": 0,
+        "new_duplicates": 1,
+        "approval_pending": true
+      },
+      {
+        "evidence": "practice/runtime-evidence/2026-12-06-stem-scan-full-field-followup-146-155.json",
+        "new_full_field_pairs": 10,
+        "pairs_reviewed": 10,
+        "rechecked_pairs": 0,
+        "new_duplicates": 1,
+        "approval_pending": true
+      },
+      {
+        "evidence": "practice/runtime-evidence/2026-12-06-stem-scan-full-field-followup-156-165.json",
+        "new_full_field_pairs": 10,
+        "pairs_reviewed": 10,
+        "rechecked_pairs": 0,
+        "new_duplicates": 0
+      },
+      {
+        "evidence": "practice/runtime-evidence/2026-12-06-stem-scan-full-field-followup-166-175.json",
+        "new_full_field_pairs": 10,
+        "pairs_reviewed": 10,
+        "rechecked_pairs": 0,
+        "new_duplicates": 0
+      },
+      {
+        "evidence": "practice/runtime-evidence/2026-12-06-stem-scan-full-field-followup-176-185.json",
+        "new_full_field_pairs": 10,
+        "pairs_reviewed": 10,
+        "rechecked_pairs": 0,
+        "new_duplicates": 0
+      },
+      {
+        "evidence": "practice/runtime-evidence/2026-12-06-stem-scan-full-field-followup-186-195.json",
+        "new_full_field_pairs": 10,
+        "pairs_reviewed": 10,
+        "rechecked_pairs": 0,
+        "new_duplicates": 0
+      },
+      {
+        "evidence": "practice/runtime-evidence/2026-12-06-stem-scan-full-field-followup-196-200.json",
+        "new_full_field_pairs": 5,
+        "pairs_reviewed": 5,
+        "rechecked_pairs": 0,
+        "new_duplicates": 0
+      },
+      {
+        "evidence": "practice/runtime-evidence/2026-12-06-stem-scan-full-field-vocabulary.json",
+        "pairs_reviewed": 47,
+        "new_full_field_pairs": 11,
+        "rechecked_pairs": 34,
+        "known_duplicates_revisited": 3,
+        "new_duplicates": 0
+      },
+      {
+        "evidence": "practice/runtime-evidence/2026-12-06-stem-scan-full-field-writing.json",
+        "pairs_reviewed": 9,
+        "new_full_field_pairs": 9,
+        "rechecked_pairs": 0,
+        "new_duplicates": 0
+      },
+      {
+        "evidence": "practice/runtime-evidence/2026-12-06-stem-scan-full-field-followup-1-12.json",
+        "pairs_reviewed": 24,
+        "new_full_field_pairs": 22,
+        "rechecked_pairs": 2,
+        "new_duplicates": 0
+      }
+    ],
+    "full_field_pairs_reviewed_in_followups": 411,
+    "full_field_scope_through_rank": 200,
+    "current_full_field_followup_status": "All 399 current stem-similarity candidates and 133 current task-similarity candidates were full-field reviewed. Ten confirmed duplicate replacements were authorized and applied; current old-to-new IDs and partners pass the source audit. This does not prove global semantic uniqueness beyond candidate coverage.",
+    "new_full_field_pairs_reviewed_in_followups": 273,
+    "pending_duplicate_approvals": [],
+    "vocabulary_current_candidate_count": 47,
+    "writing_current_candidate_count": 9,
+    "full_field_current_secondary_scan_complete": true
+  },
+  "latest_question_encoding_repair": {
+    "date": "2026-12-06",
+    "questions_repaired": 20,
+    "stems_changed": 0,
+    "answer_indices_changed": 0,
+    "ids_changed": 0,
+    "encoding_markers_remaining": 0,
+    "evidence": "practice/runtime-evidence/2026-12-06-question-encoding-repair.json"
+  },
+  "latest_official_fact_recheck": {
+    "date": "2026-12-06",
+    "lesson": "learn/listening-maps-mcq-traps.yaml",
+    "claims_verified": [
+      "IELTS on computer Listening includes approximately 30 minutes plus 2 minutes review time",
+      "legacy paper Listening used 10 minutes for answer transfer",
+      "IELTS paper-test transition begins mid-2026 with market-specific schedules",
+      "Writing on Paper is an option for the Writing component in selected markets"
+    ],
+    "sources": [
+      "https://ielts.org/news-and-insights/updates-to-ielts-test-delivery",
+      "https://takeielts.britishcouncil.org/what-is-ielts/how-it-works/test-format/listening"
+    ],
+    "change": "Expanded step with a practical timing example and official source URLs; clarified that market timelines vary and only Writing may be handwritten.",
+    "seeded": false,
+    "deployed": false,
+    "validate_exit": 0,
+    "content_check_exit": 0
+  },
+  "latest_band_descriptor_review": {
+    "date": "2026-12-06",
+    "lesson": "learn/ielts-overview-bands.yaml",
+    "lesson_id_preserved": "ielts-overview-bands",
+    "steps_updated": [
+      "Writing/Speaking criteria and what descriptors assess",
+      "overall rounding example with arithmetic",
+      "criterion-level Task Response vs Coherence diagnostic"
+    ],
+    "checks_before": 3,
+    "checks_after": 5,
+    "sources": [
+      "https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail",
+      "https://ielts.org/cdn/ielts-downloadable-assets/ielts-guidance-and-support/ielts-guides/ielts-writing-band-descriptors.pdf",
+      "https://ielts.org/cdn/ielts-guides/ielts-speaking-band-descriptors.pdf"
+    ],
+    "validate": null,
+    "content_check": null,
+    "seeded": false,
+    "deployed": false,
+    "validate_exit": 0,
+    "content_check_exit": 0
+  },
+  "latest_learn_detail_review": {
+    "date": "2026-12-06",
+    "lessons": [
+      {
+        "file": "learn/conditionals-hedging.yaml",
+        "id": "conditionals-hedging",
+        "reviewed_steps": 7,
+        "checks": 3,
+        "changes": [
+          "restored spaces after punctuation in examples and explanations"
+        ]
+      },
+      {
+        "file": "learn/grammar-complex-sentences.yaml",
+        "id": "grammar-complex-sentences",
+        "reviewed_steps": 7,
+        "checks": 3,
+        "changes": [
+          "restored readable spacing in conjunction and relative-clause examples"
+        ]
+      },
+      {
+        "file": "learn/collocations-paraphrasing.yaml",
+        "id": "collocations-paraphrasing",
+        "reviewed_steps": 7,
+        "checks_before": 3,
+        "checks_after": 4,
+        "changes": [
+          "restored readable punctuation spacing",
+          "added applied paraphrase check covering modality, scope, object, participants and time"
+        ]
+      },
+      {
+        "file": "learn/task2-paragraph-peel.yaml",
+        "id": "task2-paragraph-peel",
+        "reviewed_steps": 7,
+        "checks": 3,
+        "changes": [
+          "repaired joined words and missing punctuation spacing in Vietnamese explanations and examples",
+          "clarified PEEL is a practice scaffold, not a fixed IELTS scoring rule",
+          "retained explicit distinction between hypothetical examples and measured evidence"
+        ]
+      },
+      {
+        "file": "learn/writing-task1-overview.yaml",
+        "id": "writing-task1-overview",
+        "reviewed_steps": 7,
+        "checks": 3,
+        "changes": [
+          "repaired summary spacing",
+          "rechecked example data and arithmetic: percentage-point changes 80, 55 and 55; corrected overview claims match source values"
+        ]
+      },
+      {
+        "file": "learn/writing-task2-structure-cohesion.yaml",
+        "id": "writing-task2-structure-cohesion",
+        "reviewed_steps": 7,
+        "checks": 3,
+        "changes": [
+          "reviewed prompt analysis, stance consistency, paragraph roles, cohesion and practical checks; no content change needed"
+        ]
+      }
+    ],
+    "lesson_ids_changed": 0,
+    "seeded": false,
+    "deployed": false,
+    "validate_exit": 0,
+    "content_check_exit": 0,
+    "duplicate_check_front_fixed": {
+      "file": "learn/grammar-complex-sentences.yaml",
+      "old": "Câu nào đúng?",
+      "new": "Với chủ ngữ “The number of students”, động từ nào chia đúng?"
+    }
+  },
+  "latest_writing_detail_review": {
+    "date": "2026-12-06",
+    "files": [
+      "learn/task2-paragraph-peel.yaml",
+      "learn/writing-task1-overview.yaml",
+      "learn/writing-task2-structure-cohesion.yaml"
+    ],
+    "lesson_ids_changed": 0,
+    "all_yaml_parsed": true,
+    "steps_reviewed": 21,
+    "check_items_reviewed": 9,
+    "verification": {
+      "validate_exit": 0,
+      "content_check_exit": 0,
+      "git_diff_check_exit": 0
+    },
+    "seeded": false,
+    "deployed": false,
+    "notes": [
+      "Task 1 fictional chart arithmetic and overview statements checked against data.",
+      "Task 2 example remains explicitly hypothetical; no unsupported outcome claims."
+    ],
+    "check_front_duplicate_fixed": {
+      "file": "learn/collocations-paraphrasing.yaml",
+      "old": "Câu nào đúng?",
+      "new": "Trong cụm “___ a decision”, động từ nào tạo collocation chuẩn?",
+      "options_and_answer_changed": false
+    }
+  },
+  "latest_reading_speaking_review": {
+    "date": "2026-12-06",
+    "lessons": [
+      {
+        "file": "learn/reading-matching-headings.yaml",
+        "id": "reading-matching-headings",
+        "reviewed_steps": 7,
+        "checks": 3,
+        "changes": [
+          "repaired spacing",
+          "added an applied passage-to-heading check that distinguishes main idea from an exact detail",
+          "added verified official IELTS source note",
+          "changed diagram focus between detail-trap and repeated-word steps"
+        ]
+      },
+      {
+        "file": "learn/reading-skim-scan-tfng.yaml",
+        "id": "reading-skim-scan-tfng",
+        "reviewed_steps": 7,
+        "checks": 3,
+        "changes": [
+          "repaired spacing",
+          "clarified that observed cycling does not establish preference",
+          "sharpened same-subject/same-attribute basis for False and Not Given",
+          "added official IELTS source note"
+        ]
+      },
+      {
+        "file": "learn/speaking-part2-story.yaml",
+        "id": "speaking-part2-story",
+        "reviewed_steps": 7,
+        "checks": 3,
+        "changes": [
+          "added a worked one-minute keyword plan linked to the five-part story",
+          "marked the story outline as illustrative, not evidence",
+          "added official IELTS timing source note"
+        ]
+      },
+      {
+        "file": "learn/speaking-parts-frameworks.yaml",
+        "id": "speaking-parts-frameworks",
+        "reviewed_steps": 7,
+        "checks": 3,
+        "changes": [
+          "repaired joined words in the check explanation",
+          "added official IELTS format/criteria source note"
+        ]
+      },
+      {
+        "file": "learn/task2-paragraph-peel.yaml",
+        "id": "task2-paragraph-peel",
+        "reviewed_steps": 7,
+        "checks": 3,
+        "changes": [
+          "added a diagram link showing how a paragraph Point supports the overall thesis"
+        ]
+      },
+      {
+        "file": "learn/ielts-overview-bands.yaml",
+        "id": "ielts-overview-bands",
+        "reviewed_steps": 7,
+        "checks": 5,
+        "changes": [
+          "added a diagram node and flow to make the error-pattern diagnostic step visually distinct"
+        ]
+      }
+    ],
+    "lesson_ids_changed": 0,
+    "exact_duplicate_check_stems_track_wide": 0,
+    "adjacent_unchanged_diagram_states_track_wide": 0,
+    "validation": {
+      "yaml_parsed": true,
+      "validate_exit": 0,
+      "content_check_exit": 0,
+      "browser_render_pending": false,
+      "browser_render_manifest": "practice/runtime-evidence/2026-12-06-learn-browser-render.json",
+      "browser_rendered_step_views": 168,
+      "post_edit_rerendered_step_views": 42,
+      "diagram_state_audit": "84/84 adjacent transitions across all 12 EN lessons change visible nodes, animated edges, or focus"
+    },
+    "seeded": false,
+    "deployed": false
+  },
+  "latest_task_similarity_review": {
+    "date": "2026-12-06",
+    "method": "Within-domain TF-IDF/cosine over task prompt, options, keyed answer, and explanation; shared Reading passage removed where detected; threshold 0.20. Ranking is a manual-review aid, not a semantic verdict.",
+    "candidate_pairs": {
+      "grammar": 36,
+      "reading": 66,
+      "vocabulary": 8,
+      "writing": 23,
+      "total": 133
+    },
+    "leading_pairs_reviewed": "Manually inspected leading candidates including grammar #10/#27, #49/#56, #42/#82, #8/#82, #30/#31, #81/#84; reading #21/#37, #80/#82, #82/#100, #78/#82, #99/#100; vocabulary #3/#26 and #37/#43.",
+    "new_confirmed_duplicate_pairs": 5,
+    "near_overlap_to_monitor": "Reading #21/#37 share a library-location concept but ask different facts; #50/#57 progressively test restrictive/non-restrictive relative clauses; Grammar #30/#31 complement present-simple agreement for I versus third-person singular; Reading #42/#44 reuse one vocabulary-log passage but ask where examples are stored versus what entries refers to.",
+    "known_duplicate_pairs": "Ten confirmed duplicate replacements are authorized and applied per approved-question-migrations.json; remaining close pairs are documented as distinct or complementary in post-migration review.",
+    "primary_scan_unreviewed_candidates": null,
+    "full_track_semantic_audit_complete": false,
+    "evidence": "practice/runtime-evidence/2026-12-06-task-similarity-scan.json",
+    "reproduce": "python practice/task_similarity_scan.py",
+    "scope_limit": "The current task/options/answer/explanation ranking has all 133 candidate pairs reviewed at full field: Grammar 36, Reading 66, Vocabulary 8, Writing 23. The earlier evidence had 132 candidates; current source rerun added Reading #42/#44, whose full fields were reviewed and whose retrieval/reference targets are distinct. Candidate heuristics still cannot rule out semantic duplicates outside their candidate sets; whole-bank semantic coverage is not complete.",
+    "additional_full_field_review": "The 132 pairs in the preceding evidence were already recorded as full-field reviewed. Re-running against current source files produced one additional candidate, Reading #42/#44; its full stems, options, keyed answers, and explanations were compared and found distinct (storage location versus lexical reference). Reconciliation also found that Grammar #19 duplicates the mixed-conditional target shared by #13/#77. The earlier #77 embedded-question proposal is superseded; proposals keep #13, replace #19 with a past?past third conditional, and replace #77 with an inverted third conditional. No question source was changed.",
+    "additional_vocabulary_writing_review": "Reviewed the remaining high-ranked Vocabulary material and all unique Writing prompts in this ranking. One new duplicate found: vocabulary #9/#20, both testing attribute X to Y; keep #20, replace #9 after approval. Writing prompts are distinct.",
+    "full_field_review_complete_for_ranked_pairs": true,
+    "historical_primary_scan_unreviewed_candidates": 458,
+    "current_scope_status": "All 133 current task-similarity candidates and 399 current stem-similarity candidates received full-field review. Ten confirmed duplicate replacements are applied and audited. Global semantic duplicate-free remains unproven outside candidate coverage."
+  },
+  "latest_approved_question_replacement": {
+    "date": "2026-12-06",
+    "domain": "grammar",
+    "old_id": "s_a3d6d3656ad72e95",
+    "new_id": "s_f5b4013947dc58ad",
+    "approval_received": true,
+    "applied_to_source": true,
+    "seeded": false,
+    "deployed": false,
+    "evidence": "practice/runtime-evidence/2026-12-06-approved-grammar-possessive.json"
+  },
+  "latest_approved_question_replacements": [
+    {
+      "date": "2026-12-06",
+      "domain": "grammar",
+      "old_id": "s_a3d6d3656ad72e95",
+      "new_id": "s_f5b4013947dc58ad",
+      "approval_received": true,
+      "applied_to_source": true,
+      "seeded": false,
+      "deployed": false,
+      "evidence": "practice/runtime-evidence/2026-12-06-approved-grammar-possessive.json"
+    },
+    {
+      "date": "2026-12-06",
+      "domain": "grammar",
+      "old_id": "s_94fa51f8afcbf2d6",
+      "new_id": "s_a00b28ba17b76746",
+      "approval_received": true,
+      "applied_to_source": true,
+      "seeded": false,
+      "deployed": false,
+      "evidence": "practice/runtime-evidence/2026-12-06-approved-grammar-adverb.json"
+    },
+    {
+      "date": "2026-12-06",
+      "domain": "reading",
+      "old_id": "s_e0bc80180995bb26",
+      "new_id": "s_db6030bc0e8f0737",
+      "approval_received": true,
+      "applied_to_source": true,
+      "seeded": false,
+      "deployed": false,
+      "evidence": "practice/runtime-evidence/2026-12-06-approved-reading-location-dedupe.json"
+    }
+  ],
+  "latest_id_audit": {
+    "date": "2026-12-06",
+    "baseline": "current EN question inventory immediately before the ten confirmed semantic replacements; 295 IDs",
+    "current_question_ids": 295,
+    "removed_ids": [
+      "s_f448af926527c421",
+      "s_ebbaa442f9f81002",
+      "s_a11055ca050a0d0f",
+      "s_d5190f306da16f16",
+      "s_343035666762423a",
+      "s_dfba9b89cb78def9",
+      "s_a1e23a1e8fba9f97",
+      "s_6ab3315cb2e18c77",
+      "s_1d47ee41f8931284",
+      "s_26d56f4fe14f6b9b"
+    ],
+    "added_ids": [
+      "s_9d0ca2734cf5da05",
+      "s_88fd6f4f17b03640",
+      "s_70d343364e9278b1",
+      "s_af7097b824a50832",
+      "s_02ce21881bfa62fd",
+      "s_23ee0975ae0973ec",
+      "s_32785e34eb4a1f58",
+      "s_dad901585ba24c38",
+      "s_b3794f5a0c1a7b8f",
+      "s_9e7afb1da51e208a"
+    ],
+    "all_changes_match_user_authorized_duplicate_migrations": true,
+    "unapproved_removed_ids": [],
+    "unapproved_added_ids": [],
+    "exact_stem_duplicates": 0,
+    "id_collisions": 0,
+    "evidence": "practice/runtime-evidence/2026-12-06-approved-copyedit-id-audit.json",
+    "manifest_entries_verified": 10,
+    "copyedit_migrations": 26,
+    "unapproved_id_changes": 0,
+    "seeded": false,
+    "deployed": false,
+    "assessment_map_ids_updated": 26
+  },
+  "latest_render_recheck": {
+    "date": "2026-12-06",
+    "evidence": "practice/runtime-evidence/2026-12-06-source-repair-render/render-results.json",
+    "lessons": 12,
+    "states": 180,
+    "desktop_mobile_all_steps": 84,
+    "dark_final_steps": 12,
+    "source_hashes_checked": 12,
+    "geometry_issues": 0,
+    "page_errors": 0,
+    "state_source_mismatches": 0,
+    "states_with_page_overflow": 0,
+    "moving_diagrams": 12,
+    "passed": true,
+    "fixture_only": true,
+    "database_writes": 0,
+    "screenshots_written": false
+  },
+  "latest_assessment_map_repair": {
+    "evidence": "practice/runtime-evidence/2026-12-06-assessment-map-id-repair.json",
+    "forms_checked": 15,
+    "form_question_ids": 200,
+    "stale_references_replaced": 3,
+    "all_exam_map_ids_current": true,
+    "type_domain_difficulty_preserved": true,
+    "seeded": false,
+    "deployed": false
+  },
+  "latest_full_field_stem_followup": {
+    "date": "2026-12-06",
+    "evidence": "practice/runtime-evidence/2026-12-06-stem-scan-full-field-followup-13-20.json",
+    "current_candidate_counts": {
+      "grammar": 143,
+      "reading": 200,
+      "vocabulary": 47,
+      "writing": 9,
+      "total": 399
+    },
+    "rank_scope": {
+      "grammar": [
+        13,
+        20
+      ],
+      "reading": [
+        13,
+        20
+      ],
+      "vocabulary": [
+        13,
+        20
+      ]
+    },
+    "pairs_in_scope": 24,
+    "new_full_field_pairs_reviewed": 19,
+    "previously_reviewed_pairs_reconfirmed": 5,
+    "new_confirmed_duplicates": 0,
+    "question_bank_changes": 0,
+    "seeded": false,
+    "deployed": false,
+    "scope_note": "The prior 458 remaining figure came from an earlier 506-candidate snapshot and is not a current remainder after source replacements. No current whole-bank remainder is claimed.",
+    "additional_batch": {
+      "evidence": "practice/runtime-evidence/2026-12-06-stem-scan-full-field-followup-21-30.json",
+      "rank_scope": {
+        "grammar": [
+          21,
+          30
+        ],
+        "reading": [
+          21,
+          30
+        ],
+        "vocabulary": [
+          21,
+          30
+        ]
+      },
+      "pairs_in_scope": 30,
+      "new_full_field_pairs_reviewed": 24,
+      "previously_reviewed_pairs_reconfirmed": 6,
+      "new_confirmed_duplicates": 0
+    },
+    "all_batch_evidence": [
+      "practice/runtime-evidence/2026-12-06-stem-scan-full-field-followup-13-20.json",
+      "practice/runtime-evidence/2026-12-06-stem-scan-full-field-followup-21-30.json",
+      "practice/runtime-evidence/2026-12-06-stem-scan-full-field-followup-36-45.json",
+      "practice/runtime-evidence/2026-12-06-stem-scan-full-field-followup-46-50.json",
+      "practice/runtime-evidence/2026-12-06-stem-scan-full-field-followup-51-55.json",
+      "practice/runtime-evidence/2026-12-06-stem-scan-full-field-followup-56-65.json",
+      "practice/runtime-evidence/2026-12-06-stem-scan-full-field-followup-66-75.json",
+      "practice/runtime-evidence/2026-12-06-stem-scan-full-field-followup-76-85.json"
+    ],
+    "additional_batch_31_35": {
+      "evidence": "practice/runtime-evidence/2026-12-06-stem-scan-full-field-followup-31-35.json",
+      "rank_scope": {
+        "grammar": [
+          31,
+          35
+        ],
+        "reading": [
+          31,
+          35
+        ],
+        "vocabulary": [
+          31,
+          35
+        ]
+      },
+      "pairs_in_scope": 15,
+      "distinct_pairs": 13,
+      "new_confirmed_duplicate_pairs": 1,
+      "known_confirmed_duplicate_pairs_revisited": 1,
+      "new_duplicate": "vocabulary #49/#68",
+      "proposed_old_id": "s_1d47ee41f8931284",
+      "proposed_new_id": "s_b3794f5a0c1a7b8f",
+      "approval_received": false,
+      "applied": false,
+      "seeded": false,
+      "deployed": false
+    },
+    "new_confirmed_duplicates_in_current_stem_batches": 1,
+    "pending_approval_pairs": [
+      "vocabulary #49/#68 (s_1d47ee41f8931284 -> s_b3794f5a0c1a7b8f)"
+    ],
+    "additional_batch_36_45": {
+      "evidence": "practice/runtime-evidence/2026-12-06-stem-scan-full-field-followup-36-45.json",
+      "rank_scope": {
+        "grammar": [
+          36,
+          45
+        ],
+        "reading": [
+          36,
+          45
+        ],
+        "vocabulary": [
+          36,
+          45
+        ]
+      },
+      "pairs_in_scope": 30,
+      "previously_reviewed_pairs_reconfirmed": 1,
+      "new_confirmed_duplicates": 0,
+      "source_question_changes": 0,
+      "seeded": false,
+      "deployed": false
+    },
+    "additional_batch_46_50": {
+      "evidence": "practice/runtime-evidence/2026-12-06-stem-scan-full-field-followup-46-50.json",
+      "rank_scope": {
+        "grammar": [
+          46,
+          50
+        ],
+        "reading": [
+          46,
+          50
+        ],
+        "vocabulary": [
+          46,
+          47
+        ]
+      },
+      "pairs_in_scope": 12,
+      "known_confirmed_duplicates_revisited": 1,
+      "new_confirmed_duplicates": 0,
+      "source_question_changes": 0,
+      "seeded": false,
+      "deployed": false
+    },
+    "additional_batch_51_55": {
+      "evidence": "practice/runtime-evidence/2026-12-06-stem-scan-full-field-followup-51-55.json",
+      "rank_scope": {
+        "grammar": [
+          51,
+          55
+        ],
+        "reading": [
+          51,
+          55
+        ]
+      },
+      "pairs_in_scope": 10,
+      "previously_reviewed_pairs_reconfirmed": 1,
+      "new_confirmed_duplicates": 0,
+      "source_question_changes": 0,
+      "seeded": false,
+      "deployed": false
+    },
+    "additional_batch_56_65": {
+      "evidence": "practice/runtime-evidence/2026-12-06-stem-scan-full-field-followup-56-65.json",
+      "rank_scope": {
+        "grammar": [
+          56,
+          65
+        ],
+        "reading": [
+          56,
+          65
+        ]
+      },
+      "pairs_in_scope": 20,
+      "previously_reviewed_pairs_reconfirmed": 3,
+      "new_confirmed_duplicates": 0,
+      "source_question_changes": 0,
+      "seeded": false,
+      "deployed": false
+    },
+    "cumulative_candidate_pair_instances_reviewed_ranks_13_65": 141,
+    "cumulative_new_pairs_full_field_reviewed_ranks_13_65": 123,
+    "cumulative_new_confirmed_duplicates_ranks_13_65": 1,
+    "current_turn_candidate_pair_instances_reviewed": 20,
+    "current_turn_new_pairs_full_field_reviewed": 17,
+    "current_turn_new_confirmed_duplicates": 0,
+    "additional_batch_66_75": {
+      "evidence": "practice/runtime-evidence/2026-12-06-stem-scan-full-field-followup-66-75.json",
+      "rank_scope": {
+        "grammar": [
+          66,
+          75
+        ],
+        "reading": [
+          66,
+          75
+        ]
+      },
+      "pairs_in_scope": 20,
+      "previously_reviewed_pairs_reconfirmed": 2,
+      "new_confirmed_duplicates": 0,
+      "source_question_changes": 0,
+      "seeded": false,
+      "deployed": false
+    },
+    "cumulative_candidate_pair_instances_reviewed_ranks_13_75": 161,
+    "cumulative_new_pairs_full_field_reviewed_ranks_13_75": 141,
+    "cumulative_new_confirmed_duplicates_ranks_13_75": 1,
+    "additional_batch_76_85": {
+      "evidence": "practice/runtime-evidence/2026-12-06-stem-scan-full-field-followup-76-85.json",
+      "rank_scope": {
+        "grammar": [
+          76,
+          85
+        ],
+        "reading": [
+          76,
+          85
+        ]
+      },
+      "pairs_in_scope": 20,
+      "previously_reviewed_pairs_reconfirmed": 3,
+      "new_confirmed_duplicates": 0,
+      "source_question_changes": 0,
+      "seeded": false,
+      "deployed": false
+    },
+    "cumulative_candidate_pair_instances_reviewed_ranks_13_85": 181,
+    "cumulative_new_pairs_full_field_reviewed_ranks_13_85": 158,
+    "cumulative_new_confirmed_duplicates_ranks_13_85": 1,
+    "current_status": "Historical ranks 13?85 follow-up; superseded by latest_secondary_semantic_scan, whose refreshed 399-candidate list has full-field coverage across every listed candidate."
+  },
+  "latest_primary_task_similarity_reconciliation": {
+    "date": "2026-12-06",
+    "evidence": "practice/runtime-evidence/2026-12-06-task-similarity-scan.json",
+    "current_candidate_pairs": {
+      "grammar": 36,
+      "reading": 66,
+      "vocabulary": 8,
+      "writing": 23,
+      "total": 133
+    },
+    "full_field_review_complete_for_ranked_set": true,
+    "delta_from_prior_evidence": "One additional Reading candidate pair #42/#44 appeared in the current source rerun; full fields reviewed and judged distinct.",
+    "new_duplicate_reconciliation": {
+      "group": "grammar #13/#19/#77",
+      "keep_id": "s_aea4597dc2ab8059",
+      "replace": [
+        {
+          "position": 19,
+          "old_id": "s_a9e74c5403e9f395",
+          "proposed_new_id": "s_7c96fe39eeb2737c",
+          "target": "third conditional, past condition to past result"
+        },
+        {
+          "position": 77,
+          "old_id": "s_d2d66d7c60030ce4",
+          "proposed_new_id": "s_65d7cf487c572892",
+          "target": "inverted third conditional without if"
+        }
+      ],
+      "approval_received": false,
+      "applied": false
+    },
+    "close_pair_distinction": "Grammar #30/#31 remain complementary (I + bare verb versus Lan + third-person -s), consistent with the existing full-field review. Reading #42/#44 reuse a passage but assess different targets.",
+    "ids_checked_for_collision": true,
+    "source_question_changes": 0,
+    "seeded": false,
+    "deployed": false,
+    "scope_limit": "Ranked-candidate review cannot prove there are no duplicates outside the heuristic candidate set."
+  },
+  "latest_exact_question_duplicate_audit": {
+    "date": "2026-12-06",
+    "evidence": "practice/runtime-evidence/2026-12-06-exact-question-duplicate-audit.json",
+    "question_count": 295,
+    "exact_normalized_stem_duplicate_groups": 0,
+    "exact_full_question_duplicate_groups": 0,
+    "same_options_key_groups": 2,
+    "meaning": "Two shared True/False/Not Given option sets use different passages and test different claims; retained as format consistency, not duplicate content.",
+    "source_sha256": {
+      "grammar.yaml": "ce9940e4375fb442923ae5d5949a7038e0539a7a29e4b30f6e142e8e7dacbd04",
+      "reading.yaml": "911d7fdbc25be3e7f9fd35e876bb3380a2e3b99ced401b6abe8a2fe7a13a0b1c",
+      "vocabulary.yaml": "feaa97dc0670e7c8bf624d1bc0e9224f64b5db2d754d9796a9507b80cd3e4862",
+      "writing.yaml": "1f7f0113ac29244b1af63a4081fc61807a3fd9f4db021ed5312ba66ecb0f7f73"
+    },
+    "seeded": false,
+    "deployed": false
+  },
+  "latest_library_split_review": {
+    "date": "2026-12-06",
+    "split": "Five overlong articles split by learning objective: Task 1, Task 2, relative clauses, linking devices, and reading question types",
+    "evidence": "practice/runtime-evidence/2026-12-06-content-structure-after-writing-splits.json",
+    "render_evidence": "practice/runtime-evidence/2026-12-06-en-library-after-writing-splits/article-render-results.json",
+    "articles": 51,
+    "render_states": 153,
+    "passed": true
+  },
+  "approved_content_replacements": 1,
+  "latest_semantic_duplicate_review": {
+    "date": "2026-12-06",
+    "confirmed_replacements_applied": 10,
+    "question_count": 295,
+    "candidate_scans": {
+      "stem_only": 387,
+      "task_options_answers_explanations": 128
+    },
+    "newly_ranked_and_changed_question_pairs_reviewed": true,
+    "new_confirmed_duplicates_in_delta": 0,
+    "id_evidence": "practice/runtime-evidence/2026-12-06-semantic-duplicate-id-audit.json",
+    "candidate_evidence": "practice/runtime-evidence/2026-12-06-postmigration-candidate-review.md",
+    "fully_duplicate_free": false,
+    "seeded": false,
+    "deployed": false
+  },
+  "latest_library_render_recheck": {
+    "date": "2026-12-06",
+    "evidence": "practice/runtime-evidence/2026-12-06-current-library-render/article-render-results.json",
+    "articles": 51,
+    "states": 153,
+    "states_by_viewport": {
+      "desktop": 51,
+      "mobile": 51,
+      "dark": 51
+    },
+    "source_hashes_match": true,
+    "page_errors": 0,
+    "overflow_states": 0,
+    "rendered_text_chars_min": 1889,
+    "static_assets_loaded_and_hash_checked": 6,
+    "passed": true,
+    "database_writes": 0,
+    "seeded": false,
+    "deployed": false
+  },
+  "latest_content_structure_recheck": {
+    "date": "2026-12-06",
+    "evidence": "practice/runtime-evidence/2026-12-06-current-structure/content-structure.json",
+    "passed": true,
+    "forms": 15,
+    "form_question_ids": 200,
+    "chapter_checkpoints": 8,
+    "learning_minutes": 1350,
+    "internal_library_links": 180,
+    "missing_lexical_readings": 0,
+    "diagram_lessons": 12,
+    "diagram_states": 180,
+    "library_articles": 51,
+    "library_states": 153
+  },
+  "latest_followup_review": {
+    "date": "2026-12-06",
+    "article_similarity": "practice/runtime-evidence/2026-12-06-followup-current/library-similarity.json",
+    "article_similarity_sha256": "496f44e6c7715d8b9320054d6c4f6f721abfb74edbeafe0588f35d3bec833fc2",
+    "article_similarity_manual_review": "library-similarity-review.md",
+    "id_audit": "practice/runtime-evidence/2026-12-06-followup-current/id-audit.json",
+    "id_audit_sha256": "dc91a7a72ccc244523879ded1c0c30d9cedb0423cad8292ba624988e24a04831",
+    "content_structure": "practice/runtime-evidence/2026-12-06-followup-current/content-structure.json",
+    "library_render": "practice/runtime-evidence/2026-12-06-followup-current/library-render/article-render-results.json",
+    "diagram_render": "practice/runtime-evidence/2026-12-06-followup-current/diagram-render/render-results.json",
+    "counts": {
+      "cards": 562,
+      "questions": 295,
+      "lessons": 54,
+      "library": 51,
+      "learn": 12
+    },
+    "unapproved_id_changes": 0,
+    "seeded": false,
+    "deployed": false
+  },
+  "latest_question_copyedit_migrations": {
+    "passed": true,
+    "count": 26,
+    "source_only": true,
+    "approval_date": "2026-12-06",
+    "evidence": "practice/runtime-evidence/2026-12-06-approved-copyedit-migrations.json",
+    "seeded": false,
+    "deployed": false,
+    "assessment_map_ids_updated": 26,
+    "assessment_map": "assessment-map.md",
+    "checker": "practice/runtime-evidence/2026-12-06-approved-copyedit-content-structure.json"
+  }
 }

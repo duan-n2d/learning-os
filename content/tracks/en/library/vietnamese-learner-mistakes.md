@@ -1,6 +1,6 @@
 ---
-title: Lỗi thường gặp của người Việt khi học tiếng Anh
-summary: "Các lỗi hệ thống do ảnh hưởng của tiếng Việt: thì, số nhiều, mạo từ, trật tự từ, giới từ, phát âm, và cách tự sửa."
+title: 'Một số lỗi người Việt dễ gặp khi học tiếng Anh'
+summary: 'Tra nhanh lỗi về động từ, danh từ, mạo từ, trật tự từ và collocation; bài kèm liên kết tới phần luyện tự sửa.'
 category: Ngữ pháp
 level: 5.0-7.0
 minutes: 9
@@ -8,9 +8,9 @@ order: 6
 tags: [lỗi sai, người Việt, chuyển di ngôn ngữ]
 ---
 
-# Lỗi thường gặp của người Việt
+# Một số lỗi người Việt dễ gặp khi học tiếng Anh
 
-Nhiều lỗi của người Việt đến từ việc **dịch từng chữ** từ tiếng Việt, vì tiếng Việt không chia động từ, không có mạo từ, không chia số ít/số nhiều bằng đuôi từ. Nhận ra các mẫu lỗi này giúp bạn tự sửa nhanh và tăng điểm Grammatical Range and Accuracy.
+Khi dịch từng chữ, người học có thể bỏ qua thông tin mà tiếng Anh thể hiện bằng hình thái động từ, từ hạn định hoặc trật tự từ. Đây là các kiểu lỗi có thể gặp, không phải đặc điểm của mọi người Việt. Nhận ra lỗi giúp bạn biết điều gì cần kiểm tra; tự nó không bảo đảm tăng điểm.
 
 ## 1. Quên chia động từ theo thì và chủ ngữ
 
@@ -66,12 +66,14 @@ Tiếng Việt khác tiếng Anh về giới từ, cần học theo cụm.
 | Sai | Đúng |
 |---|---|
 | ~~depend of~~ | depend **on** |
-| ~~good in~~ | good **at** |
+| ~~good at solve problems~~ | good **at solving problems** |
 | ~~interested about~~ | interested **in** |
 | ~~discuss about~~ | discuss (không giới từ) |
 | ~~arrive to~~ | arrive **at/in** |
 | ~~married with~~ | married **to** |
 | ~~look forward to meet~~ | look forward to **meeting** |
+
+Các ví dụ trên cần đúng ngữ cảnh: nói *arrive at the station / in Hanoi* khi *arrive* chỉ nơi đến; *arrive to help* là cấu trúc khác. *Good in mathematics* cũng có thể tự nhiên tùy nghĩa, nên không sửa cụm giới từ chỉ vì nó khác một mẫu ghi nhớ.
 
 ## 8. Từ vựng: dùng từ "gần nghĩa" sai
 
@@ -82,39 +84,10 @@ Tiếng Việt khác tiếng Anh về giới từ, cần học theo cụm.
 
 ## 9. Phát âm: âm cuối và trọng âm
 
-Người Việt thường bỏ âm cuối: *looked → look, increases → increase, develop → develo*. Người nghe không phân biệt thì hoặc số ít/nhiều. Luyện đọc to các cặp: *work/worked/works*, *sit/seat*, *ship/sheep*. Chú ý trọng âm từ nhiều âm tiết: *e-CO-no-my, pho-TO-gra-phy*.
+Một điểm người học có thể cần tự kiểm tra là phụ âm cuối và trọng âm: nếu không phát rõ *-s* hoặc *-ed*, người nghe có thể khó nhận ra số nhiều hay thì. Luyện các cặp *work/worked/works*, *sit/seat*, *ship/sheep* rồi nhờ người nghe kiểm tra bản thu; transcript không chứng minh phát âm. Trọng âm từ nhiều âm tiết cũng cần nghe, ví dụ *e-CO-no-my*, *pho-TO-gra-phy*.
 
 ## 10. Câu quá dài hoặc dịch lai
 
-Người học hay cố viết câu dài sau khi nghĩ bằng tiếng Việt, dẫn đến câu rối. Ở band 6 đến 7, **ít lỗi** quan trọng hơn **phức tạp**. Hãy viết câu rõ ràng, thêm một mệnh đề quan hệ hoặc điều kiện khi tự tin.
+Khi câu dài làm quan hệ ý không rõ, hãy viết lại thành câu ngắn trước; chỉ thêm mệnh đề quan hệ hoặc điều kiện khi nó diễn đạt đúng ý và bạn kiểm soát được cấu trúc. Không cần làm câu phức tạp chỉ để trông học thuật.
 
-## Cách tự sửa lỗi hệ thống
-
-1. Giữ **sổ lỗi cá nhân**: mỗi lần giáo viên hoặc AI chỉ lỗi, ghi lại mẫu lỗi và câu đúng.
-2. Soát bài theo **checklist**: động từ (thì, -s), danh từ (số nhiều/mạo từ), giới từ, "to be", dấu câu.
-3. Đọc to bài viết, nghe câu nào "lạ".
-4. Mỗi tuần chọn **một** loại lỗi để tập trung sửa.
-5. Học theo cụm (collocation, giới từ đi kèm) thay vì từ đơn.
-
-Tiếp tục với [word formation](/library/en/word-formation) và [liên kết ý](/library/en/linking-devices).
-
-## Một vòng sửa có tiêu chí, không sửa theo cảm giác
-
-Bản nháp do tác giả đặt: *Last month, my team organise two workshop. The
-information were useful, we decide to run an other event.*
-(Tháng trước nhóm tôi tổ chức hai hội thảo. Thông tin hữu ích nên chúng tôi
-quyết định làm thêm một sự kiện.)
-
-Bản sửa: *Last month, my team organised two workshops. The information was
-useful, so we decided to run another event.* Organised/organized đều là
-chính tả chuẩn theo biến thể; giữ nhất quán. Có5 nhóm sửa: quá khứ organised,
-số nhiều workshops, uncountable agreement information was, liên kết so tránh
-comma splice, và decided/another đúng dạng. Đếm lỗi theo cơ hội dùng, không chỉ
-đếm tổng: bài dài hơn có thể nhiều lỗi hơn nhưng tỷ lệ thấp hơn.
-
-Bài thực hành: tự viết5câu về việc học/làm trong tuần qua; tô động từ, khoanh
-noun heads, gạch chân determiners. Sửa ít nhất3lỗi có giải thích hoặc ghi không
-thấy lỗi ở bước đã kiểm; không tự chèn lỗi giả để đạt số. Lưu bản trước/sau và
-nhờ người phản hồi một chỗ còn chưa chắc. App không ghi âm nên phần âm cuối/
-trọng âm cần người nghe hoặc công cụ audio ngoài app; textquiz chưa chứng minh
-bạn phát âm được.
+Xem [quy trình tự sửa có ví dụ và bài luyện](/library/en/b1-error-log-and-self-edit-lab); sau đó học [word formation](/library/en/word-formation) và [liên kết ý](/library/en/linking-devices).
