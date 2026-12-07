@@ -1,6 +1,6 @@
 # Architecture
 
-This describes the implemented application as of 2026-12-05. The READMEs show the main request/content flow. Plans and content-review reports describe additional work separately.
+This describes the implemented application as of 2026-12-07. The READMEs show the main request/content flow; [feature flows](FEATURE_FLOWS.md) map each user trigger to API, AI, background work and stored state. Plans and content-review reports describe additional work separately.
 
 ## Runtime and source map
 
@@ -27,7 +27,7 @@ The deployment uses a Worker plus Workers Assets on one origin. `/api/*` reaches
 
 The application is a single-learner workspace. Cloudflare Access can be placed outside it, while the current API continues to require `APP_TOKEN`. Study records use the app's existing shared database rather than separate learner accounts.
 
-The current exam creation API takes track, mode, count and optional domain. Proposed curriculum maps in content-review reports are not runtime chapter filters. Question IDs, option order, answers and retirement/version handling need to be reviewed together when publishing changed assessments.
+Exam creation supports track, mode, count, optional domain and approved assessment scopes. Scoped milestones check required lesson progress and choose from the allowed question pool; general tests still use their normal track/domain selection. Question IDs, option order, answers and retirement/version handling need to be reviewed together when publishing changed assessments.
 
 ## AI and chat
 
@@ -35,7 +35,7 @@ The browser sends a task to the Worker. Provider keys entered in Settings are en
 
 `worker/ai.ts` resolves configured providers in the selected order: Gemini, Groq, OpenRouter and Workers AI are registered adapters. Transient failures have bounded retries, then the task can move to the next configured provider. Model IDs and provider order come from settings/configuration. Account eligibility, quotas and pricing remain provider-specific; the application currently has no free-only routing policy.
 
-For chat, `worker/chat.ts` selects keyword-matching article/concept snippets in the chosen track, adds recent messages and the stored conversation summary, then calls the provider adapter. Threads, messages and feedback persist in D1. History uses a `before` cursor; initial pages contain up to 100 messages. The learner can edit/regenerate replies and save selected text as cards or a reading lesson.
+For chat, `worker/chat.ts` searches personal knowledge and learning resources, including approved concept links, adds recent messages and the stored conversation summary, then calls the provider adapter. Threads, messages and feedback persist in D1. Assistant messages record provider, model, prompt version and latency in the same insert. Feedback records an optional reason and a separate, default-off consent for model-quality review. History uses a `before` cursor; initial pages contain up to 100 messages. The learner can edit/regenerate replies and save selected text as cards or a reading lesson.
 
 Full-page chat is a route chunk. The floating launcher loads the larger chat/Markdown UI on demand. [Performance notes](performance.md) record the measured splitting/cache changes and their test limits. The README's chat screenshot uses a fixed illustrative conversation, not a live provider response.
 
@@ -45,13 +45,15 @@ Full-page chat is a route chunk. The floating launcher loads the larger chat/Mar
 
 `/knowledge` is a separate personal source workspace, implemented by `worker/knowledge.ts` and `src/screens/Knowledge.tsx`. Source records, immutable revisions, and current text chunks are written in one D1 batch. An exact normalized-body hash rejects duplicate current bodies; revision checks reject stale edits. FTS5 indexes current chunks via triggers, and old source revisions remain available to citation links. Removing a source cascades to its revisions and searchable chunks. Saved agent answers retain evidence snapshots until those runs are deleted separately.
 
-`worker/brain.ts` implements a bounded, read-only agent with JSON actions (`search_knowledge`, `read_source`, `get_learning_progress`, `answer`). It performs an initial source search and permits up to three model decisions and two further tools, within a 55-second deadline for model dispatch. Cloud provider retries/fallback may make additional transport attempts. An already dispatched Workers AI invocation cannot be cancelled by this application. The selected endpoint receives only bounded tool results; no arbitrary SQL, URL fetch, shell command, or write tool is exposed. This is application-level tool orchestration, not a connected MCP client/server.
+`worker/brain.ts` implements a bounded, read-only agent with JSON actions (`search_knowledge`, `search_learning`, `read_source`, `get_learning_progress`, `get_review_recommendations`, `answer`). It performs an initial source search and permits up to three model decisions and two further tools, within a 55-second deadline for model dispatch. Cloud provider retries/fallback may make additional transport attempts. An already dispatched Workers AI invocation cannot be cancelled by this application. The selected endpoint receives only bounded tool results; no arbitrary SQL, URL fetch, shell command, or write tool is exposed. This is application-level tool orchestration, not a connected MCP client/server.
 
 The inbox agent searches personal sources; ordinary chat retrieves personal sources plus existing track articles/concepts. Personal-source retrieval combines keywords with optional vector search after explicit workspace consent. Track article/concept retrieval remains lexical. Cloud mode uses the existing provider adapter; explicit local mode calls an operator-configured OpenAI-compatible endpoint, uses only keyword source retrieval and never falls back to cloud. The Worker cannot reach a user's laptop through its own `localhost`; run the backend next to Ollama or provide a separately authenticated private connection. This release does not implement the proposed laptop job connector. Local inference does not make a hosted D1 database local.
 
 `worker/knowledge-import.ts` adds URL import jobs backed by D1 and Cloudflare Queues. `worker/knowledge-fetch.ts` fetches only operator-approved exact HTTPS hosts, validates every redirect and bounds time/bytes/content type. `htmlparser2` statically extracts a review draft without executing scripts or fetching document resources. Preview jobs are separate from searchable sources. Confirming a draft atomically writes source/revision/chunks and marks the job saved; an identical current source can be reused. Queue messages contain IDs only. A lease token prevents duplicate/stale delivery writes; transient fetches retry up to three attempts, and a five-minute scheduled handler repairs stranded jobs. The local environment has an emulated Queue. No LLM is used for extraction. See [limits and operational setup](second-brain.md).
 
 `worker/semantic.ts` provides consent-controlled BGE-M3 embeddings and a dedicated 1,024-dimensional cosine Vectorize index, with a `track_key` metadata index. Hybrid retrieval fuses lexical/vector ranks, then hydrates versioned vector IDs through current D1 rows and track conditions. Stale/deleted IDs cannot return obsolete source text. A durable per-source job/generation and ID journal coordinate save/delete, Queue retries, index visibility and eventual cleanup. Offline/local-agent retrieval avoids cloud embeddings. Cloud errors, bounded query time and exhausted allowances retain lexical fallback; see [privacy, setup and operational limits](second-brain.md).
+
+`worker/knowledge-graph.ts` proposes concept links and prerequisite/related edges from exact source quotes. The learner approves selections before D1 stores them. `worker/learning.ts` uses approved links and the content concept registry to connect personal sources with library articles, lessons, decks and questions; it also suggests sources for recent hard/forgotten cards and incorrectly answered submitted questions. This is a reviewed D1 graph, not a live Neo4j/MCP service.
 
 JSON export/import includes personal source records, all revisions, current chunks, saved agent runs, import jobs/drafts and vector job/ID records; external Vectorize values are rebuilt separately. FTS shadow tables are maintained by chunk triggers. These tables are independent of content seeding. Further work includes PDF ingestion, user-controlled long-term memories, confirmed write tools, and per-user authorization before shared hosting.
 
@@ -82,7 +84,7 @@ These D1 commands use `--local`; the AI binding requires the Cloudflare account.
 
 ## CI, deployment and backup
 
-[deploy.yml](../.github/workflows/deploy.yml) checks a checkout with Node 24: `npm ci`, content validation, TypeScript checks, question-retirement tests and a production build. Pushes to `main` and manual runs can then build, apply remote D1 migrations, seed committed content and deploy. The deployment steps run when `CLOUDFLARE_API_TOKEN` is configured; pull requests run checks without deployment.
+[deploy.yml](../.github/workflows/deploy.yml) checks a checkout with Node 24: `npm ci`, content validation, TypeScript checks, Worker tests, question-retirement tests and a production build. Pushes to `main` and manual runs can then build, apply remote D1 migrations and deploy. Content is **not seeded on push**; a manual workflow run needs `seed_content=true`, or the operator runs the seed command explicitly after review. The deployment steps run when `CLOUDFLARE_API_TOKEN` is configured; pull requests run checks without deployment.
 
 [backup.yml](../.github/workflows/backup.yml) is opt-in through `BACKUP_ENABLED`. Its Python job obtains the app's JSON export and uploads it to a private Hugging Face dataset. The JSON export has a table allowlist and omits encrypted provider-key rows. JSON import inserts/replaces supplied records. After adding FTS5, SQL snapshots require `--compatibility sqlite3_cli_only`; these include encrypted key rows but cannot be directly imported into D1. Use JSON restore on a migrated database for application data; see [backup limits and recovery](second-brain.md). Changing `APP_TOKEN` changes the derived key needed to decrypt keys stored through Settings.
 

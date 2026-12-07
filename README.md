@@ -21,11 +21,11 @@ The repository includes ten tracks: English, French, Chinese, German, AI enginee
 
 The interface and teaching explanations are in Vietnamese. Code and schema field names are in English; this README is also available in Vietnamese.
 
-Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Plan: [docs/PLAN.md](docs/PLAN.md) · Design: [docs/DESIGN.md](docs/DESIGN.md) · API: [docs/API.md](docs/API.md) · Writing content: [content/README.md](content/README.md)
+Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · **[Feature triggers and processes](docs/FEATURE_FLOWS.md)** · Plan: [docs/PLAN.md](docs/PLAN.md) · Design: [docs/DESIGN.md](docs/DESIGN.md) · API: [docs/API.md](docs/API.md) · Writing content: [content/README.md](content/README.md)
 
-## Preview
+## Demo preview (2026-12-05)
 
-Actual React UI, captured on 2026-12-05 with deterministic demo API fixtures. Study counts, progress and conversation text are illustrative. No personal data or live AI responses are shown. [Capture script and metadata](docs/screenshots/README.md).
+Actual React UI captured on 2026-12-05 with deterministic demo API fixtures. These images document that build and may differ from the latest deployed UI. Study counts, progress and conversation text are illustrative. No personal data or live AI responses are shown. [Capture script and metadata](docs/screenshots/README.md).
 
 ![Today on desktop: study plan, tracks and weekly activity](docs/screenshots/today-desktop.png)
 
@@ -42,7 +42,7 @@ Actual React UI, captured on 2026-12-05 with deterministic demo API fixtures. St
 
 ## Architecture
 
-The app runs as a React SPA plus a TypeScript API on Cloudflare. Node handles development/build/content tooling; the optional Rust CLI audits content locally.
+The app runs as a React SPA plus a TypeScript API on Cloudflare. Node handles development/build/content tooling; the optional Rust CLI audits content locally. The diagram shows the main runtime and publication paths; the [feature-flow guide](docs/FEATURE_FLOWS.md) follows each user action through the API, background jobs, AI and stored state.
 
 ```mermaid
 flowchart LR
@@ -50,6 +50,9 @@ flowchart LR
     Browser -->|Bearer token · /api| Worker["Worker · Hono / TypeScript"]
     Worker --> D1["D1 · content and learner state"]
     Worker --> AI["AI adapters · configured providers"]
+    Worker -->|job IDs| Queue["Cloudflare Queue · URL import and vector jobs"]
+    Queue --> Worker
+    Worker -->|opt-in semantic search| Vectorize["Vectorize · personal-source embeddings"]
     Content["content/ · YAML and Markdown"] --> Seed["Node validation and seed"]
     Seed -->|local setup or release| D1
     Rust["Optional Rust audit CLI"] -. reads .-> Content
@@ -66,9 +69,9 @@ flowchart LR
 | Optional tools | Rust read-only content audit; Python verification, screenshot and backup scripts |
 | Backup | Opt-in weekly GitHub Action → private Hugging Face dataset, using the app's JSON export |
 
-Chat retrieves local context with SQL keyword matching and includes recent conversation history plus a stored summary. The app is a single-learner workspace protected by `APP_TOKEN`. AI availability and cost depend on the selected provider/model and account; the current fallback does not enforce a free-only budget. See [architecture and data flows](docs/ARCHITECTURE.md) and [performance changes](docs/performance.md).
+Chat retrieves personal sources through keyword search (plus optional semantic search) and learning resources through keywords and approved concept links, then includes recent conversation history and a stored summary. The app is a single-learner workspace protected by `APP_TOKEN`. AI availability and cost depend on the selected provider/model and account; the current fallback does not enforce a free-only budget. See [architecture](docs/ARCHITECTURE.md), [feature flows](docs/FEATURE_FLOWS.md) and [performance changes](docs/performance.md).
 
-The **personal knowledge inbox** at `/knowledge` accepts notes and Markdown/text files without editing the repository or choosing a track. **Import from URL** downloads public HTML/text from configured trusted HTTPS hosts through a background Queue, then asks you to review the extracted draft before it becomes searchable. The inbox keeps source revisions, detects identical bodies, and indexes current text with SQLite FTS5. Optional **semantic search**, off until explicit cloud consent, adds multilingual embeddings and Vectorize retrieval with keyword fallback. The read-only learning agent searches/expands personal sources and reads learning progress before answering with source references and a visible tool trace. Suggestions remain drafts; they do not change cards, grades, or study plans. Ordinary chat can also retrieve personal sources; local agent mode uses keyword retrieval without cloud embeddings. [Setup, local LLM mode, and current limits](docs/second-brain.md).
+The **personal knowledge inbox** at `/knowledge` accepts notes and Markdown/text files without editing the repository or choosing a track. **Import from URL** downloads public HTML/text from configured trusted HTTPS hosts through a background Queue, then asks you to review the extracted draft before it becomes searchable. The inbox keeps source revisions, detects identical bodies, and indexes current text with SQLite FTS5. Optional **semantic search**, off until explicit cloud consent, adds multilingual embeddings and Vectorize retrieval with keyword fallback. Approved concept links connect personal sources with lessons, library articles, cards and questions. The read-only learning agent searches these sources and reads learning progress or review recommendations before answering with references and a visible tool trace. Suggestions remain drafts; they do not change cards, grades, or study plans. Ordinary chat can also retrieve personal sources; local agent mode uses keyword retrieval without cloud embeddings. [Setup, local LLM mode, and current limits](docs/second-brain.md).
 
 ## Run locally
 
@@ -122,7 +125,7 @@ Write YAML and Markdown under `content/tracks/<track>/` (decks, questions, path,
 Cards, questions and articles you, the AI or an upload add in the app live in D1 and are not overwritten when content is reloaded.
 To add content without Git, use the **Nhập nội dung** page in the app.
 
-Publication is selective: a local worktree may include unreleased material and QA artifacts. Review content-derived IDs, question option/answer compatibility and retirement mappings before publishing. A push to `main` can seed production through the workflow above. [Release records](docs/releases/) document the published batches.
+Publication is selective: a local worktree may include unreleased material and QA artifacts. Review content-derived IDs, question option/answer compatibility and retirement mappings before publishing. A push to `main` runs checks, migrations and deployment when Cloudflare credentials are configured; content seeding is a separate explicit action. [Release records](docs/releases/) document the published batches.
 
 The certification questions in this repo are original, written against the public exam outline; they are not real exam items.
 Check the Databricks domain weights and pass mark against the current official exam guide.
