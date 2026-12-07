@@ -1,4 +1,9 @@
 domain: processing
+concepts:
+- data/streaming
+- data/exactly-once
+- data/idempotency
+
 questions:
 - type: single
   difficulty: 2
@@ -78,17 +83,16 @@ questions:
     cắt phiên theo mốc đồng hồ cố định.
 - type: single
   difficulty: 3
-  stem: Đơn hàng (fact) của khách C123 đến trước khi bản ghi khách hàng C123 xuất hiện trong dim_customer (early-arriving
-    fact). Cách xử lý phổ biến giữ được tính toàn vẹn?
+  stem: Job Flink đọc Kafka và ghi Iceberg. Consumer lag tăng đều dù source throughput ổn định; thời gian
+    commit/checkpoint tăng và backpressure tập trung ở sink. Bước kiểm tra đầu tiên hợp lý nhất là gì?
   options:
-  - Bỏ đơn hàng
-  - Gán đơn vào khách hàng ngẫu nhiên
-  - Dừng toàn bộ pipeline cho tới khi có dữ liệu khách
-  - Tạo bản ghi 'inferred member' (placeholder) cho C123 trong dimension để fact trỏ vào, rồi cập nhật thuộc
-    tính khi dữ liệu khách hàng đến
-  answer: 3
-  explanation: Inferred/placeholder member giữ fact không bị mất và join vẫn hợp lệ; khi dữ liệu thật đến thì
-    cập nhật dòng đó. Bỏ hoặc chặn pipeline làm mất/trễ dữ liệu.
+  - Đo throughput, thời gian commit/checkpoint và backpressure theo operator để xác nhận nghẽn sink trước khi scale source
+  - Reset consumer offset về latest để bỏ backlog
+  - Đổi event-time watermark sang processing time
+  - Tăng source parallelism ngay mà không đo operator
+  answer: 0
+  explanation: Lag cùng checkpoint chậm và backpressure tại sink chỉ ra cần đo bottleneck ở đường ghi/commit trước.
+    Tăng source parallelism có thể làm backlog hoặc sức ép sink lớn hơn.
 - type: single
   difficulty: 2
   stem: Đặc điểm cốt lõi của kiến trúc Kappa so với Lambda là gì?
@@ -115,17 +119,19 @@ questions:
     sát được chất lượng. Bỏ qua im lặng hay tắt kiểm tra làm dữ liệu sai lọt vào.
 - type: multi
   difficulty: 2
-  stem: Những cách nào giúp một job batch theo ngày trở nên idempotent? (chọn tất cả)
+  stem: Flink sink chỉ publish Iceberg snapshot sau checkpoint. Interval hiện là 10 phút nhưng mục tiêu freshness
+    dưới 2 phút. Cần làm gì để đánh giá và đáp ứng SLA? (chọn tất cả)
   options:
-  - Append dữ liệu kèm run_id mới mỗi lần chạy
-  - MERGE vào bảng đích theo business key
-  - Ghi đè partition tương ứng với ngày được xử lý
-  - Dùng current_timestamp() lúc chạy làm cột partition
+  - Giảm interval xuống không quá 2 phút rồi đo checkpoint overhead và độ trễ từ commit đến snapshot visible
+  - Đo thời gian hoàn tất checkpoint/commit thực tế; interval chỉ là lịch kích hoạt, không phải SLA visibility
+  - Chạy compaction thường xuyên hơn để buộc output chưa commit thành snapshot visible
+  - Tăng Kafka retention để checkpoint hoàn tất nhanh hơn
   answer:
+  - 0
   - 1
-  - 2
-  explanation: MERGE theo khoá và overwrite đúng partition cho kết quả giống nhau khi chạy lại. Append với
-    run_id mới hay partition theo thời điểm chạy đều tạo dữ liệu mới mỗi lần → trùng.
+  explanation: Sink commit theo checkpoint; interval ngắn hơn giúp đạt freshness nhưng thời gian checkpoint, commit
+    và snapshot visibility vẫn phải đo. Compaction không publish output chưa commit, còn retention không tăng tốc
+    checkpoint.
 - type: single
   difficulty: 3
   stem: Job Flink bị lỗi giữa chừng và tự khởi động lại từ checkpoint gần nhất. Điều gì giúp state đếm không
