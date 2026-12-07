@@ -10,7 +10,7 @@ tags: [danh từ, giống, số nhiều, mạo từ]
 
 # der, die, das và số nhiều
 
-Mỗi danh từ tiếng Đức có một **giống**: giống đực (**der**), giống cái (**die**) hoặc giống trung (**das**). Số nhiều luôn dùng **die**. Giống không phải lúc nào cũng khớp với nghĩa (*das Mädchen* là cô gái nhưng giống trung), vì vậy hãy học mỗi danh từ **cùng mạo từ và dạng số nhiều**: *der Tisch, die Tische*.
+Mỗi danh từ tiếng Đức có một **giống**: giống đực (**der**), giống cái (**die**) hoặc giống trung (**das**). Ở **Nominativ và Akkusativ**, mạo từ xác định số nhiều là **die**; Dativ dùng den, không phải mọi cách đều die. Giống không phải lúc nào cũng khớp với nghĩa (*das Mädchen* (cô gái) là cô gái nhưng giống trung), vì vậy hãy học mỗi danh từ **cùng mạo từ và dạng số nhiều**: *der Tisch, die Tische* (bàn, những cái bàn).
 
 ## Mạo từ xác định và không xác định (Nominativ)
 
@@ -24,9 +24,9 @@ Ví dụ: *Der Tisch ist neu.* (Cái bàn thì mới.) *Ich habe eine Lampe.* (T
 
 ## Đoán giống theo ý nghĩa
 
-- **der**: ngày trong tuần, tháng, mùa, thời tiết: *der Montag, der Juli, der Winter, der Regen*; rượu bia: *der Wein*; nghề nghiệp nam: *der Lehrer*.
-- **die**: phụ nữ, nghề nghiệp nữ: *die Frau, die Lehrerin*; nhiều loài hoa: *die Rose*.
-- **das**: kim loại, nhiều danh từ hóa từ động từ: *das Gold, das Essen*, và trẻ nhỏ: *das Kind, das Baby*.
+- **der**: nhiều tên ngày trong tuần, tháng và mùa: *der Montag* (thứ Hai), *der Juli* (tháng Bảy), *der Winter* (mùa đông). Không suy mọi từ thời tiết hay đồ uống có cồn đều giống đực: *die Sonne* (mặt trời), *das Wetter* (thời tiết), *das Bier* (bia), trong khi *der Regen* (mưa), *der Wein* (rượu vang); nghề nghiệp nam: *der Lehrer* (giáo viên nam).
+- **die**: phụ nữ, nghề nghiệp nữ: *die Frau, die Lehrerin* (phụ nữ, giáo viên nữ); nhiều loài hoa: *die Rose* (hoa hồng).
+- **das**: kim loại, nhiều danh từ hóa từ động từ: *das Gold, das Essen* (vàng, đồ ăn), và trẻ nhỏ: *das Kind, das Baby* (trẻ em, em bé).
 
 ## Đoán giống theo đuôi từ
 
@@ -36,9 +36,9 @@ Ví dụ: *Der Tisch ist neu.* (Cái bàn thì mới.) *Ich habe eine Lampe.* (T
 | -e (phần lớn) | die | die Lampe, die Straße, die Küche |
 | -er (người làm nghề), -ling, -ismus | der | der Lehrer, der Frühling |
 | -chen, -lein | das | das Mädchen, das Brötchen |
-| -um, -ment | das | das Museum, das Medikament |
+| -um, -ment trong nhiều từ mượn | thường das, phải tra | das Museum (bảo tàng), das Medikament (thuốc); ngoại lệ: der Moment (khoảnh khắc), der Reichtum (sự giàu có) |
 
-Có ngoại lệ (*der Käse*, *das Auge*, *der Name*), nên dùng đuôi từ như gợi ý chứ không phải luật tuyệt đối.
+Có ngoại lệ (*der Käse* (phô mai), *das Auge* (mắt), *der Name* (tên)), nên dùng đuôi từ như gợi ý chứ không phải luật tuyệt đối.
 
 ## Các kiểu số nhiều thông dụng
 
@@ -47,32 +47,10 @@ Có ngoại lệ (*der Käse*, *das Auge*, *der Name*), nên dùng đuôi từ n
 | -e | thêm -e (nhiều khi kèm Umlaut) | der Tisch → die Tische; der Stuhl → die Stühle |
 | -en / -n | thêm -en hoặc -n (hay gặp ở giống cái) | die Frau → die Frauen; die Lampe → die Lampen |
 | -er | thêm -er và Umlaut nếu có thể | das Kind → die Kinder; das Haus → die Häuser |
-| -s | từ mượn nước ngoài | das Auto → die Autos; das Hotel → die Hotels |
+| -s | nhiều từ mượn và một số từ khác, không chỉ từ mượn | das Auto → die Autos; das Hotel → die Hotels |
 | không đổi | thường là đuôi -er, -el, -en | der Lehrer → die Lehrer; das Zimmer → die Zimmer |
 | chỉ Umlaut | đổi nguyên âm | der Vater → die Väter; die Mutter → die Mütter |
 
-Danh từ giống cái đuôi **-e** hầu như luôn có số nhiều **-n**: *die Tasche → die Taschen*. Danh từ giống cái đuôi -ung, -heit, -keit thêm **-en**: *die Wohnung → die Wohnungen*. Một số giống cái ngắn dùng Umlaut + **-e**: *die Stadt → die Städte*.
+Danh từ giống cái đuôi **-e** hầu như luôn có số nhiều **-n**: *die Tasche → die Taschen* (túi: số ít → số nhiều). Danh từ giống cái đuôi -ung, -heit, -keit thêm **-en**: *die Wohnung → die Wohnungen* (căn hộ: số ít → số nhiều). Một số giống cái ngắn dùng Umlaut + **-e**: *die Stadt → die Städte* (thành phố: số ít → số nhiều).
 
-## Danh từ ghép
-
-Giống của danh từ ghép theo **từ cuối cùng**: *der Kühlschrank* (der Schrank), *die Haltestelle* (die Stelle), *das Wohnzimmer* (das Zimmer). Số nhiều cũng theo từ cuối: *die Kühlschränke*.
-
-## Danh từ không có số nhiều hoặc chỉ có số nhiều
-
-- Không có số nhiều: *das Obst, die Milch, der Reis, das Wetter, die Polizei*.
-- Chỉ có số nhiều: *die Eltern, die Geschwister, die Ferien, die Leute*.
-
-## Mẹo học
-
-1. Học danh từ theo cụm có tính từ hoặc động từ: *der große Tisch*, *die Tür öffnen*.
-2. Dùng màu khi ghi chú: der xanh dương, die đỏ, das xanh lá.
-3. Mỗi khi gặp từ mới, ghi lại **ba thứ**: mạo từ, nghĩa, số nhiều.
-4. Đừng đoán giống theo tiếng Việt hay tiếng Anh.
-
-Giống còn quyết định cách chia ở Akkusativ và Dativ, xem [Nominativ, Akkusativ, Dativ](/library/de/cases-overview). Số nhiều ở Dativ thêm **-n**: *mit den Kindern*.
-
-## Lỗi thường gặp
-
-- Nói *die Tisch* thay vì *der Tisch*. Hãy luôn đọc cả cặp.
-- Thêm **-s** vào mọi số nhiều như tiếng Anh. Số nhiều -s chỉ dùng cho từ mượn.
-- Quên Umlaut: *das Buch → die Bücher*.
+Đọc tiếp: [Số nhiều, nghĩa danh từ và thực hành](/library/de/plural-meaning-and-practice).

@@ -1,102 +1,206 @@
 id: akkusativ
-chapter: "A1 · Cách và phủ định"
+chapter: A1 · Cách và phủ định
 order: 5
-title: "Akkusativ: ein/kein, den và đại từ mich, dich, ihn"
+title: 'Akkusativ: ein/kein, den và đại từ mich, dich, ihn'
 level: beginner
 minutes: 10
-summary: Nhận ra tân ngữ trực tiếp và biết rằng ở Akkusativ chỉ giống đực đổi (der → den, ein → einen).
+summary: Nhận Akkusativ theo mẫu động từ/giới từ, đổi mạo từ và đại từ với phạm vi rõ ràng.
 learn:
-  - Hỏi "Wen oder was?" để tìm tân ngữ trực tiếp
-  - Chỉ giống đực đổi: den, einen, keinen
-  - Đại từ mich, dich, ihn, sie, es, uns, euch, sie
-  - Giới từ luôn đi với Akkusativ: für, ohne, durch, gegen, um
+- Hỏi "Wen oder was?" để tìm tân ngữ trực tiếp
+- 'So mạo từ Nom./Akk.: cột giống đực đổi thành den/einen/keinen'
+- Đại từ mich, dich, ihn, sie, es, uns, euch, sie
+- 'Giới từ luôn đi với Akkusativ: für, ohne, durch, gegen, um'
 diagram:
   nodes:
-    - { id: subj, label: "Subjekt (Nom.)", kind: user, x: 8, y: 30 }
-    - { id: verb, label: "Verb", kind: lb, x: 30, y: 30 }
-    - { id: obj, label: "Akkusativ-Objekt", kind: db, x: 56, y: 30 }
-    - { id: den, label: "m: den / einen", kind: cache, x: 56, y: 8 }
-    - { id: same, label: "f, n, pl: giữ nguyên", kind: service, x: 56, y: 52 }
-    - { id: pron, label: "mich, dich, ihn", kind: client, x: 88, y: 12 }
-    - { id: prep, label: "für, ohne, durch", kind: queue, x: 88, y: 46 }
+  - id: subj
+    label: Subjekt (Nom.)
+    kind: user
+    x: 8
+    y: 30
+  - id: verb
+    label: Verb
+    kind: lb
+    x: 30
+    y: 30
+  - id: obj
+    label: Akkusativ-Objekt
+    kind: db
+    x: 56
+    y: 30
+  - id: den
+    label: 'm: den / einen'
+    kind: cache
+    x: 56
+    y: 8
+  - id: same
+    label: 'f, n, pl: giữ nguyên'
+    kind: service
+    x: 56
+    y: 52
+  - id: pron
+    label: mich, dich, ihn
+    kind: client
+    x: 88
+    y: 12
+  - id: prep
+    label: für, ohne, durch
+    kind: queue
+    x: 88
+    y: 46
   edges:
-    - { id: e1, from: subj, to: verb }
-    - { id: e2, from: verb, to: obj, label: "Wen/Was?" }
-    - { id: e3, from: obj, to: den }
-    - { id: e4, from: obj, to: same }
-    - { id: e5, from: obj, to: pron }
-    - { id: e6, from: prep, to: obj, label: "luôn Akk." }
+  - id: e1
+    from: subj
+    to: verb
+  - id: e2
+    from: verb
+    to: obj
+    label: Wen/Was?
+  - id: e3
+    from: obj
+    to: den
+  - id: e4
+    from: obj
+    to: same
+  - id: e5
+    from: obj
+    to: pron
+  - id: e6
+    from: prep
+    to: obj
+    label: luôn Akk.
 steps:
-  - title: "Ai làm gì, làm gì với ai/cái gì"
-    tag: idea
-    body: |
-      Chủ ngữ (Nominativ) hỏi **Wer?**, tân ngữ trực tiếp (Akkusativ) hỏi **Wen oder was?** Trong **Ich sehe den Mann** (Tôi thấy người đàn ông), ich = Wer, den Mann = Wen.
-      Tiếng Việt chỉ nhờ thứ tự từ, tiếng Đức nhờ mạo từ.
-    show: [subj, verb, obj]
-    flow: [e1, e2]
-    focus: [obj]
-    note: "Ich sehe den Mann."
-  - title: "Chỉ giống đực đổi"
-    tag: how
-    body: |
-      der → **den**, ein → **einen**, kein → **keinen**. Giống cái, trung và số nhiều không đổi: **die Frau, das Kind, die Kinder, eine Frau, ein Kind**.
-      Ví dụ: **Ich kaufe den Tisch / die Lampe / das Buch / die Bücher** (Tôi mua cái bàn / đèn / sách / các quyển sách).
-    key: "Chỉ giống đực: der → den, ein → einen."
-    show: [subj, verb, obj, den, same]
-    flow: [e3, e4]
-    focus: [den]
-    note: "Ich kaufe einen Tisch."
-  - title: "Lỗi quen thuộc: ein Bruder"
-    tag: problem
-    body: |
-      Sai: **Ich habe ein Bruder.** Đúng: **Ich habe einen Bruder** (Tôi có một người anh/em trai), vì haben + tân ngữ trực tiếp, Bruder là giống đực. Còn **Ich habe eine Schwester** và **Ich habe ein Kind** không đổi.
-      Cũng sai: **Ich möchte ein Kaffee** → **Ich möchte einen Kaffee.**
-    show: [subj, verb, obj, den, same]
-    focus: [den, obj]
-    note: "habe einen Bruder, nhưng eine Schwester"
-  - title: "Động từ hay đi với Akkusativ"
-    tag: how
-    body: |
-      **haben, brauchen** (cần), **kaufen, sehen, suchen** (tìm), **essen, trinken, mögen** (thích), **lieben, besuchen**. **Ich brauche einen Stift** (Tôi cần một cây bút), **Wir suchen eine Wohnung** (Chúng tôi tìm một căn hộ).
-      Riêng **sein** và **werden** đi với Nominativ: **Das ist ein Stift**, không phải einen Stift.
-    show: [subj, verb, obj, den, same]
-    focus: [verb]
-    note: "Das ist ein Stift ≠ Ich brauche einen Stift"
-  - title: "Đại từ ở Akkusativ"
-    tag: how
-    body: |
-      **ich → mich, du → dich, er → ihn, sie → sie, es → es, wir → uns, ihr → euch, sie/Sie → sie/Sie.** Chỉ er đổi thành ihn: **Ich sehe ihn** (Tôi thấy anh ấy).
-      **Ich liebe dich** (Anh yêu em), **Er besucht uns** (Anh ấy thăm chúng tôi).
-    show: [subj, verb, obj, den, same, pron]
-    flow: [e5]
-    focus: [pron]
-    note: "Ich kenne ihn."
-  - title: "Giới từ luôn kèm Akkusativ"
-    tag: how
-    body: |
-      **für** (cho), **ohne** (không có), **durch** (xuyên qua), **gegen** (chống lại), **um** (xung quanh, lúc). Sau chúng giống đực đổi thành den: **für den Vater**, **ohne den Hund**, **durch den Park**, **um den Tisch**.
-      Câu đủ: **Das Geschenk ist für dich** (Quà này cho bạn).
-    show: [subj, verb, obj, den, same, pron, prep]
-    flow: [e6]
-    focus: [prep]
-    note: "für, ohne, durch, gegen, um"
-  - title: "Tóm tắt"
-    tag: recap
-    body: |
-      Tìm tân ngữ bằng Wen/Was, đổi giống đực (den, einen, keinen), nhớ ihn là Akkusativ của er và học năm giới từ **für, ohne, durch, gegen, um**.
-      Thử: **Ich habe keinen Hunger, aber ich brauche einen Kaffee.** Xem thêm [Nominativ, Akkusativ và Dativ](/library/de/cases-overview) và [Đại từ nhân xưng](/library/de/personal-pronouns).
-    show: [subj, verb, obj, den, same, pron, prep]
-    focus: [den, pron, prep]
+- title: Ai làm gì, làm gì với ai/cái gì
+  tag: idea
+  body: |
+    Trước bài này, nhận được chủ ngữ, mạo từ số ít/số nhiều và động từ đã chia. **Ich sehe den Mann.** (Tôi thấy người đàn ông.) ich là chủ ngữ, den Mann là tân ngữ Akkusativ của sehen. Câu hỏi **Wen oder was?** (ai/cái gì?) giúp kiểm khi đã biết mẫu động từ; không chọn cách chỉ bằng câu hỏi tiếng Việt, vì helfen (giúp) lại dùng Dativ.
+  show:
+  - subj
+  - verb
+  - obj
+  flow:
+  - e1
+  - e2
+  focus:
+  - obj
+  note: Ich sehe den Mann.
+- title: Mạo từ Akkusativ so với Nominativ
+  tag: how
+  body: |
+    **Khi so mạo từ với Nominativ**, cột giống đực đổi der→den, ein→einen, kein→keinen; cột cái/trung/số nhiều trong bảng này giữ dạng. ein là mạo từ không xác định, kein là dạng phủ định danh từ trong mẫu nhập môn, sẽ học kỹ ở bài phủ định. **Ich kaufe den Tisch / die Lampe / das Buch / die Bücher.** (Tôi mua cái bàn / cái đèn / quyển sách / những quyển sách.) Không suy mọi đại từ hoặc tính từ đều chỉ đổi ở giống đực.
+  key: 'Trong bảng mạo từ: cột giống đực đổi, không phải mọi từ chỉ đổi ở giống đực.'
+  show:
+  - subj
+  - verb
+  - obj
+  - den
+  - same
+  flow:
+  - e3
+  - e4
+  focus:
+  - den
+  note: Ich kaufe einen Tisch.
+- title: 'Lỗi quen thuộc: ein Bruder'
+  tag: problem
+  body: |
+    **Ich habe einen Bruder.** (Tôi có một anh/em trai.) Bruder giống đực nên haben với tân ngữ dùng einen, không dùng ein. **Ich habe eine Schwester.** (Tôi có một chị/em gái.) **Ich habe ein Kind.** (Tôi có một người con.) **Ich möchte einen Kaffee.** (Tôi muốn một cà phê.) Câu cuối là mẫu gọi đồ uống; cách chia möchte sẽ học ở bài động từ khuyết thiếu.
+  show:
+  - subj
+  - verb
+  - obj
+  - den
+  - same
+  focus:
+  - den
+  - obj
+  note: habe einen Bruder, nhưng eine Schwester
+- title: Động từ hay đi với Akkusativ
+  tag: how
+  body: |
+    Nhóm mẫu tân ngữ: haben (có), brauchen (cần), kaufen (mua), sehen (thấy), suchen (tìm), essen (ăn), trinken (uống), mögen (thích), lieben (yêu), besuchen (thăm). **Ich brauche einen Stift.** (Tôi cần một bút.) **Wir suchen eine Wohnung.** (Chúng tôi tìm một căn hộ.) Với vị ngữ danh từ của sein, dùng Nominativ: **Das ist ein Stift.** (Đó là một cây bút.) Không phải cứ danh từ đứng sau động từ là Akkusativ.
+  show:
+  - subj
+  - verb
+  - obj
+  - den
+  - same
+  focus:
+  - verb
+  note: Das ist ein Stift ≠ Ich brauche einen Stift
+- title: Đại từ ở Akkusativ
+  tag: how
+  body: |
+    Đổi từ chủ ngữ sang tân ngữ: **ich→mich, du→dich, er→ihn, wir→uns, ihr→euch**; sie (cô ấy/họ), es và Sie giữ dạng ở cột Akkusativ. **Ich sehe ihn.** (Tôi thấy anh ấy.) **Er besucht uns.** (Anh ấy thăm chúng tôi.) **Ich liebe dich.** (Tôi yêu bạn.) er không phải ngôi duy nhất đổi dạng; phải tra theo ngôi và vai trò, không học một mẹo thay mọi đại từ.
+  show:
+  - subj
+  - verb
+  - obj
+  - den
+  - same
+  - pron
+  flow:
+  - e5
+  focus:
+  - pron
+  note: ich→mich; wir→uns; er→ihn
+- title: Giới từ luôn kèm Akkusativ
+  tag: how
+  body: |
+    Nhóm giới từ trong bài: für (cho/dành cho), ohne (không có), durch (xuyên qua), gegen (chống lại/khoảng giờ), um (quanh/vào lúc). **für den Vater** (cho bố), **ohne den Hund** (không có con chó), **durch den Park** (xuyên công viên), **um den Tisch** (quanh bàn). **Das Geschenk ist für dich.** (Món quà dành cho bạn.) dich do für yêu cầu Akkusativ, không phải vì Geschenk tác động lên người nhận.
+  show:
+  - subj
+  - verb
+  - obj
+  - den
+  - same
+  - pron
+  - prep
+  flow:
+  - e6
+  focus:
+  - prep
+  note: für, ohne, durch, gegen, um
+- title: Tóm tắt
+  tag: recap
+  body: |
+    Học cách cùng động từ/giới từ, rồi kiểm mạo từ hoặc đại từ phù hợp. **Ich habe keinen Hunger, aber ich brauche einen Kaffee.** (Tôi không đói nhưng cần một cà phê.) keinen trong cụm này là phủ định Akkusativ giống đực; không biến “chỉ giống đực đổi” thành luật cho mọi từ. Đọc cả hai phần [Bảng cách](/library/de/cases-overview), [Mẫu cách/thực hành](/library/de/cases-patterns-and-practice) và [Đại từ](/library/de/personal-pronouns).
+
+    **Áp dụng:** Bạn giả định cần một cây bút, đang tìm chìa khóa và nhìn thấy một người bạn nam. Viết **Ich brauche einen Stift. Ich suche den Schlüssel. Ich sehe ihn.** (Tôi cần một cây bút. Tôi tìm chìa khóa. Tôi thấy anh ấy.) Đánh dấu hai mạo từ và đại từ; đổi người được nhìn thấy thành một nhóm: **Ich sehe sie.** (Tôi thấy họ.) Tự kiểm bốn câu có tiền ngữ rõ và không dùng ihm sau sehen trong mẫu này.
+  show:
+  - subj
+  - verb
+  - obj
+  - den
+  - same
+  - pron
+  - prep
+  focus:
+  - den
+  - pron
+  - prep
 check:
-  - q: "Điền: \"Ich suche ___ Schlüssel.\" (der Schlüssel, chìa khóa)"
-    options: ["der", "den", "dem", "das"]
-    answer: 1
-    why: "suchen + tân ngữ trực tiếp, Schlüssel giống đực → den Schlüssel. Dem là Dativ."
-  - q: "Câu nào đúng?"
-    options: ["Das ist einen Tisch.", "Ich habe ein Bruder.", "Ich habe einen Bruder.", "Ich habe eine Bruder."]
-    answer: 2
-    why: "Bruder giống đực, tân ngữ của haben → einen Bruder. Sau sein (Das ist ...) dùng Nominativ: ein Tisch."
-  - q: "\"Ich kenne Peter. Ich sehe ___ oft.\""
-    options: ["er", "ihm", "ihn", "sich"]
-    answer: 2
-    why: "sehen cần Akkusativ; đại từ của er ở Akkusativ là ihn. Ihm là Dativ."
+- q: 'Điền: "Ich suche ___ Schlüssel." (der Schlüssel, chìa khóa)'
+  options:
+  - der
+  - den
+  - dem
+  - das
+  answer: 1
+  why: suchen dùng tân ngữ Akkusativ; Schlüssel giống đực nên den Schlüssel (chìa khóa). dem là Dativ; không
+    chọn cách chỉ từ nghĩa Việt “tìm ai/cái gì” mà quên học mẫu động từ.
+- q: Câu nào đúng?
+  options:
+  - Das ist einen Tisch.
+  - Ich habe ein Bruder.
+  - Ich habe einen Bruder.
+  - Ich habe eine Bruder.
+  answer: 2
+  why: 'Bruder giống đực, tân ngữ của haben → einen Bruder. Sau sein (Das ist ...) dùng Nominativ: ein Tisch.'
+- q: '"Ich kenne Peter. Ich sehe ___ oft."'
+  options:
+  - er
+  - ihm
+  - ihn
+  - sich
+  answer: 2
+  why: sehen cần Akkusativ; đại từ của er ở Akkusativ là ihn. Ihm là Dativ.
