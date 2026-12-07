@@ -1,0 +1,104 @@
+id: dbx-b3-transform-contracts
+name: Professional B3 — Transformation contracts
+description: Grain, schema, NULL policy, deterministic transformations, test oracle and quarantine.
+cards:
+  - front: Transformation output grain
+    back: Grain nêu một hàng đầu ra đại diện cho điều gì; phải chốt trước khi join hoặc aggregate để không nhân hoặc gộp sai dòng.
+    example: Với line item, một hàng là một order_id + line_id, không phải một đơn hàng.
+    tags: [professional-b3, transform, modeling]
+  - front: Input/output schema contract
+    back: Hợp đồng ghi tên trường, kiểu, nullability và ý nghĩa của input/output; kiểm schema thay vì chỉ xem dữ liệu mẫu.
+    example: line_total_cents phải là BIGINT, không phải chuỗi "375".
+    tags: [professional-b3, schema, testing]
+  - front: Pure transformation boundary
+    back: Hàm thuần nhận dữ liệu và trả dữ liệu; đọc file, lấy secret, gọi API và ghi sink nằm ở lớp điều phối.
+    example: add_total(df) trả DataFrame; readStream và writeStream ở ngoài hàm đó.
+    tags: [professional-b3, pyspark, testing]
+  - front: Transformation side-effect boundary
+    back: Side effect là thao tác bên ngoài phép tính, như append bảng, gửi email hoặc gọi API; phải nhận diện vì retry có thể thực hiện lại.
+    example: Tính status trong DataFrame là transform; POST sang CRM là side effect.
+    tags: [professional-b3, reliability]
+  - front: Cardinality invariant
+    back: Bất biến về số hàng hoặc quan hệ giữa số hàng đầu vào/đầu ra theo grain; phát hiện nổ dòng hoặc mất record ngoài dự kiến.
+    example: Join dimension many-to-one không được làm 100 order lines thành 180 dòng.
+    tags: [professional-b3, quality, testing]
+  - front: Join amplification check
+    back: So row count và tổng measure trước/sau join để phát hiện khóa dimension không duy nhất làm nhân fact rows.
+    example: Revenue 15.000 cent thành 30.000 cent sau join là dấu hiệu phải kiểm uniqueness.
+    tags: [professional-b3, join, quality]
+  - front: Join-key uniqueness precondition
+    back: Nếu phép join đòi dimension mỗi key một hàng, kiểm điều kiện đó trước khi join; không giả định uniqueness từ tên cột.
+    example: Assert count(*) = count(distinct customer_id) trong dimension snapshot.
+    tags: [professional-b3, join, testing]
+  - front: NULL policy per field
+    back: Nêu NULL có nghĩa gì và transform phải giữ, loại, thay thế hay quarantine; không mặc định NULL bằng 0.
+    example: missing_qty không nhất thiết nghĩa là qty=0.
+    tags: [professional-b3, null, schema]
+  - front: Cast failure versus source NULL
+    back: Cast thất bại và giá trị nguồn vốn NULL là hai trạng thái; giữ raw value hoặc error flag để không nhập nhằng.
+    example: raw="many" cast sang INT lỗi; raw=NULL là trường hợp khác.
+    tags: [professional-b3, parsing, quality]
+  - front: Parse error versus missing field
+    back: JSON sai cú pháp, JSON hợp lệ nhưng thiếu field và field sai kiểu cần reason riêng vì cách sửa khác nhau.
+    example: '{bad khác với {"qty":"many"} và {}.'
+    tags: [professional-b3, json, quality]
+  - front: Raw payload preservation
+    back: Giữ bản raw theo retention được duyệt để điều tra parse lỗi và schema drift; không chỉ lưu bản đã chuẩn hóa.
+    example: Giữ payload gốc cùng path và record position khi cast qty thất bại.
+    tags: [professional-b3, provenance, ingestion]
+  - front: Quarantine reason code
+    back: Reason code xác định một record bị đưa ra khỏi đường accepted vì điều kiện nào; dùng giá trị ổn định thay cho log tự do khó tổng hợp.
+    example: INVALID_QTY và MISSING_ORDER_ID là hai nhóm sửa khác nhau.
+    tags: [professional-b3, quality, quarantine]
+  - front: Rejected-row lineage
+    back: Lineage gắn record reject với batch, nguồn và vị trí để có thể tìm lại dữ liệu và quyết định replay.
+    example: Lưu source_path, record_no và batch_id cạnh reason code.
+    tags: [professional-b3, provenance, quarantine]
+  - front: Mutually exclusive row classes
+    back: Các lớp reconciliation phải loại trừ nhau hoặc quy tắc ưu tiên phải rõ; nếu không một dòng có thể bị đếm hai lần.
+    example: Mỗi raw row được gán đúng một trong clean, duplicate, invalid.
+    tags: [professional-b3, quality, reconciliation]
+  - front: Raw-to-output reconciliation
+    back: Đối soát raw count với accepted, duplicate và rejected theo phân loại đã định nghĩa; nêu riêng nhóm nào chưa phân loại.
+    example: 28 = 24 clean + 2 duplicate + 2 invalid.
+    tags: [professional-b3, quality, reconciliation]
+  - front: Measure reconciliation
+    back: So measure nghiệp vụ trước/sau biến đổi theo cùng grain để bắt sai phép tính dù row count không đổi.
+    example: Tổng amount_cents trước và sau projection phải bằng nhau nếu transform không lọc/chỉnh amount.
+    tags: [professional-b3, quality, testing]
+  - front: Golden fixture oracle
+    back: Fixture oracle là input nhỏ có kết quả mong đợi được tính độc lập; dùng để test logic, không đại diện hiệu năng production.
+    example: qty=3, price=125 cent phải ra total=375 cent.
+    tags: [professional-b3, testing, fixture]
+  - front: Edge-case matrix for transformations
+    back: Ma trận test liệt kê ca thường, rỗng, NULL, sai kiểu, duplicate và biên để tránh chỉ kiểm dữ liệu sạch.
+    example: Test qty=1, qty=NULL, qty=-1 và DataFrame rỗng.
+    tags: [professional-b3, testing]
+  - front: Schema assertion
+    back: Assertion kiểm field name/type/nullability đúng contract; row count đúng không bảo đảm schema đúng.
+    example: Assert line_total_cents có kiểu LongType trước khi ghi.
+    tags: [professional-b3, schema, testing]
+  - front: Deterministic transformation output
+    back: Cùng input và version cho cùng output; tránh phụ thuộc thứ tự ngẫu nhiên hoặc dữ liệu không được chốt phiên bản.
+    example: Không chọn arbitrary row khi hai record cùng key và chưa có ordering.
+    tags: [professional-b3, determinism]
+  - front: Native expression before UDF
+    back: Ưu tiên biểu thức Spark SQL dựng sẵn nếu diễn tả được logic; UDF chỉ dùng khi cần và đã kiểm semantics/chi phí.
+    example: Dùng F.upper(name) thay vòng lặp Python xử lý từng row.
+    tags: [professional-b3, spark, udf]
+  - front: Python UDF serialization boundary
+    back: Python UDF chuyển dữ liệu qua ranh giới JVM/Python, có chi phí serialization và hạn chế tối ưu; cần cân nhắc trước khi thêm.
+    example: Đo cùng input và cluster trước khi thay built-in regexp bằng UDF.
+    tags: [professional-b3, spark, udf]
+  - front: Explicit UDF return schema
+    back: Khai báo kiểu trả về tường minh giúp Spark biết schema output và bắt sai kiểu sớm hơn suy luận mơ hồ.
+    example: Hàm normalize trả StringType kể cả khi input rỗng.
+    tags: [professional-b3, udf, schema]
+  - front: Explain-plan inspection
+    back: Kế hoạch thực thi cho biết phép toán và shuffle dự kiến; dùng để chẩn đoán kế hoạch nhưng không thay benchmark trên cùng workload.
+    example: Kiểm tra plan sau join để xem có Exchange hoặc broadcast.
+    tags: [professional-b3, spark, performance]
+  - front: Transform versus validation effect
+    back: Transform tạo output; validation quyết định output được publish, giữ để quan sát hay chuyển quarantine theo quality contract.
+    example: Parse JSON tạo struct; expectation kiểm order_id trước khi publish.
+    tags: [professional-b3, pipeline, quality]

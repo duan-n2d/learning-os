@@ -1,75 +1,67 @@
 ---
-title: Kỳ thi Databricks DE Associate và cách ôn tập
-summary: Cấu trúc đề, bảy domain chính thức, kế hoạch ôn 4 tuần và những bẫy thường gặp khi làm câu hỏi tình huống.
+title: Kỳ thi Databricks Data Engineer Professional và cách chuẩn bị
+summary: Đọc đúng exam guide Professional hiện hành, hiểu chín domain và chuẩn bị bằng pipeline có thể kiểm chứng.
 category: Chiến lược
-level: beginner
+level: advanced
 minutes: 8
 order: 1
-tags: [exam, kế hoạch ôn, domain]
+tags: [exam, kế hoạch ôn, professional, domain]
+concepts: [data/lakehouse, data/streaming, data/cdc, data/data-quality, security/access-control]
 ---
 
-# Kỳ thi Databricks Data Engineer Associate
+# Kỳ thi Databricks Data Engineer Professional
 
-## Kỳ thi kiểm tra điều gì
+## Dùng đúng đề cương
 
-Chứng chỉ Data Engineer Associate kiểm tra khả năng làm các việc cơ bản của một data engineer trên Databricks Data Intelligence Platform: nạp dữ liệu, biến đổi bằng Spark SQL hoặc PySpark, quản lý bảng Delta, chạy pipeline theo lịch và quản trị dữ liệu bằng Unity Catalog. Đề là trắc nghiệm gồm 45 câu tính điểm (có thể kèm thêm câu không tính điểm) trong 90 phút, lệ phí 200 USD, thi có giám sát và không được dùng tài liệu; chứng chỉ có hiệu lực 2 năm. Hãy đối chiếu số câu, thời gian và trọng số domain với [exam guide chính thức](https://www.databricks.com/learn/certification/data-engineer-associate) trước khi thi, vì Databricks cập nhật đề cương theo từng năm.
+Trang chứng chỉ liên kết [Exam Guide bản 9 tháng 10 năm 2026](https://www.databricks.com/sites/default/files/2026-10/Databricks-Certified-Data-Engineer-Professional-Exam-Guide-9-Oct-2026.pdf). Bản này mô tả **60 câu tính điểm trong 120 phút**, theo chín section dưới đây. Guide cũng lưu ý đề có thể chứa câu không tính điểm. Trang giới thiệu và câu hỏi thường gặp có chỗ hiển thị outline cũ hoặc số câu khác; khi hai nguồn mâu thuẫn, mở bản PDF được trang chứng chỉ liên kết và kiểm tra ngày hiệu lực trước khi đăng ký thi.
 
-Exam guide chính thức hiện chia thành bảy domain: Databricks Intelligence Platform (6%), Data Ingestion and Loading (21%), Data Transformation and Modeling (22%), Working with Lakeflow Jobs (16%), Implementing CI/CD (10%), Troubleshooting, Monitoring, and Optimization (10%), Governance and Security (15%). Blueprint trong app dùng đúng bảy domain này, với trọng số lấy từ exam guide chính thức:
+Guide không công bố ngưỡng điểm đậu. Vì vậy, không coi 70%, 80% hay điểm của một bài thi thử là điểm đậu chính thức. Một năm kinh nghiệm thực hành là khuyến nghị chuẩn bị trong guide, không phải điều kiện đủ để tự nhận đã sẵn sàng.
 
-| Domain | Trọng số | Nội dung chính |
-|---|---|---|
-| Databricks Intelligence Platform | 6% | Lakehouse, compute, serverless, Photon, kiến trúc |
-| Data Ingestion and Loading | 21% | Auto Loader, COPY INTO, read_files, streaming source, schema |
-| Data Transformation and Modeling | 22% | Spark SQL, PySpark, Delta, MERGE, medallion, CDC |
-| Working with Lakeflow Jobs | 16% | Jobs, task, schedule, repair run, Lakeflow pipelines |
-| Implementing CI/CD | 10% | Asset Bundles, Git folders, Databricks CLI, kiểm thử |
-| Troubleshooting, Monitoring, and Optimization | 10% | Spark UI, OPTIMIZE/VACUUM, hiệu năng, chẩn đoán lỗi job |
-| Governance and Security | 15% | Unity Catalog, quyền, lineage, Delta Sharing |
+| Section theo guide | Tỷ trọng | Năng lực cần luyện |
+|---|---:|---|
+| Code Processing | 23% | Viết và kiểm thử Python/SQL cho biến đổi; xử lý cấu trúc dữ liệu và lỗi có thể tái hiện. |
+| Data Ingestion | 12% | Chọn cách nạp theo nguồn, schema, tính lặp lại và yêu cầu vận hành. |
+| Data Manipulation | 12% | Biến đổi dữ liệu, xử lý Delta và CDC theo thứ tự nguồn có căn cứ. |
+| Monitoring and Alerting | 10% | Phát hiện sai lệch bằng metric có mẫu số, log và ngưỡng cảnh báo. |
+| Cost and Performance | 15% | Đo baseline, chẩn đoán bottleneck rồi so thay đổi trên cùng workload. |
+| Security and Compliance | 8% | Giữ quyền tối thiểu và kiểm soát dữ liệu nhạy cảm theo đường truy cập. |
+| Data Governance | 5% | Dùng metadata, lineage và chính sách quản trị đúng phạm vi. |
+| Debugging and Deploying | 10% | Kiểm thử, triển khai, chẩn đoán và khôi phục thay đổi. |
+| Data Modeling | 5% | Chọn grain, mô hình và metric phù hợp với cách dữ liệu được truy vấn. |
 
-Theo exam guide chính thức, hai domain chiếm nhiều điểm nhất là ingestion và transformation, nên đừng dành quá nhiều thời gian cho phần platform thuần lý thuyết.
+Tỷ trọng giúp phân bổ thời gian, không phải số câu chính xác từng section. Bài luyện trong ứng dụng cũng chưa phải đề thi chính thức hay dự báo điểm đậu.
 
-## Kế hoạch ôn 4 tuần
+## Kiểm tra đầu vào trước khi học
 
-**Tuần 1 - nền tảng và Delta.** Đọc bài [Delta Lake essentials](/library/databricks-de/delta-lake-essentials), tự tạo bảng, chạy `DESCRIBE HISTORY`, time travel, `OPTIMIZE`, `VACUUM`. Ôn deck "Delta Lake chuyên sâu".
+Bạn nên đọc và viết được Python/SQL cơ bản, dùng Git, kiểm tra grain và join, giải thích NULL, đọc DataFrame, cùng xử lý một giao dịch bảng. Bạn cũng cần hiểu event version, replay và CDC ở mức có thể lần theo một fixture. Hãy tự làm bài diagnostic trước khi chọn lịch học: sửa một join làm nhân dòng, chạy một kiểm tra Python, giải thích replay có thể tạo trùng ở đâu và chọn bản ghi thắng khi hai event đến sai thứ tự.
 
-**Tuần 2 - ingestion và pipeline.** Làm Auto Loader với một thư mục JSON tự tạo, thử đổi schema giữa chừng để thấy `_rescued_data`. Đọc [Auto Loader và COPY INTO](/library/databricks-de/auto-loader-and-copy-into) và [Lakeflow Declarative Pipelines](/library/databricks-de/lakeflow-declarative-pipelines).
+Nếu vướng một trong các phần đó, ôn đúng kiến thức nền ở [track Data Engineering](/tracks/data-eng) rồi quay lại. Đây là lộ trình học; không cần học lại toàn bộ track nền tảng.
 
-**Tuần 3 - processing và governance.** Luyện join, window function, higher-order function ([Spark SQL cheat sheet](/library/databricks-de/spark-sql-cheat-sheet)). Thực hành `GRANT`, volume, row filter ([Unity Catalog essentials](/library/databricks-de/unity-catalog-essentials)).
+## Lộ trình thực hành đề xuất
 
-**Tuần 4 - production và thi thử.** Tạo job nhiều task, thử repair run, deploy một bundle nhỏ. Làm bài thi thử trong app ít nhất hai lần và xem lại mọi câu sai.
+Blueprint Professional sáu bậc trong track đang được chuyển đổi. Cho đến khi việc chuyển đổi nguồn và các bài thực hành hoàn tất, hãy coi các mục sau là khung chuẩn bị, không phải lộ trình đã triển khai đầy đủ:
 
-## Cách đọc câu hỏi tình huống
+1. **Model và nền tảng:** ghi grain/key, kiểm join, so tổng theo nhóm và giải thích mẫu số của metric. Tái dùng [bài modeling và SCD2](/library/data-eng/b2-modeling-and-scd2-lab).
+2. **Nạp dữ liệu:** tạo fixture file bất biến, nạp lại cùng input, kiểm schema mới/sai kiểu và đối soát raw, target, quarantine. Đọc [Auto Loader và COPY INTO](/library/databricks-de/auto-loader-and-copy-into).
+3. **Biến đổi và pipeline:** viết test cho schema/hàm, xử lý NULL/array, kiểm replay, late update và delete bằng version/tombstone. Đối chiếu [Delta Lake essentials](/library/databricks-de/delta-lake-essentials) và [CDC/replay](/library/data-eng/b3-cdc-replay-lab).
+4. **Governance và bảo mật:** dùng dữ liệu giả; kiểm quyền theo từng vai và phân biệt tag metadata với policy thực thi. Đọc [Unity Catalog essentials](/library/databricks-de/unity-catalog-essentials).
+5. **Monitoring, cost và performance:** lưu baseline, chạy ít nhất ba lượt cùng workload, tách cold/warm và báo nguồn đo chi phí. Đọc [bài observability](/library/data-eng/data-quality-tooling-and-observability).
+6. **Debug và deploy:** chạy test trước deploy, nối commit với run/output, tái hiện lỗi và chứng minh rollback khôi phục trạng thái mong đợi. Kết thúc bằng báo cáo regression, tracing và cost cho pipeline đã xây.
 
-Đề thường mô tả một tình huống ngắn rồi hỏi "cách tốt nhất" hoặc "bước tiếp theo". Một số thói quen giúp tăng điểm:
+Với mỗi project, lưu input, version code/config, expected output, kết quả thực tế và lỗi. Nếu dùng workspace có tính phí, dừng compute khi xong và theo dõi chi phí trong tài khoản của bạn; không giả định có free tier hoặc giá cố định.
 
-1. **Tìm từ khoá ràng buộc**: "incremental", "without managing infrastructure", "minimum privileges", "exactly once". Mỗi từ khoá thu hẹp đáp án.
-2. **Ưu tiên giải pháp native**. Nếu có tính năng sẵn của Databricks (predictive optimization, Auto Loader, repair run) thì đó thường đúng hơn một script tự viết.
-3. **Loại đáp án nguy hiểm**: xoá checkpoint, `VACUUM RETAIN 0 HOURS`, cấp `ALL PRIVILEGES` cho mọi người hiếm khi là đáp án đúng.
-4. **Phân biệt cặp khái niệm hay nhầm**: managed và external table, streaming table và materialized view, `EXPECT` và `ON VIOLATION FAIL UPDATE`, repair run và retry.
+## Cách giải câu hỏi tình huống
 
-## Những chủ đề hay bị bỏ sót
+1. Gạch chân ràng buộc: incremental hay full refresh, nguồn còn giữ bao lâu, replay có thể xảy ra không, ai được đọc, và metric đo ở đâu.
+2. Tìm phạm vi bảo đảm. Checkpoint không tự dedup business key giữa hai file; table transaction không làm nhiều bảng thành một transaction; rollback job không đảo external side effect.
+3. Loại lựa chọn không có bằng chứng: xóa checkpoint để “sửa trùng”, cấp quyền rộng để né lỗi, hoặc khẳng định tối ưu nhanh hơn mà không có baseline.
+4. Kiểm cả failure path. Với CDC, xem event đến trễ, tie-break, tombstone và replay; với schema, xem field mới, type mismatch và dữ liệu bị rescue.
+5. Sau mỗi bài, viết một câu nêu điều kiện làm đáp án đúng và một giới hạn của nó. Câu hỏi đổi bối cảnh vẫn giải được nếu bạn hiểu điều kiện.
 
-- Cú pháp chính xác của `MERGE INTO`, `COPY INTO`, `CREATE STREAMING TABLE`.
-- Quyền tối thiểu để query một bảng: `USE CATALOG`, `USE SCHEMA` và `SELECT`.
-- Mặc định quan trọng: retention của `VACUUM` là 7 ngày, `max concurrent runs` của job là 1.
-- Khác biệt giữa `trigger(availableNow=True)` và chạy streaming liên tục.
+## Tự đánh giá mà không nhầm với điểm thi
 
-```sql
--- Ví dụ tự kiểm tra: viết lại từ trí nhớ
-MERGE INTO main.silver.customers t
-USING updates s ON t.id = s.id
-WHEN MATCHED THEN UPDATE SET *
-WHEN NOT MATCHED THEN INSERT *;
-```
+Khi làm bài luyện, ghi riêng tỷ lệ đúng theo domain, số câu đoán, thời gian và lỗi lặp lại. Dùng kết quả để chọn lesson ôn tiếp; không đổi nó thành dự báo đậu khi chưa có thang quy đổi chính thức. Trước ngày thi, mở lại PDF exam guide và xác nhận ngày hiệu lực, cách tổ chức thi, thời lượng và chính sách hiện tại.
 
-## Quản lý thời gian
+## When not to use this approach
 
-Với 90 phút cho 45 câu, bạn có chừng hai phút mỗi câu. Đi qua toàn bộ đề một lượt, đánh dấu những câu chưa chắc rồi quay lại. Không bỏ trống câu nào vì thường không bị trừ điểm khi sai. Dùng app để luyện đúng nhịp này: bật chế độ thi thử có đếm giờ, sau đó dùng tính năng ôn lại thẻ để củng cố phần sai.
-
-## Lỗi ôn tập thường gặp
-
-- Chỉ đọc tài liệu mà không chạy code. Đề tình huống đòi hỏi bạn "thấy" lỗi hoặc kết quả, và điều đó chỉ đến từ thực hành.
-- Học thuộc đáp án của đề cũ. Đề mới đổi bối cảnh nên cần hiểu nguyên lý.
-- Bỏ qua phần governance vì nghĩ nó dễ; trong thực tế câu hỏi về quyền thường có nhiều bẫy về inheritance và USE CATALOG.
-
-Hãy dùng workspace miễn phí hoặc trial để thực hành, và ghi vào sổ tay mọi lệnh bạn phải tra lại: đó chính là danh sách ôn tập cá nhân hiệu quả nhất.
+Do not use a preparation article or locally generated mock score to infer the official pass mark, current exam blueprint, or certification outcome. Verify those details against the current official guide and label practice results as diagnostics.

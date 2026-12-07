@@ -1,0 +1,104 @@
+id: dbx-b4-security
+name: Professional B4 — Security and retention
+description: Identity boundaries, cloud storage access, sharing, audit evidence, privacy and secure deletion lifecycle.
+cards:
+  - front: Group for human access
+    back: Cấp quyền cho group có owner để membership và access review không phụ thuộc grants rải rác trên từng user.
+    example: analytics-readers nhận SELECT theo schema thay vì cấp từng tài khoản.
+    tags: [professional-b4, security, identity]
+  - front: Job owner versus run-as identity
+    back: Quyền chạy workload gắn với run-as principal; job owner quản trị job không nên bị nhầm là identity data-access runtime.
+    example: Chuyển job từ run-as user sang sales-refresh rồi test grants bằng chính service principal.
+    tags: [professional-b4, security, identity]
+  - front: Catalog binding can override an object grant
+    back: Kiểm workspace binding trước khi debug SELECT; object grant không cho phép workspace ngoài phạm vi vào catalog.
+    example: SELECT đúng nhưng workspace dev không bound nên query bị deny.
+    tags: [professional-b4, security, workspace]
+  - front: Read-only binding blocks workspace writes
+    back: Workspace binding read-only tạo giới hạn bổ sung cho workspace dù object-level grants có quyền ghi.
+    example: BI workspace query được nhưng job ghi bảng phải chạy ở workspace được phép write.
+    tags: [professional-b4, security, workspace]
+  - front: Cloud identity scope for a storage credential
+    back: Đối chiếu trust policy/role của credential với URI và workload cần truy cập; tránh cấp quyền vượt data path.
+    example: Credential của sales-refresh chỉ được assume role đọc prefix landing/sales.
+    tags: [professional-b4, security, cloud-storage]
+  - front: External-location privilege boundary
+    back: Quyền trên external location kiểm soát thao tác với URI được bảo vệ, nhưng không thay thế cloud IAM hoặc table privilege.
+    example: READ FILES được cấp vẫn cần role cloud cho phép đọc object.
+    tags: [professional-b4, security, cloud-storage]
+  - front: Unity Catalog volume
+    back: Volume là object UC cho truy cập file; cần kiểm usage và READ VOLUME/WRITE VOLUME theo tác vụ.
+    example: Job đọc file raw qua volume nhưng chỉ có quyền bảng không đủ.
+    tags: [professional-b4, security, volumes]
+  - front: Object privilege versus cloud IAM
+    back: UC grants và cloud IAM là hai lớp kiểm soát riêng; phải cấp vừa đủ ở cả hai phía.
+    example: READ VOLUME không sửa được IAM role thiếu quyền đọc object storage.
+    tags: [professional-b4, security, cloud-storage]
+  - front: Least-privilege storage path
+    back: Giới hạn URI và cloud identity theo workload, không mở toàn bucket để xử lý một lỗi scope hẹp.
+    example: sales-refresh chỉ truy cập landing/sales/ và curated/sales/.
+    tags: [professional-b4, security, least-privilege]
+  - front: Choose a sharing mode from recipient identity
+    back: Chọn D2D khi recipient quản lý bằng Databricks/UC; đánh giá open sharing khi recipient cần giao thức mở, rồi kiểm credential/revoke.
+    example: Recipient D2D quản trị membership trong UC thay vì phát tán bearer token.
+    tags: [professional-b4, security, sharing]
+  - front: Open sharing recipient boundary
+    back: Open sharing phục vụ recipient ngoài mô hình Databricks account; quản lý chặt credential/token và scope chia sẻ.
+    example: Token lộ có thể mở asset trong share tới khi bị thu hồi.
+    tags: [professional-b4, security, sharing]
+  - front: Share allowlist negative test
+    back: Xác minh recipient đọc được asset đã share nhưng không truy cập object ngoài share.
+    example: Query orders thành công; thử payroll bị từ chối.
+    tags: [professional-b4, security, testing]
+  - front: Test missing identity for both row and column policies
+    back: Cùng principal thiếu mapping có thể cho expected row set và masked value khác nhau; test hai policy riêng.
+    example: Row ngoài phạm vi bị loại, còn salary của row hợp lệ được trả NULL.
+    tags: [professional-b4, security, masking]
+  - front: Identity mapping failure behavior
+    back: Test user thiếu region/group mapping và yêu cầu behavior fail-closed được duyệt.
+    example: Empty region mapping không trả toàn bộ rows.
+    tags: [professional-b4, security, fail-closed]
+  - front: Audit event is scoped evidence
+    back: Audit log cho biết event được hệ thống ghi nhận trong scope/retention/quyền cụ thể; không chứng minh mọi export ngoài hệ thống.
+    example: Dùng actor, action, object, time và workspace để bắt đầu investigation.
+    tags: [professional-b4, security, audit]
+  - front: Lineage is not a complete export inventory
+    back: Lineage giúp lần quan hệ được quan sát; bổ sung thủ công external exports và bản sao ngoài phạm vi tracking.
+    example: Download file về laptop không nhất thiết xuất hiện như table-to-table lineage.
+    tags: [professional-b4, security, lineage]
+  - front: Minimize audit query output
+    back: Giới hạn thời gian, chọn đúng cột, aggregate trước khi xuất event chi tiết và bảo vệ identity.
+    example: Báo số lần đọc theo principal thay vì phát tán raw audit payload.
+    tags: [professional-b4, security, privacy]
+  - front: Wait for data-file retention before VACUUM
+    back: VACUUM chỉ loại file đã quá retention; ghi nhận thời gian chờ và phụ thuộc recovery trước khi xác nhận physical purge.
+    example: Bảng không còn row hiện tại nhưng file cũ chưa đủ tuổi theo retention threshold.
+    tags: [professional-b4, security, retention]
+  - front: Delta data-file retention
+    back: VACUUM xóa file không còn được transaction log tham chiếu và đã quá ngưỡng retention.
+    example: Giảm retention có thể làm mất khả năng time travel/recovery sớm hơn.
+    tags: [professional-b4, security, delta]
+  - front: Purge deletion-vector changes before file removal
+    back: Với metadata-only delete qua deletion vectors, kiểm hướng dẫn purge/rewrite trước VACUUM để xử lý file còn chứa dữ liệu đã xóa.
+    example: Thực thi REORG TABLE ... APPLY (PURGE) theo quy trình rồi tôn trọng retention window.
+    tags: [professional-b4, security, retention]
+  - front: Deletion vectors and physical removal
+    back: Metadata-only deletes có thể cần purge/rewrite để xóa dữ liệu vật lý, theo quy trình và retention đã duyệt.
+    example: Kiểm REORG PURGE guidance rồi đợi điều kiện trước VACUUM.
+    tags: [professional-b4, security, deletion-vectors]
+  - front: External copy inventory
+    back: Xóa bảng nguồn không xóa extract, downstream materialization, recipient copy, backup hay local download.
+    example: Ghi từng downstream owner và acknowledgement trong data map.
+    tags: [professional-b4, security, data-lifecycle]
+  - front: Legal hold overrides routine deletion
+    back: Legal hold cần quy trình owner/legal phê duyệt; không đánh dấu đã xóa khi có retention exception.
+    example: Giữ bản audit hạn chế truy cập và ghi ngày review tiếp theo.
+    tags: [professional-b4, security, compliance]
+  - front: Deletion completion evidence
+    back: Ghi logical state, downstream checks, purge/vacuum window, bản share/export, ngoại lệ và người xác nhận.
+    example: Trạng thái ticket tách `logical delete` khỏi `physical retention elapsed`.
+    tags: [professional-b4, security, audit]
+  - front: Never shorten retention to hide an incident
+    back: Đổi retention có thể phá recovery, time travel, streaming hoặc nghĩa vụ pháp lý; cần impact review và phê duyệt.
+    example: Đừng giảm VACUUM threshold chỉ để đóng yêu cầu xóa nhanh.
+    tags: [professional-b4, security, retention]

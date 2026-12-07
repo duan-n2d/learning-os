@@ -1,0 +1,104 @@
+id: dbx-b5-operations
+name: B5 monitoring and optimization
+description: Metrics, query evidence, performance experiments, and accountable usage reporting for Professional B5.
+cards:
+  - front: Freshness versus completeness
+    back: "Freshness measures whether usable data arrived by a time objective; completeness measures how much expected input arrived. They require separate definitions and alerts."
+    example: "If 198 of 200 expected partitions arrive by 06:00 UTC, coverage is 99%; freshness can still fail if the missing partitions hold the latest hour."
+    tags: [monitoring, b5]
+  - front: Validity rate requires an evaluated-row denominator
+    back: "Define invalid rows divided by rows actually evaluated. With zero evaluated rows, the rate is undefined, not zero."
+    example: "10 invalid / 1,000 evaluated = 1%; 0 evaluated should report unavailable or not applicable."
+    tags: [monitoring, metrics, b5]
+  - front: A reconciliation equation for raw input
+    back: "Account for every raw row as accepted, rejected, duplicate, or intentionally excluded. Keep quarantine separate from deliberate exclusion."
+    example: "1,000 raw = 970 accepted + 10 rejected + 15 duplicate + 5 excluded."
+    tags: [monitoring, reconciliation, b5]
+  - front: Why reconcile keys as well as counts?
+    back: "Equal totals can hide substitutions: one missing key and one unexpected key cancel numerically. Compare expected and actual key sets."
+    example: "Expected `{A,B,C}` and actual `{A,B,D}` both have three rows, but C is missing and D is unexpected."
+    tags: [monitoring, data-quality, b5]
+  - front: A safe freshness alert needs a recovery condition
+    back: "Specify window, threshold, consecutive breaches, notification owner, deduplication key, and what clears the incident. Separate missing telemetry from breached telemetry."
+    example: "Warn after one 15-minute breach; page after two consecutive breaches; recover after two complete on-time windows."
+    tags: [monitoring, alerting, b5]
+  - front: Missing metric versus measured zero
+    back: "Missing data means the measurement was not observed; zero means it was observed and its value was zero. Do not map null telemetry to zero."
+    example: "No billing permission means cost is unobserved, not $0."
+    tags: [monitoring, telemetry, b5]
+  - front: Query statement ID as an investigation join key
+    back: "Use the statement ID plus workspace and time range to connect query-history records to the same execution profile. Confirm access and availability."
+    example: "A job run has three SQL tasks; record the relevant task's statement ID instead of linking only to the job page."
+    tags: [monitoring, query-history, b5]
+  - front: Query profile evidence before a tuning hypothesis
+    back: "Identify the costly operator and inspect rows, time, scan, memory, and exchange signals exposed by the profile. Total wall time alone does not locate the bottleneck."
+    example: "A join emits 40 million rows from a 1-million-row input; inspect key multiplicity before changing compute size."
+    tags: [optimization, query-profile, b5]
+  - front: Usage quantity is not automatically a dollar cost
+    back: "Billing usage contains quantities and units. To estimate list price, join the applicable SKU price effective for that usage interval; actual contracted billing can differ."
+    example: "Report 12 DBU-hours as usage unless an effective price and billing scope support a cost estimate."
+    tags: [monitoring, cost, b5]
+  - front: Why custom tags must precede usage
+    back: "Usage metadata records tags associated with compute when the usage occurs. Adding tags later cannot reliably attribute historical usage retroactively."
+    example: "A `project=alpha` tag added on Monday does not label last Friday's untagged usage."
+    tags: [monitoring, cost, governance, b5]
+  - front: Bound system-table queries by date and scope
+    back: "Filter operational or billing system-table queries to the required time window and workspace/product scope; confirm that the table and fields are available to the querying identity."
+    example: "Use a half-open UTC date interval `[2026-12-01, 2026-12-02)` to avoid overlapping daily reports."
+    tags: [monitoring, system-tables, b5]
+  - front: A missing query-history row is not proof a query never ran
+    back: "Check retention, delivery delay, workspace/region coverage, identity permissions, and supported workload types before concluding absence."
+    example: "If system-table records are delayed, cross-check the job run page and SQL query history UI."
+    tags: [monitoring, query-history, b5]
+  - front: Freeze query semantics before comparing performance
+    back: "Keep input version, SQL meaning, identity, permissions, compute class, and relevant configuration constant; change one optimization variable at a time."
+    example: "Do not compare a new join strategy on yesterday's larger dataset against a baseline on today's smaller snapshot."
+    tags: [optimization, experiment, b5]
+  - front: Cold and warm query runs answer different questions
+    back: "Cold runs include startup or cache effects; warm runs reflect repeated execution under a warmer state. Label and analyze them separately."
+    example: "Report warehouse start time apart from the second execution's operator time."
+    tags: [optimization, benchmarking, b5]
+  - front: Use repeated trials instead of the fastest run
+    back: "Compare several equivalent trials and report a robust summary such as median and range; retain outliers for diagnosis rather than cherry-picking."
+    example: "For runs 10.1, 9.8, and 15.0 seconds, report median 10.1 seconds and range 9.8–15.0."
+    tags: [optimization, benchmarking, b5]
+  - front: Result equivalence is a gate for performance claims
+    back: "A faster query is not an improvement if it changes row keys, multiplicity, null behavior, permissions, or the requested business result."
+    example: "Compare key set and checksum before comparing the profile time of two join plans."
+    tags: [optimization, correctness, b5]
+  - front: Check actual join cardinality before broadcasting
+    back: "Evaluate the filtered build-side size and key multiplicity. A small table before filtering can become large after expansion; a large broadcast can exhaust memory."
+    example: "A 40 MB dimension is a candidate only if the join input remains within the workload's memory budget."
+    tags: [optimization, joins, b5]
+  - front: Data skipping depends on layout and predicate patterns
+    back: "Evaluate whether file statistics and physical layout can eliminate files for the real filter predicates. Column cardinality alone does not prove a layout will help."
+    example: "Compare files and bytes scanned for a common `event_date` plus `region` filter before and after a justified layout change."
+    tags: [optimization, data-skipping, b5]
+  - front: A layout change has a maintenance cost
+    back: "Compare query benefit with rewrite work, storage, concurrency, and ongoing maintenance. Record the access pattern and rollback plan before rewriting data."
+    example: "A one-time faster dashboard query may not justify rewriting a table used by many other workloads."
+    tags: [optimization, layout, b5]
+  - front: Separate queue time from execution time
+    back: "Total elapsed time may include queueing, startup, execution, and result transfer. Tune the part supported by measurements."
+    example: "A 90-second total duration with 70 seconds of queue time is not evidence that the SQL operator itself needs optimization."
+    tags: [monitoring, optimization, b5]
+  - front: A performance hypothesis should name a metric
+    back: "State the suspected bottleneck, one change, the metric expected to move, and the correctness check that must stay stable."
+    example: "“If shuffle dominates the join, a filtered broadcast candidate should lower shuffle bytes while preserving the output checksum.”"
+    tags: [optimization, experiment, b5]
+  - front: The index build cost belongs in the experiment report
+    back: "A precomputed layout or index can make repeated selective reads cheaper but its construction and maintenance have costs. Report setup separately and identify the workload frequency needed to amortize it."
+    example: "A local synthetic index built in 0.29 seconds and queried three times in 0.12 seconds is not automatically a net win for a one-off query."
+    tags: [optimization, benchmarking, b5]
+  - front: Stop tuning when evidence no longer supports a change
+    back: "Stop when the workload meets its objective or further changes lack measurable benefit, increase risk, or exceed cost constraints. A measured no-op can be a valid result."
+    example: "Keep the simpler plan when three comparable trials show no improvement and both meet the SLA."
+    tags: [optimization, decision, b5]
+  - front: Report the strongest limitation alongside a cost estimate
+    back: "State the usage source, unit, interval, price assumptions, access gaps, and what the number excludes. Never substitute zero for an unavailable amount."
+    example: "“12 DBU-hours observed; USD list cost not estimated because effective SKU price access was unavailable.”"
+    tags: [monitoring, cost, b5]
+  - front: Replaying a batch should preserve logical output
+    back: "Verify the same source batch can be replayed without changing logical target keys, latest values, or reconciliation totals. Physical write counts may differ from logical row counts."
+    example: "Replay 1,000 input events and confirm the target checksum and latest-state count remain unchanged."
+    tags: [monitoring, idempotency, b5]

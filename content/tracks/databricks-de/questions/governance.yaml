@@ -12,7 +12,7 @@ questions:
     answer: 2
     explanation: "Unity Catalog dùng namespace 3 cấp catalog.schema.table. Metastore là container cấp cao nhất nhưng không nằm trong tên bảng."
   - type: single
-    domain: governance
+    domain: security-compliance
     difficulty: 2
     stem: "An analyst group must be able to query main.sales.orders and nothing more. Which set of privileges is the minimum required?"
     options:
@@ -21,9 +21,9 @@ questions:
       - "ALL PRIVILEGES on catalog main"
       - "MODIFY on main.sales.orders"
     answer: 0
-    explanation: "Để truy vấn bảng cần USE CATALOG và USE SCHEMA trên các container cha cộng SELECT trên bảng. Chỉ SELECT là chưa đủ; ALL PRIVILEGES và MODIFY vượt quá nhu cầu."
+    explanation: "Để đọc bảng nêu trong đề, bộ quyền phù hợp là USE CATALOG trên main, USE SCHEMA trên main.sales và SELECT trên orders. Chỉ SELECT không đủ usage, còn MODIFY không cấp quyền đọc. Đây là bộ grant tối thiểu cho đường table read, không chứng minh nhóm đã mất mọi quyền khác; phải kiểm existing/inherited grants, memberships và bindings."
   - type: single
-    domain: governance
+    domain: security-compliance
     difficulty: 1
     stem: "Which statement grants the group data-analysts read access to the table main.sales.orders?"
     options:
@@ -32,20 +32,20 @@ questions:
       - "GRANT SELECT ON TABLE main.sales.orders TO USER `data-analysts`"
       - "GRANT SELECT ON TABLE main.sales.orders TO `data-analysts`"
     answer: 3
-    explanation: "Cú pháp: GRANT <privilege> ON <securable> TO <principal>; tên principal có ký tự '-' phải đặt trong backtick. Quyền đọc bảng là SELECT (không phải READ); không có từ khoá TO USER."
+    explanation: "GRANT SELECT ON TABLE ... TO principal là cú pháp phù hợp; tên group có dấu gạch nối đặt trong backticks, không thêm TO USER. Lệnh này cấp SELECT nhưng để đọc thực tế vẫn cần USE CATALOG/USE SCHEMA, workspace/compute hỗ trợ và không bị giới hạn bởi policy khác. SELECT không phải READ, và quyền data khác quyền quản lý grants."
   - type: single
     domain: governance
     difficulty: 2
     stem: "A data steward grants SELECT on the schema main.finance to a group. Next week, a new table is created in main.finance. Can the group (which already has USE CATALOG and USE SCHEMA) query the new table?"
     options:
       - "No — privileges must always be granted table by table"
-      - "Yes — privileges granted on a schema are inherited by all current and future objects in that schema"
+      - "Yes — SELECT on the schema applies to its current and future tables, provided the group has the required usage privileges"
       - "Only if the table is external"
       - "Only after the metastore is restarted"
     answer: 1
-    explanation: "Unity Catalog có kế thừa quyền: cấp ở catalog/schema áp dụng cho mọi object hiện tại và tương lai bên trong. Không cần cấp lại cho từng bảng mới."
+    explanation: "SELECT được cấp trên schema áp dụng cho tables/views phù hợp hiện có và tương lai bên trong, với usage prerequisites như đề đã cho. Không suy SELECT cấp EXECUTE cho function hoặc READ VOLUME; quyền khác còn theo loại object. REVOKE ở bảng không tự chặn SELECT vẫn được thừa hưởng từ schema/group khác. Kế thừa này không đồng nghĩa mọi metastore privilege đều cascade."
   - type: single
-    domain: governance
+    domain: security-compliance
     difficulty: 2
     stem: "The email column of a customers table must appear masked (for example '***') for everyone except members of the pii_readers group, without creating a separate view. Which Unity Catalog feature fits?"
     options:
@@ -65,9 +65,9 @@ questions:
       - "VACUUM DRY RUN"
       - "The Spark UI of the last job"
     answer: 0
-    explanation: "Unity Catalog tự thu thập lineage (tới mức cột) cho truy vấn chạy trên compute dùng UC — dùng để phân tích ảnh hưởng. DESCRIBE DETAIL chỉ mô tả bảng hiện tại."
+    explanation: "Lineage hỗ trợ impact analysis ở mức bảng/cột trong các workload UC được hỗ trợ. Graph phụ thuộc execution coverage, UC registration, quyền xem và giới hạn interface/UDF/path; không bảo đảm mọi downstream tool hoặc cột đều hiện đầy đủ. DESCRIBE DETAIL không thay dependency graph. Trước rename cần kiểm cả các phụ thuộc ngoài coverage và đánh giá thay đổi bằng workload thực."
   - type: single
-    domain: governance
+    domain: security-compliance
     difficulty: 2
     stem: "An external table in Unity Catalog points to a cloud storage location. A user with sufficient privileges runs DROP TABLE on it. What happens?"
     options:
@@ -76,9 +76,9 @@ questions:
       - "The data files are moved to a managed location"
       - "The table is removed from the catalog, but the underlying data files remain in the external location"
     answer: 3
-    explanation: "Với external table, DROP chỉ xoá metadata; file dữ liệu vẫn còn ở storage. Với managed table, Unity Catalog quản lý và xoá cả dữ liệu."
+    explanation: "DROP external table gỡ đăng ký metadata nhưng không xóa underlying files của external location, nên phải quản lý storage lifecycle riêng. Managed table có data lifecycle và recovery policy do UC quản lý, không đồng nghĩa xóa vật lý ngay lập tức. Metadata DROP không làm mất mọi đường truy cập cloud IAM khác; table access và direct storage access phải được kiểm riêng."
   - type: single
-    domain: governance
+    domain: security-compliance
     difficulty: 2
     stem: "In Unity Catalog, which object combines a storage credential with a specific cloud storage path so that access to that path can be governed with privileges?"
     options:
@@ -89,7 +89,7 @@ questions:
     answer: 1
     explanation: "External location = storage credential + đường dẫn cloud, được phân quyền (vd READ FILES, CREATE EXTERNAL TABLE). Volume là nơi quản lý file trong một schema và có thể được tạo trên một external location."
   - type: single
-    domain: governance
+    domain: security-compliance
     difficulty: 1
     stem: "A team needs to store and govern non-tabular files (images, PDFs and raw CSV drops) with Unity Catalog permissions and access them at paths like /Volumes/main/raw/landing/. Which object should they create?"
     options:
@@ -100,7 +100,7 @@ questions:
     answer: 2
     explanation: "Volume là object của Unity Catalog cho file không dạng bảng, truy cập theo đường dẫn /Volumes/<catalog>/<schema>/<volume>/. Bảng và materialized view dành cho dữ liệu dạng bảng."
   - type: single
-    domain: governance
+    domain: ingestion
     difficulty: 2
     stem: "A company must share a live, read-only Delta table with a partner that does NOT use Databricks, without copying data to the partner's systems. What should they use?"
     options:
@@ -111,7 +111,7 @@ questions:
     answer: 0
     explanation: "Delta Sharing là giao thức mở; open sharing cho phép người nhận ngoài Databricks đọc dữ liệu (pandas, Spark, Power BI…) bằng credential. Databricks-to-Databricks yêu cầu người nhận có workspace bật Unity Catalog."
   - type: single
-    domain: governance
+    domain: monitoring
     difficulty: 2
     stem: "An auditor asks which users read a sensitive table during the last 30 days. Where can a Unity Catalog administrator query this information?"
     options:
@@ -120,9 +120,9 @@ questions:
       - "The cluster event log"
       - "The audit log system table system.access.audit"
     answer: 3
-    explanation: "System table system.access.audit ghi lại các sự kiện truy cập/thao tác trong account. DESCRIBE HISTORY chỉ ghi các thao tác GHI làm thay đổi bảng, không ghi lượt đọc."
+    explanation: "system.access.audit là nguồn queryable phù hợp để điều tra access events được ghi nhận. Cần quyền, bảng được cung cấp trong region/metastore tương ứng, retention phù hợp và lọc service/action, identity, target, thời gian và outcome. Có thể cần đối chiếu query history/cloud logs theo đường truy cập; không cam kết log này chứa mọi read ngoài UC. DESCRIBE HISTORY không thay read audit trail."
   - type: single
-    domain: transformation
+    domain: manipulation
     difficulty: 2
     stem: "A Delta table must reject any write in which quantity is negative, so that invalid data never lands in the table. Which approach enforces this at the table level?"
     options:
@@ -131,9 +131,9 @@ questions:
       - "Run a daily query that deletes negative rows"
       - "Set the table property delta.appendOnly = true"
     answer: 1
-    explanation: "CHECK constraint của Delta được kiểm tra khi ghi; transaction vi phạm sẽ thất bại. Xoá định kỳ chỉ sửa sau khi dữ liệu xấu đã vào; appendOnly chỉ cấm update/delete."
+    explanation: "CHECK quantity >= 0 được kiểm trước commit; vi phạm làm transaction thất bại, không chỉ bỏ riêng bad row. Native delta-rs fixture đã từ chối batch có -1 và giữ nguyên committed version/rows. Nếu NULL là dữ liệu hợp lệ phải viết policy explicit, chẳng hạn quantity IS NULL OR quantity >= 0; không mượn NULL semantics của SQL engine khác hoặc expectation warn. Chưa chạy Databricks SQL cho câu này."
   - type: multi
-    domain: governance
+    domain: security-compliance
     difficulty: 2
     stem: "Which of the following are securable objects on which privileges can be granted in Unity Catalog? (Choose all that apply.)"
     options:
@@ -156,7 +156,7 @@ questions:
     answer: 1
     explanation: "Quyền cấp trên schema được kế thừa cho cả object hiện có và tạo sau; vẫn cần USE CATALOG/USE SCHEMA ở cấp cha."
   - type: single
-    domain: governance
+    domain: security-compliance
     difficulty: 2
     stem: "Why should privileges in Unity Catalog usually be granted to groups instead of individual users?"
     options:
@@ -167,7 +167,7 @@ questions:
     answer: 1
     explanation: "Cấp cho group giúp quản trị dễ: thêm/bớt thành viên không phải sửa từng GRANT. User vẫn có thể được cấp quyền nhưng khó bảo trì."
   - type: single
-    domain: governance
+    domain: security-compliance
     difficulty: 2
     stem: "The owner of table main.hr.salaries leaves the company and the account is removed. What is the recommended practice to avoid this problem?"
     options:
@@ -178,7 +178,7 @@ questions:
     answer: 0
     explanation: "Đặt owner là group hoặc service principal để quyền quản trị không phụ thuộc cá nhân. Cấp ALL PRIVILEGES cho mọi người là sai nguyên tắc least privilege."
   - type: single
-    domain: governance
+    domain: security-compliance
     difficulty: 2
     stem: "Which privilege is required to let a user create an external table at s3://bucket/landing, given an existing external location that covers that path?"
     options:
@@ -187,9 +187,9 @@ questions:
       - "USE CONNECTION on the credential"
       - "MODIFY on the catalog"
     answer: 0
-    explanation: "Tạo external table cần CREATE EXTERNAL TABLE trên external location và CREATE TABLE trên schema đích. Các quyền còn lại không liên quan."
+    explanation: "Với external location đã bao phủ path, cần CREATE EXTERNAL TABLE trên location cùng CREATE TABLE trên schema đích, và USE CATALOG/USE SCHEMA ở các cấp cha. Cần identity/storage support và cloud permissions do credential quản lý; READ FILES không tự thay mọi object-creation privilege. CREATE VOLUME/USE CONNECTION/MODIFY như các options khác không tạo bộ quyền cần cho thao tác này."
   - type: single
-    domain: governance
+    domain: security-compliance
     difficulty: 3
     stem: "Which object stores the cloud identity (for example an IAM role) that Unity Catalog uses to access a storage path?"
     options:
@@ -200,7 +200,7 @@ questions:
     answer: 1
     explanation: "Storage credential chứa danh tính cloud để UC truy cập storage; external location ghép credential với một đường dẫn cụ thể."
   - type: single
-    domain: governance
+    domain: security-compliance
     difficulty: 2
     stem: "A compliance team wants every query on a customers table to return only rows for the user's own region without changing the queries. Which feature fits best?"
     options:
@@ -209,7 +209,7 @@ questions:
       - "Time travel"
       - "Change Data Feed"
     answer: 1
-    explanation: "Row filter lọc dòng theo người truy vấn một cách trong suốt. Column mask chỉ đổi giá trị cột, không loại dòng."
+    explanation: "Row filter áp predicate theo identity để giới hạn rows từ bảng mà không yêu cầu sửa mọi query. Phải thiết kế mapping user/group sang region, policy cho unknown/NULL và function/runtime/privileges được hỗ trợ, rồi kiểm bằng users tối thiểu. Column mask thay giá trị cột, không tự chọn region được phép. Policy query-time không bảo vệ các bản sao đã được xuất ngoài ranh giới quản trị."
   - type: single
     domain: governance
     difficulty: 2
@@ -222,7 +222,7 @@ questions:
     answer: 0
     explanation: "UC thu thập lineage đến mức cột, xem ở Catalog Explorer hoặc system.access.column_lineage."
   - type: single
-    domain: transformation
+    domain: manipulation
     difficulty: 1
     stem: "Which Delta table constraint is actually enforced on write in Databricks?"
     options:
@@ -233,7 +233,7 @@ questions:
     answer: 2
     explanation: "NOT NULL và CHECK được enforce; PRIMARY KEY/FOREIGN KEY chỉ mang tính thông tin."
   - type: multi
-    domain: governance
+    domain: security-compliance
     difficulty: 2
     stem: "Which actions help restrict who can see personal data (PII) in a Unity Catalog table? (Choose all that apply.)"
     options:
@@ -242,9 +242,9 @@ questions:
       - "Run VACUUM with RETAIN 0 HOURS"
       - "Use a row filter when access depends on the viewer's region"
     answer: [0, 1, 3]
-    explanation: "Mask, grant tối thiểu và row filter đều giới hạn truy cập. VACUUM chỉ dọn file cũ, không phải công cụ kiểm soát truy cập."
+    explanation: "Mask, grant tối thiểu và row filter giới hạn truy cập PII theo policy và identity trong đường UC được hỗ trợ; cần kiểm cả inherited/group grants và dữ liệu được export. VACUUM dọn các data files đủ điều kiện retention, không cấp/thu hồi access, không tự che PII và không chứng minh mọi backup/cache/copy đã bị xóa an toàn."
   - type: single
-    domain: governance
+    domain: monitoring
     difficulty: 2
     stem: "A security analyst needs a queryable audit trail of who accessed which tables. Where should they look?"
     options:
@@ -255,7 +255,7 @@ questions:
     answer: 0
     explanation: "system.access.audit chứa audit log của account/workspace/Unity Catalog. _delta_log chỉ ghi các thao tác ghi trên bảng, không ghi mọi lượt đọc."
   - type: single
-    domain: governance
+    domain: security-compliance
     difficulty: 3
     stem: "Dropping a managed table in Unity Catalog by mistake: which statement is correct shortly afterwards?"
     options:
@@ -264,4 +264,4 @@ questions:
       - "Only external tables can be dropped"
       - "Time travel automatically recreates the table"
     answer: 1
-    explanation: "Managed table bị drop được giữ trong khoảng thời gian (khoảng 7 ngày) cho phép UNDROP TABLE. Time travel không tự tạo lại bảng đã drop."
+    explanation: "UNDROP TABLE là lựa chọn khôi phục UC relation trong recovery window được hỗ trợ, với quyền và parent catalog/schema còn tồn tại. Tài liệu hiện quy định mặc định 7 ngày và có thể cấu hình recovery period tại catalog/schema; không coi mọi bảng luôn có chính xác cùng thời hạn. Phải kiểm loại relation, dependencies và quyền trước chạy; time travel không tự recreate tên bảng đã drop và UNDROP không thay backup độc lập."

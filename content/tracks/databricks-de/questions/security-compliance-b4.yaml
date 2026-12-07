@@ -1,0 +1,464 @@
+domain: security-compliance
+questions:
+  - type: single
+    domain: security-compliance
+    difficulty: 1
+    stem: "A scheduled job currently runs as its author's user identity. Which change reduces dependence on that person's employment and session?"
+    options:
+      - "Store the author's password in the notebook"
+      - "Run the workload as a dedicated service principal with only the required data privileges"
+      - "Make the author owner of every source catalog"
+      - "Grant ALL PRIVILEGES to all workspace users"
+    answer: 1
+    explanation: "A workload identity such as a service principal decouples scheduled execution from an individual. Grant only the needed privileges and test access using the job's actual run-as principal."
+  - type: single
+    domain: security-compliance
+    difficulty: 1
+    stem: "A principal has SELECT and parent usage grants, but the catalog is not bound to the workspace running the query. What should the access review expect?"
+    options:
+      - "The object grant always overrides the workspace boundary"
+      - "The query succeeds only for table owners"
+      - "The query can be denied because workspace-catalog binding is an independent access boundary"
+      - "The catalog becomes bound automatically after a failed query"
+    answer: 2
+    explanation: "Workspace binding can restrict access despite individual grants. Test the same identity from an allowed and a disallowed workspace."
+  - type: single
+    domain: security-compliance
+    difficulty: 1
+    stem: "A job reads files through a Unity Catalog volume. Which permission should be checked for a read operation on that volume?"
+    options:
+      - "READ VOLUME, together with required parent usage and supported workspace/compute"
+      - "SELECT on an unrelated Delta table"
+      - "CREATE CATALOG on the metastore"
+      - "MANAGE on the service principal"
+    answer: 0
+    explanation: "File access through a volume uses volume privileges such as READ VOLUME, plus required parent usage and a supported execution context. Table SELECT and metastore catalog-creation rights are different."
+  - type: single
+    domain: security-compliance
+    difficulty: 2
+    stem: "A recipient's open-sharing credential may have leaked. Which response best contains access while preserving an auditable investigation?"
+    options:
+      - "Delete the provider table immediately without checking downstream dependencies"
+      - "Change the table comment and keep the same credential active"
+      - "Grant a second credential with broader access so the partner can continue"
+      - "Revoke or rotate the affected recipient credential, review access/audit evidence and re-issue only the minimum approved scope"
+    answer: 3
+    explanation: "Contain the suspected credential exposure, preserve scoped audit evidence, verify what was shared/accessed and issue a replacement only after recipient/scope review. Deleting the provider table does not revoke an already exposed credential or prove downstream copies are removed."
+  - type: multi
+    domain: security-compliance
+    difficulty: 2
+    stem: "A notebook can query a governed table but cannot read files from a volume. Which independent layers should be checked? Select all that apply."
+    options:
+      - "Parent usage and READ VOLUME on the volume"
+      - "Storage credential/external-location scope and cloud IAM permission for the path"
+      - "Whether SELECT on the table automatically grants file access"
+      - "Workspace binding and whether the compute mode supports the access path"
+    answer: [0, 1, 3]
+    explanation: "Volume privilege, parent usage, storage credential/external location, cloud IAM, workspace binding and compute compatibility are separate checks. Table SELECT does not by itself grant file access."
+  - type: single
+    domain: security-compliance
+    difficulty: 2
+    stem: "An audit report needs the number of accesses to a sensitive table by principal last month, not raw event payloads. Which query approach best limits exposure?"
+    options:
+      - "Select every column and export all audit rows to a shared spreadsheet"
+      - "Filter the time/object scope, project needed fields and aggregate by principal before sharing"
+      - "Disable audit logging while preparing the report"
+      - "Use the Delta transaction log as a substitute for all identity events"
+    answer: 1
+    explanation: "Minimize time range and selected fields, aggregate before export, and protect identities. Audit evidence has scope, access and retention limits; it is not a complete record of every external copy."
+  - type: single
+    domain: security-compliance
+    difficulty: 2
+    stem: "A DELETE removed a customer's row from the current query result. What additional evidence is needed before claiming the old data files are physically removed?"
+    options:
+      - "A successful SELECT on the current table"
+      - "A new table comment saying `deleted`"
+      - "Approved retention expiry, appropriate purge/VACUUM completion, and checks for downstream copies and holds"
+      - "A screenshot of the DELETE statement"
+    answer: 2
+    explanation: "Logical deletion does not prove physical file removal or deletion from copies. Verify retention and VACUUM/purge scope, downstream extracts/shares, backups and legal holds."
+  - type: single
+    domain: security-compliance
+    difficulty: 3
+    stem: "A time-travel query for an old version fails after data-file cleanup. Which explanation is consistent with Delta retention behavior?"
+    options:
+      - "Time travel needs both the relevant log history and the data files for the old version; VACUUM can remove the latter"
+      - "The table name must include the version number"
+      - "A table owner can always reconstruct removed files from the catalog"
+      - "VACUUM removes only comments and tags"
+    answer: 0
+    explanation: "Historical queries require the version log and its data files. VACUUM can remove eligible unreferenced data files after the retention threshold, so retaining a log alone does not guarantee time travel."
+  - type: single
+    domain: security-compliance
+    difficulty: 3
+    stem: "A table uses deletion vectors. A compliance request requires physical removal of deleted values, but the normal VACUUM window has not elapsed. What is the safest next step?"
+    options:
+      - "Lower the retention threshold immediately and skip impact review"
+      - "Confirm the supported purge/rewrite sequence, dependencies and approved retention; schedule the operation and verify evidence"
+      - "Run DELETE again until the files disappear"
+      - "Remove the table from the catalog and mark the request complete"
+    answer: 1
+    explanation: "Metadata-only deletion may require a purge/rewrite before VACUUM; retention and recovery dependencies still matter. Follow the documented sequence and approved policy rather than bypassing the retention safety check."
+  - type: multi
+    domain: security-compliance
+    difficulty: 3
+    stem: "A subject-erasure request covers a shared customer record. Which items belong in the data-flow and closure review? Select all that apply."
+    options:
+      - "Current source and downstream/materialized copies identified through lineage plus owner inventory"
+      - "CDF/history, exports, shares, backups and legal holds considered under their own retention rules"
+      - "A successful DELETE treated as proof every external recipient erased its copy"
+      - "Logical-delete status separated from physical-retention completion with evidence and owner sign-off"
+    answer: [0, 1, 3]
+    explanation: "A defensible closure follows source, downstream, CDF/history, exports, recipients, backups and legal holds. DELETE alone does not prove external erasure; record logical and physical stages separately."
+  - type: single
+    domain: security-compliance
+    difficulty: 1
+    stem: "A service principal can read the source table, but its job fails to read a volume path. Which assumption should be rejected?"
+    options:
+      - "The job must use an interactive cluster"
+      - "An external location may be involved"
+      - "Cloud IAM may be a separate authorization layer"
+      - "Table SELECT automatically grants file access to every volume"
+    answer: 3
+    explanation: "Table SELECT does not grant volume file access. Check parent usage, volume privilege, external location/credential, cloud IAM and supported compute independently."
+  - type: single
+    domain: security-compliance
+    difficulty: 1
+    stem: "A workload writes to cloud storage through a Unity Catalog-governed path. Which design best limits blast radius?"
+    options:
+      - "Use a workload-specific cloud identity and path scope limited to the required prefix"
+      - "Give every workspace administrator the cloud account root key"
+      - "Store a permanent key in the notebook source"
+      - "Disable cloud IAM checks for the bucket"
+    answer: 0
+    explanation: "Use a least-privilege cloud identity and scoped path, with secrets/credentials managed through the approved mechanism. Never place durable cloud keys in source or broaden to account root."
+  - type: single
+    domain: security-compliance
+    difficulty: 1
+    stem: "A report needs to prove which principal performed a recorded Unity Catalog action. Which source is the appropriate starting point?"
+    options:
+      - "A table comment"
+      - "The current Delta row values only"
+      - "The queryable audit log system table, with appropriate permissions and retention caveats"
+      - "The notebook title"
+    answer: 2
+    explanation: "The audit system table is an appropriate queryable source for recorded audit events. Verify availability, access rights, retention and whether other logs are needed for the path under investigation."
+  - type: single
+    domain: security-compliance
+    difficulty: 2
+    stem: "A lineage graph shows a managed table feeding a dashboard table. A user says this proves all copies of the source data have been found. What is the best response?"
+    options:
+      - "Disagree; combine observed lineage with export/share inventories and downstream-owner checks"
+      - "Agree; lineage includes every manual export and external recipient"
+      - "Delete the source table to remove every copy"
+      - "Disable lineage to avoid incomplete results"
+    answer: 3
+    explanation: "Lineage records relationships observed in its supported scope, not necessarily manual downloads or external copies. Pair it with operational inventories, share recipients and owner confirmation."
+  - type: multi
+    domain: security-compliance
+    difficulty: 2
+    stem: "A subject-erasure request arrives while a legal hold applies to one audit record. Which handling is appropriate? Select all that apply."
+    options:
+      - "Remove or transform eligible records according to the approved process and keep the hold exception explicit"
+      - "Leave all customer data forever because one audit record is held"
+      - "Restrict the retained record, document the legal owner, purpose and review/expiry condition"
+      - "Mark the entire request physically complete before downstream checks"
+    answer: [0, 2]
+    explanation: "A specific hold does not automatically justify retaining all copies. Follow the approved deletion scope, isolate the held record with accountable owner/purpose/review date, and do not misstate completion."
+  - type: single
+    domain: security-compliance
+    difficulty: 2
+    stem: "A partner credential is revoked after suspected misuse. Which follow-up best verifies containment?"
+    options:
+      - "Change the Delta table's display name"
+      - "Assume every previously downloaded copy was erased by revocation"
+      - "Stop collecting audit evidence so the incident is smaller"
+      - "Test that the old credential is denied, review recorded access in scope and ask the recipient to account for any retained copies"
+    answer: 3
+    explanation: "Revocation prevents further supported access using that credential, but it cannot erase previously exported copies. Verify denial, investigate recorded events and handle recipient copies through the sharing agreement/process."
+  - type: single
+    domain: security-compliance
+    difficulty: 2
+    stem: "A table's deleted-file retention is reduced to speed up an erasure request. What must be checked before applying the change?"
+    options:
+      - "Recovery/time-travel needs, streaming and clone dependencies, legal requirements, and approved operational safety checks"
+      - "Only whether the current SELECT returns zero rows"
+      - "Whether the table owner prefers shorter SQL"
+      - "Nothing; changing the property removes files immediately"
+    answer: 0
+    explanation: "Retention changes affect recovery and time-travel windows and may have safety checks or legal constraints. Current logical output alone is insufficient; review dependencies and the documented runtime guardrails."
+  - type: single
+    domain: security-compliance
+    difficulty: 3
+    stem: "An analyst is allowed to read a masked salary column and can export query results. What limitation should the security design recognize?"
+    options:
+      - "A mask automatically deletes the underlying salary from storage"
+      - "Query-time masking controls returned values in its supported path, but does not by itself govern copies or exports the user can create"
+      - "A column mask prevents every screenshot and manual transcription"
+      - "The table no longer needs access review"
+    answer: 1
+    explanation: "A mask governs query results in its enforcement scope; it does not erase the underlying value or control every downstream copy made by an authorized reader. Address export, sharing and endpoint controls separately."
+  - type: single
+    domain: security-compliance
+    difficulty: 3
+    stem: "A team plans VACUUM soon after a purge/rewrite. Which issue should delay the operation?"
+    options:
+      - "The table has a descriptive comment"
+      - "The file names include dates"
+      - "The required deleted-file retention has not elapsed or recovery/streaming dependencies are unresolved"
+      - "The table contains a numeric column"
+    answer: 2
+    explanation: "VACUUM removes eligible unreferenced files only after the threshold; advancing too early can break recovery/time travel and may violate the approved retention process. Confirm dependencies and the actual retention age."
+  - type: multi
+    domain: security-compliance
+    difficulty: 3
+    stem: "A sharing incident review must distinguish provider-side evidence from recipient-side copies. Which records/actions belong in the plan? Select all that apply."
+    options:
+      - "Record the share/recipient scope, credential lifecycle and provider-side audit observations"
+      - "Request recipient confirmation/inventory for copies governed by the sharing agreement"
+      - "Claim revoking access automatically purged every file already downloaded"
+      - "Keep incident artifacts access-controlled and record retention/hold decisions"
+    answer: [0, 1, 3]
+    explanation: "Provider logs and share configuration show provider-side scope/access; recipient copies require the agreed recipient process. Revocation stops access but is not proof of remote deletion. Protect incident artifacts and their retention."
+  - type: single
+    domain: security-compliance
+    difficulty: 1
+    stem: "A column mask returns `***` to an analyst. What does that prove about the value stored in the underlying table?"
+    options:
+      - "Nothing about storage deletion; it proves only the returned query value was masked in that tested path"
+      - "The value has been physically erased from all files"
+      - "All downstream copies were also changed"
+      - "The table has no historical versions"
+    answer: 0
+    explanation: "Column masking controls query output under its enforcement scope. It does not rewrite storage, purge old files or alter downstream/exported copies."
+  - type: single
+    domain: security-compliance
+    difficulty: 1
+    stem: "A role has READ VOLUME but not WRITE VOLUME. Which operation is not authorized by that read privilege alone?"
+    options:
+      - "Listing or reading permitted files"
+      - "Reading a path that is within the governed volume"
+      - "Creating or overwriting files in the volume"
+      - "Using the volume's name in an authorized read"
+    answer: 2
+    explanation: "READ VOLUME grants read access; a write requires appropriate WRITE VOLUME and other parent/runtime/cloud conditions."
+  - type: single
+    domain: security-compliance
+    difficulty: 2
+    stem: "A privacy analyst needs audit evidence from `system.access.audit` but should not read raw event fields unrelated to the incident. Which query practice best fits?"
+    options:
+      - "Export the entire table to a public bucket"
+      - "Filter to the authorized incident window/objects and project only required fields, then aggregate where possible"
+      - "Grant every analyst access to the system table"
+      - "Turn off audit retention before the query"
+    answer: 1
+    explanation: "Minimize data exposure through scoped predicates, selected fields and aggregation. Grant access only to authorized investigators; the system table's availability and retention are also part of the evidence scope."
+  - type: single
+    domain: security-compliance
+    difficulty: 2
+    stem: "A recipient's credential is revoked. Which statement about data it downloaded yesterday is correct?"
+    options:
+      - "The data is automatically deleted from the recipient's storage"
+      - "The provider's VACUUM command reaches the recipient's account"
+      - "The recipient loses all unrelated Databricks access"
+      - "Revocation blocks future access through that credential but does not prove previously copied data was erased"
+    answer: 3
+    explanation: "Credential revocation contains future credential-based access; deletion of recipient copies requires a separate agreement/recipient process and evidence."
+  - type: single
+    domain: security-compliance
+    difficulty: 2
+    stem: "A cloud role permits the bucket path, but a notebook cannot access it through its Unity Catalog external location. Which layer may still be missing?"
+    options:
+      - "A catalog comment"
+      - "Unity Catalog privilege on the external location and required parent usage, or supported workspace/compute"
+      - "A row filter on every file"
+      - "A SQL SELECT on a table with the same name"
+    answer: 0
+    explanation: "Cloud IAM is only one layer. Unity Catalog object privileges, parent usage, workspace binding and compute compatibility can still deny the access path."
+  - type: multi
+    domain: security-compliance
+    difficulty: 2
+    stem: "A request asks to remove an employee's PII from a managed Delta table. Which review prevents overclaiming completion? Select all that apply."
+    options:
+      - "Check current state and dependent tables/CDF or extracts"
+      - "Inspect retention/time-travel and any deletion-vector purge requirements"
+      - "Treat the disappearance from a normal SELECT as proof of physical purge"
+      - "Record legal holds, approved retention and copy owners"
+    answer: [0, 1, 3]
+    explanation: "A defensible erasure review covers logical state, copies/dependencies, historical files, purge needs, legal holds and responsible owners. Current query visibility alone is not physical-erasure evidence."
+  - type: single
+    domain: security-compliance
+    difficulty: 2
+    stem: "A security review finds a cloud access key embedded in a notebook that was committed to Git. What is the correct response?"
+    options:
+      - "Delete only the current notebook line and assume Git history is clean"
+      - "Rename the key variable"
+      - "Revoke/rotate the exposed credential, investigate its use and remove/contain secret history under incident procedure"
+      - "Make the repository public so scanners find it"
+    answer: 2
+    explanation: "Treat committed credentials as compromised: revoke/rotate, investigate exposure/use and follow repository history/incident cleanup. Removing a current line does not invalidate the credential or erase prior commits."
+  - type: single
+    domain: security-compliance
+    difficulty: 2
+    stem: "An audit table is queried for a 180-day incident, but the table's configured retention is shorter. What conclusion is defensible?"
+    options:
+      - "No event occurred before the retained window"
+      - "The available audit query cannot prove the full 180-day history; obtain approved supplementary evidence and record the gap"
+      - "The missing rows can be regenerated from current table contents"
+      - "Increase retention after the fact to restore deleted events"
+    answer: 1
+    explanation: "Absence outside the retained/available window is not proof of no event. Document the evidence boundary and seek other authorized logs or provider records."
+  - type: single
+    domain: security-compliance
+    difficulty: 2
+    stem: "A query-time row filter protects a source table. A downstream team materializes selected rows into a new table. What must be reviewed?"
+    options:
+      - "Whether the downstream table has its own appropriate grants/policies and whether the materialization identity was allowed to export those rows"
+      - "Nothing; row filters automatically follow values to every copied table"
+      - "Only the downstream table's comment"
+      - "Whether the source has a longer display name"
+    answer: 0
+    explanation: "A policy attached to a source object does not automatically govern every copied/materialized object. Review the materialization identity, lineage, target privileges and target policy."
+  - type: single
+    domain: security-compliance
+    difficulty: 2
+    stem: "An external location is restricted to `s3://lake/finance/`, but a credential's cloud role can access the whole bucket. What improvement most reduces blast radius?"
+    options:
+      - "Grant bucket root to every analyst"
+      - "Disable the Unity Catalog external location"
+      - "Use a separate credential/role with cloud-side access narrowed to the approved prefix and intended workload"
+      - "Store the cloud key in a table comment"
+    answer: 3
+    explanation: "Constrain both UC path scope and cloud identity permissions. A narrowly defined UC object should not rely on a bucket-wide cloud credential if the role can be least-privileged."
+  - type: single
+    domain: security-compliance
+    difficulty: 2
+    stem: "A security team must investigate a recorded read by a service principal. Which correlation is most useful?"
+    options:
+      - "Only the table's latest row count"
+      - "Actor/principal, action, target object, timestamp, workspace and outcome, plus query/run context where available"
+      - "The repository's star count"
+      - "The catalog color in the UI"
+    answer: 1
+    explanation: "Correlate identity, event, object, time, workspace and outcome; use query/job context where available. Record fields not present or outside retention rather than assuming a complete trace."
+  - type: single
+    domain: security-compliance
+    difficulty: 2
+    stem: "A business asks to retain an audit record under legal hold but erase the corresponding row from active analytics. Which plan best separates the requirements?"
+    options:
+      - "Copy the entire source table into a shared folder"
+      - "Delete the audit record despite the hold"
+      - "Keep all user data indefinitely without review"
+      - "Remove eligible active copies, restrict the held audit item, and document its purpose, owner and review/expiry condition"
+    answer: 3
+    explanation: "Handle the narrowly scoped hold separately from active analytics data. Restrict retained evidence, record legal ownership and review conditions, and continue eligible deletion work."
+  - type: single
+    domain: security-compliance
+    difficulty: 3
+    stem: "A service principal's secret was exposed, but access logs show no successful read. What should the incident owner avoid concluding?"
+    options:
+      - "That no successful event was found in the queried log scope"
+      - "That the secret is safe to keep because no event appeared in the available logs"
+      - "That credential rotation and exposure containment are still needed"
+      - "That log scope/retention and other access paths should be checked"
+    answer: 1
+    explanation: "No event in one log query is bounded by coverage and retention. Rotate/revoke the secret, investigate alternate paths and preserve the evidence limits."
+  - type: single
+    domain: security-compliance
+    difficulty: 3
+    stem: "A company changes a Delta retention property during an erasure request. Which validation should precede production rollout?"
+    options:
+      - "Impact on time travel, recovery, streaming/clone dependencies, workload safety checks and legal retention approval"
+      - "Whether the property name is short"
+      - "Whether the current query returns the correct columns"
+      - "Whether every workspace admin agrees informally"
+    answer: 0
+    explanation: "Retention changes can affect recoverability and may be blocked by safety checks. Review actual dependencies and legal/operational policy before reducing the window."
+  - type: single
+    domain: security-compliance
+    difficulty: 3
+    stem: "An audit query returns no rows for a period before the system table was available in the metastore. What can the investigator claim?"
+    options:
+      - "The principal definitely performed no actions"
+      - "The principal's identity was deleted"
+      - "The query shows no events in the available dataset, not proof that no earlier event occurred"
+      - "The audit table should be replaced by a row filter"
+    answer: 2
+    explanation: "Evidence is limited by system-table availability, scope and retention. State the observed interval accurately and seek supplementary approved sources for earlier periods."
+  - type: single
+    domain: security-compliance
+    difficulty: 3
+    stem: "A metadata-only delete is followed by an attempted immediate VACUUM. Which operational assumption is unsafe?"
+    options:
+      - "That a successful logical delete means old files are already absent and retention can be ignored"
+      - "That a purge/rewrite sequence may be relevant"
+      - "That the approved threshold and recovery dependencies must be checked"
+      - "That physical deletion evidence should be retained"
+    answer: 3
+    explanation: "Old files can remain after logical deletion; comply with purge/rewrite guidance and retention. Track the operation and verify physical-removal evidence rather than assuming it."
+  - type: multi
+    domain: security-compliance
+    difficulty: 3
+    stem: "A table is protected by row filters, shared externally and copied into a downstream materialization. Which controls need separate verification? Select all that apply."
+    options:
+      - "Provider-side source policy and materialization identity/target policy"
+      - "Recipient share scope, credential lifecycle and recipient-copy process"
+      - "Assume source row filter enforces on all exported copies automatically"
+      - "Lineage, owner inventory and audit evidence for the applicable access paths"
+    answer: [0, 1, 3]
+    explanation: "Source policies, downstream materializations and external recipient copies have distinct boundaries. Verify each identity/target/share, use lineage plus owner inventory and state audit gaps."
+  - type: single
+    domain: security-compliance
+    difficulty: 3
+    stem: "A service principal has MODIFY on a table, but its workspace has read-only binding to the catalog. What should a write test expect?"
+    options:
+      - "The object grant always overrides the binding"
+      - "The binding only changes whether the catalog appears in search"
+      - "The write succeeds whenever the principal owns the job"
+      - "The read-only workspace boundary can still prevent writes despite the object-level privilege"
+    answer: 3
+    explanation: "Workspace-catalog binding is an independent boundary and can make a catalog read-only from a workspace. Test the same identity from an allowed write workspace and the read-only workspace."
+  - type: multi
+    domain: security-compliance
+    difficulty: 2
+    stem: "A job run-as identity is changed from a departing analyst to a service principal. Which checks belong in the cutover? Select all that apply."
+    options:
+      - "Compare effective table/volume grants and workspace bindings for the new principal"
+      - "Confirm secret/credential storage and rotation follow the workload identity process"
+      - "Assume the job owner automatically supplies all data permissions to run-as"
+      - "Test both a permitted operation and a denied out-of-scope operation as the new run-as identity"
+    answer: [0, 1, 3]
+    explanation: "Run-as identity controls the access path; validate grants, bindings, credential lifecycle and negative scope using the actual service principal. Job ownership is not a substitute for data permissions."
+  - type: single
+    domain: security-compliance
+    difficulty: 3
+    stem: "Salary is masked on a table, but an analyst can query a view exposing the source column and read raw Parquet through a volume. What is the primary control gap?"
+    options:
+      - "The mask should be renamed to mention salary"
+      - "The analyst needs more SELECT privileges"
+      - "The file access path may bypass table-level query policies; restrict raw-file privileges or apply an approved control to every path"
+      - "VACUUM will enforce the mask on the volume"
+    answer: 2
+    explanation: "A row/column policy on a table does not automatically govern direct reads of underlying files through a separate volume path. Remove unnecessary raw-file access or design an approved control and test each path."
+  - type: single
+    domain: security-compliance
+    difficulty: 3
+    stem: "A deletion changes the current table, but a downstream pipeline reads Change Data Feed and preserves its own history. What must the erasure plan include?"
+    options:
+      - "Only a check that the current source table returns no row"
+      - "Downstream CDF consumers, their retained outputs, replay behavior and owners, in addition to source retention/purge"
+      - "An instruction to disable all auditing"
+      - "A new dashboard color"
+    answer: 1
+    explanation: "CDF/downstream materializations can retain or reproduce values under separate lifecycle rules. Include consumers, historical outputs, replay and ownership in the deletion map."
+  - type: multi
+    domain: security-compliance
+    difficulty: 3
+    stem: "An incident response claims a compromised principal did not expose a sensitive dataset. Which evidence dimensions are needed to support a bounded conclusion? Select all that apply."
+    options:
+      - "Principal/membership and credential validity window"
+      - "Applicable audit/query scope, retention and access outcome"
+      - "Workspace/object/policy boundaries and possible file/share/downstream paths"
+      - "A claim that no event in one query proves no access anywhere"
+    answer: [0, 1, 2]
+    explanation: "Bound the conclusion by identity/credential time, available logs, workspace/object controls and alternate file/share/copy paths. One empty query cannot prove universal non-access."

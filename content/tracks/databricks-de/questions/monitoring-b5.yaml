@@ -1,0 +1,589 @@
+domain: monitoring
+questions:
+- type: single
+  domain: monitoring
+  difficulty: 1
+  stem: At 06:00 UTC, 98 of 100 expected partitions arrived. Which measure is 98%?
+  options:
+  - Arrival completeness
+  - Query latency
+  - Invalid-row rate
+  - Cost per run
+  answer: 0
+  explanation: Completeness compares arrived expected partitions with the expected partition count.
+- type: single
+  domain: monitoring
+  difficulty: 1
+  stem: A batch evaluated zero rows because its source was empty. What should its validity rate be?
+  options:
+  - 0% invalid
+  - Unknown or not measurable for this window
+  - 100% valid
+  - The previous batch's rate copied as current
+  answer: 1
+  explanation: The denominator is zero, so the rate is undefined; copying an old value hides the missing observation.
+- type: single
+  domain: monitoring
+  difficulty: 1
+  stem: A freshness SLO is 99.5% over a 30-day period. If measured minute-by-minute, how much violation time fits
+    the error budget?
+  options:
+  - 21.6 minutes
+  - 720 minutes
+  - 216 minutes
+  - 2,160 minutes
+  answer: 2
+  explanation: Thirty days contain 43,200 minutes; 0.5% of that is 216 minutes. State the SLO window and measurement
+    unit.
+- type: single
+  domain: monitoring
+  difficulty: 1
+  stem: A freshness alert fires after one 15-minute breach. Which configuration defines when it clears?
+  options:
+  - The next dashboard refresh
+  - A larger cluster size
+  - The end of the calendar month
+  - An explicit recovery condition
+  answer: 3
+  explanation: An alert needs a defined recovery rule, such as two consecutive on-time windows.
+- type: single
+  domain: monitoring
+  difficulty: 1
+  stem: A billing query is denied because the analyst lacks system-table permission. What should the report show?
+  options:
+  - Cost attribution unavailable to this identity
+  - Cost is zero
+  - No workload incurred usage
+  - Use the prior month's amount as today's amount
+  answer: 0
+  explanation: Permission failure means the value is unobserved, not zero.
+- type: single
+  domain: monitoring
+  difficulty: 2
+  stem: Two daily validity rates are 50% of 2 rows and 90% of 1,000 rows. How should the monthly rate be calculated?
+  options:
+  - Average the two daily percentages equally
+  - Sum invalid rows and divide by sum evaluated rows
+  - Use only the latest day
+  - Choose the larger daily percentage
+  answer: 1
+  explanation: A combined rate must be weighted by each day's denominator.
+- type: single
+  domain: monitoring
+  difficulty: 2
+  stem: A reconciliation has matching totals but expected keys {A,B,C} and actual keys {A,B,D}. Which conclusion
+    is correct?
+  options:
+  - The target is correct because totals match
+  - Only the source count needs checking
+  - Counts match but key-level reconciliation fails
+  - D must be renamed to C without investigation
+  answer: 2
+  explanation: Equal counts can conceal one missing and one unexpected key.
+- type: single
+  domain: monitoring
+  difficulty: 2
+  stem: A critical freshness page repeats every minute for the same breached batch. Which field helps deduplicate
+    notifications?
+  options:
+  - A random UUID generated for every notification
+  - The current dashboard color
+  - The cluster's display name only
+  - A stable incident key such as pipeline and SLA window
+  answer: 3
+  explanation: A stable key groups repeated evaluations of one underlying incident.
+- type: single
+  domain: monitoring
+  difficulty: 2
+  stem: One late partition causes a warning; two consecutive missed SLA windows page the owner. What distinguishes
+    the two alert levels?
+  options:
+  - Severity and consecutive-breach policy
+  - The number of columns in the output
+  - The warehouse name
+  - Whether the source is CSV or JSON
+  answer: 0
+  explanation: Threshold and duration policies distinguish warning from paging severity.
+- type: single
+  domain: monitoring
+  difficulty: 2
+  stem: A query is linked from a job run with several SQL tasks. What best identifies the exact query execution?
+  options:
+  - The job name alone
+  - The statement ID together with its workspace
+  - The table owner
+  - The dashboard title
+  answer: 1
+  explanation: A statement ID and workspace identify the execution for query-history/profile investigation.
+- type: single
+  domain: monitoring
+  difficulty: 2
+  stem: A query-history record is not visible 10 minutes after a run. What should the investigator do first?
+  options:
+  - Conclude the query never ran
+  - Delete the job checkpoint
+  - Check delivery delay, supported workload scope, region, and access
+  - Report query duration as zero
+  answer: 2
+  explanation: Availability and visibility may depend on delivery timing, scope, region, and permissions.
+- type: multi
+  domain: monitoring
+  difficulty: 2
+  stem: Which evidence should be retained to connect a task attempt to query-profile evidence? Select all that apply.
+  options:
+  - Dashboard color
+  - Job run and task-attempt identifiers
+  - Statement ID and workspace
+  - Catalog owner name
+  answer:
+  - 1
+  - 2
+  explanation: Run/task IDs locate the attempt; statement ID and workspace identify the query execution and its
+    profile.
+- type: single
+  domain: monitoring
+  difficulty: 2
+  stem: A pipeline dashboard reports 1% invalid rows, but the source delivered only 20 of 200 expected files. Which
+    separate signal is missing?
+  options:
+  - A second invalid-row metric with the same denominator
+  - Photon utilization
+  - The number of table grants
+  - Freshness/completeness of expected input
+  answer: 3
+  explanation: A validity rate over delivered rows does not show whether expected input arrived.
+- type: single
+  domain: monitoring
+  difficulty: 2
+  stem: A report combines accepted rows and quarantined rows as 'good output'. Which correction preserves the contract?
+  options:
+  - Report accepted and quarantined counts separately
+  - Rename quarantine to accepted
+  - Drop invalid rows before counting them
+  - Use the target row count as every metric denominator
+  answer: 0
+  explanation: Quarantine records are not accepted output and must remain separately visible.
+- type: single
+  domain: monitoring
+  difficulty: 2
+  stem: A replay processes the same batch twice and target counts remain constant. Which additional check best supports
+    idempotency?
+  options:
+  - Compare only physical file counts
+  - Compare target key set and latest values before and after replay
+  - Check that a job run ID changed
+  - Confirm the second run took less time
+  answer: 1
+  explanation: Idempotency is about unchanged logical state, not physical commits or duration.
+- type: single
+  domain: monitoring
+  difficulty: 2
+  stem: A dashboard shows 0 invalid rows, but the validation task failed before evaluating input. What is the correct
+    interpretation?
+  options:
+  - The source is proven clean
+  - The failure confirms a 0% invalid rate
+  - The metric is missing or invalid because evaluation did not complete
+  - The target should be overwritten with an empty table
+  answer: 2
+  explanation: A failed evaluator cannot establish a measured zero.
+- type: multi
+  domain: monitoring
+  difficulty: 2
+  stem: Which items belong in a reproducible incident timeline? Select all that apply.
+  options:
+  - Alert time and the metric window
+  - An unverified root-cause claim
+  - Run/task attempt and statement ID
+  - A screenshot without input version
+  answer:
+  - 0
+  - 2
+  explanation: A timeline needs ordered event times and execution identifiers; hypotheses must remain labeled as
+    hypotheses.
+- type: single
+  domain: monitoring
+  difficulty: 2
+  stem: A contract defines duplicate rate as duplicate records divided by raw records. What is the rate for 30 duplicates
+    in 1,200 raw rows?
+  options:
+  - 30%
+  - 97.5%
+  - 0.25%
+  - 2.5%
+  answer: 3
+  explanation: 30 / 1,200 = 0.025, or 2.5%; use the denominator specified by the metric contract.
+- type: single
+  domain: monitoring
+  difficulty: 2
+  stem: A source file arrives after its event-time window but before the job runs. Which metric should identify
+    the SLA risk?
+  options:
+  - Freshness measured against the agreed event/arrival-time objective
+  - Invalid-row rate
+  - List-price cost
+  - Number of query operators
+  answer: 0
+  explanation: Freshness must name its clock and objective; late arrival can breach freshness even when processing
+    succeeds.
+- type: single
+  domain: monitoring
+  difficulty: 2
+  stem: A rate is defined as rejected rows divided by raw rows. A new policy intentionally excludes 100 rows before
+    validation. What should the metric owner do?
+  options:
+  - Silently remove excluded rows from the numerator and denominator
+  - Document the denominator policy and report excluded rows separately
+  - Count exclusions as accepted
+  - Keep the old percentage without stating the changed population
+  answer: 1
+  explanation: A changed population changes rate meaning; the numerator and denominator contract must be explicit.
+- type: single
+  domain: monitoring
+  difficulty: 2
+  stem: A cost dashboard joins usage to the latest price row, even for usage from six months ago. What is the flaw?
+  options:
+  - Usage quantities cannot be summed
+  - Workspace IDs are not useful
+  - The price may not be effective for the usage interval
+  - A list price is always the final invoice amount
+  answer: 2
+  explanation: Cost estimates should use the price effective for that SKU and time; list price may differ from contracted
+    billing.
+- type: single
+  domain: monitoring
+  difficulty: 2
+  stem: A team added `project=alpha` tags today and expects yesterday's billing rows to be labeled. What is the
+    correct expectation?
+  options:
+  - All old usage is retagged automatically
+  - Only SQL statements receive tags
+  - The price table supplies the missing project tag
+  - Historical usage may remain unattributed because tags are captured with usage
+  answer: 3
+  explanation: Tags generally describe compute when usage occurs; later tagging does not retroactively label old
+    records.
+- type: single
+  domain: monitoring
+  difficulty: 2
+  stem: A daily billing report uses `usage_date <= end_date` and the next report begins at `usage_date >= end_date`.
+    What can happen?
+  options:
+  - The boundary date can be counted twice
+  - The boundary date is always omitted
+  - Usage units change at midnight
+  - The table deduplicates all report queries
+  answer: 0
+  explanation: Half-open intervals such as start-inclusive/end-exclusive avoid overlapping boundary dates.
+- type: multi
+  domain: monitoring
+  difficulty: 2
+  stem: Which fields make a usage summary auditable before estimating dollars? Select all that apply.
+  options:
+  - Usage quantity and unit
+  - Dashboard color and row order
+  - Bounded interval, product/SKU, and attribution
+  - Effective-price assumptions and access limits
+  answer:
+  - 0
+  - 2
+  - 3
+  explanation: Units, interval, resource attribution, and price assumptions are needed to interpret usage and any
+    estimate.
+- type: single
+  domain: monitoring
+  difficulty: 2
+  stem: A query profile shows 50,000 rows at a scan operator and 49,500 rows returned. Does the 500-row difference
+    alone prove data loss?
+  options:
+  - Yes; every scan row must be returned
+  - No; operator row counts are stage metrics, so reconcile business keys/source and target separately
+  - No; query profiles cannot show row counts
+  - Yes; the missing rows must be duplicates
+  answer: 1
+  explanation: Intermediate operators can filter, join, or aggregate; business reconciliation requires its own source/target
+    oracle.
+- type: single
+  domain: monitoring
+  difficulty: 2
+  stem: An incident report says 'the source caused the drop' but has only a lower target count. What should be added?
+  options:
+  - A larger compute recommendation
+  - A final conclusion without source counts
+  - Observed evidence and a falsifiable test for the source hypothesis
+  - A screenshot of the job's green status
+  answer: 2
+  explanation: A target count alone does not identify cause; compare source, accepted, rejected, and target evidence.
+- type: single
+  domain: monitoring
+  difficulty: 2
+  stem: A service principal's read appears in audit evidence, but the team cannot correlate it to a job. Which join
+    keys should be sought?
+  options:
+  - The table's display label only
+  - A cost total without an interval
+  - The number of rows in the dashboard
+  - Principal, timestamp, workspace, job/run, and statement or request identifiers
+  answer: 3
+  explanation: Correlating identity and execution identifiers narrows which workload performed the read.
+- type: single
+  domain: monitoring
+  difficulty: 2
+  stem: A high invalid-row percentage is based on only 2 evaluated records. What should accompany the percentage?
+  options:
+  - The numerator, denominator, and sample size
+  - Only the rounded percentage
+  - A claim that the whole source is invalid
+  - The cluster's autoscaling range
+  answer: 0
+  explanation: Small denominators can make a rate unstable; counts and population size provide context.
+- type: single
+  domain: monitoring
+  difficulty: 3
+  stem: Which alert should fire when telemetry stops arriving but no breach value can be computed?
+  options:
+  - No alert because the metric value is absent
+  - - A telemetry-availability alert
+    - A data-quality alert stating zero failures
+  - A cost alert based on the previous value
+  - A recovery notification
+  answer: 1
+  explanation: Missing telemetry is distinct from a measured threshold breach and needs its own signal.
+- type: multi
+  domain: monitoring
+  difficulty: 3
+  stem: A multi-workspace usage report combines different billing products. Which safeguards are required? Select
+    all that apply.
+  options:
+  - Rename every unit to DBU
+  - Keep quantities grouped by unit
+  - Bound the interval and preserve workspace/product attribution
+  - Average quantities before grouping
+  answer:
+  - 1
+  - 2
+  explanation: Different units cannot be added without a valid conversion; retaining interval and attribution preserves
+    scope.
+- type: single
+  domain: monitoring
+  difficulty: 3
+  stem: An on-time alert uses processing completion time, but the SLA is defined by source arrival time. What is
+    wrong?
+  options:
+  - The alert has too many labels
+  - The query profile is unavailable
+  - The metric clock does not match the SLA contract
+  - The source has too many columns
+  answer: 2
+  explanation: The measured timestamp must match the operational objective being enforced.
+- type: single
+  domain: monitoring
+  difficulty: 3
+  stem: A batch contains a late update with a higher business version but an older event timestamp. What should
+    reconciliation inspect?
+  options:
+  - Only the physical file creation time
+  - Whether the notebook was restarted
+  - The count of query-profile operators
+  - The defined ordering/version rule and resulting latest-state value
+  answer: 3
+  explanation: Latest-state correctness depends on the documented ordering key, not an assumed timestamp.
+- type: single
+  domain: monitoring
+  difficulty: 3
+  stem: A cost estimate joins one usage row to multiple overlapping price records. What is the likely consequence?
+  options:
+  - Usage may be multiplied and cost overstated
+  - Usage becomes zero
+  - The query history is deleted
+  - The workspace binding becomes read-only
+  answer: 0
+  explanation: Price validity intervals should select one applicable price per usage record.
+- type: single
+  domain: monitoring
+  difficulty: 3
+  stem: A dashboard rounds 0.4% invalid to 0%. What is the safest presentation?
+  options:
+  - Label the result as no invalid rows
+  - Show the numerator/denominator and sufficient precision or a small-count warning
+  - Remove the denominator
+  - Replace it with the prior week's rate
+  answer: 1
+  explanation: Rounding can hide nonzero failures; retain raw counts and meaningful precision.
+- type: single
+  domain: monitoring
+  difficulty: 3
+  stem: An investigator sees a new query-history record but cannot open its profile from another workspace. What
+    should be checked?
+  options:
+  - Whether the table uses a bronze layer
+  - Whether tags are alphabetically sorted
+  - Whether the user is in the record's workspace and has the required access
+  - Whether the result has an even row count
+  answer: 2
+  explanation: Profile navigation can be scoped to the workspace associated with the statement and access permissions.
+- type: multi
+  domain: monitoring
+  difficulty: 3
+  stem: An alert grouped by `device_id` creates thousands of pages for one regional incident. Which changes reduce
+    alert cardinality safely? Select all that apply.
+  options:
+  - Generate one new alert key per device per evaluation
+  - Page on a stable service/region incident key
+  - Suppress all alerts until the next monthly report
+  - Keep per-device drill-down in a dashboard or sampled diagnostic
+  answer:
+  - 1
+  - 3
+  explanation: Aggregate paging at an actionable service boundary while retaining drill-down evidence; avoid per-evaluation
+    notification floods.
+- type: single
+  domain: monitoring
+  difficulty: 3
+  stem: A freshness monitor receives no samples for two hours, but its dashboard keeps the last green value. How
+    should the monitor classify this interval?
+  options:
+  - Freshness is zero
+  - The last green value proves the source is current
+  - Treat the missing samples as successful evaluations
+  - Telemetry is missing or stale; do not report the last value as a current healthy measurement
+  answer: 3
+  explanation: A retained display value is not a new measurement; surface missing telemetry separately from a healthy
+    objective result.
+- type: single
+  domain: monitoring
+  difficulty: 3
+  stem: Expected and actual target both contain 100 keys, but three keys have different values. Which reconciliation
+    check finds the defect?
+  options:
+  - Compare values or versions by key, not just key count
+  - Compare only total rows
+  - Compare table storage size
+  - Compare job duration
+  answer: 0
+  explanation: Counts and key sets can match while values are stale or incorrect; compare the expected per-key state.
+- type: single
+  domain: monitoring
+  difficulty: 3
+  stem: A percentile latency alert is based on one query per hour. What concern should be stated?
+  options:
+  - Percentiles cannot be used for latency
+  - The sample may be too small or unstable for that percentile
+  - The query must be broadcast
+  - Billing tags are missing
+  answer: 1
+  explanation: Percentile interpretation depends on a sufficient and representative sample.
+- type: single
+  domain: monitoring
+  difficulty: 3
+  stem: A cost report cannot read `system.billing.usage` but can read job-run metadata. Which statement is defensible?
+  options:
+  - Infer exact dollars from run duration
+  - Report zero billing usage
+  - Report job activity and mark billable usage/cost as unavailable
+  - Copy the prior day's cost
+  answer: 2
+  explanation: Run metadata alone does not establish usage quantity or billable cost.
+- type: multi
+  domain: monitoring
+  difficulty: 3
+  stem: An account-level usage total fell after a workspace migration. Which coverage checks are useful? Select
+    all that apply.
+  options:
+  - Include the account's relevant workspace IDs
+  - Assume the table contains only the current workspace
+  - Drop rows from the old workspace without reconciling them
+  - Check product, date interval, region coverage, and record delivery
+  answer:
+  - 0
+  - 3
+  explanation: An account report needs complete workspace and product/time coverage; migration can change identifiers
+    or delivery scope.
+- type: single
+  domain: monitoring
+  difficulty: 3
+  stem: An incident timeline mixes UTC job events with local-time source logs. What should be done before ordering
+    events?
+  options:
+  - Sort by displayed string
+  - Discard timestamps and use row count
+  - Assume all systems use the same timezone
+  - Normalize timestamps with timezone and clock-source information
+  answer: 3
+  explanation: Time-zone and clock differences can reverse the apparent event sequence.
+- type: single
+  domain: monitoring
+  difficulty: 3
+  stem: A newly deployed monitor changes the denominator from all raw rows to only parsed rows. What evidence is
+    needed to compare its trend?
+  options:
+  - A versioned metric definition and an overlap/recalculation window
+  - A new dashboard title only
+  - The current cluster size
+  - The latest cost total
+  answer: 0
+  explanation: Changing the denominator changes the metric; trend comparison needs a documented definition transition.
+- type: multi
+  domain: monitoring
+  difficulty: 3
+  stem: A job succeeds at 05:55 UTC, but the latest source event is from 03:30 UTC and the freshness objective is
+    05:45. Which statements should the monitor report? Select all that apply.
+  options:
+  - All objectives passed because the job is green
+  - Job execution succeeded
+  - The freshness objective failed
+  - Freshness is zero
+  answer:
+  - 1
+  - 2
+  explanation: Execution status and data freshness measure different conditions; the latest usable data misses the
+    objective.
+- type: single
+  domain: monitoring
+  difficulty: 3
+  stem: A p99 latency alert repeatedly fires and clears as measurements hover around its threshold. Which change
+    reduces alert flapping while preserving breach visibility?
+  options:
+  - Raise the threshold until alerts stop
+  - Use a defined evaluation window or hysteresis and retain a separate signal for sustained breaches
+  - Discard every second measurement
+  - Disable the alert during busy periods
+  answer: 1
+  explanation: A documented window or hysteresis stabilizes noisy boundaries; it must not conceal a sustained objective
+    failure.
+- type: single
+  domain: monitoring
+  difficulty: 3
+  stem: A billing summary labels list-price estimate as final invoice cost. What qualification is missing?
+  options:
+  - The query statement ID
+  - The table's row key
+  - Contractual discounts, credits, and billing adjustments may differ from list price
+  - The source file format
+  answer: 2
+  explanation: List-price estimates are not necessarily final invoiced amounts.
+- type: single
+  domain: monitoring
+  difficulty: 3
+  stem: The same source batch replays with unchanged row count but a changed checksum. What should be concluded?
+  options:
+  - Replay passed because the count matches
+  - The checksum should be ignored
+  - The target is necessarily faster
+  - Logical output changed; replay is not proven idempotent
+  answer: 3
+  explanation: A changed checksum indicates different values or key distribution despite equal totals.
+- type: multi
+  domain: monitoring
+  difficulty: 3
+  stem: A count reconciliation is short by 12 rows and quarantine contains 12 rows. What else is needed to pass?
+    Select all that apply.
+  options:
+  - Verify the exact 12 source keys appear in quarantine
+  - Accept totals without examining keys
+  - Check each quarantined row has a reason
+  - Move all quarantine rows into the target
+  answer:
+  - 0
+  - 2
+  explanation: Matching totals alone does not prove record identity or explain why those rows were rejected.

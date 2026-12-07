@@ -1,0 +1,34 @@
+# 28 thẻ Unity Catalog — nhận xét từng thẻ, chưa sửa
+
+Giữ nguồn/ID; chưa nghiệm thu native UC hoặc chốt target chứng chỉ.
+
+| # | Front | ID | Nhận xét |
+|---|---|---|---|
+| 1 | Metastore trong Unity Catalog | `s_382212f08d5fa1e7` | Giữ metastore regional/account scope; workspace phải được assign và có UC-compatible compute. Chung metastore không bảo đảm mọi workspace có cùng quyền do bindings/identity/runtime. |
+| 2 | Hệ phân cấp securable objects | `s_9b96b426154e07e7` | Giữ hierarchy nhưng quyền không tự kế thừa từ metastore xuống mọi object. Registered model là function securable subtype; notebook cell không phải UC securable. |
+| 3 | Ba cấp tên (three-level namespace) | `s_feb05cb0fe285461` | Giữ catalog.schema.table và default namespace. USE statement chọn context khác GRANT USE privilege; tên ngắn phụ thuộc session. |
+| 4 | Quyền USE CATALOG và USE SCHEMA | `s_a0813da5f9fc8cba` | Giữ usage prerequisites cho data access; không khẳng định mọi metadata/admin operation đều cần cùng bộ usage vì MANAGE trên container có quy tắc riêng. |
+| 5 | Kế thừa quyền (privilege inheritance) | `s_4bfd1324ff0c8899` | SELECT kế thừa cho table/view phù hợp, không cấp EXECUTE hoặc READ VOLUME. Thu hồi grant bảng không tự chặn SELECT còn thừa hưởng từ schema hoặc group khác. |
+| 6 | GRANT, REVOKE, SHOW GRANTS | `s_4c0b0a008bed7487` | Giữ GRANT/REVOKE/SHOW; kiểm effective grants, group membership và inherited access trước kết luận user hết quyền. Direct revoke không là explicit deny. |
+| 7 | Object ownership | `s_6fc17f1b537f9c98` | Giữ một owner là principal/group. Ownership object khác quản trị object con; parent ownership không tự cấp mọi quyền đọc dữ liệu con. MANAGE cũng không tự SELECT. |
+| 8 | Quyền MODIFY, CREATE TABLE, ALL PRIVILEGES | `s_95545219fb3bffea` | Sửa ALL PRIVILEGES không bao gồm mọi special privilege: có exclusions theo reference hiện hành, gồm MANAGE/external-use/READ METADATA. Không hardcode danh sách vĩnh viễn; MODIFY/CREATE vẫn có usage prerequisites. |
+| 9 | Managed table và managed storage location | `s_6ff1a02cff79783b` | Giữ managed storage lifecycle và namespace. MANAGED LOCATION cần external-location/storage permissions phù hợp; drop/UNDROP theo recovery policy, không khẳng định xóa ngay hoặc có thể restore vô hạn. |
+| 10 | Storage credential | `s_f3001dd7b4aea0ab` | Giữ cloud identity credential; tránh hiển thị secret/token trong ví dụ. Phân biệt credential rights với data/object grants và workspace binding/cloud IAM. |
+| 11 | External location | `s_b27553fa513f54b9` | Giữ credential+prefix; READ FILES trên location khác SELECT bảng. Direct cloud credentials có thể mở đường ngoài UC, phải quản lý IAM và không hứa UC grant bảo vệ mọi đường đọc. |
+| 12 | Volume managed vs external | `s_aa2cadf54db5132c` | Giữ managed/external volume; example trộn SQL với Python, cần tách ngôn ngữ hoặc notebook cell magic khi viết lại. Storage privilege và permissions phải được chuẩn bị. |
+| 13 | Quyền READ VOLUME và WRITE VOLUME | `s_9a60071949292c4c` | Bổ sung ghi/xóa/update file cần cả READ VOLUME và WRITE VOLUME, cộng USE CATALOG/SCHEMA. READ VOLUME đủ đọc/list; không chỉ WRITE cho mọi thao tác ghi. |
+| 14 | Vì sao nên dùng volume thay vì DBFS root hoặc mount? | `s_99c607da57362261` | Volume được khuyến nghị cho files nhưng không hứa mọi UC compute/API đều hỗ trợ mọi thao tác hoặc lineage đầy đủ. Nêu runtime/access-mode và nguồn lineage thực. |
+| 15 | Hive metastore (legacy) vs Unity Catalog | `s_1a23f671de85c0b7` | Giữ legacy hive_metastore khác UC; không chỉ gọi quyền yếu hơn mà giải thích isolation/identity/inheritance. SYNC/UCX phụ thuộc loại bảng, location và kế hoạch migration, không one-command cho mọi bảng. |
+| 16 | Information schema | `s_870adaba26e3a37c` | Information schema được lọc theo quyền/metadata visibility; system.information_schema không có nghĩa mọi principal nhìn toàn metastore hoặc gồm mọi legacy object. |
+| 17 | System tables | `s_2ddb4ca9009636b2` | Sửa system là catalog, không chỉ schema. Audit/lineage/billing có enablement/region/retention/permissions riêng; DBU usage không đồng nghĩa toàn bộ cloud bill. |
+| 18 | Lineage trong Unity Catalog | `s_1f7befcbff7683df` | Lineage cần UC objects, supported DataFrame/SQL interfaces và quyền xem; không bảo đảm R hoặc mọi UDF/path/RDD có column mappings. Tài liệu hiện UDF lineage table-level và có giới hạn. Không sửa thành R chắc chắn không hỗ trợ khi chưa có bằng chứng đó. |
+| 19 | Row filter | `s_9059157431781c0f` | Giữ row filter theo identity; cần account group mapping, function/catalog/schema và quyền/runtime hỗ trợ. Unknown/NULL region cần fail-closed policy rõ, không mặc định chỉ US là ví dụ đủ cho mọi tenant. |
+| 20 | Column mask | `s_944784242e7748b3` | Kiểu mask có thể khớp hoặc cast được về kiểu cột, không bắt buộc luôn giống hệt. Cardinality dữ liệu gốc không đổi từ phép mask nhưng query group/distinct/join có thể đổi kết quả. |
+| 21 | Dynamic view | `s_ea6c92e138ad322e` | Sửa dynamic view không chỉ là cách cũ kém ưu tiên: hợp curated/joined views; table filters/masks hợp object riêng; ABAC hợp policy nhiều bảng. Nêu lựa chọn theo use case, không thay framework mục tiêu chưa duyệt. |
+| 22 | Tag trong Unity Catalog | `s_910e48b6d8e96c35` | Tag thường chỉ metadata, không tự mask/deny vì pii=true. Governed tags + ABAC policy + quyền/rule đúng mới tạo enforcement phù hợp; không nhét PII/secret vào tag text. |
+| 23 | Service principal | `s_369d0e5baf92d248` | Giữ service principal cho automation/run-as; tách job permissions, execution identity và data privileges. Grant data không tự cho quyền quản lý job. |
+| 24 | Account-level group vs workspace-local group | `s_c8b56d842c11cf09` | Giữ account groups cho UC; không bắt buộc chỉ SCIM vì còn identity-management options. Xóa membership cần xem group lồng và grant khác trước kết luận revoke hoàn toàn. |
+| 25 | Workspace-catalog binding | `s_e132aa7b87028c39` | Giữ workspace-catalog binding isolation; quyền principal vẫn cần. Không coi binding chặn cloud IAM access ngoài UC hoặc thay network perimeter. |
+| 26 | Delta Sharing — provider và recipient | `s_3a23d9d9a940c046` | Sửa không bị sao chép: không cần duy trì exported replica trước sharing, nhưng reader vẫn nhận dữ liệu và có thể lưu kết quả. Phân biệt recipient modes, supported asset/client/runtime; không mọi mode đều share cùng bảng/view/volume. |
+| 27 | Lakehouse Federation | `s_d40ff56f2144852a` | Giữ federation query external qua foreign catalog; vẫn chuyển dữ liệu cần cho query, có source credential/network/latency/pushdown limits. Không có full ingest không có nghĩa không data movement. |
+| 28 | Data quality monitoring ở mức bảng | `s_7cb52f38129639eb` | Giữ phân biệt monitoring với enforced constraints/expectations. Bỏ khẳng định nội dung kỳ thi khi chưa chốt target; mô tả monitoring theo profile/anomaly/freshness/cost và hỗ trợ hiện hành. |

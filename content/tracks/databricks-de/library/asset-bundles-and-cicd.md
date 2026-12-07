@@ -131,3 +131,7 @@ Thông tin xác thực nằm trong secret của hệ thống CI, không bao gi�
 - Sửa job trên UI sau khi deploy bằng bundle, gây lệch với mã trong Git.
 
 Tìm hiểu cơ chế chạy job ở [Jobs và Workflows](/library/databricks-de/jobs-and-workflows) và cách chọn compute ở [Chi phí và lựa chọn cluster](/library/databricks-de/cost-and-cluster-choices).
+
+## When not to use this approach
+
+Do not introduce a deployment bundle for a one-off notebook whose logic and ownership are still changing. Stabilize the task boundary first; a bundle manages resources but does not itself validate data correctness or define a backfill/rollback policy.
