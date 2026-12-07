@@ -1,6 +1,6 @@
 ---
 title: 'Mạo từ A1: sửa lỗi và chọn theo tình huống'
-summary: Ôn các nhóm mạo từ và cách kết hợp ở phần trước. Phần này dùng lỗi,ngữ cảnh buổi học và lời giải để kiểm
+summary: Ôn các nhóm mạo từ và cách kết hợp ở phần trước. Phần này dùng lỗi, ngữ cảnh buổi học và lời giải để kiểm
   nghĩa trước khi chọn dạng.
 category: Ngữ pháp
 level: A1
@@ -14,9 +14,9 @@ tags:
 
 # Mạo từ A1: sửa lỗi và chọn theo tình huống
 
-Ôn các nhóm mạo từ và cách kết hợp ở phần trước. Phần này dùng lỗi,ngữ cảnh buổi học và lời giải để kiểm nghĩa trước khi chọn dạng.
+Ôn các nhóm mạo từ và cách kết hợp ở phần trước. Phần này dùng lỗi, ngữ cảnh buổi học và lời giải để kiểm nghĩa trước khi chọn dạng.
 
-Chuẩn bị: đọc [phần cơ sở](/library/fr/articles-definis-indefinis-partitifs). Các mục giữ số thứ tự của chuỗi để đối chiếu.
+Chuẩn bị: đọc [phần cơ sở](/library/fr/articles-definis-indefinis-partitifs).
 
 ## Lỗi thường gặp
 

@@ -56,4 +56,4 @@ viết *Chaque personne apporte un carnet* — Mỗi người mang một cuốn 
 một cụm ngắn phải cung cấp chi tiết số lượng nó chưa xác định.
 
 
-Tiếp tục [phần thực hành và đối chiếu](/library/fr/demonstratifs-et-pratique-a1);giữ nháp trước khi xem lời giải.
+Tiếp tục [A1: ce, cet, cette, ces và thực hành trong buổi học](/library/fr/demonstratifs-et-pratique-a1); giữ nháp trước khi xem lời giải.

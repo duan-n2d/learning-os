@@ -49,4 +49,4 @@ Khi bài chỉ cho hai lựa chọn, dùng quy tắc của đề đó, không t�
 mọi người. So lần làm đầu và thời gian để chọn cách giúp bạn tìm đúng bằng chứng.
 
 
-Tiếp tục [phần thực hành và đối chiếu](/library/fr/delf-a2-ecrire-et-sentrainer);giữ nháp trước khi xem lời giải.
+Tiếp tục [A2: viết theo nhiệm vụ và lên lượt luyện có phản hồi](/library/fr/delf-a2-ecrire-et-sentrainer); giữ nháp trước khi xem lời giải.

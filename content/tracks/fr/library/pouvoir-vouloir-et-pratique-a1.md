@@ -1,6 +1,6 @@
 ---
-title: 'A1: pouvoir,vouloir và nguyên mẫu theo nhiệm vụ'
-summary: Đọc finir và attendre ở phần trước. Phần này thêm pouvoir/vouloir với nguyên mẫu rồi viết lời nhắn;không
+title: 'A1: pouvoir, vouloir và nguyên mẫu theo nhiệm vụ'
+summary: Đọc finir và attendre ở phần trước. Phần này thêm pouvoir/vouloir với nguyên mẫu rồi viết lời nhắn; không
   chia cả hai động từ chỉ vì cùng nằm trong một câu.
 category: Ngữ pháp nền tảng
 level: A1
@@ -14,11 +14,11 @@ tags:
 - phần tiếp nối
 ---
 
-# A1: pouvoir,vouloir và nguyên mẫu theo nhiệm vụ
+# A1: pouvoir, vouloir và nguyên mẫu theo nhiệm vụ
 
-Đọc finir và attendre ở phần trước. Phần này thêm pouvoir/vouloir với nguyên mẫu rồi viết lời nhắn;không chia cả hai động từ chỉ vì cùng nằm trong một câu.
+Đọc finir và attendre ở phần trước. Phần này thêm pouvoir/vouloir với nguyên mẫu rồi viết lời nhắn; không chia cả hai động từ chỉ vì cùng nằm trong một câu.
 
-Chuẩn bị: đọc [phần cơ sở](/library/fr/present-ir-re-verbes-frequents). Các mục giữ số thứ tự của chuỗi để đối chiếu.
+Chuẩn bị: đọc [phần cơ sở](/library/fr/present-ir-re-verbes-frequents).
 
 ## 3. Pouvoir và vouloir: dạng chia + nguyên mẫu
 

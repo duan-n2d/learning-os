@@ -1,7 +1,7 @@
 ---
-title: 'A1: đọc giờ,notice và kiểm thông tin có giới hạn'
-summary: Đọc số và ngày ở phần trước. Phần này áp dụng vào giờ,khoảng thời gian và notice Atelier dùng xuyên dự
-  án;giữ thông tin tiếng Pháp làm nguồn khi tự thử.
+title: 'A1: đọc giờ, notice và kiểm thông tin có giới hạn'
+summary: Đọc số và ngày ở phần trước. Phần này áp dụng vào giờ, khoảng thời gian và notice Atelier dùng xuyên dự
+  án; giữ thông tin tiếng Pháp làm nguồn khi tự thử.
 category: Ngôn ngữ thực hành
 level: A1
 minutes: 12
@@ -15,11 +15,11 @@ tags:
 - phần tiếp nối
 ---
 
-# A1: đọc giờ,notice và kiểm thông tin có giới hạn
+# A1: đọc giờ, notice và kiểm thông tin có giới hạn
 
-Đọc số và ngày ở phần trước. Phần này áp dụng vào giờ,khoảng thời gian và notice Atelier dùng xuyên dự án;giữ thông tin tiếng Pháp làm nguồn khi tự thử.
+Đọc số và ngày ở phần trước. Phần này áp dụng vào giờ, khoảng thời gian và notice Atelier dùng xuyên dự án; giữ thông tin tiếng Pháp làm nguồn khi tự thử.
 
-Chuẩn bị: đọc [phần cơ sở](/library/fr/nombres-dates-heures-a1). Các mục giữ số thứ tự của chuỗi để đối chiếu.
+Chuẩn bị: đọc [phần cơ sở](/library/fr/nombres-dates-heures-a1).
 
 ## 4. Giờ: hiện tại, giờ hẹn và khoảng thời gian
 

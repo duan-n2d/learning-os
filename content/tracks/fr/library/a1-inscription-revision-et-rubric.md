@@ -1,6 +1,6 @@
 ---
 title: 'A1: sửa lời đăng ký và tự chấm bằng bằng chứng'
-summary: Đọc đề và thử viết ở phần trước. Phần này giữ toàn bộ ví dụ sửa và rubric;đối chiếu bài của bạn sau nháp,không
+summary: Đọc đề và thử viết ở phần trước. Phần này giữ toàn bộ ví dụ sửa và rubric; đối chiếu bài của bạn sau nháp, không
   dùng mẫu thay sản phẩm.
 category: Mốc bậc và dự án
 level: A1
@@ -17,9 +17,9 @@ tags:
 
 # A1: sửa lời đăng ký và tự chấm bằng bằng chứng
 
-Đọc đề và thử viết ở phần trước. Phần này giữ toàn bộ ví dụ sửa và rubric;đối chiếu bài của bạn sau nháp,không dùng mẫu thay sản phẩm.
+Đọc đề và thử viết ở phần trước. Phần này giữ toàn bộ ví dụ sửa và rubric; đối chiếu bài của bạn sau nháp, không dùng mẫu thay sản phẩm.
 
-Chuẩn bị: đọc [phần cơ sở](/library/fr/a1-inscription-et-message-lab). Các mục giữ số thứ tự của chuỗi để đối chiếu.
+Chuẩn bị: đọc [phần cơ sở](/library/fr/a1-inscription-et-message-lab).
 
 ## 4. Sửa theo nghĩa trước, rồi kiểm dạng
 

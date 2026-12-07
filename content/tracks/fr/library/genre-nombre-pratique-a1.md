@@ -1,7 +1,7 @@
 ---
-title: 'Giống và số: sửa lỗi,vị trí tính từ và tự kiểm'
-summary: Ôn giống/số và hòa hợp ở phần trước. Phần này đọc lỗi và ý nghĩa theo vị trí tính từ,rồi làm bài có lời
-  giải;không suy mọi danh từ theo một đuôi.
+title: 'Giống và số: sửa lỗi, vị trí tính từ và tự kiểm'
+summary: Ôn giống/số và hòa hợp ở phần trước. Phần này đọc lỗi và ý nghĩa theo vị trí tính từ, rồi làm bài có lời
+  giải; không suy mọi danh từ theo một đuôi.
 category: Ngữ pháp
 level: A1
 minutes: 12
@@ -13,11 +13,11 @@ tags:
 - phần tiếp nối
 ---
 
-# Giống và số: sửa lỗi,vị trí tính từ và tự kiểm
+# Giống và số: sửa lỗi, vị trí tính từ và tự kiểm
 
-Ôn giống/số và hòa hợp ở phần trước. Phần này đọc lỗi và ý nghĩa theo vị trí tính từ,rồi làm bài có lời giải;không suy mọi danh từ theo một đuôi.
+Ôn giống/số và hòa hợp ở phần trước. Phần này đọc lỗi và ý nghĩa theo vị trí tính từ, rồi làm bài có lời giải; không suy mọi danh từ theo một đuôi.
 
-Chuẩn bị: đọc [phần cơ sở](/library/fr/genre-et-nombre). Các mục giữ số thứ tự của chuỗi để đối chiếu.
+Chuẩn bị: đọc [phần cơ sở](/library/fr/genre-et-nombre).
 
 ## Lỗi thường gặp
 

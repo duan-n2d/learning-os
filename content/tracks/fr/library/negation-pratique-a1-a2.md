@@ -1,7 +1,7 @@
 ---
 title: 'Phủ định: sửa lỗi và giữ phạm vi thông tin'
-summary: Đọc các cấu trúc và phạm vi A1/A2 ở phần trước. Phần này dùng lỗi và tình huống buổi học để kiểm thời gian,lượng
-  và điều nguồn chưa nói;không chỉ thêm ne…pas.
+summary: Đọc các cấu trúc và phạm vi A1/A2 ở phần trước. Phần này dùng lỗi và tình huống buổi học để kiểm thời gian, lượng
+  và điều nguồn chưa nói; không chỉ thêm ne…pas.
 category: Ngữ pháp
 level: A1
 minutes: 12
@@ -13,9 +13,9 @@ tags:
 
 # Phủ định: sửa lỗi và giữ phạm vi thông tin
 
-Đọc các cấu trúc và phạm vi A1/A2 ở phần trước. Phần này dùng lỗi và tình huống buổi học để kiểm thời gian,lượng và điều nguồn chưa nói;không chỉ thêm ne…pas.
+Đọc các cấu trúc và phạm vi A1/A2 ở phần trước. Phần này dùng lỗi và tình huống buổi học để kiểm thời gian, lượng và điều nguồn chưa nói; không chỉ thêm ne…pas.
 
-Chuẩn bị: đọc [phần cơ sở](/library/fr/negation). Các mục giữ số thứ tự của chuỗi để đối chiếu.
+Chuẩn bị: đọc [phần cơ sở](/library/fr/negation).
 
 ## Lỗi thường gặp
 
