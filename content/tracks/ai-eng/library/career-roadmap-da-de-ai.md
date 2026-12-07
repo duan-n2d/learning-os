@@ -53,42 +53,26 @@ Lợi thế của người đi từ DA → DE: phần "dữ liệu" của hệ t
 
 ## Portfolio theo từng chặng
 
-Một dự án tốt trong portfolio có: vấn đề rõ, dữ liệu thật hoặc công khai, README giải thích quyết định thiết kế, số đo trước/sau, và đoạn "đã sai ở đâu".
-
-**Chặng DA**
-- Dashboard + phân tích có kết luận hành động (không chỉ biểu đồ đẹp), kèm định nghĩa metric.
-
-**Chặng DE**
-- Warehouse phân tích end to end: nguồn → ingestion → staging → mô hình star schema → test chất lượng → orchestration → dashboard. Có backfill và có test.
-- Pipeline CDC hoặc streaming nhỏ với xử lý trùng và dữ liệu đến muộn.
-
-**Chặng AI engineer**
-- Chatbot hỏi đáp trên tài liệu (RAG) có **bộ đánh giá**: golden set 50 đến 100 câu, đo recall của retrieval và độ đúng của câu trả lời, so sánh ít nhất hai cấu hình chunking.
-- Text-to-SQL trên warehouse của chính bạn, có semantic layer và kiểm tra an toàn (chỉ đọc, giới hạn bảng).
-- Agent với 3 đến 5 tool (hoặc một MCP server) có guardrail, log trace và ngân sách chi phí.
-- Dự án tổng hợp: nền tảng dữ liệu cho AI, gồm pipeline re-embedding tăng dần, kiểm soát PII và dashboard giám sát chi phí/chất lượng.
-
-Mẹo: một dự án có đánh giá nghiêm túc đáng giá hơn năm demo "chat với PDF".
+Thực hiện chuỗi [B1](/library/ai-eng/project-b1) đến [B6](/library/ai-eng/project-b6). Dự án sau tái dùng dữ liệu và artifact dự án trước.
 
 ## Mốc thời gian thực tế
 
-Không có con số chung cho mọi người, vì nó phụ thuộc nền tảng, thời gian rảnh và nơi làm việc. Một cách nghĩ hợp lý:
-
-- Đang đi làm DA và học cuối ngày, khoảng 1 đến 2 giờ mỗi ngày: chặng DE thường cần **vài tháng đến khoảng một năm** để có nền vững và một dự án end to end.
-- Chặng AI engineer cho người đã có nền DE: **vài tháng** để làm được RAG/agent có đánh giá; để thành thạo vận hành thì cần làm trên hệ thống thật.
-- Cách nhanh nhất để rút ngắn: **chuyển dần trong công việc hiện tại**. Tự động hoá một báo cáo bằng pipeline có test, rồi đề xuất một use case LLM nhỏ cho team.
-
-Đừng đợi "học xong" mới ứng tuyển. Học theo dự án, ứng tuyển khi có 2 dự án đủ sâu.
+Thời lượng track này là 27,5 giờ học và khoảng 45 giờ thực hành, không phải lời hứa thời gian chuyển nghề.
 
 ## Ghi chú về thị trường việc làm
 
-- Tên chức danh rất không thống nhất: "AI Engineer", "ML Engineer", "LLM Engineer", "Data Engineer (AI)" có thể là cùng một việc hoặc khác hẳn. Đọc kỹ phần mô tả công việc thay vì tên.
-- Nhiều tin tuyển AI engineer thực chất yêu cầu kỹ năng DE (pipeline, cloud, dữ liệu) cộng với kỹ năng làm ứng dụng LLM. Vì vậy lộ trình đi qua DE không phải đường vòng.
-- Công cụ thay đổi nhanh (framework, mô hình), còn nền tảng (SQL, mô hình dữ liệu, đánh giá, an toàn, chi phí) thì bền. Đầu tư vào phần bền trước.
-- Mức lương và nhu cầu khác nhau theo công ty, thành phố và thời điểm; hãy xem tin tuyển dụng hiện tại và hỏi người trong ngành thay vì tin số liệu chung chung.
+Chọn mục tiêu nghề theo vị trí cụ thể và dự án có bằng chứng; không coi tên công nghệ hoặc số năm kinh nghiệm là bảo đảm tuyển dụng.
 
 ## Cách dùng app này
 
 1. Mỗi ngày một bài trong lộ trình (Path) và vài thẻ flashcard.
 2. Làm câu hỏi theo domain để tìm lỗ hổng.
 3. Ghi lại một trang "đã học và đã làm" mỗi tuần; đó là nguyên liệu cho CV và phỏng vấn ([câu hỏi phỏng vấn AI engineer](/library/ai-eng/ai-engineer-interview-questions)).
+
+
+## Một bằng chứng portfolio vừa đủ
+Người đã biết Python có thể bắt đầu B1–B2 mà không học toàn bộ stack DE ở bảng trên. Ví dụ README dự án ghi “324 thẻ ôn” không chứng minh năng lực ứng dụng; cần clean data, schema, query runner, kết quả từng ca, trace và lỗi đã sửa. Nếu mọi response là synthetic, ghi “kiểm logic offline; model quality chưa đo”. Dùng [mẫu trình bày bằng chứng](/library/ai-eng/portfolio-answer-lab) để kể một quyết định cùng số đo và giới hạn thật.
+
+## Khi nào KHÔNG nên dùng
+
+Không dùng lộ trình nghề như danh sách bắt buộc mọi công nghệ. Người học theo track này lấy ứng dụng LLM làm trục; graph là tùy chọn và framework chỉ tham khảo.

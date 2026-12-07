@@ -1,0 +1,166 @@
+id: baseline-evaluation-loop
+chapter: Bậc 1 · Baseline và quy trình đánh giá
+order: 103
+title: Baseline và mẫu số
+level: beginner
+minutes: 12
+summary: Fixture có đầu vào và nhãn theo rubric. Không dùng bản sao cùng ticket ở nhiều tập để làm metric đẹp giả.
+learn:
+- Fixture có đầu vào và nhãn theo rubric.
+- Baseline theo luật tạo dự đoán trước khi thêm LLM.
+- Oracle so dự đoán với kết quả kỳ vọng.
+concepts:
+- ai/evaluation
+- ai/data-leakage
+diagram:
+  nodes:
+  - id: n0
+    label: Fixture
+    kind: storage
+    x: 10
+    y: 10
+  - id: n1
+    label: Luật đơn giản
+    kind: service
+    x: 50
+    y: 10
+  - id: n2
+    label: Dự đoán
+    kind: generic
+    x: 90
+    y: 10
+  - id: n3
+    label: Oracle
+    kind: service
+    x: 10
+    y: 50
+  - id: n4
+    label: Metric
+    kind: service
+    x: 50
+    y: 50
+  - id: n5
+    label: Đọc lỗi
+    kind: user
+    x: 90
+    y: 50
+  edges:
+  - id: e0
+    from: n0
+    to: n1
+    label: dữ liệu
+  - id: e1
+    from: n1
+    to: n2
+    label: dữ liệu
+  - id: e2
+    from: n2
+    to: n3
+    label: dữ liệu
+  - id: e3
+    from: n3
+    to: n4
+    label: kiểm
+  - id: e4
+    from: n4
+    to: n5
+    label: kiểm
+  - id: gold-label
+    from: n0
+    to: n3
+    label: nhãn thật
+steps:
+- title: Luật đơn giản
+  tag: problem
+  body: Viết baseline urgent khi có từ khóa khẩn theo rubric đã định, các ca còn lại normal. Dùng train xây luật,
+    validation chọn thay đổi; không đọc test để thêm từ khóa đặc biệt. Baseline đơn giản vẫn phải đủ hợp lý, không
+    làm nó yếu cố ý để nâng giá trị LLM.
+  show:
+  - n0
+  - n1
+  flow:
+  - e0
+  focus:
+  - n1
+- title: Dự đoán
+  tag: idea
+  body: Chạy baseline lên từng ticket và lưu prediction cùng ID, không ghi đè nhãn thật. Với 10 ca mẫu, dự đoán
+    urgent ở T001–T005, còn lại normal. Lưu cả lỗi/timeout khi có để không âm thầm giảm mẫu số thành công.
+  show:
+  - n0
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Oracle
+  tag: how
+  body: Oracle xác định T001–T004 và T006–T007 là urgent, T005 và T008–T010 là normal. So dự đoán theo ID để không
+    lệch hàng sau sắp xếp. Bảng tạo TP=4, FP=1, FN=2 và TN=3; tổng bốn ô phải bằng 10.
+  show:
+  - n0
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  - gold-label
+  focus:
+  - n3
+- title: Metric
+  tag: tradeoff
+  body: Precision=4/5=0.8, recall=4/6≈0.667 và F1=8/11≈0.727 trên bảng này. Nếu bỏ sót urgent gây hậu quả lớn, đọc
+    FN và recall chứ không chỉ accuracy=7/10. Chốt quy ước mẫu số 0 trước khi chạy thay vì xóa lớp khó khỏi báo
+    cáo.
+  show:
+  - n0
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Đọc lỗi
+  tag: recap
+  body: Đọc riêng T005 là báo khẩn sai và T006–T007 là bỏ sót. Thêm quy tắc chỉ sau khi xác định nguyên nhân trên
+    development, rồi khóa bản mới trước test. Bàn giao prediction từng ca, metric, manifest và giới hạn cỡ mẫu để
+    B2 so được cùng nhiệm vụ.
+  show:
+  - n0
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+check:
+- q: Tập nào dùng chọn cấu hình trước khi chấm phiên bản đã khóa?
+  options:
+  - Validation
+  - Test giữ riêng
+  - Toàn bộ log tương lai
+  - Tập của đối thủ
+  answer: 0
+  why: Validation dùng chọn cấu hình. Dùng test để chọn làm mất ý nghĩa đánh giá giữ riêng.
+- q: Baseline trong dự án AI là gì?
+  options:
+  - Model lớn nhất có thể thuê
+  - Phương án đơn giản để làm mốc so
+  - Mọi cấu hình đã thử gộp lại
+  - Kết quả đẹp nhất chọn từ test
+  answer: 1
+  why: Baseline đo giá trị tăng thêm. Chọn kết quả đẹp nhất từ test tạo thiên lệch đánh giá.
+- q: Một ca urgent thật bị đoán normal là loại lỗi nào?
+  options:
+  - False positive
+  - True positive
+  - False negative
+  - True negative
+  answer: 2
+  why: Bỏ sót lớp dương là false negative. False positive là báo dương trên ca âm.

@@ -1,0 +1,163 @@
+id: document-update-flow
+chapter: Bậc 3 · Vòng đời tài liệu và quyền
+order: 306
+title: Cập nhật và xóa trong RAG
+level: intermediate
+minutes: 12
+summary: Nguồn có ID, phiên bản và quyền tin cậy. Không dùng chữ public trong body để tự cấp ACL cho tài liệu.
+learn:
+- Nguồn có ID, phiên bản và quyền tin cậy.
+- Manifest so hash nội dung để biết nguồn đổi, giữ nguyên hay bị xóa.
+- Parser và chunker tạo các đoạn gắn source version.
+concepts:
+- ai/rag
+- ai/vector-search
+diagram:
+  nodes:
+  - id: n0
+    label: Nguồn
+    kind: storage
+    x: 10
+    y: 10
+  - id: n1
+    label: Manifest
+    kind: storage
+    x: 50
+    y: 10
+  - id: n2
+    label: Parse/chunk
+    kind: service
+    x: 90
+    y: 10
+  - id: n3
+    label: Index mới
+    kind: db
+    x: 10
+    y: 50
+  - id: n4
+    label: Chuyển bản
+    kind: service
+    x: 50
+    y: 50
+  - id: n5
+    label: Cache
+    kind: cache
+    x: 90
+    y: 50
+  edges:
+  - id: e0
+    from: n0
+    to: n1
+    label: dữ liệu
+  - id: e1
+    from: n1
+    to: n2
+    label: dữ liệu
+  - id: e2
+    from: n2
+    to: n3
+    label: dữ liệu
+  - id: e3
+    from: n3
+    to: n4
+    label: kiểm
+  - id: e4
+    from: n4
+    to: n5
+    label: kiểm
+steps:
+- title: Manifest
+  tag: problem
+  body: Manifest nguồn refund ghi version=1, hash=h1, tenant=A và quyền từ hệ thống tin cậy. Nguồn nói 14 ngày,
+    không được tự nâng quyền bằng một câu public trong body. Khi ACL đổi nhưng text giữ nguyên, policy version vẫn
+    phải được cập nhật riêng content hash.
+  show:
+  - n0
+  - n1
+  flow:
+  - e0
+  focus:
+  - n1
+- title: Parse/chunk
+  tag: idea
+  body: Parser/chunker đọc nội dung, giữ tiêu đề và tạo r1-1 có doc_id/version rõ. PDF lỗi hoặc text rỗng bị cách
+    ly với trạng thái, không được tính nạp thành công. Lưu chunk trung gian để biết sai ở parse hay retrieval trước
+    khi đổi model.
+  show:
+  - n0
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Index mới
+  tag: how
+  body: Nguồn v2 đổi thời hạn thành 7 ngày, tạo r2-1 trong snapshot index mới. Query và document phải dùng không
+    gian embedding tương thích theo hợp đồng, không chỉ cùng số chiều. Kiểm query mẫu lấy đúng r2-1 và không lẫn
+    bản cũ trước chuyển.
+  show:
+  - n0
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Chuyển bản
+  tag: tradeoff
+  body: Chuyển serving sang version mới sau khi eval pass, giữ manifest cũ để rollback có kiểm. Truy vấn tenant
+    A phải thấy 7 ngày, tenant B không nhận nguồn này. Chuyển prompt mà vẫn dùng index không tương thích là lỗi
+    release, không phải rollback đầy đủ.
+  show:
+  - n0
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Cache
+  tag: recap
+  body: Xóa refund hoặc thu hồi quyền phải lan tới retrieval cache, response cache và các bản dẫn xuất được quản
+    lý. TTL chưa hết không cho phép tiếp tục phục vụ dữ liệu đã mất quyền. Chạy lại cùng query sau thay đổi và kiểm
+    cả output lẫn artifact export, không chỉ file nguồn.
+  show:
+  - n0
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+check:
+- q: Source_id nên biểu diễn điều gì?
+  options:
+  - Định danh ổn định của nguồn tài liệu
+  - Vị trí ngẫu nhiên mỗi lần index
+  - Điểm similarity của query
+  - API key của người nạp
+  answer: 0
+  why: ID nguồn ổn định giúp liên kết phiên bản. Vị trí index có thể thay đổi sau cập nhật.
+- q: Document version dùng để làm gì?
+  options:
+  - Cấp quyền tenant tự động
+  - Phân biệt nội dung nguồn giữa các lần cập nhật
+  - Tăng recall bằng cách lặp tài liệu
+  - Thay source_id bằng token model
+  answer: 1
+  why: Version theo dõi nội dung. Nó không thay cơ chế cấp quyền.
+- q: Ingestion manifest ghi thông tin gì?
+  options:
+  - Chỉ câu trả lời đẹp nhất
+  - Mọi secret để dễ debug
+  - Nguồn và phiên bản đã nạp cùng trạng thái xử lý
+  - Chỉ giá model
+  answer: 2
+  why: Manifest phục vụ đối soát nguồn. Lưu một câu trả lời không chứng minh nguồn nào đã nạp.

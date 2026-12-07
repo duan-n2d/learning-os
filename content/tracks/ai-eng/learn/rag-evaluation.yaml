@@ -1,104 +1,238 @@
 id: rag-evaluation
-chapter: 01 LLM và RAG
-order: 5
+chapter: Bậc 3
+order: 332
 title: Đánh giá RAG
 level: intermediate
 minutes: 13
-summary: "Đo RAG thay vì cảm tính: golden set, đo retrieval (recall, precision) tách khỏi generation (faithfulness, answer relevance)."
+summary: 'Đo RAG thay vì cảm tính: golden set, đo retrieval (recall, precision) tách khỏi generation (faithfulness,
+  answer relevance).'
 learn:
-  - Vì sao phải tách đo retrieval và đo generation
-  - Xây golden set câu hỏi và đáp án
-  - Retrieval recall, precision, MRR
-  - Faithfulness, answer relevance và LLM-as-judge
+- Vì sao phải tách đo retrieval và đo generation
+- Xây golden set câu hỏi và đáp án
+- Retrieval recall, precision, MRR
+- Faithfulness, answer relevance và LLM-as-judge
 diagram:
   nodes:
-    - { id: gold, label: Golden set, kind: storage, x: 12, y: 10 }
-    - { id: ret, label: Retriever, kind: service, x: 37, y: 30 }
-    - { id: ctx, label: Chunks tìm được, kind: generic, x: 62, y: 10 }
-    - { id: gen, label: LLM sinh, kind: cloud, x: 62, y: 50 }
-    - { id: mret, label: Metric retrieval, kind: service, x: 87, y: 10 }
-    - { id: mgen, label: Metric answer, kind: service, x: 87, y: 50 }
-    - { id: dash, label: Dashboard, kind: server, x: 12, y: 50 }
+  - id: gold
+    label: Golden set
+    kind: storage
+    x: 12
+    y: 10
+  - id: ret
+    label: Retriever
+    kind: service
+    x: 37
+    y: 30
+  - id: ctx
+    label: Chunks tìm được
+    kind: generic
+    x: 62
+    y: 10
+  - id: gen
+    label: LLM sinh
+    kind: cloud
+    x: 62
+    y: 50
+  - id: mret
+    label: Metric retrieval
+    kind: service
+    x: 87
+    y: 10
+  - id: mgen
+    label: Metric answer
+    kind: service
+    x: 87
+    y: 50
+  - id: dash
+    label: Dashboard
+    kind: server
+    x: 12
+    y: 50
   edges:
-    - { id: e1, from: gold, to: ret, label: câu hỏi }
-    - { id: e2, from: ret, to: ctx, label: top-k }
-    - { id: e3, from: ctx, to: gen, label: ngữ cảnh }
-    - { id: e4, from: ctx, to: mret, label: recall và precision }
-    - { id: e5, from: gen, to: mgen, label: câu trả lời }
-    - { id: e6, from: mret, to: dash, label: điểm }
-    - { id: e7, from: mgen, to: dash, label: điểm }
+  - id: e1
+    from: gold
+    to: ret
+    label: câu hỏi
+  - id: e2
+    from: ret
+    to: ctx
+    label: top-k
+  - id: e3
+    from: ctx
+    to: gen
+    label: ngữ cảnh
+  - id: e4
+    from: ctx
+    to: mret
+    label: recall và precision
+  - id: e5
+    from: gen
+    to: mgen
+    label: câu trả lời
+  - id: e6
+    from: mret
+    to: dash
+    label: điểm
+  - id: e7
+    from: mgen
+    to: dash
+    label: điểm
 steps:
-  - title: Chạy thử vài câu rồi thấy ổn là chưa đủ
-    tag: problem
-    body: |
-      Demo vài câu hỏi dễ làm RAG trông tốt. Khi đổi chunk size, embedding model hoặc prompt, bạn không biết hệ thống tốt lên hay xấu đi.
-      Cần bộ phép đo lặp lại được, giống unit test cho dữ liệu.
-    show: [gold, ret]
-    focus: [gold]
-  - title: Golden set
-    tag: how
-    body: |
-      Golden set là tập câu hỏi thật (từ log, từ người dùng, từ chuyên gia) kèm chunk hoặc tài liệu đúng cần tìm thấy và, nếu được, đáp án tham chiếu. Vài chục đến vài trăm câu đa dạng là điểm khởi đầu tốt.
-      Gồm cả câu khó, câu mơ hồ và câu không có đáp án trong dữ liệu. Đây là bài toán giống tạo test dataset có nhãn của DA.
-    show: [gold, ret, ctx]
-    flow: [e1, e2]
-    focus: [gold]
-    key: Không có golden set thì mọi cải tiến chỉ là cảm giác.
-  - title: Tách hai tầng lỗi
-    tag: idea
-    body: |
-      Câu trả lời sai có hai nguồn: retrieval không đưa đúng chunk lên, hoặc generation có chunk đúng mà vẫn trả lời sai. Đo riêng từng tầng để biết sửa ở đâu.
-    show: [gold, ret, ctx, gen]
-    flow: [e3]
-    focus: [ctx, gen]
-  - title: Metric retrieval
-    tag: how
-    body: |
-      Recall@k: trong các chunk đúng, bao nhiêu phần nằm trong top-k. Precision@k: trong k chunk lấy về, bao nhiêu phần là đúng. MRR xét vị trí của kết quả đúng đầu tiên.
-      Với RAG, recall thường quan trọng hơn vì LLM có thể bỏ qua chunk thừa, nhưng không thể dùng chunk chưa được lấy lên. Precision thấp làm tốn token và gây nhiễu.
-    show: [gold, ret, ctx, gen, mret]
-    flow: [e4]
-    focus: [mret]
-  - title: Metric generation
-    tag: how
-    body: |
-      Faithfulness (groundedness): các khẳng định trong câu trả lời có được ngữ cảnh hỗ trợ không, tức có bịa không. Answer relevance: câu trả lời có thật sự giải quyết câu hỏi không. Có thể thêm correctness so với đáp án tham chiếu.
-      Một câu trả lời có thể rất faithful nhưng lạc đề, hoặc đúng đề nhưng không có trong tài liệu, nên hai metric này tách biệt.
-    show: [gold, ret, ctx, gen, mret, mgen]
-    flow: [e5]
-    focus: [mgen]
-  - title: LLM-as-judge và giới hạn
-    tag: tradeoff
-    body: |
-      Chấm faithfulness hay relevance quy mô lớn thường dùng một LLM làm giám khảo theo rubric rõ ràng. Rẻ và nhanh, nhưng có thiên vị (ví dụ ưu tiên câu dài) và không hoàn hảo.
-      Cách làm tốt: kiểm tra giám khảo trên một mẫu đã có nhãn của người, và ghi lại phiên bản prompt chấm.
-    focus: [mgen]
-  - title: Vòng lặp cải tiến
-    tag: how
-    body: |
-      Mỗi thay đổi (chunking, embedding, hybrid, rerank, prompt) chạy lại golden set và so điểm. Theo dõi theo thời gian trên dashboard, đồng thời đọc thủ công các câu thất bại để tìm nguyên nhân.
-    show: [gold, ret, ctx, gen, mret, mgen, dash]
-    flow: [e6, e7]
-    focus: [dash]
-  - title: Tổng kết
-    tag: recap
-    body: |
-      Đo retrieval bằng recall và precision, đo generation bằng faithfulness và answer relevance, tất cả dựa trên golden set. Kỹ năng thiết kế metric, lấy mẫu và đọc kết quả của DA áp dụng thẳng vào đây.
-    focus: [gold, dash]
+- title: Chạy thử vài câu rồi thấy ổn là chưa đủ
+  tag: problem
+  body: 'Demo vài câu hỏi dễ làm RAG trông tốt. Khi đổi chunk size, embedding model hoặc prompt, bạn không biết
+    hệ thống tốt lên hay xấu đi.
+
+    Cần bộ phép đo lặp lại được, giống unit test cho dữ liệu.
+
+    '
+  show:
+  - gold
+  - ret
+  focus:
+  - gold
+- title: Golden set
+  tag: how
+  body: 'Golden set là tập câu hỏi thật (từ log, từ người dùng, từ chuyên gia) kèm chunk hoặc tài liệu đúng cần
+    tìm thấy và, nếu được, đáp án tham chiếu. Vài chục đến vài trăm câu đa dạng là điểm khởi đầu tốt.
+
+    Gồm cả câu khó, câu mơ hồ và câu không có đáp án trong dữ liệu. Đây là bài toán giống tạo test dataset có nhãn
+    của DA.
+
+    '
+  show:
+  - gold
+  - ret
+  - ctx
+  flow:
+  - e1
+  - e2
+  focus:
+  - gold
+  key: Không có golden set thì mọi cải tiến chỉ là cảm giác.
+- title: Tách hai tầng lỗi
+  tag: idea
+  body: 'Câu trả lời sai có hai nguồn: retrieval không đưa đúng chunk lên, hoặc generation có chunk đúng mà vẫn
+    trả lời sai. Đo riêng từng tầng để biết sửa ở đâu.
+
+    '
+  show:
+  - gold
+  - ret
+  - ctx
+  - gen
+  flow:
+  - e3
+  focus:
+  - ctx
+  - gen
+- title: Metric retrieval
+  tag: how
+  body: 'Recall@k: trong các chunk đúng, bao nhiêu phần nằm trong top-k. Precision@k: trong k chunk lấy về, bao
+    nhiêu phần là đúng. MRR xét vị trí của kết quả đúng đầu tiên.
+
+    Với RAG, recall thường quan trọng hơn vì LLM có thể bỏ qua chunk thừa, nhưng không thể dùng chunk chưa được
+    lấy lên. Precision thấp làm tốn token và gây nhiễu.
+
+    '
+  show:
+  - gold
+  - ret
+  - ctx
+  - gen
+  - mret
+  flow:
+  - e4
+  focus:
+  - mret
+- title: Metric generation
+  tag: how
+  body: Faithfulness/groundedness đo mức khẳng định được context hỗ trợ; khẳng định unsupported thiếu bằng chứng
+    trong context, chưa chắc sai ngoài thực tế. Correctness đo tính đúng theo nguồn/đáp án chuẩn đã kiểm; context
+    sai có thể dẫn tới câu faithful nhưng incorrect. Answer relevance đo câu trả lời có giải quyết câu hỏi không,
+    nên cần chấm riêng cả ba tiêu chí.
+  show:
+  - gold
+  - ret
+  - ctx
+  - gen
+  - mret
+  - mgen
+  flow:
+  - e5
+  focus:
+  - mgen
+- title: LLM-as-judge và giới hạn
+  tag: tradeoff
+  body: 'Chấm faithfulness hay relevance quy mô lớn thường dùng một LLM làm giám khảo theo rubric rõ ràng. Rẻ và
+    nhanh, nhưng có thiên vị (ví dụ ưu tiên câu dài) và không hoàn hảo.
+
+    Cách làm tốt: kiểm tra giám khảo trên một mẫu đã có nhãn của người, và ghi lại phiên bản prompt chấm.
+
+    '
+  focus:
+  - mgen
+- title: Vòng lặp cải tiến
+  tag: how
+  body: 'Mỗi thay đổi (chunking, embedding, hybrid, rerank, prompt) chạy lại golden set và so điểm. Theo dõi theo
+    thời gian trên dashboard, đồng thời đọc thủ công các câu thất bại để tìm nguyên nhân.
+
+    '
+  show:
+  - gold
+  - ret
+  - ctx
+  - gen
+  - mret
+  - mgen
+  - dash
+  flow:
+  - e6
+  - e7
+  focus:
+  - dash
+- title: Tổng kết
+  tag: recap
+  body: 'Context cũ nói 14 ngày nhưng chuẩn hiện hành 7 ngày: output 14 ngày có thể supported=1 và correct=0. Chấm
+    ba tiêu chí riêng rồi đọc nguồn/version thay vì gộp thành một điểm đẹp. Xem [ví dụ và kết quả tự kiểm](/library/ai-eng/evaluation-rubric-lab).'
+  focus:
+  - gold
+  - dash
 check:
-  - q: Hệ thống có chunk đúng trong context nhưng câu trả lời vẫn bịa thêm. Lỗi nằm ở tầng nào?
-    options: ["Retrieval", "Generation (faithfulness thấp)", "Indexing", "Không đo được"]
-    answer: 1
-    why: Ngữ cảnh đúng nhưng đầu ra không bám ngữ cảnh là vấn đề faithfulness của generation.
-  - q: Recall@5 = 0.6 nghĩa là gì?
-    options: ["60% câu trả lời đúng", "Trong các chunk đúng cần tìm, 60% xuất hiện trong top 5", "60% chunk lấy về là đúng", "Model đúng 60% thời gian"]
-    answer: 1
-    why: Recall đo phần chunk đúng được tìm thấy. Phần chunk lấy về mà đúng là precision.
-  - q: Vì sao golden set nên có cả những câu không có đáp án trong dữ liệu?
-    options: ["Để tăng số lượng", "Để kiểm tra hệ thống biết từ chối thay vì bịa", "Để giảm chi phí", "Vì index yêu cầu"]
-    answer: 1
-    why: Xử lý no-answer là một chế độ lỗi quan trọng của RAG.
-  - q: Điểm yếu cần lưu ý của LLM-as-judge?
-    options: ["Không thể chấm văn bản", "Có thiên vị và sai sót, cần đối chiếu với nhãn của người trên mẫu", "Luôn chính xác tuyệt đối", "Chỉ dùng được cho code"]
-    answer: 1
-    why: Giám khảo LLM rẻ nhưng cần kiểm định, nếu không điểm có thể sai lệch.
+- q: Context có đáp án nhưng output thêm một khẳng định không được context hỗ trợ. Metric nào ghi nhận thiếu bằng
+    chứng?
+  options:
+  - Retrieval
+  - Generation (faithfulness thấp)
+  - Indexing
+  - Không đo được
+  answer: 1
+  why: Faithfulness giảm vì thiếu hỗ trợ từ context. Muốn kết luận khẳng định đó sai thực tế cần kiểm nguồn/đáp
+    án chuẩn riêng.
+- q: Recall@5 = 0.6 nghĩa là gì?
+  options:
+  - 60% câu trả lời đúng
+  - Trong các chunk đúng cần tìm, 60% xuất hiện trong top 5
+  - 60% chunk lấy về là đúng
+  - Model đúng 60% thời gian
+  answer: 1
+  why: Recall đo phần chunk đúng được tìm thấy. Phần chunk lấy về mà đúng là precision.
+- q: Vì sao golden set nên có cả những câu không có đáp án trong dữ liệu?
+  options:
+  - Để tăng số lượng
+  - Để kiểm tra hệ thống biết từ chối thay vì bịa
+  - Để giảm chi phí
+  - Vì index yêu cầu
+  answer: 1
+  why: Xử lý no-answer là một chế độ lỗi quan trọng của RAG.
+- q: Điểm yếu cần lưu ý của LLM-as-judge?
+  options:
+  - Không thể chấm văn bản
+  - Có thiên vị và sai sót, cần đối chiếu với nhãn của người trên mẫu
+  - Luôn chính xác tuyệt đối
+  - Chỉ dùng được cho code
+  answer: 1
+  why: Giám khảo LLM rẻ nhưng cần kiểm định, nếu không điểm có thể sai lệch.
+concepts:
+- ai/rag
+- ai/vector-search

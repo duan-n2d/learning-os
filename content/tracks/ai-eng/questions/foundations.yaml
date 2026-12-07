@@ -1,0 +1,537 @@
+domain: foundations
+questions:
+- type: single
+  difficulty: 1
+  stem: HTTP method nào phù hợp để đọc tài liệu mà không yêu cầu sửa tài nguyên?
+  options:
+  - DELETE
+  - GET
+  - PATCH
+  - POST để tạo bản mới
+  answer: 1
+  explanation: 'GET có ngữ nghĩa lấy biểu diễn của tài nguyên và là safe method: client không yêu cầu thay
+    đổi tài nguyên. Server vẫn có thể ghi access log. POST xử lý body theo hợp đồng của endpoint, không phải
+    mọi POST đều tạo bản mới; phương án POST trong đề này nói rõ tạo bản mới nên không phù hợp yêu cầu đọc.'
+- type: single
+  difficulty: 1
+  stem: HTTP 401 thường yêu cầu kiểm tra điều gì trước?
+  options:
+  - Thông tin xác thực của request
+  - Số chiều embedding
+  - Kích thước chunk RAG
+  - Tên nhãn phân loại
+  answer: 0
+  explanation: 401 liên quan xác thực. Đổi chunk không sửa credential thiếu hoặc sai.
+- type: single
+  difficulty: 1
+  stem: HTTP 429 báo điều gì?
+  options:
+  - API key chắc chắn hết hạn
+  - JSON luôn sai cú pháp
+  - Dữ liệu chắc chắn không tồn tại
+  - Request bị giới hạn tốc độ
+  answer: 3
+  explanation: 429 báo rate limit. Thiếu tài nguyên thường không được giải quyết bằng backoff như lỗi giới
+    hạn tốc độ.
+- type: single
+  difficulty: 1
+  stem: Phản hồi 200 có bảo đảm JSON đúng schema ứng dụng không?
+  options:
+  - Không, vẫn cần parse và validate
+  - Có nếu temperature bằng 0
+  - Có nếu body đủ dài
+  - Có, status xác thực mọi trường
+  answer: 0
+  explanation: 200 chỉ cho biết xử lý HTTP thành công theo server. Nó không xác thực schema nghiệp vụ của client.
+- type: single
+  difficulty: 1
+  stem: JSON dùng giá trị nào cho trường không có dữ liệu một cách rõ ràng?
+  options:
+  - None
+  - NaN bắt buộc
+  - 'null'
+  - undefined
+  answer: 2
+  explanation: JSON có null. None là tên giá trị trong Python, không phải literal JSON.
+- type: single
+  difficulty: 1
+  stem: Khi đọc CSV có tên cột, lớp Python chuẩn nào cho mỗi hàng dưới dạng ánh xạ?
+  options:
+  - csv.writer
+  - csv.DictReader
+  - json.dumps
+  - pathlib.PurePath
+  answer: 1
+  explanation: csv.DictReader ánh xạ giá trị theo fieldnames; khi không truyền fieldnames thì lấy hàng đầu
+    làm header. Cần kiểm header, số cột và kiểu dữ liệu theo hợp đồng; đọc ra dict không tự validate schema
+    hoặc chọn version mới nhất.
+- type: single
+  difficulty: 1
+  stem: Header Content-Type mô tả điều gì?
+  options:
+  - Độ đúng nghiệp vụ
+  - Định dạng nội dung body
+  - Số lần retry tối đa
+  - Quyền truy cập của người dùng
+  answer: 1
+  explanation: Content-Type mô tả kiểu nội dung. Quyền phải do cơ chế xác thực và phân quyền kiểm, không suy
+    từ header này.
+- type: single
+  difficulty: 1
+  stem: Tác dụng chính của virtual environment Python là gì?
+  options:
+  - Tạo quyền DB chỉ đọc
+  - Mã hóa secret trên đĩa
+  - Tách dependency giữa các dự án
+  - Huấn luyện model nhanh hơn
+  answer: 2
+  explanation: Môi trường riêng tách package. Nó không tự mã hóa khóa API hay tạo sandbox bảo mật.
+- type: single
+  difficulty: 1
+  stem: Nên lấy API key trong ví dụ thực hành từ đâu?
+  options:
+  - URL query được log công khai
+  - Chuỗi hard-code trong repository
+  - Cột example của flashcard
+  - Biến môi trường, không ghi vào Git
+  answer: 3
+  explanation: Trong ví dụ, lấy khóa từ biến môi trường và không đưa vào Git. Biến môi trường không tự mã hóa
+    secret hoặc ngăn lộ qua exception/log; không in khóa, giới hạn quyền và thu hồi/đổi khóa nếu đã lộ. Trong
+    triển khai có thể dùng secret manager được hỗ trợ.
+- type: single
+  difficulty: 1
+  stem: Read timeout giới hạn phần nào của thao tác client?
+  options:
+  - Tổng chi phí mọi tác vụ tháng này
+  - Số dòng trong CSV
+  - Thời gian chờ đọc dữ liệu theo hợp đồng client
+  - Độ sâu của graph
+  answer: 2
+  explanation: Read timeout giới hạn chờ đọc theo hợp đồng client; nhiều thư viện dùng khoảng chờ giữa các
+    lần nhận dữ liệu, không phải deadline chung cho toàn bộ download. Cần kiểm tài liệu client và đặt ngân
+    sách tổng riêng, gồm retry và các bước xử lý.
+- type: single
+  difficulty: 1
+  stem: Connection timeout giới hạn giai đoạn nào?
+  options:
+  - Thiết lập kết nối
+  - Lưu confusion matrix
+  - Xóa nhãn train
+  - Chấm F1
+  answer: 0
+  explanation: Giới hạn này cho kết nối. Không được dùng nó như bảo đảm tổng thời gian toàn pipeline.
+- type: single
+  difficulty: 1
+  stem: Retry jitter được thêm để làm gì?
+  options:
+  - Thay quyền API
+  - Tăng độ chính xác nhãn
+  - Giảm nhiều client thử lại cùng lúc
+  - Giữ mọi client chờ đúng cùng một khoảng
+  answer: 2
+  explanation: Jitter phân tán thời điểm retry. Cùng khoảng chờ cố định có thể tạo đợt request đồng loạt.
+- type: single
+  difficulty: 1
+  stem: Idempotency key có ích khi nào?
+  options:
+  - Bỏ giới hạn quyền DB
+  - Chọn metric cho phân loại
+  - Thử lại thao tác mà server hỗ trợ khử lặp theo khóa
+  - Đổi mọi lỗi 401 thành 200
+  answer: 2
+  explanation: Idempotency key giúp server nhận cùng một thao tác khi endpoint thật sự hỗ trợ, trong phạm vi
+    và thời hạn khử lặp được công bố. Không tự làm mọi API exactly-once; cần dùng lại khóa cho cùng payload
+    theo hợp đồng, kiểm trạng thái khi kết quả chưa rõ và không dùng nó để sửa lỗi xác thực.
+- type: single
+  difficulty: 1
+  stem: Phân biệt parse JSON và validate schema đúng là gì?
+  options:
+  - Hai bước luôn giống nhau
+  - Parse kiểm cấu trúc JSON, validate kiểm hợp đồng dữ liệu
+  - Parse đã kiểm mọi giá trị nghiệp vụ
+  - Validate thay kết nối HTTP
+  answer: 1
+  explanation: JSON hợp lệ vẫn có thể thiếu trường. Parse không bảo đảm dữ liệu khớp hợp đồng.
+- type: single
+  difficulty: 1
+  stem: Fixture trong bài kiểm parser là gì?
+  options:
+  - Đầu vào và kết quả kỳ vọng được định nghĩa trước
+  - Khóa bí mật dùng chung
+  - Một model trả lời ngẫu nhiên
+  - Bản log chưa xem nhãn
+  answer: 0
+  explanation: Trong bài kiểm parser này, dữ liệu đầu vào cùng kết quả kỳ vọng đã định nghĩa giúp tái chạy
+    và so với oracle ổn định. Fixture nói chung còn có thể là trạng thái hoặc tài nguyên chuẩn bị cho test;
+    dùng output kỳ vọng làm dự đoán thật không đo chất lượng model.
+- type: single
+  difficulty: 1
+  stem: Khi đổi chuỗi ID sang số nguyên có thể mất gì?
+  options:
+  - Mã HTTP của server
+  - Nội dung prompt hệ thống
+  - Số 0 ở đầu ID
+  - Quyền của tenant
+  answer: 2
+  explanation: ID như 0012 có thể thành 12. Kiểu số hợp lệ chưa bảo toàn ý nghĩa định danh.
+- type: single
+  difficulty: 1
+  stem: Pagination có nghĩa gì trong việc lấy dữ liệu API?
+  options:
+  - Lấy nhiều trang kết quả theo hợp đồng API
+  - Nén embedding thành số nguyên
+  - Chia train và test
+  - Chỉ đọc trang đầu rồi coi là đủ
+  answer: 0
+  explanation: Pagination yêu cầu đi qua các trang. Chỉ đọc trang đầu có thể bỏ sót dữ liệu.
+- type: single
+  difficulty: 1
+  stem: Cần ghi dependency version để làm gì?
+  options:
+  - Tái tạo môi trường chạy báo cáo
+  - Tự động có quyền dùng tài liệu
+  - Thay mọi bài kiểm dữ liệu
+  - Bảo đảm model không bao giờ đổi
+  answer: 0
+  explanation: Ghi và khóa dependency version giúp tái tạo phần mềm, nhưng còn cần interpreter, hệ điều hành
+    và cấu hình liên quan. Không từ đó suy dịch vụ model bên ngoài cố định hoặc có cùng dữ liệu/giá/hành vi
+    qua mọi ngày.
+- type: single
+  difficulty: 1
+  stem: Chuẩn hóa khoảng trắng trước khi so ID là bước nào?
+  options:
+  - Graph traversal
+  - Canary release
+  - Input normalization
+  - Pretraining
+  answer: 2
+  explanation: Đó là input normalization theo hợp đồng định danh đã chọn. Không tự strip/gộp khoảng trắng hay
+    đổi hoa/thường nếu hệ nguồn coi chúng có nghĩa; luôn giữ raw ID để truy vết và kiểm va chạm. Bước này không
+    cập nhật trọng số model.
+- type: single
+  difficulty: 2
+  stem: Tiến trình Python cha có APP_KEY và MODE trong environment; tool local không cần APP_KEY. Khi subprocess.run(...,env=child_env) được gọi với đường dẫn executable đã xác định, ta muốn child vẫn có MODE và các biến runtime tối thiểu của nền tảng nhưng không nhận APP_KEY. Cách thiết lập nào thực hiện đúng ranh giới truyền environment này?
+  options:
+  - child_env={**os.environ,'MODE':'offline'}; thêm MODE tự loại APP_KEY
+  - Truyền toàn environment nhưng che APP_KEY trong stdout sau khi child chạy; child sẽ không nhận key
+  - Dùng env=None để child luôn có environment rỗng
+  - Tạo child_env từ allowlist MODE và biến runtime thật sự cần; không sao chép APP_KEY rồi truyền mapping đó qua env
+  answer: 3
+  explanation: Mapping env chỉ định environment cho child; lấy toàn os.environ vẫn mang APP_KEY theo, còn env=None dùng quy tắc kế thừa mặc định. Allowlist giữ các biến đã xác định là cần, bỏ APP_KEY trước khi tạo child. Che stdout chỉ giảm một đường xuất, không thay dữ liệu child đã nhận. Với Windows cần giữ runtime như SystemRoot khi môi trường yêu cầu; đường dẫn executable xác định tránh phụ thuộc tìm kiếm PATH trong ví dụ. Đây chỉ là ranh giới environment, không phải sandbox hoặc bằng chứng child không thể đọc secret từ file, argument hay nguồn khác.
+- type: single
+  difficulty: 1
+  stem: Tập nào dùng chọn cấu hình trước khi chấm phiên bản đã khóa?
+  options:
+  - Toàn bộ log tương lai
+  - Test giữ riêng
+  - Tập của đối thủ
+  - Validation
+  answer: 3
+  explanation: Validation dùng chọn cấu hình. Dùng test để chọn làm mất ý nghĩa đánh giá giữ riêng.
+- type: single
+  difficulty: 1
+  stem: Baseline trong dự án AI là gì?
+  options:
+  - Model lớn nhất có thể thuê
+  - Kết quả đẹp nhất chọn từ test
+  - Phương án đơn giản để làm mốc so
+  - Mọi cấu hình đã thử gộp lại
+  answer: 2
+  explanation: Baseline đo giá trị tăng thêm. Chọn kết quả đẹp nhất từ test tạo thiên lệch đánh giá.
+- type: single
+  difficulty: 1
+  stem: Một ca urgent thật bị đoán normal là loại lỗi nào?
+  options:
+  - True positive
+  - False negative
+  - True negative
+  - False positive
+  answer: 1
+  explanation: Bỏ sót lớp dương là false negative. False positive là báo dương trên ca âm.
+- type: single
+  difficulty: 1
+  stem: Một ca normal thật bị báo urgent là loại lỗi nào?
+  options:
+  - True positive
+  - False positive
+  - True negative
+  - False negative
+  answer: 1
+  explanation: Đây là báo nhầm lớp dương. False negative là bỏ sót urgent thật.
+- type: single
+  difficulty: 1
+  stem: Precision phân loại dùng mẫu số nào?
+  options:
+  - Số tài liệu trong index
+  - Số ca dự đoán dương
+  - Số ca dương thật
+  - Tổng token đầu ra
+  answer: 1
+  explanation: 'Với lớp dương đã xác định, precision = TP/(TP+FP): mẫu số là số ca dự đoán dương, không phải
+    tổng số ca dương thật. Nếu không có dự đoán dương, phải công bố cách xử lý mẫu số 0; không tự gọi tỷ lệ
+    đó bằng 1.'
+- type: single
+  difficulty: 1
+  stem: Recall phân loại dùng mẫu số nào?
+  options:
+  - Số ca dự đoán dương
+  - Số phiên bản prompt
+  - Số trang CSV
+  - Số ca dương thật
+  answer: 3
+  explanation: 'Với lớp dương đã xác định, recall = TP/(TP+FN): mẫu số là số ca dương thật. Nếu tập không có
+    ca dương thật, cần ghi cách xử lý tỷ lệ không xác định, không suy model bắt được mọi ca hiếm.'
+- type: single
+  difficulty: 1
+  stem: TP=6, FP=2 thì precision bằng bao nhiêu?
+  options:
+  - '0.6'
+  - '0.75'
+  - '1.0'
+  - '0.25'
+  answer: 1
+  explanation: Precision = 6/(6+2) = 0.75. Hai số TP và FP đã đủ cho phép tính này; chưa có FN nên chưa tính
+    được recall. Không dùng số ca dương thật làm mẫu số precision.
+- type: single
+  difficulty: 1
+  stem: TP=6, FN=4 thì recall bằng bao nhiêu?
+  options:
+  - '0.6'
+  - '0.75'
+  - '1.0'
+  - '0.4'
+  answer: 0
+  explanation: 6/(6+4)=0.6. Precision 0.75 cần biết FP và đo câu hỏi khác.
+- type: single
+  difficulty: 1
+  stem: Precision=recall=0.8 thì F1 bằng bao nhiêu?
+  options:
+  - '0.4'
+  - '1.6'
+  - '0.64'
+  - '0.8'
+  answer: 3
+  explanation: Trung bình điều hòa của hai số bằng nhau giữ nguyên số đó. Cộng hai tỷ lệ không phải F1.
+- type: single
+  difficulty: 1
+  stem: Vì sao accuracy có thể gây hiểu nhầm khi 99% nhãn là normal?
+  options:
+  - Model tự gán lại nhãn hiếm
+  - Accuracy luôn bằng precision
+  - Đoán normal mọi ca vẫn accuracy cao
+  - Accuracy không có mẫu số
+  answer: 2
+  explanation: Baseline đa số đạt accuracy cao nhưng bỏ toàn bộ ca hiếm. Accuracy và precision có mẫu số khác
+    nhau.
+- type: single
+  difficulty: 1
+  stem: Group split theo customer_id ngăn nguy cơ nào?
+  options:
+  - Mọi lỗi timeout HTTP
+  - Mọi bias xã hội
+  - Mọi lỗi cú pháp Python
+  - Cùng khách hàng xuất hiện ở cả train và test
+  answer: 3
+  explanation: Group split có thể giữ mọi dòng của cùng customer_id trong một phía, tránh rò rỉ do cùng khách
+    xuất hiện ở train và test. Nó không tự xử lý feature tương lai, trùng giữa hai customer ID khác nhau hoặc
+    thay đổi theo thời gian; cần chọn nhóm đúng với đối tượng triển khai.
+- type: single
+  difficulty: 1
+  stem: Dùng kết quả xử lý sau khi ticket đóng làm feature dự đoán lúc mở ticket gây gì?
+  options:
+  - Giảm số token chắc chắn
+  - Không cần baseline nữa
+  - Retry storm
+  - Data leakage
+  answer: 3
+  explanation: Thông tin tương lai không có lúc dự đoán. Đây không phải cải thiện hợp lệ dù metric tăng.
+- type: single
+  difficulty: 1
+  stem: Overfitting thường biểu hiện thế nào?
+  options:
+  - Tốt trên dữ liệu điều chỉnh nhưng kém trên dữ liệu mới
+  - Mọi metric cùng tốt trên mọi tập mãi mãi
+  - JSON luôn thiếu dấu ngoặc
+  - HTTP luôn trả 429
+  answer: 0
+  explanation: Khớp dữ liệu chọn cấu hình không đồng nghĩa khái quát. Metric tốt trên mọi tập không phải bằng
+    chứng điển hình của overfitting.
+- type: single
+  difficulty: 1
+  stem: Confusion matrix giúp quan sát điều gì?
+  options:
+  - Chỉ độ trễ mạng
+  - Giá từng model hiện tại
+  - Chỉ số chiều embedding
+  - Các kiểu nhầm giữa nhãn thật và dự đoán
+  answer: 3
+  explanation: Bảng lỗi tách đúng/sai theo lớp. Latency cần phép đo khác.
+- type: single
+  difficulty: 1
+  stem: Timeout trong eval nên được tính thế nào?
+  options:
+  - Là thất bại trong mẫu số đã định
+  - Loại khỏi mẫu số để điểm đẹp hơn
+  - Tự gán là đúng
+  - Đổi thành nhãn train
+  answer: 0
+  explanation: Với success rate toàn tác vụ đã định trong track, timeout là ca không hoàn thành và vẫn nằm
+    trong tổng số yêu cầu. Có thể báo thêm chất lượng trên các ca đã trả lời và tỷ lệ timeout, nhưng phải ghi
+    rõ mẫu số từng metric; không lặng lẽ loại ca lỗi để làm điểm toàn tác vụ cao hơn.
+- type: single
+  difficulty: 2
+  stem: 'Sổ trạng thái (ledger) của bài là nguồn có thẩm quyền, giữ mọi key, payload và kết quả. Kiểm và đặt chỗ theo key là thao tác nguyên tử. Quy ước: pending → chờ/tra trạng thái, không chạy thêm hiệu ứng; committed → trả kết quả đã lưu; absent → đặt chỗ bằng chính key rồi thực hiện một lần. Sau timeout, tra đúng key/payload thấy A=pending, B=committed với kết quả R7, C=absent. Bộ xử lý nào đúng? Không giả định API bên ngoài có cùng quy ước.'
+  options:
+  - Chạy lại hiệu ứng cho A và B vì client chưa nhận response; đổi key mới cho C
+  - A chờ/tra trạng thái; B trả lại R7, không tạo hiệu ứng mới; C đặt chỗ bằng key C rồi thực hiện
+  - Coi A và C đã hoàn thành; trả R7 cho cả ba key vì cùng bị timeout
+  - Xóa ledger của B và chạy lại bằng key B; pending của A chứng minh tác vụ chưa từng bắt đầu
+  answer: 1
+  explanation: Phân biệt trạng thái server với timeout mà client quan sát được. A đang pending nên không chạy thêm; B đã committed nên lấy lại R7; C thật sự absent trong ledger đầy đủ nên đặt chỗ bằng chính key rồi thực hiện. Đổi key làm mất liên kết với tác vụ cũ. Pending không chứng minh công việc chưa bắt đầu; committed không trở thành failed vì mất response. Ví dụ SQLite chỉ kiểm hiệu ứng nằm trong cùng transaction, không chứng minh exactly-once cho email, HTTP hoặc hiệu ứng ngoài transaction.
+- type: single
+  difficulty: 2
+  stem: Client nhận 401 mười lần liên tiếp với cùng credential. Nên làm gì?
+  options:
+  - Xóa tập test
+  - Tăng số token đầu ra
+  - Backoff vô hạn vì mọi lỗi đều tạm thời
+  - Dừng retry và sửa cấu hình xác thực
+  answer: 3
+  explanation: Cùng credential sai không tự đúng khi chờ. Backoff chỉ hợp lỗi tạm thời thích hợp.
+- type: single
+  difficulty: 2
+  stem: Hai trang API có cùng source_id nhưng version khác nhau; cần giữ bản mới. Thiết kế nào rõ nhất?
+  options:
+  - Giữ dòng cuối bất kể version
+  - Chọn ngẫu nhiên một dòng
+  - Gộp body thành một chuỗi không có nguồn
+  - Quy tắc chọn version và ghi bản bị thay trong manifest
+  answer: 3
+  explanation: Quy tắc version làm kết quả kiểm được. Thứ tự nhận không luôn phản ánh độ mới.
+- type: single
+  difficulty: 2
+  stem: CSV dùng dấu phẩy làm delimiter và dấu nháy kép để quote trường. Dữ liệu là ticket_id,note\nT1,"a,b\nc"\n, trong đó mỗi \n biểu diễn một newline thật. Cách nào đọc đúng một ticket có note bằng a,b rồi newline rồi c?
+  options:
+  - splitlines() rồi split(',') từng dòng để mỗi dòng vật lý thành một ticket
+  - Xóa mọi newline và dấu phẩy trước khi tạo dictionary
+  - Dùng csv.DictReader trên stream với delimiter và quotechar đúng hợp đồng, giữ newline bên trong trường quoted
+  - Đếm mỗi dấu phẩy thành một ranh giới trường, kể cả ở trong dấu nháy
+  answer: 2
+  explanation: 'CSV có thể có delimiter và newline trong trường quoted. Với fixture đã nêu, parser trả đúng một hàng dữ liệu: ticket_id=''T1'', note=''a,b\nc'' với newline thật. splitlines rồi split dấu phẩy phá một record thành nhiều phần; xóa dấu làm mất nội dung. Khi mở file thật dùng newline='''' theo tài liệu csv. Quy tắc của đề đã cố định dialect; không suy mọi file CSV dùng cùng delimiter/quotechar.'
+- type: single
+  difficulty: 2
+  stem: API nhận POST /exports trả 202 với {"job_id":"J1","state":"pending"}. Hợp đồng quy định GET /exports/J1 trả pending hoặc done; chỉ done kèm result_id đã kiểm mới là hoàn thành. Client nên làm gì trong ngân sách còn lại?
+  options:
+  - Giữ J1 ở trạng thái đang xử lý, poll status resource theo lịch và deadline đã chốt, chỉ công nhận hoàn thành khi hợp đồng done/result đạt
+  - Đánh dấu hoàn thành ngay vì mọi status 2xx chứng minh đã có kết quả
+  - Gửi lại POST bằng job_id mới mỗi lần thấy pending để tác vụ chạy nhanh hơn
+  - Bỏ job_id rồi suy kết quả từ thông báo đã nhận request
+  answer: 0
+  explanation: 202 Accepted cho biết request đã được chấp nhận xử lý, chưa khẳng định xử lý xong hoặc chắc chắn sẽ thành công. Status endpoint và ý nghĩa done/result_id là hợp đồng giả định được nêu trong đề, không tự được HTTP bảo đảm. Client giữ identity J1, poll có giới hạn và ghi pending/budget_exhausted nếu chưa xong; không bịa success hoặc tạo job mới bằng POST lặp. Nếu response báo lỗi thì xử lý theo hợp đồng lỗi, không tiếp tục coi pending là thành công.
+- type: single
+  difficulty: 2
+  stem: 'Một GET nhận 429 lúc Fri, 04 Dec 2026 12:00:00 GMT và Retry-After: Fri, 04 Dec 2026 12:00:12 GMT. Hai đồng hồ được giả định đồng bộ; task chỉ còn 5 giây, không được vượt deadline. Quyết định đúng là gì?'
+  options:
+  - Chờ 5 giây rồi retry vì deadline cho phép rút ngắn Retry-After
+  - Retry ngay vì GET không sửa dữ liệu
+  - Chờ đủ 12 giây rồi retry dù vượt deadline
+  - Tính thời gian chờ là 12 giây, dừng lần retry này với trạng thái hết ngân sách vì không còn đủ deadline
+  answer: 3
+  explanation: Retry-After có thể là số giây hoặc HTTP-date. Với thời điểm và đồng hồ đã cho, chênh lệch là12 giây, lớn hơn5 giây còn lại nên không lên lịch retry trong task này. Deadline không cho phép tự giảm thời gian server yêu cầu chờ; GET an toàn về ngữ nghĩa không miễn rate limit. Không ngủ12 giây rồi gọi tiếp vượt ngân sách. Client thật còn phải xử lý header lỗi, clock skew, attempts và thời gian thực hiện request; các yếu tố đó không được mặc định đã kiểm bởi fixture này.
+- type: single
+  difficulty: 2
+  stem: Muốn kiểm pipeline khi không có API key mà không giả mạo chất lượng model, nên làm gì?
+  options:
+  - Bỏ mọi ca model lỗi
+  - Ghi replay đạt 100% là model đạt 100%
+  - Dùng mock cho nhánh kỹ thuật và ghi chất lượng model chưa đo
+  - Dùng output kỳ vọng làm dự đoán thật
+  answer: 2
+  explanation: Mock kiểm hợp đồng và phục hồi. Replay không chứng minh chất lượng trên lời gọi mới.
+- type: single
+  difficulty: 2
+  stem: Bốn bản ghi e1/e2/e3/e4 có customer_id khác nhau. Kiểm tra đã xác nhận các liên kết trùng e1–e2 và e2–e3 nối cùng một nhóm không được tách qua train/validation; quan hệ này có tính bắc cầu. e4 không có liên kết. Mỗi bản ghi phải nằm đúng một tập. Cách chia nào không làm rò rỉ nhóm theo quy ước này?
+  options:
+  - Train={e1, e2}; validation={e3, e4}, vì không có link trực tiếp e1–e3
+  - Train={e1, e4}; validation={e2, e3}, vì customer_id của hai tập đều khác nhau
+  - Train={e1, e2, e3}; validation={e4}, giữ trọn thành phần liên thông {e1, e2, e3}
+  - Train={e1, e2, e4}; validation={e3}, vì chỉ cần tránh trùng record_id
+  answer: 2
+  explanation: Các liên kết tạo thành phần liên thông {e1, e2, e3}. Qua e2, e1 và e3 vẫn thuộc cùng nhóm dù không có cạnh trực tiếp. Chỉ cách thứ ba giữ trọn nhóm này trong một tập và đặt e4 ở tập còn lại. Gom nhóm trực tiếp bằng customer_id sẽ bỏ sót liên kết trùng đi qua nhiều ID. Đề chỉ kiểm rò rỉ nhóm theo các liên kết đã xác nhận; chưa chứng minh cách chia đại diện phân phối, đúng thời gian hoặc có đủ nhãn để huấn luyện.
+- type: single
+  difficulty: 2
+  stem: Nhóm chỉnh prompt 40 lần dựa vào điểm test. Bước sửa đánh giá là gì?
+  options:
+  - Coi test cũ là tập điều chỉnh và tạo test giữ riêng mới
+  - Ẩn prompt khỏi báo cáo
+  - Đổi tên test cũ rồi dùng tiếp như chưa nhìn
+  - Chỉ chạy lại cùng test thêm lần nữa
+  answer: 0
+  explanation: Test đã ảnh hưởng lựa chọn không còn giữ riêng. Đổi tên không xóa việc đã dùng thông tin.
+- type: single
+  difficulty: 2
+  stem: Bài toán bỏ sót ticket khẩn gây hậu quả cao, báo nhầm chịu được. Metric nào cần ưu tiên có kiểm soát?
+  options:
+  - Số token mỗi request duy nhất
+  - Recall urgent cùng giới hạn false positive
+  - Accuracy tổng duy nhất
+  - Số dòng code
+  answer: 1
+  explanation: Recall phản ánh bỏ sót nhưng vẫn cần theo dõi báo nhầm. Accuracy tổng có thể che lớp hiếm.
+- type: single
+  difficulty: 2
+  stem: Feature scaler được fit trên toàn bộ dữ liệu trước split. Cần sửa thế nào?
+  options:
+  - Fit trên train rồi áp sang validation/test
+  - Fit trên test để đúng phân bố tương lai
+  - Bỏ scaler khỏi báo cáo nhưng vẫn dùng
+  - Tách nhãn thôi còn feature dùng chung
+  answer: 0
+  explanation: Chia tập trước; fit scaler trên train rồi dùng chính biến đổi đó cho validation/test. Trong
+    cross-validation, fit lại bên trong từng train fold, không fit một lần trên toàn bộ dữ liệu rồi báo là
+    CV độc lập. Đây là chống rò rỉ thống kê, không là bảo đảm mọi nguồn leakage đã hết.
+- type: single
+  difficulty: 2
+  stem: Trên fixture nhị phân có cả urgent/normal, output model được mã hóa urgent=1,normal=0. Nhãn train dùng cùng quy ước, nhưng manifest validation ghi urgent=0,normal=1; evaluator lại so trực tiếp hai cột số. Train F1=1, validation F1=0. Chưa đổi model, phép kiểm đầu tiên nào phân biệt lỗi hợp đồng nhãn với kết luận overfitting chỉ từ gap?
+  options:
+  - Tăng model size ngay vì mọi gap train/validation đều chứng minh thiếu tham số
+  - Đảo output model để validation F1 cao, không cần đọc manifest nhãn
+  - Ánh xạ nhãn validation theo nghĩa urgent/normal về cùng quy ước với output, chấm lại chính output đã khóa và lưu mapping; sau đó mới đánh giá giả thuyết overfitting/shift/leakage còn lại
+  - Thay validation bằng train vì train F1 cao chứng minh đánh giá đã đúng
+  answer: 2
+  explanation: Hai cột số chưa cùng nghĩa nên F1 trước mapping không so sánh cùng bài toán. Phải dùng manifest tin cậy để chuẩn hóa ngữ nghĩa nhãn rồi chấm lại output đã khóa, không đảo nhãn chỉ để tăng điểm. Fixture có thể hết gap sau sửa evaluator mà không đổi model. Điều này phân biệt được một lỗi contract cụ thể với suy đoán từ train cao/validation thấp; không chứng minh mọi gap đều do mapping, cũng không loại trừ overfitting, distribution shift hoặc leakage ở dữ liệu thực.
+- type: single
+  difficulty: 2
+  stem: Hệ thống mới đúng 18/20 ca trả lời được, nhưng timeout thêm 5 ca. Báo thành công toàn tác vụ là bao
+    nhiêu?
+  options:
+  - 18/25
+  - 18/20
+  - 20/25
+  - 23/25
+  answer: 0
+  explanation: Success rate toàn tác vụ = 18/25 = 72% vì có 25 yêu cầu và chỉ 18 kết quả đúng. Có thể báo thêm
+    18/20 = 90% trên ca đã phản hồi và timeout 5/25 = 20%, nhưng không đổi tên 90% thành điểm toàn tác vụ.
+- type: single
+  difficulty: 2
+  stem: Năm nhóm phải giữ nguyên. Số bản ghi (nhãn dương, nhãn âm) là G1=(40, 0), G2=(1, 0), G3=(0, 100), G4=(0, 2), G5=(0, 1). Muốn chia k≥2 tập kiểm định (validation folds), mỗi nhóm thuộc đúng một fold và mỗi fold phải có ít nhất một bản ghi dương VÀ một bản ghi âm. Không xét cân bằng kích thước. k lớn nhất khả thi là bao nhiêu?
+  options:
+  - k=5 vì có năm nhóm, không cần xét nhãn nằm ở nhóm nào
+  - k=3 vì tổng 41 bản ghi dương đủ lớn để chia ba fold dù không tách nhóm
+  - Không có k≥2 vì G1 lớn hơn các group còn lại
+  - 'k=2: chỉ hai nhóm có nhãn dương; ví dụ fold1={G1, G3}, fold2={G2, G4, G5}'
+  answer: 3
+  explanation: Chỉ G1 và G2 chứa nhãn dương nên không thể cấp nhãn dương cho hơn hai fold khi không được tách nhóm. Hai fold ở đáp án đều có cả hai lớp và dùng đủ năm nhóm, nên k=2 đạt cận. Đếm 41 bản ghi dương hoặc chỉ đếm năm nhóm bỏ qua phân bố nhãn theo nhóm. Kích thước nhóm lệch không làm bài bất khả thi vì đề không yêu cầu cân bằng. Kết quả này không bảo đảm một thuật toán chia cụ thể sẽ tìm đúng hoặc metric trên tập nhỏ đáng tin cậy.
+- type: single
+  difficulty: 2
+  stem: Hai người gán nhãn bất đồng nhiều ở ca ưu tiên cao. Hành động nên làm trước so model?
+  options:
+  - Tăng temperature
+  - Lấy mọi nhãn của người gõ nhanh hơn
+  - Bỏ nhóm khó để metric cao
+  - Làm rõ rubric và hòa giải nhãn trên mẫu bất đồng
+  answer: 3
+  explanation: Oracle mơ hồ khiến metric không đáng tin. Bỏ ca khó thay đổi bài toán thay vì sửa nhãn.
+concepts:
+- ai/evaluation
+- ai/data-leakage

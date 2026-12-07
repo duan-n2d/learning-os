@@ -1,0 +1,174 @@
+id: grouped-evaluation-split
+chapter: Bậc 1 · Baseline và quy trình đánh giá
+order: 102
+title: Chia tập theo thực thể
+level: beginner
+minutes: 12
+summary: Mỗi khách có thể có nhiều bản ghi gần nhau. Gom các bản sửa cùng ticket và cùng nhóm cần tránh rò rỉ trước
+  khi chia.
+learn:
+- Mỗi khách có thể có nhiều bản ghi gần nhau.
+- Train dùng xây luật hoặc học tham số.
+- Validation dùng so các phương án theo rubric đã ghi.
+concepts:
+- ai/evaluation
+- ai/data-leakage
+diagram:
+  nodes:
+  - id: n0
+    label: Bản ghi
+    kind: storage
+    x: 10
+    y: 30
+  - id: n1
+    label: Gom nhóm
+    kind: service
+    x: 30
+    y: 30
+  - id: n2
+    label: Train
+    kind: storage
+    x: 55
+    y: 10
+  - id: n3
+    label: Validation
+    kind: storage
+    x: 55
+    y: 30
+  - id: n4
+    label: Test khóa
+    kind: storage
+    x: 55
+    y: 50
+  - id: n5
+    label: Manifest
+    kind: generic
+    x: 85
+    y: 30
+  edges:
+  - id: e0
+    from: n0
+    to: n1
+    label: nhóm
+  - id: e1
+    from: n1
+    to: n2
+    label: A–C
+  - id: e2
+    from: n1
+    to: n3
+    label: D
+  - id: e3
+    from: n1
+    to: n4
+    label: E–F
+  - id: e4
+    from: n4
+    to: n5
+    label: ID test
+  - id: e5
+    from: n2
+    to: n5
+    label: ID train
+  - id: e6
+    from: n3
+    to: n5
+    label: ID val
+steps:
+- title: Gom nhóm
+  tag: problem
+  body: Có sáu khách A–F, mỗi khách hai ticket và một số ticket có bản sửa. Gom theo customer_id và giữ các revision
+    cùng nhóm trước khi chia. Nếu A xuất hiện cả train lẫn test, phép đo khách mới đã bị rò rỉ dù hai hàng không
+    giống hệt.
+  show:
+  - n0
+  - n1
+  flow:
+  - e0
+  focus:
+  - n1
+- title: Train
+  tag: idea
+  body: Chọn A–C làm train, tức sáu hàng để xây baseline theo luật. Mọi thống kê hoặc biến đổi cần fit phải dùng
+    dữ liệu train. Trường resolution chỉ biết sau khi đóng ticket không được đưa vào input dự đoán lúc mở, dù nó
+    có sẵn trong file.
+  show:
+  - n0
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Validation
+  tag: how
+  body: Khách D có hai hàng validation để chọn luật hoặc prompt trong ví dụ đồ chơi. Mỗi lần đổi quy tắc ghi mục
+    đích và kết quả, không nhìn test để chọn bản đẹp. Hai hàng chỉ giúp minh họa quy trình, chưa đủ ước lượng chất
+    lượng thực tế.
+  show:
+  - n0
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Test khóa
+  tag: tradeoff
+  body: Khách E–F có bốn hàng test, chỉ mở sau khi khóa cấu hình. Nếu xem lỗi rồi sửa prompt, ghi nhận test cũ thành
+    development và tạo bộ giữ riêng mới. Đổi tên file hoặc chạy lại không xóa thông tin bạn đã dùng để chọn phương
+    án.
+  show:
+  - n0
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Báo cáo
+  tag: recap
+  body: Xuất manifest có ticket_id, customer_id, source_version và split. Tạo set từ file đầu ra, assert ba giao
+    nhóm đều rỗng và tổng hàng khớp 12. Cố ý chuyển một ticket của A sang test để kiểm assertion phát hiện lỗi,
+    rồi sửa lại trước báo cáo.
+  show:
+  - n0
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  - e5
+  - e6
+  focus:
+  - n5
+check:
+- q: Một revision của khách A đang ở train được đưa vào test. Kiểm nào phải fail?
+  options:
+  - Giao customer_id giữa các tập phải rỗng
+  - Tổng số token phải tăng
+  - Tên file phải khác
+  - Số dòng JSON phải chẵn
+  answer: 0
+  why: Cùng nhóm xuất hiện ở train/test làm phép đo khách mới rò rỉ, dù hàng khác nội dung.
+- q: Trường resolution chỉ biết sau khi ticket đóng. Dùng nó dự đoán lúc ticket mở gây gì?
+  options:
+  - ANN recall thấp
+  - Rò rỉ thông tin tương lai
+  - Temperature sai
+  - Thiếu tool_choice
+  answer: 1
+  why: Thông tin chưa có lúc triển khai không được dùng làm feature cho thời điểm đó.
+- q: Bạn sửa luật sau khi xem lỗi test. Cách báo cáo trung thực là gì?
+  options:
+  - Đổi tên file rồi vẫn gọi held-out
+  - Chọn điểm test cao nhất
+  - Chuyển test cũ thành development và tạo phép đo mới
+  - Xóa các ca sai khỏi mẫu số
+  answer: 2
+  why: Test đã ảnh hưởng lựa chọn nên không còn giữ riêng cho phiên bản đang chọn.

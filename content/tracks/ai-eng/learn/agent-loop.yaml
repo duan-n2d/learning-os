@@ -1,105 +1,229 @@
 id: agent-loop
-chapter: 03 Agent và MCP
-order: 15
+chapter: Bậc 5
+order: 531
 title: Agent loop
 level: intermediate
 minutes: 12
-summary: "Vòng lặp suy nghĩ, hành động, quan sát của AI agent, kèm điều kiện dừng và ngân sách để không chạy vô hạn."
+summary: Vòng lặp suy nghĩ, hành động, quan sát của AI agent, kèm điều kiện dừng và ngân sách để không chạy vô hạn.
 learn:
-  - Agent khác một lần gọi LLM ở đâu
-  - Vòng lặp ReAct (thought, action, observation)
-  - Điều kiện dừng và ngân sách (steps, token, tiền)
-  - Plan-and-execute và các lỗi thường gặp
+- Agent khác một lần gọi LLM ở đâu
+- Vòng lặp ReAct (thought, action, observation)
+- Điều kiện dừng và ngân sách (steps, token, tiền)
+- Plan-and-execute và các lỗi thường gặp
 diagram:
   nodes:
-    - { id: goal, label: Goal, kind: user, x: 14, y: 30 }
-    - { id: think, label: LLM (reason), kind: service, x: 38, y: 10 }
-    - { id: act, label: Tool call, kind: server, x: 62, y: 30 }
-    - { id: obs, label: Observation, kind: storage, x: 38, y: 50 }
-    - { id: stop, label: Stop check, kind: lb, x: 86, y: 10 }
-    - { id: budget, label: Budget, kind: queue, x: 86, y: 50 }
+  - id: goal
+    label: Goal
+    kind: user
+    x: 14
+    y: 30
+  - id: think
+    label: LLM (reason)
+    kind: service
+    x: 38
+    y: 10
+  - id: act
+    label: Tool call
+    kind: server
+    x: 62
+    y: 30
+  - id: obs
+    label: Observation
+    kind: storage
+    x: 38
+    y: 50
+  - id: stop
+    label: Stop check
+    kind: lb
+    x: 86
+    y: 10
+  - id: budget
+    label: Budget
+    kind: queue
+    x: 86
+    y: 50
   edges:
-    - { id: e1, from: goal, to: think, label: task }
-    - { id: e2, from: think, to: act, label: chọn tool }
-    - { id: e3, from: act, to: obs, label: kết quả }
-    - { id: e4, from: obs, to: think, label: thêm vào context }
-    - { id: e5, from: think, to: stop, label: không gọi tool }
-    - { id: e6, from: budget, to: obs, label: giới hạn }
+  - id: e1
+    from: goal
+    to: think
+    label: task
+  - id: e2
+    from: think
+    to: act
+    label: chọn tool
+  - id: e3
+    from: act
+    to: obs
+    label: kết quả
+  - id: e4
+    from: obs
+    to: think
+    label: thêm vào context
+  - id: e5
+    from: think
+    to: stop
+    label: không gọi tool
+  - id: e6
+    from: budget
+    to: obs
+    label: giới hạn
 steps:
-  - title: Một lần gọi là chưa đủ
-    tag: problem
-    body: |
-      Tác vụ như "tìm vì sao doanh thu tuần này giảm" cần nhiều bước: xem số liệu, thử giả thuyết, truy vấn thêm. Một lần gọi LLM không biết trước cần bao nhiêu bước.
-      Agent là hệ thống để LLM tự quyết bước tiếp theo dựa trên kết quả bước trước.
-    show: [goal, think]
-    flow: [e1]
-    focus: [think]
-  - title: Reason rồi act
-    tag: idea
-    body: |
-      Mẫu **ReAct** (Yao và cộng sự, 2022) xen kẽ lập luận và hành động: model nghĩ cần gì, chọn một tool với tham số, môi trường chạy tool.
-      Hiện nay mẫu này thường được cài bằng tool calling của API: lượt nào model gọi tool thì chưa kết thúc.
-    show: [goal, think, act]
-    flow: [e2]
-    focus: [act]
-  - title: Observe và lặp
-    tag: how
-    body: |
-      Kết quả tool (observation) được thêm vào ngữ cảnh, rồi model quyết định tiếp: gọi tool khác, sửa hướng, hoặc kết luận.
-      Vòng lặp lặp tới khi model không yêu cầu tool nữa.
-    show: [goal, think, act, obs]
-    flow: [e3, e4]
-    focus: [obs]
-    key: Agent = LLM + tool + vòng lặp có điều kiện dừng.
-  - title: Điều kiện dừng
-    tag: how
-    body: |
-      Dừng thành công khi model trả lời cuối mà không gọi tool. Cũng cần dừng khi đạt mục tiêu có thể kiểm tra được (test pass, file được ghi), khi tool báo lỗi không phục hồi được, hoặc khi cần hỏi người dùng.
-      Điều kiện dừng nên kiểm tra được bằng code, không chỉ dựa vào lời model "xong rồi".
-    show: [goal, think, act, obs, stop]
-    flow: [e5]
-    focus: [stop]
-  - title: Ngân sách
-    tag: how
-    body: |
-      Luôn đặt trần: số vòng tối đa, tổng token, thời gian và chi phí. Phát hiện lặp vô ích (cùng tool, cùng tham số nhiều lần) và dừng.
-      Khi hết ngân sách, trả kết quả dở dang kèm lý do thay vì treo.
-    show: [goal, think, act, obs, stop, budget]
-    flow: [e6]
-    focus: [budget]
-    key: Mọi vòng lặp agent cần trần số bước và chi phí.
-  - title: Plan-and-execute
-    tag: tradeoff
-    body: |
-      Biến thể: model lập kế hoạch nhiều bước trước, rồi thực thi từng bước, lập lại kế hoạch khi có thất bại. Dễ theo dõi và kiểm soát hơn, nhưng kém linh hoạt khi môi trường bất ngờ.
-      Anthropic khuyên bắt đầu bằng giải pháp đơn giản nhất: workflow cố định khi đường đi đã biết, agent tự do chỉ khi thật sự cần.
-    focus: [think]
-    flow: [e1, e2]
-  - title: Lỗi thường gặp
-    tag: tradeoff
-    body: |
-      Lặp vô hạn, chọn sai tool vì description mơ hồ, context phình to do observation dài, và sai lầm tích luỹ qua nhiều bước. Giảm bằng: trả observation gọn, tool có description rõ, ghi log từng bước, và đặt checkpoint cho hành động tốn kém.
-    focus: [obs, act]
-    flow: [e3, e4]
-  - title: Tổng kết
-    tag: recap
-    body: |
-      Reason, act, observe, lặp. Dừng bằng điều kiện kiểm tra được; giới hạn bằng ngân sách. Chọn workflow trước, agent sau.
-    focus: [stop, budget]
+- title: Một lần gọi là chưa đủ
+  tag: problem
+  body: 'Tác vụ như "tìm vì sao doanh thu tuần này giảm" cần nhiều bước: xem số liệu, thử giả thuyết, truy vấn thêm.
+    Một lần gọi LLM không biết trước cần bao nhiêu bước.
+
+    Agent là hệ thống để LLM tự quyết bước tiếp theo dựa trên kết quả bước trước.
+
+    '
+  show:
+  - goal
+  - think
+  flow:
+  - e1
+  focus:
+  - think
+- title: Reason rồi act
+  tag: idea
+  body: 'Mẫu **ReAct** (Yao và cộng sự, 2022) xen kẽ lập luận và hành động: model nghĩ cần gì, chọn một tool với
+    tham số, môi trường chạy tool.
+
+    Hiện nay mẫu này thường được cài bằng tool calling của API: lượt nào model gọi tool thì chưa kết thúc.
+
+    '
+  show:
+  - goal
+  - think
+  - act
+  flow:
+  - e2
+  focus:
+  - act
+- title: Observe và lặp
+  tag: how
+  body: 'Kết quả tool (observation) được thêm vào ngữ cảnh, rồi model quyết định tiếp: gọi tool khác, sửa hướng,
+    hoặc kết luận.
+
+    Vòng lặp lặp tới khi model không yêu cầu tool nữa.
+
+    '
+  show:
+  - goal
+  - think
+  - act
+  - obs
+  flow:
+  - e3
+  - e4
+  focus:
+  - obs
+  key: Agent = LLM + tool + vòng lặp có điều kiện dừng.
+- title: Điều kiện dừng
+  tag: how
+  body: 'Dừng thành công khi model trả lời cuối mà không gọi tool. Cũng cần dừng khi đạt mục tiêu có thể kiểm tra
+    được (test pass, file được ghi), khi tool báo lỗi không phục hồi được, hoặc khi cần hỏi người dùng.
+
+    Điều kiện dừng nên kiểm tra được bằng code, không chỉ dựa vào lời model "xong rồi".
+
+    '
+  show:
+  - goal
+  - think
+  - act
+  - obs
+  - stop
+  flow:
+  - e5
+  focus:
+  - stop
+- title: Ngân sách
+  tag: how
+  body: 'Luôn đặt trần: số vòng tối đa, tổng token, thời gian và chi phí. Phát hiện lặp vô ích (cùng tool, cùng
+    tham số nhiều lần) và dừng.
+
+    Khi hết ngân sách, trả kết quả dở dang kèm lý do thay vì treo.
+
+    '
+  show:
+  - goal
+  - think
+  - act
+  - obs
+  - stop
+  - budget
+  flow:
+  - e6
+  focus:
+  - budget
+  key: Mọi vòng lặp agent cần trần số bước và chi phí.
+- title: Plan-and-execute
+  tag: tradeoff
+  body: 'Biến thể: model lập kế hoạch nhiều bước trước, rồi thực thi từng bước, lập lại kế hoạch khi có thất bại.
+    Dễ theo dõi và kiểm soát hơn, nhưng kém linh hoạt khi môi trường bất ngờ.
+
+    Anthropic khuyên bắt đầu bằng giải pháp đơn giản nhất: workflow cố định khi đường đi đã biết, agent tự do chỉ
+    khi thật sự cần.
+
+    '
+  focus:
+  - think
+  flow:
+  - e1
+  - e2
+- title: Lỗi thường gặp
+  tag: tradeoff
+  body: 'Lặp vô hạn, chọn sai tool vì description mơ hồ, context phình to do observation dài, và sai lầm tích luỹ
+    qua nhiều bước. Giảm bằng: trả observation gọn, tool có description rõ, ghi log từng bước, và đặt checkpoint
+    cho hành động tốn kém.
+
+    '
+  focus:
+  - obs
+  - act
+  flow:
+  - e3
+  - e4
+- title: Tổng kết
+  tag: recap
+  body: Hàm chọn tool giả luôn lặp read_ticket phải kết thúc budget ở attempt thứ sáu. Hàm dừng sau một observation
+    có finished nhưng evaluator còn phải kiểm đầu ra nhiệm vụ. Xem [ví dụ và kết quả tự kiểm](/library/ai-eng/tool-loop-worked-example).
+  focus:
+  - stop
+  - budget
 check:
-  - q: Vòng lặp agent kết thúc bình thường khi nào?
-    options: ["Sau đúng 3 vòng", "Khi model trả lời cuối mà không gọi thêm tool", "Khi tool đầu tiên chạy xong", "Không bao giờ"]
-    answer: 1
-    why: Không có yêu cầu tool nghĩa là model coi như đã đủ thông tin để trả lời.
-  - q: Vì sao cần ngân sách (số vòng, token, tiền)?
-    options: ["Để model nhanh hơn", "Để chặn vòng lặp vô hạn hoặc tốn kém", "Vì API bắt buộc", "Để bỏ log"]
-    answer: 1
-    why: Agent có thể lặp mãi hoặc đốt chi phí; trần giúp dừng an toàn.
-  - q: Điều kiện dừng nào đáng tin hơn?
-    options: ["Model nói 'xong rồi'", "Test tự động pass hoặc kết quả kiểm tra được bằng code", "Đã qua 10 phút", "Câu trả lời dài"]
-    answer: 1
-    why: Kiểm tra bằng code là khách quan; lời tự tuyên bố của model có thể sai.
-  - q: Khi đường đi của tác vụ đã biết trước và cố định, nên chọn gì?
-    options: ["Agent tự do nhiều tool", "Workflow có các bước cố định", "Nhiều agent song song", "Tăng temperature"]
-    answer: 1
-    why: Workflow đơn giản, rẻ, dễ dự đoán; agent chỉ cần khi số bước không biết trước.
+- q: Vòng lặp agent kết thúc bình thường khi nào?
+  options:
+  - Sau đúng 3 vòng
+  - Khi model trả lời cuối mà không gọi thêm tool
+  - Khi tool đầu tiên chạy xong
+  - Không bao giờ
+  answer: 1
+  why: Không có yêu cầu tool nghĩa là model coi như đã đủ thông tin để trả lời.
+- q: Vì sao cần ngân sách (số vòng, token, tiền)?
+  options:
+  - Để model nhanh hơn
+  - Để chặn vòng lặp vô hạn hoặc tốn kém
+  - Vì API bắt buộc
+  - Để bỏ log
+  answer: 1
+  why: Agent có thể lặp mãi hoặc đốt chi phí; trần giúp dừng an toàn.
+- q: Điều kiện dừng nào đáng tin hơn?
+  options:
+  - Model nói 'xong rồi'
+  - Test tự động pass hoặc kết quả kiểm tra được bằng code
+  - Đã qua 10 phút
+  - Câu trả lời dài
+  answer: 1
+  why: Kiểm tra bằng code là khách quan; lời tự tuyên bố của model có thể sai.
+- q: Khi đường đi của tác vụ đã biết trước và cố định, nên chọn gì?
+  options:
+  - Agent tự do nhiều tool
+  - Workflow có các bước cố định
+  - Nhiều agent song song
+  - Tăng temperature
+  answer: 1
+  why: Workflow đơn giản, rẻ, dễ dự đoán; agent chỉ cần khi số bước không biết trước.
+concepts:
+- ai/agents
+- ai/mcp
+- ai/tool-calling

@@ -1,0 +1,161 @@
+id: trace-redaction-pipeline
+chapter: Bậc 6 · Eval, tracing và phát hành
+order: 611
+title: Trace đủ bước, không lộ dữ liệu
+level: advanced
+minutes: 12
+summary: Trace ID nối các bước của cùng task. Span con biểu diễn retrieval, model và tool theo đường đi thực tế.
+learn:
+- Trace ID nối các bước của cùng task.
+- Ghi status, duration, usage và config version cần thiết.
+- Ca lỗi cũng phải có span kết thúc và trạng thái.
+concepts:
+- ai/llmops
+- ai/llm-observability
+diagram:
+  nodes:
+  - id: n0
+    label: Task
+    kind: user
+    x: 10
+    y: 10
+  - id: n1
+    label: Span con
+    kind: service
+    x: 50
+    y: 10
+  - id: n2
+    label: Metadata
+    kind: generic
+    x: 90
+    y: 10
+  - id: n3
+    label: Redact
+    kind: service
+    x: 10
+    y: 50
+  - id: n4
+    label: Sink
+    kind: storage
+    x: 50
+    y: 50
+  - id: n5
+    label: Audit
+    kind: user
+    x: 90
+    y: 50
+  edges:
+  - id: e0
+    from: n0
+    to: n1
+    label: dữ liệu
+  - id: e1
+    from: n1
+    to: n2
+    label: dữ liệu
+  - id: e2
+    from: n2
+    to: n3
+    label: dữ liệu
+  - id: e3
+    from: n3
+    to: n4
+    label: kiểm
+  - id: e4
+    from: n4
+    to: n5
+    label: kiểm
+steps:
+- title: Span con
+  tag: problem
+  body: Task T001 có root span s1, retrieval s2 và model s3 cùng trace_id tr1. Parent nối s2/s3 về s1 để đọc đúng
+    đường đi thay vì chỉ gộp theo tên tool. Một tác vụ dừng trước tool không bị yêu cầu span tool giả.
+  show:
+  - n0
+  - n1
+  flow:
+  - e0
+  focus:
+  - n1
+- title: Metadata
+  tag: idea
+  body: Metadata gồm status, start/end, duration, attempts và config/source version cần thiết. Model attempt đầu
+    timeout, retry phải có span khác chứ không ghi đè dấu lỗi. Usage chưa đo ở replay phải null/N/A, không điền
+    số token suy từ ký tự.
+  show:
+  - n0
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Redact
+  tag: how
+  body: Redact trước serialize/export, kiểm email/key giả trong nested field và exception. Không ghi raw prompt
+    hoặc SQL result chỉ để dễ debug khi không cần. Chuỗi an@example.invalid còn trong file export là fail dù UI
+    đã che.
+  show:
+  - n0
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Sink
+  tag: tradeoff
+  body: Sink nhận bản đã che, có quyền đọc và retention riêng. Thử lỗi ở nhánh exception để span vẫn kết thúc và
+    không đưa traceback nhạy cảm ra artifact. Ghi task_id/mã lỗi đủ nối điều tra thay vì lưu mọi input.
+  show:
+  - n0
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Audit
+  tag: recap
+  body: Audit 20 task theo expected spans đã định trước và báo cả task thất bại. Với duration 10,20,30,40,100 ms,
+    nearest-rank p50=30 và p95=100 trên mẫu năm ca. Ghi cách tính, concurrency/cache và giới hạn cỡ mẫu, không suy
+    SLA production từ bài tính tay.
+  show:
+  - n0
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+check:
+- q: Trace của một tác vụ giúp nối thông tin nào?
+  options:
+  - Mọi trọng số model
+  - Các bước retrieval, model và tool cùng task
+  - Quyền admin DB
+  - Giấy phép tài liệu
+  answer: 1
+  why: Trace nối các bước xử lý. Nó không cho biết toàn bộ tham số model hoặc cấp quyền hệ thống.
+- q: Latency p95 biểu diễn điều gì trên mẫu đo?
+  options:
+  - Độ trễ trung bình của mọi request
+  - Độ trễ nhỏ nhất
+  - Khoảng 95% quan sát có độ trễ không vượt giá trị đó theo cách tính phân vị
+  - Độ đúng 95%
+  answer: 2
+  why: p95 mô tả phân bố độ trễ. Trung bình có thể che đuôi chậm và không bằng p95.
+- q: Cost per successful task cần mẫu số nào?
+  options:
+  - Tổng số token output
+  - Số phiên bản prompt
+  - Số dòng trace
+  - Số tác vụ thành công theo rubric
+  answer: 3
+  why: Chi phí trên thành công dùng số tác vụ đạt. Chia theo token là metric khác, không phản ánh tác vụ thất bại.

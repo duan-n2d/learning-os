@@ -1,100 +1,210 @@
 id: vector-db-choices
-chapter: 01 LLM và RAG
-order: 8
+chapter: Bậc 3
+order: 334
 title: Chọn nơi lưu vector
 level: intermediate
 minutes: 12
-summary: "pgvector, vector database chuyên dụng hay vector search trên lakehouse: so sánh theo quy mô, vận hành, filter và dữ liệu có sẵn."
+summary: 'pgvector, vector database chuyên dụng hay vector search trên lakehouse: so sánh theo quy mô, vận hành,
+  filter và dữ liệu có sẵn.'
 learn:
-  - Ba nhóm lựa chọn và đặc điểm chính
-  - Khi nào pgvector là đủ
-  - Khi nào cần vector database chuyên dụng
-  - Khi nào vector search trên lakehouse hợp lý, và tiêu chí chọn
+- Ba nhóm lựa chọn và đặc điểm chính
+- Khi nào pgvector là đủ
+- Khi nào cần vector database chuyên dụng
+- Khi nào vector search trên lakehouse hợp lý, và tiêu chí chọn
 diagram:
   nodes:
-    - { id: app, label: RAG app, kind: server, x: 12, y: 30 }
-    - { id: pg, label: Postgres + pgvector, kind: db, x: 62, y: 10 }
-    - { id: vdb, label: Vector DB riêng, kind: db, x: 62, y: 30 }
-    - { id: lake, label: Lakehouse index, kind: storage, x: 62, y: 50 }
-    - { id: oltp, label: Dữ liệu app, kind: db, x: 87, y: 10 }
-    - { id: delta, label: Delta tables, kind: storage, x: 87, y: 50 }
+  - id: app
+    label: RAG app
+    kind: server
+    x: 12
+    y: 30
+  - id: pg
+    label: Postgres + pgvector
+    kind: db
+    x: 62
+    y: 10
+  - id: vdb
+    label: Vector DB riêng
+    kind: db
+    x: 62
+    y: 30
+  - id: lake
+    label: Lakehouse index
+    kind: storage
+    x: 62
+    y: 50
+  - id: oltp
+    label: Dữ liệu app
+    kind: db
+    x: 87
+    y: 10
+  - id: delta
+    label: Delta tables
+    kind: storage
+    x: 87
+    y: 50
   edges:
-    - { id: e1, from: app, to: pg, label: SQL }
-    - { id: e2, from: app, to: vdb, label: API }
-    - { id: e3, from: app, to: lake, label: API }
-    - { id: e4, from: oltp, to: pg, label: cùng DB }
-    - { id: e5, from: delta, to: lake, label: tự đồng bộ }
+  - id: e1
+    from: app
+    to: pg
+    label: SQL
+  - id: e2
+    from: app
+    to: vdb
+    label: API
+  - id: e3
+    from: app
+    to: lake
+    label: API
+  - id: e4
+    from: oltp
+    to: pg
+    label: cùng DB
+  - id: e5
+    from: delta
+    to: lake
+    label: tự đồng bộ
 steps:
-  - title: Ba cách lưu và tìm vector
-    tag: idea
-    body: |
-      Một: thêm extension vector vào database có sẵn (Postgres với pgvector). Hai: dùng vector database chuyên dụng (Pinecone, Qdrant, Weaviate, Milvus). Ba: vector search tích hợp trong nền tảng dữ liệu, ví dụ Databricks Vector Search, tạo index từ Delta table.
-      Không có cái nào tốt nhất mọi trường hợp.
-    show: [app, pg, vdb, lake]
-    focus: [app]
-  - title: pgvector, vector nằm cạnh dữ liệu
-    tag: how
-    body: |
-      pgvector thêm kiểu `vector` và các toán tử khoảng cách (`<->` L2, `<=>` cosine, `<#>` inner product) vào Postgres, kèm index HNSW và IVFFlat. Bạn truy vấn bằng SQL, JOIN với bảng nghiệp vụ, có transaction, backup và phân quyền như cũ.
-      Giới hạn cần nhớ: index `vector` tối đa 2000 chiều (`halfvec` đến 4000).
-    show: [app, pg, oltp]
-    flow: [e1, e4]
-    focus: [pg]
-    key: Nếu đã có Postgres và quy mô vừa phải, pgvector thường là điểm bắt đầu hợp lý nhất.
-  - title: Điểm mạnh của pgvector
-    tag: tradeoff
-    body: |
-      Ít hạ tầng mới, một nguồn sự thật, vector và metadata cập nhật cùng transaction, filter bằng SQL đầy đủ. Hợp với đội đã giỏi SQL.
-      Điểm yếu: ở quy mô rất lớn hoặc QPS cao, index nằm trong RAM của chính database giao dịch sẽ cạnh tranh tài nguyên với workload khác. Với ANN, bộ lọc có thể áp dụng sau khi quét index (pgvector có iterative scan từ bản 0.8.0 để giảm vấn đề thiếu kết quả).
-    focus: [pg]
-  - title: Vector database chuyên dụng
-    tag: how
-    body: |
-      Được thiết kế riêng cho tìm kiếm vector: index mở rộng ngang, thường có hybrid search, lọc metadata tối ưu, quản lý sharding và replica, nhiều dịch vụ có bản managed hoặc serverless. Phù hợp khi số vector rất lớn, QPS cao, hoặc cần tính năng chuyên biệt.
-      Cái giá: thêm một hệ thống phải vận hành, trả tiền, đồng bộ dữ liệu từ nguồn, và bảo vệ thêm một kho chứa dữ liệu nhạy cảm.
-    show: [app, pg, oltp, vdb]
-    flow: [e2]
-    focus: [vdb]
-  - title: Vector search trên lakehouse
-    tag: how
-    body: |
-      Nếu tài liệu đã nằm trong lakehouse (Delta table, có governance), vector search tích hợp tạo index đồng bộ tự động từ bảng và có thể tính embedding giúp. Dữ liệu và index chung một lớp quản trị, phù hợp pipeline batch và phân tích.
-      Đổi lại bạn gắn với nền tảng đó, và độ trễ cùng chi phí cần so với dịch vụ chuyên dụng cho truy vấn online.
-    show: [app, pg, oltp, vdb, lake, delta]
-    flow: [e3, e5]
-    focus: [lake, delta]
-  - title: Tiêu chí chọn
-    tag: how
-    body: |
-      Hỏi: số vector và tốc độ tăng? QPS và độ trễ mục tiêu? Cần hybrid search, filter phức tạp, multi-tenant? Dữ liệu gốc nằm ở đâu và ai quản trị? Đội có vận hành thêm hệ thống mới được không? Yêu cầu bảo mật, vùng dữ liệu?
-      Hãy thử với dữ liệu thật và đo recall, độ trễ, chi phí thay vì chọn theo quảng cáo.
-    focus: [app]
-  - title: Ví dụ quyết định
-    tag: tradeoff
-    body: |
-      Chatbot nội bộ vài trăm nghìn chunk, đã có Postgres: pgvector. Tìm kiếm sản phẩm hàng trăm triệu vector, QPS cao, độ trễ chặt: vector DB chuyên dụng. Kho tài liệu đã nằm trong lakehouse, dùng cho phân tích và RAG nội bộ batch: vector search của lakehouse.
-      Thiết kế sao cho đổi nơi lưu vector không phải viết lại ứng dụng (một lớp retriever tách biệt).
-    focus: [pg, vdb, lake]
-  - title: Tổng kết
-    tag: recap
-    body: |
-      Bắt đầu đơn giản, đo, rồi mới thêm hạ tầng. Vector chỉ là một cột trong thế giới dữ liệu bạn đã biết, nên các nguyên tắc về nguồn sự thật duy nhất, đồng bộ, quyền truy cập và chi phí vẫn áp dụng.
-    focus: [pg, vdb, lake]
-    key: Chọn theo quy mô, dữ liệu có sẵn và năng lực vận hành, không theo trào lưu.
+- title: Ba cách lưu và tìm vector
+  tag: idea
+  body: 'Một: thêm extension vector vào database có sẵn (Postgres với pgvector). Hai: dùng vector database chuyên
+    dụng (Pinecone, Qdrant, Weaviate, Milvus). Ba: vector search tích hợp trong nền tảng dữ liệu, ví dụ Databricks
+    Vector Search, tạo index từ Delta table.
+
+    Không có cái nào tốt nhất mọi trường hợp.
+
+    '
+  show:
+  - app
+  - pg
+  - vdb
+  - lake
+  focus:
+  - app
+- title: pgvector, vector nằm cạnh dữ liệu
+  tag: how
+  body: pgvector bổ sung kiểu/toán tử vector và index vào Postgres, thuận tiện khi vector cần ở cạnh dữ liệu bảng.
+    Giới hạn số chiều phụ thuộc kiểu dữ liệu, index và phiên bản; kiểm tài liệu cài đặt thay ghi một con số cố định.
+    SQL/JOIN không tự chứng minh ANN lọc quyền đầy đủ hoặc recall đạt.
+  show:
+  - app
+  - pg
+  - oltp
+  flow:
+  - e1
+  - e4
+  focus:
+  - pg
+  key: Nếu đã có Postgres và quy mô vừa phải, pgvector thường là điểm bắt đầu hợp lý nhất.
+- title: Điểm mạnh của pgvector
+  tag: tradeoff
+  body: Lưu vector cùng dữ liệu có thể giảm số hệ thống phải đồng bộ, nhưng index và workload giao dịch cạnh tranh
+    tài nguyên. ANN kết hợp filter có thể cần quét thêm ứng viên để trả đủ kết quả; kiểm theo phiên bản thay giả
+    định luôn pre-filter. Đo recall sau quyền/filter, không chỉ latency trên dữ liệu không lọc.
+  focus:
+  - pg
+- title: Vector database chuyên dụng
+  tag: how
+  body: 'Được thiết kế riêng cho tìm kiếm vector: index mở rộng ngang, thường có hybrid search, lọc metadata tối
+    ưu, quản lý sharding và replica, nhiều dịch vụ có bản managed hoặc serverless. Phù hợp khi số vector rất lớn,
+    QPS cao, hoặc cần tính năng chuyên biệt.
+
+    Cái giá: thêm một hệ thống phải vận hành, trả tiền, đồng bộ dữ liệu từ nguồn, và bảo vệ thêm một kho chứa dữ
+    liệu nhạy cảm.
+
+    '
+  show:
+  - app
+  - pg
+  - oltp
+  - vdb
+  flow:
+  - e2
+  focus:
+  - vdb
+- title: Vector search trên lakehouse
+  tag: how
+  body: 'Nếu tài liệu đã nằm trong lakehouse (Delta table, có governance), vector search tích hợp tạo index đồng
+    bộ tự động từ bảng và có thể tính embedding giúp. Dữ liệu và index chung một lớp quản trị, phù hợp pipeline
+    batch và phân tích.
+
+    Đổi lại bạn gắn với nền tảng đó, và độ trễ cùng chi phí cần so với dịch vụ chuyên dụng cho truy vấn online.
+
+    '
+  show:
+  - app
+  - pg
+  - oltp
+  - vdb
+  - lake
+  - delta
+  flow:
+  - e3
+  - e5
+  focus:
+  - lake
+  - delta
+- title: Tiêu chí chọn
+  tag: how
+  body: 'Hỏi: số vector và tốc độ tăng? QPS và độ trễ mục tiêu? Cần hybrid search, filter phức tạp, multi-tenant?
+    Dữ liệu gốc nằm ở đâu và ai quản trị? Đội có vận hành thêm hệ thống mới được không? Yêu cầu bảo mật, vùng dữ
+    liệu?
+
+    Hãy thử với dữ liệu thật và đo recall, độ trễ, chi phí thay vì chọn theo quảng cáo.
+
+    '
+  focus:
+  - app
+- title: Ví dụ quyết định
+  tag: tradeoff
+  body: Với kho ticket đã ở Postgres, đưa pgvector vào danh sách thử cùng exact baseline; với yêu cầu scale riêng,
+    thử engine chuyên dụng. Dữ liệu đã ở lakehouse có thể phù hợp index tích hợp, nhưng vẫn kiểm quyền và độ tươi.
+    Các ví dụ là giả thuyết cần đo, không kết luận từ số vector đơn lẻ.
+  focus:
+  - pg
+  - vdb
+  - lake
+- title: Tổng kết
+  tag: recap
+  body: Dùng cùng corpus/query/ACL so exact baseline với ứng viên index; báo recall, latency, RAM và effort vận
+    hành. Số chunk một mình không quyết định công cụ thắng. Xem [ví dụ và kết quả tự kiểm](/library/ai-eng/retrieval-worked-example).
+  focus:
+  - app
+  key: Chọn theo quy mô, dữ liệu có sẵn và năng lực vận hành, không theo trào lưu.
 check:
-  - q: Công ty đã có Postgres, cần RAG cho khoảng 300 nghìn chunk, đội giỏi SQL. Lựa chọn khởi đầu hợp lý?
-    options: ["Dựng cụm vector DB riêng ngay", "pgvector trong Postgres hiện có", "Lưu vector trong file CSV", "Tự viết index"]
-    answer: 1
-    why: Quy mô vừa và đã có Postgres thì pgvector ít hạ tầng nhất, vector nằm cạnh dữ liệu và dùng SQL.
-  - q: Điều nào đúng với pgvector?
-    options: ["Không hỗ trợ cosine", "Có toán tử <=> cho cosine distance và index HNSW", "Chỉ chạy trên cloud riêng", "Không JOIN được với bảng khác"]
-    answer: 1
-    why: pgvector là extension của Postgres nên JOIN và SQL dùng bình thường, có <=> cho cosine và index HNSW/IVFFlat.
-  - q: Dấu hiệu nào gợi ý nên cân nhắc vector database chuyên dụng?
-    options: ["Chỉ có 5 nghìn vector", "Hàng trăm triệu vector, QPS cao, cần scale ngang index", "Không cần filter", "Dữ liệu chỉ để học"]
-    answer: 1
-    why: Quy mô rất lớn và tải cao là lý do chính để tách khỏi database giao dịch.
-  - q: Tài liệu nguồn đã ở Delta table trong lakehouse với governance sẵn. Ưu điểm chính của vector search tích hợp lakehouse?
-    options: ["Luôn nhanh nhất mọi trường hợp", "Index đồng bộ từ bảng và dùng chung lớp quản trị dữ liệu", "Không cần embedding", "Không có chi phí"]
-    answer: 1
-    why: Lợi thế là dữ liệu, index và governance chung một nơi, gỡ bớt việc đồng bộ. Không đảm bảo nhanh nhất.
+- q: Công ty đã có Postgres, cần RAG cho khoảng 300 nghìn chunk, đội giỏi SQL. Lựa chọn khởi đầu hợp lý?
+  options:
+  - Dựng cụm vector DB riêng ngay
+  - pgvector trong Postgres hiện có
+  - Lưu vector trong file CSV
+  - Tự viết index
+  answer: 1
+  why: Quy mô vừa và đã có Postgres thì pgvector ít hạ tầng nhất, vector nằm cạnh dữ liệu và dùng SQL.
+- q: Điều nào đúng với pgvector?
+  options:
+  - Không hỗ trợ cosine
+  - Có toán tử <=> cho cosine distance và index HNSW
+  - Chỉ chạy trên cloud riêng
+  - Không JOIN được với bảng khác
+  answer: 1
+  why: pgvector là extension của Postgres nên JOIN và SQL dùng bình thường, có <=> cho cosine và index HNSW/IVFFlat.
+- q: Dấu hiệu nào gợi ý nên cân nhắc vector database chuyên dụng?
+  options:
+  - Chỉ có 5 nghìn vector
+  - Hàng trăm triệu vector, QPS cao, cần scale ngang index
+  - Không cần filter
+  - Dữ liệu chỉ để học
+  answer: 1
+  why: Quy mô rất lớn và tải cao là lý do chính để tách khỏi database giao dịch.
+- q: Tài liệu nguồn đã ở Delta table trong lakehouse với governance sẵn. Ưu điểm chính của vector search tích hợp
+    lakehouse?
+  options:
+  - Luôn nhanh nhất mọi trường hợp
+  - Index đồng bộ từ bảng và dùng chung lớp quản trị dữ liệu
+  - Không cần embedding
+  - Không có chi phí
+  answer: 1
+  why: Lợi thế là dữ liệu, index và governance chung một nơi, gỡ bớt việc đồng bộ. Không đảm bảo nhanh nhất.
+concepts:
+- ai/rag
+- ai/vector-search

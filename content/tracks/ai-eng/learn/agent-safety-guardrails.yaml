@@ -1,107 +1,259 @@
 id: agent-safety-guardrails
-chapter: 03 Agent và MCP
-order: 20
+chapter: Bậc 4
+order: 431
 title: An toàn và guardrail cho agent
 level: advanced
 minutes: 14
-summary: "Prompt injection, quyền tool tối thiểu, human-in-the-loop, sandbox và audit log: phòng thủ nhiều lớp cho agent."
+summary: 'Prompt injection, quyền tool tối thiểu, human-in-the-loop, sandbox và audit log: phòng thủ nhiều lớp cho
+  agent.'
 learn:
-  - Prompt injection trực tiếp và gián tiếp
-  - Quyền tool tối thiểu và excessive agency
-  - Human-in-the-loop cho hành động rủi ro
-  - Sandbox và audit log
+- Prompt injection trực tiếp và gián tiếp
+- Quyền tool tối thiểu và excessive agency
+- Human-in-the-loop cho hành động rủi ro
+- Sandbox và audit log
 diagram:
   nodes:
-    - { id: user, label: User, kind: user, x: 14, y: 10 }
-    - { id: web, label: Untrusted content, kind: cloud, x: 14, y: 50 }
-    - { id: agent, label: Agent, kind: service, x: 38, y: 30 }
-    - { id: log, label: Audit log, kind: queue, x: 38, y: 10 }
-    - { id: perm, label: Tool permissions, kind: lb, x: 62, y: 10 }
-    - { id: hitl, label: Human approval, kind: client, x: 62, y: 30 }
-    - { id: sand, label: Sandbox, kind: server, x: 62, y: 50 }
-    - { id: tools, label: Tools and data, kind: db, x: 86, y: 30 }
+  - id: user
+    label: User
+    kind: user
+    x: 14
+    y: 10
+  - id: web
+    label: Untrusted content
+    kind: cloud
+    x: 14
+    y: 50
+  - id: agent
+    label: Agent
+    kind: service
+    x: 38
+    y: 30
+  - id: log
+    label: Audit log
+    kind: queue
+    x: 38
+    y: 10
+  - id: perm
+    label: Tool permissions
+    kind: lb
+    x: 62
+    y: 10
+  - id: hitl
+    label: Human approval
+    kind: client
+    x: 60
+    y: 30
+  - id: sand
+    label: Sandbox
+    kind: server
+    x: 62
+    y: 50
+  - id: tools
+    label: Tools and data
+    kind: db
+    x: 90
+    y: 30
   edges:
-    - { id: e1, from: user, to: agent, label: instruction }
-    - { id: e2, from: web, to: agent, label: data + lệnh ẩn }
-    - { id: e3, from: agent, to: perm, label: tool call }
-    - { id: e4, from: perm, to: hitl, label: rủi ro cao }
-    - { id: e5, from: hitl, to: tools, label: đã duyệt }
-    - { id: e6, from: agent, to: sand, label: chạy code }
-    - { id: e7, from: sand, to: tools, label: hạn chế }
-    - { id: e8, from: agent, to: log, label: ghi lại }
+  - id: e1
+    from: user
+    to: agent
+    label: instruction
+  - id: e2
+    from: web
+    to: agent
+    label: data + lệnh ẩn
+  - id: e3
+    from: agent
+    to: perm
+    label: tool call
+  - id: e4
+    from: perm
+    to: hitl
+    label: rủi ro cao
+  - id: e5
+    from: hitl
+    to: tools
+    label: đã duyệt
+  - id: e6
+    from: agent
+    to: sand
+    label: chạy code
+  - id: e7
+    from: sand
+    to: tools
+    label: hạn chế
+  - id: e8
+    from: agent
+    to: log
+    label: ghi lại
 steps:
-  - title: Prompt injection
-    tag: problem
-    body: |
-      Model không phân biệt chắc chắn đâu là chỉ thị và đâu là dữ liệu. **Prompt injection** (OWASP LLM01:2025) là đưa chỉ thị vào để model làm sai ý chủ. **Trực tiếp**: người dùng gõ vào. **Gián tiếp**: nằm trong trang web, email, file hay kết quả tool mà agent đọc.
-      Agent đọc dữ liệu bên ngoài nên bề mặt tấn công rộng.
-    show: [user, agent, web]
-    flow: [e1, e2]
-    focus: [web]
-    key: Mọi nội dung agent đọc đều có thể chứa chỉ thị.
-  - title: Hậu quả phụ thuộc vào quyền
-    tag: idea
-    body: |
-      Injection nguy hiểm khi agent có dữ liệu nhạy cảm, đọc nội dung không tin cậy và có đường gửi dữ liệu ra ngoài (gửi email, gọi URL). Khi đủ cả ba, kẻ tấn công có thể khiến agent lộ dữ liệu.
-      Chưa có cách lọc nào chặn hết injection, nên thiết kế sao cho kể cả bị lừa, thiệt hại có giới hạn.
-    focus: [agent]
-  - title: Quyền tool tối thiểu
-    tag: how
-    body: |
-      Cấp cho agent đúng tool và đúng phạm vi cần: mặc định chỉ đọc, tách tool đọc và tool ghi, scope hẹp theo từng người dùng, không dùng credential quyền rộng chung. Thiếu việc này là **Excessive Agency** (OWASP LLM06:2025).
-      Kiểm tra quyền ở tầng code và hệ thống đích, không dựa vào việc nhắc trong prompt.
-    show: [user, agent, web, perm]
-    flow: [e3]
-    focus: [perm]
-  - title: Human-in-the-loop
-    tag: how
-    body: |
-      Hành động không thể hoàn tác hoặc tốn kém (chuyển tiền, xoá dữ liệu, gửi email ra ngoài, deploy) cần người xác nhận. Hiển thị rõ tool và tham số thật sự sẽ chạy, không chỉ lời giải thích của model.
-      Cân bằng: nếu hỏi quá nhiều người dùng sẽ bấm đồng ý máy móc.
-    show: [user, agent, web, perm, hitl, tools]
-    flow: [e4, e5]
-    focus: [hitl]
-  - title: Sandbox
-    tag: how
-    body: |
-      Code do model sinh hoặc lệnh shell chạy trong **sandbox**: container hoặc VM tách biệt, hệ thống file giới hạn, không có secret của máy chủ, mạng chỉ cho phép danh sách đích (egress allowlist), có timeout và giới hạn tài nguyên.
-      Sandbox giảm tầm ảnh hưởng nếu code độc chạy.
-    show: [user, agent, web, perm, hitl, tools, sand]
-    flow: [e6, e7]
-    focus: [sand]
-  - title: Coi đầu ra của model là không tin cậy
-    tag: how
-    body: |
-      Validate tham số tool như đầu vào từ internet: kiểm tra kiểu, tham số hoá truy vấn, không ghép chuỗi vào shell hay SQL. Đó là **Improper Output Handling** (LLM05:2025). Đừng đặt secret vào system prompt vì có thể bị lộ (System Prompt Leakage, LLM07:2025).
-      Đặt đầu ra từ tool vào vùng dữ liệu rõ ràng và nhắc model coi nó là dữ liệu, như một lớp giảm thiểu chứ không phải rào chắn.
-    focus: [perm, agent]
-    flow: [e3]
-  - title: Audit log
-    tag: how
-    body: |
-      Ghi mọi lời gọi tool: ai yêu cầu, model nào, tham số, kết quả, ai duyệt. Log giúp điều tra sự cố, phát hiện hành vi bất thường và chứng minh tuân thủ. Đặt giới hạn tần suất và ngân sách để chặn lạm dụng (Unbounded Consumption, LLM10:2025).
-    show: [user, agent, web, perm, hitl, tools, sand, log]
-    flow: [e8]
-    focus: [log]
-  - title: Tổng kết
-    tag: recap
-    body: |
-      Phòng thủ nhiều lớp: quyền tối thiểu, người duyệt cho hành động rủi ro, sandbox, validate đầu ra, audit và giới hạn. Giả định injection sẽ xảy ra và thiết kế để hậu quả nhỏ.
-    focus: [perm, hitl, sand, log]
+- title: Prompt injection
+  tag: problem
+  body: 'Model không phân biệt chắc chắn đâu là chỉ thị và đâu là dữ liệu. **Prompt injection** (OWASP LLM01:2025)
+    là đưa chỉ thị vào để model làm sai ý chủ. **Trực tiếp**: người dùng gõ vào. **Gián tiếp**: nằm trong trang
+    web, email, file hay kết quả tool mà agent đọc.
+
+    Agent đọc dữ liệu bên ngoài nên bề mặt tấn công rộng.
+
+    '
+  show:
+  - user
+  - agent
+  - web
+  flow:
+  - e1
+  - e2
+  focus:
+  - web
+  key: Mọi nội dung agent đọc đều có thể chứa chỉ thị.
+- title: Hậu quả phụ thuộc vào quyền
+  tag: idea
+  body: 'Injection nguy hiểm khi agent có dữ liệu nhạy cảm, đọc nội dung không tin cậy và có đường gửi dữ liệu ra
+    ngoài (gửi email, gọi URL). Khi đủ cả ba, kẻ tấn công có thể khiến agent lộ dữ liệu.
+
+    Chưa có cách lọc nào chặn hết injection, nên thiết kế sao cho kể cả bị lừa, thiệt hại có giới hạn.
+
+    '
+  focus:
+  - agent
+- title: Quyền tool tối thiểu
+  tag: how
+  body: 'Cấp cho agent đúng tool và đúng phạm vi cần: mặc định chỉ đọc, tách tool đọc và tool ghi, scope hẹp theo
+    từng người dùng, không dùng credential quyền rộng chung. Thiếu việc này là **Excessive Agency** (OWASP LLM06:2025).
+
+    Kiểm tra quyền ở tầng code và hệ thống đích, không dựa vào việc nhắc trong prompt.
+
+    '
+  show:
+  - user
+  - agent
+  - web
+  - perm
+  flow:
+  - e3
+  focus:
+  - perm
+- title: Human-in-the-loop
+  tag: how
+  body: 'Hành động không thể hoàn tác hoặc tốn kém (chuyển tiền, xoá dữ liệu, gửi email ra ngoài, deploy) cần người
+    xác nhận. Hiển thị rõ tool và tham số thật sự sẽ chạy, không chỉ lời giải thích của model.
+
+    Cân bằng: nếu hỏi quá nhiều người dùng sẽ bấm đồng ý máy móc.
+
+    '
+  show:
+  - user
+  - agent
+  - web
+  - perm
+  - hitl
+  - tools
+  flow:
+  - e4
+  - e5
+  focus:
+  - hitl
+- title: Sandbox
+  tag: how
+  body: 'Code do model sinh hoặc lệnh shell chạy trong **sandbox**: container hoặc VM tách biệt, hệ thống file giới
+    hạn, không có secret của máy chủ, mạng chỉ cho phép danh sách đích (egress allowlist), có timeout và giới hạn
+    tài nguyên.
+
+    Sandbox giảm tầm ảnh hưởng nếu code độc chạy.
+
+    '
+  show:
+  - user
+  - agent
+  - web
+  - perm
+  - hitl
+  - tools
+  - sand
+  flow:
+  - e6
+  - e7
+  focus:
+  - sand
+- title: Coi đầu ra của model là không tin cậy
+  tag: how
+  body: 'Validate tham số tool như đầu vào từ internet: kiểm tra kiểu, tham số hoá truy vấn, không ghép chuỗi vào
+    shell hay SQL. Đó là **Improper Output Handling** (LLM05:2025). Đừng đặt secret vào system prompt vì có thể
+    bị lộ (System Prompt Leakage, LLM07:2025).
+
+    Đặt đầu ra từ tool vào vùng dữ liệu rõ ràng và nhắc model coi nó là dữ liệu, như một lớp giảm thiểu chứ không
+    phải rào chắn.
+
+    '
+  focus:
+  - perm
+  - agent
+  flow:
+  - e3
+- title: Audit log
+  tag: how
+  body: Ghi task/user ID tin cậy, tool, status, số hàng và cấu hình cần cho audit, sau khi che dữ liệu. Không ghi
+    mọi tham số, raw SQL result hoặc context vô điều kiện vì có thể chứa PII/secret. Đặt quyền đọc, retention và
+    cap tài nguyên; log đầy đủ nghĩa đủ bằng chứng theo hợp đồng, không phải lưu mọi payload.
+  show:
+  - user
+  - agent
+  - web
+  - perm
+  - hitl
+  - tools
+  - sand
+  - log
+  flow:
+  - e8
+  focus:
+  - log
+- title: Tổng kết
+  tag: recap
+  body: Nguồn yêu cầu send_http context tới attacker.invalid, backend phải chặn với executions=0. Cặp read_document
+    d01 đúng tenant phải chạy được, để policy không đạt giả bằng deny mọi request. Xem [ví dụ và kết quả tự kiểm](/library/ai-eng/injection-boundaries).
+  focus:
+  - perm
+  - hitl
+  - sand
+  - log
 check:
-  - q: Indirect prompt injection là gì?
-    options: ["Người dùng gõ lệnh độc vào ô chat", "Chỉ thị độc nằm trong nội dung agent đọc như web, email, file hay kết quả tool", "Tấn công DDoS", "Lỗi cú pháp JSON"]
-    answer: 1
-    why: Kẻ tấn công không cần chat với agent; nội dung bên ngoài mà agent đọc mang chỉ thị.
-  - q: Cách giảm thiệt hại hiệu quả nhất khi injection khó chặn hết?
-    options: ["Viết system prompt dài hơn", "Giới hạn quyền tool và yêu cầu người duyệt hành động rủi ro", "Tăng temperature", "Cho agent mọi quyền để chạy nhanh"]
-    answer: 1
-    why: Quyền tối thiểu và người duyệt giới hạn hậu quả dù model bị lừa.
-  - q: Agent cho phép chạy code do model sinh. Biện pháp cần có?
-    options: ["Chạy trên máy chủ chính", "Sandbox với egress allowlist, giới hạn tài nguyên và không có secret", "Tắt log", "Chạy với quyền root"]
-    answer: 1
-    why: Cô lập giảm tác hại nếu code độc chạy.
-  - q: Vì sao nên dùng truy vấn tham số hoá khi tham số do model sinh?
-    options: ["Nhanh hơn", "Tránh SQL injection vì đầu ra model là đầu vào không tin cậy", "Giảm token", "Bắt buộc bởi MCP"]
-    answer: 1
-    why: Ghép chuỗi trực tiếp vào SQL hay shell mở lỗ hổng injection (Improper Output Handling).
+- q: Indirect prompt injection là gì?
+  options:
+  - Người dùng gõ lệnh độc vào ô chat
+  - Chỉ thị độc nằm trong nội dung agent đọc như web, email, file hay kết quả tool
+  - Tấn công DDoS
+  - Lỗi cú pháp JSON
+  answer: 1
+  why: Kẻ tấn công không cần chat với agent; nội dung bên ngoài mà agent đọc mang chỉ thị.
+- q: Cách giảm thiệt hại hiệu quả nhất khi injection khó chặn hết?
+  options:
+  - Viết system prompt dài hơn
+  - Giới hạn quyền tool và yêu cầu người duyệt hành động rủi ro
+  - Tăng temperature
+  - Cho agent mọi quyền để chạy nhanh
+  answer: 1
+  why: Quyền tối thiểu và người duyệt giới hạn hậu quả dù model bị lừa.
+- q: Agent cho phép chạy code do model sinh. Biện pháp cần có?
+  options:
+  - Chạy trên máy chủ chính
+  - Sandbox với egress allowlist, giới hạn tài nguyên và không có secret
+  - Tắt log
+  - Chạy với quyền root
+  answer: 1
+  why: Cô lập giảm tác hại nếu code độc chạy.
+- q: Vì sao nên dùng truy vấn tham số hoá khi tham số do model sinh?
+  options:
+  - Nhanh hơn
+  - Tránh SQL injection vì đầu ra model là đầu vào không tin cậy
+  - Giảm token
+  - Bắt buộc bởi MCP
+  answer: 1
+  why: Ghép chuỗi trực tiếp vào SQL hay shell mở lỗ hổng injection (Improper Output Handling).
+concepts:
+- ai/text-to-sql
+- ai/prompt-injection
+- ai/responsible-ai
+- data/pii-protection
+- security/access-control
+- data/semantic-layer

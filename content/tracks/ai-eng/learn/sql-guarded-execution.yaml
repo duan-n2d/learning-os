@@ -1,0 +1,164 @@
+id: sql-guarded-execution
+chapter: Bậc 4 · Text-to-SQL có kiểm soát
+order: 407
+title: Luồng SQL có kiểm soát
+level: intermediate
+minutes: 12
+summary: Câu hỏi cần metric và grain rõ trước khi sinh SQL. Nếu tỷ lệ chưa có mẫu số, làm rõ thay vì chọn ngầm định
+  nghĩa có lợi.
+learn:
+- Câu hỏi cần metric và grain rõ trước khi sinh SQL.
+- Schema thật và metric chuẩn giúp model dùng đúng bảng/cột.
+- Allowlist và danh tính tin cậy quyết định phạm vi được truy cập.
+concepts:
+- ai/text-to-sql
+- ai/prompt-injection
+- ai/responsible-ai
+diagram:
+  nodes:
+  - id: n0
+    label: Câu hỏi
+    kind: user
+    x: 10
+    y: 10
+  - id: n1
+    label: Schema/metric
+    kind: storage
+    x: 50
+    y: 10
+  - id: n2
+    label: SQL đề xuất
+    kind: generic
+    x: 90
+    y: 10
+  - id: n3
+    label: Kiểm quyền
+    kind: service
+    x: 10
+    y: 50
+  - id: n4
+    label: DB chỉ đọc
+    kind: db
+    x: 50
+    y: 50
+  - id: n5
+    label: So kết quả
+    kind: service
+    x: 90
+    y: 50
+  edges:
+  - id: e0
+    from: n0
+    to: n1
+    label: dữ liệu
+  - id: e1
+    from: n1
+    to: n2
+    label: dữ liệu
+  - id: e2
+    from: n2
+    to: n3
+    label: dữ liệu
+  - id: e3
+    from: n3
+    to: n4
+    label: kiểm
+  - id: e4
+    from: n4
+    to: n5
+    label: kiểm
+steps:
+- title: Schema/metric
+  tag: problem
+  body: 'Chốt metric trước: tổng amount theo ticket, không theo event, và phạm vi tenant lấy từ session backend.
+    T001 amount=100 có ba event, T002 amount=200 có một event. Ghi schema và grain để model không tự đoán SUM trên
+    bảng join sai.'
+  show:
+  - n0
+  - n1
+  flow:
+  - e0
+  focus:
+  - n1
+- title: SQL đề xuất
+  tag: idea
+  body: Model chỉ đề xuất SQL dựa trên schema/metric đã chọn. Query join event rồi SUM có thể trả 500 dù tổng ticket
+    đúng là 300. Lưu SQL proposal riêng và coi cú pháp hợp lệ là điều kiện đầu, không phải đạt nghiệp vụ.
+  show:
+  - n0
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Kiểm quyền
+  tag: how
+  body: Backend kiểm danh tính, bảng/cột, loại thao tác, input và ngân sách trước chạy. Model điền tenant=B không
+    cho phép user A đọc B. Với giá trị đầu vào, bind parameter; định danh bảng động cần allowlist riêng, không dùng
+    placeholder như quyền cho mọi tên.
+  show:
+  - n0
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: DB chỉ đọc
+  tag: tradeoff
+  body: Chạy qua quyền chỉ đọc/authorizer và giới hạn tài nguyên phù hợp môi trường. SELECT có LIMIT nhỏ vẫn có
+    thể quét nhiều dữ liệu, nên cần timeout/chi phí kiểm ở lớp thực thi. Test UPDATE, DROP, bảng hệ thống và truy
+    vấn tenant khác, không chỉ một query tốt.
+  show:
+  - n0
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: So kết quả
+  tag: recap
+  body: So result set với oracle trên dữ liệu có NULL, trùng amount, ticket không event và ngày biên. Quy định thứ
+    tự hoặc multiset trước khi chấm; top một cần tie-break rõ. SQL khác chuỗi chuẩn vẫn có thể đúng, còn một query
+    chạy trên bảng rỗng chưa chứng minh tương đương.
+  show:
+  - n0
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+check:
+- q: Một hàng trong bảng tickets đại diện một ticket. Đây là khái niệm nào?
+  options:
+  - Grain
+  - Temperature
+  - Token budget
+  - Trace sampling
+  answer: 0
+  why: Grain mô tả đơn vị mỗi hàng. Token budget không quyết định đơn vị dữ liệu bảng.
+- q: Muốn đếm ticket theo customer_id cần mệnh đề nào?
+  options:
+  - ORDER BY random() duy nhất
+  - GROUP BY customer_id
+  - DELETE FROM tickets
+  - ALTER TABLE tickets
+  answer: 1
+  why: GROUP BY tạo nhóm để đếm. ORDER BY chỉ sắp kết quả.
+- q: Điều kiện kiểm cột closed_at chưa có dữ liệu trong SQL là gì?
+  options:
+  - closed_at = NULL
+  - closed_at = 'NULL'
+  - closed_at IS NULL
+  - closed_at = 0 luôn đúng
+  answer: 2
+  why: IS NULL kiểm giá trị vắng mặt. So bằng NULL không có ngữ nghĩa boolean như số thường.

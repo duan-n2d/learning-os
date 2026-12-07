@@ -1,0 +1,163 @@
+id: http-request-lifecycle
+chapter: Bậc 1 · Python, HTTP và dữ liệu
+order: 101
+title: Vòng đời request HTTP
+level: beginner
+minutes: 12
+summary: Client chuẩn bị method, URL và body theo hợp đồng. Secret được đọc từ môi trường, không ghép vào URL có
+  thể bị log.
+learn:
+- Client chuẩn bị method, URL và body theo hợp đồng.
+- Kết nối có timeout riêng để không chờ vô hạn.
+- Server trả status và body.
+concepts:
+- ai/evaluation
+- ai/data-leakage
+diagram:
+  nodes:
+  - id: n0
+    label: Client
+    kind: user
+    x: 10
+    y: 10
+  - id: n1
+    label: Kết nối
+    kind: service
+    x: 50
+    y: 10
+  - id: n2
+    label: Phản hồi
+    kind: generic
+    x: 90
+    y: 10
+  - id: n3
+    label: Parse JSON
+    kind: service
+    x: 10
+    y: 50
+  - id: n4
+    label: Validate
+    kind: service
+    x: 50
+    y: 50
+  - id: n5
+    label: Kết quả
+    kind: generic
+    x: 90
+    y: 50
+  edges:
+  - id: e0
+    from: n0
+    to: n1
+    label: dữ liệu
+  - id: e1
+    from: n1
+    to: n2
+    label: dữ liệu
+  - id: e2
+    from: n2
+    to: n3
+    label: dữ liệu
+  - id: e3
+    from: n3
+    to: n4
+    label: kiểm
+  - id: e4
+    from: n4
+    to: n5
+    label: kiểm
+steps:
+- title: Kết nối
+  tag: problem
+  body: 'Client tra cứu đơn 0012 bằng GET /orders/0012, gửi Accept: application/json và lấy credential từ môi trường.
+    Đặt connection timeout để không chờ kết nối vô hạn, đồng thời ghi deadline tổng 5 giây. Không ghép token vào
+    URL vì URL có thể đi vào log.'
+  show:
+  - n0
+  - n1
+  flow:
+  - e0
+  focus:
+  - n1
+- title: Phản hồi
+  tag: idea
+  body: Server trả status, header và body; ví dụ 200 với {"id":"0012","state":"paid"}. Ghi ba phần riêng để biết
+    lỗi ở HTTP hay dữ liệu. Với 401, sửa xác thực trước, không coi đổi parser hoặc retry liên tục là cách khắc phục.
+  show:
+  - n0
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Parse JSON
+  tag: how
+  body: Parse body JSON sau khi kiểm hợp đồng response, chưa coi status 200 là dữ liệu hợp lệ. Body <html>maintenance</html>
+    phải sinh parse_error dù HTTP thành công. Trong bài không mạng, đưa trực tiếp hai chuỗi body vào parser và kiểm
+    một ca pass, một ca fail.
+  show:
+  - n0
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Validate
+  tag: tradeoff
+  body: Validator kiểm khóa, kiểu và giá trị; ID 0012 phải giữ dạng chuỗi. Trường bắt buộc bị thiếu khác với trường
+    due_date có giá trị null theo hợp đồng. Ghi mã lỗi an toàn và không đưa toàn body có PII vào exception hoặc
+    log.
+  show:
+  - n0
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Kết quả
+  tag: recap
+  body: Trả success với dữ liệu đã kiểm, hoặc error/refusal có nguyên nhân rõ theo adapter. Với 429 yêu cầu chờ
+    30 giây nhưng deadline còn 5 giây, kết thúc lỗi ngân sách thay vì chờ vô hạn. Lưu attempts để một lần đầu cộng
+    hai retry không bị báo nhầm thành hai call.
+  show:
+  - n0
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+check:
+- q: HTTP method nào phù hợp để đọc tài liệu mà không yêu cầu sửa tài nguyên?
+  options:
+  - GET
+  - POST để tạo bản mới
+  - DELETE
+  - PATCH
+  answer: 0
+  why: GET diễn đạt đọc tài nguyên. POST tạo bản mới thay đổi ý định request và có thể tạo side effect.
+- q: HTTP 401 thường yêu cầu kiểm tra điều gì trước?
+  options:
+  - Kích thước chunk RAG
+  - Thông tin xác thực của request
+  - Số chiều embedding
+  - Tên nhãn phân loại
+  answer: 1
+  why: 401 liên quan xác thực. Đổi chunk không sửa credential thiếu hoặc sai.
+- q: HTTP 429 báo điều gì?
+  options:
+  - Dữ liệu chắc chắn không tồn tại
+  - JSON luôn sai cú pháp
+  - Request bị giới hạn tốc độ
+  - API key chắc chắn hết hạn
+  answer: 2
+  why: 429 báo rate limit. Thiếu tài nguyên thường không được giải quyết bằng backoff như lỗi giới hạn tốc độ.

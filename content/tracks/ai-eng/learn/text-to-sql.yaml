@@ -1,110 +1,254 @@
 id: text-to-sql
-chapter: 03 Agent và MCP
-order: 13
+chapter: Bậc 4
+order: 430
 title: Text-to-SQL cho analyst
 level: intermediate
 minutes: 14
-summary: "Từ câu hỏi tiếng người đến SQL chạy an toàn: schema linking, semantic layer, validation, read-only guard và đánh giá."
+summary: 'Từ câu hỏi tiếng người đến SQL chạy an toàn: schema linking, semantic layer, validation, read-only guard
+  và đánh giá.'
 learn:
-  - Vì sao đưa cả schema vào prompt không đủ
-  - Schema linking và vai trò của semantic layer
-  - Validate SQL và chặn ghi trước khi chạy
-  - Đo độ chính xác bằng execution accuracy
+- Vì sao đưa cả schema vào prompt không đủ
+- Schema linking và vai trò của semantic layer
+- Validate SQL và chặn ghi trước khi chạy
+- Đo độ chính xác bằng execution accuracy
 diagram:
   nodes:
-    - { id: q, label: Câu hỏi, kind: user, x: 14, y: 30 }
-    - { id: link, label: Schema linking, kind: service, x: 38, y: 10 }
-    - { id: sem, label: Semantic layer, kind: storage, x: 38, y: 50 }
-    - { id: llm, label: LLM sinh SQL, kind: service, x: 62, y: 30 }
-    - { id: eval, label: Eval set, kind: queue, x: 62, y: 50 }
-    - { id: guard, label: Validate + guard, kind: lb, x: 86, y: 10 }
-    - { id: wh, label: Warehouse RO, kind: db, x: 86, y: 50 }
+  - id: q
+    label: Câu hỏi
+    kind: user
+    x: 14
+    y: 30
+  - id: link
+    label: Schema linking
+    kind: service
+    x: 38
+    y: 10
+  - id: sem
+    label: Semantic layer
+    kind: storage
+    x: 38
+    y: 50
+  - id: llm
+    label: LLM sinh SQL
+    kind: service
+    x: 62
+    y: 30
+  - id: eval
+    label: Eval set
+    kind: queue
+    x: 62
+    y: 50
+  - id: guard
+    label: Validate + guard
+    kind: lb
+    x: 86
+    y: 10
+  - id: wh
+    label: Warehouse RO
+    kind: db
+    x: 86
+    y: 50
   edges:
-    - { id: e0, from: q, to: llm, label: hỏi thẳng }
-    - { id: e1, from: q, to: link, label: câu hỏi }
-    - { id: e2, from: sem, to: link, label: metadata }
-    - { id: e3, from: link, to: llm, label: schema nhỏ }
-    - { id: e4, from: llm, to: guard, label: SQL }
-    - { id: e5, from: guard, to: wh, label: SELECT only }
-    - { id: e6, from: wh, to: llm, label: kết quả hoặc lỗi }
-    - { id: e7, from: eval, to: wh, label: so kết quả }
+  - id: e0
+    from: q
+    to: llm
+    label: hỏi thẳng
+  - id: e1
+    from: q
+    to: link
+    label: câu hỏi
+  - id: e2
+    from: sem
+    to: link
+    label: metadata
+  - id: e3
+    from: link
+    to: llm
+    label: schema nhỏ
+  - id: e4
+    from: llm
+    to: guard
+    label: SQL
+  - id: e5
+    from: guard
+    to: wh
+    label: SELECT only
+  - id: e6
+    from: wh
+    to: llm
+    label: result
+  - id: e7
+    from: eval
+    to: wh
+    label: so
 steps:
-  - title: Hỏi thẳng LLM thì đoán
-    tag: problem
-    body: |
-      Warehouse thật có hàng trăm bảng và tên cột như `amt_net_v2`. Nếu chỉ đưa câu hỏi cho LLM, nó đoán tên bảng, tên cột và cả định nghĩa "doanh thu", và SQL trông đúng nhưng ra số sai.
-      Lỗi nguy hiểm nhất là SQL chạy được nhưng sai nghiệp vụ.
-    show: [q, llm]
-    flow: [e0]
-    focus: [llm]
-  - title: Schema linking
-    tag: idea
-    body: |
-      **Schema linking** chọn đúng bảng và cột liên quan tới câu hỏi trước khi sinh SQL, để prompt chỉ chứa phần schema nhỏ cần thiết thay vì toàn bộ warehouse.
-      Cách làm: embedding trên mô tả bảng/cột, lọc theo từ khoá, hoặc cho LLM chọn bảng ở vòng đầu.
-    show: [q, llm, link]
-    flow: [e1]
-    focus: [link]
-  - title: Semantic layer
-    tag: how
-    body: |
-      **Semantic layer** là nơi định nghĩa một lần: metric ("doanh thu thuần" tính thế nào), dimension, join hợp lệ, mô tả bằng ngôn ngữ nghiệp vụ. Schema linking đọc từ đây và LLM nhận định nghĩa đã duyệt.
-      Nhờ vậy hai người hỏi cùng một câu luôn ra cùng một con số, và analyst kiểm soát định nghĩa chứ không phải model.
-    show: [q, llm, link, sem]
-    flow: [e2, e3]
-    focus: [sem]
-    key: Đưa định nghĩa metric cho model, đừng để model tự đoán.
-  - title: Sinh SQL
-    tag: how
-    body: |
-      Prompt gồm schema đã chọn, định nghĩa metric, dialect (BigQuery, Snowflake, Postgres...), vài ví dụ câu hỏi và SQL mẫu đúng (few-shot), và quy tắc như "luôn lọc theo ngày".
-      Với metric chuẩn, tốt hơn là cho model gọi một hàm metric có tham số thay vì viết SQL tự do.
-    focus: [llm]
-    flow: [e3]
-  - title: Validate và guard
-    tag: how
-    body: |
-      Trước khi chạy, SQL đi qua một bộ kiểm tra không dùng LLM: parse bằng parser thật, chỉ cho một câu lệnh `SELECT`, đối chiếu bảng với allowlist, tự thêm `LIMIT`, và có thể chạy `EXPLAIN` hoặc dry run để ước lượng chi phí.
-      Từ chối thì trả lỗi rõ để model sửa lại.
-    show: [q, llm, link, sem, guard]
-    flow: [e4]
-    focus: [guard]
-  - title: Read-only ở tầng database
-    tag: how
-    body: |
-      Guard ở app có thể sót; lớp chắc chắn là **quyền của database**: dùng role chỉ có `SELECT`, trên schema được phép, kèm statement timeout, giới hạn bytes quét và row-level security nếu có. Đừng dựa vào câu "chỉ được đọc" trong prompt.
-      Kết quả hoặc lỗi trả về để model tự sửa tối đa vài lần.
-    show: [q, llm, link, sem, guard, wh]
-    flow: [e5, e6]
-    focus: [wh]
-    key: Quyền chặn ghi phải nằm ở database, không nằm ở prompt.
-  - title: Đánh giá
-    tag: how
-    body: |
-      Tạo bộ câu hỏi vàng với SQL hoặc kết quả đúng do analyst duyệt. Đo **execution accuracy** (kết quả chạy có khớp không) thay vì so khớp chuỗi SQL, vì nhiều SQL khác nhau cho cùng kết quả. Benchmark công khai như Spider và BIRD giúp so sánh, nhưng bộ eval của chính bạn mới phản ánh schema thật.
-      Chạy lại eval mỗi khi đổi prompt, model hoặc semantic layer.
-    show: [q, llm, link, sem, guard, wh, eval]
-    flow: [e7]
-    focus: [eval]
-  - title: Tổng kết
-    tag: recap
-    body: |
-      Schema linking thu nhỏ ngữ cảnh, semantic layer cố định định nghĩa, guard và role read-only giữ an toàn, eval đo chất lượng. Analyst giữ vai trò viết định nghĩa và bộ eval, đó là phần giá trị nhất.
-    focus: [sem, guard, eval]
+- title: Hỏi thẳng LLM thì đoán
+  tag: problem
+  body: 'Warehouse thật có hàng trăm bảng và tên cột như `amt_net_v2`. Nếu chỉ đưa câu hỏi cho LLM, nó đoán tên
+    bảng, tên cột và cả định nghĩa "doanh thu", và SQL trông đúng nhưng ra số sai.
+
+    Lỗi nguy hiểm nhất là SQL chạy được nhưng sai nghiệp vụ.
+
+    '
+  show:
+  - q
+  - llm
+  flow:
+  - e0
+  focus:
+  - llm
+- title: Schema linking
+  tag: idea
+  body: '**Schema linking** chọn đúng bảng và cột liên quan tới câu hỏi trước khi sinh SQL, để prompt chỉ chứa phần
+    schema nhỏ cần thiết thay vì toàn bộ warehouse.
+
+    Cách làm: embedding trên mô tả bảng/cột, lọc theo từ khoá, hoặc cho LLM chọn bảng ở vòng đầu.
+
+    '
+  show:
+  - q
+  - llm
+  - link
+  flow:
+  - e1
+  focus:
+  - link
+- title: Semantic layer
+  tag: how
+  body: 'Semantic layer lưu metric, dimension và join đã duyệt để giảm việc model đoán định nghĩa. Nó không bảo
+    đảm hai lần sinh SQL luôn cùng kết quả: vẫn có lỗi schema linking, fanout hoặc thiếu filter. Analyst giữ định
+    nghĩa và oracle để so kết quả thực thi theo grain.'
+  show:
+  - q
+  - llm
+  - link
+  - sem
+  flow:
+  - e2
+  - e3
+  focus:
+  - sem
+  key: Đưa định nghĩa metric cho model, đừng để model tự đoán.
+- title: Sinh SQL
+  tag: how
+  body: 'Prompt gồm schema đã chọn, định nghĩa metric, dialect (BigQuery, Snowflake, Postgres...), vài ví dụ câu
+    hỏi và SQL mẫu đúng (few-shot), và quy tắc như "luôn lọc theo ngày".
+
+    Với metric chuẩn, tốt hơn là cho model gọi một hàm metric có tham số thay vì viết SQL tự do.
+
+    '
+  focus:
+  - llm
+  flow:
+  - e3
+- title: Validate và guard
+  tag: how
+  body: 'Trước khi chạy, SQL đi qua một bộ kiểm tra không dùng LLM: parse bằng parser thật, chỉ cho một câu lệnh
+    `SELECT`, đối chiếu bảng với allowlist, tự thêm `LIMIT`, và có thể chạy `EXPLAIN` hoặc dry run để ước lượng
+    chi phí.
+
+    Từ chối thì trả lỗi rõ để model sửa lại.
+
+    '
+  show:
+  - q
+  - llm
+  - link
+  - sem
+  - guard
+  flow:
+  - e4
+  focus:
+  - guard
+- title: Read-only ở tầng database
+  tag: how
+  body: 'Guard ở app có thể sót; lớp chắc chắn là **quyền của database**: dùng role chỉ có `SELECT`, trên schema
+    được phép, kèm statement timeout, giới hạn bytes quét và row-level security nếu có. Đừng dựa vào câu "chỉ được
+    đọc" trong prompt.
+
+    Kết quả hoặc lỗi trả về để model tự sửa tối đa vài lần.
+
+    '
+  show:
+  - q
+  - llm
+  - link
+  - sem
+  - guard
+  - wh
+  flow:
+  - e5
+  - e6
+  focus:
+  - wh
+  key: Quyền chặn ghi phải nằm ở database, không nằm ở prompt.
+- title: Đánh giá
+  tag: how
+  body: 'Tạo bộ câu hỏi vàng với SQL hoặc kết quả đúng do analyst duyệt. Đo **execution accuracy** (kết quả chạy
+    có khớp không) thay vì so khớp chuỗi SQL, vì nhiều SQL khác nhau cho cùng kết quả. Benchmark công khai như Spider
+    và BIRD giúp so sánh, nhưng bộ eval của chính bạn mới phản ánh schema thật.
+
+    Chạy lại eval mỗi khi đổi prompt, model hoặc semantic layer.
+
+    '
+  show:
+  - q
+  - llm
+  - link
+  - sem
+  - guard
+  - wh
+  - eval
+  flow:
+  - e7
+  focus:
+  - eval
+- title: Tổng kết
+  tag: recap
+  body: 'T001 amount=100 có ba event, T002 amount=200 có một event: join thẳng SUM trả 500 thay vì tổng ticket 300.
+    Kiểm grain và result set trước khi nối model, rồi chạy qua policy/DB chỉ đọc. Xem [SQL local có DDL và expected
+    result](/library/ai-eng/sqlite-ticket-lab).'
+  focus:
+  - sem
+  - guard
+  - eval
 check:
-  - q: Schema linking làm gì?
-    options: ["Mã hoá schema", "Chọn các bảng và cột liên quan tới câu hỏi trước khi sinh SQL", "Tạo index cho bảng", "Dịch SQL sang dialect khác"]
-    answer: 1
-    why: Mục đích là đưa vào prompt phần schema nhỏ và đúng, giảm đoán sai.
-  - q: Cách chặn LLM ghi hoặc xoá dữ liệu đáng tin nhất?
-    options: ["Viết 'chỉ được SELECT' trong system prompt", "Dùng role database chỉ có quyền SELECT, cộng guard parse SQL", "Chỉ dùng model lớn", "Đặt temperature = 0"]
-    answer: 1
-    why: Prompt có thể bị bỏ qua hay bị injection. Quyền ở database là rào cứng.
-  - q: Vì sao dùng execution accuracy thay vì so khớp chuỗi SQL?
-    options: ["Chuỗi SQL không đọc được", "Nhiều SQL khác nhau cho cùng kết quả đúng", "Execution accuracy rẻ hơn", "Chuỗi luôn dài"]
-    answer: 1
-    why: So khớp chuỗi phạt oan những SQL tương đương; so kết quả chạy phản ánh đúng việc.
-  - q: Semantic layer giúp gì cho text-to-SQL?
-    options: ["Tăng tốc ổ đĩa", "Cố định định nghĩa metric và join hợp lệ để mọi câu hỏi dùng cùng một định nghĩa", "Thay thế warehouse", "Loại bỏ nhu cầu eval"]
-    answer: 1
-    why: Model không còn tự đoán công thức doanh thu; kết quả nhất quán và kiểm soát được.
+- q: Schema linking làm gì?
+  options:
+  - Mã hoá schema
+  - Chọn các bảng và cột liên quan tới câu hỏi trước khi sinh SQL
+  - Tạo index cho bảng
+  - Dịch SQL sang dialect khác
+  answer: 1
+  why: Mục đích là đưa vào prompt phần schema nhỏ và đúng, giảm đoán sai.
+- q: Cách chặn LLM ghi hoặc xoá dữ liệu đáng tin nhất?
+  options:
+  - Viết 'chỉ được SELECT' trong system prompt
+  - Dùng role database chỉ có quyền SELECT, cộng guard parse SQL
+  - Chỉ dùng model lớn
+  - Đặt temperature = 0
+  answer: 1
+  why: Prompt có thể bị bỏ qua hay bị injection. Quyền ở database là rào cứng.
+- q: Vì sao dùng execution accuracy thay vì so khớp chuỗi SQL?
+  options:
+  - Chuỗi SQL không đọc được
+  - Nhiều SQL khác nhau cho cùng kết quả đúng
+  - Execution accuracy rẻ hơn
+  - Chuỗi luôn dài
+  answer: 1
+  why: So khớp chuỗi phạt oan những SQL tương đương; so kết quả chạy phản ánh đúng việc.
+- q: Semantic layer giúp gì cho text-to-SQL?
+  options:
+  - Tăng tốc ổ đĩa
+  - Cố định định nghĩa metric và join hợp lệ để mọi câu hỏi dùng cùng một định nghĩa
+  - Thay thế warehouse
+  - Loại bỏ nhu cầu eval
+  answer: 1
+  why: Model không còn tự đoán công thức doanh thu; kết quả nhất quán và kiểm soát được.
+concepts:
+- ai/text-to-sql
+- ai/prompt-injection
+- ai/responsible-ai
+- data/pii-protection
+- security/access-control
+- data/semantic-layer

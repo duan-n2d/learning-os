@@ -1,124 +1,371 @@
 domain: graph
 questions:
-  - type: single
-    difficulty: 1
-    stem: Team rủi ro cần tìm mọi tài khoản cách một tài khoản gian lận tối đa 4 lần chuyển tiền. Kiểu lưu trữ nào hợp nhất?
-    options:
-      - Bảng tổng hợp theo ngày
-      - File CSV theo tháng
-      - Graph database với truy vấn traversal
-      - Key-value store theo user id
-    answer: 2
-    explanation: Truy vấn độ sâu thay đổi qua nhiều quan hệ là thế mạnh của graph traversal. Bảng tổng hợp và key-value không đi theo quan hệ hiệu quả.
-  - type: single
-    difficulty: 1
-    stem: Trong property graph, thông tin 'nhân viên làm ở công ty từ năm 2021' nên đặt ở đâu?
-    options:
-      - Property since trên relationship WORKS_AT
-      - Label của node Person
-      - Tên của node Company
-      - Một node riêng không nối với ai
-    answer: 0
-    explanation: Relationship có thể mang property, đây là điểm đặc trưng của property graph. Label dùng để phân loại node, không chứa giá trị như năm.
-  - type: single
-    difficulty: 2
-    stem: Công ty muốn liên kết dữ liệu với nhiều tổ chức khác bằng định danh URI chung và ontology chuẩn W3C. Mô hình nào phù hợp?
-    options:
-      - Property graph với Cypher
-      - Document store
-      - Bảng quan hệ thuần
-      - RDF với SPARQL
-    answer: 3
-    explanation: RDF dùng triple và URI toàn cục, có RDFS/OWL cho ontology, hợp liên kết dữ liệu giữa tổ chức. Property graph thiên về ứng dụng đơn lẻ.
-  - type: single
-    difficulty: 2
-    stem: "Truy vấn Cypher MATCH (a:Person)-[:KNOWS*1..3]->(b:Person {name: 'Lan'}) RETURN a trả về gì?"
-    options:
-      - Chỉ bạn trực tiếp của Lan
-      - Mọi Person có đường KNOWS dài từ 1 đến 3 bước tới Lan
-      - Mọi Person trong database
-      - Lan và các thuộc tính của Lan
-    answer: 1
-    explanation: "*1..3 là độ dài đường đi biến đổi từ 1 đến 3 cạnh theo chiều mũi tên tới Lan. Bạn trực tiếp chỉ là trường hợp độ dài 1."
-  - type: single
-    difficulty: 2
-    stem: Báo cáo cần tổng doanh thu theo tháng và theo khu vực trên 500 triệu dòng giao dịch. Nên giữ dữ liệu ở đâu?
-    options:
-      - Chuyển hết sang graph database
-      - Warehouse dạng cột với SQL GROUP BY
-      - RDF triple store
-      - Chỉ trong context của LLM
-    answer: 1
-    explanation: Tổng hợp theo cột là thế mạnh của warehouse. Graph hợp câu hỏi về quan hệ nhiều bước, không phải SUM/GROUP BY quy mô lớn.
-  - type: single
-    difficulty: 2
-    stem: Bộ 5.000 báo cáo nội bộ. Người dùng hỏi 'các rủi ro chính xuất hiện xuyên suốt tất cả báo cáo là gì?'. Vector RAG top-5 cho câu trả lời rời rạc. Hướng cải thiện?
-    options:
-      - Tăng top-k lên 5.000
-      - Đổi sang model nhỏ hơn
-      - Giảm kích thước chunk còn 50 ký tự
-      - GraphRAG với community report và global search
-    answer: 3
-    explanation: Câu hỏi toàn cục cần biểu diễn tổng hợp. Global search chạy map-reduce trên community report. Tăng top-k làm tràn context, chunk quá nhỏ mất ngữ cảnh.
-  - type: single
-    difficulty: 3
-    stem: Trong GraphRAG của Microsoft, bước nào tốn nhiều lệnh gọi LLM nhất khi index và là lý do chi phí cao?
-    options:
-      - Trích entity và relationship từ từng text unit, rồi viết report cho mỗi community
-      - Tính cosine similarity
-      - Chia văn bản theo dấu chấm
-      - Ghi file parquet
-    answer: 0
-    explanation: Cả trích entity/relation lẫn viết community report đều dùng LLM trên toàn corpus. Các bước còn lại không cần gọi LLM.
-  - type: multi
-    difficulty: 2
-    stem: Chọn các tình huống mà thêm knowledge graph vào hệ thống RAG thường đáng giá.
-    options:
-      - Câu hỏi đa bước qua nhiều thực thể (ai báo cáo cho ai, thành phần nào phụ thuộc thành phần nào)
-      - Câu hỏi tổng hợp chủ đề trên cả corpus lớn
-      - FAQ ngắn mà đáp án nằm trọn trong một đoạn
-      - Tra cứu một số liệu nằm đúng trong một ô bảng
-    answer:
-      - 0
-      - 1
-    explanation: Graph giúp khi cần đi theo quan hệ hoặc tổng hợp toàn cục. Với đáp án nằm gọn trong một chunk hoặc một ô, vector search hoặc SQL đủ và rẻ hơn.
-  - type: single
-    difficulty: 3
-    stem: Bạn muốn gắn mức độ tin cậy 0.8 lên một quan hệ giữa hai thực thể. Trong RDF thuần (không RDF-star) việc này khó hơn property graph vì sao?
-    options:
-      - RDF không có quan hệ
-      - SPARQL không chạy được
-      - Triple không có property; cần reification hoặc thêm node trung gian
-      - RDF chỉ lưu số nguyên
-    answer: 2
-    explanation: Triple chỉ có subject-predicate-object nên không gắn trực tiếp thuộc tính lên cạnh; phải reify hoặc tạo node phụ. Property graph có property trên relationship sẵn.
-  - type: single
-    difficulty: 2
-    stem: Thuật toán dùng để chia knowledge graph thành các community trong GraphRAG là gì?
-    options:
-      - PageRank
-      - K-means trên embedding
-      - Hierarchical Leiden
-      - Quicksort
-    answer: 2
-    explanation: GraphRAG dùng Hierarchical Leiden để phát hiện community nhiều cấp. PageRank xếp hạng node, không chia nhóm.
-  - type: single
-    difficulty: 3
-    stem: Hệ thống GraphRAG trả lời nhanh nhưng đôi khi có entity trùng như 'Acme', 'Acme Corp.' tách thành hai node làm mất liên kết. Cách xử lý đúng nhất?
-    options:
-      - Thêm bước entity resolution gộp tên đồng nghĩa và chuẩn hoá khi dựng graph
-      - Tăng temperature
-      - Xoá mọi quan hệ
-      - Chia chunk nhỏ hơn
-    answer: 0
-    explanation: Trùng lặp entity do trích xuất độc lập là lỗi phổ biến; gộp và chuẩn hoá khi dựng graph khôi phục liên kết. Temperature hay chunk không giải quyết nguyên nhân.
-  - type: single
-    difficulty: 1
-    stem: Trong pattern Cypher, relationship được viết trong loại ngoặc nào?
-    options:
-      - Ngoặc tròn ()
-      - Ngoặc nhọn {}
-      - Dấu nháy kép
-      - Ngoặc vuông []
-    answer: 3
-    explanation: Node nằm trong ngoặc tròn, relationship trong ngoặc vuông như [:WORKS_AT]. Ngoặc nhọn dùng cho property map.
+- type: single
+  difficulty: 1
+  stem: Team rủi ro cần tìm mọi tài khoản cách một tài khoản gian lận tối đa 4 lần chuyển tiền. Kiểu lưu trữ
+    nào hợp nhất?
+  options:
+  - Key-value store theo user id
+  - Bảng tổng hợp theo ngày
+  - File CSV theo tháng
+  - Graph database với truy vấn traversal
+  answer: 3
+  explanation: 'Graph traversal biểu diễn trực tiếp các lần chuyển tiền và truy vấn nhiều bước nên phù hợp
+    nhất trong các lựa chọn. Nhưng có quan hệ không bắt buộc graph DB: SQL join/recursive CTE cũng là baseline
+    cần so. Phải định nghĩa hướng, số bước, khoảng thời gian, quyền và có tính tài khoản xuất phát hay không;
+    đo workload thật trước kết luận nhanh hơn hoặc đủ SLA.'
+- type: single
+  difficulty: 1
+  stem: Trong property graph, thông tin 'nhân viên làm ở công ty từ năm 2021' nên đặt ở đâu?
+  options:
+  - Label của node Person
+  - Một node riêng không nối với ai
+  - Property since trên relationship WORKS_AT
+  - Tên của node Company
+  answer: 2
+  explanation: Trong property graph đơn giản, since=2021 mô tả quan hệ Person-[:WORKS_AT]->Company, nên đặt
+    trên relationship. Label phân loại node, không mang năm của một lần làm việc. Nếu một người nghỉ rồi quay
+    lại, cần nhiều giai đoạn hiệu lực hoặc node employment/event theo hợp đồng; một property since duy nhất
+    không tự mô hình hóa mọi lịch sử.
+- type: single
+  difficulty: 2
+  stem: Công ty muốn liên kết dữ liệu với nhiều tổ chức khác bằng định danh URI chung và ontology chuẩn W3C.
+    Mô hình nào phù hợp?
+  options:
+  - Bảng quan hệ thuần
+  - RDF với SPARQL
+  - Property graph với Cypher
+  - Document store
+  answer: 1
+  explanation: RDF dùng triple và IRI để chia sẻ định danh/mô tả; SPARQL truy vấn, RDFS/OWL hỗ trợ vocabulary/ontology
+    theo các chuẩn liên quan. Phù hợp khi các tổ chức thống nhất ngữ nghĩa và định danh, nhưng chuẩn không
+    tự giải quyết mapping/quality/quyền. Property graph cũng có thể dùng nhiều ứng dụng và tích hợp liên tổ
+    chức; không nên giải thích rằng nó chỉ dành cho một app.
+- type: single
+  difficulty: 2
+  stem: 'Truy vấn Cypher MATCH (a:Person)-[:KNOWS*1..3]->(b:Person {name: ''Lan''}) RETURN a trả về gì?'
+  options:
+  - Mọi Person có đường KNOWS dài từ 1 đến 3 bước tới Lan
+  - Mọi Person trong database
+  - Chỉ bạn trực tiếp của Lan
+  - Lan và các thuộc tính của Lan
+  answer: 0
+  explanation: Pattern tìm Person có đường KNOWS có hướng dài1 đến3 cạnh kết thúc ở Person tên Lan, không phải
+    chỉ quan hệ trực tiếp hay mọi node. RETURN a có thể có nhiều hàng cho cùng Person khi có nhiều đường phù
+    hợp; dùng DISTINCT nếu mục tiêu là tập duy nhất và không để che lỗi ingest. Nếu có cycle hợp lệ, chính
+    Lan cũng có thể xuất hiện. Tên Lan chưa phải định danh duy nhất; các ngữ nghĩa này được kiểm trên Neo4j
+    thật.
+- type: single
+  difficulty: 2
+  stem: Báo cáo cần tổng doanh thu theo tháng và theo khu vực trên 500 triệu dòng giao dịch. Nên giữ dữ liệu
+    ở đâu?
+  options:
+  - Warehouse dạng cột với SQL GROUP BY
+  - RDF triple store
+  - Chỉ trong context của LLM
+  - Chuyển hết sang graph database
+  answer: 0
+  explanation: 'Warehouse dạng cột và SQL GROUP BY là baseline phù hợp cho tổng hợp tháng/khu vực trong đề.
+    Số500 triệu dòng không tự chứng minh công nghệ nào đạt thời gian/chi phí cụ thể: cần grain, partition,
+    kiểu dữ liệu và workload. Graph có thể hỗ trợ phân tích quan hệ khác, nhưng không có lý do chuyển hết dữ
+    liệu chỉ để SUM. Context LLM không là kho giao dịch hoặc máy tổng hợp đáng tin.'
+- type: single
+  difficulty: 2
+  stem: Bộ 5.000 báo cáo nội bộ. Người dùng hỏi 'các rủi ro chính xuất hiện xuyên suốt tất cả báo cáo là gì?'.
+    Vector RAG top-5 cho câu trả lời rời rạc. Hướng cải thiện?
+  options:
+  - GraphRAG với community report và global search
+  - Tăng top-k lên 5.000
+  - Giảm kích thước chunk còn 50 ký tự
+  - Đổi sang model nhỏ hơn
+  answer: 0
+  explanation: Trong Microsoft GraphRAG được đối chiếu, global search dùng community reports ở mức hierarchy
+    đã chọn và bước map/reduce để tổng hợp câu hỏi toàn corpus. Đây là ứng viên để so với baseline tổng hợp/phân
+    tầng khác, không bảo đảm thấy mọi rủi ro hoặc cải thiện trên mọi bộ5000 báo cáo. Đo coverage, faithfulness,
+    quyền và phí extraction/report/query. Tăng top-k thật lớn có thể vượt budget, không thay thiết kế tổng
+    hợp có kiểm chứng.
+- type: single
+  difficulty: 3
+  stem: Trace parent báo roll-up 10 đơn vị; child invoice a1=4, a2=6. Ledger còn bản lặp a1=4 và attempt a3 đã dispatch nhưng usage=null. Theo contract billable attempt ID, báo cáo đúng là gì?
+  options:
+  - Subtotal biết được 10; một attempt chưa định giá, chưa gọi 10 là tổng phí cuối
+  - Tổng 20 vì cộng parent và hai child
+  - Tổng 14 vì bản lặp a1 là một hóa đơn mới
+  - Tổng cuối chắc chắn 10 vì null luôn bằng 0
+  answer: 0
+  explanation: Parent roll-up không là invoice độc lập; dedup a1 theo attempt ID. a3 chưa biết phí phải giữ unknown, không thay bằng 0. A không phải upper bound hóa đơn. B đếm trùng parent/child.
+- type: single
+  difficulty: 2
+  stem: d MENTIONS A; cạnh DEPENDS_ON là A→B, B→C, C→A, D→A. C và D có kind=db. Từ d qua MENTIONS rồi DEPENDS_ON có hướng 1..2 hop, lấy tập ID đích kind=db, kết quả là gì?
+  options:
+  - '{C}'
+  - '{C,D} vì đều liên quan A'
+  - '{A,B,C,D} vì có chu trình'
+  - Tập rỗng vì graph có chu trình thì không truy vấn được
+  answer: 0
+  explanation: Từ A đi xuôi một hop đến B, hai hop đến C. D chỉ có cạnh đi vào A nên không nằm trong đường đi được chọn. Chu trình không làm traversal vô hạn vì đã giới hạn hop. B bỏ hướng cạnh.
+- type: single
+  difficulty: 3
+  stem: Bạn muốn gắn mức độ tin cậy 0.8 lên một quan hệ giữa hai thực thể. Trong RDF thuần (không RDF-star)
+    việc này khó hơn property graph vì sao?
+  options:
+  - RDF chỉ lưu số nguyên
+  - SPARQL không chạy được
+  - Triple không có property; cần reification hoặc thêm node trung gian
+  - RDF không có quan hệ
+  answer: 2
+  explanation: Với mô hình RDF1.1 triple thuần trong phạm vi câu hỏi, statement là subject-predicate-object,
+    không có ô property trực tiếp gắn riêng lên một cạnh như property graph. Có thể dùng reification hoặc node/quan
+    hệ bổ sung để mô tả statement và confidence. Đây là lựa chọn mô hình, không nghĩa RDF không biểu diễn được
+    mức0.8. Không tổng quát kết luận sang RDF-star hoặc các revision có cơ chế statement khác.
+- type: single
+  difficulty: 2
+  stem: Thuật toán dùng để chia knowledge graph thành các community trong GraphRAG là gì?
+  options:
+  - Quicksort
+  - PageRank
+  - Hierarchical Leiden
+  - K-means trên embedding
+  answer: 2
+  explanation: Default indexing workflow của Microsoft GraphRAG trong tài liệu đã đối chiếu dùng Hierarchical
+    Leiden để tạo community hierarchy, rồi sinh report theo community. PageRank xếp hạng và K-means là kỹ thuật
+    khác, không đáp án bước mặc định này. Không suy mọi hệ dùng graph cho RAG đều phải dùng Leiden hoặc thuật
+    toán bảo đảm community đúng nghiệp vụ. Kiểm version/config khi thực hành; lô này chưa chạy extraction/report
+    LLM của GraphRAG.
+- type: single
+  difficulty: 3
+  stem: Hệ thống GraphRAG trả lời nhanh nhưng đôi khi có entity trùng như 'Acme', 'Acme Corp.' tách thành hai
+    node làm mất liên kết. Cách xử lý đúng nhất?
+  options:
+  - Tăng temperature
+  - Xoá mọi quan hệ
+  - Chia chunk nhỏ hơn
+  - Thêm bước entity resolution gộp tên đồng nghĩa và chuẩn hoá khi dựng graph
+  answer: 3
+  explanation: Kiểm định danh, ngữ cảnh và provenance để xác nhận Acme/Acme Corp. là cùng thực thể trước hợp
+    nhất, giữ alias và nguồn liên quan. Tên giống không đủ vì có công ty trùng tên. Gộp đúng cần cập nhật cạnh/report/cache
+    bị ảnh hưởng; tăng temperature hoặc chunking có thể đổi extraction nhưng không tự sửa node hiện có. Xóa
+    mọi quan hệ làm mất bằng chứng thay vì xử lý identity.
+- type: single
+  difficulty: 1
+  stem: Trong pattern Cypher, relationship được viết trong loại ngoặc nào?
+  options:
+  - Dấu nháy kép
+  - Ngoặc tròn ()
+  - Ngoặc vuông []
+  - Ngoặc nhọn {}
+  answer: 2
+  explanation: Trong pattern Cypher, node dùng ngoặc tròn, relationship dùng ngoặc vuông như (p)-[r:WORKS_AT]->(c);
+    map property dùng ngoặc nhọn. Ký hiệu mũi tên thể hiện hướng cần khớp theo pattern. Tên/label/type là cú
+    pháp, giá trị tìm kiếm nên truyền parameter theo driver. Nhận đúng ngoặc không thay kiểm query semantics,
+    quyền và tài nguyên.
+- type: single
+  difficulty: 2
+  stem: Cypher MATCH trả quá nhiều cạnh do không giới hạn kiểu quan hệ. Nên làm gì?
+  options:
+  - Tăng max tokens
+  - Ghi rõ mẫu quan hệ và điều kiện phù hợp câu hỏi
+  - Xóa mọi cạnh ít phổ biến
+  - Đổi model embedding
+  answer: 1
+  explanation: Ghi rõ type, hướng, độ dài và điều kiện phù hợp câu hỏi để tránh match quan hệ không cần. Ví
+    dụ quan hệ WORKS_AT không nên trộn KNOWS chỉ vì cả hai nối người. Vẫn cần quyền ở nguồn/đường đi và budget
+    thực thi; thêm điều kiện tùy tiện có thể làm mất kết quả đúng nên phải so expected set. Xóa cạnh khỏi DB
+    không phải cách sửa query sai.
+- type: single
+  difficulty: 2
+  stem: Graph có đúng bốn cạnh KNOWS có hướng:A→B,A→C,B→D,C→D;không có cạnh khác và id của node duy nhất. Q1:MATCH (:Person {id:'A'})-[:KNOWS*2]->(b:Person) RETURN b.id. Q2 giốngQ1 nhưng RETURN DISTINCT b.id. Mỗi query trả bao nhiêu hàng?
+  options:
+  - Q1=1,Q2=1 vì RETURN luôn tự khử cùng node
+  - Q1=2,Q2=1 vì có hai đường dài2 cùng tớiD nhưng chỉ một id đích duy nhất
+  - Q1=4,Q2=4 vì cứ đếm mọi cạnh trong graph
+  - Q1=0,Q2=0 vì không có cạnh trực tiếpA→D
+  answer: 1
+  explanation: Có hai path đúng hai cạnh:A→B→D vàA→C→D. Q1 có một hàng cho mỗi match nênD xuất hiện hai lần;DISTINCT trongQ2 còn một hàngD. Đây khác khẳng định mọi node xuất hiện một lần hoặc mọi đường tớiD là cạnh trực tiếp. DISTINCT thay tập kết quả, không tự sửa node trùng do ingest hoặc bảo đảm đếm path là mục tiêu nghiệp vụ đúng.
+- type: single
+  difficulty: 2
+  stem: Một cạnh 'quản lý' không có nguồn chứng minh. Trước dùng trả lời nên làm gì?
+  options:
+  - Dùng traversal nhiều bước hơn
+  - Tin cạnh vì đã nằm trong graph
+  - Chỉ thêm nguồn bất kỳ cùng chủ đề
+  - Kiểm edge provenance và loại/đánh dấu cạnh chưa xác minh
+  answer: 3
+  explanation: Mỗi cạnh dùng làm bằng chứng cần nguồn hỗ trợ đúng quan hệ, identity, thời điểm/version và quyền
+    hiện hành. Cạnh có trong graph hoặc confidence cao không làm dữ kiện thành thật. Nếu chưa xác minh, không
+    dùng để khẳng định kết luận; có thể trả thiếu dữ liệu hoặc đưa vào hàng chờ review. Thêm nguồn cùng chủ
+    đề nhưng không hỗ trợ cạnh là citation sai.
+- type: single
+  difficulty: 2
+  stem: Cypher UNWIND ['A','B',null] AS code với parameter codes=['A',null]. Xét code IN $codes rồi WHERE cùng predicate. Bộ boolean theo thứ tự và hàng được WHERE giữ là gì?
+  options:
+  - '[true,null,null]; chỉ A'
+  - '[true,false,false]; A và B khi dùng NOT'
+  - '[true,true,false]; A và B'
+  - '[false,false,false]; không có hàng vì parameter chứa null'
+  answer: 0
+  explanation: 'A khớp chắc chắn nên true. B không khớp phần đã biết nhưng list có null nên unknown; null IN list cũng unknown. WHERE chỉ giữ true, NOT null vẫn null. List rỗng là trường hợp khác: null IN [] là false.'
+- type: single
+  difficulty: 2
+  stem: Truy vấn graph không giới hạn độ sâu gây tải lớn. Cần thêm gì?
+  options:
+  - Giới hạn traversal, timeout và số kết quả
+  - Chỉ giảm số thuộc tính hiển thị
+  - Chỉ đổi label
+  - Chỉ tăng độ dài câu trả lời
+  answer: 0
+  explanation: Giới hạn depth/type/direction, timeout và kết quả/bytes theo nhu cầu; áp quyền tại thực thi
+    và đo chất lượng bị mất khi cap. Một RETURN/LIMIT ngắn không bảo đảm planner chỉ mở rộng ít cạnh, nhất
+    là hub hoặc bước tổng hợp. Hủy/timeout không tự chứng minh dịch vụ đã dừng ngay. Đổi label hoặc giảm field
+    hiển thị không thay ràng buộc work traversal.
+- type: single
+  difficulty: 3
+  stem: Mỗi workload cần p95≤600ms, cost≤10, freshness≤30s, quality≥0,9. Vector W1=(400;6;5;0,96), graph-fresh W1=(800;8;10;0,97); vector W2=(100;5;5;0,70), graph-fresh W2=(200;8;10;0,99), graph-stale W2=(150;7;40;0,99). Route nào khả thi theo bảng giả, chưa kể overhead router?
+  options:
+  - W1 dùng vector; W2 dùng graph-fresh
+  - Cả W1/W2 dùng vector vì latency thấp nhất
+  - Cả W1/W2 dùng graph-fresh vì quality cao
+  - W2 dùng graph-stale vì latency thấp hơn graph-fresh
+  answer: 0
+  explanation: Vector W2 thiếu quality; graph-fresh W1 vượt p95; graph-stale W2 vượt freshness. Chỉ cặp route A thỏa từng workload. Không được lấy trung bình hai p95 làm p95 tổng hoặc gọi dữ liệu giả là benchmark production.
+- type: single
+  difficulty: 3
+  stem: GraphRAG tăng điểm câu nhiều bước nhưng giảm ở câu một nguồn vì extraction bỏ quan hệ thời gian. Hướng
+    điều tra?
+  options:
+  - Chỉ báo điểm tổng tăng
+  - Phân tầng loại câu, kiểm cạnh/thời gian và so vector baseline
+  - Bỏ tất cả câu một nguồn
+  - Tăng số cộng đồng bất kể dữ liệu
+  answer: 1
+  explanation: Phân tầng multihop và single-source, xem extraction có mất cạnh, thời gian hoặc bằng chứng không;
+    so với vector baseline trên cùng dữ liệu/rubric. Điểm tổng tăng có thể che regression ở nhóm quan trọng,
+    nên báo cost/latency và lỗi từng slice. Thêm community tùy ý không phục hồi thông tin đã mất. Không xóa
+    ca một nguồn sau khi thấy điểm giảm.
+- type: single
+  difficulty: 3
+  stem: 'False merge M chứa r1/r2 cùng tên. Gold review xác nhận r1→E1, r2→E2. Các cạnh có provenance: doc1→M/r1, doc2→M/r2, M→C1/r1, M→C2/r2; giữ nguyên relation type. Kế hoạch rewire đúng là gì?'
+  options:
+  - doc1→E1, doc2→E2, E1→C1, E2→C2; giữ source record từng cạnh
+  - Chỉ sửa incoming; giữ M→C1 và M→C2 vì outgoing không cần provenance
+  - Chuyển mọi cạnh sang E2 vì r2 đến sau
+  - Gộp E1/E2 lại nếu tên hiển thị giống nhau
+  answer: 0
+  explanation: Phải xét cả endpoint nguồn và đích bằng gold mapping của từng source record, không chuyển cạnh r1 sang E2. Incoming-only làm sót outgoing. Nếu thiếu provenance thì chưa đủ dữ kiện tự rewire; fixture không giải bài identity từ tên thật.
+- type: single
+  difficulty: 3
+  stem: Cạnh từ năm trước bị coi còn hiệu lực sau nhân sự đổi vai trò. Cần mô hình hóa gì?
+  options:
+  - Chỉ confidence của model
+  - Chỉ nhãn person
+  - Chỉ số lượng token
+  - Hiệu lực theo thời gian và version/provenance quan hệ
+  answer: 3
+  explanation: Mô hình hóa thời gian hiệu lực và source/version của quan hệ, ví dụ valid_from/valid_to với
+    quy tắc biên và xử lý overlap. Truy vấn 'hiện tại' khác 'tại ngày X'; dùng thời điểm phù hợp và kiểm cạnh
+    còn hiệu lực. Confidence model không thay timestamp hoặc evidence. Cập nhật vai trò phải đối soát các summary/cache
+    liên quan, không chỉ thêm cạnh mới cạnh bản cũ.
+- type: single
+  difficulty: 3
+  stem: Eval graph dùng câu hỏi có sẵn tên cạnh trong prompt, vector baseline không được cùng thông tin. Phép
+    so cần sửa gì?
+  options:
+  - Chỉ báo graph accuracy
+  - Cùng dữ liệu khả dụng, câu hỏi và rubric cho hai hệ
+  - Chỉ tăng top-k vector tùy ý
+  - Chỉ đổi tên graph model
+  answer: 1
+  explanation: Giữ cùng câu hỏi, nguồn dữ liệu khả dụng và rubric, tách dữ liệu xây representation với test
+    giữ riêng. Hai hệ có thể index theo cách khác từ nguồn được phép, nhưng không được tiết lộ đáp án/tên cạnh
+    chỉ cho một hệ qua prompt. Báo resource budget và slices để đánh giá trade-off. Tăng top-k hoặc chỉ công
+    bố graph accuracy không làm phép so thiên lệch trở nên công bằng.
+- type: single
+  difficulty: 3
+  stem: Report R dùng nguồn gốc A và summary B; B dùng nguồn gốc C. Người xem có A nhưng không C. Ở biến thể khác, hệ thống biết B là summary nhưng thiếu manifest của B. Cách quyết định đúng là gì?
+  options:
+  - Khi lineage đầy đủ, nguồn bắc cầu là {A,C} nên từ chối; thiếu manifest B thì báo incomplete trước xét quyền
+  - Chỉ kiểm A vì B là summary nên coi như public
+  - Thiếu manifest B thì giả sử B không có nguồn để cho qua
+  - Cho xem nếu report R có ACL riêng rộng hơn mọi nguồn
+  answer: 0
+  explanation: Tính đầy đủ của provenance đi trước kiểm quyền; summary trung gian không làm C biến mất. Không được suy public từ metadata thiếu. Đây không phải chỉ giao hai tập quyền trực tiếp đã biết đầy đủ, cũng không là tính vùng invalidate.
+- type: single
+  difficulty: 3
+  stem: Trong Cypher, node Person duy nhất có id='P',name='Lan',field='legacy'. Parameter $field='name'. Q1:MATCH (p:Person {id:'P'}) RETURN p.field. Q2:MATCH (p:Person {id:'P'}) RETURN p[$field]. Hai giá trị lần lượt là gì?
+  options:
+  - Q1='Lan',Q2='legacy' vì dấu chấm luôn đọc parameter
+  - Cả hai='Lan' vì tên parameter tự thay mọi token field trong query
+  - Cả hai='legacy' vì Cypher không hỗ trợ truy cập property động
+  - Q1='legacy',Q2='Lan';p.field đọc property tên field còn p[$field] dùng giá trị parameter làm khóa property
+  answer: 3
+  explanation: Dot access p.field dùng tên property tĩnh field; bracket access p[$field] lấy khóa name từ parameter rồi trả Lan. Parameter không là macro thay văn bản Cypher hoặc quyền đọc mọi property. Nếu khóa không tồn tại, property access có thể trả null; app vẫn phải allowlist field và kiểm scope dữ liệu phù hợp. Không dùng ghép chuỗi query để giả lập property lookup này.
+- type: single
+  difficulty: 3
+  stem: Neo4j lab có property uniqueness cho (run,external_id) trên KernelEvent; ứng dụng cung cấp đủ khóa. Hai transaction MERGE cùng khóa event-1 đã commit; CREATE cùng khóa bị constraint từ chối; transaction CREATE rolled-back được rollback. Còn bao nhiêu event của run và kết luận nào hợp lệ?
+  options:
+  - Một event; kiểm cardinality/upsert/rollback trong DB, chưa chứng minh webhook ngoài DB chạy đúng một lần
+  - Hai event vì mỗi MERGE luôn tạo node
+  - Ba event vì CREATE bị từ chối vẫn phải để lại hàng
+  - Một event nên mọi tác dụng ngoài transaction chắc chắn exactly-once
+  answer: 0
+  explanation: MERGE cùng khóa dưới constraint giữ một node; CREATE vi phạm và rollback không để lại event mới. Property uniqueness không tự buộc mọi khóa tồn tại, và kết quả không mở rộng sang webhook/email. D vượt phạm vi bằng chứng.
+- type: single
+  difficulty: 2
+  stem: 'Dependency có hướng input→output: S1→E1→R1→C1 đều kind=data; S1→A1 là audit-reference; S2→C2 là data. Xóa S1; contract chỉ lan staleness qua data dependency, không tự xóa audit. Ngoài S1, tập artifact cần invalidate là gì?'
+  options:
+  - '{E1,R1,C1}'
+  - '{E1,R1,C1,A1,C2} vì cùng hệ thống'
+  - Chỉ E1 vì không được lan quá một hop
+  - '{A1} vì audit là artifact nhạy cảm nhất'
+  answer: 0
+  explanation: Closure qua data edge đến E1/R1/C1. Audit-reference có semantics retention riêng, C2 không phụ thuộc S1. Oracle trả kế hoạch invalidate, không tự cấp quyền hoặc xóa mọi lịch sử. B bỏ loại cạnh và tính tối thiểu.
+- type: single
+  difficulty: 3
+  stem: Hai tài liệu Turtle độc lập đều viết subject _:b0;file1 gán ex:name 'Lan',file2 gán ex:name 'Binh'. Chỉ biết nhãn cục bộ trùng, không có bằng chứng identity chung. Khi hợp dữ liệu RDF1.1, nhận định nào đúng?
+  options:
+  - Không tự đồng nhất hai blank node từ nhãn _:b0;giữ scope riêng khi hợp graph, dùng IRI/identity contract thích hợp nếu nguồn thực sự muốn cùng thực thể
+  - Bắt buộc gộp thành một người vì mọi nhãn blank node là ID toàn cục
+  - Chọn tên dài hơn và bỏ triple còn lại để tránh mâu thuẫn
+  - Mọi blank node phải đổi thành cùng một IRI cố định khi parse
+  answer: 0
+  explanation: Blank-node label trong cú pháp là định danh cục bộ của tài liệu/scope, không mang nghĩa IRI toàn cục. Hai tài liệu độc lập có thể tái dùng chữb0 mà không chỉ cùng node; parser/merge cần giữ khác biệt khi chưa có identity chung. IRI ổn định theo thỏa thuận có thể biểu diễn cùng subject nhưng cũng không tự chứng minh hai hồ sơ ngoài đời là một người. Đổi mọi blank node về cùng nhãn/IRI sẽ tạo false merge.
+- type: single
+  difficulty: 3
+  stem: Muốn dùng graph vì hỏi 'ai liên quan ai', nhưng dữ liệu có khóa quan hệ rõ trong SQLite. Nên so với
+    gì?
+  options:
+  - Chỉ số node càng nhiều càng tốt
+  - Chỉ model đắt nhất
+  - Chỉ giao diện trực quan
+  - SQL join baseline trước khi thêm graph store
+  answer: 3
+  explanation: Nếu quan hệ đã có khóa rõ trong SQLite, dùng join hoặc recursive CTE làm baseline cho cùng câu
+    hỏi/rubric/quyền trước khi thêm graph store. Graph có thể hữu ích cho workload traversal khác sau khi đo,
+    nhưng 'ai liên quan ai' không tự yêu cầu DB mới. Tính công sync, freshness và ownership của dữ liệu giữa
+    hai kho; UI trực quan hoặc số node không là bằng chứng chất lượng.
+- type: single
+  difficulty: 3
+  stem: 'Chấm trên tập tuple (subject,relation,object,from,to), exact-match cả hướng/time. Gold có 3 tuple. Predictions có 5 dòng: hai gold đúng; một dòng lặp của gold thứ hai; một cạnh đảo hướng; một cạnh đúng entity/type nhưng sai to. Sau dedup có 4 tuple duy nhất. Precision/recall là gì?'
+  options:
+  - 2/4=50% và 2/3≈66,7%
+  - 3/5=60% và 3/3=100% vì tính bản lặp thành TP mới
+  - 3/4=75% và 3/3=100% vì bỏ qua time
+  - 4/4 và 3/3 vì chỉ cần cùng các node
+  answer: 0
+  explanation: Có hai tuple đúng theo contract. B đếm lặp, C bỏ điều kiện time, D bỏ type/hướng/time. Nếu muốn temporal overlap phải công bố metric khác trước; điểm này không chứng minh gold phản ánh sự thật ngoài fixture.
+- type: single
+  difficulty: 3
+  stem: Graph summary làm no-answer biến thành trả lời suy đoán. Cổng nào phải chạy lại?
+  options:
+  - Chỉ latency trung bình
+  - Chỉ kiểm query parse được
+  - Chỉ đếm node
+  - No-answer và faithfulness trên cả context summary và câu trả lời
+  answer: 3
+  explanation: 'Chạy no-answer, faithfulness và correctness trên cả summary và câu trả lời: summary có thể
+    bịa, bỏ điều kiện thời gian hoặc tạo kết luận không được nguồn hỗ trợ. Query parse được hay node count
+    đúng không đo abstention. Ví dụ không có cạnh chứng minh bước thứ hai thì system cần giữ trạng thái thiếu
+    bằng chứng thay vì summary biến thành quan hệ chắc chắn. Kiểm lại quyền các dẫn xuất nữa.'
+concepts:
+- ai/knowledge-graphs
+- ai/graphrag

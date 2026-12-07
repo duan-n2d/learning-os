@@ -1,105 +1,220 @@
 id: llm-basics
-chapter: 01 LLM và RAG
-order: 1
+chapter: Bậc 2
+order: 230
 title: LLM cơ bản
 level: beginner
 minutes: 12
-summary: "LLM thực chất làm gì: chia văn bản thành token, dự đoán token tiếp theo trong context window, và vì sao điều đó dẫn đến hallucination."
+summary: 'LLM thực chất làm gì: chia văn bản thành token, dự đoán token tiếp theo trong context window, và vì sao
+  điều đó dẫn đến hallucination.'
 learn:
-  - Token là gì và vì sao quyết định chi phí, độ dài
-  - Context window chứa những gì và giới hạn ra sao
-  - Temperature thay đổi việc chọn token thế nào
-  - Vì sao LLM bịa (hallucination) và cách giảm
+- Token là gì và vì sao quyết định chi phí, độ dài
+- Context window chứa những gì và giới hạn ra sao
+- Temperature thay đổi việc chọn token thế nào
+- Vì sao LLM bịa (hallucination) và cách giảm
 diagram:
   nodes:
-    - { id: text, label: Văn bản vào, kind: user, x: 12, y: 30 }
-    - { id: tok, label: Tokenizer, kind: service, x: 37, y: 30 }
-    - { id: model, label: LLM, kind: service, x: 62, y: 30 }
-    - { id: samp, label: Sampling, kind: generic, x: 87, y: 30 }
-    - { id: ctx, label: Context window, kind: storage, x: 62, y: 10 }
-    - { id: kb, label: Dữ liệu ngoài, kind: db, x: 62, y: 50 }
+  - id: text
+    label: Văn bản vào
+    kind: user
+    x: 12
+    y: 30
+  - id: tok
+    label: Tokenizer
+    kind: service
+    x: 37
+    y: 30
+  - id: model
+    label: LLM
+    kind: service
+    x: 62
+    y: 30
+  - id: samp
+    label: Sampling
+    kind: generic
+    x: 87
+    y: 30
+  - id: ctx
+    label: Context window
+    kind: storage
+    x: 62
+    y: 10
+  - id: kb
+    label: Dữ liệu ngoài
+    kind: db
+    x: 62
+    y: 50
   edges:
-    - { id: e1, from: text, to: tok, label: chia token }
-    - { id: e2, from: tok, to: model, label: token ID }
-    - { id: e3, from: model, to: samp, label: xác suất }
-    - { id: e4, from: samp, to: ctx, label: token mới }
-    - { id: e5, from: ctx, to: model, label: toàn bộ chuỗi }
-    - { id: e6, from: kb, to: model, label: grounding }
+  - id: e1
+    from: text
+    to: tok
+    label: chia token
+  - id: e2
+    from: tok
+    to: model
+    label: token ID
+  - id: e3
+    from: model
+    to: samp
+    label: xác suất
+  - id: e4
+    from: samp
+    to: ctx
+    label: token mới
+  - id: e5
+    from: ctx
+    to: model
+    label: chuỗi
+  - id: e6
+    from: kb
+    to: model
+    label: grounding
 steps:
-  - title: LLM dự đoán token tiếp theo
-    tag: idea
-    body: |
-      Large language model (LLM) được huấn luyện để dự đoán phần tiếp theo của văn bản. Cho một chuỗi đầu vào, nó tính xác suất cho từng token có thể xuất hiện kế tiếp.
-      Mọi thứ khác (trả lời câu hỏi, viết code, tóm tắt) đều là biểu hiện của việc dự đoán này lặp đi lặp lại.
-    show: [text, tok, model]
-    flow: [e1, e2]
-    focus: [model]
-    key: LLM sinh văn bản bằng cách dự đoán từng token một.
-  - title: Token, đơn vị mà model thấy
-    tag: how
-    body: |
-      Tokenizer cắt văn bản thành token (mảnh từ, ký tự hoặc từ ngắn) rồi đổi mỗi token thành một số nguyên. Model không thấy chữ, chỉ thấy dãy số này.
-      Với tiếng Anh, một token xấp xỉ 4 ký tự hoặc khoảng 3/4 từ. Tiếng Việt thường tốn nhiều token hơn cho cùng nội dung, nên cùng một đoạn văn tiếng Việt thường đắt hơn bản tiếng Anh. Mỗi nhà cung cấp có tokenizer riêng nên số token khác nhau.
-    flow: [e1, e2]
-    focus: [tok]
-  - title: Context window, bộ nhớ làm việc
-    tag: how
-    body: |
-      Context window là tổng số token model xử lý được trong một lượt, gồm system prompt, lịch sử hội thoại, tài liệu đưa vào và cả phần model sinh ra. Vượt giới hạn thì request bị lỗi hoặc phải cắt bớt.
-      Model không có trí nhớ giữa các request: muốn nó "nhớ" gì, bạn phải đưa lại vào context mỗi lần.
-    show: [text, tok, model, ctx]
-    flow: [e5]
-    focus: [ctx]
-    key: Chỉ những gì nằm trong context window mới tồn tại với model.
-  - title: Context lớn không có nghĩa dùng tốt
-    tag: tradeoff
-    body: |
-      Nhồi thật nhiều tài liệu vào context tốn tiền theo số token và làm chậm. Nghiên cứu "Lost in the Middle" cho thấy model thường dùng kém thông tin nằm giữa một context dài so với đầu và cuối.
-      Vì vậy RAG chọn lọc vài đoạn liên quan thay vì đưa tất cả.
-    focus: [ctx, model]
-  - title: Sampling và temperature
-    tag: how
-    body: |
-      Từ phân phối xác suất, bước sampling chọn một token. Temperature thấp làm phân phối nhọn hơn (ổn định, lặp lại được), temperature cao làm phẳng hơn (đa dạng, dễ lạc đề). Phạm vi giá trị tuỳ nhà cung cấp, và một số model mới giới hạn không cho chỉnh.
-      Token vừa chọn được nối vào context rồi vòng lặp chạy tiếp cho đến khi gặp token kết thúc hoặc chạm giới hạn max tokens.
-    show: [text, tok, model, ctx, samp]
-    flow: [e3, e4]
-    focus: [samp]
-    note: Temperature 0 gần như xác định nhưng không đảm bảo giống hệt mỗi lần.
-  - title: Vì sao có hallucination
-    tag: problem
-    body: |
-      Model được tối ưu để sinh văn bản nghe hợp lý, không phải để kiểm chứng sự thật. Khi thiếu thông tin, nó vẫn điền vào chỗ trống bằng chuỗi có xác suất cao, nên có thể bịa số liệu, trích dẫn hoặc API không tồn tại, và nói rất tự tin.
-    focus: [model, samp]
-    key: Hallucination là hệ quả tự nhiên của việc dự đoán token, không phải lỗi hiếm.
-  - title: Kiến thức cũ và thiếu dữ liệu riêng
-    tag: problem
-    body: |
-      Kiến thức của model dừng ở thời điểm huấn luyện (knowledge cutoff) và không có dữ liệu nội bộ của công ty bạn như bảng giá, chính sách, tài liệu kỹ thuật. Hỏi về chúng thì model đoán.
-    show: [text, tok, model, ctx, samp, kb]
-    focus: [kb]
-  - title: Grounding, giảm bịa bằng dữ liệu thật
-    tag: idea
-    body: |
-      Cách thực dụng nhất là grounding: đưa đoạn tài liệu đúng vào context và yêu cầu trả lời chỉ dựa trên đó, kèm trích nguồn và cho phép nói "không biết". Đây chính là RAG, nội dung các bài sau.
-      Giảm bịa chứ không xoá hẳn: vẫn phải đánh giá chất lượng câu trả lời.
-    flow: [e6]
-    focus: [kb, model]
-    key: Muốn câu trả lời đúng theo dữ liệu của bạn, hãy đưa dữ liệu đó vào context.
+- title: LLM dự đoán token tiếp theo
+  tag: idea
+  body: 'Large language model (LLM) được huấn luyện để dự đoán phần tiếp theo của văn bản. Cho một chuỗi đầu vào,
+    nó tính xác suất cho từng token có thể xuất hiện kế tiếp.
+
+    Mọi thứ khác (trả lời câu hỏi, viết code, tóm tắt) đều là biểu hiện của việc dự đoán này lặp đi lặp lại.
+
+    '
+  show:
+  - text
+  - tok
+  - model
+  flow:
+  - e1
+  - e2
+  focus:
+  - model
+  key: LLM sinh văn bản bằng cách dự đoán từng token một.
+- title: Token, đơn vị mà model thấy
+  tag: how
+  body: Tokenizer biến văn bản thành token theo quy tắc riêng; token không luôn là một từ. Số token tiếng Việt/Anh
+    phụ thuộc tokenizer và nội dung, vì vậy phải đo bằng công cụ/usage của model đang dùng thay vì nhân ký tự với
+    một hằng số.
+  flow:
+  - e1
+  - e2
+  focus:
+  - tok
+- title: Context window, bộ nhớ làm việc
+  tag: how
+  body: Context là thông tin model dùng trong lần suy luận, gồm chỉ dẫn, dữ liệu, lịch sử được đưa vào và ngân sách
+    output theo hợp đồng dịch vụ. Ứng dụng có thể quản lý lịch sử hoặc dịch vụ có state server-side; không suy mọi
+    API đều stateless. Kiến thức trong tham số khác với dữ liệu ở context; gửi tài liệu không tự huấn luyện lại
+    model.
+  show:
+  - text
+  - tok
+  - model
+  - ctx
+  flow:
+  - e5
+  focus:
+  - ctx
+  key: Kiểm hợp đồng context và state của dịch vụ; context không phải toàn bộ kiến thức trong tham số.
+- title: Context lớn không có nghĩa dùng tốt
+  tag: tradeoff
+  body: 'Nhồi thật nhiều tài liệu vào context tốn tiền theo số token và làm chậm. Nghiên cứu "Lost in the Middle"
+    cho thấy model thường dùng kém thông tin nằm giữa một context dài so với đầu và cuối.
+
+    Vì vậy RAG chọn lọc vài đoạn liên quan thay vì đưa tất cả.
+
+    '
+  focus:
+  - ctx
+  - model
+- title: Sampling và temperature
+  tag: how
+  body: 'Từ phân phối xác suất, bước sampling chọn một token. Temperature thấp làm phân phối nhọn hơn (ổn định,
+    lặp lại được), temperature cao làm phẳng hơn (đa dạng, dễ lạc đề). Phạm vi giá trị tuỳ nhà cung cấp, và một
+    số model mới giới hạn không cho chỉnh.
+
+    Token vừa chọn được nối vào context rồi vòng lặp chạy tiếp cho đến khi gặp token kết thúc hoặc chạm giới hạn
+    max tokens.
+
+    '
+  show:
+  - text
+  - tok
+  - model
+  - ctx
+  - samp
+  flow:
+  - e3
+  - e4
+  focus:
+  - samp
+  note: Temperature 0 gần như xác định nhưng không đảm bảo giống hệt mỗi lần.
+- title: Vì sao có hallucination
+  tag: problem
+  body: 'Model được tối ưu để sinh văn bản nghe hợp lý, không phải để kiểm chứng sự thật. Khi thiếu thông tin, nó
+    vẫn điền vào chỗ trống bằng chuỗi có xác suất cao, nên có thể bịa số liệu, trích dẫn hoặc API không tồn tại,
+    và nói rất tự tin.
+
+    '
+  focus:
+  - model
+  - samp
+  key: Hallucination là hệ quả tự nhiên của việc dự đoán token, không phải lỗi hiếm.
+- title: Kiến thức cũ và thiếu dữ liệu riêng
+  tag: problem
+  body: Model có kiến thức từ quá trình huấn luyện nhưng không bảo đảm biết dữ liệu nội bộ mới hoặc chính xác ở
+    thời điểm hỏi. Dịch vụ có thể bổ sung retrieval/tool hoặc state, nên phải phân biệt model nền với cả ứng dụng.
+    Đưa nguồn tin cậy và kiểm version khi nhiệm vụ cần chính sách hiện hành.
+  show:
+  - text
+  - tok
+  - model
+  - ctx
+  - samp
+  - kb
+  focus:
+  - kb
+- title: Grounding, giảm bịa bằng dữ liệu thật
+  tag: idea
+  body: 'Tự kiểm context và dữ liệu có sẵn: hỏi chính sách T001 với nguồn 7 ngày, rồi thay bằng nguồn 14 ngày; ghi
+    output cùng source version, không tự gán token count. Xem [ví dụ và kết quả tự kiểm](/library/ai-eng/attention-and-context).'
+  flow:
+  - e6
+  focus:
+  - kb
+  - model
+  key: Muốn câu trả lời đúng theo dữ liệu của bạn, hãy đưa dữ liệu đó vào context.
 check:
-  - q: Chi phí và giới hạn của một request LLM được tính theo đơn vị nào?
-    options: ["Số ký tự", "Số từ", "Số token", "Số câu"]
-    answer: 2
-    why: Model và API tính theo token, gồm cả input và output.
-  - q: Model không "nhớ" cuộc trò chuyện hôm qua. Cách đúng để nó dùng thông tin đó là gì?
-    options: ["Đợi model tự học", "Đưa lại thông tin vào context của request mới", "Tăng temperature", "Tăng max tokens"]
-    answer: 1
-    why: Model chỉ thấy nội dung trong context window của request hiện tại.
-  - q: Temperature thấp (gần 0) thường dẫn đến điều gì?
-    options: ["Đầu ra ổn định, ít đa dạng hơn", "Model biết thêm kiến thức", "Hallucination biến mất hoàn toàn", "Context window lớn hơn"]
-    answer: 0
-    why: Temperature chỉ đổi cách chọn token. Nó không thêm kiến thức và không loại bỏ hallucination.
-  - q: Cách thực dụng nhất để model trả lời đúng theo tài liệu nội bộ là gì?
-    options: ["Hỏi lại nhiều lần rồi chọn câu giống nhau", "Đưa đoạn tài liệu liên quan vào context (grounding)", "Giảm context window", "Tắt sampling"]
-    answer: 1
-    why: Grounding cung cấp dữ liệu thật để model dựa vào thay vì đoán.
+- q: Chi phí và giới hạn của một request LLM được tính theo đơn vị nào?
+  options:
+  - Số ký tự
+  - Số từ
+  - Số token
+  - Số câu
+  answer: 2
+  why: Model và API tính theo token, gồm cả input và output.
+- q: Model không "nhớ" cuộc trò chuyện hôm qua. Cách đúng để nó dùng thông tin đó là gì?
+  options:
+  - Đợi model tự học
+  - Đưa lại thông tin vào context của request mới
+  - Tăng temperature
+  - Tăng max tokens
+  answer: 1
+  why: Model chỉ thấy nội dung trong context window của request hiện tại.
+- q: Temperature thấp (gần 0) thường dẫn đến điều gì?
+  options:
+  - Đầu ra ổn định, ít đa dạng hơn
+  - Model biết thêm kiến thức
+  - Hallucination biến mất hoàn toàn
+  - Context window lớn hơn
+  answer: 0
+  why: Temperature chỉ đổi cách chọn token. Nó không thêm kiến thức và không loại bỏ hallucination.
+- q: Cách thực dụng nhất để model trả lời đúng theo tài liệu nội bộ là gì?
+  options:
+  - Hỏi lại nhiều lần rồi chọn câu giống nhau
+  - Đưa đoạn tài liệu liên quan vào context (grounding)
+  - Giảm context window
+  - Tắt sampling
+  answer: 1
+  why: Grounding cung cấp dữ liệu thật để model dựa vào thay vì đoán.
+concepts:
+- ai/structured-output
+- ai/embeddings
+- ai/evaluation

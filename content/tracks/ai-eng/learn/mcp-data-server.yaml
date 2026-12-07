@@ -1,109 +1,260 @@
 id: mcp-data-server
-chapter: 03 Agent và MCP
-order: 18
+chapter: Bậc 5
+order: 534
 title: Thiết kế MCP server cho data warehouse
 level: advanced
 minutes: 14
-summary: "Mở warehouse cho AI qua MCP an toàn: tool hay resource, quyền read-only, xác thực, giới hạn và audit."
+summary: 'Mở warehouse cho AI qua MCP an toàn: tool hay resource, quyền read-only, xác thực, giới hạn và audit.'
 learn:
-  - Chọn cái gì làm tool, cái gì làm resource
-  - Thiết kế tool hẹp, ưu tiên metric hơn SQL tự do
-  - Read-only, giới hạn và xác thực theo người dùng
-  - Audit log để truy vết
+- Chọn cái gì làm tool, cái gì làm resource
+- Thiết kế tool hẹp, ưu tiên metric hơn SQL tự do
+- Read-only, giới hạn và xác thực theo người dùng
+- Audit log để truy vết
 diagram:
   nodes:
-    - { id: agent, label: AI client, kind: client, x: 14, y: 30 }
-    - { id: auth, label: OAuth / token, kind: lb, x: 38, y: 10 }
-    - { id: srv, label: MCP server, kind: server, x: 38, y: 30 }
-    - { id: res, label: Resources, kind: storage, x: 38, y: 50 }
-    - { id: tools, label: Tools (query), kind: service, x: 62, y: 10 }
-    - { id: pol, label: Policy + limits, kind: lb, x: 62, y: 30 }
-    - { id: log, label: Audit log, kind: queue, x: 62, y: 50 }
-    - { id: wh, label: Warehouse, kind: db, x: 86, y: 30 }
+  - id: agent
+    label: AI client
+    kind: client
+    x: 14
+    y: 30
+  - id: auth
+    label: OAuth / token
+    kind: lb
+    x: 38
+    y: 10
+  - id: srv
+    label: MCP server
+    kind: server
+    x: 38
+    y: 30
+  - id: res
+    label: Resources
+    kind: storage
+    x: 38
+    y: 50
+  - id: tools
+    label: Tools (query)
+    kind: service
+    x: 62
+    y: 10
+  - id: pol
+    label: Policy + limits
+    kind: lb
+    x: 62
+    y: 30
+  - id: log
+    label: Audit log
+    kind: queue
+    x: 62
+    y: 50
+  - id: wh
+    label: Warehouse
+    kind: db
+    x: 86
+    y: 30
   edges:
-    - { id: e0, from: agent, to: srv, label: MCP call }
-    - { id: e1, from: auth, to: srv, label: validate audience }
-    - { id: e2, from: srv, to: tools, label: tools/call }
-    - { id: e3, from: tools, to: pol, label: kiểm tra }
-    - { id: e4, from: pol, to: wh, label: role read-only }
-    - { id: e5, from: srv, to: res, label: resources/read }
-    - { id: e6, from: srv, to: log, label: ghi audit }
-    - { id: e7, from: agent, to: auth, label: OAuth }
+  - id: e0
+    from: agent
+    to: srv
+    label: MCP call
+  - id: e1
+    from: auth
+    to: srv
+    label: validate audience
+  - id: e2
+    from: srv
+    to: tools
+    label: tools/call
+  - id: e3
+    from: tools
+    to: pol
+    label: kiểm tra
+  - id: e4
+    from: pol
+    to: wh
+    label: RO
+  - id: e5
+    from: srv
+    to: res
+    label: resources/read
+  - id: e6
+    from: srv
+    to: log
+    label: ghi audit
+  - id: e7
+    from: agent
+    to: auth
+    label: OAuth
 steps:
-  - title: Đừng đưa connection string cho agent
-    tag: problem
-    body: |
-      Cách nhanh nhất là cho agent credential tới warehouse và để nó viết SQL tuỳ ý. Rủi ro: truy vấn quét hàng terabyte, lộ dữ liệu nhạy cảm, hoặc lệnh ghi do model hay injection sinh ra.
-      MCP server là lớp trung gian có chủ đích: chỉ bày những gì bạn muốn.
-    show: [agent, srv]
-    flow: [e0]
-    focus: [srv]
-  - title: Tool hay resource
-    tag: idea
-    body: |
-      **Resource**: nội dung đọc được, ổn định, định danh bằng URI, ứng dụng quyết định đính kèm, ví dụ data dictionary, định nghĩa metric, schema bảng (`schema://sales/orders`). **Tool**: hành động có tham số mà model chủ động gọi, ví dụ `run_query`, `get_metric`.
-      Quy tắc: dữ liệu tham chiếu thì resource; thao tác tính toán hoặc truy vấn theo tham số thì tool.
-    show: [agent, srv, tools, res]
-    flow: [e2, e5]
-    focus: [tools, res]
-    key: Tài liệu tham chiếu là resource, thao tác có tham số là tool.
-  - title: Tool hẹp, có chủ đích
-    tag: how
-    body: |
-      Đặt tên rõ và giữ ít: `list_tables`, `describe_table`, `get_metric(name, dims, range)`, `run_select(sql, limit)`. Ưu tiên tool metric dựa trên semantic layer vì kết quả nhất quán; `run_select` chỉ cho vùng đã mở.
-      Mô tả tham số bằng JSON Schema chặt (enum, min/max) và dùng `outputSchema` nếu cần kết quả có cấu trúc.
-    focus: [tools]
-    flow: [e2]
-  - title: Policy và read-only
-    tag: how
-    body: |
-      Trước khi chạm warehouse: parse SQL và chỉ cho `SELECT`, allowlist schema, tự thêm `LIMIT`, statement timeout, giới hạn bytes quét. Lớp cứng là **role read-only** ở database; đừng chỉ dựa vào code của server.
-      Annotation như `readOnlyHint` chỉ là gợi ý cho client, không phải biện pháp bảo mật.
-    show: [agent, srv, tools, res, pol, wh]
-    flow: [e3, e4]
-    focus: [pol, wh]
-  - title: Xác thực và danh tính
-    tag: how
-    body: |
-      Với HTTP, spec dùng OAuth 2.1: server là resource server, trả 401 kèm metadata để client tìm authorization server, và **phải** kiểm tra token được cấp đúng cho server này (audience). Không chuyển tiếp token của client sang dịch vụ khác.
-      Truy vấn nên chạy dưới danh tính người dùng (row-level, column-level security) thay vì một service account quyền rộng. Với stdio, credential lấy từ môi trường.
-    show: [agent, srv, tools, res, pol, wh, auth]
-    flow: [e7, e1]
-    focus: [auth]
-  - title: Giới hạn và lỗi hữu ích
-    tag: how
-    body: |
-      Spec yêu cầu server rate limit tool, validate input, sanitize output. Thêm: phân trang, cắt kết quả lớn kèm báo "đã cắt", và giới hạn kích thước.
-      Lỗi nghiệp vụ trả trong kết quả với `isError: true` và thông điệp rõ ("bảng không có trong allowlist"), để model tự sửa; lỗi giao thức dùng JSON-RPC error.
-    focus: [srv, tools]
-    flow: [e2]
-  - title: Audit
-    tag: how
-    body: |
-      Ghi mỗi lời gọi: người dùng, tool, tham số, SQL thực tế, số dòng, bytes quét, thời gian, kết quả hay lỗi. Log này phục vụ điều tra sự cố, tính chi phí và phát hiện hành vi lạ.
-      Không ghi giá trị nhạy cảm vào log thô.
-    show: [agent, srv, tools, res, pol, wh, auth, log]
-    flow: [e6]
-    focus: [log]
-  - title: Tổng kết
-    tag: recap
-    body: |
-      Bày ít, bày đúng: resource cho tham chiếu, tool hẹp cho thao tác, metric trước SQL tự do. Read-only ở database, OAuth theo người dùng, giới hạn và audit.
-    focus: [srv, pol, log]
+- title: Đừng đưa connection string cho agent
+  tag: problem
+  body: 'Cách nhanh nhất là cho agent credential tới warehouse và để nó viết SQL tuỳ ý. Rủi ro: truy vấn quét hàng
+    terabyte, lộ dữ liệu nhạy cảm, hoặc lệnh ghi do model hay injection sinh ra.
+
+    MCP server là lớp trung gian có chủ đích: chỉ bày những gì bạn muốn.
+
+    '
+  show:
+  - agent
+  - srv
+  flow:
+  - e0
+  focus:
+  - srv
+- title: Tool hay resource
+  tag: idea
+  body: '**Resource**: nội dung đọc được, ổn định, định danh bằng URI, ứng dụng quyết định đính kèm, ví dụ data
+    dictionary, định nghĩa metric, schema bảng (`schema://sales/orders`). **Tool**: hành động có tham số mà model
+    chủ động gọi, ví dụ `run_query`, `get_metric`.
+
+    Quy tắc: dữ liệu tham chiếu thì resource; thao tác tính toán hoặc truy vấn theo tham số thì tool.
+
+    '
+  show:
+  - agent
+  - srv
+  - tools
+  - res
+  flow:
+  - e2
+  - e5
+  focus:
+  - tools
+  - res
+  key: Tài liệu tham chiếu là resource, thao tác có tham số là tool.
+- title: Tool hẹp, có chủ đích
+  tag: how
+  body: 'Đặt tên rõ và giữ ít: `list_tables`, `describe_table`, `get_metric(name, dims, range)`, `run_select(sql,
+    limit)`. Ưu tiên tool metric dựa trên semantic layer vì kết quả nhất quán; `run_select` chỉ cho vùng đã mở.
+
+    Mô tả tham số bằng JSON Schema chặt (enum, min/max) và dùng `outputSchema` nếu cần kết quả có cấu trúc.
+
+    '
+  focus:
+  - tools
+  flow:
+  - e2
+- title: Policy và read-only
+  tag: how
+  body: 'Trước khi chạm warehouse: parse SQL và chỉ cho `SELECT`, allowlist schema, tự thêm `LIMIT`, statement timeout,
+    giới hạn bytes quét. Lớp cứng là **role read-only** ở database; đừng chỉ dựa vào code của server.
+
+    Annotation như `readOnlyHint` chỉ là gợi ý cho client, không phải biện pháp bảo mật.
+
+    '
+  show:
+  - agent
+  - srv
+  - tools
+  - res
+  - pol
+  - wh
+  flow:
+  - e3
+  - e4
+  focus:
+  - pol
+  - wh
+- title: Xác thực và danh tính
+  tag: how
+  body: 'Với HTTP, spec dùng OAuth 2.1: server là resource server, trả 401 kèm metadata để client tìm authorization
+    server, và **phải** kiểm tra token được cấp đúng cho server này (audience). Không chuyển tiếp token của client
+    sang dịch vụ khác.
+
+    Truy vấn nên chạy dưới danh tính người dùng (row-level, column-level security) thay vì một service account quyền
+    rộng. Với stdio, credential lấy từ môi trường.
+
+    '
+  show:
+  - agent
+  - srv
+  - tools
+  - res
+  - pol
+  - wh
+  - auth
+  flow:
+  - e7
+  - e1
+  focus:
+  - auth
+- title: Giới hạn và lỗi hữu ích
+  tag: how
+  body: 'Spec yêu cầu server rate limit tool, validate input, sanitize output. Thêm: phân trang, cắt kết quả lớn
+    kèm báo "đã cắt", và giới hạn kích thước.
+
+    Lỗi nghiệp vụ trả trong kết quả với `isError: true` và thông điệp rõ ("bảng không có trong allowlist"), để model
+    tự sửa; lỗi giao thức dùng JSON-RPC error.
+
+    '
+  focus:
+  - srv
+  - tools
+  flow:
+  - e2
+- title: Audit
+  tag: how
+  body: 'Ghi mỗi lời gọi: người dùng, tool, tham số, SQL thực tế, số dòng, bytes quét, thời gian, kết quả hay lỗi.
+    Log này phục vụ điều tra sự cố, tính chi phí và phát hiện hành vi lạ.
+
+    Không ghi giá trị nhạy cảm vào log thô.
+
+    '
+  show:
+  - agent
+  - srv
+  - tools
+  - res
+  - pol
+  - wh
+  - auth
+  - log
+  flow:
+  - e6
+  focus:
+  - log
+- title: Tổng kết
+  tag: recap
+  body: Tool get_ticket_count của tenant A phải trả hai ticket A trong lab, không ba hàng toàn database. Test người
+    thiếu quyền, args sai, bảng cấm và result bị cắt kèm trạng thái rõ. Xem [ví dụ và kết quả tự kiểm](/library/ai-eng/sqlite-ticket-lab).
+  focus:
+  - srv
+  - pol
+  - log
 check:
-  - q: Data dictionary mô tả các cột nên là gì trong MCP server?
-    options: ["Tool xoá dữ liệu", "Resource", "Prompt bắt buộc", "Transport"]
-    answer: 1
-    why: Đó là nội dung tham chiếu ổn định định danh bằng URI, hợp với resource.
-  - q: Lớp bảo vệ ghi dữ liệu đáng tin nhất cho server SQL là gì?
-    options: ["Annotation readOnlyHint", "Role database chỉ có SELECT", "Chữ 'read-only' trong tên tool", "Giảm temperature"]
-    answer: 1
-    why: Quyền ở database là rào cứng; annotation chỉ là gợi ý và không đáng tin nếu server không tin cậy.
-  - q: Vì sao nên chạy truy vấn dưới danh tính người dùng?
-    options: ["Để nhanh hơn", "Để áp dụng row-level và column-level security theo từng người", "Để bỏ OAuth", "Để tránh audit"]
-    answer: 1
-    why: Một service account quyền rộng sẽ cho mọi người thấy mọi dữ liệu qua agent.
-  - q: Truy vấn trả 5 triệu dòng. Server nên làm gì?
-    options: ["Đưa hết cho model", "Giới hạn dòng, phân trang và báo rằng kết quả đã bị cắt", "Tắt server", "Bỏ qua LIMIT"]
-    answer: 1
-    why: Kết quả quá lớn làm tràn context và tốn chi phí; cắt kèm thông báo giúp model điều chỉnh truy vấn.
+- q: Data dictionary mô tả các cột nên là gì trong MCP server?
+  options:
+  - Tool xoá dữ liệu
+  - Resource
+  - Prompt bắt buộc
+  - Transport
+  answer: 1
+  why: Đó là nội dung tham chiếu ổn định định danh bằng URI, hợp với resource.
+- q: Lớp bảo vệ ghi dữ liệu đáng tin nhất cho server SQL là gì?
+  options:
+  - Annotation readOnlyHint
+  - Role database chỉ có SELECT
+  - Chữ 'read-only' trong tên tool
+  - Giảm temperature
+  answer: 1
+  why: Quyền ở database là rào cứng; annotation chỉ là gợi ý và không đáng tin nếu server không tin cậy.
+- q: Vì sao nên chạy truy vấn dưới danh tính người dùng?
+  options:
+  - Để nhanh hơn
+  - Để áp dụng row-level và column-level security theo từng người
+  - Để bỏ OAuth
+  - Để tránh audit
+  answer: 1
+  why: Một service account quyền rộng sẽ cho mọi người thấy mọi dữ liệu qua agent.
+- q: Truy vấn trả 5 triệu dòng. Server nên làm gì?
+  options:
+  - Đưa hết cho model
+  - Giới hạn dòng, phân trang và báo rằng kết quả đã bị cắt
+  - Tắt server
+  - Bỏ qua LIMIT
+  answer: 1
+  why: Kết quả quá lớn làm tràn context và tốn chi phí; cắt kèm thông báo giúp model điều chỉnh truy vấn.
+concepts:
+- ai/agents
+- ai/mcp
+- ai/tool-calling

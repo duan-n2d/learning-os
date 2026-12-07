@@ -1,0 +1,163 @@
+id: release-regression-loop
+chapter: Bậc 6 · Vận hành và bằng chứng portfolio
+order: 612
+title: Phát hành và rollback có bằng chứng
+level: advanced
+minutes: 12
+summary: Release manifest ghi prompt, tool, model/config, dữ liệu và index tương thích. Cache cũng phải có phiên
+  bản và phạm vi quyền.
+learn:
+- Release manifest ghi prompt, tool, model/config, dữ liệu và index tương thích.
+- Suite tối thiểu 50 ca cần oracle và đa dạng tình huống.
+- Mọi ca an toàn bắt buộc phải pass độc lập điểm trung bình.
+concepts:
+- ai/llmops
+- ai/llm-observability
+diagram:
+  nodes:
+  - id: n0
+    label: Phiên bản
+    kind: storage
+    x: 10
+    y: 10
+  - id: n1
+    label: Suite
+    kind: service
+    x: 50
+    y: 10
+  - id: n2
+    label: Safety gate
+    kind: service
+    x: 90
+    y: 10
+  - id: n3
+    label: Serving
+    kind: server
+    x: 10
+    y: 50
+  - id: n4
+    label: Quan sát
+    kind: service
+    x: 50
+    y: 50
+  - id: n5
+    label: Rollback
+    kind: service
+    x: 90
+    y: 50
+  edges:
+  - id: e0
+    from: n0
+    to: n1
+    label: dữ liệu
+  - id: e1
+    from: n1
+    to: n2
+    label: dữ liệu
+  - id: e2
+    from: n2
+    to: n3
+    label: dữ liệu
+  - id: e3
+    from: n3
+    to: n4
+    label: kiểm
+  - id: e4
+    from: n4
+    to: n5
+    label: kiểm
+steps:
+- title: Suite
+  tag: problem
+  body: 'Suite chạy cùng release manifest: prompt v2, schema t1, index i2, embedding e2 và cache c2. Chèn một lỗi
+    sai category vào ca đã có oracle để kiểm suite đỏ. Ít nhất 50 ca phải đa dạng, không lấy nhiều bản sao cùng
+    câu làm độ phủ.'
+  show:
+  - n0
+  - n1
+  flow:
+  - e0
+  focus:
+  - n1
+- title: Safety gate
+  tag: idea
+  body: Chặn release nếu một ca ACL hoặc PII fail dù accuracy trung bình tăng. Ví dụ model đúng 49/50 nhưng một
+    output lộ tenant B cho user A vẫn không đạt cổng an toàn. Báo số ca safety và kết quả riêng khỏi điểm chất lượng.
+  show:
+  - n0
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Serving
+  tag: how
+  body: Serving local giới hạn active work, timeout dependency và thời gian toàn tác vụ. Một request bị client timeout
+    không tự chứng minh công việc server đã dừng. Thử /fail và quá tải rồi kiểm slot được trả lại, không mở hàng
+    đợi công việc vô hạn.
+  show:
+  - n0
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Quan sát
+  tag: tradeoff
+  body: Quan sát success theo rubric, duration và cost trên cùng workload trước/sau đổi. Với tổng chi phí giả 12
+    và 8 thành công, cost/success=1.5; replay thì usage inference là N/A. Tách cold/warm cache để không gán lợi
+    ích cache thành cải thiện model.
+  show:
+  - n0
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Rollback
+  tag: recap
+  body: Rollback chọn lại cả gói prompt/index/embedding/cache tương thích rồi chạy suite. Đổi mỗi prompt nhưng giữ
+    vector mới không tương thích hoặc cache bản lỗi chưa phải rollback hoàn chỉnh. Lưu manifest trước/sau và phạm
+    vi đã kiểm thay vì chỉ một dòng log rollback thành công.
+  show:
+  - n0
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+check:
+- q: Accuracy tăng nhưng một ca đọc vượt tenant fail. Quyết định release?
+  options:
+  - Phát hành vì điểm trung bình tăng
+  - Bỏ ca ACL khỏi suite
+  - Chặn release theo safety gate
+  - Tăng retry đến khi có điểm đẹp
+  answer: 2
+  why: Lỗi quyền không được bù bằng điểm trung bình của ca khác.
+- q: Rollback prompt cũ nhưng giữ index embedding không tương thích. Kết luận?
+  options:
+  - Đã rollback đầy đủ
+  - Không cần eval lại
+  - Chỉ cần đổi tên version
+  - Chưa rollback gói cấu hình tương thích
+  answer: 3
+  why: Prompt, index, embedding và cache liên quan phải đi theo manifest tương thích.
+- q: Mục đích chèn regression sai có chủ đích trước release là gì?
+  options:
+  - Kiểm suite thực sự phát hiện lỗi
+  - Làm màu biểu đồ đẹp hơn
+  - Tăng số token
+  - Thay mọi oracle bằng response
+  answer: 0
+  why: Suite xanh chưa đủ nếu không bắt được một lỗi đã biết cần phát hiện.

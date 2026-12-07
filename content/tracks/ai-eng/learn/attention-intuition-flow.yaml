@@ -1,0 +1,168 @@
+id: attention-intuition-flow
+chapter: Bậc 2 · Token, attention và embedding
+order: 204
+title: 'Attention: tổng có trọng số'
+level: beginner
+minutes: 12
+summary: Token là đơn vị biểu diễn văn bản theo tokenizer. Gửi token trong context không tự cập nhật tham số mô
+  hình.
+learn:
+- Token là đơn vị biểu diễn văn bản theo tokenizer.
+- Query được so với key để tính điểm phù hợp trong mô tả trực giác.
+- Các điểm được chuyển thành trọng số để gộp value.
+concepts:
+- ai/structured-output
+- ai/embeddings
+- ai/evaluation
+diagram:
+  nodes:
+  - id: n0
+    label: Token
+    kind: generic
+    x: 10
+    y: 30
+  - id: n1
+    label: Query/key
+    kind: generic
+    x: 34
+    y: 12
+  - id: n2
+    label: Trọng số
+    kind: generic
+    x: 60
+    y: 12
+  - id: n3
+    label: Value
+    kind: generic
+    x: 34
+    y: 48
+  - id: n4
+    label: Tổng hợp
+    kind: service
+    x: 60
+    y: 48
+  - id: n5
+    label: Output
+    kind: generic
+    x: 88
+    y: 30
+  edges:
+  - id: e0
+    from: n0
+    to: n1
+    label: Q/K
+  - id: e1
+    from: n1
+    to: n2
+    label: score
+  - id: e2
+    from: n0
+    to: n3
+    label: V
+  - id: e3
+    from: n3
+    to: n4
+    label: value
+  - id: e4
+    from: n4
+    to: n5
+    label: output
+  - id: e5
+    from: n2
+    to: n4
+    label: trọng số
+steps:
+- title: Query/key
+  tag: problem
+  body: Token được biến thành biểu diễn để tính query, key và value theo kiến trúc model. Query/key ở đây là vector
+    trong phép tính, không phải câu SQL hay API key. Với câu hỏi T001, context chứa chính sách là dữ liệu của lần
+    suy luận, không tự cập nhật tham số.
+  show:
+  - n0
+  - n1
+  flow:
+  - e0
+  focus:
+  - n1
+- title: Trọng số
+  tag: idea
+  body: Điểm phù hợp query/key được biến thành trọng số trong cơ chế attention. Giả sử bài đồ chơi có trọng số 0.2,
+    0.3 và 0.5, tổng bằng một. Đây là số đặt để học phép tính, không phải trọng số đo từ một LLM thật.
+  show:
+  - n0
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Value
+  tag: how
+  body: Value là thông tin được gộp, minh họa bằng ba số 2, 4 và 8. Ghép đúng từng value với trọng số tương ứng,
+    không cộng các số như ba bằng chứng độc lập. Trong hệ thật, value là vector và có nhiều head/layer; bài chỉ
+    tính một chiều.
+  show:
+  - n0
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Tổng hợp
+  tag: tradeoff
+  body: Tổng có trọng số là 0.2×2+0.3×4+0.5×8=5.6. Thay value cuối bằng 0 thì tổng thành 1.6; tự tính để thấy đầu
+    vào tác động phép gộp. Không diễn giải trọng số 0.5 là độ tin cậy sự thật 50%.
+  show:
+  - n0
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  - e5
+  focus:
+  - n4
+- title: Output
+  tag: recap
+  body: Biểu diễn tổng hợp góp phần tính token tiếp theo nhưng chưa xác minh thời hạn hoàn tiền có đúng không. Nếu
+    context chứa bản cũ, output bám nguồn vẫn có thể sai chuẩn hiện hành. Chấm correctness và support riêng thay
+    vì đọc văn phong để suy model hiểu đúng.
+  show:
+  - n0
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+check:
+- q: Gửi một tài liệu vào context có tự cập nhật trọng số mô hình không?
+  options:
+  - Có như một vòng pretraining
+  - Có nếu tài liệu là JSON
+  - Không, context phục vụ lần suy luận đó
+  - Có nếu tài liệu dài hơn 100 dòng
+  answer: 2
+  why: Context và tham số khác nhau. Pretraining cập nhật tham số bằng quá trình học, không chỉ gửi request.
+- q: Attention trong ví dụ trực giác tổng hợp thông tin bằng cách nào?
+  options:
+  - Luôn chọn đúng sự thật ngoài context
+  - Chỉ đếm số chữ hoa
+  - Xóa mọi token không phải danh từ
+  - Tổng có trọng số của value vector
+  answer: 3
+  why: Attention tổng hợp biểu diễn. Nó không tự là công cụ xác minh sự thật.
+- q: Value có giá trị 2 và 6, trọng số 0.25 và 0.75. Tổng có trọng số bằng bao nhiêu?
+  options:
+  - '5'
+  - '8'
+  - '4'
+  - '2'
+  answer: 0
+  why: 0.25×2+0.75×6=5. Cộng thô thành 8 bỏ qua trọng số.

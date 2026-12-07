@@ -1,0 +1,165 @@
+id: pii-data-lifecycle
+chapter: Bậc 4 · An toàn và đạo đức
+order: 409
+title: Vòng đời PII và quyền nguồn
+level: intermediate
+minutes: 12
+summary: Ghi quyền sử dụng và mục đích trước khi nạp nguồn. Tài liệu đọc được công khai chưa chứng minh được phép
+  chia sẻ lại.
+learn:
+- Ghi quyền sử dụng và mục đích trước khi nạp nguồn.
+- Bỏ field không cần và dùng ID giả trong bài tập.
+- Kiểm quyền khi đọc dữ liệu và khi gọi dịch vụ bên ngoài.
+concepts:
+- ai/text-to-sql
+- ai/prompt-injection
+- ai/responsible-ai
+diagram:
+  nodes:
+  - id: n0
+    label: Nguồn/quyền
+    kind: storage
+    x: 10
+    y: 10
+  - id: n1
+    label: Giảm dữ liệu
+    kind: service
+    x: 50
+    y: 10
+  - id: n2
+    label: Xử lý
+    kind: service
+    x: 90
+    y: 10
+  - id: n3
+    label: Log đã che
+    kind: storage
+    x: 10
+    y: 50
+  - id: n4
+    label: Retention
+    kind: service
+    x: 50
+    y: 50
+  - id: n5
+    label: Xóa dẫn xuất
+    kind: service
+    x: 90
+    y: 50
+  edges:
+  - id: e0
+    from: n0
+    to: n1
+    label: dữ liệu
+  - id: e1
+    from: n1
+    to: n2
+    label: dữ liệu
+  - id: e2
+    from: n2
+    to: n3
+    label: dữ liệu
+  - id: e3
+    from: n3
+    to: n4
+    label: kiểm
+  - id: e4
+    from: n4
+    to: n5
+    label: kiểm
+steps:
+- title: Giảm dữ liệu
+  tag: problem
+  body: 'Chỉ giữ dữ liệu cần nhiệm vụ: dùng T001 và customer A giả thay email thật. Sổ nguồn ghi owner, mục đích,
+    quyền chia sẻ và nơi lưu trước khi nạp. Nguồn đọc công khai không tự cho phép sao chép hoặc gửi sang dịch vụ
+    ngoài.'
+  show:
+  - n0
+  - n1
+  flow:
+  - e0
+  focus:
+  - n1
+- title: Xử lý
+  tag: idea
+  body: Pipeline xử lý phải giữ mapping pseudonym riêng nếu thật sự cần nối lại. Ví dụ customer A thay tên chưa
+    làm dữ liệu ẩn danh nếu còn bảng ánh xạ. Không gửi thêm thuộc tính nhạy cảm vào model chỉ để làm bài tập trông
+    thực tế.
+  show:
+  - n0
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Log đã che
+  tag: how
+  body: Che trước log, gồm message, nested dict, exception và tool result. Với email an@example.invalid và api_fake_X,
+    file export phải không còn hai chuỗi đó. UI hiển thị dấu sao nhưng JSON thô vẫn chứa email là fail, không phải
+    che thành công.
+  show:
+  - n0
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Retention
+  tag: tradeoff
+  body: Đặt retention theo mục đích debug và quyền đọc trace riêng. Kết thúc thử nghiệm phải kiểm nơi lưu được quản
+    lý có xóa theo quy tắc, không để log vô thời hạn vì tiện. Ghi metadata đủ điều tra thay vì giữ mọi payload để
+    phòng khi cần.
+  show:
+  - n0
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Xóa dẫn xuất
+  tag: recap
+  body: Xóa khách cần theo lineage tới source, chunk/vector, cache và export được quản lý. Truy vấn sau xóa phải
+    không phục vụ bản cũ; prompt hãy quên không xóa dữ liệu trên đĩa. Không hứa xóa mọi bản sao nếu chưa theo dõi
+    nơi đã chia sẻ.
+  show:
+  - n0
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+check:
+- q: UI che email nhưng file export còn an@example.invalid. Kết luận nào đúng?
+  options:
+  - Redaction đã đạt vì màn hình sạch
+  - Chỉ cần đổi màu UI
+  - Không cần kiểm export
+  - 'Chưa đạt: phải che trước sink/export'
+  answer: 3
+  why: Rò rỉ ở artifact vẫn là rò rỉ; UI không bảo vệ đường ghi dữ liệu khác.
+- q: Đổi tên người thành mã A nhưng vẫn giữ bảng nối lại. Đây là gì?
+  options:
+  - Pseudonymization, chưa chắc ẩn danh
+  - Bảo đảm vô danh tuyệt đối
+  - Xóa mọi PII
+  - Một loại sampling token
+  answer: 0
+  why: Có khóa hoặc dữ liệu phụ có thể nối lại nên không được hứa ẩn danh hoàn toàn.
+- q: Xóa nguồn khách hàng nhưng cache vẫn trả nội dung cũ. Cần kiểm gì?
+  options:
+  - Chỉ font chữ
+  - Lan truyền xóa/thu hồi tới dữ liệu dẫn xuất
+  - Số head attention
+  - Độ dài tên model
+  answer: 1
+  why: Vòng đời xóa bao gồm nơi dẫn xuất được quản lý, không chỉ dòng nguồn.

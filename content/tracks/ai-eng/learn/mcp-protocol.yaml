@@ -1,116 +1,274 @@
 id: mcp-protocol
-chapter: 03 Agent và MCP
-order: 17
+chapter: Bậc 5
+order: 533
 title: MCP protocol
 level: intermediate
 minutes: 14
-summary: "Model Context Protocol: host, client, server, ba primitive tools/resources/prompts, JSON-RPC và hai transport stdio, Streamable HTTP."
+summary: 'Model Context Protocol: host, client, server, ba primitive tools/resources/prompts, JSON-RPC và hai transport
+  stdio, Streamable HTTP.'
 learn:
-  - MCP giải quyết bài toán tích hợp N x M ra sao
-  - Vai trò host, client, server
-  - Tools, resources, prompts và ai kiểm soát từng loại
-  - So sánh transport stdio và Streamable HTTP
+- MCP giải quyết bài toán tích hợp N x M ra sao
+- Vai trò host, client, server
+- Tools, resources, prompts và ai kiểm soát từng loại
+- So sánh transport stdio và Streamable HTTP
 diagram:
   nodes:
-    - { id: llm, label: LLM, kind: cloud, x: 14, y: 10 }
-    - { id: host, label: Host app, kind: client, x: 14, y: 30 }
-    - { id: client, label: MCP client 1, kind: service, x: 38, y: 30 }
-    - { id: cl2, label: MCP client 2, kind: service, x: 38, y: 50 }
-    - { id: s1, label: MCP server, kind: server, x: 62, y: 30 }
-    - { id: s2, label: Remote server, kind: server, x: 62, y: 50 }
-    - { id: tools, label: Tools, kind: generic, x: 86, y: 10 }
-    - { id: res, label: Resources, kind: storage, x: 86, y: 30 }
-    - { id: prm, label: Prompts, kind: queue, x: 86, y: 50 }
+  - id: llm
+    label: LLM
+    kind: cloud
+    x: 14
+    y: 10
+  - id: host
+    label: Host app
+    kind: client
+    x: 14
+    y: 30
+  - id: client
+    label: MCP client 1
+    kind: service
+    x: 38
+    y: 30
+  - id: cl2
+    label: MCP client 2
+    kind: service
+    x: 38
+    y: 50
+  - id: s1
+    label: MCP server
+    kind: server
+    x: 62
+    y: 30
+  - id: s2
+    label: Remote server
+    kind: server
+    x: 62
+    y: 50
+  - id: tools
+    label: Tools
+    kind: generic
+    x: 86
+    y: 10
+  - id: res
+    label: Resources
+    kind: storage
+    x: 86
+    y: 30
+  - id: prm
+    label: Prompts
+    kind: queue
+    x: 86
+    y: 50
   edges:
-    - { id: e0, from: llm, to: host, label: tool call }
-    - { id: e1, from: host, to: client, label: tạo client }
-    - { id: e2, from: client, to: s1, label: JSON-RPC }
-    - { id: e3, from: s1, to: tools, label: tools/call }
-    - { id: e4, from: s1, to: res, label: resources/read }
-    - { id: e5, from: s1, to: prm, label: prompts/get }
-    - { id: e6, from: host, to: cl2, label: client thứ 2 }
-    - { id: e7, from: cl2, to: s2, label: Streamable HTTP }
+  - id: e0
+    from: llm
+    to: host
+    label: tool call
+  - id: e1
+    from: host
+    to: client
+    label: tạo
+  - id: e2
+    from: client
+    to: s1
+    label: JSON-RPC
+  - id: e3
+    from: s1
+    to: tools
+    label: call
+  - id: e4
+    from: s1
+    to: res
+    label: read
+  - id: e5
+    from: s1
+    to: prm
+    label: prompt
+  - id: e6
+    from: host
+    to: cl2
+    label: tạo 2
+  - id: e7
+    from: cl2
+    to: s2
+    label: Streamable HTTP
 steps:
-  - title: Bài toán N x M
-    tag: problem
-    body: |
-      Mỗi ứng dụng AI muốn truy cập mỗi nguồn dữ liệu (database, drive, ticket) lại viết một tích hợp riêng: N ứng dụng nhân M nguồn.
-      MCP (Model Context Protocol) là giao thức mở chuẩn hoá cách ứng dụng AI kết nối tới công cụ và dữ liệu, giống một cổng chung.
-    show: [llm, host]
-    flow: [e0]
-    focus: [host]
-  - title: Host, client, server
-    tag: idea
-    body: |
-      **Host** là ứng dụng AI (IDE, chatbot) điều phối LLM và chính sách bảo mật. Host tạo các **client**, mỗi client nói chuyện với đúng một **server**. **Server** cung cấp tính năng: có thể là process cục bộ hoặc dịch vụ từ xa.
-      Server không đọc được toàn bộ hội thoại và không nhìn thấy server khác; host giữ ranh giới đó.
-    show: [llm, host, client, s1]
-    flow: [e1, e2]
-    focus: [host, client, s1]
-    key: Một client nối đúng một server; host quản lý nhiều client.
-  - title: JSON-RPC
-    tag: how
-    body: |
-      Mọi thông điệp MCP là JSON-RPC 2.0 mã hoá UTF-8: request có `id` và `method` (như `tools/list`, `tools/call`), response khớp `id`, và notification không có `id`.
-      Giao thức không gắn với kênh truyền: cùng nội dung chạy trên các transport khác nhau.
-    focus: [client, s1]
-    flow: [e2]
-  - title: Ba primitive của server
-    tag: how
-    body: |
-      **Tools**: hàm model có thể gọi để hành động hoặc lấy dữ liệu (model-controlled). **Resources**: dữ liệu ngữ cảnh định danh bằng URI, do ứng dụng quyết định đính kèm (application-controlled). **Prompts**: mẫu hướng dẫn người dùng chọn, như slash command (user-controlled).
-      Server khai báo capability mà nó hỗ trợ.
-    show: [llm, host, client, s1, tools, res, prm]
-    flow: [e3, e4, e5]
-    focus: [tools, res, prm]
-  - title: Request tự mô tả (spec 2026-07-28)
-    tag: how
-    body: |
-      Bản spec mới nhất (2026-07-28) là stateless: mỗi request mang theo protocol version và client capabilities trong `_meta`, không còn bước handshake `initialize` hay session ở tầng giao thức. Client có thể gọi `server/discover` để biết version và capability của server.
-      Các bản cũ (tới 2025-11-25) dùng `initialize` và session; thư viện hiện hành có thể hỗ trợ cả hai.
-    focus: [client]
-    flow: [e2]
-    note: "Kiểm tra spec bạn đang dùng"
-  - title: Transport stdio
-    tag: how
-    body: |
-      Với **stdio**, client chạy server như process con; thông điệp JSON-RPC cách nhau bằng dấu xuống dòng qua stdin/stdout. Server tuyệt đối không in gì khác ra stdout (log phải ra stderr), vì sẽ phá giao thức.
-      Hợp với tích hợp cục bộ; credential lấy từ biến môi trường chứ không qua OAuth.
-    focus: [s1]
-    flow: [e2]
-  - title: Transport Streamable HTTP
-    tag: how
-    body: |
-      Với **Streamable HTTP**, server là dịch vụ độc lập có một endpoint HTTP (ví dụ `https://host/mcp`); mỗi thông điệp là một POST, server đáp bằng JSON hoặc một luồng SSE cho request đó. Dùng cho server từ xa nhiều client.
-      Bắt buộc kiểm tra header `Origin` chống DNS rebinding; nên bind localhost khi chạy cục bộ và dùng OAuth 2.1 để xác thực. Transport HTTP+SSE cũ đã bị deprecated.
-    show: [llm, host, client, s1, tools, res, prm, cl2, s2]
-    flow: [e6, e7]
-    focus: [cl2, s2]
-  - title: An toàn
-    tag: tradeoff
-    body: |
-      Spec khuyến nghị luôn có người trong vòng lặp để từ chối lời gọi tool, hiển thị rõ tool nào được gọi với tham số nào, và coi annotation của tool là không đáng tin trừ khi server đáng tin. Server phải validate đầu vào, kiểm soát quyền, giới hạn tần suất.
-      Chỉ cài server từ nguồn bạn tin.
-    focus: [host]
-  - title: Tổng kết
-    tag: recap
-    body: |
-      MCP = chuẩn kết nối: host, client, server; tools, resources, prompts; JSON-RPC; stdio cho cục bộ, Streamable HTTP cho từ xa. Một server viết một lần dùng được ở nhiều host.
-    focus: [s1]
+- title: Bài toán N x M
+  tag: problem
+  body: 'Mỗi ứng dụng AI muốn truy cập mỗi nguồn dữ liệu (database, drive, ticket) lại viết một tích hợp riêng:
+    N ứng dụng nhân M nguồn.
+
+    MCP (Model Context Protocol) là giao thức mở chuẩn hoá cách ứng dụng AI kết nối tới công cụ và dữ liệu, giống
+    một cổng chung.
+
+    '
+  show:
+  - llm
+  - host
+  flow:
+  - e0
+  focus:
+  - host
+- title: Host, client, server
+  tag: idea
+  body: '**Host** là ứng dụng AI (IDE, chatbot) điều phối LLM và chính sách bảo mật. Host tạo các **client**, mỗi
+    client nói chuyện với đúng một **server**. **Server** cung cấp tính năng: có thể là process cục bộ hoặc dịch
+    vụ từ xa.
+
+    Server không đọc được toàn bộ hội thoại và không nhìn thấy server khác; host giữ ranh giới đó.
+
+    '
+  show:
+  - llm
+  - host
+  - client
+  - s1
+  flow:
+  - e1
+  - e2
+  focus:
+  - host
+  - client
+  - s1
+  key: Một client nối đúng một server; host quản lý nhiều client.
+- title: JSON-RPC
+  tag: how
+  body: 'Mọi thông điệp MCP là JSON-RPC 2.0 mã hoá UTF-8: request có `id` và `method` (như `tools/list`, `tools/call`),
+    response khớp `id`, và notification không có `id`.
+
+    Giao thức không gắn với kênh truyền: cùng nội dung chạy trên các transport khác nhau.
+
+    '
+  focus:
+  - client
+  - s1
+  flow:
+  - e2
+- title: Ba primitive của server
+  tag: how
+  body: '**Tools**: hàm model có thể gọi để hành động hoặc lấy dữ liệu (model-controlled). **Resources**: dữ liệu
+    ngữ cảnh định danh bằng URI, do ứng dụng quyết định đính kèm (application-controlled). **Prompts**: mẫu hướng
+    dẫn người dùng chọn, như slash command (user-controlled).
+
+    Server khai báo capability mà nó hỗ trợ.
+
+    '
+  show:
+  - llm
+  - host
+  - client
+  - s1
+  - tools
+  - res
+  - prm
+  flow:
+  - e3
+  - e4
+  - e5
+  focus:
+  - tools
+  - res
+  - prm
+- title: Hợp đồng theo phiên bản MCP
+  tag: how
+  body: "Ví dụ theo đặc tả 2026-07-28 (đối chiếu nguồn tại resource-audit.md) là stateless: mỗi request mang theo\
+    \ protocol version và client capabilities trong `_meta`, không còn bước handshake `initialize` hay session ở\
+    \ tầng giao thức. Client có thể gọi `server/discover` để biết version và capability của server.\nCác bản cũ\
+    \ (tới 2025-11-25) dùng `initialize` và session; thư viện hiện hành có thể hỗ trợ cả hai.\n Khi thực hành, chọn\
+    \ phiên bản client/server tương thích và kiểm hợp đồng; không suy rằng mọi SDK đều dùng cùng lifecycle."
+  focus:
+  - client
+  flow:
+  - e2
+  note: Kiểm tra spec bạn đang dùng
+- title: Transport stdio
+  tag: how
+  body: 'Với **stdio**, client chạy server như process con; thông điệp JSON-RPC cách nhau bằng dấu xuống dòng qua
+    stdin/stdout. Server tuyệt đối không in gì khác ra stdout (log phải ra stderr), vì sẽ phá giao thức.
+
+    Hợp với tích hợp cục bộ; credential lấy từ biến môi trường chứ không qua OAuth.
+
+    '
+  focus:
+  - s1
+  flow:
+  - e2
+- title: Transport Streamable HTTP
+  tag: how
+  body: 'Với **Streamable HTTP**, server là dịch vụ độc lập có một endpoint HTTP (ví dụ `https://host/mcp`); mỗi
+    thông điệp là một POST, server đáp bằng JSON hoặc một luồng SSE cho request đó. Dùng cho server từ xa nhiều
+    client.
+
+    Bắt buộc kiểm tra header `Origin` chống DNS rebinding; nên bind localhost khi chạy cục bộ và dùng OAuth 2.1
+    để xác thực. Transport HTTP+SSE cũ đã bị deprecated.
+
+    '
+  show:
+  - llm
+  - host
+  - client
+  - s1
+  - tools
+  - res
+  - prm
+  - cl2
+  - s2
+  flow:
+  - e6
+  - e7
+  focus:
+  - cl2
+  - s2
+- title: An toàn
+  tag: tradeoff
+  body: 'Spec khuyến nghị luôn có người trong vòng lặp để từ chối lời gọi tool, hiển thị rõ tool nào được gọi với
+    tham số nào, và coi annotation của tool là không đáng tin trừ khi server đáng tin. Server phải validate đầu
+    vào, kiểm soát quyền, giới hạn tần suất.
+
+    Chỉ cài server từ nguồn bạn tin.
+
+    '
+  focus:
+  - host
+- title: Tổng kết
+  tag: recap
+  body: Lưu protocol version và transcript client/server khi thử tools/list rồi tools/call. Dispatcher mock kiểm
+    nhánh input/error nhưng chưa chứng minh transport hoặc auth của MCP thật. Xem [ví dụ và kết quả tự kiểm](/library/ai-eng/tool-loop-worked-example).
+  focus:
+  - s1
 check:
-  - q: Quan hệ giữa client và server trong MCP?
-    options: ["Một client nối nhiều server", "Mỗi client nối đúng một server, host tạo nhiều client", "Server tạo host", "Không có client"]
-    answer: 1
-    why: "Kiến trúc: host quản lý nhiều client, mỗi client 1:1 với một server."
-  - q: Primitive nào do model quyết định gọi?
-    options: ["Resources", "Prompts", "Tools", "Roots"]
-    answer: 2
-    why: Tools là model-controlled; resources do ứng dụng quản lý; prompts do người dùng chọn.
-  - q: Với transport stdio, server cần lưu ý điều gì?
-    options: ["In log ra stdout", "Chỉ ghi thông điệp MCP hợp lệ ra stdout; log đi qua stderr", "Mở cổng HTTP", "Dùng OAuth bắt buộc"]
-    answer: 1
-    why: stdout dành riêng cho JSON-RPC; mọi thứ khác phá giao thức. Log ghi ra stderr.
-  - q: Server MCP từ xa nhiều người dùng nên chọn transport nào?
-    options: ["stdio", "Streamable HTTP với xác thực OAuth", "Email", "Đọc file chung"]
-    answer: 1
-    why: Streamable HTTP chạy như dịch vụ độc lập và có chuẩn authorization cho HTTP.
+- q: Quan hệ giữa client và server trong MCP?
+  options:
+  - Một client nối nhiều server
+  - Mỗi client nối đúng một server, host tạo nhiều client
+  - Server tạo host
+  - Không có client
+  answer: 1
+  why: 'Kiến trúc: host quản lý nhiều client, mỗi client 1:1 với một server.'
+- q: Primitive nào do model quyết định gọi?
+  options:
+  - Resources
+  - Prompts
+  - Tools
+  - Roots
+  answer: 2
+  why: Tools là model-controlled; resources do ứng dụng quản lý; prompts do người dùng chọn.
+- q: Với transport stdio, server cần lưu ý điều gì?
+  options:
+  - In log ra stdout
+  - Chỉ ghi thông điệp MCP hợp lệ ra stdout; log đi qua stderr
+  - Mở cổng HTTP
+  - Dùng OAuth bắt buộc
+  answer: 1
+  why: stdout dành riêng cho JSON-RPC; mọi thứ khác phá giao thức. Log ghi ra stderr.
+- q: Server MCP từ xa nhiều người dùng nên chọn transport nào?
+  options:
+  - stdio
+  - Streamable HTTP với xác thực OAuth
+  - Email
+  - Đọc file chung
+  answer: 1
+  why: Streamable HTTP chạy như dịch vụ độc lập và có chuẩn authorization cho HTTP.
+concepts:
+- ai/agents
+- ai/mcp
+- ai/tool-calling

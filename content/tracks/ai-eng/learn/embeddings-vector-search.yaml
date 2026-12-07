@@ -1,106 +1,220 @@
 id: embeddings-vector-search
-chapter: 01 LLM và RAG
-order: 2
+chapter: Bậc 2
+order: 231
 title: Embedding và tìm kiếm vector
 level: beginner
 minutes: 13
-summary: "Biến văn bản thành vector để tìm theo nghĩa: embedding, cosine similarity và ý tưởng ANN/HNSW."
+summary: 'Biến văn bản thành vector để tìm theo nghĩa: embedding, cosine similarity và ý tưởng ANN/HNSW.'
 learn:
-  - Embedding là gì và vì sao tìm theo nghĩa được
-  - Cosine similarity và khoảng cách vector
-  - Vì sao không quét toàn bộ vector được ở quy mô lớn
-  - Ý tưởng ANN và HNSW, đánh đổi recall/tốc độ
+- Embedding là gì và vì sao tìm theo nghĩa được
+- Cosine similarity và khoảng cách vector
+- Vì sao không quét toàn bộ vector được ở quy mô lớn
+- Ý tưởng ANN và HNSW, đánh đổi recall/tốc độ
 diagram:
   nodes:
-    - { id: doc, label: Đoạn văn bản, kind: user, x: 12, y: 10 }
-    - { id: emb, label: Embedding model, kind: service, x: 37, y: 30 }
-    - { id: vec, label: Vector, kind: generic, x: 62, y: 10 }
-    - { id: idx, label: Vector index, kind: db, x: 62, y: 50 }
-    - { id: q, label: Câu hỏi, kind: user, x: 12, y: 50 }
-    - { id: top, label: Top-k gần nhất, kind: storage, x: 87, y: 30 }
+  - id: doc
+    label: Đoạn văn bản
+    kind: user
+    x: 12
+    y: 10
+  - id: emb
+    label: Embedding model
+    kind: service
+    x: 37
+    y: 30
+  - id: vec
+    label: Vector
+    kind: generic
+    x: 62
+    y: 10
+  - id: idx
+    label: Vector index
+    kind: db
+    x: 62
+    y: 50
+  - id: q
+    label: Câu hỏi
+    kind: user
+    x: 12
+    y: 50
+  - id: top
+    label: Top-k gần nhất
+    kind: storage
+    x: 87
+    y: 30
   edges:
-    - { id: e1, from: doc, to: emb, label: văn bản }
-    - { id: e2, from: emb, to: vec, label: dãy số }
-    - { id: e3, from: vec, to: idx, label: lưu }
-    - { id: e4, from: q, to: emb, label: cùng model }
-    - { id: e5, from: emb, to: idx, label: vector truy vấn }
-    - { id: e6, from: idx, to: top, label: ANN search }
+  - id: e1
+    from: doc
+    to: emb
+    label: văn bản
+  - id: e2
+    from: emb
+    to: vec
+    label: dãy số
+  - id: e3
+    from: vec
+    to: idx
+    label: lưu
+  - id: e4
+    from: q
+    to: emb
+    label: query
+  - id: e5
+    from: emb
+    to: idx
+    label: vec Q
+  - id: e6
+    from: idx
+    to: top
+    label: ANN search
 steps:
-  - title: Tìm theo từ khoá không đủ
-    tag: problem
-    body: |
-      Người dùng hỏi "làm sao lấy lại tiền" nhưng tài liệu viết "chính sách hoàn trả". Tìm từ khoá (LIKE, full-text) không khớp vì hai câu không chung từ nào, dù cùng nghĩa.
-      Cần cách biểu diễn văn bản sao cho nghĩa gần nhau thì "gần nhau" về mặt toán học.
-    show: [doc, q]
-    focus: [doc, q]
-  - title: Embedding, văn bản thành vector
-    tag: idea
-    body: |
-      Embedding model nhận một đoạn văn bản và trả về một vector số thực có số chiều cố định, ví dụ 1536 chiều với `text-embedding-3-small` của OpenAI. Văn bản cùng nghĩa cho vector gần nhau.
-      Số chiều do model quyết định, bạn không tự chọn tuỳ ý (một số model cho rút gọn).
-    show: [doc, emb, vec]
-    flow: [e1, e2]
-    focus: [emb, vec]
-    key: Embedding đưa nghĩa của văn bản vào một điểm trong không gian nhiều chiều.
-  - title: Dùng cùng model cho cả hai phía
-    tag: how
-    body: |
-      Tài liệu và câu hỏi phải được embed bằng cùng một model, vì vector của các model khác nhau nằm trong các không gian không so sánh được. Đổi model nghĩa là phải embed lại toàn bộ dữ liệu.
-      Một số model (như Voyage) yêu cầu truyền `input_type` là query hay document để vector tốt hơn.
-    show: [doc, q, emb, vec]
-    flow: [e1, e4]
-    focus: [emb]
-  - title: Cosine similarity
-    tag: how
-    body: |
-      Độ gần của hai vector thường đo bằng cosine similarity, tức góc giữa hai vector: 1 là cùng hướng, 0 là vuông góc. Cosine distance bằng 1 trừ cosine similarity.
-      Nhiều model (như Voyage) trả vector đã chuẩn hoá độ dài 1, khi đó cosine và dot product cho cùng thứ hạng và dot product tính nhanh hơn. Cách khác là khoảng cách Euclid (L2).
-    show: [doc, q, emb, vec, idx]
-    flow: [e3]
-    focus: [vec, idx]
-    note: Điểm số chỉ có ý nghĩa tương đối trong cùng một model.
-  - title: Vector search là tìm k láng giềng gần nhất
-    tag: how
-    body: |
-      Truy vấn được embed, rồi hệ thống tìm k vector gần nhất (k-nearest neighbors, kNN). Cách chính xác là so với mọi vector, độ phức tạp tuyến tính theo số bản ghi.
-      Với vài chục nghìn vector thì ổn. Với hàng triệu vector và yêu cầu vài chục mili giây thì không.
-    show: [doc, q, emb, vec, idx, top]
-    flow: [e5, e6]
-    focus: [idx, top]
-  - title: ANN, đánh đổi độ chính xác lấy tốc độ
-    tag: idea
-    body: |
-      Approximate nearest neighbor (ANN) dùng cấu trúc index để chỉ xét một phần nhỏ vector và trả về kết quả gần đúng rất nhanh. Chỉ số đo là recall: tỷ lệ láng giềng thật được tìm thấy so với tìm chính xác.
-      Hai họ index phổ biến: HNSW (đồ thị) và IVF (chia cụm).
-    focus: [idx]
-    key: ANN chấp nhận bỏ sót một ít kết quả để nhanh hơn nhiều bậc.
-  - title: HNSW, đồ thị nhiều tầng
-    tag: how
-    body: |
-      HNSW xây đồ thị nhiều tầng: tầng trên thưa để nhảy xa, tầng dưới dày để tinh chỉnh. Tìm kiếm bắt đầu ở tầng trên rồi đi xuống, luôn bước tới nút gần truy vấn hơn.
-      Ví dụ pgvector mặc định `m = 16`, `ef_construction = 64` khi xây, và `hnsw.ef_search = 40` khi truy vấn. Tăng các giá trị này thì recall tốt hơn nhưng chậm và tốn RAM hơn.
-    focus: [idx]
-  - title: Tổng kết, và phần DA/DE đã biết
-    tag: recap
-    body: |
-      Embed một lần khi nạp dữ liệu, embed câu hỏi mỗi lần truy vấn, rồi tìm top-k bằng ANN. Điều chỉnh index là bài toán đánh đổi recall, độ trễ, bộ nhớ.
-      Việc nạp, làm sạch, cập nhật dữ liệu rồi tính embedding lại là pipeline ETL quen thuộc của DE. Phần mới là mô hình, phép đo khoảng cách và index vector.
-    show: [doc, q, emb, vec, idx, top]
-    focus: [emb, idx, top]
+- title: Tìm theo từ khoá không đủ
+  tag: problem
+  body: 'Người dùng hỏi “lấy lại tiền” còn nguồn viết “chính sách hoàn trả”: exact substring có thể không khớp dù
+    ý gần nhau. Search theo token, synonym hoặc embedding có khả năng khác nhau, không coi mọi full-text search
+    đều thất bại. Đo trên query thật và giữ keyword baseline cho mã/tên riêng.'
+  show:
+  - doc
+  - q
+  focus:
+  - doc
+  - q
+- title: Embedding, văn bản thành vector
+  tag: idea
+  body: Embedding model nhận input và trả vector theo hợp đồng của nó; số chiều, tiền tố và chế độ query/document
+    cần được kiểm. Một số model cho cấu hình giảm chiều, nhưng không được tự đổi để ghép tùy ý với vector cũ. Vector
+    gần nhau theo model chưa chứng minh hai câu đồng nghĩa hay cùng quyền.
+  show:
+  - doc
+  - emb
+  - vec
+  flow:
+  - e1
+  - e2
+  focus:
+  - emb
+  - vec
+  key: Embedding đưa nghĩa của văn bản vào một điểm trong không gian nhiều chiều.
+- title: Hai phía cần không gian tương thích
+  tag: how
+  body: Query và document phải được đưa vào cùng không gian embedding tương thích theo hợp đồng model. Có hệ dùng
+    cùng encoder, có hệ dùng encoder hoặc nhánh query/document khác nhau được thiết kế đi cùng. Cùng số chiều không
+    đủ chứng minh tương thích; dùng đúng input type và tiền xử lý mà hợp đồng yêu cầu.
+  show:
+  - doc
+  - q
+  - emb
+  - vec
+  flow:
+  - e1
+  - e4
+  focus:
+  - emb
+- title: Cosine similarity
+  tag: how
+  body: Cosine similarity là cos của góc giữa hai vector khác zero, không phải chính góc đó; cosine distance thường
+    được định nghĩa là 1 trừ similarity trong công cụ cụ thể. Với vector đã chuẩn hóa norm 1, dot product bằng cosine
+    và cho cùng thứ hạng. Hiệu năng phải đo trên implementation; similarity không phải xác suất câu trả lời đúng.
+  show:
+  - doc
+  - q
+  - emb
+  - vec
+  - idx
+  flow:
+  - e3
+  focus:
+  - vec
+  - idx
+  note: So điểm trong cùng hợp đồng embedding và phép đo; không coi similarity là xác suất đúng.
+- title: Vector search là tìm k láng giềng gần nhất
+  tag: how
+  body: Exact kNN so query với mọi vector, chi phí phụ thuộc số vector, số chiều và cách tính. Nó là baseline kiểm
+    được trên corpus nhỏ; có thể đủ nếu latency đo đạt. Không kết luận hàng triệu vector luôn không chạy được chỉ
+    từ số lượng mà bỏ qua phần cứng/workload.
+  show:
+  - doc
+  - q
+  - emb
+  - vec
+  - idx
+  - top
+  flow:
+  - e5
+  - e6
+  focus:
+  - idx
+  - top
+- title: ANN, đánh đổi độ chính xác lấy tốc độ
+  tag: idea
+  body: 'Approximate nearest neighbor (ANN) dùng cấu trúc index để chỉ xét một phần nhỏ vector và trả về kết quả
+    gần đúng rất nhanh. Chỉ số đo là recall: tỷ lệ láng giềng thật được tìm thấy so với tìm chính xác.
+
+    Hai họ index phổ biến: HNSW (đồ thị) và IVF (chia cụm).
+
+    '
+  focus:
+  - idx
+  key: ANN chấp nhận bỏ sót một ít kết quả để nhanh hơn nhiều bậc.
+- title: HNSW, đồ thị nhiều tầng
+  tag: how
+  body: HNSW dùng graph nhiều tầng để điều hướng và giữ tập ứng viên cho tìm kiếm gần đúng. Các tham số độ kết nối
+    và độ rộng tìm kiếm tạo đánh đổi recall, build time, RAM và latency; không phải mọi tham số đều tăng mọi chi
+    phí giống nhau. So với exact neighbors để chọn cấu hình, không học một bộ default của sản phẩm thành nguyên
+    lý.
+  focus:
+  - vec
+  - top
+- title: Tổng kết, và phần DA/DE đã biết
+  tag: recap
+  body: 'Tính q=(1,0), d=(0.8,0.6): cosine=0.8 khi vector đơn vị; vector zero phải có xử lý riêng. So một tập nhỏ
+    bằng exact search trước khi gọi điểm ANN là tốt. Xem [ví dụ và kết quả tự kiểm](/library/ai-eng/retrieval-worked-example).'
+  show:
+  - doc
+  - q
+  - emb
+  - vec
+  - idx
+  - top
+  focus:
+  - emb
+  - idx
+  - top
 check:
-  - q: Vì sao tài liệu và câu hỏi phải dùng cùng một embedding model?
-    options: ["Để tiết kiệm tiền", "Vì vector từ các model khác nhau không cùng một không gian, nên không so sánh được", "Vì cosine chỉ chạy với một model", "Vì ANN yêu cầu"]
-    answer: 1
-    why: Mỗi model học một không gian riêng. Khoảng cách giữa vector của hai model không có nghĩa.
-  - q: Điều gì đúng về ANN so với kNN chính xác?
-    options: ["Luôn cho kết quả giống hệt", "Nhanh hơn nhiều nhưng có thể bỏ sót vài láng giềng thật (recall < 100%)", "Chậm hơn nhưng chính xác hơn", "Chỉ dùng cho dữ liệu nhỏ"]
-    answer: 1
-    why: ANN đánh đổi một ít recall lấy tốc độ và khả năng mở rộng.
-  - q: Với vector đã chuẩn hoá độ dài 1, nhận xét nào đúng?
-    options: ["Cosine similarity và dot product cho cùng thứ hạng", "Không thể dùng cosine", "Chỉ L2 hợp lệ", "Số chiều luôn là 3"]
-    answer: 0
-    why: Khi độ dài bằng 1, dot product bằng cosine nên thứ hạng giống nhau và dot product rẻ hơn.
-  - q: Bạn đổi sang embedding model mới có số chiều khác. Việc cần làm?
-    options: ["Giữ vector cũ, chỉ embed câu hỏi bằng model mới", "Embed lại toàn bộ tài liệu bằng model mới và dựng lại index", "Tăng ef_search", "Không cần làm gì"]
-    answer: 1
-    why: Vector cũ và vector mới không so sánh được, và số chiều cũng không khớp.
+- q: Điều kiện nào cần có để so embedding của tài liệu và câu hỏi?
+  options:
+  - Hai phía phải có cùng tên encoder trong mọi hệ
+  - Hai phía thuộc không gian tương thích theo hợp đồng query/document
+  - Chỉ cần cùng số chiều
+  - Chỉ cần dùng cùng tên vector database
+  answer: 1
+  why: Encoder/nhánh query và document có thể khác nhau nhưng được thiết kế tương thích. Cùng số chiều hoặc cùng
+    DB không chứng minh hai không gian có thể so trực tiếp.
+- q: Điều gì đúng về ANN so với kNN chính xác?
+  options:
+  - Luôn cho kết quả giống hệt
+  - Nhanh hơn nhiều nhưng có thể bỏ sót vài láng giềng thật (recall < 100%)
+  - Chậm hơn nhưng chính xác hơn
+  - Chỉ dùng cho dữ liệu nhỏ
+  answer: 1
+  why: ANN đánh đổi một ít recall lấy tốc độ và khả năng mở rộng.
+- q: Với vector đã chuẩn hoá độ dài 1, nhận xét nào đúng?
+  options:
+  - Cosine similarity và dot product cho cùng thứ hạng
+  - Không thể dùng cosine
+  - Chỉ L2 hợp lệ
+  - Số chiều luôn là 3
+  answer: 0
+  why: Khi độ dài bằng 1, dot product bằng cosine nên thứ hạng giống nhau và dot product rẻ hơn.
+- q: Bạn đổi sang embedding model mới có số chiều khác. Việc cần làm?
+  options:
+  - Giữ vector cũ, chỉ embed câu hỏi bằng model mới
+  - Embed lại toàn bộ tài liệu bằng model mới và dựng lại index
+  - Tăng ef_search
+  - Không cần làm gì
+  answer: 1
+  why: Vector cũ và vector mới không so sánh được, và số chiều cũng không khớp.
+concepts:
+- ai/structured-output
+- ai/embeddings
+- ai/evaluation

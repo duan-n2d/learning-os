@@ -1,187 +1,470 @@
 domain: llm-basics
 questions:
-  - type: single
-    difficulty: 1
-    stem: Hoá đơn API của bạn tăng mạnh sau khi chuyển chatbot từ tiếng Anh sang tiếng Việt với cùng lượng nội
-      dung. Nguyên nhân khả dĩ nhất?
-    options:
-      - Context window nhỏ đi
-      - Model có nhiều tham số hơn
-      - Temperature cao hơn
-      - Văn bản tiếng Việt thường bị tách thành nhiều token hơn cho cùng nội dung
-    answer: 3
-    explanation: Một giả thuyết cần kiểm là tokenizer của model tách bản tiếng Việt thành nhiều token hơn. So
-      usage input/output/cached, model, cấu hình và số request thực trước khi kết luận nguyên nhân tăng tiền.
-      Temperature không phải đơn vị tính phí, nhưng thay đổi sampling có thể làm độ dài output thay đổi; không
-      nói nó không bao giờ ảnh hưởng số token hoặc chi phí.
-  - type: single
-    difficulty: 1
-    stem: Người dùng nói 'nhớ tên tôi là Lan' ở request đầu. Ở request thứ hai (gọi API mới, không gửi lại lịch
-      sử) họ hỏi 'tên tôi là gì?' và model không biết. Giải thích đúng?
-    options:
-      - Cần fine-tune
-      - Model bị lỗi
-      - Temperature quá thấp
-      - Request này chưa truyền hoặc tham chiếu lịch sử/state chứa tên Lan; cần dùng đúng cơ chế context của
-        API
-    answer: 3
-    explanation: Ở tình huống này, request mới chưa mang hoặc tham chiếu thông tin tên Lan nên model không có căn
-      cứ nhớ tên. Có API yêu cầu gửi lại lịch sử, cũng có dịch vụ giữ conversation state hoặc nối bằng
-      response ID; phải dùng đúng hợp đồng và kiểm dữ liệu được đưa vào lượt hiện tại. Không khái quát mọi API
-      LLM đều stateless, cũng không cần fine-tune để nhớ một tên trong phiên.
-  - type: single
-    difficulty: 2
-    stem: Bạn cần model trích xuất mã hoá đơn từ email với đầu ra ổn định, lặp lại được. Thiết lập sampling hợp lý?
-    options:
-      - Tăng max tokens
-      - Temperature cao để đa dạng
-      - Tắt system prompt
-      - Temperature thấp (gần 0)
-    answer: 3
-    explanation: Nếu model/API hỗ trợ tham số sampling này, temperature thấp là lựa chọn hợp lý trong các phương
-      án để giảm độ ngẫu nhiên. Nó không bảo đảm lặp y hệt, đúng mã hóa đơn hoặc đúng schema. Cần kiểm dữ
-      liệu, schema, nguồn và eval; max output tokens là giới hạn ngân sách chứ không thay validation.
-  - type: single
-    difficulty: 2
-    stem: Chatbot trả lời tự tin về một 'API endpoint' không hề tồn tại trong tài liệu sản phẩm. Hiện tượng và
-      giải thích đúng nhất?
-    options:
-      - Overfitting vì dữ liệu ít
-      - "Hallucination: model sinh chuỗi có xác suất cao dù thiếu thông tin thật"
-      - Lỗi tokenizer
-      - Cache hỏng
-    answer: 1
-    explanation: "Đây là hallucination: câu trả lời có vẻ hợp lý nhưng endpoint không được tài liệu hỗ trợ.
-      Grounding bằng tài liệu hiện hành và kiểm citation/source có thể giảm lỗi, kèm abstention khi thiếu bằng
-      chứng; không hứa cứ có tài liệu hoặc model lớn là hết bịa."
-  - type: single
-    difficulty: 2
-    stem: Đội muốn chatbot trả lời đúng chính sách nội bộ thay đổi hàng tuần. Cách tiếp cận phù hợp nhất?
-    options:
-      - Fine-tune lại model mỗi tuần
-      - Tăng temperature
-      - "RAG: lấy tài liệu hiện hành và đưa vào context"
-      - Tăng max output tokens
-    answer: 2
-    explanation: RAG cho phép đưa chính sách hiện hành vào context mà không cần huấn luyện lại chỉ để cập nhật tri
-      thức. Cần quản lý phiên bản, ngày hiệu lực, quyền tài liệu và eval retrieval/answer; index mới không tự
-      bảo đảm câu trả lời đúng. Fine-tuning có thể phục vụ hành vi khác, không bị cấm cho mọi dự án có dữ liệu
-      thay đổi.
-  - type: multi
-    difficulty: 2
-    stem: Chọn các thành phần thường nằm trong context window của một request.
-    options:
-      - Phần model sinh ra trong lượt đó
-      - Trọng số của model
-      - System prompt
-      - Lịch sử hội thoại được gửi lại
-    answer:
-      - 0
-      - 2
-      - 3
-    explanation: Ngân sách context thường gồm chỉ dẫn, lịch sử/tài liệu được cung cấp hoặc dịch vụ truy xuất và
-      phần sinh đang dùng ngân sách của model. Tham số model không phải token context. Giới hạn input/output
-      và token reasoning có hợp đồng riêng theo model; không đồng nhất context window với mọi token được tính
-      tiền.
-  - type: single
-    difficulty: 2
-    stem: Bạn nhồi 200 trang tài liệu vào prompt cho mỗi câu hỏi. Câu trả lời chậm, đắt và thỉnh thoảng bỏ sót ý
-      nằm giữa tài liệu. Hướng cải thiện hợp lý?
-    options:
-      - Tăng temperature
-      - Xoá system prompt
-      - Chọn lọc vài đoạn liên quan bằng retrieval
-      - Dùng tokenizer khác
-    answer: 2
-    explanation: "Retrieval chọn đoạn liên quan có thể giảm context dư thừa và chi phí/độ trễ. Không hứa tự lấy
-      đúng đoạn: cần kiểm recall, quyền và tính đủ bằng chứng, so với baseline long-context phù hợp. Lost in
-      the middle là một dạng hành vi đã quan sát, không luật buộc mọi model luôn bỏ phần giữa."
-  - type: single
-    difficulty: 2
-    stem: Hai đoạn tiếng Việt 'hoàn trả tiền' và 'refund policy' được embed bằng cùng một model đa ngôn ngữ. Kỳ
-      vọng hợp lý?
-    options:
-      - Hai vector không liên quan vì khác ngôn ngữ
-      - Vector khá gần nhau vì cùng nghĩa, nếu model hỗ trợ đa ngôn ngữ tốt
-      - Luôn giống hệt nhau
-      - Không thể embed tiếng Việt
-    answer: 1
-    explanation: Embedding đa ngôn ngữ đặt các câu cùng nghĩa gần nhau, chất lượng tuỳ model nên cần kiểm tra trên
-      dữ liệu thật.
-  - type: single
-    difficulty: 2
-    stem: Vector search với vector đã chuẩn hoá độ dài 1. Đội muốn tính nhanh hơn mà không đổi thứ hạng kết quả.
-      Lựa chọn đúng?
-    options:
-      - Đổi sang BM25
-      - Tăng k lên gấp đôi
-      - Giảm số chiều xuống 2
-      - Dùng dot product thay cosine
-    answer: 3
-    explanation: Nếu cả query và document vector đều có norm1 và khác vector0, dot product bằng cosine similarity
-      về mặt toán học, nên exact scoring giữ thứ hạng ngoài sai số/tie. Không tự cam kết backend/ANN chạy
-      nhanh hơn hoặc trả cùng tập candidates; phải kiểm cấu hình engine và đo. Vector0 không có cosine xác
-      định theo công thức chuẩn.
-  - type: single
-    difficulty: 3
-    stem: Đội đổi embedding model sang bản mới (khác số chiều) và chỉ embed lại câu hỏi, giữ nguyên vector tài
-      liệu cũ. Kết quả?
-    options:
-      - Chỉ chậm hơn một chút
-      - Chỉ cần tăng ef_search
-      - "Không hợp lệ: vector cũ và mới khác không gian (và số chiều) nên không so sánh được"
-      - Chất lượng tăng vì model mới tốt hơn
-    answer: 2
-    explanation: Trong tình huống này, query mới khác số chiều và chưa có hợp đồng tương thích với index cũ nên
-      không so trực tiếp được. Cần dùng cặp encoder tương thích; nếu đổi không gian của document, re-embed và
-      dựng index mới rồi đánh giá.
-  - type: single
-    difficulty: 3
-    stem: Một request yêu cầu JSON nhưng phản hồi dừng giữa chừng, thiếu dấu đóng ngoặc, stop reason cho biết chạm
-      giới hạn độ dài. Cách khắc phục?
-    options:
-      - Giảm temperature về 0
-      - Tăng giới hạn max output tokens và/hoặc rút gọn schema, rồi kiểm tra stop reason
-      - Thêm few-shot thứ 10
-      - Đổi sang cosine distance
-    answer: 1
-    explanation: Stop reason đã cho biết đầu ra chạm giới hạn nên kiểm output budget và rút gọn yêu cầu/schema khi
-      phù hợp, rồi validate lại. Còn phải xét giới hạn context, hỗ trợ API và budget reasoning nếu có. Không
-      dùng prefix JSON như kết quả hoàn chỉnh; refusal hoặc lỗi khác cần nhánh riêng, không chữa tất cả bằng
-      tăng token.
-  - type: multi
-    difficulty: 2
-    stem: Chọn những phát biểu đúng về hallucination.
-    options:
-      - Model có thể bịa với giọng rất tự tin
-      - Chỉ xảy ra ở model nhỏ
-      - Có thể giảm bằng grounding kèm trích nguồn
-      - Temperature 0 loại bỏ hoàn toàn
-    answer:
-      - 0
-      - 2
-    explanation: Grounding và citation có thể giảm hallucination nhưng citation cũng cần đúng nguồn, nội dung và
-      phiên bản. Temperature0 không xác minh sự thật; model lớn vẫn có thể bịa. Đánh giá bằng ca có/thiếu bằng
-      chứng và rubric rõ, không chỉ xem giọng trả lời tự tin.
-  - type: text
-    difficulty: 1
-    stem: Đơn vị văn bản mà LLM xử lý và API dùng để tính phí là gì? (một từ tiếng Anh)
-    answer:
-      - token
-      - tokens
-    explanation: Token là đơn vị tokenizer xử lý. Với API đo usage theo token, input/output và token cached hoặc
-      reasoning nếu có phải đọc theo hợp đồng của dịch vụ; không hứa mọi API hoặc mọi thành phần hóa đơn đều
-      chỉ có một đơn giá token. Không suy số token cố định từ số từ hoặc số chữ tiếng Việt.
-  - type: single
-    difficulty: 3
-    stem: Bạn cần tăng độ đa dạng khi sinh 5 phương án tiêu đề marketing, nhưng không muốn nội dung lạc đề. Điều
-      chỉnh hợp lý nhất?
-    options:
-      - Temperature = 0
-      - Giảm context window
-      - Bỏ system prompt
-      - Tăng temperature vừa phải và giữ chỉ dẫn rõ ràng
-    answer: 3
-    explanation: Nếu model hỗ trợ sampling, temperature cao hơn vừa phải có thể tăng đa dạng, kèm chỉ dẫn rõ và
-      kiểm mức liên quan. Đây là xu hướng xác suất, không bảo đảm năm tiêu đề khác nhau hoặc luôn đúng chủ đề;
-      temperature0 cũng không làm mọi nội dung giống nhau trong mọi cách gọi.
+- type: single
+  difficulty: 1
+  stem: Hoá đơn API của bạn tăng mạnh sau khi chuyển chatbot từ tiếng Anh sang tiếng Việt với cùng lượng nội
+    dung. Nguyên nhân khả dĩ nhất?
+  options:
+  - Context window nhỏ đi
+  - Model có nhiều tham số hơn
+  - Temperature cao hơn
+  - Văn bản tiếng Việt thường bị tách thành nhiều token hơn cho cùng nội dung
+  answer: 3
+  explanation: Một giả thuyết cần kiểm là tokenizer của model tách bản tiếng Việt thành nhiều token hơn. So
+    usage input/output/cached, model, cấu hình và số request thực trước khi kết luận nguyên nhân tăng tiền.
+    Temperature không phải đơn vị tính phí, nhưng thay đổi sampling có thể làm độ dài output thay đổi; không
+    nói nó không bao giờ ảnh hưởng số token hoặc chi phí.
+- type: single
+  difficulty: 1
+  stem: Người dùng nói 'nhớ tên tôi là Lan' ở request đầu. Ở request thứ hai (gọi API mới, không gửi lại lịch
+    sử) họ hỏi 'tên tôi là gì?' và model không biết. Giải thích đúng?
+  options:
+  - Cần fine-tune
+  - Model bị lỗi
+  - Temperature quá thấp
+  - Request này chưa truyền hoặc tham chiếu lịch sử/state chứa tên Lan; cần dùng đúng cơ chế context của API
+  answer: 3
+  explanation: Ở tình huống này, request mới chưa mang hoặc tham chiếu thông tin tên Lan nên model không có
+    căn cứ nhớ tên. Có API yêu cầu gửi lại lịch sử, cũng có dịch vụ giữ conversation state hoặc nối bằng response
+    ID; phải dùng đúng hợp đồng và kiểm dữ liệu được đưa vào lượt hiện tại. Không khái quát mọi API LLM đều
+    stateless, cũng không cần fine-tune để nhớ một tên trong phiên.
+- type: single
+  difficulty: 2
+  stem: Bạn cần model trích xuất mã hoá đơn từ email với đầu ra ổn định, lặp lại được. Thiết lập sampling hợp
+    lý?
+  options:
+  - Tăng max tokens
+  - Temperature cao để đa dạng
+  - Tắt system prompt
+  - Temperature thấp (gần 0)
+  answer: 3
+  explanation: Nếu model/API hỗ trợ tham số sampling này, temperature thấp là lựa chọn hợp lý trong các phương
+    án để giảm độ ngẫu nhiên. Nó không bảo đảm lặp y hệt, đúng mã hóa đơn hoặc đúng schema. Cần kiểm dữ liệu,
+    schema, nguồn và eval; max output tokens là giới hạn ngân sách chứ không thay validation.
+- type: single
+  difficulty: 2
+  stem: Chatbot trả lời tự tin về một 'API endpoint' không hề tồn tại trong tài liệu sản phẩm. Hiện tượng và
+    giải thích đúng nhất?
+  options:
+  - Overfitting vì dữ liệu ít
+  - 'Hallucination: model sinh chuỗi có xác suất cao dù thiếu thông tin thật'
+  - Lỗi tokenizer
+  - Cache hỏng
+  answer: 1
+  explanation: 'Đây là hallucination: câu trả lời có vẻ hợp lý nhưng endpoint không được tài liệu hỗ trợ. Grounding
+    bằng tài liệu hiện hành và kiểm citation/source có thể giảm lỗi, kèm abstention khi thiếu bằng chứng; không
+    hứa cứ có tài liệu hoặc model lớn là hết bịa.'
+- type: single
+  difficulty: 2
+  stem: Đội muốn chatbot trả lời đúng chính sách nội bộ thay đổi hàng tuần. Cách tiếp cận phù hợp nhất?
+  options:
+  - Fine-tune lại model mỗi tuần
+  - Tăng temperature
+  - 'RAG: lấy tài liệu hiện hành và đưa vào context'
+  - Tăng max output tokens
+  answer: 2
+  explanation: RAG cho phép đưa chính sách hiện hành vào context mà không cần huấn luyện lại chỉ để cập nhật
+    tri thức. Cần quản lý phiên bản, ngày hiệu lực, quyền tài liệu và eval retrieval/answer; index mới không
+    tự bảo đảm câu trả lời đúng. Fine-tuning có thể phục vụ hành vi khác, không bị cấm cho mọi dự án có dữ
+    liệu thay đổi.
+- type: multi
+  difficulty: 2
+  stem: Chọn các thành phần thường nằm trong context window của một request.
+  options:
+  - Phần model sinh ra trong lượt đó
+  - Trọng số của model
+  - System prompt
+  - Lịch sử hội thoại được gửi lại
+  answer:
+  - 0
+  - 2
+  - 3
+  explanation: Ngân sách context thường gồm chỉ dẫn, lịch sử/tài liệu được cung cấp hoặc dịch vụ truy xuất
+    và phần sinh đang dùng ngân sách của model. Tham số model không phải token context. Giới hạn input/output
+    và token reasoning có hợp đồng riêng theo model; không đồng nhất context window với mọi token được tính
+    tiền.
+- type: single
+  difficulty: 2
+  stem: Bạn nhồi 200 trang tài liệu vào prompt cho mỗi câu hỏi. Câu trả lời chậm, đắt và thỉnh thoảng bỏ sót
+    ý nằm giữa tài liệu. Hướng cải thiện hợp lý?
+  options:
+  - Tăng temperature
+  - Xoá system prompt
+  - Chọn lọc vài đoạn liên quan bằng retrieval
+  - Dùng tokenizer khác
+  answer: 2
+  explanation: 'Retrieval chọn đoạn liên quan có thể giảm context dư thừa và chi phí/độ trễ. Không hứa tự lấy
+    đúng đoạn: cần kiểm recall, quyền và tính đủ bằng chứng, so với baseline long-context phù hợp. Lost in
+    the middle là một dạng hành vi đã quan sát, không luật buộc mọi model luôn bỏ phần giữa.'
+- type: single
+  difficulty: 2
+  stem: Hai đoạn tiếng Việt 'hoàn trả tiền' và 'refund policy' được embed bằng cùng một model đa ngôn ngữ.
+    Kỳ vọng hợp lý?
+  options:
+  - Không thể embed tiếng Việt
+  - Hai vector không liên quan vì khác ngôn ngữ
+  - Luôn giống hệt nhau
+  - Vector có thể gần về chủ đề hoàn tiền nếu model đa ngôn ngữ phù hợp; cần kiểm trên dữ liệu thật
+  answer: 3
+  explanation: 'Hai cụm liên quan chủ đề hoàn tiền nhưng không đồng nghĩa hoàn toàn: refund policy là chính
+    sách hoàn tiền. Embedding đa ngôn ngữ có thể đặt chúng tương đối gần nếu model phù hợp; cần đo trên tập
+    thật, không mặc định vector giống hệt hoặc luôn thuộc top-k. Cách gọi cả hai là tiếng Việt trong stem còn
+    chờ đề sửa riêng.'
+- type: single
+  difficulty: 2
+  stem: Vector search với vector đã chuẩn hoá độ dài 1. Đội muốn tính nhanh hơn mà không đổi thứ hạng kết quả.
+    Lựa chọn đúng?
+  options:
+  - Đổi sang BM25
+  - Tăng k lên gấp đôi
+  - Giảm số chiều xuống 2
+  - Dùng dot product thay cosine
+  answer: 3
+  explanation: Nếu cả query và document vector đều có norm1 và khác vector0, dot product bằng cosine similarity
+    về mặt toán học, nên exact scoring giữ thứ hạng ngoài sai số/tie. Không tự cam kết backend/ANN chạy nhanh
+    hơn hoặc trả cùng tập candidates; phải kiểm cấu hình engine và đo. Vector0 không có cosine xác định theo
+    công thức chuẩn.
+- type: single
+  difficulty: 3
+  stem: Đội đổi embedding model sang bản mới (khác số chiều) và chỉ embed lại câu hỏi, giữ nguyên vector tài
+    liệu cũ. Kết quả?
+  options:
+  - Chỉ chậm hơn một chút
+  - Chỉ cần tăng ef_search
+  - 'Không hợp lệ: vector cũ và mới khác không gian (và số chiều) nên không so sánh được'
+  - Chất lượng tăng vì model mới tốt hơn
+  answer: 2
+  explanation: Trong tình huống này, query mới khác số chiều và chưa có hợp đồng tương thích với index cũ nên
+    không so trực tiếp được. Cần dùng cặp encoder tương thích; nếu đổi không gian của document, re-embed và
+    dựng index mới rồi đánh giá.
+- type: single
+  difficulty: 3
+  stem: Một request yêu cầu JSON nhưng phản hồi dừng giữa chừng, thiếu dấu đóng ngoặc, stop reason cho biết
+    chạm giới hạn độ dài. Cách khắc phục?
+  options:
+  - Giảm temperature về 0
+  - Tăng giới hạn max output tokens và/hoặc rút gọn schema, rồi kiểm tra stop reason
+  - Thêm few-shot thứ 10
+  - Đổi sang cosine distance
+  answer: 1
+  explanation: Stop reason đã cho biết đầu ra chạm giới hạn nên kiểm output budget và rút gọn yêu cầu/schema
+    khi phù hợp, rồi validate lại. Còn phải xét giới hạn context, hỗ trợ API và budget reasoning nếu có. Không
+    dùng prefix JSON như kết quả hoàn chỉnh; refusal hoặc lỗi khác cần nhánh riêng, không chữa tất cả bằng
+    tăng token.
+- type: multi
+  difficulty: 2
+  stem: Chọn những phát biểu đúng về hallucination.
+  options:
+  - Model có thể bịa với giọng rất tự tin
+  - Chỉ xảy ra ở model nhỏ
+  - Có thể giảm bằng grounding kèm trích nguồn
+  - Temperature 0 loại bỏ hoàn toàn
+  answer:
+  - 0
+  - 2
+  explanation: Grounding và citation có thể giảm hallucination nhưng citation cũng cần đúng nguồn, nội dung
+    và phiên bản. Temperature0 không xác minh sự thật; model lớn vẫn có thể bịa. Đánh giá bằng ca có/thiếu
+    bằng chứng và rubric rõ, không chỉ xem giọng trả lời tự tin.
+- type: text
+  difficulty: 1
+  stem: Đơn vị văn bản mà LLM xử lý và API dùng để tính phí là gì? (một từ tiếng Anh)
+  answer:
+  - token
+  - tokens
+  explanation: Token là đơn vị tokenizer xử lý. Với API đo usage theo token, input/output và token cached hoặc
+    reasoning nếu có phải đọc theo hợp đồng của dịch vụ; không hứa mọi API hoặc mọi thành phần hóa đơn đều
+    chỉ có một đơn giá token. Không suy số token cố định từ số từ hoặc số chữ tiếng Việt.
+- type: single
+  difficulty: 2
+  stem: 'Một bước sinh token có phân phối ngay trước top-p: P=0.35, Q=0.25, R=0.25, S=0.10, T=0.05. Không có bộ lọc khác. Quy ước bài: sắp giảm theo xác suất, nếu bằng nhau giữ thứ tự P/Q/R/S/T, rồi giữ tiền tố ngắn nhất có tổng đạt hoặc vượt p. Với p=0.60, tập giữ và tổng trước chuẩn hóa nào đúng? Chưa lấy mẫu token.'
+  options:
+  - '{P}, tổng 0.35'
+  - '{P, Q, R}, tổng 0.85 vì Q bằng R nên luôn phải giữ cả hai'
+  - '{P, Q}, tổng 0.60'
+  - '{Q, R, S}, tổng 0.60 vì chỉ cần đủ tổng, không cần tiền tố xác suất cao nhất'
+  answer: 2
+  explanation: Sau sort, P/Q/R/S/T vẫn theo thứ tự đó vì Q đứng trước R khi bằng xác suất theo quy ước đề. P mới đạt 0.35; thêm Q đạt đúng 0.60 nên dừng. Không cần vượt hẳn ngưỡng hoặc thêm R cho đủ cả nhóm tie. {Q,R,S} đủ tổng nhưng bỏ P nên không phải tiền tố. Sau chuẩn hóa P có xác suất 7/12, Q có 5/12; đề chưa yêu cầu chọn token và không thể khẳng định chắc chắn P được sinh. Đây là quy ước minh họa, không cam kết tie handling của mọi API hoặc rằng token có xác suất cao là đúng về sự thật.
+- type: single
+  difficulty: 1
+  stem: Gửi một tài liệu vào context có tự cập nhật trọng số mô hình không?
+  options:
+  - Có nếu tài liệu dài hơn 100 dòng
+  - Có như một vòng pretraining
+  - Có nếu tài liệu là JSON
+  - Không, context phục vụ lần suy luận đó
+  answer: 3
+  explanation: Đưa tài liệu vào context của lần suy luận không tự thực hiện một bước cập nhật trọng số. Lưu
+    hội thoại hoặc ghi dữ liệu cho một quy trình huấn luyện về sau là việc khác, phụ thuộc thiết kế/chính sách;
+    không đánh đồng state lưu ở dịch vụ với tham số đã được học.
+- type: single
+  difficulty: 1
+  stem: Attention trong ví dụ trực giác tổng hợp thông tin bằng cách nào?
+  options:
+  - Xóa mọi token không phải danh từ
+  - Chỉ đếm số chữ hoa
+  - Luôn chọn đúng sự thật ngoài context
+  - Tổng có trọng số của value vector
+  answer: 3
+  explanation: Ở mức trực giác trong bài, attention lấy tổng có trọng số của value vectors theo mức phù hợp
+    query/key. Đây là biến đổi biểu diễn, không công cụ xác minh dữ kiện. Hệ thống còn nhiều head/layer và
+    phép biến đổi khác; ví dụ một chiều không là toàn bộ Transformer.
+- type: single
+  difficulty: 1
+  stem: Value có giá trị 2 và 6, trọng số 0.25 và 0.75. Tổng có trọng số bằng bao nhiêu?
+  options:
+  - '2'
+  - '4'
+  - '5'
+  - '8'
+  answer: 2
+  explanation: 0.25×2+0.75×6=5. Cộng thô thành 8 bỏ qua trọng số.
+- type: single
+  difficulty: 1
+  stem: Key vector trong attention khác API key ở điểm nào?
+  options:
+  - Nó cấp quyền ghi DB
+  - Nó thay thế schema
+  - Nó là biểu diễn số để tính mức phù hợp với query
+  - Nó là secret xác thực HTTP
+  answer: 2
+  explanation: Key vector thuộc tính toán attention. API key thuộc xác thực dịch vụ.
+- type: single
+  difficulty: 1
+  stem: Causal mask trong attention nhân quả ngăn điều gì?
+  options:
+  - Mọi prompt injection
+  - Nhìn vị trí token tương lai tại bước hiện tại
+  - Mọi hallucination
+  - Mọi lỗi JSON
+  answer: 1
+  explanation: Mask giới hạn thông tin theo vị trí. Nó không bảo đảm đúng sự thật.
+- type: single
+  difficulty: 1
+  stem: Logit trong sinh token là gì?
+  options:
+  - Điểm chưa chuẩn hóa cho token ứng viên
+  - Số câu trong bộ eval
+  - Tên tệp trace
+  - Mã lỗi HTTP
+  answer: 0
+  explanation: Logit là điểm model dùng trước biến đổi sampling. Nó không phải status code.
+- type: single
+  difficulty: 1
+  stem: Softmax biến một dãy điểm thành gì?
+  options:
+  - Phân bố có tổng bằng một
+  - Tập câu đúng tuyệt đối
+  - Giấy phép sử dụng dữ liệu
+  - ID ngẫu nhiên cho tài liệu
+  answer: 0
+  explanation: Softmax biến các logit hữu hạn thành trọng số không âm có tổng1 theo công thức chuẩn; triển
+    khai cần ổn định số học và xử lý mask theo hợp đồng. Trọng số hoặc xác suất token cao không phải xác suất
+    một phát biểu đúng sự thật.
+- type: single
+  difficulty: 1
+  stem: Trường nullable có nghĩa gì?
+  options:
+  - Schema cho phép giá trị null
+  - Trường phải là chuỗi rỗng
+  - Trường luôn được bỏ khỏi JSON
+  - Trường được model tự thêm kiểu mới
+  answer: 0
+  explanation: Nullable cho phép giá trị null theo schema. Trường có bắt buộc xuất hiện không là ràng buộc
+    required riêng; một trường có thể vừa required vừa nullable. Trong Pydantic v2, annotation str | None không
+    có default vẫn có thể là trường bắt buộc.
+- type: single
+  difficulty: 1
+  stem: Required field có nghĩa gì?
+  options:
+  - Trường phải xuất hiện theo schema
+  - Trường chỉ được kiểm trong UI
+  - Trường luôn là số nguyên
+  - Trường luôn không được null trong mọi schema
+  answer: 0
+  explanation: Required yêu cầu key xuất hiện, không tự cấm null. Null có hợp lệ hay không do schema của giá
+    trị quyết định. Thiếu key và có key với null là hai trường hợp khác nhau, cần fixture riêng.
+- type: single
+  difficulty: 1
+  stem: Enum constraint có tác dụng gì?
+  options:
+  - Chỉ cho giá trị thuộc danh sách đã định
+  - Tự đoán nhãn mới khi chưa biết
+  - Mã hóa dữ liệu lưu trữ
+  - Bảo đảm mọi nhãn đều đúng nghiệp vụ
+  answer: 0
+  explanation: Enum chặn giá trị ngoài danh sách. Một nhãn trong danh sách vẫn có thể sai nội dung.
+- type: single
+  difficulty: 1
+  stem: Đầu ra hợp schema đã đủ bảo đảm đúng nghiệp vụ chưa?
+  options:
+  - Chưa, cần kiểm nội dung theo rubric
+  - Đủ nếu không có exception
+  - Đủ nếu API trả 200
+  - Đủ nếu dùng JSON schema
+  answer: 0
+  explanation: Schema chỉ kiểm các ràng buộc được khai báo và validator thực thi. Một mã hóa đơn đúng regex
+    hoặc nhãn hợp enum vẫn có thể không được nguồn hỗ trợ. Structured output cũng cần xử lý refusal/incomplete
+    và kiểm nội dung nghiệp vụ; không tự coi schema-pass là task-pass.
+- type: single
+  difficulty: 1
+  stem: Pydantic được dùng ở đâu trong bài trích xuất?
+  options:
+  - Tạo vector index tự động
+  - Thay API key
+  - Kiểm dữ liệu đầu vào/đầu ra theo model schema
+  - Huấn luyện Transformer từ đầu
+  answer: 2
+  explanation: Pydantic validate dữ liệu theo model và cấu hình; mặc định có thể chuyển kiểu, không tự là strict
+    validation. Cần quyết định strictness, extra fields và validators nghiệp vụ, rồi kiểm các ca lỗi. Nó không
+    tự gọi LLM hoặc chứng minh dữ liệu đã validate là đúng sự thật.
+- type: single
+  difficulty: 1
+  stem: Type hint Python tự ép mọi kiểu lúc chạy không?
+  options:
+  - Có nếu dùng SDK
+  - Không, cần validation nếu muốn kiểm runtime
+  - Có nếu model trả JSON
+  - Có trong mọi hàm
+  answer: 1
+  explanation: Type hint hỗ trợ công cụ tĩnh. Runtime validation là việc riêng.
+- type: single
+  difficulty: 1
+  stem: Business validation kiểm ví dụ nào?
+  options:
+  - Ngày kết thúc không trước ngày bắt đầu
+  - HTTP đã kết nối được
+  - JSON có dấu ngoặc đóng
+  - Token được đếm bao nhiêu
+  answer: 0
+  explanation: Ngày kết thúc không trước ngày bắt đầu là quan hệ nghiệp vụ; cần validator hoặc bước kiểm đã
+    định. Parse JSON chỉ kiểm cú pháp, còn một chuỗi trông như ngày vẫn có thể không phải ngày lịch hợp lệ.
+- type: single
+  difficulty: 2
+  stem: Cùng 10 ca đều có đáp án theo oracle, policy có thể trả lời hoặc abstain. Coverage = số ca trả lời/10; accuracy-answered = số trả lời đúng/số ca trả lời. Cổng yêu cầu coverage ≥ 80% VÀ accuracy-answered ≥ 90%. P1 trả lời 9 ca, đúng 8; P2 trả lời 6 ca, đúng cả 6; P3 trả lời 8 ca, đúng cả 8. Policy nào qua cả hai điều kiện trên fixture này?
+  options:
+  - Chỉ P1, vì trả lời nhiều ca nhất
+  - Chỉ P2, vì accuracy-answered đạt 100% nên không cần xét coverage
+  - 'Chỉ P3: coverage 80% và accuracy-answered 100%'
+  - Cả ba, vì đều có ít nhất 6 câu đúng
+  answer: 2
+  explanation: P1 có coverage 9/10 nhưng accuracy-answered 8/9 < 90%; P2 có accuracy-answered 6/6 nhưng coverage 6/10 < 80%. P3 có 8/10 và 8/8, qua cả hai cổng. Không chỉ tối đa số câu trả lời hoặc bỏ mẫu số các ca abstain. Đề cố định mọi ca đều có đáp án và quy ước hai metric; không áp kết luận này cho nhiệm vụ mà abstention đúng được oracle tính là success. Đây là kết quả fixture, chưa là chứng minh chất lượng trên quần thể.
+- type: single
+  difficulty: 2
+  stem: Adapter nhận body UTF-8 theo chunk byte. Chữ ã (U+00E3) có hai byte C3 A3, nhưng lần đọc đầu chỉ có b'\xc3', lần sau có b'\xa3'. Đây là ranh giới vận chuyển, chưa phải kết thúc stream. Cách nào giữ nguyên chữ mà vẫn phát hiện stream thiếu byte khi kết thúc thật?
+  options:
+  - Decode từng chunk với errors='ignore' để xóa byte chưa giải mã được
+  - Dùng incremental UTF-8 decoder strict có state, final=False khi còn chunk và final=True khi kết thúc thật
+  - Decode từng chunk với errors='replace'; ký tự thay thế luôn bằng nội dung gốc
+  - Tạo decoder mới cho từng chunk và đặt final=True mỗi lần đọc
+  answer: 1
+  explanation: Incremental decoder giữ byte C3 đang dở qua lần gọi; sau A3 mới tạo ã. Khi hết stream thật, final=True buộc kiểm phần buffer còn thiếu; C3 đơn độc phải báo lỗi dưới strict. Ignore làm mất dữ liệu, replace đổi dữ liệu thành ký tự thay thế, còn reset decoder làm mất state. Ranh giới chunk byte không phải ranh giới ký tự, token model hoặc JSON document. Ví dụ kiểm lớp decode byte local, chưa kiểm SSE framing, network retry hay provider streaming.
+- type: single
+  difficulty: 1
+  stem: SDK adapter mỏng giúp điều gì?
+  options:
+  - Thay quyền truy cập backend
+  - Loại nhu cầu eval khi đổi model
+  - Bảo đảm mọi model cho cùng câu trả lời
+  - Tách hợp đồng ứng dụng khỏi SDK cụ thể
+  answer: 3
+  explanation: Adapter giảm gắn chặt phần mềm. Đổi model vẫn cần đánh giá hành vi.
+- type: single
+  difficulty: 1
+  stem: Model Pydantic có ConfigDict(strict=True), field qty:int và không có validator tùy chỉnh. Với model_validate nhận Python dict {'qty':'3'}, kết quả nào phù hợp?
+  options:
+  - Luôn tự đổi chuỗi thành int3 vì nội dung có dạng số
+  - Chấp nhận nguyên chuỗi vì type hint không bao giờ được kiểm ở runtime
+  - Chấp nhận qty=None vì strict đồng nghĩa nullable
+  - Từ chối qty dạng chuỗi; dict {'qty':3} mới phù hợp kiểu int trong ví dụ này
+  answer: 3
+  explanation: Strict validation cho field int trong đường model_validate Python dict này không nhận chuỗi'3' như int3. Type hint trên hàm Python thuần không tự validate, nhưng Pydantic model đang thực hiện runtime validation. Nullable là quy tắc khác. Không suy mọi kiểu/đường vào JSON có cùng coercion; ví dụ đã cố định kiểu int, Python dict và không có validator tùy chỉnh.
+- type: single
+  difficulty: 1
+  stem: Field-level accuracy cần báo theo gì?
+  options:
+  - Chỉ số request thành công HTTP
+  - Số package Python
+  - Từng trường và mẫu số ca tương ứng
+  - Chỉ tổng số token
+  answer: 2
+  explanation: Báo accuracy từng trường với mẫu số và chính sách rõ cho thiếu trường, null hợp lệ, refusal
+    và timeout; có thể báo coverage riêng. Không chỉ chấm các trường model đã trả đúng schema rồi bỏ ca khó.
+    Macro và tổng có trọng số là hai cách gộp khác nhau, phải ghi cách dùng.
+- type: single
+  difficulty: 1
+  stem: Prompt template nên đi cùng thông tin nào để tái chạy eval?
+  options:
+  - Chỉ điểm cao nhất
+  - Phiên bản prompt, cấu hình và tập dữ liệu
+  - Chỉ tên người chạy
+  - Chỉ một ảnh demo
+  answer: 1
+  explanation: Lưu phiên bản prompt, model/config, dataset/rubric, mã và dependency cần thiết; nếu phù hợp
+    lưu response/usage an toàn để truy vết. Các thông tin này giúp tái chạy nhưng không bảo đảm dịch vụ model
+    bên ngoài sinh y hệt hoặc giữ nguyên giá/hành vi.
+- type: single
+  difficulty: 1
+  stem: Query vector trong attention của Transformer và query embedding trong hệ retrieval khác nhau đúng nhất ở điểm nào?
+  options:
+  - Cả hai đều là câu SQL chạy trực tiếp trên bảng tài liệu
+  - Query attention tham gia so với key của các vị trí để tổng hợp value; query embedding được dùng so với biểu diễn ứng viên retrieval theo hợp đồng encoder/metric
+  - Query attention là API key bí mật, còn query embedding là mật khẩu database
+  - Cả hai đều tự cấp quyền đọc mọi nguồn có điểm tương đồng cao
+  answer: 1
+  explanation: Từ query được dùng ở hai tầng. Trong attention minh họa, query/key/value là các vector của cơ chế tổng hợp thông tin trong model; trong retrieval, query được encode để so với ứng viên bên ngoài theo hợp đồng. Không dùng score attention làm oracle relevance retrieval hoặc quyền dữ liệu. Cùng tên query không chứng minh hai vector thuộc cùng không gian hay có cùng mục đích.
+- type: single
+  difficulty: 2
+  stem: Model Pydantic v2 Batch có items:list[Ticket], Ticket.priority nhận Literal['low','high']. Payload có ba ticket, chỉ ticket thứ hai mang priority='critical'. ValidationError.errors() cho loc=('items',1,'priority'). Cách đọc vị trí lỗi đúng là gì?
+  options:
+  - Trường priority của items[1], tức ticket thứ hai vì index list bắt đầu từ 0; Batch chưa validate thành công
+  - Trường priority của ticket thứ nhất vì số 1 luôn là số thứ tự hiển thị cho người dùng
+  - Mọi ticket đều sai priority; loc không xác định phần tử nào
+  - Có một field tên chuỗi '1' ở cấp Batch; loc không biểu diễn index list
+  answer: 0
+  explanation: loc là đường dẫn qua field items, index 1 của list rồi field priority. Nó định vị lỗi ở phần tử thứ hai, không tự nói hai phần tử còn lại cũng sai hoặc cho phép bỏ lỗi rồi nhận cả Batch là hợp lệ. Có thể dùng loc/type đã chọn để báo lỗi an toàn; không mặc định log toàn errors() vì input/ctx có thể chứa dữ liệu nhạy cảm. Đề kiểm cách đọc đường dẫn lỗi lồng nhau, không chỉ nhận biết critical nằm ngoài enum.
+- type: single
+  difficulty: 2
+  stem: Cùng bốn record, mỗi record có hai field cần đúng. Ma trận correctness X theo từng record là [(1,1),(1,1),(0,0),(0,0)]; Y là [(1,0),(1,0),(0,1),(0,1)]. 1 nghĩa field đúng theo oracle. Exact-match record chỉ đạt khi cả hai field cùng đúng. Tỷ lệ exact-match record của X,Y là gì, dù accuracy của từng field ở cả hai đều 50%?
+  options:
+  - Cả X,Y đều 25%; luôn nhân hai accuracy 50% để ra exact-match
+  - Cả X,Y đều 50%; lấy trung bình độ đúng từng field
+  - X=50%, Y=0%; cần giữ alignment hai field trong cùng record để chấm cả record
+  - X=0%, Y=50%; hai field đúng ở hai record khác nhau cũng được ghép thành một record đúng
+  answer: 2
+  explanation: X có hai record cùng đúng cả hai field trên bốn; Y không có record nào có cả hai field đúng. Mỗi field vẫn đúng 2/4 ở cả hai, và micro field accuracy cùng 4/8. Các marginal field score không xác định joint correctness nếu không có giả định/bằng chứng bổ sung. Không nhân 0.5×0.5 như thể hai lỗi độc lập, hoặc ghép field từ record khác. Fixture đã chốt bốn record và hai field; missing/timeout phải có policy theo task trước khi chấm, không tự bỏ record khó khỏi mẫu số.
+- type: single
+  difficulty: 2
+  stem: Đầu ra schema đúng nhưng ngày 31/02 được nhận. Cần thêm gì?
+  options:
+  - Chỉ đổi tên trường
+  - Kiểm giá trị ngày và ràng buộc nghiệp vụ
+  - Chỉ kiểm Content-Type
+  - Tăng max tokens
+  answer: 1
+  explanation: Chuỗi ngày hoặc annotation format chưa chắc được validator kiểm ngày lịch; phải bật cơ chế kiểm
+    format phù hợp hoặc parse sang kiểu date và kiểm quan hệ nghiệp vụ. 31/02 không phải ngày hợp lệ. Không
+    sửa lỗi đó bằng Content-Type hoặc tăng token.
+- type: single
+  difficulty: 2
+  stem: Ứng dụng phải chạy offline để kiểm lỗi SDK. Thiết kế nào phù hợp?
+  options:
+  - Đặt API key giả rồi gọi mạng thật
+  - Xóa nhánh từ chối
+  - Inject client mock cho success/refusal/timeout/schema lỗi
+  - Tự gán mọi response là đúng
+  answer: 2
+  explanation: Client thay thế kiểm được từng nhánh. Key giả chỉ tạo lỗi xác thực, không mô phỏng đủ hợp đồng.
+- type: single
+  difficulty: 2
+  stem: Hợp đồng ứng dụng từ chối mọi JSON object có key lặp trong cùng object, kể cả khi hai giá trị bằng nhau. Phản hồi thô là {"ticket_id":"T1","priority":"low","priority":"high"}; low và high đều thuộc enum. Ở bước parse bằng Python json.loads, cách kiểm nào giữ được bằng chứng key lặp trước khi validate schema?
+  options:
+  - Giữ giá trị cuối trong dict rồi validate enum; enum hợp lệ chứng minh không có key lặp
+  - Tự giữ giá trị đầu trong dict; chọn first-wins là đã đáp ứng policy từ chối key lặp
+  - Dùng object_pairs_hook để kiểm danh sách cặp key/value và từ chối key đã xuất hiện trong chính object đó
+  - Đếm chuỗi priority bằng regex trên toàn response; hai object khác nhau dùng cùng key cũng phải bị từ chối
+  answer: 2
+  explanation: json.loads mặc định giữ giá trị cuối khi object lặp key, nên dict đã mất bằng chứng priority xuất hiện hai lần. Enum kiểm giá trị còn lại không khôi phục được thông tin đó. object_pairs_hook nhận các cặp của từng object, cho phép chặn lặp đúng scope trước khi tạo dict. First-wins vẫn âm thầm nhận dữ liệu trái policy; regex toàn response nhầm key của hai object hoặc chuỗi nội dung. Đây là policy ứng dụng đã nêu, không khẳng định mọi parser JSON bắt buộc từ chối key lặp.
+concepts:
+- ai/structured-output
+- ai/embeddings
+- ai/evaluation

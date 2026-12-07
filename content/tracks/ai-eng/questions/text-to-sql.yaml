@@ -1,0 +1,456 @@
+domain: text-to-sql
+questions:
+- type: single
+  difficulty: 1
+  stem: Một hàng trong bảng tickets đại diện một ticket. Đây là khái niệm nào?
+  options:
+  - Temperature
+  - Grain
+  - Token budget
+  - Trace sampling
+  answer: 1
+  explanation: Grain mô tả đơn vị mỗi hàng. Token budget không quyết định đơn vị dữ liệu bảng.
+- type: single
+  difficulty: 1
+  stem: Muốn đếm ticket theo customer_id cần mệnh đề nào?
+  options:
+  - DELETE FROM tickets
+  - ORDER BY random() duy nhất
+  - ALTER TABLE tickets
+  - GROUP BY customer_id
+  answer: 3
+  explanation: GROUP BY tạo nhóm để đếm. ORDER BY chỉ sắp kết quả.
+- type: single
+  difficulty: 1
+  stem: Điều kiện kiểm cột closed_at chưa có dữ liệu trong SQL là gì?
+  options:
+  - closed_at IS NULL
+  - closed_at = 'NULL'
+  - closed_at = NULL
+  - closed_at = 0 luôn đúng
+  answer: 0
+  explanation: IS NULL kiểm giá trị vắng mặt. So bằng NULL không có ngữ nghĩa boolean như số thường.
+- type: single
+  difficulty: 1
+  stem: Thành phần nào kiểm tên bảng/cột người học đưa vào context?
+  options:
+  - Tên cột trong câu trả lời mẫu bất kỳ
+  - Đoán của LLM không kiểm
+  - Mã HTTP response
+  - Schema đã xác minh của DB
+  answer: 3
+  explanation: Đối chiếu catalog/schema đã xác minh, đúng phiên bản và phạm vi người dùng được phép. Schema
+    trong prompt hỗ trợ model sinh query nhưng không thay validation tên/cột và quyền tại backend/DB. Không
+    gửi toàn schema nhạy cảm chỉ để model ít đoán sai hơn.
+- type: single
+  difficulty: 1
+  stem: Quyền DB nào phù hợp query runner trong bài thực hành?
+  options:
+  - Ghi mọi bảng để tự sửa lỗi
+  - Quản trị mọi database
+  - Tạo user mới cho mỗi prompt
+  - Chỉ đọc dữ liệu được phép
+  answer: 3
+  explanation: Runner chỉ cần đọc dữ liệu được phép, với object/function allowlist và giới hạn tài nguyên phù
+    hợp. Read-only trên database không tự tạo tenant isolation hoặc ngăn tác dụng phụ của mọi UDF/extension
+    phía host; quyền admin vượt yêu cầu đọc báo cáo.
+- type: single
+  difficulty: 1
+  stem: LIMIT 10 bảo đảm điều gì rõ nhất?
+  options:
+  - Không thể có SQL injection
+  - Không cần timeout
+  - Giới hạn số dòng kết quả theo truy vấn
+  - Mọi truy vấn luôn quét ít dữ liệu
+  answer: 2
+  explanation: LIMIT giới hạn số hàng kết quả theo cú pháp/dialect và mức truy vấn áp dụng. Join, aggregate
+    hoặc sort có thể làm nhiều việc trước đó, một hàng vẫn có thể chứa payload lớn. Cần work/time/byte budgets
+    và cơ chế hủy thực sự; LIMIT không thay quyền hoặc phòng SQL injection.
+- type: single
+  difficulty: 1
+  stem: Parameter binding dùng cho phần nào của SQL?
+  options:
+  - Thay DB thành model
+  - Thay mọi tên bảng bằng chuỗi tùy ý
+  - Giá trị dữ liệu theo hợp đồng driver
+  - Tự cấp quyền bảng
+  answer: 2
+  explanation: Binding truyền giá trị tách khỏi cú pháp theo driver; không mặc định dùng placeholder để thay
+    tên bảng/cột hoặc keyword. Identifier động cần mapping/allowlist hoặc cơ chế quote identifier đúng driver,
+    vẫn kiểm quyền. Validate dữ liệu ngày/enum là bước riêng, không thay parameter binding.
+- type: single
+  difficulty: 1
+  stem: SQL reference query trong eval là gì?
+  options:
+  - Truy vấn chuẩn đã kiểm để lấy kết quả kỳ vọng
+  - Query dài nhất
+  - Query có nhiều JOIN nhất
+  - Truy vấn model tạo mới chưa kiểm
+  answer: 0
+  explanation: Reference query cần đúng metric, grain, quyền, thời gian và được kiểm trên fixture có ca phân
+    biệt. Nó không tự đúng vì người viết hoặc query ngắn/dài; nhãn/oracle cũng có thể lỗi và cần review/version.
+    Không điều chỉnh oracle theo dự đoán chỉ để nâng điểm.
+- type: single
+  difficulty: 2
+  stem: Join tickets với ticket_events rồi COUNT(*) làm số ticket tăng. Sửa theo yêu cầu đếm ticket thế nào?
+  options:
+  - Giữ COUNT(*) vì JOIN không đổi số hàng
+  - Tăng LIMIT
+  - Đổi model sinh SQL
+  - Đếm DISTINCT ticket_id hoặc tổng hợp event trước theo grain
+  answer: 3
+  explanation: Một ticket có nhiều events tạo nhiều hàng sau JOIN. Với yêu cầu đếm ticket, dùng khóa ticket
+    đúng phạm vi (có tenant nếu định danh cần) để COUNT DISTINCT, hoặc pre-aggregate event theo grain cần thiết.
+    Nếu cần tính cả ticket không event thì còn phải chọn outer join/điều kiện phù hợp; DISTINCT không sửa mọi
+    loại SUM bị fanout.
+- type: single
+  difficulty: 2
+  stem: Yêu cầu 'tỷ lệ xử lý tốt' chưa định nghĩa mẫu số. Nên làm gì trước sinh SQL?
+  options:
+  - Tự chọn mẫu số nghe hợp lý
+  - Dùng COUNT(*) cho cả tử và mẫu
+  - Làm rõ định nghĩa metric và khoảng thời gian
+  - Trả một số ngẫu nhiên có đơn vị
+  answer: 2
+  explanation: Chốt xử lý tốt nghĩa gì, tử/mẫu gồm trạng thái nào, kỳ thời gian, timezone và zero-denominator
+    policy. Khi chưa rõ, hỏi hoặc báo giả định theo hợp đồng thay vì âm thầm chọn metric. SQL chạy được chưa
+    chứng minh trả đúng câu hỏi nghiệp vụ.
+- type: single
+  difficulty: 2
+  stem: LLM sinh SELECT từ bảng customer_orders không tồn tại. Xử lý đúng?
+  options:
+  - Từ chối/nhờ sửa theo schema đã kiểm, không thực thi mù
+  - Chạy với quyền admin
+  - Tự tạo bảng mới
+  - Bỏ lỗi khỏi mẫu số eval
+  answer: 0
+  explanation: Tên bảng bịa là lỗi schema. Tạo bảng để chiều model thay đổi dữ liệu và bài toán.
+- type: single
+  difficulty: 2
+  stem: Query trả đúng các hàng nhưng thứ tự khác SQL chuẩn; câu hỏi không yêu cầu sắp xếp. Chấm thế nào?
+  options:
+  - So tập hoặc multiset theo rubric, không ép thứ tự
+  - Chỉ so chuỗi SQL
+  - Chỉ so số ký tự query
+  - Chấm sai mọi thứ tự khác
+  answer: 0
+  explanation: Khi không yêu cầu thứ tự, so multiset giữ số lần lặp là mặc định phù hợp với bag semantics;
+    chỉ so set nếu rubric cho phép bỏ trùng. Vẫn kiểm cột/kiểu, NULL/rỗng, decimal tolerance đã định và quyền.
+    Không ép chuỗi SQL giống nhau hoặc bỏ multiplicity để chấp nhận query sai.
+- type: single
+  difficulty: 2
+  stem: Câu hỏi yêu cầu top 3 khách theo số ticket. Điều kiện eval cần gì?
+  options:
+  - Kiểm ORDER BY và quy tắc xử lý hòa đã định
+  - Bỏ thứ tự trong mọi trường hợp
+  - Chỉ kiểm có ba hàng
+  - Chỉ kiểm tên cột
+  answer: 0
+  explanation: 'Đánh giá đúng tập top3 và thứ tự khi hợp đồng yêu cầu, với tie rule rõ: chọn đúng3 có secondary
+    key, hay nhận mọi trường hợp đồng hạng. Không suy phải có đúng một chuỗi ORDER BY literal nếu query tương
+    đương hợp lệ; nhưng ba hàng bất kỳ không thỏa ranking.'
+- type: single
+  difficulty: 2
+  stem: Cần tìm name bắt đầu bằng đúng chuỗi literal cost_20%, trong đó _ và % là ký tự thật. SQLite query dùng name LIKE ? ESCAPE '!'. A='cost_20%note', B='costX20Ynote', C='cost_200note'. Pattern được bind nào chỉ khớp A trong ba hàng này?
+  options:
+  - cost_20%%; parameter binding tự biến _ và % thành literal
+  - cost!_20!%; escape input nhưng không thêm wildcard cho suffix
+  - cost!_20!%%; escape _ và % của input rồi thêm % wildcard ở cuối
+  - cost!_20%%; chỉ escape underscore, giữ percent của input làm wildcard
+  answer: 2
+  explanation: Trong LIKE với ESCAPE '!', !_ là underscore literal và !% là percent literal; % cuối vẫn là wildcard cho phần suffix. Bind giá trị tách khỏi cú pháp SQL nhưng không tự đổi nghĩa wildcard của pattern. Input tổng quát cần escape ! thành !! trước, rồi escape %/_ và thêm wildcard do app kiểm soát. Không escape cả pattern sau khi thêm wildcard cuối. Đây là khớp literal prefix trong fixture; case-fold/collation/Unicode policy cần được quy định riêng.
+- type: single
+  difficulty: 2
+  stem: Dùng SELECT-only bằng regex để bảo vệ DB có đủ không?
+  options:
+  - Đủ khi temperature bằng 0
+  - Đủ nếu query do model đáng tin sinh
+  - Đủ vì SQL luôn chỉ có một từ đầu
+  - Không, còn cần quyền DB, allowlist và giới hạn tài nguyên
+  answer: 3
+  explanation: Regex kiểm chữ SELECT không bao quát statement, CTE, hàm/extension và dialect; query bắt đầu
+    SELECT vẫn có thể tiêu tốn tài nguyên hoặc gọi chức năng không được phép. Dùng validation cú pháp/hợp đồng,
+    object/function policy, quyền thực thi độc lập và budget. Một bộ từ khóa dài hơn không tự thành sandbox.
+- type: single
+  difficulty: 2
+  stem: SQLite có 20.000 sales, alpha có 10.000 dòng/100 ngày, ngày cần lấy có 100 dòng amount=1; timestamp TEXT cùng dạng UTC YYYY-MM-DDTHH:MM:SSZ. Index duy nhất phục vụ lọc là (tenant,created_at), không có expression index. Query SUM(amount) WHERE tenant=? AND substr(created_at,1,10)=? trả 100; plan ghi SEARCH ... (tenant=?), chỉ dùng tenant. Muốn thử giảm công việc mà giữ tenant và ngày 2026-02-02, thay đổi nào có căn cứ nhất?
+  options:
+  - Thêm LIMIT 1 sau SUM vì chắc chắn chỉ cần đọc một dòng input
+  - Bỏ tenant predicate để index còn một điều kiện dễ tối ưu
+  - Dùng tenant=? AND created_at>=? AND created_at<? với mốc UTC đầu 02/02 và 03/02; kiểm cùng kết quả và plan dùng thêm range
+  - Giữ nguyên vì mọi SEARCH đều bảo đảm chỉ đọc đúng 100 dòng trong ngày
+  answer: 2
+  explanation: Plan chỉ dùng equality tenant nên SEARCH vẫn có thể xét 10.000 dòng alpha rồi kiểm substr. Khoảng nửa mở trên created_at có thể tận dụng cột thứ hai của index sau equality tenant; với định dạng UTC đã chốt, giữ cùng tập ngày và cận cuối loại trừ. Phải kiểm kết quả/plan/work thực tế; không bảo đảm tốc độ hay số bước cố định trên mọi engine. SUM trả một hàng không có nghĩa chỉ đọc một dòng; LIMIT 1 không thay công việc trước tổng hợp, bỏ tenant làm sai phạm vi.
+- type: single
+  difficulty: 2
+  stem: Muốn kiểm SQL tính tỷ lệ mà mẫu số bằng 0. Nên chuẩn bị gì?
+  options:
+  - Tăng precision số thập phân
+  - Fixture mẫu số 0 và quy ước trả null/không xác định
+  - Chỉ fixture mọi khách có ticket
+  - Bỏ ca đó sau khi lỗi
+  answer: 1
+  explanation: 'Có fixture mẫu số0 cùng oracle đã định: null/không xác định hoặc trạng thái thiếu dữ liệu phù
+    hợp. Dùng phép tính decimal/float đúng để tránh integer division và kiểm nullability; không ngầm coi thiếu
+    mẫu là tỷ lệ0% hoặc100%. Cách trả của engine không thay định nghĩa nghiệp vụ.'
+- type: single
+  difficulty: 2
+  stem: Hai query cho cùng kết quả trên bảng rỗng. Kết luận nào đúng?
+  options:
+  - Chưa đủ, cần fixture có join, NULL và nhiều hàng
+  - Query ngắn hơn luôn đúng
+  - Có thể bỏ semantic metric
+  - Hai query tương đương mọi dữ liệu
+  answer: 0
+  explanation: Cùng kết quả trên bảng rỗng chỉ chứng minh hai query khớp ca đó. Thêm dữ liệu phân biệt join
+    fanout, NULL, multiplicity, khách không event, đơn hủy và biên thời gian theo yêu cầu. Chạy nhiều fixture
+    vẫn không tự là chứng minh tương đương trên mọi database có thể có.
+- type: single
+  difficulty: 2
+  stem: 'customers có A,B; orders có O1 của A và O2 của A. Q1: SELECT c.id FROM customers c WHERE EXISTS(SELECT 1 FROM orders o) ORDER BY c.id; Q2 thêm WHERE o.customer_id=c.id vào subquery EXISTS. Kết quả Q1 và Q2 là gì?'
+  options:
+  - Q1 và Q2 đều A; EXISTS luôn tự nối những cột có tên gần nhau
+  - Q1 chỉ B, Q2 chỉ A; EXISTS không có WHERE nghĩa là NOT EXISTS
+  - Q1 rỗng, Q2 có A,B; thiếu correlation khiến cú pháp luôn lỗi
+  - Q1 có A,B; Q2 chỉ A, vì Q1 hỏi orders có bất kỳ hàng nào còn Q2 kiểm hàng khớp từng customer
+  answer: 3
+  explanation: Subquery Q1 không tham chiếu c, có hàng nên EXISTS đúng cho cả hai customer. Q2 có điều kiện tương quan theo c.id, chỉ A có order phù hợp. Hai order của A không làm A xuất hiện hai lần trong kết quả EXISTS. Nếu orders chỉ có customer_id NULL hoặc một khách không nằm trong customers, Q1 vẫn có thể đúng toàn cục còn Q2 không giữ khách nào. Đây là semantics correlation trên dữ liệu giả được phép đọc, không biến customer_id do model nhập thành bằng chứng phân quyền.
+- type: single
+  difficulty: 2
+  stem: 'Policy server: subject ana đã xác thực chỉ được tenant alpha. Trong cửa sổ [02/02,03/02) UTC, sales alpha có amount 10/20, beta có 900; alpha có thêm 7 đúng cận 03/02 nên bị loại. Endpoint dùng template cố định, không nhận SQL tự do. SUM bỏ tenant trả 930 rồi response gắn nhãn alpha. Phương án nào đúng cho request ana→alpha và request ana→beta?'
+  options:
+  - Alpha được trả 930 vì đã xác thực; beta chỉ cần đổi nhãn response
+  - Alpha trả 30 bằng tenant filter trong input của SUM; ana→beta bị từ chối trước SQL theo policy server
+  - Alpha trả 937 vì cận cuối luôn được tính; beta trả 900 vì dữ liệu có thật
+  - Alpha trả 30 bằng cách luôn trừ 900 sau SUM; ana→beta cũng được trả 30
+  answer: 1
+  explanation: Chỉ alpha 10+20 đóng góp nên tổng đúng 30; 7 ở cận cuối bị loại, beta 900 ngoài quyền. Template bind tenant lấy từ policy khớp subject; request ana→beta bị từ chối trước thực thi. Đổi nhãn sau aggregate không tách được 930, còn trừ một hằng số không phải authorization. Đây là kiểm quyền báo cáo và phạm vi aggregate, không phải chứng minh middleware/RLS/cache hay SQL tự do đã an toàn.
+- type: single
+  difficulty: 2
+  stem: Model dùng AVG(percentage) thay SUM(done)/SUM(total), nhóm có cỡ khác nhau. Vấn đề là gì?
+  options:
+  - Chỉ khác cách trình bày số
+  - Thiếu max tokens
+  - Sai query timeout
+  - Sai định nghĩa metric tổng hợp
+  answer: 3
+  explanation: Nếu metric yêu cầu tỷ lệ xử lý trên toàn bộ ticket, dùng SUM(done)/SUM(total) với kiểu số/zero
+    policy đúng. AVG phần trăm cân đều mỗi nhóm nên cho số khác khi quy mô nhóm lệch; nó có thể đúng cho một
+    metric bình quân nhóm khác, không là công thức luôn sai trong mọi bài toán.
+- type: single
+  difficulty: 2
+  stem: Cần đếm ticket không có event. Kiểu join phù hợp?
+  options:
+  - CROSS JOIN tất cả event
+  - DELETE các ticket không event
+  - INNER JOIN bắt buộc
+  - LEFT JOIN rồi xử lý NULL đúng rubric
+  answer: 3
+  explanation: LEFT JOIN có thể giữ ticket không event, rồi kiểm key event không NULL trong các hàng khớp hoặc
+    dùng cách tương đương như NOT EXISTS. Đặt filter của event vào WHERE sai có thể biến outer join thành inner
+    join. COUNT(event_id) và COUNT(*) khác nhau trên hàng NULL-extended; chọn theo mục tiêu đếm.
+- type: single
+  difficulty: 2
+  stem: Ứng dụng cần trả tối đa 100 hàng nhưng còn phải biết tổng. Thiết kế rõ nhất?
+  options:
+  - Lấy tổng từ model đoán
+  - Dùng số hàng đã LIMIT làm tổng luôn
+  - Bỏ bộ lọc quyền khi COUNT
+  - Tách tổng COUNT và danh sách giới hạn theo cùng bộ lọc
+  answer: 3
+  explanation: Tách COUNT và danh sách LIMIT theo cùng metric, grain, filter và quyền; không lấy số dòng page
+    làm tổng. Nếu cần tổng/page khớp một thời điểm thì dùng transaction/snapshot hoặc giao thức phù hợp, vì
+    dữ liệu có thể đổi giữa hai query. Cần tie rule/pagination ổn định khi nhiều hàng đồng hạng.
+- type: single
+  difficulty: 2
+  stem: orders(customer_id,amount) có (A,6),(A,6),(B,11),(C,2). Cần khách có tổng amount > 10. Q1 lọc WHERE amount > 10 rồi GROUP BY customer_id; Q2 GROUP BY customer_id HAVING SUM(amount) > 10, không có WHERE. Hai query đều SELECT customer_id,SUM(amount). Danh sách khách của Q1 và Q2 là gì?
+  options:
+  - Q1 và Q2 đều chỉ B, vì mỗi order của A nhỏ hơn 10
+  - Q1 có A,B; Q2 chỉ B, vì HAVING lọc từng order trước tổng hợp
+  - Q1 chỉ B; Q2 có A,B, vì WHERE lọc dòng còn HAVING lọc nhóm sau tổng hợp
+  - Q1 và Q2 đều có A,B,C, vì GROUP BY bỏ qua mọi điều kiện
+  answer: 2
+  explanation: Q1 bỏ cả hai order của A trước khi SUM, chỉ còn B với 11. Q2 giữ các order để tổng hợp, A có 12 và B có 11 nên cả hai qua cổng >10; C có 2 không qua. Đề kiểm cấp của predicate, không chỉ nhận biết GROUP BY tồn tại. Không đưa SUM(amount)>10 trực tiếp vào WHERE của query này để thay HAVING. Thứ tự xử lý logic để đọc semantics không có nghĩa optimizer buộc chạy vật lý đúng từng bước theo cách viết.
+- type: single
+  difficulty: 2
+  stem: Nguồn schema mô tả cột revenue nhưng DB thực tế đã đổi. Cần làm gì?
+  options:
+  - Đồng bộ schema context theo phiên bản DB và chạy regression
+  - Tăng retry không đổi input
+  - Yêu cầu model tự nhớ tên mới
+  - Thay reference query cho khớp lỗi
+  answer: 0
+  explanation: Gắn schema context với DB/schema version, kiểm compatibility và regression trên fixture sau
+    thay đổi. Retry cùng thông tin cũ không khôi phục tên cột. Không tự đổi reference query hoặc tạo cột giả
+    để che lỗi; cập nhật cả hợp đồng metric nếu migration thay nghĩa dữ liệu.
+- type: single
+  difficulty: 2
+  stem: SQL result có NULL và chuỗi rỗng cần so thế nào?
+  options:
+  - Theo quy tắc nghiệp vụ, không tự coi luôn bằng nhau
+  - Bỏ các cột có NULL
+  - Chỉ so số hàng
+  - Gộp tất cả NULL thành chuỗi rỗng mặc định
+  answer: 0
+  explanation: NULL và chuỗi rỗng có thể khác ý nghĩa, và cách engine xử lý còn tùy dialect. Rubric phải quy
+    định trước cách so kiểu/NULL/multiplicity/precision; không tự replace mọi NULL bằng rỗng rồi chấp nhận
+    query sai hoặc bỏ cột khó khỏi phép chấm.
+- type: single
+  difficulty: 2
+  stem: Tool tự sửa query lỗi tối đa hai lần. Cần lưu gì?
+  options:
+  - Chỉ câu hỏi người dùng
+  - Mọi secret trong kết nối
+  - Mỗi lần thử, lỗi an toàn và trạng thái cuối
+  - Chỉ query cuối thành công
+  answer: 2
+  explanation: Lưu các lần thử, version, trạng thái, thời gian và lỗi đã phân loại/redact theo mục đích; ghi
+    rõ một lần đầu hay tính cả retry trong metric. Không lưu credential, dữ liệu cá nhân hoặc toàn kết quả
+    nhạy cảm chỉ để debug. Giới hạn cả số lần lẫn tổng budget, không chỉ log lần cuối thành công.
+- type: single
+  difficulty: 2
+  stem: Muốn đưa bảng mới vào allowlist cần căn cứ nào?
+  options:
+  - Số lượng cột ít
+  - Mục đích, quyền người dùng và bộ test cập nhật
+  - Tên bảng nghe quen
+  - Model nói bảng đó hữu ích
+  answer: 1
+  explanation: Allowlist dựa mục đích, principal/policy, schema và các test được cập nhật. Mở bảng mới có thể
+    lộ cột/hàm/quan hệ hoặc tạo join vượt grain; cần review quyền và hồi quy. Không coi gợi ý model hoặc tên
+    bảng quen là cấp phép.
+- type: single
+  difficulty: 2
+  stem: orders có(O1,amount100),(O2,amount100);events có hai hàng choO1 và một hàng choO2. Cần tổng amount của hai order, mỗi order đếm một lần. Sau join, SUM(DISTINCT amount)=100. Nhận định và cách sửa nào đúng?
+  options:
+  - 100 đúng vì hai amount bằng nhau biểu diễn cùng một order
+  - 300 đúng vì mỗi event được tính là một order mới
+  - Đúng phải là200; chọn tập order_id phù hợp hoặc aggregate event về grain order trước join, không dedup giá trị amount
+  - Chỉ đổi LIMIT2 sẽ luôn sửa tổng tiền thành200
+  answer: 2
+  explanation: O1 vàO2 là hai order hợp lệ dù cùngamount100 nên tổng đúng200. Join trực tiếp tạo ba hàng amount100 vàSUM=300;SUM(DISTINCT amount) lại chỉ giữ giá trị100 một lần. DISTINCTorder identity trong tập phù hợp hoặc pre-aggregate event về order sửa grain; DISTINCTamount không là thay thế tương đương. LIMIT kết quả không thay số lần góp vào SUM trước đó.
+- type: single
+  difficulty: 2
+  stem: Query ngày dùng 'hôm nay' nhưng timezone không rõ. Nên xử lý thế nào?
+  options:
+  - Đổi mọi ngày thành UTC nhưng không chuyển dữ liệu
+  - Chốt timezone và mốc thời gian trong hợp đồng
+  - Dùng giờ máy bất kỳ rồi không báo
+  - Bỏ lọc ngày
+  answer: 1
+  explanation: Chốt timezone, mốc now và quy tắc khoảng thời gian (ví dụ đầu bao gồm/cuối không gồm) theo nghiệp
+    vụ, rồi chuyển timestamp nhất quán. Không đổi nhãn thành UTC mà giữ nguyên giờ. Khi vùng có DST phải xét
+    lịch vùng; không suy mọi ngày luôn có24giờ chỉ từ ví dụ offset cố định.
+- type: single
+  difficulty: 2
+  stem: 'SQLite có codes(id TEXT PRIMARY KEY, code TEXT COLLATE BINARY NOT NULL), dữ liệu (A,''01''),(B,''1''),(C,''001''); ba mã là ba identity khác nhau. Chạy A: SELECT id FROM codes WHERE code=? ORDER BY id với parameter integer 1; B: cùng SQL với parameter text ''01''; C: SELECT id FROM codes WHERE CAST(code AS INTEGER)=? ORDER BY id với integer 1. Ba danh sách ID lần lượt là gì?'
+  options:
+  - A=[B]; B=[A]; C=[A,B,C]
+  - A=[A,B,C]; B=[A]; C=[B]
+  - A=[]; B=[A]; C=[A,B,C]
+  - A=[B]; B=[B]; C=[B]
+  answer: 0
+  explanation: Ở phép code=? này, cột TEXT áp TEXT affinity lên parameter integer 1, nên so với '1' và chỉ khớp B. Parameter text '01' khớp A. CAST(code AS INTEGER) đổi cả ba mã thành 1 nên C lấy A/B/C, làm mất phân biệt identity nếu dùng để tìm mã chuỗi. Binding tách giá trị khỏi cú pháp nhưng không tự bảo đảm đúng ý nghĩa nghiệp vụ. Không suy mọi literal/kiểu cột/parameter số đều có cùng kết quả; ví dụ real 1.0 hoặc so literal '1'=1 là các phép khác.
+- type: single
+  difficulty: 2
+  stem: App trả lỗi SQL nguyên văn có chứa thông tin schema nhạy cảm. Cần sửa đâu?
+  options:
+  - Ẩn nút xem SQL thôi
+  - Thông báo người dùng an toàn và log nội bộ có kiểm quyền
+  - Gửi toàn lỗi cho mọi người để debug
+  - Tăng timeout
+  answer: 1
+  explanation: Trả mã/lời nhắn an toàn cho người dùng và chỉ log nội bộ phần cần thiết đã redact, có quyền/retention
+    phù hợp. Log nội bộ không tự an toàn để chứa secret hoặc PII thô. Giấu nút xem SQL không sửa response/log
+    payload đã lộ dữ liệu.
+- type: single
+  difficulty: 2
+  stem: tickets có A,B. events có (id=E1,ticket=A,kind=NULL),(id=E2,ticket=A,kind='paid'); id event luôn NOT NULL. LEFT JOIN events ON e.ticket_id=t.id, GROUP BY t.id. Với mỗi ticket, query trả COUNT(*),COUNT(e.id),COUNT(e.kind). Bộ ba cho A và B lần lượt là gì?
+  options:
+  - A=(2,2,1), B=(1,0,0); kind NULL của event thật và hàng NULL-extended ảnh hưởng các count khác nhau
+  - A=(2,2,2), B=(0,0,0); COUNT nào cũng bỏ mọi NULL nhưng LEFT JOIN không giữ B
+  - A=(1,1,1), B=(1,1,1); GROUP BY làm mọi count bằng 1
+  - A=(2,1,1), B=(1,1,0); event có kind NULL thì id cũng bị COUNT bỏ
+  answer: 0
+  explanation: 'A có hai hàng join, hai e.id và một e.kind không NULL: (2,2,1). B vẫn có một hàng outer join với các cột e.* là NULL nên (1,0,0). COUNT(e.kind)=0 không luôn có nghĩa không có event; có thể event thật tồn tại nhưng thiếu kind. Muốn đếm event dùng key đã bảo đảm NOT NULL theo contract, không dùng attribute có thể thiếu. Đây khác sửa SUM fanout ở grain ticket, và không tự thay policy xử lý kind bị thiếu.'
+- type: single
+  difficulty: 3
+  stem: SQLite WAL, hai connection riêng, không shared cache/read_uncommitted. Bảng tickets ban đầu chỉ có A. Reader chạy BEGIN deferred, chưa SELECT; writer INSERT B và COMMIT. Reader SELECT COUNT(*) xong; writer tiếp tục INSERT C và COMMIT; reader SELECT id ORDER BY id trong cùng transaction rồi COMMIT. Reader thấy count và danh sách nào trong transaction đó?
+  options:
+  - Count 1, danh sách A; BEGIN luôn cố định snapshot ngay cả khi chưa đọc
+  - Count 2, danh sách A,B,C; mỗi SELECT trong transaction đều tự chuyển sang commit mới nhất
+  - 'Lịch không thể hoàn tất: writer C luôn bị chặn đến khi reader COMMIT, kể cả ở WAL'
+  - Count 2, danh sách A,B; lần đọc đầu cố định snapshot sau commit B và trước commit C
+  answer: 3
+  explanation: Với lịch thao tác và WAL đã nêu, BEGIN deferred chưa thực hiện đọc. Lần SELECT đầu diễn ra sau B commit nên snapshot có A,B; C commit sau đó không xuất hiện ở SELECT tiếp trong cùng read transaction. Sau reader COMMIT, một read transaction mới có thể thấy A,B,C. Đề kiểm thời điểm thiết lập snapshot chứ không chỉ nhắc dùng transaction cho count/page. Đây là SQLite WAL trong cấu hình đã cho, không khẳng định mọi isolation level/engine đều cố định snapshot tại cùng thời điểm. Transaction cũng không thay phân quyền.
+- type: single
+  difficulty: 3
+  stem: Báo cáo yêu cầu một tuple (region,status) cho mỗi ticket, không yêu cầu thứ tự, giữ số lần lặp. Gold=[(east,open),(east,open),(west,closed)]; predicted=[(east,open),(west,closed),(west,closed)]. Cả hai có 3 hàng và cùng set giá trị; các field là text đã đúng kiểu/case, không chuẩn hóa thêm. Chấm theo Counter(tuple) thì kết luận và chênh lệch đúng là gì?
+  options:
+  - Đạt vì số hàng và set bằng nhau; không còn thiếu hoặc thừa
+  - Không đạt; thiếu một (east,open), thừa một (west,closed)
+  - Không đạt chỉ vì thứ tự khác; sort hai list sẽ làm chúng bằng nhau
+  - Đạt sau DISTINCT vì mỗi tuple chỉ được phép xuất hiện một lần
+  answer: 1
+  explanation: Bag gold đếm east/open=2, west/closed=1; predicted đếm 1 và 2. Gold−predicted thiếu một east/open; predicted−gold thừa một west/closed. Cardinality và set cùng nhau vẫn không xác định multiplicity. Sort chỉ đổi thứ tự, không sửa counts; DISTINCT phá yêu cầu mỗi ticket khi hai ticket hợp lệ có cùng tuple. Phép này đánh giá hai cột output, không tự biết ticket ID nào sai và không thay kiểm quyền/lineage.
+- type: single
+  difficulty: 3
+  stem: 'SQLite có tickets(id)=[T1,T2,T3],events(ticket_id,kind)=[(T1,paid),(T2,cancelled)]. A: SELECT t.id FROM tickets t LEFT JOIN events e ON e.ticket_id=t.id AND e.kind=''paid'' ORDER BY t.id. B: SELECT t.id FROM tickets t LEFT JOIN events e ON e.ticket_id=t.id WHERE e.kind=''paid'' ORDER BY t.id. Hai danh sách id là gì?'
+  options:
+  - A=[T1],B=[T1,T2,T3] vì WHERE giữ hàng khôngmatch
+  - A=B=[T1,T2,T3] vì LEFT JOIN vô hiệu mọiWHERE
+  - A=B=[T1] vì đặt predicate ởON hoặcWHERE luôn tương đương
+  - A=[T1,T2,T3],B=[T1];ON giữ các ticket không có matchpaid,WHERE sau join loại các hàng không thỏa
+  answer: 3
+  explanation: A chỉ match eventpaid ởON rồi LEFTJOIN thêm hàng bên phải NULL choT2/T3 nên vẫn liệt kê cả ba ticket. B match event trước rồiWHERE e.kind='paid' loại eventcancelled củaT2 và hàngNULL củaT3, chỉ cònT1. Khác nhau nằm ở thời điểm predicate và null-extension, không phải tên model hay độ dài SQL. Nếu có nhiều eventpaid thì multiplicity có thể đổi; fixture này đã cho mỗi ticket tối đa một event.
+- type: single
+  difficulty: 2
+  stem: 'SQLite có work(done INTEGER,total INTEGER), đúng một hàng (2,5). A: SELECT SUM(done)/SUM(total) FROM work; B: SELECT CAST(SUM(done)/SUM(total) AS REAL) FROM work; C: SELECT CAST(SUM(done) AS REAL)/SUM(total) FROM work. Kết quả A,B,C lần lượt là gì?'
+  options:
+  - 0.4, 0.4, 0.4; kiểu của toán hạng không ảnh hưởng phép chia
+  - 0, 0.0, 0.4; B cast sau khi phép chia số nguyên đã mất phần lẻ
+  - 0, 0.4, 0; chỉ cast toàn biểu thức mới giữ phần lẻ
+  - NULL, NULL, NULL; mọi phép chia hai tổng đều không xác định
+  answer: 1
+  explanation: Trong fixture SQLite, hai SUM ở A là integer nên phép chia cho 0. B chỉ đổi 0 đã tính thành REAL 0.0; không khôi phục phần lẻ. C đổi tử số thành REAL trước chia nên cho 0.4. Đây là lỗi kiểu/toán tử, khác chọn sai định nghĩa metric bình quân nhóm. Fixture có mẫu số 5; mẫu số 0, NULL hoặc không có dữ liệu vẫn cần policy riêng, không được coi cast tự giải quyết. Không suy mọi engine SQL hoặc mọi kiểu số đều có cùng hành vi.
+- type: single
+  difficulty: 3
+  stem: 'SQLite có customers(id) gồm ''A'',''B'' không NULL; orders(customer_id) gồm ''A'',NULL. Q1: SELECT c.id FROM customers c WHERE c.id NOT IN (SELECT customer_id FROM orders) ORDER BY c.id. Q2: SELECT c.id FROM customers c WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id=c.id) ORDER BY c.id. Q1 và Q2 trả gì?'
+  options:
+  - Cả hai trả['B'] vì NULL không bao giờ ảnh hưởng NOT IN
+  - Q1 trả[];Q2 trả['B'], vì NULL trong tập NOT IN làm điều kiện choB không thành TRUE
+  - Cả hai trả[] vì NOT EXISTS cấm mọi NULL trongorders
+  - Q1 trả['A'];Q2 trả['A','B']
+  answer: 1
+  explanation: A có hàng match nên bị loại ở cả hai. VớiB,không có so sánh bằng TRUE trong tập'A',NULL, nhưng NULL làm NOT IN cho kết quả NULL/unknown thay vì TRUE, nên WHERE loạiB. NOT EXISTS kiểm có hàng nào thỏa o.customer_id=c.id hay không; NULL không match B nênB được giữ. Đây là schema/fixture cố định, không suy hai phép luôn thay thế nhau khi điều kiện hoặc nullability khác.
+- type: single
+  difficulty: 3
+  stem: Một tool dùng kết nối admin để EXPLAIN rồi kết nối readonly để chạy. Mô hình có thể gửi nhiều statement.
+    Thiết kế nào tốt nhất?
+  options:
+  - Ẩn password khỏi prompt là đủ
+  - Chỉ kiểm statement cuối
+  - Giới hạn một statement hợp lệ và dùng quyền tối thiểu cả bước kiểm
+  - Tin EXPLAIN không bao giờ có rủi ro
+  answer: 2
+  explanation: Chỉ nhận một statement nằm trong hợp đồng và dùng least privilege cả parse/prepare/EXPLAIN lẫn
+    execute. EXPLAIN ANALYZE ở PostgreSQL thực sự chạy statement và có side effects; không dùng kết nối admin
+    để kiểm SQL không tin cậy. Plain EXPLAIN và hành vi plan/prepare cũng phụ thuộc engine/chức năng, không
+    coi mọi bước kiểm đều vô hại.
+- type: single
+  difficulty: 3
+  stem: 'SQLite lưu TEXT timestamp hợp lệ: A=''2026-12-04T09:00:00+07:00'', B=''2026-12-04T03:00:00+00:00''. Q1 ORDER BY ts COLLATE BINARY,id; Q2 ORDER BY julianday(ts),id. Cả hai tăng dần. Thứ tự ID của Q1 và Q2 là gì?'
+  options:
+  - Cả Q1 và Q2 đều A,B; mọi chuỗi timestamp có offset đều cùng thứ tự với thời điểm
+  - Q1 là B,A; Q2 là A,B, vì A tương ứng 02:00 UTC và B là 03:00 UTC
+  - Cả Q1 và Q2 đều B,A; offset chỉ để hiển thị, không đổi thời điểm
+  - Q1 là A,B; Q2 là B,A, vì cộng thêm 7 giờ vào A trước so UTC
+  answer: 1
+  explanation: So TEXT BINARY thấy phần giờ 03 đứng trước 09 nên Q1 là B,A. SQLite hiểu hai offset trong time-value đã cho; julianday chuyển chúng sang cùng thước thời điểm, A=02:00 UTC trước B=03:00 UTC nên Q2 là A,B. Không chỉ thay nhãn timezone hoặc bỏ offset mà giữ giờ. Chỉ suy cho các giá trị hợp lệ/cấu hình nêu trong đề; phải có policy reject/quarantine timestamp không parse được, tie rule và độ chính xác phù hợp. Không nhận julianday là phép parse mọi định dạng hoặc bộ xử lý mọi vùng DST.
+concepts:
+- ai/text-to-sql
+- ai/prompt-injection
+- ai/responsible-ai
+- data/pii-protection
+- security/access-control
+- data/semantic-layer

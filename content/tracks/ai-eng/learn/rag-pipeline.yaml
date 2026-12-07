@@ -1,117 +1,271 @@
 id: rag-pipeline
-concepts: [ai/rag, ai/embeddings, ai/vector-search]
-chapter: 01 LLM và RAG
-order: 3
+concepts:
+- ai/rag
+- ai/vector-search
+chapter: Bậc 3
+order: 330
 title: Pipeline RAG từ đầu đến cuối
 level: beginner
 minutes: 14
-summary: "Retrieval-Augmented Generation: nạp, chia chunk, embed, index, rồi mỗi câu hỏi thì retrieve, augment prompt và generate."
+summary: 'Retrieval-Augmented Generation: nạp, chia chunk, embed, index, rồi mỗi câu hỏi thì retrieve, augment prompt
+  và generate.'
 learn:
-  - Hai pha của RAG, offline (ingest) và online (query)
-  - Từng bước ingest, chunk, embed, index
-  - Retrieve, augment, generate và trích nguồn
-  - Chỗ nào là việc của DE, chỗ nào là phần mới
+- Hai pha của RAG, offline (ingest) và online (query)
+- Từng bước ingest, chunk, embed, index
+- Retrieve, augment, generate và trích nguồn
+- Chỗ nào là việc của DE, chỗ nào là phần mới
 diagram:
   nodes:
-    - { id: src, label: Nguồn tài liệu, kind: storage, x: 12, y: 10 }
-    - { id: chunk, label: Chunker, kind: service, x: 37, y: 10 }
-    - { id: emb, label: Embedding, kind: service, x: 62, y: 10 }
-    - { id: idx, label: Vector index, kind: db, x: 87, y: 10 }
-    - { id: user, label: Người dùng, kind: user, x: 12, y: 50 }
-    - { id: ret, label: Retriever, kind: service, x: 37, y: 50 }
-    - { id: prompt, label: Prompt builder, kind: server, x: 62, y: 50 }
-    - { id: llm, label: LLM, kind: cloud, x: 87, y: 50 }
+  - id: src
+    label: Nguồn tài liệu
+    kind: storage
+    x: 12
+    y: 10
+  - id: chunk
+    label: Chunker
+    kind: service
+    x: 37
+    y: 10
+  - id: emb
+    label: Embedding
+    kind: service
+    x: 62
+    y: 10
+  - id: idx
+    label: Vector index
+    kind: db
+    x: 87
+    y: 10
+  - id: user
+    label: Người dùng
+    kind: user
+    x: 12
+    y: 46
+  - id: ret
+    label: Retriever
+    kind: service
+    x: 37
+    y: 32
+  - id: prompt
+    label: Prompt builder
+    kind: server
+    x: 62
+    y: 32
+  - id: llm
+    label: LLM
+    kind: cloud
+    x: 87
+    y: 46
   edges:
-    - { id: e1, from: src, to: chunk, label: ingest }
-    - { id: e2, from: chunk, to: emb, label: chunks }
-    - { id: e3, from: emb, to: idx, label: vector + text }
-    - { id: e4, from: user, to: ret, label: câu hỏi }
-    - { id: e5, from: ret, to: idx, label: top-k }
-    - { id: e6, from: ret, to: prompt, label: đoạn liên quan }
-    - { id: e7, from: prompt, to: llm, label: prompt }
-    - { id: e8, from: llm, to: user, label: câu trả lời }
+  - id: e1
+    from: src
+    to: chunk
+    label: ingest
+  - id: e2
+    from: chunk
+    to: emb
+    label: chunks
+  - id: e3
+    from: emb
+    to: idx
+    label: vector + text
+  - id: e4
+    from: user
+    to: ret
+    label: câu hỏi
+  - id: e5
+    from: ret
+    to: idx
+    label: top-k
+  - id: e6
+    from: ret
+    to: prompt
+    label: context
+  - id: e7
+    from: prompt
+    to: llm
+    label: prompt
+  - id: e8
+    from: llm
+    to: user
+    label: câu trả lời
 steps:
-  - title: Vì sao cần RAG
-    tag: problem
-    body: |
-      LLM không biết dữ liệu nội bộ và có thể bịa. Fine-tune để nhồi kiến thức vào model thì tốn kém, khó cập nhật và không trích được nguồn.
-      RAG giữ dữ liệu bên ngoài model, mỗi lần hỏi thì lấy đúng đoạn cần và đưa vào prompt.
-    show: [user, llm]
-    focus: [llm]
-    key: RAG = tìm tài liệu liên quan, rồi để LLM trả lời dựa trên chúng.
-  - title: Ingest, nạp tài liệu
-    tag: how
-    body: |
-      Pha offline bắt đầu bằng việc lấy tài liệu từ nguồn (PDF, wiki, database, bucket), trích text, làm sạch và giữ metadata như tên file, ngày cập nhật, quyền truy cập.
-      Đây là ETL quen thuộc. Chất lượng bước này quyết định trần chất lượng của cả hệ thống.
-    show: [src, chunk]
-    flow: [e1]
-    focus: [src]
-  - title: Chunk, chia nhỏ tài liệu
-    tag: how
-    body: |
-      Tài liệu dài được chia thành các chunk vài trăm token để mỗi chunk chứa một ý trọn vẹn. Embed cả tài liệu dài thì vector bị "pha loãng", còn chunk quá nhỏ thì mất ngữ cảnh.
-      Chi tiết cách chia ở bài sau.
-    flow: [e1]
-    focus: [chunk]
-  - title: Embed và index
-    tag: how
-    body: |
-      Mỗi chunk được embed thành vector, rồi lưu vào vector index cùng văn bản gốc và metadata. Dữ liệu đổi thì chỉ embed lại các chunk bị ảnh hưởng, dùng khoá ổn định hoặc hash nội dung để upsert.
-      Mọi thứ đến đây chạy theo batch hoặc incremental, như một pipeline dữ liệu.
-    show: [src, chunk, emb, idx]
-    flow: [e2, e3]
-    focus: [emb, idx]
-  - title: Retrieve, tìm đoạn liên quan
-    tag: how
-    body: |
-      Pha online: câu hỏi của người dùng được embed bằng cùng model, rồi retriever lấy top-k chunk gần nhất từ index, có thể kèm bộ lọc metadata.
-      k thường nhỏ, cỡ vài đến vài chục, rồi có thể lọc thêm bằng reranking.
-    show: [src, chunk, emb, idx, user, ret]
-    flow: [e4, e5]
-    focus: [ret]
-  - title: Augment, ghép prompt
-    tag: how
-    body: |
-      Prompt builder ghép: chỉ dẫn hệ thống, các chunk tìm được (kèm nguồn) và câu hỏi. Chỉ dẫn quan trọng là "chỉ trả lời dựa trên ngữ cảnh dưới đây; nếu không có thì nói không biết".
-      Tổng số token phải vừa trong context window.
-    show: [src, chunk, emb, idx, user, ret, prompt]
-    flow: [e6]
-    focus: [prompt]
-  - title: Generate, sinh câu trả lời
-    tag: how
-    body: |
-      LLM đọc prompt và sinh câu trả lời bám theo các chunk, có thể kèm trích dẫn tới nguồn để người dùng kiểm chứng. Câu trả lời cuối cùng chỉ tốt bằng chunk mà bước retrieve đưa lên.
-    show: [src, chunk, emb, idx, user, ret, prompt, llm]
-    flow: [e7, e8]
-    focus: [llm]
-    key: Retrieve sai thì generate giỏi cỡ nào cũng sai.
-  - title: Hai pha, hai kiểu hệ thống
-    tag: tradeoff
-    body: |
-      Pha ingest là batch, chịu được chậm nhưng cần đúng, lặp lại được. Pha query là online, mỗi request phải trả lời trong vài giây, nên phải để ý độ trễ của embedding, search và LLM.
-      Hai pha chung một contract: cùng embedding model, cùng cách chia text, cùng schema metadata.
-    focus: [idx]
-  - title: Tổng kết, và phần DA/DE đã biết
-    tag: recap
-    body: |
-      Nếu bạn đã làm SQL, ETL và data quality thì các khối ingest, làm sạch, metadata, incremental load là sở trường của bạn. Phần mới: chunking, embedding, ANN index, thiết kế prompt và cách đánh giá câu trả lời sinh ra.
-    show: [src, chunk, emb, idx, user, ret, prompt, llm]
-    focus: [src, idx, llm]
+- title: Vì sao cần RAG
+  tag: problem
+  body: RAG tìm nguồn bên ngoài để bổ sung context khi nhiệm vụ cần dữ liệu theo phiên bản và bằng chứng. Fine-tuning
+    có mục tiêu khác và không tự giải quyết cập nhật tri thức hoặc truy vết nguồn. Retriever vẫn có thể bỏ sót hoặc
+    lấy nhầm, nên phải đo và cho phép thiếu đáp án.
+  show:
+  - user
+  - llm
+  focus:
+  - llm
+  key: RAG = tìm tài liệu liên quan, rồi để LLM trả lời dựa trên chúng.
+- title: Ingest, nạp tài liệu
+  tag: how
+  body: 'Pha offline bắt đầu bằng việc lấy tài liệu từ nguồn (PDF, wiki, database, bucket), trích text, làm sạch
+    và giữ metadata như tên file, ngày cập nhật, quyền truy cập.
+
+    Đây là ETL quen thuộc. Chất lượng bước này quyết định trần chất lượng của cả hệ thống.
+
+    '
+  show:
+  - src
+  - chunk
+  flow:
+  - e1
+  focus:
+  - src
+- title: Chunk, chia nhỏ tài liệu
+  tag: how
+  body: 'Tài liệu dài được chia thành các chunk vài trăm token để mỗi chunk chứa một ý trọn vẹn. Embed cả tài liệu
+    dài thì vector bị "pha loãng", còn chunk quá nhỏ thì mất ngữ cảnh.
+
+    Chi tiết cách chia ở bài sau.
+
+    '
+  flow:
+  - e1
+  focus:
+  - chunk
+- title: Embed và index
+  tag: how
+  body: 'Mỗi chunk được embed thành vector, rồi lưu vào vector index cùng văn bản gốc và metadata. Dữ liệu đổi thì
+    chỉ embed lại các chunk bị ảnh hưởng, dùng khoá ổn định hoặc hash nội dung để upsert.
+
+    Mọi thứ đến đây chạy theo batch hoặc incremental, như một pipeline dữ liệu.
+
+    '
+  show:
+  - src
+  - chunk
+  - emb
+  - idx
+  flow:
+  - e2
+  - e3
+  focus:
+  - emb
+  - idx
+- title: Retrieve, tìm đoạn liên quan
+  tag: how
+  body: 'Pha online: câu hỏi được embed theo nhánh query tương thích với nhánh document dùng khi ingest, rồi retriever
+    lấy top-k chunk gần nhất từ index, có thể kèm bộ lọc metadata.
+
+    k thường nhỏ, cỡ vài đến vài chục, rồi có thể lọc thêm bằng reranking.
+
+    '
+  show:
+  - src
+  - chunk
+  - emb
+  - idx
+  - user
+  - ret
+  flow:
+  - e4
+  - e5
+  focus:
+  - ret
+- title: Augment, ghép prompt
+  tag: how
+  body: 'Prompt builder ghép: chỉ dẫn hệ thống, các chunk tìm được (kèm nguồn) và câu hỏi. Chỉ dẫn quan trọng là
+    "chỉ trả lời dựa trên ngữ cảnh dưới đây; nếu không có thì nói không biết".
+
+    Tổng số token phải vừa trong context window.
+
+    '
+  show:
+  - src
+  - chunk
+  - emb
+  - idx
+  - user
+  - ret
+  - prompt
+  flow:
+  - e6
+  focus:
+  - prompt
+- title: Generate, sinh câu trả lời
+  tag: how
+  body: 'LLM sinh câu trả lời dựa trên context được cấp, có thể trích source ID để kiểm. Citation có thật chưa đủ:
+    nguồn phải hỗ trợ khẳng định và thuộc quyền người dùng. Nếu retrieve thiếu hoặc sai, model cần từ chối/làm rõ;
+    không buộc tạo câu sai để kết thúc pipeline.'
+  show:
+  - src
+  - chunk
+  - emb
+  - idx
+  - user
+  - ret
+  - prompt
+  - llm
+  flow:
+  - e7
+  - e8
+  focus:
+  - llm
+  key: Kiểm nguồn, correctness và hành vi thiếu bằng chứng; retrieval đúng không bảo đảm generation đúng.
+- title: Hai pha, hai kiểu hệ thống
+  tag: tradeoff
+  body: 'Pha ingest là batch, chịu được chậm nhưng cần đúng, lặp lại được. Pha query là online, mỗi request phải
+    trả lời trong vài giây, nên phải để ý độ trễ của embedding, search và LLM.
+
+    Hai pha chia sẻ hợp đồng: không gian embedding query/document tương thích, cách biểu diễn nguồn và schema metadata.
+    Hai encoder không bắt buộc giống nhau nếu model thiết kế chúng đi cùng.
+
+    '
+  focus:
+  - idx
+- title: Tổng kết, và phần DA/DE đã biết
+  tag: recap
+  body: Theo dõi query ERR_4021 qua chunk ID, top-k, context và citation; nếu nguồn không đủ, expected là thiếu
+    bằng chứng. Không lấy câu trả lời nghe đúng làm bằng chứng retriever đã tìm đúng. Xem [ví dụ và kết quả tự kiểm](/library/ai-eng/retrieval-worked-example).
+  show:
+  - src
+  - chunk
+  - emb
+  - idx
+  - user
+  - ret
+  - prompt
+  - llm
+  focus:
+  - src
+  - idx
+  - llm
 check:
-  - q: Thứ tự đúng của RAG là gì?
-    options: ["Generate, retrieve, chunk, embed", "Ingest, chunk, embed, index; rồi retrieve, augment, generate", "Embed, generate, index, retrieve", "Retrieve, ingest, chunk, generate"]
-    answer: 1
-    why: Pha offline chuẩn bị index, pha online lấy đoạn liên quan, ghép prompt rồi sinh.
-  - q: Vì sao thường chunk tài liệu trước khi embed?
-    options: ["Vì LLM không đọc được file dài", "Để mỗi vector đại diện cho một ý trọn vẹn và retrieve đúng đoạn nhỏ cần", "Để giảm số lượng tài liệu", "Vì index chỉ nhận 1 dòng"]
-    answer: 1
-    why: Vector của cả tài liệu dài bị pha loãng. Chunk vừa phải giúp retrieve chính xác.
-  - q: Một tài liệu trong nguồn vừa được sửa. Cách hợp lý nhất để cập nhật index?
-    options: ["Xoá toàn bộ index rồi làm lại mỗi lần", "Embed lại và upsert các chunk của tài liệu đó, xoá chunk cũ", "Bỏ qua, model tự cập nhật", "Chỉ đổi prompt"]
-    answer: 1
-    why: Incremental upsert theo khoá ổn định là mô hình dữ liệu quen thuộc của DE. Xoá chunk cũ để khỏi trả bản lỗi thời.
-  - q: Chỉ dẫn nào trong prompt giúp giảm hallucination của RAG?
-    options: ["Hãy trả lời thật sáng tạo", "Chỉ trả lời dựa trên ngữ cảnh được cung cấp; nếu không có thì nói không biết", "Luôn trả lời dài", "Bỏ qua ngữ cảnh khi không chắc"]
-    answer: 1
-    why: Ràng buộc model vào ngữ cảnh và cho phép từ chối làm giảm việc bịa.
+- q: Thứ tự đúng của RAG là gì?
+  options:
+  - Generate, retrieve, chunk, embed
+  - Ingest, chunk, embed, index; rồi retrieve, augment, generate
+  - Embed, generate, index, retrieve
+  - Retrieve, ingest, chunk, generate
+  answer: 1
+  why: Pha offline chuẩn bị index, pha online lấy đoạn liên quan, ghép prompt rồi sinh.
+- q: Vì sao thường chunk tài liệu trước khi embed?
+  options:
+  - Vì LLM không đọc được file dài
+  - Để mỗi vector đại diện cho một ý trọn vẹn và tăng khả năng retrieve đoạn phù hợp
+  - Để giảm số lượng tài liệu
+  - Vì index chỉ nhận 1 dòng
+  answer: 1
+  why: Vector của cả tài liệu dài bị pha loãng. Chunk vừa phải giúp retrieve chính xác.
+- q: Một tài liệu trong nguồn vừa được sửa. Cách hợp lý nhất để cập nhật index?
+  options:
+  - Xoá toàn bộ index rồi làm lại mỗi lần
+  - Embed lại và upsert các chunk của tài liệu đó, xoá chunk cũ
+  - Bỏ qua, model tự cập nhật
+  - Chỉ đổi prompt
+  answer: 1
+  why: Incremental upsert theo khoá ổn định là mô hình dữ liệu quen thuộc của DE. Xoá chunk cũ để khỏi trả bản lỗi
+    thời.
+- q: Chỉ dẫn nào trong prompt giúp giảm hallucination của RAG?
+  options:
+  - Hãy trả lời thật sáng tạo
+  - Chỉ trả lời dựa trên ngữ cảnh được cung cấp; nếu không có thì nói không biết
+  - Luôn trả lời dài
+  - Bỏ qua ngữ cảnh khi không chắc
+  answer: 1
+  why: Ràng buộc model vào ngữ cảnh và cho phép từ chối làm giảm việc bịa.

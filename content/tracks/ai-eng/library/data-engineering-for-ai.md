@@ -49,13 +49,7 @@ Chunking ảnh hưởng trực tiếp retrieval. Chia theo cấu trúc (tiêu đ
 
 ## 3. Re-embedding tăng dần
 
-Embedding tốn tiền và thời gian; đừng embed lại toàn bộ mỗi đêm.
-
-- So `content_hash` của chunk mới với bản đã lưu; chỉ embed chunk mới hoặc đổi. Upsert theo `chunk_id` ổn định (ví dụ hash của `doc_id` + vị trí hoặc nội dung).
-- Khi tài liệu bị sửa, chunk cũ của tài liệu đó phải bị xoá hoặc đánh dấu hết hiệu lực, nếu không sẽ còn "bóng ma" của nội dung cũ trong kết quả.
-- **Đổi mô hình embedding thì phải embed lại toàn bộ**: vector của hai mô hình khác nhau không so sánh được với nhau, kể cả khi số chiều giống nhau. Cách làm an toàn: tạo index mới song song (blue/green), embed lại, đánh giá trên golden set rồi mới chuyển truy vấn sang.
-- Ghi `embedding_model` cùng từng vector để không trộn lẫn.
-- Rate limit và retry khi gọi API embedding; xử lý theo lô (batch) để rẻ hơn và nhanh hơn.
+Xem [ingest và freshness](/library/ai-eng/ingestion-acl-freshness): content hash, version, xóa chunk cũ và index tương thích khi đổi embedding.
 
 ## 4. Freshness
 
@@ -85,21 +79,11 @@ Kiểm tra tự động trong pipeline, giống kiểm tra bảng ([Data quality
 
 ## 7. PII và dữ liệu nhạy cảm
 
-Vector không phải là "đã ẩn danh": từ embedding vẫn có thể suy ra hoặc truy ngược nội dung, và chunk gốc thường được lưu cùng. Hãy coi vector store là kho dữ liệu nhạy cảm như nguồn.
-
-- Quyết định **trước khi embed** những gì được vào: loại bỏ hoặc che (mask) PII, hoặc không index nguồn đó ([Privacy và bảo vệ PII](/library/data-eng/privacy-and-pii-protection)).
-- Chú ý khi gửi văn bản tới API embedding/LLM của bên thứ ba: điều khoản dữ liệu, vùng lưu trữ, yêu cầu pháp lý.
-- Quyền xoá: khi một người yêu cầu xoá dữ liệu, bạn phải xoá được chunk và vector liên quan; thiết kế `doc_id`/`subject_id` để làm được việc này.
-- Mã hoá khi lưu và khi truyền, quản lý khoá ([Encryption và key management](/library/data-eng/encryption-and-key-management)).
+Xem [PII và quyền nguồn](/library/ai-eng/pii-rights-bias): giảm thu thập, che trước ghi, retention và xóa dữ liệu dẫn xuất.
 
 ## 8. Kiểm soát truy cập
 
-Lỗi nghiêm trọng nhất của RAG nội bộ là **lộ tài liệu cho người không có quyền**. Quy tắc:
-
-- Quyền phải được áp ở **bước retrieval**, bằng bộ lọc metadata (ACL) trong truy vấn vector, không phải nhờ prompt dặn "đừng tiết lộ". Mô hình không phải là cơ chế phân quyền.
-- Đồng bộ ACL từ nguồn; khi quyền ở nguồn đổi, metadata trong index phải đổi theo trong thời gian ngắn, và đây cũng cần SLA.
-- Với tool/agent truy cập database, dùng tài khoản chỉ đọc theo quyền người dùng, hoặc row-level security ([Access control](/library/data-eng/access-control-rbac-rls-cls)).
-- Kiểm thử bằng ca "người dùng A hỏi về tài liệu chỉ B được xem" và đưa vào golden set.
+Tái dùng [phân quyền](/library/data-eng/access-control-rbac-rls-cls). Áp quyền ở retrieval, tool và cache; kiểm thu hồi quyền, không dựa prompt.
 
 ## Checklist ngắn
 
@@ -110,3 +94,12 @@ Lỗi nghiêm trọng nhất của RAG nội bộ là **lộ tài liệu cho ng�
 - Trace nối câu trả lời với chunk và tài liệu.
 - PII được xử lý trước khi embed; có đường xoá.
 - Quyền được lọc ở retrieval và có test.
+
+
+## Thực hành có lời giải
+
+Đọc [manifest cập nhật có ví dụ](/library/ai-eng/ingestion-acl-freshness) rồi lưu đầu vào, kết quả và giới hạn của bài làm riêng.
+
+## Khi nào KHÔNG nên dùng
+
+Không thêm pipeline phân tán cho một bộ tài liệu local nhỏ khi manifest và quy trình cập nhật đơn giản đã đủ. Phân quyền và xóa dữ liệu dẫn xuất vẫn cần kiểm dù quy mô nhỏ.

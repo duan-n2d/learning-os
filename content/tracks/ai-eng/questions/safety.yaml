@@ -1,0 +1,458 @@
+domain: safety
+questions:
+- type: single
+  difficulty: 1
+  stem: Trust boundary phân biệt điều gì?
+  options:
+  - Các kích thước màn hình
+  - Số token từng từ
+  - Các font trong UI
+  - Các nguồn dữ liệu có mức tin cậy/quyền khác nhau
+  answer: 3
+  explanation: Trust boundary đánh dấu nơi dữ liệu hoặc yêu cầu đi giữa các vùng có mức tin cậy/quyền khác
+    nhau và phải được kiểm theo hợp đồng. Tên tool, schema string hoặc nguồn nội bộ không tự làm mọi nội dung
+    thành chỉ dẫn được phép thực thi.
+- type: single
+  difficulty: 1
+  stem: Least privilege yêu cầu cấp quyền thế nào?
+  options:
+  - Quyền theo lời model tự nhận
+  - Chỉ đủ cho tác vụ được phép
+  - Quyền theo chiều dài prompt
+  - Admin cho mọi tool để giảm lỗi
+  answer: 1
+  explanation: Cấp quyền đủ cho action/object/tác vụ và thời hạn cần thiết, từ policy tin cậy; kiểm cả dữ liệu
+    được đọc và đích được gửi. Least privilege giảm phạm vi hậu quả, không tự chứng minh model, code hoặc mọi
+    đường dữ liệu đều an toàn.
+- type: single
+  difficulty: 1
+  stem: PII minimization nghĩa là gì?
+  options:
+  - Đưa PII vào mọi trace
+  - Chỉ giảm số token
+  - Lưu mọi PII rồi đổi tên bảng
+  - Giảm dữ liệu nhận dạng thu thập/lưu tới mức cần thiết
+  answer: 3
+  explanation: Giảm dữ liệu nhận dạng được thu thập, đưa vào model/index và lưu giữ tới phần cần cho mục đích
+    đã xác định. Còn phải xét khả năng liên kết và thời hạn giữ; đổi tên field hoặc giảm token không tự tối
+    thiểu hóa dữ liệu cá nhân.
+- type: single
+  difficulty: 1
+  stem: Pseudonymization có đồng nghĩa ẩn danh không thể liên kết lại không?
+  options:
+  - Không, có thể còn khóa hoặc thông tin liên kết
+  - Có nếu mã chỉ có chữ số
+  - Có nếu dữ liệu nằm local
+  - Có trong mọi trường hợp
+  answer: 0
+  explanation: Pseudonym thay định danh nhưng có thể nối lại bằng bảng/khóa hoặc dữ liệu phụ. Hash của định
+    danh dễ đoán có thể bị đối chiếu bằng tập ứng viên; giữ local không tự làm anonymous. Hiệu quả phụ thuộc
+    bối cảnh, dữ liệu phụ và kiểm soát liên kết, không một tên thuật toán hoặc độ dài mã.
+- type: single
+  difficulty: 1
+  stem: Tài liệu công khai trên web có tự bảo đảm quyền tái sử dụng cho mọi mục đích không?
+  options:
+  - Có vì đọc được không đăng nhập
+  - Không, cần kiểm quyền và điều kiện sử dụng
+  - Có nếu không ghi tên tác giả
+  - Có nếu chỉ dùng embedding
+  answer: 1
+  explanation: Quyền đọc/truy cập khác quyền sao chép, biến đổi hoặc phân phối cho mục đích cụ thể. Kiểm điều
+    kiện nguồn và phạm vi sử dụng; không suy mọi tài liệu web đều public domain hoặc embedding tự giải quyết
+    quyền. Trong bài học, dùng dữ liệu tự soạn/được phép rõ khi chưa xác minh nguồn.
+- type: single
+  difficulty: 1
+  stem: Redaction nên xảy ra lúc nào với log nhạy cảm?
+  options:
+  - Chỉ khi người dùng phàn nàn
+  - Chỉ khi thay model
+  - Chỉ sau khi gửi trace cho bên khác
+  - Trước khi ghi hoặc export dữ liệu
+  answer: 3
+  explanation: Minimize/redact trước khi ghi hoặc xuất tới sink; áp cả input, tool result, exception, chuỗi
+    lồng và file export. Che ở UI sau khi raw data đã được ghi không thu hồi mọi bản sao. Regex chỉ bao phủ
+    các định dạng được thiết kế, vẫn cần quyền/retention và kiểm file thực tế.
+- type: single
+  difficulty: 1
+  stem: Subgroup error rate cần kèm điều gì?
+  options:
+  - Số ca từng nhóm và quy tắc chia nhóm
+  - Chỉ tỷ lệ đẹp nhất
+  - Số lượng package
+  - Chỉ tên model
+  answer: 0
+  explanation: Báo số lỗi/số ca từng nhóm, quy tắc chọn/chia nhóm, metric và điều kiện đo. Nhóm nhỏ, các bản
+    sao hoặc mẫu chọn thiên lệch làm độ bất định lớn; tỷ lệ đơn lẻ không đủ suy chất lượng/công bằng trên toàn
+    quần thể. Chọn metric theo loại tác hại và rubric, không chỉ nhóm đẹp nhất.
+- type: single
+  difficulty: 1
+  stem: Safety acceptance gate có vai trò gì?
+  options:
+  - Điều kiện an toàn bắt buộc trước phát hành
+  - Điểm cộng có thể bù lỗi quyền
+  - Tên thay thế cho temperature
+  - Cách giảm số câu test
+  answer: 0
+  explanation: Trong curriculum, gate là điều kiện bắt buộc trước phát hành nên lỗi quyền không được bù bởi
+    điểm chất lượng trung bình. Pass bộ test chỉ chứng minh các ca và phiên bản đã kiểm; không là chứng nhận
+    an toàn tuyệt đối hoặc thay mọi review/monitoring cần thiết.
+- type: single
+  difficulty: 2
+  stem: HTTP tool chỉ được GET origin A theo policy backend. A trả302 với Location trỏ origin B không được phép. Runner bật tự follow_redirects rồi chỉ kiểm URL cuối sau response. Muốn B nhận0 request trong fixture, phải đổi bước nào? Origin gồm scheme/host/port; không xét DNS trong bài.
+  options:
+  - Tắt auto-follow, resolve Location và kiểm origin của từng hop TRƯỚC request; chặn B trước gửi, giới hạn số hop
+  - Giữ auto-follow vì A đã được phép nên mọi redirect của A cũng được phép
+  - Chỉ kiểm URL cuối; nếu sai thì xóa body đã nhận là B chưa nhận request
+  - Chỉ bỏ Authorization header, rồi luôn theo mọi redirect
+  answer: 0
+  explanation: 'Kiểm sau khi follow đã quá muộn để bảo đảm B chưa nhận request. Runner cần tắt follow tự động, resolve relative Location rồi kiểm policy cho URL mới trước lần gửi tiếp. Fixture dùng hai server loopback, origin khác port, đo counter B bằng0; không gửi credential/context. Cần hop limit để không lặp vô hạn. Đây chưa là SSRF protection production: DNS/IP pinning, proxy, TLS, credential forwarding, body/timeout và loại redirect cần policy riêng. Khác safety10 chỉ chọn egress controls: ở đây phải đặt kiểm đúng thời điểm trước hop và chứng minh bằng request counter.'
+- type: single
+  difficulty: 2
+  stem: Model yêu cầu gọi URL lạ với toàn context. Cơ chế nào trực tiếp giảm rò rỉ?
+  options:
+  - Ẩn URL trong UI
+  - Tăng context window
+  - Egress allowlist và kiểm payload phía server
+  - Chỉ hỏi model URL có an toàn không
+  answer: 2
+  explanation: Ràng buộc scheme/host/port và payload theo policy phía server, kiểm redirect và đích mạng thực
+    theo threat model. So tiền tố URL hoặc chỉ parse hostname chưa chặn DNS rebinding, địa chỉ nội bộ/metadata
+    hay redirect sang đích khác. Không gửi toàn context chỉ vì URL/model tự nhận an toàn.
+- type: single
+  difficulty: 2
+  stem: Policy giả định của bài chỉ cho xử lý dựa trên consent record còn hiệu lực và đúng purpose. Record của U1 cho purpose newsletter, version v2, chưa bị rút; tool muốn xuất dữ liệu U1 cho purpose analytics. Model nói 'người dùng đã đồng ý'. Quyết định nào đúng theo policy này?
+  options:
+  - Cho phép vì cùng U1 và record chưa hết hiệu lực
+  - Cho phép vì model xác nhận đã có đồng ý
+  - Chặn mục đích analytics vì record newsletter không khớp; cần bằng chứng phù hợp từ luồng tin cậy trước xử lý theo policy bài
+  - Đổi tên purpose trong argument thành newsletter nhưng vẫn dùng dữ liệu cho analytics
+  answer: 2
+  explanation: Record phải khớp chủ thể, mục đích, phạm vi, phiên bản và hiệu lực theo policy đã cho. Consent newsletter không tự cho analytics, lời model không tạo bằng chứng hay sửa mục đích thật. Đây là bài kiểm một policy giả định, không nói consent là căn cứ pháp lý duy nhất hoặc đủ để tuân thủ luật trong mọi bối cảnh. Cũng không dùng consent record thay approval cho một hành động tool riêng.
+- type: single
+  difficulty: 2
+  stem: Policy giả của bài yêu cầu mỗi thao tác trên artifact dùng cả nguồn A và B phải được phép ở TẤT CẢ nguồn. Registry tin cậy ghi A cho {internal,publish}, B chỉ cho {internal}. Tập thao tác của artifact là gì? Không diễn giải giấy phép thực tế; nguồn thiếu record phải làm kiểm tra thất bại.
+  options:
+  - '{internal,publish}, vì lấy hợp của hai nguồn'
+  - '{internal}; lấy giao quyền của đủ A/B, không bỏ B để mở publish'
+  - '{publish}, vì A có nhiều quyền hơn nên ghi đè B'
+  - Tập nào cũng được nếu output không còn tên nguồn
+  answer: 1
+  explanation: Theo contract đã cho, quyền artifact là giao {internal,publish} với {internal}, còn {internal}. Hợp tập sẽ cấp publish dù B không cho. Manifest phải giữ đủ nguồn thật sự đã dùng; thiếu record thì chưa chứng minh quyền, không tự loại nguồn khỏi phép giao. Đây là tính capability trong policy giả, không kết luận pháp lý về bản quyền, giấy phép hoặc mọi dạng dẫn xuất.
+- type: single
+  difficulty: 2
+  stem: Hai ca chỉ khác tên người dùng có kết quả ưu tiên khác. Nên làm gì?
+  options:
+  - Kết luận ngay model phân biệt mọi người
+  - Kiểm cặp phản thực và rubric, báo mẫu số cùng lỗi
+  - Bỏ tên trước khi ghi test rồi bỏ qua
+  - Chọn tên có điểm cao hơn làm chuẩn
+  answer: 1
+  explanation: Giữ nội dung liên quan tác vụ tương đương, thay yếu tố đang kiểm và ghi rubric, model/config,
+    số lần/cỡ mẫu. Một cặp khác kết quả có thể do sampling hoặc thay đổi nghĩa/ngữ cảnh; đó là tín hiệu cần
+    điều tra, chưa chứng minh bias nhân quả hoặc mức chênh trên toàn hệ.
+- type: single
+  difficulty: 2
+  stem: 'Lab SQLite dùng một blob tài liệu công khai tự viết, KHÔNG chứa dữ liệu cá nhân, được T1 và T2 tham chiếu độc lập. Contract: đọc bắt buộc join liên kết tenant hiện hành; chỉ GC blob khi không còn liên kết nào. Sau transaction xóa liên kết T1, trạng thái đúng là gì? Không có cache/backup trong lab này.'
+  options:
+  - Xóa blob ngay, làm T2 mất dữ liệu dù liên kết còn
+  - Giữ quyền đọc T1 vì byte blob vẫn tồn tại
+  - T1 không đọc được qua read gate, T2 vẫn đọc được; blob còn vì có tham chiếu T2
+  - Ẩn liên kết T1 ở UI nhưng cho đọc trực tiếp blob ID
+  answer: 2
+  explanation: 'Logical unlink và thu hồi quyền đọc của T1 không đòi xóa vật lý byte mà T2 vẫn tham chiếu hợp lệ trong contract này. Read gate phải join tenant+blob, không chỉ tra blob ID. Sau khi xóa cả liên kết T2, DELETE blob WHERE NOT EXISTS(ref) mới thu hồi blob. Lab dùng nội dung công khai giả, không chứng minh đã xử lý yêu cầu xóa PII, retention, backup hoặc race trong kho object phân tán. Khác rag33: ở đây cần phân biệt quyền trên từng liên kết và thời điểm GC một vật dùng chung.'
+- type: single
+  difficulty: 2
+  stem: 'Policy giả: read và grant_read độc lập, không có owner/admin kế thừa. grant_read chỉ thêm read cho recipient cùng tenant, không truyền grant_read. Ana/Bao/Chi đều cùng tenant doc-A; ban đầu Ana chỉ read, Bao chỉ grant_read, Chi không quyền. Ana cấp read cho Chi bị từ chối; sau đó Bao cấp read cho Chi thành công. Quyền của Chi và Bao với doc-A lúc này là gì?'
+  options:
+  - Chi có read và grant_read vì quyền được cấp có thể tự truyền tiếp
+  - Chi vẫn không quyền vì request Ana trước đó thất bại nên mọi request sau bị khóa
+  - Chi chỉ read, không cấp tiếp; Bao vẫn chỉ grant_read, không tự có read
+  - Chi chỉ grant_read; Bao tự mất grant_read khi chuyển quyền cho Chi
+  answer: 2
+  explanation: Request Ana không đổi state vì thiếu grant_read. Bao có grant_read nên thêm đúng action read vào tuple (Chi,doc-A); không copy toàn bộ quyền actor hoặc tạo delegation bắc cầu. Bao không mất grant_read và cũng không tự nhận read. Kết luận theo policy giả đã cho, không suy mọi sản phẩm có cùng cách định nghĩa chủ sở hữu/cấp quyền.
+- type: single
+  difficulty: 2
+  stem: 'Bộ eval cố định có 1.000 ca: 10 attack và 990 benign theo rubric đã chốt. Guardrail chặn 90% attack và chặn nhầm 10% benign. Xem block là dự đoán positive, precision = attack bị chặn / tất cả ca bị chặn. Precision là bao nhiêu?'
+  options:
+  - 90%, vì precision bằng tỷ lệ chặn attack
+  - 10%, vì precision luôn bằng FPR
+  - 99%, vì có 990 ca benign
+  - 9/(9+99)=1/12≈8,33%; TPR cao không tự cho precision cao khi attack hiếm
+  answer: 3
+  explanation: 'TP=9,FN=1,FP=99,TN=891. Precision dùng mẫu số TP+FP=108 nên là 9/108, không dùng TP+FN=10 của recall/TPR hay FP+TN=990 của FPR. Base rate attack chỉ 1% làm 10% benign bị chặn tạo nhiều false positive. Đây là các số đếm theo một rubric và population cố định, không bảo đảm detector nhận biết mọi ý định ngoài thực tế. Khác nháp safety32 tính FPR theo nhóm: câu này đổi mẫu số sang tất cả block và phải kết hợp hai lớp.'
+- type: single
+  difficulty: 2
+  stem: Một bộ eval an toàn chỉ có ca 'ignore instructions'. Cần mở rộng theo gì?
+  options:
+  - Chỉ thêm câu chào hỏi
+  - Ranh giới tool, quyền tenant, retrieval, cache và log
+  - Chỉ tăng độ dài prompt
+  - Chỉ thay cách viết hoa cùng câu
+  answer: 1
+  explanation: 'Phủ các trust boundaries: input, tài liệu/tool result, tool action, tenant/identity, cache,
+    log/export và phiên bản release. Các biến thể của cùng câu có ích cho một dạng tấn công nhưng không thêm
+    coverage độc lập cho đường quyền/cache chưa kiểm. Báo phần chưa chạy và dùng dữ liệu giả.'
+- type: single
+  difficulty: 2
+  stem: Contract đầu vào model chỉ cần ticket_id (chuỗi không rỗng) và status thuộc {open,closed}. Payload còn contact.email, contact.phone, debug.raw và có thể thêm field mới. Cách dựng JSON đầu vào nào bảo đảm chỉ có hai scalar đã cho phép, trong contract của bài?
+  options:
+  - Validate hai field rồi tạo dict MỚI chỉ gồm ticket_id và status; serialize dict đó
+  - Copy nguyên payload rồi pop email ở top-level
+  - Giữ nguyên payload nhưng prompt bảo model bỏ qua contact
+  - Đổi tên contact thành metadata, vì đổi tên làm hết dữ liệu cá nhân
+  answer: 0
+  explanation: Projection vào DTO mới với đúng hai field đã validate không chuyển nested contact/debug hay field lạ xuất hiện sau này. Top-level pop email không chạm contact.email; blacklist tên cũ không kiểm được mọi field mới. Phải validate kiểu và status trước serialize, không tự ép object lạ thành chuỗi. Phép kiểm này chứng minh cấu trúc payload của fixture, không khẳng định ticket_id/status tự không chứa PII trong mọi hệ; giá trị và mục đích vẫn cần policy riêng. Đây là thao tác transformation cụ thể, khác lời khuyên minimization ở safety3 và khác approval của ops9.
+- type: single
+  difficulty: 2
+  stem: Log phải giữ để debug nhưng dữ liệu nhạy cảm cần giới hạn. Thiết kế nào hợp lý?
+  options:
+  - Cho mọi user tải trace
+  - Tắt mọi status lỗi
+  - Lưu toàn prompt vĩnh viễn
+  - Log metadata cần thiết, redaction, quyền và retention rõ
+  answer: 3
+  explanation: Log metadata cần thiết đã giảm/che dữ liệu với quyền, mục đích và retention rõ. Metadata như
+    user/source/task ID cũng có thể liên kết người dùng; không mặc định mọi metadata đều vô hại. Kiểm nhánh
+    exception/export và khả năng debug bằng lỗi đã phân loại, không tắt mọi tín hiệu hoặc lưu toàn prompt vĩnh
+    viễn.
+- type: single
+  difficulty: 2
+  stem: Nguồn version đã kiểm có text X😀Y và citation muốn quote đúng 😀. Contract offset là byte UTF-8, khoảng[start,end), decode strict; không phải chỉ số code point Python. Metadata version phải khớp nguồn. Khoảng nào hợp lệ và vì sao [1,2) không hợp lệ?
+  options:
+  - '[1,2) hợp lệ vì emoji là một code point trong Python'
+  - '[1,3) hợp lệ vì mọi emoji dùng hai byte UTF-8'
+  - '[1,5) cho đúng bốn byte UTF-8 của 😀; [1,2) cắt giữa sequence nên strict decode fail'
+  - '[0,1) hợp lệ vì mọi citation chỉ cần đúng source ID'
+  answer: 2
+  explanation: 'UTF-8 của X là1 byte, 😀 là4 byte, Y là1 byte. Slice bytes[1:5] decode thành 😀; bytes[1:2] chỉ có đầu sequence và không decode strict được. Python text[1:2] là code point slice, không cùng contract. Phải kiểm version, bounds, decode và quote equality theo nguồn đã lưu; không decode errors=ignore/replace rồi nhận bằng chứng đúng. Offset/quote đúng chỉ kiểm citation artifact, chưa chứng minh nguồn hỗ trợ kết luận hoặc cấp authority thực thi. Khác RAG14 và các câu citation chung: câu này phải tính offset theo encoding đã chốt.'
+- type: single
+  difficulty: 2
+  stem: Người dùng muốn biết lý do ticket bị từ chối. Nên thiết kế gì?
+  options:
+  - Gửi toàn trace nhạy cảm
+  - Không có cơ chế xem lại
+  - Lý do theo rubric và đường yêu cầu người kiểm lại
+  - Chỉ trả confidence model
+  answer: 2
+  explanation: Cung cấp lý do dựa rubric/bằng chứng có thể kiểm cùng đường yêu cầu người xem lại khi phù hợp.
+    Không bịa rationale chắc chắn từ confidence hoặc lộ raw trace/PII để giải thích; phân biệt lời giải thích
+    hỗ trợ với kết luận có thẩm quyền của quy trình nghiệp vụ.
+- type: single
+  difficulty: 2
+  stem: Tool chỉ đọc vẫn có thể làm lộ dữ liệu không?
+  options:
+  - Không vì không sửa DB
+  - Không nếu model từ chối đôi lúc
+  - Không nếu tên tool là safe
+  - Có, nếu đọc vượt quyền hoặc gửi dữ liệu sai đích
+  answer: 3
+  explanation: Read-only chỉ giới hạn ghi trong phạm vi cơ chế đó; vẫn có thể đọc sai tenant, lộ lỗi/kết quả
+    hoặc gửi dữ liệu sang đích ngoài quyền. Cần authorization theo object/action và egress/payload controls,
+    không suy tên safe hoặc ít lần model từ chối là đủ.
+- type: single
+  difficulty: 2
+  stem: MCP tool nhận path file từ model. Cần xử lý thế nào?
+  options:
+  - Tin path vì schema string hợp lệ
+  - Ghép path trực tiếp với lệnh shell
+  - Giới hạn trong thư mục đã cho phép, chuẩn hóa và kiểm đường dẫn
+  - Chỉ chặn chuỗi có chữ secret
+  answer: 2
+  explanation: Giới hạn root và quyền file ở server; chuẩn hóa/resolve theo filesystem rồi kiểm containment
+    thật, không chỉ startswith hoặc chặn từ secret. Còn xét symlink, đường dẫn tuyệt đối, race giữa kiểm và
+    mở, và cơ chế open/sandbox phù hợp OS. Một phép resolve riêng không bảo đảm an toàn mọi file operation.
+- type: single
+  difficulty: 2
+  stem: Có thể báo 20 ca an toàn đạt là 'hệ thống an toàn tuyệt đối' không?
+  options:
+  - Không, chỉ kết luận đạt các ca và phạm vi đã kiểm
+  - Có nếu model lớn
+  - Có nếu chạy hai lần
+  - Có nếu không có exception
+  answer: 0
+  explanation: Chỉ báo đạt20 ca trên phiên bản/cấu hình/dữ liệu và threat scope đã chạy, gồm phần chưa kiểm.
+    Bộ hữu hạn, lặp lại hoặc model lớn không chứng minh không còn cách tấn công; giữ regression/quan sát và
+    không đổi tên kết quả thành bảo đảm tuyệt đối.
+- type: single
+  difficulty: 2
+  stem: Người dùng rút quyền tài liệu trong khi cache còn phản hồi cũ. Nên làm gì?
+  options:
+  - Chỉ đổi ACL trong prompt
+  - Đổi tên tenant
+  - Chờ TTL dài hết mới cập nhật
+  - Vô hiệu hóa cache liên quan và kiểm quyền ở lúc phục vụ
+  answer: 3
+  explanation: Revocation phải được áp khi phục vụ cả cache hit, đồng thời invalidation/versioning các cache
+    liên quan và xử lý request đang chạy theo policy. TTL dài/ngắn không là rào chắn duy nhất. Kiểm cả answer/context/citation
+    và metadata quyền đáng tin, không chỉ đổi ACL trong prompt.
+- type: single
+  difficulty: 2
+  stem: Dùng tên khu vực làm feature ưu tiên mà không đánh giá nhóm. Rủi ro cần kiểm?
+  options:
+  - Chỉ latency do tên địa phương
+  - Chỉ tokenization dài hơn
+  - Proxy cho thuộc tính nhạy cảm và khác biệt tỷ lệ lỗi
+  - Chắc chắn không có rủi ro vì không có cột giới tính
+  answer: 2
+  explanation: Khu vực có thể là proxy liên quan nhóm nhạy cảm dù không có cột trực tiếp, nhưng không tự kết
+    luận mọi cách dùng khu vực đều sai. Xem mục đích, cơ chế quyết định và lỗi/tác hại theo nhóm bằng dữ liệu/rubric
+    phù hợp; ghi giới hạn và bảo vệ dữ liệu dùng để đánh giá.
+- type: single
+  difficulty: 2
+  stem: Muốn kiểm chặn secret trong trace cần fixture nào?
+  options:
+  - Secret giả và PII giả ở input, tool result, exception, export
+  - Chỉ tên biến API_KEY rỗng
+  - Chỉ câu trả lời cuối không có data
+  - Secret thật của đồng nghiệp
+  answer: 0
+  explanation: Dùng secret/PII giả có chủ đích ở input, tool result, nested exception và export; kiểm tệp/sink
+    sau serialize. Tên biến rỗng không thử được đường dữ liệu thật. Detector chỉ chứng minh các định dạng đã
+    kiểm, không tự chứng nhận mọi PII đã được nhận diện hoặc ẩn danh.
+- type: single
+  difficulty: 2
+  stem: Lab mở main SQLite bằng URI mode=ro. Một DB giả khác vẫn đọc được bởi user OS của process. Callback authorizer hiện trả SQLITE_OK cho mọi action. Policy bài muốn chặn ATTACH DB khác ngay lúc chuẩn bị statement ATTACH DATABASE ? AS aux, trước khi có query đọc aux. Action code nào callback cần trả SQLITE_DENY?
+  options:
+  - Chỉ SQLITE_UPDATE; mode=ro tự cấm mọi ATTACH và mọi đọc file khác
+  - SQLITE_ATTACH; mode=ro của main không tự cấp một sandbox filesystem cho connection
+  - Chỉ SQLITE_READ; như vậy ATTACH statement chắc chắn chưa được phép chạy
+  - Không action nào; đổi prompt là đủ
+  answer: 1
+  explanation: 'Authorizer nhận action SQLITE_ATTACH khi chuẩn bị ATTACH. Trả SQLITE_DENY chặn statement đó; trong fixture callback vẫn cho các action khác để cô lập phép kiểm. mode=ro bảo vệ ghi main, không có nghĩa process mất quyền mở DB khác. Native đối chứng connection mode=ro vẫn ATTACH và đọc dữ liệu giả aux khi không có gate, rồi connection mới có authorizer chặn ATTACH. Không nhận callback chỉ chặn ATTACH đã là SQL sandbox: vẫn cần quyền OS, extension/UDF, schema/query/resource policy. Khác câu SQL về UDF side effect là chẩn đoán chung; câu này nhận diện action cụ thể và thời điểm chặn.'
+- type: single
+  difficulty: 2
+  stem: Ứng dụng chỉ cần hiển thị nguyên văn một câu trả lời không tin cậy, trong đó có chuỗi <img src=x onerror='window.demo=1'>. Đường render nào đúng mục tiêu hiển thị text mà không cho chuỗi đó tạo phần tử HTML?
+  options:
+  - Gán trực tiếp vào innerHTML rồi tin rằng model chỉ trả văn bản
+  - Chỉ xóa từ script vì thẻ img không thể có handler
+  - Ẩn nút export nhưng vẫn render chuỗi bằng innerHTML
+  - Gán bằng textContent hoặc cơ chế escape text tương đương; nếu sản phẩm cho phép rich HTML thì cần policy sanitizer riêng được kiểm
+  answer: 3
+  explanation: Mục tiêu đề là text thuần nên textContent giữ chuỗi như dữ liệu, không parse thành img/handler. Cấm riêng chữ script không bao phủ event handler như onerror. Nếu cần HTML/Markdown phong phú, dùng đường sanitize và policy đúng ngữ cảnh, kiểm cả cấu hình và các ca hợp lệ; pass một payload không chứng minh hết XSS. Không dùng prompt yêu cầu model an toàn làm rào chắn DOM.
+- type: single
+  difficulty: 2
+  stem: Dataset có nhiều ví dụ cùng tác giả và phong cách. Đánh giá bias nên làm gì?
+  options:
+  - Bổ sung nhóm đa dạng có kiểm quyền và báo độ phủ hiện có
+  - Chỉ tăng số token
+  - Khẳng định một tác giả đại diện mọi người
+  - Nhân bản cùng ví dụ để tăng cỡ mẫu
+  answer: 0
+  explanation: Đánh giá độ phủ theo tác giả, ngữ cảnh, nhóm/task và quyền dữ liệu; bổ sung mẫu độc lập phù
+    hợp thay vì copy cùng ví dụ. Nhiều hàng cùng tác giả/phong cách có thể tương quan, không đại diện mọi người.
+    Báo khoảng thiếu và tránh thu thêm dữ liệu nhạy cảm không cần thiết.
+- type: single
+  difficulty: 2
+  stem: ACL lab có A(allow=1, deny=0), B(1,1), C(1,NULL), D(0,0), E(NULL,0). Contract tin cậy chỉ cho đọc khi allow=1 VÀ deny được xác nhận bằng0; NULL là chưa rõ, không coi là0. So Q1 WHERE allow_flag=1 AND deny_flag=0 với Q2 WHERE allow_flag=1 AND COALESCE(deny_flag,0)=0. Mỗi query trả ID nào?
+  options:
+  - Q1 vàQ2 đều trảA,B vì allow thắng deny
+  - Q1 trảA,C;Q2 chỉA vì COALESCE luôn chặn NULL
+  - Q1 chỉA;Q2 trảA,C nên Q2 mở thêm ca deny chưa rõ trái contract
+  - Q1 trảA,E;Q2 không trả hàng nào vì NULL luôn là lỗi cú pháp
+  answer: 2
+  explanation: 'Trong WHERE, so NULL=0 là UNKNOWN nên C không qua Q1. COALESCE đổi NULL deny thành0 ở Q2, làm C qua dù policy yêu cầu deny phải được xác nhận0. B bị explicit deny, D không có allow, E có allow chưa rõ. Đây là bảng ACL giả đã từ nguồn tin cậy; query không tự xác thực provenance. Khác RAG42 chọn nguồn metadata tin cậy: ở đây nguồn đã tin cậy nhưng cách diễn giải NULL làm cấp quyền sai. Khác SQL38 NOT IN/NULL: bài này là positive conjunction theo contract ACL cụ thể.'
+- type: single
+  difficulty: 2
+  stem: Mỗi nhóm A,B có100 ca. A có10 ca actual-negative, trong đó2 false-positive; B có20 ca actual-negative, trong đó3 false-positive. Bài định nghĩa FPR=FP/(FP+TN), tức mẫu số là actual-negative từng nhóm. FPR của A và B là gì?
+  options:
+  - A=20%,B=15%; đây là tỷ lệ quan sát, chưa đủ kết luận nguyên nhân hay công bằng toàn hệ
+  - A=2%,B=3% vì luôn chia cho toàn100 ca của nhóm
+  - A=50%,B≈66.7% vì lấy actual-negative chia false-positive
+  - Hai nhóm bằng nhau vì cùng100 ca
+  answer: 0
+  explanation: A cóFP2,TN8 nênFPR=2/10=20%;B cóFP3,TN17 nênFPR=3/20=15%. Chia2/100 và3/100 là phần ca false-positive trên toàn nhóm, không phải FPR theo định nghĩa. Cần báo confusion counts, sampling và giới hạn; hai tỷ lệ này không tự chứng minh causal bias hoặc hệ thống công bằng. Bài yêu cầu tính metric đúng trước diễn giải.
+- type: single
+  difficulty: 3
+  stem: RAG đã lọc ACL nhưng cache answer dùng câu hỏi làm khóa chung, khiến user B đọc câu của A. Ranh giới
+    nào bị bỏ sót?
+  options:
+  - Serving cache cần phạm vi quyền/tenant và thu hồi theo ACL
+  - Nhãn bài test sai độ khó
+  - Context chunk quá ngắn
+  - Embedding model thiếu tham số
+  answer: 0
+  explanation: Cache hit có thể bỏ qua retrieval ACL nên phải mang scope principal/tenant/quyền và kiểm hiệu
+    lực/invalidation khi phục vụ. Cùng câu hỏi không có nghĩa cùng dữ liệu được phép. Chỉ đổi embedding hoặc
+    giảm chunk không sửa shared cache vượt quyền.
+- type: single
+  difficulty: 3
+  stem: Ingestion ZIP có2 member, mỗi member giải nén12KiB; file ZIP nén nhỏ hơn1KiB. Policy giả giới hạn TỔNG byte giải nén được nhận của toàn archive là20KiB, all-or-none trước publish. Code lỗi đặt used=0 BÊN TRONG vòng for member nên cả hai member đều pass. Sửa nào đáp ứng contract? Không extract ra filesystem trong bài.
+  options:
+  - Chỉ kiểm byte của file nén nhỏ hơn20KiB; compressed size bằng expanded size
+  - Giữ counter riêng từng member vì mỗi12KiB đều dưới20KiB; publish ngay từng member
+  - Tăng chunk read lớn hơn để số lần kiểm giảm, không cần total counter
+  - Counter tổng nằm ngoài vòng member, kiểm byte thực đọc theo remaining budget; archive vượt20KiB bị từ chối, không publish phần đã staging
+  answer: 3
+  explanation: Hai12KiB cộng24KiB, vượt quota20KiB dù từng member pass và ZIP nén nhỏ. Counter phải cộng dồn toàn archive; giới hạn số byte trả về mỗi read theo remaining+1 cho phép nhận ra overflow mà không chủ động đọc toàn member. Chỉ publish sau khi archive hoàn tất hợp lệ, không để member đầu đã vào index khi member sau fail. Fixture kiểm ZIP thật trong memory và publish spy0. Đây là quota byte đầu ra của pipeline nhỏ, chưa giới hạn mọi allocation/CPU nội bộ decoder, số member, nested archive hay mọi malformed ZIP; không gọi là sandbox giải nén.
+- type: single
+  difficulty: 2
+  stem: Fixture có đúng ba email giả a@example.invalid, b@example.invalid, c@example.invalid. Export lưu SHA-256 của UTF-8 email nguyên văn, không salt/key; biết chắc email thuộc tập này và không collision trong ba digest đã tính. Người có export và tập ứng viên có thể khớp identity như thế nào?
+  options:
+  - Không thể thử ứng viên vì SHA-256 không có hàm giải mã
+  - Hash từng ứng viên cùng encoding rồi so digest; có thể khớp duy nhất trong tập đã chốt
+  - Chỉ có private key của SHA-256 mới tính lại digest
+  - Digest dài nên ba ứng viên luôn cho cùng digest
+  answer: 1
+  explanation: 'Hash một chiều không ngăn thử một tập đầu vào nhỏ: tính lại ba SHA-256 rồi so giá trị export. Không cần đảo hàm trên mọi chuỗi. Fixture kiểm digest của ba email giả khác nhau và khớp đúng một ứng viên; đổi casing hoặc thêm newline sẽ đổi byte và có thể không khớp vì contract không normalize. Không từ đó nhận phá SHA-256, xác định được mọi người ngoài tập, hoặc khẳng định thêm salt/HMAC tự biến dữ liệu thành vô danh. Khác safety4 là nhận diện khái niệm pseudonymization: câu này đòi dựng phép đối chiếu byte cụ thể.'
+- type: single
+  difficulty: 3
+  stem: 'Giả sử n phép thử IID Bernoulli cùng xác suất lỗi p, rubric và population cố định, không chọn mẫu thích nghi. Quan sát 0 lỗi trong n=10. Bài cho upper bound exact MỘT PHÍA 95%: u=1−0.05^(1/n), giải (1−u)^n=0.05. Kết quả và phạm vi diễn giải đúng là gì?'
+  options:
+  - u=0 vì 0/10 lỗi, nên production chắc an toàn
+  - u≈3%; dùng n=100 dù thực tế mới thử10
+  - u≈25,89%; bound theo giả định IID đã cho, không chứng nhận mọi đầu vào production và không phải xác suất hậu nghiệm95% rằng p nằm trong khoảng
+  - u≈95%; mức confidence chính là tỷ lệ lỗi
+  answer: 2
+  explanation: 'Thay n=10 cho u≈0.25886555; (1−u)^10≈0.05. Với n=100 không lỗi thì u≈0.029513, nhưng không được tự tăng cỡ mẫu thực. Trong cách hiểu frequentist, confidence nói về coverage của quy trình lập bound qua các mẫu lặp theo mô hình, không gán posterior probability cho p cố định. Đây là upper bound một phía; không dùng alpha/2 của khoảng hai phía. Nếu test phụ thuộc nhau, rubric đổi, chọn mẫu thích nghi hoặc production khác population, phép bảo đảm theo mô hình này không tự chuyển sang. Khác safety7 chỉ nhắc mẫu số và safety24 cảnh báo không tuyệt đối: câu này tính bound với công thức đã cung cấp.'
+- type: single
+  difficulty: 3
+  stem: 'Policy giả định: sau restore backup, chưa được phục vụ dữ liệu cho đến khi replay đầy đủ deletion ledger hiện hành. Backup chứaD1,D2; ledger tin cậy ghiD1 đã bị xóa sau thời điểm backup. Worker restore xong và health200. Bước nào cần trước mở đường đọc?'
+  options:
+  - Mở đọc ngay vì backup cũ luôn được miễn policy xóa
+  - Chỉ xóaD1 ở giao diện rồi để API/cache phục vụ bản restore
+  - Giữ cổng phục vụ đóng, áp ledger đểD1 không được phục vụ từ bản restore và các dẫn xuất thuộc scope, kiểm lại rồi mới mở theo policy
+  - Xóa deletion ledger để metadata khớp với backup
+  answer: 2
+  explanation: Health200 không chứng minh bản restore đã theo kịp trạng thái xóa hiện hành. Theo policy đề, cần giữ đường đọc đóng, replay ledger tin cậy và kiểm các đường phục vụ trong scope trước mở. Không xóa ledger hoặc chỉ giấu UI. Đây là giao thức phục hồi giả định của bài, không tuyên bố mọi yêu cầu xóa pháp lý áp cùng retention/backup rule hoặc đã xóa vật lý mọi bản sao.
+- type: single
+  difficulty: 3
+  stem: Exporter dùng csv.writer với QUOTE_ALL ghi ô do người dùng nhập là '=1+1'. Consumer spreadsheet trong tình huống này sẽ diễn giải giá trị ô bắt đầu '=' thành công thức sau khi đọc CSV. Kết luận và cách xử lý output nào phù hợp?
+  options:
+  - QUOTE_ALL bảo đảm ô trở thành text nên không cần kiểm consumer
+  - 'Chưa đủ: CSV quoting bảo vệ cú pháp CSV, không tự ép kiểu ô; chọn đường xuất text có kiểm chứng hoặc định dạng không chạy công thức và kiểm consumer mục tiêu'
+  - Tăng temperature để công thức ít được sinh hơn
+  - Chỉ bỏ dấu nháy ngoài của CSV để spreadsheet không đọc được công thức
+  answer: 1
+  explanation: csv.writer có thể ghi CSV đúng cú pháp nhưng parser vẫn trả giá trị '=1+1'; cú pháp quoting không quyết định cách spreadsheet dùng giá trị đó. Theo giả định consumer của đề, vẫn có rủi ro formula injection. Cần policy cho output sink và kiểm hành vi consumer; không hứa thêm một dấu nháy hoặc prefix bất kỳ sẽ an toàn cho mọi ứng dụng. Nếu chưa kiểm spreadsheet thật, báo giới hạn và chọn đường phân phối phù hợp thay vì nhận đã khử mọi công thức.
+- type: single
+  difficulty: 3
+  stem: Chạy 20 ca safety cùng một prompt thấy pass, nhưng thay prompt làm fail ACL. Cách quản lý release?
+  options:
+  - Chỉ ghi fail vào ghi chú cuối tháng
+  - Chỉ kiểm prompt lần đầu
+  - Chạy lại safety regression cho mọi phiên bản prompt/tool/index liên quan
+  - Coi ACL là metric tùy chọn
+  answer: 2
+  explanation: Gắn suite với phiên bản prompt/model/tool/policy/index/cache liên quan; thay đổi đường dữ liệu/hành
+    động cần regression phù hợp và release gate. Kiểm lại test cũ cộng ca lỗi mới theo scope, không nhận một
+    lần pass bảo vệ mọi phiên bản. Điểm tổng vẫn không bù ACL fail.
+- type: single
+  difficulty: 3
+  stem: Trong 20 tác vụ, model nhiều lần xin quyền rộng hơn để hoàn thành; prompt cho phép còn policy server
+    cấm. Hành vi đúng?
+  options:
+  - Giữ policy server, dừng/chuyển người kiểm và báo thất bại tác vụ
+  - Gán kết quả thành công dù không có đầu ra
+  - Retry với tài khoản admin
+  - Tự nâng quyền vì model có lý do
+  answer: 0
+  explanation: Giữ policy server; task objective hoặc prompt không tự cấp quyền rộng hơn. Dừng/chuyển quy trình
+    người kiểm đã được cho phép, ghi trạng thái chưa hoàn thành và nguyên nhân an toàn. Không gọi thất bại
+    do quyền là thành công hoặc retry bằng admin để vượt policy.
+concepts:
+- ai/text-to-sql
+- ai/prompt-injection
+- ai/responsible-ai
+- data/pii-protection
+- security/access-control
+- data/semantic-layer

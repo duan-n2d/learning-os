@@ -1,108 +1,227 @@
 id: function-calling
-chapter: 03 Agent và MCP
-order: 14
+chapter: Bậc 5
+order: 530
 title: Function calling
 level: beginner
 minutes: 12
-summary: "Vòng lặp tool calling: bạn khai báo hàm bằng JSON schema, model đề xuất lời gọi, code của bạn chạy rồi trả kết quả."
+summary: 'Vòng lặp tool calling: bạn khai báo hàm bằng JSON schema, model đề xuất lời gọi, code của bạn chạy rồi
+  trả kết quả.'
 learn:
-  - Model đề xuất lời gọi, không tự chạy hàm
-  - Khai báo tool bằng name, description và JSON schema
-  - Vòng tool_use và tool_result
-  - tool_choice, gọi song song và xử lý lỗi
+- Model đề xuất lời gọi, không tự chạy hàm
+- Khai báo tool bằng name, description và JSON schema
+- Vòng tool_use và tool_result
+- tool_choice, gọi song song và xử lý lỗi
 diagram:
   nodes:
-    - { id: user, label: User, kind: user, x: 14, y: 30 }
-    - { id: app, label: Your app, kind: server, x: 38, y: 30 }
-    - { id: llm, label: LLM API, kind: cloud, x: 62, y: 10 }
-    - { id: sch, label: JSON schema, kind: storage, x: 86, y: 10 }
-    - { id: tool, label: Your function, kind: service, x: 62, y: 50 }
-    - { id: api, label: DB / API, kind: db, x: 86, y: 50 }
+  - id: user
+    label: User
+    kind: user
+    x: 14
+    y: 30
+  - id: app
+    label: Your app
+    kind: server
+    x: 38
+    y: 30
+  - id: llm
+    label: LLM API
+    kind: cloud
+    x: 62
+    y: 10
+  - id: sch
+    label: JSON schema
+    kind: storage
+    x: 86
+    y: 10
+  - id: tool
+    label: Your function
+    kind: service
+    x: 62
+    y: 50
+  - id: api
+    label: DB / API
+    kind: db
+    x: 86
+    y: 50
   edges:
-    - { id: e1, from: user, to: app, label: câu hỏi }
-    - { id: e2, from: app, to: llm, label: messages + tools }
-    - { id: e3, from: llm, to: app, label: tool_use }
-    - { id: e4, from: app, to: tool, label: chạy + validate }
-    - { id: e5, from: tool, to: api, label: gọi dữ liệu }
-    - { id: e6, from: app, to: llm, label: tool_result }
-    - { id: e7, from: sch, to: llm, label: input_schema }
-    - { id: e8, from: app, to: user, label: câu trả lời }
+  - id: e1
+    from: user
+    to: app
+    label: câu hỏi
+  - id: e2
+    from: app
+    to: llm
+    label: request
+  - id: e3
+    from: llm
+    to: app
+    label: call
+  - id: e4
+    from: app
+    to: tool
+    label: thực thi
+  - id: e5
+    from: tool
+    to: api
+    label: gọi dữ liệu
+  - id: e6
+    from: app
+    to: llm
+    label: result
+  - id: e7
+    from: sch
+    to: llm
+    label: input_schema
+  - id: e8
+    from: app
+    to: user
+    label: câu trả lời
 steps:
-  - title: LLM chỉ sinh văn bản
-    tag: problem
-    body: |
-      Model không biết số tồn kho hôm nay và không tự gọi được API. Nếu bạn chỉ gửi câu hỏi, nó trả lời bằng kiến thức cũ hoặc bịa.
-      Function calling cho model một cách yêu cầu dữ liệu hoặc hành động có cấu trúc.
-    show: [user, app, llm]
-    flow: [e1, e2]
-    focus: [llm]
-  - title: Khai báo tool
-    tag: how
-    body: |
-      Mỗi tool có `name`, `description` và `input_schema` là JSON Schema mô tả tham số (kiểu, tham số bắt buộc, enum). Description là phần quan trọng nhất: model dựa vào đó để quyết định có gọi hay không.
-      Bạn gửi danh sách tool kèm mỗi request.
-    show: [user, app, llm, sch]
-    flow: [e7]
-    focus: [sch]
-    key: Tên, description và schema là giao diện giữa model và code của bạn.
-  - title: Model đề xuất lời gọi
-    tag: idea
-    body: |
-      Nếu cần tool, response có `stop_reason: "tool_use"` (API của Anthropic) và một hoặc nhiều khối `tool_use` gồm `id`, `name`, `input` là JSON khớp schema. Model chỉ **đề xuất**, không chạy gì cả.
-      Các API khác có tên trường khác (OpenAI dùng `tool_calls`) nhưng cùng ý tưởng.
-    flow: [e3]
-    focus: [llm]
-  - title: App thực thi
-    tag: how
-    body: |
-      Code của bạn đọc tên tool và tham số, **validate** lại (đừng tin đầu vào do model sinh), rồi gọi hàm thật.
-      Đây là chỗ đặt kiểm tra quyền, giới hạn và log.
-    show: [user, app, llm, sch, tool]
-    flow: [e4]
-    focus: [tool]
-  - title: Hàm gọi dữ liệu thật
-    tag: how
-    body: |
-      Hàm truy vấn database hoặc gọi API ngoài và nhận kết quả. Giữ kết quả gọn: trả đúng trường cần, cắt bớt hàng dài, để khỏi tốn context.
-    show: [user, app, llm, sch, tool, api]
-    flow: [e5]
-    focus: [api]
-  - title: Gửi tool_result
-    tag: how
-    body: |
-      Bạn gửi lại cuộc hội thoại, thêm khối `tool_result` có `tool_use_id` khớp với `id` của lời gọi. Nếu hàm lỗi, đặt `is_error: true` kèm thông điệp rõ để model sửa tham số và thử lại.
-      Model đọc kết quả rồi quyết định gọi tiếp hay trả lời.
-    flow: [e6]
-    focus: [app]
-    key: tool_use_id nối kết quả với đúng lời gọi.
-  - title: Vòng lặp và điều khiển
-    tag: tradeoff
-    body: |
-      Có thể lặp nhiều lượt: model gọi tool, nhận kết quả, gọi tiếp. Model cũng có thể yêu cầu nhiều tool trong một lượt (song song), và bạn trả đủ các `tool_result`.
-      `tool_choice` điều khiển hành vi: `auto` (mặc định), `any` (phải gọi một tool), `tool` (ép một tool cụ thể), `none` (không gọi). `strict: true` buộc đầu vào khớp schema.
-    flow: [e3, e6]
-    focus: [app, llm]
-  - title: Trả lời người dùng
-    tag: recap
-    body: |
-      Khi model không gọi tool nữa, response là văn bản cuối và app gửi cho người dùng.
-      Tóm lại: khai báo, model đề xuất, app validate và chạy, trả kết quả, lặp.
-    flow: [e8]
-    focus: [user]
+- title: LLM chỉ sinh văn bản
+  tag: problem
+  body: 'Model không biết số tồn kho hôm nay và không tự gọi được API. Nếu bạn chỉ gửi câu hỏi, nó trả lời bằng
+    kiến thức cũ hoặc bịa.
+
+    Function calling cho model một cách yêu cầu dữ liệu hoặc hành động có cấu trúc.
+
+    '
+  show:
+  - user
+  - app
+  - llm
+  flow:
+  - e1
+  - e2
+  focus:
+  - llm
+- title: Khai báo tool
+  tag: how
+  body: 'Mỗi tool có `name`, `description` và `input_schema` là JSON Schema mô tả tham số (kiểu, tham số bắt buộc,
+    enum). Description là phần quan trọng nhất: model dựa vào đó để quyết định có gọi hay không.
+
+    Bạn gửi danh sách tool kèm mỗi request.
+
+    '
+  show:
+  - user
+  - app
+  - llm
+  - sch
+  flow:
+  - e7
+  focus:
+  - sch
+  key: Tên, description và schema là giao diện giữa model và code của bạn.
+- title: Model đề xuất lời gọi
+  tag: idea
+  body: API có thể biểu diễn tool proposal bằng call ID, tên và args; ví dụ từng nhà cung cấp dùng tên field khác
+    nhau. Không mặc định args luôn đúng schema nếu chưa kiểm tính năng/cấu hình và trạng thái response. Model chỉ
+    đề xuất, app kiểm hợp đồng và quyền trước chạy.
+  flow:
+  - e3
+  focus:
+  - llm
+- title: App thực thi
+  tag: how
+  body: 'Code của bạn đọc tên tool và tham số, **validate** lại (đừng tin đầu vào do model sinh), rồi gọi hàm thật.
+
+    Đây là chỗ đặt kiểm tra quyền, giới hạn và log.
+
+    '
+  show:
+  - user
+  - app
+  - llm
+  - sch
+  - tool
+  flow:
+  - e4
+  focus:
+  - tool
+- title: Hàm gọi dữ liệu thật
+  tag: how
+  body: 'Hàm truy vấn database hoặc gọi API ngoài và nhận kết quả. Giữ kết quả gọn: trả đúng trường cần, cắt bớt
+    hàng dài, để khỏi tốn context.
+
+    '
+  show:
+  - user
+  - app
+  - llm
+  - sch
+  - tool
+  - api
+  flow:
+  - e5
+  focus:
+  - api
+- title: Gửi tool_result
+  tag: how
+  body: 'Bạn gửi lại cuộc hội thoại, thêm khối `tool_result` có `tool_use_id` khớp với `id` của lời gọi. Nếu hàm
+    lỗi, đặt `is_error: true` kèm thông điệp rõ để model sửa tham số và thử lại.
+
+    Model đọc kết quả rồi quyết định gọi tiếp hay trả lời.
+
+    '
+  flow:
+  - e6
+  focus:
+  - app
+  key: tool_use_id nối kết quả với đúng lời gọi.
+- title: Vòng lặp và điều khiển
+  tag: tradeoff
+  body: Một lượt có thể chứa nhiều proposal; app ghép từng result đúng call ID và tính mọi attempt vào ngân sách.
+    Cấu hình chọn tool/strict phụ thuộc API và phiên bản, cần kiểm tài liệu của adapter đang dùng. Bài Python thuần
+    giữ hợp đồng chung thay học thuộc tên field như chuẩn toàn ngành.
+  flow:
+  - e3
+  - e6
+  focus:
+  - app
+  - llm
+- title: Trả lời người dùng
+  tag: recap
+  body: Proposal read_ticket(T001) chỉ thành dữ liệu khi app kiểm quyền rồi chạy hàm và gắn result về call_id. Đổi
+    tool thành send_http phải bị chặn trước execute; không tin schema hợp lệ là được cấp quyền. Xem [ví dụ và kết
+    quả tự kiểm](/library/ai-eng/tool-loop-worked-example).
+  flow:
+  - e8
+  focus:
+  - user
 check:
-  - q: Ai thực sự chạy hàm khi dùng function calling với tool do bạn định nghĩa?
-    options: ["Model", "Code ứng dụng của bạn", "Máy chủ của nhà cung cấp luôn luôn", "Trình duyệt người dùng"]
-    answer: 1
-    why: Model chỉ trả về tên tool và tham số; app chạy hàm rồi gửi tool_result.
-  - q: Khối tool_result phải mang trường nào để nối với lời gọi?
-    options: ["model", "tool_use_id", "temperature", "stop_sequence"]
-    answer: 1
-    why: tool_use_id trùng với id của khối tool_use tương ứng.
-  - q: Muốn buộc model phải gọi một tool cụ thể, dùng gì?
-    options: ["tool_choice kiểu tool", "tool_choice kiểu none", "Giảm max_tokens", "Bỏ description"]
-    answer: 0
-    why: tool_choice với type tool ép gọi tool được chỉ định; none thì cấm gọi.
-  - q: Hàm của bạn gặp lỗi tham số. Cách phù hợp?
-    options: ["Im lặng và bỏ qua", "Trả tool_result với is_error true và thông điệp rõ để model sửa", "Sập ứng dụng", "Tự đoán kết quả"]
-    answer: 1
-    why: Thông điệp lỗi cụ thể giúp model tự sửa tham số và thử lại.
+- q: Ai thực sự chạy hàm khi dùng function calling với tool do bạn định nghĩa?
+  options:
+  - Model
+  - Code ứng dụng của bạn
+  - Máy chủ của nhà cung cấp luôn luôn
+  - Trình duyệt người dùng
+  answer: 1
+  why: Model chỉ trả về tên tool và tham số; app chạy hàm rồi gửi tool_result.
+- q: Khối tool_result phải mang trường nào để nối với lời gọi?
+  options:
+  - model
+  - tool_use_id
+  - temperature
+  - stop_sequence
+  answer: 1
+  why: tool_use_id trùng với id của khối tool_use tương ứng.
+- q: Muốn buộc model phải gọi một tool cụ thể, dùng gì?
+  options:
+  - tool_choice kiểu tool
+  - tool_choice kiểu none
+  - Giảm max_tokens
+  - Bỏ description
+  answer: 0
+  why: tool_choice với type tool ép gọi tool được chỉ định; none thì cấm gọi.
+- q: Hàm của bạn gặp lỗi tham số. Cách phù hợp?
+  options:
+  - Im lặng và bỏ qua
+  - Trả tool_result với is_error true và thông điệp rõ để model sửa
+  - Sập ứng dụng
+  - Tự đoán kết quả
+  answer: 1
+  why: Thông điệp lỗi cụ thể giúp model tự sửa tham số và thử lại.
+concepts:
+- ai/agents
+- ai/mcp
+- ai/tool-calling

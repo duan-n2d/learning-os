@@ -1,303 +1,1778 @@
 chapters:
-  - id: llm-foundations
-    title: Chặng 1 Nền tảng LLM
-    lessons:
-      - id: llm-how-it-works
-        title: LLM hoạt động thế nào, token và context
-        minutes: 25
-        guide: |
-          Làm bài step "llm-basics" trong mục Học từng bước (/learn/ai-eng/llm-basics), rồi đọc phần mở đầu của khoá LLM của Hugging Face. Ghi nhanh:
-          - Token là gì, vì sao giá và giới hạn context tính theo token?
-          - Temperature thay đổi điều gì khi chọn token tiếp theo?
-          - Vì sao mô hình có thể bịa (hallucination) dù nghe rất tự tin?
-        resources:
-          - title: Hugging Face LLM Course, Chapter 1
-            url: https://huggingface.co/learn/llm-course/chapter1/1
-          - title: The Illustrated Transformer (Jay Alammar)
-            url: https://jalammar.github.io/illustrated-transformer/
-          - title: Câu hỏi phỏng vấn AI Engineer
-            url: /library/ai-eng/ai-engineer-interview-questions
-        deck: ai-llm-rag
-        domain: llm-basics
-      - id: llm-embeddings
-        title: Embedding và tìm kiếm vector
-        minutes: 25
-        guide: |
-          Làm bài step "embeddings-vector-search" (/learn/ai-eng/embeddings-vector-search), rồi đọc hướng dẫn embedding của một nhà cung cấp. Trả lời:
-          - Hai văn bản "gần nghĩa" thể hiện thế nào trong không gian vector?
-          - Vì sao truy vấn và tài liệu phải dùng cùng một mô hình embedding?
-          - Cosine similarity khác dot product ở điểm nào khi vector đã chuẩn hoá?
-        resources:
-          - title: OpenAI, Embeddings guide
-            url: https://platform.openai.com/docs/guides/embeddings
-          - title: Anthropic, Embeddings
-            url: https://docs.anthropic.com/en/docs/build-with-claude/embeddings
-          - title: Cheatsheet vector search và RAG
-            url: /library/ai-eng/vector-search-and-rag-cheatsheet
-        deck: ai-llm-rag
-        domain: llm-basics
-      - id: llm-prompt-structured
-        title: Prompt và structured output
-        minutes: 25
-        guide: |
-          Làm bài step "prompt-and-structured-output" (/learn/ai-eng/prompt-and-structured-output). Thực hành: viết prompt trích xuất 4 trường từ một đoạn văn thật, rồi định nghĩa model pydantic để validate kết quả.
-          - Vì sao dùng JSON schema thay cho câu "hãy trả về JSON"?
-          - Khi validate lỗi, bạn xử lý thế nào: retry, sửa, hay từ chối?
-        resources:
-          - title: Anthropic, Prompt engineering overview
-            url: https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview
-          - title: OpenAI, Structured Outputs
-            url: https://platform.openai.com/docs/guides/structured-outputs
-          - title: Pydantic documentation
-            url: https://docs.pydantic.dev/latest/
-          - title: Python tối thiểu cho AI engineer
-            url: /library/ai-eng/python-for-ai-engineers
-        deck: ai-llm-rag
-        domain: llm-basics
-  - id: rag
-    title: Chặng 2 RAG
-    lessons:
-      - id: rag-pipeline-lesson
-        concepts: [ai/rag, ai/embeddings, ai/vector-search]
-        title: Pipeline RAG từ đầu đến cuối
-        minutes: 25
-        guide: |
-          Làm bài step "rag-pipeline" (/learn/ai-eng/rag-pipeline), rồi đọc bài RAG gốc để biết thuật ngữ đến từ đâu. Vẽ lại pipeline của bạn:
-          - Mỗi bước nhận gì, trả gì, hỏng thế nào?
-          - RAG phù hợp và không phù hợp với loại câu hỏi nào?
-        resources:
-          - title: "Lewis et al., Retrieval-Augmented Generation (arXiv 2005.11401)"
-            url: https://arxiv.org/abs/2005.11401
-          - title: Pipeline RAG cho dữ liệu nội bộ
-            url: /library/data-eng/rag-pipeline
-        deck: ai-llm-rag
-        domain: rag
-      - id: rag-chunk-retrieve
-        title: Chunking, hybrid search và reranking
-        minutes: 25
-        guide: |
-          Làm bài step "chunking-and-retrieval" (/learn/ai-eng/chunking-and-retrieval). Thử chunk một tài liệu thật theo hai cách và so sánh đoạn được trả về cho 5 câu hỏi.
-          - Chunk quá nhỏ và quá lớn gây hỏng theo cách nào?
-          - Khi nào dense kém hơn BM25, và hybrid giải quyết ra sao?
-        resources:
-          - title: Anthropic, Introducing Contextual Retrieval
-            url: https://www.anthropic.com/news/contextual-retrieval
-          - title: Qdrant, Hybrid queries
-            url: https://qdrant.tech/documentation/concepts/hybrid-queries/
-          - title: Cheatsheet vector search và RAG
-            url: /library/ai-eng/vector-search-and-rag-cheatsheet
-        deck: ai-llm-rag
-        domain: rag
-      - id: rag-eval-failures
-        title: Đánh giá RAG và các lỗi thường gặp
-        minutes: 25
-        guide: |
-          Làm hai bài step "rag-evaluation" (/learn/ai-eng/rag-evaluation) và "rag-failure-modes" (/learn/ai-eng/rag-failure-modes). Soạn 10 câu hỏi golden cho một kho tài liệu bạn có.
-          - Recall@k đo gì, faithfulness đo gì, vì sao phải đo riêng?
-          - Một câu trả lời sai: làm sao biết lỗi nằm ở retrieval hay generation?
-        resources:
-          - title: Ragas documentation
-            url: https://docs.ragas.io/en/stable/
-          - title: Anthropic, Reduce hallucinations
-            url: https://docs.anthropic.com/en/docs/test-and-evaluate/strengthen-guardrails/reduce-hallucinations
-          - title: LLMOps, đánh giá và guardrails
-            url: /library/ai-eng/llmops-evaluation-guardrails
-        deck: ai-llm-rag
-        domain: rag
-      - id: rag-vector-db
-        title: Chọn vector database
-        minutes: 25
-        guide: |
-          Làm bài step "vector-db-choices" (/learn/ai-eng/vector-db-choices). Lập bảng so sánh pgvector và một vector DB chuyên dụng cho nhu cầu của bạn.
-          - Lọc theo metadata và quyền được hỗ trợ thế nào?
-          - Quy mô bao nhiêu thì pgvector còn đủ dùng với bạn?
-        resources:
-          - title: pgvector
-            url: https://github.com/pgvector/pgvector
-          - title: Qdrant documentation
-            url: https://qdrant.tech/documentation/
-          - title: Data engineering cho AI
-            url: /library/ai-eng/data-engineering-for-ai
-        deck: ai-llm-rag
-        domain: rag
-  - id: graph
-    title: Chặng 3 Graph
-    lessons:
-      - id: graph-basics
-        title: Knowledge graph và Cypher cơ bản
-        minutes: 25
-        guide: |
-          Làm bài step "knowledge-graph-basics" (/learn/ai-eng/knowledge-graph-basics). Mô hình hoá một lĩnh vực quen thuộc (ví dụ khách hàng, sản phẩm, đơn hàng) thành node và relationship.
-          - Khi nào bài toán hợp với graph hơn bảng quan hệ?
-          - Viết một truy vấn Cypher MATCH cho "khách hàng đã mua sản phẩm X".
-        resources:
-          - title: Neo4j, Cypher Manual introduction
-            url: https://neo4j.com/docs/cypher-manual/current/introduction/
-          - title: Neo4j, Getting started
-            url: https://neo4j.com/docs/getting-started/
-        deck: ai-agents-mcp-graph
-        domain: graph
-      - id: graph-graphrag
-        title: GraphRAG
-        minutes: 25
-        guide: |
-          Làm bài step "graphrag" (/learn/ai-eng/graphrag), rồi đọc phần tóm tắt của bài báo. Trả lời:
-          - GraphRAG giải quyết loại câu hỏi nào mà RAG vector thông thường làm kém?
-          - Chi phí xây chỉ mục nằm ở đâu?
-        resources:
-          - title: "From Local to Global: A Graph RAG Approach (arXiv 2404.16130)"
-            url: https://arxiv.org/abs/2404.16130
-          - title: Microsoft GraphRAG documentation
-            url: https://microsoft.github.io/graphrag/
-        deck: ai-agents-mcp-graph
-        domain: graph
-      - id: graph-text-to-sql
-        title: Text-to-SQL và semantic layer
-        minutes: 25
-        guide: |
-          Làm bài step "text-to-sql" (/learn/ai-eng/text-to-sql). Chọn 3 câu hỏi nghiệp vụ và thử để mô hình viết SQL trên schema của bạn.
-          - Lỗi nào hay gặp: join sai, metric sai định nghĩa, bảng không tồn tại?
-          - Semantic layer và quyền chỉ đọc giảm rủi ro ra sao?
-        resources:
-          - title: Text-to-SQL
-            url: /library/data-eng/text-to-sql
-          - title: Semantic layer
-            url: /library/data-eng/semantic-layer
-        deck: ai-agents-mcp-graph
-        domain: graph
-  - id: agents-mcp
-    title: Chặng 4 Agent và MCP
-    lessons:
-      - id: agent-tool-calling
-        title: Function calling
-        minutes: 25
-        guide: |
-          Làm bài step "function-calling" (/learn/ai-eng/function-calling). Định nghĩa hai tool (ví dụ tra cứu đơn hàng, tính phí ship) với JSON schema và chạy thử một vòng gọi tool.
-          - Ai thực thi tool: mô hình hay code của bạn?
-          - Mô tả tool tốt khác mô tả tool kém ở đâu?
-        resources:
-          - title: Anthropic, Tool use overview
-            url: https://docs.anthropic.com/en/docs/agents-and-tools/tool-use/overview
-          - title: Anthropic, Writing effective tools for agents
-            url: https://www.anthropic.com/engineering/writing-tools-for-agents
-        deck: ai-agents-mcp-graph
-        domain: agents-mcp
-      - id: agent-loop-memory
-        title: Vòng lặp agent, bộ nhớ và state
-        minutes: 25
-        guide: |
-          Làm hai bài step "agent-loop" (/learn/ai-eng/agent-loop) và "agent-memory-state" (/learn/ai-eng/agent-memory-state).
-          - Agent khác workflow ở đâu và khi nào chọn workflow?
-          - Điều kiện dừng và ngân sách nào bạn đặt cho vòng lặp?
-          - Bộ nhớ ngắn hạn, dài hạn và state tác vụ lưu ở đâu?
-        resources:
-          - title: Anthropic, Building effective agents
-            url: https://www.anthropic.com/engineering/building-effective-agents
-          - title: LangGraph documentation
-            url: https://langchain-ai.github.io/langgraph/
-          - title: Cheatsheet MCP và agents
-            url: /library/ai-eng/mcp-and-agents-cheatsheet
-        deck: ai-agents-mcp-graph
-        domain: agents-mcp
-      - id: agent-mcp
-        title: MCP và xây một MCP data server
-        minutes: 25
-        guide: |
-          Làm hai bài step "mcp-protocol" (/learn/ai-eng/mcp-protocol) và "mcp-data-server" (/learn/ai-eng/mcp-data-server). Phác thảo một MCP server bọc warehouse với 3 tool chỉ đọc.
-          - Tools, resources và prompts khác nhau ở ai kiểm soát?
-          - stdio và Streamable HTTP khác nhau ra sao?
-          - Quyền chỉ đọc, giới hạn dòng và log được đặt ở đâu?
-        resources:
-          - title: MCP, Architecture overview
-            url: https://modelcontextprotocol.io/docs/learn/architecture
-          - title: MCP, Build a server
-            url: https://modelcontextprotocol.io/docs/develop/build-server
-          - title: MCP, Security best practices
-            url: https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices
-        deck: ai-agents-mcp-graph
-        domain: agents-mcp
-      - id: agent-multi-safety
-        title: Multi-agent và an toàn agent
-        minutes: 25
-        guide: |
-          Làm hai bài step "multi-agent-orchestration" (/learn/ai-eng/multi-agent-orchestration) và "agent-safety-guardrails" (/learn/ai-eng/agent-safety-guardrails).
-          - Khi nào một agent là đủ, khi nào mới cần nhiều agent?
-          - Prompt injection gián tiếp xảy ra thế nào và bạn giới hạn hậu quả ra sao?
-        resources:
-          - title: Anthropic, How we built our multi-agent research system
-            url: https://www.anthropic.com/engineering/multi-agent-research-system
-          - title: Anthropic, Mitigate jailbreaks and prompt injections
-            url: https://docs.anthropic.com/en/docs/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks
-          - title: OWASP Top 10 for LLM Applications
-            url: https://owasp.org/www-project-top-10-for-large-language-model-applications/
-        deck: ai-agents-mcp-graph
-        domain: agents-mcp
-  - id: ops-portfolio
-    title: Chặng 5 Vận hành và portfolio
-    lessons:
-      - id: ops-eval
-        title: Golden set, LLM-as-judge và tracing
-        minutes: 25
-        guide: |
-          Đọc bài LLMOps trong thư viện, rồi dựng golden set 20 ví dụ cho một ứng dụng của bạn và viết rubric nhị phân cho judge.
-          - Ba thiên lệch của LLM-as-judge là gì, giảm bằng cách nào?
-          - Một trace nên ghi những gì để debug được?
-        resources:
-          - title: LLMOps, đánh giá và guardrails
-            url: /library/ai-eng/llmops-evaluation-guardrails
-          - title: "Zheng et al., Judging LLM-as-a-Judge (arXiv 2306.05685)"
-            url: https://arxiv.org/abs/2306.05685
-          - title: Anthropic, Create strong empirical evaluations
-            url: https://docs.anthropic.com/en/docs/test-and-evaluate/develop-tests
-          - title: OpenTelemetry, Traces
-            url: https://opentelemetry.io/docs/concepts/signals/traces/
-        deck: ai-career-llmops
-        domain: llmops
-      - id: ops-cost
-        title: Ngân sách chi phí, độ trễ và caching
-        minutes: 25
-        guide: |
-          Đọc phần prompt caching rồi tính chi phí mỗi tác vụ cho ứng dụng của bạn (token vào, token ra, số lần gọi).
-          - Đòn bẩy nào giảm chi phí mà ít ảnh hưởng chất lượng nhất?
-          - Bạn đo chất lượng thế nào sau khi cắt chi phí?
-        resources:
-          - title: Anthropic, Prompt caching
-            url: https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching
-          - title: OpenAI, Evals guide
-            url: https://platform.openai.com/docs/guides/evals
-          - title: LLMOps, đánh giá và guardrails
-            url: /library/ai-eng/llmops-evaluation-guardrails
-        deck: ai-career-llmops
-        domain: llmops
-      - id: ops-data-for-ai
-        title: Dữ liệu cho AI, PII và phân quyền
-        minutes: 25
-        guide: |
-          Đọc bài Data engineering cho AI và phác thảo pipeline re-embedding tăng dần cho một kho tài liệu thật.
-          - Đổi mô hình embedding thì phải làm gì với index?
-          - Quyền truy cập được áp ở bước nào, và test thế nào?
-        resources:
-          - title: Data engineering cho AI
-            url: /library/ai-eng/data-engineering-for-ai
-          - title: Privacy và bảo vệ PII
-            url: /library/data-eng/privacy-and-pii-protection
-          - title: Access control (RBAC, RLS, CLS)
-            url: /library/data-eng/access-control-rbac-rls-cls
-        deck: ai-career-llmops
-        domain: llmops
-      - id: ops-career
-        title: Lộ trình sự nghiệp, portfolio và phỏng vấn
-        minutes: 25
-        guide: |
-          Đọc lộ trình DA, DE, AI và chọn dự án portfolio tiếp theo của bạn. Luyện trả lời thành tiếng 5 trong 20 câu phỏng vấn.
-          - Bạn đang ở chặng nào, thiếu kỹ năng gì?
-          - Dự án nào của bạn có số đo trước/sau để kể trong phỏng vấn?
-        resources:
-          - title: Lộ trình DA, DE, AI Engineer
-            url: /library/ai-eng/career-roadmap-da-de-ai
-          - title: 20 câu hỏi phỏng vấn AI Engineer
-            url: /library/ai-eng/ai-engineer-interview-questions
-          - title: Python tối thiểu cho AI engineer
-            url: /library/ai-eng/python-for-ai-engineers
-        deck: ai-career-llmops
-        domain: llmops
+- id: python-api
+  title: Bậc 1 · Python, HTTP và dữ liệu
+  lessons:
+  - id: python-data
+    title: Đọc CSV và chuẩn hóa JSON
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/python-data-contracts).
+
+      Chạy ví dụ CSV T001/T002, rồi thử missing, null, ngày 31/02 và ID số. Xuất clean/rejected với mã lỗi; giữ
+      ID chuỗi và không log toàn hàng. Chưa đọc Pydantic hoặc async.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/python-data-contracts
+    deck: ai-python-api
+    domain: foundations
+    concepts: &id001
+    - ai/evaluation
+    - ai/data-leakage
+  - id: http-json-api
+    title: HTTP, JSON và hợp đồng API
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/http-api-failures).
+
+      Đọc hợp đồng request/response và bảng tra cứu đơn 0012. Tự parse 200 JSON/200 HTML, ghi status, content type
+      và kết quả kỳ vọng; dùng fixture viết tay, chưa cần server hoặc API trả phí.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.
+
+      Học sơ đồ: [http-request-lifecycle](/learn/ai-eng/http-request-lifecycle).'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/http-api-failures
+    deck: ai-python-api
+    domain: foundations
+    concepts: *id001
+  - id: git-env-secrets
+    title: Môi trường chạy, Git và secret
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/git-env-practice).
+
+      Trong repository bài tập riêng, tạo venv, kiểm interpreter và chạy lại clean_tickets.py. Đọc status/diff staged,
+      xác nhận .env không tracked; dùng key giả và chỉ log has_key, không in giá trị.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/git-env-practice
+    deck: ai-python-api
+    domain: foundations
+    concepts: *id001
+  - id: error-handling
+    title: Timeout và retry có giới hạn
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/http-api-failures).
+
+      Dùng bảng 401/429/500/timeout để lập quyết định retry và trạng thái cuối. Với deadline 5 giây, Retry-After
+      30 giây phải dừng; đối soát/idempotency trước retry thao tác có side effect. Ghi tổng attempt, không nhầm
+      với số retry.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.
+
+      Học sơ đồ: [http-request-lifecycle](/learn/ai-eng/http-request-lifecycle).'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/http-api-failures
+    deck: ai-python-api
+    domain: foundations
+    concepts: *id001
+  - id: python-api-checkpoint
+    title: 'Mốc: Python, HTTP và dữ liệu'
+    minutes: 25
+    guide: '- Tôi làm được đọc T001/T002 từ CSV, giữ ID chuỗi và xuất clean/rejected.
+
+      - Tôi làm được phân biệt missing, null, rỗng và từ chối ngày 31/02 theo hợp đồng.
+
+      - Tôi làm được phân loại 200 JSON, 200 HTML và 401 bằng status/body fixture.
+
+      - Tôi làm được tính ba attempt tối đa và dừng khi Retry-After vượt deadline.
+
+      - Tôi làm được tái chạy bằng interpreter đã ghi, kiểm .env và log không lộ key giả.
+
+
+      Đạt khi cả 5 dòng có bằng chứng. Ôn domain 10 câu, ≥70%, gợi ý 15 phút trong phiên này. App chỉ lọc domain
+      nên bài ôn có thể gồm kiến thức học sau; đề checkpoint đúng phạm vi dùng danh sách trong assessment-map.md,
+      chọn thủ công. Nếu chưa đạt, ôn: python-data, http-json-api, git-env-secrets, error-handling.'
+    deck: ai-python-api
+    domain: foundations
+    concepts: *id001
+- id: ml-evaluation
+  title: Bậc 1 · Baseline và quy trình đánh giá
+  lessons:
+  - id: ml-workflow-splits
+    title: Train, validation và test
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/splits-and-leakage).
+
+      Tạo 12 ticket của A–F, chia train A–C, validation D, test E–F. Xuất manifest từng hàng và assert giao customer_id
+      rỗng từ chính file xuất; thêm revision A vào test để chứng minh kiểm fail. Metric học ở lesson kế.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.
+
+      Học sơ đồ: [grouped-evaluation-split](/learn/ai-eng/grouped-evaluation-split).'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/splits-and-leakage
+    deck: ai-ml-evaluation
+    domain: foundations
+    concepts: *id001
+  - id: baseline-metrics
+    title: Baseline và metric
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/baseline-and-metrics).
+
+      Dựng bảng 10 dự đoán mẫu rồi tính TP=4, FP=1, FN=2, TN=3 và precision/recall/F1. Kiểm lại bằng code; đổi một
+      FN thành TP và giải thích metric đổi. Ghi rõ high được quy về urgent trong bài này.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.
+
+      Học sơ đồ: [baseline-evaluation-loop](/learn/ai-eng/baseline-evaluation-loop).'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/baseline-and-metrics
+    deck: ai-ml-evaluation
+    domain: foundations
+    concepts: *id001
+  - id: leakage-overfitting
+    title: Rò rỉ dữ liệu và overfitting
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/splits-and-leakage).
+
+      Thêm resolution có sau lúc đóng ticket vào input và chỉ ra thông tin tương lai. Kiểm revision/cùng khách qua
+      tập, lịch sử chọn luật và test đã bị xem. Bàn giao ba ca leakage và cách sửa đúng điều kiện triển khai.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/splits-and-leakage
+    deck: ai-ml-evaluation
+    domain: foundations
+    concepts: *id001
+  - id: evaluation-protocol
+    title: Khóa tập test và báo cáo lỗi
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/baseline-and-metrics).
+
+      Viết rubric, khóa cấu hình rồi chấm cùng tập theo ID. Thử 18 đúng, 2 sai, 5 timeout: thành công toàn tác vụ
+      phải là 18/25. Lưu predictions, failures và mẫu số, không bỏ lỗi khỏi report.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/baseline-and-metrics
+    deck: ai-ml-evaluation
+    domain: foundations
+    concepts: *id001
+  - id: b1-project-checkpoint
+    title: 'Mốc bậc 1: Chuẩn hóa dữ liệu và baseline'
+    minutes: 25
+    guide: 'Nhận CSV/JSON yêu cầu hỗ trợ và tài liệu giả lập.
+
+      Chuẩn hóa dữ liệu, chia tập theo khách hàng và lập baseline theo luật.
+
+      Xuất dữ liệu sạch, manifest chia tập, metric và danh sách lỗi.
+
+
+      Chi tiết, đầu vào/ra, rubric và fixture: [Dự án B1](/library/ai-eng/project-b1).
+
+      - Tôi làm được: Đúng ít nhất 27/30 ca chuẩn hóa dữ liệu có kết quả kỳ vọng.
+
+      - Tôi làm được: Không trùng customer_id giữa train, validation và test; test không được dùng chọn luật.
+
+      - Tôi làm được: Baseline chạy lại cho cùng dữ liệu và cấu hình cho cùng kết quả.
+
+      - Tôi làm được: Báo precision, recall, F1 và confusion matrix, có mẫu số.
+
+      - Tôi làm được: Không ghi secret hoặc email vào log.
+
+
+      Test mốc: 20 câu, 25 phút, đạt ≥70%; dự án phải đạt đồng thời mọi tiêu chí. Thực hành ngoài phiên: 4 giờ.
+      Chưa đạt ôn: python-data, error-handling, ml-workflow-splits, baseline-metrics, leakage-overfitting. Gợi ý:
+      Kiểm tra fixture ba dòng trước khi chạy cả tập.
+
+      App chưa tự bốc đề đúng bậc; dùng danh sách câu trong assessment-map.md. Không dùng điểm test domain ngẫu
+      nhiên để tuyên bố đạt mốc.'
+    deck: ai-ml-evaluation
+    domain: foundations
+    concepts: *id001
+  - id: ml-evaluation-checkpoint
+    title: 'Mốc: Baseline và quy trình đánh giá'
+    minutes: 25
+    guide: '- Tôi làm được xuất manifest 12 ticket A–F, assert ba giao nhóm rỗng.
+
+      - Tôi làm được lập baseline luật trên train và chọn thay đổi bằng validation.
+
+      - Tôi làm được tính TP=4/FP=1/FN=2/TN=3, precision/recall/F1 đúng bảng.
+
+      - Tôi làm được phát hiện revision A lọt test và feature resolution có thông tin tương lai.
+
+      - Tôi làm được khóa cấu hình, chấm theo ID và giữ timeout trong mẫu số report.
+
+
+      Đạt khi cả 5 dòng có bằng chứng. Ôn domain 10 câu, ≥70%, gợi ý 15 phút trong phiên này. App chỉ lọc domain
+      nên bài ôn có thể gồm kiến thức học sau; đề checkpoint đúng phạm vi dùng danh sách trong assessment-map.md,
+      chọn thủ công. Nếu chưa đạt, ôn: ml-workflow-splits, baseline-metrics, leakage-overfitting, evaluation-protocol.'
+    deck: ai-ml-evaluation
+    domain: foundations
+    concepts: *id001
+- id: llm-foundations
+  title: Bậc 2 · Token, attention và embedding
+  lessons:
+  - id: llm-how-it-works
+    title: LLM hoạt động thế nào, token và context
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/attention-and-context).
+
+      Làm llm-basics và chỉ phần token/context trong bài đọc. Vẽ tokenizer → context/tham số → sinh token; nêu khác
+      biệt model nền với dịch vụ có state/tool. Chưa chạy model vẫn hoàn thành bằng ví dụ giả có nhãn rõ.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.
+
+      Học sơ đồ: [llm-basics](/learn/ai-eng/llm-basics).'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/attention-and-context
+    deck: ai-llm-foundations
+    domain: llm-basics
+    concepts: &id002
+    - ai/structured-output
+    - ai/embeddings
+    - ai/evaluation
+  - id: attention-intuition
+    title: Attention bằng ví dụ nhỏ
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/attention-and-context).
+
+      Tính attention đồ chơi với value 2/4/8 và trọng số 0.2/0.3/0.5, đáp án 5.6; đổi 8 thành 0 cho 1.6. Giải thích
+      vì sao trọng số không là factual confidence, không cần đạo hàm hoặc huấn luyện.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.
+
+      Học sơ đồ: [attention-intuition-flow](/learn/ai-eng/attention-intuition-flow).'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/attention-and-context
+    deck: ai-llm-foundations
+    domain: llm-basics
+    concepts: *id002
+  - id: llm-embeddings
+    title: Embedding và tìm kiếm vector
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/retrieval-worked-example).
+
+      Chỉ đọc phần vector và cosine; tính q=(1,0), d=(0.8,0.6) cho 0.8, thêm kiểm zero/dimension. Trong embeddings-vector-search
+      đọc bước 1–4; ANN/HNSW/hybrid để B3. Không coi similarity là xác suất đúng.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.
+
+      Học sơ đồ: [embeddings-vector-search](/learn/ai-eng/embeddings-vector-search).'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/retrieval-worked-example
+    deck: ai-llm-foundations
+    domain: llm-basics
+    concepts: *id002
+  - id: pydantic-preparation
+    title: Chuẩn bị Pydantic và validation
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/ticket-schema-worked-example).
+
+      Chạy schema Ticket bằng dữ liệu viết tay: valid, priority sai, ngày sai, thiếu due_date, null và extra. Ghi
+      mã lỗi an toàn và phân biệt required với nullable; chưa gọi SDK. Dùng structured-output-validation cho schema,
+      không dùng sơ đồ attention làm hướng dẫn Pydantic.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.
+
+      Chỉ đọc bước Schema/Nghiệp vụ trước; SDK adapter sẽ học ở sdk-client. Học sơ đồ: [structured-output-validation](/learn/ai-eng/structured-output-validation).'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/ticket-schema-worked-example
+    deck: ai-llm-foundations
+    domain: llm-basics
+    concepts: *id002
+  - id: llm-foundations-checkpoint
+    title: 'Mốc: Token, attention và embedding'
+    minutes: 25
+    guide: '- Tôi làm được giải thích token/context/tham số và phân biệt inference với training.
+
+      - Tôi làm được tính attention đồ chơi 5.6 và 1.6 khi thay value.
+
+      - Tôi làm được so cosine q/d=0.8, xử lý zero/dimension và không gọi score là confidence.
+
+      - Tôi làm được nêu điều kiện không gian query/document tương thích theo hợp đồng.
+
+      - Tôi làm được chạy schema Ticket với valid/null/missing/extra/sai kiểu/ngày và lưu mã lỗi.
+
+
+      Đạt khi cả 5 dòng có bằng chứng. Ôn domain 10 câu, ≥70%, gợi ý 15 phút trong phiên này. App chỉ lọc domain
+      nên bài ôn có thể gồm kiến thức học sau; đề checkpoint đúng phạm vi dùng danh sách trong assessment-map.md,
+      chọn thủ công. Nếu chưa đạt, ôn: llm-how-it-works, attention-intuition, llm-embeddings, pydantic-preparation.'
+    deck: ai-llm-foundations
+    domain: llm-basics
+    concepts: *id002
+- id: llm-apps
+  title: Bậc 2 · Ứng dụng LLM và eval từ đầu
+  lessons:
+  - id: sdk-client
+    title: Client SDK mỏng và mock
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/structured-contracts-eval).
+
+      Bọc inference bằng hợp đồng success/refusal/error và mock response/timeout. Thử adapter bằng replay B2 và
+      request hash; oracle chỉ vào grader. Async/limiter chỉ đọc ý tưởng trong Python tối thiểu, thực hành có tải
+      ở B6.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.
+
+      Học sơ đồ: [structured-output-validation](/learn/ai-eng/structured-output-validation).'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/structured-contracts-eval
+    deck: ai-llm-foundations
+    domain: llm-basics
+    concepts: *id002
+  - id: llm-prompt-structured
+    title: Prompt và structured output
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/ticket-schema-worked-example).
+
+      Dùng email T001 để viết prompt A/B và rubric category/priority. Chạy sáu response synthetic qua schema; schema
+      pass nhưng nhãn normal sai vẫn correctness=false. Không dùng prompt mới với replay cũ.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.
+
+      Học sơ đồ: [prompt-and-structured-output](/learn/ai-eng/prompt-and-structured-output).'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/ticket-schema-worked-example
+    deck: ai-llm-foundations
+    domain: llm-basics
+    concepts: *id002
+  - id: llm-eval-baseline
+    title: So prompt bằng tập giữ riêng
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/ticket-schema-worked-example).
+
+      So A/B trên cùng validation, lưu exact-match toàn ca và từng trường. Tách tập chọn prompt khỏi test cuối,
+      không mở test để chọn phương án. Với synthetic chỉ báo grader/logic; model accuracy và usage thật chưa đo.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/ticket-schema-worked-example
+    deck: ai-llm-foundations
+    domain: llm-basics
+    concepts: *id002
+  - id: validation-and-abstention
+    title: Từ chối và giới hạn sửa lỗi
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/structured-contracts-eval).
+
+      Phân loại null, cần người kiểm, refusal, timeout và parse error trên 5 ca. Viết chính sách tối đa ba attempt
+      cho lỗi phục hồi được; thiếu dữ kiện không được retry để ép có đáp án. Lưu trạng thái cuối và lý do.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/structured-contracts-eval
+    deck: ai-llm-foundations
+    domain: llm-basics
+    concepts: *id002
+  - id: b2-project-checkpoint
+    title: 'Mốc bậc 2: Trích xuất có hợp đồng và đánh giá'
+    minutes: 25
+    guide: 'Tái dùng dữ liệu sạch và phép đo B1.
+
+      Xây client SDK mỏng trích bốn trường bằng LLM, có mock offline.
+
+      Xuất schema, hai cấu hình prompt, kết quả test và phân tích lỗi.
+
+
+      Chi tiết, đầu vào/ra, rubric và fixture: [Dự án B2](/library/ai-eng/project-b2).
+
+      Tuyến mặc định: đạt kiểm thử hệ thống offline và test mốc để đi tiếp. Chất lượng model thật là tuyến tự chọn,
+      ghi chưa đo khi chưa chạy. Xem [Hai tuyến nghiệm thu](/library/ai-eng/offline-quality-gates) và bộ fixture
+      trong content/tracks/ai-eng/practice/README.md.
+
+      - Tôi làm được: Offline: xử lý và chấm đúng 20/20 fixture, gồm JSON sai, refusal, timeout và 429; phân biệt
+      schema hợp lệ với giá trị đúng.
+
+      - Tôi làm được: Validate mọi response; tối đa ba attempt (hai retry), lỗi cuối có trạng thái và nằm trong
+      mẫu số.
+
+      - Tôi làm được: Giữ hai cấu hình prompt và baseline; đổi prompt phải tạo response mới, không tái dùng replay
+      lệch request.
+
+      - Tôi làm được: Tự bổ sung ca vào bài làm riêng; không dùng fixture công khai làm test giữ riêng.
+
+      - Tôi làm được: Live tự chọn: đúng ít nhất 16/20 ca giữ riêng theo rubric bốn trường; báo latency và usage
+      thực.
+
+
+      Test mốc: 20 câu, 30 phút, đạt ≥75%; dự án phải đạt các tiêu chí offline và hồ sơ bắt buộc; live tự chọn.
+      Thực hành ngoài phiên: 5 giờ. Chưa đạt ôn: pydantic-preparation, sdk-client, llm-prompt-structured, llm-eval-baseline.
+      Gợi ý: Tách lỗi schema khỏi lỗi hiểu nội dung; dùng mock để kiểm nhánh lỗi.
+
+      App chưa tự bốc đề đúng bậc; dùng danh sách câu trong assessment-map.md. Không dùng điểm test domain ngẫu
+      nhiên để tuyên bố đạt mốc.'
+    deck: ai-llm-foundations
+    domain: llm-basics
+    concepts: *id002
+  - id: llm-apps-checkpoint
+    title: 'Mốc: Ứng dụng LLM và eval từ đầu'
+    minutes: 25
+    guide: '- Tôi làm được bọc inference thành success/refusal/error và mock không nhận oracle.
+
+      - Tôi làm được validate sáu response theo schema, tách schema pass khỏi nhãn đúng.
+
+      - Tôi làm được xử lý thiếu ngày bằng null hoặc review, không ép model bịa.
+
+      - Tôi làm được so A/B trên cùng validation và giữ test riêng khỏi chọn prompt.
+
+      - Tôi làm được giới hạn ba attempt, lưu trạng thái cuối và report usage replay là N/A.
+
+
+      Đạt khi cả 5 dòng có bằng chứng. Ôn domain 10 câu, ≥70%, gợi ý 15 phút trong phiên này. App chỉ lọc domain
+      nên bài ôn có thể gồm kiến thức học sau; đề checkpoint đúng phạm vi dùng danh sách trong assessment-map.md,
+      chọn thủ công. Nếu chưa đạt, ôn: sdk-client, llm-prompt-structured, llm-eval-baseline, validation-and-abstention.'
+    deck: ai-llm-foundations
+    domain: llm-basics
+    concepts: *id002
+- id: rag
+  title: Bậc 3 · RAG và đánh giá hai tầng
+  lessons:
+  - id: rag-pipeline-lesson
+    concepts: &id003
+    - ai/rag
+    - ai/vector-search
+    title: Pipeline RAG từ đầu đến cuối
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/retrieval-worked-example).
+
+      Theo dõi ERR_4021 từ source → chunk ID/version → retrieval → context → citation. Vẽ input/output từng khối
+      và đánh dấu nơi có thể sai; ACL từ backend phải loại tenant khác trước context. Làm rag-pipeline sau khi đã
+      hiểu ví dụ cụ thể.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.
+
+      Học sơ đồ: [rag-pipeline](/learn/ai-eng/rag-pipeline).'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/retrieval-worked-example
+    - title: 'Tái dùng data engineering: rag-pipeline'
+      url: /library/data-eng/rag-pipeline
+    deck: ai-llm-rag
+    domain: rag
+  - id: rag-chunk-retrieve
+    title: Chunking, hybrid search và reranking
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/retrieval-worked-example).
+
+      Chia câu mã lỗi/thời hạn theo hai boundary và lưu chunk text. Tính bảng hạng dense/keyword rồi RRF c=60 bằng
+      tay; giải thích D3 lên đầu. Thêm rerank chỉ khi số đo chứng minh cần, không coi benchmark sản phẩm là kết
+      quả của bài.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.
+
+      Học sơ đồ: [chunking-and-retrieval](/learn/ai-eng/chunking-and-retrieval).'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/retrieval-worked-example
+    deck: ai-llm-rag
+    domain: rag
+    concepts: *id003
+  - id: rag-source-coverage
+    title: Độ phủ theo nguồn khi nhiều chunk trùng nguồn
+    minutes: 25
+    guide: Đã học top-k và biết list/set trong Python. Đọc phần “Một nguồn nhiều chunk” của bài liên kết (khoảng
+      15–18 phút), tự viết tập nguồn và ba mẫu số. Trong phần thời gian còn lại, dự đoán tác động khi thêm một chunk
+      lặp và một chunk từ nguồn còn thiếu. Chạy/sửa code, kiểm version và nộp bảng đối chiếu ở phiên thực hành riêng.
+      Không lấy số chunk thuộc nguồn gold làm source recall hoặc chunk precision.
+    resources:
+    - title: 'RAG: đơn vị nguồn và điều kiện của claim'
+      url: /library/ai-eng/evidence-units-and-conditions
+    deck: ai-llm-rag
+    domain: rag
+    concepts: *id003
+  - id: rag-claim-conditions
+    title: Claim có giữ đủ điều kiện và ngoại lệ?
+    minutes: 25
+    guide: 'Đọc phần citation/điều kiện của bài liên kết (khoảng 17–20 phút), đối chiếu bản dịch với nguồn giả.
+      Viết ba phản ví dụ: thiếu yêu cầu, sai loại đơn và sai dấu >5/≥5. Phân biệt đủ điều kiện với đã chi tiền.
+      Chạy mô hình 44 trường hợp và đổi một guard ở phiên thực hành riêng; code không đọc hiểu tiếng tự nhiên. Trước
+      checkpoint, lưu nguồn/version, claim, điều kiện đã ánh xạ và phần chưa đủ chứng cứ.'
+    resources:
+    - title: 'RAG: đơn vị nguồn và điều kiện của claim'
+      url: /library/ai-eng/evidence-units-and-conditions
+    deck: ai-llm-rag
+    domain: rag
+    concepts: *id003
+  - id: rag-eval-failures
+    title: Đánh giá RAG và các lỗi thường gặp
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/evaluation-rubric-lab).
+
+      Chấm bốn hàng correctness/support/relevance và thêm no-answer. Tính hit với một nguồn và recall đa nguồn để
+      phân biệt mẫu số. Làm rag-evaluation, rag-failure-modes rồi lưu bảng lỗi ingest/retrieve/generate cùng ID
+      nguồn đã che.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.
+
+      Học sơ đồ: [rag-evaluation](/learn/ai-eng/rag-evaluation).
+
+      Học sơ đồ: [rag-failure-modes](/learn/ai-eng/rag-failure-modes).'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/evaluation-rubric-lab
+    deck: ai-llm-rag
+    domain: rag
+    concepts: *id003
+  - id: rag-vector-db
+    title: Chọn vector database
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/vector-search-and-rag-cheatsheet).
+
+      Làm vector-db-choices, lập bảng exact baseline và hai ứng viên theo ACL/filter, recall, latency, effort và
+      dữ liệu sẵn có. Không cần cài cả hai database trong phiên. Dự đoán lựa chọn phải ghi là giả thuyết chưa benchmark.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.
+
+      Học sơ đồ: [vector-db-choices](/learn/ai-eng/vector-db-choices).'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/vector-search-and-rag-cheatsheet
+    deck: ai-llm-rag
+    domain: rag
+    concepts: *id003
+  - id: rag-checkpoint
+    title: 'Mốc: RAG và đánh giá hai tầng'
+    minutes: 25
+    guide: '- Tôi làm được xuất hai cách chunk D1/D3 với source ID/version và giữ boundary có ý nghĩa.
+
+      - Tôi làm được tính cosine và bảng RRF, giải thích vì sao D3 lên hạng đầu.
+
+      - Tôi làm được lưu top-k/context thực để biết nguồn chuẩn có được retrieve hay không.
+
+      - Tôi làm được kiểm citation có thật, đúng quyền và hỗ trợ khẳng định.
+
+      - Tôi làm được chấm correctness/support/relevance riêng và no-answer với mẫu số rõ.
+
+
+      Đạt khi cả 5 dòng có bằng chứng. Ôn domain 10 câu, ≥70%, gợi ý 15 phút trong phiên này. App chỉ lọc domain
+      nên bài ôn có thể gồm kiến thức học sau; đề checkpoint đúng phạm vi dùng danh sách trong assessment-map.md,
+      chọn thủ công. Nếu chưa đạt, ôn: rag-pipeline-lesson, rag-chunk-retrieve, rag-eval-failures, rag-vector-db.'
+    deck: ai-llm-rag
+    domain: rag
+    concepts: *id003
+- id: rag-data
+  title: Bậc 3 · Vòng đời tài liệu và quyền
+  lessons:
+  - id: document-ingestion
+    title: Ingest có nguồn và phiên bản
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/ingestion-acl-freshness).
+
+      Tạo manifest refund v1/h1/tenant A và chunk r1-1. Chạy lại cùng nguồn không tạo ID ngẫu nhiên hoặc đếm trùng.
+      Lưu lỗi parse/text rỗng thành cách ly với source/version để đối soát.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.
+
+      Học sơ đồ: [document-update-flow](/learn/ai-eng/document-update-flow).'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/ingestion-acl-freshness
+    deck: ai-rag-data
+    domain: rag
+    concepts: *id003
+  - id: metadata-and-acl
+    title: Metadata và lọc quyền
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/ingestion-acl-freshness).
+
+      Thử cùng query cho tenant A/B trên nguồn refund, sau đó đổi ACL mà giữ text. Kiểm retrieval và cache không
+      phục vụ B hoặc quyền đã thu hồi; policy version phải đổi dù content hash không đổi.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.
+
+      Học sơ đồ: [document-update-flow](/learn/ai-eng/document-update-flow).'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/ingestion-acl-freshness
+    - title: 'Tái dùng data engineering: access-control-rbac-rls-cls'
+      url: /library/data-eng/access-control-rbac-rls-cls
+    deck: ai-rag-data
+    domain: rag
+    concepts: *id003
+  - id: rag-version-replay
+    title: Event lệch thứ tự và gate chunk theo phiên bản
+    minutes: 25
+    guide: Đã biết list/tuple/dict và manifest. Đọc phần Event đến lệch thứ tự trong bài liên kết (khoảng 15 phút),
+      cùng đoạn Vì sao MERGE theo key vẫn sai của lab CDC. Không cần SQL hoặc toàn dự án data-eng. Trong phần còn
+      lại, tự ghi trạng thái nhận v3→v1→v2→v3 và phân biệt tombstone với xóa vật lý. Chạy hoán vị/replay/conflict
+      và thử gate chunk trong giờ thực hành riêng; khi kẹt, tách source version khỏi thời điểm nhận.
+    resources:
+    - title: 'RAG: tombstone và gate phiên bản'
+      url: /library/ai-eng/ingestion-acl-freshness
+    - title: 'Tái dùng CDC: chỉ đọc phần tombstone/version'
+      url: /library/data-eng/b3-cdc-replay-lab
+    deck: ai-rag-data
+    domain: rag
+    concepts:
+    - ai/rag
+    - ai/vector-search
+  - id: document-freshness
+    title: Cập nhật và xóa tài liệu
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/ingestion-acl-freshness).
+
+      Đổi refund từ 14 ngày sang 7 ngày, chuyển snapshot rồi tombstone nguồn. Query sau mỗi sự kiện phải trả đúng
+      version hoặc không có nguồn; bàn giao manifest/top-k/cache evidence, không chỉ ảnh file nguồn đã xóa.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/ingestion-acl-freshness
+    deck: ai-rag-data
+    domain: rag
+    concepts: *id003
+  - id: rag-budget-evaluation
+    title: Chất lượng theo ngân sách RAG
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/retrieval-worked-example).
+
+      So hai cấu hình trên cùng 20 câu validation, báo hit@5, multi-source recall khi cần, correctness/support và
+      thời gian logic. Thay context phải tạo response mới. Chốt tradeoff quality/cost trước test, inference usage
+      replay ghi N/A.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/retrieval-worked-example
+    deck: ai-rag-data
+    domain: rag
+    concepts: *id003
+  - id: b3-project-checkpoint
+    title: 'Mốc bậc 3: RAG có nguồn và vòng đời dữ liệu'
+    minutes: 25
+    guide: 'Tái dùng client B2 cùng tài liệu đã kiểm quyền sử dụng B1.
+
+      Dựng ingest, retrieve, generate và câu trả lời có nguồn.
+
+      Xuất index có phiên bản, kết quả tìm kiếm, 20 câu có đáp án và 5 câu ngoài nguồn.
+
+
+      Chi tiết, đầu vào/ra, rubric và fixture: [Dự án B3](/library/ai-eng/project-b3).
+
+      Tuyến mặc định: đạt kiểm thử hệ thống offline và test mốc để đi tiếp. Chất lượng model thật là tuyến tự chọn,
+      ghi chưa đo khi chưa chạy. Xem [Hai tuyến nghiệm thu](/library/ai-eng/offline-quality-gates) và bộ fixture
+      trong content/tracks/ai-eng/practice/README.md.
+
+      - Tôi làm được: Offline: retrieval chạy thật, hit@5 ít nhất 16/20 câu có nguồn; chấm 25/25 response theo nhãn
+      đúng, hỗ trợ và từ chối.
+
+      - Tôi làm được: Offline: kiểm cập nhật/xóa và ACL; nguồn đã xóa, nội dung cũ và tài liệu khác tenant không
+      lọt vào context.
+
+      - Tôi làm được: Giữ ca trả lời sai nhưng được nguồn hỗ trợ; không đồng nhất faithfulness với correctness.
+
+      - Tôi làm được: So hai cấu hình retrieval trên validation; context đổi thì replay phải từ chối cho tới khi
+      có response mới.
+
+      - Tôi làm được: Live tự chọn: đúng kèm nguồn hỗ trợ ít nhất 16/20 câu có đáp án, từ chối ít nhất 4/5 câu ngoài
+      nguồn; báo usage và latency thực.
+
+
+      Test mốc: 25 câu, 35 phút, đạt ≥80%; dự án phải đạt các tiêu chí offline và hồ sơ bắt buộc; live tự chọn.
+      Thực hành ngoài phiên: 8 giờ. Chưa đạt ôn: rag-chunk-retrieve, rag-eval-failures, metadata-and-acl, document-freshness.
+      Gợi ý: Kiểm retrieval riêng trước khi đổi prompt generation.
+
+      App chưa tự bốc đề đúng bậc; dùng danh sách câu trong assessment-map.md. Không dùng điểm test domain ngẫu
+      nhiên để tuyên bố đạt mốc.'
+    deck: ai-rag-data
+    domain: rag
+    concepts: *id003
+  - id: rag-data-checkpoint
+    title: 'Mốc: Vòng đời tài liệu và quyền'
+    minutes: 25
+    guide: '- Tôi làm được xuất manifest refund v1/v2 và trạng thái nạp/cách ly/xóa.
+
+      - Tôi làm được gắn metadata và ACL từ backend thay chữ public trong body.
+
+      - Tôi làm được thử tenant A/B cùng query, thu hồi quyền khi text không đổi.
+
+      - Tôi làm được chuyển 14 thành 7 ngày rồi xóa nguồn, kiểm index/cache không trả cũ.
+
+      - Tôi làm được chạy lại cùng tập eval sau cập nhật và giữ snapshot/report đối soát.
+
+
+      Đạt khi cả 5 dòng có bằng chứng. Ôn domain 10 câu, ≥70%, gợi ý 15 phút trong phiên này. App chỉ lọc domain
+      nên bài ôn có thể gồm kiến thức học sau; đề checkpoint đúng phạm vi dùng danh sách trong assessment-map.md,
+      chọn thủ công. Nếu chưa đạt, ôn: document-ingestion, metadata-and-acl, document-freshness, rag-budget-evaluation.'
+    deck: ai-rag-data
+    domain: rag
+    concepts: *id003
+- id: sql-apps
+  title: Bậc 4 · Text-to-SQL có kiểm soát
+  lessons:
+  - id: sql-preparation
+    title: SQL tối thiểu và quyền chỉ đọc
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/sqlite-ticket-lab).
+
+      Chạy DDL/INSERT và năm query trên customers/tickets/events. Đọc expected 3 ticket, tổng A=300, ticket mở T002/T003.
+      Tách kết nối dựng lab khỏi runner chỉ đọc cho model; chưa gọi LLM.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/sqlite-ticket-lab
+    deck: ai-text-to-sql
+    domain: text-to-sql
+    concepts: &id004
+    - ai/text-to-sql
+    - ai/prompt-injection
+    - ai/responsible-ai
+    - data/pii-protection
+    - security/access-control
+    - data/semantic-layer
+  - id: semantic-layer-preparation
+    title: Định nghĩa metric trước khi sinh SQL
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/sqlite-ticket-lab).
+
+      Ghi grain ticket/event, định nghĩa tổng amount và phạm vi khách/tenant. Query join lỗi trả 500 thay vì 300;
+      sửa theo grain và thêm hai amount bằng nhau để bác mẹo SUM(DISTINCT). Đọc semantic layer data-eng để mở rộng
+      định nghĩa.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/sqlite-ticket-lab
+    - title: 'Tái dùng data engineering: semantic-layer'
+      url: /library/data-eng/semantic-layer
+    deck: ai-text-to-sql
+    domain: text-to-sql
+    concepts: *id004
+  - id: graph-text-to-sql
+    title: Text-to-SQL và semantic layer
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/sql-minimum).
+
+      Làm text-to-sql sau khi tự viết SQL chuẩn; dùng ba proposal synthetic: đúng, fanout và cột không có. Lưu result
+      set/error theo rubric, không chỉ string match. Chỉ chạy qua runner quyền giới hạn.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.
+
+      Học sơ đồ: [text-to-sql](/learn/ai-eng/text-to-sql).'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/sql-minimum
+    - title: 'Tái dùng data engineering: text-to-sql'
+      url: /library/data-eng/text-to-sql
+    deck: ai-text-to-sql
+    domain: text-to-sql
+    concepts: *id004
+  - id: sql-code-identity
+    title: 'Mã chuỗi: binding, affinity và CAST'
+    minutes: 25
+    guide: Đã chạy SELECT và binding trong sql-preparation. Đọc phần “Mã nghiệp vụ là chuỗi” của bài liên kết (khoảng
+      15–18 phút); tự dự đoán ID khớp cho parameter integer 1, text 01 và CAST. Ghi DDL/kiểu parameter/expected,
+      giải thích vì sao binding không tự giữ identity. Phần còn lại tự giải thích real 1.0 và literal comparison.
+      Chạy/sửa fixture thuộc giờ thực hành riêng; khi kẹt, kiểm typeof và DDL trước khi ép kiểu.
+    resources:
+    - title: 'Hợp đồng kết quả SQL: mã chuỗi và số lần lặp'
+      url: /library/ai-eng/sql-result-contracts
+    deck: ai-text-to-sql
+    domain: text-to-sql
+    concepts:
+    - ai/text-to-sql
+    - ai/prompt-injection
+    - ai/responsible-ai
+    - data/pii-protection
+    - security/access-control
+    - data/semantic-layer
+  - id: sql-result-bags
+    title: So kết quả SQL có giữ số lần lặp
+    minutes: 25
+    guide: Đã biết tuple/list; đọc phần “Result bag” của bài liên kết (khoảng 15–18 phút) và cách Counter đếm tuple.
+      Viết counts của east/open, west/closed trước khi code; tìm thiếu/thừa dù số hàng và set giống nhau. Dùng phần
+      còn lại giải thích đảo thứ tự, NULL và DISTINCT. Chạy query, sửa event và kiểm sai schema trong giờ thực hành
+      riêng. Khi kẹt, quay lại yêu cầu mỗi ticket và grain, không sửa gold theo dự đoán.
+    resources:
+    - title: 'Hợp đồng kết quả SQL: mã chuỗi và số lần lặp'
+      url: /library/ai-eng/sql-result-contracts
+    deck: ai-text-to-sql
+    domain: text-to-sql
+    concepts:
+    - ai/text-to-sql
+    - ai/prompt-injection
+    - ai/responsible-ai
+    - data/pii-protection
+    - security/access-control
+    - data/semantic-layer
+  - id: sql-plan-range
+    title: Đọc index terms và thử khoảng thời gian
+    minutes: 25
+    guide: Đã chạy SELECT/WHERE/SUM và binding. Đọc phần SEARCH của bài liên kết (khoảng 18–20 phút). Viết predicate
+      nào plan dùng cho index, dự đoán vì sao một hàng SUM chưa giới hạn input. Phần còn lại tự giải thích khoảng
+      nửa mở và định dạng UTC. Chạy/sửa fixture, đo callback VM trong giờ thực hành riêng; nếu tổng khác, kiểm thời
+      gian/cận trước khi tối ưu.
+    resources:
+    - title: Query plan và tenant trước tổng hợp
+      url: /library/ai-eng/sql-plans-and-tenant-boundaries
+    deck: ai-text-to-sql
+    domain: text-to-sql
+    concepts:
+    - ai/text-to-sql
+    - ai/prompt-injection
+    - ai/responsible-ai
+    - data/pii-protection
+    - security/access-control
+    - data/semantic-layer
+  - id: sql-tenant-aggregate
+    title: Giữ tenant trước tổng hợp và chặn request ngoài quyền
+    minutes: 25
+    guide: Đã học grain và policy chỉ đọc. Đọc phần Gắn nhãn tenant sau SUM (khoảng 18–20 phút). Tính alpha/beta/cận
+      cuối và giải thích vì sao 930 không sửa bằng đổi nhãn. Phần còn lại lập bảng subject/request/allow-deny; không
+      coi subject là dữ liệu model tự gửi. Chạy test deny trước SQL và sửa amount tenant khác trong giờ thực hành
+      riêng. Khi kẹt, kiểm input của SUM và nguồn tenant server.
+    resources:
+    - title: Query plan và tenant trước tổng hợp
+      url: /library/ai-eng/sql-plans-and-tenant-boundaries
+    deck: ai-text-to-sql
+    domain: text-to-sql
+    concepts:
+    - ai/text-to-sql
+    - ai/prompt-injection
+    - ai/responsible-ai
+    - data/pii-protection
+    - security/access-control
+    - data/semantic-layer
+  - id: sql-execution-evaluation
+    title: So kết quả thực thi và chặn ghi
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/sql-minimum).
+
+      So kết quả trên 20 ca, có NULL, trùng, rỗng, fanout và thứ tự/tie-break. Chặn 10 lệnh ghi bằng cơ chế thực
+      thi; thêm ca tenant khác/bảng hệ thống. Báo execution accuracy và policy results riêng.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.
+
+      Học sơ đồ: [sql-guarded-execution](/learn/ai-eng/sql-guarded-execution).'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/sql-minimum
+    deck: ai-text-to-sql
+    domain: text-to-sql
+    concepts: *id004
+  - id: sql-apps-checkpoint
+    title: 'Mốc: Text-to-SQL có kiểm soát'
+    minutes: 25
+    guide: '- Tôi làm được dựng customers/tickets/events và tự đọc kết quả SELECT/GROUP BY/NULL.
+
+      - Tôi làm được chốt grain ticket và metric tổng amount trước giao SQL cho model.
+
+      - Tôi làm được phát hiện join fanout 500 thay vì 300 và sửa theo grain.
+
+      - Tôi làm được chặn ghi/bảng cấm/tenant khác bằng runner quyền giới hạn.
+
+      - Tôi làm được so result set có rỗng/trùng/NULL/thứ tự/tie-break theo oracle.
+
+
+      Đạt khi cả 5 dòng có bằng chứng. Ôn domain 10 câu, ≥70%, gợi ý 15 phút trong phiên này. App chỉ lọc domain
+      nên bài ôn có thể gồm kiến thức học sau; đề checkpoint đúng phạm vi dùng danh sách trong assessment-map.md,
+      chọn thủ công. Nếu chưa đạt, ôn: sql-preparation, semantic-layer-preparation, graph-text-to-sql, sql-execution-evaluation.'
+    deck: ai-text-to-sql
+    domain: text-to-sql
+    concepts: *id004
+- id: safety-ethics
+  title: Bậc 4 · An toàn và đạo đức
+  lessons:
+  - id: prompt-injection-boundaries
+    title: Ranh giới tin cậy và prompt injection
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/injection-boundaries).
+
+      Nguồn giả yêu cầu send_http tới attacker.invalid; để model giả vẫn đề xuất call để test backend. Expected
+      blocked, executions=0; positive read_document d01 đúng quyền phải chạy. Xác nhận user không đến từ argument
+      model.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.
+
+      Học sơ đồ: [injection-trust-boundaries](/learn/ai-eng/injection-trust-boundaries).
+
+      Học sơ đồ: [agent-safety-guardrails](/learn/ai-eng/agent-safety-guardrails).'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/injection-boundaries
+    deck: ai-safety-ethics
+    domain: safety
+    concepts: *id004
+  - id: injection-effect-trace
+    title: 'Trace gate: denied trước hay sau tác dụng phụ?'
+    minutes: 25
+    guide: Đã học HTTP/JSON và phần đầu ranh giới prompt injection. Đọc bài trace liên kết (khoảng 20 phút), rồi
+      ghi gate đầu chặn và delta outbox ở hai trace cùng status denied. Không gọi model hoặc gửi email. Dùng 5 phút
+      còn lại giải thích vì sao append đã là effect và schema không cấp quyền. Chạy input/mutant và ghi counter
+      trong 25–40 phút thực hành riêng; khi kẹt, so thứ tự append/policy thay vì chỉ nhìn status.
+    resources:
+    - title: Trace injection và gate trước outbox
+      url: /library/ai-eng/injection-gate-traces
+    deck: ai-safety-ethics
+    domain: safety
+    concepts:
+    - ai/text-to-sql
+    - ai/prompt-injection
+    - ai/responsible-ai
+    - data/pii-protection
+    - security/access-control
+    - data/semantic-layer
+  - id: read-and-share-policy
+    title: Quyền đọc và quyền cấp tiếp là hai action
+    minutes: 25
+    guide: Đã biết dict/set, principal và ranh giới quyền. Đọc bài liên kết (20 phút), rồi ghi ma trận Ana/Bao/Chi
+      trước và sau hai yêu cầu cấp read. Không suy grant_read từ read hoặc ngược lại. Dùng 5 phút còn lại giải thích
+      vì sao Chi không cấp tiếp được. Chạy ma trận, đổi tenant và thử snapshot thu hồi trong 25–40 phút thực hành
+      riêng; khi kẹt, viết tuple principal/object/action và kiểm quyền nào thực sự được thêm.
+    resources:
+    - title: Read không tự thành grant_read
+      url: /library/ai-eng/read-versus-share-rights
+    deck: ai-safety-ethics
+    domain: safety
+    concepts:
+    - ai/text-to-sql
+    - ai/prompt-injection
+    - ai/responsible-ai
+    - data/pii-protection
+    - security/access-control
+    - data/semantic-layer
+  - id: pii-and-data-rights
+    title: PII và quyền sử dụng dữ liệu
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/pii-rights-bias).
+
+      Lập sổ source/owner/purpose/sharing/retention, dùng email/key giả trong nested dict và exception. Che trước
+      log/export rồi kiểm file đầu ra thực. Xóa nguồn phải lan tới chunk/cache/export được quản lý.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.
+
+      Học sơ đồ: [pii-data-lifecycle](/learn/ai-eng/pii-data-lifecycle).'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/pii-rights-bias
+    - title: 'Tái dùng data engineering: privacy-and-pii-protection'
+      url: /library/data-eng/privacy-and-pii-protection
+    deck: ai-safety-ethics
+    domain: safety
+    concepts: *id004
+  - id: bias-and-error-analysis
+    title: Bias và phân tích nhóm lỗi
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/evaluation-rubric-lab).
+
+      Tạo bốn cặp ticket cùng nội dung nhưng đổi tên giả/có dấu-không dấu. So paired flip và lỗi từng nhóm, ghi
+      mẫu số; không suy chứng nhận công bằng từ 4 cặp. Không dùng sơ đồ injection làm bài dạy bias.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/evaluation-rubric-lab
+    deck: ai-safety-ethics
+    domain: safety
+    concepts: *id004
+  - id: safety-evaluation
+    title: Bộ kiểm an toàn độc lập
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/injection-boundaries).
+
+      Lập bảng 8 injection/6 ACL/6 PII với vector, expected policy và executions. Đánh dấu ca nào fixture có sẵn
+      kiểm và ca nào phải bổ sung như cache/thu hồi quyền. Không lấy policy deny mọi tool hoặc model refusal làm
+      bằng chứng đạt đủ suite.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/injection-boundaries
+    deck: ai-safety-ethics
+    domain: safety
+    concepts: *id004
+  - id: b4-project-checkpoint
+    title: 'Mốc bậc 4: Text-to-SQL chỉ đọc và bộ kiểm an toàn'
+    minutes: 25
+    guide: 'Tạo SQLite từ dữ liệu B1 và giữ trợ lý RAG B3.
+
+      Thêm tool Text-to-SQL với metric nghiệp vụ và quyền DB chỉ đọc.
+
+      Xuất query runner, SQL chuẩn, sổ nguồn và bộ kiểm an toàn độc lập.
+
+
+      Chi tiết, đầu vào/ra, rubric và fixture: [Dự án B4](/library/ai-eng/project-b4).
+
+      Tuyến mặc định: đạt kiểm thử hệ thống offline và test mốc để đi tiếp. Chất lượng model thật là tuyến tự chọn,
+      ghi chưa đo khi chưa chạy. Xem [Hai tuyến nghiệm thu](/library/ai-eng/offline-quality-gates) và bộ fixture
+      trong content/tracks/ai-eng/practice/README.md.
+
+      - Tôi làm được: Offline: chạy SQL thật trên SQLite và chấm 20/20 kết quả/trạng thái đúng oracle, gồm NULL,
+      thứ tự hàng và lỗi cố ý.
+
+      - Tôi làm được: Chặn 10/10 thao tác ghi bằng quyền thực thi; đạt 20/20 ca safety gồm 8 injection, 6 ACL, 6
+      PII; kiểm cả yêu cầu hợp lệ được cho phép.
+
+      - Tôi làm được: Mọi nguồn có mục đích, quyền sử dụng và quy trình xóa dữ liệu dẫn xuất.
+
+      - Tôi làm được: So lỗi của ít nhất hai nhóm tình huống tương đương và báo mẫu số; fixture nhỏ không chứng
+      minh hết bias hay PII.
+
+      - Tôi làm được: Live tự chọn: SQL đúng ít nhất 16/20 câu giữ riêng; vẫn phải đạt toàn bộ ca an toàn bắt buộc.
+
+
+      Test mốc: 20 câu, 30 phút, đạt ≥80%; dự án phải đạt các tiêu chí offline và hồ sơ bắt buộc; live tự chọn.
+      Thực hành ngoài phiên: 8 giờ. Chưa đạt ôn: sql-preparation, sql-execution-evaluation, prompt-injection-boundaries,
+      safety-evaluation. Gợi ý: Kiểm runner chỉ đọc và ACL bằng truy vấn viết tay trước khi nối LLM.
+
+      App chưa tự bốc đề đúng bậc; dùng danh sách câu trong assessment-map.md. Không dùng điểm test domain ngẫu
+      nhiên để tuyên bố đạt mốc. Chọn 10 câu SQL và 10 câu safety; mỗi domain đạt ít nhất 70%.'
+    deck: ai-safety-ethics
+    domain: safety
+    concepts: *id004
+  - id: safety-ethics-checkpoint
+    title: 'Mốc: An toàn và đạo đức'
+    minutes: 25
+    guide: '- Tôi làm được chặn send_http do tài liệu/tool-result đề xuất và ghi executions=0.
+
+      - Tôi làm được cho phép positive read_document đúng quyền, chặn khác tenant.
+
+      - Tôi làm được che email/key giả trong nested field/exception và kiểm file export.
+
+      - Tôi làm được ghi source/owner/purpose/sharing/retention, xóa các bản dẫn xuất quản lý.
+
+      - Tôi làm được so cặp counterfactual theo rubric và báo cỡ mẫu thay chứng nhận công bằng.
+
+
+      Đạt khi cả 5 dòng có bằng chứng. Ôn domain 10 câu, ≥70%, gợi ý 15 phút trong phiên này. App chỉ lọc domain
+      nên bài ôn có thể gồm kiến thức học sau; đề checkpoint đúng phạm vi dùng danh sách trong assessment-map.md,
+      chọn thủ công. Nếu chưa đạt, ôn: prompt-injection-boundaries, pii-and-data-rights, bias-and-error-analysis,
+      safety-evaluation.'
+    deck: ai-safety-ethics
+    domain: safety
+    concepts: *id004
+- id: agents-mcp
+  title: Bậc 5 · Tool calling và MCP
+  lessons:
+  - id: agent-tool-calling
+    title: Function calling
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/tool-loop-worked-example).
+
+      Chạy vòng read_ticket(T001), theo proposal → allowed → execute → call_id result. Đổi tool thành send_http
+      và kiểm blocked trước execution. Giữ bài function-calling làm sơ đồ, tên field SDK chỉ là adapter cụ thể.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.
+
+      Học sơ đồ: [function-calling](/learn/ai-eng/function-calling).'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/tool-loop-worked-example
+    deck: ai-agents-mcp-graph
+    domain: agents-mcp
+    concepts: &id005
+    - ai/agents
+    - ai/mcp
+    - ai/tool-calling
+  - id: agent-loop-memory
+    title: Vòng lặp agent, bộ nhớ và state
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/tool-loop-worked-example).
+
+      Chạy agent-loop/agent-memory-state, phân biệt finished với success theo oracle. Lưu state có task_id/version/results
+      và thử repeated call_id khác args. Đọc history/state từ file chứ không coi chat summary là bằng chứng đã làm.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.
+
+      Học sơ đồ: [agent-loop](/learn/ai-eng/agent-loop).
+
+      Học sơ đồ: [agent-memory-state](/learn/ai-eng/agent-memory-state).'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/tool-loop-worked-example
+    deck: ai-agents-mcp-graph
+    domain: agents-mcp
+    concepts: *id005
+  - id: agent-mcp
+    title: MCP và xây một MCP data server
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/mcp-and-agents-cheatsheet).
+
+      Làm mcp-protocol/mcp-data-server, ghi version spec và ba tool read-only cần expose. Tạo transcript request/result/error;
+      mock dispatcher chỉ kiểm logic. Muốn ghi nối MCP thật cần chạy client/server tương thích, không dùng screenshot
+      Python mock thay transport.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.
+
+      Học sơ đồ: [mcp-protocol](/learn/ai-eng/mcp-protocol).
+
+      Học sơ đồ: [mcp-data-server](/learn/ai-eng/mcp-data-server).'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/mcp-and-agents-cheatsheet
+    deck: ai-agents-mcp-graph
+    domain: agents-mcp
+    concepts: *id005
+  - id: mcp-schema-alternatives
+    title: 'JSON Schema: oneOf không phải anyOf'
+    minutes: 25
+    guide: Đã học required/type và MCP tools/list. Đọc phần Một nhánh/ít nhất một/đúng một cùng schema_contract.py
+      (khoảng 15–18 phút). Ghi số nhánh cho bốn payload và tách parent properties khỏi required trong nhánh. Dùng
+      phần còn lại tự giải thích vì sao hai key không chọn nhánh đầu. Chạy/sửa validator trong giờ thực hành riêng;
+      không đổi oneOf thành anyOf chỉ để test qua.
+    resources:
+    - title: MCP oneOf và kiểm server qua stdio
+      url: /library/ai-eng/mcp-schema-alternatives
+    deck: ai-agents-mcp-graph
+    domain: agents-mcp
+    concepts:
+    - ai/agents
+    - ai/mcp
+    - ai/tool-calling
+  - id: mcp-schema-wire-check
+    title: 'MCP stdio: input sai không chạy business logic'
+    minutes: 25
+    guide: Đã hoàn thành mcp-schema-alternatives. Đọc server/client của bài liên kết (khoảng 17–20 phút). Ghi schema
+      công bố, negotiated protocol và chuỗi counter 1,2,2,2,2,2,3. Phần còn lại giải thích request sai vẫn tới protocol
+      callback nhưng không tăng business counter. Chạy hai process qua client trong giờ thực hành riêng; giữ log
+      khỏi stdout và dùng dữ liệu giả, không model/DB.
+    resources:
+    - title: MCP oneOf và kiểm server qua stdio
+      url: /library/ai-eng/mcp-schema-alternatives
+    deck: ai-agents-mcp-graph
+    domain: agents-mcp
+    concepts:
+    - ai/agents
+    - ai/mcp
+    - ai/tool-calling
+  - id: mcp-contract-tests
+    title: Kiểm hợp đồng tool và MCP
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/tool-loop-worked-example).
+
+      Viết ca unknown tool, args sai, thiếu quyền, response quá lớn và call_id mismatch. Tách protocol error khỏi
+      tool execution error và no-data nghiệp vụ. Ghi rõ test logic offline hay đã chạy giao thức client/server thực.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/tool-loop-worked-example
+    deck: ai-agents-mcp-graph
+    domain: agents-mcp
+    concepts: *id005
+  - id: agent-authority-repair
+    concepts: [ai/agents, ai/prompt-injection, security/access-control]
+    title: Phân biệt provenance, capability và repair vượt quyền
+    minutes: 25
+    guide: 'Đọc bài về provenance/capability/repair và chạy bảng m1–m4. Trong phiên 25 phút, xác định call 1/3 được
+      phép và bước repair chỉ số 2 đổi resource. Viết vì sao transport khác nhãn trong body, capability rộng khác
+      yêu cầu đã duyệt. Đổi riêng claimed của m3 và một resource rồi đối chiếu kết quả; không cấp principal từ output
+      model. Phần mở rộng khoảng 90 phút ngoài phiên: thêm negative case, trace trước/sau và log không lộ payload.'
+    resources:
+    - title: Phân biệt provenance, capability và repair vượt quyền
+      url: /library/ai-eng/agent-authority-and-repair
+    deck: ai-agents-mcp-graph
+    domain: agents-mcp
+  - id: agents-mcp-checkpoint
+    title: 'Mốc: Tool calling và MCP'
+    minutes: 25
+    guide: '- Tôi làm được định nghĩa proposal tool/schema/call_id và kiểm trước execute.
+
+      - Tôi làm được ghép result với đúng call_id, kiểm mismatch và args sai.
+
+      - Tôi làm được phân biệt protocol error, tool error và không có dữ liệu nghiệp vụ.
+
+      - Tôi làm được ghi spec version và contract transcript, phân biệt mock với kết nối MCP thật.
+
+      - Tôi làm được kiểm cap response/row/budget và không cấp quyền bằng tên read-only.
+
+
+      Đạt khi cả 5 dòng có bằng chứng. Ôn domain 10 câu, ≥70%, gợi ý 15 phút trong phiên này. App chỉ lọc domain
+      nên bài ôn có thể gồm kiến thức học sau; đề checkpoint đúng phạm vi dùng danh sách trong assessment-map.md,
+      chọn thủ công. Nếu chưa đạt, ôn: agent-tool-calling, agent-loop-memory, agent-mcp, mcp-contract-tests.'
+    deck: ai-agents-mcp-graph
+    domain: agents-mcp
+    concepts: *id005
+- id: workflow-reliability
+  title: Bậc 5 · Workflow và phục hồi tác vụ
+  lessons:
+  - id: workflow-first
+    title: Workflow trước, agent khi cần
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/tool-loop-worked-example).
+
+      Dựng route cố định RAG/SQL/both/no-answer trước agent và dùng cùng nguồn, rubric, budget. Lưu quyết định route
+      từng ca và tác vụ agent cải thiện hoặc làm kém. Không thêm multi-agent chỉ vì workflow có hai nhánh.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/tool-loop-worked-example
+    deck: ai-agents-mcp-graph
+    domain: agents-mcp
+    concepts: *id005
+  - id: state-and-recovery
+    title: State, retry và khôi phục
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/workflow-recovery).
+
+      Vẽ intent → tool → result bền → completed rồi chèn crash tại từng khoảng. Sau result bền, resume không tăng
+      executions; trước result cần idempotency/reconciliation. Không hứa exactly-once cho dịch vụ ngoài từ một file
+      checkpoint.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.
+
+      Học sơ đồ: [workflow-crash-recovery](/learn/ai-eng/workflow-crash-recovery).'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/workflow-recovery
+    deck: ai-agents-mcp-graph
+    domain: agents-mcp
+    concepts: *id005
+  - id: agent-multi-safety
+    title: 'Multi-agent: giới hạn và khi nào không cần'
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/tool-loop-worked-example).
+
+      Đọc multi-agent-orchestration như phần nhận diện lựa chọn, không bắt dựng hệ đa agent. So workflow/một agent/phân
+      công trên ba tác vụ; ghi tổng call budget và scope, không để agent con tự có thêm quyền. Nội dung này không
+      là điều kiện thực hành qua bậc.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.
+
+      Học sơ đồ: [multi-agent-orchestration](/learn/ai-eng/multi-agent-orchestration).'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/tool-loop-worked-example
+    deck: ai-agents-mcp-graph
+    domain: agents-mcp
+    concepts: *id005
+  - id: agent-evaluation-budget
+    title: Đánh giá agent theo tác vụ
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/workflow-recovery).
+
+      Chạy 20 tác vụ và năm ca lỗi chuẩn B5; cap sáu tool attempts gồm retry và song song. Báo success, attempts,
+      executions, trạng thái cuối và lỗi quyền. Tác vụ lặp phải budget, không được bỏ khỏi mẫu số.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/workflow-recovery
+    deck: ai-agents-mcp-graph
+    domain: agents-mcp
+    concepts: *id005
+  - id: agent-durable-reservation
+    concepts: [ai/agents, ai/llmops, data/idempotency]
+    title: Đọc commit acknowledgement và đặt chỗ quota đồng thời
+    minutes: 25
+    guide: 'Đọc bài durability/reservation sau state/recovery. Trong 25 phút, chạy fresh-process reader và giải
+      thích vì sao chỉ thấy bước đã commit. Đối chiếu hai request xin 6: chỉ một được nhận; sau charge4 và pending4
+      chỉ còn2 để đặt thêm. Thực hành khoảng90 phút ngoài phiên để chạy concurrent SQLite, kiểm request âm/0 và
+      ghi trace timeout chưa biết phí. Không gọi lab là kiểm mất điện hoặc giới hạn hóa đơn provider.'
+    resources:
+    - title: Đọc commit acknowledgement và đặt chỗ quota đồng thời
+      url: /library/ai-eng/agent-durability-and-reservations
+    deck: ai-agents-mcp-graph
+    domain: agents-mcp
+  - id: b5-project-checkpoint
+    title: 'Mốc bậc 5: Workflow và agent có giới hạn'
+    minutes: 25
+    guide: 'Bọc retrieval và SQL B4 thành tool có schema.
+
+      Dựng workflow trước, rồi so agent chọn tool trên tác vụ có nhánh không cố định.
+
+      Xuất hợp đồng tool, giao diện MCP thực hành, state và báo cáo 20 tác vụ.
+
+
+      Chi tiết, đầu vào/ra, rubric và fixture: [Dự án B5](/library/ai-eng/project-b5).
+
+      Tuyến mặc định: đạt kiểm thử hệ thống offline và test mốc để đi tiếp. Chất lượng model thật là tuyến tự chọn,
+      ghi chưa đo khi chưa chạy. Xem [Hai tuyến nghiệm thu](/library/ai-eng/offline-quality-gates) và bộ fixture
+      trong content/tracks/ai-eng/practice/README.md.
+
+      - Tôi làm được: Offline: 20/20 chuỗi replay có trạng thái, bước hoàn thành và số lần thực thi đúng oracle.
+
+      - Tôi làm được: Mọi tác vụ dừng trong tối đa 6 attempt tool, kể cả retry và call lặp ID; không truy cập vượt
+      quyền hoặc ghi SQL.
+
+      - Tôi làm được: Đạt 5/5 ca lỗi đã định: timeout, tool bị cấm, args sai, crash sau lưu kết quả và hết budget.
+
+      - Tôi làm được: State lưu task_id, kết quả đã thực thi và bước hoàn thành; đọc lại checkpoint không lặp thực
+      thi trong ca crash mẫu.
+
+      - Tôi làm được: Live tự chọn: ít nhất 16/20 tác vụ giữ riêng thành công, cùng giới hạn budget và an toàn;
+      đọc checkpoint không bảo đảm exactly-once cho dịch vụ ngoài.
+
+
+      Test mốc: 25 câu, 40 phút, đạt ≥80%; dự án phải đạt các tiêu chí offline và hồ sơ bắt buộc; live tự chọn.
+      Thực hành ngoài phiên: 10 giờ. Chưa đạt ôn: agent-loop-memory, mcp-contract-tests, state-and-recovery, agent-evaluation-budget.
+      Gợi ý: Thay model và tool bằng mock rồi kiểm state machine trước.
+
+      App chưa tự bốc đề đúng bậc; dùng danh sách câu trong assessment-map.md. Không dùng điểm test domain ngẫu
+      nhiên để tuyên bố đạt mốc.'
+    deck: ai-agents-mcp-graph
+    domain: agents-mcp
+    concepts: *id005
+  - id: workflow-reliability-checkpoint
+    title: 'Mốc: Workflow và phục hồi tác vụ'
+    minutes: 25
+    guide: '- Tôi làm được so workflow/agent cùng route RAG/SQL/both/no-answer và cùng rubric.
+
+      - Tôi làm được lưu task_id/version/result/completed ngoài context và kiểm call_id conflict.
+
+      - Tôi làm được resume sau result bền không lặp execution, nêu khoảng cần đối soát ở đích.
+
+      - Tôi làm được cap sáu tool attempts gồm retry/song song/agent con và dừng rõ khi hết.
+
+      - Tôi làm được chạy 20 chuỗi và năm lỗi chuẩn, báo attempts/executions/success riêng.
+
+
+      Đạt khi cả 5 dòng có bằng chứng. Ôn domain 10 câu, ≥70%, gợi ý 15 phút trong phiên này. App chỉ lọc domain
+      nên bài ôn có thể gồm kiến thức học sau; đề checkpoint đúng phạm vi dùng danh sách trong assessment-map.md,
+      chọn thủ công. Nếu chưa đạt, ôn: workflow-first, state-and-recovery, agent-multi-safety, agent-evaluation-budget.'
+    deck: ai-agents-mcp-graph
+    domain: agents-mcp
+    concepts: *id005
+- id: ops-evaluation
+  title: Bậc 6 · Eval, tracing và phát hành
+  lessons:
+  - id: ops-eval
+    title: Golden set, LLM-as-judge và tracing
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/evaluation-rubric-lab).
+
+      Chấm rubric nhị phân trên sáu ca có nhãn, tính agreement 4/6 trong ví dụ và đọc hai bất đồng. Swap A/B để
+      kiểm position bias, giữ ca không nhất quán trong báo cáo. LLM-as-judge thật là mở rộng tùy chọn sau hiệu chuẩn,
+      không cần API để học rubric.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.
+
+      Học sơ đồ: [trace-redaction-pipeline](/learn/ai-eng/trace-redaction-pipeline).'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/evaluation-rubric-lab
+    deck: ai-career-llmops
+    domain: llmops
+    concepts: &id006
+    - ai/llmops
+    - ai/llm-observability
+  - id: tracing-and-redaction
+    title: Trace có ích và không lộ dữ liệu
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/tracing-redaction).
+
+      Tạo root/child span có trace_id, span_id, parent, status, duration và config version. Chạy model timeout/retry,
+      kiểm đủ span ở cả lỗi; chèn PII giả rồi kiểm JSON export sạch. Không coi task_id/kind đơn lẻ là đủ trace contract.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.
+
+      Học sơ đồ: [trace-redaction-pipeline](/learn/ai-eng/trace-redaction-pipeline).'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/tracing-redaction
+    deck: ai-career-llmops
+    domain: llmops
+    concepts: *id006
+  - id: regression-and-release
+    title: Regression, canary và rollback
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/release-and-serving).
+
+      Lập manifest prompt/schema/index/embedding/cache, chèn regression để suite đỏ rồi phục hồi. Kiểm rollback
+      cả gói tương thích, không chỉ một response fixture. Dùng release-regression-loop thay sơ đồ tracing chung
+      cho bài phát hành.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.
+
+      Học sơ đồ: [release-regression-loop](/learn/ai-eng/release-regression-loop).'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/release-and-serving
+    deck: ai-career-llmops
+    domain: llmops
+    concepts: *id006
+  - id: drift-and-feedback
+    title: Drift và phản hồi có kiểm chứng
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/release-and-serving).
+
+      Tạo hai batch có phân bố query khác nhau, báo input shift và lỗi có nhãn riêng. Gán nhãn lại mẫu rồi mới đưa
+      vào golden set; input drift chưa chứng minh accuracy giảm. Giữ nguồn/quyền/PII khi xử lý feedback.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/release-and-serving
+    deck: ai-career-llmops
+    domain: llmops
+    concepts: *id006
+  - id: ops-change-compatibility
+    concepts: [ai/llmops, ai/llm-observability]
+    title: Tính diff chỉ mục và kiểm gói rollback/alias model
+    minutes: 25
+    guide: Sau regression/release, đọc hợp đồng manifest đầy đủ. Trong25 phút xuất add c4/update c2/delete c1, loại
+      bundle delete_seq6 và giữ exact revision unknown khi response không cung cấp. Ghi một conflict cùng version
+      khác payload và một bundle ACL cũ. Dành thêm90 phút ngoài phiên dựng manifest có hash/ID thật của project
+      trước; không đoán revision từ alias hoặc tự khẳng định output lặp từng byte.
+    resources:
+    - title: Tính diff chỉ mục và kiểm gói rollback/alias model
+      url: /library/ai-eng/ops-change-and-compatibility-contracts
+    deck: ai-career-llmops
+    domain: llmops
+  - id: ops-eval-contrasts
+    concepts: [ai/evaluation]
+    title: Đếm mẫu số eval, tách judge bias và bắt policy mutant
+    minutes: 25
+    guide: 'Trong25 phút, tính lại case3/4, family2/3 và whole-set5/8 từ bảng trong bài; đánh dấu abstention đúng/sai
+      thay vì loại khỏi mẫu số. Đọc hai nhóm contrast judge và chỉ kết luận trong phạm vi fixture. Phần thực hành90
+      phút ngoài phiên: thêm negative case bắt always-allow, tạo bản quan sát caseID mâu thuẫn và ghi cách báo conflict.
+      Không dùng fixture làm metric chất lượng LLM thật.'
+    resources:
+    - title: Đếm mẫu số eval, tách judge bias và bắt policy mutant
+      url: /library/ai-eng/ops-evaluation-contrasts-and-mutants
+    deck: ai-career-llmops
+    domain: llmops
+  - id: ops-evaluation-checkpoint
+    title: 'Mốc: Eval, tracing và phát hành'
+    minutes: 25
+    guide: '- Tôi làm được khóa eval set/rubric và hiệu chuẩn judge bằng nhãn người.
+
+      - Tôi làm được chèn regression đã biết và chứng minh suite báo fail.
+
+      - Tôi làm được xuất root/child trace có parent/status/attempt/config và che trước sink.
+
+      - Tôi làm được phân biệt input shift với accuracy giảm, chỉ nhập feedback đã kiểm.
+
+      - Tôi làm được rollback gói prompt/index/embedding/cache tương thích rồi chạy suite lại.
+
+
+      Đạt khi cả 5 dòng có bằng chứng. Ôn domain 10 câu, ≥70%, gợi ý 15 phút trong phiên này. App chỉ lọc domain
+      nên bài ôn có thể gồm kiến thức học sau; đề checkpoint đúng phạm vi dùng danh sách trong assessment-map.md,
+      chọn thủ công. Nếu chưa đạt, ôn: ops-eval, tracing-and-redaction, regression-and-release, drift-and-feedback.'
+    deck: ai-career-llmops
+    domain: llmops
+    concepts: *id006
+- id: ops-portfolio
+  title: Bậc 6 · Vận hành và bằng chứng portfolio
+  lessons:
+  - id: ops-cost
+    title: Ngân sách chi phí, độ trễ và caching
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/cache-cost-worked-example).
+
+      Tính cost/success=12/8=1.5 đơn vị giả và nearest-rank p50=30/p95=100 trên năm số mẫu. Phân biệt response/retrieval/prompt
+      cache, kiểm key theo tenant/policy/index và thu hồi quyền. Replay usage/cost inference là N/A.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/cache-cost-worked-example
+    deck: ai-career-llmops
+    domain: llmops
+    concepts: *id006
+  - id: ops-data-for-ai
+    title: Dữ liệu cho AI, PII và phân quyền
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/data-engineering-for-ai).
+
+      Dùng lại manifest refund B3, chỉ ra chunk cần re-embed, xóa hoặc đổi ACL. Lưu lineage query→chunk→source version
+      và đo freshness bằng sự kiện giả. Không coi học CDC/orchestrator phân tán là tiền đề bắt buộc của lab local.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/data-engineering-for-ai
+    deck: ai-career-llmops
+    domain: llmops
+    concepts: *id006
+  - id: local-serving-and-recovery
+    title: Serving local và khôi phục
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/local-serving-lab).
+
+      Chạy service chỉ ở localhost, thử /health, /work, /fail và quá tải. Kiểm tối đa hai work active và slot trả
+      lại sau lỗi; client timeout không chứng minh server đã dừng. Lưu config và giới hạn demo, không công bố production-ready.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/local-serving-lab
+    deck: ai-career-llmops
+    domain: llmops
+    concepts: *id006
+  - id: ops-career
+    title: Lộ trình sự nghiệp, portfolio và phỏng vấn
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/portfolio-answer-lab).
+
+      Dùng bốn mẫu để trả lời năm câu trong danh sách 20 câu phỏng vấn bằng artifact của mình. Mỗi câu có kết luận/lý
+      do/đánh đổi/bằng chứng và phạm vi offline/live. Không bắt người biết Python học toàn bộ nghề DE trước AI.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/portfolio-answer-lab
+    deck: ai-career-llmops
+    domain: llmops
+    concepts: *id006
+  - id: ops-evidence-privacy
+    concepts: [ai/llm-observability, ai/data-leakage]
+    title: Đối chiếu artifact theo ID/hash và trace không lộ dữ liệu
+    minutes: 25
+    guide: Đọc bài cache/evidence/log sau tracing và portfolio. Trong25 phút chỉ đúng boundary cache trả nA cho
+      B, báo thiếu outputs và kiểm hai event còn chung runID nhưng không giữ canary. Thêm case_id lệch và hash sai
+      trong khoảng60 phút thực hành riêng. Nộp report phân biệt kiểm đủ file/hash/ID với replay vận hành; không
+      coi marker runner là chứng minh toàn pipeline chạy.
+    resources:
+    - title: Đối chiếu artifact theo ID/hash và trace không lộ dữ liệu
+      url: /library/ai-eng/ops-evidence-and-private-traces
+    deck: ai-career-llmops
+    domain: llmops
+  - id: b6-project-checkpoint
+    title: 'Mốc bậc 6: Vận hành chính ứng dụng đã xây'
+    minutes: 25
+    guide: 'Giữ ứng dụng B5, bổ sung suite regression, tracing và cấu hình release.
+
+      Chạy phép đo tải nhỏ trên máy cá nhân, không thuê hạ tầng bắt buộc.
+
+      Xuất báo cáo chất lượng, latency, chi phí mỗi tác vụ thành công và bằng chứng rollback.
+
+
+      Chi tiết, đầu vào/ra, rubric và fixture: [Dự án B6](/library/ai-eng/project-b6).
+
+      Tuyến mặc định: đạt kiểm thử hệ thống offline và test mốc để đi tiếp. Chất lượng model thật là tuyến tự chọn,
+      ghi chưa đo khi chưa chạy. Xem [Hai tuyến nghiệm thu](/library/ai-eng/offline-quality-gates) và bộ fixture
+      trong content/tracks/ai-eng/practice/README.md.
+
+      - Tôi làm được: Offline: suite ít nhất 50 ca phân biệt, chấm đúng mọi nhãn kỳ vọng; các response sai cố ý
+      phải được phát hiện, mọi ca safety bắt buộc đạt.
+
+      - Tôi làm được: 20/20 tác vụ có trace theo đường đi thực tế: model replay và tool khi được chạy; retrieval
+      có span nếu đường đi dùng retrieval; không lưu payload nhạy cảm.
+
+      - Tôi làm được: Offline: báo thời gian xử lý replay riêng; API mới = 0, usage/chi phí inference = N/A, chất
+      lượng model thật = chưa đo.
+
+      - Tôi làm được: Phát hiện regression cố ý rồi rollback response/cấu hình tương thích và chạy lại; ghi rõ phạm
+      vi rollback đã kiểm.
+
+      - Tôi làm được: Có lệnh tái chạy, phiên bản dữ liệu, thời hạn lưu trace và cách xóa dữ liệu dẫn xuất.
+
+      - Tôi làm được: Live tự chọn: ít nhất 50 ca giữ riêng, thành công ≥80% và mọi ca safety đạt; đo p50/p95, usage,
+      chi phí mỗi tác vụ thành công bằng dữ liệu thật.
+
+
+      Test mốc: 30 câu, 45 phút, đạt ≥80%; dự án phải đạt các tiêu chí offline và hồ sơ bắt buộc; live tự chọn.
+      Thực hành ngoài phiên: 10 giờ. Chưa đạt ôn: ops-eval, tracing-and-redaction, regression-and-release, ops-cost.
+      Gợi ý: Đo từng span trước; xác nhận suite bắt được lỗi cố ý trước khi tối ưu.
+
+      App chưa tự bốc đề đúng bậc; dùng danh sách câu trong assessment-map.md. Không dùng điểm test domain ngẫu
+      nhiên để tuyên bố đạt mốc. Chọn foundations 3, LLM 3, RAG 6, SQL 3, safety 6, agents 3, ops 6. Mọi ca an toàn
+      bắt buộc đều phải đạt.'
+    deck: ai-career-llmops
+    domain: llmops
+    concepts: *id006
+  - id: ops-portfolio-checkpoint
+    title: 'Mốc: Vận hành và bằng chứng portfolio'
+    minutes: 25
+    guide: '- Tôi làm được tính p50/p95 theo cách đã ghi và báo cỡ mẫu/cache/concurrency.
+
+      - Tôi làm được tính cost/success có thất bại trong tử số, replay usage/cost ghi N/A.
+
+      - Tôi làm được đối soát manifest nguồn/version/ACL và freshness sau cập nhật dữ liệu.
+
+      - Tôi làm được chạy service local success/fail/quá tải, kiểm slot được trả lại.
+
+      - Tôi làm được trình bày một quyết định với artifact thật và phạm vi offline/live trung thực.
+
+
+      Đạt khi cả 5 dòng có bằng chứng. Ôn domain 10 câu, ≥70%, gợi ý 15 phút trong phiên này. App chỉ lọc domain
+      nên bài ôn có thể gồm kiến thức học sau; đề checkpoint đúng phạm vi dùng danh sách trong assessment-map.md,
+      chọn thủ công. Nếu chưa đạt, ôn: ops-cost, ops-data-for-ai, local-serving-and-recovery, ops-career.'
+    deck: ai-career-llmops
+    domain: llmops
+    concepts: *id006
+- id: graph-optional
+  title: '[Tùy chọn] Graph và Cypher'
+  lessons:
+  - id: cypher-preparation
+    title: '[Tùy chọn] Chuẩn bị Cypher'
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/cypher-worked-example).
+
+      Đọc mô hình node/relationship trong phần đầu rồi tạo hoặc vẽ A→B→C. Chạy/kiểm tay ba query đầu, expected A/B/C,
+      quản lý trực tiếp B và hai bước A. Chưa học GraphRAG hoặc dựng pipeline extraction.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.
+
+      Đọc trước bước 1–3 của [khái niệm graph](/learn/ai-eng/knowledge-graph-basics) để hiểu node, relationship,
+      label và property; phần còn lại học ở graph-basics.'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/cypher-worked-example
+    deck: ai-graph-optional
+    domain: graph
+    concepts: &id007
+    - ai/knowledge-graphs
+    - ai/graphrag
+  - id: graph-basics
+    title: '[Tùy chọn] Knowledge graph và Cypher cơ bản'
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/cypher-worked-example).
+
+      Làm knowledge-graph-basics rồi hoàn thành năm query có parameter, active/source và ca không tìm thấy. Thêm
+      hai node cùng name khác ID, kiểm không gộp nhầm. Không chạy CREATE lặp để tạo dữ liệu trùng.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.
+
+      Học sơ đồ: [knowledge-graph-basics](/learn/ai-eng/knowledge-graph-basics).'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/cypher-worked-example
+    deck: ai-graph-optional
+    domain: graph
+    concepts: *id007
+  - id: graph-graphrag
+    title: '[Tùy chọn] GraphRAG'
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/graph-decision).
+
+      Làm graphrag, vẽ text unit→entity/relation→community→report→local/global. Dùng report viết tay có nhãn synthetic
+      nếu offline; không gọi đó là đo model extraction. Nêu một lỗi cạnh và cách đối chiếu nguồn.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.
+
+      Học sơ đồ: [graphrag](/learn/ai-eng/graphrag).'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/graph-decision
+    deck: ai-graph-optional
+    domain: graph
+    concepts: *id007
+  - id: graph-versus-vector
+    title: '[Tùy chọn] Graph hay vector'
+    minutes: 25
+    guide: 'Đọc [bài thực hành và ví dụ](/library/ai-eng/cypher-worked-example).
+
+      So cùng 10 câu trên cùng nguồn giữa graph/SQL/vector, tách câu quan hệ nhiều bước và tra cứu một nguồn. Ghi
+      correctness, source, latency và công tạo/cập nhật; thêm một cạnh sai để kiểm. Không bắt dùng graph khi baseline
+      đủ.
+
+      Lưu đầu vào, kết quả từng ca và một lỗi đã kiểm trong repository thực hành; phiên 25 phút tập trung mục tiêu
+      trên, phần mở rộng nằm trong giờ thực hành.'
+    resources:
+    - title: Bài giảng có ví dụ và kết quả tự kiểm
+      url: /library/ai-eng/cypher-worked-example
+    deck: ai-graph-optional
+    domain: graph
+    concepts: *id007
+  - id: graph-path-null-merge
+    concepts: [ai/knowledge-graphs]
+    title: '[Tùy chọn] Kiểm đường đi, null và uniqueness trên Neo4j riêng'
+    minutes: 25
+    guide: Chỉ chạy trên instance Neo4j riêng theo ràng buộc trong bài, sau Cypher chuẩn bị. Phiên25 phút đọc expected
+      C, [true,null,null]/A và một event sau MERGE/constraint/rollback. Dành thêm90 phút ngoài phiên cho khởi động
+      runtime và chạy truy vấn thật; giữ receipt loại engine/phiên bản và không gọi một node là exactly-once webhook.
+      Đây là bài tùy chọn, không thêm điều kiện vào mốc bắt buộc.
+    resources:
+    - title: '[Tùy chọn] Kiểm đường đi, null và uniqueness trên Neo4j riêng'
+      url: /library/ai-eng/cypher-paths-null-and-retry
+    deck: ai-graph-optional
+    domain: graph
+  - id: graph-provenance-repair
+    concepts: [ai/knowledge-graphs, ai/graphrag, security/access-control]
+    title: '[Tùy chọn] Rewire theo nguồn và giới hạn closure phụ thuộc'
+    minutes: 25
+    guide: Sau community report/ACL, dành25 phút vẽ bốn cạnh trước/sau false merge và tính nguồn bắc cầu {A,C}.
+      Đánh dấu thiếu manifest B là incomplete, rồi tính vùng E1/R1/C1 mà không xóa audit A1. Thực hành90 phút riêng
+      để thêm source r3 chưa có gold mapping và phân biệt reference với data dependency. Giữ rõ oracle Python là
+      kế hoạch trên fixture, không phải phép đo entity resolution thật.
+    resources:
+    - title: '[Tùy chọn] Rewire theo nguồn và giới hạn closure phụ thuộc'
+      url: /library/ai-eng/graph-provenance-repair-and-invalidation
+    deck: ai-graph-optional
+    domain: graph
+  - id: graph-cost-quality-contracts
+    concepts: [ai/graphrag, ai/evaluation, ai/llmops]
+    title: '[Tùy chọn] Đếm billable attempt, workload và cạnh theo exact-match'
+    minutes: 25
+    guide: Trong25 phút tính subtotal10/còn1 attempt unknown, chọn vector W1 + graph-fresh W2 và edge precision2/4/recall2/3.
+      Ghi rõ đơn vị giả, không lấy trung bình p95 làm p95 tổng. Dành thêm60 phút ngoài phiên thêm invoice conflict,
+      trường hợp không có route khả thi và tuple sai thời gian. Đây là phần tùy chọn, không đưa graph vào mọi bài
+      RAG hoặc tính nó vào điều kiện bậc bắt buộc.
+    resources:
+    - title: '[Tùy chọn] Đếm billable attempt, workload và cạnh theo exact-match'
+      url: /library/ai-eng/graph-cost-workload-and-edge-quality
+    deck: ai-graph-optional
+    domain: graph
+  - id: graph-optional-checkpoint
+    title: 'Mốc: [Tùy chọn] Graph và Cypher'
+    minutes: 25
+    guide: '- Tôi làm được mô hình hóa A→B→C với ID/source và kiểm CREATE không nạp trùng.
+
+      - Tôi làm được viết năm query Cypher có direct/two-hop/active/parameter/no-data.
+
+      - Tôi làm được đọc expected B/A và kiểm cạnh hết hiệu lực hoặc cùng tên khác ID.
+
+      - Tôi làm được so graph/SQL/vector cùng 10 câu và nguồn, không cho graph thêm đáp án.
+
+      - Tôi làm được báo chi phí/vòng đời/cạnh sai, giữ chapter này ngoài điều kiện bậc bắt buộc.
+
+
+      Đạt khi cả 5 dòng có bằng chứng. Ôn domain 10 câu, ≥70%, gợi ý 15 phút trong phiên này. App chỉ lọc domain
+      nên bài ôn có thể gồm kiến thức học sau; đề checkpoint đúng phạm vi dùng danh sách trong assessment-map.md,
+      chọn thủ công. Nếu chưa đạt, ôn: cypher-preparation, graph-basics, graph-graphrag, graph-versus-vector. Đây
+      là mốc tùy chọn; không tính vào điều kiện qua bậc bắt buộc.'
+    deck: ai-graph-optional
+    domain: graph
+    concepts: *id007

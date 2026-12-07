@@ -1,0 +1,165 @@
+id: structured-output-validation
+chapter: Bậc 2 · Ứng dụng LLM và eval từ đầu
+order: 205
+title: Từ phản hồi model tới dữ liệu
+level: beginner
+minutes: 12
+summary: Yêu cầu có dữ liệu và hợp đồng đầu ra đã định. Adapter mỏng giúp mock và SDK thật trả cùng dạng trạng thái
+  cho phần ứng dụng.
+learn:
+- Yêu cầu có dữ liệu và hợp đồng đầu ra đã định.
+- Response có thể thành công, bị cắt hoặc từ chối.
+- Schema kiểm field bắt buộc, enum, null và trường thừa.
+concepts:
+- ai/structured-output
+- ai/embeddings
+- ai/evaluation
+diagram:
+  nodes:
+  - id: n0
+    label: Yêu cầu
+    kind: user
+    x: 10
+    y: 10
+  - id: n1
+    label: SDK adapter
+    kind: service
+    x: 50
+    y: 10
+  - id: n2
+    label: Response
+    kind: generic
+    x: 90
+    y: 10
+  - id: n3
+    label: Schema
+    kind: service
+    x: 10
+    y: 50
+  - id: n4
+    label: Nghiệp vụ
+    kind: service
+    x: 50
+    y: 50
+  - id: n5
+    label: Kết quả
+    kind: generic
+    x: 90
+    y: 50
+  edges:
+  - id: e0
+    from: n0
+    to: n1
+    label: dữ liệu
+  - id: e1
+    from: n1
+    to: n2
+    label: dữ liệu
+  - id: e2
+    from: n2
+    to: n3
+    label: dữ liệu
+  - id: e3
+    from: n3
+    to: n4
+    label: kiểm
+  - id: e4
+    from: n4
+    to: n5
+    label: kiểm
+steps:
+- title: SDK adapter
+  tag: problem
+  body: Adapter nhận input và hợp đồng ticket rồi trả success, refusal hoặc error cùng metadata. Ví dụ T001 có source
+    text nói billing/high và chưa có ngày. Thay SDK thật bằng replay để kiểm code quanh inference, không đưa oracle
+    vào adapter làm đáp án.
+  show:
+  - n0
+  - n1
+  flow:
+  - e0
+  focus:
+  - n1
+- title: Response
+  tag: idea
+  body: Phản hồi có thể là JSON đầy đủ, JSON bị cắt, refusal hoặc timeout. Kiểm trạng thái trước khi parse; chuỗi
+    bị cắt phải thành parse_error có giới hạn xử lý. Không mặc định mọi response đều có đủ trường dù tên tính năng
+    là structured output.
+  show:
+  - n0
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Schema
+  tag: how
+  body: Schema yêu cầu ticket_id dạng chuỗi, category/priority đúng enum, due_date có khóa nhưng có thể null và
+    cấm extra. T001 với priority critical phải bị lỗi enum. Dùng cấu hình forbid/strict rõ ràng hoặc validator tương
+    đương; type hint đơn thuần không kiểm runtime.
+  show:
+  - n0
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Nghiệp vụ
+  tag: tradeoff
+  body: JSON hợp schema nhưng priority normal thay vì high vẫn sai nội dung nguồn. Ngày 2026-02-31 phải bị kiểm
+    giá trị ngày, không chỉ regex hình dạng. Ghi oracle từng trường và chuẩn hóa được phép trước khi chạy để không
+    sửa nhãn theo output.
+  show:
+  - n0
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Kết quả
+  tag: recap
+  body: Thiếu bằng chứng ngày thì giữ null hoặc chuyển người kiểm theo hợp đồng, không retry để ép model bịa. Tối
+    đa hai retry nghĩa ba attempt tính cả lần đầu và cùng deadline/ngân sách. Báo riêng schema pass, model correct
+    và evaluator pass trong report offline.
+  show:
+  - n0
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+check:
+- q: LLM trả priority='critical' nhưng schema chỉ nhận low/normal/high. Xử lý nào phù hợp?
+  options:
+  - Âm thầm thêm critical vào enum
+  - Coi đúng vì nghe hợp lý
+  - Bỏ ca khỏi eval
+  - Báo validation error và sửa có giới hạn hoặc chuyển người kiểm
+  answer: 3
+  why: Enum là hợp đồng đã định. Thêm nhãn âm thầm làm downstream nhận giá trị chưa xử lý.
+- q: Hai prompt được chạy trên hai bộ câu hỏi khác độ khó. Muốn kết luận so sánh cần làm gì?
+  options:
+  - Chạy cả hai trên cùng tập và rubric
+  - Chọn prompt có accuracy cao hơn ngay
+  - So số từ đầu ra thôi
+  - Chỉ nhìn một ví dụ đẹp
+  answer: 0
+  why: Khác tập gây nhiễu so sánh. Điểm cao hơn không đủ nếu mức khó khác.
+- q: Đầu ra schema đúng nhưng ngày 31/02 được nhận. Cần thêm gì?
+  options:
+  - Chỉ kiểm Content-Type
+  - Kiểm giá trị ngày và ràng buộc nghiệp vụ
+  - Tăng max tokens
+  - Chỉ đổi tên trường
+  answer: 1
+  why: Kiểu chuỗi hoặc format lỏng chưa kiểm ngày thật. Content-Type không chặn ngày không tồn tại.

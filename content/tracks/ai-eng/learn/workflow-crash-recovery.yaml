@@ -1,0 +1,163 @@
+id: workflow-crash-recovery
+chapter: Bậc 5 · Workflow và phục hồi tác vụ
+order: 510
+title: Phục hồi không lặp hành động
+level: advanced
+minutes: 12
+summary: Task ID nhận diện một công việc qua các lần thử. State bền nằm ngoài context để không mất khi chat bị cắt.
+learn:
+- Task ID nhận diện một công việc qua các lần thử.
+- Trước call, kiểm quyền và ngân sách toàn tác vụ.
+- Tool có thể hoàn thành rồi tiến trình crash trước ghi state.
+concepts:
+- ai/agents
+- ai/mcp
+- ai/tool-calling
+diagram:
+  nodes:
+  - id: n0
+    label: Task ID
+    kind: generic
+    x: 10
+    y: 10
+  - id: n1
+    label: State
+    kind: db
+    x: 50
+    y: 10
+  - id: n2
+    label: Tool call
+    kind: service
+    x: 90
+    y: 10
+  - id: n3
+    label: Kết quả
+    kind: generic
+    x: 10
+    y: 50
+  - id: n4
+    label: Checkpoint
+    kind: storage
+    x: 50
+    y: 50
+  - id: n5
+    label: Resume
+    kind: service
+    x: 90
+    y: 50
+  edges:
+  - id: e0
+    from: n0
+    to: n1
+    label: dữ liệu
+  - id: e1
+    from: n1
+    to: n2
+    label: dữ liệu
+  - id: e2
+    from: n2
+    to: n3
+    label: dữ liệu
+  - id: e3
+    from: n3
+    to: n4
+    label: kiểm
+  - id: e4
+    from: n4
+    to: n5
+    label: kiểm
+steps:
+- title: State
+  tag: problem
+  body: State của task T001 nằm ngoài context, gồm version, bước hoàn thành và kết quả đã xác nhận. Một câu model
+    nói đã lưu file không đủ để ghi done. Đặt task_id ổn định để resume không đọc nhầm state của task khác.
+  show:
+  - n0
+  - n1
+  flow:
+  - e0
+  focus:
+  - n1
+- title: Tool call
+  tag: idea
+  body: Trước tool call c1, kiểm quyền và ngân sách toàn tác vụ. Mọi retry, call song song và agent con đều tiêu
+    attempt trong cùng cap sáu của B5. Ghi intent khi cần đối soát, không cấp thêm quota bằng cách tạo agent con
+    mới.
+  show:
+  - n0
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Kết quả
+  tag: how
+  body: Tool có thể hoàn thành rồi tiến trình crash trước khi lưu result. Lúc đó state cũ không chứng minh hành
+    động chưa xảy ra. Với side effect, dùng idempotency key được đích hỗ trợ hoặc kiểm trạng thái thật trước gửi
+    lại, không đổi key để thử vận may.
+  show:
+  - n0
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Checkpoint
+  tag: tradeoff
+  body: Lưu result c1 bền trước khi ghi completed, cùng schema version và tham số đã thực thi. Crash giữa hai lần
+    ghi này có thể resume bằng result đã có và không chạy lại tool. Đây chỉ là một khoảng lỗi cụ thể, chưa chứng
+    minh exactly-once cho mọi dịch vụ ngoài.
+  show:
+  - n0
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Resume
+  tag: recap
+  body: Resume đọc state, kiểm version/hợp đồng và so call_id với args trước dùng cache. Cùng call_id nhưng SQL
+    khác phải bị phát hiện xung đột. Thử crash ở nhiều điểm, ghi attempts/executions riêng và trả trạng thái chưa
+    hoàn tất khi cần đối soát.
+  show:
+  - n0
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+check:
+- q: Tác vụ có ba bước cố định và nhánh đã biết. Nên thử hướng nào trước?
+  options:
+  - Multi-agent với vai trò tự sinh
+  - Agent vô hạn tự lập kế hoạch
+  - Workflow xác định có kiểm thử
+  - Fine-tune từ đầu
+  answer: 2
+  why: Workflow đơn giản giúp đo/debug trước. Multi-agent tăng chi phí điều phối khi chưa có nhu cầu.
+- q: Agent gặp tool timeout và gọi lại mãi. Cần thêm gì?
+  options:
+  - Chỉ lời nhắc 'hãy nhanh'
+  - Tăng mọi timeout vô hạn
+  - Thêm agent giám sát không giới hạn
+  - Ngân sách tổng và retry theo lỗi có thể phục hồi
+  answer: 3
+  why: Backend phải chặn số lần và thời gian. Lời nhắc không bảo đảm vòng lặp dừng.
+- q: Task state chỉ lưu trong lịch sử chat bị cắt khi context đầy. Sửa thế nào?
+  options:
+  - Lưu trạng thái tác vụ có cấu trúc ngoài context
+  - Tăng context mãi
+  - Đưa state vào tên model
+  - Bỏ checkpoint
+  answer: 0
+  why: Context không phải kho bền. Lưu state riêng cho phép phục hồi mà không phụ thuộc bản tóm tắt.
