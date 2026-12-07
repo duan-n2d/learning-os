@@ -19,7 +19,7 @@ diagram:
     - { id: cp, label: CP, kind: service, x: 80, y: 12 }
     - { id: ap, label: AP, kind: service, x: 80, y: 48 }
   edges:
-    - { id: e1, from: c1, to: a, label: write x=2 }
+    - { id: e1, from: c1, to: a, label: write x }
     - { id: e2, from: a, to: b, label: replicate }
     - { id: e3, from: c2, to: b, label: read x }
     - { id: e4, from: b, to: cp, label: từ chối }
@@ -28,7 +28,7 @@ steps:
   - title: Hai replica giữ cùng một dữ liệu
     tag: problem
     body: |
-      Dữ liệu được sao chép ở nhiều node để chịu lỗi. Client 1 ghi x=2 vào A, A chuyển bản cập nhật sang B. Khi mạng khoẻ, B nhanh chóng giống A và Client 2 đọc thấy x=2.
+      Dữ liệu có thể được sao chép sang node khác để phục hồi hoặc phục vụ read. Client 1 ghi x=2 vào A; khi A gửi log và B nhận rồi apply, một lần đọc phù hợp trên B có thể thấy x=2. Nếu đọc trước lúc apply, replica có thể vẫn trả bản cũ. ACK của A, nhận log ở B và apply cho read là các mốc khác nhau.
     show: [c1, a, b, c2]
     flow: [e1, e2, e3]
     focus: [a, b]
@@ -44,7 +44,7 @@ steps:
   - title: CP, chọn nhất quán
     tag: how
     body: |
-      Hệ CP trả lỗi hoặc chờ khi B không chắc mình có dữ liệu mới nhất, tức hy sinh availability trong lúc partition. Không client nào thấy giá trị sai, nhưng một phần client không được phục vụ.
+      Trong failure model của CAP, một thao tác không thể hoàn tất an toàn nếu node không biết đủ trạng thái có thể bị trì hoãn hoặc từ chối ở phía partition đó. Điều này không định nghĩa mọi API phải trả lỗi, cũng không bảo đảm toàn sản phẩm không có lỗi dữ liệu; availability được định nghĩa theo việc mỗi request tới node không lỗi có nhận phản hồi hợp lệ trong thời gian hữu hạn.
     show: [c1, a, b, c2, cp]
     flow: [e3, e4]
     focus: [cp]
@@ -52,35 +52,35 @@ steps:
   - title: AP, chọn sẵn sàng
     tag: how
     body: |
-      Hệ AP vẫn để B trả lời bằng giá trị mình có, tức là có thể cũ. Mọi node đều phục vụ, nhưng hai client có thể thấy hai giá trị khác nhau, và hệ phải hoà giải khi mạng nối lại.
+      Một thiết kế chọn availability trong lúc partition có thể tiếp tục chấp nhận/đáp ứng các thao tác theo hợp đồng của nó, kể cả khi hai phía tạm thấy trạng thái khác nhau. Phản hồi lỗi không tự chứng minh hệ đạt availability theo CAP; hội tụ sau reconnect còn phụ thuộc replication, repair và chính sách conflict. Không gắn nhãn CP/AP vĩnh viễn cho tên sản phẩm hoặc cấu hình mặc định.
     show: [c1, a, b, c2, cp, ap]
     flow: [e3, e5]
     focus: [ap]
-    note: ví dụ Cassandra, DynamoDB (cấu hình mặc định)
+    note: nhãn mô tả lựa chọn của một operation trong failure model cụ thể
   - title: CAP thật sự nói gì
     tag: idea
     body: |
-      CAP không phải "chọn 2 trong 3". Vì partition không tránh được, câu hỏi chỉ là: trong lúc partition, chọn consistency (linearizable) hay availability. Khi mạng bình thường, hệ có thể đạt cả hai. Cũng đừng gán nhãn CP hay AP vĩnh viễn cho một sản phẩm, nhiều hệ cho cấu hình từng truy vấn.
+      CAP không phải “chọn 2 trong 3” ở mọi thời điểm. Trong mô hình CAP, consistency là atomic consistency/linearizability và availability là phản hồi hợp lệ cho mọi request tới node không lỗi; khi có network partition, một dịch vụ không thể bảo đảm cả hai thuộc tính đó cho mọi thao tác. Khi không partition, kết luận CAP không cấm hệ đạt cả hai. C (consistency) ở đây khác chữ C trong ACID.
     key: CAP chỉ bắt buộc chọn khi có partition.
     focus: [cp, ap]
   - title: PACELC, cả lúc không có partition
     tag: idea
     body: |
-      PACELC mở rộng: nếu có Partition (P) thì chọn Availability hay Consistency (A/C); Else (E), khi bình thường, vẫn phải chọn giữa Latency và Consistency (L/C). Lý do là chờ nhiều replica xác nhận thì nhất quán hơn nhưng chậm hơn, đặc biệt giữa các vùng địa lý.
+      PACELC nêu thêm câu hỏi thiết kế: khi có Partition (P), đánh đổi Availability/Consistency; Else, khi mạng hoạt động bình thường, đánh đổi Latency/Consistency tùy protocol, vị trí replica và loại thao tác. Chờ thêm replica có thể tăng latency và cung cấp bảo đảm cụ thể hơn nếu protocol định nghĩa ACK/read repair/version selection; chỉ tăng số ACK không tự nói ra mức consistency.
     focus: [a, b]
     flow: [e2]
     note: Replicate đồng bộ thì nhất quán nhưng chậm
   - title: Strong và eventual consistency
     tag: how
     body: |
-      Strong (linearizable): mọi đọc thấy ghi mới nhất, như thể chỉ có một bản dữ liệu. Eventual: nếu ngừng ghi, mọi replica rồi sẽ hội tụ về cùng giá trị, nhưng tạm thời đọc có thể cũ. Hội tụ nhờ read repair, hinted handoff hoặc anti-entropy.
+      Linearizability yêu cầu mỗi thao tác trông như xảy ra tại một điểm giữa lúc gọi và trả kết quả, đồng thời giữ thứ tự thời gian thực giữa các thao tác đã hoàn tất; không chỉ chọn giá trị có timestamp lớn nhất. Eventual consistency nói các bản sao sẽ hội tụ nếu ngừng ghi và quá trình truyền/repair tiếp tục tiến triển, với conflict resolution xác định. Nó không đảm bảo mọi lần đọc trung gian là mới nhất.
     show: [c1, a, b, c2]
     flow: [e1, e2, e3]
     focus: [a, b]
   - title: Quorum, núm vặn giữa hai bên
     tag: tradeoff
     body: |
-      Với N bản sao, ghi chờ W bản xác nhận và đọc hỏi R bản. Nếu R + W > N thì tập đọc luôn giao với tập ghi nên đọc thấy ghi mới nhất (trong điều kiện bình thường). Tăng W hoặc R thì nhất quán hơn nhưng chậm và kém sẵn sàng hơn; giảm thì ngược lại.
+      Với N replica cố định, chọn R replica để đọc và W replica để ghi; khi R+W>N, hai tập thành viên giao nhau theo phép đếm. Điều đó tự nó chưa xác định version nào được chọn, xử lý ghi đồng thời/partial failure/membership change ra sao hoặc bảo đảm linearizability. Cần thêm quy tắc commit, versioning, conflict resolution và repair của protocol cụ thể; R/W lớn hơn cũng không đồng nghĩa luôn chậm hơn theo cùng một mức.
     key: R + W > N để đọc giao với ghi.
     show: [c1, a, b, c2, cp, ap]
     focus: [a, b]
@@ -94,9 +94,9 @@ check:
     answer: 0
     why: "Else (không partition): chờ nhiều replica xác nhận cho nhất quán cao hơn nhưng độ trễ lớn hơn."
   - q: N = 3, W = 2, R = 2. Điều gì đúng?
-    options: ["R + W > N nên đọc giao với ghi và thấy giá trị mới nhất trong điều kiện bình thường", "Chắc chắn đọc cũ", "Ghi không cần xác nhận", "Hệ chịu được mất cả 3 node"]
+    options: ["Tập thành viên đọc/ghi giao nhau; protocol vẫn phải quy định version và cách đọc để bảo đảm giá trị nào được trả", "Chắc chắn đọc cũ", "Ghi không cần xác nhận", "Hệ chịu được mất cả 3 node"]
     answer: 0
-    why: 2 + 2 = 4 > 3 nên tập node đọc và tập node ghi luôn có ít nhất một node chung.
+    why: 2+2>3 chứng minh có node giao nhau với cùng tập ba replica. Nếu write còn in-flight, replica có membership/history thay đổi hoặc read chọn version sai, phép giao tập không tự bảo đảm read mới nhất/linearizable.
   - q: Eventual consistency nghĩa là gì?
     options: ["Dữ liệu có thể sai vĩnh viễn", "Nếu ngừng ghi, các replica sẽ hội tụ về cùng giá trị, nhưng trước đó đọc có thể cũ", "Mọi đọc đều thấy ghi mới nhất", "Ghi bị chặn đến khi mọi node đồng bộ"]
     answer: 1

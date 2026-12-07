@@ -21,8 +21,11 @@ diagram:
   edges:
     - { id: e_login, from: browser, to: app, label: login }
     - { id: e_sess, from: app, to: sessions, label: lưu session }
-    - { id: e_redir, from: app, to: idp, label: redirect + code }
-    - { id: e_tok, from: idp, to: api, label: access token }
+    - { id: e_redir, from: app, to: browser, label: "302 authorize URL" }
+    - { id: e_tok, from: app, to: idp, label: "code + PKCE verifier" }
+    - { id: e_code, from: idp, to: browser, label: "callback + code" }
+    - { id: e_tokens, from: idp, to: app, label: "ID/access tokens" }
+    - { id: e_api, from: browser, to: api, label: access token }
     - { id: e_role, from: api, to: rbac }
     - { id: e_cookie, from: browser, to: idp, label: đăng nhập }
 steps:
@@ -38,53 +41,70 @@ steps:
     tag: how
     body: |
       Sau khi kiểm tra mật khẩu, server tạo một session id ngẫu nhiên, lưu trạng thái phía server và trả về qua cookie. Mỗi request sau đó browser tự gửi cookie, server tra session để biết ai đang gọi.
-      Cookie nên đặt `HttpOnly`, `Secure` và `SameSite` để giảm rủi ro XSS và CSRF.
+      Cookie session nên đặt `HttpOnly`, `Secure` qua HTTPS và chọn `SameSite` theo luồng sản phẩm.
+      `HttpOnly` hạn chế JavaScript đọc cookie nhưng XSS vẫn có thể gửi request cùng origin; `SameSite`
+      giảm một số CSRF nhưng không thay CSRF token/kiểm tra origin khi luồng cần bảo vệ bổ sung.
     show: [browser, app, sessions]
     flow: [e_login, e_sess]
     focus: [sessions]
   - title: Session store dùng chung
     tag: tradeoff
     body: |
-      Nếu có nhiều app server, session lưu trong RAM của một máy sẽ làm request rơi vào máy khác bị mất đăng nhập. Đặt session vào store dùng chung (Redis, DB) giúp app server stateless.
-      Đổi lại, mỗi request thêm một lần tra store, và có thể thu hồi session ngay bằng cách xoá khỏi store.
+      Nếu có nhiều app server, session lưu trong RAM của một máy sẽ làm request rơi vào máy khác bị mất đăng nhập.
+      Đặt session vào store dùng chung (Redis, DB) cho phép nhiều instance tra cùng trạng thái; app server không
+      cần giữ session cục bộ. Đổi lại có chi phí truy vấn và phụ thuộc store. Xóa session có thể thu hồi ở lần
+      kiểm tra kế tiếp; cache, replica hoặc request đang chạy có thể khiến hiệu lực không tức thì, vì vậy phải
+      định nghĩa chính sách nhất quán/TTL.
     show: [browser, app, sessions]
     focus: [app, sessions]
   - title: Uỷ quyền cho Identity Provider
     tag: idea
     body: |
-      Thay vì tự giữ mật khẩu, app chuyển người dùng sang Identity Provider (Google, Azure AD, Keycloak...). Người dùng đăng nhập ở IdP, không bao giờ đưa mật khẩu cho app.
-      Đây là ý tưởng của **OAuth 2.0**: người dùng cho phép app truy cập tài nguyên mà không chia sẻ mật khẩu.
+      Trong mô hình federated login, app chuyển trình duyệt tới Identity Provider; app không nhận mật khẩu
+      IdP. OAuth 2.0 là framework ủy quyền truy cập tài nguyên; để chuẩn hóa thông tin đăng nhập người dùng,
+      ứng dụng web thường dùng OpenID Connect (OIDC) trên OAuth 2.0.
     show: [browser, app, sessions, idp]
     flow: [e_cookie]
     focus: [idp]
   - title: Authorization code flow
     tag: how
     body: |
-      App redirect browser sang IdP. Sau khi người dùng đăng nhập và đồng ý, IdP trả về một **authorization code** ngắn hạn qua redirect. App đổi code lấy token qua kênh back-channel (kèm client secret hoặc PKCE).
-      Code đi qua browser nhưng token thì không, nên khó bị lộ hơn.
+      Với authorization code flow, user-agent được redirect tới authorization server rồi quay lại client
+      cùng code ngắn hạn. Client đổi code tại token endpoint; confidential client xác thực bằng phương thức
+      phù hợp, còn PKCE ràng buộc code với giao dịch và nên dùng cho public lẫn confidential client.
+      Token có thể được trả cho browser trong một số kiến trúc SPA; BFF/server-side có thể giữ token ở server.
+      Đừng suy từ code flow rằng token không bao giờ đi qua browser.
     show: [browser, app, sessions, idp]
-    flow: [e_redir]
+    flow: [e_redir, e_cookie, e_code, e_tok, e_tokens]
     focus: [app, idp]
   - title: OIDC thêm danh tính
     tag: how
     body: |
-      OAuth2 tự nó chỉ nói về uỷ quyền truy cập, không chuẩn hoá "người dùng là ai". **OpenID Connect (OIDC)** là lớp danh tính xây trên OAuth2: IdP trả thêm một **ID token** (JWT) chứa các claim như `sub`, `email`.
-      Access token dùng để gọi API; ID token dùng để app biết người đăng nhập.
+      OAuth 2.0 tự nó là framework ủy quyền, không chuẩn hóa thông tin đăng nhập người dùng. **OpenID Connect
+      (OIDC)** bổ sung lớp xác thực và ID token có claim như `iss`, `sub`, `aud`; email chỉ xuất hiện khi được
+      cấp theo scope/chính sách và có thể thay đổi. Client phải validate token theo OIDC, gồm issuer, audience,
+      thời hạn và chữ ký theo discovery/keys được tin cậy. Access token dành cho resource API; ID token dùng
+      cho client xác nhận đăng nhập, không thay access token.
     key: "OAuth2 = uỷ quyền truy cập; OIDC = đăng nhập (danh tính) trên nền OAuth2."
     show: [browser, app, sessions, idp]
     focus: [idp, app]
   - title: API kiểm tra token
     tag: how
     body: |
-      Client gọi Resource API với access token. API xác thực chữ ký, thời hạn (`exp`), audience và scope của token, rồi mới xử lý. Token ngắn hạn kèm refresh token giúp giới hạn thiệt hại khi bị lộ.
+      Client gửi access token cho Resource API. Token có thể là JWT hoặc opaque: JWT được validate theo
+      issuer, key/algorithm được tin cậy, audience, expiry và profile; opaque token có thể cần introspection
+      hoặc cơ chế kiểm tra tương ứng. Scope giới hạn quyền tổng quát nhưng không thay kiểm tra quyền trên
+      object/tenant. Refresh token cần bảo vệ và chính sách vòng đời riêng.
     show: [browser, app, sessions, idp, api]
-    flow: [e_tok]
+    flow: [e_api]
     focus: [api]
   - title: RBAC quyết định quyền
     tag: how
     body: |
       Biết người gọi là ai chưa đủ. Với **RBAC**, quyền gắn vào role (viewer, editor, admin) và người dùng được gán role. API tra role rồi cho phép hoặc từ chối hành động trên tài nguyên.
-      Kiểm tra phải làm ở server cho mỗi request, không chỉ ẩn nút ở giao diện.
+      Kiểm tra phải làm phía server cho từng thao tác/tài nguyên, không chỉ ẩn nút ở giao diện.
+      Role chung chưa đủ cho quyền trên từng object hoặc tenant; áp dụng deny-by-default và cập nhật/cache
+      role theo chính sách rõ ràng.
     show: [browser, app, sessions, idp, api, rbac]
     flow: [e_role]
     focus: [rbac]
@@ -93,17 +113,18 @@ steps:
     tag: recap
     body: |
       Session cookie hợp với web app đơn giản cùng domain; OIDC hợp khi cần đăng nhập một lần cho nhiều hệ thống; RBAC (hoặc ABAC khi cần điều kiện theo thuộc tính) lo phần quyền.
-      Luôn kiểm tra quyền ở server và dùng HTTPS.
+      Luôn kiểm tra quyền ở server và dùng HTTPS; HTTPS bảo vệ đường truyền nhưng không tự chứng minh
+      token, session, CSRF hay quy tắc truy cập đã được thiết kế đúng.
     focus: [app, idp, rbac]
 check:
   - q: Ai cung cấp ID token trong luồng OIDC?
     options: ["Resource API", "Identity Provider", "Session store", "Browser tự tạo"]
     answer: 1
-    why: ID token do IdP phát hành sau khi người dùng đăng nhập, chứa claim về danh tính.
+    why: Authorization server/IdP phát hành ID token theo OIDC sau khi xác thực người dùng; client vẫn phải validate token, không chỉ tin nơi gửi.
   - q: Vì sao nhiều app server nên dùng session store dùng chung?
     options: ["Để mật khẩu mạnh hơn", "Để request tới máy nào cũng tra được session", "Để bỏ cookie", "Để không cần HTTPS"]
     answer: 1
-    why: Session trong RAM từng máy không chia sẻ được; store chung giữ app server stateless.
+    why: Khi load balancer chuyển request giữa các instance, store chung giúp instance tra cùng session; cần tính đến cache, độ sẵn sàng và thu hồi.
   - q: Người dùng đã đăng nhập hợp lệ gọi API xoá dữ liệu của người khác. Lớp nào phải chặn?
     options: ["Authentication", "Authorization", "CDN", "DNS"]
     answer: 1

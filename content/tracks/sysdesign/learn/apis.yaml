@@ -24,37 +24,42 @@ diagram:
     - { id: e4, from: rest, to: backend }
     - { id: e5, from: rpc, to: backend }
     - { id: e6, from: gql, to: backend }
-    - { id: e7, from: backend, to: store, label: "Idempotency-Key" }
+    - { id: e7, from: backend, to: store, label: "key + result" }
 steps:
   - title: Client cần gọi Backend
     tag: problem
     body: |
       Mọi hệ thống đều phải chọn một "hợp đồng" giữa client và server. Ba lựa chọn phổ biến là REST, RPC (gRPC) và GraphQL.
-      Không có kiểu nào tốt nhất; mỗi kiểu tối ưu cho một loại người dùng khác nhau.
+      Không có kiểu nào tốt nhất cho mọi hệ thống; hãy chọn theo client, hợp đồng cần ổn định,
+      khả năng cache, streaming, công cụ và chi phí vận hành.
     show: [client, backend]
     focus: [client, backend]
   - title: REST - tài nguyên và động từ HTTP
     tag: idea
     body: |
       REST mô hình hoá hệ thống thành **tài nguyên** có URL (`/orders/42`), thao tác bằng động từ HTTP: GET, POST, PUT, PATCH, DELETE.
-      Tận dụng được cache HTTP, CDN, công cụ sẵn có và dễ cho bên thứ ba dùng. Đây là mặc định hợp lý cho public API.
-    key: GET, PUT, DELETE được định nghĩa là idempotent; POST thì không.
+      HTTP semantics và cache trung gian có thể áp dụng khi method, header và chính sách cache cho phép;
+      một API REST không tự động cache được. Đây thường là lựa chọn dễ tích hợp cho API công khai,
+      nhưng vẫn cần thiết kế auth, versioning và cache policy.
+    key: GET, PUT, DELETE là idempotent theo ngữ nghĩa HTTP; POST không được định nghĩa như vậy. Idempotent nói về tác dụng dự kiến, không bắt buộc mọi response giống hệt nhau.
     show: [client, backend, rest]
     flow: [e1, e4]
     focus: [rest]
   - title: RPC / gRPC - gọi hàm từ xa
     tag: idea
     body: |
-      gRPC chạy trên HTTP/2, dùng Protocol Buffers (nhị phân, có schema) và sinh code client/server từ file `.proto`.
-      Gọn và nhanh, hỗ trợ streaming hai chiều. Hợp cho giao tiếp nội bộ giữa microservice; trình duyệt dùng trực tiếp khó hơn.
+      gRPC thường dùng HTTP/2 và Protocol Buffers với schema trong `.proto`, từ đó sinh stub client/server.
+      Nó hỗ trợ unary và các kiểu streaming, phù hợp khi hai đầu kiểm soát được contract/tooling.
+      Không mặc định nhanh hơn REST: phải đo payload, serialization, mạng, tải và client thực tế.
     show: [client, backend, rest, rpc]
     flow: [e2, e5]
     focus: [rpc]
   - title: GraphQL - client chọn trường cần lấy
     tag: idea
     body: |
-      GraphQL có một endpoint, client gửi query nói rõ cần những trường nào và nhận đúng chừng đó. Giải quyết over-fetching và under-fetching, hợp với app mobile/frontend nhiều màn hình.
-      Đổi lại: cache HTTP khó hơn, query sâu có thể đè server nên cần giới hạn độ sâu/độ phức tạp.
+      GraphQL cho client chọn trường trong schema; có thể giảm over-fetching/under-fetching ở một số màn hình,
+      nhưng kết quả còn phụ thuộc resolver và batching. Cache phụ thuộc client/CDN/cache policy; query sâu,
+      alias hoặc fan-out có thể tăng tải nên cần giới hạn độ sâu/chi phí và timeout.
     show: [client, backend, rest, rpc, gql]
     flow: [e3, e6]
     focus: [gql]
@@ -62,17 +67,22 @@ steps:
   - title: Idempotency - retry an toàn
     tag: how
     body: |
-      Mạng lỗi thì client retry. Với `POST /payments`, retry có thể trừ tiền hai lần. Giải pháp: client gửi header `Idempotency-Key` (vd UUID) cho mỗi ý định.
-      Server lưu key cùng kết quả; gặp lại key đó thì trả đúng kết quả cũ thay vì xử lý lại.
-    key: Idempotent = gọi N lần cho cùng kết quả như gọi 1 lần.
+      Client có thể timeout sau khi server đã thực hiện `POST /payments` nhưng trước khi nhận response.
+      Gửi `Idempotency-Key` riêng cho mỗi ý định; server ràng buộc key với actor/route và hash payload,
+      lưu trạng thái cùng kết quả một cách nguyên tử. Cùng key/cùng payload trả receipt đã lưu; cùng key
+      nhưng payload khác phải bị từ chối. Quy định thời hạn lưu key và xử lý request đang chạy.
+    key: Idempotent = lặp cùng ý định không lặp tác dụng quan sát được; điều đó cần protocol phía server và không tự tạo exactly-once qua mọi hệ thống ngoài.
     show: [client, backend, rest, rpc, gql, store]
     flow: [e7]
     focus: [backend, store]
   - title: Pagination - offset hay cursor
     tag: tradeoff
     body: |
-      Trả hàng triệu dòng một lần là không thể. **Offset** (`?limit=20&offset=40`) dễ làm nhưng chậm dần khi offset lớn (DB vẫn phải duyệt qua các dòng bị bỏ) và lệch khi có dòng chèn thêm giữa các trang.
-      **Cursor/keyset** (`?after=<id cuối>`) dùng điều kiện như `WHERE id > :last ORDER BY id`, ổn định và nhanh với index.
+      **Offset** (`?limit=20&offset=40`) dễ dùng khi cần nhảy trang; chi phí có thể tăng ở offset lớn,
+      tùy engine/index/query. Chèn hoặc xóa dòng giữa các request có thể làm lặp/bỏ kết quả.
+      **Cursor/keyset** dùng thứ tự duy nhất, ổn định, ví dụ `(created_at,id)` và predicate tương ứng;
+      index phải khớp bộ lọc/thứ tự. Nó thường hiệu quả cho duyệt tuần tự nhưng không tự tạo snapshot,
+      không bảo đảm nhanh với mọi truy vấn và không nhảy thẳng tới trang N.
     show: [client, backend, rest, rpc, gql, store]
     flow: [e1, e4]
     focus: [client, rest]
@@ -80,20 +90,22 @@ steps:
   - title: Tóm tắt cách chọn
     tag: recap
     body: |
-      Public API, cần cache: REST. Nội bộ, hiệu năng, streaming: gRPC. Nhiều loại client cần hình dạng dữ liệu khác nhau: GraphQL.
-      Dù chọn gì, mọi thao tác ghi cần idempotent và mọi danh sách cần phân trang theo cursor.
+      REST là lựa chọn dễ tương tác khi hợp đồng tài nguyên/HTTP phù hợp; gRPC hữu ích khi cần schema/stub
+      và streaming giữa client tương thích; GraphQL hữu ích khi nhiều client cần chọn hình dạng dữ liệu.
+      Chọn theo yêu cầu đo được. Làm thao tác ghi an toàn khi retry ở nơi client có thể retry; chọn offset
+      hay cursor theo UX, thứ tự, tính nhất quán và kế hoạch truy vấn.
     show: [client, backend, rest, rpc, gql, store]
     focus: [rest, rpc, gql]
 check:
   - q: Client retry POST /payments khi timeout. Cách chống trừ tiền hai lần chuẩn nhất?
     options: ["Tăng timeout lên", "Gửi Idempotency-Key và server lưu kết quả theo key", "Đổi POST thành GET", "Cấm client retry"]
     answer: 1
-    why: Idempotency-Key cho phép server nhận ra lần gọi lặp và trả kết quả cũ. Đổi sang GET sai ngữ nghĩa; cấm retry làm mất độ tin cậy.
+    why: Key chỉ an toàn khi server lưu/ràng buộc key với payload và kết quả trong một protocol có kiểm soát cạnh tranh, thời hạn và lỗi. Tăng timeout không giải quyết trường hợp server đã xử lý nhưng response bị mất.
   - q: Vì sao offset pagination chậm với offset rất lớn?
     options: ["Vì JSON lớn", "DB vẫn phải duyệt qua và bỏ các dòng trước offset", "Vì HTTP giới hạn trang", "Vì cần cursor"]
     answer: 1
-    why: OFFSET N buộc engine quét N dòng rồi bỏ; keyset nhảy thẳng bằng index.
+    why: Với nhiều engine, offset lớn có thể cần xử lý các dòng bị bỏ trước khi trả trang; chi phí thực tế tùy kế hoạch truy vấn. Keyset có thể phù hợp hơn khi có thứ tự/index tương ứng.
   - q: Dịch vụ nội bộ cần gọi nhau độ trễ thấp, có streaming và schema chặt. Chọn?
     options: ["GraphQL", "gRPC", "REST với XML", "FTP"]
     answer: 1
-    why: gRPC dùng HTTP/2 + protobuf có schema và streaming. GraphQL tối ưu cho client đa dạng, không phải điểm mạnh về streaming nội bộ.
+    why: Các client tương thích có thể dùng contract protobuf và RPC streaming. Chọn dựa trên yêu cầu interop và đo đạc; câu hỏi không khẳng định gRPC luôn nhanh hơn.

@@ -1,0 +1,295 @@
+chapters:
+  - id: foundations
+    title: "Bậc 1 — Request và ước lượng"
+    lessons:
+      - id: request-lifecycle
+        title: Theo dấu request
+        minutes: 10
+        guide: Đọc bài giảng [Một request đi qua những đâu](/learn/sysdesign/request-lifecycle). Ghi rõ giả định transport trước khi cộng RTT.
+        domain: foundations
+        deck: sd-foundations-scaling
+      - id: latency-throughput
+        title: Latency, throughput và percentile
+        minutes: 10
+        guide: Đọc bài giảng [Latency, throughput và percentile](/learn/sysdesign/latency-throughput). Tính Little với cùng ranh giới và phân biệt request đang chờ với worker.
+        domain: foundations
+        deck: sd-foundations-scaling
+      - id: napkin-math
+        title: Ước lượng nhanh
+        minutes: 10
+        guide: Đọc bài giảng [Ước lượng nhanh](/learn/sysdesign/napkin-math). Tính bằng đơn vị ghi rõ, sau đó ghi các giả định peak và growth.
+        domain: foundations
+        deck: sd-foundations-scaling
+      - id: foundations-checkpoint
+        title: "Mốc 1: request và capacity"
+        minutes: 20
+        guide: |
+          Tôi làm được: vẽ timeline request với DNS, TCP, TLS, HTTP và nêu rõ khi nào không dùng mô hình TCP.
+          Tôi làm được: tính L=λW với cùng boundary và nói vì sao L không phải số worker.
+          Tôi làm được: đổi DAU/request mỗi ngày thành average QPS và ghi rõ peak factor là giả định.
+          Tôi làm được: ước lượng raw storage bằng KB/GB decimal và nêu khoản chưa tính.
+          Tôi làm được: chọn percentile cùng SLO và khoảng quan sát.
+          Tôi làm được: phân biệt số minh họa với benchmark.
+
+          Mini-project: dùng đầu vào 10 triệu DAU, 20 request/ngày, 1 KB text/request và RTT 200 ms. Đầu ra: bảng average QPS, giả định peak ×5, dung lượng raw năm và timeline TCP/TLS. Nghiệm thu: average QPS sai số dưới 1%; peak ghi là giả định; dung lượng ghi decimal và chưa tính index; giải thích đúng giả định transport.
+
+          Checkpoint: làm bài thi domain foundations, 10 câu trong 10 phút; đạt ít nhất 8/10. Dùng bảng tính tay để tự chấm mini-project. Chưa đạt thì ôn request-lifecycle, latency-throughput hoặc napkin-math theo lỗi.
+        domain: foundations
+        deck: sd-foundations-scaling
+  - id: scaling
+    title: "Bậc 2 — Phục vụ và scale traffic"
+    lessons:
+      - id: vertical-horizontal
+        title: Scale lên hay scale ra
+        minutes: 10
+        guide: Đọc bài giảng [Scale lên hay scale ra](/learn/sysdesign/vertical-horizontal). Đưa ra quyết định sau khi xác định bottleneck và capacity dự phòng.
+        domain: scaling
+        deck: sd-foundations-scaling
+      - id: load-balancing
+        title: Load balancing
+        minutes: 12
+        guide: Đọc bài giảng [Load balancing](/learn/sysdesign/load-balancing). Nêu khác biệt routing, TLS termination và health policy cho một cấu hình cụ thể.
+        domain: scaling
+        deck: sd-foundations-scaling
+      - id: stateless
+        title: Stateless và session
+        minutes: 12
+        guide: Đọc bài giảng [Stateless và session](/learn/sysdesign/stateless). Chọn nơi lưu session và nêu failure mode khi store không sẵn sàng.
+        domain: scaling
+        deck: sd-foundations-scaling
+      - id: caching
+        title: Caching
+        minutes: 14
+        guide: Đọc bài giảng [Caching](/learn/sysdesign/caching). Viết cache key, TTL/invalidation và chấp nhận staleness cho một endpoint.
+        domain: scaling
+        deck: sd-foundations-scaling
+      - id: cdn
+        title: CDN
+        minutes: 10
+        guide: Đọc bài giảng [CDN](/learn/sysdesign/cdn). Phân biệt nội dung public/private và cache policy.
+        domain: scaling
+        deck: sd-foundations-scaling
+      - id: apis
+        title: API và idempotency
+        minutes: 12
+        guide: Đọc bài giảng [API](/learn/sysdesign/apis). Ghi contract, pagination và idempotency boundary cho API ghi.
+        domain: communication
+        deck: sd-architecture
+      - id: authentication-authorization
+        title: Authentication và authorization
+        minutes: 12
+        guide: Đọc bài giảng [Authentication và authorization](/learn/sysdesign/authentication-authorization). Phân biệt danh tính, quyền và session/token lifetime.
+        domain: scaling
+        deck: sd-foundations-scaling
+      - id: rate-limiting
+        title: Rate limiting
+        minutes: 11
+        guide: Đọc bài giảng [Rate limiting](/learn/sysdesign/rate-limiting). Chọn key, quota window và hành vi khi limiter không sẵn sàng.
+        domain: scaling
+        deck: sd-foundations-scaling
+      - id: scaling-checkpoint
+        title: "Mốc 2: scale dịch vụ thương mại"
+        minutes: 20
+        guide: |
+          Tôi làm được: chọn scale-up/out theo bottleneck đã đo.
+          Tôi làm được: tính capacity sau khi mất một instance.
+          Tôi làm được: mô tả routing, health threshold và TLS termination theo cấu hình.
+          Tôi làm được: giữ session dùng được qua nhiều instance.
+          Tôi làm được: nêu cache invalidation/staleness và CDN privacy boundary.
+          Tôi làm được: đặt rate limit theo danh tính và mục tiêu bảo vệ.
+
+          Mini-project: tái dùng sizing của Mốc 1; triển khai sơ đồ commerce API với ba app instance, login, cache và CDN ảnh public. Đầu ra: sơ đồ request và bảng capacity/failure. Nghiệm thu: mất một instance vẫn tính đúng phần capacity hụt; session không phụ thuộc RAM riêng; private response không cache public; ghi rõ cache invalidation và rate-limit key.
+
+          Checkpoint: domain scaling, 10 câu/10 phút, đạt ít nhất 8/10. Chưa đạt thì ôn bài gắn với failure hoặc quyết định sai trong sơ đồ.
+        domain: scaling
+        deck: sd-foundations-scaling
+  - id: data
+    title: "Bậc 3 — Data model và storage"
+    lessons:
+      - id: sql-nosql
+        title: SQL hay NoSQL
+        minutes: 10
+        guide: Đọc bài giảng [SQL hay NoSQL](/learn/sysdesign/sql-nosql). Bắt đầu từ access pattern và consistency requirement.
+        domain: data
+        deck: sd-data-storage
+      - id: indexes
+        title: Index và B-tree
+        minutes: 12
+        guide: Đọc bài giảng [Index và B-tree](/learn/sysdesign/indexes). Nêu query plan, write cost và index cần thiết.
+        domain: data
+        deck: sd-data-storage
+      - id: storage-engines
+        title: Storage engine
+        minutes: 12
+        guide: Đọc bài giảng [Storage engine](/learn/sysdesign/storage-engines). So sánh trade-off B-tree/LSM theo workload.
+        domain: data
+        deck: sd-data-storage
+      - id: replication
+        title: Replication
+        minutes: 12
+        guide: Đọc bài giảng [Replication](/learn/sysdesign/replication). Vẽ replication position, lag và promote boundary.
+        domain: data
+        deck: sd-data-storage
+      - id: sharding
+        title: Sharding
+        minutes: 12
+        guide: Đọc bài giảng [Sharding](/learn/sysdesign/sharding). Chọn shard key theo partition distribution và query pattern.
+        domain: data
+        deck: sd-data-storage
+      - id: consistent-hashing
+        title: Consistent hashing
+        minutes: 12
+        guide: Đọc bài giảng [Consistent hashing](/learn/sysdesign/consistent-hashing). Đo remapping khi membership thay đổi.
+        domain: data
+        deck: sd-data-storage
+      - id: cap-consistency
+        title: CAP và consistency
+        minutes: 13
+        guide: Đọc bài giảng [CAP, PACELC và nhất quán](/learn/sysdesign/cap-consistency). Xác định lỗi mạng và consistency choice theo thao tác.
+        domain: data
+        deck: sd-data-storage
+      - id: transactions-isolation
+        title: Transaction và isolation
+        minutes: 14
+        guide: Đọc bài giảng [Transaction và isolation](/learn/sysdesign/transactions-isolation). Xác định invariant và anomaly có thể xảy ra.
+        domain: data
+        deck: sd-data-storage
+      - id: data-checkpoint
+        title: "Mốc 3: model dữ liệu orders"
+        minutes: 20
+        guide: |
+          Tôi làm được: chọn store/index từ access pattern.
+          Tôi làm được: dự đoán read/write trade-off của B-tree và LSM.
+          Tôi làm được: phân biệt read replica với sharding.
+          Tôi làm được: chọn shard key và mô tả rebalancing.
+          Tôi làm được: chỉ rõ transaction invariant và isolation anomaly liên quan.
+          Tôi làm được: mô tả replication lag và consistency của read path.
+
+          Mini-project: tái dùng peak của Mốc 1 và API của Mốc 2; thiết kế users/products/orders/inventory. Đầu ra: bảng 5 access pattern, schema/key/index và sơ đồ replication/partitioning. Nghiệm thu: cả 5 access pattern có đường truy vấn; transaction bảo toàn inventory; shard key không dồn mọi ghi vào một partition theo workload đã cho; estimate ghi rõ index/replica.
+
+          Checkpoint: domain data, 10 câu/10 phút, đạt ít nhất 8/10. Chưa đạt thì ôn bài tương ứng với access pattern, invariant hoặc failure mode bị sai.
+        domain: data
+        deck: sd-data-storage
+  - id: communication
+    title: "Bậc 4 — API và event processing"
+    lessons:
+      - id: queues
+        title: Queue và delivery semantics
+        minutes: 12
+        guide: Đọc bài giảng [Message queue](/learn/sysdesign/queues). Chọn ack, retry, DLQ và xử lý duplicate.
+        domain: communication
+        deck: sd-architecture
+      - id: pubsub-events
+        title: Pub/sub và event-driven
+        minutes: 11
+        guide: Đọc bài giảng [Pub/sub](/learn/sysdesign/pubsub-events). Phân biệt event contract, delivery và consumer ownership.
+        domain: communication
+        deck: sd-architecture
+      - id: batch-stream
+        title: Batch và stream
+        minutes: 13
+        guide: Đọc bài giảng [Batch vs stream](/learn/sysdesign/batch-stream). Chọn freshness, window và late-event policy.
+        domain: communication
+        deck: sd-architecture
+      - id: communication-checkpoint
+        title: "Mốc 4: order event pipeline"
+        minutes: 20
+        guide: |
+          Tôi làm được: chọn synchronous API hay asynchronous queue theo latency/failure boundary.
+          Tôi làm được: xác định delivery semantics và nơi duplicate có thể xuất hiện.
+          Tôi làm được: tạo idempotency key cho business effect.
+          Tôi làm được: xác định ordering scope và partition key.
+          Tôi làm được: đặt retry/DLQ policy theo loại lỗi.
+          Tôi làm được: chọn batch/stream theo freshness và late data.
+
+          Mini-project: tái dùng schema orders ở Mốc 3; thêm order event, email consumer và analytics. Đầu ra: API contract, event schema, consumer state diagram và DLQ record. Nghiệm thu: duplicate không nhân đôi business effect; ordering scope được nêu; poison event không chặn partition vô hạn; freshness target và replay boundary có đơn vị.
+
+          Checkpoint: domain communication, 10 câu/10 phút, đạt ít nhất 8/10. Chưa đạt thì ôn API, queue, pub/sub hoặc batch-stream theo lỗi.
+        domain: communication
+        deck: sd-architecture
+  - id: reliability
+    title: "Bậc 5 — Reliability và operations"
+    lessons:
+      - id: timeouts-retries
+        title: Timeout, retry và circuit breaker
+        minutes: 13
+        guide: Đọc bài giảng [Timeout và retry](/learn/sysdesign/timeouts-retries). Tính deadline budget và giới hạn retry amplification.
+        domain: reliability
+        deck: sd-comm-reliability
+      - id: redundancy-failover
+        title: Redundancy và failover
+        minutes: 12
+        guide: Đọc bài giảng [Redundancy và failover](/learn/sysdesign/redundancy-failover). Phân biệt redundancy, detection, promotion và recovery.
+        domain: reliability
+        deck: sd-comm-reliability
+      - id: observability
+        title: Logs, metrics, traces và SLO
+        minutes: 12
+        guide: Đọc bài giảng [Observability](/learn/sysdesign/observability). Gắn metric/trace với một SLO và hành động vận hành.
+        domain: reliability
+        deck: sd-comm-reliability
+      - id: cicd-deployments
+        title: CI/CD và deployment
+        minutes: 12
+        guide: Đọc bài giảng [CI/CD](/learn/sysdesign/cicd-deployments). Chọn rollout, health criteria và rollback trigger.
+        domain: reliability
+        deck: sd-comm-reliability
+      - id: reliability-checkpoint
+        title: "Mốc 5: failure and recovery drill"
+        minutes: 20
+        guide: |
+          Tôi làm được: đặt timeout budget theo end-to-end SLO.
+          Tôi làm được: giới hạn retry theo deadline và phân loại lỗi.
+          Tôi làm được: xác định idempotency khi replay side effect.
+          Tôi làm được: đặt alert từ metric có đơn vị và cửa sổ đo.
+          Tôi làm được: mô tả failover dependency và capacity sau sự cố.
+          Tôi làm được: đưa ra rollback/recovery evidence thay vì chỉ mô tả redundancy.
+
+          Mini-project: tái dùng kiến trúc Mốc 2–4; giả lập database chậm, duplicate event và deployment lỗi. Đầu ra: timeout/retry budget, alert rule, failure matrix và runbook. Nghiệm thu: retry có giới hạn; SLO có metric/threshold/window; duplicate không gây duplicate effect; rollback/recovery có điều kiện pass/fail.
+
+          Checkpoint: domain reliability, 10 câu/10 phút, đạt ít nhất 8/10. Chưa đạt thì ôn bài theo failure mode hoặc tín hiệu giám sát bị bỏ sót.
+        domain: reliability
+        deck: sd-comm-reliability
+  - id: architecture
+    title: "Bậc 6 — Thiết kế hệ thống hoàn chỉnh"
+    lessons:
+      - id: design-url-shortener
+        title: Thiết kế URL shortener
+        minutes: 12
+        guide: Đọc bài giảng [Thiết kế URL shortener](/learn/sysdesign/design-url-shortener). Tái dùng capacity, API và storage decisions của các mốc trước.
+        domain: architecture
+        deck: sd-architecture
+      - id: design-news-feed
+        title: Thiết kế news feed
+        minutes: 12
+        guide: Đọc bài giảng [Thiết kế news feed](/learn/sysdesign/design-news-feed). So sánh fan-out-on-write/read bằng workload.
+        domain: architecture
+        deck: sd-architecture
+      - id: design-chat
+        title: Thiết kế chat
+        minutes: 12
+        guide: Đọc bài giảng [Thiết kế chat](/learn/sysdesign/design-chat). Nêu ordering, delivery state, offline và presence boundary.
+        domain: architecture
+        deck: sd-architecture
+      - id: design-data-pipeline
+        title: Thiết kế data pipeline
+        minutes: 14
+        guide: Đọc bài giảng [Thiết kế data pipeline](/learn/sysdesign/design-data-pipeline). Phân tích ingestion, replay, quality và freshness.
+        domain: architecture
+        deck: sd-architecture
+      - id: architecture-checkpoint
+        title: "Mốc 6: system design capstone"
+        minutes: 20
+        guide: |
+          Tôi làm được: chuyển yêu cầu thành workload estimate và SLO.
+          Tôi làm được: vẽ data flow, API boundary và state ownership.
+          Tôi làm được: giải thích ít nhất hai phương án cùng trade-off.
+          Tôi làm được: phân tích một dependency failure và recovery.
+          Tôi làm được: ghi ba assumption cần kiểm bằng load/failure test.
+          Tôi làm được: thêm evaluation, tracing và cost report cho chính thiết kế này.
+
+          Mini-project: chọn URL shortener, news feed, chat hoặc data pipeline; tái dùng artifacts Mốc 1–5. Đầu ra: diagram, API/data model, capacity sheet, SLO, test plan và trade-off memo. Nghiệm thu: đủ sáu đầu ra; estimate trong 10% reference cho workload cung cấp; có ít nhất hai phương án; report có tracing plan, evaluation criteria và cost estimate kèm assumptions.
+
+          Checkpoint: domain architecture, 10 câu/10 phút, đạt ít nhất 8/10. Chưa đạt thì quay lại bài thiết kế tương ứng và mốc nền tảng gắn với assumption sai.
+        domain: architecture
+        deck: sd-architecture

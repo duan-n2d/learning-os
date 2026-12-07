@@ -32,7 +32,7 @@ steps:
   - title: Relational, schema chặt và JOIN
     tag: how
     body: |
-      Dữ liệu chia thành các bảng có quan hệ (chuẩn hoá), truy vấn bằng SQL với JOIN, và có transaction ACID. Bạn hỏi được những câu chưa nghĩ ra lúc thiết kế, vì dữ liệu không bị gắn chặt vào một kiểu truy vấn.
+      Dữ liệu thường được tổ chức thành bảng có quan hệ; chuẩn hoá là lựa chọn thiết kế để giảm lặp, không phải thuộc tính tự động của mọi relational schema. SQL hỗ trợ JOIN và nhiều hệ quản trị hỗ trợ transaction ACID, nhưng mức cô lập, giới hạn giao dịch và hành vi khi lỗi phụ thuộc engine/cấu hình. SQL cũng có thể lưu và truy vấn JSON. Index, schema và access pattern vẫn ảnh hưởng truy vấn nào chạy tốt.
     show: [app, sql]
     flow: [e1]
     focus: [sql]
@@ -40,7 +40,7 @@ steps:
   - title: Document store, lưu cả aggregate
     tag: how
     body: |
-      Mỗi document (JSON/BSON) gói cả đối tượng, ví dụ đơn hàng kèm các dòng hàng. Một lần đọc lấy đủ dữ liệu, không cần JOIN, và schema linh hoạt khi các bản ghi khác nhau về field. Đổi lại, dữ liệu bị lặp (denormalize) nên cập nhật phần dùng chung khó hơn.
+      Document thường gom dữ liệu thuộc cùng aggregate, ví dụ đơn hàng cùng các dòng hàng để đọc chi tiết đơn trong một request. Không phải mọi truy vấn đều chỉ cần một lần đọc; tra cứu khách hàng, thống kê hoặc quan hệ ngoài aggregate có thể cần secondary index, nhiều truy vấn hay pipeline riêng. Schema có thể linh hoạt, nhưng ứng dụng vẫn cần kiểm tra phiên bản/field. Nếu lưu snapshot địa chỉ trên đơn, đó có thể là lịch sử tại thời điểm mua; địa chỉ hồ sơ khách hàng hiện tại là dữ liệu khác và không nhất thiết phải đồng bộ ngược.
     show: [app, sql, doc]
     flow: [e2]
     focus: [doc]
@@ -48,7 +48,7 @@ steps:
   - title: Key-value, nhanh và đơn giản
     tag: how
     body: |
-      Chỉ có get, put, delete theo key; value là blob mà database không hiểu. Vì mô hình hẹp nên rất nhanh và dễ scale, phù hợp session, cache, giỏ hàng. Không truy vấn được theo nội dung value.
+      Mô hình cơ bản là đọc/ghi/xoá theo key, phù hợp khi ứng dụng biết trước key cần lấy, như session hoặc cache. Không thể suy ra mọi sản phẩm key-value chỉ hỗ trợ đúng ba thao tác: nhiều hệ thống có thêm kiểu dữ liệu, lệnh nguyên tử, secondary index hoặc API truy vấn. Cũng không nên coi value luôn là blob mà dịch vụ không hiểu, hay mặc định hệ thống sẽ nhanh và scale tốt; giới hạn, độ trễ và tính nhất quán phụ thuộc sản phẩm, cấu hình và workload.
     show: [app, sql, doc, kv]
     flow: [e3]
     focus: [kv]
@@ -56,7 +56,7 @@ steps:
   - title: Wide-column, tối ưu cho ghi nhiều
     tag: how
     body: |
-      Dữ liệu tổ chức theo partition key và được thiết kế theo từng truy vấn cụ thể. Ghi rất nhanh và scale ngang qua nhiều node, thường dùng cho time-series, log, sự kiện. Đổi lại không có JOIN và truy vấn ad-hoc bị hạn chế.
+      Họ wide-column thường phân vùng dữ liệu theo partition key và cần thiết kế bảng theo các truy vấn chính. Một số hệ thống tối ưu ingest phân tán, nhưng throughput thực tế phụ thuộc partitioning, replication, compaction, kích thước bản ghi và tải đọc; hot partition vẫn có thể nghẽn. Nhiều hệ thống không cung cấp JOIN như relational và truy vấn ngoài access pattern thường cần bảng/materialized view khác.
     show: [app, sql, doc, kv, wide]
     flow: [e4]
     focus: [wide]
@@ -64,13 +64,13 @@ steps:
   - title: Quy tắc chọn thực tế
     tag: tradeoff
     body: |
-      Mặc định chọn relational: nó đủ cho đa số hệ thống, và PostgreSQL còn có cột JSON cho phần dữ liệu linh hoạt. Chuyển sang NoSQL khi có lý do đo được, như khối lượng ghi vượt một node, truy cập chủ yếu theo key, hoặc cần phân tán nhiều vùng.
+      Với ứng dụng mới chưa có bằng chứng về giới hạn, relational thường là điểm bắt đầu thực dụng: transaction và truy vấn linh hoạt giúp giảm số giả định phải tự vận hành. Đo workload đại diện trước khi đổi mô hình: latency theo percentile, tỷ lệ đọc/ghi, kích thước dữ liệu, contention, chi phí và yêu cầu phục hồi. Chỉ chọn mô hình khác khi access pattern hoặc ràng buộc vận hành chứng minh lợi ích; JSON trong PostgreSQL hữu ích cho field linh hoạt nhưng không thay thế thiết kế schema/index.
     key: Có lý do đo được thì mới rời relational.
     focus: [sql, doc, kv, wide]
   - title: Tóm tắt
     tag: recap
     body: |
-      Relational mạnh ở quan hệ, truy vấn linh hoạt và transaction. Document hợp dữ liệu dạng aggregate; key-value hợp truy cập theo key; wide-column hợp ghi lượng lớn. Nhiều hệ thống thật dùng nhiều loại cùng lúc (polyglot persistence).
+      Relational cung cấp mô hình quan hệ và thường có transaction đa bản ghi; document có thể hợp với aggregate; key-value hợp lookup theo key; wide-column hợp access pattern phân tán được thiết kế trước. Đây là xu hướng, không phải cam kết hiệu năng. Nhiều hệ thống kết hợp nhiều loại lưu trữ, nhưng mỗi loại làm tăng vận hành, đồng bộ và xử lý lỗi; chỉ thêm khi có nhu cầu cụ thể.
     focus: [app]
 check:
   - q: Hệ thống đặt hàng cần liên kết khách, đơn, sản phẩm và đảm bảo trừ kho và tạo đơn cùng thành công hoặc cùng thất bại. Lựa chọn hợp lý nhất?

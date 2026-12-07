@@ -5,7 +5,7 @@ questions:
     stem: Người dùng ở Việt Nam mở trang HTTPS lần đầu, server ở Mỹ, RTT khoảng 200 ms, dùng TLS 1.3. Bỏ qua DNS và thời gian server, phần handshake tối thiểu trước khi gửi request HTTP là khoảng bao nhiêu?
     options: ["Khoảng 400 ms (TCP 1 RTT + TLS 1 RTT)", "Khoảng 200 ms", "Khoảng 800 ms", "Gần 0 vì TLS 1.3 không cần handshake"]
     answer: 0
-    explanation: TCP cần 1 RTT, TLS 1.3 thêm 1 RTT, tổng 2 RTT = khoảng 400 ms. TLS 1.3 vẫn cần handshake (1 RTT), chỉ nối lại phiên mới có thể rẻ hơn.
+    explanation: "Đáp án khoảng 400 ms giả định HTTP/1.1 hoặc HTTP/2 trên TCP mới, không resumption/early data: TCP 1 RTT cộng TLS 1.3 thường 1 RTT. HTTPS cũng có thể dùng HTTP/3 trên QUIC; khi đó phép cộng TCP này không áp dụng. Cần nêu transport để có một đáp án duy nhất."
   - type: single
     difficulty: 1
     stem: Trang của bạn tải 30 file nhỏ từ cùng một server. Thay đổi nào giảm độ trễ tổng nhiều nhất ở phía mạng?

@@ -34,45 +34,45 @@ steps:
   - title: CPU cache và RAM
     tag: how
     body: |
-      Truy cập CPU cache cỡ 1 ns, đọc RAM cỡ 100 ns. Đây là các con số làm tròn thường dùng, thực tế thay đổi theo phần cứng.
-      Mọi thứ nằm trong bộ nhớ đều nhanh hơn đĩa hàng nghìn lần.
+      Truy cập CPU cache cỡ 1 ns, đọc RAM cỡ 100 ns là bậc độ lớn minh họa; kết quả thực tế phụ thuộc CPU, locality, NUMA, kích thước truy cập và contention.
+      RAM thường có độ trễ thấp hơn storage, nhưng không thể nói mọi thao tác trong RAM nhanh hơn mọi thao tác đĩa cùng một hệ số. So sánh phải dùng cùng kích thước, loại truy cập và đường đo.
     show: [cpu, ram, calc]
     flow: [e1]
     focus: [cpu, ram]
   - title: SSD
     tag: how
     body: |
-      Đọc ngẫu nhiên từ SSD cỡ 100 µs, chậm hơn RAM khoảng 1.000 lần. Đĩa quay HDD cần seek cỡ 10 ms, chậm hơn SSD khoảng 100 lần.
-      Vì thế đọc tuần tự (sequential) rẻ hơn đọc ngẫu nhiên, và dữ liệu nóng nên nằm trong RAM.
+      Đọc ngẫu nhiên từ SSD cỡ 100 µs và HDD seek cỡ 10 ms là số minh họa cho một số thiết bị/đường truy cập, không phải cam kết. Queue depth, cache, filesystem, kích thước I/O và tải làm thay đổi latency.
+      Đọc tuần tự thường tận dụng băng thông tốt hơn đọc ngẫu nhiên; chọn nơi giữ dữ liệu nóng bằng phép đo đại diện thay vì chỉ dựa vào các con số bậc độ lớn.
     show: [cpu, ram, ssd, calc]
     flow: [e2]
     focus: [ssd]
   - title: Mạng
     tag: how
     body: |
-      Một round trip trong cùng data center cỡ 0,5 ms. Giữa hai châu lục cỡ 100 đến 150 ms, và ánh sáng trong cáp quang không thể nhanh hơn.
-      Một lời gọi mạng tốn bằng hàng nghìn lần đọc RAM, nên giảm số lần gọi qua mạng thường có lợi hơn tối ưu code.
+      Một RTT trong cùng data center cỡ dưới vài ms, còn liên lục địa thường hàng chục đến vài trăm ms tùy vị trí, tuyến và congestion. Đây là bậc độ lớn, không phải SLA.
+      Một lời gọi mạng thường đắt hơn nhiều lần đọc RAM vì có serialization, scheduling và truyền dẫn; đo đường đi thật và giảm round trip chỉ khi đó là bottleneck.
     show: [cpu, ram, ssd, dc, wan, calc]
     flow: [e3, e4]
     focus: [dc, wan]
   - title: Từ người dùng sang QPS
     tag: idea
     body: |
-      Một ngày có 86.400 giây, làm tròn 10^5. Giả sử 10 triệu DAU, mỗi người 20 request/ngày: 200 triệu request/ngày ÷ 10^5 = 2.000 QPS trung bình.
-      Giờ cao điểm thường gấp 2 đến 5 lần trung bình, vậy thiết kế cho khoảng 10.000 QPS.
+      Một ngày có 86.400 giây. Giả sử 10 triệu DAU, mỗi người 20 request/ngày: 200 triệu request/ngày ÷ 86.400 ≈ 2.315 QPS trung bình. Chia nhanh cho 100.000 được khoảng 2.000 QPS, sai thấp gần 14%.
+      Peak factor ×5 chỉ là giả định minh họa: peak khi đó khoảng 11.575 QPS. Hãy tách peak theo trace, burst ngắn và headroom; không suy ra peak chung từ DAU.
     focus: [calc]
     key: QPS trung bình = request mỗi ngày ÷ 100.000. Peak thường 2 đến 5 lần.
   - title: Từ dữ liệu sang dung lượng
     tag: idea
     body: |
-      Mỗi người đăng 1 bài mỗi ngày, mỗi bài 1 KB: 10 triệu × 1 KB = 10 GB mỗi ngày, khoảng 3,6 TB mỗi năm, chưa tính index và bản sao (nhân 3 nếu replicate 3 lần).
-      Nếu mỗi bài có ảnh 200 KB thì con số là 2 TB mỗi ngày, lúc đó phải dùng object storage và CDN.
+      Với đơn vị thập phân (1 KB=1.000 B), 10 triệu bài × 1 KB = 10 GB/ngày, ×365 = 3,65 TB/năm; ba bản sao là 10,95 TB trước index, metadata, version, compression và retention. Đây là raw estimate.
+      Ảnh 200 KB mỗi bài thêm 2 TB/ngày theo cùng đơn vị giả định. Object storage/CDN là lựa chọn cần đánh giá theo access pattern, egress, retention và chi phí; con số này chưa tự quyết định kiến trúc.
     focus: [calc, ssd]
   - title: Dùng con số để ra quyết định
     tag: recap
     body: |
-      Khoảng 10.000 QPS đọc dễ làm một database đơn lẻ quá tải nếu mọi request đều query, trong khi một node cache RAM xử lý được hàng chục nghìn đến hàng trăm nghìn QPS. Vì thế cache gần như bắt buộc.
-      Vài TB dữ liệu vẫn nằm trong một vài máy, chưa cần sharding ngay.
+      10.000 QPS tự nó chưa cho biết database quá tải: cần biết query, working set, chỉ mục, contention, phần cứng và SLO. Đo query plan, CPU/I/O và tải đại diện trước; cache là một phương án nếu dữ liệu nóng, staleness và invalidation chấp nhận được.
+      Vài TB raw data chưa tự buộc phải shard; tính cả index, replication, growth, recovery và giới hạn máy rồi mới chọn partitioning.
     show: [cpu, ram, ssd, dc, wan, calc]
     focus: [ram, calc]
     key: Ước lượng không trả lời "dùng gì" mà cho biết cái gì là điểm nghẽn.
@@ -80,7 +80,7 @@ check:
   - q: Khoảng bao nhiêu lần chậm hơn khi đọc ngẫu nhiên SSD so với đọc RAM (bậc độ lớn)?
     options: ["Khoảng 2 lần", "Khoảng 1.000 lần", "Khoảng 1 triệu lần", "Bằng nhau"]
     answer: 1
-    why: RAM cỡ 100 ns, SSD cỡ 100 µs, chênh khoảng 1.000 lần.
+    why: Chỉ là phép chia hai số bậc độ lớn minh họa; thiết bị và loại truy cập có thể làm tỷ lệ thực tế khác đáng kể.
   - q: 864 triệu request mỗi ngày tương đương QPS trung bình khoảng bao nhiêu?
     options: ["1.000", "100.000", "10.000", "864"]
     answer: 2

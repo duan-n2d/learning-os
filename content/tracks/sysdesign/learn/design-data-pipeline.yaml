@@ -41,78 +41,94 @@ steps:
   - title: Ingest từ nguồn
     tag: how
     body: |
-      Với DB giao dịch, dùng **CDC** đọc log thay đổi (Debezium...) để không tải nặng DB nguồn và bắt được cả update/delete. Với SaaS, gọi API theo incremental (cursor, `updated_at`) hoặc dùng connector sẵn.
-      Hạn chế quét full table mỗi đêm khi bảng lớn.
+      CDC có thể lấy snapshot ban đầu rồi tiếp tục từ transaction log/change feed; cơ chế và quyền đọc tùy
+      nguồn. Kiểm tra schema evolution, log retention, snapshot/offset checkpoint và cách phát hiện gap.
+      SaaS incremental cần cursor contract rõ; chỉ dựa `updated_at` có thể bỏ sót khi timestamp trùng hoặc
+      không bắt delete. Hạn chế full scan lớn khi tải nguồn/yêu cầu freshness khiến nó không phù hợp.
     show: [src, cdc]
     flow: [e_cdc]
     focus: [cdc]
   - title: Queue làm vùng đệm
     tag: how
     body: |
-      Sự kiện vào log phân tán như Kafka, chia partition theo khoá (vd `customer_id`) để giữ thứ tự theo khoá. Queue tách nguồn khỏi các consumer, cho phép nhiều job đọc cùng một luồng và replay khi cần.
-      Lưu giữ có thời hạn (retention) giúp chạy lại khi job lỗi.
+      Kafka-like log có thể partition theo key để giữ thứ tự của record cùng partition theo broker contract;
+      đổi partitioning, nhiều nguồn hoặc nhiều partition không cho thứ tự toàn cục. Queue/log tách producer
+      khỏi consumer và hỗ trợ replay trong retention. Theo dõi consumer lag; khi offset cũ hơn cửa sổ lưu,
+      cần snapshot/nguồn khác để phục hồi.
     show: [src, cdc, kafka]
     flow: [e_k]
     focus: [kafka]
   - title: Nhánh stream
     tag: how
     body: |
-      Stream job (Flink, Spark Structured Streaming) xử lý liên tục: làm sạch, gộp theo cửa sổ thời gian, join. Dùng event time và watermark để xử lý dữ liệu đến muộn.
-      Dùng khi cần độ tươi tính bằng giây đến phút (cảnh báo, dashboard gần realtime).
+      Stream job có thể xử lý liên tục và gom theo event-time window. Watermark ước lượng tiến độ event
+      time dựa trên nguồn quan sát; nó quyết định xử lý late event theo policy, không chứng minh mọi event
+      trước mốc đã tới. Chọn lateness/allowed delay để cân latency, state và completeness. Dùng khi freshness
+      theo giây/phút có giá trị; con số và chi phí cần đo.
     show: [src, cdc, kafka, stream]
     flow: [e_s]
     focus: [stream]
   - title: Nhánh batch
     tag: how
     body: |
-      Batch job chạy theo lô (giờ/ngày) để tính lại toàn bộ hoặc incremental: dựng bảng dimension, tổng hợp lớn, backfill. Rẻ hơn và đơn giản hơn khi không cần realtime.
-      Hai nhánh cùng ghi vào một lakehouse để mọi người có một nguồn sự thật.
+      Batch theo lịch hợp với backfill/tổng hợp định kỳ nếu freshness cho phép. Nó thường dễ vận hành hơn
+      stream trong một số trường hợp, nhưng quét lớn/chạy thừa có thể tốn hơn; đo compute, I/O và độ mới.
+      Nếu stream và batch cùng xuất dữ liệu, định nghĩa owner, grain, watermark/đợt publish và không cho
+      hai writer ghi cùng bảng thiếu contract. Cùng lakehouse không tự tạo một source of truth.
     show: [src, cdc, kafka, stream, batch]
     flow: [e_b]
     focus: [batch]
   - title: Lakehouse và medallion
     tag: how
     body: |
-      Dữ liệu lưu dạng file cột (Parquet) với lớp bảng mở (Delta, Iceberg, Hudi) cho ACID và time travel. Tổ chức theo **medallion**: bronze (thô, giữ nguyên), silver (làm sạch, khử trùng, chuẩn kiểu), gold (mô hình nghiệp vụ cho báo cáo).
-      Giữ bronze bất biến để luôn dựng lại được silver và gold.
+      Parquet là một định dạng file; table format có thể bổ sung transaction/version semantics theo tính năng
+      và cấu hình đang dùng. Medallion là pattern: bronze giữ dữ liệu nguồn theo retention/chính sách, silver
+      chuẩn hóa/khử trùng, gold phục vụ mô hình nghiệp vụ. Time travel phụ thuộc format và retention; bronze
+      không mặc nhiên giữ vĩnh viễn hoặc luôn đủ để dựng lại nếu schema/code/reference bị đổi hoặc dữ liệu
+      phải xóa theo privacy policy.
     show: [src, cdc, kafka, stream, batch, lake]
     flow: [e_ls, e_lb]
     focus: [lake]
   - title: Serving
     tag: how
     body: |
-      Tầng gold phục vụ BI qua SQL engine hoặc warehouse, qua semantic layer để mọi dashboard dùng chung định nghĩa metric. Nhu cầu độ trễ thấp (API, dashboard realtime) có thể cần store riêng như serving DB hoặc cache.
+      Gold có thể phục vụ BI qua SQL/warehouse và semantic layer thống nhất metric, nhưng cần chốt grain,
+      filter, thời điểm publish và quyền truy cập. API/low-latency workload có thể cần serving store/cache
+      riêng với freshness, ACL và invalidation contract. Row/column access và xóa PII phải giữ xuyên tới serving.
     show: [src, cdc, kafka, stream, batch, lake, serve]
     flow: [e_srv]
     focus: [serve]
   - title: Orchestration và chất lượng
     tag: how
     body: |
-      Orchestrator (Airflow, Dagster...) chạy batch theo lịch và phụ thuộc, retry, báo lỗi. Job phải **idempotent** để chạy lại không nhân đôi dữ liệu (ghi đè partition hoặc MERGE theo khoá).
-      Thêm kiểm tra chất lượng (not null, unique, freshness, row count) giữa các tầng, dữ liệu xấu thì dừng hoặc cách ly.
+      Orchestrator điều phối lịch/phụ thuộc/retry; stream job có lifecycle riêng dù có thể do cùng platform
+      quản lý. Tính idempotency gắn với input/version, grain/key, phạm vi overwrite/MERGE và transaction;
+      xử lý delete, concurrent run, late event và checkpoint trước khi tuyên bố replay an toàn. DQ gate kiểm
+      schema, null/unique, freshness và reconciliation trước publish; cách ly dữ liệu sai theo policy.
     show: [src, cdc, kafka, stream, batch, lake, serve, orch]
     flow: [e_orch]
     focus: [orch]
   - title: Tổng kết và đánh đổi
     tag: recap
     body: |
-      Thêm lineage, catalog và phân quyền cột/dòng để quản trị. Theo dõi chi phí lưu trữ và compute.
-      Đừng dựng streaming nếu nhu cầu chỉ là báo cáo hằng ngày: batch đơn giản và rẻ hơn.
+      Bổ sung lineage/catalog, quyền row/column, retention và quy trình xóa/lan truyền tới serving; đo storage,
+      compute, freshness và recovery cost. Với báo cáo hằng ngày, batch thường đơn giản hơn; xác nhận workload
+      và chi phí thay vì giả định batch luôn rẻ hơn.
     focus: [kafka, lake, orch]
 check:
   - q: Vì sao CDC thường tốt hơn quét full table mỗi đêm?
     options: ["Luôn nhanh hơn mọi trường hợp", "Đọc log thay đổi, ít tải lên DB nguồn và bắt được update/delete", "Không cần Kafka", "Không cần lưu trữ"]
     answer: 1
-    why: CDC đọc transaction log nên tải nhẹ và ghi nhận cả thay đổi và xoá.
+    why: Một số CDC log-based có thể capture update/delete từ log khi nguồn/config hỗ trợ; cần snapshot đầu, quyền, retention và theo dõi gap. Không phải mọi CDC connector đều có semantics giống nhau.
   - q: Lớp nào của medallion chứa dữ liệu thô giữ nguyên để dựng lại?
     options: ["Gold", "Silver", "Bronze", "Platinum"]
     answer: 2
-    why: Bronze giữ dữ liệu thô bất biến, là nguồn để tính lại silver và gold.
+    why: Bronze thường lưu dạng gần nguồn để xử lý lại trong retention; privacy/deletion policy và khả năng tái tạo còn phụ thuộc schema, code và dữ liệu tham chiếu.
   - q: Job batch lỗi giữa chừng và được chạy lại. Tính chất nào tránh nhân đôi dữ liệu?
     options: ["Idempotent", "Stateless", "Eventually consistent", "Sharded"]
     answer: 0
-    why: Idempotent nghĩa là chạy lại nhiều lần cho cùng kết quả.
+    why: Với cùng input/version và phạm vi/key/transaction được định nghĩa, rerun idempotent giữ trạng thái đích ổn định; xử lý delete/concurrency/checkpoint vẫn cần thiết kế.
   - q: Yêu cầu dashboard cập nhật mỗi ngày một lần. Chọn gì?
-    options: ["Streaming bắt buộc", "Batch hằng ngày là đủ và rẻ hơn", "Không cần pipeline", "Lambda architecture"]
+    options: ["Streaming bắt buộc", "Batch hằng ngày khớp freshness; đo chi phí và vận hành", "Không cần pipeline", "Lambda architecture"]
     answer: 1
-    why: Độ tươi theo ngày không cần stream; batch đơn giản và rẻ hơn.
+    why: Freshness theo ngày có thể đáp ứng bằng batch và tránh độ phức tạp stream nếu không cần; compute/cost thực tế vẫn cần đo.

@@ -35,51 +35,48 @@ steps:
     tag: idea
     body: |
       CDN (Content Delivery Network) có nhiều điểm hiện diện (PoP) trên thế giới. Request của người dùng tới edge gần nhất thay vì origin, thường qua DNS hoặc anycast.
-      Edge cũng kết thúc TCP và TLS gần người dùng nên các handshake rẻ hơn rõ rệt.
+      Nếu CDN kết thúc TLS tại edge, handshake tới edge có thể ngắn hơn về RTT; origin leg và cấu hình TLS vẫn ảnh hưởng tổng latency. HTTP/3 dùng QUIC, không phải TCP.
     show: [user_vn, edge_a, origin]
     flow: [e1]
     focus: [edge_a]
   - title: Lần đầu là cache miss
     tag: how
     body: |
-      Lần đầu cho một file, edge chưa có nên phải lấy từ phía sau (qua origin shield tới origin), lưu bản sao rồi trả cho người dùng. Người đầu tiên chịu độ trễ cao.
-      Mọi người dùng gần đó yêu cầu cùng file sau đó được phục vụ ngay từ edge.
+      Khi cache key chưa có bản fresh ở edge, nó có thể truy vấn tầng sau hoặc origin rồi lưu nếu response/policy cho phép. Người đầu tiên có thể chịu thêm latency; routing, key và trạng thái cache quyết định cache nào đã được làm nóng.
     show: [user_vn, edge_a, shield, origin]
     flow: [e1, e3, e5]
     focus: [origin]
   - title: Lần sau là cache hit
     tag: how
     body: |
-      Edge đã có file nên trả ngay, không đụng tới origin. Độ trễ giảm xuống còn RTT tới edge gần, thường chỉ vài chục ms hoặc ít hơn.
-      Tải lên origin giảm mạnh vì phần lớn băng thông được phục vụ ở edge.
+      Với fresh cache hit không revalidate, edge có thể trả mà không gọi origin cho request đó. Độ trễ còn phụ thuộc routing, client-edge RTT, xử lý và kết nối; đo trên tuyến thực tế thay vì hứa một ngưỡng. Tỷ lệ hit và loại response quyết định mức giảm tải origin.
     flow: [e1]
     focus: [edge_a]
-    key: Cache hit ở edge là request mà origin không bao giờ thấy.
+    key: Fresh hit không cần revalidate có thể được trả tại edge; stale hit, revalidation và refresh có thể gọi origin.
   - title: Origin shield gom các miss
     tag: how
     body: |
-      Có hàng chục edge, nếu mỗi edge miss đều đi về origin thì origin vẫn nhận nhiều request trùng. Một tầng cache trung gian (origin shield, hay tiered cache) gom các miss lại: edge châu Âu hỏi shield, shield đã có thì không hỏi origin nữa.
-      Kết quả là origin chỉ phải trả một lần cho mỗi file.
+      Một tầng trung gian có thể tăng khả năng các edge dùng chung cache object và giảm request trùng tới origin. Số lần origin được gọi vẫn phụ thuộc cache key, TTL, eviction, request collapsing, revalidation và lỗi; không đảm bảo một lần cho mỗi file.
     show: [user_vn, user_eu, edge_a, edge_b, shield, origin]
     flow: [e2, e4]
     focus: [shield]
   - title: Cache-Control quyết định cache bao lâu
     tag: how
     body: |
-      Origin điều khiển CDN bằng header như `Cache-Control: public, max-age=86400`. `s-maxage` chỉ áp dụng cho cache dùng chung (CDN), còn `no-store` cấm lưu.
-      Nên cache mạnh các file tĩnh, và cẩn thận với nội dung riêng của từng người dùng (đừng để cache dùng chung giữ trang cá nhân).
+      Origin điều khiển cache bằng header như `Cache-Control: public, max-age=86400`. `s-maxage` đặt freshness lifetime cho shared cache và có precedence lên `max-age` ở shared cache; `no-store` chỉ thị cache không lưu response. `private` ngăn shared cache lưu response, còn `no-store` áp dụng cho cả private và shared cache.
+      Với nội dung cá nhân, chọn directive theo chính sách lưu trữ và kiểm tra cấu hình cache end-to-end.
     focus: [edge_a, edge_b]
   - title: Làm mới nội dung đã cache
     tag: tradeoff
     body: |
-      File đổi nhưng edge vẫn giữ bản cũ đến khi hết TTL. Có thể purge (xoá theo URL hay tag) nhưng chậm và tốn kém khi phải xoá nhiều nơi.
+      File đổi có thể còn bản cũ trong cache tới khi hết freshness hoặc được revalidate/purge. Purge theo URL/tag phụ thuộc nhà cung cấp, cache key và thời gian lan truyền; kiểm tra hành vi thực tế.
       Cách bền hơn là đặt tên file theo nội dung (vd `app.3f9a1c.js`): file đổi thì URL đổi, bản cũ tự biến mất, và đặt TTL rất dài cho chúng.
     flow: [e5]
     focus: [origin]
   - title: Tổng kết
     tag: recap
     body: |
-      CDN giảm latency vì ngắn khoảng cách, giảm tải origin vì phục vụ từ edge, và còn hấp thụ được lưu lượng đột biến hoặc tấn công.
+      CDN có thể giảm latency/tải origin khi routing và cache policy phù hợp; mức hấp thụ tải/tấn công phụ thuộc dịch vụ, cấu hình và giới hạn nhà cung cấp.
       Dùng cho tài nguyên tĩnh, video, và có thể cả API có thể cache; luôn chủ động quản lý TTL và URL phiên bản.
     focus: [edge_a, edge_b, shield]
     key: Gần người dùng hơn và ít tải origin hơn, đổi lại phải quản lý độ cũ của nội dung.
@@ -91,8 +88,8 @@ check:
   - q: Origin shield giúp gì?
     options: ["Mã hoá dữ liệu", "Gom các cache miss từ nhiều edge để origin ít bị gọi trùng", "Tăng RTT", "Thay thế database"]
     answer: 1
-    why: Tầng cache trung gian trả lời các edge thay origin nên mỗi file chỉ được lấy từ origin ít lần.
+    why: Shield/tier có thể gom một phần miss và cache response, giảm request lặp tới origin; số lần gọi còn tùy TTL, key, revalidation, eviction và lỗi.
   - q: Trang cá nhân hoá của từng người dùng (có tên và giỏ hàng) nên được cache dùng chung ở CDN như thế nào?
     options: ["Cache lâu nhất có thể", "Không cache dùng chung (private hoặc no-store)", "Cache theo IP của edge", "Luôn dùng s-maxage lớn"]
     answer: 1
-    why: Cache dùng chung có thể phát nhầm trang của người này cho người khác; nội dung riêng tư phải là private hoặc no-store.
+    why: private ngăn shared cache lưu response; no-store yêu cầu cả private và shared cache không lưu. Chọn theo dữ liệu và kiểm tra cấu hình cache end-to-end.

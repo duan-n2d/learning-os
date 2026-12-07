@@ -29,7 +29,7 @@ steps:
   - title: hash mod N làm xáo trộn mọi thứ
     tag: problem
     body: |
-      Cách đơn giản là đặt key vào node số `hash(k) mod N`. Khi N đổi, kết quả mod đổi với đa số key, nên thêm hoặc bớt một node làm gần như toàn bộ dữ liệu phải chuyển, hoặc cache bị miss hàng loạt.
+      Với `hash(k) mod N`, việc đổi N thường remap nhiều key; tỷ lệ cụ thể phụ thuộc N cũ/mới và giả định phân bố. Ví dụ N=3 sang N=4, giữ tên node 0–2 và hash phân bố đều, khoảng 75% residue đổi chủ. Đổi công thức không tự copy dữ liệu, cập nhật cache hay bảo đảm cutover an toàn.
     show: [client, hash]
     flow: [e1]
     focus: [hash]
@@ -52,15 +52,15 @@ steps:
   - title: Thêm node chỉ chuyển một phần nhỏ
     tag: how
     body: |
-      Thêm node D vào vòng, D chỉ nhận các key trong khoảng giữa D và node đứng trước nó, vốn thuộc về node kế tiếp theo chiều kim đồng hồ. Mọi node khác không bị đụng tới. Trung bình khoảng K/N key phải di chuyển, với K là tổng số key và N là số node.
-    key: Chỉ khoảng K/N key di chuyển, không phải gần hết.
+      Trong quy ước successor theo chiều kim đồng hồ, khi thêm một token D, D nhận các key thuộc khoảng mới của nó từ successor cũ; mapping các khoảng khác giữ nguyên. Với N node/token cũ phân bố cân bằng và K key phân bố đều, kỳ vọng xấp xỉ K/(N+1) key đổi owner; một vòng token cụ thể có thể lệch đáng kể. Đổi owner vẫn cần copy dữ liệu, dual-write/catch-up và cutover.
+    key: Consistent hashing giới hạn remap theo khoảng token mới; lượng thật phụ thuộc vòng.
     show: [client, hash, a, b, c, d]
     flow: [e5, e6]
     focus: [d, a]
   - title: Bớt node cũng cục bộ
     tag: how
     body: |
-      Khi một node chết hoặc bị gỡ, các key của nó chuyển sang node kế tiếp theo chiều kim đồng hồ, còn lại giữ nguyên. Nhờ vậy sự cố một node không kéo theo xáo trộn toàn cụm.
+      Khi một token bị gỡ, mapping của khoảng đó chuyển sang successor theo quy ước; các khoảng khác giữ nguyên. Điều này chỉ xác định owner mới, không chứng minh dữ liệu còn sẵn ở node đó. Khả năng đọc/phục hồi phụ thuộc replica, failure detection và quá trình repair/migration.
     flow: [e3, e4]
     focus: [b, c]
   - title: Vấn đề phân bố không đều
@@ -72,21 +72,21 @@ steps:
   - title: Virtual node, mỗi máy nhiều điểm
     tag: idea
     body: |
-      Mỗi máy thật được đặt lên vòng ở nhiều điểm (virtual node), thường vài chục đến vài trăm. Khoảng vòng của mỗi máy gồm nhiều mảnh nhỏ rải rác nên tải đều hơn, và khi một máy chết, phần của nó chia cho nhiều máy khác nhau. Máy mạnh hơn có thể được cấp nhiều virtual node hơn.
-    key: Virtual node làm đều tải và chia nhỏ tác động khi máy chết.
+      Mỗi máy thật có thể được gán nhiều token/virtual node, tạo nhiều khoảng nhỏ để giảm biến thiên do ít điểm token. Cách này có thể chia dữ liệu của một máy cho nhiều successor khi token được phân bố phù hợp, nhưng không đảm bảo cân bằng request, dung lượng bản ghi hay hot key. Số token/capacity weighting cần theo dõi và có thể tăng chi phí metadata/repair.
+    key: Virtual node giảm biến thiên phân bố token; không chia tải của một hot key.
     focus: [a, b, c, d]
     flow: [e3, e4, e5, e6]
   - title: Dùng ở đâu và lưu ý
     tag: recap
     body: |
-      Ý tưởng được dùng trong Dynamo, Cassandra và nhiều hệ cache phân tán. Một số hệ khác như Redis Cluster dùng số slot cố định (16384) gán cho node, cùng mục tiêu là di chuyển ít dữ liệu. Để chịu lỗi, thường lưu mỗi key trên N node liên tiếp trên vòng.
+      Consistent hashing xuất hiện trong các thiết kế kiểu Dynamo; Cassandra dùng token ring và replica placement theo topology/rack, không chỉ chọn N host kế tiếp bất kỳ. Redis Cluster dùng 16.384 hash slot được phân công cho node, không phải cùng cấu trúc vòng token. Replication factor và failure domain cần tính trên host/rack thực; token ownership không tự tạo replica.
     show: [client, hash, a, b, c, d]
     focus: [client]
 check:
   - q: Khi thêm một node vào vòng consistent hashing với N node và K key, khoảng bao nhiêu key phải di chuyển?
-    options: ["Tất cả K key", "Khoảng K/N key", "Không key nào", "Khoảng K/2 key"]
+    options: ["Tất cả K key", "Kỳ vọng khoảng K/(N+1) key nếu N node cũ và token/key phân bố đều", "Không key nào", "Khoảng K/2 key"]
     answer: 1
-    why: Node mới chỉ nhận phần khoảng vòng của mình, trung bình tỉ lệ 1/N tổng số key.
+    why: Với N node/token cũ cân bằng, thêm node thứ N+1 nhận trung bình khoảng một trong N+1 khoảng; lượng thực tế phụ thuộc token placement và key distribution.
   - q: Virtual node giải quyết vấn đề nào?
     options: ["Mã hoá dữ liệu", "Phân bố tải không đều và dồn tải vào một láng giềng khi node chết", "Giảm số lần hash", "Tăng độ lớn không gian hash"]
     answer: 1

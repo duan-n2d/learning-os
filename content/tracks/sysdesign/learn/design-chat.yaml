@@ -19,7 +19,7 @@ diagram:
     - { id: gw2, label: WS gateway B, kind: server, x: 32, y: 48 }
     - { id: bob, label: Bob, kind: user, x: 8, y: 48 }
     - { id: store, label: Message store, kind: db, x: 80, y: 30 }
-    - { id: presence, label: Presence / session, kind: cache, x: 80, y: 50 }
+    - { id: presence, label: "Session registry (device → gateway)", kind: cache, x: 80, y: 50 }
   edges:
     - { id: e_send, from: alice, to: gw1, label: gửi qua WS }
     - { id: e_chat, from: gw1, to: chat, label: tin mới }
@@ -28,67 +28,80 @@ diagram:
     - { id: e_route, from: chat, to: gw2, label: chuyển tiếp }
     - { id: e_push, from: gw2, to: bob, label: đẩy tin }
     - { id: e_ack, from: bob, to: gw2, label: ack }
+    - { id: e_ack_chat, from: gw2, to: chat, label: "persist delivery receipt" }
+    - { id: e_ack_alice, from: chat, to: gw1, label: "notify sender" }
     - { id: e_bus, from: chat, to: bus }
 steps:
   - title: Vì sao không dùng HTTP thường
     tag: problem
     body: |
-      Chat cần server **chủ động đẩy** tin đến client ngay khi có. Với HTTP request-response, client phải polling liên tục: tốn tài nguyên và trễ.
-      **WebSocket** giữ một kết nối hai chiều lâu dài trên một TCP connection nên server gửi lúc nào cũng được.
-    key: WebSocket cho phép server đẩy tin mà không cần client hỏi.
+      Chat realtime cần cập nhật hai chiều hoặc server→client. WebSocket hỗ trợ hai chiều; SSE hỗ trợ server
+      đẩy và long polling là lựa chọn khác tùy nhu cầu/transport. WebSocket thường chạy qua một TCP
+      connection cho phiên đó, nhưng deployment phải xử lý reconnect, proxy, backpressure và connection limits.
+    key: WebSocket là một lựa chọn cho giao tiếp hai chiều lâu dài; không phải transport duy nhất cho mọi chat.
     show: [alice, gw1]
     flow: [e_send]
   - title: Gateway giữ kết nối
     tag: how
     body: |
-      Lớp WebSocket gateway chỉ lo giữ hàng trăm nghìn kết nối mở và chuyển tin; logic nghiệp vụ nằm ở Chat service stateless phía sau.
-      Tách như vậy cho phép scale hai lớp độc lập: gateway theo số kết nối, chat service theo số tin.
+      Tách gateway giữ connection khỏi service xử lý nghiệp vụ để scale theo hai loại tải; service có thể
+      stateless nhưng vẫn phụ thuộc durable message store/presence. Sức chứa hàng trăm nghìn connection
+      cần benchmark RAM, file descriptor, heartbeat, TLS, reconnect và backpressure cho runtime cụ thể.
     show: [alice, gw1, chat]
     flow: [e_chat]
     focus: [gw1, chat]
   - title: Lưu tin trước khi giao
     tag: how
     body: |
-      Chat service ghi tin vào Message store trước, rồi mới giao. Nếu giao thất bại thì tin không mất và người nhận lấy lại được khi kết nối lại.
-      Mỗi tin có `message_id` duy nhất và số thứ tự `seq` tăng dần trong từng cuộc hội thoại.
+      Kiểm membership/quyền gửi rồi ghi message cùng ID idempotency/receipt và thứ tự conversation trong
+      một commit bền trước khi báo accepted. Client có thể retry sau timeout nên server cần dedup request
+      trong retention contract. Lưu bền hỗ trợ replay nhưng không tự bảo đảm notification hoặc delivery.
     show: [alice, gw1, chat, store]
     flow: [e_store]
     focus: [store]
   - title: Tìm đúng gateway của người nhận
     tag: how
     body: |
-      Bob đang kết nối vào gateway nào? Hệ thống lưu ánh xạ `user_id -> gateway` trong store nhanh (Redis) khi người dùng kết nối, xoá khi ngắt.
-      Chat service tra ánh xạ này để biết gửi tin tới gateway nào.
+      Một user có thể đăng nhập nhiều thiết bị/phiên. Registry nên lưu `session_id/device_id -> gateway`
+      cùng lease/heartbeat; khi disconnect, xóa có điều kiện theo session/version để gateway cũ không xóa
+      phiên mới. Dữ liệu presence có thể stale; message store vẫn là nguồn để đồng bộ lại.
     show: [alice, gw1, chat, store, presence]
     flow: [e_pres]
     focus: [presence]
   - title: Chuyển tiếp và đẩy tin
     tag: how
     body: |
-      Chat service chuyển tin tới gateway B, gateway B đẩy xuống kết nối WebSocket của Bob. Trong nhóm chat, bước này lặp cho từng thành viên đang online.
-      Với nhóm rất lớn, nên dùng message bus (pub/sub) để phát cho các gateway thay vì gọi từng cái.
+      Service định tuyến tới gateway của từng session; gateway đẩy xuống connection còn sống. Với group,
+      cần giới hạn fan-out, membership check và backpressure. Bus có thể báo event cho gateway nhưng
+      durability/replay tùy loại bus; message store là căn cứ đọc lại, không mặc định Redis Pub/Sub có replay.
     show: [alice, gw1, chat, store, presence, gw2, bob]
     flow: [e_route, e_push]
     focus: [gw2, bob]
   - title: Biên nhận giao tin
     tag: how
     body: |
-      Client Bob gửi **ack** khi đã nhận, server cập nhật trạng thái "delivered" rồi báo lại cho Alice; khi Bob mở cuộc trò chuyện thì có thêm "read". Ack cho phép retry khi mất gói, nên mức giao là at-least-once.
-      Vì có thể giao trùng, client khử trùng bằng `message_id`.
-    key: At-least-once + khử trùng bằng message_id cho cảm giác "đúng một lần".
+      Tách ACK transport khỏi application receipt. Client ACK ở tầng ứng dụng chỉ sau khi nhận message ID;
+      server lưu trạng thái delivered, rồi có thể báo lại Alice. Read receipt là sự kiện riêng và không chứng
+      minh nội dung đã được hiểu. Redelivery có thể trùng; client dedup theo message ID trong phạm vi state
+      được giữ. Đây không bảo đảm exactly-once qua crash, retention hết hạn hoặc external notification.
+    key: At-least-once cùng dedup giảm hiển thị lặp trong phạm vi được định nghĩa; không tạo exactly-once toàn hệ thống.
     show: [alice, gw1, chat, store, presence, gw2, bob]
-    flow: [e_ack]
+    flow: [e_ack, e_ack_chat, e_ack_alice]
     focus: [bob]
   - title: Thứ tự tin
     tag: tradeoff
     body: |
-      Không nên dựa vào giờ client hay giờ server của từng máy vì đồng hồ lệch. Cấp `seq` tăng dần theo từng cuộc hội thoại tại một điểm tuần tự (partition theo `conversation_id`), client sắp xếp theo `seq`.
-      Thứ tự được đảm bảo trong một hội thoại, không cần thứ tự toàn cục.
+      Không dựa vào giờ client/gateway để quyết định thứ tự. Cấp thứ tự commit trong phạm vi conversation
+      theo một contract nhất quán, ví dụ sequencer/partition theo `conversation_id`; xử lý concurrency và
+      failover của allocator. Sort theo seq không tự phát hiện lỗ; reconnect cần cursor/ACK prefix và yêu cầu
+      lấy lại gap. Không cần thứ tự toàn cục giữa các conversation.
     focus: [chat, store]
   - title: Người dùng offline
     tag: how
     body: |
-      Nếu Bob offline, tin vẫn nằm trong Message store; hệ thống đẩy một push notification qua bus và dịch vụ push (APNs, FCM). Khi Bob kết nối lại, client báo `seq` cuối đã có và server gửi phần còn thiếu.
+      Nếu Bob offline, message đã commit vẫn có thể đọc lại theo contract retention. Push notification chỉ
+      là tín hiệu đánh thức, có thể trễ/trùng/mất. Khi reconnect, client gửi cursor đã ACK liên tục (không
+      chỉ số lớn nhất đã thấy); server đọc lại sau cursor. Nếu cursor quá cũ/hết retention, chạy sync lại.
     show: [alice, gw1, chat, store, presence, gw2, bob, bus]
     flow: [e_bus]
     focus: [bus]
@@ -96,19 +109,20 @@ steps:
   - title: Lưu trữ lịch sử
     tag: recap
     body: |
-      Lịch sử chat là ghi nhiều, đọc theo hội thoại và theo thời gian, nên hợp với wide-column store như Cassandra hoặc HBase, khoá phân vùng `conversation_id`, sắp xếp theo `seq`.
-      Tin cũ có thể chuyển sang lưu trữ rẻ hơn.
+      Lịch sử chat là một workload append/read theo hội thoại; SQL hoặc wide-column đều có thể phù hợp tùy
+      transaction, query, retention và vận hành. Tính hot conversation, kích thước partition, pagination,
+      backup và archival trước khi chọn. Cần policy xóa/tombstone và sync khi bản ghi cũ bị archive.
     focus: [store]
 check:
   - q: Vì sao dùng WebSocket cho chat?
     options: ["Mã hoá tốt hơn HTTP", "Server chủ động đẩy tin qua kết nối hai chiều", "Không cần server", "Tin luôn đúng thứ tự toàn cục"]
     answer: 1
-    why: Kết nối lâu dài hai chiều cho phép server đẩy tin ngay, tránh polling.
+    why: WebSocket hỗ trợ server push hai chiều; SSE/long polling có thể hợp cho một số chiều/UX khác, nên chọn theo protocol và yêu cầu.
   - q: Cách đáng tin để sắp xếp tin trong một hội thoại?
     options: ["Giờ trên máy client", "Giờ hệ thống từng gateway", "Số seq tăng dần theo hội thoại", "Độ dài tin nhắn"]
     answer: 2
-    why: Đồng hồ các máy lệch nhau; seq cấp tuần tự theo hội thoại cho thứ tự ổn định.
+    why: Thứ tự server commit trong conversation không phụ thuộc client clock; recovery vẫn cần phát hiện/lấy lại gap và xử lý allocator failover.
   - q: Retry khi thiếu ack dẫn đến hệ quả gì cần xử lý?
     options: ["Tin bị mất", "Tin có thể bị giao trùng nên cần khử trùng bằng message_id", "Server không cần lưu tin", "Gateway phải stateful tuyệt đối"]
     answer: 1
-    why: At-least-once có thể gửi lặp; message_id duy nhất giúp client bỏ bản trùng.
+    why: Retry khi receipt không tới có thể giao lại cùng ID; dedup hữu ích trong phạm vi state retention, không phải guarantee exactly-once qua mọi crash/side effect.

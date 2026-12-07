@@ -33,24 +33,21 @@ steps:
   - title: Thêm bản dự phòng
     tag: idea
     body: |
-      Thêm Standby và sao chép dữ liệu sang đó. Hai thành phần độc lập, mỗi cái sẵn sàng 99.9%, thì xác suất cả hai cùng hỏng chỉ khoảng 0.001 x 0.001, tức sẵn sàng lý thuyết 99.9999%.
-      Con số đó chỉ đúng khi hai bên thật sự độc lập (khác máy, khác rack, khác zone).
+      Với hai thành phần cùng phục vụ và chỉ cần một thành phần sống, nếu giả định lỗi độc lập và mỗi thành phần sẵn sàng 99.9%, mô hình số học cho xác suất cả hai hỏng là 0.001×0.001, tức availability lý thuyết 99.9999%. Khác máy/rack/zone giảm một số lỗi chung nhưng không chứng minh độc lập: cùng lỗi phần mềm, credential, control plane, storage, DNS hoặc rollout vẫn có thể ảnh hưởng cả hai.
     show: [client, lb, pri, sby]
     flow: [e3]
     focus: [sby]
   - title: Phát hiện hỏng bằng health check
     tag: how
     body: |
-      Một monitor kiểm tra Primary định kỳ (heartbeat/health check). Vài lần liên tiếp không phản hồi thì coi là hỏng.
-      Ngưỡng quá nhạy gây failover nhầm; quá chậm kéo dài downtime.
+      Monitor quan sát Primary từ một điểm cụ thể bằng heartbeat/health check. Vài lần không phản hồi là bằng chứng node không đáp ứng từ điểm đó, không chứng minh process đã chết; có thể là partition hoặc monitor/network lỗi. Cần policy election/quorum và kiểm sức khỏe nghiệp vụ/dữ liệu. Ngưỡng quá nhạy gây failover nhầm; quá chậm kéo dài phát hiện.
     show: [client, lb, pri, sby, mon]
     flow: [e4]
     focus: [mon]
   - title: Failover sang Standby
     tag: how
     body: |
-      Khi Primary được xác định hỏng, Standby được **promote** thành Primary mới và load balancer chuyển traffic sang. Có thể tự động hoặc thủ công.
-      Thời gian từ lúc hỏng đến lúc phục vụ lại là **RTO** (recovery time objective).
+      Sau khi chính sách xác định đủ điều kiện promote, Standby có thể thành Primary mới và router/load balancer chuyển client sang; DNS cache, connection cũ và retry còn ảnh hưởng thời gian phục vụ lại. **RTO** là mục tiêu thời gian khôi phục tối đa chấp nhận được, không phải tên của thời gian đo sau sự cố.
     key: RTO = chấp nhận mất bao lâu. RPO = chấp nhận mất bao nhiêu dữ liệu.
     show: [client, lb, pri, sby, mon]
     flow: [e5]
@@ -59,16 +56,14 @@ steps:
   - title: Replication lag và RPO
     tag: tradeoff
     body: |
-      Sao chép bất đồng bộ thì Standby có thể chậm hơn Primary vài giao dịch; failover lúc đó mất các giao dịch chưa kịp sao chép. Lượng dữ liệu chấp nhận mất là **RPO**.
-      Sao chép đồng bộ cho RPO gần 0 nhưng mỗi lần ghi chờ Standby nên chậm hơn.
+      Với replication bất đồng bộ, Standby có thể chưa nhận/apply một số ghi đã ACK khi failover; đây là exposure mất dữ liệu, không phải phép đo hay mục tiêu RPO. **RPO** là lượng mất dữ liệu tối đa tổ chức chấp nhận; ghi nhận thực tế sau recovery là recovery point. Replication đồng bộ có thể giảm exposure nếu ACK, durability và failure model được định nghĩa đúng, nhưng có thể tăng latency hoặc giảm khả năng ghi.
     show: [client, lb, pri, sby, mon]
     flow: [e3]
     focus: [pri, sby]
   - title: Split-brain và fencing
     tag: tradeoff
     body: |
-      Nếu Primary chỉ bị cô lập mạng chứ chưa chết, Standby bị promote thì có **hai** Primary cùng nhận ghi: split-brain, dữ liệu phân kỳ.
-      Phòng tránh: quorum/bầu cử (số lẻ node), và **fencing** để chặn hẳn Primary cũ (tắt nguồn, thu hồi lease).
+      Primary chỉ bị cô lập mạng vẫn có thể chạy; promote Standby mà không chặn quyền ghi của node cũ có thể tạo split-brain. Số node lẻ không tự ngăn lỗi này, và quorum intersection có thể có cả cụm chẵn. Cần consensus/epoch/lease cùng **fencing** được thực thi tại nơi nhận write để node có quyền cũ bị từ chối; đôi khi cần xác minh bằng thao tác storage/network thực.
     show: [client, lb, pri, sby, mon]
     flow: [e2, e5]
     focus: [pri, sby]
@@ -76,8 +71,7 @@ steps:
   - title: Active-passive hay active-active
     tag: recap
     body: |
-      **Active-passive**: Standby chờ, đơn giản nhưng tốn tài nguyên rảnh và failover có độ trễ. **Active-active**: cả hai cùng phục vụ, tận dụng tài nguyên và failover mượt hơn, nhưng phải xử lý xung đột ghi và nhất quán.
-      Dù chọn gì, hãy diễn tập failover định kỳ; dự phòng chưa từng thử thì chưa đáng tin.
+      **Active-passive** có một node chờ và cần quy trình promote/cutover. **Active-active** có thể là nhiều frontend nhưng một writer, hoặc nhiều writer cùng dữ liệu—hai mô hình có rủi ro khác nhau. Không giả định failover sẽ mượt; cần diễn tập với tiêu chí đo RTO/RPO, request lỗi/nhân đôi, đọc-ghi sau cutover và phục hồi node cũ.
     show: [client, lb, pri, sby, mon]
     flow: [e2, e5]
     focus: [pri, sby]
@@ -93,4 +87,4 @@ check:
   - q: Sao chép bất đồng bộ ảnh hưởng chỉ số nào khi failover?
     options: ["RPO, có thể mất dữ liệu chưa sao chép", "Không ảnh hưởng", "Chỉ RTO", "Số partition"]
     answer: 0
-    why: Standby có thể thiếu các ghi cuối, nên RPO > 0.
+    why: Async replication có thể để Standby thiếu ghi đã ACK, làm tăng exposure mất dữ liệu. RPO là mục tiêu tổ chức đặt; phần thực mất khi recovery phải đo riêng.
