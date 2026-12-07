@@ -1,112 +1,235 @@
 id: modalverben
-chapter: "A2 · Động từ"
+chapter: A2 · Động từ
 order: 8
-title: "Modalverben: können, müssen, wollen, dürfen, sollen"
+title: 'Modalverben: können, müssen, wollen, dürfen, sollen'
 level: beginner
 minutes: 10
 summary: Chia động từ khuyết thiếu và đặt động từ chính ở cuối câu, tránh nhầm nicht müssen với nicht dürfen.
 learn:
-  - Chia können, müssen, wollen, dürfen, sollen, möchten
-  - Nguyên mẫu không có zu ở cuối câu
-  - Khác nhau giữa nicht müssen và nicht dürfen
-  - Lời xin phép và yêu cầu lịch sự
+- Chia können, müssen, wollen, dürfen, sollen, möchten
+- Nguyên mẫu không có zu ở cuối câu
+- Khác nhau giữa nicht müssen và nicht dürfen
+- Lời xin phép và yêu cầu lịch sự
 diagram:
   nodes:
-    - { id: subj, label: "Subjekt", kind: user, x: 8, y: 30 }
-    - { id: modal, label: "Modalverb (Pos. 2)", kind: lb, x: 36, y: 12 }
-    - { id: mitte, label: "Phần giữa câu", kind: service, x: 54, y: 30 }
-    - { id: inf, label: "Infinitiv (cuối)", kind: db, x: 82, y: 30 }
-    - { id: konnen, label: "können / dürfen", kind: cache, x: 36, y: 52 }
-    - { id: mussen, label: "müssen / sollen", kind: cache, x: 62, y: 52 }
-    - { id: wollen, label: "wollen / möchten", kind: cache, x: 88, y: 52 }
+  - id: subj
+    label: Subjekt
+    kind: user
+    x: 8
+    y: 30
+  - id: modal
+    label: Modalverb (Pos. 2)
+    kind: lb
+    x: 36
+    y: 12
+  - id: mitte
+    label: Phần giữa câu
+    kind: service
+    x: 54
+    y: 30
+  - id: inf
+    label: Infinitiv (cuối)
+    kind: db
+    x: 82
+    y: 30
+  - id: konnen
+    label: können / dürfen
+    kind: cache
+    x: 36
+    y: 52
+  - id: mussen
+    label: müssen / sollen
+    kind: cache
+    x: 62
+    y: 52
+  - id: wollen
+    label: wollen / möchten
+    kind: cache
+    x: 88
+    y: 52
   edges:
-    - { id: e1, from: subj, to: modal }
-    - { id: e2, from: modal, to: mitte }
-    - { id: e3, from: mitte, to: inf, label: "Satzklammer" }
-    - { id: e4, from: konnen, to: modal }
-    - { id: e5, from: mussen, to: modal }
-    - { id: e6, from: wollen, to: modal }
+  - id: e1
+    from: subj
+    to: modal
+  - id: e2
+    from: modal
+    to: mitte
+  - id: e3
+    from: mitte
+    to: inf
+    label: Satzklammer
+  - id: e4
+    from: konnen
+    to: modal
+  - id: e5
+    from: mussen
+    to: modal
+  - id: e6
+    from: wollen
+    to: modal
 steps:
-  - title: "Hai động từ trong một câu"
-    tag: idea
-    body: |
-      Modalverb nói về khả năng, bắt buộc, ý muốn... và đi cùng một động từ chính ở nguyên mẫu. **Ich kann Deutsch sprechen** (Tôi biết nói tiếng Đức).
-      Modalverb chia ở ô số 2; động từ chính ở **cuối câu**, không đổi dạng.
-    key: "Modalverb ở ô 2, Infinitiv ở cuối."
-    show: [subj, modal, mitte, inf]
-    flow: [e1, e2, e3]
-    focus: [modal, inf]
-    note: "Ich kann Deutsch sprechen."
-  - title: "Chia können và müssen"
-    tag: how
-    body: |
-      **können**: ich kann, du kannst, er kann, wir können, ihr könnt, sie können. **müssen**: ich muss, du musst, er muss, wir müssen, ihr müsst, sie müssen.
-      Chú ý: **ich** và **er/sie/es** cùng dạng, không đuôi -e hay -t. **Er kann schwimmen** (Anh ấy biết bơi), **Ich muss heute arbeiten.**
-    key: "ich kann = er kann: không có đuôi."
-    show: [subj, modal, mitte, inf, konnen, mussen]
-    flow: [e4, e5]
-    focus: [konnen, mussen]
-    note: "ich kann, du kannst, er kann"
-  - title: "wollen, dürfen, sollen, möchten"
-    tag: how
-    body: |
-      **wollen** (muốn): ich will, du willst. **dürfen** (được phép): ich darf, du darfst. **sollen** (nên, được bảo): ich soll, du sollst. **möchten** (muốn, lịch sự): ich möchte, du möchtest.
-      Ví dụ: **Ich will nach Deutschland fahren**, **Hier darf man nicht rauchen** (Ở đây không được hút thuốc), **Du sollst mehr schlafen**, **Ich möchte einen Kaffee.**
-    show: [subj, modal, mitte, inf, konnen, mussen, wollen]
-    flow: [e6]
-    focus: [wollen]
-    note: "ich will, darf, soll, möchte"
-  - title: "Câu hỏi và đảo ngữ"
-    tag: how
-    body: |
-      Câu hỏi Ja/Nein đưa modalverb lên đầu: **Kannst du mir helfen?** (Bạn giúp tôi được không?), **Darf ich hier sitzen?**
-      Khi đưa thời gian lên đầu: **Morgen muss ich früh aufstehen**, chủ ngữ lùi sau modalverb, động từ chính vẫn ở cuối.
-    show: [subj, modal, mitte, inf, konnen, mussen, wollen]
-    focus: [modal, subj]
-    note: "Darf ich hier sitzen?"
-  - title: "Lỗi quen thuộc: zu và -t"
-    tag: problem
-    body: |
-      Sai: **Ich kann zu schwimmen**, **Er kannt gut Deutsch**, **Ich muss gehe**. Đúng: **Ich kann schwimmen**, **Er kann gut Deutsch**, **Ich muss gehen.**
-      Không dùng zu với modalverb và nhớ động từ chính luôn ở nguyên mẫu.
-    key: "Modalverb: không zu, không -t ở ngôi er."
-    show: [subj, modal, mitte, inf, konnen, mussen, wollen]
-    focus: [inf, modal]
-    note: "Ich muss gehen."
-  - title: "nicht müssen khác nicht dürfen"
-    tag: tradeoff
-    body: |
-      **Du musst nicht kommen** = Bạn không cần phải đến (không bắt buộc). **Du darfst nicht kommen** = Bạn không được phép đến (bị cấm).
-      Hai câu rất dễ nhầm khi dịch từ tiếng Việt vì cùng là "không phải": hãy đối chiếu với **müssen = phải** và **dürfen = được**.
-    key: "nicht müssen = không cần; nicht dürfen = cấm."
-    show: [subj, modal, mitte, inf, konnen, mussen, wollen]
-    focus: [mussen, konnen]
-    note: "Hier darf man nicht parken."
-  - title: "Yêu cầu và xin phép lịch sự"
-    tag: how
-    body: |
-      **Könnten Sie mir bitte helfen?** (Ông/bà có thể giúp tôi không?) lịch sự hơn **Können Sie mir helfen?** **Ich möchte einen Termin vereinbaren** (Tôi muốn hẹn một cuộc hẹn), **Darf ich Sie etwas fragen?**
-      Dạng này hay xuất hiện trong thư và hội thoại Goethe A2.
-    show: [subj, modal, mitte, inf, konnen, mussen, wollen]
-    focus: [wollen]
-    note: "Könnten Sie mir helfen?"
-  - title: "Tóm tắt"
-    tag: recap
-    body: |
-      Modalverb ở ô 2 (ich/er cùng dạng), động từ chính ở cuối, không zu; phân biệt nicht müssen và nicht dürfen. Thử: **Heute muss ich arbeiten, aber morgen darf ich ausschlafen.**
-      Đọc thêm [Động từ khuyết thiếu](/library/de/modal-verbs).
-    show: [subj, modal, mitte, inf, konnen, mussen, wollen]
-    focus: [modal, inf]
+- title: Hai động từ trong một câu
+  tag: idea
+  body: |
+    Chuẩn bị: biết chia Präsens, trật tự V2 và phủ định. Modal diễn đạt khả năng, nghĩa vụ, ý muốn hoặc cho phép trong các mẫu này: **Ich kann Deutsch sprechen.** (Tôi biết nói tiếng Đức.) Ở câu trần thuật cơ bản, kann đã chia ở ô 2 theo thành phần, sprechen là nguyên mẫu không zu ở khung phải. Không phải mọi câu có modal đều bắt buộc nêu một động từ thứ hai nếu ngữ cảnh đã rõ.
+  key: 'Câu trần thuật cơ bản: modal chia ở ô 2, nguyên mẫu ở khung phải.'
+  show:
+  - subj
+  - modal
+  - mitte
+  - inf
+  flow:
+  - e1
+  - e2
+  - e3
+  focus:
+  - modal
+  - inf
+  note: Ich kann Deutsch sprechen.
+- title: Chia können và müssen
+  tag: how
+  body: |
+    **können**: ich kann, du kannst, er/sie/es kann, wir können, ihr könnt, sie/Sie können; **müssen**: ich muss, du musst, er/sie/es muss, wir müssen, ihr müsst, sie/Sie müssen. Đây là khả năng/phải theo các ngôi đã học. Với các modal Präsens Indikativ trong nhóm này, ich và er/sie/es cùng dạng, không thêm -e/-t: **Er kann schwimmen.** (Anh ấy biết bơi.) **Ich muss heute arbeiten.** (Hôm nay tôi phải làm việc.)
+  key: 'Với können/müssen chỉ định: ich và er/sie/es cùng dạng.'
+  show:
+  - subj
+  - modal
+  - mitte
+  - inf
+  - konnen
+  - mussen
+  flow:
+  - e4
+  - e5
+  focus:
+  - konnen
+  - mussen
+  note: ich kann, du kannst, er kann
+- title: wollen, dürfen, sollen, möchten
+  tag: how
+  body: |
+    **wollen**: ich will, du willst (muốn/có ý định); **dürfen**: ich darf, du darfst (được phép); **sollen**: ich soll, du sollst (được dặn/yêu cầu). **Ich will nach Deutschland fahren.** (Tôi muốn đi Đức.) **Du sollst mehr schlafen.** (Bạn được khuyên/dặn ngủ nhiều hơn.) **ich möchte, du möchtest** là dạng Konjunktiv II của mögen dùng cho mong muốn lịch sự: **Ich möchte einen Kaffee.** (Tôi muốn một cà phê.) möchte có e, không theo mẹo không thêm e/t của bảng modal chỉ định trên.
+  show:
+  - subj
+  - modal
+  - mitte
+  - inf
+  - konnen
+  - mussen
+  - wollen
+  flow:
+  - e6
+  focus:
+  - wollen
+  note: ich will, darf, soll, möchte
+- title: Câu hỏi và đảo ngữ
+  tag: how
+  body: |
+    Câu hỏi có/không: **Kannst du mir helfen?** (Bạn giúp tôi được không?) **Darf ich hier sitzen?** (Tôi ngồi ở đây được không?) Modal chia đứng đầu trong mẫu này. Khi đưa thời gian lên đầu câu trần thuật: **Morgen muss ich früh aufstehen.** (Mai tôi phải dậy sớm.) Morgen là ô 1, muss ô 2 và ich theo sau; nguyên mẫu aufstehen vẫn viết liền ở khung phải.
+  show:
+  - subj
+  - modal
+  - mitte
+  - inf
+  - konnen
+  - mussen
+  - wollen
+  focus:
+  - modal
+  - subj
+  note: Darf ich hier sitzen?
+- title: 'Lỗi quen thuộc: zu và -t'
+  tag: problem
+  body: |
+    Với modal trong các mẫu đang học, động từ đi kèm ở nguyên mẫu không zu: **Ich kann schwimmen.** (Tôi biết bơi.) **Ich muss gehen.** (Tôi phải đi.) Không viết *Ich kann zu schwimmen* hoặc *Ich muss gehe*. **Er kann gut Deutsch.** (Anh ấy giỏi tiếng Đức.) là mẫu có thể không nêu sprechen; không cần tự thêm động từ chỉ để mọi câu đủ hai động từ.
+  key: 'Modalverb: không zu, không -t ở ngôi er.'
+  show:
+  - subj
+  - modal
+  - mitte
+  - inf
+  - konnen
+  - mussen
+  - wollen
+  focus:
+  - inf
+  - modal
+  note: Ich muss gehen.
+- title: nicht müssen khác nicht dürfen
+  tag: tradeoff
+  body: |
+    **Du musst nicht kommen.** (Bạn không cần đến.) không đặt nghĩa vụ phải đến; **Du darfst nicht kommen.** (Bạn không được phép đến.) nói việc đến bị cấm. Hai phủ định khác phạm vi, không đổi cho nhau vì đều thấy từ nicht. **Hier darf man nicht parken.** (Ở đây không được đỗ xe.) là thông báo giả minh họa cấm, không phải quy định của một địa điểm thật.
+  key: nicht müssen = không cần; nicht dürfen = cấm.
+  show:
+  - subj
+  - modal
+  - mitte
+  - inf
+  - konnen
+  - mussen
+  - wollen
+  focus:
+  - mussen
+  - konnen
+  note: Hier darf man nicht parken.
+- title: Yêu cầu và xin phép lịch sự
+  tag: how
+  body: |
+    **Könnten Sie mir bitte helfen?** (Ông/bà giúp tôi được không ạ?) là mẫu nhờ lịch sự; könnten ở đây không phải Präteritum kể việc đã xảy ra. **Ich möchte einen Termin vereinbaren.** (Tôi muốn đặt một cuộc hẹn.) **Darf ich Sie etwas fragen?** (Tôi hỏi ông/bà một điều được không?) Học các mẫu theo tình huống; không suy mọi wollen đều thô lỗ hoặc mọi câu có können đều chỉ khả năng.
+  show:
+  - subj
+  - modal
+  - mitte
+  - inf
+  - konnen
+  - mussen
+  - wollen
+  focus:
+  - wollen
+  note: Könnten Sie mir helfen?
+- title: Tóm tắt
+  tag: recap
+  body: |
+    Trong câu trần thuật cơ bản, modal chia và nguyên mẫu tạo khung; câu hỏi đổi vị trí phần đã chia. Phân biệt không cần với bị cấm, đồng thời nhớ **ich möchte** có e. **Heute muss ich arbeiten, aber morgen darf ich ausschlafen.** (Hôm nay tôi phải làm việc nhưng mai tôi được ngủ nướng.) Đọc [Bảng modal](/library/de/modal-verbs) và [Nghĩa/lời nhờ](/library/de/modal-meaning-and-practice).
+
+    **Áp dụng:** Hồ sơ giả: ngày mai có thể tham gia, không bắt buộc mang đồ ăn và không được gọi điện trong buổi học. Viết **Ich kann morgen kommen. Ich muss kein Essen mitbringen. Ich darf im Kurs nicht telefonieren.** (Mai tôi đến được. Tôi không cần mang đồ ăn. Tôi không được gọi điện trong buổi học.) Tự kiểm ba câu không đổi ý “không cần” thành “bị cấm”; sau đó viết một lời xin phép dùng Darf ich...? theo đúng tình huống.
+  show:
+  - subj
+  - modal
+  - mitte
+  - inf
+  - konnen
+  - mussen
+  - wollen
+  focus:
+  - modal
+  - inf
 check:
-  - q: "Điền: \"Er ___ sehr gut kochen.\" (können)"
-    options: ["kannt", "kann", "könnt", "können"]
-    answer: 1
-    why: "Ngôi er của modalverb không có đuôi: er kann. Kannt và könnt là dạng sai hoặc của ngôi ihr."
-  - q: "\"Du ___ heute nicht arbeiten.\" (không cần, nếu muốn nghỉ cũng được)"
-    options: ["darfst", "musst", "sollst nicht", "kannst nicht"]
-    answer: 1
-    why: "Du musst nicht arbeiten = không cần làm. Darfst nicht = bị cấm."
-  - q: "Câu nào đúng?"
-    options: ["Ich kann zu schwimmen.", "Ich kann schwimmen.", "Ich schwimmen kann.", "Ich kann schwimme."]
-    answer: 1
-    why: "Modalverb + nguyên mẫu ở cuối, không có zu. Ich schwimmen kann là trật tự của Nebensatz."
+- q: 'Điền: "Er ___ sehr gut kochen." (können)'
+  options:
+  - kannt
+  - kann
+  - könnt
+  - können
+  answer: 1
+  why: 'Ngôi er của modalverb không có đuôi: er kann. Kannt và könnt là dạng sai hoặc của ngôi ihr.'
+- q: '"Du ___ heute nicht arbeiten." (không cần, nếu muốn nghỉ cũng được)'
+  options:
+  - darfst
+  - musst
+  - sollst
+  - kannst
+  answer: 1
+  why: Du musst heute nicht arbeiten nghĩa là hôm nay bạn không cần làm, phù hợp dữ kiện không bắt buộc. darfst
+    nicht nói cấm; kannst nicht nói không thể; sollst nicht nói được yêu cầu không làm, khác với tự do nghỉ
+    hoặc làm.
+- q: Câu nào đúng?
+  options:
+  - Ich kann zu schwimmen.
+  - Ich kann schwimmen.
+  - Ich schwimmen kann.
+  - Ich kann schwimme.
+  answer: 1
+  why: Ich kann schwimmen (Tôi biết bơi) là câu chính với nguyên mẫu không zu. Trong mệnh đề có weil, có thể
+    viết weil ich schwimmen kann (vì tôi biết bơi); cụm đó không biến Ich schwimmen kann thành câu chính hoàn
+    chỉnh.
