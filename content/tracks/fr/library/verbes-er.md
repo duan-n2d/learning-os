@@ -78,4 +78,4 @@ Với các mẫu đổi e/é hoặc phụ âm kể trên, so hai nhóm je/tu/il/
 **Aller** tận cùng -er nhưng bất quy tắc (je vais, tu vas, ils vont). Xem [Être, avoir, aller, faire](/library/fr/etre-avoir-aller-faire).
 
 
-Tiếp tục [phần thực hành và đối chiếu](/library/fr/verbes-er-pratique-a1);giữ nháp trước khi xem lời giải.
+Tiếp tục [Động từ -er A1: từ bảng chia đến lời nhắn và tự sửa](/library/fr/verbes-er-pratique-a1); giữ nháp trước khi xem lời giải.

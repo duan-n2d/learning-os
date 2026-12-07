@@ -73,4 +73,4 @@ Xem [Passé composé](/library/fr/passe-compose).
 - Với pourquoi, parce que nêu nguyên nhân; pour + nguyên mẫu có thể nêu mục đích khi phù hợp: Je viens pour apprendre (Tôi đến để học). Hai cách không luôn thay tự do.
 
 
-Tiếp tục [phần thực hành và đối chiếu](/library/fr/questions-pratique-a1);giữ nháp trước khi xem lời giải.
+Tiếp tục [Câu hỏi A1: hỏi đúng thông tin thiếu và tự sửa](/library/fr/questions-pratique-a1); giữ nháp trước khi xem lời giải.

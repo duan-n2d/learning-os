@@ -55,4 +55,4 @@ ngôi: *nous prenons*, không *nous prendons*. *Vendre* (bán) theo mẫu cơ b�
 attendre: *je vends, nous vendons*. Không suy mọi -re đều đều đặn.
 
 
-Tiếp tục [phần thực hành và đối chiếu](/library/fr/pouvoir-vouloir-et-pratique-a1);giữ nháp trước khi xem lời giải.
+Tiếp tục [A1: pouvoir, vouloir và nguyên mẫu theo nhiệm vụ](/library/fr/pouvoir-vouloir-et-pratique-a1); giữ nháp trước khi xem lời giải.

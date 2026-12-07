@@ -64,4 +64,4 @@ Có thể hỏi mềm bằng *Pouvez-vous attendre ici ?* (Bạn có thể chờ
 Không cần thêm s’il vous plaît vào mọi câu hoặc hứa nó làm mọi yêu cầu phù hợp.
 
 
-Tiếp tục [phần thực hành và đối chiếu](/library/fr/imperatif-pronoms-et-pratique-a2);giữ nháp trước khi xem lời giải.
+Tiếp tục [Mệnh lệnh A2: vị trí đại từ và tự kiểm](/library/fr/imperatif-pronoms-et-pratique-a2); giữ nháp trước khi xem lời giải.

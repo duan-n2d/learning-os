@@ -81,4 +81,4 @@ khác dùng số đếm như *le deux mars*. Không viết *le deuxième mars* c
 trong mẫu ngày thông thường. Xem thẻ ngày tháng để ôn từng cụm cùng ví dụ.
 
 
-Tiếp tục [phần thực hành và đối chiếu](/library/fr/heures-notice-et-pratique-a1);giữ nháp trước khi xem lời giải.
+Tiếp tục [A1: đọc giờ, notice và kiểm thông tin có giới hạn](/library/fr/heures-notice-et-pratique-a1); giữ nháp trước khi xem lời giải.

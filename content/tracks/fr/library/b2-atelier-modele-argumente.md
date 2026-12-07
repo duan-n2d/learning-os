@@ -11,7 +11,7 @@ tags: [b2, project, modèle, traduction]
 # Mở sau nháp, không chép để tính đã làm
 
 Đọc [nguồn cập nhật](/library/fr/b2-atelier-devis-et-objection-lab). Mẫu chọn
-C có điều kiện;không phải đáp án duy nhất. Người viết vẫn có thể xin giảm giá
+C có điều kiện; không phải đáp án duy nhất. Người viết vẫn có thể xin giảm giá
 A nếu giữ đúng điều chưa được chấp thuận. Dữ kiện và nhân vật đều giả định.
 
 ## 1. Thư mẫu gốc
@@ -36,34 +36,34 @@ A nếu giữ đúng điều chưa được chấp thuận. Dữ kiện và nhâ
 Thưa bà,
 
 Tôi viết để xem xét lại đề xuất về buổi atelier tiếp theo. Báo giá mới thay
-đổi một yếu tố quan trọng:tiền thuê phòng A tăng từ30 lên36 euro. Thêm vật
-liệu và in,tổng nay46 euro,vượt trần6 euro. Dù A đủ chỗ và hợp lịch đã biết
-của Léa,chúng ta không thể giữ lựa chọn mà không điều chỉnh.
+đổi một yếu tố quan trọng: tiền thuê phòng A tăng từ30 lên36 euro. Thêm vật
+liệu và in, tổng nay46 euro, vượt trần6 euro. Dù A đủ chỗ và hợp lịch đã biết
+của Léa, chúng ta không thể giữ lựa chọn mà không điều chỉnh.
 
-Tôi hiểu Bruno thích giải pháp tiết kiệm. Tuy nhiên,tám chỗ của B không đủ
+Tôi hiểu Bruno thích giải pháp tiết kiệm. Tuy nhiên, tám chỗ của B không đủ
 cho mười người dự kiến. Giá tốt không giải quyết khó khăn này. Giảm nhóm mà
 chưa được bà đồng ý sẽ là thay mục tiêu.
 
-Tôi đề nghị xem C. Tổng34 euro,mười chỗ đáp ứng nhu cầu,còn dư6 euro. Tuy
-nhiên,khung thứ bảy khác lịch đề nghị ban đầu. Vì vậy cần hỏi lịch mọi
-người,kể cả Léa,trước mọi đặt chỗ. Cũng cần xác nhận phòng bằng văn bản và
+Tôi đề nghị xem C. Tổng34 euro, mười chỗ đáp ứng nhu cầu, còn dư6 euro. Tuy
+nhiên, khung thứ bảy khác lịch đề nghị ban đầu. Vì vậy cần hỏi lịch mọi
+người, kể cả Léa, trước mọi đặt chỗ. Cũng cần xác nhận phòng bằng văn bản và
 kiểm nhu cầu tiếp cận.
 
 Sáu phản hồi muốn buổi mới trong tám phản hồi nhận được cho thấy có quan
-tâm,không bảo đảm cả nhóm rảnh. Tôi sẽ giữ chương trình90 phút làm cơ sở,
+tâm, không bảo đảm cả nhóm rảnh. Tôi sẽ giữ chương trình90 phút làm cơ sở,
 nhưng không trình bày như đã được duyệt.
 
-Bà có thể xin các xác nhận ấy không? Nếu thứ bảy không phù hợp,chúng ta
-cũng có thể hỏi tiền thuê A có thể giảm còn tối đa30 euro không,không mặc
+Bà có thể xin các xác nhận ấy không? Nếu thứ bảy không phù hợp, chúng ta
+cũng có thể hỏi tiền thuê A có thể giảm còn tối đa30 euro không, không mặc
 định được giảm. Xin bà phản hồi trước khi chúng ta phát sinh chi phí.
 
-Trân trọng,Linh.
+Trân trọng, Linh.
 
 ## 3. So mẫu với bài của bạn
 
-Gạch câu dẫn U1,N2,O1,U2 và R1. Khoanh ba nơi giới hạn rõ:chưa xác nhận lịch,
-chưa duyệt tổ chức,chưa được giảm giá. Mẫu có nhượng bộ trước phản biện nhưng
+Gạch câu dẫn U1, N2, O1, U2 và R1. Khoanh ba nơi giới hạn rõ: chưa xác nhận lịch,
+chưa duyệt tổ chức, chưa được giảm giá. Mẫu có nhượng bộ trước phản biện nhưng
 không nhét mọi thời B2 để khoe cấu trúc. Kiểm điều kiện của chính phương án
-bạn chọn,không thưởng chỉ vì giống mẫu. Dùng
+bạn chọn, không thưởng chỉ vì giống mẫu. Dùng
 [rubric và ba lượt sửa](/library/fr/b2-atelier-revision-et-rubric) để ghi lý do
-giữ/đổi một câu về nguồn,một câu về tổ chức và một câu về ngôn ngữ.
+giữ/đổi một câu về nguồn, một câu về tổ chức và một câu về ngôn ngữ.

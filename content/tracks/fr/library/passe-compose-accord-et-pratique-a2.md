@@ -1,6 +1,6 @@
 ---
-title: 'Passé composé A2: hòa hợp,phủ định và thực hành'
-summary: Đọc công thức và chọn trợ động từ ở phần trước. Phần này tiếp ba vùng hòa hợp,phủ định/câu hỏi và lời giải;không
+title: 'Passé composé A2: hòa hợp, phủ định và thực hành'
+summary: Đọc công thức và chọn trợ động từ ở phần trước. Phần này tiếp ba vùng hòa hợp, phủ định/câu hỏi và lời giải; không
   thêm e/s chỉ vì thấy être hoặc chủ ngữ số nhiều.
 category: Ngữ pháp
 level: A2
@@ -15,11 +15,11 @@ tags:
 - phần tiếp nối
 ---
 
-# Passé composé A2: hòa hợp,phủ định và thực hành
+# Passé composé A2: hòa hợp, phủ định và thực hành
 
-Đọc công thức và chọn trợ động từ ở phần trước. Phần này tiếp ba vùng hòa hợp,phủ định/câu hỏi và lời giải;không thêm e/s chỉ vì thấy être hoặc chủ ngữ số nhiều.
+Đọc công thức và chọn trợ động từ ở phần trước. Phần này tiếp ba vùng hòa hợp, phủ định/câu hỏi và lời giải; không thêm e/s chỉ vì thấy être hoặc chủ ngữ số nhiều.
 
-Chuẩn bị: đọc [phần cơ sở](/library/fr/passe-compose). Các mục giữ số thứ tự của chuỗi để đối chiếu.
+Chuẩn bị: đọc [phần cơ sở](/library/fr/passe-compose).
 
 ## 3. Hòa hợp: ba vùng cần phân biệt
 

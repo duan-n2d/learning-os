@@ -48,4 +48,4 @@ chuẩn bị phòng, tôi gọi lại sau.) Không bắt mọi chữ “đang”
 cấu trúc này. Chia être theo chủ ngữ, giữ lire nguyên mẫu.
 
 
-Tiếp tục [phần thực hành và đối chiếu](/library/fr/venir-de-negation-et-pratique-a2);giữ nháp trước khi xem lời giải.
+Tiếp tục [Venir de, phủ định và ba trạng thái của nhiệm vụ](/library/fr/venir-de-negation-et-pratique-a2); giữ nháp trước khi xem lời giải.
