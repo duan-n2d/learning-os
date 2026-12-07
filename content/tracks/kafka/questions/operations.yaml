@@ -1,0 +1,63 @@
+domain: operations
+concepts: [data/kafka, data/data-quality]
+questions:
+  - type: single
+    difficulty: 1
+    stem: "Consumer group liên tục rebalance dù broker khỏe. Điều gì nên kiểm trước khi tăng partition?"
+    options: ["Member stability, heartbeat, thời gian xử lý và lý do revoke", "Tăng replication factor", "Xóa committed offsets", "Bật compaction cho mọi topic"]
+    answer: 0
+    explanation: "Rebalance lặp có thể đến từ member rời group, missed heartbeat hoặc vượt giới hạn thời gian xử lý/poll. Xem group events và consumer logs trước khi đổi partition topology."
+  - type: single
+    difficulty: 1
+    stem: "Under-replicated partitions tăng. Dashboard nào nên khoanh vùng đầu tiên?"
+    options: ["Quiz accuracy", "Broker/partition ISR, network và disk metrics", "Schema field count", "Consumer theme"]
+    answer: 1
+    explanation: "Replica không theo kịp leader; kiểm ISR và broker resource để tìm phạm vi/nguyên nhân."
+  - type: single
+    difficulty: 1
+    stem: "Một key chiếm phần lớn traffic và partition đó nóng. Chẩn đoán nào nên làm trước?"
+    options: ["Tăng replication để chia key", "Tắt key ngay", "Đo key/byte distribution và kiểm yêu cầu ordering", "Tăng group count"]
+    answer: 2
+    explanation: "Hot key là skew; replication không chia một key thành nhiều log. Đổi key phải giữ business semantics."
+  - type: single
+    difficulty: 1
+    stem: "Ước lượng disk cho topic retention dài cần dữ liệu nào?"
+    options: ["Số consumer", "Schema mode", "Dashboard color", "Ingress bytes/second, retention, replication và overhead"]
+    answer: 3
+    explanation: "Dung lượng phụ thuộc byte rate, retention, số bản sao và headroom; message count đơn lẻ chưa đủ."
+  - type: single
+    difficulty: 2
+    stem: "Principal được produce orders nhưng không đọc payroll. Control nào phù hợp?"
+    options: ["Tăng replication", "ACL tối thiểu theo principal, operation và resource", "Bật compaction", "Dùng superuser chung"]
+    answer: 1
+    explanation: "Authorization cấp đúng thao tác/tài nguyên; authentication xác nhận danh tính nhưng không thay quyền."
+  - type: single
+    difficulty: 2
+    stem: "SASL và TLS khác vai trò nào?"
+    options: ["Cả hai đều là offset", "TLS thay ACL", "SASL xác thực; TLS bảo vệ kênh và có thể xác thực certificate", "SASL mã hóa disk"]
+    answer: 2
+    explanation: "TLS bảo vệ transport; authorization/ACL vẫn quyết định quyền thao tác."
+  - type: single
+    difficulty: 2
+    stem: "Quota client gây throttling tăng. Thông tin nào cần đối chiếu?"
+    options: ["Dashboard title", "Payload cuối", "Offset cuối topic", "Client/principal, quota resource, usage và throttling duration"]
+    answer: 3
+    explanation: "Quota theo client/user và resource cần đọc cùng mức throttle để phân biệt policy với thiếu capacity."
+  - type: single
+    difficulty: 2
+    stem: "Topic có hàng nghìn partition nhưng traffic thấp. Chi phí nào cần tính?"
+    options: ["Metadata, file handles, recovery và broker memory", "Không có chi phí khi ít consumer", "Schema ID tăng disk vô hạn", "Mỗi partition luôn có broker riêng"]
+    answer: 0
+    explanation: "Partition tiêu tốn metadata, segment/file handles và chi phí leader/recovery dù traffic thấp."
+  - type: multi
+    difficulty: 3
+    stem: "Alert nào có scope và tín hiệu hữu ích cho pipeline?"
+    options: ["Oldest record age/lag vượt SLO liên tục", "Under-replicated partition kéo dài", "Connector failures và retry rate tăng", "Một scrape lỗi đơn lẻ không có ngưỡng"]
+    answer: [0, 1, 2]
+    explanation: "Alert cần metric, scope, threshold và duration để tránh nhiễu từ spike ngắn."
+  - type: single
+    difficulty: 3
+    stem: "Lag ổn định nhưng sink row count thấp hơn source sau deploy. Triage đầu tiên nào tốt nhất?"
+    options: ["Chỉ tăng broker", "Xóa topic", "So source range, task status, DLQ, sink commit/file state và reconcile key", "Lag bình thường chứng minh đủ dữ liệu"]
+    answer: 2
+    explanation: "Lag không chứng minh sink publish đủ; đối chiếu connector progress và source-to-sink state."
