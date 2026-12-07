@@ -91,3 +91,31 @@ Hai bài b4-*-lab và runner/evidence là nội dung bổ sung trong app; nếu 
 | `content/vi/projects/project-5-ai-data-platform.md` | Bổ sung liên kết B5 lab với scope typed-request/lexical thật; giữ phần generation/vector/SaaS như mở rộng chưa kiểm, không chuyển log local thành model accuracy. |
 
 Hai bài B5 mới và service/evaluator/report là bổ sung local; chuyển cùng fixture và giới hạn nếu đưa về nguồn, đổi link/router cho đúng. 10back trong app giữfront/ID, không tự push về library nguồn. Toàn53bài đã đọc, nhưng không ghi mọi bài đều đã sửa hoặc mọi ví dụ đã triển khai.
+
+## Mobile article presentation corrections identified by render
+
+Transfer to `content/vi/skills/data-engineering/cdc-with-debezium.md`: insert an HTML `<wbr>` line-break opportunity inside the long inline Java class name `io.debezium.transforms.ExtractNewRecordState`. This is a presentation-only fix; DOM text/copy value remains the exact class name. Validate at 390px viewport before syncing.
+
+Transfer to `content/vi/skills/data-engineering/streaming-architectures-and-recovery.md`: add `<wbr>` break opportunities between segments of the long Kafka Connect setting `errors.deadletterqueue.context.headers.enable`. This preserves the exact setting text/copy value while allowing mobile wrapping.
+
+## 2026-12-06 — remove repeated B5 boilerplate from synced library articles
+
+Rewrote the identical B5 status paragraph into article-specific bridge notes so each article now points to the relevant lab and states its own verification boundary. Transfer these changes to the listed source files in `learning-data-platform`:
+
+| Source repo path | Change to transfer |
+|---|---|
+| `content/vi/skills/data-engineering/analytics-serving-and-bi.md` | Replace shared B5 paragraph with metric-serving fixture scope; no BI SaaS/NL query claim. |
+| `content/vi/skills/ai/evaluation-and-observability.md` | Replace with article-specific eval/trace/cost scope and no provider call. |
+| `content/vi/projects/project-2-text2sql-chatbot.md` | Explain typed metric/authorization precheck; natural-language generation remains separate. |
+| `content/vi/projects/project-3-rag-internal-docs.md` | Explain ACL/evidence relation; no vector retrieval/generation claim. |
+| `content/vi/projects/project-5-ai-data-platform.md` | State capstone integration and local-only B5 boundary. |
+| `content/vi/skills/ai/rag-pipeline.md` | Point from retrieval baseline to local eval/trace lab without claiming embedding/generation. |
+| `content/vi/skills/ai/semantic-layer.md` | Point to typed metric/authorization fixture, not a deployed BI semantic engine. |
+| `content/vi/skills/ai/text-to-sql.md` | Point to schema/metric authorization checks; NL-to-SQL generation remains outside current fixture. |
+
+No source repository has been changed or pushed by this task.
+
+
+## 2026-12-06 ? specialize lifecycle article on incident handoff
+
+Transfer to `content/vi/skills/data-engineering/lifecycle-and-practice.md`: replace the generic Data Engineer versus Software Engineer and portfolio sections (already covered by `professional-development.md`) with a concrete late-source incident runbook example and a handoff exercise. The new section uses freshness, lag, errors, commit timing, safe replay, reconciliation, ownership, and closure criteria; preserve the source article's lifecycle focus.

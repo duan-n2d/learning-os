@@ -110,7 +110,7 @@ curl -s http://connect:8083/connectors/orders-iceberg-sink/status   # kiểm tra
 **Đưa vào Iceberg.** Hai thiết kế thường gặp:
 
 - **Bảng change log (append).** Lưu mọi event cùng `op`, `lsn` và `source.ts_ms`. Cách này giữ đầy đủ lịch sử, giúp replay và audit; dựng trạng thái hiện tại phía sau bằng `MERGE` giữ `lsn` mới nhất cho mỗi khóa.
-- **Bảng mirror (upsert).** Dùng SMT unwrap (`io.debezium.transforms.ExtractNewRecordState`) để làm phẳng envelope và một sink hỗ trợ upsert (Flink với primary key, hoặc sink được cấu hình upsert) để bảng phản chiếu nguồn. Cấu hình cách biểu diễn delete (tombstone, cờ `__deleted` hoặc xóa thật).
+- **Bảng mirror (upsert).** Dùng SMT unwrap (<code>io.debezium.transforms.<wbr>ExtractNewRecordState</code>) để làm phẳng envelope và một sink hỗ trợ upsert (Flink với primary key, hoặc sink được cấu hình upsert) để bảng phản chiếu nguồn. Cấu hình cách biểu diễn delete (tombstone, cờ `__deleted` hoặc xóa thật).
 
 ```sql
 -- Minh họa schema sau khi chuẩn hóa envelope: source_lsn + source_order có thứ tự theo key.
