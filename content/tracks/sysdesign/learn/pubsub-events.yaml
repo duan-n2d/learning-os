@@ -25,20 +25,20 @@ steps:
   - title: Một sự kiện, nhiều người quan tâm
     tag: problem
     body: |
-      Khi đơn hàng được tạo, billing, email và analytics đều cần biết. Nếu Order service gọi từng nơi, nó phải biết hết người nghe và sập khi một bên chậm.
+      Khi đơn hàng được tạo, billing, email và analytics có thể cần phản ứng. Nếu Order service gọi từng nơi, nó phải quản lý các dependency và lỗi từng nơi; publish qua broker cũng còn phụ thuộc broker nhận/confirm được event.
     show: [pub]
     focus: [pub]
   - title: Publisher chỉ phát sự kiện
     tag: idea
     body: |
-      Order service phát sự kiện `OrderPlaced` lên một **topic** rồi xong việc. Nó không biết ai sẽ nhận, và không chờ.
+      Order service publish `OrderPlaced` lên topic; publisher có thể cần broker confirm. Nếu cập nhật order DB và publish là hai thao tác riêng, crash giữa chúng tạo dual-write gap; outbox/transactional integration xử lý khoảng này. Publisher không cần gọi từng subscriber.
     show: [pub, topic]
     flow: [e1]
     focus: [topic]
   - title: Fan-out đến nhiều subscriber
     tag: how
     body: |
-      Khác queue (mỗi message cho một consumer), pub/sub giao **mỗi** subscription một bản sao. Billing và Email nhận độc lập, mỗi bên có tiến độ đọc (offset) riêng.
+      Trong log-broker model như Kafka, mỗi subscription/consumer group có vị trí đọc riêng và các group độc lập tiêu thụ cùng event. Durability, retention và redelivery là cấu hình/semantics của broker; không khái quát offset hay một bản sao vật lý cho mọi pub/sub.
     key: Thêm bên nghe mới không phải sửa publisher.
     show: [pub, topic, bill, mail]
     flow: [e2, e3]
@@ -46,14 +46,14 @@ steps:
   - title: Log bền và replay
     tag: how
     body: |
-      Với broker kiểu log như Kafka, sự kiện được giữ theo retention. Subscriber mới (Analytics) có thể đọc lại từ offset đầu để dựng trạng thái, hoặc replay sau khi sửa bug.
+      Với log broker, subscriber có thể replay trong phạm vi log còn được giữ và quyền truy cập cho phép. “Offset đầu” là offset sớm nhất còn tồn tại, không nhất thiết là 0; retention/compaction có thể đã loại dữ liệu cần để dựng toàn bộ trạng thái. Replay cần schema/code/state tương thích và sink chịu được tác dụng lặp.
     show: [pub, topic, bill, mail, dw]
     flow: [e4]
     focus: [dw]
   - title: Thứ tự chỉ đảm bảo trong partition
     tag: tradeoff
     body: |
-      Topic chia thành nhiều partition để mở rộng. Thứ tự chỉ được giữ **trong một partition**; chọn partition key là `order_id` để mọi sự kiện của một đơn nằm cùng partition và đúng thứ tự.
+      Log broker thường giữ append order trong partition. `order_id` ổn định có thể route event của đơn về cùng partition, nhưng producer retry/multiple writers, thay đổi partition mapping, consumer concurrency và sink effect vẫn có thể làm business processing lệch thứ tự; cần sequencing/version checks ở đúng boundary.
     show: [pub, topic, bill, mail, dw]
     flow: [e1]
     focus: [topic]
@@ -61,14 +61,14 @@ steps:
   - title: Event notification hay event-carried state
     tag: tradeoff
     body: |
-      Sự kiện mỏng (chỉ `order_id`) buộc subscriber gọi ngược lại để lấy chi tiết, tạo phụ thuộc. Sự kiện dày chứa đủ dữ liệu giúp subscriber tự lập, nhưng lớn hơn và phải quản lý phiên bản schema.
+      Sự kiện mỏng (chỉ `order_id`) buộc subscriber lookup trạng thái hiện tại, có thể khác snapshot lúc phát. Event-carried state giảm lookup nhưng tăng payload, schema evolution và phân quyền/PII; chỉ gửi field subscriber có quyền và nhu cầu dùng.
     show: [pub, topic, bill, mail, dw]
     flow: [e2, e3]
     focus: [bill, mail]
   - title: Cái giá của sự kiện
     tag: recap
     body: |
-      Đổi lại việc tách rời là khó theo dõi luồng chạy, sự kiện trùng/đến muộn và nhất quán cuối cùng (eventual consistency). Cần tracing, schema rõ ràng và consumer idempotent.
+      Tách publisher/subscriber làm tăng khó khăn về trace/correlation, duplicate/late event, replay và eventual consistency. Tracing giúp quan sát nhưng không tự sửa mất/trùng/thứ tự; cần schema/version, idempotent sink và chính sách replay có kiểm soát.
     show: [pub, topic, bill, mail, dw]
     focus: [topic]
 check:
@@ -77,10 +77,10 @@ check:
     answer: 1
     why: Pub/sub là fan-out; queue chia việc giữa các consumer.
   - q: Muốn mọi sự kiện của cùng một order đúng thứ tự trong Kafka?
-    options: ["Dùng 1 consumer", "Dùng order_id làm partition key", "Tăng số partition", "Tắt retention"]
+    options: ["Dùng order_id làm partition key với mapping ổn định; consumer vẫn cần giữ thứ tự xử lý và sink phải kiểm version", "Tăng số partition", "Tắt retention"]
     answer: 1
-    why: Cùng key vào cùng partition, thứ tự được giữ trong partition.
+    why: Key ổn định giúp producer route cùng entity vào cùng partition. Producer retries/multiple writers, partition-count changes, parallel consumer processing và side effects vẫn cần quy tắc thứ tự riêng.
   - q: Vì sao subscriber mới có thể dựng lại lịch sử?
-    options: ["Broker kiểu log giữ sự kiện theo retention nên đọc lại từ offset cũ", "Publisher gửi lại", "Subscriber tự sao lưu", "Không thể"]
+    options: ["Broker kiểu log còn giữ các event cần thiết trong retention; subscriber có quyền replay và sink xử lý an toàn", "Publisher gửi lại", "Subscriber tự sao lưu", "Không thể"]
     answer: 0
     why: Log bền cho phép đọc lại bằng cách đặt lại offset, trong thời gian retention.

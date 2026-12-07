@@ -15,9 +15,9 @@ questions:
   - type: single
     difficulty: 2
     stem: "Bảng orders 200 triệu dòng, truy vấn WHERE customer_id = ? AND status = 'open' ORDER BY created_at DESC LIMIT 20 chậm. Index nào hợp lý nhất?"
-    options: ["(created_at)", "(status)", "(status, customer_id, created_at)", "(customer_id, status, created_at)"]
+    options: ["(created_at)", "(status)", "(status, created_at)", "(customer_id, status, created_at)"]
     answer: 3
-    explanation: "Hai cột lọc bằng đứng trước rồi đến cột sắp xếp, nên index đọc ngay đoạn đã sắp theo created_at. (status, ...) đặt cột ít chọn lọc lên đầu, và các lựa chọn còn lại bỏ sót cột lọc."
+    explanation: "Đưa cả customer_id và status vào phần equality trước created_at cho phép tìm đoạn của đúng khách và trạng thái rồi đọc theo thời gian. Phương án chỉ có status và created_at vẫn có thể phải lọc nhiều đơn của các khách khác trước khi đủ 20 dòng. Nếu cả hai index đều chứa hai equality ở đầu thì không loại một phương án chỉ vì status ít giá trị; thứ tự hai cột còn phải xét các truy vấn khác và dữ liệu."
   - type: single
     difficulty: 2
     stem: "Có index (country, city, age). Truy vấn nào sau đây KHÔNG dùng được index này để thu hẹp tìm kiếm?"
@@ -33,9 +33,9 @@ questions:
   - type: single
     difficulty: 2
     stem: "Một truy vấn chỉ SELECT email WHERE user_id = ?. Bạn tạo index (user_id) INCLUDE (email) trong PostgreSQL. Lợi ích chính?"
-    options: ["Giảm dung lượng index", "Truy vấn trả kết quả bằng index-only scan, không phải đọc bảng", "Tự động thêm ràng buộc unique", "Làm INSERT nhanh hơn"]
+    options: ["Giảm dung lượng index", "Có thể dùng index-only scan, giảm đọc heap khi visibility map cho phép", "Tự động thêm ràng buộc unique", "Làm INSERT nhanh hơn"]
     answer: 1
-    explanation: "Index chứa mọi cột cần thiết nên bỏ qua bước nhảy sang bảng. Nó thực ra làm index lớn hơn và INSERT hơi chậm hơn."
+    explanation: "Index có đủ cột cho truy vấn nên có thể phục vụ index-only scan. PostgreSQL vẫn kiểm visibility map; với page chưa all-visible, engine phải thăm heap để kiểm MVCC. INCLUDE không bảo đảm Heap Fetches luôn bằng 0; cần kiểm plan thực."
   - type: single
     difficulty: 3
     stem: "Pipeline ghi 200.000 sự kiện mỗi giây vào một store, đọc chủ yếu theo khoá và khoảng thời gian gần đây. Engine nào phù hợp nhất?"

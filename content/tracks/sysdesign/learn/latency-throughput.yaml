@@ -41,8 +41,8 @@ steps:
   - title: Định luật Little
     tag: how
     body: |
-      Số request đang xử lý đồng thời (L) = tốc độ đến (λ) × thời gian ở trong hệ thống (W). Ví dụ 200 request/s × 0,05 s = 10 request đang chạy cùng lúc.
-      Muốn chịu 2.000 request/s mà vẫn giữ 50 ms thì cần xử lý được 100 request đồng thời (thread, connection, worker).
+      Theo định luật Little, số trung bình request ở trong cùng một ranh giới hệ thống (L) = throughput hoàn tất (λ) × thời gian trung bình ở trong hệ thống (W), trong điều kiện hệ thống ổn định và các đại lượng dùng cùng boundary. Ví dụ 200 request/s × 0,05 s = trung bình 10 request trong hệ thống.
+      Nếu mục tiêu là 2.000 request/s với W=50 ms thì L=100 request trong hệ thống trung bình. Đây không đồng nghĩa cần đúng 100 thread/worker: request có thể đang chờ queue, I/O hoặc xử lý; sizing còn phụ thuộc concurrency hữu dụng và tài nguyên.
     show: [client, api, db]
     flow: [e3]
     focus: [api]
@@ -58,22 +58,22 @@ steps:
   - title: Gần 100% tải thì latency tăng vọt
     tag: tradeoff
     body: |
-      Với hệ thống một hàng đợi, thời gian chờ tăng rất nhanh khi utilization tiến gần 100%. Ở 50% tải hàng đợi ngắn, ở 95% nó dài gấp nhiều lần.
-      Vì vậy người ta để dư công suất (headroom), chạy bình thường ở mức tải thấp hơn nhiều so với tối đa.
+      Trong nhiều mô hình hàng đợi có biến thiên thời gian đến hoặc phục vụ, thời gian chờ tăng mạnh khi utilization tiến gần 100%. Đây là xu hướng mô hình, không phải định luật áp dụng cho mọi trace xác định.
+      Hãy đo tải và phân phối thời gian phục vụ thực tế, đặt headroom theo SLO và kiểm tra hành vi khi burst; một tỷ lệ utilization đơn lẻ không dự đoán được mọi hệ thống.
     flow: [e2]
     focus: [api, queue]
   - title: Trung bình che giấu đuôi
     tag: how
     body: |
-      Latency không phải một số mà là một phân phối. p50 (median) là mức mà một nửa request nhanh hơn, p99 là mức mà 99% request nhanh hơn, 1% còn lại chậm hơn.
-      Trung bình có thể trông đẹp trong khi 1% người dùng chờ vài giây. Hãy đặt SLO theo p95/p99, không theo trung bình.
+      Latency là một phân phối. p50 là phân vị 50; p99 là phân vị 99 trong tập request và khoảng quan sát đã chọn, với khoảng 1% mẫu ở phía trên p99 (quy ước nội suy có thể khác).
+      Trung bình có thể che giấu tail chậm. Chọn mean hoặc percentile theo SLO và đơn vị trải nghiệm; p99 request không tự động bằng tỷ lệ người dùng bị chậm nếu mỗi người tạo nhiều request.
     flow: [e3]
     focus: [db]
   - title: Tail latency khuếch đại qua fan-out
     tag: tradeoff
     body: |
-      Một request gọi 100 backend song song, mỗi backend có 1% request chậm. Xác suất ít nhất một lời gọi rơi vào phần chậm là 1 - 0,99^100, khoảng 63%.
-      Nghĩa là p99 của từng service nhỏ trở thành latency thường gặp của request tổng. Giảm số lời gọi, đặt timeout hợp lý, hoặc dùng hedged request.
+      Nếu 100 lời gọi độc lập và mỗi lời gọi có xác suất 1% vượt cùng ngưỡng chậm, xác suất ít nhất một lời gọi chậm là 1 - 0,99^100, khoảng 63%. Phép nhân này phụ thuộc giả định độc lập.
+      Nếu mọi nhánh chậm đồng thời hoàn toàn tương quan thì xác suất ít nhất một nhánh chậm vẫn là 1%. Fan-out có thể khuếch đại tail latency, nhưng mức độ phụ thuộc tương quan, chính sách chờ và cách tổng hợp response. Giảm lời gọi và đặt timeout theo SLO; hedged request có thể tăng tải nên cần cân nhắc.
     show: [client, queue, api, db, dep]
     flow: [e3, e4]
     focus: [dep]

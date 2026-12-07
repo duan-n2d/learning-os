@@ -33,14 +33,14 @@ steps:
   - title: Atomicity và Durability nhờ log
     tag: how
     body: |
-      Atomicity: lỗi giữa chừng thì rollback toàn bộ. Durability: đã COMMIT thì không mất dù máy chết. Cả hai thường dựa vào log: ghi thay đổi vào WAL và xuống đĩa trước khi báo commit xong, rồi dùng log để redo hoặc undo khi khôi phục.
+      Atomicity áp dụng cho các thay đổi nằm trong transaction/database boundary; nó không tự hoàn tác email hay HTTP call bên ngoài. Durability phụ thuộc engine, sync policy, storage và failure model: nhiều hệ thống flush WAL/redo log trước khi xác nhận commit bền vững, nhưng cấu hình có thể cho phép trả lời sớm hơn. Hãy nêu giả định trước khi hứa commit sống sót qua mất điện.
     show: [t1, db, log]
     flow: [e1, e3]
     focus: [log]
   - title: Consistency, và chữ I khó nhất
     tag: how
     body: |
-      Consistency trong ACID nghĩa là transaction đưa database từ trạng thái hợp lệ này sang hợp lệ khác, theo các ràng buộc (khoá, foreign key, CHECK) mà ứng dụng khai báo. Isolation là chữ khó nhất: khi nhiều transaction chạy cùng lúc thì chúng không được làm hỏng nhau.
+      Consistency trong ACID nghĩa là transaction giữ các invariant được định nghĩa và thực thi, như khóa duy nhất, foreign key hoặc CHECK. Database không thể tự giữ quy tắc nghiệp vụ chưa được mã hóa (ví dụ ít nhất một bác sĩ phải trực). Isolation điều khiển cách transaction tương tác đồng thời; không có một mức mặc định nào thay thế việc xác định invariant.
     key: Isolation chống lỗi khi các transaction chạy đồng thời.
     show: [t1, db, log, t2]
     flow: [e1, e2]
@@ -56,20 +56,20 @@ steps:
   - title: Non-repeatable read và phantom
     tag: problem
     body: |
-      Non-repeatable read: T2 đọc cùng một dòng hai lần, giữa hai lần T1 sửa và commit nên T2 thấy hai giá trị khác nhau. Phantom: T2 chạy cùng một câu truy vấn theo điều kiện hai lần và lần sau xuất hiện thêm dòng mới do T1 chèn vào.
+      Non-repeatable read: T2 đọc cùng một dòng hai lần, giữa hai lần T1 sửa và commit nên T2 thấy hai giá trị khác nhau. Phantom là thay đổi tập dòng khớp predicate giữa hai lần chạy cùng truy vấn trong một transaction; có thể do INSERT, DELETE hoặc UPDATE làm dòng đi vào/ra tập đó.
     flow: [e1, e2]
     focus: [t1, t2]
   - title: Bốn mức isolation chuẩn SQL
     tag: how
     body: |
-      Read Uncommitted cho phép dirty read. Read Committed chặn dirty read. Repeatable Read chặn thêm non-repeatable read. Serializable chặn mọi anomaly, kết quả như các transaction chạy lần lượt. Mức càng cao càng ít lỗi nhưng càng nhiều tranh chấp hoặc phải retry.
+      Theo mức cô lập chuẩn SQL, Read Uncommitted có thể cho dirty read; Read Committed chặn dirty read; Repeatable Read chặn thêm non-repeatable read; Serializable yêu cầu kết quả tương đương một thứ tự tuần tự nào đó. Hành vi thực tế khác nhau theo engine (ví dụ PostgreSQL map Read Uncommitted sang Read Committed). Mức cao không luôn chậm hơn trong mọi workload; contention, plan, khóa và retry quyết định chi phí.
     key: Mức cao hơn thì an toàn hơn và đắt hơn.
     focus: [db]
     note: Postgres mặc định Read Committed, MySQL InnoDB mặc định Repeatable Read
   - title: MVCC, đọc không chặn ghi
     tag: how
     body: |
-      Nhiều database (PostgreSQL, Oracle, InnoDB) giữ nhiều phiên bản của mỗi dòng. Mỗi transaction đọc theo một snapshot nhất quán, nên người đọc không chặn người ghi và ngược lại. Chỉ ghi vào cùng một dòng mới xung đột.
+      Nhiều engine dùng MVCC để giữ phiên bản dữ liệu, nhưng snapshot có thể gắn với statement hoặc transaction tùy isolation/engine. MVCC thường giảm chặn giữa read và write, không loại mọi wait/conflict: lock, constraint, DDL, cùng hàng ghi và kiểm serialization đều có thể gây chờ hoặc hủy transaction.
     show: [t1, db, log, t2, mvcc]
     flow: [e2, e4]
     focus: [mvcc]
@@ -84,7 +84,7 @@ steps:
   - title: Chọn mức nào
     tag: recap
     body: |
-      Phần lớn ứng dụng chạy tốt ở Read Committed. Dùng cao hơn cho các đoạn có điều kiện kiểm tra rồi ghi dễ phá bất biến, và chuẩn bị retry khi transaction bị huỷ vì xung đột serialization. PostgreSQL thực thi Serializable bằng SSI, không dùng khoá đọc nặng nề.
+      Chọn mức theo invariant, read/write pattern, engine và failure mode; chuẩn bị retry khi engine hủy transaction vì serialization conflict. PostgreSQL dùng SSI để phát hiện một số dependency nguy hiểm ở Serializable, nhưng vẫn có lock/wait khác và không bảo đảm mọi workload ở mức cao hơn đều chậm hơn. Test trên engine/load đại diện.
     show: [t1, db, log, t2, mvcc]
     focus: [db, mvcc]
 check:
@@ -103,4 +103,4 @@ check:
   - q: Điều gì đảm bảo Durability sau khi COMMIT?
     options: ["Dữ liệu chỉ ở trong RAM", "Log thay đổi đã được ghi bền xuống đĩa trước khi báo thành công", "Chạy ở mức Serializable", "Tạo index"]
     answer: 1
-    why: WAL được flush xuống đĩa trước khi commit trả về, nên sau crash có thể redo.
+    why: Durability cần commit record được lưu theo sync policy và failure model của cấu hình đó. WAL/redo log thường hỗ trợ recovery, nhưng không thể suy mọi cấu hình đã flush bền trước khi trả thành công; cần kiểm engine và setting.

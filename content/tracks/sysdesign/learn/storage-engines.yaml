@@ -49,7 +49,7 @@ steps:
   - title: LSM, ghi vào RAM rồi flush tuần tự
     tag: idea
     body: |
-      LSM-tree nhận ghi vào memtable (một cấu trúc sắp xếp trong RAM), kèm một dòng append vào WAL để không mất dữ liệu. Không có ghi ngẫu nhiên nào lên đĩa lúc này, nên tốc độ ghi rất cao.
+      LSM-tree thường nhận thay đổi vào memtable trong RAM và ghi WAL để có thể khôi phục sau sự cố. Khi cấu hình durability yêu cầu đồng bộ WAL, lượt ghi vẫn có thể phải chờ I/O; batching/group commit có thể gom nhiều thay đổi. Đường ghi tới data files thường được tuần tự hoá qua flush thành SSTable, nhưng tốc độ tổng thể còn phụ thuộc sync policy, compaction, replication, contention và workload. Không kết luận “không có ghi đĩa” hoặc “luôn nhanh” chỉ từ memtable.
     key: LSM đổi ghi ngẫu nhiên thành ghi tuần tự.
     show: [write, wal, mem]
     flow: [e1, e3]
@@ -77,7 +77,7 @@ steps:
   - title: Chọn theo workload
     tag: recap
     body: |
-      Workload đọc nhiều, truy vấn point và range ổn định, cần transaction truyền thống thì B-tree là lựa chọn quen thuộc. Workload ghi rất nhiều như log, time-series, sự kiện thì LSM thường hợp hơn. Cả hai đều có write amplification, chỉ khác chỗ xảy ra.
+      Workload đọc nhiều với truy vấn point/range và yêu cầu cập nhật trực tiếp thường có thể hợp với B-tree; workload ghi lớn, có thể chấp nhận compaction và thiết kế partition/read path phù hợp có thể hợp LSM. Không có lựa chọn thắng mặc định: đo read/write mix, tail latency, durability, compaction debt, write amplification và dung lượng bằng workload đại diện. Cả hai họ đều có write amplification, nhưng hình thức và nơi phát sinh khác nhau.
     key: B-tree tối ưu đọc, LSM tối ưu ghi.
     show: [write, bt, wal, mem, sst, comp]
     focus: [bt, sst]
@@ -85,7 +85,7 @@ check:
   - q: Vì sao LSM-tree ghi nhanh?
     options: ["Bỏ qua việc lưu xuống đĩa", "Ghi vào memtable và flush tuần tự, tránh ghi ngẫu nhiên", "Không cần WAL", "Luôn nén dữ liệu nên nhỏ hơn"]
     answer: 1
-    why: Ghi tuần tự và gộp theo lô nhanh hơn nhiều so với ghi ngẫu nhiên từng page. LSM vẫn dùng WAL để bền.
+    why: LSM thường gom thay đổi và ghi data files theo lô/tuần tự, nhưng WAL sync, compaction và cấu hình durability vẫn tạo chi phí. Mô hình này không đảm bảo mọi workload nhanh hơn B-tree.
   - q: Bloom filter trong LSM dùng để làm gì?
     options: ["Nén SSTable", "Cho biết chắc một key KHÔNG có trong file để bỏ qua việc đọc file đó", "Sắp xếp memtable", "Sao chép dữ liệu sang node khác"]
     answer: 1

@@ -25,55 +25,49 @@ steps:
   - title: Gọi đồng bộ dễ sập dây chuyền
     tag: problem
     body: |
-      Nếu producer gọi thẳng consumer, một đợt tải đột biến hoặc consumer chậm sẽ kéo producer chậm theo. Hai bên phải sống cùng lúc.
-      Cần một bộ đệm ở giữa.
+      Nếu producer gọi thẳng consumer, tải đột biến hoặc consumer chậm có thể kéo producer chậm theo. Queue tách nhịp producer/consumer, nhưng producer vẫn phụ thuộc broker có thể nhận message, quota còn chỗ và publish có được xác nhận hay không.
     show: [prod]
     focus: [prod]
   - title: Queue làm bộ đệm
     tag: idea
     body: |
-      Producer ghi message vào queue rồi đi tiếp. Queue lưu bền message cho tới khi consumer xử lý xong.
-      Đỉnh tải được hấp thụ trong queue; consumer đọc với tốc độ của riêng nó.
+      Producer publish message; chỉ coi đã nhận theo hợp đồng của broker sau publisher confirm/ack thích hợp. Durability, retention/TTL, purge và quota do cấu hình/engine quyết định; queue không mặc nhiên giữ vô hạn cho tới khi business effect hoàn tất. Queue có thể hấp thụ một đỉnh tạm thời, còn consumer xử lý theo năng lực thực.
     show: [prod, q]
     flow: [e1]
     focus: [q]
   - title: Nhiều consumer chia việc
     tag: how
     body: |
-      Nhiều consumer cùng đọc một queue (competing consumers): mỗi message chỉ giao cho một consumer. Muốn xử lý nhanh hơn thì thêm consumer.
+      Trong competing-consumer model, một delivery attempt được giao cho một consumer; nếu timeout/ack lỗi, redelivery có thể tới consumer khác và chồng với lần xử lý trước. Thêm consumer chỉ tăng throughput khi partition/order, broker, sink và tài nguyên cho phép; không bảo đảm scale tuyến tính.
     show: [prod, q, ca, cb]
     flow: [e2, e3]
     focus: [ca, cb]
   - title: Ack và at-least-once
     tag: how
     body: |
-      Consumer chỉ **ack** sau khi xử lý xong. Nếu chết trước khi ack, queue giao lại message (với SQS là sau khi visibility timeout hết).
-      Vì vậy mặc định là **at-least-once**: không mất, nhưng có thể trùng.
-    key: Muốn không mất thì chấp nhận có thể trùng.
+      Publisher confirm và consumer ACK/DeleteMessage là hai mốc khác nhau. Consumer nên ack sau khi tác dụng trong phạm vi được bảo vệ đã commit; nếu xử lý xong nhưng mất ACK, broker có thể giao lại (với SQS thường sau visibility timeout). At-least-once phụ thuộc cấu hình/retention/failure behavior; không phải lời hứa “không bao giờ mất” bất kể purge, TTL hay ACK sớm.
+    key: Tách publisher confirm, consumer ACK và business commit.
     show: [prod, q, ca, cb]
     flow: [e2]
     focus: [ca, q]
   - title: Consumer phải idempotent
     tag: how
     body: |
-      Vì có thể nhận trùng, consumer cần idempotent: lưu ID message đã xử lý, hoặc dùng thao tác upsert/UPDATE theo khóa.
-      "Exactly-once" thực tế thường là at-least-once cộng xử lý idempotent.
+      Vì có thể nhận trùng, tác dụng lặp cần được ngăn trong đúng phạm vi: dedup marker và thay đổi DB nên commit cùng transaction; event ID cần gắn với payload ổn định và retention của marker phải đủ dài. Upsert không tự idempotent cho email/HTTP/side effect khác. “Exactly-once” chỉ có nghĩa trong ranh giới cụ thể có phối hợp; at-least-once + idempotency không tự tạo bảo đảm end-to-end.
     show: [prod, q, ca, cb]
     flow: [e3]
     focus: [cb]
   - title: Poison message và DLQ
     tag: how
     body: |
-      Một message hỏng (poison message) làm consumer lỗi mãi và bị giao lại vô hạn, chặn hàng đợi. Sau số lần thử tối đa, queue chuyển nó sang **dead-letter queue**.
-      Đội vận hành xem DLQ, sửa lỗi rồi replay; đặt cảnh báo khi DLQ không rỗng.
+      Poison message có thể bị retry theo policy và làm nghẽn một key/group hoặc tiêu tốn concurrency; không nhất thiết chặn mọi queue. Sau ngưỡng cấu hình, broker có thể đưa message sang DLQ. Khi redrive/replay, giữ event ID, kiểm tra tác dụng trước đã xảy ra chưa và theo dõi tuổi/số lượng DLQ; thao tác thủ công không tự sửa business state.
     show: [prod, q, ca, cb, dlq]
     flow: [e4]
     focus: [dlq]
   - title: Backpressure - khi producer nhanh hơn consumer
     tag: tradeoff
     body: |
-      Nếu producer liên tục nhanh hơn consumer, queue dài ra vô hạn và độ trễ tăng. Theo dõi độ sâu queue và tuổi message cũ nhất; tự động thêm consumer, hoặc áp **backpressure**: giới hạn queue, chặn hoặc từ chối producer.
-      Queue không tạo ra dung lượng xử lý, chỉ dời nó trong thời gian.
+      Nếu producer lâu dài nhanh hơn consumer, backlog và tuổi message tăng cho tới khi chạm quota/retention/TTL hoặc sink lỗi. Theo dõi queue depth, oldest-message age, in-flight và khả năng sink; scale consumer chỉ khi partition/tài nguyên cho phép, nếu không cần backpressure/rate limit hoặc từ chối tải. Queue dời tải theo thời gian, không tạo thêm năng lực xử lý.
     show: [prod, q, ca, cb, dlq]
     flow: [e1]
     focus: [prod, q]
@@ -81,7 +75,7 @@ check:
   - q: Consumer xử lý xong nhưng chết trước khi ack. Điều gì xảy ra với at-least-once?
     options: ["Message mất", "Message được giao lại, có thể xử lý hai lần", "Message vào DLQ ngay", "Producer nhận lỗi"]
     answer: 1
-    why: Chưa ack thì queue coi như chưa xử lý và giao lại. Vì thế consumer cần idempotent.
+    why: ACK có thể mất sau khi business effect đã xảy ra, nên delivery lại vẫn có thể làm lặp tác dụng nếu marker/effect không atomic hoặc sink không idempotent.
   - q: DLQ dùng để làm gì?
     options: ["Tăng tốc độ xử lý", "Giữ message lỗi sau N lần thử để không chặn hàng đợi chính", "Mã hoá message", "Sắp xếp thứ tự message"]
     answer: 1

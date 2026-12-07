@@ -43,7 +43,7 @@ steps:
   - title: Hash sharding, phân bố đều
     tag: how
     body: |
-      Tính `hash(key) mod N` để chọn shard. Hàm băm trộn đều nên dữ liệu và tải rải đều, rất hợp truy cập theo từng key. Nhược điểm là các key liền nhau bị rải khắp nơi, nên truy vấn range phải hỏi mọi shard.
+      Tính `hash(key) mod N` là một cách gán key vào shard. Hash phân bố key đồng đều không bảo đảm request, kích thước bản ghi hay chi phí xử lý cũng đồng đều; một key nóng vẫn nằm trên một shard. Range thường cần nhiều shard hơn lookup theo key, nhưng có thể được giới hạn theo các partition/range liên quan thay vì luôn hỏi toàn bộ cụm.
     focus: [s1, s2, s3]
     flow: [e3]
     note: hash(user_id) mod 3
@@ -57,7 +57,7 @@ steps:
   - title: Hot shard
     tag: problem
     body: |
-      Dù hash hay range, một shard vẫn có thể nóng hơn hẳn, như tài khoản người nổi tiếng hoặc một sản phẩm đang flash sale. Cách giảm: thêm một hậu tố ngẫu nhiên vào key nóng để rải ra nhiều shard (đổi lại khi đọc phải gộp lại), hoặc tách riêng key nóng, hoặc cache phía trước.
+      Một key hoặc partition nóng vẫn có thể quá tải dù các key khác được phân bố đều. Salting/hậu tố ngẫu nhiên chỉ phù hợp nếu dữ liệu có thể chia thành subkey và truy vấn biết cách fan-out/gộp; với số dư, tồn kho hay trạng thái cần cập nhật nguyên tử, việc rải cùng key có thể phá invariant. Các lựa chọn khác là cache, giới hạn tải hoặc xử lý riêng key nóng theo hợp đồng nghiệp vụ.
     key: Hash đều không có nghĩa tải đều.
     focus: [s2]
     flow: [e3]
@@ -65,14 +65,14 @@ steps:
   - title: Truy vấn chéo shard rất đắt
     tag: tradeoff
     body: |
-      Truy vấn không có shard key phải scatter-gather: hỏi mọi shard rồi gộp kết quả, chậm theo shard chậm nhất. JOIN và transaction chéo shard cũng khó và đắt, thường cần two-phase commit hoặc thiết kế lại. Vì vậy chọn shard key sao cho đa số truy vấn chỉ chạm một shard.
+      Truy vấn thiếu shard key có thể cần scatter-gather qua nhiều shard, rồi router merge/sort/page kết quả; độ trễ gồm network và công việc merge, không chỉ đúng bằng shard chậm nhất. Lookup directory, secondary index hoặc dữ liệu dimension được replicate có thể tránh fan-out trong một số thiết kế. JOIN và transaction chéo shard cần thêm giao thức/đánh đổi; two-phase commit không phải lựa chọn duy nhất. Chọn shard key theo workload chính và nêu rõ truy vấn ngoại lệ.
     focus: [router, s1, s2, s3]
     flow: [e2, e3, e4]
   - title: Resharding, thêm shard mới
     tag: tradeoff
     body: |
-      Khi đầy, ta thêm shard. Nhưng với `hash(key) mod N`, đổi N từ 3 sang 4 làm gần như mọi key đổi shard, nghĩa là di chuyển gần hết dữ liệu. Giải pháp thường dùng là consistent hashing hoặc chia sẵn nhiều phân vùng nhỏ rồi gán chúng cho node, để thêm node chỉ chuyển một phần.
-    key: mod N khiến thêm shard thành di chuyển gần toàn bộ dữ liệu.
+      Với phân bố residue đều và giữ nhãn node 0…N−1, đổi `hash(key) mod N` từ 3 sang 4 làm khoảng 75% key đổi đích; tỷ lệ phụ thuộc N, cách đánh nhãn và phân bố key, không luôn “gần như toàn bộ”. Đổi hàm ánh xạ chưa di chuyển dữ liệu: migration thật cần copy, đồng bộ ghi mới, cutover và rollback. Consistent hashing hoặc nhiều virtual partition có thể giới hạn phần remap, nhưng vẫn cần quy trình di chuyển/recovery.
+    key: Mod N có thể remap nhiều key; consistent hashing giới hạn remap theo khoảng token mới.
     show: [client, router, s1, s2, s3, s4]
     flow: [e5]
     focus: [s4]
@@ -80,7 +80,7 @@ check:
   - q: Vì sao sharding giải được vấn đề mà replication không giải được?
     options: ["Mỗi shard chỉ chứa một phần dữ liệu, nên cả dung lượng và ghi được phân tán", "Nó nhân bản thêm để đọc nhanh", "Nó thay thế index", "Nó tự đảm bảo nhất quán mạnh"]
     answer: 0
-    why: Replication giữ nguyên toàn bộ dữ liệu trên mỗi bản sao; sharding chia dữ liệu nên scale được cả dung lượng và ghi.
+    why: Replication bản thân nó không chia ownership của dữ liệu; sharding phân phối các partition, nên có thể tăng dung lượng và tổng khả năng ghi nếu workload/shard key phân bố phù hợp. Hot shard vẫn giới hạn scale.
   - q: Chọn timestamp làm shard key theo range sẽ gặp vấn đề gì?
     options: ["Không thể lưu timestamp", "Mọi ghi mới dồn vào shard cuối cùng, tạo hot shard", "Truy vấn range không còn hoạt động", "Mất dữ liệu cũ"]
     answer: 1

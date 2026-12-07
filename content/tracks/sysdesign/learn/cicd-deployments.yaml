@@ -31,39 +31,48 @@ steps:
     tag: problem
     body: |
       Deploy thủ công dễ sai và hiếm khi làm, nên mỗi lần thay đổi càng lớn và rủi ro. **CI/CD** tự động hoá từ commit đến production để thay đổi nhỏ, thường xuyên và kiểm chứng được.
-      CI (continuous integration) gộp code và chạy test liên tục; CD là tự động giao bản build ra môi trường.
+      CI tích hợp thay đổi thường xuyên và chạy kiểm tra. Continuous delivery giữ artifact sẵn sàng
+      phát hành theo quyết định; continuous deployment tự động đưa thay đổi đạt điều kiện ra production.
+      Pipeline tự chạy không tự quyết định release nếu quy trình có approval gate.
     show: [dev, ci]
     flow: [e_push]
   - title: Build một lần, deploy nhiều nơi
     tag: how
     body: |
-      CI chạy lint, unit test, build rồi đẩy một artifact bất biến (image) vào registry, gắn tag theo commit. Cùng artifact đó đi qua staging rồi production, chỉ khác cấu hình.
-      Nhờ vậy cái được test chính là cái chạy production.
+      Build/test một artifact, lưu theo digest cùng provenance và promote đúng bytes qua môi trường.
+      Tag commit có thể bị ghi lại; digest xác định nội dung artifact. Cấu hình/binding/secret vẫn có thể
+      khác giữa môi trường nên phải kiểm riêng. Đây giảm sai khác build nhưng không tự chứng minh runtime
+      production giống staging.
     show: [dev, ci, reg]
     flow: [e_art]
     focus: [reg]
   - title: Rolling update
     tag: how
     body: |
-      Thay dần từng instance cũ bằng instance mới, luôn giữ đủ instance khỏe để phục vụ. Không cần thêm hạ tầng gấp đôi.
-      Nhược: trong lúc triển khai có hai phiên bản chạy song song, nên API và schema DB phải tương thích ngược; rollback cũng là một rolling ngược, chậm hơn.
+      Controller thay instance theo cấu hình surge/unavailable và health/readiness policy. Số instance
+      phục vụ còn phụ thuộc capacity, startup, graceful shutdown và lỗi rollout; không tự đảm bảo đủ tải.
+      Hai phiên bản có thể cùng chạy, nên contract API/schema và background jobs cần tương thích trong
+      khoảng overlap. Rollback code có thể chậm và không hoàn tác side effect/schema.
     show: [dev, ci, reg, lb, blue, green]
     flow: [e_dep, e_old, e_new]
     focus: [blue, green]
   - title: Blue/green
     tag: idea
     body: |
-      Dựng môi trường mới (green) song song với môi trường cũ (blue) đang chạy, test xong thì chuyển toàn bộ traffic tại load balancer trong một bước.
-      Rollback gần như tức thì bằng cách chuyển lại; đổi lại tốn gấp đôi tài nguyên trong lúc chuyển và vẫn phải xử lý migration DB cẩn thận.
-    key: "Blue/green: đổi traffic một lần, rollback bằng một cú chuyển."
+      Dựng môi trường green riêng, kiểm tra rồi chuyển traffic theo routing mechanism. Chuyển có thể nhanh,
+      nhưng connection đang mở, queue workers, DNS/cache và side effect có thể tiếp tục chạy ở blue.
+      Giữ blue giúp đổi route lại nếu tương thích, nhưng không hoàn tác ghi DB/external system; chi phí cũng
+      không luôn chính xác gấp đôi.
+    key: "Blue/green giữ hai môi trường để chuyển route; tốc độ rollback và khả năng phục hồi phụ thuộc connection, state và migration."
     show: [dev, ci, reg, lb, blue, green]
     flow: [e_new]
     focus: [lb, green]
   - title: Canary
     tag: idea
     body: |
-      Chỉ cho một phần nhỏ traffic (vd 1% rồi 5%, 25%) đi vào phiên bản mới, theo dõi error rate và latency so với bản cũ, rồi mở rộng dần hoặc hủy.
-      Giới hạn tác động của bug lên ít người dùng, nhưng cần quan sát (metric tốt) để quyết định tự động hoặc bằng người.
+      Đưa một cohort/portion traffic vào bản mới rồi mở rộng theo guardrail latency/error/business metric.
+      1% request không bảo đảm chỉ 1% dữ liệu hoặc user bị ảnh hưởng khi hệ thống chia sẻ state; cần chọn
+      cohort đại diện, volume và thời gian quan sát, cùng điều kiện dừng rõ ràng.
     show: [dev, ci, reg, lb, blue, green]
     flow: [e_old, e_new]
     focus: [green]
@@ -71,33 +80,38 @@ steps:
   - title: Feature flag
     tag: idea
     body: |
-      Đưa code mới lên production nhưng **tắt** sau một flag; bật cho nhóm người dùng nhỏ khi sẵn sàng. Nhờ vậy tách **deploy** (đưa code lên) khỏi **release** (người dùng thấy tính năng).
-      Có sự cố thì tắt flag, không cần deploy lại.
+      Deploy code nhưng kiểm soát exposure bằng flag theo cohort. Tách deploy khỏi release, nhưng phải định
+      nghĩa default khi flag service lỗi, kiểm thử cả hai nhánh và dọn flag cũ. Tắt flag không đảo side effect
+      đã xảy ra và không thay thế authorization.
     show: [dev, ci, reg, lb, blue, green, flags]
     flow: [e_flag]
     focus: [flags]
   - title: Migration DB an toàn
     tag: tradeoff
     body: |
-      Đổi schema theo kiểu expand/contract: thêm cột mới (tương thích bản cũ), deploy code ghi cả hai, backfill, chuyển đọc sang cột mới, rồi mới xoá cột cũ ở lần sau.
-      Cách này cho phép rollback code mà không làm hỏng dữ liệu, và là điều kiện của rolling, canary.
+      Expand/contract có thể thêm cột, deploy writer tương thích, backfill có thể resume, xác minh dữ liệu,
+      chuyển reader rồi mới contract sau khi không còn old reader/writer. Nếu binary cũ tiếp tục ghi cột cũ
+      sau backfill, dữ liệu mới có thể lệch; dual-write cần xác định mọi writer và xử lý retry/race. Mẫu này
+      giúp overlap nhưng không tự đảm bảo rollback an toàn.
     focus: [green, blue]
   - title: Chọn chiến lược
     tag: recap
     body: |
-      Rolling: đơn giản, ít tốn kém. Blue/green: rollback nhanh, tốn tài nguyên. Canary: an toàn nhất với thay đổi rủi ro, cần observability. Feature flag bổ sung cho cả ba.
-      Dù chọn gì, hãy có health check, rollback tự động theo metric và giữ thay đổi nhỏ.
+      Rolling giảm nhu cầu hạ tầng riêng nhưng cần tương thích; blue/green cần thêm môi trường/state
+      management; canary cần cohort và guardrail; feature flag kiểm soát exposure. Chọn theo rủi ro, tải,
+      state và khả năng phục hồi. Health check, auto-rollback hay feature flag chỉ hữu ích nếu policy,
+      signal và đường phục hồi được kiểm chứng cho service đó.
     focus: [lb, flags]
 check:
   - q: Chiến lược nào cho phép rollback gần như tức thì bằng cách chuyển traffic lại?
     options: ["Rolling update", "Blue/green", "Deploy tay từng máy", "Recreate"]
     answer: 1
-    why: Môi trường cũ vẫn chạy nguyên nên chỉ cần chuyển load balancer lại.
+    why: Có thể route về blue nếu nó còn hoạt động và tương thích với state/schema hiện tại; route đổi lại không hoàn tác side effect đã ghi.
   - q: Canary khác blue/green chủ yếu ở điểm nào?
     options: ["Canary chuyển một phần nhỏ traffic và mở rộng dần", "Canary không cần monitoring", "Canary dùng hai database", "Không khác"]
     answer: 0
-    why: Canary tăng dần tỉ lệ traffic dựa trên số đo; blue/green đổi toàn bộ một lần.
+    why: Canary phân bổ dần traffic/cohort mới theo guardrail; blue/green thường chuyển phần traffic lớn theo routing step, nhưng chi tiết tùy nền tảng.
   - q: Feature flag giúp tách điều gì?
     options: ["Build khỏi test", "Deploy khỏi release", "Code khỏi Git", "Staging khỏi production"]
     answer: 1
-    why: Code đã deploy nhưng chỉ bật cho người dùng khi release.
+    why: Flag có thể kiểm soát exposure sau deploy, miễn là default/error behavior và các tác dụng đã thực hiện được xử lý rõ.

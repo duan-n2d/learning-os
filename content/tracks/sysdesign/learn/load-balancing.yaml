@@ -37,22 +37,22 @@ steps:
     tag: idea
     body: |
       LB nhận request rồi chuyển cho một trong các server phía sau. Nhờ đó tải chia đều hơn và có thể thêm bớt server mà client không biết.
-      Nó cũng là chỗ thuận tiện để kết thúc TLS và áp dụng giới hạn tốc độ.
+      Tùy sản phẩm và listener, LB có thể kết thúc TLS hoặc chỉ chuyển tiếp; rate limiting cũng có thể nằm ở gateway/app/CDN.
     show: [client, lb, s1, s2, s3]
     flow: [e1, e2, e3, e4]
     focus: [s1, s2, s3]
   - title: L4 và L7
     tag: how
     body: |
-      L4 LB làm việc ở tầng transport (TCP/UDP): chỉ nhìn IP và port, rất nhanh, không hiểu HTTP. L7 LB đọc được HTTP nên định tuyến theo path, header, cookie (vd `/api` về một nhóm, `/static` về nhóm khác) và có thể kết thúc TLS.
-      Ví dụ trên AWS: Network Load Balancer là L4, Application Load Balancer là L7.
+      L4 LB định tuyến dựa trên transport/address; L7 proxy có thể đọc HTTP để định tuyến theo path/header/cookie. Đây là khác biệt về thông tin dùng để route, không phải quy tắc nơi TLS phải kết thúc.
+      AWS Network Load Balancer hỗ trợ TCP/UDP/TLS listeners; TLS listener có thể terminate TLS. AWS Application Load Balancer xử lý HTTP/HTTPS ở tầng ứng dụng. Kiểm tra loại listener/protocol cụ thể.
     focus: [lb]
     key: L4 nhanh và đơn giản; L7 thông minh hơn nhưng tốn công xử lý hơn.
   - title: Thuật toán chia tải
     tag: how
     body: |
-      Round robin lần lượt từng server; weighted round robin ưu tiên máy mạnh. Least connections gửi cho server đang có ít kết nối nhất, hợp khi request dài ngắn rất khác nhau.
-      Hash theo IP hoặc key (kể cả consistent hashing) đảm bảo cùng key luôn về cùng server, hữu ích cho cache cục bộ.
+      Round robin luân phiên; weighted round robin gán trọng số. Least-connections là heuristic đếm connection, không nhất thiết bằng số request đang chạy khi keep-alive/multiplexing hoặc workload khác nhau; kiểm tra cách đếm trong sản phẩm.
+      Hash theo key có thể giữ mapping khi membership ổn định; thêm/bớt server hoặc failover có thể remap. Consistent hashing thường giảm lượng key chuyển so với modulo hash, không loại mọi lần chuyển.
     focus: [s1, s2, s3]
     flow: [e2, e3, e4]
   - title: Health check
@@ -65,8 +65,8 @@ steps:
   - title: Server hỏng bị loại khỏi vòng quay
     tag: how
     body: |
-      Khi server 3 fail health check, LB ngừng gửi request mới cho nó. Người dùng không thấy gì, các server còn lại gánh thêm tải.
-      Khi server khoẻ lại và pass check, LB đưa nó vào vòng quay trở lại. Khi rút server ra có chủ đích nên bật connection draining để các request đang chạy kịp xong.
+      Sau khi health policy đánh dấu server 3 unhealthy, LB thường ngừng chọn nó cho kết nối/request mới. Trước lần probe phát hiện, request có thể lỗi; instance còn lại cũng có thể thiếu capacity. Interval, threshold, fail-open behavior và draining tùy cấu hình/sản phẩm.
+      Khi server khỏe lại, policy quyết định lúc nào đưa vào pool. Draining giúp kết nối đang chạy kết thúc có kiểm soát nhưng không đảm bảo mọi request thành công.
     show: [client, lb, s1, s2]
     flow: [e1, e2, e3]
     focus: [s1, s2]
@@ -81,8 +81,8 @@ steps:
   - title: Tổng kết
     tag: recap
     body: |
-      LB cho một địa chỉ ổn định, chia tải, và che các server hỏng. Chọn L4 khi cần tốc độ và giao thức bất kỳ, L7 khi cần định tuyến theo nội dung.
-      Nhớ rằng LB chỉ giúp được khi server stateless, bài sau nói về điều đó.
+      LB cung cấp điểm định tuyến và có thể phân phối traffic/loại target theo health policy. Chọn tầng theo thông tin route, protocol và TLS behavior cần có.
+      LB vẫn có thể phục vụ hệ thống có state bằng affinity hoặc ownership policy, nhưng sticky session có giới hạn khi instance lỗi. Stateless giúp thay instance dễ hơn; đó không phải điều kiện để LB hữu ích.
     focus: [lb]
     key: LB giải quyết bài toán chia tải và loại server hỏng, nhưng chính nó cũng cần dự phòng.
 check:
@@ -93,8 +93,8 @@ check:
   - q: Các request có thời gian xử lý chênh lệch rất lớn (vài ms đến vài chục giây). Thuật toán nào thường chia tải đều hơn round robin?
     options: ["Least connections", "IP hash", "Random không trọng số", "Luôn chọn server đầu tiên"]
     answer: 0
-    why: Least connections tính tới số việc đang chạy nên không dồn request mới vào server đang bận các request dài.
+    why: Đây là heuristic dựa trên số connection theo cách đếm của LB; multiplexing và connection có chi phí khác nhau khiến nó không luôn đại diện chính xác cho số việc đang chạy.
   - q: Server bắt đầu trả lỗi 500 và fail health check. LB nên làm gì?
     options: ["Tiếp tục gửi để server tự hồi phục", "Ngừng gửi request mới tới server đó cho đến khi pass check", "Tắt toàn bộ LB", "Tăng gấp đôi tải cho nó"]
     answer: 1
-    why: Health check tồn tại để loại tạm server hỏng khỏi vòng quay và đưa lại khi khoẻ.
+    why: Sau khi policy phát hiện lỗi, LB có thể ngừng gửi request mới; request đang chạy, cửa sổ trước probe và capacity còn lại vẫn có thể ảnh hưởng người dùng.
