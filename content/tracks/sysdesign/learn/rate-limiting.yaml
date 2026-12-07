@@ -25,13 +25,17 @@ steps:
   - title: Một client có thể nuốt hết tài nguyên
     tag: problem
     body: |
-      Bug vòng lặp, scraper hay kẻ tấn công có thể gửi hàng nghìn request mỗi giây và làm mọi người khác chậm hoặc sập. Cần giới hạn công bằng ở rìa hệ thống.
+      Bug vòng lặp, scraper hoặc abuse có thể tiêu thụ quota/tài nguyên. Đặt giới hạn ở lớp phù hợp với
+      bottleneck và threat model: edge, gateway hoặc dịch vụ; giới hạn ở edge không thay thế quota nội bộ
+      nếu traffic nội bộ cũng có thể gây quá tải.
     show: [client, api]
     focus: [api]
   - title: Đặt rate limiter trước API
     tag: idea
     body: |
-      Limiter quyết định cho qua hay từ chối theo khóa (user, API key, IP). Request vượt giới hạn nhận **HTTP 429 Too Many Requests**, thường kèm header `Retry-After`.
+      Limiter quyết định theo khóa gắn với danh tính đáng tin cậy (account/API key/tenant) hoặc địa chỉ
+      mạng đã chuẩn hóa. Chỉ tin forwarded-IP header do proxy tin cậy ghi/ghi đè; không nhận tùy ý từ client.
+      Khi client vượt quota, **HTTP 429 Too Many Requests** phù hợp; có thể gửi `Retry-After` nếu biết thời điểm.
     show: [client, rl, api, rej]
     flow: [e1, e2, e3]
     focus: [rl, rej]
@@ -39,15 +43,18 @@ steps:
   - title: Fixed window counter
     tag: how
     body: |
-      Đếm số request trong mỗi cửa sổ cố định (vd 100 request mỗi phút), sang phút mới thì đặt lại về 0. Rất rẻ: một bộ đếm.
-      Nhược điểm: ở ranh giới, client có thể gửi 100 request cuối phút và 100 đầu phút sau, tức 200 trong vài giây.
+      Đếm attempt hoặc request được chấp nhận theo một cửa sổ thời gian cố định (ví dụ 100/phút); phải
+      định nghĩa rõ điều gì được tính, timezone/clock và TTL của bucket. Cách này đơn giản, nhưng nếu quota
+      là 100 thì có thể nhận gần 100 cuối cửa sổ rồi gần 100 đầu cửa sổ sau trong khoảng ngắn.
     show: [client, rl, api, rej]
     flow: [e1]
     focus: [rl]
   - title: Sliding window
     tag: how
     body: |
-      Sliding window tính trên khoảng "60 giây gần nhất" tại mọi thời điểm nên không có cú đột biến ở ranh giới. Bản **log** lưu timestamp từng request (chính xác, tốn bộ nhớ); bản **counter** nội suy từ hai cửa sổ liền kề (xấp xỉ, rẻ).
+      Sliding log xét timestamp trong khoảng gần đây và có thể đếm chính xác theo policy nhưng lưu nhiều
+      sự kiện. Sliding counter ước lượng từ các cửa sổ lân cận, tiết kiệm hơn nhưng có sai số; không nên
+      mô tả mọi biến thể là loại bỏ hoàn toàn burst hoặc bảo đảm hard quota.
     show: [client, rl, api, rej]
     flow: [e1, e3]
     focus: [rl, rej]
@@ -55,22 +62,30 @@ steps:
     tag: how
     body: |
       Một xô chứa tối đa N token, nạp thêm với tốc độ r token/giây. Mỗi request lấy một token; hết token thì từ chối.
-      Cho phép **burst** tới N request rồi giữ tốc độ trung bình r. Đây là thuật toán phổ biến cho API.
-    key: Token bucket = tốc độ trung bình r, burst tối đa N.
+      Cho phép burst đến sức chứa N khi bucket đầy; sau đó token nạp với tốc độ r mỗi giây.
+      Với bucket đầy ở đầu khoảng T và request tốn một token, lượng chấp nhận được tối đa xấp xỉ
+      N + rT, không phải chỉ rT. Phải làm rõ cost mỗi request, clock và quy tắc làm tròn.
+    key: "Token bucket: capacity N giới hạn burst tức thời; refill r giới hạn tốc độ dài hạn theo mô hình."
     show: [client, rl, api, rej]
     flow: [e1, e2]
     focus: [rl]
   - title: Phân tán - bộ đếm dùng chung
     tag: how
     body: |
-      Nhiều API server mà mỗi cái đếm riêng thì giới hạn thực tế bị nhân lên. Lưu bộ đếm/token trong Redis dùng chung, và thực hiện kiểm tra + cập nhật nguyên tử (INCR hoặc Lua script) để tránh race condition.
+      Lưu trạng thái chung có thể giúp nhiều instance phối hợp. Một lệnh `INCR` là nguyên tử, nhưng
+      chuỗi đọc-kiểm-tra-cập-nhật nhiều lệnh không tự nguyên tử; phối hợp quota/token/TTL cần transaction,
+      script hoặc primitive phù hợp. `INCR` rồi `EXPIRE` riêng có thể để key không hết hạn nếu tiến trình
+      dừng giữa hai lệnh; thiết kế retry và lỗi script cũng cần xem xét.
     show: [client, rl, api, rej, redis]
     flow: [e4]
     focus: [redis]
   - title: Đánh đổi
     tag: tradeoff
     body: |
-      Mỗi request thêm một lần gọi Redis, nên limiter thành điểm phụ thuộc; cần quyết định khi Redis chết thì fail-open (cho qua) hay fail-closed (chặn). Với API công khai thường fail-open để không tự gây downtime.
+      Store chung thêm latency và thành dependency. Khi store lỗi, fail-open có thể bảo vệ availability
+      nhưng mở cửa abuse/chi phí; fail-closed bảo vệ tài nguyên nhưng có thể chặn người dùng hợp lệ.
+      Chọn theo route/risk, cân nhắc quota cục bộ dự phòng, timeout, alert và hành vi khi failover; không có
+      mặc định an toàn cho mọi API công khai.
     show: [client, rl, api, rej, redis]
     flow: [e1, e4]
     focus: [rl, redis]
@@ -78,11 +93,11 @@ check:
   - q: Mã HTTP chuẩn khi vượt rate limit?
     options: ["401", "403", "429", "503"]
     answer: 2
-    why: 429 Too Many Requests dành cho việc này; 503 là server quá tải/không sẵn sàng.
+    why: 429 biểu thị client vượt rate limit. 503 biểu thị dịch vụ tạm thời không sẵn sàng; hệ thống có thể cần 503 khi limiter/dependency lỗi, tùy contract.
   - q: Điểm yếu của fixed window counter?
     options: ["Tốn bộ nhớ lớn", "Có thể cho qua gấp đôi giới hạn quanh ranh giới cửa sổ", "Không dùng được Redis", "Không đếm được"]
     answer: 1
-    why: Burst cuối cửa sổ cộng burst đầu cửa sổ tiếp theo.
+    why: Hai cửa sổ riêng được đếm độc lập, nên request gần ranh giới có thể đạt gần gấp đôi quota trong khoảng thời gian ngắn.
   - q: Muốn cho phép burst ngắn nhưng giữ tốc độ trung bình?
     options: ["Token bucket", "Fixed window", "Round robin", "Cache aside"]
     answer: 0

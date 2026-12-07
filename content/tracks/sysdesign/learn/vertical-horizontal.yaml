@@ -30,29 +30,29 @@ steps:
     tag: problem
     body: |
       Ứng dụng mới chạy trên một server duy nhất, vừa web vừa logic. Đơn giản, dễ vận hành, đủ cho vài trăm người dùng.
-      Khi lượng người dùng tăng, CPU hoặc RAM của server đó sẽ cạn trước.
+      Khi tải tăng, đo trước CPU, memory pressure, disk/network I/O, lock contention, dependency và latency. Chưa biết bottleneck thì chưa thể kết luận CPU hoặc RAM sẽ cạn trước.
     show: [client, s2]
     focus: [s2]
   - title: Cách 1, mua máy mạnh hơn
     tag: idea
     body: |
-      Vertical scaling (scale up) là tăng CPU, RAM, đĩa cho cùng một máy. Không đổi code, không đổi kiến trúc, nên là lựa chọn đầu tiên hợp lý.
+      Vertical scaling (scale up) là tăng tài nguyên cho cùng một máy; thường ít thay đổi kiến trúc nhưng vẫn cần kiểm compatibility, quota, chi phí và kế hoạch restart. Chọn khi phép đo chỉ ra tài nguyên đó là bottleneck.
       Trên cloud chỉ cần đổi loại instance, nhưng thường phải khởi động lại, nghĩa là có downtime ngắn.
     focus: [s2]
     note: Cùng một máy, to hơn
   - title: Giới hạn của scale up
     tag: tradeoff
     body: |
-      Có trần phần cứng: không thể mua máy vô hạn. Giá thường tăng nhanh hơn hiệu năng ở các cấu hình cao nhất.
-      Quan trọng nhất, một máy vẫn là single point of failure: nó chết thì cả hệ thống chết.
+      Scale up có trần về phần cứng, quota, cửa sổ bảo trì và chi phí. Thêm CPU không tự tăng tốc phần code tuần tự: nếu 90% thời gian tuần tự và phần song song nhanh hơn 4 lần, Amdahl cho speedup tổng khoảng 1,08 lần.
+      Một máy là failure domain đơn nếu không có redundancy ở tầng khác; kiến trúc cần xử lý riêng khả năng chịu lỗi và khôi phục.
     show: [client, s2, s1]
     focus: [s2]
     key: Scale up đơn giản nhưng có trần và một điểm chết duy nhất.
   - title: Cách 2, thêm nhiều server
     tag: idea
     body: |
-      Horizontal scaling (scale out) là chạy nhiều bản sao giống nhau và chia tải giữa chúng. Cần một load balancer đứng trước để phân phối request.
-      Khi tải tăng chỉ cần thêm máy, một máy hỏng thì các máy còn lại tiếp tục phục vụ.
+      Horizontal scaling cho ví dụ HTTP này là chạy nhiều app instance và chia request bằng load balancer. Worker có thể scale bằng consumer group/queue hoặc client discovery nên load balancer HTTP không phải điều kiện định nghĩa mọi scale out.
+      Thêm instance chỉ giúp nếu capacity và dependency đủ. Ví dụ ba máy ×100 RPS chịu 250 RPS; mất một máy còn 200 RPS, thiếu 50 RPS. Con số minh họa, không phải benchmark.
     show: [client, lb, s1, s2, s3]
     flow: [e1, e2, e3, e4]
     focus: [lb]
@@ -73,8 +73,8 @@ steps:
   - title: Database khó scale ngang hơn
     tag: tradeoff
     body: |
-      Scale up database thì dễ, nhưng scale ngang đòi hỏi replication (thêm bản sao để đọc) và sharding (chia dữ liệu), cả hai kéo theo vấn đề nhất quán và truy vấn xuyên shard.
-      Nguyên tắc thực tế: scale up database đến khi hợp lý, thêm cache và read replica trước khi nghĩ đến sharding.
+      Read replica có thể tăng capacity đọc nhưng thêm replication lag và yêu cầu định tuyến đọc phù hợp. Sharding chia dữ liệu để phân tán lưu trữ/ghi, đổi lại có routing, rebalance và truy vấn xuyên shard. Hai kỹ thuật giải quyết tải khác nhau, không bắt buộc luôn dùng đồng thời.
+      Chọn theo bottleneck đã đo; cache, replica, tối ưu schema/query hoặc sharding đều có điều kiện và trade-off riêng.
     focus: [db]
   - title: Tổng kết
     tag: recap
@@ -87,7 +87,7 @@ check:
   - q: Nhược điểm lớn nhất của chỉ dùng vertical scaling là gì?
     options: ["Phải đổi code lớn", "Có trần phần cứng và vẫn là một điểm chết duy nhất", "Không dùng được trên cloud", "Làm chậm mạng"]
     answer: 1
-    why: Một máy mạnh đến mấy cũng có giới hạn, và nó hỏng thì toàn hệ thống dừng.
+    why: Scale up có trần phần cứng và không tự loại bỏ failure domain đơn; đây là hai giới hạn cần đánh giá riêng.
   - q: Điều kiện để thêm server ở tầng ứng dụng dễ dàng là gì?
     options: ["Mỗi server dùng một database riêng", "Server không giữ state cục bộ giữa các request", "Server phải cùng một datacenter", "Phải dùng container"]
     answer: 1

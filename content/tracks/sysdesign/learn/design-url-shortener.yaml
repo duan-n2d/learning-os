@@ -22,69 +22,85 @@ diagram:
     - { id: e1, from: client, to: lb, label: request }
     - { id: e2, from: lb, to: api }
     - { id: e3, from: api, to: idgen, label: xin ID }
-    - { id: e4, from: idgen, to: db, label: ghi mapping }
+    - { id: e4, from: api, to: db, label: "insert mapping + unique code" }
     - { id: e5, from: api, to: cache, label: tra code }
-    - { id: e6, from: cache, to: db, label: cache miss }
+    - { id: e6, from: api, to: db, label: cache miss }
+    - { id: e7, from: db, to: cache, label: "cache fill" }
 steps:
   - title: Yêu cầu và quy mô
     tag: problem
     body: |
       Chức năng: tạo link ngắn từ URL dài, và redirect khi mở link ngắn. Phi chức năng: redirect nhanh, sẵn sàng cao, link không đoán được thì tốt.
-      Ước lượng ví dụ 100 triệu link mới mỗi tháng, tỉ lệ đọc:ghi khoảng 100:1. Ghi khoảng 40 request/giây, đọc khoảng 4.000 request/giây trung bình.
-    key: Bài toán đọc nhiều, ghi ít, nên cache và replica là trung tâm.
+      Ví dụ giả định 100 triệu link trong 30 ngày tương đương khoảng 38,6 lượt tạo/giây; nếu read:write
+      là 100:1 thì khoảng 3.860 redirect/giây trung bình. Đây chưa phải peak QPS, số user hay bằng chứng
+      cần replica/cache; phải ước lượng burst, growth, availability và phân bố truy cập riêng.
+    key: Đọc nhiều hơn ghi trong giả định; đo peak và độ lệch truy cập trước khi chọn cache/replica.
     show: [client, lb, api]
     flow: [e1, e2]
   - title: API tối giản
     tag: how
     body: |
-      Hai endpoint: `POST /links` nhận URL dài, trả short code; `GET /{code}` trả HTTP redirect (301 hoặc 302) tới URL dài.
-      301 cho phép browser cache lâu nên giảm tải, nhưng bạn không đếm được mọi click; 302 để mỗi lượt đi qua server, hợp khi cần analytics.
+      `POST /links` nhận URL hợp lệ và trả code; `GET /{code}` redirect tới đích. 301 biểu thị chuyển
+      vĩnh viễn, 302 chuyển tạm thời; cả hai có thể được cache tùy response/header và cache policy. 302
+      không đảm bảo request sau luôn tới origin. Analytics phải định nghĩa server request, bot/prefetch,
+      cache, dedup và privacy; `no-store` cũng không chứng minh một người thật đã click.
     show: [client, lb, api]
     focus: [api]
   - title: Sinh short code bằng bộ đếm
     tag: how
     body: |
-      Cách 1: một bộ đếm tăng dần (ID generator), mã hoá base62 (`0-9a-zA-Z`). 7 ký tự base62 cho 62^7, khoảng 3.5 nghìn tỷ giá trị, thừa cho nhiều năm.
-      Ưu điểm: không bao giờ đụng nhau. Nhược: code đoán được theo thứ tự, và bộ đếm là điểm nghẽn nếu để một chỗ.
+      Bộ cấp ID nguyên tử trong namespace không tái sử dụng rồi mã hóa base62 (`0-9a-zA-Z`). Bảy ký tự
+      có 62^7 = 3.521.614.606.208 giá trị. Chỉ tránh đụng trong giới hạn chiều dài khi allocator không
+      cấp trùng sau restart/failover và mã reserved được xử lý. Counter có thể lộ thứ tự, không dùng làm
+      bí mật; cấp range cần cấp phát bền vững, không overlap khi nhiều worker/restart.
     show: [client, lb, api, idgen]
     flow: [e3]
     focus: [idgen]
   - title: Sinh bằng hash hoặc ngẫu nhiên
     tag: tradeoff
     body: |
-      Cách 2: băm URL (hoặc sinh ngẫu nhiên) rồi lấy 7 ký tự. Code khó đoán, nhưng có thể trùng; phải có unique constraint ở DB và thử lại khi đụng.
-      Để scale cách 1, cấp cho mỗi API server một dải ID (range) lấy trước, nên không phải gọi bộ đếm mỗi request.
+      Hash URL xác định không tự khó đoán; mã ngẫu nhiên chỉ khó đoán nếu dùng CSPRNG và chống dò.
+      Lấy 7 ký tự có thể collision: với 100 triệu mã phân bố đều, kỳ vọng xấp xỉ 1.420 cặp collision.
+      Bảo vệ bằng unique constraint và retry tạo mã mới. Range ID giảm gọi allocator nhưng phải bền vững,
+      không chồng dải khi failover và chấp nhận khoảng ID bị bỏ sau crash.
     show: [client, lb, api, idgen]
     focus: [idgen, api]
   - title: Lưu mapping
     tag: how
     body: |
-      Bảng `code -> long_url` kèm `created_at`, `expires_at`, `owner`. Truy cập luôn theo khoá `code`, không cần join, nên key-value store (DynamoDB, Cassandra) hoặc SQL có primary key đều hợp.
-      Dữ liệu nhỏ: 100 triệu link/tháng với khoảng 500 byte mỗi dòng là khoảng 50 GB mỗi tháng.
+      Lưu mapping `code -> destination` và metadata cần thiết như created/expiry/owner/status. SQL primary
+      key hoặc KV có thể phù hợp tùy query, transaction, consistency và vận hành. 100 triệu row × 500 byte
+      là khoảng 50 GB payload/tháng trước index, replica, backup, compression và overhead; chưa đủ dữ liệu
+      để kết luận toàn bộ footprint.
     show: [client, lb, api, idgen, db]
     flow: [e4]
     focus: [db]
   - title: Cache cho đường đọc
     tag: how
     body: |
-      Link phổ biến được đọc lặp đi lặp lại nên đặt Redis phía trước DB. API tra cache trước; chỉ khi **cache miss** mới đọc DB rồi nạp lại cache.
-      Chính sách LRU giữ các link nóng; một số ít link tạo ra phần lớn lượt đọc nên tỉ lệ hit cao.
-    key: Redirect là read-heavy và key rất nhỏ, cache hiệu quả rõ rệt.
+      Nếu đo thấy lặp lại trên hot set và DB là bottleneck, có thể đặt cache trước mapping store. Cache-aside:
+      API đọc cache; miss thì API đọc DB rồi nạp cache. Chọn TTL/eviction theo yêu cầu; Redis không mặc định
+      dùng LRU trong mọi cấu hình. Đo hit ratio, memory và stale behavior trước khi giữ cache.
+    key: Cache hữu ích khi phân bố truy cập, độ mới và chi phí lookup chứng minh lợi ích.
     show: [client, lb, api, idgen, db, cache]
-    flow: [e5, e6]
+    flow: [e5, e6, e7]
     focus: [cache]
   - title: Scale DB
     tag: tradeoff
     body: |
-      Khi một node không đủ, **shard theo hash của code** để chia đều, và thêm read replica cho đường đọc. Mất cân bằng ít xảy ra vì code đã phân bố đều.
-      Dùng consistent hashing nếu cần thêm/bớt shard mà không phải di chuyển gần hết dữ liệu.
+      Khi đã đo bottleneck một node, có thể shard theo hash code để phân bố số khóa; hash không cân bằng
+      lượt đọc nếu một URL thành hot key. Read replica có thể lag và cần consistency cho link mới/thu hồi.
+      Consistent hashing giảm phạm vi ánh xạ thay đổi khi shard đổi, không tự di chuyển/copy dữ liệu.
     show: [client, lb, api, idgen, db, cache]
     focus: [db]
   - title: Các chi tiết hay bị quên
     tag: recap
     body: |
-      Hết hạn link (TTL), chặn URL độc hại, rate limit tạo link để chống spam, và ghi click vào queue để phân tích bất đồng bộ mà không làm chậm redirect.
-      Chọn 302 hay 301, hash hay counter đều là đánh đổi cần nêu ra khi phỏng vấn.
+      Kiểm scheme/host và abuse policy; chỉ redirect tới scheme cho phép như HTTP(S), có cách report/block
+      đích độc hại và thu hồi link/permission. TTL, deletion và cache invalidation phải phối hợp để cache
+      không hồi sinh link đã thu hồi. Analytics qua queue giảm công việc đồng bộ nhưng cần nêu khả năng
+      mất/trùng event và contract ghi. Chọn 301/302 cùng cache headers theo semantics, không theo kỳ vọng
+      đếm mọi click.
     focus: [api, cache, db]
 check:
   - q: 7 ký tự base62 cho khoảng bao nhiêu giá trị?
@@ -94,8 +110,8 @@ check:
   - q: Muốn đếm mọi lượt click, nên trả mã nào?
     options: ["301, vì browser cache", "302, để mọi lượt đi qua server", "200 kèm body", "404"]
     answer: 1
-    why: 301 cho phép browser cache nên lượt sau có thể không tới server; 302 giữ lượt đi qua server.
+    why: 302 phù hợp với đích tạm thời hơn 301, nhưng status code không quyết định một mình cache. Nếu cần đo origin request phải định nghĩa headers/cache; điều đó vẫn không tương đương số click thật do bot/prefetch/client behavior.
   - q: Vì sao cache hiệu quả với dịch vụ này?
     options: ["Ghi nhiều hơn đọc", "Đọc rất nhiều, lặp lại trên ít link nóng", "Dữ liệu thay đổi liên tục", "Cần join phức tạp"]
     answer: 1
-    why: Đọc lặp trên một tập nhỏ link nóng cho hit ratio cao.
+    why: Chỉ khi workload thật có hot set lặp lại cache mới có hit ratio hữu ích; cần đo phân bố và cache policy, không suy ra từ read-heavy đơn thuần.

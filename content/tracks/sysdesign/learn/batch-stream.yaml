@@ -33,32 +33,28 @@ steps:
   - title: Batch - gom rồi tính
     tag: idea
     body: |
-      Batch đọc một khoảng dữ liệu hữu hạn (cả ngày) và xử lý một lần. Đơn giản, rẻ, tính lại được từ đầu, hợp với báo cáo và backfill.
-      Độ trễ tính bằng phút đến giờ.
+      Batch xử lý một tập đầu vào hữu hạn theo lịch/trigger. Kích thước batch có thể nhỏ hoặc chạy thường xuyên; chi phí còn có shuffle, quota, retry và backfill. Batch hữu ích khi độ tươi không cần tức thời và logic có thể chạy lại, nhưng không mặc nhiên rẻ/đơn giản hoặc luôn có latency phút–giờ.
     show: [src, log, batch, serve]
     flow: [e2, e4]
     focus: [batch]
   - title: Stream - tính khi dữ liệu đến
     tag: idea
     body: |
-      Stream xử lý từng sự kiện hoặc lô nhỏ ngay khi đến, cho kết quả trong giây. Phải giữ state (đếm, tổng) và xử lý lỗi, trùng, đến muộn.
-      Hợp với giám sát, phát hiện gian lận, cá nhân hoá.
+      Stream xử lý event hoặc micro-batch liên tục; độ trễ đầu-cuối cần đo tới sink và phụ thuộc source, backpressure, state/checkpoint và sink. Map/filter thuần có thể stateless; aggregate/join/window thường cần state. Duplicate, late data và recovery cần chính sách riêng. Hợp khi ứng dụng thật sự cần độ tươi thấp.
     show: [src, log, batch, stream, serve]
     flow: [e3, e5]
     focus: [stream]
   - title: Lambda architecture
     tag: how
     body: |
-      Lambda chạy **cả hai**: batch layer cho kết quả chính xác nhưng chậm, speed layer cho kết quả nhanh tạm thời; serving layer gộp lại.
-      Nhược điểm lớn: phải viết và bảo trì logic hai lần ở hai hệ thống.
+      Lambda có batch path và speed path rồi hợp nhất serving result. Batch không tự chính xác nếu input/logic sai, speed path không mặc nhiên sai; hai đường cần cùng semantics, xử lý overlap/cutover và tránh đếm đôi. Chi phí chính là duy trì hai implementation và hợp nhất kết quả.
     show: [src, log, batch, stream, serve]
     flow: [e4, e5]
     focus: [batch, stream, serve]
   - title: Kappa architecture
     tag: how
     body: |
-      Kappa bỏ batch layer: chỉ có một đường stream. Muốn tính lại thì replay log từ đầu bằng cùng code stream.
-      Cần log giữ được đủ lâu và framework stream đủ mạnh; đổi lại chỉ còn một codebase.
+      Kappa ưu tiên một logic stream có thể replay để tái xử lý. Replay cần input/schema/version đủ dùng, reset/rebuild state, retention phù hợp và sink an toàn; không đồng nghĩa chỉ có một deployment hay bỏ mọi batch/backfill hữu hạn.
     key: Một codebase, tính lại bằng replay log.
     show: [src, log, stream, serve]
     flow: [e3, e5]
@@ -66,19 +62,18 @@ steps:
   - title: Window - gom dòng vô hạn thành khúc
     tag: how
     body: |
-      Để tổng hợp trên dòng vô hạn cần **window**. **Tumbling**: khúc cố định không chồng (mỗi 5 phút). **Sliding/hopping**: khúc chồng nhau (cửa sổ 10 phút trượt mỗi 1 phút). **Session**: đóng khi không có sự kiện trong khoảng nghỉ (gap).
+      Aggregate trên stream thường chia theo **window**. Tumbling có interval cố định không chồng; hopping/sliding có độ dài và bước trượt nên có thể chồng. Ranh giới interval (ví dụ [00:00,00:05)) cần thống nhất. Session window gom hoạt động theo gap và event muộn có thể làm hai session merge tùy engine.
     show: [src, log, stream, serve]
     flow: [e3]
     focus: [stream]
   - title: Event time, watermark và dữ liệu đến muộn
     tag: tradeoff
     body: |
-      Sự kiện có thể đến muộn (điện thoại mất mạng). Phải window theo **event time**, không phải thời điểm xử lý. **Watermark** là ước lượng "đã thấy mọi sự kiện đến thời điểm T"; khi watermark vượt cuối window thì window đóng và phát kết quả.
-      Watermark chặt cho kết quả sớm nhưng bỏ sót dữ liệu muộn; chờ lâu thì chính xác hơn nhưng trễ.
+      Nếu câu hỏi nghiệp vụ phụ thuộc lúc sự kiện xảy ra, window theo **event time**; bài toán khác có thể dùng processing time. **Watermark** là ước lượng tiến độ/giả định về event time, không chứng minh đã thấy mọi event tới T. Trigger phát kết quả khác việc xóa state; allowed lateness/output mode/engine quyết định event muộn được bỏ, cập nhật kết quả hay đưa sang side output.
     show: [src, log, stream, serve]
     flow: [e3, e5]
     focus: [stream, serve]
-    note: Dữ liệu muộn hơn watermark thường bị bỏ, hoặc xử lý riêng qua allowed lateness / side output.
+    note: Dữ liệu muộn có thể bị bỏ, cập nhật/pulse kết quả hoặc đưa ra side output tùy trigger, allowed lateness và engine.
 check:
   - q: Điểm yếu lớn nhất của lambda architecture?
     options: ["Không tính lại được", "Phải duy trì logic ở hai đường batch và stream", "Không có độ trễ thấp", "Không dùng được log"]
@@ -91,7 +86,7 @@ check:
   - q: Watermark dùng để làm gì?
     options: ["Mã hoá sự kiện", "Quyết định khi nào coi window theo event time đã đủ dữ liệu để đóng", "Xoá log cũ", "Chia partition"]
     answer: 1
-    why: Watermark là ước lượng tiến độ event time; vượt cuối window thì window phát kết quả.
+    why: Watermark ước lượng tiến độ event time và thường tham gia quyết định trigger/late policy. Nó không chứng nhận mọi event đã tới; trigger, state cleanup và output mode là các khái niệm riêng.
   - q: Backfill 2 năm dữ liệu lịch sử, không cần độ trễ thấp. Thường chọn?
     options: ["Stream từng sự kiện", "Batch", "Session window", "Không làm được"]
     answer: 1

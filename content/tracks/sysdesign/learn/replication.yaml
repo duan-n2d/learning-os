@@ -34,7 +34,7 @@ steps:
   - title: Leader nhận ghi, follower sao chép
     tag: idea
     body: |
-      Một node được chọn làm leader và là nơi duy nhất nhận ghi. Mỗi thay đổi được ghi vào replication log và gửi cho các follower, chúng áp dụng đúng thứ tự đó nên có bản sao giống leader.
+      Trong mô hình single-leader này, leader nhận ghi và gửi replication log tới follower. Follower chỉ phản ánh tới phần log đã nhận và áp dụng trên cùng lịch sử; đang nhận log không có nghĩa mọi truy vấn đọc đã thấy thay đổi mới hoặc bản sao luôn đồng nhất tức thì.
     key: Một leader nhận ghi, nhiều follower áp dụng log.
     show: [client, leader, f1, f2]
     flow: [e1, e2, e3]
@@ -43,51 +43,51 @@ steps:
   - title: Follower gánh việc đọc
     tag: how
     body: |
-      Ứng dụng đọc nhiều hơn ghi rất nhiều có thể gửi truy vấn đọc tới follower, nhờ vậy tăng thông lượng đọc theo số follower. Việc ghi vẫn chỉ đi qua leader nên replication không giúp scale ghi.
+      Có thể chuyển một phần truy vấn đọc phù hợp sang follower, nhưng follower cũng tiêu thụ CPU/I/O để áp dụng log và truy vấn có thể cạnh tranh tài nguyên. Recovery conflict, lag và định tuyến làm giảm phần tải có thể chuyển. Thêm follower không bảo đảm throughput đọc tăng tuyến tính; ghi trong mô hình single-leader này vẫn tập trung ở leader.
     show: [client, leader, f1, f2]
     flow: [e4]
     focus: [f1, f2]
   - title: Bất đồng bộ nhanh nhưng có lag
     tag: tradeoff
     body: |
-      Ở chế độ bất đồng bộ, leader trả OK cho client ngay khi ghi xong của nó, không chờ follower. Nhanh, nhưng follower luôn chậm hơn một chút (replication lag), và nếu leader chết trước khi log kịp sang, các ghi cuối bị mất.
+      Với replication bất đồng bộ, leader không chờ follower trước khi phản hồi; thời điểm phản hồi còn phụ thuộc durability cục bộ đã cấu hình. Lag có thể từ nhỏ tới rất lớn nếu follower nghẽn hoặc mất kết nối. Nếu leader lỗi trước khi follower nhận và áp dụng một ghi đã ACK, failover sang follower thiếu dữ liệu có thể làm mất ghi đó trong lịch sử mới; không phải mọi lần failover đều mất ghi.
     focus: [leader, f1]
     flow: [e2]
   - title: Lag gây lỗi đọc thấy dữ liệu cũ
     tag: problem
     body: |
-      Người dùng sửa hồ sơ (ghi vào leader) rồi tải lại trang (đọc từ follower chưa kịp cập nhật) và thấy dữ liệu cũ, như thể thay đổi bị mất. Cách giảm: đọc dữ liệu của chính người đó từ leader (read-your-writes), hoặc đọc follower có lag đủ nhỏ.
+      Người dùng ghi vào leader rồi đọc follower chưa apply thay đổi có thể thấy phiên bản cũ. Ghim người dùng về leader trong một khoảng cố định hoặc đặt ngưỡng lag chỉ giảm xác suất; lag có thể vượt ngưỡng. Hợp đồng rõ hơn là đọc primary còn giữ ghi đó hoặc chờ follower xác nhận đã apply tới write token/position tương ứng trên cùng lịch sử.
     key: Read-your-writes là hợp đồng mà lag làm vỡ.
     flow: [e1, e4]
     focus: [client, f1]
   - title: Đồng bộ đổi độ trễ lấy độ bền
     tag: tradeoff
     body: |
-      Replication đồng bộ chờ follower xác nhận rồi mới trả OK, nên ghi đã xác nhận thì chắc chắn còn ở ít nhất hai máy. Nhưng một follower chậm hay chết sẽ chặn ghi. Vì vậy thực tế hay dùng bán đồng bộ: một follower đồng bộ, các follower còn lại bất đồng bộ.
+      “Đồng bộ” phải nêu rõ ACK nào được chờ: nhận log, ghi bền vững hay apply để đọc được là các mốc khác nhau. Chờ xác nhận từ một follower đủ điều kiện có thể tăng bảo vệ dữ liệu, nhưng không tự bảo đảm mọi node đều có ghi hoặc mọi cấu hình đều chặn khi một follower chậm. Semisynchronous là tên cơ chế cụ thể ở một số sản phẩm và có thể fallback về async theo timeout/cấu hình; hãy kiểm hợp đồng của engine.
     flow: [e1, e2]
     focus: [leader, f1, f2]
   - title: Leader chết, failover
     tag: how
     body: |
-      Failover manager (hoặc người vận hành) phát hiện leader không phản hồi, chọn follower có log mới nhất và thăng cấp nó thành leader, rồi trỏ client sang node mới. Các follower còn lại bắt đầu sao chép từ leader mới.
+      Failover cần phát hiện/suy luận lỗi, chọn ứng viên theo chính sách và lịch sử log, promote khi đủ điều kiện, chuyển hướng client và đồng bộ các follower khác. “Follower có log mới nhất” trong nhóm đang nhìn thấy không tự chứng minh đã có mọi ghi đã ACK; engine/election cần quy tắc nhất quán và thao tác phục hồi rõ ràng.
     show: [client, leader, f1, f2, mon]
     flow: [e5]
     focus: [mon, f1]
   - title: Rủi ro của failover
     tag: tradeoff
     body: |
-      Với replication bất đồng bộ, leader mới có thể thiếu vài ghi cuối của leader cũ, và các ghi đó bị mất hoặc gây xung đột nếu leader cũ quay lại. Nếu hai node cùng tin mình là leader (split-brain) dữ liệu sẽ phân kỳ. Timeout phát hiện lỗi quá ngắn gây failover không cần thiết, quá dài kéo dài downtime.
+      Với replication bất đồng bộ, leader mới có thể thiếu ghi đã ACK ở leader cũ. Node cũ quay lại phải được khôi phục/rejoin theo quy trình, không tự ghi tiếp trên history cũ. Timeout là nghi ngờ node lỗi chứ không chứng minh node đã chết; bầu leader mới cần fencing/epoch ở nơi nhận ghi để node cũ không tiếp tục ghi. Ngưỡng quá ngắn có thể gây failover giả, quá dài kéo dài thời gian phát hiện.
     key: Failover an toàn cần phát hiện lỗi đúng, bầu leader duy nhất và chặn leader cũ.
     focus: [leader, f1, mon]
 check:
   - q: Replication leader-follower giúp scale điều gì?
-    options: ["Thông lượng ghi", "Thông lượng đọc và khả năng chịu lỗi", "Dung lượng dữ liệu của một bảng", "Tốc độ JOIN"]
+    options: ["Thông lượng ghi", "Có thể tăng một phần tải đọc và thêm bản sao để hỗ trợ phục hồi", "Dung lượng dữ liệu của một bảng", "Tốc độ JOIN"]
     answer: 1
-    why: Mọi ghi vẫn qua một leader và mỗi follower chứa toàn bộ dữ liệu, nên chỉ đọc và độ sẵn sàng được cải thiện. Muốn scale ghi và dung lượng cần sharding.
+    why: Trong mô hình single-leader, ghi vẫn đi qua leader; follower có thể nhận một phần read phù hợp, nhưng throughput không tăng tuyến tính và độ sẵn sàng phụ thuộc election/failover. Sharding chia dữ liệu để scale dung lượng/ghi theo cách khác.
   - q: Người dùng vừa đổi tên rồi tải lại trang vẫn thấy tên cũ. Nguyên nhân khả dĩ nhất?
     options: ["Index bị hỏng", "Đọc từ follower có replication lag", "Leader từ chối ghi", "Cache của trình duyệt luôn là nguyên nhân"]
     answer: 1
-    why: Ghi vào leader, đọc ở follower chưa nhận log. Khắc phục bằng đọc từ leader cho dữ liệu vừa ghi.
+    why: Follower có thể chưa apply ghi. Đọc primary đang giữ ghi đó hoặc chờ vị trí apply tương ứng mới cho hợp đồng read-your-writes rõ; lag nhỏ chỉ là heuristic.
   - q: Rủi ro mất dữ liệu khi failover lớn nhất xảy ra với chế độ nào?
     options: ["Replication đồng bộ toàn phần", "Replication bất đồng bộ", "Không có replication", "Bán đồng bộ với follower đồng bộ còn sống"]
     answer: 1

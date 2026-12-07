@@ -36,7 +36,7 @@ steps:
     tag: idea
     body: |
       App tự quản lý cache: đọc cache trước; nếu có (hit) trả ngay. Nếu không (miss) thì đọc database, ghi kết quả vào cache rồi trả về.
-      Đây là mẫu phổ biến nhất vì cache hỏng thì app vẫn chạy được, chỉ chậm hơn.
+      Đây là mẫu phổ biến vì app chủ động nạp cache. Cache lỗi không tự bảo đảm app chỉ chậm hơn: timeout, xử lý lỗi và tải DB còn dư quyết định request tiếp tục được hay không.
     show: [client, app, cache, db]
     flow: [e1, e2]
     focus: [cache]
@@ -44,15 +44,14 @@ steps:
   - title: Khi miss, vào database
     tag: how
     body: |
-      Request đầu tiên cho mỗi key luôn miss (cache lạnh) và trả giá đầy đủ của database. Sau đó các request khác cùng key được phục vụ từ cache.
-      Hiệu quả đo bằng hit ratio: hit ratio 95% nghĩa là database chỉ nhận khoảng 5% số lần đọc.
+      Một key chưa có trong cache sẽ miss; cache có thể đã được làm nóng bởi request khác. Hit ratio 95% nghĩa là 95% lượt tra cache trong phạm vi đo là hit. Không suy ra DB chỉ nhận 5% mọi truy vấn: writes, refresh/revalidation, fan-out và miss đồng thời vẫn tạo tải.
     flow: [e3]
     focus: [db]
   - title: Write-through và write-around
     tag: how
     body: |
-      Write-through: mỗi lần ghi cập nhật cả cache lẫn database trong cùng thao tác, nên cache luôn mới nhưng ghi chậm hơn. Write-around: ghi thẳng database và bỏ qua cache, hợp với dữ liệu ghi nhiều nhưng ít đọc lại.
-      Với cache-aside, khi dữ liệu đổi thường xoá key trong cache để lần đọc sau nạp lại bản mới.
+      Write-through: đường ghi cố cập nhật cả cache và database trước khi báo thành công. Hai hệ thường không cùng một transaction nguyên tử; phải xác định thứ tự và xử lý lỗi một bên thành công, bên kia thất bại. Mẫu này không tự đảm bảo cache luôn mới. Write-around ghi DB và bỏ qua cache, có thể hợp với dữ liệu ít đọc lại.
+      Với cache-aside, ứng dụng thường commit DB rồi invalidate key. Nhưng reader đã đọc snapshot cũ có thể ghi lại bản cũ sau lần invalidate; cân nhắc version, fencing, double delete hoặc cách khác phù hợp với consistency yêu cầu.
     flow: [e2, e3]
     focus: [app]
   - title: Write-back, ghi trễ
@@ -66,7 +65,7 @@ steps:
   - title: TTL và invalidation
     tag: how
     body: |
-      TTL (time to live) đặt thời gian sống cho mỗi key, hết hạn thì tự bị xoá, nên dữ liệu cũ (stale) có giới hạn tuổi. Chọn TTL là đánh đổi giữa độ tươi và tải lên database.
+      TTL (time to live) đặt freshness lifetime cho entry. Nó giới hạn thời gian entry được giữ kể từ lúc nạp, không đảm bảo entry phản ánh mọi cập nhật mới nhất. Chọn TTL là đánh đổi giữa độ tươi, hit rate và tải; reader nạp snapshot cũ vẫn có thể tạo entry cũ còn TTL.
       Ngoài TTL nên chủ động invalidate khi dữ liệu đổi; đây là phần khó nhất của cache vì dễ để lại bản sai.
     focus: [cache]
     key: Cache invalidation là một trong những việc khó nhất của caching.
@@ -74,20 +73,20 @@ steps:
     tag: how
     body: |
       RAM có hạn nên khi đầy cache phải loại bớt key. LRU loại key lâu chưa dùng nhất, LFU loại key ít dùng nhất, FIFO loại key vào sớm nhất.
-      Redis cấu hình bằng `maxmemory-policy`, ví dụ `allkeys-lru`. LRU là mặc định hợp lý cho đa số workload.
+      Redis cấu hình bằng `maxmemory-policy`, ví dụ `allkeys-lru`; `noeviction` có thể từ chối ghi khi đạt giới hạn. Chọn policy sau khi xem key nào được phép loại và hành vi mong muốn khi hết bộ nhớ; LRU/LFU không phải mặc định đúng cho mọi workload.
     focus: [cache]
   - title: Cache stampede
     tag: problem
     body: |
       Một key rất nóng hết hạn, hàng nghìn request cùng miss một lúc và đồng loạt đập vào database, có thể làm nó sập. Tương tự khi cache khởi động lạnh.
-      Cách giảm: chỉ cho một request nạp lại, các request khác chờ (lock hoặc request coalescing); cộng thêm jitter ngẫu nhiên vào TTL để các key không hết hạn cùng lúc; làm mới sớm trước khi hết hạn; hoặc trả bản cũ trong lúc nạp.
+      Cách giảm gồm request coalescing cho cùng key, jitter để phân tán lúc hết hạn của nhiều key, refresh sớm, hoặc stale-while-revalidate nếu dữ liệu cho phép. Lock trong một process chỉ gom request trong process đó; nhiều instance cần cơ chế phối hợp phù hợp.
     show: [client, app, cache, wbuf, db]
     flow: [e3]
     focus: [db]
   - title: Tổng kết
     tag: recap
     body: |
-      Cache đổi độ tươi lấy tốc độ và giảm tải. Bắt đầu bằng cache-aside với TTL, đo hit ratio, rồi mới thêm các kiểu ghi phức tạp.
+      Cache có thể giảm latency/tải nhưng thêm bản sao và failure mode. Bắt đầu bằng cache-aside khi phù hợp; đo hit ratio cùng DB load, độ cũ dữ liệu, lỗi/timeout và hành vi khi cache mất. Chọn TTL/invalidation theo yêu cầu freshness.
       Luôn có kế hoạch cho cache miss hàng loạt và đừng coi cache là nơi lưu dữ liệu duy nhất.
     focus: [cache, db]
     key: Cache là bản sao, database mới là nguồn sự thật.
@@ -95,16 +94,16 @@ check:
   - q: Trong cache-aside, khi đọc gặp cache miss thì app làm gì?
     options: ["Trả lỗi", "Đọc database, ghi kết quả vào cache rồi trả về", "Đợi đến khi key tự xuất hiện", "Xoá toàn bộ cache"]
     answer: 1
-    why: App chịu trách nhiệm nạp cache từ database khi miss.
+    why: Trong cache-aside, app đọc nguồn dữ liệu khi miss, sau đó có thể nạp kết quả vào cache.
   - q: Kiểu ghi nào có nguy cơ mất dữ liệu nếu cache chết đột ngột?
     options: ["Write-through", "Write-around", "Write-back", "Cache-aside đọc"]
     answer: 2
-    why: Write-back ghi database sau, nên dữ liệu chưa flush sẽ mất khi cache hỏng.
+    why: Write-back trì hoãn ghi DB; phần chưa được ghi bền vững có thể mất khi cache hoặc buffer lỗi, tùy cơ chế durability.
   - q: Một key nóng hết hạn và hàng nghìn request cùng đánh vào database. Đây là hiện tượng gì, và cách giảm hợp lý?
     options: ["Cache stampede; thêm jitter vào TTL và chỉ cho một request nạp lại", "Cache penetration; tăng TTL lên vô hạn", "Split brain; thêm node", "Hot partition; bỏ cache"]
     answer: 0
-    why: Đó là stampede. Jitter TTL và khoá nạp lại (coalescing) tránh nhiều request cùng xuống database.
+    why: Đó là stampede. Coalescing cùng key và jitter giữa nhiều key giảm tải; phạm vi phối hợp phụ thuộc single/multi-instance.
   - q: Cần dữ liệu luôn mới sau khi ghi và chấp nhận ghi chậm hơn. Chọn gì?
     options: ["Write-through", "Write-back", "TTL rất dài", "Bỏ qua cache khi đọc"]
     answer: 0
-    why: Write-through cập nhật cả cache và database trong cùng thao tác nên cache không bị cũ.
+    why: Write-through cố cập nhật cache và DB trên đường ghi. Tính nhất quán phụ thuộc thứ tự ghi và cách xử lý partial failure, không phải một transaction nguyên tử mặc định.
