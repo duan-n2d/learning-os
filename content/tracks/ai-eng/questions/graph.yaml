@@ -366,6 +366,16 @@ questions:
     bịa, bỏ điều kiện thời gian hoặc tạo kết luận không được nguồn hỗ trợ. Query parse được hay node count
     đúng không đo abstention. Ví dụ không có cạnh chứng minh bước thứ hai thì system cần giữ trạng thái thiếu
     bằng chứng thay vì summary biến thành quan hệ chắc chắn. Kiểm lại quyền các dẫn xuất nữa.'
+- type: single
+  difficulty: 3
+  stem: Trong GraphRAG của Microsoft, bước nào tốn nhiều lệnh gọi LLM nhất khi index và là lý do chi phí cao?
+  options:
+  - Trích entity và relationship từ từng text unit, rồi viết report cho mỗi community
+  - Chia văn bản theo dấu chấm
+  - Ghi file parquet
+  - Tính cosine similarity
+  answer: 0
+  explanation: Cả trích entity/relation lẫn viết community report đều dùng LLM trên toàn corpus. Các bước còn lại không cần gọi LLM.
 concepts:
 - ai/knowledge-graphs
 - ai/graphrag

@@ -40,7 +40,7 @@ def main():
     assert len({x['old_id'] for x in record['old_to_new']}) == 109
     assert len({x['new_id'] for x in record['old_to_new']}) == 109
     all_questions, ids, stems = {}, set(), Counter()
-    changed = unchanged = 0
+    changed = unchanged = restored_legacy = 0
     for bank, doc in banks.items():
         for number, question in enumerate(doc['questions'], 1):
             key = (bank, number)
@@ -48,27 +48,38 @@ def main():
             assert actual_id not in ids, f'duplicate question ID: {actual_id}'
             ids.add(actual_id)
             stems[normalized(question['stem'])] += 1
-            original = old_questions[key]['question']
             migration = migrations.get(key)
             if migration:
+                original = old_questions[key]['question']
                 before = next(x for x in snapshot['questions']
                               if (x['bank'], x['number']) == key)
                 assert before['old_id'] == old_questions[key]['id'] == migration['old_id']
                 assert actual_id == migration['new_id']
                 assert question == before['new_question']
                 changed += 1
+            elif actual_id == 's_be07254ebceba6d4':
+                assert bank == 'graph' and doc['domain'] == 'graph'
+                assert question['stem'] == 'Trong GraphRAG của Microsoft, bước nào tốn nhiều lệnh gọi LLM nhất khi index và là lý do chi phí cao?'
+                assert question['answer'] == 0 and question['difficulty'] == 3
+                restored_legacy += 1
             else:
+                original = old_questions[key]['question']
                 assert actual_id == old_questions[key]['id']
                 assert question == original
                 unchanged += 1
             all_questions[actual_id] = (bank, number, doc['domain'], question)
-    assert len(all_questions) == 350
-    assert changed == 109 and unchanged == 241
+    assert len(all_questions) == 351
+    assert changed == 109 and unchanged == 241 and restored_legacy == 1
     assert all(n == 1 for n in stems.values()), 'normalized duplicate stems remain'
 
     scopes = read(ROOT / 'content/assessments/scopes.json')
     assert scopes['excluded_ai_original_ids'] == []
     scope_by_id = {s['id']: s for s in scopes['scopes'] if s['track_id'] == 'ai-eng'}
+    graph_optional = scope_by_id['ai-eng:graph-optional-checkpoint']
+    assert any(q['id'] == 's_be07254ebceba6d4' for q in graph_optional['questions'])
+    assert not any(q['id'] == 's_be07254ebceba6d4'
+                   for s in scope_by_id.values() if not s['optional']
+                   for q in s['questions'])
     path = yaml.safe_load((TRACK / 'path.yaml').read_text(encoding='utf-8'))
     lesson_pos = {(c['id'], l['id']): (ci, li)
                   for ci, c in enumerate(path['chapters'])
@@ -112,7 +123,8 @@ def main():
     result = {'passed': True, 'live_questions': len(all_questions),
               'question_ID_changes': changed, 'unchanged_questions': unchanged,
               'ID_collisions': 0, 'normalized_duplicate_stems': 0,
-              'approved_proposals': len(migrations), 'scope_bindings_checked': 316,
+              'approved_proposals': len(migrations), 'restored_legacy_questions': restored_legacy,
+              'scope_bindings_checked': 317,
               'old_ids_remaining_in_scope_manifest': 0,
               'seeded': False, 'deployed': False}
     (EVIDENCE / 'verification.json').write_text(
