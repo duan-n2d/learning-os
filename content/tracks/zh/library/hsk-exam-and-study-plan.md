@@ -1,41 +1,64 @@
 ---
-title: Kỳ thi HSK 1-2 và kế hoạch học 8 tuần
-summary: Cấu trúc đề HSK 1 và 2, yêu cầu từ vựng, cách tính điểm và lộ trình 8 tuần cho người đi làm học 25 phút mỗi ngày.
+title: 'HSK: kiểm tra phiên bản đề và lập kế hoạch học'
+summary: Đối chiếu thông tin kỳ thi tại điểm đăng ký, phân biệt bài luyện trong ứng
+  dụng với đề chính thức và lập lịch học có thể điều chỉnh.
 category: Chiến lược
 level: HSK 1-2
 minutes: 9
 order: 1
-tags: [HSK, kế hoạch học, đề thi, từ vựng]
+tags:
+- HSK
+- kế hoạch học
+- đề thi
+- từ vựng
 ---
 
-# Kỳ thi HSK 1-2 và kế hoạch học
+# HSK: kiểm tra phiên bản và mục tiêu
 
-HSK (汉语水平考试, Hànyǔ Shuǐpíng Kǎoshì) là kỳ thi năng lực tiếng Trung chuẩn quốc tế dành cho người không dùng tiếng Trung làm tiếng mẹ đẻ. Bài này tóm tắt cấu trúc đề HSK 1 và 2 theo chuẩn HSK 2.0 (sáu cấp) mà bộ nội dung này bám theo, rồi gợi ý lộ trình học thực tế cho người đi làm.
+HSK (汉语水平考试, Hànyǔ Shuǐpíng Kǎoshì) đánh giá khả năng dùng tiếng Trung.
+Trước khi chọn đề luyện, ghi đúng phiên bản, cấp và hình thức mà điểm thi
+của bạn tổ chức. Tên “HSK 1” hoặc “HSK 2” riêng lẻ không đủ để suy toàn bộ
+số từ, cấu trúc hay cách chấm từ một tài liệu cũ.
 
-> Lưu ý: kỳ thi đang trong giai đoạn chuyển sang chuẩn HSK mới (chia thành nhiều cấp hơn). Cấu trúc và từ vựng có thể khác nhau tuỳ thời điểm và nơi thi. Hãy xem thông báo trên trang chính thức của Chinese Test và trung tâm khảo thí tại nơi bạn thi trước khi đăng ký.
+## 1. Đọc thông tin chính thức theo phiên bản
 
-## 1. HSK 1 và HSK 2 yêu cầu gì
+Lần đối chiếu ngày 03/12/2026, các trang giới thiệu cấp của Chinese Test
+công bố như sau. Đây là thông tin trên hai trang được dẫn, không phải tự
+chọn khung HSK cho toàn bộ bài học hoặc thay giấy báo thi của một đợt cụ thể.
 
-| | HSK 1 | HSK 2 |
-|---|---|---|
-| Từ vựng | khoảng 150 từ | khoảng 300 từ (gồm 150 từ cấp 1) |
-| Trình độ | hiểu và dùng câu rất đơn giản, chào hỏi, giới thiệu | trao đổi trực tiếp về chủ đề quen thuộc, hằng ngày |
-| Thời gian thi | khoảng 40 phút | khoảng 55 phút |
-| Số câu | 40 | 60 |
-| Phần thi | Nghe, Đọc | Nghe, Đọc |
+| Trang giới thiệu | Phần thi | Số câu / thời gian | Điểm tối đa / đạt |
+|---|---|---|---|
+| [HSK cấp 1](https://www.chinesetest.cn/HSK/1) | Nghe, Đọc | 40 / 35 phút | 200 / 120 |
+| [HSK cấp 2](https://www.chinesetest.cn/HSK/2) | Nghe, Đọc, Viết | 60 / 55 phút | 300 / 180 |
 
-Cả hai cấp chỉ có hai phần thi là **Nghe** và **Đọc**, không có bài viết luận riêng. Dù vậy, tập viết tay vẫn giúp bạn nhớ chữ lâu hơn (xem [thứ tự nét](/library/zh/stroke-order-rules)).
+Không tiếp tục dùng kết luận cũ “cả hai cấp luôn chỉ có Nghe–Đọc, tối đa
+200 điểm”. Với lịch đăng ký khác, mở lại mô tả, đề cương và thông báo của
+điểm thi. Trang chủ [Chinese Test](https://www.chinesetest.cn/hsk?lang=cn)
+có mục HSK3.0 và tài nguyên; chỉ nhìn một nhãn trên trang chủ chưa đủ biết
+chính xác đợt thi bạn chọn áp dụng tài liệu nào.
 
-## 2. Dạng bài (tóm tắt)
+## 2. Phiếu đối chiếu trước khi luyện đề
 
-- **Nghe**: nghe câu hoặc đoạn hội thoại ngắn rồi đối chiếu với hình ảnh, xác định đúng/sai hoặc chọn đáp án.
-- **Đọc**: ghép câu với hình ảnh, điền từ vào chỗ trống, ghép câu hỏi với câu trả lời, đọc đoạn ngắn rồi chọn đáp án.
+Ghi năm mục: tên phiên bản/cấp; ngày và điểm thi; hình thức giấy/máy; các
+phần và thời lượng; liên kết đề cương/đề mẫu mà điểm thi chỉ định. Nếu thiếu
+mục nào, tìm ở thông báo hoặc hỏi điểm thi trước khi lấy một bộ đề làm mốc.
+Không suy số từ yêu cầu từ số thẻ đã ôn trong ứng dụng.
 
-Số lượng và thứ tự từng dạng bài thay đổi giữa HSK 1 và HSK 2, vì vậy hãy làm các đề mẫu chính thức để làm quen. Ở cấp thấp, nhiều câu có kèm pinyin, nhưng bạn nên tập đọc chữ Hán thuần.
+Chẳng hạn một tờ ghi chú nói “cấp 2 tối đa 200 điểm”, còn trang được dẫn
+nói 300: chưa cộng điểm thử theo hai bảng khác nhau. Xác định tờ ghi chú
+thuộc phiên bản nào, rồi dùng một hệ thống nhất quán cho đợt thi thực tế.
 
-## 3. Điểm số
+## 3. Đề luyện và kỹ năng
 
-Mỗi bài thi HSK 1 và 2 có điểm tối đa **200** (nghe 100, đọc 100). Điểm đạt thông thường là **120**. Bạn có thể kiểm tra bảng điểm và thời hạn giá trị chứng chỉ trên cổng thông tin chính thức khi đăng ký.
+Nghe có thể yêu cầu đối chiếu âm thanh với ảnh hoặc lựa chọn; đọc có thể
+yêu cầu ghép, điền từ hoặc hiểu câu. Phần viết phải xem đúng yêu cầu của
+đề mẫu, không tự coi là bài luận giống những bài tập viết mở trong track.
+Đọc hướng dẫn của từng dạng, kể cả khi tên kỹ năng giống một bộ đề cũ.
+
+Điểm luyện trong ứng dụng cho biết bạn làm bộ câu hỏi đó thế nào. Nó không
+tự quy đổi thành điểm thi HSK, chứng minh nghe hiểu đoạn ghi âm thật hoặc
+đánh giá phát âm/đường bút. Dùng một mẫu chính thức đúng phiên bản để làm
+quen cấu trúc; dùng các bài tự viết để tìm và sửa lỗi học tập.
 
 ## 4. Các nhóm từ cần ưu tiên
 
@@ -49,55 +72,5 @@ Mỗi bài thi HSK 1 và 2 có điểm tối đa **200** (nghe 100, đọc 100).
 
 Dùng các bộ thẻ trong ứng dụng: HSK 1 cốt lõi, người và đồ vật, động từ, tính từ, số và thời gian, mẫu câu. Mỗi ngày ôn thẻ đến hạn trước, rồi mới học thẻ mới.
 
-## 5. Lộ trình 8 tuần (25 phút/ngày)
 
-| Tuần | Trọng tâm | Việc cụ thể |
-|---|---|---|
-| 1 | Phát âm | Pinyin, bốn thanh, biến điệu. Đọc to 20 từ đầu của HSK 1. |
-| 2 | HSK 1 từ vựng | Hoàn thành bộ thẻ HSK 1. Học số, thời gian, gia đình. |
-| 3 | Ngữ pháp nền | 是, 有, 吗, 呢, 的, lượng từ. Viết 5 câu tự giới thiệu. |
-| 4 | Ôn HSK 1 | Làm bài thi thử Nghe + Đọc HSK 1, ghi lỗi sai. |
-| 5 | HSK 2 từ vựng | Động từ, tính từ, danh từ đời sống. Học 8–10 từ mới mỗi ngày. |
-| 6 | Ngữ pháp HSK 2 | 了, 过, 在/正在, 比, 离, 因为…所以…. |
-| 7 | Đọc và viết | Đọc đoạn ngắn, sắp xếp từ thành câu, viết 5–7 câu về cuối tuần. |
-| 8 | Thi thử | Làm hai đề thi thử, ôn lại thẻ sai, nghỉ ngơi trước ngày thi. |
-
-Lộ trình này dựa trên khoảng 25 phút mỗi ngày: 10 phút ôn thẻ, 10 phút học nội dung mới (bài trong lộ trình hoặc bài đọc), 5 phút nói hoặc viết.
-
-## 6. Cách luyện từng kỹ năng
-
-### Nghe
-- Nghe lại câu mẫu trong thẻ (nút đọc), nhắc lại ngay sau khi nghe.
-- Tập nghe số, giá, giờ: đây là phần dễ mất điểm.
-- Nghe nhiều lần cùng một đoạn ngắn thay vì nghe nhiều đoạn một lần.
-
-### Đọc
-- Đọc câu trước, câu hỏi sau; gạch chân từ khoá (thời gian, địa điểm, số).
-- Học cách đoán nghĩa từ bộ thủ (xem [chữ Hán hoạt động thế nào](/library/zh/how-characters-work)).
-- Với câu sắp xếp từ, nhớ trật tự: chủ ngữ – thời gian – địa điểm – động từ – tân ngữ ([trật tự từ](/library/zh/word-order)).
-
-### Viết (luyện thêm)
-- Viết nhật ký 3 câu mỗi ngày bằng chữ Hán, chỉ dùng từ đã học.
-- Kiểm tra: có 很 trước tính từ? thời gian/địa điểm có đứng trước động từ?
-
-## 7. Chiến lược làm bài
-
-1. Đọc kỹ hướng dẫn từng phần.
-2. Không để trống câu nào: không trừ điểm khi trả lời sai.
-3. Trong phần nghe, có thời gian đọc trước đáp án: tận dụng để đoán chủ đề.
-4. Gặp từ lạ, dựa vào bộ thủ và ngữ cảnh để đoán.
-5. Phân bổ thời gian: phần đọc không quá dồn vào một câu.
-
-## 8. Dùng ứng dụng này thế nào
-
-- **Thẻ ghi nhớ**: ôn mỗi ngày bằng lặp lại ngắt quãng.
-- **Câu hỏi**: luyện theo miền (chữ Hán & pinyin, từ vựng, ngữ pháp, đọc hiểu, viết).
-- **Bài đọc**: dùng khi một lộ trình yêu cầu hoặc khi bạn nhầm một điểm ngữ pháp.
-- **Thi thử**: mỗi hai tuần làm một lần để đo tiến bộ.
-
-## Lỗi thường gặp khi ôn thi
-
-- Học nhiều từ rời rạc mà không đặt câu.
-- Bỏ qua pinyin và thanh điệu vì thấy "gõ được là được".
-- Dồn ôn vào tuần cuối thay vì học đều mỗi ngày.
-- Không phân biệt các cặp dễ lẫn: 买/卖, 水/睡, 四/十, 了/过.
+Tiếp tục [Lịch học tám tuần và ghi nhận tiến bộ](/library/zh/study-plan-and-evidence).

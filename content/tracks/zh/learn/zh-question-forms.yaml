@@ -4,114 +4,279 @@ order: 5
 title: Câu hỏi 吗 / 呢 / 什么 / 谁 / 哪 / 几
 level: beginner
 minutes: 10
-summary: Hỏi và trả lời bằng ba cách, thêm 吗, thay phần chưa biết bằng từ để hỏi, hoặc lặp V不V.
+summary: 'Chọn ba mẫu trong bài: 吗, từ hỏi và chính-phản; giữ rõ thông tin muốn hỏi và ngữ cảnh của 呢.'
 learn:
-  - 吗 biến câu kể thành câu hỏi có/không
-  - Từ để hỏi (什么, 谁, 哪, 几) giữ nguyên vị trí của câu trả lời
-  - 几 và 多少 khác nhau thế nào
-  - 呢 hỏi lại và V不V
+- 吗 biến câu kể thành câu hỏi có/không
+- Từ để hỏi (什么, 谁, 哪, 几) giữ nguyên vị trí của câu trả lời
+- 几 và 多少 khác nhau thế nào
+- 呢 hỏi lại và V不V
 diagram:
   nodes:
-    - { id: stmt, label: "陈述句 câu kể", kind: generic, x: 10, y: 30 }
-    - { id: ma, label: "吗 có/không", kind: service, x: 36, y: 8 }
-    - { id: qw, label: "疑问词 từ hỏi", kind: service, x: 36, y: 30 }
-    - { id: ne, label: "呢 hỏi lại", kind: service, x: 36, y: 52 }
-    - { id: aa, label: "V不V", kind: service, x: 10, y: 52 }
-    - { id: shen, label: "什么 cái gì", kind: cache, x: 64, y: 8 }
-    - { id: shei, label: "谁 ai", kind: cache, x: 64, y: 22 }
-    - { id: na, label: "哪 nào / ở đâu", kind: cache, x: 64, y: 36 }
-    - { id: ji, label: "几 / 多少", kind: cache, x: 64, y: 50 }
+  - id: stmt
+    label: 陈述句 câu kể
+    kind: generic
+    x: 10
+    y: 30
+  - id: ma
+    label: 吗 có/không
+    kind: service
+    x: 36
+    y: 8
+  - id: qw
+    label: 疑问词 từ hỏi
+    kind: service
+    x: 36
+    y: 30
+  - id: ne
+    label: 呢 hỏi lại
+    kind: service
+    x: 36
+    y: 52
+  - id: aa
+    label: V不V
+    kind: service
+    x: 10
+    y: 52
+  - id: shen
+    label: 什么 cái gì
+    kind: cache
+    x: 64
+    y: 8
+  - id: shei
+    label: 谁 ai
+    kind: cache
+    x: 64
+    y: 22
+  - id: na
+    label: 哪 / 哪儿
+    kind: cache
+    x: 64
+    y: 36
+  - id: ji
+    label: 几 / 多少
+    kind: cache
+    x: 64
+    y: 50
   edges:
-    - { id: e1, from: stmt, to: ma, label: "thêm cuối câu" }
-    - { id: e2, from: stmt, to: qw, label: "thay phần chưa biết" }
-    - { id: e3, from: qw, to: shen }
-    - { id: e4, from: qw, to: shei }
-    - { id: e5, from: qw, to: na }
-    - { id: e6, from: qw, to: ji }
-    - { id: e7, from: stmt, to: ne, label: "...呢?" }
-    - { id: e8, from: stmt, to: aa, label: "lặp V" }
+  - id: e1
+    from: stmt
+    to: ma
+    label: thêm cuối câu
+  - id: e2
+    from: stmt
+    to: qw
+    label: thay phần chưa biết
+  - id: e3
+    from: qw
+    to: shen
+  - id: e4
+    from: qw
+    to: shei
+  - id: e5
+    from: qw
+    to: na
+  - id: e6
+    from: qw
+    to: ji
+  - id: e7
+    from: stmt
+    to: ne
+    label: '...呢?'
+  - id: e8
+    from: stmt
+    to: aa
+    label: lặp V
 steps:
-  - title: 吗, hỏi có hay không
-    tag: idea
-    body: |
-      Thêm 吗 vào cuối câu kể, giữ nguyên trật tự.
-      你是学生吗？ Nǐ shì xuésheng ma? (Bạn là học sinh à?)
-      你喝茶吗？ Nǐ hē chá ma? (Bạn uống trà không?)
-      Trả lời bằng cách lặp động từ: 是 / 不是, 喝 / 不喝.
-    show: [stmt, ma]
-    flow: [e1]
-    focus: [ma]
-  - title: Từ để hỏi không đổi chỗ
-    tag: idea
-    body: |
-      Giống tiếng Việt, từ để hỏi đứng đúng vị trí của câu trả lời, không đảo lên đầu như tiếng Anh.
-      你叫什么名字？ Nǐ jiào shénme míngzi? (Bạn tên là gì?)
-      Đáp: 我叫明。 Wǒ jiào Míng. (Tôi tên là Minh.)
-    key: Thay phần cần hỏi bằng từ để hỏi, giữ nguyên thứ tự.
-    show: [stmt, ma, qw]
-    flow: [e2]
-    focus: [qw]
-  - title: 什么 và 谁
-    tag: how
-    body: |
-      这是什么？ Zhè shì shénme? (Đây là cái gì?)
-      他是谁？ Tā shì shéi? (Anh ấy là ai?)
-      Hỏi cách làm dùng 怎么: 这个字怎么读？ Zhège zì zěnme dú? (Chữ này đọc thế nào?)
-    show: [stmt, ma, qw, shen, shei]
-    flow: [e3, e4]
-    focus: [shen, shei]
-  - title: 哪 và 哪儿
-    tag: how
-    body: |
-      哪 (nǎ, thanh 3) = "nào", đi cùng lượng từ: 你是哪国人？ Nǐ shì nǎ guó rén? (Bạn là người nước nào?)
-      哪儿 (nǎr) = "ở đâu": 你去哪儿？ Nǐ qù nǎr? (Bạn đi đâu?)
-      Đừng nhầm 哪 nǎ (hỏi) với 那 nà (kia, thanh 4).
-    show: [stmt, ma, qw, shen, shei, na]
-    flow: [e5]
-    focus: [na]
-  - title: 几 và 多少
-    tag: tradeoff
-    body: |
-      几 hỏi số lượng nhỏ (thường dưới mười), phải kèm lượng từ: 你家有几口人？ Nǐ jiā yǒu jǐ kǒu rén? (Nhà bạn có mấy người?)
-      多少 hỏi số lớn hoặc chưa rõ, lượng từ có thể bỏ: 这个多少钱？ Zhège duōshao qián? (Cái này bao nhiêu tiền?)
-      Giống "mấy" và "bao nhiêu" trong tiếng Việt.
-    show: [stmt, ma, qw, shen, shei, na, ji]
-    flow: [e6]
-    focus: [ji]
-  - title: 呢 hỏi lại
-    tag: how
-    body: |
-      呢 dùng để hỏi lại khi đã có ngữ cảnh.
-      我很好，你呢？ Wǒ hěn hǎo, nǐ ne? (Tôi khoẻ, còn bạn?)
-      我的书呢？ Wǒ de shū ne? (Sách của tôi đâu rồi?)
-    show: [stmt, ma, qw, shen, shei, na, ji, ne]
-    flow: [e7]
-    focus: [ne]
-  - title: V不V và lỗi dùng chồng hai kiểu
-    tag: problem
-    body: |
-      Lặp động từ khẳng định + phủ định để hỏi: 你是不是学生？ Nǐ shì bu shì xuésheng? 你去不去？ Nǐ qù bu qù? (Bạn có đi không?)
-      Chỉ dùng một kiểu: ✗ 你是不是学生吗？ → ✓ 你是不是学生？ hoặc 你是学生吗？
-      Cũng không dùng 吗 với từ để hỏi: ✗ 你去哪儿吗？ → ✓ 你去哪儿？
-    show: [stmt, ma, qw, shen, shei, na, ji, ne, aa]
-    flow: [e8]
-    focus: [aa]
-  - title: Tổng kết
-    tag: recap
-    body: |
-      Ba cách chính: 吗 cho câu có/không, từ để hỏi thay phần chưa biết, V不V. Thêm 呢 để hỏi lại.
-      Xem thêm ở [Các dạng câu hỏi](/library/zh/question-forms).
-    show: [stmt, ma, qw, shen, shei, na, ji, ne, aa]
+- title: 吗, hỏi có hay không
+  tag: idea
+  body: 'Thêm 吗 vào cuối câu kể, giữ nguyên trật tự.
+
+    你是学生吗？ Nǐ shì xuésheng ma? (Bạn là học sinh à?)
+
+    你喝茶吗？ Nǐ hē chá ma? (Bạn uống trà không?)
+
+    Trả lời bằng cách lặp động từ: 是 / 不是, 喝 / 不喝.
+
+    '
+  show:
+  - stmt
+  - ma
+  flow:
+  - e1
+  focus:
+  - ma
+- title: Từ để hỏi không đổi chỗ
+  tag: idea
+  body: 'Trong câu hỏi trực tiếp, đặt từ hỏi vào phần thông tin còn thiếu, không máy móc đảo mọi từ hỏi lên đầu.
+
+    你叫什么名字？ Nǐ jiào shénme míngzi? (Bạn tên gì?) → 我叫明。 Wǒ jiào Míng. (Tôi tên Minh.)
+
+    Nếu hỏi chủ ngữ, từ hỏi ở đầu: 谁是老师？ Shéi shì lǎoshī? (Ai là giáo viên?) Đây vẫn là giữ vị trí thông tin cần
+    hỏi.
+
+    '
+  key: Thay phần cần hỏi bằng từ để hỏi, giữ nguyên thứ tự.
+  show:
+  - stmt
+  - ma
+  - qw
+  flow:
+  - e2
+  focus:
+  - qw
+- title: 什么 và 谁
+  tag: how
+  body: '这是什么？ Zhè shì shénme? (Đây là cái gì?)
+
+    他是谁？ Tā shì shéi? (Anh ấy là ai?)
+
+    Hỏi cách làm dùng 怎么: 这个字怎么读？ Zhège zì zěnme dú? (Chữ này đọc thế nào?)
+
+    '
+  show:
+  - stmt
+  - ma
+  - qw
+  - shen
+  - shei
+  flow:
+  - e3
+  - e4
+  focus:
+  - shen
+  - shei
+- title: 哪 và 哪儿
+  tag: how
+  body: '哪 nǎ = nào: thường đi với danh từ/lượng từ theo mẫu, như 哪本书 nǎ běn shū (quyển sách nào). 你是哪国人？ Nǐ shì
+    nǎ guó rén? (Bạn là người nước nào?) có 国 là đơn vị được hỏi, không tự thêm 个.
+
+    哪儿 nǎr = ở đâu: 你去哪儿？ Nǐ qù nǎr? (Bạn đi đâu?) Phân biệt 哪 nǎ với 那 nà (kia).
+
+    '
+  show:
+  - stmt
+  - ma
+  - qw
+  - shen
+  - shei
+  - na
+  flow:
+  - e5
+  focus:
+  - na
+- title: 几 và 多少
+  tag: tradeoff
+  body: '几 thường hỏi số lượng dự đoán không lớn: 你家有几口人？ Nǐ jiā yǒu jǐ kǒu rén? (Nhà bạn có mấy người?) Với người
+    có 口; với đơn vị thời gian có 几天 jǐ tiān (mấy ngày). Không có giới hạn tuyệt đối dưới 10: 几十 jǐ shí (mấy chục).
+
+    多少 không bắt buộc số lớn: 这个多少钱？ Zhège duōshao qián? (Cái này bao nhiêu tiền?) hỏi được cả món rẻ. Mẫu có thể
+    đứng trực tiếp trước danh từ, không phải cấm mọi lượng từ.
+
+    '
+  show:
+  - stmt
+  - ma
+  - qw
+  - shen
+  - shei
+  - na
+  - ji
+  flow:
+  - e6
+  focus:
+  - ji
+- title: 呢 hỏi lại
+  tag: how
+  body: '呢 dùng để hỏi lại khi đã có ngữ cảnh.
+
+    我很好，你呢？ Wǒ hěn hǎo, nǐ ne? (Tôi khoẻ, còn bạn?)
+
+    我的书呢？ Wǒ de shū ne? (Sách của tôi đâu rồi?)
+
+    '
+  show:
+  - stmt
+  - ma
+  - qw
+  - shen
+  - shei
+  - na
+  - ji
+  - ne
+  flow:
+  - e7
+  focus:
+  - ne
+- title: V不V và lỗi dùng chồng hai kiểu
+  tag: problem
+  body: 'Hỏi chính-phản cơ bản: 你是不是学生？ Nǐ shì bu shì xuésheng? (Bạn có phải học sinh không?) hoặc 你去不去？ Nǐ qù bu
+    qù? (Bạn đi không?) Không thêm 吗 vào chính mẫu này.
+
+    Nếu hỏi nơi đến, dùng 你去哪儿？ Nǐ qù nǎr? (Bạn đi đâu?) Câu bao ngoài lại có thể dùng 吗: 你知道他去哪儿吗？ Nǐ zhīdào tā
+    qù nǎr ma? (Bạn biết anh ấy đi đâu không?) Từ hỏi nằm trong phần được hỏi về thông tin, 吗 hỏi có biết hay không.
+
+    '
+  show:
+  - stmt
+  - ma
+  - qw
+  - shen
+  - shei
+  - na
+  - ji
+  - ne
+  - aa
+  flow:
+  - e8
+  focus:
+  - aa
+- title: Tổng kết
+  tag: recap
+  body: 'Ba cách chính: 吗 cho câu có/không, từ để hỏi thay phần chưa biết, V不V. Thêm 呢 để hỏi lại.
+
+    Xem thêm ở [Các dạng câu hỏi](/library/zh/question-forms).
+
+
+    Tự làm: hỏi bạn uống gì, rồi xác nhận có uống trà không. Mẫu: 你喝什么？ Nǐ hē shénme? (Bạn uống gì?) 你喝茶吗？ Nǐ hē
+    chá ma? (Bạn uống trà không?) Câu đầu cần tên đồ uống, câu sau cần xác nhận. Đạt nếu không gắn 吗 vào câu hỏi
+    trực tiếp uống gì và nhận ra hai mục tiêu khác nhau.
+
+    '
+  show:
+  - stmt
+  - ma
+  - qw
+  - shen
+  - shei
+  - na
+  - ji
+  - ne
+  - aa
 check:
-  - q: "Câu nào sai?"
-    options: ["你是不是学生？", "你是学生吗？", "你是不是学生吗？", "他是谁？"]
-    answer: 2
-    why: "V不V và 吗 đều tạo câu hỏi có/không, dùng chồng cả hai là lỗi."
-  - q: "'Bạn đi đâu?' dịch là gì?"
-    options: ["你去吗哪儿？", "你哪儿去？", "你去哪儿？", "哪儿你去吗？"]
-    answer: 2
-    why: "Từ để hỏi đứng đúng vị trí của đáp án: 你去学校 → 你去哪儿."
-  - q: "Hỏi 'Nhà bạn có mấy người?' dùng từ nào?"
-    options: ["几 (jǐ), kèm lượng từ 口", "多少 và bắt buộc không dùng lượng từ", "哪", "谁"]
-    answer: 0
-    why: "几 hỏi số nhỏ và kèm lượng từ: 几口人. 多少 dùng cho số lớn như tiền."
+- q: Câu nào sai?
+  options:
+  - 你是不是学生？
+  - 你是学生吗？
+  - 你学生是吗是？
+  - 他是谁？
+  answer: 2
+  why: Trong các lựa chọn của bài, câu thứ ba đảo/lặp 是 sai cấu trúc. Hai mẫu cơ bản 你是学生吗 và 你是不是学生 đều dùng được;
+    không chồng 吗 lên mẫu chính-phản trung tính.
+- q: '''Bạn đi đâu?'' dịch là gì?'
+  options:
+  - 你去吗哪儿？
+  - 你去儿哪？
+  - 你去哪儿？
+  - 哪儿你去吗？
+  answer: 2
+  why: '你去哪儿 giữ vị trí nơi đến: 你去学校 → 你去哪儿. Đã bỏ 你哪儿去 khỏi phương án sai vì có thể gặp trong hội thoại; bài chọn
+    mẫu trung tính rõ ràng.'
+- q: Hỏi 'Nhà bạn có mấy người?' dùng từ nào?
+  options:
+  - 几 (jǐ), kèm lượng từ 口
+  - 多少 và bắt buộc không dùng lượng từ
+  - 哪
+  - 谁
+  answer: 0
+  why: Ở mẫu hỏi số thành viên gia đình, 几口人 dùng 几 + 口. 多少 cũng hỏi số lượng, không bị giới hạn chỉ số lớn hoặc
+    giá tiền, và không bắt buộc bỏ mọi lượng từ.

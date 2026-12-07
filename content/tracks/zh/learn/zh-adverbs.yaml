@@ -4,109 +4,260 @@ order: 8
 title: Trạng từ 很 / 也 / 都 / 不 / 没
 level: beginner
 minutes: 10
-summary: Biết trạng từ đứng sau chủ ngữ và trước vị ngữ, thứ tự 也 trước 都, 不 và 没 khác nhau, và vì sao tính từ cần 很.
+summary: Dùng 很, 也, 都 và phủ định theo phạm vi nghĩa; phân biệt lời tả trung tính với nhấn mức độ và 都不 với 不都.
 learn:
-  - Trạng từ luôn đứng trước vị ngữ, không đứng cuối câu
-  - 很 trước tính từ, 也 trước 都
-  - 不 và 没 khác nhau
-  - 都不 và 不都 khác nghĩa
+- Vị trí thường gặp của các phó từ trong bài, theo thành phần chúng bổ nghĩa
+- 很 trước tính từ, 也 trước 都
+- 不 và 没 khác nhau
+- 都不 và 不都 khác nghĩa
 diagram:
   nodes:
-    - { id: subj, label: "主语", kind: user, x: 8, y: 30 }
-    - { id: ye, label: "也 cũng", kind: queue, x: 26, y: 30 }
-    - { id: dou, label: "都 đều", kind: queue, x: 44, y: 30 }
-    - { id: neg, label: "不 không", kind: queue, x: 62, y: 30 }
-    - { id: hen, label: "很 / 太", kind: queue, x: 62, y: 8 }
-    - { id: mei, label: "没 chưa/không", kind: queue, x: 84, y: 52 }
-    - { id: pred, label: "谓语 vị ngữ", kind: service, x: 86, y: 30 }
+  - id: subj
+    label: 主语
+    kind: user
+    x: 8
+    y: 30
+  - id: ye
+    label: 也 cũng
+    kind: queue
+    x: 26
+    y: 30
+  - id: dou
+    label: 都 đều
+    kind: queue
+    x: 44
+    y: 30
+  - id: neg
+    label: 不 không
+    kind: queue
+    x: 62
+    y: 30
+  - id: hen
+    label: 很 / 太
+    kind: queue
+    x: 62
+    y: 8
+  - id: mei
+    label: 没 chưa/không
+    kind: queue
+    x: 84
+    y: 52
+  - id: pred
+    label: 谓语 vị ngữ
+    kind: service
+    x: 86
+    y: 30
   edges:
-    - { id: e1, from: subj, to: ye }
-    - { id: e2, from: ye, to: dou, label: "也 trước 都" }
-    - { id: e3, from: dou, to: neg }
-    - { id: e4, from: neg, to: pred, label: "不 + V/adj" }
-    - { id: e5, from: hen, to: pred, label: "很 + adj" }
-    - { id: e6, from: mei, to: pred, label: "没 + V" }
+  - id: e1
+    from: subj
+    to: ye
+  - id: e2
+    from: ye
+    to: dou
+    label: 也 trước 都
+  - id: e3
+    from: dou
+    to: neg
+  - id: e4
+    from: neg
+    to: pred
+    label: 不 + V/adj
+  - id: e5
+    from: hen
+    to: pred
+    label: 很 + adj
+  - id: e6
+    from: mei
+    to: pred
+    label: 没 + V
 steps:
-  - title: Trạng từ đứng trước vị ngữ
-    tag: idea
-    body: |
-      Trạng từ nằm giữa chủ ngữ và vị ngữ.
-      我很忙。 Wǒ hěn máng. (Tôi rất bận.)
-      他也是学生。 Tā yě shì xuésheng. (Anh ấy cũng là học sinh.)
-    key: Chủ ngữ + trạng từ + vị ngữ.
-    show: [subj, pred, hen]
-    flow: [e5]
-    focus: [pred]
-  - title: 很 là "cầu nối" của tính từ
-    tag: how
-    body: |
-      Tính từ làm vị ngữ thường đi với 很, nghĩa "rất" yếu hơn nhiều: 她很高。 Tā hěn gāo. (Cô ấy cao.) 今天很热。 Jīntiān hěn rè. (Hôm nay nóng.)
-      Nhấn mạnh thật sự dùng 非常 hoặc 太...了: 太好了！ Tài hǎo le! (Tuyệt quá!)
-    show: [subj, pred, hen]
-    flow: [e5]
-    focus: [hen]
-  - title: Lỗi hay gặp, bỏ 很
-    tag: problem
-    body: |
-      Câu tính từ trần như 她高。 nghe như đang so sánh ("cô ấy cao, còn anh ấy thấp"), thiếu tự nhiên khi chỉ mô tả.
-      Thói quen đúng: 我很忙, 他很好, 这个很贵 (Cái này đắt).
-    show: [subj, pred, hen]
-    focus: [hen, pred]
-  - title: 也 và 都
-    tag: how
-    body: |
-      也 yě (cũng): 我也去。 (Tôi cũng đi.)
-      都 dōu (đều, tất cả những gì nói trước): 我们都是学生。 Wǒmen dōu shì xuésheng. (Chúng tôi đều là học sinh.)
-      Cả hai đứng sau chủ ngữ, trước động từ.
-    show: [subj, ye, dou, pred, hen]
-    flow: [e1, e2]
-    focus: [ye, dou]
-  - title: 也 trước 都
-    tag: problem
-    body: |
-      Khi dùng cả hai, luôn là 也 rồi 都: 我们也都是越南人。 Wǒmen yě dōu shì Yuènán rén. (Chúng tôi cũng đều là người Việt Nam.)
-      ✗ 我们都也是越南人。
-      Thêm 很 vẫn theo thứ tự: 也 都 很 + tính từ: 他们也都很好。
-    show: [subj, ye, dou, pred, hen]
-    flow: [e1, e2]
-    focus: [ye, dou]
-  - title: 不, phủ định hiện tại, thói quen, ý muốn
-    tag: how
-    body: |
-      不 đứng trước động từ hoặc tính từ: 我不去。 Wǒ bú qù. (Tôi không đi.) 她不高。 Tā bù gāo. (Cô ấy không cao.)
-      不 dùng khi nói thói quen hoặc ý muốn: 我不喝咖啡 (Tôi không uống cà phê), 他不想去 (Anh ấy không muốn đi).
-    show: [subj, ye, dou, neg, pred, hen]
-    flow: [e3, e4]
-    focus: [neg]
-  - title: 没, phủ định việc đã xảy ra hoặc 有
-    tag: tradeoff
-    body: |
-      没 phủ định "chưa xảy ra / đã không" và 有: 我昨天没去。 Wǒ zuótiān méi qù. (Hôm qua tôi không đi.) 我没有书。 (Tôi không có sách.)
-      So sánh: 我不去 (tôi không đi, quyết định/thói quen) và 我没去 (tôi đã không đi).
-      Không dùng 没 với 是: ✗ 我没是学生 → 我不是学生.
-    show: [subj, ye, dou, neg, pred, hen, mei]
-    flow: [e6]
-    focus: [mei]
-  - title: 都不 và 不都
-    tag: tradeoff
-    body: |
-      Thứ tự 都 và 不 đổi nghĩa.
-      我们都不去。 Wǒmen dōu bú qù. (Không ai trong chúng tôi đi.)
-      我们不都去。 Wǒmen bù dōu qù. (Không phải tất cả chúng tôi đều đi.)
-      Xem thêm ở [Trật tự từ](/library/zh/word-order).
-    show: [subj, ye, dou, neg, pred, hen, mei]
-    flow: [e3, e4]
-    focus: [dou, neg]
+- title: Trạng từ đứng trước vị ngữ
+  tag: idea
+  body: 'Với các mẫu đang luyện, phó từ thường đứng trong phần trước vị ngữ, sau chủ ngữ; vị trí chính xác còn theo
+    chức năng và phạm vi nghĩa. 我很忙。 Wǒ hěn máng. (Tôi rất bận hoặc tôi bận, tùy trọng âm/ngữ cảnh.) 他也是学生。 Tā yě
+    shì xuésheng. (Anh ấy cũng là học sinh.) Không dùng khung này làm bảng thứ tự của mọi phó từ tiếng Trung.
+
+    '
+  key: Chủ ngữ + trạng từ + vị ngữ.
+  show:
+  - subj
+  - pred
+  - hen
+  flow:
+  - e5
+  focus:
+  - pred
+- title: 很 là "cầu nối" của tính từ
+  tag: how
+  body: 'Trong lời tả trung tính, 很 trước tính từ có thể khá nhẹ: 她很高。 Tā hěn gāo. (Cô ấy cao.) 很 cũng có thể nhấn
+    rất nếu có trọng âm/ngữ cảnh; không phải mất nghĩa trong mọi câu.
+
+    Có thể dùng 非常 fēicháng (rất) hoặc mẫu cảm thán 太…了: 太好了！ Tài hǎo le! (Tuyệt quá!) Chọn theo sắc thái, không
+    bắt thay 很 mới được nhấn mạnh.
+
+    '
+  show:
+  - subj
+  - pred
+  - hen
+  flow:
+  - e5
+  focus:
+  - hen
+- title: Có cần 很 trong mọi câu tính từ?
+  tag: problem
+  body: 'Khi chỉ tả không đối chiếu, mẫu 她很高。 Tā hěn gāo. (Cô ấy cao.) là cách luyện thuận tiện. Nhưng đáp 谁高？ Shéi
+    gāo? (Ai cao?) bằng 她高。 Tā gāo. (Cô ấy cao.) có thể hợp ngữ cảnh; không chấm mọi câu thiếu 很 là sai.
+
+    Tương tự, trong câu hỏi hoặc phủ định, có 你忙吗？ Nǐ máng ma? (Bạn bận không?) và 我不忙。 Wǒ bù máng. (Tôi không bận.)
+
+    '
+  show:
+  - subj
+  - pred
+  - hen
+  focus:
+  - hen
+  - pred
+- title: 也 và 都
+  tag: how
+  body: '也 yě (cũng): 我也去。 (Tôi cũng đi.)
+
+    都 dōu (đều, tất cả những gì nói trước): 我们都是学生。 Wǒmen dōu shì xuésheng. (Chúng tôi đều là học sinh.)
+
+    Cả hai đứng sau chủ ngữ, trước động từ.
+
+    '
+  show:
+  - subj
+  - ye
+  - dou
+  - pred
+  - hen
+  flow:
+  - e1
+  - e2
+  focus:
+  - ye
+  - dou
+- title: 也 trước 都
+  tag: problem
+  body: 'Khi phối hợp ý cũng và đều trong mẫu này, học 我们也都是越南人。 Wǒmen yě dōu shì Yuènán rén. (Chúng tôi cũng đều
+    là người Việt Nam.)
+
+    Nếu cùng mô tả tính chất: 他们也都很好。 Tāmen yě dōu hěn hǎo. (Họ cũng đều tốt/khỏe.) Đây là một cách phối hợp theo
+    phạm vi đang nói, không lệnh ghép mọi phó từ thành một hàng cố định.
+
+    '
+  show:
+  - subj
+  - ye
+  - dou
+  - pred
+  - hen
+  flow:
+  - e1
+  - e2
+  focus:
+  - ye
+  - dou
+- title: '不: thói quen, ý muốn hoặc tính chất'
+  tag: how
+  body: '我不去。 Wǒ bú qù. (Tôi không đi.) 她不高。 Tā bù gāo. (Cô ấy không cao.) 不 thường dùng nói ý muốn, thói quen hoặc
+    tính chất.
+
+    Có mốc quá khứ vẫn có thể dùng 不: 昨天我不想去。 Zuótiān wǒ bù xiǎng qù. (Hôm qua tôi không muốn đi.) Vì vậy không
+    học 不 = hiện tại, 没 = quá khứ như hai dấu chia thì.
+
+    '
+  show:
+  - subj
+  - ye
+  - dou
+  - neg
+  - pred
+  - hen
+  flow:
+  - e3
+  - e4
+  focus:
+  - neg
+- title: 没, phủ định việc đã xảy ra hoặc 有
+  tag: tradeoff
+  body: '没(有) dùng phủ định có/sở hữu hoặc việc chưa/không xảy ra tại mốc đang xét: 我昨天没去。 Wǒ zuótiān méi qù. (Hôm
+    qua tôi không đi.) 我没有书。 Wǒ méiyǒu shū. (Tôi không có sách.)
+
+    So 我不去。 Wǒ bú qù. (Tôi không đi, nêu ý định/thói quen.) với 我没去。 Wǒ méi qù. (Tôi đã không đi, nêu sự kiện.)
+    Không dùng 我没是学生 cho phủ định nhận dạng trung tính; dùng 我不是学生。 Wǒ bú shì xuésheng. (Tôi không phải học sinh.)
+
+    '
+  show:
+  - subj
+  - ye
+  - dou
+  - neg
+  - pred
+  - hen
+  - mei
+  flow:
+  - e6
+  focus:
+  - mei
+- title: 都不 và 不都
+  tag: tradeoff
+  body: 'Thứ tự 都 và 不 đổi nghĩa.
+
+    我们都不去。 Wǒmen dōu bú qù. (Không ai trong chúng tôi đi.)
+
+    我们不都去。 Wǒmen bù dōu qù. (Không phải tất cả chúng tôi đều đi.)
+
+    Xem thêm ở [Trật tự từ](/library/zh/word-order).
+
+
+    Tự làm với nhóm ba người, hai người đi và một người ở lại: có thể nói 我们都不去 không? Đáp: không hợp dữ kiện. Chọn
+    我们不都去。 Wǒmen bù dōu qù. (Không phải tất cả chúng tôi đều đi.) Đạt nếu giải thích phạm vi phủ định thay vì chỉ
+    học thuộc thứ tự hai chữ; câu này tự nó không nêu chính xác số người đi.
+
+    '
+  show:
+  - subj
+  - ye
+  - dou
+  - neg
+  - pred
+  - hen
+  - mei
+  flow:
+  - e3
+  - e4
+  focus:
+  - dou
+  - neg
+  note: Luồng vẽ mẫu 都不; đổi sang 不都 làm phạm vi nghĩa khác.
 check:
-  - q: "Câu nào đúng?"
-    options: ["我们都也是学生。", "我们也都是学生。", "我们是学生都也。", "也我们都是学生。"]
-    answer: 1
-    why: "Thứ tự là 也 trước 都, cả hai sau chủ ngữ."
-  - q: "'Hôm qua tôi không đi' là câu nào?"
-    options: ["我昨天不去。", "我昨天没去。", "我没昨天去。", "我昨天没有是去。"]
-    answer: 1
-    why: "Việc đã xảy ra hoặc đã không xảy ra phủ định bằng 没. 不去 dùng cho thói quen hoặc ý muốn."
-  - q: "我们都不去 nghĩa là gì?"
-    options: ["Không ai trong chúng tôi đi", "Không phải tất cả đều đi", "Chúng tôi đều đi", "Chúng tôi cũng đi"]
-    answer: 0
-    why: "都不 = không ai; 不都 = không phải tất cả."
+- q: Câu nào đúng?
+  options:
+  - 我们都也是学生。
+  - 我们也都是学生。
+  - 我们是学生都也。
+  - 也我们都是学生。
+  answer: 1
+  why: Trong mẫu phối hợp ý cũng + đều của bài, dùng 我们也都是学生. Không lấy mẫu này làm thứ tự bắt buộc cho mọi loại
+    phó từ và mọi phạm vi nghĩa.
+- q: '''Hôm qua tôi không đi'' là câu nào?'
+  options:
+  - 我昨天去了不。
+  - 我昨天没去。
+  - 我没昨天去。
+  - 我昨天没有是去。
+  answer: 1
+  why: '我昨天没去 báo sự kiện đã không xảy ra. Đã bỏ 我昨天不去 khỏi phương án sai: nó có thể nêu ý định không đi ở mốc quá
+    khứ trong ngữ cảnh; không chọn 不/没 chỉ bằng mốc ngày.'
+- q: 我们都不去 nghĩa là gì?
+  options:
+  - Không ai trong chúng tôi đi
+  - Không phải tất cả đều đi
+  - Chúng tôi đều đi
+  - Chúng tôi cũng đi
+  answer: 0
+  why: 都不 = không ai; 不都 = không phải tất cả.
