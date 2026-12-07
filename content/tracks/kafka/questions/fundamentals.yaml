@@ -1,0 +1,63 @@
+domain: fundamentals
+concepts: [data/kafka]
+questions:
+  - type: single
+    difficulty: 1
+    stem: "KRaft cluster có 3 controller voter và 1 voter tạm dừng. Quorum còn lại có thể tiếp tục ghi metadata không?"
+    options: ["Có, vì 2 trong 3 voter vẫn tạo majority", "Không, vì cần đủ cả 3 voter", "Có, vì mọi broker thay controller", "Không, trừ khi topic được compacted"]
+    answer: 0
+    explanation: "Metadata quorum cần majority voter. Với 3 voter, 2 voter còn lại vẫn là majority; mất thêm voter thứ hai sẽ làm quorum unavailable."
+  - type: single
+    difficulty: 1
+    stem: "Producer chỉ định partition tường minh dù record có key. Nơi ghi record được quyết định bởi gì?"
+    options: ["Consumer group", "Partition được chỉ định", "Offset ứng dụng tự đoán", "Partition ít record nhất trong mọi trường hợp"]
+    answer: 1
+    explanation: "Chỉ định partition tường minh thay lựa chọn thông thường dựa trên key; dùng có chủ ý vì nó có thể phá phân phối key dự kiến."
+  - type: single
+    difficulty: 1
+    stem: "Consumer đọc offset 10 rồi offset 14 trong topic compacted. Có thể kết luận offset 11-13 bị mất do lỗi broker không?"
+    options: ["Có; offset luôn liên tục nếu cluster khỏe", "Có; consumer group đã xóa record", "Không; offset có thể có khoảng trống do compaction hoặc transaction", "Không; Kafka đã đổi partition"]
+    answer: 2
+    explanation: "Offset là vị trí log, không phải số thứ tự liên tục của record còn nhìn thấy. Compaction và transaction có thể tạo khoảng trống hợp lệ."
+  - type: single
+    difficulty: 1
+    stem: "Topic chỉ giữ dữ liệu một ngày nhưng cần replay từ ba ngày trước. Kết luận nào đúng?"
+    options: ["Group mới khôi phục payload đã hết retention", "Offset cũ tái tạo payload", "Compaction giữ toàn bộ lịch sử", "Kafka có thể không còn đủ record"]
+    answer: 3
+    explanation: "Consumer group lưu tiến độ chứ không lưu payload; cần archive khác nếu muốn replay dữ liệu đã hết retention."
+  - type: single
+    difficulty: 2
+    stem: "Vì sao tombstone trên topic compacted không xóa key tức thì khỏi mọi segment?"
+    options: ["Tombstone không được ghi vào log", "Cleaner chạy bất đồng bộ và tombstone có retention riêng", "Mọi consumer phải commit cùng offset", "Compaction chỉ chạy khi xóa topic"]
+    answer: 1
+    explanation: "Log cleaner chạy nền; tombstone được giữ theo chính sách để consumer kịp đọc, không phải thao tác xóa đồng bộ."
+  - type: single
+    difficulty: 2
+    stem: "Kết hợp acks=all với min.insync.replicas kiểm soát điều gì?"
+    options: ["Số consumer được đọc", "Số lần serialize key", "Ngưỡng ISR tối thiểu để nhận ghi", "Thời gian retention offset"]
+    answer: 2
+    explanation: "Ngưỡng ISR đặt tradeoff giữa khả năng ghi khi replica lỗi và mức replication yêu cầu."
+  - type: single
+    difficulty: 2
+    stem: "Trong KRaft, controller quorum chủ yếu quản lý phần nào?"
+    options: ["Toàn bộ payload thay broker", "Logic nghiệp vụ consumer", "Schema evolution thay Registry", "Metadata và control plane của cluster"]
+    answer: 3
+    explanation: "Controller quorum quản lý metadata/trạng thái cluster; broker vẫn phục vụ log dữ liệu."
+  - type: single
+    difficulty: 2
+    stem: "Topic có replication factor 3 và cluster chia ba rack. Mục tiêu chính của rack-aware placement là gì?"
+    options: ["Giảm nguy cơ mọi replica của partition cùng mất khi một rack lỗi", "Tạo thứ tự toàn cục giữa partition", "Tự tăng ISR khi disk đầy", "Thay retention bằng compaction"]
+    answer: 0
+    explanation: "Rack awareness phân tán replica qua failure domains khi cấu hình và broker rack labels phù hợp; nó không bảo đảm mọi dạng outage đều chịu được."
+  - type: multi
+    difficulty: 3
+    stem: "Partition có transaction còn mở; high watermark đã vượt Last Stable Offset. Consumer read_committed nên thấy điều gì?"
+    options: ["Chỉ đọc đến Last Stable Offset cho tới khi transaction được quyết định", "Đọc cả record của transaction đang mở", "Không hiển thị record của transaction còn mở", "Tự commit transaction thay producer"]
+    answer: [0, 2]
+    explanation: "read_committed dừng ở Last Stable Offset và không công bố transaction chưa kết thúc; LSO có thể thấp hơn high watermark."
+  - type: single
+    difficulty: 3
+    stem: "Tăng partition từ 8 lên 16 nhưng phải giữ thứ tự order_id. Bước nào an toàn nhất?"
+    options: ["Giả định mọi key giữ nguyên partition", "Đổi key sang timestamp", "Đánh giá remapping, state và ordering trước khi tăng", "Tắt retention"]
+    answer: 2
+    explanation: "Tăng partition có thể đổi mapping key; cần migration/versioning hoặc chấp nhận rõ ranh giới ordering."

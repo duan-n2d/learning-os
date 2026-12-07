@@ -6,13 +6,13 @@ questions:
     stem: "Hai event của cùng một order cần giữ đúng thứ tự khi consumer đọc. Thiết kế nào phù hợp nhất?"
     options: ["Gửi không có key để Kafka tự cân bằng", "Dùng cùng order_id làm key", "Tạo một consumer group cho mỗi event", "Bật log compaction"]
     answer: 1
-    explanation: "Cùng key thường được gửi vào cùng partition, nơi Kafka giữ ordering. Consumer group và compaction không tạo ordering giữa các partition."
+    explanation: 'Dùng order_id làm key thường giữ các bản ghi của cùng order trong một partition khi partitioner, serialization của key, số partition và cấu hình producer không đổi, đồng thời producer không chỉ định partition khác. Thứ tự chỉ được bảo đảm trong từng partition; retry/in-flight không phù hợp hoặc xử lý bất đồng bộ ở consumer có thể ảnh hưởng thứ tự tác dụng.'
   - type: single
     difficulty: 1
     stem: "Một consumer group có 3 consumer nhưng topic chỉ có 2 partition. Có bao nhiêu consumer có thể tích cực đọc cùng lúc?"
     options: ["1", "2", "3", "Không giới hạn"]
     answer: 1
-    explanation: "Trong một consumer group, mỗi partition chỉ được gán cho một consumer tại một thời điểm; consumer dư sẽ ở trạng thái chờ."
+    explanation: 'Với consumer group subscribe thông thường, hai partition chỉ cho tối đa hai consumer được gán partition để đọc đồng thời; consumer thứ ba không có partition. Tăng từ một lên hai vẫn có thể chia lại cả hai partition đang thuộc consumer đầu. Không suy số worker xử lý bất đồng bộ bên trong ứng dụng luôn bằng số partition.'
   - type: single
     difficulty: 2
     stem: "Consumer xử lý xong bản ghi, ghi database thành công rồi crash trước khi commit offset. Điều gì có thể xảy ra?"
@@ -24,37 +24,37 @@ questions:
     stem: "Mục tiêu chính của log compaction là gì?"
     options: ["Giữ lại message mới nhất cho mỗi key", "Mã hoá toàn bộ message", "Đảm bảo mọi consumer đọc cùng tốc độ", "Tự động chuyển message thành Parquet"]
     answer: 0
-    explanation: "Compaction dọn các phiên bản cũ của cùng key và giữ phiên bản mới nhất, phù hợp với topic trạng thái. Nó không thay thế retention hay serialization."
+    explanation: 'Compaction dọn các phiên bản cũ theo tiến trình nền để topic có thể giữ trạng thái mới nhất theo key; nó không lập tức bảo đảm đúng một record cho mỗi key. Tombstone, delete retention và cấu hình compact/delete ảnh hưởng dữ liệu còn lại. Offset gốc có thể có khoảng trống; không dùng compaction để bảo đảm còn đủ lịch sử replay mọi thay đổi.'
   - type: single
     difficulty: 2
     stem: "Lợi ích chính của Debezium so với polling toàn bộ bảng là gì?"
     options: ["Không cần database", "Đọc transaction log để phát thay đổi gần thời gian thực", "Tự động sửa mọi schema", "Không cần Kafka Connect"]
     answer: 1
-    explanation: "Debezium đọc log thay đổi như PostgreSQL WAL để phát INSERT/UPDATE/DELETE hiệu quả hơn polling toàn bảng."
+    explanation: 'Với connector PostgreSQL log-based, Debezium đọc WAL để phát INSERT/UPDATE/DELETE thay vì polling lặp lại toàn bảng. Cần cấu hình logical replication, slot/publication, replica identity và quyền phù hợp; snapshot ban đầu vẫn có thể đọc bảng tùy mode. Theo dõi WAL retention, lag và schema; không xem hiệu năng hay việc xử lý schema là bảo đảm vô điều kiện.'
   - type: single
     difficulty: 2
     stem: "Một producer thêm field mới có default vào Avro schema. Compatibility mode nào thường cho phép consumer mới đọc event cũ?"
     options: ["Backward", "None", "Random", "Partitioned"]
     answer: 0
-    explanation: "Backward compatibility kiểm tra schema mới có thể đọc dữ liệu được ghi bằng schema cũ; default giúp field mới có giá trị khi đọc event cũ."
+    explanation: 'Backward compatibility kiểm tra reader schema mới có đọc được dữ liệu đã ghi bằng writer schema cũ hay không. Nếu reader schema thêm field có default hợp lệ, reader có thể điền giá trị đó khi event cũ thiếu field. Default không cho phép writer bỏ field khi encode theo schema mới. Kết quả còn phụ thuộc subject và compatibility mode/transitivity; schema compatibility không xác nhận ý nghĩa nghiệp vụ như đơn vị tiền.'
   - type: single
     difficulty: 2
     stem: "Doanh thu cần được tổng hợp theo thời điểm order xảy ra, dù event đôi khi đến trễ. Khái niệm nào quan trọng nhất?"
     options: ["Event time và watermark", "Tên consumer", "Log compaction", "Replication factor bằng 1"]
     answer: 0
-    explanation: "Event time phản ánh thời điểm nghiệp vụ; watermark cho engine biết khi nào có thể đóng window sau khi chờ late data."
+    explanation: 'Event time dùng thời điểm nghiệp vụ để gán event vào window. Watermark là giả định tiến độ mà engine dùng để quản lý state và dữ liệu đến trễ; nó không chứng minh mọi event quá khứ đã tới. Việc đóng, phát hoặc cập nhật window và xử lý event trễ phụ thuộc engine, operator và lateness policy, nên cần kiểm bằng lịch event trễ cụ thể.'
   - type: single
     difficulty: 3
     stem: "Consumer lag tăng đều dù số consumer đã bằng số partition. Điều tra nào có giá trị nhất trước tiên?"
     options: ["Tăng vô hạn số consumer", "Đo thời gian xử lý, lỗi retry, throughput và partition nóng", "Xoá toàn bộ offset", "Bật compaction cho mọi topic"]
     answer: 1
-    explanation: "Không thể tăng song song bằng consumer nếu đã chạm giới hạn partition. Cần xác định bottleneck xử lý, retry/error hoặc data skew trước khi thay đổi kiến trúc."
+    explanation: 'Đo processing time, retry/error, throughput và partition skew để xác định bottleneck. Với group subscribe thông thường, consumer nhiều hơn partition không tạo thêm assignment; điều đó không có nghĩa mọi xử lý nội bộ luôn bị giới hạn bằng số partition. Nếu dùng worker bất đồng bộ, giữ thứ tự tác dụng theo yêu cầu và chỉ commit tiến độ an toàn của từng partition; tăng partition có chi phí và có thể đổi mapping key.'
   - type: single
     difficulty: 3
     stem: "Một DLQ tốt nên lưu thêm gì ngoài payload gốc?"
     options: ["Chỉ timestamp hiện tại", "Topic, partition, offset và nguyên nhân lỗi", "Mật khẩu database", "Toàn bộ dữ liệu của mọi topic"]
     answer: 1
-    explanation: "Metadata nguồn và lỗi giúp điều tra, đối chiếu và replay có kiểm soát. Không nên đưa secret vào message hoặc DLQ."
+    explanation: 'Topic/partition/offset cùng nguyên nhân lỗi giúp truy vết và replay có phạm vi. Bổ sung schema/source identity khi phù hợp; giới hạn quyền đọc và retention của DLQ, đồng thời loại secret/PII không cần thiết khỏi payload. DLQ publish và commit tiến độ có thể bị lặp hoặc tách rời khi lỗi; trước replay cần xác nhận nguyên nhân đã sửa và kiểm tác động ở sink.'
   - type: single
     difficulty: 3
     stem: "Một pipeline Kafka ghi ra API thanh toán bên ngoài. Vì sao không thể tuyên bố Kafka transactions tự đảm bảo exactly-once end-to-end?"
