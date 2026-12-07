@@ -1,0 +1,567 @@
+domain: debug-deploy
+questions:
+- type: single
+  domain: debug-deploy
+  difficulty: 1
+  stem: A release candidate targets staging. What evidence is required before authorizing deployment?
+  options:
+  - Resolved workspace, commit, run identity, and intended resource diff
+  - Assume default is staging
+  - Deploy first and inspect later
+  - Skip validation if commit is signed
+  answer: 0
+  explanation: Confirm destination and identity; validation alone does not show where changes land.
+- type: single
+  domain: debug-deploy
+  difficulty: 1
+  stem: A bundle validates but has not run. What is established?
+  options:
+  - Assume default is staging
+  - Only that the configuration checks that ran passed
+  - Deploy first and inspect later
+  - Skip validation if commit is signed
+  answer: 1
+  explanation: Validation does not execute the workload or verify outputs.
+- type: single
+  domain: debug-deploy
+  difficulty: 1
+  stem: A CI deployment principal can edit every workflow and read all catalogs, though this release changes
+    one job. What should be reduced?
+  options:
+  - Store the same broad credential in a different secret manager
+  - Use a personal developer identity instead
+  - S
+  - Remove access review from the deployment
+  answer: 2
+  explanation: Apply least privilege at the identity boundary; changing storage for an overprivileged credential
+    does not reduce its permissions.
+- type: single
+  domain: debug-deploy
+  difficulty: 1
+  stem: Tests pass as an analyst, but production uses a service principal. What must be tested?
+  options:
+  - Use developer token as fallback
+  - Grant admin to every task
+  - Commit secret as variable
+  - The principal?s effective permissions in the target workspace
+  answer: 3
+  explanation: Runtime identity access can differ from author access.
+- type: single
+  domain: debug-deploy
+  difficulty: 1
+  stem: A deployment succeeds, but the scheduled job never ran. What is the correct status?
+  options:
+  - Resources were applied; runtime behavior and output correctness remain unverified
+  - Assume default is staging
+  - Deploy first and inspect later
+  - Skip validation if commit is signed
+  answer: 0
+  explanation: Deployment and workload execution are separate stages.
+- type: single
+  domain: debug-deploy
+  difficulty: 2
+  stem: CI falls back to a developer credential when its secret is absent. What should it do?
+  options:
+  - Use developer token as fallback
+  - Fail closed and stop before deployment
+  - Grant admin to every task
+  - Commit secret as variable
+  answer: 1
+  explanation: Fallback may use an unintended identity.
+- type: single
+  domain: debug-deploy
+  difficulty: 2
+  stem: A schema change passes unit tests but may break downstream readers. Which gate addresses this?
+  options:
+  - A screenshot alone
+  - Disable edge assertions
+  - A schema or contract compatibility test with downstream expectations
+  - Reuse mutable shared state
+  answer: 2
+  explanation: Contract checks cover producer-consumer boundaries.
+- type: multi
+  domain: debug-deploy
+  difficulty: 2
+  stem: The deployment diff proposes deleting a production job that still has downstream dependents. What should
+    block the apply? Select all that apply.
+  options:
+  - Review the dependency/ownership impact of the deletion
+  - Apply and restore the job only if users complain
+  - Require explicit approval for the destructive production change
+  - Treat successful syntax validation as deletion approval
+  answer:
+  - 0
+  - 2
+  explanation: Destructive resource changes need impact review and approval; syntax validation does not authorize
+    them.
+- type: single
+  domain: debug-deploy
+  difficulty: 2
+  stem: A write may have committed before a task timed out. What must be checked before retry?
+  options:
+  - Retry until green without checking output
+  - Assume timeout means no commit
+  - Ignore input version
+  - Whether output committed and whether the operation is idempotent
+  answer: 3
+  explanation: A timeout does not prove no side effect occurred.
+- type: single
+  domain: debug-deploy
+  difficulty: 2
+  stem: A deterministic fixture produces different digests on repeat runs. What is the next step?
+  options:
+  - Find mutable inputs, time dependence, or nondeterministic processing
+  - A screenshot alone
+  - Disable edge assertions
+  - Reuse mutable shared state
+  answer: 0
+  explanation: A changing digest signals uncontrolled state.
+- type: single
+  domain: debug-deploy
+  difficulty: 2
+  stem: A task fails because a secret expired. Which failure class fits?
+  options:
+  - Use developer token as fallback
+  - Credential or configuration failure
+  - Grant admin to every task
+  - Commit secret as variable
+  answer: 1
+  explanation: Classifying cause directs repair to identity and secret lifecycle.
+- type: multi
+  domain: debug-deploy
+  difficulty: 2
+  stem: What supports a narrow repair after a downstream failure? Select all that apply.
+  options:
+  - Validated upstream outputs
+  - Retry until green without checking output
+  - Unchanged input version for the failed task
+  - Assume timeout means no commit
+  answer:
+  - 0
+  - 2
+  explanation: Partial repair assumes prior outputs are valid for unchanged inputs.
+- type: single
+  domain: debug-deploy
+  difficulty: 2
+  stem: A retry appends duplicate business rows. Which property is missing?
+  options:
+  - Retry until green without checking output
+  - Assume timeout means no commit
+  - Idempotency or a stable deduplication key
+  - Ignore input version
+  answer: 2
+  explanation: Retries need to avoid repeated business effects.
+- type: single
+  domain: debug-deploy
+  difficulty: 2
+  stem: Replay has a tombstone followed by an older update. What should the test assert?
+  options:
+  - Retry until green without checking output
+  - Assume timeout means no commit
+  - Ignore input version
+  - The stale update does not resurrect the deleted key
+  answer: 3
+  explanation: Version ordering must preserve latest state and deletion.
+- type: single
+  domain: debug-deploy
+  difficulty: 2
+  stem: A failed run is retried after input files changed. What is the risk?
+  options:
+  - Results may combine different input versions
+  - Retry until green without checking output
+  - Assume timeout means no commit
+  - Ignore input version
+  answer: 0
+  explanation: Repair comparisons require a fixed input version.
+- type: single
+  domain: debug-deploy
+  difficulty: 2
+  stem: A run trace omits task-attempt ID. What remains unclear?
+  options:
+  - Copy secret values into logs
+  - Which retry attempt produced the output
+  - Use display names without IDs
+  - Assume missing history proves no run
+  answer: 1
+  explanation: Attempt IDs distinguish retries within a job run.
+- type: multi
+  domain: debug-deploy
+  difficulty: 2
+  stem: An output table must be tied back to a particular build and execution. Which identifiers are useful?
+    Select all that apply.
+  options:
+  - Run/task attempt and output version
+  - Secret value from the job environment
+  - Commit/build and input snapshot
+  - User display name without stable identifiers
+  answer:
+  - 0
+  - 2
+  explanation: Release, execution, and data-version identifiers connect source to output without exposing credentials.
+- type: single
+  domain: debug-deploy
+  difficulty: 2
+  stem: The artifact checksum in the validated build differs from the package downloaded by the deployment
+    job. What should happen?
+  options:
+  - Deploy the downloaded package and compare after production runs
+  - Update the recorded checksum to match without review
+  - S
+  - Ignore it if source commit is unchanged
+  answer: 2
+  explanation: The deployed artifact must be the one that passed validation; a checksum mismatch breaks that
+    evidence chain.
+- type: single
+  domain: debug-deploy
+  difficulty: 2
+  stem: A release changes code and input snapshot, then latency improves. What can be concluded?
+  options:
+  - Keep only fastest trial
+  - Change input and compute together
+  - Ignore output equivalence
+  - The effect cannot be attributed to the code change alone
+  answer: 3
+  explanation: Changing multiple factors confounds attribution.
+- type: single
+  domain: debug-deploy
+  difficulty: 2
+  stem: A production target resolves to a staging table name after variable substitution. What should happen
+    before the job runs?
+  options:
+  - S
+  - Run once and inspect the output afterward
+  - Accept because the bundle syntax validated
+  - Rename the job after execution
+  answer: 0
+  explanation: Validate the fully resolved target values before execution; syntax validation cannot detect
+    every unsafe environment choice.
+- type: single
+  domain: debug-deploy
+  difficulty: 2
+  stem: A release adds a nullable field, but a downstream contract rejects unknown columns. What is the correct
+    gate result?
+  options:
+  - Promote because the field is nullable
+  - B
+  - Drop the contract test
+  - Retry deployment with a different run name
+  answer: 1
+  explanation: Nullable fields can still break strict consumers; test the actual producer-consumer contract.
+- type: multi
+  domain: debug-deploy
+  difficulty: 2
+  stem: A CI run reports green after a path filter skipped tests for shared job code. What should be fixed?
+    Select all that apply.
+  options:
+  - Make shared-code changes trigger dependent integration tests
+  - Treat skipped tests as passed
+  - Report skipped checks distinctly from passed checks
+  - Remove the shared-code dependency from the change record
+  answer:
+  - 0
+  - 2
+  explanation: A green summary must distinguish skipped work; shared dependencies need correct test triggers.
+- type: single
+  domain: debug-deploy
+  difficulty: 2
+  stem: A post-deploy smoke run reports the job as successful, but the target output version did not change.
+    What should the release check verify?
+  options:
+  - A green top-level job state alone
+  - The deployment command exit code
+  - A smoke test should assert that the intended task ran and the expected output version/digest was produced
+  - A dashboard refresh timestamp
+  answer: 2
+  explanation: Job-level success can include skipped or no-op tasks; verify the intended task and expected
+    output artifact directly.
+- type: single
+  domain: debug-deploy
+  difficulty: 2
+  stem: A tiny fixture shows no measurable gain. What is defensible?
+  options:
+  - Keep only fastest trial
+  - Change input and compute together
+  - Ignore output equivalence
+  - The effect is inconclusive at this scale
+  answer: 3
+  explanation: Small fixtures may not expose workload behavior.
+- type: single
+  domain: debug-deploy
+  difficulty: 2
+  stem: Output is correct but trace omits input version. What is the gap?
+  options:
+  - Reproducibility and attribution to a source snapshot
+  - Copy secret values into logs
+  - Use display names without IDs
+  - Assume missing history proves no run
+  answer: 0
+  explanation: Without provenance, results cannot be reliably reproduced.
+- type: single
+  domain: debug-deploy
+  difficulty: 2
+  stem: Code rollback leaves a table write. What should recovery include?
+  options:
+  - Assume code rollback reverses writes
+  - Separate data recovery/compensation and verification
+  - Skip post-rollback checks
+  - Declare recovery from green deploy
+  answer: 1
+  explanation: Reverting source does not reverse committed data changes.
+- type: multi
+  domain: debug-deploy
+  difficulty: 2
+  stem: When is full rerun preferable to partial repair?
+  options:
+  - Upstream state changed
+  - Retry until green without checking output
+  - Dependent outputs are invalidated
+  - Assume timeout means no commit
+  answer:
+  - 0
+  - 2
+  explanation: Changed upstream state can invalidate completed work.
+- type: single
+  domain: debug-deploy
+  difficulty: 2
+  stem: A canceled run leaves a partial file under a directory that the next batch reads with a wildcard. What
+    control is needed?
+  options:
+  - Increase the retry count
+  - Sort the directory listing
+  - P
+  - Treat file existence as proof of completion
+  answer: 2
+  explanation: Consumers should read an atomic committed set; partial artifacts must not appear as complete
+    input.
+- type: single
+  domain: debug-deploy
+  difficulty: 3
+  stem: Rollback restores code but permissions and freshness were not checked. What is missing?
+  options:
+  - Assume code rollback reverses writes
+  - Skip post-rollback checks
+  - Declare recovery from green deploy
+  - Verification that the restored system meets its acceptance contract
+  answer: 3
+  explanation: Recovery checks behavior and access, not just source.
+- type: single
+  domain: debug-deploy
+  difficulty: 3
+  stem: A report claims exact dollars from duration alone. What is wrong?
+  options:
+  - Duration does not establish attributable usage or effective price
+  - Infer dollars from duration
+  - Replace unavailable usage with zero
+  - Join every historical price row
+  answer: 0
+  explanation: Cost needs observed usage and price assumptions.
+- type: single
+  domain: debug-deploy
+  difficulty: 3
+  stem: The report identity cannot read usage records. What should it say?
+  options:
+  - Infer dollars from duration
+  - Usage/cost is unknown due to access limits; run metadata alone is available
+  - Replace unavailable usage with zero
+  - Join every historical price row
+  answer: 1
+  explanation: Missing evidence is unknown, not zero.
+- type: single
+  domain: debug-deploy
+  difficulty: 3
+  stem: A cost request asks for query-level allocation, but the source contains only workspace-month totals.
+    What is defensible?
+  options:
+  - Divide evenly across queries
+  - Allocate by elapsed seconds as exact cost
+  - R
+  - Copy last month?s query shares
+  answer: 2
+  explanation: The source granularity does not support query-level attribution; any allocation would be an
+    estimate requiring explicit assumptions.
+- type: multi
+  domain: debug-deploy
+  difficulty: 3
+  stem: A finance reviewer needs to recompute an estimated charge later. What source inputs should the report
+    preserve? Select all that apply.
+  options:
+  - Metered quantity/unit and attribution scope
+  - Rounded final dollars only
+  - Price source and effective interval
+  - Elapsed time substituted for usage
+  answer:
+  - 0
+  - 2
+  explanation: Retain underlying meter and price inputs so another reviewer can recalculate assumptions.
+- type: single
+  domain: debug-deploy
+  difficulty: 3
+  stem: Deployment fails after creating some resources. What before retry?
+  options:
+  - Assume default is staging
+  - Deploy first and inspect later
+  - Skip validation if commit is signed
+  - Inspect applied resource state and confirm the next action is safe
+  answer: 3
+  explanation: Partial deployment may leave resources behind.
+- type: single
+  domain: debug-deploy
+  difficulty: 3
+  stem: Resolved target is production instead of staging. What is safest?
+  options:
+  - Stop, correct the target, and revalidate the resource diff
+  - Assume default is staging
+  - Deploy first and inspect later
+  - Skip validation if commit is signed
+  answer: 0
+  explanation: Destination verification is a precondition.
+- type: single
+  domain: debug-deploy
+  difficulty: 3
+  stem: Schema tests pass but runtime cannot read a governed volume. What matters?
+  options:
+  - Use developer token as fallback
+  - Target identity permissions on catalog, schema, and volume
+  - Grant admin to every task
+  - Commit secret as variable
+  answer: 1
+  explanation: Test the actual identity and workspace boundary.
+- type: single
+  domain: debug-deploy
+  difficulty: 3
+  stem: A late record arrives during repair. What should be frozen?
+  options:
+  - Retry until green without checking output
+  - Assume timeout means no commit
+  - Input snapshot/event-time boundary and expected state at that boundary
+  - Ignore input version
+  answer: 2
+  explanation: A fixed input boundary makes replay comparable.
+- type: single
+  domain: debug-deploy
+  difficulty: 3
+  stem: A test passes only after another test populates shared state. What is the issue?
+  options:
+  - A screenshot alone
+  - Disable edge assertions
+  - Reuse mutable shared state
+  - Order-dependent tests need isolated fixtures or cleanup
+  answer: 3
+  explanation: Tests should not rely on hidden prior state.
+- type: single
+  domain: debug-deploy
+  difficulty: 3
+  stem: A performance threshold is chosen after observing a noisy gain. What is the concern?
+  options:
+  - Outcome-driven threshold may overfit noise
+  - Keep only fastest trial
+  - Change input and compute together
+  - Ignore output equivalence
+  answer: 0
+  explanation: Define acceptance before seeing results.
+- type: single
+  domain: debug-deploy
+  difficulty: 3
+  stem: A system-table query covers only same-region workspaces. What should a report avoid?
+  options:
+  - Copy secret values into logs
+  - Claiming account-wide completeness without checking scope
+  - Use display names without IDs
+  - Assume missing history proves no run
+  answer: 1
+  explanation: Scope and access determine coverage.
+- type: single
+  domain: debug-deploy
+  difficulty: 3
+  stem: An alert posts raw SQL and user identifiers broadly. What should change?
+  options:
+  - Use developer token as fallback
+  - Grant admin to every task
+  - Use minimal stable identifiers and redact sensitive details
+  - Commit secret as variable
+  answer: 2
+  explanation: Traceability should limit sensitive-data exposure.
+- type: multi
+  domain: debug-deploy
+  difficulty: 3
+  stem: A pull request can supply an arbitrary workspace URL to the production deploy job. Which safeguards
+    should apply? Select all that apply.
+  options:
+  - Resolve production target from protected environment configuration
+  - Trust a contributor-supplied URL if bundle validation passes
+  - Require the production approval gate before applying changes
+  - Use a developer identity to bypass the gate
+  answer:
+  - 0
+  - 2
+  explanation: Protect the target and approval boundary; syntactic validation cannot authorize an arbitrary
+    destination.
+- type: single
+  domain: debug-deploy
+  difficulty: 3
+  stem: An optimization passes locally without managed workspace evidence. How describe it?
+  options:
+  - A screenshot alone
+  - Disable edge assertions
+  - Reuse mutable shared state
+  - Local fixture verified; managed runtime remains untested
+  answer: 3
+  explanation: Report the environment actually tested.
+- type: multi
+  domain: debug-deploy
+  difficulty: 3
+  stem: A repaired run is green but output digest differs. What next?
+  options:
+  - Local fixture passed
+  - A screenshot alone
+  - Managed runtime was not tested
+  - Disable edge assertions
+  answer:
+  - 0
+  - 2
+  explanation: Green status does not establish semantic correctness.
+- type: single
+  domain: debug-deploy
+  difficulty: 3
+  stem: A report has commit/run IDs but no rollback result. What is honest?
+  options:
+  - Traceability is partial; recovery readiness is not demonstrated
+  - Assume code rollback reverses writes
+  - Skip post-rollback checks
+  - Declare recovery from green deploy
+  answer: 0
+  explanation: Recovery requires an observed or tested path.
+- type: single
+  domain: debug-deploy
+  difficulty: 3
+  stem: A release artifact lacks the config hash used at deployment. What is the consequence?
+  options:
+  - Copy secret values into logs
+  - The deployed configuration cannot be reproduced confidently
+  - Use display names without IDs
+  - Assume missing history proves no run
+  answer: 1
+  explanation: Configuration identity links tested and deployed states.
+- type: single
+  domain: debug-deploy
+  difficulty: 3
+  stem: Two scheduled runs can process the same batch concurrently. Which safeguard should prevent simultaneous
+    writes?
+  options:
+  - Increase retries for both runs
+  - Use a different display name for each run
+  - E
+  - Let both write and deduplicate by row count later
+  answer: 2
+  explanation: A stable batch-level concurrency boundary prevents races before side effects occur.
+- type: single
+  domain: debug-deploy
+  difficulty: 3
+  stem: A task is marked successful, but output table version is absent from the release record. What is missing?
+  options:
+  - Copy secret values into logs
+  - Use display names without IDs
+  - Assume missing history proves no run
+  - Evidence tying the run to the exact produced data version
+  answer: 3
+  explanation: Run status alone does not identify the data artifact.

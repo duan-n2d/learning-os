@@ -1,0 +1,104 @@
+id: dbx-b3-streaming-recovery
+name: Professional B3 — Streaming recovery
+description: Event time, state growth, checkpoint compatibility, cursor and recovery tests.
+cards:
+  - front: Event time versus processing time
+    back: Event time ghi thời điểm nghiệp vụ xảy ra; processing time ghi lúc engine xử lý. Luồng có thể nhận event trễ.
+    example: "Event xảy ra 10:04, được xử lý 10:17: event time là 10:04."
+    tags: [professional-b3, streaming, time]
+  - front: Window boundary test
+    back: Test event ngay trước, tại và sau ranh giới window/watermark để xác nhận rule biên chứ không chỉ thử trường hợp giữa.
+    example: "Với window 10:00–10:05, kiểm event 10:04:59 và 10:05:00."
+    tags: [professional-b3, streaming, testing]
+  - front: Late-event acceptance policy
+    back: Chính sách nêu event trễ tối đa nào được chấp nhận và xử lý ra sao sau giới hạn; phải phù hợp hợp đồng nguồn.
+    example: Cho phép late arrival 10 phút, sau đó route vào late-data review.
+    tags: [professional-b3, streaming, data-quality]
+  - front: Stateful operator
+    back: Operator cần nhớ thông tin qua micro-batch, như aggregation, deduplication hoặc stream-stream join; state có thể lớn dần.
+    example: Đếm event theo device_id và window giữ aggregate state.
+    tags: [professional-b3, streaming, state]
+  - front: State growth signal
+    back: Metric state size/count và tốc độ tăng giúp phát hiện cardinality/skew làm query tăng bộ nhớ hoặc chậm.
+    example: State rows tăng mãi dù output rate ổn định cần điều tra watermark/window.
+    tags: [professional-b3, streaming, monitoring]
+  - front: Watermark assumption
+    back: Watermark dựa trên tiến triển event time và giới hạn một số state; không phải cam kết lưu mọi late event vô thời hạn.
+    example: Event sau watermark có thể không còn cập nhật aggregate đã đóng.
+    tags: [professional-b3, watermark, state]
+  - front: Late-data outcome metric
+    back: Đếm riêng event được áp dụng và bị loại do quá trễ để chất lượng không bị che bởi tổng output.
+    example: 900 accepted và 100 late-rejected phải hiển thị cả hai nhóm.
+    tags: [professional-b3, observability]
+  - front: Checkpoint query identity
+    back: Checkpoint thuộc về query/source/sink/state cụ thể; không chia sẻ tùy tiện giữa hai query owner.
+    example: Ghi query name, source, sink và checkpoint path trong runbook.
+    tags: [professional-b3, checkpoint, operations]
+  - front: Checkpoint state compatibility
+    back: Thay đổi nguồn, sink hoặc state schema có thể làm checkpoint cũ không tương thích; kiểm giới hạn runtime trước restart.
+    example: Đổi grouping key của stateful aggregation cần đánh giá checkpoint mới.
+    tags: [professional-b3, checkpoint, schema]
+  - front: New-checkpoint decision
+    back: Checkpoint mới tạo ra phạm vi đọc lại/state mới; quyết định cần ghi input range, replay impact và đối soát downstream.
+    example: Chốt source offset và sink version trước khi chuyển path checkpoint.
+    tags: [professional-b3, checkpoint, replay]
+  - front: Checkpoint-reset blast radius
+    back: Reset có thể phát lại dữ liệu và lặp side effect hoặc làm mất trạng thái tích lũy; liệt kê sink và consumer bị ảnh hưởng.
+    example: Reprocess 30 ngày có thể gửi lại notification ngoài transaction.
+    tags: [professional-b3, checkpoint, reliability]
+  - front: Source offset versus business version
+    back: Offset cho biết vị trí đọc trong transport; business version cho biết thứ tự thay đổi thực thể. Chúng không thay thế nhau.
+    example: Kafka offset 900 không chứng minh order version 3 mới hơn version 4.
+    tags: [professional-b3, streaming, cdc]
+  - front: Resume cursor persistence
+    back: Cursor cần được lưu nhất quán với output progress để resume không bỏ khoảng hoặc xử lý lặp ngoài dự kiến.
+    example: Ghi cursor sau khi sink commit, dùng idempotent sink khi giữa hai bước có crash.
+    tags: [professional-b3, replay, checkpoint]
+  - front: Same-query restart
+    back: Restart cùng query identity và checkpoint tương thích tiếp tục từ progress đã ghi; nó không đồng nghĩa full replay.
+    example: Restart worker sau lỗi tạm thời với checkpoint hợp lệ.
+    tags: [professional-b3, recovery]
+  - front: Full replay versus restart
+    back: Restart tiếp tục từ checkpoint; full replay đọc lại phạm vi đã chọn và cần kế hoạch dedup, sink và đối soát.
+    example: Backfill 1–7 Dec là replay có giới hạn, không phải restart.
+    tags: [professional-b3, recovery, replay]
+  - front: Checkpoint ownership
+    back: Một query active cần quyền sở hữu rõ với checkpoint/sink để tránh hai writer cùng tiến độ hoặc ghi lặp.
+    example: Dừng run cũ và xác nhận lease trước khi khởi chạy replacement.
+    tags: [professional-b3, concurrency, checkpoint]
+  - front: Source progress ledger
+    back: Ledger ghi batch/offset đã đọc cùng trạng thái sink để điều tra thiếu hoặc lặp sau recovery.
+    example: Lưu start_offset=800, end_offset=850, target_version=42.
+    tags: [professional-b3, provenance, streaming]
+  - front: Empty micro-batch handling
+    back: Batch không có record vẫn cần được xử lý đúng theo contract; không suy ra nguồn hỏng chỉ vì output count bằng 0.
+    example: Ghi batch status=empty, offset range và freshness signal.
+    tags: [professional-b3, streaming, operations]
+  - front: Backlog growth
+    back: Backlog tăng khi input đến nhanh hơn throughput; so input rate, processed rate và batch duration để tìm điểm nghẽn.
+    example: 12.000 events/min đến nhưng 8.000 xử lý khiến backlog tăng 4.000/min.
+    tags: [professional-b3, monitoring, streaming]
+  - front: Replay ownership boundary
+    back: Ghi ai được chạy replay, input range nào và cách khóa consumer thường để tránh trùng hai tiến trình.
+    example: Chỉ recovery operator được cấp quyền tạo run với replay range.
+    tags: [professional-b3, governance, replay]
+  - front: Stateful-schema change review
+    back: Review thay đổi key, aggregation và state fields trước khi reuse checkpoint; state migration có thể cần thiết.
+    example: Thêm grouping key biến state grain từ device thành device+region.
+    tags: [professional-b3, schema, checkpoint]
+  - front: Watermark versus retention
+    back: Watermark giới hạn xử lý state/late data; retention quyết định dữ liệu được lưu bao lâu. Hai policy có mục tiêu khác nhau.
+    example: Event bị watermark loại vẫn có thể được giữ raw theo retention để audit.
+    tags: [professional-b3, watermark, retention]
+  - front: Streaming sink idempotency
+    back: Sink idempotency ngăn restart/replay tạo hiệu ứng lặp; chọn key/merge semantics phù hợp với batch identity.
+    example: Upsert theo event_id thay append cùng event mỗi lần replay.
+    tags: [professional-b3, idempotency, streaming]
+  - front: Recovery output oracle
+    back: Oracle định nghĩa count/version/sink state phải đạt sau recovery; status RUNNING/SUCCEEDED riêng không đủ.
+    example: Sau replay, O-001 vẫn version 2 và order totals không đổi.
+    tags: [professional-b3, testing, recovery]
+  - front: Streaming recovery evidence
+    back: Bằng chứng gồm runtime/version, query ID, checkpoint, source range, sink output và metric; ghi rõ phần nào chỉ là local fixture.
+    example: Lưu run ID và output hash cạnh log restart.
+    tags: [professional-b3, evidence, operations]

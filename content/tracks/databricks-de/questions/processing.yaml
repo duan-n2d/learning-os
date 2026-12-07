@@ -1,7 +1,7 @@
 domain: processing
 questions:
   - type: single
-    domain: transformation
+    domain: manipulation
     difficulty: 1
     stem: |
       A data engineer upserts customer updates into a Delta table:
@@ -21,7 +21,7 @@ questions:
     answer: 2
     explanation: "WHEN NOT MATCHED (theo mặc định là 'not matched by target') chèn các dòng nguồn chưa có ở đích. WHEN NOT MATCHED BY SOURCE xử lý dòng đích không có trong nguồn (thường để xoá); ON CONFLICT không phải cú pháp Databricks SQL."
   - type: single
-    domain: transformation
+    domain: manipulation
     difficulty: 2
     stem: "A MERGE INTO statement fails with an error saying that multiple source rows matched and attempted to modify the same target row. What is the correct fix?"
     options:
@@ -30,9 +30,9 @@ questions:
       - "Switch the target table to external"
       - "Replace MERGE with INSERT INTO"
     answer: 0
-    explanation: "MERGE yêu cầu mỗi dòng đích chỉ được khớp với tối đa một dòng nguồn. Dedup nguồn (vd ROW_NUMBER theo khoá, lấy bản mới nhất) giải quyết lỗi. INSERT INTO sẽ gây trùng dữ liệu thay vì upsert."
+    explanation: "Trong lỗi nhiều source rows cùng cố modify một target, cần chọn một kết quả hợp lệ cho mỗi merge key bằng ordering/version và tie policy rõ trước MERGE. Chỉ dropDuplicates theo key không bảo đảm lấy latest. Duplicate-match evaluation phụ thuộc DBR và WHEN conditions; không khẳng định mọi multiple-source match trong mọi MERGE đều bị cấm. VACUUM, external table hoặc append INSERT không sửa logic key/version này."
   - type: single
-    domain: transformation
+    domain: data-modeling
     difficulty: 2
     stem: "A Delta table must be fully replaced by the results of a new query that also changes some column data types. The table history must be preserved. Which statement should be used?"
     options:
@@ -43,7 +43,7 @@ questions:
     answer: 3
     explanation: "CREATE OR REPLACE TABLE thay thế nguyên tử cả dữ liệu lẫn schema và vẫn giữ lịch sử version. INSERT OVERWRITE giữ schema cũ nên lỗi khi kiểu cột thay đổi; DROP rồi CREATE làm mất lịch sử (và có khoảng thời gian bảng không tồn tại)."
   - type: single
-    domain: transformation
+    domain: data-modeling
     difficulty: 1
     stem: "Which query returns the contents of the Delta table orders as it was at version 5?"
     options:
@@ -54,7 +54,7 @@ questions:
     answer: 1
     explanation: "Cú pháp time travel: VERSION AS OF n hoặc TIMESTAMP AS OF 'ts'. DESCRIBE HISTORY chỉ liệt kê các version, không trả dữ liệu."
   - type: single
-    domain: troubleshooting
+    domain: debug-deploy
     difficulty: 2
     stem: "A faulty job deleted most rows from a Delta table 2 hours ago (version 42). The table was at version 41 before the bad job. VACUUM has not been run since. What is the simplest way to roll the table back?"
     options:
@@ -63,9 +63,9 @@ questions:
       - "Run OPTIMIZE orders"
       - "DELETE FROM orders WHERE version = 42"
     answer: 0
-    explanation: "RESTORE TABLE đưa bảng về version cũ (tạo một commit mới, vẫn giữ lịch sử). Điều kiện là file dữ liệu của version 41 chưa bị VACUUM xoá. OPTIMIZE chỉ gộp file."
+    explanation: "RESTORE TO VERSION41 là thao tác phù hợp để tạo commit mới phản ánh trạng thái trước job lỗi nếu log/data files, quyền và table support còn đủ. Không phải rollback external effects hoặc xóa version42 khỏi lịch sử. Cần kiểm dữ liệu và downstream stream/CDF sau restore vì thay đổi có thể được xử lý như data mới; OPTIMIZE không hoàn tác nghiệp vụ."
   - type: single
-    domain: troubleshooting
+    domain: optimization
     difficulty: 2
     stem: "A Delta table uses the default retention settings. A user runs VACUUM on it today. Tomorrow, an analyst tries to time travel to a version from 10 days ago. What is the most likely outcome?"
     options:
@@ -76,7 +76,7 @@ questions:
     answer: 2
     explanation: "VACUUM xoá file không còn được version hiện tại dùng và cũ hơn ngưỡng retention (mặc định 7 ngày). Version 10 ngày trước có thể cần những file đó nên time travel thất bại. VACUUM không xoá transaction log."
   - type: single
-    domain: troubleshooting
+    domain: optimization
     difficulty: 3
     stem: "Queries on a large Delta table usually filter on customer_id, a column with millions of distinct values. The access pattern may change in the future. Which approach is recommended to improve data skipping?"
     options:
@@ -85,9 +85,9 @@ questions:
       - "CACHE TABLE before every query"
       - "Enable liquid clustering with CLUSTER BY (customer_id)"
     answer: 3
-    explanation: "Liquid clustering hợp với cột cardinality cao và cho phép đổi khoá clustering sau này mà không ghi lại toàn bộ bảng. Partition theo cột có hàng triệu giá trị tạo vô số file nhỏ."
+    explanation: "Liquid clustering phù hợp access pattern cột cardinality cao và cho phép điều chỉnh clustering keys theo workload, trong supported environment. Thay key metadata không có nghĩa toàn bộ data cũ tự tổ chức lại không tốn write/maintenance; cần thao tác reclustering phù hợp runtime và đo data skipping. Partition theo hàng triệu customer IDs dễ tạo nhiều partition/file nhỏ; shuffle partitions không thay data layout query này."
   - type: single
-    domain: transformation
+    domain: manipulation
     difficulty: 1
     stem: "A table has a column items of type ARRAY<STRUCT<sku: STRING, qty: INT>>. The engineer needs one output row per element of items. Which function should be used?"
     options:
@@ -98,7 +98,7 @@ questions:
     answer: 1
     explanation: "explode tách mỗi phần tử mảng thành một dòng. flatten gộp mảng lồng nhau thành một mảng (vẫn một dòng); collect_list làm ngược lại — gom nhiều dòng thành mảng."
   - type: single
-    domain: transformation
+    domain: manipulation
     difficulty: 2
     stem: "A bronze table has a STRING column payload containing JSON documents. The engineer wants to turn it into a STRUCT column with typed fields. Which function is designed for this?"
     options:
@@ -109,7 +109,7 @@ questions:
     answer: 0
     explanation: "from_json parse chuỗi JSON theo schema thành STRUCT/MAP/ARRAY. to_json làm chiều ngược lại; explode chỉ dùng cho mảng/map. (Databricks cũng hỗ trợ truy vấn trực tiếp chuỗi JSON bằng cú pháp payload:field.)"
   - type: single
-    domain: transformation
+    domain: manipulation
     difficulty: 2
     stem: "Given a column items of type ARRAY<STRUCT<sku: STRING, qty: INT>>, which expression keeps only the elements with qty greater than 0, without exploding the array?"
     options:
@@ -120,7 +120,7 @@ questions:
     answer: 2
     explanation: "filter là higher-order function giữ phần tử thoả lambda. transform trả về mảng giá trị mới cho mỗi phần tử (ở đây là mảng boolean), không lọc."
   - type: single
-    domain: transformation
+    domain: manipulation
     difficulty: 2
     stem: "A table has rows (store, month, revenue). A report needs one row per store with a separate column for each month's revenue. Which SQL feature is designed for this reshaping?"
     options:
@@ -131,7 +131,7 @@ questions:
     answer: 3
     explanation: "PIVOT xoay giá trị của một cột (month) thành nhiều cột, kèm hàm aggregate (SUM(revenue)). UNPIVOT làm ngược lại — biến cột thành dòng."
   - type: single
-    domain: troubleshooting
+    domain: monitoring
     difficulty: 1
     stem: "A data engineer needs to find who ran the last MERGE on a Delta table, when, and how many rows it updated. Which command provides this?"
     options:
@@ -140,9 +140,9 @@ questions:
       - "SHOW TBLPROPERTIES orders"
       - "SHOW CREATE TABLE orders"
     answer: 1
-    explanation: "DESCRIBE HISTORY liệt kê version, timestamp, user, operation và operationMetrics (số dòng update/insert/delete). DESCRIBE DETAIL cho thông tin hiện tại như location, số file, kích thước."
+    explanation: "DESCRIBE HISTORY là nguồn phù hợp cho version, operation, timestamp và operationMetrics được writer ghi lại; field user/metrics cụ thể có thể thiếu hoặc khác theo writer/runtime. Cần đối chiếu audit/execution log nếu history không đủ attribution. DESCRIBE DETAIL là current table metadata, không thay lịch sử từng MERGE; local delta-rs lab không chứng minh đủ user metadata Databricks."
   - type: multi
-    domain: transformation
+    domain: optimization
     difficulty: 2
     stem: "Change Data Feed is enabled on a Delta table. Which values can appear in the _change_type column when reading the change feed? (Choose all that apply.)"
     options:
@@ -154,7 +154,7 @@ questions:
     answer: [0, 1, 2, 3]
     explanation: "CDF ghi insert, delete và cặp update_preimage (giá trị trước) / update_postimage (giá trị sau) cho mỗi dòng bị update. Không có loại 'upsert'."
   - type: single
-    domain: transformation
+    domain: data-modeling
     difficulty: 1
     stem: "In PySpark, which statement saves a DataFrame df as a Unity Catalog managed table main.sales.orders, replacing existing data?"
     options:
@@ -163,9 +163,9 @@ questions:
       - "df.write.mode('overwrite').saveAsTable('main.sales.orders')"
       - "spark.table('main.sales.orders').write(df)"
     answer: 2
-    explanation: "saveAsTable với tên 3 cấp tạo/ghi bảng managed (định dạng mặc định Delta); mode('overwrite') thay thế dữ liệu. Temp view chỉ tồn tại trong session và không lưu dữ liệu; save('...') hiểu tham số là đường dẫn file."
+    explanation: "Trong Databricks với target managed Delta hợp lệ và quyền/catalog/schema đã chuẩn bị, saveAsTable tên ba cấp cùng overwrite là lựa chọn phù hợp. Nên ghi format Delta rõ khi muốn code không phụ thuộc provider default; cùng lệnh trên OSS Spark không mặc nhiên là Delta/Unity Catalog. Overwrite không tự chuyển mọi existing external table thành managed hoặc bảo đảm schema/business data đúng; temp view không persist bảng."
   - type: single
-    domain: transformation
+    domain: code-processing
     difficulty: 2
     stem: "A data engineer runs CREATE TEMPORARY VIEW recent_orders AS SELECT ... in a notebook. A colleague attached to the same cluster in a different notebook tries to query recent_orders. What happens?"
     options:
@@ -174,9 +174,9 @@ questions:
       - "The query succeeds because all notebooks on a cluster share temporary views"
       - "The view is automatically converted to a table"
     answer: 0
-    explanation: "Temp view chỉ tồn tại trong session đã tạo nó; mỗi notebook có SparkSession riêng. Muốn dùng chung thì tạo view hoặc bảng thật trong Unity Catalog."
+    explanation: "Temporary view thuộc SparkSession đã tạo nó trong môi trường notebook/classic được nêu, không được đăng ký thành UC table/view cho mọi notebook. Không suy mọi compute mode hỗ trợ global_temp hoặc chia sẻ session giống nhau. Khi cần consumer khác session/workspace, dùng persistent object với catalog/schema và quyền phù hợp; cùng cluster không tự cấp data visibility của session."
   - type: single
-    domain: transformation
+    domain: manipulation
     difficulty: 2
     stem: "Which query returns only the orders that have NO matching customer in the customers table?"
     options:
@@ -185,9 +185,9 @@ questions:
       - "SELECT o.* FROM orders o LEFT ANTI JOIN customers c ON o.cid = c.id"
       - "SELECT * FROM orders o CROSS JOIN customers c"
     answer: 2
-    explanation: "LEFT ANTI JOIN giữ dòng bên trái không có khớp bên phải. LEFT SEMI giữ dòng có khớp (ngược lại)."
+    explanation: "LEFT ANTI JOIN giữ các rows trái không có equality match bên phải, chỉ trả columns trái. Với key NULL và điều kiện =, không có match NULL=NULL nên row thường được giữ; null-safe equality cho semantics khác. SEMI giữ rows có match và không nhân do duplicate bên phải, nhưng vẫn giữ duplicate rows đã có bên trái. Native fixture đã kiểm các khác biệt cardinality này."
   - type: single
-    domain: transformation
+    domain: manipulation
     difficulty: 2
     stem: "A table events(id, updated_at, ...) has several rows per id. Which query keeps only the latest row per id?"
     options:
@@ -196,9 +196,9 @@ questions:
       - "SELECT id, MAX(updated_at) FROM events"
       - "SELECT * FROM events ORDER BY updated_at LIMIT 1"
     answer: 1
-    explanation: "row_number() theo từng id sắp xếp giảm dần rồi lọc =1 giữ bản mới nhất mỗi khoá. DISTINCT chỉ loại dòng trùng hoàn toàn."
+    explanation: "ROW_NUMBER theo id và updated_at DESC rồi lọc rn=1 chọn một row có timestamp mới nhất cho mỗi key trong supported QUALIFY environment. Nếu timestamp trùng, cần source sequence/tie-breaker đáng tin để chọn deterministic đúng policy; chỉ order theo timestamp không tự quyết event nghiệp vụ thắng. DISTINCT loại trùng toàn row, không thực hiện latest-version policy."
   - type: single
-    domain: transformation
+    domain: manipulation
     difficulty: 2
     stem: "Given the ranks of scores 100, 100, 90, which function returns 1, 1, 2?"
     options:
@@ -207,9 +207,9 @@ questions:
       - "dense_rank()"
       - "ntile(2)"
     answer: 2
-    explanation: "dense_rank đồng hạng nhưng không nhảy số (1,1,2). rank cho 1,1,3; row_number cho 1,2,3."
+    explanation: "Khi ORDER BY score DESC cho 100,100,90, DENSE_RANK cho 1,1,2; RANK cho 1,1,3; ROW_NUMBER cho các số riêng 1,2,3 nhưng không xác định row nào thắng tie nếu order thiếu phân biệt. Native Spark fixture đã kiểm thứ tự DESC này. Đổi hướng ordering hoặc partition sẽ đổi kết quả, không học dãy rank tách khỏi window definition."
   - type: single
-    domain: transformation
+    domain: manipulation
     difficulty: 2
     stem: "A column prices is ARRAY<DOUBLE>. Which expression produces an array with every price increased by 10% without exploding rows?"
     options:
@@ -220,7 +220,7 @@ questions:
     answer: 1
     explanation: "transform là higher-order function áp lambda lên từng phần tử và trả array mới. filter chỉ lọc theo điều kiện boolean."
   - type: single
-    domain: transformation
+    domain: code-processing
     difficulty: 3
     stem: "A streaming aggregation counts events per 5-minute event-time window. Late events must be accepted for up to 10 minutes and old state should be dropped afterwards. What is required?"
     options:
@@ -229,9 +229,9 @@ questions:
       - "outputMode('complete') only"
       - "A broadcast hint"
     answer: 0
-    explanation: "Watermark xác định độ trễ tối đa chấp nhận và cho phép dọn state cũ. Các lựa chọn khác không giới hạn state."
+    explanation: "Đặt watermark trên event_time trước event-time window aggregation là cấu hình phù hợp để giới hạn state khi operator/output mode hỗ trợ. Delay so với observed maximum event time, không đồng hồ hệ thống; dữ liệu trong ngưỡng có one-sided guarantee, ngoài ngưỡng có thể hoặc không được xử lý, không cutoff drop cứng. Append/update có cleanup theo điều kiện, complete giữ aggregate state nên không tự dọn như vậy. AvailableNow/broadcast không thay event-time state policy."
   - type: single
-    domain: transformation
+    domain: code-processing
     difficulty: 2
     stem: "A foreachBatch function MERGEs each micro-batch into a Delta table. Why should this logic be idempotent?"
     options:
@@ -240,9 +240,9 @@ questions:
       - "Because foreachBatch runs only once per day"
       - "Because MERGE ignores the key"
     answer: 1
-    explanation: "Sau lỗi và restart, Spark có thể chạy lại cùng batch; logic idempotent (vd MERGE theo khoá) tránh sinh dữ liệu trùng."
+    explanation: "foreachBatch có thể chạy lại cùng batch ID sau khi sink đã commit nhưng stream chưa commit progress. Native Spark test đã tái hiện replay batch0: append đơn giản tạo 4 rows/tổng600 thay vì 2/tổng300; sink dedup theo stable stream/batch/event identity giữ 2/tổng300. MERGE theo key không tự bảo đảm mọi ordering/side effects idempotent; cần deterministic transformations, source ordering và transaction design. Đây không là kiểm Delta native streaming sink."
   - type: single
-    domain: troubleshooting
+    domain: optimization
     difficulty: 2
     stem: "Which join hint avoids shuffling a large fact table when the dimension table is small?"
     options:
@@ -251,9 +251,9 @@ questions:
       - "coalesce(1)"
       - "cache(fact)"
     answer: 0
-    explanation: "Broadcast gửi bảng nhỏ tới mọi executor để join không shuffle bảng lớn."
+    explanation: "Broadcast dimension có thể tránh shuffle fact trong supported join strategy khi dimension đủ nhỏ và memory/statistics/config phù hợp. Hint là lựa chọn phù hợp trong các options nhưng không bảo đảm mọi join type/plan đều dùng broadcast hoặc không OOM. Repartition/coalesce/cache không tự thay broadcast join; kiểm executed plan và representative workload trước kết luận hiệu năng."
   - type: multi
-    domain: troubleshooting
+    domain: optimization
     difficulty: 2
     stem: "Which of these are wide transformations that usually trigger a shuffle? (Choose all that apply.)"
     options:
@@ -262,9 +262,9 @@ questions:
       - "join() on two large DataFrames"
       - "select()"
     answer: [0, 2]
-    explanation: "groupBy/agg và join giữa hai bảng lớn cần shuffle. filter và select là narrow transformation."
+    explanation: "groupBy/aggregation và join hai large DataFrames thường cần redistribution nên là lựa chọn wide trong các options; filter/select thường narrow. Tuy nhiên physical shuffle không bắt buộc giống nhau ở mọi plan: partitioning, broadcast strategy, AQE và single-partition input có thể đổi exchanges. Kiểm executed plan, không dùng tên operation như chứng minh luôn có network shuffle."
   - type: single
-    domain: transformation
+    domain: data-modeling
     difficulty: 2
     stem: "Which statement describes the silver layer of the medallion architecture?"
     options:
@@ -275,7 +275,7 @@ questions:
     answer: 1
     explanation: "Silver làm sạch, dedupe, chuẩn hoá và kết hợp dữ liệu. Raw là bronze, aggregate nghiệp vụ là gold."
   - type: single
-    domain: troubleshooting
+    domain: code-processing
     difficulty: 3
     stem: "A stream reads a Delta source table. An upstream job runs UPDATE on that source and the stream fails. What is an appropriate approach?"
     options:
@@ -284,9 +284,9 @@ questions:
       - "Switch the source to CSV"
       - "Increase the cluster size"
     answer: 1
-    explanation: "Nguồn Delta streaming mặc định yêu cầu append-only. Có thể bỏ qua commit thay đổi bằng skipChangeCommits hoặc đọc CDF để xử lý update/delete."
+    explanation: "Delta source streaming thông thường yêu cầu append-only. skipChangeCommits phù hợp nếu business chấp nhận bỏ cả modifying commits; không apply update/delete và có thể bỏ cả inserts đi cùng commit đó. Nếu cần phản ánh thay đổi phải dùng CDF/CDC với schema, retention và xử lý các change types đúng. Xóa checkpoint hoặc đổi CSV không sửa data semantics; native OSS Spark fixture hiện chưa kiểm Delta source option này."
   - type: single
-    domain: transformation
+    domain: manipulation
     difficulty: 1
     stem: "In PySpark, which expression adds a column total equal to qty times price?"
     options:
@@ -297,7 +297,7 @@ questions:
     answer: 0
     explanation: "withColumn(name, Column expression) thêm cột mới; các cú pháp còn lại không hợp lệ."
   - type: single
-    domain: transformation
+    domain: manipulation
     difficulty: 2
     stem: "A table has a column tags of type ARRAY<STRING>. Which query returns one row per tag?"
     options:
@@ -306,4 +306,4 @@ questions:
       - "SELECT id, tags[*] FROM t"
       - "SELECT id, flatten(tags) FROM t"
     answer: 0
-    explanation: "explode biến mỗi phần tử mảng thành một dòng. collect_list làm ngược lại (gom thành mảng)."
+    explanation: "explode trả một output row cho mỗi array element trong ví dụ. Empty hoặc NULL array không tạo row; explode_outer giữ một row placeholder NULL cho các trường hợp đó nên phải định nghĩa grain trước đếm. collect_list gom rows, không thực sự inverse vì có null/order/aggregation semantics; flatten chỉ làm phẳng array lồng. Native fixture kiểm explode2 so với explode_outer4 rows."

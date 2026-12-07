@@ -44,8 +44,11 @@ cards:
   - front: Thêm cột metadata file khi đọc (_metadata)
     back: "Cột ẩn _metadata có file_path, file_name, file_size, file_modification_time. Chọn tường minh để lưu nguồn gốc dòng dữ liệu."
     example: |
-      spark.readStream.format("cloudFiles").option("cloudFiles.format","csv")
-        .load(path).select("*", "_metadata.file_path")
+      (
+          spark.readStream.format("cloudFiles").option("cloudFiles.format", "csv")
+          .load(path)
+          .select("*", "_metadata.file_path")
+      )
     tags: [ingestion, metadata]
   - front: COPY INTO — tính idempotent và nguồn
     back: "COPY INTO nạp file từ đường dẫn vào bảng Delta và bỏ qua file đã nạp (theo dõi trong metadata của bảng), nên chạy lại an toàn. Hợp với nguồn có hàng nghìn file; hàng triệu file nên dùng Auto Loader."

@@ -1,0 +1,104 @@
+id: dbx-b3-job-reliability
+name: Professional B3 — Job reliability
+description: DAG contracts, task values, retries, repair safety, idempotent effects and release evidence.
+cards:
+  - front: DAG fan-out and fan-in
+    back: Fan-out chạy các task độc lập song song; fan-in chờ đủ dependency trước khi validate/publish.
+    example: Ingest orders và customers song song, rồi build_report chờ cả hai.
+    tags: [professional-b3, jobs, dag]
+  - front: Upstream task output contract
+    back: Contract ghi schema, key, run/batch identity và điều kiện hợp lệ của dữ liệu task trước.
+    example: ingest trả table version và count, không chỉ trả status=success.
+    tags: [professional-b3, jobs, contract]
+  - front: Run parameter versus task output
+    back: Parameter là config đầu vào của run; task output là kết quả do upstream task sinh trong run đó.
+    example: process_date là parameter; accepted_count là output.
+    tags: [professional-b3, jobs, orchestration]
+  - front: Task output size boundary
+    back: Metadata/task value phù hợp dữ liệu nhỏ; dataset lớn nên được ghi vào storage có schema/version thay vì truyền qua metadata.
+    example: Truyền integer count được; truyền 2 GB JSON không phù hợp.
+    tags: [professional-b3, jobs, data-flow]
+  - front: Bounded retry policy
+    back: Retry giới hạn số lần và loại lỗi; không lặp vô hạn lỗi dữ liệu, schema hay thiếu quyền.
+    example: Retry timeout hai lần với backoff; INVALID_SCHEMA dừng ngay.
+    tags: [professional-b3, retry, operations]
+  - front: Retryable error classification
+    back: Phân loại transient, data, permission và code error trước khi quyết định retry.
+    example: Temporary 503 có thể retry; missing column cần sửa input/code.
+    tags: [professional-b3, retry, diagnosis]
+  - front: Repair-run replay risk
+    back: Repair có thể chạy lại task thất bại từ đầu; task đã ghi một phần trước crash có thể tạo duplicate nếu không idempotent.
+    example: Append 100 rows rồi fail; repair append cùng batch lần nữa.
+    tags: [professional-b3, repair, idempotency]
+  - front: Repair dependency closure
+    back: Repair chạy task thất bại và task phụ thuộc cần thiết; upstream thành công không chạy lại nếu output còn hợp lệ.
+    example: Build report thất bại thì repair report, không tự chạy lại hai ingest đã thành công.
+    tags: [professional-b3, repair, dag]
+  - front: Full-rerun input-change trigger
+    back: Khi input hoặc logic upstream đổi khiến output trước không còn hợp lệ, đánh giá full rerun thay vì repair phần hẹp.
+    example: Sửa quy tắc parsing nguồn cần chạy lại downstream từ điểm parsing.
+    tags: [professional-b3, rerun, recovery]
+  - front: Stable operation key
+    back: Operation key ổn định giúp sink ngoài nhận biết retry cùng input/version để chặn side effect lặp.
+    example: CRM update key `customer:C-7:source-version:4`.
+    tags: [professional-b3, idempotency, operations]
+  - front: Partial-commit failure window
+    back: Khoảng thời gian sink commit xong nhưng task chưa báo success; retry sau crash có thể lặp nếu không có ledger/upsert.
+    example: Delta write thành công rồi worker mất kết nối trước khi ghi run status.
+    tags: [professional-b3, failure, idempotency]
+  - front: External side-effect ledger
+    back: Ledger ghi operation key và trạng thái gửi/ack để khôi phục API/email không nằm chung transaction với bảng dữ liệu.
+    example: Notification key N-42 có status=sent trước khi job đánh dấu hoàn tất.
+    tags: [professional-b3, external-api, recovery]
+  - front: Retry backoff
+    back: Backoff tăng khoảng chờ giữa retry để giảm áp lực lên dịch vụ đang lỗi; vẫn cần cap và timeout.
+    example: Chờ 1s, 2s, 4s tối đa ba lần rồi báo lỗi.
+    tags: [professional-b3, retry, resilience]
+  - front: Failure-aware cleanup
+    back: Cleanup có thể chạy theo success/failure policy nhưng không được xóa hoặc che lỗi gốc cần điều tra.
+    example: Release temporary lock và giữ nguyên failure_reason của task ingest.
+    tags: [professional-b3, jobs, cleanup]
+  - front: Job run correlation ID
+    back: Run ID nối log, task, output và alert thuộc cùng lần chạy để truy vết nguyên nhân.
+    example: Gắn job_run_id=8123 vào batch metadata và incident note.
+    tags: [professional-b3, observability, jobs]
+  - front: Task attempt versus job run
+    back: Một job run có thể chứa nhiều task attempts do retry/repair; phân biệt chúng khi tính failure rate và chi phí.
+    example: Run 8123 có attempt 1 timeout và attempt 2 thành công.
+    tags: [professional-b3, observability, retry]
+  - front: Environment target separation
+    back: Target tách resource/config dev-test-prod nhưng cần kiểm identity, data path và permissions cho từng môi trường.
+    example: Dev ghi schema sandbox, prod dùng catalog production được cấp.
+    tags: [professional-b3, deployment, config]
+  - front: Secret-reference boundary
+    back: Bundle/config chứa tham chiếu secret, không chứa giá trị credential; secret được cấp theo identity/quyền môi trường.
+    example: Tham chiếu secret scope/key thay vì API token dạng plain text.
+    tags: [professional-b3, security, deployment]
+  - front: Configuration validation versus deployment proof
+    back: Config hợp lệ chỉ chứng minh cú pháp/schema; deploy và run cần receipt từ workspace, resource và identity thật.
+    example: Bundle validate pass chưa chứng minh job đã được tạo.
+    tags: [professional-b3, deployment, evidence]
+  - front: Failure injection boundary
+    back: Failure injection chủ động tạo lỗi đã định nghĩa để kiểm stop, alert, recovery và output invariant.
+    example: Làm schema mismatch trên fixture rồi xác nhận publish không chạy.
+    tags: [professional-b3, testing, reliability]
+  - front: Idempotent sink write
+    back: Sink write được thiết kế để cùng input/version chạy lại không tạo trạng thái lặp hoặc sai.
+    example: MERGE theo stable key/version thay append mỗi retry.
+    tags: [professional-b3, idempotency, sink]
+  - front: Runbook stop condition
+    back: Stop condition nói khi nào ngừng retry/replay và chuyển người xử lý; tránh vòng lặp tiêu tốn compute khi lỗi không thể tự hết.
+    example: Ba lần 503 hoặc một lỗi permission đều mở incident thay retry tiếp.
+    tags: [professional-b3, runbook, operations]
+  - front: Output checksum evidence
+    back: Checksum/summary định danh output đã kiểm để so trước/sau repair; không thay semantic validation.
+    example: Lưu row count, target version và hash của fixture output.
+    tags: [professional-b3, evidence, testing]
+  - front: Alert owner and action
+    back: Alert có owner, ngưỡng, hành động tiếp theo và runbook; cảnh báo vô chủ không giúp phục hồi.
+    example: Freshness > 2h gọi pipeline owner và link recovery procedure.
+    tags: [professional-b3, alerting, operations]
+  - front: Reproducible job input version
+    back: Ghi source snapshot/version và job config để chạy lại cùng logic trên cùng input.
+    example: Lưu Delta version 42 cùng commit SHA cho run kiểm định.
+    tags: [professional-b3, reproducibility, evidence]

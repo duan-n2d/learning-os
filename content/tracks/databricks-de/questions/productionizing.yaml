@@ -1,7 +1,7 @@
 domain: productionizing
 questions:
   - type: single
-    domain: ingestion
+    domain: code-processing
     difficulty: 2
     stem: "In a Lakeflow Declarative Pipeline (formerly Delta Live Tables), the first dataset ingests append-only JSON files from cloud storage with Auto Loader, and each input record should be processed only once. Which dataset type is most appropriate?"
     options:
@@ -10,9 +10,9 @@ questions:
       - "A temporary view"
       - "An external table created with CREATE TABLE ... LOCATION"
     answer: 1
-    explanation: "Streaming table xử lý tăng dần nguồn append-only, mỗi bản ghi một lần — đúng cho ingest. Materialized view hợp cho transform/aggregate cần kết quả luôn đúng với toàn bộ nguồn."
+    explanation: "Streaming table phù hợp append-only ingestion qua Auto Loader với checkpoint, nguồn/sink và lifecycle được hỗ trợ. Exactly-once effect của đường xử lý không tự dedup cùng business record nằm trong nhiều file hoặc bảo đảm external side effect chỉ xảy ra một lần. Materialized view duy trì kết quả truy vấn theo refresh semantics, không tự thay mọi yêu cầu streaming ingestion."
   - type: single
-    domain: transformation
+    domain: manipulation
     difficulty: 1
     stem: |
       A pipeline defines:
@@ -28,7 +28,7 @@ questions:
     answer: 2
     explanation: "ON VIOLATION DROP ROW loại bản ghi vi phạm khỏi bảng đích và ghi số liệu vào metric/event log. Không có bảng quarantine tự động — muốn vậy phải tự định nghĩa thêm bảng với điều kiện ngược lại."
   - type: single
-    domain: transformation
+    domain: manipulation
     difficulty: 2
     stem: "A pipeline expectation is declared as CONSTRAINT valid_id EXPECT (id IS NOT NULL) with no ON VIOLATION clause. What is the behavior for rows with a NULL id?"
     options:
@@ -37,9 +37,9 @@ questions:
       - "The pipeline update fails"
       - "The id is replaced with a generated value"
     answer: 0
-    explanation: "Expectation mặc định (không có ON VIOLATION) chỉ ghi nhận: bản ghi vi phạm vẫn được ghi, số lượng vi phạm hiện trong metric. DROP ROW mới loại bỏ; FAIL UPDATE mới làm dừng pipeline."
+    explanation: "EXPECT mặc định giữ các rows vi phạm và ghi quality metrics khi flow/operator/run hỗ trợ. DROP ROW mới loại dòng, và không tự tạo quarantine. FAIL UPDATE khiến failed flow/table update không thành công; không suy mọi nhánh song song hoặc table/external effect đã commit của cả pipeline đều rollback."
   - type: single
-    domain: transformation
+    domain: manipulation
     difficulty: 1
     stem: "A team requires that a pipeline update stop immediately if any record has a NULL order_id, so bad data never reaches the target. Which expectation clause enforces this?"
     options:
@@ -48,20 +48,20 @@ questions:
       - "EXPECT (order_id IS NOT NULL) ON VIOLATION QUARANTINE"
       - "EXPECT (order_id IS NOT NULL) ON VIOLATION FAIL UPDATE"
     answer: 3
-    explanation: "FAIL UPDATE làm update thất bại ngay khi có vi phạm, cần xử lý thủ công trước khi chạy lại. Không tồn tại mệnh đề ON VIOLATION QUARANTINE."
+    explanation: "FAIL UPDATE làm flow/table update chứa vi phạm không thành công và cần xử lý nguyên nhân trước reprocess. Không có mệnh đề ON VIOLATION QUARANTINE như option nêu; quarantine phải thiết kế riêng. Phạm vi bảo đảm không mở rộng thành transaction chung cho mọi nhánh pipeline, mọi output đã commit hoặc external side effect."
   - type: single
-    domain: jobs
+    domain: code-processing
     difficulty: 2
     stem: "While iterating on a new pipeline, a data engineer wants to avoid waiting for compute to restart between updates and does not want failed updates to be retried automatically. Which setting fits?"
     options:
       - "Production mode"
-      - "Development mode"
+      - "A non-continuous pipeline update started manually from the editor or monitoring UI, using its default debugging-focused run behavior"
       - "Continuous pipeline mode"
       - "Serverless SQL warehouse"
     answer: 1
-    explanation: "Development mode (nay là cách chạy update thủ công từ UI/editor) tái sử dụng compute giữa các lần chạy và tắt retry tự động để debug nhanh. Production mode (update chạy bằng job/API hoặc pipeline continuous) thì khởi động lại compute khi gặp lỗi có thể khôi phục và tự retry."
+    explanation: "Với non-continuous pipeline, update thủ công từ editor/monitoring UI mặc định có debugging-focused behavior: reuse compute và tắt pipeline retries để thấy lỗi nhanh. Jobs/API updates và mọi continuous update dùng retry/restart cho những lỗi được hỗ trợ; triggered run có thể override behavior. Tên development/production mode cũ không thay điều kiện trigger hiện hành, và không đồng nhất với bundle target mode."
   - type: single
-    domain: jobs
+    domain: optimization
     difficulty: 2
     stem: "Source data for a pipeline arrives once per day, and a few hours of latency is acceptable. The team wants to minimize compute cost. How should the pipeline run?"
     options:
@@ -70,9 +70,9 @@ questions:
       - "Triggered mode, scheduled (for example from a job) after the daily data arrives"
       - "Development mode in production"
     answer: 2
-    explanation: "Triggered pipeline xử lý dữ liệu đang có rồi dừng compute — rẻ khi dữ liệu đến theo lô. Continuous chạy liên tục, chỉ đáng khi cần độ trễ thấp."
+    explanation: "Triggered update theo lịch sau khi dữ liệu daily đến phù hợp SLA vài giờ và tránh giữ compute chạy rỗng. So sánh cost bằng workload, startup/runtime, pricing/compute mode và freshness thực tế; không hứa triggered luôn rẻ nhất hoặc continuous chỉ hợp một mức latency cố định. Development/debugging behavior không thay production reliability policy."
   - type: single
-    domain: transformation
+    domain: code-processing
     difficulty: 3
     stem: "A pipeline receives a CDC feed (inserts, updates, deletes) for customers. Events can arrive out of order, and the target must keep full history of each customer as SCD Type 2. What is the recommended approach?"
     options:
@@ -81,9 +81,9 @@ questions:
       - "Use INSERT OVERWRITE on every update"
       - "Use a materialized view with SELECT DISTINCT"
     answer: 0
-    explanation: "APPLY CHANGES/AUTO CDC xử lý CDC sẵn: SEQUENCE BY sắp xếp sự kiện đến sai thứ tự, STORED AS SCD TYPE 2 lưu lịch sử với cột hiệu lực. Append thô để analyst tự chọn rất dễ sai và không xử lý delete."
+    explanation: "AUTO CDC với KEYS, SEQUENCE BY đáng tin và SCD Type 2 phù hợp giữ lịch sử từ feed thay đổi. Timestamp trùng cần tie-breaker/policy rõ; schema, target streaming table, runtime/edition và retention/tombstone phải đáp ứng. Append thô không tự tạo SCD2/delete semantics; native Delta MERGE reference không chứng minh AUTO CDC engine đã được kiểm."
   - type: single
-    domain: jobs
+    domain: code-processing
     difficulty: 1
     stem: "A job has three tasks: ingest_orders, ingest_customers and build_report. build_report must start only after both ingest tasks succeed, and the two ingest tasks should run in parallel. How should the job be configured?"
     options:
@@ -92,9 +92,9 @@ questions:
       - "Make ingest_customers depend on ingest_orders, and build_report depend on ingest_customers"
       - "Configure build_report with depends_on both ingest_orders and ingest_customers, with no dependency between the ingest tasks"
     answer: 3
-    explanation: "Task dependencies tạo DAG: hai task ingest không phụ thuộc nhau nên chạy song song, build_report chờ cả hai. Chuỗi tuần tự làm chậm không cần thiết; lịch lệch giờ không đảm bảo thứ tự."
+    explanation: "build_report depends_on cả hai ingest tasks và default All succeeded tạo đúng dependency graph. Hai ingest tasks không phụ thuộc nhau nên có thể chạy song song khi compute, task concurrency và quotas cho phép; không guarantee cùng khởi động hoặc đủ capacity. Schedule lệch giờ không thay dependency thành công."
   - type: single
-    domain: jobs
+    domain: debug-deploy
     difficulty: 2
     stem: "A 6-task job run failed at task 5 because of a transient error; tasks 1–4 succeeded. What is the most efficient way to complete the run?"
     options:
@@ -103,9 +103,9 @@ questions:
       - "Delete the job and recreate it"
       - "Run task 5's notebook manually on an all-purpose cluster and skip task 6"
     answer: 1
-    explanation: "Repair run chạy lại chỉ task thất bại và các task phụ thuộc, giữ kết quả task đã thành công — tiết kiệm thời gian, chi phí và vẫn nằm trong cùng job run."
+    explanation: "Sau khi sửa nguyên nhân, Repair run cho multi-task job chạy lại subset unsuccessful tasks và dependent tasks được chọn, giữ kết quả thành công phù hợp. Cần kiểm settings/input còn tương thích và sink idempotency: task lỗi có thể đã commit một phần output trước đó. Repair không rollback hoặc tự loại duplicate side effects và không phải lúc nào cũng tiết kiệm bằng cùng một hệ số."
   - type: single
-    domain: jobs
+    domain: code-processing
     difficulty: 2
     stem: "Task A in a job computes the number of rows ingested, and task B must decide whether to continue based on that number. How can task A pass this small value to task B?"
     options:
@@ -114,9 +114,9 @@ questions:
       - "Use dbutils.jobs.taskValues.set() in task A and dbutils.jobs.taskValues.get() in task B"
       - "Send it via Delta Sharing"
     answer: 2
-    explanation: "Task values được thiết kế để truyền giá trị nhỏ giữa các task trong cùng job run (có thể dùng cả trong điều kiện If/else). Biến global không chia sẻ được giữa các task."
+    explanation: "taskValues set/get truyền JSON-serializable value nhỏ trong cùng run khi dùng Python notebook APIs, với giới hạn size theo tài liệu. Consumer khác task type nên dùng dynamic parameter reference tasks.<name>.values.<key> được hỗ trợ. Producer/consumer cần dependency và key đúng; không dùng debugValue để che lỗi wiring production. Python globals không chia sẻ giữa các task sessions."
   - type: single
-    domain: jobs
+    domain: code-processing
     difficulty: 1
     stem: "A job should start automatically whenever new files land in a specific external location or volume, instead of on a fixed schedule. Which trigger type should be used?"
     options:
@@ -125,9 +125,9 @@ questions:
       - "Continuous trigger"
       - "Manual trigger"
     answer: 0
-    explanation: "File arrival trigger theo dõi đường dẫn storage (Unity Catalog external location/volume) và chạy job khi có file mới. Cron mỗi phút tốn compute và không gắn với sự kiện có file."
+    explanation: "File arrival trigger phù hợp kích hoạt theo path volume/external location đã cấu hình và có quyền. Cần xét platform detection/debounce/limits, không bảo đảm mỗi file tạo một run tức thì hoặc business side effect đúng một lần. Cron là time-based polling của workload, không phải lựa chọn event-based trong đề; không kết luận mọi cron đều tốn cùng compute hoặc file event tuyệt đối không polling ở tầng platform."
   - type: single
-    domain: cicd
+    domain: debug-deploy
     difficulty: 2
     stem: "A team wants to define jobs and pipelines as code in a Git repository, then deploy the same definitions to dev, staging and production workspaces through CI/CD using the Databricks CLI. Which feature is designed for this?"
     options:
@@ -138,7 +138,7 @@ questions:
     answer: 3
     explanation: "Asset Bundles mô tả tài nguyên (job, pipeline…) bằng YAML cùng source code, hỗ trợ nhiều target môi trường và triển khai bằng databricks bundle deploy. Cluster policy chỉ giới hạn cấu hình compute."
   - type: multi
-    domain: jobs
+    domain: code-processing
     difficulty: 2
     stem: "Which of the following can be configured natively for tasks or jobs in Lakeflow Jobs? (Choose all that apply.)"
     options:
@@ -147,9 +147,9 @@ questions:
       - "Automatic rollback of every Delta table written by a failed task"
       - "Timeouts for tasks or the job"
     answer: [0, 1, 3]
-    explanation: "Jobs hỗ trợ retry, notification và timeout. Jobs không tự rollback dữ liệu Delta — cần thiết kế idempotent hoặc dùng RESTORE khi cần."
+    explanation: "Jobs hỗ trợ retry, notifications và timeout ở task/job phù hợp. Không có automatic rollback mọi Delta table và external effect đã commit trước task thất bại. Thiết kế idempotency/transaction boundaries và reconciliation; RESTORE chỉ phù hợp một số table/recovery scenarios khi retention/support đủ, không hoàn tác HTTP, email hoặc mọi multi-table business transaction."
   - type: single
-    domain: jobs
+    domain: code-processing
     difficulty: 2
     stem: "A cleanup task must run after a job's processing tasks whether they succeeded or failed. Which setting achieves this?"
     options:
@@ -158,9 +158,9 @@ questions:
       - "Retries set to 0"
       - "Max concurrent runs set to 5"
     answer: 0
-    explanation: "'All done' chạy khi các task phụ thuộc đã kết thúc bất kể kết quả. Mặc định 'All succeeded' sẽ bỏ qua task nếu có task trước lỗi."
+    explanation: "All done phù hợp cleanup khi dependencies đã kết thúc bất kể success/failure trong flow nêu. Có ngoại lệ: nếu mọi dependency excluded thì task cũng excluded; cancellation/compute failure vẫn có thể ngăn cleanup thực thi. None failed không đồng nghĩa mọi task bị bỏ qua vẫn cho chạy vì cần ít nhất một dependency đã chạy. Cleanup quan trọng cần thiết kế retry/reconciliation riêng."
   - type: single
-    domain: jobs
+    domain: code-processing
     difficulty: 2
     stem: "A job is scheduled hourly but one run sometimes takes 90 minutes. With default settings (max concurrent runs = 1), what happens to the next scheduled run while the long run is active?"
     options:
@@ -171,7 +171,7 @@ questions:
     answer: 1
     explanation: "Mặc định chỉ một run đồng thời; run mới bị bỏ qua (SKIPPED) nếu tắt queueing, hoặc xếp hàng nếu bật queueing (bật sẵn với job tạo trên UI sau 15/04/2024 và job tạo bằng Jobs API 2.2)."
   - type: single
-    domain: jobs
+    domain: code-processing
     difficulty: 2
     stem: "Task ingest computes a row count and task validate must use it within the same run. How should the value be passed?"
     options:
@@ -182,7 +182,7 @@ questions:
     answer: 1
     explanation: "Task values là cơ chế chính thức truyền giá trị nhỏ giữa các task trong cùng run; biến toàn cục không chia sẻ giữa task."
   - type: single
-    domain: cicd
+    domain: debug-deploy
     difficulty: 1
     stem: "Which command validates a Databricks Asset Bundle configuration without deploying anything?"
     options:
@@ -191,9 +191,9 @@ questions:
       - "databricks bundle destroy"
       - "databricks bundle run"
     answer: 1
-    explanation: "bundle validate kiểm tra cấu hình databricks.yml. deploy triển khai, destroy gỡ, run chạy tài nguyên."
+    explanation: "bundle validate kiểm cấu hình trước deploy, không tạo/cập nhật deployed jobs/pipelines như bundle deploy. Tuy vậy không phải lệnh thuần offline/read-only: CLI1.29 thực nghiệm có auth/current-user resolution và thử workspace mkdirs cho permission/path checks. bundle schema kiểm cấu trúc cục bộ nhưng không chứng minh grants, path hoặc runtime thành công. destroy gỡ tài nguyên, run kích hoạt resource đã deploy."
   - type: single
-    domain: cicd
+    domain: debug-deploy
     difficulty: 2
     stem: "In databricks.yml, how are different environments such as dev and prod defined?"
     options:
@@ -204,7 +204,7 @@ questions:
     answer: 1
     explanation: "Khối targets chứa các môi trường (dev, staging, prod) với workspace, mode và override riêng."
   - type: single
-    domain: jobs
+    domain: security-compliance
     difficulty: 2
     stem: "Why is a service principal recommended as the run-as identity for production jobs?"
     options:
@@ -213,9 +213,9 @@ questions:
       - "Service principals do not need Unity Catalog grants"
       - "It disables audit logging"
     answer: 1
-    explanation: "Service principal tách job khỏi tài khoản cá nhân (nghỉ việc, đổi quyền). Nó vẫn cần được cấp quyền tường minh."
+    explanation: "Service principal tách execution identity khỏi tài khoản cá nhân và thuận tiện quản trị quyền/lifecycle cho automation. Nó vẫn cần job/run-as permissions, UC/storage grants và credentials/trust phù hợp; bị thu hồi quyền hoặc cấu hình sai vẫn làm job lỗi. Quyền deployer/triggerer khác data permissions của run-as, không tự có unlimited access hoặc bỏ audit."
   - type: single
-    domain: jobs
+    domain: code-processing
     difficulty: 2
     stem: "A team wants a job to start when new files arrive in a Unity Catalog volume, without polling code. Which feature fits?"
     options:
@@ -226,7 +226,7 @@ questions:
     answer: 0
     explanation: "File arrival trigger khởi động job khi có file mới ở location được cấu hình."
   - type: multi
-    domain: cicd
+    domain: debug-deploy
     difficulty: 2
     stem: "Which practices fit a production CI/CD flow with Databricks Asset Bundles? (Choose all that apply.)"
     options:
@@ -237,7 +237,7 @@ questions:
     answer: [0, 1, 3]
     explanation: "Code trong Git, deploy qua nhiều môi trường và dùng service principal là thực hành tốt. Sửa trực tiếp trên production phá vòng review/CI."
   - type: single
-    domain: platform
+    domain: code-processing
     difficulty: 3
     stem: "A notebook A defines helper functions. Another notebook needs to use those functions directly in its own session. Which command is appropriate?"
     options:
@@ -246,9 +246,9 @@ questions:
       - "%sh ./A"
       - "dbutils.fs.cp('./A', '.')"
     answer: 0
-    explanation: "%run chạy notebook khác trong cùng context nên hàm và biến dùng được. dbutils.notebook.run chạy như job riêng, chỉ trả chuỗi kết quả."
+    explanation: "%run chạy notebook helper trong context của caller nên dùng trực tiếp các hàm/biến được định nghĩa khi môi trường hỗ trợ. dbutils.notebook.run thực thi notebook trong run/context riêng và trả chuỗi exit, không import hàm qua kết quả đó. Với code reuse lớn nên cân nhắc Python modules/import và tests; chưa chạy notebook magic hoặc workspace job trong lô review."
   - type: single
-    domain: jobs
+    domain: code-processing
     difficulty: 2
     stem: "A transient network error makes a task fail occasionally, and a rerun usually succeeds. What is the best configuration to reduce manual work?"
     options:
@@ -257,9 +257,9 @@ questions:
       - "Increase the number of drivers"
       - "Use a full refresh"
     answer: 0
-    explanation: "Retry policy tự chạy lại task lỗi thoáng qua. Repair run dùng cho trường hợp đã thất bại cuối cùng và cần can thiệp thủ công."
+    explanation: "Retry policy với delay phù hợp lỗi mạng thoáng qua, trong giới hạn timeout/attempt budget. Sink và external calls phải idempotent hoặc có dedup/reconciliation vì attempt trước có thể đã commit effect. Retry không tự chữa schema/permission/data errors; Repair run là thao tác recovery subset sau run lỗi được hỗ trợ, không automatic retry policy."
   - type: single
-    domain: jobs
+    domain: optimization
     difficulty: 2
     stem: "Which setup is typically cheapest and cleanest for a nightly production job on classic compute?"
     options:
@@ -268,20 +268,20 @@ questions:
       - "A single-node cluster that is never terminated"
       - "A SQL warehouse kept running 24/7"
     answer: 1
-    explanation: "Job cluster chỉ tồn tại trong thời gian chạy và đơn giá DBU thấp hơn all-purpose. Cluster luôn bật gây lãng phí."
+    explanation: "Trong các lựa chọn classic batch của đề, job cluster tạo cho run và terminate sau đó tránh giữ compute luôn bật và tách khỏi analyst workload. Cost thực còn phụ thuộc SKU, DBU/cloud pricing, startup, pool idle và runtime; không bảo đảm job cluster luôn cheapest cho mọi nightly job. Cần đo cùng output/SLA trước quyết định; không nhầm với serverless comparison ngoài scope câu."
   - type: single
-    domain: cicd
+    domain: debug-deploy
     difficulty: 2
     stem: "A team deploys a bundle to a target configured with mode: development. Which behavior should they expect?"
     options:
-      - "Deployed resources are prefixed with [dev <user name>] and schedules and triggers are paused"
+      - "By default, jobs and pipelines get a [dev <user>] name prefix and schedules/triggers are paused; supported presets can override these defaults"
       - "Deployments are blocked unless a service principal is set as run_as"
       - "The deployment fails unless the current Git branch matches the target"
       - "Every job is forced to run on a serverless warehouse"
     answer: 0
-    explanation: "Ở mode development, bundle thêm tiền tố [dev <tên người dùng>] vào tài nguyên, gắn tag dev và tạm dừng mọi schedule/trigger. Yêu cầu service principal và kiểm tra nhánh Git là của mode production."
+    explanation: "Development bundle mode áp các defaults như dev naming/tags và paused schedules/triggers cho supported resources; files/notebooks không nhất thiết được prefix như job/pipeline names. Presets hoặc resource overrides có thể thay supported defaults. Production khuyến nghị service principal, không bắt buộc mọi target có SP run_as; branch validation chỉ khi được cấu hình. Đây khác pipeline update debugging behavior."
   - type: single
-    domain: cicd
+    domain: debug-deploy
     difficulty: 2
     stem: "Which requirement applies to a bundle target that uses mode: production?"
     options:
@@ -290,9 +290,9 @@ questions:
       - "Cluster definitions can be overridden with --cluster-id"
       - "Only notebooks can be deployed"
     answer: 0
-    explanation: "Ở mode production, pipeline phải có development: false, nhánh Git hiện tại phải khớp với target (nếu khai báo), và không được ghi đè cấu hình cluster (kể cả --cluster-id)."
+    explanation: "Production bundle mode kiểm related pipelines development:false. Branch check áp dụng khi target khai báo Git branch và có override được tài liệu mô tả; không cho cluster override kiểu development mode. Service principal là recommended/enforceable bằng cấu hình run_as chứ không mặc định mandatory mọi production target. Job schedules không bắt buộc paused như development default."
   - type: single
-    domain: cicd
+    domain: debug-deploy
     difficulty: 1
     stem: "Which Databricks CLI command deploys a bundle to the target named prod?"
     options:
@@ -303,7 +303,7 @@ questions:
     answer: 0
     explanation: "databricks bundle deploy -t <target> triển khai bundle lên target chỉ định. validate chỉ kiểm tra cấu hình; bundle run chạy một tài nguyên đã triển khai."
   - type: single
-    domain: cicd
+    domain: debug-deploy
     difficulty: 2
     stem: "In a CI/CD pipeline (for example GitHub Actions), which approach is recommended to authenticate the Databricks CLI for automated production deployments?"
     options:
@@ -312,9 +312,9 @@ questions:
       - "Share one engineer's personal access token across all pipelines"
       - "Disable authentication for the workspace"
     answer: 0
-    explanation: "Tự động hoá nên dùng service principal (OAuth M2M: client id/secret) thay vì tài khoản cá nhân, để quyền tách bạch khỏi con người và dễ thu hồi."
+    explanation: "Trong các options, service principal với OAuth M2M tốt hơn plaintext user/password, chia sẻ PAT cá nhân hoặc tắt auth. Khi môi trường hỗ trợ, workload identity federation/OIDC được khuyến nghị để tránh quản lý client secret dài hạn. Cần trust configuration, identity/data permissions và env/auth scope cho cả validate lẫn deploy; giữ secret ngoài Git và giới hạn workflow permissions."
   - type: single
-    domain: cicd
+    domain: code-processing
     difficulty: 2
     stem: "A team wants to run unit tests for their PySpark transformation functions in a CI pipeline before deploying a bundle. Which practice is most appropriate?"
     options:
@@ -325,7 +325,7 @@ questions:
     answer: 0
     explanation: "Tách logic thành hàm Python có thể import (file .py) rồi kiểm thử bằng pytest trong CI, trước khi deploy. Test thủ công sau deploy hoặc trên production không phải thực hành CI/CD tốt."
   - type: single
-    domain: cicd
+    domain: debug-deploy
     difficulty: 2
     stem: "In databricks.yml, how can the same bundle use a different value (for example a catalog name) in dev and prod targets?"
     options:
@@ -334,9 +334,9 @@ questions:
       - "Edit the job in the workspace UI after every deployment"
       - "Use a different Databricks Runtime version"
     answer: 0
-    explanation: "Bundle cho khai báo biến tuỳ chỉnh ở mức cao nhất (variables:) và mỗi target ghi đè giá trị của biến đó trong khối variables: của target."
+    explanation: "Khai báo custom variable ở variables và override trong targets.<name>.variables cho phép cùng config dùng catalog khác nhau khi resolve bundle cho mỗi target. Biến này không tự tạo catalog hoặc cấp quyền và khác dynamic job/task parameters được resolve khi run. Cần kiểm resolved target/config trước deploy; đổi runtime hoặc sửa UI sau deploy không thay variable design."
   - type: multi
-    domain: cicd
+    domain: debug-deploy
     difficulty: 2
     stem: "Which statements about Databricks Git folders in a CI/CD workflow are correct? (Choose all that apply.)"
     options:

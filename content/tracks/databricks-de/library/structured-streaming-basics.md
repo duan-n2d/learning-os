@@ -100,3 +100,11 @@ Join stream với bảng tĩnh (lookup) rất phổ biến; phía tĩnh được
 - Dùng `collect()` hoặc `count()` trên streaming DataFrame (không hợp lệ).
 
 Khi muốn khai báo thay vì tự quản lý các chi tiết này, xem [Lakeflow Declarative Pipelines](/library/databricks-de/lakeflow-declarative-pipelines).
+
+## Worked example
+
+A bounded folder receives 50 known files for a one-time backfill. Use a bounded processing plan with a manifest and explicit completion check if continuous arrival monitoring is not required. For ongoing arrivals, define checkpoint ownership, replay behavior, and sink idempotency first.
+
+## When not to use this approach
+
+Do not use an unbounded streaming query for a finite one-time input when a bounded batch is simpler and has a clear completion point. Conversely, do not treat a recurring arrival source as complete merely because one micro-batch succeeded; define checkpoint, replay, and sink guarantees.

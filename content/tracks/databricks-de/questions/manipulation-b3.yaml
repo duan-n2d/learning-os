@@ -1,0 +1,789 @@
+domain: manipulation
+questions:
+- type: single
+  domain: manipulation
+  difficulty: 1
+  stem: A table has 12 rows, but three rows have NULL in amount. What does COUNT(amount) return?
+  options:
+  - 12
+  - 9
+  - 3
+  - null
+  answer: 1
+  explanation: COUNT(column) đếm giá trị không NULL nên trả 9; COUNT(*) mới đếm cả 12 dòng. NULL không bị đếm như
+    một giá trị số.
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: manipulation
+  difficulty: 2
+  stem: Two input batches contain the same row, and the requirement is to preserve both occurrences while combining
+    them. Which set operation matches that requirement?
+  options:
+  - UNION, which removes duplicate rows
+  - UNION ALL, which preserves duplicate occurrences
+  - INTERSECT, which keeps only shared rows
+  - EXCEPT, which removes rows from the first input
+  answer: 1
+  explanation: UNION ALL nối hai tập và giữ multiplicity; UNION loại hàng trùng. Nếu duplicate là lỗi nghiệp vụ
+    thì phải dedupe theo contract, không vô tình đổi semantics bằng UNION.
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: manipulation
+  difficulty: 2
+  stem: A report needs detail rows by region and product plus subtotals by region in one result. Which SQL pattern
+    is designed for these grouping levels?
+  options:
+  - Add every source column to GROUP BY
+  - Use UNION without defining whether repeated rows should remain
+  - GROUPING SETS over (region, product) and (region), with a grouping indicator to distinguish subtotal rows
+  - Apply DISTINCT after aggregating only by product
+  answer: 2
+  explanation: GROUPING SETS khai b?o nhi?u grain t?ng h?p trong c?ng truy v?n; grouping indicator gi?p ph?n bi?t
+    subtotal c? NULL do t?ng h?p v?i NULL d? li?u th?t. Th?m m?i c?t ph? grain, c?n DISTINCT kh?ng t?o ??ng c?c
+    m?c t?ng h?p.
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: manipulation
+  difficulty: 3
+  stem: A query calculates a three-reading rolling average for each sensor. Which window frame expresses exactly
+    the current row and its two preceding rows?
+  options:
+  - RANGE BETWEEN INTERVAL 2 DAYS PRECEDING AND CURRENT ROW
+  - UNBOUNDED PRECEDING AND CURRENT ROW
+  - ROWS BETWEEN CURRENT ROW AND 2 FOLLOWING
+  - ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+  answer: 3
+  explanation: ROWS ??m s? h?ng theo th? t? c?a s?, n?n frame n?y ch?a t?i ?a ba readings g?m h?ng hi?n t?i. RANGE
+    ?o kho?ng theo gi? tr? order key, kh?ng t??ng ???ng s? h?ng; hai l?a ch?n c?n l?i ch?n ph?m vi kh?c.
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: manipulation
+  difficulty: 1
+  stem: A column `qty` is nullable. Which condition selects rows where qty is missing in SQL?
+  options:
+  - qty IS NULL
+  - qty = NULL
+  - qty == missing
+  - qty <=> 0
+  answer: 0
+  explanation: SQL dùng IS NULL vì so sánh với NULL cho kết quả unknown thay vì true/false. So với 0 là một điều
+    kiện nghiệp vụ khác.
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: manipulation
+  difficulty: 2
+  stem: A money column is stored as DOUBLE, and repeated aggregation shows tiny rounding differences. Which change
+    best addresses numeric representation?
+  options:
+  - Cast to STRING before summing
+  - Use an appropriate fixed-precision DECIMAL type with defined scale
+  - Round each source row to an arbitrary whole number
+  - Multiply by a random correction factor
+  answer: 1
+  explanation: Số thực nhị phân có thể biểu diễn xấp xỉ; DECIMAL với precision/scale được chọn phù hợp tiền tệ.
+    Chuyển string hoặc round tùy tiện làm mất tính toán đúng.
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: manipulation
+  difficulty: 3
+  stem: A table has one column per month (jan_sales, feb_sales, mar_sales). An analyst needs rows with (month, sales)
+    while retaining store_id. Which transformation directly expresses this reshape?
+  options:
+  - PIVOT the rows by store_id and discard the month columns
+  - GROUP BY all monthly columns and sum them together
+  - UNPIVOT the month columns into month and sales columns while selecting store_id
+  - Use DISTINCT on store_id
+  answer: 2
+  explanation: UNPIVOT xoay c?c c?t th?ng th?nh c?c d?ng c? t?n th?ng v? gi? tr?, ??ng th?i gi? store_id l?m kh?a.
+    PIVOT ?i theo chi?u ng??c; GROUP BY g?p m?t nh?n th?ng.
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: manipulation
+  difficulty: 2
+  stem: A curated SELECT joins two sources that both contain `status` and `updated_at`. Which projection gives downstream
+    consumers an unambiguous schema?
+  options:
+  - Use SELECT * so the engine chooses a stable order
+  - Keep duplicate names and rely on downstream code to pick one
+  - Group by every column to remove the ambiguity
+  - Select qualified source columns and assign distinct output aliases such as order_status and customer_updated_at
+  answer: 3
+  explanation: Projection c? qualifier v? alias ri?ng l?m r? ngu?n/ngh?a, ??ng th?i t?o schema ?n ??nh. SELECT *
+    gi? c?t tr?ng t?n; GROUP BY kh?ng gi?i quy?t h?p ??ng t?n c?t.
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: manipulation
+  difficulty: 2
+  stem: A metric divides successful_requests by total_requests, but some groups have total_requests = 0. The query
+    should return NULL for those ratios instead of failing or inventing a value. Which function expresses this?
+  options:
+  - try_divide(successful_requests, total_requests)
+  - successful_requests + total_requests
+  - coalesce(successful_requests / total_requests, 0) without handling division first
+  - CAST(successful_requests AS STRING)
+  answer: 0
+  explanation: try_divide tr? NULL khi m?u s? b?ng 0, gi?p k?t qu? bi?u th? ch?a x?c ??nh thay v? b?a th?nh 0. C?n
+    gi? r? ? ngh?a NULL trong metric v? dashboard.
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: manipulation
+  difficulty: 3
+  stem: A VARIANT payload can add keys over time, but a curated table should expose only approved fields. Where
+    should the allowlist be enforced?
+  options:
+  - By deleting any source payload with an unknown key before ingestion
+  - In the typed projection that builds the curated table, while preserving the raw payload for traceability
+  - By selecting every key dynamically into the curated schema on each run
+  - Only in a dashboard filter after the curated table is written
+  answer: 1
+  explanation: Projection ? ranh gi?i curated ki?m so?t schema c?ng b?, c?n raw payload gi?p truy v?t thay ??i.
+    T? m? r?ng schema theo t?ng run g?y contract kh?ng ?n ??nh; l?c dashboard l? qu? mu?n.
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: manipulation
+  difficulty: 1
+  stem: A report should display a backup label only when `primary_label` is NULL. Which expression returns the first
+    non-NULL value?
+  options:
+  - '`primary_label + backup_label`'
+  - '`count(primary_label)`'
+  - '`coalesce(primary_label, backup_label)`'
+  - '`distinct(primary_label, backup_label)`'
+  answer: 2
+  explanation: '`coalesce` tr? v? ??i s? ??u ti?n kh?c NULL, n?n ch? d?ng backup khi primary thi?u. Ph?p c?ng kh?ng
+    ph?i l?a ch?n thay th? an to?n cho chu?i/NULL; count/distinct c? m?c ti?u kh?c.'
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: manipulation
+  difficulty: 1
+  stem: A query needs the number of rows whose `status` is `invalid`, while keeping the output at one row per batch.
+    Which aggregate is direct?
+  options:
+  - '`explode(status)`'
+  - '`count(*)` without a condition'
+  - '`union(status)`'
+  - '`count_if(status = ''invalid'')` grouped by batch'
+  answer: 3
+  explanation: '`count_if(condition)` ??m c?c h?ng th?a ?i?u ki?n trong m?i group m? kh?ng l?c m?t c?c status kh?c
+    kh?i nh?m. Count(*) kh?ng ?p ?i?u ki?n v? explode/union kh?ng ph?i aggregate ??m predicate.'
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: manipulation
+  difficulty: 2
+  stem: A `GROUPING SETS` result contains NULL in `region`. Some NULL values came from source rows and others mark
+    a subtotal. How can the query distinguish them?
+  options:
+  - Use the `GROUPING(region)` indicator alongside the region value
+  - Replace every NULL with the text "subtotal" before aggregation
+  - Use `COUNT(*)` as the region value
+  - Sort the result and infer subtotal rows from their position
+  answer: 0
+  explanation: Trong k?t qu? grouping sets, NULL c? th? l? d? li?u th?t ho?c placeholder c?a m?c t?ng h?p. `GROUPING(region)`
+    b?o c?t ?? b? roll up hay ch?a; thay chu?i ho?c suy t? th? t? kh?ng ??ng tin.
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: manipulation
+  difficulty: 2
+  stem: A batch summary should show counts of valid and invalid rows side by side for each batch. Which aggregate
+    pattern keeps both counts in one grouped result?
+  options:
+  - Use conditional aggregates such as `COUNT_IF(status = 'valid')` and `COUNT_IF(status = 'invalid')` grouped by
+    batch
+  - Filter with `WHERE status = 'valid'` and expect the invalid count to remain
+  - Run `LIMIT 1` before counting
+  - Group only by status and remove the batch key
+  answer: 0
+  explanation: Conditional aggregate t?nh nhi?u ch? s? tr?n c?ng t?p h?ng v? gi? grain theo batch. WHERE l?c h?ng
+    tr??c c?c aggregate n?n s? l?m m?t nh?m invalid; b? batch key ??i grain k?t qu?.
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: manipulation
+  difficulty: 2
+  stem: A dashboard needs the approximate 95th percentile of request latency for a large group. Which aggregate
+    expresses that metric directly?
+  options:
+  - '`AVG(latency_ms)`'
+  - '`COUNT(DISTINCT latency_ms)`'
+  - '`percentile_approx(latency_ms, 0.95, accuracy)`'
+  - '`MAX(latency_ms) / 0.95`'
+  answer: 2
+  explanation: '`percentile_approx` tr? ph?n v? g?n ??ng t?i percentile ???c ch? ??nh; accuracy ?i?u khi?n ??nh
+    ??i b? nh?/?? ch?nh x?c. Average, s? gi? tr? ri?ng bi?t v? max chia 0.95 kh?ng ph?i p95.'
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: manipulation
+  difficulty: 2
+  stem: Two rows have NULL in `external_id`. The source contract says that missing IDs should match each other for
+    deduplication. Which comparison has NULL-safe equality semantics in Databricks SQL?
+  options:
+  - '`left.external_id = right.external_id`'
+  - '`left.external_id > 0`'
+  - '`left.external_id IS NOT DISTINCT FROM 0`'
+  - '`left.external_id <=> right.external_id`'
+  answer: 3
+  explanation: '`<=>` l? ph?p so s?nh null-safe: NULL kh?p NULL. `=` v?i NULL cho k?t qu? unknown; ch? d?ng null-safe
+    equality khi contract x?c nh?n hai gi? tr? thi?u ??i di?n c?ng nh?m, tr?nh g?p nh?m record kh?ng li?n quan.'
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: manipulation
+  difficulty: 2
+  stem: A query calculates one value for the current row and its two previous sensor readings. Why is a `ROWS` frame
+    more precise than a `RANGE` frame for this requirement?
+  options:
+  - '`ROWS` counts physical rows in the ordering, while `RANGE` groups rows by values in the ordering expression'
+  - '`RANGE` always returns exactly three records'
+  - '`ROWS` ignores the ORDER BY clause'
+  - '`RANGE` is required for every moving average'
+  answer: 0
+  explanation: Y?u c?u n?i r? s? readings n?n frame theo ROWS bi?u di?n s? h?ng. RANGE t?nh theo kho?ng gi? tr?
+    c?a order key v? c? th? bao g?m s? h?ng kh?c nhau khi timestamp tr?ng; ??y l? l? do ph?i ch?n frame theo ? ngh?a
+    metric.
+  concepts:
+  - data/sql-querying
+- type: multi
+  domain: manipulation
+  difficulty: 3
+  stem: A dashboard combines detail rows with regional subtotals. Which checks reduce the risk of double-counting
+    when consumers aggregate the result again? (Choose all that apply.)
+  options:
+  - Include a grouping-level indicator
+  - Specify whether subtotal rows are additive to detail rows
+  - Tell consumers to sum every row regardless of level
+  - Test that each grouping set has the intended grain and record count
+  answer:
+  - 0
+  - 1
+  - 3
+  explanation: Detail v? subtotal c?ng xu?t hi?n n?n c?ng t?t c? th??ng double-count. Indicator, grain r? v? test
+    t?ng grouping set gi?p consumer l?c/c?ng ??ng; kh?ng n?n m?c ??nh m?i row c?ng chung.
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: manipulation
+  difficulty: 3
+  stem: A monthly metric uses `SUM(amount) / COUNT(*)`, but amount is NULL for some rows. Which denominator matches
+    the average of valid amounts?
+  options:
+  - '`COUNT(*) + COUNT(amount)`'
+  - '`COUNT(amount)`'
+  - '`COUNT(DISTINCT amount)` in every case'
+  - The number of columns in the input schema
+  answer: 1
+  explanation: SUM b? qua NULL, v? v?y m?u s? ?? l?y average tr?n gi? tr? h?p l? l? COUNT(amount), c?ng b? NULL.
+    COUNT(*) s? t?nh c? d?ng thi?u amount v? l?m th?p metric; DISTINCT kh?ng ph?i s? quan s?t h?p l?.
+  concepts:
+  - data/data-quality
+- type: single
+  domain: manipulation
+  difficulty: 3
+  stem: An `UNPIVOT` turns monthly columns into rows. February has NULL sales, but the analyst must retain that
+    month as an explicit missing observation. Which choice is appropriate?
+  options:
+  - Use `UNPIVOT EXCLUDE NULLS` and infer the missing month later
+  - Replace NULL with zero before deciding whether missing means zero
+  - Use `UNPIVOT INCLUDE NULLS` and preserve a separate missing-value indicator or interpretation
+  - Remove the month column from the input
+  answer: 2
+  explanation: '`INCLUDE NULLS` gi? h?ng th?ng c? gi? tr? thi?u sau unpivot. Kh?ng ???c t? thay NULL b?ng 0 n?u
+    hai tr?ng th?i kh?c ngh?a; n?u d?ng EXCLUDE NULLS th? m?t d?u th?ng thi?u v? ph?i c? c?ch kh?i ph?c r? r?ng.'
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: manipulation
+  difficulty: 1
+  stem: A column `attrs` is a MAP from STRING keys to STRING values. Which expression retrieves the value for key
+    `"country"`?
+  options:
+  - '`explode(attrs)`'
+  - '`grouping(attrs)`'
+  - '`sum(attrs)`'
+  - '`element_at(attrs, "country")`'
+  answer: 3
+  explanation: '`element_at(map, key)` tr? value g?n v?i key; key kh?ng c? th? tr? NULL. Explode ??i map th?nh nhi?u
+    d?ng, c?n c?c aggregate kh?ng truy xu?t key.'
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: manipulation
+  difficulty: 1
+  stem: A dashboard needs a fast estimate of distinct device IDs for a very large daily population. Which function
+    is explicitly approximate?
+  options:
+  - '`approx_count_distinct(device_id)`'
+  - '`count(*)`'
+  - '`sum(device_id)`'
+  - '`max(device_id)`'
+  answer: 0
+  explanation: '`approx_count_distinct` d?ng thu?t to?n ??c l??ng cardinality v? c? sai s? t??ng ??i c?u h?nh ???c.
+    Ch? d?ng khi y?u c?u ch?p nh?n g?n ??ng; s? li?u quy?t to?n c?n exact count n?u contract ??i h?i.'
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: manipulation
+  difficulty: 2
+  stem: A report compares two sets of composite rows and should remove exact matches while retaining rows that occur
+    multiple times in the left input. Which set operation preserves that multiplicity?
+  options:
+  - '`EXCEPT DISTINCT`'
+  - '`EXCEPT ALL`'
+  - '`INTERSECT DISTINCT`'
+  - '`UNION DISTINCT`'
+  answer: 1
+  explanation: '`EXCEPT ALL` lo?i t?ng occurrence kh?p ? v? ph?i kh?i v? tr?i, n?n multiplicity c?n l?i ???c gi?.
+    `EXCEPT DISTINCT` lo?i duplicate ? v? tr?i tr??c khi l?y hi?u t?p h?p.'
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: manipulation
+  difficulty: 2
+  stem: A map may either omit key `region` or contain `region` with a NULL value. Which check distinguishes those
+    states?
+  options:
+  - Use `attrs["region"] IS NULL` alone
+  - Replace every NULL map value with an empty string before checking
+  - Check `map_contains_key(attrs, "region")` separately from the retrieved value
+  - Count the map entries after converting the map to text
+  answer: 2
+  explanation: Lookup NULL c? th? ngh?a key v?ng m?t ho?c key t?n t?i v?i value NULL. Ki?m `map_contains_key` ri?ng
+    m?i gi? ???c hai tr?ng th?i; coalesce tr??c s? x?a kh?c bi?t nghi?p v?.
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: manipulation
+  difficulty: 2
+  stem: A query needs the previous reading for each sensor in event-time order. Which window expression is designed
+    to access the preceding row?
+  options:
+  - '`SUM(reading) OVER ()`'
+  - '`GROUPING(reading)`'
+  - '`UNPIVOT` on the reading column'
+  - '`LAG(reading) OVER (PARTITION BY sensor_id ORDER BY event_time, event_id)`'
+  answer: 3
+  explanation: '`LAG` truy xu?t value t? h?ng ??ng tr??c trong window; partition t?ch sensor v? event_id l?m tie-break
+    ?n ??nh khi timestamp tr?ng. Sum/Grouping/Unpivot c? m?c ??ch kh?c.'
+  concepts:
+  - data/sql-querying
+- type: multi
+  domain: manipulation
+  difficulty: 2
+  stem: A team uses `approx_count_distinct` for an operational trend dashboard. Which statements belong in the metric
+    contract? (Choose all that apply.)
+  options:
+  - The result is an estimate with a stated error tolerance
+  - The chosen relative standard deviation or default setting
+  - Whether the use case can tolerate approximate cardinality
+  - That the result is exact because the return type is BIGINT
+  answer:
+  - 0
+  - 1
+  - 2
+  explanation: Contract c?n n?i ??y l? estimate, n?u tolerance v? x?c nh?n use case ch?p nh?n g?n ??ng. Ki?u BIGINT
+    ch? m? t? ki?u tr? v?, kh?ng bi?n ??c l??ng th?nh exact.
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: manipulation
+  difficulty: 2
+  stem: A MAP contains entries for many locales, but the output should retain only approved locale keys without
+    converting each entry into a separate row. Which function shape fits?
+  options:
+  - '`map_filter(attrs, (k, v) -> k IN ("en", "vi"))`'
+  - '`explode(attrs)` followed by dropping the key'
+  - '`UNPIVOT` the map into columns'
+  - '`COUNT(DISTINCT attrs)`'
+  answer: 0
+  explanation: '`map_filter` l?c entry b?ng lambda key/value v? tr? v? MAP c?ng ki?u, gi? grain h?ng. Explode t?o
+    nhi?u d?ng; c?c l?a ch?n c?n l?i kh?ng th?c hi?n map projection n?y.'
+  concepts:
+  - data/sql-querying
+- type: multi
+  domain: manipulation
+  difficulty: 2
+  stem: Two subqueries are compared with a set operator. Which requirements should be checked before running the
+    comparison? (Choose all that apply.)
+  options:
+  - The subqueries return the same number of columns
+  - Corresponding columns have compatible types
+  - The operation?s ALL or DISTINCT multiplicity matches the reconciliation goal
+  - The row order is identical in both inputs
+  answer:
+  - 0
+  - 1
+  - 2
+  explanation: Set operators c?n c?t theo v? tr?, c?n c?ng s? c?t v? ki?u t??ng th?ch; ALL/DISTINCT quy?t ??nh c?ch
+    gi? multiplicity. Set result kh?ng ??m b?o row order n?n kh?ng c?n gi?ng th? t? input.
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: manipulation
+  difficulty: 3
+  stem: A map is converted to an array of entries and downstream output must be deterministic across runs. What
+    should the query do before serializing that array?
+  options:
+  - Assume map iteration order is a business ordering
+  - Sort entries by a stable key before serialization
+  - Sort by executor completion time
+  - Drop the keys and serialize only values
+  answer: 1
+  explanation: Map kh?ng bi?u di?n th? t? nghi?p v?; array h?a kh?ng n?n d?a v?o iteration order. S?p x?p theo key
+    ?n ??nh tr??c serialization t?o output c? th? so s?nh gi?a runs.
+  concepts:
+  - data/sql-querying
+- type: multi
+  domain: manipulation
+  difficulty: 3
+  stem: A `LAG` result is used to calculate change between consecutive sensor readings. Which conditions make the
+    result reproducible and interpretable? (Choose all that apply.)
+  options:
+  - Partition by the sensor/business key
+  - Order by event time with a stable tie-breaker
+  - Define behavior for the first row, where no previous reading exists
+  - Order only by a non-unique status value
+  answer:
+  - 0
+  - 1
+  - 2
+  explanation: Partition tr?nh n?i readings gi?a sensor; tie-breaker quy?t ??nh th? t? khi event_time tr?ng; h?ng
+    ??u c?n policy NULL/default r?. Status kh?ng unique kh?ng ??m b?o sequencing.
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: manipulation
+  difficulty: 1
+  stem: A group has IDs `[A, A, B, NULL]`. What does `COUNT(DISTINCT id)` count under SQL aggregate semantics?
+  options:
+  - '3'
+  - '4'
+  - '2'
+  - '1'
+  answer: 2
+  explanation: '`COUNT(DISTINCT id)` ??m gi? tr? duy nh?t kh?c NULL: A v? B, n?n k?t qu? l? 2. NULL kh?ng ???c t?nh;
+    duplicate A ch? ??m m?t l?n.'
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: manipulation
+  difficulty: 1
+  stem: A report uses `NTILE(4)` over an ordered set of rows. What does the function assign?
+  options:
+  - Four equal-width ranges of the ordering value
+  - The exact percentile value for each row
+  - A unique sequential ID that preserves ties
+  - An approximate row bucket number from 1 to 4, with rows distributed as evenly as possible
+  answer: 3
+  explanation: '`NTILE(4)` chia c?c h?ng theo th? t? th?nh b?n bucket c? s? h?ng g?n ??u; kh?ng ??m b?o m?i bucket
+    c? c?ng kho?ng gi? tr?, c?ng kh?ng ph?i percentile ch?nh x?c.'
+  concepts:
+  - data/sql-querying
+- type: multi
+  domain: manipulation
+  difficulty: 2
+  stem: Two maps contain the same key `region` with different values. What should a transformation do before combining
+    them with `map_concat`?
+  options:
+  - Define source precedence or reject the conflicting key explicitly
+  - Test and document the duplicate-key policy for the selected runtime/configuration
+  - Assume the later map always wins in every runtime and configuration
+  - Convert both maps to strings and concatenate them
+  answer:
+  - 0
+  - 1
+  explanation: Key tr?ng c? th? khi?n ph?p k?t h?p l?i t?y c?u h?nh/runtime; d? x? l? ???c, ph?i ??nh ngh?a ngu?n
+    th?ng ho?c c?ch reject. Kh?ng d?a v?o precedence ng?m.
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: manipulation
+  difficulty: 2
+  stem: Two relations contain repeated rows. The result should include only rows present in both inputs and preserve
+    the matching multiplicity. Which operator expresses that?
+  options:
+  - '`INTERSECT ALL`'
+  - '`INTERSECT DISTINCT`'
+  - '`EXCEPT DISTINCT`'
+  - '`UNION DISTINCT`'
+  answer: 0
+  explanation: '`INTERSECT ALL` gi? multiplicity c?a ph?n giao, t?c s? l?n xu?t hi?n t?i ?a b?ng s? nh? h?n ? hai
+    v?. `INTERSECT DISTINCT` ch? gi? m?t occurrence; c?c operator kh?c c? semantics kh?c.'
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: manipulation
+  difficulty: 2
+  stem: For each sensor, a query needs the next observed reading in event-time order. Which window function is designed
+    for the following row?
+  options:
+  - '`LAG(reading) OVER ()`'
+  - '`LEAD(reading) OVER (PARTITION BY sensor_id ORDER BY event_time, event_id)`'
+  - '`GROUPING(reading)`'
+  - '`COUNT_IF(reading)`'
+  answer: 1
+  explanation: '`LEAD` truy c?p h?ng ph?a sau trong window; partition gi? t?ng sensor ??c l?p v? tie-break ?n ??nh
+    th? t?. LAG ??c h?ng tr??c, c?n hai l?a ch?n kia l? aggregate/indicator.'
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: manipulation
+  difficulty: 2
+  stem: A time-based window frame should include all rows whose ordering timestamp falls within the preceding 10-minute
+    value range, including timestamp peers. Which frame concept is appropriate?
+  options:
+  - A `ROWS` frame of 10 preceding records
+  - A `ROWS` frame of 10 following records
+  - A `RANGE` frame over the timestamp ordering expression
+  - No window frame, because ORDER BY defines the range automatically
+  answer: 2
+  explanation: '`RANGE` d?a tr?n gi? tr? c?a order expression n?n di?n ??t kho?ng th?i gian v? bao g?m peer rows
+    theo gi? tr? timestamp. `ROWS` ??m h?ng, kh?ng ph?i ph?t; c? ph?p interval c? th? c?n kh?p ki?u timestamp/runtime.'
+  concepts:
+  - data/sql-querying
+- type: multi
+  domain: manipulation
+  difficulty: 2
+  stem: A team combines two MAP columns by key, and one side may not contain every key. Which design choices preserve
+    a clear output contract? (Choose all that apply.)
+  options:
+  - Define the value used when one map lacks a key
+  - Define precedence or conflict handling when both maps contain the same key
+  - Test a key missing on the left, missing on the right, and present on both sides
+  - Assume a missing key and a present key with NULL value are always equivalent
+  answer:
+  - 0
+  - 1
+  - 2
+  explanation: Merge theo key c?n policy cho thi?u key, xung ??t v? tr??ng h?p m?i b?n c? key. NULL hi?n di?n v?
+    key v?ng m?t c? th? kh?c ngh?a n?n ph?i gi?/test ri?ng.
+  concepts:
+  - data/sql-querying
+- type: multi
+  domain: manipulation
+  difficulty: 3
+  stem: A query requests a `CUBE` over 10 independent dimensions, but the report only needs detail rows and one
+    regional subtotal. What is the main design concern?
+  options:
+  - A full CUBE over 10 dimensions creates 2^10, or 1,024, grouping combinations
+  - Use explicit GROUPING SETS when only detail and one subtotal level are required
+  - A CUBE over 10 dimensions always creates only 10 groupings
+  - CUBE removes duplicate source records before aggregation
+  answer:
+  - 0
+  - 1
+  explanation: CUBE sinh m?i t?p con dimension, n?n 10 dimension t?o 1.024 t? h?p; GROUPING SETS ch? ??nh ??ng c?c
+    grain c?n thi?t. CUBE kh?ng dedupe record ngu?n.
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: manipulation
+  difficulty: 3
+  stem: A daily dashboard reports `COUNT(DISTINCT customer_id)` for each day. Why should analysts not sum the daily
+    values to claim the monthly unique-customer count?
+  options:
+  - COUNT(DISTINCT) always returns an estimate
+  - A daily count cannot be grouped by month
+  - The aggregate includes NULL as a distinct customer
+  - The same customer may appear on multiple days, so daily distinct sets can overlap
+  answer: 3
+  explanation: Kh?ch h?ng xu?t hi?n ? nhi?u ng?y l?m t?ng daily distinct ??m c?ng ng??i nhi?u l?n. Monthly distinct
+    c?n t?nh tr?n t?p th?ng ho?c h?p nh?t exact/sketch ph? h?p; kh?ng c?ng s? distinct theo ng?y nh? measure c?ng
+    ???c.
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: manipulation
+  difficulty: 3
+  stem: Two different orders each have a line amount of 10. Why can `SUM(DISTINCT amount)` undercount total revenue?
+  options:
+  - It removes equal numeric values even when they belong to different orders; deduplicate by the business key,
+    then sum the valid line amounts
+  - It always multiplies every amount by the number of input partitions
+  - It counts NULL values twice
+  - It converts DECIMAL to STRING before summing
+  answer: 0
+  explanation: DISTINCT ?p d?ng theo gi? tr? amount ch? kh?ng theo order/line identity; hai giao d?ch h?p l? c?ng
+    gi? tr? 10 b? g?p th?nh m?t. N?u c?n lo?i event duplicate, ph?i dedupe theo business key/version r?i SUM measure.
+  concepts:
+  - data/data-quality
+- type: single
+  domain: manipulation
+  difficulty: 1
+  stem: A SQL `CASE` expression has several `WHEN` clauses that match the same row. Which result is returned?
+  options:
+  - The result for the last matching WHEN clause
+  - The result for the first matching WHEN clause in the written order
+  - A random matching result
+  - The result for all matching clauses concatenated
+  answer: 1
+  explanation: CASE ??nh gi? theo th? t? v? tr? k?t qu? ? WHEN ??u ti?n th?a ?i?u ki?n. ??t nh?nh c? th? tr??c nh?nh
+    t?ng qu?t ?? rule kh?ng b? nh?nh r?ng che.
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: manipulation
+  difficulty: 1
+  stem: A DOUBLE measurement can contain IEEE NaN, which is not SQL NULL. Which predicate identifies NaN values?
+  options:
+  - '`measurement IS NULL`'
+  - '`measurement = NULL`'
+  - '`isnan(measurement)`'
+  - '`measurement IS NOT NULL`'
+  answer: 2
+  explanation: NaN l? gi? tr? s? ??c bi?t ch? kh?ng ph?i SQL NULL, n?n `IS NULL` kh?ng nh?n di?n n?. D?ng `isnan`
+    v? ??nh ngh?a ri?ng c?ch x? l? NaN trong quality contract.
+  concepts:
+  - data/data-quality
+- type: single
+  domain: manipulation
+  difficulty: 1
+  stem: A column `attributes` contains a MAP. Which expression returns the number of key-value entries in the map?
+  options:
+  - '`grouping(attributes)`'
+  - '`element_at(attributes)`'
+  - '`sum(attributes)`'
+  - '`cardinality(attributes)`'
+  answer: 3
+  explanation: '`cardinality` tr? k?ch th??c collection, g?m s? entry c?a MAP. C?c h?m c?n l?i kh?ng l?y s? entry;
+    v?i NULL/empty map c?n theo contract ri?ng.'
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: manipulation
+  difficulty: 2
+  stem: A report should filter out groups whose total sales are below 1,000, after computing `SUM(sales)`. Which
+    clause applies the filter at group level?
+  options:
+  - '`HAVING SUM(sales) >= 1000`'
+  - '`WHERE SUM(sales) >= 1000` before grouping'
+  - '`ORDER BY SUM(sales) >= 1000`'
+  - '`LIMIT SUM(sales) >= 1000`'
+  answer: 0
+  explanation: HAVING l?c sau khi nh?m v? t?nh aggregate. WHERE ch?y tr?n h?ng ??u v?o tr??c aggregate n?n kh?ng
+    th? d?ng k?t qu? SUM c?a group t?i giai ?o?n ??.
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: manipulation
+  difficulty: 2
+  stem: A subquery used by `customer_id NOT IN (...)` contains one NULL value. What risk should be checked?
+  options:
+  - The NULL is always ignored and has no effect
+  - The predicate can evaluate to UNKNOWN for nonmatching IDs, so rows may be unexpectedly filtered out
+  - Every customer becomes a match
+  - The query automatically changes to a left join
+  answer: 1
+  explanation: V?i NOT IN, NULL trong t?p con c? th? khi?n ph?p so s?nh cho UNKNOWN, l?m WHERE lo?i h?ng m? ng??i
+    vi?t t??ng l? unmatched. X?c ??nh null policy ho?c d?ng anti-join/NOT EXISTS v?i semantics ???c ki?m tra.
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: manipulation
+  difficulty: 2
+  stem: Two MAPs have overlapping keys and different value rules. Which function can combine corresponding values
+    using a lambda for each key?
+  options:
+  - '`UNPIVOT(map_a, map_b)`'
+  - '`COUNT(DISTINCT map_a)`'
+  - '`map_zip_with(map_a, map_b, (k, a, b) -> ...)`'
+  - '`GROUPING(map_b)`'
+  answer: 2
+  explanation: '`map_zip_with` ?p lambda theo key tr?n hai MAP, cho ph?p ??nh ngh?a c?ch k?t h?p value v? key ch?
+    c? ? m?t ph?a. Ph?i n?u r? h?nh vi khi m?t value NULL ho?c key v?ng m?t.'
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: manipulation
+  difficulty: 2
+  stem: A query orders records by `event_time`, but two records have the same timestamp. Which statement is safe?
+  options:
+  - The engine always uses the original file row order
+  - The earlier-created DataFrame row always appears first
+  - Increasing cluster size makes the tie order stable
+  - Their relative order is not fully deterministic unless a stable tie-breaker is added
+  answer: 3
+  explanation: ORDER BY ch? theo timestamp kh?ng quy?t ??nh th? t? gi?a peers. Th?m event_id/sequence ??ng tin n?u
+    business logic ph? thu?c row order; kh?ng d?a v?o partition/file arrival.
+  concepts:
+  - data/sql-querying
+- type: multi
+  domain: manipulation
+  difficulty: 2
+  stem: A set operation combines two query results with columns `(id, amount)`. Which safeguards prevent a valid-looking
+    but misaligned result? (Choose all that apply.)
+  options:
+  - Project columns in the same semantic order in both subqueries
+  - Cast corresponding columns to compatible intended types
+  - Preserve the same column count
+  - Assume UNION matches columns by name regardless of position
+  answer:
+  - 0
+  - 1
+  - 2
+  explanation: Set operator c?n c?c c?t theo v? tr?; c?ng s? c?t v? ki?u t??ng th?ch ch?a ?? n?u v? tr? kh?ng c?ng
+    ? ngh?a. Projection/cast r? tr??c khi union gi?p tr?nh n?i nh?m id v?i amount.
+  concepts:
+  - data/sql-querying
+- type: multi
+  domain: manipulation
+  difficulty: 2
+  stem: Two arrays store parallel `sku` and `quantity` values. Their nth elements belong together, and the result
+    should remain one array of paired structs before any row expansion. Which function fits?
+  options:
+  - '`arrays_zip` pairs the nth values into one struct in the output array'
+  - If input arrays have different lengths, missing positions in a shorter array become NULL
+  - Exploding each input array separately can create incorrect row pairing or a cross product
+  - The function requires all input arrays to have equal length
+  answer:
+  - 0
+  - 1
+  - 2
+  explanation: '`arrays_zip` gh?p theo v? tr? v? b? sung NULL ? ph?n t? thi?u c?a array ng?n. Explode ri?ng t?ng
+    array c? th? l?m m?t pairing ho?c nh?n d?ng ngo?i ? mu?n; ?? d?i b?ng nhau kh?ng ph?i ?i?u ki?n b?t bu?c.'
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: manipulation
+  difficulty: 2
+  stem: A grouped query uses `HAVING COUNT(*) > 1` to detect duplicate business keys. What should the duplicate
+    check group by?
+  options:
+  - The full business key that defines one logical entity
+  - Every descriptive column so almost every row becomes its own group
+  - The measure amount only
+  - The query execution timestamp
+  answer: 0
+  explanation: Duplicate ???c ??nh ngh?a theo key t?o grain entity; group by th?m m? t? ho?c measure c? th? che
+    duplicate v? t?o group sai. Ghi r? key c?ng rule ch?n/??a duplicate v?o quarantine.
+  concepts:
+  - data/data-quality
+- type: single
+  domain: manipulation
+  difficulty: 3
+  stem: A KPI is `SUM(valid_amount) / COUNT(*)` after a left join to optional details. The join creates multiple
+    detail rows for some entities. What must be resolved before trusting the KPI?
+  options:
+  - Whether the result should use a larger font
+  - Whether the join changes the metric grain and denominator; aggregate details to the intended key or define a
+    weighted denominator
+  - Whether SUM can be replaced with MAX without changing the business definition
+  - Whether to remove every entity with no detail row
+  answer: 1
+  explanation: Join fan-out c? th? nh?n c? t? v? m?u, thay ??i grain v? tr?ng s? metric. C?n ch?t grain tr??c join
+    ho?c aggregate detail v? key c?n thi?t, ??ng th?i ??nh ngh?a denominator/eligible population; kh?ng ??i h?m
+    t?y ti?n.
+  concepts:
+  - data/data-quality

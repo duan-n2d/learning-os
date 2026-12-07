@@ -1,0 +1,182 @@
+id: b3-cdc-latest-state
+chapter: Professional B3
+order: 2
+title: CDC projection theo version
+level: intermediate
+minutes: 12
+summary: Phân biệt event ledger với current state, so version và giữ tombstone để replay không hồi sinh key.
+concepts:
+- data/cdc
+- data/idempotency
+- data/scd-type-2
+learn:
+- Event ID nhận diện delivery; business key nhận diện thực thể
+- Version quyết định event mới nhất khi arrival order không đúng
+- Tombstone giữ dấu xóa cùng version
+- Replay cùng event phải idempotent
+diagram:
+  nodes:
+  - id: events
+    label: CDC events
+    kind: queue
+    x: 8
+    y: 30
+  - id: ledger
+    label: Event ID ledger
+    kind: db
+    x: 32
+    y: 30
+  - id: compare
+    label: Compare version
+    kind: service
+    x: 56
+    y: 30
+  - id: state
+    label: Current state
+    kind: db
+    x: 82
+    y: 16
+  - id: tombstone
+    label: Tombstone
+    kind: db
+    x: 82
+    y: 50
+  - id: audit
+    label: Stale / dup metric
+    kind: generic
+    x: 32
+    y: 51
+  edges:
+  - id: e1
+    from: events
+    to: ledger
+    label: dedupe event_id
+  - id: e2
+    from: ledger
+    to: compare
+    label: unique events
+  - id: e3
+    from: compare
+    to: state
+    label: newer UPSERT
+  - id: e4
+    from: compare
+    to: tombstone
+  - id: e5
+    from: compare
+    to: audit
+    label: same or older
+  - id: e6
+    from: tombstone
+    to: compare
+steps:
+- title: Ghi nhận từng event riêng
+  tag: idea
+  body: 'M-001 và M-003 đều thuộc O-001 nhưng khác event ID. Ledger chặn delivery trùng; nó không tự chọn trạng
+    thái mới nhất.
+
+    '
+  show:
+  - events
+  - ledger
+  flow:
+  - e1
+  focus:
+  - events
+  - ledger
+- title: So version theo business key
+  tag: how
+  body: 'M-001 có version 2; M-003 version 1 đến sau. Chỉ ghi current state khi version lớn hơn version đang lưu.
+
+    '
+  show:
+  - events
+  - ledger
+  - compare
+  - state
+  flow:
+  - e1
+  - e2
+  - e3
+  focus:
+  - compare
+  - state
+- title: Giữ dấu xóa
+  tag: how
+  body: 'M-004 xóa O-003 ở version 2. Giữ tombstone với key/version để event version 1 đến sau không thể tạo lại
+    hàng.
+
+    '
+  show:
+  - events
+  - ledger
+  - compare
+  - state
+  - tombstone
+  flow:
+  - e2
+  - e4
+  - e6
+  focus:
+  - tombstone
+  - compare
+- title: Theo dõi event cũ và duplicate
+  tag: how
+  body: 'Event ID đã xử lý hoặc version không mới hơn phải được đếm riêng; không gộp stale với invalid vì cách xử
+    lý khác nhau.
+
+    '
+  show:
+  - events
+  - ledger
+  - compare
+  - audit
+  flow:
+  - e1
+  - e2
+  - e5
+  focus:
+  - ledger
+  - audit
+- title: Phát lại và so state
+  tag: recap
+  body: 'Chạy lại nguyên sáu event. Expected state phải giữ O-001/O-002 ở version 2, O-003 tombstone và O-004 open
+    version 1.
+
+    Xem [lab local](/library/databricks-de/professional-b3-stateful-processing-lab).
+
+    '
+  show:
+  - events
+  - ledger
+  - compare
+  - state
+  - tombstone
+  - audit
+  flow:
+  - e1
+  - e2
+  - e3
+  - e4
+  - e5
+  - e6
+  focus:
+  - state
+  - tombstone
+check:
+- q: O-001 đã ở version 2. Sau đó event version 1 đến. Hành động nào đúng?
+  options:
+  - Ghi đè vì đến sau
+  - Bỏ qua cập nhật current state và giữ event trong audit
+  - Xóa key
+  - Tăng version lên 3
+  answer: 1
+  why: Arrival order không thay version nghiệp vụ; giữ event để audit nhưng không làm lùi state.
+- q: Vì sao giữ tombstone sau DELETE?
+  options:
+  - Để tăng kích thước bảng
+  - Để event cũ không làm sống lại key
+  - Để xóa event ledger
+  - Để thay business key
+  answer: 1
+  why: Tombstone lưu version xóa; xóa dấu đó quá sớm khiến event cũ có thể được hiểu như insert mới.

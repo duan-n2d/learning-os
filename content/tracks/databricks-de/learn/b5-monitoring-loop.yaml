@@ -1,0 +1,82 @@
+id: b5-monitoring-loop
+chapter: Monitoring B5
+order: 13
+title: Reconcile, measure, alert, and investigate
+level: professional
+minutes: 12
+summary: Connect source-to-target reconciliation with operational signals, alert rules, query evidence, and cost attribution.
+learn:
+  - Define numerator, denominator, time window, and owner for each metric
+  - Reconcile raw input with accepted, rejected, duplicate, and excluded rows
+  - Separate an absent measurement from a measured zero
+  - Connect alert events to a run, statement, and query profile
+  - Attribute usage with units, time ranges, and access limitations
+diagram:
+  nodes:
+    - { id: source, label: Versioned source, kind: cloud, x: 10, y: 34 }
+    - { id: reconcile, label: Reconciliation, kind: generic, x: 34, y: 34 }
+    - { id: metrics, label: Metrics and alert, kind: generic, x: 58, y: 34 }
+    - { id: evidence, label: Run and profile, kind: db, x: 82, y: 22 }
+    - { id: usage, label: Usage and limits, kind: db, x: 82, y: 48 }
+  edges:
+    - { id: e1, from: source, to: reconcile }
+    - { id: e2, from: reconcile, to: metrics }
+    - { id: e3, from: metrics, to: evidence }
+    - { id: e4, from: metrics, to: usage }
+steps:
+  - title: Start with a versioned input and an oracle
+    tag: problem
+    body: |
+      A pipeline reports 98% completeness, but the owner does not know which files are missing. Record the source version, expected keys, batch window, and the count equation before reading the dashboard.
+    show: [source]
+    focus: [source]
+  - title: Account for every input row
+    tag: how
+    body: |
+      Reconcile `raw = accepted + rejected + duplicate + excluded` and compare keys as well as totals. Replay the same batch to check idempotency; a total match alone can hide one missing key and one unexpected key.
+    show: [source, reconcile]
+    flow: [e1]
+    focus: [reconcile]
+  - title: Define metric meaning and alert behavior
+    tag: how
+    body: |
+      Give each signal its numerator, denominator, time window, owner, threshold, consecutive-breach rule, and recovery condition. When zero rows were evaluated, validity is unknown rather than a zero failure rate.
+    show: [reconcile, metrics]
+    flow: [e2]
+    focus: [metrics]
+  - title: Attach an investigation trail
+    tag: how
+    body: |
+      Connect an alert to a job run, task attempt, statement ID, query profile, and the source/target version. Query history and profile access depend on environment and permissions; record unavailable evidence explicitly.
+    show: [metrics, evidence]
+    flow: [e3]
+    focus: [evidence]
+  - title: Report usage without inventing cost
+    tag: how
+    body: |
+      Report the usage unit, interval, identity, and tag attribution. Use an effective price when estimating list-price cost. If billing tables or metadata are unavailable, report the value as unobservable, not zero.
+    show: [metrics, usage]
+    flow: [e4]
+    focus: [usage]
+  - title: Close the loop with evidence
+    tag: recap
+    body: |
+      A useful monitoring record contains the input version, reconciliation, metric definitions, alert outcome, run/statement references, usage source, and unresolved gaps. It separates observed facts from an untested explanation.
+    show: [source, reconcile, metrics, evidence, usage]
+    focus: [reconcile, metrics, evidence]
+    key: Missing telemetry is not a measured zero.
+  - title: Check your understanding
+    tag: quiz
+    body: |
+      Which equation accounts for raw input? Why can matching row totals still fail reconciliation? What fields make a cost number auditable?
+    show: [source, reconcile, metrics, evidence, usage]
+    focus: [reconcile, usage]
+check:
+  - q: If no records were evaluated during a window, what should the validity metric report?
+    options: [Unknown or not measurable, Zero invalid rate, One hundred percent valid, Previous window's value copied forward]
+    answer: 0
+    why: A zero denominator makes the rate undefined.
+  - q: Which evidence best connects a slow SQL query to its execution?
+    options: [Query statement ID and profile, Dashboard color, Table owner only, Latest row count only]
+    answer: 0
+    why: The statement reference and query profile identify the execution and operator evidence.

@@ -1,0 +1,919 @@
+domain: code-processing
+questions:
+- type: single
+  domain: code-processing
+  difficulty: 1
+  stem: A transformation function is being unit-tested with a tiny fixture. Which design makes the test least dependent
+    on workspace state?
+  options:
+  - Keep the function limited to input-to-output transformation and inject a local DataFrame fixture
+  - Read a production table inside the function so the test uses realistic data
+  - Store a cluster ID inside the transformation function
+  - Make the function send the result to an external API before returning
+  answer: 0
+  explanation: Một hàm biến đổi nhận dữ liệu và trả dữ liệu có thể kiểm với fixture mà không cần workspace, quyền
+    hay I/O thật. Đọc bảng production tạo phụ thuộc ngoài và side effect API làm test khó cô lập, khó lặp.
+  concepts:
+  - data/data-quality
+- type: single
+  domain: code-processing
+  difficulty: 2
+  stem: A Bronze record stores a flexible JSON payload as VARIANT. One producer adds an optional nested field while
+    older records omit it. Which Silver-layer contract is safest?
+  options:
+  - Assume the field exists in every historical row and cast the whole payload to STRING
+  - Extract the field with a typed projection, define the missing-value behavior, and test old and new payload fixtures
+  - Reject every record whose payload has a key unknown to the current schema
+  - Infer a different output schema for each micro-batch and append without reconciliation
+  answer: 1
+  explanation: VARIANT c? th? gi? payload linh ho?t, nh?ng ??u ra Silver v?n c?n ki?u v? quy t?c cho field thi?u.
+    Test payload c?/m?i gi?p tr?nh gi? ??nh m?i record ?? c? field. Kh?ng n?n v?t record ch? v? field m?i ho?c ??
+    schema ??ch thay ??i ?m th?m.
+  concepts:
+  - data/data-quality
+- type: single
+  domain: code-processing
+  difficulty: 2
+  stem: An AI enrichment adds a category to each order description. Which evaluation compares the enrichment with
+    a defensible baseline?
+  options:
+  - Compare one manually selected output with the model answer
+  - Use the number of returned rows as the quality score
+  - Measure agreement and error rates on a fixed labeled sample, then compare with a simple rule baseline
+  - Change the prompt until the sample looks plausible, then report 100% accuracy
+  answer: 2
+  explanation: T?p c? nh?n c? ??nh cho ph?p t?nh precision/recall ho?c ma tr?n nh?m l?n; rule ??n gi?n l? baseline
+    ?? bi?t LLM c? c?i thi?n hay kh?ng. M?t m?u ch?n tay ho?c s? d?ng tr? v? kh?ng ?o ch?t l??ng ph?n lo?i.
+  concepts:
+  - ai/evaluation
+- type: single
+  domain: code-processing
+  difficulty: 1
+  stem: A per-row transformation can be expressed with a built-in Spark SQL function. Which is the preferred first
+    implementation to evaluate?
+  options:
+  - A Python UDF that loops over collected rows on the driver
+  - A call to collect() followed by Python list processing
+  - A scheduled notebook that rewrites the input file
+  - A built-in DataFrame/SQL expression, with edge cases tested
+  answer: 3
+  explanation: Hàm dựng sẵn giữ logic trong biểu thức Spark và cho engine hiểu phép tính; phải kiểm kết quả/null
+    trước khi tối ưu. collect chuyển dữ liệu về driver, còn UDF chỉ nên thêm khi cần và đã đo.
+  concepts:
+  - data/data-quality
+- type: single
+  domain: code-processing
+  difficulty: 3
+  stem: A Python UDF appears faster on 100 sample rows, but the production DataFrame has 800 million rows. Which
+    conclusion is justified?
+  options:
+  - No performance conclusion is justified; compare equivalent runs on representative data and inspect the plan
+    and runtime metrics
+  - The UDF is faster because the sample completed first
+  - The UDF should replace every built-in function in the pipeline
+  - The sample result proves the UDF is deterministic
+  answer: 0
+  explanation: 100 dòng không đại diện cho serialization, shuffle, skew hay quy mô production. Cần cùng input/cấu
+    hình và nhiều lượt đo; tốc độ cũng không chứng minh tính đúng hoặc deterministic.
+  concepts:
+  - data/data-quality
+- type: single
+  domain: code-processing
+  difficulty: 2
+  stem: A query plan contains a Python UDF after a wide join. The team wants to reduce avoidable data movement before
+    evaluating the UDF. Which change should be tested first?
+  options:
+  - Call collect() before the join
+  - Select only required columns and filter eligible rows before the join/UDF where semantics allow
+  - Add every source column to the grouping key
+  - Disable all optimizer rules without a measured hypothesis
+  answer: 1
+  explanation: Project/filter sớm khi không đổi semantics có thể giảm dữ liệu qua join và ranh giới UDF; phải xác
+    nhận bằng plan và runtime metrics. collect đưa dữ liệu về driver; các lựa chọn còn lại có thể làm tăng dữ liệu
+    hoặc thay đổi hành vi.
+  concepts:
+  - data/data-quality
+- type: single
+  domain: code-processing
+  difficulty: 3
+  stem: A VARIANT field sometimes contains a number and sometimes the string "unknown". A downstream metric requires
+    DECIMAL values. Which design makes bad values observable without silently changing the metric?
+  options:
+  - Cast every value with a permissive default of zero
+  - Convert all values to strings and sum lexicographically
+  - Use a tolerant typed conversion, separate failed conversions into a quarantine/count, and calculate the metric
+    only on valid values
+  - Drop the entire source batch whenever one value is not numeric
+  answer: 2
+  explanation: Chuy?n ??i tolerant cho ph?p pipeline ghi nh?n record kh?ng chuy?n ???c; quarantine v? b? ??m cho
+    th?y t? l? l?i. Thay l?i b?ng 0 l?m sai metric, c?n b? c? batch qu? r?ng n?u contract cho ph?p c?ch ly t?ng
+    d?ng.
+  concepts:
+  - data/data-quality
+- type: single
+  domain: code-processing
+  difficulty: 2
+  stem: A JSON parser changes from a fixed schema to a VARIANT landing column. Which test best verifies that the
+    migration preserved source information?
+  options:
+  - Compare only the total row count
+  - Check that the new column name appears in the schema
+  - Run the parser once on an empty file
+  - For representative old and new payloads, compare extracted keys and values plus the accepted/quarantined counts
+  answer: 3
+  explanation: Row count hay t?n c?t kh?ng ch?ng minh d? li?u l?ng nhau ???c gi? ??ng. Fixture ??i di?n c?n ki?m
+    c?c key/value ???c tr?ch v? ??i so?t ph?n nh?n/c?ch ly tr??c-sau.
+  concepts:
+  - data/data-quality
+- type: single
+  domain: code-processing
+  difficulty: 2
+  stem: An enrichment prompt is changed and the model version is upgraded in the same release. What evidence is
+    needed to attribute a quality change?
+  options:
+  - Record the input sample, prompt version, model version, and fixed evaluation metrics for each run
+  - Keep only the final prompt because model versions are implementation details
+  - Compare token usage alone
+  - Ask reviewers whether the new output feels better without retaining examples
+  answer: 0
+  explanation: Mu?n quy nguy?n nh?n ph?i version h?a prompt/model v? d?ng c?ng input/eval metric qua c?c l??t. Token
+    usage l? chi ph?, kh?ng ph?i ch?t l??ng; nh?n x?t kh?ng l?u v? d? kh? ki?m l?i.
+  concepts:
+  - ai/evaluation
+- type: single
+  domain: code-processing
+  difficulty: 1
+  stem: A raw event has a valid event_id but an invalid quantity. Which record should be retained for diagnosis?
+  options:
+  - Only a count of all failed rows
+  - The raw payload with source position and an invalid-quantity reason code
+  - A corrected quantity guessed from neighboring records
+  - Nothing, because event_id proves the payload is valid
+  answer: 1
+  explanation: Event ID giúp nhận diện thông điệp nhưng không làm payload hợp lệ. Giữ raw cùng provenance/reason
+    cho phép điều tra và replay có chủ đích; không tự đoán giá trị.
+  concepts:
+  - data/cdc
+- type: single
+  domain: code-processing
+  difficulty: 2
+  stem: A job must apply the same transformation to 40 independent table names from a JSON list, with at most 5
+    iterations running at once. Which job pattern fits?
+  options:
+  - Create 40 unrelated jobs and start them manually
+  - Use a fixed sleep between one task and the next
+  - Use a For each task with a nested task and set its concurrency to 5
+  - Pass all table names as one scalar parameter to a single task and assume it loops automatically
+  answer: 2
+  explanation: For each l?p nested task theo t?ng ph?n t? input v? cho ??t concurrency t?i ?a. T?o 40 job ri?ng
+    l?m v?n h?nh r?i r?c; m?t parameter scalar kh?ng t? bi?n th?nh v?ng l?p.
+  concepts:
+  - data/orchestration
+- type: single
+  domain: code-processing
+  difficulty: 2
+  stem: A pipeline test passes on rows with complete values but fails in production when quantity is NULL. What
+    should the contract specify first?
+  options:
+  - Replace every NULL with zero without consulting the data owner
+  - Increase the number of worker nodes
+  - Remove the output column from the schema
+  - Whether NULL means unknown, invalid, or a valid absence, and the expected output behavior
+  answer: 3
+  explanation: NULL có thể mang nghĩa nghiệp vụ khác nhau; contract cần quyết định giữ, reject hay mapping trước
+    implementation. Thay bằng 0 có thể biến unknown thành quantity bằng không.
+  concepts:
+  - data/data-quality
+- type: single
+  domain: code-processing
+  difficulty: 1
+  stem: Which result is the strongest unit-test oracle for a transformation that computes line_total_cents?
+  options:
+  - The output schema and the known value 3 × 125 = 375 both match
+  - The test process starts without an exception
+  - The cluster shows a green status icon
+  - The input file exists
+  answer: 0
+  explanation: Oracle cần kiểm giá trị có thể tính độc lập và schema đầu ra. Chạy không lỗi hoặc file tồn tại không
+    chứng minh phép tính đúng.
+  concepts:
+  - data/data-quality
+- type: single
+  domain: code-processing
+  difficulty: 2
+  stem: A join produces two columns named `status`, so a later filter is ambiguous. What should the transformation
+    do at the join boundary?
+  options:
+  - Keep both names and let Spark choose one at runtime
+  - Alias the inputs, qualify the selected columns, and give the output field one explicit name
+  - Call collect() and filter the rows in notebook memory
+  - Rename the target table without changing the projection
+  answer: 1
+  explanation: Sau join, hai c?t c?ng t?n g?y tham chi?u m? h? v? schema downstream kh?ng ?n ??nh. Alias ngu?n,
+    ch?n c?t c? qualifier v? ??t t?n output r? r?ng; ??i b?ng ho?c collect kh?ng s?a h?p ??ng c?t.
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: code-processing
+  difficulty: 3
+  stem: An AI enrichment is called only for records that pass deterministic validation. Which comparison best estimates
+    whether this routing saves cost without harming coverage?
+  options:
+  - Compare average prompt length only
+  - Count invalid source rows as successful model predictions
+  - Compare total model calls with total source rows, and report valid-record coverage and quality on a fixed sample
+  - Compare costs from two runs with different input snapshots
+  answer: 2
+  explanation: ??nh tuy?n c?n b?o t? l? record h?p l? ???c x? l?, ch?t l??ng tr?n c?ng m?u v? s? l?n g?i/chi ph?.
+    Hai snapshot kh?c nhau kh?ng c? l?p t?c ??ng; prompt length ??n l? kh?ng cho bi?t ?? bao ph? hay ch?t l??ng.
+  concepts:
+  - ai/evaluation
+- type: single
+  domain: code-processing
+  difficulty: 2
+  stem: A scheduled job can skip downstream work when validation finds no new source version. Which task-output
+    contract makes that decision auditable?
+  options:
+  - Exit successfully without recording why there was no output
+  - Infer change from the modification time of the notebook
+  - Delete the previous output so downstream tasks fail
+  - Write a run-scoped validation result with source version, row counts, and an explicit changed/no-change status
+  answer: 3
+  explanation: Output c? run/source version v? tr?ng th?i no-change cho ph?p downstream quy?t ??nh c? c?n c? v?
+    audit ???c. Exit im l?ng kh?ng ph?n bi?t kh?ng c? thay ??i v?i task b? s?t.
+  concepts:
+  - data/orchestration
+- type: single
+  domain: code-processing
+  difficulty: 1
+  stem: A source JSON record is syntactically valid but lacks the required order_id field. How should this differ
+    from malformed JSON?
+  options:
+  - Use distinct reason categories so parser failure and contract violation can be diagnosed separately
+  - Both must receive the same reason because they are both errors
+  - Treat the missing key as a generated random order_id
+  - Ignore both categories in reconciliation
+  answer: 0
+  explanation: Malformed JSON không parse được; object hợp lệ thiếu field parse được nhưng vi phạm contract. Reason
+    riêng giúp phân biệt lỗi nguồn và lỗi parser/schema.
+  concepts:
+  - data/data-quality
+- type: single
+  domain: code-processing
+  difficulty: 2
+  stem: A query's explain plan shows an exchange before aggregation, but the job has not been benchmarked. What
+    can be concluded?
+  options:
+  - The query is definitely slower than every alternative
+  - The exchange is a plan-level signal to investigate; runtime cost still needs measurement
+  - The aggregation result is incorrect
+  - The job has already used a specific number of DBUs
+  answer: 1
+  explanation: Explain cho thấy kế hoạch/phép toán như shuffle exchange để hình thành giả thuyết; nó không cung
+    cấp runtime cost thực tế. Cần benchmark cùng workload và đọc metric phù hợp.
+  concepts:
+  - data/orchestration
+- type: single
+  domain: code-processing
+  difficulty: 3
+  stem: A correction event shares an event_id with an earlier event but has a different payload and higher business
+    version. What should the consumer do first?
+  options:
+  - Silently overwrite the ledger row and apply the new state
+  - Ignore event_id and always apply the latest arrival
+  - Treat the identity conflict as a broken event contract and quarantine/escalate it; corrections need a defined
+    identity rule
+  - Delete every current-state row for that key
+  answer: 2
+  explanation: Event ID thường phải ổn định cho cùng thông điệp; payload khác cùng ID khiến dedupe không còn đáng
+    tin. Cần source correction contract rõ, không âm thầm sửa ledger hoặc dùng arrival order.
+  concepts:
+  - data/cdc
+- type: single
+  domain: code-processing
+  difficulty: 1
+  stem: A DataFrame has several `filter` and `withColumn` transformations but no result has been requested yet.
+    When does Spark normally begin executing the plan?
+  options:
+  - As soon as the Python variable is assigned
+  - When the notebook cell imports pyspark
+  - Only when the cluster is restarted
+  - When the first action requests a result, such as writing or collecting a bounded sample
+  answer: 3
+  explanation: C?c ph?p bi?n ??i th??ng t?o logical plan l??i; action nh? write ho?c collect m?i k?ch ho?t th?c
+    thi. G?n bi?n hay import th? vi?n ch?a ch?y to?n b? pipeline.
+  concepts:
+  - data/data-quality
+- type: single
+  domain: code-processing
+  difficulty: 1
+  stem: Two DataFrames have the same named columns in different orders. Which union pattern aligns rows by column
+    name instead of position?
+  options:
+  - Use `unionByName` after checking compatible types
+  - Use `union` and assume Spark matches names automatically
+  - Use `collect` on both inputs and concatenate on the driver
+  - Use `distinct` before union
+  answer: 0
+  explanation: '`union` gh?p c?t theo v? tr?; `unionByName` c?n theo t?n. V?n c?n ki?m tra ki?u v? ch? ? v?i c?t
+    thi?u ?? tr?nh chuy?n ki?u ngo?i d? ki?n.'
+  concepts:
+  - data/data-quality
+- type: single
+  domain: code-processing
+  difficulty: 1
+  stem: A Python UDF is the only clear way to express a domain-specific normalization rule. Where does the UDF execute
+    for a distributed DataFrame?
+  options:
+  - Only once on the driver before the DataFrame exists
+  - On Spark executors for the rows assigned to their tasks
+  - Inside the Delta transaction log service
+  - On the browser that opened the notebook
+  answer: 1
+  explanation: UDF ???c ?p d?ng trong c?c task ph?n t?n tr?n executor; l?i/chi ph? serialization c? th? xu?t hi?n
+    ? ??. Kh?ng n?n gi? ??nh h?m ch?y m?t l?n tr?n driver.
+  concepts:
+  - data/data-quality
+- type: single
+  domain: code-processing
+  difficulty: 2
+  stem: A model returns JSON for an `ai_query` enrichment, but one record omits the required `category` field. What
+    should the curated pipeline do?
+  options:
+  - Accept the response because it is syntactically valid JSON
+  - Fill `category` with a random label so downstream rows are complete
+  - Validate the response against the output contract and route the invalid result to a measurable fallback or quarantine
+    path
+  - Retry forever until a field appears
+  answer: 2
+  explanation: JSON h?p c? ph?p ch?a ch?c ??ng schema nghi?p v?. C?n validate field b?t bu?c, ??m/ghi nh?n l?i v?
+    c? fallback ho?c quarantine h?u h?n; kh?ng t? b?a nh?n hay retry v? h?n.
+  concepts:
+  - ai/evaluation
+- type: multi
+  domain: code-processing
+  difficulty: 2
+  stem: A transformation test suite should catch regressions in both the table contract and the computed values.
+    Which checks belong in the suite? (Choose all that apply.)
+  options:
+  - Assert the expected output column names and data types
+  - Compare representative output values with an independent expected result
+  - Assert only that the job finished without throwing
+  - Use the production table as the expected result for every test
+  answer:
+  - 0
+  - 1
+  explanation: Ki?m c? schema l?n gi? tr? b?t l?i sai h?p ??ng v? sai t?nh to?n. Job ch?y xong ch?a ch?ng minh ??ng;
+    d?ng ch?nh output production l?m oracle c? th? l?p l?i c?ng l?i.
+  concepts:
+  - data/data-quality
+- type: single
+  domain: code-processing
+  difficulty: 2
+  stem: A Python UDF fails only on a small subset of nested records. Which debugging artifact most directly helps
+    isolate the failing case without rerunning the entire production dataset repeatedly?
+  options:
+  - A screenshot of the cluster size
+  - The total output row count only
+  - A larger random sample with no recorded seed
+  - A bounded, privacy-safe fixture containing the minimal failing input and expected behavior
+  answer: 3
+  explanation: Fixture t?i thi?u t?i hi?n ch?nh x?c case l?i v? mong ??i, gi?p ki?m nhanh, l?p l?i. ?nh cluster
+    ho?c count t?ng kh?ng ch? ra input g?y l?i; sample kh?ng seed kh? t?i l?p.
+  concepts:
+  - data/data-quality
+- type: single
+  domain: code-processing
+  difficulty: 3
+  stem: An enrichment set is 95% category A. A classifier reports 95% accuracy by predicting A for every row. Which
+    metric view best exposes the failure on minority categories?
+  options:
+  - Per-class recall or macro-averaged F1 alongside the overall accuracy
+  - Only the total number of predictions
+  - Average prompt length
+  - The number of partitions in the source DataFrame
+  answer: 0
+  explanation: Accuracy t?ng c? th? che vi?c model b? s?t m?i l?p hi?m khi ph?n b? l?ch. Recall theo l?p ho?c macro-F1
+    cho tr?ng s? ngang nhau h?n gi?a l?p; v?n c?n c?ng b? confusion matrix v? m?u ??nh gi?.
+  concepts:
+  - ai/evaluation
+- type: single
+  domain: code-processing
+  difficulty: 3
+  stem: A fixed labeled evaluation set is also used repeatedly to tune an enrichment prompt. Why can its reported
+    score become misleading?
+  options:
+  - A labeled set cannot be used to evaluate model output
+  - Repeated tuning can overfit the prompt to that evaluation set; retain a separate untouched holdout for final
+    comparison
+  - Prompt changes make every metric mathematically invalid
+  - The set should be replaced by production data with no labels
+  answer: 1
+  explanation: Khi l?a ch?n prompt d?a nhi?u l?n tr?n c?ng set, score ?? tr? th?nh m?t ph?n c?a qu? tr?nh t?i ?u
+    v? c? th? l?c quan. Gi? holdout ch?a d?ng ?? ki?m l?n cu?i; kh?ng b? ??nh gi? c? nh?n.
+  concepts:
+  - ai/evaluation
+- type: single
+  domain: code-processing
+  difficulty: 3
+  stem: A Python UDF passes local unit tests but fails in a distributed job with a serialization error. Which boundary
+    should be inspected first?
+  options:
+  - Whether the browser cache contains an old page
+  - Whether the SQL warehouse has dashboard permissions
+  - Whether the function and captured values can be serialized and imported in worker processes
+  - Whether the input table name is alphabetically sorted
+  answer: 2
+  explanation: Executor c?n nh?n ???c h?m v? c?c gi? tr? closure qua serialization. M?t test local c? th? kh?ng
+    ?i qua ranh gi?i worker, v? v?y ki?m dependency/captured object v? t?i hi?n tr?n distributed test.
+  concepts:
+  - data/orchestration
+- type: single
+  domain: code-processing
+  difficulty: 2
+  stem: An enrichment call times out for some rows and returns a refusal for others. What result contract keeps
+    these cases visible without inventing a label?
+  options:
+  - Map both cases to the most common category
+  - Drop both records before recording they existed
+  - Retry all failures forever until every row has a label
+  - Store a run status for timeout/refusal, retain the source key, and send unresolved rows to a bounded retry or
+    review path
+  answer: 3
+  explanation: Timeout v? refusal l? hai tr?ng th?i kh?c nhau, c?n ???c ghi nh?n c?ng source key ?? ?o coverage
+    v? x? l? l?i c? gi?i h?n. G?n nh?n ph? bi?n l? b?a k?t qu?; drop im l?ng m?t d?u input.
+  concepts:
+  - ai/evaluation
+- type: single
+  domain: code-processing
+  difficulty: 1
+  stem: A team stores varying JSON objects in a Databricks `VARIANT` column. Which SQL function converts a JSON
+    string into the `VARIANT` value?
+  options:
+  - '`parse_json`'
+  - '`to_json`'
+  - '`from_csv`'
+  - '`explode`'
+  answer: 0
+  explanation: '`parse_json` chuy?n JSON string th?nh `VARIANT`, ph? h?p payload c? shape linh ho?t. `to_json` ?i
+    theo chi?u serialize Variant ra string; c?c h?m c?n l?i kh?ng t?o ki?u n?y.'
+  concepts:
+  - data/data-quality
+- type: single
+  domain: code-processing
+  difficulty: 2
+  stem: A raw JSON string is parsed to `VARIANT` and then serialized with `to_json`. Why should a test avoid requiring
+    the serialized string to match the original byte for byte?
+  options:
+  - '`to_json` always appends a random field'
+  - Parsing may normalize whitespace, key order, or numeric formatting even when the JSON value is equivalent
+  - '`parse_json` discards every nested key'
+  - The result is stored only in the query plan
+  answer: 1
+  explanation: Round-trip JSON kh?ng b?o to?n c?ch tr?nh b?y byte-for-byte; whitespace, th? t? key v? s? 0 cu?i
+    c? th? ???c chu?n h?a. Test n?n so gi? tr?/field theo contract, c?n b?n g?c c?n gi? ri?ng n?u c?n ch?ng c? raw.
+  concepts:
+  - data/data-quality
+- type: single
+  domain: code-processing
+  difficulty: 2
+  stem: A Structured Streaming aggregation adds `region` to its state key, changing the state schema. What is the
+    safe migration plan?
+  options:
+  - Reuse the old checkpoint and assume Spark will reinterpret all stored state
+  - Delete the sink and checkpoint without recording the source range
+  - Review checkpoint compatibility, choose a new state/checkpoint plan, bound the replay range, and reconcile the
+    sink
+  - Change only the query name and keep all state files
+  answer: 2
+  explanation: ??i state key l?m thay ??i schema/grain c?a state; checkpoint kh?ng th? m?c ??nh t??ng th?ch. Ph?i
+    c? k? ho?ch replay c? gi?i h?n v? ??i so?t sink ?? tr?nh m?t ho?c nh?n d? li?u.
+  concepts:
+  - data/streaming
+- type: single
+  domain: code-processing
+  difficulty: 2
+  stem: A Delta Change Data Feed consumer builds one current-state row per key. It receives an update pair containing
+    the row before and after the change. Which result should advance the current projection?
+  options:
+  - Apply both images as independent current rows
+  - Discard the post-change image and keep the old values
+  - Choose whichever image the task processes last
+  - Apply the post-change image under the key and source ordering rule; retain the pre-change image only if the
+    history contract needs it
+  answer: 3
+  explanation: Current-state projection c?n tr?ng th?i sau c?p nh?t, ???c ?p theo key/version/sequence c? quy t?c.
+    Preimage ph?c v? ??i chi?u/l?ch s? khi c?n nh?ng kh?ng ph?i m?t current row th? hai; arrival order kh?ng ph?i
+    policy.
+  concepts:
+  - data/cdc
+- type: multi
+  domain: code-processing
+  difficulty: 2
+  stem: A deployment changes a stateful streaming query and its checkpoint strategy. Which release evidence should
+    be captured? (Choose all that apply.)
+  options:
+  - The source range or offsets selected for replay
+  - The checkpoint/state compatibility decision and the new checkpoint location if used
+  - Sink reconciliation results before and after replay
+  - Only the notebook display name
+  answer:
+  - 0
+  - 1
+  - 2
+  explanation: Offset/range cho bi?t d? li?u n?o ???c ph?t l?i; quy?t ??nh checkpoint v? ??i so?t sink ch?ng minh
+    chuy?n ??i gi? k?t qu?. T?n notebook kh?ng cho bi?t state hay t?nh to?n v?n d? li?u.
+  concepts:
+  - data/streaming
+- type: single
+  domain: code-processing
+  difficulty: 1
+  stem: A CDF consumer filters out delete events before writing a current-state table. What failure can result?
+  options:
+  - Rows deleted upstream can remain visible as stale current records
+  - The source transaction log becomes immutable
+  - Every insert is automatically converted to an update
+  - The checkpoint advances more slowly but the result is always correct
+  answer: 0
+  explanation: B? delete kh?i current-state projection khi?n key ?? x?a v?n c?n ? sink. C? th? gi? tombstone ho?c
+    ?p semantics x?a ph? h?p; ch? advance checkpoint kh?ng s?a tr?ng th?i ??ch.
+  concepts:
+  - data/cdc
+- type: single
+  domain: code-processing
+  difficulty: 2
+  stem: A producer sometimes sends event_time far into the future. A watermark suddenly advances and later ordinary
+    events are treated as too late. Which guard is most useful before stateful aggregation?
+  options:
+  - Increase the cluster size so the watermark slows down
+  - Validate timestamp plausibility against the source contract and quarantine implausible future values before
+    they advance event-time state
+  - Replace event_time with task completion time for every row
+  - Disable all data-quality metrics
+  answer: 1
+  explanation: Timestamp t??ng lai sai c? th? l?m t?ng max event time v? k?o watermark, ?nh h??ng event h?p l? ti?p
+    theo. Ki?m t?nh h?p l? theo contract tr??c khi d?ng timestamp; t?ng compute kh?ng s?a semantics th?i gian.
+  concepts:
+  - data/streaming
+- type: multi
+  domain: code-processing
+  difficulty: 3
+  stem: A current-state projection must remain correct after replaying a CDF range. Which invariants should be checked?
+    (Choose all that apply.)
+  options:
+  - At most one current row exists per business key
+  - The applied source version never moves backward for a key
+  - A delete remains represented according to the target tombstone/delete contract
+  - The output is sorted by task completion time
+  answer:
+  - 0
+  - 1
+  - 2
+  explanation: Projection c?n uniqueness theo business key, ordering theo version ngu?n v? semantics delete nh?t
+    qu?n. Completion time c?a task kh?ng t?o th? t? nghi?p v? ??ng tin.
+  concepts:
+  - data/cdc
+- type: single
+  domain: code-processing
+  difficulty: 3
+  stem: A stateful query is replayed from an earlier source offset into a sink that already contains newer versions.
+    Which sink rule prevents the replay from overwriting newer state?
+  options:
+  - Always accept the last row delivered to the sink
+  - Compare only task completion timestamps
+  - Apply an update only when the incoming source version is newer under the documented tie rule
+  - Delete every key touched by the replay before applying it
+  answer: 2
+  explanation: Sink ph?i so version/sequence nghi?p v? v? tie rule ?? t? ch?i event c?; replay order ho?c completion
+    time c? th? kh?c nhau gi?a c?c l?n ch?y. Kh?ng x?a key ?? che s? l?ch phi?n b?n.
+  concepts:
+  - data/cdc
+- type: single
+  domain: code-processing
+  difficulty: 3
+  stem: A load test for a stateful query passes, but state size grows without bound during a long run. What should
+    be measured before increasing compute?
+  options:
+  - Only the notebook source-code line count
+  - The number of users who can open the workspace
+  - The compressed size of the final report alone
+  - State rows/bytes over time, watermark progress, key cardinality, and late-data distribution
+  answer: 3
+  explanation: T?ng compute kh?ng gi?i quy?t state kh?ng ???c d?n ho?c key cardinality t?ng. Theo d?i state theo
+    th?i gian c?ng watermark/late-data gi?p x?c ??nh nguy?n nh?n v? c? c? s? ch?nh retention ho?c query design.
+  concepts:
+  - data/streaming
+- type: single
+  domain: code-processing
+  difficulty: 1
+  stem: A DataFrame must keep only orders where `amount > 0` while retaining the same columns. Which operation expresses
+    that row selection?
+  options:
+  - '`filter` with the predicate'
+  - '`select` with the column names only'
+  - '`withColumnRenamed`'
+  - '`groupBy` without an aggregate'
+  answer: 0
+  explanation: '`filter` ch?n h?ng theo predicate v? gi? c?c c?t n?u kh?ng projection ri?ng. `select` ch?n c?t;
+    rename ho?c groupBy kh?ng ph?i thao t?c l?c h?ng.'
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: code-processing
+  difficulty: 1
+  stem: A transformation should return only `order_id` and `amount` from a wider DataFrame, without removing matching
+    rows. Which operation is appropriate?
+  options:
+  - '`filter(order_id, amount)`'
+  - '`select("order_id", "amount")`'
+  - '`dropDuplicates()`'
+  - '`limit(2)`'
+  answer: 1
+  explanation: '`select` t?o projection g?m c?c c?t ???c y?u c?u, kh?ng l?c h?ng theo gi? tr?. C?c l?a ch?n kh?c
+    c? semantics v? predicate, lo?i tr?ng ho?c gi?i h?n s? d?ng.'
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: code-processing
+  difficulty: 1
+  stem: A source column `customer_key` should be exposed as `customer_id`, with its values and type unchanged. Which
+    DataFrame operation matches that change?
+  options:
+  - Cast `customer_key` to STRING
+  - '`drop("customer_key")`'
+  - '`withColumnRenamed("customer_key", "customer_id")`'
+  - '`distinct()`'
+  answer: 2
+  explanation: '`withColumnRenamed` ??i t?n c?t m? kh?ng ch? ? chuy?n ??i d? li?u. Cast ??i ki?u; drop b? c?t; distinct
+    c? th? ??i s? h?ng.'
+  concepts:
+  - data/sql-querying
+- type: single
+  domain: code-processing
+  difficulty: 1
+  stem: A DataFrame expression needs a new column whose value is the same literal string `source=orders` for every
+    row. Which Spark SQL helper creates a literal column value?
+  options:
+  - '`col("source=orders")`'
+  - '`explode("source=orders")`'
+  - '`current_database()`'
+  - '`lit("source=orders")`'
+  answer: 3
+  explanation: '`lit` t?o Spark Column t? literal ?? g?n gi? tr? h?ng v?o m?i h?ng. `col` tham chi?u t?n c?t; explode
+    v? current_database c? semantics kh?c.'
+  concepts:
+  - data/sql-querying
+- type: multi
+  domain: code-processing
+  difficulty: 2
+  stem: A Series-to-Series pandas UDF is used to transform a Spark column. Which contract should its implementation
+    satisfy? (Choose all that apply.)
+  options:
+  - Accept a pandas Series batch and return a pandas Series of the same length
+  - Expect Spark to call the function for a batch of rows rather than exactly once per row
+  - Assume every batch has the same fixed number of rows
+  - Return a different number of values and expect Spark to infer row alignment
+  answer:
+  - 0
+  - 1
+  explanation: Series-to-Series pandas UDF nh?n batch pandas Series v? tr? Series c? c?ng ?? d?i; Spark chia partition
+    th?nh batches v? gh?p k?t qu?. K?ch th??c batch kh?ng ph?i contract c? ??nh; kh?ng d?a v?o m?t call cho m?i
+    row.
+  concepts:
+  - data/sql-querying
+- type: multi
+  domain: code-processing
+  difficulty: 2
+  stem: A transformation produces one row per order after a join. Which assertions directly protect that output
+    grain? (Choose all that apply.)
+  options:
+  - The business key is unique in the output
+  - The join does not multiply an order beyond the documented rule
+  - The output row count matches an independently derived order-level expectation
+  - The schema contains no nullable column
+  answer:
+  - 0
+  - 1
+  - 2
+  explanation: Grain ???c b?o v? b?ng uniqueness key, fan-out constraint v? expected count ??c l?p. Kh?ng ph?i m?i
+    c?t ??u b?t bu?c NOT NULL; nullability ph?i theo contract ch? kh?ng b? c?m to?n c?c.
+  concepts:
+  - data/data-quality
+- type: single
+  domain: code-processing
+  difficulty: 2
+  stem: An AI enrichment returns the same label for every input in a batch. The JSON schema is valid, but the label
+    distribution changes sharply from the baseline. What is the next useful check?
+  options:
+  - Inspect per-class metrics and representative input/output pairs before accepting the batch
+  - Accept it because schema validation passed
+  - Retry the batch until the distribution resembles last month
+  - Replace every output with the previous month?s labels
+  answer: 0
+  explanation: Schema h?p l? kh?ng ch?ng minh semantic quality. Ph?n b? l?ch c?n ki?m per-class metric v? m?u ??i
+    di?n ?? ph?n bi?t drift th?t, prompt/model regression hay input shift; retry kh?ng ?i?u tra nguy?n nh?n.
+  concepts:
+  - ai/evaluation
+- type: multi
+  domain: code-processing
+  difficulty: 2
+  stem: A CDF stream is used to maintain an audit history and a separate current-state table. Which design keeps
+    the two outputs semantically distinct?
+  options:
+  - Append change events to the history output
+  - Apply ordered changes to the current-state projection with explicit delete handling
+  - Overwrite the event history with only the newest row
+  - Discard deletes from both outputs
+  answer:
+  - 0
+  - 1
+  explanation: Event history gi? c?c change ?? ph?t sinh; current-state l? projection ?p theo key/version v? delete
+    policy. M?t b?ng kh?ng th? m?c ??nh thay th? ng? ngh?a c?a b?ng kia.
+  concepts:
+  - data/cdc
+- type: multi
+  domain: code-processing
+  difficulty: 2
+  stem: A quality pipeline has accepted, duplicate, invalid, and intentionally excluded records. Which metadata
+    makes its reconciliation auditable? (Choose all that apply.)
+  options:
+  - A mutually exclusive disposition or documented precedence for each record
+  - The source batch identifier and stable record key
+  - Counts by disposition plus a documented denominator
+  - Only the accepted-row count
+  answer:
+  - 0
+  - 1
+  - 2
+  explanation: M?t record c?n disposition x?c ??nh ?? tr?nh ??m hai l?n ho?c b? s?t. Batch/key v? count theo disposition
+    c?ng m?u s? gi?p l?n ng??c; ch? count accepted kh?ng gi?i th?ch ph?n c?n l?i.
+  concepts:
+  - data/data-quality
+- type: single
+  domain: code-processing
+  difficulty: 2
+  stem: A job task receives a list of small table identifiers and applies the same parameterized transformation
+    to each. The task should not read all business data into its parameter payload. What should be passed through
+    the loop input?
+  options:
+  - The full contents of every table serialized as one JSON parameter
+  - Only each identifier or small control value; let the nested task read the corresponding table
+  - A screenshot of each table
+  - A workspace access token embedded in the input
+  answer: 1
+  explanation: Loop input/task parameters ph? h?p control data nh? nh? identifier; d? li?u l?n n?n ???c ??c t? storage/table
+    trong task theo quy?n ???c c?p. Kh?ng serialize to?n b? dataset ho?c secret v?o payload.
+  concepts:
+  - data/orchestration
+- type: multi
+  domain: code-processing
+  difficulty: 2
+  stem: A production enrichment uses a fixed labeled holdout. Which practices protect the meaning of its final score?
+    (Choose all that apply.)
+  options:
+  - Do not tune the prompt on the holdout
+  - Keep the evaluated population and exclusion rules stable or report changes explicitly
+  - Report both coverage and quality for the evaluated population
+  - Replace uncertain labels with model predictions and call them ground truth
+  answer:
+  - 0
+  - 1
+  - 2
+  explanation: Holdout c?n ??c l?p v?i qu? tr?nh ch?n prompt; m?u s? v? exclusion ph?i r?, ??ng th?i coverage/quality
+    ?i c?ng nhau. T? d?ng prediction l?m ground truth t?o v?ng t? x?c nh?n.
+  concepts:
+  - ai/evaluation
+- type: multi
+  domain: code-processing
+  difficulty: 2
+  stem: A CDC update contains only changed fields; an omitted `address` means ?unchanged,? while explicit NULL means
+    ?clear the address.? How should current state be updated?
+  options:
+  - Treat an omitted field as unchanged when that is the source contract
+  - Treat an explicit NULL as a request to clear the field when that is the source contract
+  - Apply the change with the key and source-version ordering rule
+  - Overwrite every omitted field with NULL regardless of the contract
+  answer:
+  - 0
+  - 1
+  - 2
+  explanation: Partial update c?n ph?n bi?t field v?ng m?t v?i NULL t??ng minh, ??ng th?i ?p theo key/version. Omission
+    c? th? gi? state c?; explicit NULL c? th? x?a state theo contract.
+  concepts:
+  - data/cdc
+- type: single
+  domain: code-processing
+  difficulty: 2
+  stem: A schema evolution adds an optional nested field to the raw JSON contract. Which test catches accidental
+    data loss while keeping the curated schema intentional?
+  options:
+  - Check only that the raw row count is unchanged
+  - Accept every new field dynamically into the curated table
+  - Test old and new payload fixtures, assert the extracted field when present, and assert the documented missing-field
+    behavior
+  - Drop the raw payload immediately after parsing
+  answer: 2
+  explanation: Fixture c?/m?i ki?m c? backward compatibility v? field m?i, c?n assertion missing-value gi? output
+    behavior r?. ??m d?ng kh?ng b?t m?t field; m? schema curated t? ??ng ho?c x?a raw l?m y?u ki?m so?t/truy v?t.
+  concepts:
+  - data/data-quality
+- type: single
+  domain: code-processing
+  difficulty: 2
+  stem: An executor error occurs only after a new dependency was added to a Python transformation package. Which
+    release check should be added before the next job run?
+  options:
+  - Increase driver memory without checking package installation
+  - Run only the transformation in a local Python shell
+  - Skip dependency pinning so workers choose the latest version
+  - Build the package in a clean environment and execute a small worker-side smoke test with the declared dependencies
+  answer: 3
+  explanation: Worker process c?n ??ng package/dependency nh? l?c deploy. Build s?ch v? smoke test executor-side
+    gi?p ph?t hi?n thi?u import/kh?ng t??ng th?ch tr??c run; local shell kh?ng ki?m worker environment.
+  concepts:
+  - data/orchestration
+- type: multi
+  domain: code-processing
+  difficulty: 2
+  stem: An incident review finds the watermark advanced after an implausible future timestamp. Which follow-up actions
+    improve recovery and prevention? (Choose all that apply.)
+  options:
+  - Identify the source records and affected event-time range
+  - Record what state/output may already have been finalized or dropped
+  - Add a timestamp plausibility rule and a monitored quarantine path
+  - Reset the checkpoint immediately without bounding replay or reconciling the sink
+  answer:
+  - 0
+  - 1
+  - 2
+  explanation: C?n x?c ??nh input/range v? h? qu? state/sink tr??c khi recovery; rule/quarantine ng?n t?i di?n.
+    Reset v? ?i?u ki?n c? th? l?m m?t ho?c l?p output.
+  concepts:
+  - data/streaming
+- type: single
+  domain: code-processing
+  difficulty: 2
+  stem: A failure-injection test stops a pipeline after the sink write but before the run ledger is updated. What
+    behavior should the retry demonstrate?
+  options:
+  - The sink remains correct after replay and the ledger can reconcile the completed write without duplicating its
+    business effect
+  - The test should delete the sink so the retry starts clean
+  - The retry should skip all validation because one write succeeded
+  - A successful process exit is enough to prove exactly-once behavior
+  answer: 0
+  explanation: Failure t?i ranh gi?i write/ledger ki?m idempotency v? kh? n?ng ??i so?t tr?ng th?i. X?a sink che
+    l?i, c?n process exit kh?ng ch?ng minh side effect kh?ng b? nh?n.
+  concepts:
+  - data/idempotency
+- type: multi
+  domain: code-processing
+  difficulty: 2
+  stem: A team reports a model-enrichment quality score. Which denominator notes should accompany the score? (Choose
+    all that apply.)
+  options:
+  - Number of eligible input records
+  - Number and reason for records excluded or sent to review
+  - Coverage among the eligible population
+  - Only the number of rows written to the final table
+  answer:
+  - 0
+  - 1
+  - 2
+  explanation: Score ph?i c? m?u s? ?? ?? th?y coverage v? exclusions; s? d?ng cu?i kh?ng cho bi?t input n?o b?
+    b? ho?c ch?a x? l?. N?u population/eligibility gi?p so c?c l?n ?o c? ? ngh?a.
+  concepts:
+  - ai/evaluation
+- type: single
+  domain: code-processing
+  difficulty: 3
+  stem: A stateful streaming run is replayed and the sink has exactly one row per key, but some keys show older
+    values than before. Which invariant was missed?
+  options:
+  - Every source event must create a separate current-state row
+  - The sink must reject stale source versions even when key uniqueness holds
+  - The result must be sorted by the source file path
+  - The job must use a larger cluster
+  answer: 1
+  explanation: Uniqueness ch? b?o ??m m?t h?ng/key, kh?ng b?o ??m h?ng ?? mang phi?n b?n m?i nh?t. Current-state
+    c?n monotonic source version/tie rule; replay c? kh?ng ???c ghi l?i state.
+  concepts:
+  - data/cdc
+- type: multi
+  domain: code-processing
+  difficulty: 2
+  stem: A Spark SQL plan wraps a Python UDF after a large join. Which changes are safe candidates to benchmark without
+    changing the business result? (Choose all that apply.)
+  options:
+  - Project unused columns away before the UDF
+  - Filter rows only when the filter predicate is part of the original contract
+  - Compare an equivalent built-in expression if one exists
+  - Move the filter before the join even when it changes which rows match
+  answer:
+  - 0
+  - 1
+  - 2
+  explanation: Lo?i c?t th?a, ??y predicate c? semantics t??ng ???ng v? so built-in l? hypothesis c? th? ?o. ??y
+    filter l?m thay ??i join result kh?ng ???c xem l? t?i ?u an to?n.
+  concepts:
+  - data/sql-querying

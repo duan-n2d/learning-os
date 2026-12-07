@@ -115,3 +115,11 @@ Managed table do Unity Catalog quản lý vị trí và vòng đời file; `DROP
 - Kỳ vọng CDF ghi lại thay đổi trước khi bật.
 
 Tiếp theo, xem [Unity Catalog essentials](/library/databricks-de/unity-catalog-essentials) để biết cách quản trị các bảng này.
+
+## Worked example
+
+Suppose a merge updates 20 customer keys and inserts 3 new keys. Record source-key uniqueness, target version before the write, changed-key set, and resulting table version. Verify the 23 intended keys and inspect history; a successful statement alone does not prove the business result.
+
+## When not to use this approach
+
+Do not use table history or time travel as a long-term backup, and do not choose Delta solely because the name is familiar. For a retention-sensitive recovery, verify required log/data retention and the available restore process before changing production state.

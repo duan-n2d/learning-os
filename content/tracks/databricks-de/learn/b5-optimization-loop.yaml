@@ -1,0 +1,165 @@
+id: b5-optimization-loop
+chapter: Optimization B5
+order: 14
+title: Optimize with a controlled experiment
+level: professional
+minutes: 12
+summary: Use an equivalent baseline, profile evidence, one change at a time, and measured trade-offs to assess an
+  optimization.
+learn:
+- Freeze input version, semantics, permissions, and compute configuration
+- Separate cold-start and warm execution measurements
+- Read profile operators and verify cardinality before forming a hypothesis
+- Change one join or layout variable at a time
+- Report equivalence, measured effect, cost, and uncertainty
+diagram:
+  nodes:
+  - id: freeze
+    label: Freeze inputs
+    kind: cloud
+    x: 10
+    y: 35
+  - id: baseline
+    label: Baseline runs
+    kind: generic
+    x: 32
+    y: 35
+  - id: profile
+    label: Profile hypothesis
+    kind: db
+    x: 54
+    y: 35
+  - id: change
+    label: One change
+    kind: generic
+    x: 76
+    y: 35
+  - id: compare
+    label: Result + cost
+    kind: db
+    x: 76
+    y: 50
+  edges:
+  - id: e1
+    from: freeze
+    to: baseline
+  - id: e2
+    from: baseline
+    to: profile
+  - id: e3
+    from: profile
+    to: change
+  - id: e4
+    from: change
+    to: compare
+steps:
+- title: Freeze the experiment conditions
+  tag: problem
+  body: 'A query appears slower after a layout change, but the input version and warehouse changed too. Freeze the
+    snapshot, SQL text, identity, permissions, compute class, and configuration before comparing runs.
+
+    '
+  show:
+  - freeze
+  focus:
+  - freeze
+- title: Build a repeatable baseline
+  tag: how
+  body: 'Run at least three trials. Label cold-start and warm execution separately, and report median and range.
+    Preserve the result checksum and row/key count so a faster but incorrect query cannot pass.
+
+    '
+  show:
+  - freeze
+  - baseline
+  flow:
+  - e1
+  focus:
+  - baseline
+- title: Use the profile to form a falsifiable hypothesis
+  tag: how
+  body: 'Inspect scan, join, aggregation, shuffle/spill, and actual cardinality evidence. State one hypothesis and
+    identify the metric expected to move. Total wall time by itself does not identify the bottleneck.
+
+    '
+  show:
+  - baseline
+  - profile
+  flow:
+  - e2
+  focus:
+  - profile
+- title: Change one factor
+  tag: how
+  body: 'Choose one join or layout adjustment. Check build-side size, key multiplicity, data skipping predicates,
+    and maintenance cost before testing. Keep the query semantics and permissions fixed.
+
+    '
+  show:
+  - profile
+  - change
+  flow:
+  - e3
+  focus:
+  - change
+- title: Compare correctness, performance, and usage
+  tag: how
+  body: 'Run at least three changed trials under the same conditions. Compare checksum, rows, keys, median/range,
+    bytes scanned, relevant profile evidence, and usage. If the change is not measurable at this scale, say so.
+
+    '
+  show:
+  - change
+  - compare
+  flow:
+  - e4
+  focus:
+  - compare
+- title: Stop when evidence stops improving
+  tag: recap
+  body: 'Keep a change only when its measured benefit meets the workload objective without correctness, access,
+    or cost regression. A no-op can be a valid result when it disproves the initial hypothesis.
+
+    '
+  show:
+  - freeze
+  - baseline
+  - profile
+  - change
+  - compare
+  focus:
+  - baseline
+  - compare
+  key: Same input, same query result, one changed factor.
+- title: Check your understanding
+  tag: quiz
+  body: 'Why do cold and warm runs need separate reporting? What must remain equal before you claim a query became
+    faster? Which profile evidence would test a join hypothesis?
+
+    '
+  show:
+  - freeze
+  - baseline
+  - profile
+  - change
+  - compare
+  focus:
+  - profile
+  - compare
+check:
+- q: Which trial set supports a controlled comparison?
+  options:
+  - At least three baseline and three changed runs under the same conditions
+  - One fastest run from each setup
+  - Different input versions for more realism
+  - A run before and after changing both compute and SQL
+  answer: 0
+  why: Repeated comparable trials reduce noise and isolate the changed factor.
+- q: What must hold before treating a faster query as an optimization success?
+  options:
+  - Equivalent results and no access regression
+  - The query has fewer SQL lines
+  - The compute is larger
+  - The warm run is faster than the cold run
+  answer: 0
+  why: Performance does not justify changed results or permissions.

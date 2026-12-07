@@ -1,0 +1,490 @@
+domain: data-modeling
+concepts: [data/star-schema, data/semantic-layer]
+questions:
+  - type: single
+    domain: data-modeling
+    difficulty: 1
+    stem: "A sensor table will contain one row for each sensor reading, and readings can arrive several times per minute. Which statement precisely defines the grain of this fact table?"
+    options:
+      - "One row per sensor, regardless of how many readings it sends"
+      - "One row per sensor reading, identified by the source event key or a documented composite key"
+      - "One row per calendar day, with every sensor value combined"
+      - "One row per sensor model, because model is the most reusable attribute"
+    answer: 1
+    explanation: "Grain states what one row represents before selecting columns or aggregations. Here each source reading is a distinct event; sensor_id alone is not unique if a sensor emits multiple readings. A stable event ID is preferable, otherwise the composite key must be defined and tested against duplicate or late-arriving events. See Databricks' [data preparation guidance](https://docs.databricks.com/aws/en/cheat-sheet/bi-serving-data-prep) for modeling data for BI consumption."
+    concepts: [data/star-schema]
+  - type: single
+    domain: data-modeling
+    difficulty: 1
+    stem: "An orders fact table has one row per order line. A report needs total revenue by month and product category. Which measure is safe to sum at this grain?"
+    options:
+      - "The order header's total repeated on every line"
+      - "The line's net amount, after discounts and returns are represented at line grain"
+      - "The average of each line's unit price, without its quantity"
+      - "The monthly revenue percentage already calculated for each product"
+    answer: 1
+    explanation: "A line-level net amount is additive across line rows when each line is represented once and the business rules for returns/discounts are explicit. Summing an order header total repeated across lines multiplies revenue by the number of lines. Unit price needs quantity and currency rules; a percentage is not additive. First state the grain, then verify the join to product does not multiply lines."
+    concepts: [data/star-schema]
+  - type: single
+    domain: data-modeling
+    difficulty: 1
+    stem: "A dashboard groups orders by month and shows average order value. Which calculation preserves the correct denominator when months contain different numbers of orders?"
+    options:
+      - "Average the monthly average order values to get the overall average"
+      - "Sum order revenue and divide by the count of distinct orders for the same reporting scope"
+      - "Sum every order's average line price and divide by the number of products"
+      - "Average the daily revenue totals without weighting by the number of orders"
+    answer: 1
+    explanation: "Average order value is a ratio: revenue divided by order count. Recompute both components for the requested grouping so each order contributes once. Averaging precomputed subgroup averages gives the wrong result when groups have different denominators. Check that returns, cancellations, currency conversion and order identity use the same scope in numerator and denominator."
+    concepts: [data/semantic-layer]
+  - type: single
+    domain: data-modeling
+    difficulty: 1
+    stem: "A balance snapshot contains one row per account per day. Finance asks for total account balance at each month end. Which approach avoids adding the same account balance across every day of the month?"
+    options:
+      - "Sum all daily balances for the month"
+      - "Select each account's balance from the last valid snapshot on or before month end, then sum those account balances"
+      - "Average all daily balances and label the result month-end balance"
+      - "Take the largest daily balance for each account, regardless of date"
+    answer: 1
+    explanation: "A point-in-time balance is semi-additive: it can be summed across accounts at one snapshot, but not across time. Select the valid month-end row per account, define what to do when an account has no snapshot that day, and only then sum across accounts. A daily average or maximum answers a different business question."
+    concepts: [data/star-schema]
+  - type: single
+    domain: data-modeling
+    difficulty: 1
+    stem: "An order can contain products from several promotional campaigns, and the same product can belong to multiple campaigns. What model best represents this many-to-many relationship without duplicating the order fact?"
+    options:
+      - "Repeat the full order revenue once for every campaign on the order"
+      - "Create a bridge at the order-campaign grain and define an allocation rule if revenue must be attributed across campaigns"
+      - "Store a comma-separated campaign list in one fact column and sum revenue from it"
+      - "Join campaigns directly to order lines and assume every resulting row is a unique sale"
+    answer: 1
+    explanation: "A bridge models the relationship at its own grain. If a metric attributes revenue to multiple campaigns, an explicit allocation weight whose total is controlled is needed; otherwise the same sale is counted repeatedly. Keep the order-line fact at its original grain and test that allocated totals reconcile to the source total."
+    concepts: [data/star-schema]
+  - type: single
+    domain: data-modeling
+    difficulty: 1
+    stem: "A sales model has a fact table at order-line grain and a product dimension with one row per product. Which relationship should the model normally use for category reporting?"
+    options:
+      - "Join each fact line to its product dimension row using the product key, then group by the dimension's category"
+      - "Join every fact line to every product row and filter category afterward"
+      - "Copy the full product description into each fact row and join by description text"
+      - "Aggregate the fact to one row per month before joining, even when product category is required"
+    answer: 0
+    explanation: "A star-shaped model connects facts to dimensions through keys so descriptive attributes can group the fact measures. The product dimension key must resolve to one applicable row per fact line; duplicate dimension matches multiply the measure. If product attributes are historized, use the version valid for the order date or a pre-resolved surrogate key."
+    concepts: [data/star-schema]
+  - type: single
+    domain: data-modeling
+    difficulty: 1
+    stem: "Several dashboards must report the same net revenue measure, but each dashboard currently implements discounts and returns differently. Which Databricks object is designed to centralize reusable dimensions and aggregate measures?"
+    options:
+      - "A Unity Catalog metric view with documented fields and measures"
+      - "A notebook cell copied into each dashboard"
+      - "A job schedule that refreshes a CSV file for every dashboard"
+      - "A cluster policy that sets the revenue formula"
+    answer: 0
+    explanation: "Metric views centralize a semantic model: sources, joins, filters, fields/dimensions and aggregate measures can be defined for consistent consumption. The source still needs a validated grain and correct return/discount logic; centralizing a wrong formula only makes the error consistent. See the official [metric view modeling guide](https://docs.databricks.com/aws/en/uc-semantics/metric-views/basic-modeling)."
+    concepts: [data/semantic-layer]
+  - type: single
+    domain: data-modeling
+    difficulty: 1
+    stem: "A repeated BI query groups a large orders table by month and region and calculates revenue. The result may be slightly stale between scheduled refreshes, and the team wants to reduce repeated computation. Which option is the best first design to evaluate?"
+    options:
+      - "A materialized view for the aggregate, with its refresh behavior and freshness/cost trade-off measured"
+      - "A regular view, because it always stores the aggregate result"
+      - "A separate copy of every source row for each dashboard user"
+      - "A cache with no expiration, because source changes do not affect cached results"
+    answer: 0
+    explanation: "A materialized view stores query results and can accelerate repeated aggregate workloads, but freshness and refresh cost must be evaluated. It is not guaranteed that every refresh is incremental; inspect supported operations and measure the actual workload. A regular view is a logical query definition and normally evaluates against its sources when queried. See [Databricks materialized view guidance](https://docs.databricks.com/aws/en/views/materialized)."
+    concepts: [data/semantic-layer]
+  - type: single
+    domain: data-modeling
+    difficulty: 1
+    stem: "Most queries on a growing Delta table filter by a high-cardinality account_id, while the set of queried accounts changes over time. Which layout choice is the most reasonable one to benchmark first?"
+    options:
+      - "Liquid clustering on account_id, then compare file skipping and query cost against the current layout"
+      - "Create one static partition for every account_id, regardless of cardinality"
+      - "Sort the table once and assume later writes remain physically sorted forever"
+      - "Run VACUUM after every query to cluster the files"
+    answer: 0
+    explanation: "Liquid clustering is intended to improve data skipping and is useful for high-cardinality filters or changing access patterns; it is not a substitute for measuring the workload. Avoid one partition per account, which can create excessive small partitions. Cluster maintenance and query plans should be tested on representative data. See [liquid clustering guidance](https://docs.databricks.com/aws/en/tables/clustering)."
+    concepts: [data/delta-lake, data/star-schema]
+  - type: multi
+    domain: data-modeling
+    difficulty: 1
+    stem: "A team is defining a reusable revenue metric from order-line data. Which checks help keep the metric valid when users group it by month, product and region? Select all that apply."
+    options:
+      - "Confirm the order-line grain and that each line appears once after joins"
+      - "Define how discounts, returns and currency conversion affect the numerator"
+      - "Use the same reporting scope for revenue and any denominator in a ratio"
+      - "Sum a precomputed percentage across products to produce the overall percentage"
+      - "Treat every dimension join as one-to-one without checking its effective-date rules"
+    answer: [0, 1, 2]
+    explanation: "A reusable measure needs a declared grain, non-multiplying joins, and stable business rules for numerator and denominator. If the reported value is a ratio, recompute its components at the requested group rather than summing or averaging subgroup percentages without weights. Effective-dated dimensions must resolve to one applicable row per fact row. Metric views can centralize the definition, but do not remove these modeling checks; see the [metric view modeling guide](https://docs.databricks.com/aws/en/uc-semantics/metric-views/basic-modeling)."
+    concepts: [data/semantic-layer, data/star-schema]
+  - type: single
+    domain: data-modeling
+    difficulty: 2
+    stem: "A report combines order lines and payment events. Some orders have three lines and two payment attempts. Which model avoids multiplying both measures when the report groups by order?"
+    options:
+      - "Join raw order lines to raw payment events on order_id, then sum both amounts"
+      - "Aggregate each fact to one row per order using its own business rules, then join the order-level results"
+      - "Drop order_id from both sources and join on customer_id"
+      - "Choose whichever source has fewer rows as the fact table and discard the other measure"
+    answer: 1
+    explanation: "The raw join creates up to 3 × 2 rows for an order, repeating line revenue and payment amounts. Aggregate each process at a compatible grain before combining, or query them separately through shared order/customer/date dimensions. Validate row counts and reconcile each total to its source."
+    concepts: [data/star-schema]
+  - type: single
+    domain: data-modeling
+    difficulty: 2
+    stem: "A monthly KPI is the number of unique buyers. One buyer can purchase in several stores during the same month. How should the company calculate the company-wide monthly KPI from store-level data?"
+    options:
+      - "Sum the unique-buyer count from each store"
+      - "Recompute the distinct buyer count over the month-wide buyer set"
+      - "Average the store-level unique-buyer counts"
+      - "Take the largest store's unique-buyer count"
+    answer: 1
+    explanation: "Distinct counts are non-additive when the same buyer can appear in multiple stores. Recompute the set at the requested scope, or use an explicitly designed approximation with documented error bounds. Summing store counts double-counts cross-store buyers; averaging does not produce a company-wide count."
+    concepts: [data/semantic-layer]
+  - type: single
+    domain: data-modeling
+    difficulty: 2
+    stem: "Orders store customer_id and order_date. The customer dimension keeps historical address versions with valid_from and valid_to timestamps. Which join condition selects the address that applied when each order was placed?"
+    options:
+      - "Join only on customer_id and keep every matching history row"
+      - "Join on customer_id and require order_date >= valid_from and order_date < valid_to, with a defined open-ended current interval"
+      - "Join on customer_id and choose the row with the newest valid_from for every historical order"
+      - "Join on the customer's current address text"
+    answer: 1
+    explanation: "A point-in-time dimension join uses a half-open validity interval so a boundary timestamp matches at most one version when intervals are well-formed. Validate that a customer has no overlapping intervals and handle the open-ended current row explicitly. Choosing the newest version for every old order rewrites history to today's state."
+    concepts: [data/star-schema]
+  - type: single
+    domain: data-modeling
+    difficulty: 2
+    stem: "A campaign dashboard reports conversion rate by channel. Channel A has 10 conversions from 100 sessions; channel B has 90 from 900. What is the combined rate?"
+    options:
+      - "10%, the unweighted average of 10% and 10%"
+      - "10%, computed as (10 + 90) / (100 + 900)"
+      - "50%, because two channels have equal weight"
+      - "100%, because every session is assigned to a channel"
+    answer: 1
+    explanation: "Here both channels happen to have the same rate, but the valid combined formula is total conversions divided by total sessions: 100/1,000 = 10%. A robust metric stores or computes numerator and denominator and recomputes the ratio for each grouping; averaging subgroup rates only works under specific equal-denominator conditions."
+    concepts: [data/semantic-layer]
+  - type: single
+    domain: data-modeling
+    difficulty: 2
+    stem: "A materialized view for a daily aggregate refreshes correctly today. A new query change uses an operation that might prevent incremental refresh. What should the owner do before promising its refresh cost and freshness?"
+    options:
+      - "Assume every materialized view refresh is incremental by definition"
+      - "Check whether the query is incrementally maintainable in the target runtime, then measure refresh behavior and freshness on representative changes"
+      - "Replace it with a standard view, which stores the same precomputed rows"
+      - "Disable source updates so the view never needs refresh"
+    answer: 1
+    explanation: "Materialized views store query results, but incremental maintainability depends on the query, source changes, runtime and supported operations. Verify the documented feature support and observe actual refresh behavior before setting an SLA or cost estimate. The object type alone is not a guarantee of incremental processing. See [materialized view guidance](https://docs.databricks.com/aws/en/sql/mv-st/materialized)."
+    concepts: [data/semantic-layer]
+  - type: single
+    domain: data-modeling
+    difficulty: 2
+    stem: "A Unity Catalog metric view defines total revenue as a measure. A dashboard needs revenue per order, grouped by month and region. Which design preserves the metric definition while using the correct denominator?"
+    options:
+      - "Sum monthly revenue-per-order values from each region"
+      - "Define or query numerator and order-count measures, then divide their aggregates at the requested month/region grain"
+      - "Average line-level unit prices and label the result revenue per order"
+      - "Add region to each row and count the number of regions as the denominator"
+    answer: 1
+    explanation: "The ratio must use revenue and order count aggregated over the same filtered month/region scope. A semantic metric definition helps standardize those components, but the model still needs a stable order key and line-to-order aggregation rule. Summing ratios or substituting line prices changes the metric. Metric views support reusable fields and aggregate measures; see the [official modeling guide](https://docs.databricks.com/aws/en/uc-semantics/metric-views/basic-modeling)."
+    concepts: [data/semantic-layer]
+  - type: single
+    domain: data-modeling
+    difficulty: 2
+    stem: "A product source stores brand, category and department in separate normalized tables. Analytics usually joins sales to those labels, and the product key is stable. Which serving model is reasonable?"
+    options:
+      - "Expose the descriptive hierarchy in a product dimension joined by product key, while preserving source keys and history rules"
+      - "Copy every label onto each sales line with no product key or change history"
+      - "Create one sales fact table per brand and remove the shared product dimension"
+      - "Join raw brand/category/department rows to each fact even when a key matches multiple hierarchy rows"
+    answer: 0
+    explanation: "A star-serving product dimension can present hierarchy attributes together so common analysis avoids repeated joins, while the fact retains its product key. Preserve source lineage and effective-date rules when attributes change; flattening descriptions does not justify losing history or duplicating fact rows."
+    concepts: [data/star-schema]
+  - type: single
+    domain: data-modeling
+    difficulty: 2
+    stem: "A sales dashboard joins an order-line fact to a customer dimension. After the join, row count and revenue both increase. What should the modeler check first?"
+    options:
+      - "Whether customer_id maps to more than one applicable dimension row for an order"
+      - "Whether the fact table has enough partitions"
+      - "Whether the result uses a materialized view"
+      - "Whether the dashboard rounds revenue to two decimals"
+    answer: 0
+    explanation: "A one-to-many dimension match multiplies each fact row and its measures. Check uniqueness at the applicable key and time grain, including overlapping history rows; then correct the dimension or join condition. Partitioning, materialization and display rounding do not repair a logically multiplying join."
+    concepts: [data/star-schema]
+  - type: single
+    domain: data-modeling
+    difficulty: 2
+    stem: "A Metric View must let analysts group by product category and calculate total revenue over filtered rows. How should those two model elements be represented?"
+    options:
+      - "Define product category as a field/dimension and total revenue as an aggregate measure"
+      - "Define product category as a SUM measure and total revenue as an unaggregated field"
+      - "Define both as filters so they can be grouped"
+      - "Store the category in the metric view name and calculate revenue in each dashboard"
+    answer: 0
+    explanation: "Fields (also called dimensions) provide values for grouping and filtering; measures are aggregate expressions evaluated for the selected scope. Defining category and revenue in those roles makes the semantic intent explicit and reusable. Check join cardinality and the grain of the source before publishing, because a metric view cannot repair duplicated fact rows. See the [Metric View modeling guide](https://docs.databricks.com/aws/en/uc-semantics/metric-views/basic-modeling)."
+    concepts: [data/star-schema]
+  - type: multi
+    domain: data-modeling
+    difficulty: 2
+    stem: "A model combines order lines, customer history and a monthly KPI. Which controls should be in the review before publishing? Select all that apply."
+    options:
+      - "Document the grain of each fact and the grain expected after every join"
+      - "Test that each order line resolves to no more than one customer version at the order timestamp"
+      - "Recompute ratios and distinct counts at the requested reporting scope"
+      - "Sum all snapshot balances across all dates to make the month-end total additive"
+      - "Accept higher post-join revenue if customer history has multiple versions"
+    answer: [0, 1, 2]
+    explanation: "The review should make grain explicit, prevent fact multiplication through a point-in-time dimension lookup, and recompute non-additive metrics at the report's grain. Snapshot balances are additive across entities at a point in time, not across all dates; duplicate historical matches are a modeling defect, not extra revenue."
+    concepts: [data/star-schema, data/semantic-layer]
+  - type: single
+    domain: data-modeling
+    difficulty: 1
+    stem: "A sales table contains transactions in USD and EUR. Which approach produces a meaningful company-wide revenue total in USD?"
+    options:
+      - "Convert each transaction using the governed exchange-rate rule for its effective date, then sum the converted amounts"
+      - "Add the numeric USD and EUR values directly because both are currency"
+      - "Convert every historic transaction using today's rate without documenting that policy"
+      - "Average the currencies and label the result USD"
+    answer: 0
+    explanation: "Amounts in different currencies are not directly additive. Choose and document the rate source, effective-date convention and rounding rule; convert to the reporting currency before aggregation, and retain original amount/currency for audit and reconciliation."
+    concepts: [data/semantic-layer, data/data-quality]
+  - type: single
+    domain: data-modeling
+    difficulty: 1
+    stem: "A report needs average selling price per unit. Product A sold 1 unit at 10 dollars and product B sold 9 units at 20 dollars. What is the weighted average price?"
+    options:
+      - "$19, calculated as total sales of $190 divided by 10 units"
+      - "$15, the unweighted average of the two product prices"
+      - "$20, the price of the product with the most units"
+      - "$10, the price of the first product"
+    answer: 0
+    explanation: "The quantity-weighted average is (1×10 + 9×20)/(1+9) = 190/10 = $19. Averaging the two product prices ignores their different sales volumes. Preserve sales amount and units so the metric can be recomputed for each filter scope."
+    concepts: [data/semantic-layer]
+  - type: single
+    domain: data-modeling
+    difficulty: 1
+    stem: "A reporting date has no snapshot row for one account because that day's load failed. The agreed report is an as-of balance and the previous snapshot is one day old. What should the model do?"
+    options:
+      - "Use the latest snapshot on or before the reporting cutoff only if it meets the documented staleness rule, and surface stale/missing accounts"
+      - "Silently omit the account from the total"
+      - "Repeat its balance from the first day of the month without labeling it"
+      - "Interpolate a balance between two dates and report it as observed data"
+    answer: 0
+    explanation: "An as-of snapshot can use the most recent observation at or before the cutoff, but freshness must be governed. Expose missing/stale coverage so users know the result includes a one-day-old value; do not silently drop or fabricate observations."
+    concepts: [data/semantic-layer, data/data-quality]
+  - type: single
+    domain: data-modeling
+    difficulty: 1
+    stem: "A store records customer visits, including visits that result in no purchase. Analysts need a count of visits by store and day. Which fact design supports that analysis?"
+    options:
+      - "A factless event fact with one row per visit and store/date foreign keys"
+      - "A revenue fact that omits visits without sales"
+      - "A daily store total with no visit-level key, even when visit-level deduplication is required"
+      - "A product dimension row for every visit"
+    answer: 0
+    explanation: "A factless fact represents an event or relationship whose occurrence matters even when there is no numeric measure. One row per deduplicated visit can be counted and grouped by store/date; a sales-only fact cannot represent visits with no purchase."
+    concepts: [data/star-schema]
+  - type: single
+    domain: data-modeling
+    difficulty: 1
+    stem: "An order table stores both order_date and ship_date. A report needs to group by each date role independently. What is a clear dimensional model?"
+    options:
+      - "Use a date dimension in two roles, joined once for order date and once for ship date"
+      - "Replace both dates with one column containing whichever is later"
+      - "Join both date columns to customer_id"
+      - "Store month names only and discard the original dates"
+    answer: 0
+    explanation: "A role-playing date dimension lets the same calendar attributes answer different business questions. Keep the two foreign keys distinct and label them clearly in the semantic model; collapsing them loses whether a report describes ordering or shipping."
+    concepts: [data/star-schema]
+  - type: single
+    domain: data-modeling
+    difficulty: 1
+    stem: "A fact row contains product_id=42, but no product dimension row has that key. Which data-quality check detects this referential-integrity issue?"
+    options:
+      - "A left anti join from fact keys to dimension keys"
+      - "A count of dimension columns"
+      - "A sum of product names"
+      - "A sort by the largest product_id"
+    answer: 0
+    explanation: "A left anti join returns fact keys without a matching dimension row. Track the missing-key count and define whether late-arriving dimensions map to an explicit unknown member or are held for repair. Sorting or counting columns cannot show which foreign keys are orphaned."
+    concepts: [data/star-schema, data/data-quality]
+  - type: single
+    domain: data-modeling
+    difficulty: 1
+    stem: "An order arrives before its customer dimension record. The pipeline must retain the order and later enrich it when the dimension arrives. What is the safest modeling behavior?"
+    options:
+      - "Preserve the fact with an explicit unknown or pending dimension key and repair the lookup later"
+      - "Drop the order permanently because the customer is not yet known"
+      - "Assign the first customer_id in the dimension"
+      - "Duplicate the order once for every customer"
+    answer: 0
+    explanation: "A late-arriving dimension should not silently lose or misattribute a valid fact. Preserve the event with a governed unknown/pending member or queue it according to the contract, then update the lookup when the dimension arrives. Monitor the unresolved count and repair outcome."
+    concepts: [data/star-schema, data/data-quality]
+  - type: single
+    domain: data-modeling
+    difficulty: 1
+    stem: "An invoice number is useful for filtering and grouping but has no numeric meaning. Where should it usually live in a sales dimensional model?"
+    options:
+      - "As a degenerate dimension on the fact row"
+      - "As an additive revenue measure"
+      - "As a bridge weight"
+      - "As a table partition for every invoice"
+    answer: 0
+    explanation: "A degenerate dimension is a business identifier kept on the fact when it does not need its own descriptive dimension table. It can support invoice-level filtering without pretending to be a measure or creating a huge partition set."
+    concepts: [data/star-schema]
+  - type: single
+    domain: data-modeling
+    difficulty: 1
+    stem: "A warehouse has dozens of independent yes/no attributes such as is_returned, is_gift and is_priority. Reports often filter on combinations of them. Which dimensional design can keep those flags governed without creating a table for every combination?"
+    options:
+      - "A small junk dimension with one row per observed flag combination, linked from the fact"
+      - "A fact table partition for each possible combination of flags"
+      - "One customer dimension row for every order"
+      - "A revenue measure that adds the flag values together"
+    answer: 0
+    explanation: "A junk dimension can group related low-cardinality indicators and provide governed descriptions for common combinations. Keep the flag meanings explicit and avoid partitioning by every combination, which creates needless physical fragmentation."
+    concepts: [data/star-schema]
+  - type: single
+    domain: data-modeling
+    difficulty: 1
+    stem: "A delivery dashboard reports the 95th-percentile duration for each region and for the whole company. How should the company-wide percentile be produced?"
+    options:
+      - "Recompute it from company-wide delivery observations, or merge a documented compatible quantile sketch"
+      - "Take the unweighted average of regional 95th percentiles"
+      - "Sum regional 95th percentiles and divide by the number of regions"
+      - "Use the largest region's p95 and label it company-wide"
+    answer: 0
+    explanation: "A percentile is not additive across groups. Compute it over the company-wide population, or use a mergeable sketch with a known approximation contract. Averaging group percentiles does not yield the percentile of the combined distribution."
+    concepts: [data/semantic-layer]
+  - type: single
+    domain: data-modeling
+    difficulty: 1
+    stem: "A date dimension is used by finance, sales and operations, but each team currently defines fiscal quarter differently in its own dashboard. What should the shared model provide?"
+    options:
+      - "A governed calendar dimension with documented fiscal attributes and effective business rules"
+      - "A separate unrelated date key for every dashboard with locally copied calculations"
+      - "A single fiscal-quarter label stored only in the fact table"
+      - "A system that silently changes historic quarters when a team edits its dashboard"
+    answer: 0
+    explanation: "A conformed date dimension gives teams shared calendar attributes and stable fiscal definitions. Document the calendar owner and any effective changes; local copies can drift, and silently rewriting past periods breaks reproducibility."
+    concepts: [data/star-schema, data/semantic-layer]
+  - type: single
+    domain: data-modeling
+    difficulty: 1
+    stem: "A product hierarchy changes over time, but analysts need both current category and category-at-sale. Which data should the model retain?"
+    options:
+      - "Effective-dated product versions and the fact's applicable version key or event-time lookup"
+      - "Only the current category, overwriting every past version"
+      - "A category name copied from today's product page during each report"
+      - "One row per category with no product key"
+    answer: 0
+    explanation: "Current-state and historical-as-was questions have different semantics. Retain effective-dated versions and resolve each sale to the version valid at its event time; a Type 1 overwrite answers current classification but erases historical classification."
+    concepts: [data/star-schema]
+  - type: multi
+    domain: data-modeling
+    difficulty: 1
+    stem: "A monthly product report must show products with zero sales as well as products with sales. Which modeling approach preserves that requirement? Select all that apply."
+    options:
+      - "Start from the eligible product set and left join the monthly sales aggregate"
+      - "Define whether a missing sales row should display as zero or as not applicable"
+      - "Keep the product eligibility and reporting period rules explicit"
+      - "Start from sales facts only, which automatically includes products with no facts"
+      - "Drop products with no sales and describe the output as the full catalog"
+    answer: [0, 1, 2]
+    explanation: "A fact-driven result cannot contain an entity with no fact row. Begin with the eligible product set, left join the period aggregate, and define when null means zero versus not applicable. Eligibility and period boundaries are part of the metric contract."
+    concepts: [data/star-schema, data/semantic-layer]
+  - type: single
+    domain: data-modeling
+    difficulty: 1
+    stem: "A store's business day follows its local time zone, while source timestamps arrive in UTC. How should the model assign the business-date key?"
+    options:
+      - "Convert the UTC instant using the store's effective time-zone rule, then derive the local business date"
+      - "Take the first ten characters of the UTC timestamp for every store"
+      - "Use the server's current date when the pipeline runs"
+      - "Shift every timestamp by a fixed offset even across daylight-saving changes"
+    answer: 0
+    explanation: "A business date depends on the location's time-zone rules at the event instant. Convert from UTC using the applicable zone database, then derive the local date; fixed offsets and load-time dates can assign events to the wrong business day around midnight or daylight-saving transitions."
+    concepts: [data/star-schema, data/data-quality]
+  - type: single
+    domain: data-modeling
+    difficulty: 2
+    stem: "A Type 2 customer table has two rows for customer 17 whose validity intervals both include an order timestamp. What should the data team do before publishing revenue by customer region?"
+    options:
+      - "Repair or resolve the overlapping intervals using an approved source rule, then assert one match per order"
+      - "Join both rows and divide revenue by two without recording the change"
+      - "Choose the row with the longest address"
+      - "Keep both matches because historical dimensions are always many-to-many"
+    answer: 0
+    explanation: "Overlapping validity ranges violate the point-in-time lookup assumption and can double-count revenue. Resolve the conflicting history from an authoritative source or governed precedence rule, then test that each fact maps to at most one version. Arbitrary revenue splitting invents business meaning."
+    concepts: [data/star-schema, data/data-quality]
+  - type: multi
+    domain: data-modeling
+    difficulty: 2
+    stem: "A service operation needs both the complete history of ticket status changes and a current row with created, assigned and resolved milestones. Which model choices fit these two questions? Select all that apply."
+    options:
+      - "Keep a transaction/event fact with one row per status transition for full history"
+      - "Use an accumulating snapshot with one ticket row and milestone timestamps for lifecycle duration"
+      - "Declare how corrections and late transitions update each representation"
+      - "Overwrite the event history every time the current milestone row changes"
+      - "Join every transition to every snapshot row and sum elapsed durations"
+    answer: [0, 1, 2]
+    explanation: "A transaction fact preserves every state change; an accumulating snapshot summarizes a process through milestone dates. They serve different analysis needs. Define update and correction behavior so a late transition does not erase history or double-count durations."
+    concepts: [data/star-schema, data/data-quality]
+  - type: multi
+    domain: data-modeling
+    difficulty: 2
+    stem: "A product team measures the 90-day repeat-purchase rate for customers whose first purchase occurred in April. Which definitions should be explicit? Select all that apply."
+    options:
+      - "The cohort entry event and the rule that assigns a customer to April"
+      - "The 90-day observation window and its boundary/time-zone convention"
+      - "The distinct customer denominator and the qualifying repeat event"
+      - "Only compare cohorts whose full 90-day observation window has elapsed, or explicitly model censoring"
+      - "The sum of each customer's individual rate as the cohort rate"
+      - "The chart color used for repeat purchasers"
+    answer: [0, 1, 2, 3]
+    explanation: "A cohort rate requires a stable cohort-entry definition, a precise follow-up window and time boundary, and distinct eligible customers as the denominator. Exclude cohorts without a complete observation window or model censoring; adding individual rates has no meaningful cohort interpretation."
+    concepts: [data/semantic-layer, data/data-quality]
+  - type: single
+    domain: data-modeling
+    difficulty: 2
+    stem: "An organization hierarchy changes over time. A report must roll up each employee's revenue to every ancestor manager as of the sale date. Which model best supports this analysis?"
+    options:
+      - "An effective-dated ancestor-descendant bridge with hierarchy level/path rules and a defined revenue attribution policy"
+      - "A current-manager column overwritten on every employee fact row"
+      - "A join to every historical manager row without filtering by sale date"
+      - "A manager name copied into the dashboard with no employee or validity key"
+    answer: 0
+    explanation: "A hierarchy bridge can represent transitive parent-child relationships and validity over time. Use the manager chain valid at the sale timestamp and define whether a transaction rolls up to all ancestors or only a selected level, so the same revenue is not accidentally counted multiple times in a single total."
+    concepts: [data/star-schema, data/data-quality]
+  - type: multi
+    domain: data-modeling
+    difficulty: 3
+    stem: "A source is being migrated from detailed order lines to a daily product aggregate. Product-level revenue and daily order counts must remain correct. Which migration checks are required? Select all that apply."
+    options:
+      - "Record the old and new grain and verify the retained identifiers support each requested metric"
+      - "Reconcile revenue at a common date/product scope with consistent filters and return rules"
+      - "Validate order counts using distinct order identity before that identity is lost in aggregation"
+      - "Assume a smaller row count proves that all measures are equivalent"
+      - "Join each daily aggregate row back to all old order lines and sum the repeated amount"
+    answer: [0, 1, 2]
+    explanation: "A migration can preserve total revenue while losing the ability to answer order-level questions. Make grain explicit, reconcile metrics with the same filters at a common scope, and retain order identity or a separate detail fact if distinct order counts are required."
+    concepts: [data/star-schema, data/data-quality]
+  - type: single
+    domain: data-modeling
+    difficulty: 3
+    stem: "A warehouse stores inventory transactions and daily on-hand snapshots. A monthly report needs ending inventory and units received during the month. Which design preserves both measures?"
+    options:
+      - "Sum monthly receipts, select the last valid on-hand snapshot per product/location, and keep flow and snapshot facts at declared grains"
+      - "Sum every daily on-hand snapshot and every receipt into one monthly total"
+      - "Join raw transaction rows to raw daily snapshots and sum both measures"
+      - "Use the most recent receipt as the ending inventory balance"
+    answer: 0
+    explanation: "Receipts are a flow and can be summed over the month; on-hand inventory is a point-in-time stock and requires the last valid snapshot per product/location. Keeping the facts at separate grains prevents a raw join from repeating either measure. The requested metrics should remain distinct."
+    concepts: [data/star-schema, data/semantic-layer]

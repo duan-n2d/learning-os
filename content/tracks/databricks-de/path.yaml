@@ -1,322 +1,2208 @@
 chapters:
-  - id: platform
-    title: Databricks Intelligence Platform
-    lessons:
-      - id: exam-and-lakehouse
-        title: Đề cương thi và kiến trúc lakehouse
-        minutes: 25
-        guide: |
-          Mở trang chứng chỉ, ghi lại danh sách domain và tỷ trọng hiện tại (7 domain của exam guide chính thức cũng là blueprint trong app). Sau đó đọc trang lakehouse và kiến trúc tổng quan.
-          - Control plane và compute plane gồm những gì?
-          - Serverless compute chạy ở tài khoản cloud nào?
-        resources:
-          - title: Databricks Certified Data Engineer Associate
-            url: https://www.databricks.com/learn/certification/data-engineer-associate
-          - title: What is a data lakehouse?
-            url: https://docs.databricks.com/aws/en/lakehouse/
-          - title: High-level architecture
-            url: https://docs.databricks.com/aws/en/getting-started/high-level-architecture
-          - title: "Bài đọc: Kỳ thi DE Associate và cách ôn tập"
-            url: /library/databricks-de/exam-overview-and-prep
-        deck: dbx-key-facts
-        domain: platform
-      - id: compute
-        title: Các loại compute
-        minutes: 25
-        guide: |
-          Đọc trang Compute, Serverless, SQL warehouse và Photon.
-          - All-purpose và jobs compute khác nhau về chi phí và vòng đời thế nào?
-          - Workload nào nên dùng SQL warehouse?
-          - Photon cần sửa code không?
-        resources:
-          - title: Compute
-            url: https://docs.databricks.com/aws/en/compute/
-          - title: Serverless compute
-            url: https://docs.databricks.com/aws/en/compute/serverless/
-          - title: Photon
-            url: https://docs.databricks.com/aws/en/compute/photon
-          - title: "Bài đọc: Chi phí và lựa chọn compute"
-            url: /library/databricks-de/cost-and-cluster-choices
-        deck: dbx-key-facts
-        domain: platform
-      - id: medallion-git
-        title: Medallion architecture và Git folders
-        minutes: 25
-        guide: |
-          Đọc trang medallion và Git folders.
-          - Mỗi lớp bronze/silver/gold chứa dữ liệu ở mức xử lý nào?
-          - Git folders hỗ trợ những thao tác Git nào trong workspace?
-        resources:
-          - title: Medallion lakehouse architecture
-            url: https://docs.databricks.com/aws/en/lakehouse/medallion
-          - title: Git folders
-            url: https://docs.databricks.com/aws/en/repos/
-          - title: "Bài đọc: Medallion architecture"
-            url: /library/databricks-de/medallion-architecture
-        deck: dbx-key-facts
-        domain: platform
-  - id: ingestion
-    title: Data Ingestion and Loading
-    lessons:
-      - id: auto-loader
-        title: Auto Loader
-        minutes: 25
-        guide: |
-          Đọc trang tổng quan Auto Loader.
-          - Directory listing và file notification khác nhau thế nào?
-          - Checkpoint giúp Auto Loader xử lý mỗi file đúng một lần ra sao?
-        resources:
-          - title: What is Auto Loader?
-            url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/
-          - title: "Bài đọc: Auto Loader và COPY INTO"
-            url: /library/databricks-de/auto-loader-and-copy-into
-        deck: dbx-key-facts
-        domain: ingestion
-      - id: auto-loader-schema
-        title: Schema inference và evolution
-        minutes: 25
-        guide: |
-          Đọc trang schema inference & evolution.
-          - Mode addNewColumns hành xử thế nào khi gặp cột mới?
-          - Cột _rescued_data chứa gì?
-          - Vì sao CSV/JSON mặc định suy ra STRING?
-        resources:
-          - title: Configure schema inference and evolution in Auto Loader
-            url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/schema
-        deck: dbx-key-facts
-        domain: ingestion
-      - id: copy-into-read-files
-        title: COPY INTO và read_files
-        minutes: 25
-        guide: |
-          Đọc trang COPY INTO và hàm read_files.
-          - Vì sao COPY INTO idempotent?
-          - Khi nào chọn COPY INTO thay vì Auto Loader?
-        resources:
-          - title: Get started using COPY INTO
-            url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/copy-into/
-          - title: read_files table-valued function
-            url: https://docs.databricks.com/aws/en/sql/language-manual/functions/read_files
-          - title: "Bài đọc: Auto Loader và COPY INTO"
-            url: /library/databricks-de/auto-loader-and-copy-into
-        deck: dbx-key-facts
-        domain: ingestion
-      - id: triggers-checkpoints
-        title: Trigger và checkpoint trong Structured Streaming
-        minutes: 25
-        guide: |
-          Đọc trang triggers và checkpoints.
-          - availableNow khác processingTime thế nào về chi phí compute?
-          - Điều gì xảy ra nếu hai stream dùng chung checkpoint?
-        resources:
-          - title: Configure Structured Streaming trigger intervals
-            url: https://docs.databricks.com/aws/en/structured-streaming/triggers
-          - title: Structured Streaming checkpoints
-            url: https://docs.databricks.com/aws/en/structured-streaming/checkpoints
-          - title: "Bài đọc: Structured Streaming cơ bản"
-            url: /library/databricks-de/structured-streaming-basics
-        deck: dbx-key-facts
-        domain: ingestion
-  - id: processing
-    title: Data Transformation and Modeling
-    lessons:
-      - id: delta-basics
-        title: Delta Lake, history và time travel
-        minutes: 25
-        guide: |
-          Đọc trang Delta Lake và table history.
-          - DESCRIBE HISTORY và DESCRIBE DETAIL trả về gì?
-          - Cú pháp VERSION AS OF / RESTORE là gì?
-        resources:
-          - title: What is Delta Lake?
-            url: https://docs.databricks.com/aws/en/delta/
-          - title: Work with table history
-            url: https://docs.databricks.com/aws/en/tables/history
-          - title: "Bài đọc: Delta Lake essentials"
-            url: /library/databricks-de/delta-lake-essentials
-        deck: dbx-key-facts
-        domain: transformation
-      - id: merge-cdf
-        title: MERGE và Change Data Feed
-        minutes: 25
-        guide: |
-          Đọc trang MERGE và Change Data Feed.
-          - WHEN NOT MATCHED và WHEN NOT MATCHED BY SOURCE khác nhau ra sao?
-          - _change_type có những giá trị nào?
-        resources:
-          - title: Upsert into a Delta Lake table using merge
-            url: https://docs.databricks.com/aws/en/delta/merge
-          - title: Change data feed
-            url: https://docs.databricks.com/aws/en/tables/features/change-data-feed
-          - title: "Bài đọc: Delta Lake essentials"
-            url: /library/databricks-de/delta-lake-essentials
-        deck: dbx-key-facts
-        domain: transformation
-      - id: table-maintenance
-        title: OPTIMIZE, VACUUM, liquid clustering
-        minutes: 25
-        guide: |
-          Đọc ba trang dưới đây.
-          - Retention mặc định của VACUUM là bao lâu?
-          - Liquid clustering thay thế những gì, và có dùng chung với ZORDER được không?
-        resources:
-          - title: VACUUM
-            url: https://docs.databricks.com/aws/en/tables/operations/vacuum
-          - title: OPTIMIZE
-            url: https://docs.databricks.com/aws/en/tables/operations/optimize
-          - title: Liquid clustering
-            url: https://docs.databricks.com/aws/en/tables/clustering
-          - title: "Bài đọc: Delta Lake essentials"
-            url: /library/databricks-de/delta-lake-essentials
-        deck: dbx-key-facts
-        domain: transformation
-      - id: complex-types
-        title: Dữ liệu lồng nhau và higher-order functions
-        minutes: 25
-        guide: |
-          Đọc trang higher-order functions và hàm explode, thử trên một bảng có cột ARRAY.
-          - filter và transform khác nhau thế nào?
-          - Khi nào cần explode thay vì dùng higher-order function?
-        resources:
-          - title: Higher-order functions
-            url: https://docs.databricks.com/aws/en/semi-structured/higher-order-functions
-          - title: explode function
-            url: https://docs.databricks.com/aws/en/sql/language-manual/functions/explode
-          - title: "Bài đọc: Spark SQL cheat sheet"
-            url: /library/databricks-de/spark-sql-cheat-sheet
-          - title: "Bài đọc: PySpark DataFrame essentials"
-            url: /library/databricks-de/pyspark-dataframe-essentials
-        deck: dbx-key-facts
-        domain: transformation
-  - id: productionizing
-    title: Pipelines, Jobs and CI/CD
-    lessons:
-      - id: declarative-pipelines
-        title: Lakeflow Declarative Pipelines
-        minutes: 25
-        guide: |
-          Đọc trang tổng quan pipeline.
-          - Streaming table và materialized view dùng khi nào?
-          - Update chạy thủ công từ editor (trước đây gọi là development mode) và update chạy bằng job/API (production mode) khác nhau thế nào?
-        resources:
-          - title: Lakeflow Declarative Pipelines
-            url: https://docs.databricks.com/aws/en/ldp
-          - title: "Bài đọc: Lakeflow Declarative Pipelines"
-            url: /library/databricks-de/lakeflow-declarative-pipelines
-        deck: dbx-key-facts
-        domain: jobs
-      - id: expectations-cdc
-        title: Expectations và AUTO CDC
-        minutes: 25
-        guide: |
-          Đọc trang expectations và CDC.
-          - Ba hành vi khi vi phạm expectation là gì?
-          - SEQUENCE BY giải quyết vấn đề gì với SCD Type 2?
-        resources:
-          - title: Manage data quality with pipeline expectations
-            url: https://docs.databricks.com/aws/en/ldp/expectations
-          - title: AUTO CDC APIs
-            url: https://docs.databricks.com/aws/en/ldp/cdc
-        deck: dbx-key-facts
-        domain: transformation
-      - id: jobs
-        title: Lakeflow Jobs
-        minutes: 25
-        guide: |
-          Đọc trang Jobs, repair run và task values.
-          - Cấu hình depends_on thế nào để hai task chạy song song rồi hội tụ?
-          - Repair run chạy lại những task nào?
-          - Task values truyền dữ liệu gì giữa các task?
-        resources:
-          - title: Lakeflow Jobs
-            url: https://docs.databricks.com/aws/en/jobs/
-          - title: Troubleshoot and repair job failures
-            url: https://docs.databricks.com/aws/en/jobs/repair-job-failures
-          - title: Use task values to pass information between tasks
-            url: https://docs.databricks.com/aws/en/jobs/task-values
-          - title: "Bài đọc: Jobs và Workflows"
-            url: /library/databricks-de/jobs-and-workflows
-        deck: dbx-key-facts
-        domain: jobs
-      - id: bundles-triggers
-        title: File arrival trigger và Asset Bundles
-        minutes: 25
-        guide: |
-          Đọc hai trang dưới đây.
-          - File arrival trigger theo dõi loại đường dẫn nào?
-          - Bundle mô tả những tài nguyên nào và triển khai sang nhiều môi trường thế nào?
-          - Lệnh CLI nào dùng để validate và deploy?
-        resources:
-          - title: Trigger jobs when new files arrive
-            url: https://docs.databricks.com/aws/en/jobs/file-arrival-triggers
-          - title: What are Databricks Asset Bundles?
-            url: https://docs.databricks.com/aws/en/dev-tools/bundles/
-          - title: "Bài đọc: Asset Bundles và CI/CD"
-            url: /library/databricks-de/asset-bundles-and-cicd
-        deck: dbx-key-facts
-        domain: cicd
-  - id: governance
-    title: Governance and Security
-    lessons:
-      - id: unity-catalog
-        title: Unity Catalog và phân quyền
-        minutes: 25
-        guide: |
-          Đọc trang Unity Catalog và quản lý privileges.
-          - Quyền tối thiểu để SELECT một bảng là gì?
-          - Quyền cấp ở schema có áp dụng cho bảng tạo sau đó không?
-        resources:
-          - title: What is Unity Catalog?
-            url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/
-          - title: Manage privileges in Unity Catalog
-            url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/manage-privileges/
-          - title: "Bài đọc: Unity Catalog essentials"
-            url: /library/databricks-de/unity-catalog-essentials
-        deck: dbx-key-facts
-        domain: governance
-      - id: storage-volumes
-        title: External location, volume và constraint
-        minutes: 25
-        guide: |
-          Đọc ba trang dưới đây.
-          - External location gồm những thành phần nào?
-          - Volume dùng cho loại dữ liệu nào?
-          - CHECK constraint được kiểm tra khi nào?
-        resources:
-          - title: Connect to cloud object storage using Unity Catalog
-            url: https://docs.databricks.com/aws/en/connect/unity-catalog/cloud-storage/
-          - title: What are Unity Catalog volumes?
-            url: https://docs.databricks.com/aws/en/volumes/
-          - title: Constraints on Databricks
-            url: https://docs.databricks.com/aws/en/tables/constraints
-        deck: dbx-key-facts
-        domain: governance
-      - id: masks-lineage-audit
-        title: Row filter, column mask, lineage và audit
-        minutes: 25
-        guide: |
-          Đọc ba trang dưới đây.
-          - Row filter và column mask khác nhau thế nào?
-          - Lineage được thu thập ở mức nào?
-          - Bảng hệ thống nào ghi lại ai đã đọc dữ liệu?
-        resources:
-          - title: Row filters and column masks
-            url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/filters-and-masks
-          - title: Data lineage in Unity Catalog
-            url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-lineage
-          - title: Audit log system table reference
-            url: https://docs.databricks.com/aws/en/admin/system-tables/audit-logs
-        deck: dbx-key-facts
-        domain: governance
-      - id: delta-sharing
-        title: Delta Sharing
-        minutes: 25
-        guide: |
-          Đọc trang Delta Sharing.
-          - Open sharing và Databricks-to-Databricks khác nhau ở yêu cầu phía người nhận thế nào?
-          - Chia sẻ có sao chép dữ liệu không?
-        resources:
-          - title: What is Delta Sharing?
-            url: https://docs.databricks.com/aws/en/opensharing
-        deck: dbx-key-facts
-        domain: governance
+- id: platform
+  title: Data modeling and lakehouse foundations
+  lessons:
+  - id: exam-and-lakehouse
+    title: Đề cương thi và kiến trúc lakehouse
+    minutes: 25
+    guide: 'Đọc PDF exam guide Professional đang hiệu lực, ghi lại 9 domain và tỷ trọng; phân biệt 60 câu tính điểm
+      với các câu có thể không tính điểm. Sau đó đọc kiến trúc lakehouse và ghi nguồn/ngày của thông tin.
+
+      - Control plane và compute plane gồm những gì?
+
+      - Serverless compute chạy ở tài khoản cloud nào?
+
+      '
+    resources:
+    - title: Databricks Certified Data Engineer Professional
+      url: https://www.databricks.com/learn/certification/data-engineer-professional
+    - title: What is a data lakehouse?
+      url: https://docs.databricks.com/aws/en/lakehouse/
+    - title: High-level architecture
+      url: https://docs.databricks.com/aws/en/getting-started/high-level-architecture
+    - title: 'Bài đọc: Kỳ thi DE Associate và cách ôn tập'
+      url: /library/databricks-de/exam-overview-and-prep
+    deck: dbx-key-facts
+    domain: data-modeling
+  - id: medallion-git
+    title: Medallion architecture và Git folders
+    minutes: 25
+    guide: 'Đọc trang medallion và Git folders.
+
+      - Mỗi lớp bronze/silver/gold chứa dữ liệu ở mức xử lý nào?
+
+      - Git folders hỗ trợ những thao tác Git nào trong workspace?
+
+      '
+    resources:
+    - title: Medallion lakehouse architecture
+      url: https://docs.databricks.com/aws/en/lakehouse/medallion
+    - title: Git folders
+      url: https://docs.databricks.com/aws/en/repos/
+    - title: 'Bài đọc: Medallion architecture'
+      url: /library/databricks-de/medallion-architecture
+    deck: dbx-key-facts
+    domain: data-modeling
+  - id: modeling-grain-metrics
+    title: Grain, joins and trustworthy metrics
+    minutes: 45
+    guide: 'Complete the step-by-step lesson [Grain, joins and trustworthy metrics](/learn/databricks-de/modeling-grain-metrics).
+      Then build a tiny order model and record the grain and key of each table.
+
+      - Reconcile line revenue and payment totals before and after joins.
+
+      - Verify every order resolves to no more than one effective customer row.
+
+      - Calculate monthly AOV from revenue and distinct orders, not subgroup averages.
+
+      '
+    resources:
+    - title: Metric view basic modeling
+      url: https://docs.databricks.com/aws/en/uc-semantics/metric-views/basic-modeling
+    - title: Materialized views
+      url: https://docs.databricks.com/aws/en/sql/mv-st/materialized
+    - title: Liquid clustering
+      url: https://docs.databricks.com/aws/en/tables/clustering
+    deck: dbx-key-facts
+    domain: data-modeling
+  - id: model-grain-audit
+    title: Audit grain, keys and additive measures
+    minutes: 35
+    guide: 'Chọn SQL warehouse/schema được cấp quyền hoặc SQLite local cho fixture; không ghi thử vào production.
+      Với `orders`, `order_line` và `payment_event`, viết một câu “mỗi dòng là …” cho từng bảng. Ghi khóa chính,
+      khóa ngoại, thời điểm nghiệp vụ, và cột tiền tệ; không bắt đầu bằng việc join.
+
+      - Dùng `GROUP BY order_id HAVING COUNT(*) > 1` để xác nhận line grain có nhiều dòng/order.
+
+      - Tìm order có header total lặp ở các dòng; so với tổng line amounts để nhận ra measure nào cộng được.
+
+      - Ghi currency và status của từng payment attempt; chỉ gọi payment thành công là settled khi rule nguồn nói
+      vậy.
+
+      - Đầu ra: bảng grain/key/measure và baseline totals; tiêu chí: mọi bảng có grain và mọi measure có đơn vị/aggregation
+      rule.
+
+      '
+    resources:
+    - title: Data preparation for BI serving
+      url: https://docs.databricks.com/aws/en/cheat-sheet/bi-serving-data-prep
+    deck: dbx-key-facts
+    domain: data-modeling
+  - id: dimension-join-tests
+    title: Test dimension uniqueness and effective dates
+    minutes: 35
+    guide: 'Tạo hai customer versions cho một customer, ví dụ `[2024-01-01, 2024-07-01)` ở miền Bắc và `[2024-07-01,
+      2025-01-01)` ở miền Nam. Đặt một order đúng tại ngày biên 2024-07-01.
+
+      - Join bằng business key và điều kiện `event_time >= valid_from AND event_time < valid_to`.
+
+      - Kiểm tra order biên khớp đúng version mới; tìm interval overlap và gap bằng truy vấn kiểm tra riêng.
+
+      - So row count, distinct order count và revenue trước/sau join.
+
+      - Đầu ra: số unmatched và multi-match; tiêu chí: 0 multi-match, mọi unmatched được giải thích, totals giữ
+      nguyên.
+
+      - Tham khảo [lesson grain và join](/learn/databricks-de/modeling-grain-metrics).
+
+      '
+    deck: dbx-key-facts
+    domain: data-modeling
+  - id: metric-aggregation-lab
+    title: Calculate ratios at the requested scope
+    minutes: 35
+    guide: 'Dùng 3 orders có net revenue lần lượt 100, 200 và 300 cent; hai order thuộc miền Bắc, một order thuộc
+      miền Nam. Tính revenue, distinct orders và average order value cho từng miền lẫn toàn công ty.
+
+      - Đáp án tự kiểm: company revenue = 600 cent, orders = 3, AOV = 200 cent; miền Bắc = 300/2 = 150 cent/order.
+
+      - Tính lại company AOV từ tổng numerator/denominator; không lấy trung bình hai regional AOV nếu trọng số khác
+      nhau.
+
+      - Nếu thêm buyer mua ở cả hai miền, kiểm tra distinct buyer toàn công ty bằng tập buyer, không cộng regional
+      counts.
+
+      - Đầu ra: query và bảng đối chiếu từng scope; tiêu chí: mọi ratio khớp phép chia components trong sai số làm
+      tròn đã ghi.
+
+      '
+    resources:
+    - title: Metric View basic modeling
+      url: https://docs.databricks.com/aws/en/uc-semantics/metric-views/basic-modeling
+    deck: dbx-key-facts
+    domain: data-modeling
+  - id: semantic-materialization-choice
+    title: Choose a governed metric and serving strategy
+    minutes: 35
+    guide: 'Đề xuất một định nghĩa net revenue dùng chung cho dashboard tháng/sản phẩm/miền: grain, status filter,
+      return sign, currency conversion và cách ratio lấy mẫu số. Phân biệt field dùng group/filter với measure aggregate.
+
+      - Viết hai truy vấn khác nhau cùng gọi một metric; đối chiếu kết quả sau khi thay đổi một filter.
+
+      - Nếu truy vấn aggregate lặp lại, so sánh view thường với materialized view theo refresh support, freshness,
+      compute/storage cost và failure recovery.
+
+      - Đầu ra: metric contract một trang và quyết định materialize/không materialize có số đo; tiêu chí: không
+      có định nghĩa ngầm hoặc tuyên bố incremental khi chưa kiểm runtime.
+
+      '
+    resources:
+    - title: Metric View modeling
+      url: https://docs.databricks.com/aws/en/uc-semantics/metric-views/basic-modeling
+    - title: Materialized views
+      url: https://docs.databricks.com/aws/en/sql/mv-st/materialized
+    deck: dbx-key-facts
+    domain: data-modeling
+  - id: layout-evidence-lab
+    title: Benchmark a table layout from query evidence
+    minutes: 45
+    guide: 'Lấy 20 truy vấn đại diện hoặc fixture có predicate `event_date` và `account_id`. Ghi tần suất, độ chọn
+      lọc, bytes/files scanned và latency baseline trước khi đổi layout.
+
+      - Chọn tối đa hai candidate key; giải thích vì sao không partition theo mọi account.
+
+      - Trên workspace được phép, benchmark layout hiện tại với liquid clustering candidate; trên local fixture,
+      ghi rõ engine không đại diện cho Databricks data skipping.
+
+      - So latency, files scanned, write/maintenance cost và tác động query khác; không coi một lần chạy nóng là
+      kết luận.
+
+      - Đầu ra: bảng baseline/candidate và quyết định giữ/hoàn tác; tiêu chí: nêu được trade-off và điều kiện để
+      thử lại.
+
+      '
+    resources:
+    - title: Liquid clustering
+      url: https://docs.databricks.com/aws/en/tables/clustering
+    deck: dbx-key-facts
+    domain: data-modeling
+  - id: b1-model-review-lab
+    title: Review a model before publishing
+    minutes: 60
+    guide: 'Nhận một dashboard có doanh thu tăng sau join, thiếu sản phẩm không phát sinh giao dịch và AOV khác
+      nhau giữa hai nhóm. Viết kế hoạch điều tra trước khi sửa kết quả.
+
+      - Ghi grain/key từng nguồn; kiểm tra uniqueness, unmatched keys, time-effective joins và row multiplication.
+
+      - Đối chiếu từng measure ở source grain, rồi tính lại ratio/distinct count ở report grain.
+
+      - Kiểm tra population/zero-versus-null, currency, returns và freshness contract.
+
+      - Đầu ra: review note gồm lỗi, câu SQL kiểm tra, expected/observed values và quyết định publish/hold.
+
+      - Tiêu chí: bắt được cả ba lỗi gài, giải thích bằng số liệu và không dùng rounding để che mismatch.
+
+      '
+    deck: dbx-key-facts
+    domain: data-modeling
+  - id: pro-b1-project
+    title: 'B1 mini-project: a trustworthy sales model'
+    minutes: 90
+    guide: 'Use the synthetic order-line, payment-event and effective-dated customer fixtures from the lesson. Produce
+      a model note, a query or executable notebook, and a short reconciliation report.
+
+      - Input: at least 100 order lines, 100 payment events, 20 customers and two customer history versions; include
+      one order with multiple lines and multiple payment attempts.
+
+      - Output: declared grain/key table, customer point-in-time join, monthly revenue, distinct orders and AOV,
+      plus before/after join row counts.
+
+      - Acceptance: all source revenue/payment totals reconcile exactly to the cent; 100% of orders match at most
+      one valid customer version; AOV equals revenue divided by distinct orders; no unexplained row multiplication.
+
+      - Local reference fixture: `python content/tracks/databricks-de/practice/check_b1_modeling_project.py` generates
+      50 orders/100 lines/100 payment events, deliberately demonstrates the unsafe raw-join fan-out, and checks
+      expected totals using Python''s built-in SQLite. It is a modeling exercise, not a Databricks runtime test.
+
+      - Self-check: score 0–4 each for grain, joins, additive measures, ratios and reconciliation. Pass at 16/20
+      with no grain or reconciliation failure. If stuck, revisit [the modeling lesson](/learn/databricks-de/modeling-grain-metrics),
+      then the data-modeling questions.
+
+      '
+    resources:
+    - title: Metric view basic modeling
+      url: https://docs.databricks.com/aws/en/uc-semantics/metric-views/basic-modeling
+    deck: dbx-key-facts
+    domain: data-modeling
+  - id: delta-basics
+    title: Delta Lake, history và time travel
+    minutes: 25
+    guide: 'Đọc trang Delta Lake và table history.
+
+      - DESCRIBE HISTORY và DESCRIBE DETAIL trả về gì?
+
+      - Cú pháp VERSION AS OF / RESTORE là gì?
+
+      '
+    resources:
+    - title: What is Delta Lake?
+      url: https://docs.databricks.com/aws/en/delta/
+    - title: Work with table history
+      url: https://docs.databricks.com/aws/en/tables/history
+    - title: 'Bài đọc: Delta Lake essentials'
+      url: /library/databricks-de/delta-lake-essentials
+    deck: dbx-key-facts
+    domain: data-modeling
+  - id: platform-checkpoint
+    title: Data modeling and lakehouse foundations checkpoint
+    minutes: 25
+    guide: '**I can…**
+
+      - State the row grain and candidate key for a fact table.
+
+      - Detect when a join multiplies facts by comparing row counts and totals.
+
+      - Resolve a type-2 dimension with a point-in-time, non-overlapping interval.
+
+      - Distinguish additive measures from ratios, distinct counts and snapshots.
+
+      - Recompute a ratio from components at the requested reporting scope.
+
+      - Explain what a Metric View centralizes and what it cannot fix.
+
+      - Choose a materialized view only after checking freshness, refresh and cost.
+
+
+      Review deck `dbx-key-facts`, then answer 10 short domain questions in 15 minutes. Pass at 8/10. If below threshold,
+      revisit `modeling-grain-metrics`, `pro-b1-project`, and the questions tagged `data-modeling`; retry with a
+      fresh question set.
+
+      '
+    resources:
+    - title: Metric view basic modeling
+      url: https://docs.databricks.com/aws/en/uc-semantics/metric-views/basic-modeling
+    deck: dbx-key-facts
+    domain: data-modeling
+- id: ingestion
+  title: Data ingestion and loading
+  lessons:
+  - id: auto-loader
+    title: Auto Loader
+    minutes: 25
+    guide: 'Đọc trang tổng quan Auto Loader.
+
+      - Directory listing và file notification khác nhau thế nào?
+
+      - Checkpoint giúp Auto Loader xử lý mỗi file đúng một lần ra sao?
+
+      '
+    resources:
+    - title: What is Auto Loader?
+      url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/
+    - title: 'Bài đọc: Auto Loader và COPY INTO'
+      url: /library/databricks-de/auto-loader-and-copy-into
+    deck: dbx-key-facts
+    domain: ingestion
+  - id: auto-loader-schema
+    title: Schema inference và evolution
+    minutes: 25
+    guide: 'Đọc trang schema inference & evolution.
+
+      - Mode addNewColumns hành xử thế nào khi gặp cột mới?
+
+      - Cột _rescued_data chứa gì?
+
+      - Vì sao CSV/JSON mặc định suy ra STRING?
+
+      '
+    resources:
+    - title: Configure schema inference and evolution in Auto Loader
+      url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/schema
+    deck: dbx-key-facts
+    domain: ingestion
+  - id: copy-into-read-files
+    title: COPY INTO và read_files
+    minutes: 25
+    guide: 'Đọc trang COPY INTO và hàm read_files.
+
+      - Vì sao COPY INTO idempotent?
+
+      - Khi nào chọn COPY INTO thay vì Auto Loader?
+
+      '
+    resources:
+    - title: Get started using COPY INTO
+      url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/copy-into/
+    - title: read_files table-valued function
+      url: https://docs.databricks.com/aws/en/sql/language-manual/functions/read_files
+    - title: 'Bài đọc: Auto Loader và COPY INTO'
+      url: /library/databricks-de/auto-loader-and-copy-into
+    deck: dbx-key-facts
+    domain: ingestion
+  - id: ingestion-contract
+    title: Hợp đồng landing và tính bất biến của file
+    minutes: 25
+    guide: 'Ghi manifest/version bất biến, tín hiệu file hoàn tất, schema, retention và quyền. Phân biệt file retry
+      với duplicate nghiệp vụ; đọc bài B2 Professional trước khi thực hành contract.
+
+      Đối chiếu file dự kiến, file đã thấy và record được nạp.
+
+      Trả lời câu hỏi trong guide và chạy checklist/project tương ứng.
+
+      '
+    resources:
+    - title: Auto Loader production considerations
+      url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/production
+    - title: Auto Loader FAQ
+      url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/faq
+    - title: B2 Professional ? h?p ??ng ingest, replay v? ??i so?t
+      url: /library/databricks-de/professional-b2-ingestion-playbook
+    deck: dbx-ingestion-pipelines
+    domain: ingestion
+  - id: choosing-ingestion-pattern
+    title: Chọn incremental ingestion hay batch đọc file
+    minutes: 25
+    guide: 'So sánh Auto Loader, COPY INTO và đọc file theo state incremental, workload, replay, schema drift và
+      độ trễ; không chọn theo cutoff số file. Xem playbook B2 và docs chính thức.
+
+      Trả lời câu hỏi trong guide và chạy checklist/project tương ứng.
+
+      '
+    resources:
+    - title: Auto Loader
+      url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader
+    - title: COPY INTO
+      url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/copy-into
+    - title: B2 Professional ? h?p ??ng ingest, replay v? ??i so?t
+      url: /library/databricks-de/professional-b2-ingestion-playbook
+    deck: dbx-ingestion-pipelines
+    domain: ingestion
+  - id: schema-boundaries-and-rescue
+    title: Schema nguồn, schema đích và rescued data
+    minutes: 25
+    guide: 'Theo dõi một trường qua parser → source schema → Delta target. Phân biệt field mới, type mismatch, JSON
+      lỗi cú pháp và lỗi nghiệp vụ; xem playbook B2.
+
+      Trả lời câu hỏi trong guide và chạy checklist/project tương ứng.
+
+      '
+    resources:
+    - title: Auto Loader schema inference and evolution
+      url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/schema
+    - title: COPY INTO schema evolution example
+      url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/copy-into/examples
+    - title: B2 Professional ? h?p ??ng ingest, replay v? ??i so?t
+      url: /library/databricks-de/professional-b2-ingestion-playbook
+    deck: dbx-ingestion-pipelines
+    domain: ingestion
+  - id: replay-and-file-lifecycle
+    title: Replay, overwrite và vòng đời checkpoint
+    minutes: 25
+    guide: 'Phân biệt file identity, record identity và business key; viết runbook reset/replay có đối soát. Xem
+      playbook B2 trước khi đổi checkpoint hoặc dùng force.
+
+      Trả lời câu hỏi trong guide và chạy checklist/project tương ứng.
+
+      '
+    resources:
+    - title: Auto Loader production considerations
+      url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/production
+    - title: Auto Loader FAQ
+      url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/faq
+    - title: B2 Professional ? h?p ??ng ingest, replay v? ??i so?t
+      url: /library/databricks-de/professional-b2-ingestion-playbook
+    deck: dbx-ingestion-pipelines
+    domain: ingestion
+  - id: discovery-modes-and-scale
+    title: Directory listing, file events và giới hạn discovery
+    minutes: 25
+    guide: 'Đo discovery riêng với parse, sink, backlog và chi phí. So sánh listing với event mode trên đúng cloud/runtime,
+      gồm fallback; xem playbook B2.
+
+      Trả lời câu hỏi trong guide và chạy checklist/project tương ứng.
+
+      '
+    resources:
+    - title: Auto Loader file notification mode
+      url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/file-notification-mode
+    - title: Auto Loader file events
+      url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/file-events-explained
+    - title: B2 Professional ? h?p ??ng ingest, replay v? ??i so?t
+      url: /library/databricks-de/professional-b2-ingestion-playbook
+    deck: dbx-ingestion-pipelines
+    domain: ingestion
+  - id: source-provenance
+    title: Lưu nguồn gốc file và đối soát đầu vào
+    minutes: 25
+    guide: 'Lưu batch/run, source path, schema version và count có nguồn; đối soát raw = clean + duplicate + quarantine.
+      Metric thiếu là unknown. Xem playbook B2.
+
+      Trả lời câu hỏi trong guide và chạy checklist/project tương ứng.
+
+      '
+    resources:
+    - title: File metadata column
+      url: https://docs.databricks.com/aws/en/ingestion/file-metadata-column
+    - title: Auto Loader
+      url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader
+    - title: B2 Professional ? h?p ??ng ingest, replay v? ??i so?t
+      url: /library/databricks-de/professional-b2-ingestion-playbook
+    deck: dbx-ingestion-pipelines
+    domain: ingestion
+  - id: pro-b2-ingestion-project
+    title: 'Dự án B2: ingest order feed có replay an toàn'
+    minutes: 25
+    guide: 'Thực hiện project B2 với fixture `practice/fixtures/b2/orders/*.jsonl` và `practice/fixtures/b2/changes/maintenance.jsonl`:
+      28 order records + 6 maintenance events. Replay cùng manifest, giữ provenance và đối soát; chạy fixture local,
+      ghi rõ giới hạn runtime.
+
+      Trả lời câu hỏi trong guide và chạy checklist/project tương ứng.
+
+      '
+    resources:
+    - title: Auto Loader production considerations
+      url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/production
+    - title: Auto Loader schema inference and evolution
+      url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/schema
+    - title: B2 Professional ? h?p ??ng ingest, replay v? ??i so?t
+      url: /library/databricks-de/professional-b2-ingestion-playbook
+    deck: dbx-ingestion-pipelines
+    domain: ingestion
+  - id: delta-sharing
+    title: Delta Sharing
+    minutes: 25
+    guide: 'Đọc trang Delta Sharing.
+
+      - Open sharing và Databricks-to-Databricks khác nhau ở yêu cầu phía người nhận thế nào?
+
+      - Chia sẻ có sao chép dữ liệu không?
+
+      '
+    resources:
+    - title: What is Delta Sharing?
+      url: https://docs.databricks.com/aws/en/opensharing
+    deck: dbx-key-facts
+    domain: ingestion
+  - id: ingestion-checkpoint
+    title: Data ingestion and loading checkpoint
+    minutes: 25
+    guide: '**Tôi có thể…**
+
+      - Chọn Auto Loader, COPY INTO hoặc truy vấn file theo tính chất nguồn và replay cần có.
+
+      - Mô tả checkpoint và điều kiện để restart an toàn.
+
+      - Phân biệt schema inference, evolution và rescued data.
+
+      - Xử lý file lặp mà không nạp trùng dữ liệu đích.
+
+      - Đối soát số file/số dòng đọc với số dòng ghi và quarantine.
+
+      - Chọn trigger phù hợp với độ trễ và ngân sách compute.
+
+      - Giải thích vì sao không chia sẻ checkpoint state giữa hai stream độc lập.
+
+
+      Ôn deck `dbx-key-facts`; làm 10 câu domain test trong 15 phút, gồm `ingestion` và nội dung streaming liên
+      quan. Đạt từ 8/10. Nếu chưa đạt, ôn `auto-loader`, `auto-loader-schema`, `copy-into-read-files` và `triggers-checkpoints`,
+      rồi làm bộ câu mới.
+
+      '
+    deck: dbx-key-facts
+    domain: ingestion
+- id: productionizing
+  title: Production code and pipeline delivery
+  lessons:
+  - id: compute
+    title: Các loại compute
+    minutes: 25
+    guide: 'Đọc trang Compute, Serverless, SQL warehouse và Photon.
+
+      - All-purpose và jobs compute khác nhau về chi phí và vòng đời thế nào?
+
+      - Workload nào nên dùng SQL warehouse?
+
+      - Photon cần sửa code không?
+
+      '
+    resources:
+    - title: Compute
+      url: https://docs.databricks.com/aws/en/compute/
+    - title: Serverless compute
+      url: https://docs.databricks.com/aws/en/compute/serverless/
+    - title: Photon
+      url: https://docs.databricks.com/aws/en/compute/photon
+    - title: 'Bài đọc: Chi phí và lựa chọn compute'
+      url: /library/databricks-de/cost-and-cluster-choices
+    deck: dbx-key-facts
+    domain: code-processing
+  - id: triggers-checkpoints
+    title: Trigger và checkpoint trong Structured Streaming
+    minutes: 25
+    guide: 'Đọc trang triggers và checkpoints.
+
+      - availableNow khác processingTime thế nào về chi phí compute?
+
+      - Điều gì xảy ra nếu hai stream dùng chung checkpoint?
+
+      '
+    resources:
+    - title: Configure Structured Streaming trigger intervals
+      url: https://docs.databricks.com/aws/en/structured-streaming/triggers
+    - title: Structured Streaming checkpoints
+      url: https://docs.databricks.com/aws/en/structured-streaming/checkpoints
+    - title: 'Bài đọc: Structured Streaming cơ bản'
+      url: /library/databricks-de/structured-streaming-basics
+    deck: dbx-key-facts
+    domain: code-processing
+  - id: merge-cdf
+    title: MERGE và Change Data Feed
+    minutes: 25
+    guide: 'Đọc trang MERGE và Change Data Feed.
+
+      - WHEN NOT MATCHED và WHEN NOT MATCHED BY SOURCE khác nhau ra sao?
+
+      - _change_type có những giá trị nào?
+
+      '
+    resources:
+    - title: Upsert into a Delta Lake table using merge
+      url: https://docs.databricks.com/aws/en/delta/merge
+    - title: Change data feed
+      url: https://docs.databricks.com/aws/en/tables/features/change-data-feed
+    - title: 'Bài đọc: Delta Lake essentials'
+      url: /library/databricks-de/delta-lake-essentials
+    deck: dbx-key-facts
+    domain: code-processing
+  - id: transform-function-contracts
+    title: Hợp đồng đầu vào và đầu ra của transformation
+    minutes: 25
+    guide: 'Đọc mục DataFrame operations trong bài PySpark; viết rõ schema đầu vào/đầu ra, null policy và invariant
+      trước khi thêm bước biến đổi.
+
+      - Tách phép biến đổi thuần khỏi đọc/ghi để kiểm thử bằng fixture có ca bình thường, rỗng, NULL và sai hợp
+      đồng.
+
+      - So cả schema lẫn giá trị với oracle tính tay; nêu assertion bắt lỗi trước khi ghi đích.
+
+      - Với mỗi cột mới, ghi kiểu dữ liệu và quy tắc khi đầu vào thiếu hoặc sai kiểu.
+
+      M? b?i h?c t?ng b??c: [Xem s? ??](/learn/databricks-de/b3-transform-test-contracts)
+
+      '
+    resources:
+    - title: 'Bài đọc: PySpark DataFrame essentials'
+      url: /library/databricks-de/pyspark-dataframe-essentials
+    deck: dbx-spark-processing
+    domain: code-processing
+  - id: builtin-functions-and-udfs
+    title: Chọn hàm dựng sẵn hay UDF
+    minutes: 25
+    guide: 'Dùng hàm Spark SQL dựng sẵn khi biểu đạt được quy tắc; chỉ cân nhắc UDF khi logic không diễn đạt được
+      bằng API có sẵn và đã đo chi phí.
+
+      - Đổi một phép xử lý chuỗi/ngày đơn giản từ Python loop sang biểu thức DataFrame.
+
+      - Kiểm tra schema, null và kết quả biên trước khi so thời gian.
+
+      - Không tuyên bố nhanh hơn nếu chưa đo cùng dữ liệu, compute và số lần chạy.
+
+      '
+    resources:
+    - title: Python scalar UDFs
+      url: https://docs.databricks.com/aws/en/udf/python
+    - title: 'Bài đọc: PySpark DataFrame essentials'
+      url: /library/databricks-de/pyspark-dataframe-essentials
+    deck: dbx-spark-processing
+    domain: code-processing
+  - id: deterministic-merge-source
+    title: Chuẩn hóa nguồn trước MERGE
+    minutes: 25
+    guide: 'MERGE không tự quyết định bản ghi nào mới nhất khi nhiều source row cùng khóa. Tạo source duy nhất mỗi
+      business key theo version và tie-breaker có hợp đồng.
+
+      - Dựng trường hợp hai update cùng key và một tie về timestamp.
+
+      - Viết quy tắc chọn winner ổn định qua các lần chạy.
+
+      - Kiểm uniqueness của merge key trước khi ghi và lưu số dòng bị loại có lý do.
+
+      '
+    resources:
+    - title: 'Bài đọc: Xử lý trạng thái có version và tombstone'
+      url: /library/databricks-de/professional-b3-stateful-processing-lab
+    - title: 'Bài đọc: CDC projection playbook'
+      url: /library/databricks-de/professional-b3-cdc-projection-playbook
+    deck: dbx-spark-processing
+    domain: code-processing
+  - id: cdf-to-current-state
+    title: Dùng change feed để cập nhật projection
+    minutes: 25
+    guide: 'Phân biệt event log, change feed và bảng current-state. Lập bảng ánh xạ loại change sang hành động đích
+      trước khi viết consumer.
+
+      - Nêu cách phân biệt insert/update/delete trong nguồn thay đổi.
+
+      - Đặt version/cursor bền vững để resume mà không bỏ mất khoảng dữ liệu.
+
+      - Kiểm replay cùng range và range nối tiếp không làm nhân hiệu ứng.
+
+      M? b?i h?c t?ng b??c: [Xem s? ??](/learn/databricks-de/b3-cdc-latest-state)
+
+      '
+    resources:
+    - title: 'Bài đọc: Delta Lake essentials'
+      url: /library/databricks-de/delta-lake-essentials
+    - title: 'Bài đọc: Xử lý trạng thái có version và tombstone'
+      url: /library/databricks-de/professional-b3-stateful-processing-lab
+    deck: dbx-spark-processing
+    domain: code-processing
+  - id: streaming-watermark-state
+    title: Watermark, late data và state
+    minutes: 25
+    guide: 'Vẽ event time, processing time, cửa sổ và watermark trên trục thời gian có một event đến trễ. Phân biệt
+      ngưỡng chờ với đảm bảo giữ event vô hạn.
+
+      - Xác định event nào còn nằm trong allowed lateness theo giả định đã nêu.
+
+      - Nêu state nào có thể được dọn và hệ quả với event đến sau.
+
+      - Chọn output mode và kiểm case ranh giới trước/sau watermark.
+
+      M? b?i h?c t?ng b??c: [Xem s? ??](/learn/databricks-de/b3-streaming-watermark-recovery)
+
+      '
+    resources:
+    - title: 'Bài đọc: Structured Streaming basics'
+      url: /library/databricks-de/structured-streaming-basics
+    - title: 'Bài đọc: Streaming state và phục hồi'
+      url: /library/databricks-de/professional-b3-streaming-state-and-recovery
+    deck: dbx-spark-processing
+    domain: code-processing
+  - id: checkpoint-recovery-runbook
+    title: Runbook phục hồi checkpoint và replay
+    minutes: 25
+    guide: 'Viết runbook phân biệt restart cùng checkpoint, đổi logic có tương thích và reset state có chủ đích.
+
+      - Ghi checkpoint path, source range, target version và điều kiện dừng.
+
+      - Nêu tác động khi đổi schema/stateful operation mà giữ checkpoint cũ.
+
+      - Kiểm output trước/sau recovery và cách tránh chạy song song hai query cùng ownership.
+
+      '
+    resources:
+    - title: Structured Streaming checkpoints and recovery compatibility
+      url: https://docs.databricks.com/aws/en/structured-streaming/checkpoints
+    - title: 'Bài đọc: Structured Streaming basics'
+      url: /library/databricks-de/structured-streaming-basics
+    - title: 'Bài đọc: Professional B2 ingestion playbook'
+      url: /library/databricks-de/professional-b2-ingestion-playbook
+    deck: dbx-ingestion-pipelines
+    domain: code-processing
+  - id: declarative-pipelines
+    title: Lakeflow Declarative Pipelines
+    minutes: 25
+    guide: 'Đọc trang tổng quan pipeline.
+
+      - Streaming table và materialized view dùng khi nào?
+
+      - Update chạy thủ công từ editor (trước đây gọi là development mode) và update chạy bằng job/API (production
+      mode) khác nhau thế nào?
+
+      '
+    resources:
+    - title: Lakeflow Declarative Pipelines
+      url: https://docs.databricks.com/aws/en/ldp
+    - title: 'Bài đọc: Lakeflow Declarative Pipelines'
+      url: /library/databricks-de/lakeflow-declarative-pipelines
+    deck: dbx-key-facts
+    domain: code-processing
+  - id: expectations-cdc
+    title: Expectations và AUTO CDC
+    minutes: 25
+    guide: 'Đọc trang expectations và CDC.
+
+      - Ba hành vi khi vi phạm expectation là gì?
+
+      - SEQUENCE BY giải quyết vấn đề gì với SCD Type 2?
+
+      '
+    resources:
+    - title: Manage data quality with pipeline expectations
+      url: https://docs.databricks.com/aws/en/ldp/expectations
+    - title: AUTO CDC APIs
+      url: https://docs.databricks.com/aws/en/ldp/cdc
+    deck: dbx-key-facts
+    domain: code-processing
+  - id: jobs
+    title: Lakeflow Jobs
+    minutes: 25
+    guide: 'Đọc trang Jobs, repair run và task values.
+
+      - Cấu hình depends_on thế nào để hai task chạy song song rồi hội tụ?
+
+      - Repair run chạy lại những task nào?
+
+      - Task values truyền dữ liệu gì giữa các task?
+
+      '
+    resources:
+    - title: Lakeflow Jobs
+      url: https://docs.databricks.com/aws/en/jobs/
+    - title: Troubleshoot and repair job failures
+      url: https://docs.databricks.com/aws/en/jobs/repair-job-failures
+    - title: Use task values to pass information between tasks
+      url: https://docs.databricks.com/aws/en/jobs/task-values
+    - title: 'Bài đọc: Jobs và Workflows'
+      url: /library/databricks-de/jobs-and-workflows
+    deck: dbx-key-facts
+    domain: code-processing
+  - id: ai-enrichment-quality-baseline
+    title: Kiểm chất lượng trước và sau AI enrichment
+    minutes: 25
+    guide: 'Dùng cùng tập record và rubric cố định để so baseline không AI với output enrichment. Tách độ phủ, tính
+      đúng, lỗi schema và chi phí.
+
+      - Ghi trước câu hỏi/nhãn chuẩn và tiêu chí chấp nhận từng trường.
+
+      - Đếm output thiếu, sai kiểu, không có căn cứ và cần người duyệt.
+
+      - Không gọi một stub hoặc synthetic response là đã kiểm inference runtime.
+
+      '
+    resources:
+    - title: 'Bài đọc: Quality gate cho AI enrichment'
+      url: /library/databricks-de/professional-b3-quality-and-ai-enrichment
+    deck: dbx-spark-processing
+    domain: code-processing
+  - id: pipeline-dev-test-cycle
+    title: Vòng lặp phát triển và kiểm thử pipeline
+    minutes: 25
+    guide: 'Tách định nghĩa pipeline, cấu hình môi trường, fixture test và kết quả chạy. Chạy test transformation
+      trước integration/update.
+
+      - Ghi từng bước từ sửa code đến xác nhận output và quality metrics.
+
+      - Phân biệt unit test local với update trên workspace.
+
+      - Nêu điều kiện rollback khi schema hoặc số dòng lệch oracle.
+
+      '
+    resources:
+    - title: 'Bài đọc: Lakeflow Declarative Pipelines'
+      url: /library/databricks-de/lakeflow-declarative-pipelines
+    deck: dbx-jobs-production
+    domain: code-processing
+  - id: cdc-history-vs-current-state
+    title: Phân biệt lịch sử CDC và current state
+    minutes: 25
+    guide: 'Dùng cùng event stream để dựng hai đầu ra khác nhau: lịch sử SCD Type 2 và một hàng current-state cho
+      mỗi key.
+
+      - Ghi grain, khóa, valid-from/valid-to và quy tắc delete cho mỗi mô hình.
+
+      - Kiểm event đến sai thứ tự không tạo khoảng hiệu lực chồng lấn.
+
+      - Không dùng cấu hình current-state cho yêu cầu giữ toàn bộ lịch sử.
+
+      '
+    resources:
+    - title: 'Bài đọc: Xử lý trạng thái có version và tombstone'
+      url: /library/databricks-de/professional-b3-stateful-processing-lab
+    - title: 'Bài đọc: CDC projection playbook'
+      url: /library/databricks-de/professional-b3-cdc-projection-playbook
+    deck: dbx-spark-processing
+    domain: code-processing
+  - id: job-dag-and-output-contracts
+    title: DAG job, điều kiện chạy và output contract
+    minutes: 25
+    guide: 'Vẽ dependency của ingest → validate → publish; xác định task nào chạy song song và task nào chỉ chạy
+      khi prerequisite thành công.
+
+      - Truyền một giá trị nhỏ giữa task bằng cơ chế output có tên.
+
+      - Xác định đường success, failure, skipped và cleanup.
+
+      - Kiểm output contract thay vì chỉ kiểm job status màu xanh.
+
+      M? b?i h?c t?ng b??c: [Xem s? ??](/learn/databricks-de/b3-job-retry-control)
+
+      '
+    resources:
+    - title: Configure task dependencies
+      url: https://docs.databricks.com/aws/en/jobs/run-if
+    - title: 'Bài đọc: Jobs và Workflows'
+      url: /library/databricks-de/jobs-and-workflows
+    deck: dbx-jobs-production
+    domain: code-processing
+  - id: retry-repair-rerun-decision
+    title: Chọn retry, repair hay chạy lại toàn job
+    minutes: 25
+    guide: 'Với ba lỗi mẫu—lỗi tạm thời, output một task sai và input nguồn thay đổi—chọn retry, repair hay full
+      rerun và giải thích ranh giới side effect.
+
+      - Kiểm task nào đã commit trước lần chạy lại.
+
+      - Xác nhận retry có giới hạn và có điều kiện dừng.
+
+      - Giữ run ID, task output và lý do quyết định trong incident note.
+
+      M? b?i h?c t?ng b??c: [Xem s? ??](/learn/databricks-de/b3-job-retry-control)
+
+      '
+    resources:
+    - title: Troubleshoot and repair job failures
+      url: https://docs.databricks.com/aws/en/jobs/repair-job-failures
+    - title: 'Bài đọc: Jobs và Workflows'
+      url: /library/databricks-de/jobs-and-workflows
+    deck: dbx-jobs-production
+    domain: code-processing
+  - id: idempotent-task-side-effects
+    title: Side effect idempotent trong task và callback
+    minutes: 25
+    guide: 'Lập ledger input batch → operation key → output version cho một tác vụ có thể retry. Không dựa vào giả
+      định task chỉ chạy một lần.
+
+      - Phân biệt idempotent write trong Delta với gửi thông báo/ghi hệ thống ngoài.
+
+      - Dùng operation key ổn định và kiểm trạng thái đã hoàn tất trước khi lặp side effect.
+
+      - Thử crash sau commit nhưng trước khi task báo thành công.
+
+      '
+    resources:
+    - title: 'Bài đọc: Jobs và Workflows'
+      url: /library/databricks-de/jobs-and-workflows
+    - title: 'Bài đọc: CDC projection playbook'
+      url: /library/databricks-de/professional-b3-cdc-projection-playbook
+    deck: dbx-jobs-production
+    domain: code-processing
+  - id: job-parameters-and-branching
+    title: Tham số hóa task và rẽ nhánh có kiểm soát
+    minutes: 25
+    guide: 'Thiết kế job nhận ngày xử lý và một count từ task upstream; giá trị nào là config, giá trị nào là output
+      của run phải được ghi riêng.
+
+      - Đặt tên parameter rõ và kiểm input thiếu/không hợp lệ.
+
+      - Chỉ rẽ nhánh theo output có schema/kiểu xác định.
+
+      - Test cả nhánh chạy tiếp và nhánh dừng có chủ đích.
+
+      '
+    resources:
+    - title: 'Bài đọc: Jobs và Workflows'
+      url: /library/databricks-de/jobs-and-workflows
+    deck: dbx-jobs-production
+    domain: code-processing
+  - id: bundle-config-and-test-separation
+    title: Tách cấu hình deploy khỏi test fixture
+    minutes: 25
+    guide: 'So sánh cấu hình dev và prod bằng cùng resource graph nhưng khác target/identity/secret reference; không
+      đặt credential trong file được version hóa.
+
+      - Kiểm file cấu hình bằng validator trước deploy.
+
+      - Gắn test fixture cục bộ với code version, không trỏ nhầm production data.
+
+      - Ghi bước cần quyền workspace riêng; cấu hình hợp lệ chưa chứng minh deploy thành công.
+
+      '
+    resources:
+    - title: 'Bài đọc: Asset Bundles và CI/CD'
+      url: /library/databricks-de/asset-bundles-and-cicd
+    deck: dbx-jobs-production
+    domain: code-processing
+  - id: pipeline-failure-injection
+    title: Diễn tập lỗi và xác minh phục hồi pipeline
+    minutes: 25
+    guide: 'Cố ý tạo một lỗi schema và một lỗi quality trên fixture; kiểm hệ thống dừng ở điểm dự kiến và không
+      publish dữ liệu chưa đạt.
+
+      - Ghi input/version và trạng thái trước khi tạo lỗi.
+
+      - Phục hồi sau khi sửa nguyên nhân, không reset state bừa bãi.
+
+      - Đối chiếu count, version đích, quarantine và log sau phục hồi.
+
+      '
+    resources:
+    - title: 'Bài đọc: Lakeflow Declarative Pipelines'
+      url: /library/databricks-de/lakeflow-declarative-pipelines
+    - title: 'Bài đọc: Jobs và Workflows'
+      url: /library/databricks-de/jobs-and-workflows
+    deck: dbx-jobs-production
+    domain: code-processing
+  - id: pro-b3-stateful-processing-project
+    title: 'Dự án B3: latest-state, event đến trễ và tombstone'
+    minutes: 60
+    guide: 'Dùng cùng sáu event trong `practice/fixtures/b2/changes/maintenance.jsonl`; không tự tạo bộ dữ liệu
+      khác.
+
+      - Áp dụng first pass rồi replay nguyên batch; chứng minh event_id không tạo bản ghi xử lý lặp.
+
+      - Đối chiếu version theo order_id: version cũ đến sau không được ghi đè trạng thái mới.
+
+      - Giữ tombstone của DELETE để replay không làm sống lại key đã xóa.
+
+      - Chạy `python content/tracks/databricks-de/practice/check_b3_stateful_processing.py`; đạt khi 4 key đúng
+      trạng thái, 1 tombstone, batch replay thêm 0 event và state không đổi.
+
+      - Nộp state đầu ra, số event stale/duplicate và runbook quyết định retry hay replay.
+
+      - SQLite là kiểm chứng semantics cục bộ, không được báo cáo là đã chạy Delta/AUTO CDC trên Databricks.
+
+      '
+    resources:
+    - title: 'Bài đọc: Xử lý trạng thái có phiên bản và tombstone'
+      url: /library/databricks-de/professional-b3-stateful-processing-lab
+    - title: 'Bài đọc: Job đáng tin cậy'
+      url: /library/databricks-de/professional-b3-job-reliability
+    deck: dbx-key-facts
+    domain: code-processing
+  - id: productionizing-checkpoint
+    title: Production code and pipeline delivery checkpoint
+    minutes: 25
+    guide: '**Tôi có thể…**
+
+      - Thiết kế job DAG có dependency, retry và concurrency có chủ đích.
+
+      - Phân biệt retry, repair run và chạy lại toàn bộ job.
+
+      - Đưa cấu hình môi trường vào bundle mà không nhúng secret.
+
+      - Nêu cách trigger theo lịch/file và rủi ro chạy lặp.
+
+      - Theo dõi freshness, row counts, failures, duration và chi phí.
+
+      - Dùng event log/system tables với hiểu biết về quyền và retention.
+
+      - Gắn alert với owner, runbook và tiêu chí đóng sự cố.
+
+
+      Ôn deck `dbx-key-facts`; làm 10 câu domain test trong 15 phút gồm `code-processing`, `monitoring` và `debug-deploy`.
+      Đạt từ 8/10. Nếu chưa đạt, ôn `declarative-pipelines`, `expectations-cdc`, `jobs`, `bundles-triggers` và `monitoring-observability`,
+      rồi làm bộ câu mới.
+
+      '
+    deck: dbx-key-facts
+    domain: code-processing
+- id: processing
+  title: Data transformation and manipulation
+  lessons:
+  - id: complex-types
+    title: Dữ liệu lồng nhau và higher-order functions
+    minutes: 25
+    guide: 'Đọc trang higher-order functions và hàm explode, thử trên một bảng có cột ARRAY.
+
+      - filter và transform khác nhau thế nào?
+
+      - Khi nào cần explode thay vì dùng higher-order function?
+
+      '
+    resources:
+    - title: Higher-order functions
+      url: https://docs.databricks.com/aws/en/semi-structured/higher-order-functions
+    - title: explode function
+      url: https://docs.databricks.com/aws/en/sql/language-manual/functions/explode
+    - title: 'Bài đọc: Spark SQL cheat sheet'
+      url: /library/databricks-de/spark-sql-cheat-sheet
+    - title: 'Bài đọc: PySpark DataFrame essentials'
+      url: /library/databricks-de/pyspark-dataframe-essentials
+    deck: dbx-key-facts
+    domain: manipulation
+  - id: schema-contracts-and-casts
+    title: Kiểu dữ liệu, cast và hợp đồng schema
+    minutes: 25
+    guide: 'Lấy ba giá trị hợp lệ, sai định dạng và thiếu từ fixture; chuyển kiểu tường minh, giữ lại raw value
+      và phân loại lỗi thay vì âm thầm thay mọi lỗi bằng NULL.
+
+      - Phân biệt NULL nguồn với cast thất bại.
+
+      - Chọn fail-fast hay quarantine theo hợp đồng và nêu cách đối soát từng nhánh.
+
+      - Kiểm tra schema đầu ra thay vì suy từ vài dòng hiển thị.
+
+      '
+    resources:
+    - title: 'Bài đọc: Spark SQL cheat sheet'
+      url: /library/databricks-de/spark-sql-cheat-sheet
+    deck: dbx-spark-processing
+    domain: manipulation
+  - id: json-parse-and-quarantine
+    title: Parse JSON có kiểm soát và quarantine lỗi
+    minutes: 25
+    guide: 'Thiết kế ba đầu ra: raw bất biến, record parse được và quarantine có lý do. Không bỏ payload gốc khi
+      schema thay đổi.
+
+      - Kiểm JSON sai cú pháp, thiếu field và field sai kiểu như ba trường hợp khác nhau.
+
+      - Ghi source path, record position và schema version cho mỗi record lỗi.
+
+      - Đối chiếu raw = parsed + quarantined trước khi tiếp tục pipeline.
+
+      '
+    resources:
+    - title: 'Bài đọc: Professional B2 ingestion playbook'
+      url: /library/databricks-de/professional-b2-ingestion-playbook
+    deck: dbx-ingestion-pipelines
+    domain: manipulation
+  - id: null-join-and-anti-join-semantics
+    title: NULL trong join và anti-join
+    minutes: 25
+    guide: 'Dùng bảng nhỏ có khóa NULL để so NOT IN, NOT EXISTS và left anti join; dự đoán đầu ra trước khi chạy.
+
+      - Giải thích vì sao NULL làm điều kiện ba giá trị ảnh hưởng kết quả lọc.
+
+      - Chọn biểu thức khớp đúng ý “không có khóa tương ứng”.
+
+      - Đếm input, matched và unmatched để phát hiện mất dòng ngoài dự kiến.
+
+      '
+    resources:
+    - title: 'Bài đọc: Spark SQL cheat sheet'
+      url: /library/databricks-de/spark-sql-cheat-sheet
+    deck: dbx-spark-processing
+    domain: manipulation
+  - id: quality-quarantine-reconciliation
+    title: Reconciliation giữa clean và quarantine
+    minutes: 25
+    guide: 'Với fixture có duplicate và invalid rows, giữ một quy tắc phân loại loại trừ lẫn nhau rồi đối soát tổng
+      trước/sau mỗi bước.
+
+      - Tính raw = clean + duplicate + invalid/quarantined.
+
+      - Kiểm tra record chỉ vào đúng một nhánh và có provenance.
+
+      - Báo riêng count không có nguồn đo; không ghi 0 để thay unknown.
+
+      '
+    resources:
+    - title: 'Bài đọc: Professional B2 ingestion playbook'
+      url: /library/databricks-de/professional-b2-ingestion-playbook
+    deck: dbx-ingestion-pipelines
+    domain: manipulation
+  - id: expectation-policy-and-quarantine
+    title: Chính sách expectation và quarantine
+    minutes: 25
+    guide: 'Chọn riêng hành vi giữ, bỏ dòng hay dừng update theo mức độ vi phạm; quarantine cần output được định
+      nghĩa rõ, không tự xuất hiện từ expectation.
+
+      - Viết bảng rule, hành động, metric và chủ sở hữu xử lý.
+
+      - Thử một dòng hợp lệ và từng loại vi phạm.
+
+      - Đối soát số dòng và kiểm nhánh lỗi không âm thầm mất raw record.
+
+      '
+    resources:
+    - title: 'Bài đọc: Lakeflow pipelines và expectations'
+      url: /library/databricks-de/lakeflow-declarative-pipelines
+    - title: 'Bài đọc: Quality gate cho AI enrichment'
+      url: /library/databricks-de/professional-b3-quality-and-ai-enrichment
+    deck: dbx-jobs-production
+    domain: manipulation
+  - id: processing-checkpoint
+    title: Data transformation and manipulation checkpoint
+    minutes: 25
+    guide: '**Tôi có thể…**
+
+      - Giải thích transaction log, snapshot và giới hạn time travel.
+
+      - Viết MERGE có khóa và thứ tự version rõ ràng.
+
+      - Giữ tombstone để dữ liệu đến muộn không làm sống lại bản ghi đã xóa.
+
+      - Chọn CDF hoặc truy vấn nguồn phù hợp với yêu cầu thay đổi.
+
+      - Xử lý ARRAY/STRUCT/NULL mà không nhân hoặc bỏ phần tử ngoài dự kiến.
+
+      - Phân biệt transaction flow với snapshot balance.
+
+      - Đối soát row count và measure trước/sau transformation.
+
+
+      Ôn deck `dbx-key-facts`; làm 10 câu domain test trong 15 phút cho `manipulation`, `data-modeling` và `optimization`
+      được gán trong chapter. Đạt từ 8/10. Nếu chưa đạt, ôn `delta-basics`, `merge-cdf`, `table-maintenance` và
+      `complex-types`, rồi làm bộ câu mới.
+
+      '
+    deck: dbx-key-facts
+    domain: manipulation
+- id: governance
+  title: Governance and data discovery
+  lessons:
+  - id: unity-catalog
+    title: Unity Catalog và phân quyền
+    minutes: 25
+    guide: 'Đọc trang Unity Catalog và quản lý privileges.
+
+      - Quyền tối thiểu để SELECT một bảng là gì?
+
+      - Quyền cấp ở schema có áp dụng cho bảng tạo sau đó không?
+
+      '
+    resources:
+    - title: What is Unity Catalog?
+      url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/
+    - title: Manage privileges in Unity Catalog
+      url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/manage-privileges/
+    - title: 'Bài đọc: Unity Catalog essentials'
+      url: /library/databricks-de/unity-catalog-essentials
+    deck: dbx-key-facts
+    domain: governance
+  - id: b4-ownership-manage
+    title: Ownership, MANAGE và separation of duties
+    minutes: 25
+    guide: 'Dùng ba principal giả định: `data-platform-owners`, `analytics-readers` và một service principal chạy
+      job. Với mỗi hành động, ghi owner, người có `MANAGE`, người có data privilege và quyền cần trên parent. Không
+      suy ra `ALL PRIVILEGES` chỉ từ một dòng `SHOW GRANTS`.
+
+
+      Tạo bảng so sánh cho catalog, schema và table: ai được drop, ai được grant/revoke, ai đọc dữ liệu. Nêu rủi
+      ro nếu người tạo bảng cá nhân trở thành owner lâu dài. Chốt cách chuyển ownership sang group và giữ service
+      principal ở vai trò runtime.
+
+
+      Tài liệu: [ownership và MANAGE](https://docs.databricks.com/aws/en/data-governance/unity-catalog/access-control/permissions-concepts).
+
+      '
+    resources:
+    - title: Unity Catalog permissions model concepts
+      url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/access-control/permissions-concepts
+    deck: dbx-key-facts
+    domain: governance
+  - id: b4-inheritance-effective-access
+    title: Tính quyền kế thừa và quyền hiệu lực
+    minutes: 25
+    guide: 'Với catalog `sales`, schema `curated`, table `orders`, giả định nhóm có `SELECT` ở schema, nhưng thiếu
+      `USE CATALOG`. Tính kết quả truy vấn; sau đó thêm `USE CATALOG` và `USE SCHEMA`. Lặp lại với `SELECT` được
+      cấp ở catalog để kiểm cả bảng hiện có lẫn bảng tạo sau.
+
+
+      Phân biệt grant ở metastore với grant ở container; chỉ ra ngoại lệ `READ METADATA`. Ghi riêng explicit grant,
+      inherited grant và usage prerequisite để reviewer thấy đúng nguồn quyền. Không coi tên group là bằng chứng
+      người dùng thật nằm trong group.
+
+
+      Tài liệu: [privilege inheritance](https://docs.databricks.com/aws/en/data-governance/unity-catalog/access-control/permissions-concepts).
+
+      '
+    resources:
+    - title: Unity Catalog permissions model concepts
+      url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/access-control/permissions-concepts
+    - title: Privileges reference
+      url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/access-control/privileges-reference
+    deck: dbx-key-facts
+    domain: governance
+  - id: b4-browse-metadata-data
+    title: Khám phá metadata không đồng nghĩa đọc dữ liệu
+    minutes: 25
+    guide: 'So sánh `BROWSE`, `READ METADATA` và `SELECT` trong một ma trận: metadata nào hiển thị, có cần `USE
+      CATALOG`/`USE SCHEMA` không, và có đọc row không. Gán vai trò auditor cần discovery nhưng không được đọc PII.
+
+
+      Viết ba truy vấn hoặc thao tác thử: một được phép xem metadata, một bị từ chối khi đọc bảng, và một thành
+      công sau khi cấp đúng quyền data. Lưu cả kết quả từ chối để chứng minh least privilege; không chụp payload
+      có dữ liệu nhạy cảm.
+
+
+      Tài liệu: [securable objects](https://docs.databricks.com/aws/en/data-governance/unity-catalog/securable-objects).
+
+      '
+    resources:
+    - title: Unity Catalog securable objects reference
+      url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/securable-objects
+    - title: Privileges reference
+      url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/access-control/privileges-reference
+    deck: dbx-key-facts
+    domain: governance
+  - id: b4-tag-taxonomy
+    title: Governed tags, taxonomy và quyền gán tag
+    minutes: 25
+    guide: 'Thiết kế taxonomy `sensitivity` với các giá trị đã chuẩn hóa `public`, `internal`, `confidential`; chỉ
+      rõ ai có quyền định nghĩa tag, ai được assign và ai chỉ được đọc metadata. Dựng ví dụ tag tự do `PII` không
+      khớp policy dự kiến vì không phải governed tag.
+
+
+      Lập test cho tag ở catalog, schema, table và column. Nhớ governed tag có thể kế thừa theo cấp cha, nhưng column
+      tag không tự kế thừa từ table. Thử trường hợp override và ghi rõ bảng nào cần assign trực tiếp.
+
+
+      Tài liệu: [ABAC core concepts](https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/core-concepts).
+
+      Visual guide: /learn/databricks-de/b4-effective-access
+
+      '
+    resources:
+    - title: Core concepts for ABAC
+      url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/core-concepts
+    - title: Control access to sensitive data
+      url: https://docs.databricks.com/aws/en/getting-started/starter-journey/data-access-control/
+    deck: dbx-key-facts
+    domain: governance
+  - id: b4-abac-policy-scope
+    title: ABAC scope và điều kiện áp dụng
+    minutes: 25
+    guide: 'Cho ba bảng có cùng governed tag và một bảng mới sẽ tạo tuần sau, vẽ policy scope ở catalog/schema/table.
+      Xác định bảng nào khớp `WHEN`, cột nào khớp điều kiện, và tác động nếu tag bị gỡ. So sánh policy tập trung
+      với filter/mask gắn riêng một bảng.
+
+      Ghi positive case, negative case, bảng không tag, tag sai giá trị và bảng mới. Không kết luận policy hoạt
+      động chỉ từ việc tạo được policy object; yêu cầu truy vấn thử bằng từng principal và đúng compute được hỗ
+      trợ.
+
+
+      Tài liệu: [ABAC](https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/).
+
+      '
+    resources:
+    - title: Core concepts for ABAC
+      url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/core-concepts
+    - title: Attribute-based access control in Unity Catalog
+      url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/
+    deck: dbx-key-facts
+    domain: governance
+  - id: b4-abac-row-mask
+    title: Chọn row filter hay column mask
+    minutes: 25
+    guide: 'Với bảng `employee_payroll`, yêu cầu A là nhân viên chỉ xem row trong region của mình; yêu cầu B là
+      analyst được xem row nhưng lương phải thay bằng NULL hoặc giá trị che. Chọn row filter hay column mask, nêu
+      input của UDF và test oracle cho mỗi policy.
+
+
+      Thiết kế ba principal (HR, regional analyst, auditor) và ít nhất bốn dòng dữ liệu gồm một row ngoài vùng,
+      một NULL, một người dùng không có mapping và một row bình thường. Nêu rõ behavior khi identity mapping thiếu;
+      không tự giả định fail-open.
+
+
+      Tài liệu: [row filters và column masks](https://docs.databricks.com/aws/en/data-governance/unity-catalog/filters-and-masks).
+
+      '
+    resources:
+    - title: Row filters and column masks
+      url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/filters-and-masks
+    - title: Common ABAC patterns
+      url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/common-patterns
+    deck: dbx-key-facts
+    domain: governance
+  - id: b4-governance-mini-project
+    title: 'Mini-project: review quyền một catalog mới'
+    minutes: 25
+    guide: 'Input là fixture grants/tags cho hai schema, bốn bảng, ba nhóm và một service principal. Tạo ma trận
+      effective access cho mỗi principal; đề xuất grants/policies tối thiểu để reader chỉ đọc bảng đã gắn nhãn phù
+      hợp, analyst chỉ thấy row được phép, còn auditor xem metadata nhưng không đọc row.
+
+
+      Nộp ma trận trước/sau, ít nhất 12 phép thử allow/deny, danh sách policy/tag owner và hai negative test cho
+      bảng mới hoặc tag thiếu. Đạt khi 12/12 kết quả khớp oracle, không cấp catalog-wide `SELECT` ngoài yêu cầu,
+      và mọi policy đều có principal/owner. Nếu kẹt, ôn `b4-inheritance-effective-access`, `b4-tag-taxonomy`, `b4-abac-policy-scope`.
+
+
+      Lưu fixture giả định, không dùng dữ liệu thật. Đối chiếu cú pháp và hỗ trợ runtime trong workspace riêng trước
+      khi áp policy.
+
+      '
+    resources:
+    - title: 'Bài lab: quyền hiệu lực và ABAC'
+      url: /library/databricks-de/professional-b4-effective-access-and-abac
+    - title: Unity Catalog permissions model concepts
+      url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/access-control/permissions-concepts
+    - title: Core concepts for ABAC
+      url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/core-concepts
+    deck: dbx-key-facts
+    domain: governance
+  - id: governance-checkpoint
+    title: Governance and data discovery checkpoint
+    minutes: 25
+    guide: '**Tôi có thể…**
+
+      - Trace quyền hiệu lực từ catalog/schema/table đến người dùng.
+
+      - Phân biệt external location, volume và storage credential.
+
+      - Xác định khi nào row filter hoặc column mask bảo vệ từng vai trò.
+
+      - Giải thích lineage/audit metadata dùng được và giới hạn của nó.
+
+      - Lập luồng dữ liệu bản sao, retention và xóa theo phạm vi rõ.
+
+      - So sánh lựa chọn chia sẻ và quyền phía provider/recipient.
+
+      - Không xuất dữ liệu nhạy cảm từ system tables khi chưa có lý do/quyền.
+
+
+      Ôn deck `dbx-key-facts`; làm 10 câu domain test trong 15 phút cho `governance` và `security-compliance`. Đạt
+      từ 8/10. Nếu chưa đạt, ôn `unity-catalog`, `storage-volumes`, `masks-lineage-audit` và `delta-sharing`, rồi
+      làm bộ câu mới.
+
+      '
+    deck: dbx-key-facts
+    domain: governance
+  - id: b4-governance-checkpoint
+    title: Governance and data discovery checkpoint
+    minutes: 25
+    guide: '**Tôi có thể…**
+
+      - Tính quyền hiệu lực riêng từ explicit grant, inherited grant và usage privilege.
+
+      - Phân biệt owner với `MANAGE`, kể cả việc chúng không giống `ALL PRIVILEGES`.
+
+      - Phân biệt quyền discovery metadata với quyền đọc dữ liệu.
+
+      - Chọn governed tag có taxonomy và kiểm soát người có thể assign.
+
+      - Chọn ABAC khi policy dùng chung nhiều bảng và test bảng mới.
+
+      - Chọn row filter cho row access và column mask cho giá trị cột.
+
+      - Lập ma trận allow/deny thay vì chỉ kiểm tra principal được phép.
+
+      - Ghi rõ phạm vi fixture và compute/runtime chưa thử.
+
+
+      Ôn deck `dbx-key-facts`; domain test 10 câu/15 phút: đạt ít nhất 8/10, trong đó phải đúng ít nhất 3/4 câu
+      về inheritance và tag/policy. Chưa đạt thì ôn `b4-ownership-manage`, `b4-inheritance-effective-access`, `b4-tag-taxonomy`,
+      `b4-abac-row-mask`, rồi làm bộ mới.
+
+      '
+    deck: dbx-key-facts
+    domain: governance
+- id: security-compliance
+  title: Security, privacy, and compliance
+  lessons:
+  - id: storage-volumes
+    title: External location, volume và constraint
+    minutes: 25
+    guide: 'Đọc ba trang dưới đây.
+
+      - External location gồm những thành phần nào?
+
+      - Volume dùng cho loại dữ liệu nào?
+
+      - CHECK constraint được kiểm tra khi nào?
+
+      '
+    resources:
+    - title: Connect to cloud object storage using Unity Catalog
+      url: https://docs.databricks.com/aws/en/connect/unity-catalog/cloud-storage/
+    - title: What are Unity Catalog volumes?
+      url: https://docs.databricks.com/aws/en/volumes/
+    - title: Constraints on Databricks
+      url: https://docs.databricks.com/aws/en/tables/constraints
+    deck: dbx-key-facts
+    domain: security-compliance
+  - id: masks-lineage-audit
+    title: Row filter, column mask, lineage và audit
+    minutes: 25
+    guide: 'Đọc ba trang dưới đây.
+
+      - Row filter và column mask khác nhau thế nào?
+
+      - Lineage được thu thập ở mức nào?
+
+      - Bảng hệ thống nào ghi lại ai đã đọc dữ liệu?
+
+      '
+    resources:
+    - title: Row filters and column masks
+      url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/filters-and-masks
+    - title: Data lineage in Unity Catalog
+      url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-lineage
+    - title: Audit log system table reference
+      url: https://docs.databricks.com/aws/en/admin/system-tables/audit-logs
+    deck: dbx-key-facts
+    domain: security-compliance
+  - id: b4-identity-groups-service-principals
+    title: Groups, users và service principals
+    minutes: 25
+    guide: 'Thiết kế ba nhóm theo nhiệm vụ: `catalog-readers`, `data-stewards`, `pipeline-runtime`; đặt người dùng
+      vào group, workload vào service principal. Lập sơ đồ ai xác nhận membership, ai cấp quyền UC và ai rotate
+      thông tin xác thực.
+
+
+      Review trường hợp job đang chạy dưới danh tính cá nhân của tác giả. Chỉ ra rủi ro khi tác giả rời team, và
+      chuyển sang principal runtime với quyền tối thiểu theo bảng/volume cần thiết. Không nhúng PAT/OAuth secret
+      vào bundle hoặc notebook.
+
+
+      Thêm workspace vào access matrix: user có đủ grants ở catalog nhưng chạy từ workspace không được bound phải
+      bị từ chối; thử lại với read-only binding.
+
+
+      Tài liệu: [permissions model](https://docs.databricks.com/aws/en/data-governance/unity-catalog/access-control/permissions-concepts).
+
+      '
+    resources:
+    - title: Unity Catalog permissions model concepts
+      url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/access-control/permissions-concepts
+    deck: dbx-key-facts
+    domain: security-compliance
+  - id: b4-storage-credentials
+    title: Storage credential, external location và volume
+    minutes: 25
+    guide: 'Với bucket `landing`, lập quan hệ credential → external location → external table/volume. Cho mỗi bước
+      ghi principal Databricks, cloud IAM role, URI scope và quyền `READ FILES`/`WRITE FILES` hoặc volume tương
+      ứng. Phân biệt secret credential với object privilege.
+
+
+      Tình huống: notebook truy cập được bảng nhưng không được đọc file thô từ volume. Chẩn đoán parent usage, volume
+      privilege, workspace access mode và cloud IAM theo thứ tự; không mở quyền bucket toàn account để né lỗi.
+
+
+      Tài liệu: [cloud storage với Unity Catalog](https://docs.databricks.com/aws/en/connect/unity-catalog/cloud-storage/)
+      và [volume privileges](https://docs.databricks.com/aws/en/volumes/privileges).
+
+      '
+    resources:
+    - title: Connect to cloud object storage using Unity Catalog
+      url: https://docs.databricks.com/aws/en/connect/unity-catalog/cloud-storage/
+    - title: Privileges for Unity Catalog volumes
+      url: https://docs.databricks.com/aws/en/volumes/privileges
+    deck: dbx-key-facts
+    domain: security-compliance
+  - id: b4-secure-sharing
+    title: Chia sẻ dữ liệu và trust boundary
+    minutes: 25
+    guide: 'Chọn giữa Databricks-to-Databricks sharing và open sharing cho recipient chưa có Databricks. Vẽ provider,
+      share, recipient, credential/token nếu có; ghi rõ ai quản lý identity và quyền truy cập. Xác minh table/view
+      được chia sẻ, phạm vi dữ liệu và cơ chế revoke.
+
+
+      Không copy dữ liệu nhạy cảm sang catalog người nhận để “đơn giản hóa” nếu requirement là sharing có kiểm soát.
+      Viết thử nghiệm recipient chỉ nhìn được asset được share và thử truy cập một asset ngoài share phải thất bại.
+
+
+      Tài liệu: [Delta Sharing](https://docs.databricks.com/aws/en/opensharing).
+
+      '
+    resources:
+    - title: What is Delta Sharing?
+      url: https://docs.databricks.com/aws/en/opensharing
+    deck: dbx-key-facts
+    domain: security-compliance
+  - id: b4-row-mask-test-matrix
+    title: Kiểm thử row filter và column mask
+    minutes: 25
+    guide: 'Dùng fixture 8 row giả với hai region, hai mức sensitivity và một NULL; có HR, analyst theo region,
+      auditor và user không map identity. Tạo test theo cặp principal × row × cột, kỳ vọng allow, filter hoặc mask
+      cho từng trường hợp.
+
+
+      Tách test policy function khỏi test policy được áp vào table. Kiểm NULL, mapping rỗng, group membership thay
+      đổi và row mới. Test với `EXPLAIN`/query output trong môi trường phù hợp; fixture Python chỉ kiểm oracle logic,
+      không chứng minh Unity Catalog đã thực thi policy.
+
+
+      Tài liệu: [manual filters and masks](https://docs.databricks.com/aws/en/data-governance/unity-catalog/filters-and-masks/manually-apply).
+
+      '
+    resources:
+    - title: Manually apply row filters and column masks
+      url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/filters-and-masks/manually-apply
+    - title: Common ABAC patterns
+      url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/common-patterns
+    deck: dbx-key-facts
+    domain: security-compliance
+  - id: b4-audit-lineage-evidence
+    title: Audit, lineage và bằng chứng truy cập
+    minutes: 25
+    guide: 'Thiết kế điều tra sự kiện: “service principal đọc bảng PII lúc 02:10 rồi ghi sang bảng tổng hợp”. Ghi
+      các trường audit cần tìm (actor, action, object, timestamp, workspace, status), rồi dùng lineage để xác định
+      upstream/downstream. Đánh dấu trường nào có thể thiếu do compute, quyền hoặc retention.
+
+
+      Viết query/read plan theo nguyên tắc tối thiểu: giới hạn ngày, chỉ chọn cột cần thiết, aggregate actor/object
+      trước khi mở event chi tiết. Không đưa raw audit payload hoặc identity vào báo cáo công khai.
+
+
+      Tài liệu: [audit log system table](https://docs.databricks.com/aws/en/admin/system-tables/audit-logs) và [data
+      lineage](https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-lineage).
+
+      '
+    resources:
+    - title: Audit log system table reference
+      url: https://docs.databricks.com/aws/en/admin/system-tables/audit-logs
+    - title: Data lineage in Unity Catalog
+      url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-lineage
+    deck: dbx-key-facts
+    domain: security-compliance
+  - id: b4-retention-deletion-boundaries
+    title: Retention, time travel và xóa dữ liệu
+    minutes: 25
+    guide: 'Một yêu cầu xóa PII cần xử lý current table, bản Delta cũ, CDF, downstream extract và bản share. Tạo
+      data map gồm owner, system of record, retention, backup/log, bản sao và bằng chứng. Phân biệt logical delete
+      với xóa file bằng `VACUUM` và giới hạn time travel sau khi file hết retention.
+
+      Nếu bảng dùng deletion vectors, ghi rõ khi nào cần purge/rewrite file và thời gian chờ retention. Không hạ
+      retention toàn bảng trước khi xác minh streaming, time-travel, recovery và legal hold. Nộp checklist để người
+      chịu trách nhiệm xác nhận trước thao tác destructive.
+
+
+      Tài liệu: [VACUUM](https://docs.databricks.com/aws/en/delta/vacuum) và [table history/retention](https://docs.databricks.com/aws/en/tables/history).
+
+      '
+    resources:
+    - title: 'Bài lab: audit, sharing và retention'
+      url: /library/databricks-de/professional-b4-security-retention-lab
+    - title: Remove unused data files with VACUUM
+      url: https://docs.databricks.com/aws/en/delta/vacuum
+    - title: Work with table history
+      url: https://docs.databricks.com/aws/en/tables/history
+    deck: dbx-key-facts
+    domain: security-compliance
+  - id: b4-security-mini-project
+    title: 'Mini-project: quyền và dữ liệu nhạy cảm'
+    minutes: 25
+    guide: 'Tái dùng catalog fixture ở `b4-governance-mini-project`. Thêm 8 row giả có region/sensitivity, workspace
+      A/B, một recipient share và yêu cầu xóa một người dùng. Viết access matrix, row/mask oracle, sharing boundary
+      và retention plan cho mọi bản sao.
+
+
+      Nộp 16 test allow/deny/filter/mask, data-flow map và deletion checklist. Tiêu chí đạt: 16/16 expected result;
+      không principal nào ngoài HR xem salary; auditor xem metadata nhưng không row; recipient không thấy object
+      ngoài share; không tuyên bố xóa hoàn tất trước `VACUUM`/retention evidence. Nếu kẹt, ôn `b4-workspace-binding`,
+      `b4-row-mask-test-matrix`, `b4-retention-deletion-boundaries`.
+
+
+      Đây là bài lab fixture; kiểm nghiệm execution/policy trong workspace UC riêng mới là bằng chứng runtime.
+
+      '
+    resources:
+    - title: 'Bài lab: audit, sharing và retention'
+      url: /library/databricks-de/professional-b4-security-retention-lab
+    - title: Control access to sensitive data
+      url: https://docs.databricks.com/aws/en/getting-started/starter-journey/data-access-control/
+    - title: Remove unused data files with VACUUM
+      url: https://docs.databricks.com/aws/en/delta/vacuum
+    deck: dbx-key-facts
+    domain: security-compliance
+  - id: b4-security-checkpoint
+    title: Security, privacy, and compliance checkpoint
+    minutes: 25
+    guide: '**Tôi có thể…**
+
+      - Dùng group cho người và service principal cho workload với quyền tách biệt.
+
+      - Tính tác động của catalog binding ngoài các grant trực tiếp.
+
+      - Phân biệt object privilege với cloud storage IAM/credential.
+
+      - So sánh cách chia sẻ theo identity và trust boundary của recipient.
+
+      - Kiểm thử row filter và column mask trên negative case/NULL/missing identity.
+
+      - Tìm event/lineage với khoảng thời gian và cột giới hạn.
+
+      - Vẽ đường đi của PII qua bản sao, log, CDF, share và retention.
+
+      - Nêu bằng chứng cần có trước khi gọi yêu cầu xóa là hoàn tất.
+
+
+      Ôn deck `dbx-key-facts`; làm 10 câu/15 phút domain test, đạt ít nhất 8/10 và đúng toàn bộ 2 câu retention/access-denied.
+      Nếu chưa đạt, ôn `b4-storage-credentials`, `b4-secure-sharing`, `b4-audit-lineage-evidence`, `b4-retention-deletion-boundaries`,
+      rồi làm bộ mới.
+
+      '
+    deck: dbx-key-facts
+    domain: security-compliance
+- id: monitoring-b5
+  title: Monitoring, reliability, and reconciliation
+  lessons:
+  - id: monitoring-observability
+    title: Pipeline monitoring and observability
+    minutes: 35
+    guide: 'For a batch or streaming pipeline, define the signals that show whether it is healthy before an incident
+      happens.
+
+      - Track freshness, input/output row counts, failures, duration and cost against an agreed baseline.
+
+      - Use system tables and job/pipeline event logs to investigate a failed or delayed run; identify retention
+      and permission limits.
+
+      - Separate an alert threshold from a root-cause diagnosis, and link each alert to an owner and runbook.
+
+      - Compare a retry with a rerun: check whether the operation is idempotent and whether it can duplicate writes.
+
+      '
+    resources:
+    - title: Monitor jobs with system tables
+      url: https://docs.databricks.com/aws/en/admin/system-tables/jobs
+    - title: Lakeflow Declarative Pipelines event log
+      url: https://docs.databricks.com/aws/en/ldp/observability
+    - title: System tables overview
+      url: https://docs.databricks.com/aws/en/admin/system-tables/
+    deck: dbx-key-facts
+    domain: monitoring
+  - id: b5-monitoring-contracts
+    title: Define observable pipeline contracts
+    minutes: 25
+    guide: 'Reuse the B4 governed fixture and B3 pipeline output. Define freshness, completeness, validity, duplicate
+      rate, and latency as separate signals. For each signal write its numerator, denominator, source table, time
+      window, owner, and a concrete pass/fail example; do not let a missing denominator appear as zero failures.
+
+      Example: 980 accepted rows / 1,000 expected rows = 98% completeness; report the missing 20 separately from
+      a 0% invalid-row rate.
+
+
+      Visual guide: /learn/databricks-de/b5-monitoring-loop'
+    deck: dbx-b5-operations
+    domain: monitoring
+  - id: b5-metric-denominators
+    title: Choose denominators and aggregation windows
+    minutes: 25
+    guide: 'Given 200 expected partitions, 198 arrived, and 10 of the arrived partitions contain invalid records,
+      calculate freshness coverage and invalid-row rate using their own denominators. Explain why a daily ratio
+      cannot be averaged into a monthly ratio without weighting by counts.
+
+      Submit the SQL or pseudocode and three hand-calculated test cases, including no arrivals and a zero denominator.
+      Preserve NULL/unknown instead of substituting zero.
+
+      '
+    deck: dbx-b5-operations
+    domain: monitoring
+  - id: b5-alert-thresholds
+    title: Design alerts with thresholds and recovery rules
+    minutes: 25
+    guide: 'Design a warning and critical alert for pipeline freshness using a 15-minute objective. Include evaluation
+      window, consecutive breaches, deduplication key, notification owner, and recovery condition. Use separate
+      alerts for freshness and data-quality failures so one cannot hide the other.
+
+      Test a normal run, a one-window spike, three sustained breaches, a recovered run, and a missing metric. Record
+      which cases page and which only create a ticket.
+
+      '
+    deck: dbx-b5-operations
+    domain: monitoring
+  - id: b5-query-history
+    title: Find execution evidence in query history
+    minutes: 25
+    guide: 'Use `system.query.history` where available to find statement ID, workspace, identity, execution time,
+      rows, and query profile. Filter by a bounded time range and verify access permissions first; the query-history
+      table can have availability and workspace/region constraints.
+
+      For a failing query, produce a timeline that connects job run, statement ID, query profile, and the exact
+      source/target tables. If system-table access is unavailable, record that limitation and use the query UI instead
+      of reporting zero queries.
+
+      '
+    resources:
+    - title: Query history system table reference
+      url: https://docs.databricks.com/aws/en/admin/system-tables/query-history
+    - title: Query profile
+      url: https://docs.databricks.com/aws/en/sql/user/queries/query-profile
+    deck: dbx-b5-operations
+    domain: monitoring
+  - id: b5-usage-attribution
+    title: Attribute usage to jobs, identity, and tags
+    minutes: 25
+    guide: 'Query `system.billing.usage` for a bounded interval. Group by workspace, SKU/product, job or resource
+      metadata, identity, and custom tag; state the usage unit and interval. Do not multiply usage by a price without
+      joining the effective price for the same SKU and time.
+
+      Compare the total before and after grouping. If metadata is absent, label the amount unattributed; do not
+      fabricate a job name or cost allocation.
+
+      '
+    resources:
+    - title: Monitor costs using system tables
+      url: https://docs.databricks.com/aws/en/admin/usage/system-tables
+    - title: Billable usage system table reference
+      url: https://docs.databricks.com/aws/en/admin/system-tables/billing
+    deck: dbx-b5-operations
+    domain: monitoring
+  - id: b5-reconciliation
+    title: Reconcile source, target, quarantine, and replay
+    minutes: 25
+    guide: 'Extend the B3 fixture with two source batches. Reconcile raw input = accepted + rejected + duplicate
+      + intentionally excluded, then compare target keys and quarantine keys. Replay the same batch and prove the
+      second run changes neither the logical counts nor the latest-state result.
+
+      Submit the count equations, key-level exception list, and a test for a delayed update. A total-count match
+      alone does not pass if a key was silently replaced or resurrected.
+
+      '
+    deck: dbx-b5-operations
+    domain: monitoring
+  - id: b5-incident-timeline
+    title: Build an incident timeline from evidence
+    minutes: 25
+    guide: 'Investigate a hypothetical freshness breach: the source arrived on time, one job retried, and the target
+      count is lower than expected. Connect the input batch ID, job run, task attempt, statement ID, quarantine
+      output, and alert event in timestamp order.
+
+      Separate observed facts from hypotheses. Name one query or fixture check that can disprove each hypothesis
+      before changing production configuration.
+
+      '
+    deck: dbx-b5-operations
+    domain: monitoring
+  - id: b5-monitoring-reading
+    title: Read profiles before labeling a bottleneck
+    minutes: 25
+    guide: 'Use the same query and input snapshot for three runs. Record wall time, scanned bytes/rows, output rows,
+      shuffle indicators, and the relevant operator from the query profile. Distinguish queue/startup time from
+      execution time and identify whether the profile points to scan, join, aggregation, or skew.
+
+      Produce a one-page evidence table with query text hash, run/statement IDs, identity, permissions, and missing
+      measurements. Do not claim a bottleneck from total duration alone.
+
+      '
+    resources:
+    - title: Query profile
+      url: https://docs.databricks.com/aws/en/sql/user/queries/query-profile
+    - title: Query performance insights
+      url: https://docs.databricks.com/aws/en/sql/user/queries/performance-insights
+    deck: dbx-b5-operations
+    domain: monitoring
+  - id: b5-monitoring-mini-project
+    title: 'Mini-project: reconcile and alert on the B4 pipeline'
+    minutes: 25
+    guide: 'Reuse the B4 governed fixture and B3 pipeline outputs. Inject one delayed batch, one invalid row, one
+      duplicate, and a replay. Build a dashboard table with freshness, completeness, accepted/rejected/duplicate
+      counts, and a source-to-target reconciliation.
+
+      Acceptance: exact key/count reconciliation for all four cases; alert on two consecutive freshness breaches
+      but not on one isolated delayed event; include a reproducible run/statement reference and identify one metric
+      that is unavailable in the local fixture. Self-score input/version, oracle, negative/replay cases, output,
+      permission/telemetry limits, and unresolved risk (0–2 each; pass ≥10/12 with no correctness failure). If stuck,
+      recheck B3 latest-state fixture and lessons `b5-metric-denominators` and `b5-alert-thresholds`.
+
+      '
+    deck: dbx-b5-operations
+    domain: monitoring
+    resources:
+    - title: 'Professional B5 lab: monitoring, query evidence, and cost attribution'
+      url: /library/databricks-de/professional-b5-observability-and-cost-lab
+  - id: b5-monitoring-checkpoint
+    title: Monitoring, reliability, and reconciliation checkpoint
+    minutes: 25
+    guide: '**I can…** define freshness, completeness, validity, duplicates, and latency separately; calculate a
+      ratio with an explicit denominator; write alert warning/critical/recovery conditions; connect a query to its
+      profile and job run; attribute billing usage with its unit and time interval; reconcile raw, accepted, rejected,
+      duplicate, and excluded rows; distinguish missing telemetry from zero; and document observed facts separately
+      from hypotheses.
+
+      Review deck `dbx-key-facts`; complete a 10-question, 15-minute monitoring check and score at least 8/10, including
+      both denominator and usage-attribution items. If below target, review `b5-metric-denominators`, `b5-alert-thresholds`,
+      `b5-query-history`, and `b5-usage-attribution`, then use a fresh question set.
+
+      '
+    deck: dbx-b5-operations
+    domain: monitoring
+- id: optimization-b5
+  title: Performance and workload optimization
+  lessons:
+  - id: table-maintenance
+    title: OPTIMIZE, VACUUM, liquid clustering
+    minutes: 25
+    guide: 'Đọc ba trang dưới đây.
+
+      - Retention mặc định của VACUUM là bao lâu?
+
+      - Liquid clustering thay thế những gì, và có dùng chung với ZORDER được không?
+
+      '
+    resources:
+    - title: VACUUM
+      url: https://docs.databricks.com/aws/en/tables/operations/vacuum
+    - title: OPTIMIZE
+      url: https://docs.databricks.com/aws/en/tables/operations/optimize
+    - title: Liquid clustering
+      url: https://docs.databricks.com/aws/en/tables/clustering
+    - title: 'Bài đọc: Delta Lake essentials'
+      url: /library/databricks-de/delta-lake-essentials
+    deck: dbx-key-facts
+    domain: optimization
+  - id: b5-experiment-baseline
+    title: Establish a comparable performance baseline
+    minutes: 25
+    guide: 'Freeze input version, query text, result semantics, permissions, compute class, and configuration. Run
+      at least three trials, label cold versus warm, and report median plus range rather than selecting the fastest
+      result.
+
+      Before testing an optimization, verify identical row-level output and query predicates. Keep a baseline record
+      even if the new plan is slower.
+
+
+      Visual guide: /learn/databricks-de/b5-optimization-loop'
+    deck: dbx-b5-operations
+    domain: optimization
+  - id: b5-query-profile-operators
+    title: Read the query profile by operator
+    minutes: 25
+    guide: 'For a query with a scan, join, and aggregate, identify the highest-cost operator and explain its evidence:
+      rows in/out, bytes scanned, spill/shuffle indicators, or skew. Confirm that the operator is on the critical
+      path before changing the query.
+
+      Deliver a hypothesis in the form “If X is the bottleneck, changing Y should move metric Z while preserving
+      result R.” A visual hot spot is evidence to investigate, not proof that one setting is universally better.
+
+      '
+    resources:
+    - title: Query profile
+      url: https://docs.databricks.com/aws/en/sql/user/queries/query-profile
+    deck: dbx-b5-operations
+    domain: optimization
+  - id: b5-join-strategy
+    title: Optimize joins from cardinality and plan evidence
+    minutes: 25
+    guide: 'Given a 2 TB fact table and a 40 MB dimension after filtering, inspect estimated and actual cardinality,
+      broadcast eligibility, and the physical plan. Compare an unhinted join with a broadcast candidate; record
+      whether adaptive execution changes the initial choice.
+
+      Do not force a broadcast when the filtered build side can exceed memory. Verify duplicate-key behavior and
+      result equality before comparing run time.
+
+      '
+    resources:
+    - title: Optimize join performance in Databricks
+      url: https://docs.databricks.com/aws/en/transform/optimize-joins
+    deck: dbx-b5-operations
+    domain: optimization
+  - id: b5-data-skipping
+    title: Match data skipping to filter patterns
+    minutes: 25
+    guide: 'Inspect common selective predicates, file size distribution, and available statistics before choosing
+      a layout change. Compare a high-cardinality customer key used in a stable workload with a changing ad-hoc
+      access pattern; explain when clustering or statistics can help and what maintenance cost they add.
+
+      Measure bytes/files scanned before and after on the same snapshot. Do not infer improvement from table size
+      or column cardinality alone.
+
+      '
+    resources:
+    - title: Optimize join performance in Databricks
+      url: https://docs.databricks.com/aws/en/transform/optimize-joins
+    deck: dbx-b5-operations
+    domain: optimization
+  - id: b5-layout-maintenance
+    title: Choose clustering and maintenance deliberately
+    minutes: 25
+    guide: 'Revisit the B1 access-pattern note and compare current file layout to observed predicates. Write down
+      expected query benefit, rewrite/maintenance cost, competing workloads, and rollback/measurement plan before
+      running OPTIMIZE or changing clustering.
+
+      Acceptance requires a before/after profile and identical results; if the fixture is too small to show an effect,
+      report “not measurable at this scale” instead of claiming a speedup.
+
+      '
+    deck: dbx-b5-operations
+    domain: optimization
+  - id: b5-cache-boundaries
+    title: Test cache effects without confusing them with tuning
+    minutes: 25
+    guide: 'Run the same read-only query with a documented cold-start procedure and a warm repeated run. Record
+      cache state, warehouse start time, data scan, and execution separately. Explain which cache layer is observable
+      in the selected environment.
+
+      Compare medians for at least three repetitions. Do not combine cold and warm results or treat cached data
+      as a valid proxy for every production workload.
+
+      '
+    deck: dbx-b5-operations
+    domain: optimization
+  - id: b5-compute-sizing
+    title: Select compute from workload shape and concurrency
+    minutes: 25
+    guide: 'Compare a short interactive query, a long batch transformation, and a concurrent dashboard workload.
+      Choose candidate compute settings using latency objective, concurrency, startup time, autoscaling behavior,
+      and budget constraints; state what evidence would change the choice.
+
+      Avoid “larger is faster” as a conclusion. If compute access is unavailable, use a plan/profile fixture and
+      mark live sizing untested.
+
+      '
+    deck: dbx-b5-operations
+    domain: optimization
+  - id: b5-optimization-evidence
+    title: Explain trade-offs and stop conditions
+    minutes: 25
+    guide: 'Write a short recommendation that includes the observed bottleneck, proposed change, expected benefit,
+      maintenance/cost trade-off, equivalence test, rollback condition, and unsupported assumptions. Include the
+      strongest evidence against your own recommendation.
+
+      Stop when the query meets its objective and further changes lack measurable benefit, increase risk, or exceed
+      the agreed cost boundary. A measured no-op can be a valid engineering result.
+
+      '
+    deck: dbx-b5-operations
+    domain: optimization
+  - id: b5-optimization-mini-project
+    title: 'Mini-project: test one measured optimization'
+    minutes: 25
+    guide: 'Reuse the B4 governed pipeline and B5 monitoring project. Generate a deterministic one-million-row synthetic
+      event table with fixed seed, skewed device distribution, and recorded storage/input size. Profile a baseline
+      query and choose exactly one join or layout change.
+
+      Acceptance: 3 baseline and 3 changed runs under the same compute/configuration; identical output checksum
+      and row counts; report median/range, bytes scanned, shuffle/profile evidence, usage unit and cost source or
+      explicitly unavailable fields. Claim a speedup only if median execution improves by at least 10% without a
+      correctness or permission regression; otherwise explain the inconclusive result. Self-score six rubric items
+      0–2; pass ≥10/12 with correctness mandatory. If stuck, lower the synthetic scale only for local debugging,
+      then restore target scale before the reported run.
+
+      '
+    deck: dbx-b5-operations
+    domain: optimization
+    resources:
+    - title: 'Professional B5 lab: monitoring, query evidence, and cost attribution'
+      url: /library/databricks-de/professional-b5-observability-and-cost-lab
+  - id: b5-optimization-checkpoint
+    title: Performance and workload optimization checkpoint
+    minutes: 25
+    guide: '**I can…** freeze query semantics and input version; separate cold-start from warm execution; read a
+      profile by operator; compare actual cardinalities and join strategy; connect data skipping to predicates and
+      measured scan; account for layout-maintenance cost; distinguish cache effects from compute sizing; and report
+      unchanged or worse results honestly.
+
+      Review deck `dbx-key-facts`; complete a 10-question, 15-minute optimization check and score at least 8/10,
+      including both profile interpretation and result-equivalence items. If below target, review `b5-experiment-baseline`,
+      `b5-query-profile-operators`, `b5-join-strategy`, and `b5-data-skipping`, then use a fresh question set.
+
+      '
+    deck: dbx-b5-operations
+    domain: optimization
+- id: governance-advanced
+  title: Debugging, deployment, and operations
+  lessons:
+  - id: bundles-triggers
+    title: File arrival trigger và Asset Bundles
+    minutes: 25
+    guide: 'Đọc hai trang dưới đây.
+
+      - File arrival trigger theo dõi loại đường dẫn nào?
+
+      - Bundle mô tả những tài nguyên nào và triển khai sang nhiều môi trường thế nào?
+
+      - Lệnh CLI nào dùng để validate và deploy?
+
+      '
+    resources:
+    - title: Trigger jobs when new files arrive
+      url: https://docs.databricks.com/aws/en/jobs/file-arrival-triggers
+    - title: What are Databricks Asset Bundles?
+      url: https://docs.databricks.com/aws/en/dev-tools/bundles/
+    - title: 'Bài đọc: Asset Bundles và CI/CD'
+      url: /library/databricks-de/asset-bundles-and-cicd
+    deck: dbx-key-facts
+    domain: debug-deploy
+  - id: b6-target-and-release-boundary
+    title: Define the release boundary and target
+    minutes: 25
+    guide: 'Take the B5 query optimization project as the release candidate. Record its source commit, input snapshot/hash,
+      query text hash, expected result checksum, identity, compute target, and intended environment. Separate workspace
+      deployment from data-changing execution; state which steps are read-only and which can mutate tables or permissions.
+
+
+      Deliver a release manifest with dev/staging/prod target, owner, rollback point, and explicit production approval
+      gate. If no workspace is available, use the local fixture and mark workspace deployment unverified.
+
+      '
+    deck: dbx-b5-operations
+    domain: debug-deploy
+  - id: b6-bundle-targets
+    title: Separate bundle configuration by environment
+    minutes: 25
+    guide: 'Inspect the bundle''s resources, variables, workspace target, and permissions. Use distinct targets
+      for validation and deployment; confirm the resolved workspace and run-as identity before any write. Avoid
+      hard-coding personal paths or production identifiers into shared defaults.
+
+
+      Deliver a target matrix showing what changes per environment and which values remain constant. Validate the
+      resolved configuration before deployment.
+
+      '
+    resources:
+    - title: Databricks CI/CD workflows
+      url: https://docs.databricks.com/aws/en/dev-tools/ci-cd/flows
+    deck: dbx-b5-operations
+    domain: debug-deploy
+  - id: b6-validation-gates
+    title: Validate before deploying
+    minutes: 25
+    guide: 'Run static validation and content/configuration checks before deployment. Add unit tests for transformations,
+      schema/contract tests for inputs and outputs, and a small integration test using isolated fixtures. Make the
+      pipeline fail closed when validation fails; do not treat a successful CLI validation as proof that a job ran
+      correctly.
+
+
+      Deliver a gate list with command, expected evidence, owner, and failure behavior.
+
+      '
+    resources:
+    - title: Databricks CI/CD workflows
+      url: https://docs.databricks.com/aws/en/dev-tools/ci-cd/flows
+    deck: dbx-b5-operations
+    domain: debug-deploy
+  - id: b6-identity-and-secrets
+    title: Bind credentials to a least-privilege identity
+    minutes: 25
+    guide: 'Trace which identity validates, deploys, and executes the workload. Store credentials in the approved
+      secret provider, scope them to the required workspace/resources, and ensure logs redact values. Test that
+      a missing or expired credential fails clearly without falling back to a developer identity.
+
+
+      Never put a secret in a bundle variable committed to source control. Record the permission boundary and a
+      negative access test.
+
+      '
+    deck: dbx-b5-operations
+    domain: debug-deploy
+  - id: b6-test-fixtures
+    title: Test transformations with isolated fixtures
+    minutes: 25
+    guide: 'Reuse the B5 input snapshot and expected output as a deterministic fixture. Include a normal row, duplicate
+      key, malformed record, late update, and deletion/tombstone where relevant. Assert schema, key set, value checksum,
+      and idempotent replay.
+
+
+      Keep fixture tests small and safe to run repeatedly. A fixture proves the tested logic for those inputs; it
+      does not prove managed-cluster behavior or production permissions.
+
+      '
+    deck: dbx-b3-transform-contracts
+    domain: debug-deploy
+  - id: b6-failure-classification
+    title: Classify a failed run before retrying
+    minutes: 25
+    guide: 'Given a failed task, collect job/run/task attempt IDs, timestamps, error class, input version, and the
+      last successful stage. Distinguish transient infrastructure failure, invalid input, code defect, permission/configuration
+      failure, and an unknown cause.
+
+
+      Do not retry blindly: identify whether the failed attempt could already have committed output and whether
+      the operation is safe to repeat.
+
+      '
+    resources:
+    - title: Troubleshoot and repair job failures
+      url: https://docs.databricks.com/aws/en/jobs/repair-job-failures
+    deck: dbx-b5-operations
+    domain: debug-deploy
+  - id: b6-repair-scope
+    title: Repair only the failed scope
+    minutes: 25
+    guide: 'Inspect the task graph and completed outputs before choosing a repair. Re-run only failed or dependent
+      tasks when their inputs and prior outputs remain valid; use a full rerun when upstream state changed or task
+      dependencies make partial reuse unsafe.
+
+
+      Record the selected scope and why prior successful tasks can be reused. Compare the repaired result with the
+      expected key set and checksum.
+
+      '
+    resources:
+    - title: Troubleshoot and repair job failures
+      url: https://docs.databricks.com/aws/en/jobs/repair-job-failures
+    deck: dbx-b5-operations
+    domain: debug-deploy
+  - id: b6-idempotent-retry
+    title: Prove retry safety and idempotency
+    minutes: 25
+    guide: 'Use the B5 fixture to run the same batch twice. Verify the second attempt creates no duplicate business
+      effects, preserves late-event ordering, and does not resurrect deleted keys. Capture before/after counts and
+      a deterministic output digest.
+
+
+      If a side effect cannot be made idempotent, add a deduplication key, transaction boundary, or explicit compensation
+      and document its limit.
+
+      '
+    deck: dbx-b3-cdc-state
+    domain: debug-deploy
+  - id: b6-run-lineage
+    title: Link source, deployment, run, and output
+    minutes: 25
+    guide: 'Build a trace record linking commit/build, bundle deployment, job ID, run ID, task attempt, input snapshot,
+      query statement ID when applicable, and output version/checksum. Include timestamps and workspace/region because
+      query-history coverage has scope limits.
+
+
+      A missing identifier is an observability gap, not evidence that no execution occurred. Protect statement text
+      and user information according to the data access policy.
+
+      '
+    resources:
+    - title: Query history system table reference
+      url: https://docs.databricks.com/aws/en/admin/system-tables/query-history
+    deck: dbx-b5-operations
+    domain: debug-deploy
+  - id: b6-regression-evaluation
+    title: Add regression checks to the B5 experiment
+    minutes: 25
+    guide: 'Re-run the B5 query with the same input snapshot and semantics. Compare output key set/checksum first,
+      then profile evidence, latency distribution, bytes scanned, shuffle, and usage. Keep cold-start and warm measurements
+      separate and preserve the baseline.
+
+
+      Define a regression threshold before seeing results. A faster run that changes business output fails; a noisy
+      performance change should be reported as inconclusive.
+
+      '
+    deck: dbx-b5-operations
+    domain: debug-deploy
+  - id: b6-cost-report
+    title: Report cost with source and uncertainty
+    minutes: 25
+    guide: 'For the B5 project, connect observed usage to the correct workload and time window. State units, workspace/product
+      attribution, price source/effective interval, and any missing permissions or rows. Separate measured usage
+      from estimated dollars.
+
+
+      If cost data is unavailable, report the fields that were observed and label cost unknown; never substitute
+      zero or infer exact dollars from duration alone.
+
+      '
+    resources:
+    - title: Query history system table reference
+      url: https://docs.databricks.com/aws/en/admin/system-tables/query-history
+    deck: dbx-b5-operations
+    domain: debug-deploy
+  - id: b6-rollback-and-recovery
+    title: Plan rollback and verify recovery
+    minutes: 25
+    guide: 'Write the rollback trigger, owner, safe restore point, and actions for both code/configuration and data
+      state. Test rollback on an isolated target, then verify result checksum, permissions, and downstream freshness.
+      A code rollback does not automatically undo already committed data.
+
+
+      Deliver evidence that the restored state meets the same acceptance contract and list any irreversible side
+      effects.
+
+      '
+    deck: dbx-b5-operations
+    domain: debug-deploy
+  - id: b6-mini-project
+    title: 'Mini-project: release and trace the B5 optimization'
+    minutes: 25
+    guide: 'Use the B5 optimization result and its baseline as inputs. Package a release manifest, validate it,
+      run isolated tests, simulate one failed task, choose a safe repair, then link the final output to its commit/run
+      and query evidence.
+
+
+      **Inputs:** B5 query, fixed input snapshot, expected checksum, baseline profile, local or approved workspace
+      target. **Outputs:** release/rollback manifest, test report, trace record, regression comparison, and cost
+      report.
+
+
+      **Acceptance:** all tests pass; repaired output checksum and keys match; at least three comparable performance
+      trials are recorded; the report includes run/query identifiers or labels their absence, separates cold/warm,
+      and states measured usage plus cost source or unavailable fields. Score six checklist items 0?2; pass at 10/12
+      with correctness mandatory. If stuck, use the local fixture and label managed deployment/runtime untested.
+
+      '
+    resources:
+    - title: Databricks CI/CD workflows
+      url: https://docs.databricks.com/aws/en/dev-tools/ci-cd/flows
+    - title: Troubleshoot and repair job failures
+      url: https://docs.databricks.com/aws/en/jobs/repair-job-failures
+    deck: dbx-b5-operations
+    domain: debug-deploy
+  - id: b6-debug-deploy-checkpoint
+    title: Debugging, deployment, and operations checkpoint
+    minutes: 25
+    guide: '**I can...** name the target and release boundary; validate configuration before deployment; identify
+      the execution identity without exposing secrets; classify a failure before retry; choose a justified repair
+      scope; prove idempotency with a repeated fixture; link commit/run/task/query/output evidence; compare B5 results
+      against a fixed baseline; report cost source and uncertainty; and verify rollback against the acceptance contract.
+
+
+      Review `dbx-b5-operations`; complete a 10-question, 15-minute `debug-deploy` check and score at least 8/10,
+      including one deployment gate, one repair/idempotency item, and one regression/cost item. If below target,
+      review `b6-validation-gates`, `b6-failure-classification`, `b6-repair-scope`, `b6-run-lineage`, and `b6-regression-evaluation`.
+
+      '
+    deck: dbx-b5-operations
+    domain: debug-deploy

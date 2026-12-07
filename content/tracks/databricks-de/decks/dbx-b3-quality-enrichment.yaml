@@ -1,0 +1,104 @@
+id: dbx-b3-quality-enrichment
+name: Professional B3 — Quality and enrichment
+description: Quality gates, quarantine, AI enrichment baseline, evaluation slices and data provenance.
+cards:
+  - front: AI enrichment baseline
+    back: Baseline là phương án so sánh cố định, có thể là rule hoặc không enrichment; đánh giá AI trên cùng input/rubric.
+    example: So regex phân loại với model output trên cùng 200 ticket đã gán nhãn.
+    tags: [professional-b3, ai, evaluation]
+  - front: Fixed evaluation set
+    back: Tập eval được đóng băng nhãn/phiên bản để so prompt hoặc model; không tinh chỉnh trên holdout rồi báo điểm như độc lập.
+    example: Giữ 100 hồ sơ review viên đã chốt làm regression set.
+    tags: [professional-b3, evaluation]
+  - front: Evaluation slice
+    back: Slice là nhóm con theo đặc tính lỗi/người dùng/độ dài; điểm tổng không thay thế kết quả ở từng slice.
+    example: Báo precision riêng cho tiếng Việt ngắn và nội dung dài.
+    tags: [professional-b3, evaluation, metrics]
+  - front: Output-schema validity
+    back: Đếm response đúng kiểu và required field trước publish; syntax parse thành công chưa chứng minh ngữ nghĩa đúng.
+    example: confidence phải là số 0–1, label thuộc enum đã khai báo.
+    tags: [professional-b3, ai, schema]
+  - front: Enrichment coverage
+    back: Coverage là tỷ lệ input có output dùng được; báo mẫu số và lý do thiếu output.
+    example: 920/1.000 records có label hợp lệ cho coverage 92%.
+    tags: [professional-b3, ai, metrics]
+  - front: Per-class precision and recall
+    back: Precision và recall theo lớp cho biết chất lượng lớp hiếm; accuracy tổng có thể che false positive/negative.
+    example: Recall lớp fraud 0,70 cần xem riêng dù accuracy 0,98.
+    tags: [professional-b3, evaluation, metrics]
+  - front: False-positive cost
+    back: False positive đưa record bình thường vào nhóm rủi ro; chọn threshold theo hậu quả nghiệp vụ chứ không tối đa accuracy đơn lẻ.
+    example: Duyệt nhầm payment tốt là fraud làm trì hoãn khách hàng.
+    tags: [professional-b3, evaluation, risk]
+  - front: Human-review rate
+    back: Tỷ lệ output cần người duyệt ảnh hưởng workload và latency; đo cùng chất lượng tự động.
+    example: 18% case chuyển human queue cần so với công suất 500/ngày.
+    tags: [professional-b3, operations, ai]
+  - front: Grounding evidence
+    back: Grounding evidence là nguồn cụ thể hỗ trợ output; yêu cầu model trả label không đồng nghĩa đã có căn cứ.
+    example: Trả đoạn nguồn/tài liệu cạnh trường trích xuất địa chỉ.
+    tags: [professional-b3, ai, provenance]
+  - front: Provenance pointer for generated fields
+    back: Provenance pointer nối output sinh với input/version/model/prompt để truy nguyên và đánh giá lại.
+    example: Lưu source_record_id, prompt_version và model identifier.
+    tags: [professional-b3, provenance, ai]
+  - front: Unknown versus failed enrichment
+    back: Unknown là thiếu thông tin nguồn; failed là xử lý lỗi. Giữ hai trạng thái riêng để quy trình xử lý đúng.
+    example: Ticket không có địa điểm khác với API timeout.
+    tags: [professional-b3, ai, quality]
+  - front: Parse failure reason
+    back: Reason phân loại response không parse được như invalid JSON, missing field, wrong type hoặc outside enum.
+    example: INVALID_JSON khác với UNKNOWN_LABEL.
+    tags: [professional-b3, ai, schema]
+  - front: Quality gate threshold
+    back: Ngưỡng gate là tiêu chí nội bộ được chọn theo rủi ro; không có một con số phù hợp mọi use case.
+    example: Bắt buộc schema valid 100%, recall lớp high-risk ≥ 0,95 theo quyết định owner.
+    tags: [professional-b3, quality, governance]
+  - front: Baseline-to-model comparison
+    back: So baseline và model trên cùng phiên bản input/eval set, đo chất lượng, coverage, latency và usage.
+    example: Cùng 1.000 tickets, báo 84% rule coverage và 91% model accuracy.
+    tags: [professional-b3, evaluation, ai]
+  - front: Prompt regression case
+    back: Ca prompt regression giữ ví dụ từng lỗi đã biết để phát hiện model/prompt mới làm lỗi quay lại.
+    example: Một câu phủ định không được phân loại thành positive sau chỉnh prompt.
+    tags: [professional-b3, evaluation, regression]
+  - front: Label leakage into evaluation
+    back: Leakage xảy ra khi label/feature tương lai hoặc thông tin từ holdout lọt vào prompt/training, khiến điểm cao giả tạo.
+    example: Prompt chứa cột final_resolution nhưng mục tiêu là dự đoán resolution.
+    tags: [professional-b3, evaluation, leakage]
+  - front: Judge agreement check
+    back: LLM judge cần đối chiếu mẫu thủ công và đánh giá agreement/bias; không xem judge là ground truth độc lập.
+    example: Hai reviewer người chấm 50 output để hiệu chỉnh judge rubric.
+    tags: [professional-b3, evaluation, ai]
+  - front: Cost per accepted record
+    back: Chia usage/cost cho số output qua quality gate để so phương án trên đơn vị hữu ích.
+    example: 20 USD / 800 records accepted = 0,025 USD mỗi record.
+    tags: [professional-b3, cost, ai]
+  - front: Enrichment latency percentile
+    back: Percentile latency cho biết tail behavior; trung bình có thể giấu nhóm request rất chậm.
+    example: Báo p50=0,8s và p95=4,2s thay chỉ average=1,1s.
+    tags: [professional-b3, latency, ai]
+  - front: AI output abstention
+    back: Abstention là từ chối đưa ra kết quả khi confidence/căn cứ không đủ; route sang unknown hoặc review theo policy.
+    example: Trường địa chỉ mơ hồ được chuyển người duyệt thay đoán phường.
+    tags: [professional-b3, safety, ai]
+  - front: Generated-field lineage
+    back: Lineage ghi output nào được sinh từ nguồn nào và phiên bản logic nào để downstream đánh giá tác động thay đổi.
+    example: Link generated_category tới input document version 7.
+    tags: [professional-b3, provenance, lineage]
+  - front: Enrichment rollback boundary
+    back: Rollback cần biết phiên bản output nào do prompt/model nào sinh và cách phục hồi baseline/previous result.
+    example: Recompute rows mang prompt_version=p12 sau regression.
+    tags: [professional-b3, recovery, ai]
+  - front: Human override audit
+    back: Ghi override, người duyệt, thời điểm và lý do để cải thiện policy mà không ghi đè nguồn gốc model output.
+    example: Giữ cả predicted_label và reviewer_label.
+    tags: [professional-b3, audit, ai]
+  - front: Sensitive-data trace minimization
+    back: Chỉ lưu thông tin cần để debug/evaluate; tránh PII hoặc raw prompt nhạy cảm trong trace nếu không có quyền và retention phù hợp.
+    example: Log record hash thay vì email đầy đủ.
+    tags: [professional-b3, privacy, ai]
+  - front: Synthetic fixture limitation
+    back: Synthetic output kiểm contract/orchestration nhưng không chứng minh inference quality, bias hay production cost.
+    example: Mock trả label cố định không thể đo recall thật.
+    tags: [professional-b3, evaluation, evidence]
