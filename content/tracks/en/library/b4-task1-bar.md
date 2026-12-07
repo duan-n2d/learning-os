@@ -20,7 +20,7 @@ Dịch: so tỷ lệ hành trình theo phương tiện chính ở thị trấn g
 Đây không phải số hành khách hoặc số chuyến tuyệt đối. Một người có thể thực hiện
 nhiều hành trình; tổng số hành trình mỗi năm không được cung cấp.
 
-<img src="/content/en/task1-bar.svg" alt="Walking20→25%, bicycle15→25%, bus25→30%, car40→20%, năm2020→2025" style="max-width:100%; height: auto" />
+<img src="/content/en/task1-bar.svg" alt="Tỷ lệ hành trình năm 2020 và 2025: đi bộ 20% → 25%, xe đạp 15% → 25%, xe buýt 25% → 30%, ô tô 40% → 20%." style="max-width:100%; height: auto" />
 
 [Mở hình lớn](/content/en/task1-bar.svg) nếu cần phóng to nhãn hoặc xem riêng hình.
 
@@ -34,16 +34,16 @@ nhiều hành trình; tổng số hành trình mỗi năm không được cung c
 
 Hai cột mỗi nhóm thuộc hai năm; màu dùng để phân biệt năm, không phải tăng/giảm.
 Mỗi năm tổng100%. Nếu tự tính thay đổi, giữ cùng phương tiện giữa hai mốc, đừng
-so car2020 với bus2025 rồi gọi đó là thay đổi của xe hơi.
+so tỷ lệ ô tô năm 2020 với xe buýt năm 2025 rồi gọi đó là thay đổi của ô tô.
 
 ## Chọn overview và nhóm thân bài
 
 Điểm lớn: car từ cao nhất thành thấp nhất, ba nhóm còn lại đều tăng; bus cao nhất
-cuối kỳ. Walking/bicycle bằng nhau ở2025. Có thể dành một thân cho car và bus,
+cuối kỳ. Walking/bicycle bằng nhau ở 2025. Có thể dành một thân cho car và bus,
 thân kia cho walking/bicycle. Nhóm theo xu hướng tăng/giảm cũng hợp lý, miễn có
 so sánh thay vì bốn đoạn liệt kê rời.
 
-Bicycle tăng10 điểm, không phải10%tương đối:15→25 tương đương khoảng66.7%tương đối.
+Bicycle tăng 10 điểm phần trăm, không phải tăng 10% tương đối: từ 15% lên 25% tương đương khoảng 66.7% tương đối.
 Car có tỷ trọng giảm một nửa40→20; không kết luận số chuyến car giảm nửa nếu tổng
 hành trình đổi. Đây là ví dụ quan trọng về giữ denominator khi diễn đạt lại.
 
@@ -67,7 +67,7 @@ hành trình đổi. Đây là ví dụ quan trọng về giữ denominator khi 
 > increase among the three growing categories, at ten percentage points.
 
 Dịch đối chiếu: car giảm40→20, bus tăng25→30, vị trí dẫn đầu đổi từcar sangbus.
-Car hơnbus15 điểm năm2020 nhưng kém10 điểm năm2025. Walking20→25, bicycle15→25;
+Car hơn bus 15 điểm phần trăm năm 2020 nhưng kém 10 điểm phần trăm năm 2025. Walking 20% → 25%, bicycle 15% → 25%;
 hai nhóm cộng35→50%. Bicycle tăng nhiều nhất trong ba nhóm tăng,10 điểm.
 
 *Accounted for* = chiếm; *had halved* = đã giảm nửa tỷ trọng ở mốc so sánh;
@@ -80,14 +80,14 @@ Không thêm lý do như giá xăng hoặc chính sách mới vì biểu đồ k
 2. “The number of car journeys halved.” Vì sao dữ liệu chưa đủ?
 3. “Walking was more common than cycling in both years.” Mốc nào phản bác?
 
-Đáp án:1.by 10 percentage points hoặc from 15% to 25%;2.chỉ biết tỷ trọng, tổng hành
-trình chưa biết;3.2025 hai nhóm cùng25%, không hơn. Viết “Walking had a larger share
+Đáp án:1. by 10 percentage points hoặc from 15% to 25%;2. chỉ biết tỷ trọng, tổng hành
+trình chưa biết; 3. năm 2025 hai nhóm cùng 25%, không nhóm nào cao hơn. Viết “Walking had a larger share
 initially, but the two figures were equal in 2025.”
 
 ## Thực hành có đầu ra
 
 Viết một báo cáo150 từ trở lên, đổi cách nhóm thân bài so với bài mẫu. Nộp hai phép
-so thứ hạng, một phép tính chênh và bảng claim→ô dữ liệu. Tự rà: đúng đơn vị journeys,
+so thứ hạng, một phép tính chênh và bảng claim → ô dữ liệu. Tự rà: đúng đơn vị journeys,
 không chuyển share thành count, cóoverview, không bịa nguyên nhân, câu đủ chủ/vị và
 thì theo hai mốc quá khứ. Dùng rubricTask 1 của [bài tổng quan](/library/en/writing-task1-structure)
 và lưu bản sửa trong portfolioB4. Nếu kẹt, viết trước “X accounted for...in...” cho

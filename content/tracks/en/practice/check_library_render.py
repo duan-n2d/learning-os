@@ -17,6 +17,8 @@ def main():
   if path=='/settings':payload={'theme':settings['theme']}
   elif path=='/library':payload=list(articles.values())
   elif path.startswith('/library/'):payload=articles.get(path.removeprefix('/library/'),{})
+  elif path=='/storage/usage':payload={'status':'unconfigured','day':'','checked_at':None,'stale':False,'reads':None,'writes':None,'read_limit':100000,'write_limit':100000,'level':'unknown','reset_at':''}
+  elif path.startswith('/learning/content'):payload={'concepts':[],'resources':[]}
   else:payload=[]
   route.fulfill(status=200,content_type='application/json',body=json.dumps(payload,ensure_ascii=False))
  with sync_playwright() as pw:

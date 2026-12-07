@@ -17,7 +17,7 @@ hoặc Outweigh. Mục tiêu làbáo cáo đúng dữ liệu và bảo vệ quan
 thay đổi văn phong cho khó rồi suy band.
 
 Đầu vào: sản phẩmB3, bộ dữ liệu gốc Task 1 vàrubric trong từng bài chuyên dạng. Đầu ra:
-Task 1 ít nhất150 từ, Task 2 ít nhất250 từ, bảng ít nhất5 claim→nguồn/cơ sở/giới hạn, một
+Task 1 ít nhất 150 từ, Task 2 ít nhất 250 từ, bảng ít nhất 5 claim → nguồn/cơ sở/giới hạn, một
 bản sửa của mỗi task và nhật ký ít nhất4 quyết định sửa/giữ. Chọn một phần giữ và
 một phần thay đổi từB3, giải thích lý do phát triển. Không bắt sao chép câu mẫu.
 
@@ -40,7 +40,7 @@ một phần thay đổi từB3, giải thích lý do phát triển. Không bắ
 
 | Câu trong bài | Kiểu cơ sở | Điều cần kiểm |
 |---|---|---|
-| A tăng10→90% | Dữ liệu biểu đồ giả định | Tăng80 điểm phần trăm, không80%tương đối |
+| A tăng từ 10% lên 90% | Dữ liệu biểu đồ giả định | Tăng 80 điểm phần trăm, không phải tăng 80% tương đối |
 | Digitalshare25→50% | Hai tỷ trọng | Không tự nói số bài gấpđôi nếu totalchưa biết |
 | Logcó thểgiúp ôn theo mục | Đề xuất/lý do | Cần giải thích cơ chế, không giả làkết quả thửnghiệm |
 | Người trả lời thấy dễ ôn hơn | Phản hồi trong tình huống giả định B3 | Không đổi thành mọi người tăngđiểm |
