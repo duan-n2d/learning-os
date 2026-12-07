@@ -27,6 +27,8 @@ const trackOf = (env: Env, id: string | null) =>
 
 const CHAT_PER_MINUTE = 12
 const CHAT_PER_DAY = 100
+export const CHAT_PROMPT_VERSION = 'tutor-v2-20261207'
+export const CHAT_QUALITY_RULES = ' Preserve the referent of follow-up questions such as “còn gì nữa không”; answer about the current topic unless the learner explicitly changes it. Use accurate Vietnamese translations and never invent awkward literal translations. Ordinary Least Squares is “phương pháp bình phương tối thiểu”, not “bình phương thường thường”. “School uniform is compulsory” means “Đồng phục học sinh là bắt buộc”. For vocabulary, distinguish exact synonyms from related terms: “city dwellers” are residents and “rush-hour traffic” is traffic, neither is synonymous with commuters. In RDF, a triple has subject, predicate and object (chủ ngữ, vị ngữ, tân ngữ); property graphs can support many applications, not only one.'
 
 export async function consumeBudget(env: Env, now: number) {
   await consumeQuota(env, '', CHAT_PER_MINUTE, CHAT_PER_DAY, now)
@@ -47,7 +49,7 @@ async function answer(env: Env, t: ChatThread, text: string, page: string | null
     {
       role: 'system',
       content:
-        SYSTEM_TUTOR +
+        SYSTEM_TUTOR + CHAT_QUALITY_RULES +
         ' Do not invent facts, citations, tool results, or certainty. If information is missing, say so clearly and ask one useful follow-up question. For medical, legal, financial, or safety-critical questions, give general information only and recommend a qualified professional.' +
         ' You are the chat assistant inside the learner’s study app. Answer the question directly first, then add a short example or memory tip. Use short Markdown (bold, lists, tables only when helpful). Keep answers under ~300 words unless asked for more.' +
         ' Images in retrieved Markdown are URL/alt-text references only: no pixels or OCR were supplied. Do not claim to have viewed or read an image.' +
@@ -88,7 +90,11 @@ chatApi.post('/chat/threads', async (c) => {
 /** Keyset pagination uses the existing (thread_id, id) index; fetch one sentinel row. */
 async function messagePage(env: Env, threadId: string, before?: number) {
   const rows = await env.DB.prepare(
-    `SELECT id, thread_id, role, content, created_at FROM chat_messages
+    `SELECT id, thread_id, role, content, created_at, provider, model, prompt_version, latency_ms,
+      (SELECT rating FROM chat_feedback WHERE message_id = chat_messages.id) AS feedback_rating,
+      (SELECT reason FROM chat_feedback WHERE message_id = chat_messages.id) AS feedback_reason,
+      (SELECT eval_consent FROM chat_feedback WHERE message_id = chat_messages.id) AS eval_consent
+      FROM chat_messages
      WHERE thread_id = ?1 ${before === undefined ? '' : 'AND id < ?2'} ORDER BY id DESC LIMIT 101`,
   ).bind(...(before === undefined ? [threadId] : [threadId, before])).all<ChatMessage>()
   return { list: rows.results.slice(0, 100).reverse(), has_more: rows.results.length > 100 }
@@ -135,7 +141,7 @@ chatApi.post('/chat/threads/:id/messages', async (c) => {
   const now = Date.now()
   const [u, a] = await c.env.DB.batch([
     c.env.DB.prepare("INSERT INTO chat_messages (thread_id, role, content, created_at) VALUES (?1, 'user', ?2, ?3)").bind(t.id, text, now),
-    c.env.DB.prepare("INSERT INTO chat_messages (thread_id, role, content, created_at) VALUES (?1, 'assistant', ?2, ?3)").bind(t.id, out.text, now + 1),
+    c.env.DB.prepare("INSERT INTO chat_messages (thread_id, role, content, created_at, provider, model, prompt_version, latency_ms) VALUES (?1, 'assistant', ?2, ?3, ?4, ?5, ?6, ?7)").bind(t.id, out.text, now + 1, out._provider ?? null, out._model ?? null, CHAT_PROMPT_VERSION, out._latency_ms ?? null),
     c.env.DB.prepare("UPDATE chat_threads SET updated_at = ?2, title = CASE WHEN title = 'Cuộc trò chuyện mới' THEN ?3 ELSE title END WHERE id = ?1").bind(t.id, now + 1, text.replace(/\s+/g, ' ').slice(0, 60)),
   ])
   const count = Number((await c.env.DB.prepare('SELECT count(*) AS n FROM chat_messages WHERE thread_id = ?1').bind(t.id).first<{ n: number }>())?.n ?? 0)
@@ -146,7 +152,7 @@ chatApi.post('/chat/threads/:id/messages', async (c) => {
   }
   const list: ChatMessage[] = [
     { id: Number(u.meta.last_row_id), thread_id: t.id, role: 'user', content: text, created_at: now },
-    { id: Number(a.meta.last_row_id), thread_id: t.id, role: 'assistant', content: out.text, created_at: now + 1 },
+    { id: Number(a.meta.last_row_id), thread_id: t.id, role: 'assistant', content: out.text, created_at: now + 1, provider: out._provider, model: out._model, prompt_version: CHAT_PROMPT_VERSION, latency_ms: out._latency_ms },
   ]
   return c.json({ messages: list, thread: await getThread(c.env, t.id) })
 })
@@ -160,11 +166,11 @@ chatApi.post('/chat/threads/:id/regenerate', async (c) => {
   const now = Date.now()
   const [ , a ] = await c.env.DB.batch([
     c.env.DB.prepare('DELETE FROM chat_messages WHERE thread_id = ?1 AND id > ?2').bind(t.id, last.id),
-    c.env.DB.prepare("INSERT INTO chat_messages (thread_id, role, content, created_at) VALUES (?1, 'assistant', ?2, ?3)").bind(t.id, out.text, now),
+    c.env.DB.prepare("INSERT INTO chat_messages (thread_id, role, content, created_at, provider, model, prompt_version, latency_ms) VALUES (?1, 'assistant', ?2, ?3, ?4, ?5, ?6, ?7)").bind(t.id, out.text, now, out._provider ?? null, out._model ?? null, CHAT_PROMPT_VERSION, out._latency_ms ?? null),
     c.env.DB.prepare("UPDATE chat_threads SET updated_at = ?2, summary = '', summary_updated_at = NULL WHERE id = ?1").bind(t.id, now),
   ])
   const page = await messagePage(c.env, t.id)
-  return c.json({ message: { id: Number(a.meta.last_row_id), thread_id: t.id, role: 'assistant', content: out.text, created_at: now }, messages: page.list, has_more: page.has_more, thread: await getThread(c.env, t.id) })
+  return c.json({ message: { id: Number(a.meta.last_row_id), thread_id: t.id, role: 'assistant', content: out.text, created_at: now, provider: out._provider, model: out._model, prompt_version: CHAT_PROMPT_VERSION, latency_ms: out._latency_ms }, messages: page.list, has_more: page.has_more, thread: await getThread(c.env, t.id) })
 })
 
 chatApi.put('/chat/messages/:id', async (c) => {
@@ -180,7 +186,7 @@ chatApi.put('/chat/messages/:id', async (c) => {
   await c.env.DB.batch([
     c.env.DB.prepare('UPDATE chat_messages SET content = ?2 WHERE id = ?1').bind(m.id, text),
     c.env.DB.prepare('DELETE FROM chat_messages WHERE thread_id = ?1 AND id > ?2').bind(m.thread_id, m.id),
-    c.env.DB.prepare("INSERT INTO chat_messages (thread_id, role, content, created_at) VALUES (?1, 'assistant', ?2, ?3)").bind(t.id, out.text, now),
+    c.env.DB.prepare("INSERT INTO chat_messages (thread_id, role, content, created_at, provider, model, prompt_version, latency_ms) VALUES (?1, 'assistant', ?2, ?3, ?4, ?5, ?6, ?7)").bind(t.id, out.text, now, out._provider ?? null, out._model ?? null, CHAT_PROMPT_VERSION, out._latency_ms ?? null),
     c.env.DB.prepare("UPDATE chat_threads SET updated_at = ?2, summary = '', summary_updated_at = NULL WHERE id = ?1").bind(t.id, now),
   ])
   const page = await messagePage(c.env, t.id)
@@ -194,8 +200,10 @@ chatApi.post('/chat/messages/:id/feedback', async (c) => {
   const id = Number(c.req.param('id'))
   const msg = await c.env.DB.prepare("SELECT id FROM chat_messages WHERE id = ?1 AND role = 'assistant'").bind(id).first()
   if (!msg) throw new HttpError(404, 'Không tìm thấy câu trả lời.')
-  await c.env.DB.prepare('INSERT INTO chat_feedback (message_id, rating, reason, created_at) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(message_id) DO UPDATE SET rating = ?2, reason = ?3, created_at = ?4').bind(id, rating, optStr(b.reason, 300), Date.now()).run()
-  return c.json({ message_id: id, rating, reason: optStr(b.reason, 300) } satisfies ChatFeedback)
+  const reason = optStr(b.reason, 300)
+  const consent = b.eval_consent === true ? 1 : 0
+  await c.env.DB.prepare('INSERT INTO chat_feedback (message_id, rating, reason, created_at, eval_consent) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT(message_id) DO UPDATE SET rating = ?2, reason = ?3, created_at = ?4, eval_consent = ?5').bind(id, rating, reason, Date.now(), consent).run()
+  return c.json({ message_id: id, rating, reason, eval_consent: Boolean(consent) } satisfies ChatFeedback)
 })
 
 chatApi.delete('/chat/data', async (c) => {

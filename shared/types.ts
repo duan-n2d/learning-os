@@ -523,6 +523,13 @@ export interface ChatMessage {
   role: 'user' | 'assistant'
   content: string
   created_at: number
+  provider?: string | null
+  model?: string | null
+  prompt_version?: string | null
+  latency_ms?: number | null
+  feedback_rating?: 'up' | 'down' | null
+  feedback_reason?: string | null
+  eval_consent?: number | null
 }
 export interface ChatThreadFull extends ChatThread {
   has_more?: boolean
@@ -532,6 +539,7 @@ export interface ChatFeedback {
   message_id: number
   rating: 'up' | 'down'
   reason: string | null
+  eval_consent: boolean
 }
 export interface ChatSaveResult {
   kind: 'cards' | 'lesson'

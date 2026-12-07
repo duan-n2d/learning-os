@@ -41,6 +41,7 @@ export function ChatBubble({ page = false, initiallyOpen = false }: { page?: boo
   const [editing, setEditing] = useState<number | null>(null)
   const [editText, setEditText] = useState('')
   const [feedback, setFeedback] = useState<Record<number, 'up' | 'down'>>({})
+  const [feedbackDraft, setFeedbackDraft] = useState<{ id: number; rating: 'up' | 'down'; reason: string; consent: boolean } | null>(null)
   const request = useRef<AbortController | null>(null)
   const end = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLTextAreaElement>(null)
@@ -201,9 +202,15 @@ export function ChatBubble({ page = false, initiallyOpen = false }: { page?: boo
     }
   }
 
-  async function rate(id: number, rating: 'up' | 'down') {
-    setFeedback((f) => ({ ...f, [id]: rating }))
-    await api(`/chat/messages/${id}/feedback`, { body: { rating } }).catch((e) => setErr(errMsg(e)))
+  async function rate() {
+    if (!feedbackDraft) return
+    const { id, rating, reason, consent } = feedbackDraft
+    try {
+      await api(`/chat/messages/${id}/feedback`, { body: { rating, reason: reason.trim() || null, eval_consent: consent } })
+      setFeedback((f) => ({ ...f, [id]: rating }))
+      setThread((t) => t ? { ...t, list: t.list.map((m) => m.id === id ? { ...m, feedback_rating: rating, feedback_reason: reason.trim() || null, eval_consent: consent ? 1 : 0 } : m) } : t)
+      setFeedbackDraft(null)
+    } catch (e) { setErr(errMsg(e)) }
   }
 
   async function rename() {
@@ -402,9 +409,26 @@ export function ChatBubble({ page = false, initiallyOpen = false }: { page?: boo
                         <button type="button" className="btn btn--quiet" onClick={() => navigator.clipboard?.writeText(m.content)}>
                           Chép
                         </button>
-                        <button type="button" className={'btn btn--quiet ' + (feedback[m.id] === 'up' ? 'is-active' : '')} onClick={() => void rate(m.id, 'up')} aria-label="Câu trả lời hữu ích">👍</button>
-                        <button type="button" className={'btn btn--quiet ' + (feedback[m.id] === 'down' ? 'is-active' : '')} onClick={() => void rate(m.id, 'down')} aria-label="Câu trả lời chưa hữu ích">👎</button>
+                        <button type="button" className={'btn btn--quiet ' + ((feedback[m.id] ?? m.feedback_rating) === 'up' ? 'is-active' : '')} onClick={() => setFeedbackDraft({ id: m.id, rating: 'up', reason: m.feedback_reason ?? '', consent: Boolean(m.eval_consent) })} aria-label="Đánh giá câu trả lời hữu ích">👍</button>
+                        <button type="button" className={'btn btn--quiet ' + ((feedback[m.id] ?? m.feedback_rating) === 'down' ? 'is-active' : '')} onClick={() => setFeedbackDraft({ id: m.id, rating: 'down', reason: m.feedback_reason ?? '', consent: Boolean(m.eval_consent) })} aria-label="Đánh giá câu trả lời chưa hữu ích">👎</button>
                         {m.id === [...(thread?.list ?? [])].reverse().find((x) => x.role === 'assistant')?.id && <button type="button" className="btn btn--quiet" onClick={() => void regenerate()}>Tạo lại</button>}
+                      </div>
+                    )}
+                    {feedbackDraft?.id === m.id && (
+                      <div className="chat__save">
+                        <label>Nhận xét câu trả lời ({feedbackDraft.rating === 'up' ? 'hữu ích' : 'cần sửa'})
+                          <select value={feedbackDraft.reason} onChange={(e) => setFeedbackDraft({ ...feedbackDraft, reason: e.target.value })}>
+                            <option value="">Chọn lý do (tùy chọn)</option>
+                            <option value="correct">Chính xác, dễ hiểu</option>
+                            <option value="wrong-fact">Sai kiến thức hoặc bản dịch</option>
+                            <option value="lost-context">Lạc ngữ cảnh</option>
+                            <option value="unclear">Khó hiểu hoặc thiếu ví dụ</option>
+                            <option value="unsafe">Nội dung không phù hợp</option>
+                          </select>
+                        </label>
+                        <label><input type="checkbox" checked={feedbackDraft.consent} onChange={(e) => setFeedbackDraft({ ...feedbackDraft, consent: e.target.checked })} /> Tôi đồng ý dùng câu hỏi, câu trả lời và đánh giá này để kiểm tra chất lượng AI. Có thể rút lại bằng cách bỏ chọn và gửi lại.</label>
+                        <button type="button" className="btn" onClick={() => void rate()}>Gửi đánh giá</button>
+                        <button type="button" className="btn btn--quiet" onClick={() => setFeedbackDraft(null)}>Hủy</button>
                       </div>
                     )}
                     {saving?.msg.id === m.id && (

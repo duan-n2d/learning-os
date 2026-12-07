@@ -314,7 +314,7 @@ export async function complete<T>(
   messages: Msg[],
   parse: (text: string) => T,
   opts: { maxTokens?: number; temperature?: number; deadlineAt?: number } = {},
-): Promise<T & { _provider?: string }> {
+): Promise<T & { _provider?: string; _model?: string; _latency_ms?: number }> {
   const maxTokens = opts.maxTokens ?? 2048
   const temperature = opts.temperature ?? 0.4
   const errors: string[] = []
@@ -326,8 +326,9 @@ export async function complete<T>(
     try {
       const raw = await callWithRetry(env, p, messages, maxTokens, temperature, opts.deadlineAt)
       const value = parse(stripThinking(raw))
-      await log(env, task, p.id, p.model, true, Date.now() - t0)
-      return Object.assign(value as object, { _provider: p.id }) as T & { _provider?: string }
+      const elapsed = Date.now() - t0
+      await log(env, task, p.id, p.model, true, elapsed)
+      return Object.assign(value as object, { _provider: p.id, _model: p.model, _latency_ms: elapsed }) as T & { _provider?: string; _model?: string; _latency_ms?: number }
     } catch (e) {
       const pe = providerError(e)
       kinds.add(pe.kind)

@@ -30,7 +30,7 @@ const { knowledgeApi, splitKnowledge, searchExpression, saveKnowledge, searchKno
 const { brainApi, parseBrainAction } = await import('../worker/brain.ts')
 const { Hono } = await import('hono')
 const { HttpError } = await import('../worker/util.ts')
-const { chatApi } = await import('../worker/chat.ts')
+const { chatApi, CHAT_PROMPT_VERSION, CHAT_QUALITY_RULES } = await import('../worker/chat.ts')
 const { knowledgeImportApi, processKnowledgeImport, consumeKnowledgeQueue, recoverKnowledgeImports } = await import('../worker/knowledge-import.ts')
 const { extractHtml, importUrl, fetchKnowledge } = await import('../worker/knowledge-fetch.ts')
 const { semanticApi, processSemanticSource, EMBEDDING_MODEL, recoverSemantic } = await import('../worker/semantic.ts')
@@ -623,6 +623,26 @@ test('ordinary chat retrieves personal evidence even without a selected track', 
   assert.equal(r.status,200)
   assert.equal(seen,true)
   assert.equal(r.json.messages[1].content,'Theo nguồn cá nhân: offset marker.')
+  assert.equal(r.json.messages[1].provider,'workers')
+  assert.equal(r.json.messages[1].model,'@cf/google/gemma-4-26b-a4b-it')
+  assert.equal(r.json.messages[1].prompt_version,CHAT_PROMPT_VERSION)
+  assert.equal(typeof r.json.messages[1].latency_ms,'number')
+  const saved=(await request('/chat/threads/'+thread.id)).json.list[1]
+  assert.equal(saved.provider,'workers')
+  assert.equal(saved.model,r.json.messages[1].model)
+  assert.equal(saved.prompt_version,CHAT_PROMPT_VERSION)
+  const feedback=await request('/chat/messages/'+saved.id+'/feedback',{rating:'down',reason:'wrong-fact',eval_consent:true})
+  assert.equal(feedback.status,200)
+  assert.equal(feedback.json.eval_consent,true)
+  const reviewed=(await request('/chat/threads/'+thread.id)).json.list[1]
+  assert.equal(reviewed.feedback_rating,'down')
+  assert.equal(reviewed.eval_consent,1)
+  await request('/chat/messages/'+saved.id+'/feedback',{rating:'up',reason:'correct',eval_consent:false})
+  assert.equal((await request('/chat/threads/'+thread.id)).json.list[1].eval_consent,0)
+})
+
+test('chat tutor rules cover the five anonymized production issues', () => {
+  for (const term of ['follow-up','Vietnamese translations','synonyms','subject, predicate and object','property graphs']) assert.ok(CHAT_QUALITY_RULES.includes(term),term)
 })
 
 test('URL gate enforces exact trusted HTTPS hosts, no credentials/ports/literals or redirect bypass', async () => {
