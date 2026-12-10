@@ -202,10 +202,10 @@ export function TrackScreen() {
         </div>
       </Row>
 
-      <section className="track-overview" aria-label="TÃ³m tÃ¡t track">
+      <section className="track-overview" aria-label="Tóm tắt track">
         <div className="track-overview__lead">
           <span className="chip">{KIND[track.kind]}</span>
-          <strong>{path.data?.current_lesson_id ? 'Äang há»c theo lá»™ trÃ¬nh' : 'Báº¯t Ä‘áº§u theo lá»™ trÃ¬nh'}</strong>
+          <strong>{path.data?.current_lesson_id ? 'Đang học theo lộ trình' : 'Bắt đầu theo lộ trình'}</strong>
           <span className="muted small">Mỗi bài có guide, bài giảng từng bước và cách kiểm tra.</span>
         </div>
         <div className="track-overview__stats">
