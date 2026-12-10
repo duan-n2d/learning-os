@@ -18,7 +18,7 @@ import { knowledgeGraphApi } from './knowledge-graph'
 import { learningApi } from './learning'
 import { contentPolicyApi } from './content-policy'
 import { knowledgeImagesApi } from './knowledge-images'
-import { d1UsageApi } from './d1-usage'
+import { d1Usage, d1UsageApi, shouldLogD1UsageAlert } from './d1-usage'
 import { knowledgeImportApi, consumeKnowledgeQueue, recoverKnowledgeImports } from './knowledge-import'
 import { semanticApi, recoverSemantic } from './semantic'
 import { buildQueue, resetCard, reviewCard } from './srs'
@@ -607,6 +607,10 @@ export default {
   fetch: app.fetch,
   queue: consumeKnowledgeQueue,
   scheduled: (_event: ScheduledController, env: Env, ctx: ExecutionContext) => ctx.waitUntil((async () => {
+    const usage = await d1Usage(env)
+    if (shouldLogD1UsageAlert(env.DB, usage)) {
+      console.warn('d1_usage_threshold', { day: usage.day, level: usage.level, reads: usage.reads, read_limit: usage.read_limit, writes: usage.writes, write_limit: usage.write_limit, reset_at: usage.reset_at, dedupe_scope: 'worker-isolate' })
+    }
     if (backgroundPaused(env)) return
     try { await recoverKnowledgeImports(env); if (!backgroundPaused(env)) await recoverSemantic(env) }
     catch (e) { if (isD1QuotaError(e)) noteD1Quota(env); else throw e }
