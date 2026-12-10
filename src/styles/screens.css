@@ -1226,6 +1226,65 @@
   max-width: 46em;
 }
 
+.article-pronunciation {
+  padding: var(--s4);
+  margin-bottom: var(--s5);
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+  background: var(--surface);
+}
+
+.article-pronunciation h2 {
+  margin: 0 0 var(--s2);
+  font-size: 1.125rem;
+}
+
+.article-pronunciation p {
+  margin: 0 0 var(--s3);
+}
+
+.article-pronunciation__samples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--s2);
+  margin-bottom: var(--s3);
+}
+
+.article-pronunciation__sample {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  padding: var(--s2) var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+  background: var(--surface-2);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.article-pronunciation__sample:hover,
+.article-pronunciation__sample:focus-visible {
+  border-color: var(--accent);
+}
+
+.article-pronunciation__sample .muted {
+  flex-basis: 100%;
+}
+
+.article-pronunciation__selection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+}
+
+.article-pronunciation__selection > span {
+  overflow-wrap: anywhere;
+}
+
 .prose--article {
   max-width: none;
   font-size: 1.0625rem;

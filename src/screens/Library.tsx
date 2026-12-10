@@ -7,6 +7,7 @@ import { api, errMsg } from '../lib/api'
 import { useApi, useTitle } from '../lib/hooks'
 import { renderMarkdown } from '../lib/markdown'
 import { ContentConnections } from '../components/LearningLinks'
+import { ArticlePronunciation } from '../components/ArticlePronunciation'
 
 const SOURCE: Record<ArticleSummary['source'], string> = { seed: '', upload: 'Bạn nhập', user: 'Bạn viết' }
 
@@ -166,11 +167,20 @@ export function ArticleScreen() {
   const nav = useNavigate()
   useTitle(a?.title ?? 'Thư viện')
   const [err, setErr] = useState<string | null>(null)
+  const [selectedSpeech, setSelectedSpeech] = useState('')
   const headings = useMemo(() => (a ? renderMarkdown(a.body, false).headings : []), [a])
 
   useEffect(() => {
     window.scrollTo(0, 0)
+    setSelectedSpeech('')
   }, [id])
+
+  function captureArticleSelection(event: React.SyntheticEvent<HTMLElement>) {
+    const selection = window.getSelection()
+    const body = event.currentTarget.querySelector('.prose--article')
+    if (!selection || selection.isCollapsed || !selection.rangeCount || !body?.contains(selection.getRangeAt(0).commonAncestorContainer)) return
+    setSelectedSpeech(selection.toString().replace(/\s+/g, ' ').trim().slice(0, 180))
+  }
 
   if (loading && !a) {
     return (
@@ -287,7 +297,8 @@ export function ArticleScreen() {
     <Page rail={rail}>
       <PageHeader title={a.title} sub={<Link to="/library">Thư viện</Link>} />
       {a.summary && <p className="lead muted article-lead">{a.summary}</p>}
-      <article className="article">
+      <article className="article" onMouseUp={captureArticleSelection} onKeyUp={captureArticleSelection}>
+        <ArticlePronunciation key={a.id} articleId={a.id} trackId={a.track_id} selection={selectedSpeech} />
         <Markdown text={a.body} className="prose prose--article" breaks={false} />
       </article>
       <ContentConnections key={a.id} type="article" id={a.id} />
