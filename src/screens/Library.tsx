@@ -17,6 +17,7 @@ export function LibraryScreen() {
   const [params, setParams] = useSearchParams()
   const track = params.get('track') ?? ''
   const [q, setQ] = useState(params.get('q') ?? '')
+  const [category, setCategory] = useState('')
   const [dq, setDq] = useState(q)
   useEffect(() => {
     const t = setTimeout(() => setDq(q.trim()), 300)
@@ -34,7 +35,9 @@ export function LibraryScreen() {
     return [...m.values()]
   }, [data])
 
-  const shown = (data ?? []).filter((a) => !track || a.track_id === track)
+  const trackItems = (data ?? []).filter((a) => !track || a.track_id === track)
+  const categories = [...new Set(trackItems.map((a) => a.category || 'Khác'))].sort((a, b) => a.localeCompare(b, 'vi'))
+  const shown = trackItems.filter((a) => !category || (a.category || 'Khác') === category)
   const total = shown.length
   const read = shown.filter((a) => a.read).length
 
@@ -51,6 +54,7 @@ export function LibraryScreen() {
   }, [shown])
 
   function pickTrack(id: string) {
+    setCategory('')
     const next = new URLSearchParams(params)
     if (id) next.set('track', id)
     else next.delete('track')
@@ -87,6 +91,7 @@ export function LibraryScreen() {
   return (
     <Page rail={rail}>
       <PageHeader title="Thư viện" sub="Bài đọc về ngữ pháp, từ vựng, khái niệm và chiến lược thi" actions={<Link className="btn" to="/knowledge">Kho kiến thức cá nhân</Link>} />
+      <div className="workspace-tools">
       <div className="lib-tools">
         <label className="field lib-tools__q">
           <span className="visually-hidden">Tìm bài đọc</span>
@@ -105,12 +110,17 @@ export function LibraryScreen() {
           ))}
         </div>
       )}
+      {categories.length > 1 && <div className="chips" role="group" aria-label="Lọc theo danh mục">
+        <button type="button" className={'chip-btn' + (!category ? ' chip-btn--on' : '')} onClick={() => setCategory('')} aria-pressed={!category}>Mọi danh mục</button>
+        {categories.map((name) => <button key={name} type="button" className={'chip-btn' + (category === name ? ' chip-btn--on' : '')} onClick={() => setCategory(name)} aria-pressed={category === name}>{name}</button>)}
+      </div>}
+      </div>
       {loading && !data && <Loading>Đang mở thư viện…</Loading>}
       {error && <Failure error={error} retry={reload} />}
       {data && shown.length === 0 && (
         <Card>
           <p className="muted">
-            {dq ? `Không có bài nào khớp "${dq}". Thử từ khoá ngắn hơn.` : 'Thư viện chưa có bài nào. Nhập tài liệu của bạn ở trang Nhập nội dung.'}
+            {dq ? `Không có bài nào khớp "${dq}". Thử từ khoá ngắn hơn.` : category || track ? 'Không có bài trong bộ lọc này. Chọn danh mục hoặc lộ trình khác.' : 'Thư viện chưa có bài nào. Nhập tài liệu của bạn ở trang Nhập nội dung.'}
           </p>
         </Card>
       )}

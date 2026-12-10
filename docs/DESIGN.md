@@ -36,9 +36,9 @@ Short list of what the literature says keeps people learning on a website, and w
 ## Tokens
 All colours live in `src/styles/tokens.css`; nothing else hard-codes colours.
 
-- **One accent** (green, `--accent`): primary actions and the current location. The light palette uses warm paper surfaces; dark mode has its own palette.
+- **Workspace palette:** blue `#034694` for primary actions and current navigation, gold `#DBA111` for small highlights, red `#ED1C24` for destructive states, white surfaces, and gray `#D1D3D4` borders. The values live in `--brand-*` tokens.
 - **Neutrals:** `--bg`, `--surface`, `--text`, `--text-2`, `--border`.
-- **Status colours** only tell state: `--success` (in progress / done), `--warn`, `--danger` (forgot, error). Each has a `-wash` background.
+- **Status colours** only tell state: blue for done or ready, gold for warnings, and red for destructive or error states. Each has a `-wash` background.
 - Dark mode is a designed palette, not an inversion.
 - **Type:** Be Vietnam Pro (SIL OFL, via `@fontsource`, covers Vietnamese). Fallbacks: "Vo Text" for IPA symbols such as θ, and LXGW WenKai Screen for Chinese characters.
 - **Shape:** 10px radius for controls, 16px for panels, with borders and surfaces defined by the component styles.

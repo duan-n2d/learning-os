@@ -92,7 +92,7 @@ export function Page({ children, bare, ink, topEnd, rail }: PageProps) {
   const { pathname } = useLocation()
   const studyChat = pathname.startsWith('/exam/') || pathname.startsWith('/focus/')
   return (
-    <div className={'shell' + (bare ? ' shell--bare' : '')}>
+    <div className={'shell' + (bare ? ' shell--bare' : '') + (pathname === '/knowledge' ? ' knowledge-workspace' : '') + (pathname === '/library' ? ' library-workspace' : '')}>
       <a className="skip-link" href="#main">
         Bỏ qua điều hướng
       </a>
