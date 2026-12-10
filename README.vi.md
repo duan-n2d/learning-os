@@ -41,19 +41,7 @@ Kiến trúc: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · **[Từng thao tá
 
 App gồm React SPA và API TypeScript trên Cloudflare. Node phục vụ phát triển/build/nạp nội dung; Rust CLI là công cụ audit local tùy chọn.
 
-```mermaid
-flowchart LR
-    Browser["Trình duyệt · React SPA"] -->|file tĩnh| Assets["Workers Assets · dist/"]
-    Browser -->|Bearer token · /api| Worker["Worker · Hono / TypeScript"]
-    Worker --> D1["D1 · nội dung và dữ liệu học"]
-    Worker --> AI["AI adapters · provider đã cấu hình"]
-    Worker -->|ID job| Queue["Cloudflare Queue · nhập URL và vector"]
-    Queue --> Worker
-    Worker -->|semantic đã bật| Vectorize["Vectorize · embedding nguồn cá nhân"]
-    Content["content/ · YAML và Markdown"] --> Seed["Node validate và seed"]
-    Seed -->|local hoặc phát hành| D1
-    Rust["Rust audit CLI tùy chọn"] -. đọc .-> Content
-```
+![Sơ đồ kiến trúc Cloudflare: React SPA, Worker API, D1, Queue, Vectorize, AI và quy trình nội dung](src/screens/CloudFlare.png)
 
 | Phần | Dùng |
 |---|---|

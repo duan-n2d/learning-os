@@ -44,19 +44,7 @@ Actual React UI captured on 2026-12-05 with deterministic demo API fixtures. The
 
 The app runs as a React SPA plus a TypeScript API on Cloudflare. Node handles development/build/content tooling; the optional Rust CLI audits content locally. The diagram shows the main runtime and publication paths; the [feature-flow guide](docs/FEATURE_FLOWS.md) follows each user action through the API, background jobs, AI and stored state.
 
-```mermaid
-flowchart LR
-    Browser["Browser · React SPA"] -->|static files| Assets["Workers Assets · dist/"]
-    Browser -->|Bearer token · /api| Worker["Worker · Hono / TypeScript"]
-    Worker --> D1["D1 · content and learner state"]
-    Worker --> AI["AI adapters · configured providers"]
-    Worker -->|job IDs| Queue["Cloudflare Queue · URL import and vector jobs"]
-    Queue --> Worker
-    Worker -->|opt-in semantic search| Vectorize["Vectorize · personal-source embeddings"]
-    Content["content/ · YAML and Markdown"] --> Seed["Node validation and seed"]
-    Seed -->|local setup or release| D1
-    Rust["Optional Rust audit CLI"] -. reads .-> Content
-```
+![Cloudflare architecture: React SPA, Worker API, D1, Queue, Vectorize, AI adapters, and content pipeline](src/screens/CloudFlare.png)
 
 | Part | Built with |
 |---|---|
