@@ -208,7 +208,7 @@ export function ReviewScreen() {
   const now = Date.now()
 
   return (
-    <Page bare topEnd={<span className="inline">{chatButton}<Link to="/">Thoát về Hôm nay</Link></span>}>
+    <Page bare topEnd={<span className="inline">{chatButton}<Link className="btn btn--quiet review-exit" to="/">Thoát về Hôm nay</Link></span>}>
       <Row m={<span>còn {queue.length} thẻ</span>}>{filter}</Row>
 
       <Row m={<span>{card.track_name}</span>} gap>

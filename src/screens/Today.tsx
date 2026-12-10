@@ -65,6 +65,7 @@ export function TodayScreen() {
   }
   const active = keyed.filter((x) => !current.skipped.includes(x.key)).sort((a, b) => rank(a.key) - rank(b.key))
   const skipped = keyed.filter((x) => current.skipped.includes(x.key))
+  const hasReviewStep = active.some(({ step }) => step.kind === 'review')
   const total = active.reduce((n, x) => n + x.step.minutes, 0)
 
   function later(k: string) {
@@ -126,7 +127,7 @@ export function TodayScreen() {
           <span className="stat__n">{tracks.data ? dueTotal : '…'}</span>
           <span className="stat__label">thẻ đến hạn ôn hôm nay</span>
         </div>
-        {dueTotal > 0 && (
+        {dueTotal > 0 && !hasReviewStep && (
           <p style={{ marginTop: 'var(--s3)' }}>
             <Link className="btn btn--wide" to="/review">
               Ôn ngay
@@ -148,8 +149,11 @@ export function TodayScreen() {
         <div className="week-bars" role="img" aria-label={`Số phút học mỗi ngày: ${DAYS.map((d, i) => `${d} ${perDay[i]} phút`).join(', ')}`}>
           {DAYS.map((d, i) => (
             <div key={d} className={'week-bars__col' + (i === data.weekday - 1 ? ' week-bars__col--today' : '')}>
-              <div className="week-bars__bar" style={{ height: `${Math.round((perDay[i] / maxDay) * 100)}%` }} />
+              <div className="week-bars__plot">
+                <div className={'week-bars__bar' + (perDay[i] > 0 ? ' week-bars__bar--nonzero' : '')} style={{ height: `${(perDay[i] / maxDay) * 100}%` }} />
+              </div>
               <span>{d}</span>
+              <span className="week-bars__minutes">{perDay[i]}′</span>
             </div>
           ))}
         </div>
@@ -275,7 +279,7 @@ export function TodayScreen() {
                       )}
                       {active.length > 1 && i < active.length - 1 && (
                         <button type="button" className="btn btn--quiet" onClick={() => later(key)}>
-                          Để sau cùng
+                          Chuyển xuống cuối phiên
                         </button>
                       )}
                       <button type="button" className="btn btn--quiet" onClick={() => skip(key)}>
@@ -326,7 +330,7 @@ export function TodayScreen() {
                     {t.name}
                   </Link>
                   <div className="track-row__meta">
-                    {p.done}/{p.total} {p.unit}
+                    {p.unit === 'bài' ? `Đã nắm vững ${p.done}/${p.total} bài` : `Đã học ${p.done}/${p.total} thẻ`}
                     {t.due ? `, ${t.due} thẻ đến hạn` : ''}
                   </div>
                 </div>

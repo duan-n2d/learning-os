@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router'
 
-type IconName = 'home' | 'route' | 'notes' | 'cards' | 'test' | 'week' | 'settings' | 'library' | 'upload' | 'words' | 'steps' | 'chat'
+type IconName = 'home' | 'route' | 'notes' | 'cards' | 'test' | 'week' | 'settings' | 'library' | 'upload' | 'words' | 'steps' | 'chat' | 'more'
 
 const ICONS: Record<IconName, string> = {
   home: 'M3 10.5 12 3l9 7.5M5 9.5V20h5v-6h4v6h5V9.5',
@@ -14,6 +14,7 @@ const ICONS: Record<IconName, string> = {
   steps: 'M5 5h5v5H5V5Zm9 9h5v5h-5v-5ZM10 7.5h4a2 2 0 0 1 2 2V14',
   words: 'M4 6h16M4 12h10M4 18h7m6-3 2 2 3-4',
   chat: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z',
+  more: 'M5 12h.01M12 12h.01M19 12h.01',
   upload: 'M12 16V4m0 0L7 9m5-5 5 5M5 20h14',
   settings:
     'M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm7.4-3.5-.1-1.4 1.8-1.4-1.8-3.1-2.1.8a7 7 0 0 0-1.2-.7L15.6 4h-3.6l-.4 2.2a7 7 0 0 0-1.2.7l-2.1-.8L6.5 9.2l1.8 1.4a7 7 0 0 0 0 2.8l-1.8 1.4 1.8 3.1 2.1-.8a7 7 0 0 0 1.2.7l.4 2.2h3.6l.4-2.2a7 7 0 0 0 1.2-.7l2.1.8 1.8-3.1-1.8-1.4c.1-.5.1-.9.1-1.4Z',
@@ -64,14 +65,51 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
   { title: 'Bản đồ', items: [{ to: '/concepts', label: 'Khái niệm', icon: 'steps' }, { to: '/uploads', label: 'Nhập nội dung', icon: 'upload' }] },
 ]
 
-const TABS: NavItem[] = [
-  { to: '/', label: 'Hôm nay', icon: 'home' },
-  { to: '/tracks', label: 'Lộ trình', icon: 'route' },
-  { to: '/library', label: 'Thư viện', icon: 'library' },
-  { to: '/review', label: 'Ôn tập', icon: 'cards' },
-  { to: '/tests', label: 'Kiểm tra', icon: 'test' },
-  { to: '/settings', label: 'Cài đặt', icon: 'settings' },
-]
+const SETTINGS: NavItem = { to: '/settings', label: 'Cài đặt', icon: 'settings' }
+const NAV_ITEMS = GROUPS.flatMap((group) => group.items)
+const TAB_ROUTES = ['/', '/tracks', '/review', '/tests']
+const TABS = TAB_ROUTES.flatMap((to) => NAV_ITEMS.filter((item) => item.to === to))
+const MORE_ITEMS = NAV_ITEMS.filter((item) => !TAB_ROUTES.includes(item.to))
+
+function MobileNav() {
+  const more = useRef<HTMLDetailsElement>(null)
+  const trigger = useRef<HTMLElement>(null)
+  return (
+    <nav className="tabbar" aria-label="Điều hướng chính (di động)">
+      {TABS.map((it) => (
+        <NavLink key={it.to} to={it.to} end={it.to === '/'}>
+          <Icon name={it.icon} />
+          {it.to === '/tests' ? 'Kiểm tra' : it.label}
+        </NavLink>
+      ))}
+      <details
+        className="tabbar__more"
+        ref={more}
+        onKeyDown={(event) => {
+          if (event.key !== 'Escape' || !more.current?.open) return
+          event.preventDefault()
+          more.current.open = false
+          trigger.current?.focus()
+        }}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false
+        }}
+      >
+        <summary ref={trigger}><Icon name="more" />Thêm</summary>
+        <ul className="tabbar__menu">
+          {MORE_ITEMS.map((it) => (
+            <li key={it.to}>
+              <NavLink to={it.to} onClick={() => { if (more.current) more.current.open = false }}>
+                <Icon name={it.icon} />{it.label}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </details>
+      <NavLink to={SETTINGS.to}><Icon name={SETTINGS.icon} />{SETTINGS.label}</NavLink>
+    </nav>
+  )
+}
 
 interface PageProps {
   children: ReactNode
@@ -92,7 +130,7 @@ export function Page({ children, bare, ink, topEnd, rail }: PageProps) {
   const { pathname } = useLocation()
   const studyChat = pathname.startsWith('/exam/') || pathname.startsWith('/focus/')
   return (
-    <div className={'shell' + (bare ? ' shell--bare' : '')}>
+    <div className={'shell' + (bare ? ' shell--bare' : '') + (pathname === '/knowledge' ? ' knowledge-workspace' : '') + (pathname === '/library' ? ' library-workspace' : '')}>
       <a className="skip-link" href="#main">
         Bỏ qua điều hướng
       </a>
@@ -118,9 +156,9 @@ export function Page({ children, bare, ink, topEnd, rail }: PageProps) {
                 ))}
               </div>
             ))}
-            <NavLink to="/settings" className="sidebar__link">
-              <Icon name="settings" />
-              Cài đặt
+            <NavLink to={SETTINGS.to} className="sidebar__link">
+              <Icon name={SETTINGS.icon} />
+              {SETTINGS.label}
             </NavLink>
           </nav>
         </aside>
@@ -148,16 +186,7 @@ export function Page({ children, bare, ink, topEnd, rail }: PageProps) {
           {rail && <aside className="rail">{rail}</aside>}
         </div>
       </div>
-      {!bare && (
-        <nav className="tabbar" aria-label="Điều hướng chính (di động)">
-          {TABS.map((it) => (
-            <NavLink key={it.to} to={it.to} end={it.to === '/'}>
-              <Icon name={it.icon} />
-              {it.label}
-            </NavLink>
-          ))}
-        </nav>
-      )}
+      {!bare && <MobileNav />}
     </div>
   )
 }

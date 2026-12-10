@@ -20,9 +20,60 @@ STAMP=1796461200000  # 2026-12-05; fixed demo clock, no real learner history.
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def load(p):return yaml.safe_load(p.read_text(encoding='utf-8-sig'))
 
+def verify_ui(page, width, expected_destinations):
+    page.get_by_role('heading', name='Tối nay, khoảng 45 phút').wait_for()
+    chart = page.get_by_role('img', name='Số phút học mỗi ngày: T2 5 phút, T3 185 phút, T4 0 phút, T5 0 phút, T6 0 phút, T7 0 phút, CN 0 phút')
+    chart.wait_for()
+    bars = chart.locator('.week-bars__bar')
+    heights = [bars.nth(i).bounding_box()['height'] for i in range(3)]
+    assert heights[1] > 40 and 0 < heights[0] < heights[1] and heights[2] == 0, heights
+    assert chart.get_by_text('185′', exact=True).is_visible()
+    assert chart.get_by_text('5′', exact=True).is_visible()
+    assert page.get_by_role('link', name='Ôn ngay', exact=True).count() == 0
+
+    nav = page.get_by_role('navigation', name='Điều hướng chính (di động)')
+    if width <= 860:
+        nav.wait_for()
+        tab = nav.get_by_role('link', name='Cài đặt')
+        launcher = page.get_by_role('button', name='Mở khung chat hỏi AI')
+        assert launcher.bounding_box()['y'] + launcher.bounding_box()['height'] <= nav.bounding_box()['y']
+        assert page.locator('.plan-card__foot .btn').first.bounding_box()['height'] >= 44
+
+        more = nav.locator('summary')
+        more.focus()
+        page.keyboard.press('Enter')
+        assert more.locator('..').get_attribute('open') is not None
+        assert set(nav.get_by_role('link').evaluate_all("(links) => links.map(link => link.getAttribute('href'))")) == expected_destinations
+        page.keyboard.press('Tab')
+        page.keyboard.press('Escape')
+        assert more.locator('..').get_attribute('open') is None
+        assert more.evaluate('(element) => document.activeElement === element')
+
+        tab.tap(timeout=2000)
+        page.wait_for_url('**/settings')
+        page.get_by_role('heading', name='Cài đặt', exact=True).wait_for()
+        page.go_back(wait_until='domcontentloaded')
+        page.get_by_role('heading', name='Tối nay, khoảng 45 phút').wait_for()
+        page.locator('.plan-card').get_by_role('link', name='Ôn 30 thẻ', exact=True).click()
+        page.wait_for_url('**/review')
+        page.get_by_role('button', name='Lật thẻ').click()
+        page.get_by_text('Kiểm chứng trước khi kết luận.', exact=True).wait_for()
+        exit_link = page.get_by_role('link', name='Thoát về Hôm nay')
+        assert exit_link.bounding_box()['height'] >= 44
+        exit_link.click()
+        page.get_by_role('heading', name='Tối nay, khoảng 45 phút').wait_for()
+    else:
+        assert not nav.is_visible()
+
+
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--url',default='http://127.0.0.1:4201');args=parser.parse_args()
-    OUT.mkdir(exist_ok=True)
+    parser=argparse.ArgumentParser();parser.add_argument('--url',default='http://127.0.0.1:4201')
+    parser.add_argument('--verify-ui', action='store_true', help='Check UI interactions with mock APIs; do not rewrite screenshots')
+    args=parser.parse_args()
+    if args.verify_ui and urlparse(args.url).hostname not in {'127.0.0.1', 'localhost', '::1'}:
+        parser.error('--verify-ui requires a local build')
+    if not args.verify_ui:
+        OUT.mkdir(exist_ok=True)
     used=set();tracks=[]
     for index,p in enumerate(sorted((ROOT/'content/tracks').glob('*/track.yaml'))):
         d=load(p);used.add(p)
@@ -53,6 +104,10 @@ def main():
     week=dict(week_start='2026-11-30',week_end='2026-12-06',prev='2026-11-23',next=None,
         rows=[dict(track_id='en',name=by_id['en']['name'],minutes=[25,0,20,25,0,15,0]),dict(track_id='data-eng',name=by_id['data-eng']['name'],minutes=[0,30,0,20,25,0,0])],
         totals=dict(minutes=160,days=6,cards=48,lessons_mastered=3,answers=20),answers={},updated_at=None)
+    if args.verify_ui:
+        week['rows']=[dict(track_id='en',name='Demo',minutes=[5,185,0,0,0,0,0])]
+        week['totals'].update(minutes=190,days=2)
+        today['week'].update(minutes=190,days=2)
     slug='rag-pipeline';learnfile=ROOT/f'content/tracks/ai-eng/learn/{slug}.yaml';used.add(learnfile);doc=load(learnfile)
     summary=dict(id='ai-eng/'+slug,track_id='ai-eng',track_name=by_id['ai-eng']['name'],slug=slug,chapter=doc['chapter'],position=0,
         title=doc['title'],level=doc.get('level'),minutes=doc['minutes'],summary=doc['summary'],steps=len(doc['steps']),step=min(3,len(doc['steps'])-1),done=False,started=True)
@@ -65,23 +120,34 @@ def main():
         chrome=os.environ.get('CHROME_PATH','C:/Program Files/Google/Chrome/Application/chrome.exe')
         browser=pw.chromium.launch(headless=True,**({'executable_path':chrome} if Path(chrome).exists() else {}))
         try:
-            for name,route_path,size,theme in [
+            targets = [
                 ('today-desktop.png','/',(1440,1000),'light'),
                 ('today-mobile.png','/',(390,844),'light'),
                 ('lesson-desktop.png','/learn/ai-eng/'+slug,(1440,1000),'dark'),
                 ('chat-desktop.png','/chat',(1440,1000),'light'),
-            ]:
-                context=browser.new_context(viewport=dict(width=size[0],height=size[1]),color_scheme=theme,reduced_motion='reduce',locale='vi-VN',timezone_id='Asia/Ho_Chi_Minh')
+            ]
+            if args.verify_ui:
+                targets = [(f'ui-{width}', '/', (width, 844), 'light') for width in (320,390,768,860,861,1534)]
+            for name,route_path,size,theme in targets:
+                mobile_touch = args.verify_ui and size[0] <= 860
+                context=browser.new_context(viewport=dict(width=size[0],height=size[1]),color_scheme=theme,reduced_motion='reduce',locale='vi-VN',timezone_id='Asia/Ho_Chi_Minh',has_touch=mobile_touch)
                 context.add_init_script("localStorage.setItem('token','readme-fixture-only');localStorage.setItem('chat-thread','readme-demo-chat');localStorage.setItem('theme',"+json.dumps(theme)+");Date.now=()=>"+str(STAMP))
                 def api(route):
                     req=route.request;path=urlparse(req.url).path.removeprefix('/api');requests.append(dict(method=req.method,path=path))
                     if req.method=='PUT' and path=='/learn/ai-eng/'+slug+'/progress':payload={'ok':True}
                     elif req.method!='GET':unexpected.append(req.method+' '+path);route.abort();return
-                    elif path=='/settings':payload=dict(theme=theme)
+                    elif path=='/settings':payload=dict(theme=theme,new_per_day=10,session_minutes=25,desired_retention=0.9)
                     elif path=='/today':payload=today
                     elif path=='/tracks':payload=tracks
                     elif path=='/week':payload=week
                     elif path=='/decks':payload=[]
+                    elif path=='/storage/usage':payload=dict(status='unconfigured')
+                    elif args.verify_ui and path=='/ai/status':payload=dict(providers=[],calls_today=0,errors_today=0,workers_available=False)
+                    elif args.verify_ui and path=='/review/queue':
+                        card = dict(id='demo-card',deck_id='demo-deck',front='Review fixture',back='Kiểm chứng trước khi kết luận.',
+                                    reading=None,han_viet=None,example=None,tags=[],source='fixture',suspended=False,due=STAMP,
+                                    state=2,track_id='en',track_name='English',lang=None,preview={i:STAMP+86400000 for i in range(1,5)})
+                        payload=dict(cards=[card],due_total=1,new_left=0)
                     elif path=='/learn':payload=[summary]
                     elif path=='/learn/ai-eng/'+slug:payload=learn
                     elif path=='/chat/threads':payload=[thread]
@@ -89,7 +155,9 @@ def main():
                     else:unexpected.append(req.method+' '+path);route.abort();return
                     route.fulfill(status=200,content_type='application/json',body=json.dumps(payload,ensure_ascii=False))
                 context.route('**/api/**',api)
-                page=context.new_page();page.on('pageerror',lambda e:errors.append(str(e)))
+                page=context.new_page()
+                if args.verify_ui: page.set_default_timeout(5000)
+                page.on('pageerror',lambda e:errors.append(str(e)))
                 page.goto(args.url.rstrip('/')+route_path,wait_until='domcontentloaded')
                 if route_path=='/':
                     page.get_by_role('heading',name='Tối nay, khoảng 45 phút').wait_for()
@@ -104,12 +172,23 @@ def main():
                 page.wait_for_timeout(300)
                 assert page.locator('h1').count()==1
                 assert not page.evaluate('document.documentElement.scrollWidth>innerWidth+2'),name
+                if args.verify_ui:
+                    expected_destinations = {'/', '/tracks', '/learn', '/library', '/knowledge', '/words',
+                                             '/chat', '/notes', '/review', '/tests', '/week', '/concepts',
+                                             '/uploads', '/settings'}
+                    verify_ui(page, size[0], expected_destinations)
+                    context.close()
+                    continue
                 page.evaluate('window.scrollTo(0,0)')
                 page.screenshot(path=str(OUT/name),full_page=False,animations='disabled')
                 cases.append(dict(file=name,path=route_path,viewport=list(size),theme=theme,sha256=sha(OUT/name)))
                 context.close()
         finally:browser.close()
-    assert len(cases)==4 and not errors and not unexpected
+    assert not errors and not unexpected, (errors, unexpected)
+    if args.verify_ui:
+        print(json.dumps(dict(passed=True, viewports=[size[0] for _,_,size,_ in targets], real_API_writes=0)))
+        return
+    assert len(cases)==4
     source_files=[*used,ROOT/'package-lock.json',ROOT/'src/App.tsx',ROOT/'src/main.tsx',ROOT/'src/components/Page.tsx',ROOT/'src/components/LazyChatBubble.tsx',ROOT/'src/components/ChatBubble.tsx',ROOT/'src/components/Diagram.tsx',ROOT/'src/screens/Today.tsx',ROOT/'src/screens/Learn.tsx',ROOT/'src/screens/Chat.tsx',ROOT/'src/lib/markdown.ts',ROOT/'src/styles/tokens.css',ROOT/'src/styles/base.css',ROOT/'src/styles/screens.css']
     manifest=dict(captured_date='2026-12-05',source_revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
         scope='Real built React UI with deterministic intercepted demo APIs; no production learner data or live model responses.',

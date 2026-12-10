@@ -93,28 +93,28 @@ export function KnowledgeScreen() {
   const semantic = useApi<SemanticStatus>('/knowledge/semantic/status')
   const list = useApi<SourcePage>('/knowledge' + (cursor ? '?before=' + encodeURIComponent(cursor) : ''))
   const found = useApi<KnowledgeHit[]>(search ? '/knowledge/search?q=' + encodeURIComponent(search) + (keywordOnly ? '&mode=keyword' : '') : null)
-  return <Page>
+  return <Page rail={<Card className="knowledge-assistant"><BrainPanel /></Card>}>
     <PageHeader title="Kho kiến thức" sub="Second brain của bạn" actions={<div className="inline"><Link className="btn" to="/knowledge/imports">Nhập từ URL</Link><Link className="btn btn--primary" to="/knowledge/new">Thêm kiến thức</Link></div>} />
     <p className="lead muted">Lưu ghi chú, tài liệu Markdown và nguồn tham khảo. Bạn có thể bổ sung kiến thức ngoài các lộ trình có sẵn.</p>
     <p className="small muted">Tìm kiếm và trợ lý chỉ dùng nguồn đã kiểm duyệt. Nguồn cũ chưa kiểm tra vẫn ở danh sách bên dưới; mở nguồn để kiểm tra trước khi dùng với AI.</p>
+    <div className="workspace-tools">
     <SemanticSettings onChange={() => { semantic.reload(); found.reload() }} />
     {semantic.data?.enabled && <label className="inline"><input type="checkbox" checked={keywordOnly} onChange={(e) => setKeywordOnly(e.target.checked)} />Chỉ tìm theo từ khóa cho câu hỏi này</label>}
     <form className="inline" onSubmit={(e) => { e.preventDefault(); const next = query.trim(); if (next === search) found.reload(); else setSearch(next) }}>
-      <label className="field" style={{ flex: 1 }}>Tìm trong nguồn cá nhân<input className="input" maxLength={500} value={query} onChange={(e) => setQuery(e.target.value)} /></label>
+      <label className="field" style={{ flex: 1 }}>Tìm trong nguồn cá nhân<input className="input" type="search" maxLength={500} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Nhập từ khóa hoặc chủ đề" /></label>
       <button className="btn">Tìm</button>
       {search && <button type="button" className="btn btn--quiet" onClick={() => { setSearch(''); setQuery('') }}>Xóa bộ lọc</button>}
     </form>
+    </div>
     {search ? <section aria-label="Kết quả tìm kiếm">
       {found.loading ? <Loading>Đang tìm…</Loading> : found.error ? <Failure error={found.error} retry={found.reload} /> : found.data?.length ? <SourceLinks hits={found.data} /> : <p>Chưa tìm được đoạn phù hợp. Thử từ khóa khác.</p>}
     </section> : <section aria-label="Nguồn đã lưu" className="stack">
       {list.loading ? <Loading>Đang tải nguồn…</Loading> : list.error ? <Failure error={list.error} retry={list.reload} /> : <>
         {!list.data?.items.length && <Card><p>Chưa có nguồn ở trang này. Thêm ghi chú hoặc nhập file Markdown để bắt đầu.</p></Card>}
-        {list.data?.items.map((s) => <Card key={s.id}><Link to={'/knowledge/' + s.id}><strong>{s.title}</strong></Link><p className="small muted">Bản {s.revision} · {new Date(s.updated_at).toLocaleDateString('vi-VN')}{s.track_id ? ' · ' + s.track_id : ' · Kiến thức chung'}{s.reviewed === false ? ' · Cần kiểm duyệt trước khi dùng AI' : ''}</p></Card>)}
+        {list.data?.items.map((s) => <Card key={s.id}><Link to={'/knowledge/' + s.id}><strong>{s.title}</strong></Link><p className="small muted">Bản {s.revision} · {new Date(s.updated_at).toLocaleDateString('vi-VN')}{s.track_id ? ' · ' + s.track_id : ' · Kiến thức chung'}</p><span className={'chip' + (s.reviewed === false ? ' chip--warn' : ' chip--ok')}>{s.reviewed === false ? 'Cần kiểm duyệt' : 'Sẵn sàng dùng với AI'}</span></Card>)}
         <div className="inline">{cursor && <button className="btn" onClick={() => setCursor('')}>Trang đầu</button>}{list.data?.next && <button className="btn" onClick={() => setCursor(list.data!.next!)}>Trang tiếp</button>}</div>
       </>}
     </section>}
-    <hr />
-    <BrainPanel />
     <hr />
     <LearningRecommendations />
   </Page>
