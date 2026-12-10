@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import type { FocusSession, PlanStep, Today, TrackSummary, Week } from '../../shared/types'
+import type { ConceptSummary, FocusSession, PlanStep, Today, TrackSummary, Week } from '../../shared/types'
 import { Card, Page, PageHeader } from '../components/Page'
 import { Failure, InlineError, Loading } from '../components/bits'
 import { api, errMsg } from '../lib/api'
@@ -30,6 +30,7 @@ export function TodayScreen() {
   const { data, error, loading, reload } = useApi<Today>('/today')
   const tracks = useApi<TrackSummary[]>('/tracks')
   const week = useApi<Week>('/week')
+  const concepts = useApi<ConceptSummary[]>('/concepts')
   const nav = useNavigate()
   const [busy, setBusy] = useState<string | null>(null)
   const [actionErr, setActionErr] = useState<string | null>(null)
@@ -107,6 +108,7 @@ export function TodayScreen() {
   const perDay = DAYS.map((_, i) => (week.data ? week.data.rows.reduce((n, r) => n + (r.minutes[i] ?? 0), 0) : 0))
   const maxDay = Math.max(1, ...perDay)
   const dueTotal = (tracks.data ?? []).reduce((n, t) => n + t.due, 0)
+  const gaps = (concepts.data ?? []).filter((c) => c.evidence?.status === 'needs_review').sort((a, b) => (b.evidence?.updated_at ?? 0) - (a.evidence?.updated_at ?? 0)).slice(0, 3)
 
   const progressOf = (t: TrackSummary) => {
     if (t.lessons_total > 0) {
@@ -121,6 +123,14 @@ export function TodayScreen() {
 
   const rail = (
     <>
+      <Card>
+        <h2 className="section-title">Mục tiêu hôm nay</h2>
+        <p><strong>{minutesText(data.today_minutes)}</strong> / {minutesText(data.session_minutes)} học tập trung</p>
+        <div className="pbar" role="progressbar" aria-label="Tiến độ thời gian học tập trung hôm nay" aria-valuenow={Math.min(data.today_minutes, data.session_minutes)} aria-valuemin={0} aria-valuemax={data.session_minutes}>
+          <div className="pbar__fill" style={{ width: `${Math.min(100, Math.round(100 * data.today_minutes / Math.max(1, data.session_minutes)))}%` }} />
+        </div>
+        <p className="small muted">Chỉ tính phút của phiên học đã kết thúc. Đổi thời lượng mục tiêu trong Cài đặt.</p>
+      </Card>
       <Card>
         <div className="stat">
           <span className="stat__n">{tracks.data ? dueTotal : '…'}</span>
@@ -158,6 +168,12 @@ export function TodayScreen() {
           <Link to="/week">{data.weekday === 7 ? 'Nhìn lại tuần này' : 'Mở trang Nhìn lại'}</Link>
         </p>
       </Card>
+
+      {gaps.length > 0 && <Card>
+        <h2 className="section-title">Khái niệm cần ôn</h2>
+        <p className="small muted">Dựa trên câu trả lời hoặc lượt ôn gần nhất; chỉ hiện mục có liên kết khái niệm rõ ràng.</p>
+        <ul>{gaps.map((concept) => <li key={concept.id}><Link to={`/concepts/${concept.id}`}>{concept.title}</Link></li>)}</ul>
+      </Card>}
 
       {data.goal ? (
         <Card>

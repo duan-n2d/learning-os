@@ -12,6 +12,7 @@ import { learnApi } from './learn'
 import { monthApi } from './month'
 import { chatApi } from './chat'
 import { conceptsApi } from './concepts'
+import { loadConceptEvidence } from './concept-evidence'
 import { knowledgeApi } from './knowledge'
 import { brainApi } from './brain'
 import { knowledgeGraphApi } from './knowledge-graph'
@@ -251,12 +252,13 @@ app.get('/tracks/:id', async (c) => {
      WHERE coalesce(a.track_id, ll.track_id, d.track_id, q.track_id, l.track_id) = ?1
      ORDER BY c.kind, c.title`,
   ).bind(t.id).all<Omit<ConceptSummary, 'aliases'> & { aliases: string }>()
+  const conceptEvidence = await loadConceptEvidence(env)
   const detail: TrackDetail = {
     track,
     decks: decks.results.map((d) => ({ ...d, due: d.due ?? 0, new_cards: d.new_cards ?? 0 })),
     domains,
     exams: await listExams(env, t.id, 10),
-    concepts: concepts.results.map((concept) => ({ ...concept, aliases: parseJson<string[]>(concept.aliases, []) })),
+    concepts: concepts.results.map((concept) => ({ ...concept, aliases: parseJson<string[]>(concept.aliases, []), evidence: conceptEvidence.get(concept.id) })),
   }
   return c.json(detail)
 })

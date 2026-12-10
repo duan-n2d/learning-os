@@ -33,12 +33,13 @@ Ratings 1..4 are shown as Quên mất / Nhớ lờ mờ / Nhớ ra / Thuộc r�
 ## Shared concepts
 | Method | Path | Returns |
 |---|---|---|
-| GET | `/concepts?q=&kind=` | `ConceptSummary[]`, searchable by ID, title or summary |
-| GET | `/concepts/:id` | `Concept` with graph edges and linked content |
+| GET | `/concepts?q=&kind=` | `ConceptSummary[]`, searchable by ID, title or summary, with optional assessment evidence |
+| GET | `/concepts/:id` | `Concept` with graph edges, linked content and optional assessment evidence |
 | GET | `/concepts/:id/content` | Content occurrences for the concept, grouped by type and track |
 
 Concepts are seeded from `content/concepts/`; track-specific articles link to them through
 Markdown front matter `concepts: [...]`.
+Evidence is derived from submitted objective answers and directly linked card reviews. It is a study signal, not a proficiency certificate; content views and AI explanations do not count.
 
 ## Focus sessions
 | Method | Path | Returns |
@@ -70,7 +71,7 @@ Weeks start on Monday in the learner's time zone (`TZ_OFFSET_MIN`, default UTC+7
 ## Tests and mock exams
 | Method | Path | Returns |
 |---|---|---|
-| POST | `/exams` `{track_id, mode: short\|long, count?, domain?}` | `{id}` |
+| POST | `/exams` `{track_id, mode: short\|long, count?, domain?, difficulty?}` | `{id}`; `difficulty` 1–3 filters only broad short tests, while scoped assessments retain their fixed question set |
 | GET | `/exams/:id` | `Exam`. Answers are included only after submission (short tests: per graded question). `deadline` and `server_now` drive the timer |
 | POST | `/exams/:id/check/:qid` `{response}` | Short test: grades one question now (`CheckResult`) |
 | PUT | `/exams/:id/answers/:qid` `{response?, flagged?}` | Mock exam: saves an answer or a review flag |
@@ -116,12 +117,13 @@ The browser reads the file and posts its text; nothing is stored as a file. Ever
 | GET | `/uploads` | `ImportRecord[]`, newest first |
 | DELETE | `/uploads/:id` | Removes everything that upload added (questions are retired, not erased, to keep exam history) |
 
-Formats: CSV/TSV (cards), YAML/JSON (cards or questions, same shape as `content/`), Markdown/TXT (article). Limit 1 MB per upload.
+Formats: CSV/TSV (cards), YAML/JSON (cards or questions, same shape as `content/`), Markdown/TXT (article). Pasted text with a recognizable card header is treated as CSV/TSV. Limit 1 MB per upload.
 
 ## Words (5 at a time)
 
 - `GET /words?n=5&track=` returns `{ words, due_total, new_total, reviewed_today, track, tracks }`. Cards that are due come first (random among them), then new cards from the first 60 unstudied cards of the course. Without `track`, one language course is picked at random so a batch stays in one language. Grammar and sentence-pattern decks are left out.
 - `POST /words/enrich` `{ ids: string[] }` (max 8) asks the AI for part of speech, a short English definition, collocations, synonyms, antonyms, word family, one more example and a memory hint, and stores it in `cards.extra` (JSON).
-- `POST /words` `{ track_id, front, back? }` adds a word to the course's "Từ của tôi" deck. Without `back`, the AI fills meaning, IPA/pinyin, example and the extras.
+- `POST /words/lookup` `{ track_id, term, context }` returns a reviewable AI draft with usage, common misuse and an existing-card pointer; it does not create a card. All language courses support `daily` and `speaking`; English adds IELTS `writing1`/`writing2`, while German, French, Chinese and other non-English courses offer `writing`/`exam` contexts suited to their course level.
+- `POST /words` `{ track_id, front, back?, reading?, han_viet?, example?, extra? }` adds a word to the course's "Từ của tôi" deck. Without `back`, the AI fills meaning, IPA/pinyin, example and the extras; Chinese can also supply Hán Việt. Supplied extras are sanitized.
 - Remembered / not remembered uses the normal `POST /review/:cardId` with rating 3 / 1, so the FSRS schedule is shared with the Ôn tập screen.
 - Seed card files may carry an `extra:` object with the same keys.

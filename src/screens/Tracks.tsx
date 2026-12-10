@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import type { FocusSession, Goal, LearnLesson, Lesson, LessonStatus, Settings, TrackDetail, TrackKind, TrackPath, TrackSummary } from '../../shared/types'
+import { evidenceLabel } from '../lib/concept-evidence'
 import { Card, Page, PageHeader, Row } from '../components/Page'
 import { Failure, InlineError, Loading, Markdown } from '../components/bits'
 import { api, errMsg } from '../lib/api'
@@ -229,6 +230,7 @@ export function TrackScreen() {
                 <span className="small muted">{concept.kind}</span>
                 <strong>{concept.title}</strong>
                 <span className="small">{concept.summary}</span>
+                <span className="small muted">{concept.evidence ? evidenceLabel[concept.evidence.status] : 'Chưa có kết quả đánh giá'}</span>
               </Link>
             ))}
           </div>

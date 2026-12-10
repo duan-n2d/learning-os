@@ -282,6 +282,7 @@ export interface Today {
   active_session: { id: string; lesson_title: string | null; ends_at: number } | null
   goal: Goal | null
   week: { days: number; minutes: number }
+  today_minutes: number
   session_minutes: number
   has_content: boolean
 }
@@ -391,6 +392,18 @@ export interface WordBatch {
   tracks: { id: string; name: string; lang: string }[]
 }
 
+export interface WordLookupResult {
+  front: string
+  back: string
+  reading: string | null
+  han_viet: string | null
+  example: string
+  context_note: string
+  common_mistake: string
+  extra: WordExtra | null
+  existing: { id: string; deck_id: string } | null
+}
+
 // ---------- Step-by-step lessons ----------
 export interface LearnNode {
   id: string
@@ -437,6 +450,7 @@ export interface LearnSummary {
   step: number
   done: boolean
   started: boolean
+  quiz_score: number | null
 }
 export interface LearnLesson extends LearnSummary {
   learn: string[]
@@ -444,7 +458,6 @@ export interface LearnLesson extends LearnSummary {
   stepList: LearnStep[]
   check: LearnCheck[]
   checked: number[]
-  quiz_score: number | null
   prev: { id: string; title: string } | null
   next: { id: string; title: string } | null
 }
@@ -557,6 +570,15 @@ export interface ConceptSummary {
   kind: string
   summary: string
   aliases: string[]
+  evidence?: ConceptEvidence
+}
+export interface ConceptEvidence {
+  status: 'needs_review' | 'developing' | 'demonstrated'
+  correct_questions: number
+  wrong_questions: number
+  review_passes: number
+  review_lapses: number
+  updated_at: number
 }
 export interface ConceptEdge {
   from_id: string

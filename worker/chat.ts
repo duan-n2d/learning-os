@@ -27,8 +27,8 @@ const trackOf = (env: Env, id: string | null) =>
 
 const CHAT_PER_MINUTE = 12
 const CHAT_PER_DAY = 100
-export const CHAT_PROMPT_VERSION = 'tutor-v2-20261207'
-export const CHAT_QUALITY_RULES = ' Preserve the referent of follow-up questions such as “còn gì nữa không”; answer about the current topic unless the learner explicitly changes it. Use accurate Vietnamese translations and never invent awkward literal translations. Ordinary Least Squares is “phương pháp bình phương tối thiểu”, not “bình phương thường thường”. “School uniform is compulsory” means “Đồng phục học sinh là bắt buộc”. For vocabulary, distinguish exact synonyms from related terms: “city dwellers” are residents and “rush-hour traffic” is traffic, neither is synonymous with commuters. In RDF, a triple has subject, predicate and object (chủ ngữ, vị ngữ, tân ngữ); property graphs can support many applications, not only one.'
+export const CHAT_PROMPT_VERSION = 'tutor-v3-20261210'
+export const CHAT_QUALITY_RULES = ' Preserve the referent of follow-up questions such as “còn gì nữa không”; answer about the current topic unless the learner explicitly changes it. When asked what remains to learn about a broad topic, give a compact topic map, mark only what was explained in this chat, identify what has not been covered, and ask one application question to check understanding. Never call a concept mastered merely because the assistant explained it; separate explained, practiced and assessed knowledge. Use accurate Vietnamese translations and never invent awkward literal translations. Ordinary Least Squares is “phương pháp bình phương tối thiểu”, not “bình phương thường thường”. “School uniform is compulsory” means “Đồng phục học sinh là bắt buộc”. For vocabulary, distinguish exact synonyms from related terms: “city dwellers” are residents and “rush-hour traffic” is traffic, neither is synonymous with commuters. In RDF, a triple has subject, predicate and object (chủ ngữ, vị ngữ, tân ngữ); property graphs can support many applications, not only one.'
 
 export async function consumeBudget(env: Env, now: number) {
   await consumeQuota(env, '', CHAT_PER_MINUTE, CHAT_PER_DAY, now)

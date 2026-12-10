@@ -642,7 +642,7 @@ test('ordinary chat retrieves personal evidence even without a selected track', 
 })
 
 test('chat tutor rules cover the five anonymized production issues', () => {
-  for (const term of ['follow-up','Vietnamese translations','synonyms','subject, predicate and object','property graphs']) assert.ok(CHAT_QUALITY_RULES.includes(term),term)
+  for (const term of ['follow-up','Vietnamese translations','synonyms','subject, predicate and object','property graphs','topic map','Never call a concept mastered']) assert.ok(CHAT_QUALITY_RULES.includes(term),term)
 })
 
 test('URL gate enforces exact trusted HTTPS hosts, no credentials/ports/literals or redirect bypass', async () => {
@@ -1201,4 +1201,87 @@ test('month scores exclude old, future-stage and unscoped mocks; absent measurem
   assert.equal(report.metrics.find(m=>m.key==='quiz_pct').actual,null)
   const b2=await application.request('http://test/api/tracks/ai-eng/month?stage=B2',{headers:{Authorization:'Bearer test'}},{...f.env,APP_TOKEN:'test'})
   assert.equal((await b2.json()).mock.best,100)
+})
+
+test('pasted card CSV is previewed as cards and rejects a row with no back',async()=>{
+  const f=fixture()
+  const request=async(content)=>{
+    const res=await application.request('http://test/api/uploads/preview',{method:'POST',headers:{Authorization:'Bearer test','content-type':'application/json'},body:JSON.stringify({content,kind:'auto'})},{...f.env,APP_TOKEN:'test'})
+    assert.equal(res.status,200)
+    return res.json()
+  }
+  const invalid=await request('front,back\nQA audit question,')
+  assert.equal(invalid.kind,'cards');assert.equal(invalid.format,'csv');assert.equal(invalid.valid,0)
+  assert.ok(invalid.errors.some(x=>x.includes('front và back')))
+  const valid=await request('front,back\nQA audit question,QA answer')
+  assert.equal(valid.kind,'cards');assert.equal(valid.valid,1)
+  const prose=await request('This is a short paragraph about learning.\n\nIt has no card header.')
+  assert.equal(prose.kind,'article')
+})
+
+test('contextual vocabulary lookup stays a draft until the learner saves it',async()=>{
+  const f=fixture()
+  f.DB.db.exec("INSERT INTO tracks(id,kind,name,lang,created_at) VALUES ('en','language','IELTS','en-US',1)")
+  let calls=0
+  const env={...f.env,APP_TOKEN:'test',AI_PROVIDERS:'workers',AI:{async run(_model,payload){
+    calls++;assert.ok(payload.messages.some(m=>m.content.includes('IELTS Writing Task 2')))
+    return {response:JSON.stringify({back:'tăng đáng kể',reading:'/sɪɡˈnɪfɪkənt/',example:'A significant increase occurred. (Có sự gia tăng đáng kể.)',context_note:'Dùng cho biến động có độ lớn đáng kể.',common_mistake:'very significant increase → a significant increase',collocations:['significant increase','significant change']})}
+  }}}
+  const post=async(path,body)=>{
+    const res=await application.request('http://test/api'+path,{method:'POST',headers:{Authorization:'Bearer test','content-type':'application/json'},body:JSON.stringify(body)},env)
+    return {status:res.status,json:await res.json()}
+  }
+  const lookup=await post('/words/lookup',{track_id:'en',term:'significant',context:'writing2'})
+  assert.equal(lookup.status,200);assert.equal(lookup.json.existing,null);assert.equal(calls,1)
+  assert.equal(f.DB.db.prepare('SELECT count(*) AS n FROM cards').get().n,0)
+  const saved=await post('/words',{track_id:'en',front:lookup.json.front,back:lookup.json.back,reading:lookup.json.reading,example:lookup.json.example,extra:lookup.json.extra})
+  assert.equal(saved.status,200)
+  assert.ok(JSON.parse(f.DB.db.prepare('SELECT extra FROM cards WHERE id=?').get(saved.json.id).extra).collocations.includes('significant increase'))
+  const again=await post('/words/lookup',{track_id:'en',term:'significant',context:'writing2'})
+  assert.equal(again.json.existing.id,saved.json.id)
+})
+
+test('vocabulary lookup supports German, French and Mandarin course contexts',async()=>{
+  const f=fixture()
+  f.DB.db.exec(`INSERT INTO tracks(id,kind,name,lang,created_at) VALUES
+    ('de','language','Goethe A2','de-DE',1),('fr','language','Français B2','fr-FR',1),('zh','language','HSK 2','zh-CN',1)`)
+  let prompt=''
+  const env={...f.env,APP_TOKEN:'test',AI_PROVIDERS:'workers',AI:{async run(_model,payload){
+    prompt=payload.messages.find(m=>m.role==='user').content
+    return {response:JSON.stringify({back:'nghĩa tiếng Việt',reading:'xuéxí',han_viet:'HỌC TẬP',example:'学习很重要。 (Học rất quan trọng.)',context_note:'Dùng ở trình độ cơ bản.',common_mistake:'Sai → đúng',collocations:['学习汉语']})}
+  }}}
+  const post=async(track_id,term,context)=>{
+    const res=await application.request('http://test/api/words/lookup',{method:'POST',headers:{Authorization:'Bearer test','content-type':'application/json'},body:JSON.stringify({track_id,term,context})},env)
+    return {status:res.status,json:await res.json()}
+  }
+  const de=await post('de','Erfahrung','writing')
+  assert.equal(de.status,200);assert.match(prompt,/German/);assert.match(prompt,/Goethe A1–A2/);assert.equal(de.json.han_viet,null)
+  const fr=await post('fr','apprendre','speaking')
+  assert.equal(fr.status,200);assert.match(prompt,/French/);assert.match(prompt,/gender or agreement/)
+  const zh=await post('zh','学习','exam')
+  assert.equal(zh.status,200);assert.match(prompt,/Mandarin Chinese/);assert.match(prompt,/HSK 1–2/);assert.equal(zh.json.han_viet,'HỌC TẬP')
+  assert.equal((await post('zh','学习','writing2')).status,400)
+  const save=await application.request('http://test/api/words',{method:'POST',headers:{Authorization:'Bearer test','content-type':'application/json'},body:JSON.stringify({track_id:'zh',front:zh.json.front,back:zh.json.back,reading:zh.json.reading,han_viet:zh.json.han_viet,example:zh.json.example,extra:zh.json.extra})},env)
+  assert.equal(save.status,200)
+  assert.equal(f.DB.db.prepare('SELECT han_viet FROM cards').get().han_viet,'HỌC TẬP')
+  const auto=await application.request('http://test/api/words',{method:'POST',headers:{Authorization:'Bearer test','content-type':'application/json'},body:JSON.stringify({track_id:'zh',front:'朋友'})},env)
+  assert.equal(auto.status,200)
+  const autoId=(await auto.json()).id
+  assert.equal(f.DB.db.prepare('SELECT han_viet FROM cards WHERE id=?').get(autoId).han_viet,'HỌC TẬP')
+})
+
+test('grammar quiz keeps the requested difficulty without borrowing other levels',async()=>{
+  const f=fixture()
+  f.DB.db.exec(`
+    INSERT INTO tracks(id,kind,name,created_at) VALUES ('en','language','IELTS',1);
+    INSERT INTO questions(id,track_id,domain,type,stem,answer,difficulty,created_at) VALUES
+      ('easy','en','grammar','single','Easy?','0',1,1),
+      ('hard','en','grammar','single','Hard?','0',3,1),
+      ('vocab','en','vocabulary','single','Word?','0',1,1);
+  `)
+  const {id}=await createExam(f.env,{track_id:'en',mode:'short',domain:'grammar',difficulty:1})
+  const exam=await getExam(f.env,id)
+  assert.deepEqual(exam.questions.map(q=>q.id),['easy'])
+  assert.match(exam.title,/mức 1/)
+  await assert.rejects(createExam(f.env,{track_id:'en',mode:'short',domain:'grammar',difficulty:2}),/Chưa có câu hỏi ở độ khó này/)
 })

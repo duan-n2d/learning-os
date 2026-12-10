@@ -57,7 +57,7 @@ function apportion(total: number, weights: number[]): number[] {
 
 export async function createExam(
   env: Env,
-  body: { track_id?: unknown; mode?: unknown; count?: unknown; domain?: unknown; scope_id?: unknown },
+  body: { track_id?: unknown; mode?: unknown; count?: unknown; domain?: unknown; difficulty?: unknown; scope_id?: unknown },
 ): Promise<{ id: string }> {
   const track = await loadTrack(env, String(body.track_id ?? ''))
   if (body.scope_id != null) {
@@ -74,14 +74,16 @@ export async function createExam(
   }
   const mode = body.mode === 'long' ? 'long' : 'short'
   const domainFilter = typeof body.domain === 'string' && body.domain ? body.domain : null
+  const difficultyFilter = body.difficulty == null ? null : Number(body.difficulty)
+  if (difficultyFilter != null && (mode !== 'short' || ![1, 2, 3].includes(difficultyFilter))) throw new HttpError(400, 'Độ khó chỉ dùng cho test ngắn: 1, 2 hoặc 3.')
   const blueprint = parseJson<ExamBlueprint | null>(track.exam, null)
 
   const pool = (
-    await env.DB.prepare('SELECT id, domain, type FROM questions WHERE track_id = ?1 AND active = 1')
+    await env.DB.prepare('SELECT id, domain, type, difficulty FROM questions WHERE track_id = ?1 AND active = 1')
       .bind(track.id)
-      .all<{ id: string; domain: string; type: QuestionType }>()
-  ).results.filter((q) => !domainFilter || q.domain === domainFilter)
-  if (!pool.length) throw new HttpError(400, 'Track này chưa có câu hỏi. Thêm câu hỏi hoặc nhờ AI soạn trước khi làm bài.')
+      .all<{ id: string; domain: string; type: QuestionType; difficulty: number }>()
+  ).results.filter((q) => (!domainFilter || q.domain === domainFilter) && (difficultyFilter == null || q.difficulty === difficultyFilter))
+  if (!pool.length) throw new HttpError(400, difficultyFilter == null ? 'Track này chưa có câu hỏi. Thêm câu hỏi hoặc nhờ AI soạn trước khi làm bài.' : 'Chưa có câu hỏi ở độ khó này. Chọn mức khác hoặc thêm câu hỏi.')
 
   // Attempt history: last result per question.
   const hist = await env.DB.prepare(
@@ -111,7 +113,7 @@ export async function createExam(
       .map((q) => q.id)
     picked = shuffle(picked)
     const dname = domainFilter && blueprint?.domains.find((d) => d.id === domainFilter)?.name
-    title = `Test ngắn: ${dname || track.name}`
+    title = `Test ngắn: ${dname || track.name}${difficultyFilter == null ? '' : ` · mức ${difficultyFilter}`}`
   } else {
     const total = clampInt(body.count, 5, 200, blueprint?.questions ?? 20)
     const domains = blueprint?.domains.length

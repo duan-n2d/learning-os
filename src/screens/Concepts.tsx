@@ -4,6 +4,7 @@ import type { Concept, ConceptSummary } from '../../shared/types'
 import { Card, Page, PageHeader } from '../components/Page'
 import { Failure, Loading } from '../components/bits'
 import { useApi, useTitle } from '../lib/hooks'
+import { evidenceLabel } from '../lib/concept-evidence'
 
 const relationLabel: Record<string, string> = {
   prerequisite: 'Cần biết trước',
@@ -43,6 +44,7 @@ export function ConceptsScreen() {
                 <span className="concept-card__title">{item.title}</span>
                 <span className="concept-card__id">{item.id}</span>
                 <span className="concept-card__summary">{item.summary}</span>
+                <span className="small muted">{item.evidence ? evidenceLabel[item.evidence.status] : 'Chưa có kết quả đánh giá'}</span>
               </Link>
             ))}
           </div>
@@ -86,6 +88,17 @@ export function ConceptScreen() {
         <span className="small muted">{data.id}</span>
         <p className="lead">{data.summary}</p>
       </div>
+      <Card>
+        <h2 className="section-title">Bằng chứng học tập</h2>
+        {data.evidence ? (
+          <p>
+            <strong>{evidenceLabel[data.evidence.status]}</strong> · {data.evidence.correct_questions} câu đúng,
+            {' '}{data.evidence.wrong_questions} câu sai, {data.evidence.review_passes} lượt ôn nhớ,
+            {' '}{data.evidence.review_lapses} lượt ôn quên/khó.
+          </p>
+        ) : <p>Chưa có câu hỏi hoặc thẻ ôn được liên kết trực tiếp với khái niệm này và đã được đánh giá.</p>}
+        <p className="small muted">Đã xem bài hoặc được AI giải thích chưa được tính là hiểu. Trạng thái này là tín hiệu để chọn bài ôn, không phải chứng nhận năng lực.</p>
+      </Card>
       {direct.length > 0 && <RelationGroup title="Liên kết đi ra" edges={direct} />}
       {incoming.length > 0 && <RelationGroup title="Được dùng bởi" edges={incoming} reverse />}
     </Page>

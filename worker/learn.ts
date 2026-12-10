@@ -24,7 +24,7 @@ interface Row {
 }
 
 const COLS = `l.id, l.track_id, t.name AS track_name, l.slug, l.chapter, l.position, l.title, l.level, l.minutes, l.summary, l.steps,
-  p.step, p.done`
+  p.step, p.done, p.quiz_score`
 const FROM = `FROM learn_lessons l JOIN tracks t ON t.id = l.track_id LEFT JOIN learn_progress p ON p.lesson_id = l.id`
 
 const toSummary = (r: Row): LearnSummary => ({
@@ -42,6 +42,7 @@ const toSummary = (r: Row): LearnSummary => ({
   step: r.step ?? 0,
   done: !!r.done,
   started: r.step != null,
+  quiz_score: r.quiz_score ?? null,
 })
 
 learnApi.get('/learn', async (c) => {
@@ -54,7 +55,7 @@ learnApi.get('/learn', async (c) => {
 
 learnApi.get('/learn/:track/:slug', async (c) => {
   const id = `${c.req.param('track')}/${c.req.param('slug')}`
-  const r = await c.env.DB.prepare(`SELECT ${COLS}, p.checked, p.quiz_score, l.data ${FROM} WHERE l.id = ?1`).bind(id).first<Row>()
+  const r = await c.env.DB.prepare(`SELECT ${COLS}, p.checked, l.data ${FROM} WHERE l.id = ?1`).bind(id).first<Row>()
   if (!r) throw new HttpError(404, 'Không tìm thấy bài học này.')
   const siblings = (
     await c.env.DB.prepare('SELECT id, title FROM learn_lessons WHERE track_id = ?1 ORDER BY position, title').bind(r.track_id).all<{ id: string; title: string }>()

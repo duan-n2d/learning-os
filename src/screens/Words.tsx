@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import type { WordBatch, WordCard, WordExtra } from '../../shared/types'
+import type { WordBatch, WordCard, WordExtra, WordLookupResult } from '../../shared/types'
+import { lookupContexts } from '../../shared/language-lookup'
 import { Card, Page, PageHeader } from '../components/Page'
 import { Failure, InlineError, Loading, Markdown, speak } from '../components/bits'
 import { api, errMsg } from '../lib/api'
@@ -280,6 +281,7 @@ export function WordsScreen() {
           </button>
         }
       />
+      <LookupWord tracks={batch?.tracks ?? []} defaultTrack={track || batch?.track || ''} onAdded={() => void load()} />
       {loading && <Loading>Đang chọn 5 từ cho bạn…</Loading>}
       {error && <Failure error={error} retry={() => void load()} />}
 
@@ -448,6 +450,80 @@ export function WordsScreen() {
       )}
     </Page>
   )
+}
+
+function LookupWord({ tracks, defaultTrack, onAdded }: { tracks: { id: string; name: string; lang: string }[]; defaultTrack: string; onAdded: () => void }) {
+  const [term, setTerm] = useState('')
+  const [context, setContext] = useState('daily')
+  const [trackId, setTrackId] = useState('')
+  const [result, setResult] = useState<WordLookupResult | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [saved, setSaved] = useState(false)
+  const lookupSeq = useRef(0)
+  const selectedTrack = trackId || (tracks.some((t) => t.id === defaultTrack) ? defaultTrack : tracks[0]?.id) || ''
+  const selectedLanguage = tracks.find((t) => t.id === selectedTrack)?.lang ?? ''
+  const contexts = selectedLanguage ? lookupContexts(selectedLanguage) : []
+  const selectedContext = contexts.some((option) => option.id === context) ? context : contexts[0]?.id ?? 'daily'
+
+  async function lookup(e: React.FormEvent) {
+    e.preventDefault()
+    if (!selectedTrack || term.trim().length < 2) return
+    const requestId = ++lookupSeq.current
+    setBusy(true)
+    setResult(null)
+    setSaved(false)
+    setError(null)
+    try {
+      const draft = await api<WordLookupResult>('/words/lookup', { method: 'POST', body: { track_id: selectedTrack, term: term.trim(), context: selectedContext } })
+      if (lookupSeq.current === requestId) setResult(draft)
+    } catch (e2) { if (lookupSeq.current === requestId) setError(errMsg(e2)) }
+    finally { if (lookupSeq.current === requestId) setBusy(false) }
+  }
+
+  function invalidateLookup() {
+    lookupSeq.current++
+    setResult(null)
+    setBusy(false)
+    setError(null)
+    setSaved(false)
+  }
+
+  async function save() {
+    if (!result || result.existing) return
+    setSaving(true)
+    setError(null)
+    try {
+      await api('/words', { method: 'POST', body: { track_id: selectedTrack, front: result.front, back: result.back, reading: result.reading, han_viet: result.han_viet, example: result.example, extra: result.extra } })
+      setSaved(true)
+      onAdded()
+    } catch (e) { setError(errMsg(e)) }
+    finally { setSaving(false) }
+  }
+
+  return <Card>
+    <h2 className="section-title">Tra từ theo ngữ cảnh</h2>
+    {tracks.length === 0 && <p className="small muted">Thêm một khóa ngoại ngữ để tra từ theo ngữ cảnh.</p>}
+    <form className="stack measure" onSubmit={(e) => void lookup(e)}>
+      <label className="field"><span>Từ hoặc cụm từ</span><input className="input" value={term} onChange={(e) => { setTerm(e.target.value); invalidateLookup() }} placeholder={selectedLanguage.startsWith('zh') ? 'Ví dụ: 学习' : selectedLanguage.startsWith('de') ? 'Ví dụ: die Erfahrung' : selectedLanguage.startsWith('fr') ? 'Ví dụ: apprendre' : 'Ví dụ: significant increase'} maxLength={100} /></label>
+      <label className="field"><span>Khóa ngoại ngữ</span><select className="select" value={selectedTrack} onChange={(e) => { setTrackId(e.target.value); setContext('daily'); invalidateLookup() }}>{tracks.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
+      <label className="field"><span>Dùng trong</span><select className="select" value={selectedContext} onChange={(e) => { setContext(e.target.value); invalidateLookup() }}>{contexts.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}</select></label>
+      <button type="submit" className="btn" disabled={busy || !selectedTrack || term.trim().length < 2}>{busy ? 'Đang tra bằng AI…' : 'Tra cách dùng'}</button>
+    </form>
+    <InlineError error={error} />
+    {result && <div className="stack measure" aria-live="polite">
+      <p><strong lang={selectedLanguage}>{result.front}</strong> <SpeakBtn text={result.front} lang={selectedLanguage} />{result.reading ? <span lang={ipaLang(selectedLanguage)}> · {result.reading}</span> : null} — {result.back}</p>
+      {result.han_viet && <p>Âm Hán Việt: {result.han_viet}</p>}
+      <p><strong>Ví dụ:</strong> {result.example}</p>
+      <p><strong>Cách dùng:</strong> {result.context_note}</p>
+      <p><strong>Lỗi hay gặp:</strong> {result.common_mistake}</p>
+      {result.extra?.collocations?.length ? <p><strong>Cụm thường gặp:</strong> {result.extra.collocations.join(', ')}</p> : null}
+      <p className="small muted">Gợi ý do AI tạo để luyện tập; kiểm tra nghĩa và ví dụ trước khi lưu.</p>
+      {result.existing ? <Link className="btn" to={`/decks/${result.existing.deck_id}`}>Từ này đã có · mở bộ thẻ</Link> :
+        <button type="button" className="btn btn--primary" onClick={() => void save()} disabled={saving || saved}>{saved ? 'Đã lưu vào Từ của tôi' : saving ? 'Đang lưu…' : 'Lưu vào Từ của tôi'}</button>}
+    </div>}
+  </Card>
 }
 
 function AddWord({ tracks, defaultTrack, onAdded }: { tracks: { id: string; name: string }[]; defaultTrack: string; onAdded: () => void }) {

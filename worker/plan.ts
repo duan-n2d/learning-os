@@ -459,6 +459,7 @@ planApi.get('/today', async (c) => {
     active_session: active && now < activeEnds + 30 * 60_000 ? { id: active.id, lesson_title: active.lesson_title, ends_at: activeEnds } : null,
     goal,
     week: { days: activeDays.size, minutes: Math.round(week.reduce((a, w) => a + w.minutes, 0)) },
+    today_minutes: Math.round(week.filter((a) => a.day === today).reduce((a, w) => a + w.minutes, 0)),
     session_minutes: settings.session_minutes,
     has_content: tracks.results.length > 0,
   }

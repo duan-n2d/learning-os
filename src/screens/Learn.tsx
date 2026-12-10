@@ -18,7 +18,8 @@ function byChapter(list: LearnSummary[]) {
 }
 
 function progressText(l: LearnSummary) {
-  if (l.done) return 'Đã học'
+  if (l.done && l.quiz_score != null && l.quiz_score < 70) return `Đã học · cần luyện thêm (quiz ${l.quiz_score}%)`
+  if (l.done) return l.quiz_score == null ? 'Đã học · chưa kiểm tra' : `Đã học · quiz ${l.quiz_score}%`
   if (l.started && l.step > 0) return `Bước ${l.step + 1}/${l.steps}`
   return `${l.steps} bước`
 }
@@ -316,7 +317,7 @@ export function LessonScreen() {
               {step + 1 < n ? `Tiếp: ${lesson.stepList[step + 1].title}` : 'Kiểm tra nhanh'}
             </button>
           ) : (
-            <button type="button" className="btn btn--primary" onClick={() => void finish()} disabled={saving || (hasQuiz && score == null && !lesson.done)}>
+            <button type="button" className="btn btn--primary" onClick={() => void finish()} disabled={saving || (hasQuiz && score == null)}>
               {saving ? 'Đang lưu…' : saved ? 'Đã lưu ✓' : lesson.done ? 'Lưu lại' : 'Hoàn thành bài'}
             </button>
           )}
@@ -326,7 +327,7 @@ export function LessonScreen() {
             Chưa lưu được: {saveErr} Bấm lại để thử lần nữa.
           </p>
         )}
-        {quizStage && hasQuiz && score == null && !lesson.done && <p className="small muted">Trả lời hết các câu để bấm Hoàn thành bài.</p>}
+        {quizStage && hasQuiz && score == null && <p className="small muted">Trả lời hết các câu để lưu kết quả kiểm tra nhanh.</p>}
         <p className="small muted kbd">← → đổi bước · R chạy lại</p>
       </Card>
 
@@ -386,8 +387,12 @@ export function LessonScreen() {
         <span className="pill">{lesson.minutes} phút</span>
         {lesson.level && <span className="pill">{LEVEL[lesson.level] ?? lesson.level}</span>}
         <span className="pill">{n} bước</span>
-        {lesson.done && <span className="pill pill--ok">Đã học{lesson.quiz_score != null ? `, quiz ${lesson.quiz_score}%` : ''}</span>}
+        {lesson.done && <span className={'pill' + (lesson.quiz_score != null && lesson.quiz_score < 70 ? '' : ' pill--ok')}>{progressText(lesson)}</span>}
       </div>
+      {lesson.done && lesson.quiz_score != null && lesson.quiz_score < 70 && <Card>
+        <p><strong>Cần luyện thêm.</strong> Bạn đã hoàn thành bài, nhưng kiểm tra nhanh đạt {lesson.quiz_score}%. Hãy xem lại giải thích và thử lại; hoàn thành bài chưa có nghĩa là đã nắm vững.</p>
+        <button type="button" className="btn" onClick={() => { setPicked({}); setStep(n) }}>Làm lại kiểm tra nhanh</button>
+      </Card>}
 
       <section className="stage" aria-label="Sơ đồ">
         {lesson.diagram ? (

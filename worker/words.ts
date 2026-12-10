@@ -1,5 +1,6 @@
 import { Hono } from 'hono'
-import type { WordBatch, WordCard, WordExtra } from '../shared/types'
+import type { WordBatch, WordCard, WordExtra, WordLookupResult } from '../shared/types'
+import { lookupContexts, targetLanguage } from '../shared/language-lookup'
 import { SYSTEM_TUTOR, complete, extractJson } from './ai'
 import { type Env, HttpError, clampInt, dayStart, optStr, parseJson, str, uid } from './util'
 
@@ -232,6 +233,33 @@ wordsApi.post('/words/enrich', async (c) => {
   return c.json({ extras: Object.fromEntries(extras) })
 })
 
+/** Context-specific usage is a draft for learner review, never an automatic card. */
+wordsApi.post('/words/lookup', async (c) => {
+  const b = await body(c)
+  const track = await c.env.DB.prepare('SELECT id, name, lang FROM tracks WHERE id=?1 AND lang IS NOT NULL')
+    .bind(str(b.track_id, 100)).first<{ id: string; name: string; lang: string }>()
+  if (!track) throw new HttpError(400, 'Chọn một khóa ngoại ngữ để tra từ.')
+  const term = str(b.term, 100).trim()
+  if (term.length < 2) throw new HttpError(400, 'Nhập một từ hoặc cụm từ có ít nhất 2 ký tự.')
+  const context = str(b.context, 30)
+  const selectedContext = lookupContexts(track.lang).find((option) => option.id === context)
+  if (!selectedContext) throw new HttpError(400, 'Ngữ cảnh không phù hợp với khóa ngoại ngữ này.')
+  const existing = await c.env.DB.prepare('SELECT c.id,c.deck_id FROM cards c JOIN decks d ON d.id=c.deck_id WHERE d.track_id=?1 AND lower(c.front)=lower(?2) AND c.suspended=0 LIMIT 1')
+    .bind(track.id, term).first<{ id: string; deck_id: string }>()
+  const draft = await complete(c.env, 'word-context-lookup', [
+    { role: 'system', content: SYSTEM_TUTOR },
+    { role: 'user', content: `For a Vietnamese learner of ${targetLanguage(track.lang)} in the course ${JSON.stringify(track.name)} (${track.lang}), explain the word or phrase ${JSON.stringify(term)} for ${selectedContext.prompt}. Give its Vietnamese meaning, one natural target-language example with Vietnamese translation, a specific usage note, one common misuse with correction, and 2–4 genuine collocations or common combinations. Match the course level. For German nouns include article and plural where relevant; for French include gender or agreement where relevant; for Mandarin use simplified characters, pinyin with tone marks in reading, and a Hán Việt reading only when meaningful. Otherwise reading should be IPA if appropriate and han_viet should be empty. Do not invent a dictionary citation or official exam score. Return only JSON: {"back":"Vietnamese meaning","reading":"IPA or pinyin or empty","han_viet":"Hán Việt or empty","example":"target-language sentence (Vietnamese translation)","context_note":"short Vietnamese usage note","common_mistake":"wrong usage → correction in Vietnamese","collocations":["..."]}.` },
+  ], (text) => {
+    const o = extractJson(text) as Record<string, unknown>
+    const required = (key: string, max: number) => typeof o[key] === 'string' ? (o[key] as string).trim().slice(0, max) : ''
+    const back = required('back', 1000), example = required('example', 600), context_note = required('context_note', 600), common_mistake = required('common_mistake', 600)
+    if (!back || !example || !context_note || !common_mistake) throw new Error('Thiếu trường giải thích từ vựng')
+    return { back, reading: required('reading', 150) || null, han_viet: track.lang.toLowerCase().startsWith('zh') ? required('han_viet', 150) || null : null, example, context_note, common_mistake, extra: cleanExtra({ collocations: o.collocations, tip: `${context_note} Lỗi hay gặp: ${common_mistake}` }) }
+  }, { maxTokens: 1100, temperature: 0.2 })
+  const out: WordLookupResult = { front: term, ...draft, existing: existing ?? null }
+  return c.json(out)
+})
+
 /** Add a word you met in real life. Only the word is required; the AI fills in meaning, IPA, example and extras. */
 wordsApi.post('/words', async (c) => {
   const b = await body(c)
@@ -243,13 +271,14 @@ wordsApi.post('/words', async (c) => {
   if (!front) throw new HttpError(400, 'Nhập từ cần thêm.')
   let back = str(b.back, 2000).trim()
   let reading = optStr(b.reading, 200)
+  let hanViet = track.lang.toLowerCase().startsWith('zh') ? optStr(b.han_viet, 150) : null
   let example = optStr(b.example, 600)
   const dup = await c.env.DB.prepare('SELECT c.id FROM cards c JOIN decks d ON d.id = c.deck_id WHERE d.track_id = ?1 AND lower(c.front) = lower(?2) LIMIT 1')
     .bind(track.id, front)
     .first<{ id: string }>()
   if (dup) throw new HttpError(409, 'Từ này đã có trong khoá rồi.')
 
-  let extra: WordExtra | null = null
+  let extra: WordExtra | null = back ? cleanExtra(b.extra) : null
   if (!back) {
     const filled = await complete(
       c.env,
@@ -260,9 +289,9 @@ wordsApi.post('/words', async (c) => {
           role: 'user',
           content:
             `Course: ${track.name} (${track.lang}). Make a vocabulary entry for the word/phrase "${front}". ` +
-            'back = Vietnamese meaning with part of speech in parentheses. reading = IPA (English/French/German) or pinyin with tone marks (Chinese). ' +
+            'back = Vietnamese meaning with part of speech in parentheses. reading = IPA (English/French/German) or pinyin with tone marks (Chinese). For Chinese, han_viet = the Hán Việt reading when meaningful; otherwise empty. ' +
             'example = one natural sentence in the target language followed by its Vietnamese translation in parentheses.\n' +
-            `Return ONLY JSON: {"back":"","reading":"","example":"","extra":${EXTRA_SHAPE}}`,
+            `Return ONLY JSON: {"back":"","reading":"","han_viet":"","example":"","extra":${EXTRA_SHAPE}}`,
         },
       ],
       (text) => {
@@ -272,6 +301,7 @@ wordsApi.post('/words', async (c) => {
         return {
           back: bk.slice(0, 2000),
           reading: typeof j.reading === 'string' && j.reading.trim() ? j.reading.trim().slice(0, 200) : null,
+          han_viet: typeof j.han_viet === 'string' && j.han_viet.trim() ? j.han_viet.trim().slice(0, 150) : null,
           example: typeof j.example === 'string' && j.example.trim() ? j.example.trim().slice(0, 600) : null,
           extra: cleanExtra(j.extra),
         }
@@ -280,6 +310,7 @@ wordsApi.post('/words', async (c) => {
     )
     back = filled.back
     reading = reading ?? filled.reading
+    if (track.lang.toLowerCase().startsWith('zh')) hanViet = hanViet ?? filled.han_viet
     example = example ?? filled.example
     extra = filled.extra
   }
@@ -291,9 +322,9 @@ wordsApi.post('/words', async (c) => {
   const pos = await c.env.DB.prepare('SELECT coalesce(max(position), 0) AS p FROM cards WHERE deck_id = ?1').bind(deckId).first<{ p: number }>()
   const id = uid('c')
   await c.env.DB.prepare(
-    `INSERT INTO cards (id, deck_id, front, back, reading, example, tags, position, source, created_at, extra) VALUES (?1, ?2, ?3, ?4, ?5, ?6, '["mine"]', ?7, 'user', ?8, ?9)`,
+    `INSERT INTO cards (id, deck_id, front, back, reading, han_viet, example, tags, position, source, created_at, extra) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, '["mine"]', ?8, 'user', ?9, ?10)`,
   )
-    .bind(id, deckId, front, back, reading, example, (pos?.p ?? 0) + 1, Date.now(), extra ? JSON.stringify(extra) : null)
+    .bind(id, deckId, front, back, reading, hanViet, example, (pos?.p ?? 0) + 1, Date.now(), extra ? JSON.stringify(extra) : null)
     .run()
   return c.json({ id })
 })

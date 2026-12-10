@@ -188,6 +188,7 @@ function parseCards(text: string, format: string, p: Parsed) {
     seen.add(k)
     p.cards.push(c)
   })
+  if (objs.length > 0 && p.cards.length === 0) p.errors.push('Không có thẻ hợp lệ. Kiểm tra cột front và back ở các dòng được báo bên trên.')
 }
 
 function checkQuestion(x: unknown, where: string, p: Parsed): QuestionIn | null {
@@ -284,7 +285,14 @@ function analyzeText(filename: string, content: string, hint: string): Parsed {
   let ext = m ? m[1] : 'txt'
   if (ext === 'yml') ext = 'yaml'
   if (ext === 'markdown') ext = 'md'
-  const format = ['csv', 'tsv', 'json', 'yaml', 'md', 'txt'].includes(ext) ? ext : 'txt'
+  let format = ['csv', 'tsv', 'json', 'yaml', 'md', 'txt'].includes(ext) ? ext : 'txt'
+  if (filename === 'dán-văn-bản.txt' && hint !== 'article' && format === 'txt') {
+    const first = content.replace(/^\uFEFF/, '').split(/\r?\n/, 1)[0]
+    for (const [delimiter, candidate] of [['\t', 'tsv'], [',', 'csv'], [';', 'csv']] as const) {
+      const header = parseDelimited(first, delimiter)[0]?.map((name) => COLUMN_ALIASES[name.trim().toLowerCase()]) ?? []
+      if (header.includes('front') && header.includes('back')) { format = candidate; break }
+    }
+  }
   const p: Parsed = { kind: 'article', format, cards: [], questions: [], questionDomain: null, article: null, total: 0, warnings: [], errors: [] }
   if (new TextEncoder().encode(content).byteLength > MAX_BYTES) {
     p.errors.push('File lớn hơn 1 MB. Hãy chia nhỏ file rồi nhập từng phần.')

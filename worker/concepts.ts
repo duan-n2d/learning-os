@@ -2,6 +2,7 @@ import { Hono } from 'hono'
 import type { Concept, ConceptContent, ConceptEdge, ConceptSummary } from '../shared/types'
 import { type Env, HttpError, parseJson } from './util'
 import { CONTENT_POLICY_VERSION } from '../shared/content-safety'
+import { loadConceptEvidence } from './concept-evidence'
 
 export const conceptsApi = new Hono<{ Bindings: Env }>()
 
@@ -53,7 +54,8 @@ conceptsApi.get('/concepts', async (c) => {
   const r = await c.env.DB.prepare(
     `SELECT id, title, kind, summary, aliases FROM concepts ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY title LIMIT 500`,
   ).bind(...args).all<ConceptRow>()
-  return c.json(r.results.map(toSummary))
+  const evidence = await loadConceptEvidence(c.env)
+  return c.json(r.results.map((row) => ({ ...toSummary(row), evidence: evidence.get(row.id) })))
 })
 
 conceptsApi.get('/concepts/:namespace/:slug/content', async (c) => {
@@ -79,7 +81,8 @@ conceptsApi.get('/concepts/:namespace/:slug', async (c) => {
   const content = await c.env.DB.prepare(
     `${CONTENT_SELECT} WHERE cc.concept_id = ?1 ORDER BY cc.content_type, t.name, title`,
   ).bind(id).all<ConceptContent>()
-  const concept: Concept = { ...toSummary(r), edges: edges.results, content: content.results }
+  const evidence = await loadConceptEvidence(c.env)
+  const concept: Concept = { ...toSummary(r), evidence: evidence.get(id), edges: edges.results, content: content.results }
   concept.content.push(...await personalContent(c.env, id))
   const approvedEdges = (await c.env.DB.prepare(`SELECT DISTINCT e.from_id,e.to_id,e.type,0 AS position,c.title FROM knowledge_concept_edges e
     JOIN knowledge_sources s ON s.id=e.source_id AND s.revision=e.revision JOIN concepts c ON c.id=CASE WHEN e.from_id=?1 THEN e.to_id ELSE e.from_id END
