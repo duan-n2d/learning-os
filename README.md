@@ -11,7 +11,7 @@ The repository includes ten tracks: English, French, Chinese, German, AI enginee
 - **Step-by-step lessons** — explanations, interactive SVG diagrams and short checks; separate from path guides and reading articles.
 - **Concepts** — shared definitions and prerequisite/related links across tracks, stored in the content registry and D1.
 - **Notes** — long-form notes linked to lessons; turn a note into flashcards with AI.
-- **Review** — flashcards scheduled with FSRS-7, read aloud, Chinese characters in a 田 practice grid, pinyin, IPA and Sino-Vietnamese readings.
+- **Review** — flashcards scheduled with FSRS-7, including mistake-question cards with multiline choices; read aloud, Chinese characters in a 田 practice grid, pinyin, IPA and Sino-Vietnamese readings.
 - **Short tests** (graded per question) and **timed mock exams** weighted by the exam blueprint; wrong answers become flashcards; AI grades written answers.
 - **Learn from mistakes** — submitted answers link to mapped concepts, related lessons and a concept-specific short test; essay results can be revised against the same prompt with prior drafts visible.
 - **Library** — reading articles (grammar guides, concept explainers, exam strategy) in Markdown, searchable, with a table of contents, read/unread tracking and "make flashcards from this article" with AI. The data-engineering articles are synced from [learning-data-platform](https://github.com/duan-n2d/learning-data-platform) with `node scripts/sync-knowledge.mjs`.

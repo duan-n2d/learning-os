@@ -1271,6 +1271,23 @@ test('vocabulary lookup supports German, French and Mandarin course contexts',as
   assert.equal(f.DB.db.prepare('SELECT han_viet FROM cards WHERE id=?').get(autoId).han_viet,'HỌC TẬP')
 })
 
+test('five-word session excludes mistake-question cards from language tracks', async () => {
+  const f = fixture()
+  f.DB.db.exec(`
+    INSERT INTO tracks(id,kind,name,lang,created_at) VALUES ('en','language','IELTS','en-US',1);
+    INSERT INTO decks(id,track_id,name,source,created_at) VALUES
+      ('vocab','en','Vocabulary','seed',1),('mistakes-en','en','Câu làm sai','mistake',2);
+    INSERT INTO cards(id,deck_id,front,back,source,created_at) VALUES
+      ('word','vocab','significant','đáng kể','seed',1),
+      ('m_question','mistakes-en','Which words could replace significant?\n\nA. considerable\nB. substantial','A and B','mistake',2);
+  `)
+  const response = await application.request('http://test/api/words?track=en', { headers: { Authorization: 'Bearer test' } }, { ...f.env, APP_TOKEN: 'test' })
+  assert.equal(response.status, 200)
+  const batch = await response.json()
+  assert.deepEqual(batch.words.map((word) => word.id), ['word'])
+  assert.equal(batch.new_total, 1)
+})
+
 test('grammar quiz keeps the requested difficulty without borrowing other levels',async()=>{
   const f=fixture()
   f.DB.db.exec(`

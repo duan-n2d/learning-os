@@ -38,7 +38,7 @@ const COLS = `c.id, c.deck_id, c.front, c.back, c.reading, c.han_viet, c.example
   d.track_id, d.name AS deck_name, t.name AS track_name, t.lang, cs.due, cs.state`
 
 // Vocabulary only: grammar, sentence-pattern and linking-word decks are not "words".
-const WORDS_ONLY = `t.lang IS NOT NULL AND c.suspended = 0
+const WORDS_ONLY = `t.lang IS NOT NULL AND c.suspended = 0 AND c.source != 'mistake' AND d.source != 'mistake'
   AND d.id NOT LIKE '%grammar%' AND d.id NOT LIKE '%pattern%' AND d.id NOT LIKE '%linking%' AND d.id NOT LIKE '%confusing%'`
 
 const list = (a: unknown, max: number, len: number): string[] =>
