@@ -477,6 +477,16 @@ export function ChatBubble({ page = false, initiallyOpen = false }: { page?: boo
                   {err}
                 </p>
               )}
+              {!text.trim() && thread?.list.some((message) => message.role === 'assistant') && <div className="inline small" aria-label="Gợi ý học cùng AI">
+                <button type="button" className="btn btn--quiet" onClick={() => {
+                  setText('Về chủ đề vừa trao đổi, hãy hỏi tôi một câu vận dụng. Đừng đưa đáp án trước. Sau khi tôi trả lời, hãy nhận xét dựa trên câu trả lời của tôi và gợi ý phần cần ôn.')
+                  input.current?.focus()
+                }}>Kiểm tra tôi</button>
+                <button type="button" className="btn btn--quiet" onClick={() => {
+                  setText('Hãy lập bản đồ ngắn của chủ đề vừa trao đổi: phần đã giải thích, phần chưa học và một bài thực hành tiếp theo. Đừng coi phần đã giải thích là kiến thức tôi đã nắm vững.')
+                  input.current?.focus()
+                }}>Xem bản đồ chủ đề</button>
+              </div>}
               <form
                 className="chat__form"
                 onSubmit={(e) => {

@@ -17,7 +17,7 @@ The repository includes ten tracks: English, French, Chinese, German, AI enginee
 - **Library** — reading articles (grammar guides, concept explainers, exam strategy) in Markdown, searchable, with a table of contents, read/unread tracking and "make flashcards from this article" with AI. The data-engineering articles are synced from [learning-data-platform](https://github.com/duan-n2d/learning-data-platform) with `node scripts/sync-knowledge.mjs`.
 - **Import** — upload your own CSV/YAML/JSON/Markdown or paste text; preview first, then import. Each upload can be removed as a unit.
 - **Tests** — one page to start a short test or a mock exam for any track.
-- **AI chat** — a full conversation page and a floating assistant, saved history with pagination, edit/regenerate/feedback controls, and actions to turn an answer into cards or a reading lesson. Replies can use keyword-retrieved articles and concepts from the selected track.
+- **AI chat** — a full conversation page and a floating assistant, saved history with pagination, edit/regenerate/feedback controls, topic-map and understanding-check prompts, and actions to turn an answer into cards or a reading lesson. Replies can use keyword-retrieved articles and concepts from the selected track.
 - **Weekly review** — a timetable, submitted-answer and card-review evidence, current concept gaps, and three reflection questions. No streaks, no badges.
 
 The interface and teaching explanations are in Vietnamese. Code and schema field names are in English; this README is also available in Vietnamese.
