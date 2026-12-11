@@ -60,13 +60,13 @@ không đoán theo số thứ tự deck. Xem evidence b2/b3/b4 cho đối chiế
 
 | Bậc | Library gốc đã review | Bài mới |
 |---|---|---|
-| 1 | articles-a-an-the; tenses-overview; vietnamese-learner-mistakes | b1-learning-and-editing-lab |
-| 2 | word-formation; passive-voice; relative-clauses; reading-question-types | b2-evidence-and-paragraph-lab |
-| 3 | conditionals | b3-inversion-and-reporting-lab; b3-argument-and-evidence-lab |
-| 4 | linking-devices; writing-task1-structure; writing-task2-structure | b4-task1-{line,bar,pie,table,process,map}; b4-task2-{opinion,discussion,problem-solution,two-part,outweigh}; b4-writing-portfolio |
-| 5 | speaking-parts-1-3 | b5-timed-portfolio-and-feedback |
+| 1 | articles-a-an-the; tenses-overview; vietnamese-learner-mistakes | b1-learning-and-editing-lab; b1-email-writing-and-editing-project; b1-error-log-and-self-edit-lab; tenses-in-context-and-practice; the-and-zero-article-in-context |
+| 2 | word-formation; passive-voice; relative-clauses; relative-clauses-use-and-practice; reading-question-types; reading-question-types-evidence-and-practice | b2-evidence-and-paragraph-lab; b2-sentence-choice-lab; b2-proposal-project-lab |
+| 3 | conditionals | conditionals; conditionals-in-context-and-practice; b3-inversion-and-reporting-lab; b3-reported-speech-lab; b3-argument-and-evidence-lab; b3-argument-claim-and-model; b3-argument-project-lab |
+| 4 | linking-devices; linking-devices-in-context-and-practice; writing-task1-structure; task1-reporting-and-practice; writing-task2-structure; task2-descriptors-and-revision | b4-task1-{line,line-model-and-practice,bar,pie,table,process,map}; b4-task2-{opinion,opinion-model-and-practice,opinion-editing-practice,discussion,problem-solution,two-part,outweigh,outweigh-model-and-practice,outweigh-editing-practice}; b4-writing-portfolio |
+| 5 | speaking-parts-1-3; speaking-part-3-pronunciation-lab | b5-timed-portfolio-and-feedback; b5-listening-speaking-evidence |
 
-Tổng 29 library, gồm 12 gốc và 17 mới. Sáu hình SVG Task 1 có dữ liệu giả định và
+Tổng 51 library, gồm 12 gốc và 39 mới. Sáu hình SVG Task 1 có dữ liệu giả định và
 script tái tạo; không dùng dữ liệu không nguồn như nghiên cứu thực. Mỗi bài chuyên
 dạng có model gốc, dịch, phân tích, bài sửa có đáp án và tiêu chí đầu ra.
 
@@ -123,8 +123,9 @@ nguồn báo cáo ghép nằm trong practice/runtime-evidence/b5/content-checks.
   Một ID thay thế được duyệt; 83/84 ID câu gốc giữ nguyên, không có đổi ngoài duyệt.
 - Writing gốc index 3 thiếu hình và mốc giao nhau chưa rõ; rubric đã cảnh báo,
   không dùng làm nghiệm thu. Bài line mới có fixture đầy đủ để thay ở dự án.
-- HTTP GET xác nhận trực tiếp 15/30 URL; 15 URL còn lại bị 403 hoặc timeout trong
-  lượt kiểm. Một số đã xem được bằng nguồn web/trình duyệt, nhưng không ghi thành
-  HTTP 200. Xem source-audit.md và source-links.json.
+- HTTP GET hiện xác nhận trực tiếp 30/36 URL. Sáu URL còn trả403 do chặn truy cập:
+  năm trang Cambridge Grammar và trang AWL Wellington. Không suy ra nguồn đã chết;
+  danh sách và bằng chứng lượt mới nhất ở source-audit.md và
+  practice/runtime-evidence/2026-12-06-source-recheck-node-final/source-links.json.
 - Kiểm tự động không chứng minh hết trùng ngữ nghĩa hoặc khả năng người học.
   Các giới hạn tự chấm/audio được giữ trong bài và project. Chưa seed/deploy.

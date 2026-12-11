@@ -1,15 +1,15 @@
 # Báo cáo review bài giảng tiếng Anh
 
-Phạm vi hiện tại: 12 library gốc, 12 learn gốc, toàn bộ 537 thẻ và 84 câu gốc;
-đã bổ sung 17 library, 25 thẻ nền tảng, 200 quiz và 11 essay theo năm bậc.
+Phạm vi hiện tại: 12 library gốc, 12 learn gốc, 537 thẻ và 84 câu gốc;
+đã bổ sung 29 library, 25 thẻ nền tảng, 200 quiz và 11 essay theo năm bậc.
 Giữ front gốc và các stem ngoài thay thế đã được duyệt. Cặp Reading duration →
 distance đã giữ một câu, thay một câu và ghi old→new. Exact-match 0 không chứng
 minh hết mọi chồng lấn kiến thức. Không seed/deploy.
 
 ## Bậc 1: câu cơ bản và email có bằng chứng
 
-Ba bài articles/tenses/Vietnamese mistakes sửa quy tắc quá tuyệt đối, bổ sung ngoại
-lệ, counterexample và đáp án giải thích. Phân biệt time clause với indirect question,
+Các bài về mạo từ, thì, lỗi người Việt, đọc thông báo và email sửa quy tắc quá tuyệt đối,
+bổ sung ngoại lệ, ví dụ đối chứng và đáp án giải thích. Phân biệt time clause với indirect question,
 for/every day theo nghĩa; không mặc định bỏ chủ ngữ hoặc đổi thì chỉ vì từ khóa.
 Learn overview sửa làm tròn 6.625 → 6.5, bỏ hứa đạt band do một cấu trúc/cam kết ngày.
 Đã cập nhật thông báo format 2026 nhưng yêu cầu kiểm lịch thị trường khi đặt thi.
@@ -114,12 +114,11 @@ Chấm nội bộ bốn tiêu chí, dẫn chứng bài và điều kiện độ 
 có hình/đường trung gian để làm rõ C vượt B năm 2005; đã cảnh báo và không dùng làm
 nghiệm thu. Bài line mới có fixture và figure đầy đủ; stem cũ vẫn giữ ID.
 
-Evidence hiện hành: 12 learn/180 trạng thái, motion cả 12; 29 library/87 trạng thái,
+Evidence hiện hành: 12 learn/180 trạng thái, motion cả 12; 46 library/138 trạng thái,
 sáu SVG served hash đúng. Lượt all-diagrams đầu có hai trạng thái tràn của story;
 được thay bởi lượt ba B5 diagram đã sửa, không gọi báo cáo lỗi cũ là pass. Script
 check_content_structure đối hash từng nguồn hiện hành, form, checkpoint, reading và
-98 link nội bộ. validate/content:check exit 0; giữ toàn bộ ID gốc ngoài một câu thay theo duyệt. HTTP GET chỉ đạt
-15/30 URL trực tiếp, ghi phần chưa xác nhận ở source-audit.md. Chưa seed/deploy.
+140 link nội bộ. `check_content_structure.py`, manifest validation và content report đều đạt; giữ ID gốc ngoài các câu thay đã được duyệt. Lượt GET hiện tại xác nhận 30/36 URL; sáu URL còn trả 403 do chặn truy cập được liệt kê ở source-audit.md. Chưa seed/deploy.
 
 ## Áp dụng quyết định về trùng ý
 

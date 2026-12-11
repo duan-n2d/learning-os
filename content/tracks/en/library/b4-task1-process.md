@@ -19,7 +19,7 @@ Dịch: mô tả quy trình đơn giản5 giai đoạn biến giấy đã dùng 
 Sơ đồ do tác giả đặt để luyện ngôn ngữ, không phải hướng dẫn tái chế công nghiệp
 đầy đủ hoặc quy trình đã chạy. Không dùng nó làm chỉ dẫn kỹ thuật ngoài bài viết.
 
-<img src="/content/en/task1-process.svg" alt="5 giai đoạn: collect usedpaper→sort→shred→mixwithwater→dryandroll; đầuusedpaper, cuốidriedrolls" style="max-width:100%; height: auto" />
+<img src="/content/en/task1-process.svg" alt="5 giai đoạn: thu gom giấy đã dùng → phân loại → nghiền nhỏ → trộn với nước → sấy và cuộn; đầu vào là giấy đã dùng, đầu ra là cuộn giấy khô" style="max-width:100%; height: auto" />
 
 [Mở hình lớn](/content/en/task1-process.svg) nếu cần phóng to nhãn hoặc xem riêng hình.
 
@@ -76,13 +76,13 @@ thành câu phức với mệnh đềtreo không cùng chủ thể.
 2. “The paper is heated to 90°C for 20 minutes.” Nguồn nào hỗ trợ thông số?
 3. “Having mixed the paper with water, the rolls are delivered.” Vừa sai phạm vi, vừa có nguy cơ gì vềchủ thể?
 
-Đáp án:1.đề đãnhóm5 stage, nodecuối gộphai thao tác;2.không có, phải loại;
-3.delivery không trong hình, chủ thểngầm củaHaving mixed phải làngười/vật trộn,
+Đáp án:1.đề đãnhóm5 stage, nodecuối gộphai thao tác;2. không có, phải loại;
+3. delivery không trong hình, chủ thểngầm củaHaving mixed phải làngười/vật trộn,
 không tự gán làrolls. Viết “After the paper is mixed with water, it is dried and rolled.”
 
 ## Thực hành
 
-Viết150 từ trở lên, lập một bảng5 hàng “stage→đầu vào→hành động được ghi→bước sau”.
+Viết 150 từ trở lên, lập một bảng 5 hàng “giai đoạn → đầu vào → hành động được ghi → bước sau”.
 Gạch mỗi detail không có trong hình để tự loại. Tự rà đầu/cuối, đếm node, trình tự,
 passiveđúngV3, referenceit/thematerial và không gán người thực hiện. Lưu vào portfolioB4;
 đối chiếu [bị động](/library/en/passive-voice) nếu kẹt. Bài đủ từ chưa tự bảo đảm

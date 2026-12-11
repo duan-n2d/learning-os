@@ -1,6 +1,6 @@
 ---
 title: "Task 1 — Map: thay thế, giữ nguyên và định hướng"
-summary: "Hai mặt bằng thư viện giả định2020/2025: phân biệt thay thế, di chuyển và giữ nguyên; hướng bắc cố định, bài mẫu và bài sửa."
+summary: "Hai mặt bằng thư viện giả định năm 2020 và 2025: phân biệt thay thế, di chuyển và giữ nguyên; hướng bắc cố định, bài mẫu và bài sửa."
 category: "Writing Task 1 chuyên dạng"
 level: "Bậc 4 curriculum"
 minutes: 25
@@ -49,7 +49,7 @@ lối tiếp cận. Đây làcách nhóm gợi ý, không luật mọi bản đ�
 was replaced by storage” đảo chronology, sai. Không viết thư viện mởrộng, thêm tầng
 hoặc tăng sức chứa vìhình không cho dữ kiện ấy. Không suy garden bịphá vìcó phòng
 mới ởphía tâygiữa: hai vùng khác nhau. Có thể giới thiệu the maps show ởhiện tại,
-nhưng mô tả thay đổi2020→2025 bằng quá khứ; hai thì không tự mâu thuẫn.
+nhưng mô tả thay đổi từ 2020 đến 2025 bằng quá khứ; hai thì không tự mâu thuẫn.
 
 ## Bài mẫu
 
@@ -70,8 +70,8 @@ nhưng mô tả thay đổi2020→2025 bằng quá khứ; hai thì không tự m
 > The entrance remained at the centre of the southern boundary, providing access
 > from the road immediately outside the site. No change to the road’s position is shown.
 
-Dịch: readingNWgiữ, storageNE→computerroom, deskgiữa→đôngvùnggiữa, study pods mới ởphía
-tây của desk. GardenSWgiữ, carparkSE→bikeracks, entrancegiữa phía nam và đường ngoài
+Dịch: phòng đọc ở tây bắc được giữ; kho ở đông bắc thành phòng máy tính; quầy giữa chuyển về phía đông của khu trung tâm; các study pods mới ở phía
+tây quầy. Khu vườn ở tây nam được giữ; bãi đỗ ô tô ở đông nam thành chỗ để xe đạp; lối vào ở giữa phía nam và con đường bên ngoài
 không đổi. *Gained facilities* chỉ chức năng mới, không khẳng định diện tích hoặc
 số chỗ tăng. *Former storage room* làphòng kho trước đây, không phòng máy cũ.
 
@@ -81,13 +81,13 @@ số chỗ tăng. *Former storage room* làphòng kho trước đây, không ph�
 2. “The desk moved200 metres east.” Vì sao không đủ nguồn cho200 metres?
 3. “Storage replaced the computer room in 2025.” Sửa hướng thay thế.
 
-Đáp án:1.garden vẫn SW, study pods mới ởwestcentral; nêu giữgarden và thêm phòng riêng.
-2.hìnhnot to scale, không có số đo; loại200 metres. 3.“The storage room was replaced by
+Đáp án:1. garden vẫn SW, study pods mới ởwestcentral; nêu giữgarden và thêm phòng riêng.
+2. hìnhnot to scale, không có số đo; loại200 metres. 3.“The storage room was replaced by
 a computer room.” Chỉ giọng bị động không tự làm dữ kiện đúng, phải kiểm vai cũ/mới.
 
 ## Thực hành và tự rà
 
-Viết ít nhất150 từ, cóba thay đổi và hai vịtrí giữ nguyên. Nộp bảng“cũ→mới→hướng”
+Viết ít nhất 150 từ, có ba thay đổi và hai vị trí giữ nguyên. Nộp bảng “cũ → mới → hướng”
 cho mỗi câu thân bài. KiểmN, bắc/nam, old/new, replace/convert/move và đơn vị chưa
 được cho. Tự sửa một câu dễ đảo vai; giữ từ lặp đúng nhưreadingarea thay vìép synonym
 làm đổi chức năng. Lưu vào portfolioB4 và dùng [Task 1 tổng quan](/library/en/writing-task1-structure)

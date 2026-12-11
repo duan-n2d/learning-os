@@ -46,25 +46,26 @@ def main():
     for path in [ROOT/'path.yaml',*(ROOT/'library').glob('*.md')]:
         for track,slug in re.findall(r'/library/([a-z0-9-]+)/([a-z0-9-]+)',path.read_text(encoding='utf-8-sig')):
             target=ROOT.parent/track/'library'/(slug+'.md');assert target.is_file(),(path.name,str(target));links.append([track,slug])
-    for source,kind in [('final-diagrams/render-results.json','learn'),('b5/final-diagrams/render-results.json','learn'),('final-library/article-render-results.json','library'),('b5/final-library/article-render-results.json','library')]:
+    for source,kind in [('2026-12-06-followup-current/diagram-render/render-results.json','learn'),('2026-12-06-followup-current/library-render/article-render-results.json','library')]:
         report=json.loads((ROOT/'practice/runtime-evidence'/source).read_text(encoding='utf-8-sig'))
-        if source.startswith('b5/'):assert report['passed'],source
         if kind=='learn':
-            # The three B5 lessons supersede the earlier all-track render, including its overflow failure.
-            selected={slug:digest for slug,digest in report['source_sha256'].items() if source.startswith('b5/') or slug not in ['listening-maps-mcq-traps','speaking-parts-frameworks','speaking-part2-story']}
+            assert report['passed'] and report['lessons']==12 and len(report['source_sha256'])==12,source
+            assert report['all_steps_per_viewport']==84 and len(report['states'])==252,source
+            assert report['geometry_issue_count']==0 and not report['page_errors'],source
+            selected=report['source_sha256']
             for slug,digest in selected.items():assert hashlib.sha256((ROOT/'learn'/(slug+'.yaml')).read_bytes()).hexdigest()==digest,slug
             valid=[row for row in report['states'] if row['lesson'] in selected]
             assert all(not row['issues'] and not row['pageOverflow'] and row['state_matches_source'] for row in valid),source
             assert not report['page_errors'] and all(row['moving_dot'] for row in report['animations']),source
         else:
-            assert report['passed'],source
+            assert report['passed'] and len(report['source_sha256'])==51 and len(report['rows'])==153,source
+            assert not report['page_errors'] and all(not row['page_overflow'] for row in report['rows']),source
             for slug,digest in report['source_sha256'].items():
-                if not source.startswith('b5/') and slug in ['b5-timed-portfolio-and-feedback','speaking-parts-1-3']:continue
                 assert hashlib.sha256((ROOT/'library'/(slug+'.md')).read_bytes()).hexdigest()==digest,slug
     audio=json.loads((ROOT/'practice/runtime-evidence/b5/official-audio-probe.json').read_text(encoding='utf-8'))
     assert audio['played'] and audio['ended'] and audio['playback_rate']==1
     assert any(m.get('ended_event') and m.get('maxTime',0)>=64 and m['error'] is None for m in audio['media'])
-    result={'stages':stages,'forms':forms,'form_question_ids':len(used),'checkpoints':checkpoints,'learning_minutes':minutes,'cards':cards,'cards_with_reading':readings,'intentional_formula_cards_without_reading':cards-readings,'missing_lexical_readings':missing,'internal_library_links_checked':len(links),'current_render_scope':{'learn':12,'states':180,'library':29,'states_library':87,'method':'nine unchanged diagrams plus three repaired B5 diagrams;27 unchanged articles plus two final B5 articles,all source hashes checked'},'official_audio':'64.13s normal-speed ended event verified;not a comprehension assessment','passed':True}
+    result={'stages':stages,'forms':forms,'form_question_ids':len(used),'checkpoints':checkpoints,'learning_minutes':minutes,'cards':cards,'cards_with_reading':readings,'intentional_formula_cards_without_reading':cards-readings,'missing_lexical_readings':missing,'internal_library_links_checked':len(links),'current_render_scope':{'learn':12,'states':252,'library':51,'states_library':153,'method':'fresh full-track render of current YAML; all lesson source hashes and diagram geometry checked; all current library article source hashes checked'},'official_audio':'64.13s normal-speed ended event verified;not a comprehension assessment','passed':True}
     args.out.parent.mkdir(parents=True,exist_ok=True);args.out.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8');print(json.dumps(result,ensure_ascii=False))
 
 if __name__=='__main__':main()

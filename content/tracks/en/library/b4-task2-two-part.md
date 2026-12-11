@@ -16,7 +16,7 @@ tags: [b4, task2, two-part, evaluation]
 
 Dịch: ngày càng nhiều người lớn chọn học ngôn ngữ trực tuyến; vì sao có thể nhưvậy, và bạn
 đánh giá thay đổi làtích cực haytiêu cực? Xu hướng ởcâu đầu làpremise của đề gốc do Tác giả
-đặt, không tỷ lệ thực tế đãxácminh. Không tự đưa “80%người lớn” hoặc nghiên cứu chưa có.
+đặt, không tỷ lệ thực tế đãxácminh. Không tự đưa “80% người lớn” hoặc nghiên cứu chưa có.
 
 ## Tách hai nhiệm vụ trước khi lập dàn ý
 
@@ -73,8 +73,8 @@ somecourses và may: giới hạn được gắn vàomộtcơ chế cụ thể, 
 2. “It is positive because online is good” đãphát triển quan điểm chưa?
 3. Cần bắt buộc một đoạn giải pháp của chính phủ không?
 
-Đáp án:1.chưa đánh giá positive/negative;2.chưa, lặpýbằngtừkhác, cầnnêu giá trị cụ thể
-nhưmởcơhộihọc và giới hạn;3.không, đềhỏi reasonsvàjudgment, có thể nêuđiều kiện nhưng
+Đáp án:1. chưa đánh giá positive/negative;2. chưa, lặpýbằngtừkhác, cầnnêu giá trị cụ thể
+nhưmởcơhộihọc và giới hạn;3. không, đềhỏi reasonsvàjudgment, có thể nêuđiều kiện nhưng
 không đểbài giải pháp chiếmmất phần trả lời.
 
 ## Tự luyện
