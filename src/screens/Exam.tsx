@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router'
-import type { CheckResult, Exam, ExamAnswer, ExamQuestion } from '../../shared/types'
+import { Link, useNavigate, useParams } from 'react-router'
+import type { CheckResult, EssayAttempt, Exam, ExamAnswer, ExamQuestion } from '../../shared/types'
 import { Page, Row } from '../components/Page'
 import { Failure, InlineError, Loading, Markdown } from '../components/bits'
 import { api, errMsg } from '../lib/api'
 import { useApi, useNow, useTitle } from '../lib/hooks'
-import { clock, contentLang, minutesText } from '../lib/format'
+import { clock, contentLang, dayMonthYear, minutesText } from '../lib/format'
 
 const LETTER = (i: number) => String.fromCharCode(65 + i)
+const essayScore = (score: number) => `${Math.round(score * 100) / 10}/10 nội bộ`
 
 function isAnswered(r: unknown) {
   if (r == null) return false
@@ -247,7 +248,7 @@ function ShortTest({ exam, setExam }: { exam: Exam; setExam: (e: Exam) => void }
         </div>
       </Row>
       {check && (
-        <Row m={<span className={check.correct === false ? 'mark-bad' : 'mark-ok'}>{check.correct === false ? 'Sai' : check.correct ? 'Đúng' : `${check.score ?? 0}/10`}</span>}>
+        <Row m={<span className={check.correct === false ? 'mark-bad' : 'mark-ok'}>{q.type === 'essay' ? (check.score == null ? 'chưa chấm' : essayScore(check.score)) : check.correct === false ? 'Sai' : check.correct ? 'Đúng' : 'chưa chấm'}</span>}>
           <div className="stack measure" role="status">
             {check.correct === false && (
               <p>
@@ -475,9 +476,11 @@ function LongExam({ exam, setExam }: { exam: Exam; setExam: (e: Exam) => void })
 // ---------------------------------------------------------------- result
 
 function ResultView({ exam, setExam }: { exam: Exam; setExam: (e: Exam) => void }) {
+  const nav = useNavigate()
   const lang = contentLang(exam.lang)
   const [onlyWrong, setOnlyWrong] = useState(false)
   const [regrading, setRegrading] = useState<string | null>(null)
+  const [retrying, setRetrying] = useState<string | null>(null)
   const [err, setErr] = useState<string | null>(null)
   const answers = new Map(exam.answers.map((a) => [a.question_id, a]))
   const r = exam.result
@@ -493,6 +496,18 @@ function ResultView({ exam, setExam }: { exam: Exam; setExam: (e: Exam) => void 
       setErr(errMsg(e))
     } finally {
       setRegrading(null)
+    }
+  }
+
+  async function retryEssay(qid: string) {
+    setRetrying(qid)
+    setErr(null)
+    try {
+      const next = await api<{ id: string }>('/exams', { body: { track_id: exam.track_id, mode: 'short', retry_question_id: qid } })
+      nav(`/exam/${next.id}`)
+    } catch (e) {
+      setErr(errMsg(e))
+      setRetrying(null)
     }
   }
 
@@ -562,7 +577,7 @@ function ResultView({ exam, setExam }: { exam: Exam; setExam: (e: Exam) => void 
           if (onlyWrong && !wrong) return null
           const isEssay = q.type === 'essay'
           const mark = isEssay ? (
-            <span className="mark-ok">{a?.score != null ? `${a.score}/10` : 'chưa chấm'}</span>
+            <span className="mark-ok">{a?.score != null ? essayScore(a.score) : 'chưa chấm'}</span>
           ) : !a || !isAnswered(a.response) ? (
             <span className="mark-bad">Bỏ trống</span>
           ) : a.correct ? (
@@ -619,12 +634,23 @@ function ResultView({ exam, setExam }: { exam: Exam; setExam: (e: Exam) => void 
                 )}
                 {a?.feedback && <Markdown text={a.feedback} />}
                 {q.explanation && <Markdown text={q.explanation} className="prose muted-prose" />}
-                {isEssay && (
-                  <button type="button" className="btn btn--quiet" onClick={() => regrade(q.id)} disabled={regrading !== null}>
-                    {regrading === q.id ? 'AI đang chấm lại…' : 'Chấm lại bài viết'}
-                  </button>
-                )}
+                {isEssay && <>
+                  <p className="small muted">Điểm AI là ước tính nội bộ theo rubric, không phải band IELTS hay chứng nhận trình độ.</p>
+                  <div className="inline">
+                    <button type="button" className="btn btn--quiet" onClick={() => regrade(q.id)} disabled={regrading !== null || retrying !== null}>
+                      {regrading === q.id ? 'AI đang chấm lại…' : 'Chấm lại bài viết'}
+                    </button>
+                    <button type="button" className="btn btn--primary" onClick={() => retryEssay(q.id)} disabled={retrying !== null || regrading !== null}>
+                      {retrying === q.id ? 'Đang mở bản mới…' : 'Viết lại đề này'}
+                    </button>
+                  </div>
+                  <EssayHistory questionId={q.id} currentExamId={exam.id} lang={lang} />
+                </>}
                 {wrong && !isEssay && <Explain q={q} response={a?.response ?? null} />}
+                {!!q.concepts?.length && <p className="small">
+                  {wrong ? 'Học lại khái niệm: ' : 'Khái niệm liên quan: '}
+                  {q.concepts.map((concept, index) => <span key={concept.id}>{index > 0 && ' · '}<Link to={`/concepts/${concept.id}`}>{concept.title}</Link></span>)}
+                </p>}
               </div>
             </Row>
           )
@@ -642,4 +668,20 @@ function ResultView({ exam, setExam }: { exam: Exam; setExam: (e: Exam) => void 
       </Row>
     </Page>
   )
+}
+
+function EssayHistory({ questionId, currentExamId, lang }: { questionId: string; currentExamId: string; lang?: string }) {
+  const { data, error } = useApi<EssayAttempt[]>(`/questions/${encodeURIComponent(questionId)}/attempts`)
+  if (error) return <p className="small muted">Chưa tải được lịch sử các lần viết.</p>
+  if (!data || data.length < 2) return null
+  return <details>
+    <summary>So sánh {data.length} lần viết đề này</summary>
+    <ol className="stack">
+      {data.map((attempt) => <li key={attempt.exam_id}>
+        <Link to={`/exam/${attempt.exam_id}`}>{attempt.exam_id === currentExamId ? 'Bản hiện tại' : dayMonthYear(new Date(attempt.submitted_at))}</Link>
+        <span className="small muted"> · {attempt.score == null ? 'chưa chấm' : essayScore(attempt.score)}</span>
+        {attempt.exam_id !== currentExamId && <details><summary>Xem bản viết này</summary><p className="essay-read" lang={lang}>{attempt.response}</p></details>}
+      </li>)}
+    </ol>
+  </details>
 }

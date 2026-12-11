@@ -229,6 +229,12 @@ export function TodayScreen() {
         </Card>
       )}
 
+      {gaps[0] && <Card className="card--notice">
+        <h2 className="section-title">Ưu tiên học lại: {gaps[0].title}</h2>
+        <p className="small muted">Lần trả lời hoặc ôn gần nhất cho khái niệm này còn sai/khó. Xem bài liên quan, rồi làm bài luyện riêng để đo lại.</p>
+        <Link className="btn btn--primary" to={`/concepts/${gaps[0].id}`}>Mở lộ trình học lại</Link>
+      </Card>}
+
       {!data.has_content && (
         <Card>
           <div className="stack measure">

@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import type { Concept, ConceptSummary } from '../../shared/types'
 import { Card, Page, PageHeader } from '../components/Page'
-import { Failure, Loading } from '../components/bits'
+import { Failure, InlineError, Loading } from '../components/bits'
 import { useApi, useTitle } from '../lib/hooks'
 import { evidenceLabel } from '../lib/concept-evidence'
+import { api, errMsg } from '../lib/api'
 
 const relationLabel: Record<string, string> = {
   prerequisite: 'Cần biết trước',
@@ -59,13 +60,29 @@ export function ConceptScreen() {
   const { namespace = '', slug = '' } = useParams()
   const conceptId = `${namespace}/${slug}`
   const { data, error, loading } = useApi<Concept>(`/concepts/${conceptId}`)
+  const nav = useNavigate()
+  const [busyTrack, setBusyTrack] = useState<string | null>(null)
+  const [practiceError, setPracticeError] = useState<string | null>(null)
   useTitle(data?.title ?? 'Khái niệm')
+
+  async function startPractice(trackId: string) {
+    setBusyTrack(trackId)
+    setPracticeError(null)
+    try {
+      const exam = await api<{ id: string }>('/exams', { body: { track_id: trackId, mode: 'short', concept_id: conceptId, count: 5 } })
+      nav(`/exam/${exam.id}`)
+    } catch (e) {
+      setPracticeError(errMsg(e))
+      setBusyTrack(null)
+    }
+  }
 
   if (loading && !data) return <Page><Loading>Đang tải khái niệm…</Loading></Page>
   if (error || !data) return <Page><Failure error={error ?? 'Không tìm thấy khái niệm.'} /></Page>
 
   const direct = data.edges.filter((edge) => edge.from_id === data.id)
   const incoming = data.edges.filter((edge) => edge.to_id === data.id)
+  const learning = data.content.filter((item) => item.title && ['learn', 'article', 'knowledge', 'lesson'].includes(item.content_type)).slice(0, 6)
 
   return (
     <Page rail={
@@ -98,6 +115,23 @@ export function ConceptScreen() {
           </p>
         ) : <p>Chưa có câu hỏi hoặc thẻ ôn được liên kết trực tiếp với khái niệm này và đã được đánh giá.</p>}
         <p className="small muted">Đã xem bài hoặc được AI giải thích chưa được tính là hiểu. Trạng thái này là tín hiệu để chọn bài ôn, không phải chứng nhận năng lực.</p>
+      </Card>
+      <Card>
+        <h2 className="section-title">Học lại → kiểm tra lại</h2>
+        <p className="small muted">Chọn một bài có liên kết trực tiếp với khái niệm, sau đó làm test chỉ gồm câu hỏi được gắn khái niệm này. Kết quả sẽ cập nhật phần bằng chứng khi bạn nộp bài.</p>
+        {learning.length > 0 ? <ul className="stack">{learning.map((item) => <li key={`${item.content_type}:${item.content_id}`}>
+          <Link to={contentHref(item)}>{item.title}</Link>{item.track_name && <span className="small muted"> · {item.track_name}</span>}
+        </li>)}</ul> : <p className="muted">Chưa có bài học được liên kết trực tiếp với khái niệm này.</p>}
+        {data.practice.length > 0 ? <div className="stack" style={{ marginTop: 'var(--s4)' }}>
+          {data.practice.map((item) => <div className="inline" key={item.track_id}>
+            <button type="button" className="btn btn--primary" onClick={() => startPractice(item.track_id)} disabled={busyTrack !== null}>
+              {busyTrack === item.track_id ? 'Đang tạo bài…' : `Luyện lại trong ${item.track_name}`}
+            </button>
+            <span className="small muted">{item.questions} câu đã gắn khái niệm</span>
+          </div>)}
+          {data.practice.every((item) => item.questions < 2) && <p className="small muted">Cần ít nhất hai câu hỏi khác nhau được trả lời đúng sau lỗi gần nhất để có bằng chứng mạnh hơn.</p>}
+        </div> : <p className="muted">Chưa có câu hỏi khách quan gắn trực tiếp; hiện chưa thể tạo bài luyện riêng cho khái niệm này.</p>}
+        <InlineError error={practiceError} />
       </Card>
       {direct.length > 0 && <RelationGroup title="Liên kết đi ra" edges={direct} />}
       {incoming.length > 0 && <RelationGroup title="Được dùng bởi" edges={incoming} reverse />}

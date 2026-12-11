@@ -671,8 +671,8 @@ export async function gradeEssay(
         role: 'user',
         content:
           `Course: ${a.trackName}\nTask: ${a.stem}\nRubric: ${a.rubric}\n\nLearner response:\n"""${a.response.slice(0, 8000)}"""\n\n` +
-          'Score 0-10 against the rubric (for IELTS-style tasks, 10 ≈ band 9, 7 ≈ band 7). ' +
-          'feedback in Vietnamese Markdown: 1) điểm mạnh, 2) lỗi cụ thể kèm bản sửa (trích nguyên câu), 3) một việc cần làm ở bài sau. ' +
+          'The provided rubric is authoritative. Return an internal score from 0 to 10. If the rubric has four criteria scored 0-2 (total 0-8), score each criterion first and multiply the total by 1.25. Never convert this score to an official IELTS band. ' +
+          'Feedback in Vietnamese Markdown: show each rubric criterion with its score and evidence from this response; then 1) điểm mạnh, 2) lỗi cụ thể kèm bản sửa (chỉ trích câu thực sự có trong bài), 3) một việc cần làm khi viết lại. If a claim cannot be supported by the response, say so. ' +
           'Return ONLY JSON: {"score":<0-10 number>,"feedback":"<markdown>"}',
       },
     ],

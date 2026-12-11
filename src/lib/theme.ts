@@ -7,3 +7,12 @@ export function applyTheme(t: Theme) {
   else delete root.dataset.theme
   lsSet('theme', t)
 }
+
+export type TextSize = 'normal' | 'large' | 'extra-large'
+
+export function applyTextSize(size: TextSize) {
+  const root = document.documentElement
+  if (size === 'normal') delete root.dataset.textSize
+  else root.dataset.textSize = size
+  lsSet('text-size', size)
+}

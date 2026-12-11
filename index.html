@@ -12,7 +12,11 @@
     <script>
       try {
         var t = localStorage.getItem('theme')
+        if (t && t[0] === '"') t = JSON.parse(t)
         if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t
+        var size = localStorage.getItem('text-size')
+        if (size && size[0] === '"') size = JSON.parse(size)
+        if (size === 'large' || size === 'extra-large') document.documentElement.dataset.textSize = size
       } catch (e) {}
     </script>
   </head>

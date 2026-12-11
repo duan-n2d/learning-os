@@ -3,7 +3,7 @@ import { assessmentApi } from './assessment'
 import { Hono } from 'hono'
 import type { Card, ConceptSummary, DeckSummary, DomainStat, ExamBlueprint, Track, TrackDetail, TrackSummary, BankQuestion } from '../shared/types'
 import { aiStatus, saveOrder, saveProvider, testProvider, explain, generateCards, generateQuestions, validateQuestion, type TrackCtx } from './ai'
-import { checkAnswer, createExam, getExam, listExams, regradeEssay, saveAnswer, submitExam } from './exam'
+import { checkAnswer, createExam, essayAttempts, getExam, listExams, regradeEssay, saveAnswer, submitExam } from './exam'
 import { planApi } from './plan'
 import { libraryApi } from './library'
 import { uploadsApi } from './uploads'
@@ -468,6 +468,7 @@ app.post('/exams/:id/check/:qid', async (c) => {
 })
 app.post('/exams/:id/submit', async (c) => c.json(await submitExam(c.env, c.req.param('id'))))
 app.post('/exams/:id/regrade/:qid', async (c) => c.json(await regradeEssay(c.env, c.req.param('id'), c.req.param('qid'))))
+app.get('/questions/:id/attempts', async (c) => c.json(await essayAttempts(c.env, c.req.param('id'))))
 
 // ---------- AI ----------
 const trackCtx = (t: TrackRow): TrackCtx => ({ id: t.id, kind: t.kind, name: t.name, description: t.description, lang: t.lang })

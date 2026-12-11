@@ -81,8 +81,14 @@ conceptsApi.get('/concepts/:namespace/:slug', async (c) => {
   const content = await c.env.DB.prepare(
     `${CONTENT_SELECT} WHERE cc.concept_id = ?1 ORDER BY cc.content_type, t.name, title`,
   ).bind(id).all<ConceptContent>()
+  const practice = await c.env.DB.prepare(`SELECT q.track_id, t.name AS track_name, count(DISTINCT q.id) AS questions
+    FROM content_concepts cc JOIN questions q ON cc.content_type = 'question' AND cc.content_id = q.id
+    JOIN tracks t ON t.id = q.track_id
+    WHERE cc.concept_id = ?1 AND q.active = 1 AND q.type != 'essay'
+    GROUP BY q.track_id, t.name ORDER BY questions DESC, t.name`)
+    .bind(id).all<{ track_id: string; track_name: string; questions: number }>()
   const evidence = await loadConceptEvidence(c.env)
-  const concept: Concept = { ...toSummary(r), evidence: evidence.get(id), edges: edges.results, content: content.results }
+  const concept: Concept = { ...toSummary(r), evidence: evidence.get(id), edges: edges.results, content: content.results, practice: practice.results }
   concept.content.push(...await personalContent(c.env, id))
   const approvedEdges = (await c.env.DB.prepare(`SELECT DISTINCT e.from_id,e.to_id,e.type,0 AS position,c.title FROM knowledge_concept_edges e
     JOIN knowledge_sources s ON s.id=e.source_id AND s.revision=e.revision JOIN concepts c ON c.id=CASE WHEN e.from_id=?1 THEN e.to_id ELSE e.from_id END

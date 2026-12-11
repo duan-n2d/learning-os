@@ -24,7 +24,7 @@ test('stage gates require their preceding chapter checkpoint and mandatory gates
     assert.ok(!scope.required_lessons.some(id => id.includes('graph-optional')), stage)
   }
 })
-const { createExam, getExam, saveAnswer, submitExam } = await import('../worker/exam.ts')
+const { createExam, essayAttempts, getExam, saveAnswer, submitExam } = await import('../worker/exam.ts')
 const pressure = await import('../worker/storage-pressure.ts')
 const { knowledgeApi, splitKnowledge, searchExpression, saveKnowledge, searchKnowledge } = await import('../worker/knowledge.ts')
 const { brainApi, parseBrainAction } = await import('../worker/brain.ts')
@@ -1284,4 +1284,61 @@ test('grammar quiz keeps the requested difficulty without borrowing other levels
   assert.deepEqual(exam.questions.map(q=>q.id),['easy'])
   assert.match(exam.title,/mức 1/)
   await assert.rejects(createExam(f.env,{track_id:'en',mode:'short',domain:'grammar',difficulty:2}),/Chưa có câu hỏi ở độ khó này/)
+})
+
+test('concept practice selects only directly linked active objective questions in the chosen track', async () => {
+  const f = fixture()
+  f.DB.db.exec(`
+    INSERT INTO tracks(id,kind,name,created_at) VALUES ('practice','tech','Practice',1),('elsewhere','tech','Elsewhere',1);
+    INSERT INTO concepts(id,title,kind,source,created_at) VALUES ('data/star-schema','Star schema','modeling','seed',1);
+    INSERT INTO questions(id,track_id,domain,type,stem,answer,active,created_at) VALUES
+      ('q1','practice','modeling','single','One?','0',1,1),
+      ('q2','practice','modeling','single','Two?','0',1,1),
+      ('unlinked','practice','modeling','single','Other?','0',1,1),
+      ('essay','practice','modeling','essay','Write.','"rubric"',1,1),
+      ('inactive','practice','modeling','single','Retired?','0',0,1),
+      ('other-track','elsewhere','modeling','single','Elsewhere?','0',1,1);
+    INSERT INTO content_concepts(content_type,content_id,concept_id) VALUES
+      ('question','q1','data/star-schema'),('question','q2','data/star-schema'),
+      ('question','essay','data/star-schema'),('question','inactive','data/star-schema'),
+      ('question','other-track','data/star-schema');
+  `)
+  const { id } = await createExam(f.env, { track_id: 'practice', mode: 'short', concept_id: 'data/star-schema', count: 5 })
+  const exam = await getExam(f.env, id)
+  assert.deepEqual(exam.questions.map(q => q.id).sort(), ['q1', 'q2'])
+  assert.match(exam.title, /Star schema/)
+  assert.equal(exam.questions[0].concepts, undefined)
+  const conceptResponse = await conceptsApi.request('http://test/concepts/data/star-schema', {}, f.env)
+  assert.equal(conceptResponse.status, 200)
+  assert.deepEqual((await conceptResponse.json()).practice, [
+    { track_id: 'practice', track_name: 'Practice', questions: 2 },
+    { track_id: 'elsewhere', track_name: 'Elsewhere', questions: 1 },
+  ])
+  const submitted = await submitExam(f.env, id)
+  assert.deepEqual(submitted.questions[0].concepts, [{ id: 'data/star-schema', title: 'Star schema' }])
+  await assert.rejects(createExam(f.env, { track_id: 'practice', mode: 'long', concept_id: 'data/star-schema' }), /chỉ hỗ trợ test ngắn/)
+})
+
+test('writing retry keeps the same active essay and returns submitted draft history', async () => {
+  const f = fixture()
+  f.DB.db.exec(`
+    INSERT INTO tracks(id,kind,name,created_at) VALUES ('en','language','IELTS',1),('fr','language','French',1);
+    INSERT INTO questions(id,track_id,domain,type,stem,answer,created_at) VALUES
+      ('writing','en','writing','essay','Discuss both views.','"Rubric"',1),
+      ('other','fr','writing','essay','Parlez.','"Rubric"',1);
+    INSERT INTO exams(id,track_id,mode,title,question_ids,started_at,submitted_at) VALUES
+      ('old','en','short','Old','["writing"]',1,10),
+      ('draft','en','short','Draft','["writing"]',2,NULL);
+    INSERT INTO exam_answers(exam_id,question_id,response,score) VALUES
+      ('old','writing','"First draft"',0.65),('draft','writing','"Unsubmitted draft"',NULL);
+  `)
+  const { id } = await createExam(f.env, { track_id: 'en', mode: 'short', retry_question_id: 'writing' })
+  const exam = await getExam(f.env, id)
+  assert.deepEqual(exam.questions.map(q => q.id), ['writing'])
+  assert.equal(exam.submitted_at, null)
+  assert.deepEqual(await essayAttempts(f.env, 'writing'), [{ exam_id: 'old', submitted_at: 10, score: 0.65, response: 'First draft' }])
+  const history = await application.request('http://test/api/questions/writing/attempts', { headers: { Authorization: 'Bearer test' } }, { ...f.env, APP_TOKEN: 'test' })
+  assert.equal(history.status, 200, await history.clone().text())
+  assert.deepEqual(await history.json(), [{ exam_id: 'old', submitted_at: 10, score: 0.65, response: 'First draft' }])
+  await assert.rejects(createExam(f.env, { track_id: 'fr', retry_question_id: 'writing' }), /Không tìm thấy câu viết/)
 })

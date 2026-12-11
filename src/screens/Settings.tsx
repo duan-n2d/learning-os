@@ -5,8 +5,8 @@ import { Page, Row } from '../components/Page'
 import { Failure, InlineError, Loading } from '../components/bits'
 import { AiProviders } from '../components/AiProviders'
 import { api, errMsg, getToken } from '../lib/api'
-import { useApi, useTitle } from '../lib/hooks'
-import { applyTheme } from '../lib/theme'
+import { lsGet, useApi, useTitle } from '../lib/hooks'
+import { applyTextSize, applyTheme, type TextSize } from '../lib/theme'
 
 const THEMES: { v: Theme; label: string; hint: string }[] = [
   { v: 'system', label: 'Theo máy', hint: 'Sáng ban ngày, giấy than khi máy chuyển chế độ tối.' },
@@ -21,6 +21,10 @@ export function SettingsScreen({ onLogout }: { onLogout: () => void }) {
   const [form, setForm] = useState<Settings | null>(null)
   const [save, setSave] = useState<{ kind: 'idle' | 'saving' | 'saved' | 'error'; msg?: string }>({ kind: 'idle' })
   const [exportState, setExportState] = useState<{ busy: boolean; err: string | null }>({ busy: false, err: null })
+  const [textSize, setTextSize] = useState<TextSize>(() => {
+    const stored = lsGet<string>('text-size', 'normal')
+    return stored === 'large' || stored === 'extra-large' ? stored : 'normal'
+  })
 
   useEffect(() => {
     if (data && !form) setForm(data)
@@ -108,6 +112,18 @@ export function SettingsScreen({ onLogout }: { onLogout: () => void }) {
               </span>
             </label>
           ))}
+          <label className="field">
+            <span>Cỡ chữ trên thiết bị này</span>
+            <select className="select" value={textSize} onChange={(e) => {
+              const size = e.target.value as TextSize
+              setTextSize(size)
+              applyTextSize(size)
+            }}>
+              <option value="normal">Mặc định</option>
+              <option value="large">Lớn</option>
+              <option value="extra-large">Rất lớn</option>
+            </select>
+          </label>
         </fieldset>
       </Row>
 

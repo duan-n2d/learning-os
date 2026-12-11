@@ -1,6 +1,6 @@
 import { chooseScopedQuestions } from './assessment'
 import type { AssessmentSnapshot } from '../shared/assessment'
-  import type { CheckResult, Exam, ExamAnswer, ExamBlueprint, ExamQuestion, ExamResult, ExamSummary, QuestionType } from '../shared/types'
+  import type { CheckResult, EssayAttempt, Exam, ExamAnswer, ExamBlueprint, ExamQuestion, ExamResult, ExamSummary, QuestionType } from '../shared/types'
 import { gradeEssay, judgeText } from './ai'
 import { type Env, HttpError, clampInt, parseJson, shuffle, uid } from './util'
 
@@ -57,9 +57,14 @@ function apportion(total: number, weights: number[]): number[] {
 
 export async function createExam(
   env: Env,
-  body: { track_id?: unknown; mode?: unknown; count?: unknown; domain?: unknown; difficulty?: unknown; scope_id?: unknown },
+  body: { track_id?: unknown; mode?: unknown; count?: unknown; domain?: unknown; difficulty?: unknown; scope_id?: unknown; concept_id?: unknown; retry_question_id?: unknown },
 ): Promise<{ id: string }> {
   const track = await loadTrack(env, String(body.track_id ?? ''))
+  if (body.scope_id != null && body.retry_question_id != null) throw new HttpError(400, 'Chọn mốc học hoặc câu viết cần làm lại.')
+  const conceptFilter = typeof body.concept_id === 'string' ? body.concept_id : null
+  if (body.concept_id != null && (conceptFilter == null || !/^[a-z0-9-]+\/[a-z0-9-]+$/.test(conceptFilter) || body.scope_id != null || body.retry_question_id != null || body.mode === 'long' || body.domain != null || body.difficulty != null)) {
+    throw new HttpError(400, 'Bài luyện khái niệm chỉ hỗ trợ test ngắn theo một khái niệm hợp lệ.')
+  }
   if (body.scope_id != null) {
     if (typeof body.scope_id !== 'string' || !body.scope_id) throw new HttpError(400, 'Mốc học không hợp lệ.')
     const scope = await chooseScopedQuestions(env, track.id, body.scope_id)
@@ -72,6 +77,17 @@ export async function createExam(
       .bind(id,track.id,scope.kind === 'stage' ? 'long' : 'short',scope.title,JSON.stringify(scope.question_ids),scope.minutes*60,scope.pass_pct,scope.created_at,snapshot).run()
     return { id }
   }
+  if (body.retry_question_id != null) {
+    if (typeof body.retry_question_id !== 'string' || body.mode === 'long' || body.domain != null || body.difficulty != null) throw new HttpError(400, 'Chỉ có thể viết lại một câu hỏi trong test ngắn.')
+    const question = await env.DB.prepare("SELECT id, stem FROM questions WHERE id = ?1 AND track_id = ?2 AND type = 'essay' AND active = 1")
+      .bind(body.retry_question_id, track.id).first<{ id: string; stem: string }>()
+    if (!question) throw new HttpError(404, 'Không tìm thấy câu viết còn hiệu lực trong lộ trình này.')
+    const id = uid('ex')
+    await env.DB.prepare(`INSERT INTO exams (id, track_id, mode, title, question_ids, time_limit_s, pass_pct, started_at)
+      VALUES (?1, ?2, 'short', ?3, ?4, NULL, 70, ?5)`)
+      .bind(id, track.id, `Viết lại: ${question.stem.slice(0, 90)}`, JSON.stringify([question.id]), Date.now()).run()
+    return { id }
+  }
   const mode = body.mode === 'long' ? 'long' : 'short'
   const domainFilter = typeof body.domain === 'string' && body.domain ? body.domain : null
   const difficultyFilter = body.difficulty == null ? null : Number(body.difficulty)
@@ -79,11 +95,14 @@ export async function createExam(
   const blueprint = parseJson<ExamBlueprint | null>(track.exam, null)
 
   const pool = (
-    await env.DB.prepare('SELECT id, domain, type, difficulty FROM questions WHERE track_id = ?1 AND active = 1')
-      .bind(track.id)
+    await env.DB.prepare(`SELECT q.id, q.domain, q.type, q.difficulty FROM questions q WHERE q.track_id = ?1 AND q.active = 1
+      AND (?2 IS NULL OR (q.type != 'essay' AND EXISTS (
+        SELECT 1 FROM content_concepts cc WHERE cc.content_type = 'question' AND cc.content_id = q.id AND cc.concept_id = ?2
+      )))`)
+      .bind(track.id, conceptFilter)
       .all<{ id: string; domain: string; type: QuestionType; difficulty: number }>()
   ).results.filter((q) => (!domainFilter || q.domain === domainFilter) && (difficultyFilter == null || q.difficulty === difficultyFilter))
-  if (!pool.length) throw new HttpError(400, difficultyFilter == null ? 'Track này chưa có câu hỏi. Thêm câu hỏi hoặc nhờ AI soạn trước khi làm bài.' : 'Chưa có câu hỏi ở độ khó này. Chọn mức khác hoặc thêm câu hỏi.')
+  if (!pool.length) throw new HttpError(400, conceptFilter ? 'Khái niệm này chưa có câu hỏi khách quan được gắn trực tiếp trong lộ trình.' : difficultyFilter == null ? 'Track này chưa có câu hỏi. Thêm câu hỏi hoặc nhờ AI soạn trước khi làm bài.' : 'Chưa có câu hỏi ở độ khó này. Chọn mức khác hoặc thêm câu hỏi.')
 
   // Attempt history: last result per question.
   const hist = await env.DB.prepare(
@@ -113,7 +132,8 @@ export async function createExam(
       .map((q) => q.id)
     picked = shuffle(picked)
     const dname = domainFilter && blueprint?.domains.find((d) => d.id === domainFilter)?.name
-    title = `Test ngắn: ${dname || track.name}${difficultyFilter == null ? '' : ` · mức ${difficultyFilter}`}`
+    const concept = conceptFilter ? await env.DB.prepare('SELECT title FROM concepts WHERE id = ?1').bind(conceptFilter).first<{ title: string }>() : null
+    title = conceptFilter ? `Luyện khái niệm: ${concept?.title ?? conceptFilter}` : `Test ngắn: ${dname || track.name}${difficultyFilter == null ? '' : ` · mức ${difficultyFilter}`}`
   } else {
     const total = clampInt(body.count, 5, 200, blueprint?.questions ?? 20)
     const domains = blueprint?.domains.length
@@ -233,6 +253,12 @@ export async function getExam(env: Env, id: string): Promise<Exam> {
   const blueprint = parseJson<ExamBlueprint | null>(track.exam, null)
   const domainNames: Record<string, string> = {}
   for (const d of blueprint?.domains ?? []) domainNames[d.id] = d.name
+  const linked = ids.length && (done || graded.size > 0) ? (await env.DB.prepare(`SELECT cc.content_id AS question_id, c.id, c.title FROM content_concepts cc
+    JOIN concepts c ON c.id = cc.concept_id WHERE cc.content_type = 'question'
+    AND cc.content_id IN (SELECT value FROM json_each(?1)) ORDER BY c.title`)
+    .bind(JSON.stringify(ids)).all<{ question_id: string; id: string; title: string }>()).results : []
+  const byQuestion = new Map<string, { id: string; title: string }[]>()
+  for (const item of linked) byQuestion.set(item.question_id, [...(byQuestion.get(item.question_id) ?? []), { id: item.id, title: item.title }])
 
   const questions: ExamQuestion[] = ids
     .map((qid) => qs.get(qid))
@@ -247,7 +273,7 @@ export async function getExam(env: Env, id: string): Promise<Exam> {
         stem: q.stem,
         options: parseJson<string[] | null>(q.options, null),
         difficulty: q.difficulty,
-        ...(reveal ? { answer: parseJson<unknown>(q.answer, q.answer), explanation: q.explanation } : {}),
+        ...(reveal ? { answer: parseJson<unknown>(q.answer, q.answer), explanation: q.explanation, concepts: byQuestion.get(q.id) ?? [] } : {}),
       }
     })
 
@@ -517,6 +543,18 @@ export async function regradeEssay(env: Env, examId: string, qid: string): Promi
     .bind(examId, r.score, r.max, JSON.stringify(r.result))
     .run()
   return getExam(env, examId)
+}
+
+export async function essayAttempts(env: Env, questionId: string): Promise<EssayAttempt[]> {
+  const question = await env.DB.prepare("SELECT id FROM questions WHERE id = ?1 AND type = 'essay'")
+    .bind(questionId).first<{ id: string }>()
+  if (!question) throw new HttpError(404, 'Không tìm thấy câu viết.')
+  const rows = (await env.DB.prepare(`SELECT e.id AS exam_id, e.submitted_at, a.score, a.response
+    FROM exam_answers a JOIN exams e ON e.id = a.exam_id
+    WHERE a.question_id = ?1 AND e.submitted_at IS NOT NULL
+    ORDER BY e.submitted_at DESC, e.id DESC LIMIT 5`)
+    .bind(questionId).all<{ exam_id: string; submitted_at: number; score: number | null; response: string | null }>()).results
+  return rows.map((row) => ({ exam_id: row.exam_id, submitted_at: row.submitted_at, score: row.score, response: parseJson<string>(row.response, '') }))
 }
 
 export async function listExams(env: Env, trackId?: string, limit = 50): Promise<ExamSummary[]> {

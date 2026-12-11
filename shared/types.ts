@@ -112,6 +112,7 @@ export interface ExamQuestion {
   stem: string
   options: string[] | null
   difficulty: number
+  concepts?: { id: string; title: string }[]
   // Present only after grading
   answer?: unknown
   explanation?: string
@@ -168,6 +169,13 @@ export interface ExamSummary {
   pct: number | null
   passed: boolean | null
   count: number
+}
+
+export interface EssayAttempt {
+  exam_id: string
+  submitted_at: number
+  score: number | null
+  response: string
 }
 
 export interface CheckResult {
@@ -598,4 +606,5 @@ export interface ConceptContent {
 export interface Concept extends ConceptSummary {
   edges: ConceptEdge[]
   content: ConceptContent[]
+  practice: { track_id: string; track_name: string; questions: number }[]
 }
