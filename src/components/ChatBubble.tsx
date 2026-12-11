@@ -382,7 +382,7 @@ export function ChatBubble({ page = false, initiallyOpen = false }: { page?: boo
                   <div key={m.id} className={'chat__msg chat__msg--' + m.role}>
                     {editing === m.id ? (
                       <>
-                        <textarea value={editText} onChange={(e) => setEditText(e.target.value)} rows={3} />
+                        <textarea aria-label="Sửa câu hỏi của bạn" value={editText} onChange={(e) => setEditText(e.target.value)} rows={3} />
                         <div className="chat__actions">
                           <button type="button" className="btn btn--primary" onClick={() => void editMessage(m.id)} disabled={sending}>Gửi lại</button>
                           <button type="button" className="btn btn--quiet" onClick={() => setEditing(null)} disabled={sending}>Huỷ</button>
@@ -495,6 +495,7 @@ export function ChatBubble({ page = false, initiallyOpen = false }: { page?: boo
                 }}
               >
                 <textarea
+                  aria-label="Nhập câu hỏi cho AI Tutor"
                   ref={input}
                   rows={2}
                   value={text}

@@ -6,13 +6,13 @@ Báo cáo kiểm kê từ nội dung trong Git. Các tỷ lệ dưới đây **k
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | AI Engineer · Ứng dụng LLM bằng Python (`ai-eng`) | 90/90 | 90/90 | 90/90 | 351/351 | 351/351 | 30 | 52 |
 | Data engineering nền tảng (`data-eng`) | 47/47 | 47/47 | 47/47 | 280/280 | 0/280 | 8 | 65 |
-| Databricks Data Engineer Associate (`databricks-de`) | 19/19 | 19/19 | 11/19 | 131/131 | 0/131 | 5 | 12 |
+| Databricks Data Engineer Associate (`databricks-de`) | 19/19 | 19/19 | 19/19 | 131/131 | 0/131 | 5 | 12 |
 | Tiếng Đức A1–A2 (Goethe A2) (`de`) | 29/29 | 29/29 | 28/29 | 128/128 | 3/128 | 14 | 15 |
 | Microsoft DP-600 Fabric Analytics Engineer (`dp600`) | 29/29 | 29/29 | 26/29 | 148/148 | 0/148 | 8 | 22 |
 | IELTS 7.0+ (`en`) | 54/54 | 54/54 | 53/54 | 295/295 | 3/295 | 12 | 29 |
 | Tiếng Pháp A1–B2 (`fr`) | 73/73 | 73/73 | 73/73 | 271/271 | 3/271 | 16 | 61 |
-| Kafka cho Data Engineer (`kafka`) | 11/11 | 11/11 | 0/11 | 12/12 | 12/12 | 2 | 2 |
-| System Design (`sysdesign`) | 0/0 | 0/0 | 0/0 | 106/106 | 0/106 | 30 | 0 |
+| Kafka cho Data Engineer (`kafka`) | 11/11 | 11/11 | 11/11 | 12/12 | 12/12 | 2 | 2 |
+| System Design (`sysdesign`) | 31/31 | 31/31 | 31/31 | 106/106 | 0/106 | 30 | 0 |
 | Tiếng Trung HSK 1–2 (`zh`) | 33/33 | 33/33 | 33/33 | 101/101 | 4/101 | 12 | 16 |
 
 ## Việc cần kiểm tra theo track
@@ -33,7 +33,6 @@ Bậc bài đọc ghi nhận: beginner, intermediate; 377 thẻ, 280 câu khách
 
 Bậc bài đọc ghi nhận: beginner, intermediate; 211 thẻ, 131 câu khách quan, 0 câu viết.
 
-- 8 bài path chưa nối tới domain câu hỏi có sẵn; kiểm tra xem bài nào cần bài thực hành thay cho quiz.
 - 131 câu chưa gắn concept; ưu tiên các câu hay sai và nội dung cốt lõi.
 
 ### Tiếng Đức A1–A2 (Goethe A2) (`de`)
@@ -67,13 +66,12 @@ Bậc bài đọc ghi nhận: A1, A2, B1, B2; 763 thẻ, 261 câu khách quan, 1
 
 Bậc bài đọc ghi nhận: beginner, intermediate; 25 thẻ, 12 câu khách quan, 0 câu viết.
 
-- 11 bài path chưa nối tới domain câu hỏi có sẵn; kiểm tra xem bài nào cần bài thực hành thay cho quiz.
+- Cấu trúc cơ bản đã có; cần kiểm thử nội dung, độ khó và khả năng vận dụng với người học thật.
 
 ### System Design (`sysdesign`)
 
 Bậc bài đọc ghi nhận: chưa ghi; 211 thẻ, 106 câu khách quan, 0 câu viết.
 
-- Chưa có path bài học; xác định lộ trình và mốc kiểm tra trước khi gọi track này là giáo trình hoàn chỉnh.
 - 106 câu chưa gắn concept; ưu tiên các câu hay sai và nội dung cốt lõi.
 
 ### Tiếng Trung HSK 1–2 (`zh`)

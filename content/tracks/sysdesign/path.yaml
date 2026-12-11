@@ -1,0 +1,258 @@
+chapters:
+- id: foundations
+  title: 'Nền tảng: yêu cầu và ước lượng'
+  lessons:
+  - id: request-lifecycle
+    title: Một request đi qua những đâu
+    minutes: 20
+    guide: 'Mở [bài tương tác](/learn/sysdesign/request-lifecycle). Mục tiêu: Thứ tự DNS, TCP, TLS, HTTP khi mở
+      một trang. Tự trả lời: Với HTTPS qua TLS 1.3, trước khi gửi request HTTP đầu tiên trên kết nối mới cần tối
+      thiểu bao nhiêu round trip (không tính DNS)? Vẽ hoặc mô tả một quyết định thiết kế, lưu bằng chứng và điểm
+      cần sửa trong mục Thực hành.'
+    domain: foundations
+  - id: latency-throughput
+    title: Latency, throughput và percentile
+    minutes: 20
+    guide: 'Ôn lại [bài tiên quyết](/learn/sysdesign/request-lifecycle) trước khi bắt đầu. Mở [bài tương tác](/learn/sysdesign/latency-throughput).
+      Mục tiêu: Latency và throughput khác nhau thế nào. Tự trả lời: Hệ thống nhận 500 request/s, mỗi request mất
+      40 ms. Trung bình có bao nhiêu request đang xử lý đồng thời? Vẽ hoặc mô tả một quyết định thiết kế, lưu bằng
+      chứng và điểm cần sửa trong mục Thực hành.'
+    domain: foundations
+  - id: napkin-math
+    title: Ước lượng nhanh (napkin math)
+    minutes: 20
+    guide: 'Ôn lại [bài tiên quyết](/learn/sysdesign/latency-throughput) trước khi bắt đầu. Mở [bài tương tác](/learn/sysdesign/napkin-math).
+      Mục tiêu: Bậc độ lớn latency của CPU, RAM, SSD, mạng. Tự trả lời: Khoảng bao nhiêu lần chậm hơn khi đọc ngẫu
+      nhiên SSD so với đọc RAM (bậc độ lớn)? Vẽ hoặc mô tả một quyết định thiết kế, lưu bằng chứng và điểm cần sửa
+      trong mục Thực hành.'
+    domain: foundations
+- id: scaling
+  title: Mở rộng hệ thống
+  lessons:
+  - id: vertical-horizontal
+    title: Scale lên hay scale ra
+    minutes: 20
+    guide: 'Ôn lại [bài tiên quyết](/learn/sysdesign/napkin-math) trước khi bắt đầu. Mở [bài tương tác](/learn/sysdesign/vertical-horizontal).
+      Mục tiêu: Vertical scaling (scale up) và giới hạn của nó. Tự trả lời: Nhược điểm lớn nhất của chỉ dùng vertical
+      scaling là gì? Vẽ hoặc mô tả một quyết định thiết kế, lưu bằng chứng và điểm cần sửa trong mục Thực hành.'
+    domain: scaling
+  - id: load-balancing
+    title: Load balancing
+    minutes: 20
+    guide: 'Ôn lại [bài tiên quyết](/learn/sysdesign/vertical-horizontal) trước khi bắt đầu. Mở [bài tương tác](/learn/sysdesign/load-balancing).
+      Mục tiêu: Vì sao cần load balancer. Tự trả lời: Bạn muốn gửi /api/* tới nhóm server A và /images/* tới nhóm
+      B. Cần loại LB nào? Vẽ hoặc mô tả một quyết định thiết kế, lưu bằng chứng và điểm cần sửa trong mục Thực hành.'
+    domain: scaling
+  - id: stateless
+    title: Stateless và session
+    minutes: 20
+    guide: 'Ôn lại [bài tiên quyết](/learn/sysdesign/load-balancing) trước khi bắt đầu. Mở [bài tương tác](/learn/sysdesign/stateless).
+      Mục tiêu: Vì sao state cục bộ phá vỡ scale ngang. Tự trả lời: Điểm yếu chính của sticky session là gì? Vẽ
+      hoặc mô tả một quyết định thiết kế, lưu bằng chứng và điểm cần sửa trong mục Thực hành.'
+    domain: scaling
+  - id: caching
+    title: Caching
+    minutes: 20
+    guide: 'Ôn lại [bài tiên quyết](/learn/sysdesign/stateless) trước khi bắt đầu. Mở [bài tương tác](/learn/sysdesign/caching).
+      Mục tiêu: Cache-aside đọc và ghi thế nào. Tự trả lời: Trong cache-aside, khi đọc gặp cache miss thì app làm
+      gì? Vẽ hoặc mô tả một quyết định thiết kế, lưu bằng chứng và điểm cần sửa trong mục Thực hành.'
+    domain: scaling
+  - id: cdn
+    title: CDN
+    minutes: 20
+    guide: 'Ôn lại [bài tiên quyết](/learn/sysdesign/caching) trước khi bắt đầu. Mở [bài tương tác](/learn/sysdesign/cdn).
+      Mục tiêu: Vì sao khoảng cách địa lý làm chậm. Tự trả lời: Vì sao đặt tên file theo hash nội dung (app.3f9a.js)
+      giúp cache CDN? Vẽ hoặc mô tả một quyết định thiết kế, lưu bằng chứng và điểm cần sửa trong mục Thực hành.'
+    domain: scaling
+- id: data
+  title: Dữ liệu và lưu trữ
+  lessons:
+  - id: sql-nosql
+    title: SQL hay NoSQL
+    minutes: 20
+    guide: 'Ôn lại [bài tiên quyết](/learn/sysdesign/cdn) trước khi bắt đầu. Mở [bài tương tác](/learn/sysdesign/sql-nosql).
+      Mục tiêu: Điểm mạnh và giá phải trả của relational database. Tự trả lời: Hệ thống đặt hàng cần liên kết khách,
+      đơn, sản phẩm và đảm bảo trừ kho và tạo đơn cùng thành công hoặc cùng thất bại. Lựa chọn hợp lý nhất? Vẽ hoặc
+      mô tả một quyết định thiết kế, lưu bằng chứng và điểm cần sửa trong mục Thực hành.'
+    domain: data
+  - id: indexes
+    title: Index và B-tree
+    minutes: 20
+    guide: 'Ôn lại [bài tiên quyết](/learn/sysdesign/sql-nosql) trước khi bắt đầu. Mở [bài tương tác](/learn/sysdesign/indexes).
+      Mục tiêu: Index B-tree thay full scan thế nào. Tự trả lời: Có index (country, city). Truy vấn nào KHÔNG tận
+      dụng tốt index này? Vẽ hoặc mô tả một quyết định thiết kế, lưu bằng chứng và điểm cần sửa trong mục Thực hành.'
+    domain: data
+  - id: storage-engines
+    title: Storage engine, B-tree và LSM
+    minutes: 20
+    guide: 'Ôn lại [bài tiên quyết](/learn/sysdesign/indexes) trước khi bắt đầu. Mở [bài tương tác](/learn/sysdesign/storage-engines).
+      Mục tiêu: B-tree cập nhật tại chỗ và vai trò của WAL. Tự trả lời: Vì sao LSM-tree ghi nhanh? Vẽ hoặc mô tả
+      một quyết định thiết kế, lưu bằng chứng và điểm cần sửa trong mục Thực hành.'
+    domain: data
+  - id: replication
+    title: Replication, leader và follower
+    minutes: 20
+    guide: 'Ôn lại [bài tiên quyết](/learn/sysdesign/storage-engines) trước khi bắt đầu. Mở [bài tương tác](/learn/sysdesign/replication).
+      Mục tiêu: Mô hình leader-follower và luồng replication log. Tự trả lời: Replication leader-follower giúp scale
+      điều gì? Vẽ hoặc mô tả một quyết định thiết kế, lưu bằng chứng và điểm cần sửa trong mục Thực hành.'
+    domain: data
+  - id: sharding
+    title: Sharding
+    minutes: 20
+    guide: 'Ôn lại [bài tiên quyết](/learn/sysdesign/replication) trước khi bắt đầu. Mở [bài tương tác](/learn/sysdesign/sharding).
+      Mục tiêu: Khi nào replication không đủ và cần sharding. Tự trả lời: Vì sao sharding giải được vấn đề mà replication
+      không giải được? Vẽ hoặc mô tả một quyết định thiết kế, lưu bằng chứng và điểm cần sửa trong mục Thực hành.'
+    domain: data
+  - id: consistent-hashing
+    title: Consistent hashing
+    minutes: 20
+    guide: 'Ôn lại [bài tiên quyết](/learn/sysdesign/sharding) trước khi bắt đầu. Mở [bài tương tác](/learn/sysdesign/consistent-hashing).
+      Mục tiêu: Vì sao hash mod N di chuyển quá nhiều key. Tự trả lời: Khi thêm một node vào vòng consistent hashing
+      với N node và K key, khoảng bao nhiêu key phải di chuyển? Vẽ hoặc mô tả một quyết định thiết kế, lưu bằng
+      chứng và điểm cần sửa trong mục Thực hành.'
+    domain: data
+  - id: cap-consistency
+    title: CAP, PACELC và mô hình nhất quán
+    minutes: 20
+    guide: 'Ôn lại [bài tiên quyết](/learn/sysdesign/consistent-hashing) trước khi bắt đầu. Mở [bài tương tác](/learn/sysdesign/cap-consistency).
+      Mục tiêu: CAP nói gì và không nói gì. Tự trả lời: Câu nào đúng về CAP? Vẽ hoặc mô tả một quyết định thiết
+      kế, lưu bằng chứng và điểm cần sửa trong mục Thực hành.'
+    domain: data
+  - id: transactions-isolation
+    title: Transaction và isolation level
+    minutes: 20
+    guide: 'Ôn lại [bài tiên quyết](/learn/sysdesign/cap-consistency) trước khi bắt đầu. Mở [bài tương tác](/learn/sysdesign/transactions-isolation).
+      Mục tiêu: Bốn chữ trong ACID và cơ chế đằng sau. Tự trả lời: T2 đọc cùng một dòng hai lần và thấy hai giá
+      trị khác nhau vì T1 commit ở giữa. Đây là lỗi nào? Vẽ hoặc mô tả một quyết định thiết kế, lưu bằng chứng và
+      điểm cần sửa trong mục Thực hành.'
+    domain: data
+- id: communication
+  title: Giao tiếp giữa thành phần
+  lessons:
+  - id: apis
+    title: API - REST, RPC, GraphQL, idempotency, pagination
+    minutes: 20
+    guide: 'Ôn lại [bài tiên quyết](/learn/sysdesign/transactions-isolation) trước khi bắt đầu. Mở [bài tương tác](/learn/sysdesign/apis).
+      Mục tiêu: REST, gRPC và GraphQL khác nhau ở đâu và khi nào chọn cái nào. Tự trả lời: Client retry POST /payments
+      khi timeout. Cách chống trừ tiền hai lần chuẩn nhất? Vẽ hoặc mô tả một quyết định thiết kế, lưu bằng chứng
+      và điểm cần sửa trong mục Thực hành.'
+    domain: communication
+  - id: queues
+    title: Message queue - at-least-once, DLQ, backpressure
+    minutes: 20
+    guide: 'Ôn lại [bài tiên quyết](/learn/sysdesign/apis) trước khi bắt đầu. Mở [bài tương tác](/learn/sysdesign/queues).
+      Mục tiêu: Vì sao queue làm hệ thống chịu tải đột biến tốt hơn. Tự trả lời: Consumer xử lý xong nhưng chết
+      trước khi ack. Điều gì xảy ra với at-least-once? Vẽ hoặc mô tả một quyết định thiết kế, lưu bằng chứng và
+      điểm cần sửa trong mục Thực hành.'
+    domain: communication
+  - id: pubsub-events
+    title: Pub/sub và event-driven
+    minutes: 20
+    guide: 'Ôn lại [bài tiên quyết](/learn/sysdesign/queues) trước khi bắt đầu. Mở [bài tương tác](/learn/sysdesign/pubsub-events).
+      Mục tiêu: Khác biệt giữa queue và pub/sub (fan-out). Tự trả lời: Khác biệt chính giữa queue (competing consumers)
+      và pub/sub? Vẽ hoặc mô tả một quyết định thiết kế, lưu bằng chứng và điểm cần sửa trong mục Thực hành.'
+    domain: communication
+- id: reliability
+  title: Độ tin cậy và vận hành
+  lessons:
+  - id: redundancy-failover
+    title: Redundancy và failover
+    minutes: 20
+    guide: 'Ôn lại [bài tiên quyết](/learn/sysdesign/pubsub-events) trước khi bắt đầu. Mở [bài tương tác](/learn/sysdesign/redundancy-failover).
+      Mục tiêu: Single point of failure và tính sẵn sàng khi có dự phòng. Tự trả lời: Hai thành phần độc lập mỗi
+      cái sẵn sàng 99% chạy song song (chỉ cần một cái sống). Sẵn sàng lý thuyết? Vẽ hoặc mô tả một quyết định thiết
+      kế, lưu bằng chứng và điểm cần sửa trong mục Thực hành.'
+    domain: reliability
+  - id: rate-limiting
+    title: Rate limiting - token bucket, sliding window
+    minutes: 20
+    guide: 'Ôn lại [bài tiên quyết](/learn/sysdesign/redundancy-failover) trước khi bắt đầu. Mở [bài tương tác](/learn/sysdesign/rate-limiting).
+      Mục tiêu: Vì sao cần rate limit và trả mã nào khi vượt. Tự trả lời: Mã HTTP chuẩn khi vượt rate limit? Vẽ
+      hoặc mô tả một quyết định thiết kế, lưu bằng chứng và điểm cần sửa trong mục Thực hành.'
+    domain: reliability
+  - id: timeouts-retries
+    title: Timeout, retry, backoff, circuit breaker
+    minutes: 20
+    guide: 'Ôn lại [bài tiên quyết](/learn/sysdesign/rate-limiting) trước khi bắt đầu. Mở [bài tương tác](/learn/sysdesign/timeouts-retries).
+      Mục tiêu: Vì sao mọi lời gọi mạng cần timeout. Tự trả lời: Mỗi tầng trong chuỗi 3 tầng retry 3 lần. Tầng cuối
+      có thể nhận tối đa bao nhiêu lời gọi cho một request gốc? Vẽ hoặc mô tả một quyết định thiết kế, lưu bằng
+      chứng và điểm cần sửa trong mục Thực hành.'
+    domain: reliability
+  - id: observability
+    title: Observability - logs, metrics, traces, SLO
+    minutes: 20
+    guide: 'Ôn lại [bài tiên quyết](/learn/sysdesign/timeouts-retries) trước khi bắt đầu. Mở [bài tương tác](/learn/sysdesign/observability).
+      Mục tiêu: Logs, metrics, traces khác nhau và bổ sung nhau thế nào. Tự trả lời: Cần biết bước nào trong chuỗi
+      6 service làm request chậm. Công cụ phù hợp nhất? Vẽ hoặc mô tả một quyết định thiết kế, lưu bằng chứng và
+      điểm cần sửa trong mục Thực hành.'
+    domain: reliability
+- id: architecture
+  title: Lựa chọn kiến trúc
+  lessons:
+  - id: batch-stream
+    title: Batch vs stream - lambda, kappa, window, watermark
+    minutes: 20
+    guide: 'Ôn lại [bài tiên quyết](/learn/sysdesign/observability) trước khi bắt đầu. Mở [bài tương tác](/learn/sysdesign/batch-stream).
+      Mục tiêu: Batch và stream khác nhau ở độ trễ và độ phức tạp. Tự trả lời: Điểm yếu lớn nhất của lambda architecture?
+      Vẽ hoặc mô tả một quyết định thiết kế, lưu bằng chứng và điểm cần sửa trong mục Thực hành.'
+    domain: architecture
+- id: security
+  title: Bảo mật hệ thống
+  lessons:
+  - id: authentication-authorization
+    title: Authentication và authorization
+    minutes: 20
+    guide: 'Ôn lại [bài tiên quyết](/learn/sysdesign/batch-stream) trước khi bắt đầu. Mở [bài tương tác](/learn/sysdesign/authentication-authorization).
+      Mục tiêu: Authentication khác authorization ở đâu. Tự trả lời: Ai cung cấp ID token trong luồng OIDC? Vẽ hoặc
+      mô tả một quyết định thiết kế, lưu bằng chứng và điểm cần sửa trong mục Thực hành.'
+    domain: reliability
+- id: delivery
+  title: Triển khai an toàn
+  lessons:
+  - id: cicd-deployments
+    title: CI/CD và chiến lược deploy
+    minutes: 20
+    guide: 'Ôn lại [bài tiên quyết](/learn/sysdesign/authentication-authorization) trước khi bắt đầu. Mở [bài tương
+      tác](/learn/sysdesign/cicd-deployments). Mục tiêu: Pipeline CI/CD gồm những bước nào. Tự trả lời: Chiến lược
+      nào cho phép rollback gần như tức thì bằng cách chuyển traffic lại? Vẽ hoặc mô tả một quyết định thiết kế,
+      lưu bằng chứng và điểm cần sửa trong mục Thực hành.'
+    domain: reliability
+- id: case-studies
+  title: Thiết kế hệ thống hoàn chỉnh
+  lessons:
+  - id: design-url-shortener
+    title: Thiết kế URL shortener
+    minutes: 20
+    guide: 'Ôn lại [bài tiên quyết](/learn/sysdesign/cicd-deployments) trước khi bắt đầu. Mở [bài tương tác](/learn/sysdesign/design-url-shortener).
+      Mục tiêu: Làm rõ yêu cầu và ước lượng tải. Tự trả lời: 7 ký tự base62 cho khoảng bao nhiêu giá trị? Vẽ hoặc
+      mô tả một quyết định thiết kế, lưu bằng chứng và điểm cần sửa trong mục Thực hành.'
+    domain: architecture
+  - id: design-news-feed
+    title: Thiết kế news feed
+    minutes: 20
+    guide: 'Ôn lại [bài tiên quyết](/learn/sysdesign/design-url-shortener) trước khi bắt đầu. Mở [bài tương tác](/learn/sysdesign/design-news-feed).
+      Mục tiêu: Yêu cầu của một feed và vì sao bài toán khó. Tự trả lời: Ưu điểm chính của fan-out on write? Vẽ
+      hoặc mô tả một quyết định thiết kế, lưu bằng chứng và điểm cần sửa trong mục Thực hành.'
+    domain: architecture
+  - id: design-chat
+    title: Thiết kế hệ thống chat
+    minutes: 20
+    guide: 'Ôn lại [bài tiên quyết](/learn/sysdesign/design-news-feed) trước khi bắt đầu. Mở [bài tương tác](/learn/sysdesign/design-chat).
+      Mục tiêu: Vì sao chat cần kết nối lâu dài như WebSocket. Tự trả lời: Vì sao dùng WebSocket cho chat? Vẽ hoặc
+      mô tả một quyết định thiết kế, lưu bằng chứng và điểm cần sửa trong mục Thực hành.'
+    domain: architecture
+  - id: design-data-pipeline
+    title: Thiết kế data pipeline end-to-end
+    minutes: 20
+    guide: 'Ôn lại [bài tiên quyết](/learn/sysdesign/design-chat) trước khi bắt đầu. Mở [bài tương tác](/learn/sysdesign/design-data-pipeline).
+      Mục tiêu: Các tầng của một data platform hiện đại. Tự trả lời: Vì sao CDC thường tốt hơn quét full table mỗi
+      đêm? Vẽ hoặc mô tả một quyết định thiết kế, lưu bằng chứng và điểm cần sửa trong mục Thực hành.'
+    domain: architecture
+  - id: portfolio-review
+    title: 'Mốc cuối: hồ sơ thiết kế và phản biện'
+    minutes: 45
+    guide: Ôn [bài data pipeline](/learn/sysdesign/design-data-pipeline) rồi chọn một hệ thống mới và nộp bản thiết
+      kế gồm yêu cầu/SLO, ước lượng tải, API và dữ liệu, sơ đồ thành phần, rủi ro vận hành. Phản biện hai lựa chọn
+      thay thế bằng số liệu hoặc giả định rõ ràng. Làm bài kiểm tra domain architecture, ghi lỗi và sửa lại bản
+      thiết kế trong mục Thực hành. Không coi điểm trắc nghiệm là bằng chứng đã thiết kế được hệ thống thực tế.
+    domain: architecture

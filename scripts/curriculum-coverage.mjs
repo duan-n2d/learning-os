@@ -28,7 +28,7 @@ export function auditCurriculum(base = tracksRoot) {
     const decks = files(join(dir, 'decks'), '.yaml').map((path) => ({ path, doc: yaml(path) }))
     const banks = files(join(dir, 'questions'), '.yaml').map((path) => ({ path, doc: yaml(path) }))
     const questions = banks.flatMap(({ path, doc }) => (doc.questions ?? []).map((question) => ({ path, question, linked: !!(doc.concepts?.length || question.concepts?.length) })))
-    const domains = new Set(banks.map(({ doc }) => String(doc.domain ?? 'general')))
+    const domains = new Set(banks.flatMap(({ doc }) => (doc.questions ?? []).map((question) => String(question.domain ?? doc.domain ?? 'general'))))
     const articleSlugs = new Set(articles.map(({ path }) => path.split(/[\\/]/).at(-1).replace(/\.md$/, '')))
     const missingArticles = []
     for (const lesson of lessons) for (const resource of lesson.resources ?? []) {
@@ -40,7 +40,7 @@ export function auditCurriculum(base = tracksRoot) {
       id, name: track.name ?? id, kind: track.kind ?? '', levels,
       chapters: chapters.length, path_lessons: lessons.length,
       guided_lessons: lessons.filter((lesson) => String(lesson.guide ?? '').trim().length >= 80).length,
-      practice_linked_lessons: lessons.filter((lesson) => lesson.deck || lesson.learn || (lesson.resources ?? []).length).length,
+      practice_linked_lessons: lessons.filter((lesson) => lesson.deck || lesson.learn || (lesson.resources ?? []).length || /\/learn\/[a-z0-9-]+\/[a-z0-9-]+/.test(String(lesson.guide ?? ''))).length,
       assessed_lessons: lessons.filter((lesson) => lesson.domain && domains.has(String(lesson.domain))).length,
       articles: articles.length, annotated_articles: articles.filter(({ meta }) => meta.concepts?.length).length,
       step_lessons: learn.length, step_objectives: learn.filter(({ doc }) => doc.learn?.length).length,

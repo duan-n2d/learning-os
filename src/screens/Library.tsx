@@ -168,7 +168,8 @@ export function ArticleScreen() {
   useTitle(a?.title ?? 'Thư viện')
   const [err, setErr] = useState<string | null>(null)
   const [selectedSpeech, setSelectedSpeech] = useState('')
-  const headings = useMemo(() => (a ? renderMarkdown(a.body, false).headings : []), [a])
+  const articleBody = useMemo(() => a?.body.replace(/^\s*# [^\n]+\r?\n+/, '').replace(/^# /gm, '## ') ?? '', [a])
+  const headings = useMemo(() => renderMarkdown(articleBody, false).headings, [articleBody])
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -299,7 +300,7 @@ export function ArticleScreen() {
       {a.summary && <p className="lead muted article-lead">{a.summary}</p>}
       <article className="article" onMouseUp={captureArticleSelection} onKeyUp={captureArticleSelection}>
         <ArticlePronunciation key={a.id} articleId={a.id} trackId={a.track_id} selection={selectedSpeech} />
-        <Markdown text={a.body} className="prose prose--article" breaks={false} />
+        <Markdown text={articleBody} className="prose prose--article" breaks={false} />
       </article>
       <ContentConnections key={a.id} type="article" id={a.id} />
       <nav className="article-nav" aria-label="Bài trước và bài sau">

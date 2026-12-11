@@ -80,8 +80,8 @@ learnApi.get('/learn/:track/:slug/attempts', async (c) => {
   const id = `${c.req.param('track')}/${c.req.param('slug')}`
   const exists = await c.env.DB.prepare('SELECT 1 FROM learn_lessons WHERE id = ?1').bind(id).first()
   if (!exists) throw new HttpError(404, 'Không tìm thấy bài học này.')
-  const rows = await c.env.DB.prepare('SELECT id, response, reflection, created_at FROM practice_attempts WHERE lesson_id = ?1 ORDER BY id DESC LIMIT 20').bind(id).all()
-  return c.json(rows.results)
+  const rows = await c.env.DB.prepare('SELECT id, response, reflection, self_scores, rubric_version, created_at FROM practice_attempts WHERE lesson_id = ?1 ORDER BY id DESC LIMIT 20').bind(id).all<{ id: number; response: string; reflection: string; self_scores: string | null; rubric_version: string | null; created_at: number }>()
+  return c.json(rows.results.map((row) => ({ ...row, self_scores: parseJson<number[] | null>(row.self_scores, null) })))
 })
 
 learnApi.post('/learn/:track/:slug/attempts', async (c) => {
@@ -94,8 +94,12 @@ learnApi.post('/learn/:track/:slug/attempts', async (c) => {
   const response = typeof b.response === 'string' ? b.response.trim() : ''
   const reflection = typeof b.reflection === 'string' ? b.reflection.trim() : ''
   if (!response || response.length > 8000 || reflection.length > 2000) throw new HttpError(400, 'Bài làm cần có nội dung và không vượt giới hạn ký tự.')
-  const result = await c.env.DB.prepare('INSERT INTO practice_attempts (lesson_id, response, reflection, created_at) VALUES (?1, ?2, ?3, ?4)').bind(id, response, reflection, Date.now()).run()
-  return c.json({ id: result.meta.last_row_id, response, reflection, created_at: Date.now() }, 201)
+  const scores = b.self_scores
+  if (!Array.isArray(scores) || scores.length !== 4 || scores.some((score) => !Number.isInteger(score) || score < 0 || score > 2)) throw new HttpError(400, 'Hãy tự đánh giá đủ bốn tiêu chí, mỗi tiêu chí từ 0 đến 2.')
+  const rubric = ['en', 'fr', 'de', 'zh'].includes(c.req.param('track')) ? 'language-v1' : 'technical-v1'
+  const now = Date.now()
+  const result = await c.env.DB.prepare('INSERT INTO practice_attempts (lesson_id, response, reflection, self_scores, rubric_version, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)').bind(id, response, reflection, JSON.stringify(scores), rubric, now).run()
+  return c.json({ id: result.meta.last_row_id, response, reflection, self_scores: scores, rubric_version: rubric, created_at: now }, 201)
 })
 
 /** Remember where the learner is, the ticked "you will learn" items, the quiz score, and whether the lesson is finished. */
