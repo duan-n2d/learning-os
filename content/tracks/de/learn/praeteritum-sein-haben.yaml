@@ -1,114 +1,228 @@
 id: praeteritum-sein-haben
-chapter: "A2 · Động từ"
+chapter: A2 · Động từ
 order: 11
-title: "Präteritum của sein, haben và modalverb"
+title: Präteritum của sein, haben và modalverb
 level: intermediate
 minutes: 10
-summary: Dùng war, hatte, konnte, musste... cho chuyện đã qua thay vì Perfekt dài, và biết khi nào chọn cái nào.
+summary: Dùng war/hatte và modal quá khứ theo ngôi,phân biệt với Konjunktiv II và các lựa chọn Perfekt hợp
+  lệ.
 learn:
-  - war và hatte ở mọi ngôi
-  - Präteritum của modalverb (konnte, musste, wollte, durfte, sollte)
-  - Khi nào dùng Präteritum, khi nào dùng Perfekt
-  - Tránh nhầm với Perfekt (habe war)
+- war và hatte ở mọi ngôi
+- Präteritum của modalverb (konnte, musste, wollte, durfte, sollte)
+- Khi nào dùng Präteritum, khi nào dùng Perfekt
+- Tránh nhầm với Perfekt (habe war)
 diagram:
   nodes:
-    - { id: jetzt, label: "Präsens (bây giờ)", kind: client, x: 8, y: 8 }
-    - { id: gestern, label: "Vergangenheit", kind: user, x: 8, y: 40 }
-    - { id: sein, label: "sein → war", kind: cache, x: 40, y: 8 }
-    - { id: haben, label: "haben → hatte", kind: cache, x: 40, y: 28 }
-    - { id: modal, label: "Modal → konnte...", kind: cache, x: 40, y: 48 }
-    - { id: perf, label: "Perfekt (động từ khác)", kind: db, x: 82, y: 48 }
-    - { id: spoken, label: "Hội thoại hằng ngày", kind: service, x: 84, y: 22 }
+  - id: jetzt
+    label: Präsens
+    kind: client
+    x: 8
+    y: 8
+  - id: gestern
+    label: Vergangenheit
+    kind: user
+    x: 8
+    y: 40
+  - id: sein
+    label: sein → war
+    kind: cache
+    x: 40
+    y: 8
+  - id: haben
+    label: haben → hatte
+    kind: cache
+    x: 40
+    y: 28
+  - id: modal
+    label: Modal → konnte...
+    kind: cache
+    x: 40
+    y: 48
+  - id: perf
+    label: 'Perfekt: cũng có thể'
+    kind: db
+    x: 82
+    y: 48
+  - id: spoken
+    label: Hội thoại hằng ngày
+    kind: service
+    x: 84
+    y: 22
   edges:
-    - { id: e1, from: jetzt, to: gestern, label: "chuyển thì" }
-    - { id: e2, from: gestern, to: sein }
-    - { id: e3, from: gestern, to: haben }
-    - { id: e4, from: gestern, to: modal }
-    - { id: e5, from: gestern, to: perf }
-    - { id: e6, from: sein, to: spoken }
-    - { id: e7, from: haben, to: spoken }
-    - { id: e8, from: modal, to: spoken }
+  - id: e1
+    from: jetzt
+    to: gestern
+    label: chuyển thì
+  - id: e2
+    from: gestern
+    to: sein
+  - id: e3
+    from: gestern
+    to: haben
+  - id: e4
+    from: gestern
+    to: modal
+  - id: e5
+    from: gestern
+    to: perf
+  - id: e6
+    from: sein
+    to: spoken
+  - id: e7
+    from: haben
+    to: spoken
+  - id: e8
+    from: modal
+    to: spoken
 steps:
-  - title: "Hai cách nói quá khứ"
-    tag: idea
-    body: |
-      Người Đức nói chuyện đã qua bằng **Perfekt** cho hầu hết động từ, nhưng với **sein, haben và modalverb** họ chuộng dạng ngắn của Präteritum. **Gestern war ich müde** hay hơn **Gestern bin ich müde gewesen.**
-      Bài này học hai dạng ngắn này vì chúng gặp liên tục ở A2.
-    key: "sein, haben, modalverb: dùng Präteritum."
-    show: [jetzt, gestern]
-    flow: [e1]
-    focus: [gestern]
-  - title: "sein → war"
-    tag: how
-    body: |
-      **ich war, du warst, er/sie/es war, wir waren, ihr wart, sie/Sie waren.** Ngôi ich và er giống nhau.
-      **Gestern war ich im Büro** (Hôm qua tôi ở văn phòng), **Wo wart ihr am Wochenende?** (Cuối tuần các bạn ở đâu?), **Das Wetter war schön.**
-    show: [jetzt, gestern, sein]
-    flow: [e2]
-    focus: [sein]
-    note: "ich war, du warst, er war"
-  - title: "haben → hatte"
-    tag: how
-    body: |
-      **ich hatte, du hattest, er hatte, wir hatten, ihr hattet, sie hatten.** Cũng giống nhau ở ich và er.
-      **Ich hatte Fieber** (Tôi bị sốt), **Wir hatten keine Zeit**, **Hattest du gestern Unterricht?**
-    show: [jetzt, gestern, sein, haben]
-    flow: [e3]
-    focus: [haben]
-    note: "ich hatte, du hattest"
-  - title: "Modalverb: không Umlaut"
-    tag: how
-    body: |
-      Bỏ Umlaut và thêm **-te**: **können → konnte, müssen → musste, wollen → wollte, dürfen → durfte, sollen → sollte.** Ich và er cùng dạng: **ich konnte, du konntest, er konnte.**
-      **Ich musste lange arbeiten** (Tôi phải làm việc lâu), **Wir konnten nicht kommen**, **Er wollte schlafen.**
-    key: "konnte, musste, wollte, durfte, sollte: không còn ä/ö/ü."
-    show: [jetzt, gestern, sein, haben, modal]
-    flow: [e4]
-    focus: [modal]
-    note: "ich konnte, du konntest, er konnte"
-  - title: "Động từ còn lại dùng Perfekt"
-    tag: tradeoff
-    body: |
-      Với **gehen, essen, kaufen...** trong hội thoại và email vẫn dùng Perfekt: **Gestern bin ich ins Kino gegangen**, **Ich habe viel gelernt.**
-      Có thể gặp Präteritum như **ging, aß** trong sách và tin tức, nhưng bạn chưa cần tự dùng.
-    show: [jetzt, gestern, sein, haben, modal, perf]
-    flow: [e5]
-    focus: [perf]
-    note: "gehen → bin gegangen"
-  - title: "Lỗi quen thuộc: habe war"
-    tag: problem
-    body: |
-      Sai: **Ich habe war zu Hause** hoặc **Ich habe müde gewesen** (sein dùng sein ở Perfekt, không phải haben). Đúng: **Ich war zu Hause**, **Ich war müde**, **Ich hatte Hunger.**
-      Cũng sai: **Ich konnte nicht gekommen.** Đúng: **Ich konnte nicht kommen.**
-    key: "Một động từ chia, không trợ động từ + war."
-    show: [jetzt, gestern, sein, haben, modal, perf]
-    focus: [sein, haben, modal]
-    note: "Ich war zu Hause."
-  - title: "Ghép lại: kể cuối tuần"
-    tag: how
-    body: |
-      Trộn cả hai: **Am Samstag war ich müde, aber ich hatte viel Arbeit. Ich musste einkaufen, dann bin ich zu Hause geblieben.** (Thứ Bảy tôi mệt nhưng nhiều việc. Tôi phải đi mua đồ, sau đó tôi ở nhà.)
-      Mẫu này dùng được trong thư A2.
-    show: [jetzt, gestern, sein, haben, modal, perf, spoken]
-    flow: [e6, e7, e8]
-    focus: [spoken]
-  - title: "Tóm tắt"
-    tag: recap
-    body: |
-      war, hatte, konnte, musste... dùng một động từ chia; các động từ khác dùng Perfekt. Thử: **Gestern war ich krank, ich hatte Fieber und musste im Bett bleiben.**
-      Đọc thêm [Präteritum của sein, haben, modalverb](/library/de/praeteritum-sein-haben-modal).
-    show: [jetzt, gestern, sein, haben, modal, perf, spoken]
-    focus: [sein, haben, modal]
+- title: Hai cách nói quá khứ
+  tag: idea
+  body: |
+    Chuẩn bị: biết Präsens và đã học Perfekt. **Gestern war ich müde.** (Hôm qua tôi mệt.) là mẫu Präteritum ngắn thường gặp; **Gestern bin ich müde gewesen.** (Hôm qua tôi đã mệt.) cũng có thể đúng. Khóa ưu tiên war/hatte/modal trước, không cấm Perfekt của sein/haben hoặc khẳng định mọi người nói cùng một vùng/phong cách.
+  key: Ưu tiên học war/hatte/modal trước,không cấm Perfekt theo ngữ cảnh.
+  show:
+  - jetzt
+  - gestern
+  flow:
+  - e1
+  focus:
+  - gestern
+- title: sein → war
+  tag: how
+  body: |
+    **ich war, du warst, er/sie/es war, wir waren, ihr wart, sie/Sie waren** là các dạng quá khứ của sein theo các ngôi. **Gestern war ich im Büro.** (Hôm qua tôi ở văn phòng.) **Wo wart ihr am Wochenende?** (Cuối tuần các bạn ở đâu?) **Das Wetter war schön.** (Thời tiết đã đẹp.) ich/er cùng war, không tự thêm -st hoặc -t.
+  show:
+  - jetzt
+  - gestern
+  - sein
+  flow:
+  - e2
+  focus:
+  - sein
+  note: ich war, du warst, er war
+- title: haben → hatte
+  tag: how
+  body: |
+    **ich hatte, du hattest, er/sie/es hatte, wir hatten, ihr hattet, sie/Sie hatten** là các dạng quá khứ của haben. **Ich hatte Fieber.** (Tôi đã bị sốt.) **Wir hatten keine Zeit.** (Chúng tôi đã không có thời gian.) **Hattest du gestern Unterricht?** (Hôm qua bạn có buổi học không?) Thử đổi ich thành wir để kiểm hatte thành hatten.
+  show:
+  - jetzt
+  - gestern
+  - sein
+  - haben
+  flow:
+  - e3
+  focus:
+  - haben
+  note: ich hatte, du hattest
+- title: 'Modalverb: không Umlaut'
+  tag: how
+  body: |
+    Học các gốc **können→konnte, müssen→musste, wollen→wollte, dürfen→durfte, sollen→sollte** (có thể, phải, muốn, được phép, được yêu cầu). ich/er cùng dạng, du có konntest/musstest... **Ich musste lange arbeiten.** (Tôi đã phải làm việc lâu.) **Wir konnten nicht kommen.** (Chúng tôi đã không đến được.) **Er wollte schlafen.** (Anh ấy đã muốn ngủ.) Không chỉ cắt -en rồi thêm -te máy móc cho mọi động từ.
+  key: 'konnte, musste, wollte, durfte, sollte: không còn ä/ö/ü.'
+  show:
+  - jetzt
+  - gestern
+  - sein
+  - haben
+  - modal
+  flow:
+  - e4
+  focus:
+  - modal
+  note: ich konnte, du konntest, er konnte
+- title: Lựa chọn thì theo ngữ cảnh,không chia cứng nói/viết
+  tag: tradeoff
+  body: |
+    Với nhiều hành động trong hội thoại, Perfekt thường dùng: **Gestern bin ich ins Kino gegangen.** (Hôm qua tôi đã đi xem phim.) **Ich habe viel gelernt.** (Tôi đã học nhiều.) Präteritum như **ging** (đã đi), **aß** (đã ăn) cũng có thể xuất hiện theo loại văn bản, vùng và phong cách. Mục tiêu hiện tại ưu tiên nhận diện hai dạng này, không tuyên bố các thì bị chia cứng theo nói/viết.
+  show:
+  - jetzt
+  - gestern
+  - sein
+  - haben
+  - modal
+  - perf
+  flow:
+  - e5
+  focus:
+  - perf
+  note: gehen → bin gegangen
+- title: 'Lỗi quen thuộc: habe war'
+  tag: problem
+  body: |
+    Dùng **Ich war zu Hause.** (Tôi đã ở nhà.) **Ich war müde.** (Tôi đã mệt.) **Ich hatte Hunger.** (Tôi đã đói.), không ghép *habe war/habe hatte* như một thì mới. Với modal quá khứ, **Ich konnte nicht kommen.** (Tôi đã không đến được.) giữ kommen nguyên mẫu, không thay thành gekommen. Muốn dùng Perfekt của sein, mẫu có **bin gewesen**, không phải *habe gewesen*.
+  key: Một động từ chia, không trợ động từ + war.
+  show:
+  - jetzt
+  - gestern
+  - sein
+  - haben
+  - modal
+  - perf
+  focus:
+  - sein
+  - haben
+  - modal
+  note: Ich war zu Hause.
+- title: 'Ghép lại: kể cuối tuần'
+  tag: how
+  body: |
+    Có thể kết hợp: **Am Samstag war ich müde, aber ich hatte viel Arbeit. Ich musste einkaufen. Danach bin ich zu Hause geblieben.** (Thứ Bảy tôi mệt nhưng có nhiều việc. Tôi đã phải đi mua sắm. Sau đó tôi ở lại nhà.) war/hatte/musste và bin geblieben cùng kể một chuỗi đã qua; không cần đổi tất cả về cùng một hình thức chỉ để đoạn văn trông đồng nhất.
+  show:
+  - jetzt
+  - gestern
+  - sein
+  - haben
+  - modal
+  - perf
+  - spoken
+  flow:
+  - e6
+  - e7
+  - e8
+  focus:
+  - spoken
+- title: Tóm tắt
+  tag: recap
+  body: |
+    war/hatte/modal là những mẫu Präteritum thường gặp, còn Perfekt vẫn hợp lệ theo cấu trúc và ngữ cảnh. **Gestern war ich krank, ich hatte Fieber und musste im Bett bleiben.** (Hôm qua tôi ốm, bị sốt và phải nằm nghỉ.) Không gọi *ich bin gewesen/ich habe gehabt* sai chỉ vì bài này ưu tiên dạng ngắn. Đọc [Bảng Präteritum](/library/de/praeteritum-sein-haben-modal) và [Chọn thì/thực hành](/library/de/past-tense-choice-and-practice).
+
+    **Áp dụng:** Hồ sơ giả tối qua: Mai ở nhà, có nhiều việc và không đến lớp được. Viết **Mai war zu Hause. Sie hatte viel Arbeit. Sie konnte nicht kommen.** (Mai đã ở nhà. Cô ấy đã có nhiều việc. Cô ấy đã không đến được.) Đổi sang wir với waren/hatten/konnten; tự kiểm sáu câu giữ mốc quá khứ, ngôi và nguyên mẫu kommen, không dùng könnte như thể đang kể sự việc đã xảy ra.
+  show:
+  - jetzt
+  - gestern
+  - sein
+  - haben
+  - modal
+  - perf
+  - spoken
+  focus:
+  - sein
+  - haben
+  - modal
 check:
-  - q: "Điền: \"Gestern ___ wir im Kino.\""
-    options: ["haben", "waren", "wurden", "sind"]
-    answer: 1
-    why: "Präteritum của sein: wir waren. Sind dùng cho Präsens hoặc Perfekt (sind gegangen)."
-  - q: "Präteritum của \"müssen\" (ich):"
-    options: ["müsste", "mußte", "musste", "muss"]
-    answer: 2
-    why: "Modalverb mất Umlaut và thêm -te: ich musste."
-  - q: "Câu nào đúng?"
-    options: ["Ich habe Fieber hatte.", "Ich hatte Fieber.", "Ich habe hatte Fieber.", "Ich war Fieber."]
-    answer: 1
-    why: "Chỉ cần một động từ chia: hatte. Không có trợ động từ đi trước."
+- q: 'Điền: "Gestern ___ wir im Kino."'
+  options:
+  - haben
+  - waren
+  - wurden
+  - seid
+  answer: 1
+  why: 'Trong mẫu kể trạng thái ở quá khứ bằng Präteritum, wir đi với waren: Gestern waren wir im Kino (Hôm
+    qua chúng tôi ở rạp). seid thuộc ihr, không khớp wir; không thêm trợ động từ trước waren.'
+- q: 'Präteritum của "müssen" (ich):'
+  options:
+  - müsste
+  - musstest
+  - musste
+  - muss
+  answer: 2
+  why: Präteritum theo ich là musste. musstest thuộc du; müsste là Konjunktiv II, thường diễn đạt nghĩa giả
+    định/đề nghị,không phải dạng kể quá khứ thực tế trong bài này.
+- q: Câu nào đúng?
+  options:
+  - Ich habe Fieber hatte.
+  - Ich hatte Fieber.
+  - Ich habe hatte Fieber.
+  - Ich war Fieber.
+  answer: 1
+  why: 'Chỉ cần một động từ chia: hatte. Không có trợ động từ đi trước.'

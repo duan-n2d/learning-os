@@ -10,14 +10,14 @@ tags: [Adjektivdeklination, đuôi tính từ, Komparativ]
 
 # Đuôi tính từ (cơ bản)
 
-Tiếng Đức có hai cách dùng tính từ:
+Trong bài này xét hai cách dùng tính từ thường gặp:
 
-1. **Sau động từ** (*sein, werden, bleiben*): **không** có đuôi. *Das Auto ist neu.* (Chiếc ô tô thì mới.) *Der Film war lang.*
+1. **Dùng làm vị ngữ** với *sein, werden, bleiben*: tính từ thường dùng trong mẫu này **không** mang đuôi cách. *Das Auto ist neu.* (Chiếc ô tô thì mới.) *Der Film war lang.* (Bộ phim đã dài.)
 2. **Trước danh từ**: **có đuôi**, tùy vào giống, cách và mạo từ phía trước. *Das ist ein neues Auto.* (Đây là một chiếc ô tô mới.)
 
-Phần "có đuôi" nghe đáng sợ, nhưng ở A2 bạn chỉ cần vài bảng nhỏ.
+Chuẩn bị: biết giống/số nhiều và Nominativ, Akkusativ, Dativ ở [bài cách](/library/de/cases-overview). Bài này ưu tiên tính từ thường dùng trước danh từ có der/ein; không coi mọi tính từ hoặc mọi danh ngữ đều theo đúng một mẹo.
 
-## Đuôi chỉ có hai kiểu: -e và -en
+## Sau der-Wort: -e và -en trong các bảng đang học
 
 Sau **mạo từ xác định** (der/die/das, dieser, jeder) đuôi tính từ chủ yếu là **-e** hoặc **-en**:
 
@@ -27,7 +27,7 @@ Sau **mạo từ xác định** (der/die/das, dieser, jeder) đuôi tính từ c
 | Akkusativ | den kleinen Hund | die kleine Katze | das kleine Kind | die kleinen Kinder |
 | Dativ | dem kleinen Hund | der kleinen Katze | dem kleinen Kind | den kleinen Kindern |
 
-Cách nhớ: **-e** chỉ xuất hiện ở Nominativ số ít (cả ba giống) và Akkusativ giống cái, giống trung. **Mọi chỗ còn lại là -en.**
+Cách nhớ: **-e** chỉ xuất hiện ở Nominativ số ít (cả ba giống) và Akkusativ giống cái, giống trung. **Các ô còn lại trong bảng này là -en.** Không áp bảng der-Wort cho danh ngữ không có mạo từ.
 
 Ví dụ:
 - *Der große Tisch steht im Wohnzimmer.* (Cái bàn lớn đặt trong phòng khách.)
@@ -48,44 +48,8 @@ Khi mạo từ **không** thể hiện giống (ein ở Nominativ giống đực
 - Nominativ giống đực **-er**: *ein neuer Mantel*.
 - Nominativ và Akkusativ giống trung **-es**: *ein neues Handy*.
 - Akkusativ giống đực **-en**: *einen neuen Mantel*.
-- Dativ luôn **-en**.
+- Dativ sau các dạng ein-/kein-/mein- trong bảng là **-en**; không phải mọi Dativ đều như vậy.
 
-Câu ví dụ: *Er trägt einen warmen Mantel. Das ist ein schönes Hotel. Ich habe eine neue Wohnung. Wir wohnen in einer kleinen Stadt.*
+Câu ví dụ: *Er trägt einen warmen Mantel.* (Anh ấy mặc một áo khoác ấm.) *Das ist ein schönes Hotel.* (Đó là một khách sạn đẹp.) *Ich habe eine neue Wohnung.* (Tôi có một căn hộ mới.) *Wir wohnen in einer kleinen Stadt.* (Chúng tôi sống trong một thành phố nhỏ.)
 
-## Tính từ đứng một mình trước danh từ (không mạo từ)
-
-Dùng đuôi của mạo từ xác định: *frisches Brot* (Nom./Akk. trung), *kalte Milch*, *gute Bücher*. Ví dụ: *Ich trinke gern kalten Tee. Es gibt frischen Kaffee.* Ở A2 cứ nhận biết là chính.
-
-## Tính từ kết thúc -el, -er, -en
-
-Một số tính từ bỏ **-e-** khi thêm đuôi: *teuer → ein teures Auto*, *dunkel → ein dunkles Zimmer*. Tính từ *hoch* đổi thành *hoh-*: *ein hohes Haus*.
-
-## So sánh hơn và nhất
-
-| Dạng | Cách lập | Ví dụ |
-|---|---|---|
-| gốc | tính từ | *schnell* (nhanh) |
-| so sánh hơn | + **-er** | *schneller* |
-| nhất | **am** + -**sten** | *am schnellsten* |
-
-Nhiều tính từ một âm tiết có Umlaut: *groß → größer → am größten*; *alt → älter → am ältesten*; *jung → jünger → am jüngsten*. Bất quy tắc: **gut → besser → am besten**; **viel → mehr → am meisten**; **gern → lieber → am liebsten**.
-
-- *Mein Bruder ist größer als ich.* (Anh tôi cao hơn tôi.) Dùng **als** để so sánh hơn.
-- *Das Zimmer ist so groß wie dein Zimmer.* (Phòng này lớn bằng phòng bạn.) Dùng **so ... wie** để so bằng.
-- *Das ist die beste Lösung.* (Đây là giải pháp tốt nhất.) Trước danh từ, so sánh hơn và nhất có đuôi: *ein größeres Haus, das größte Haus*.
-
-## Mẹo ghi nhớ
-
-1. Hỏi: danh từ giống gì, cách gì? Mạo từ phía trước đã chỉ rõ giống chưa?
-2. Nếu mạo từ **đã** chỉ rõ (der, die, das, den, dem): tính từ dễ, thường **-e** hoặc **-en**.
-3. Nếu mạo từ **chưa** chỉ rõ (ein ở Nominativ giống đực/trung, không mạo từ): tính từ nhận đuôi **-er, -es**.
-4. Dativ gần như luôn **-en**.
-
-Bảng mạo từ nền tảng nằm ở [Nominativ, Akkusativ, Dativ](/library/de/cases-overview).
-
-## Lỗi thường gặp
-
-1. Thêm đuôi sau động từ sein: *Das Auto ist neues* → *Das Auto ist neu.*
-2. Quên đuôi trước danh từ: *ein neu Auto* → *ein neues Auto.*
-3. Dùng -e ở Dativ: *mit dem kleine Kind* → *mit dem kleinen Kind.*
-4. So sánh hơn: *mehr schnell* → *schneller.*
+Đọc tiếp [Không mạo từ, so sánh và thực hành đuôi tính từ](/library/de/adjective-comparison-and-practice) để hoàn thành bài và thực hành.

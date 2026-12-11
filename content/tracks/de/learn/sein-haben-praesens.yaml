@@ -1,106 +1,204 @@
 id: sein-haben-praesens
-chapter: "A1 · Nền tảng"
+chapter: A1 · Nền tảng
 order: 3
-title: "sein, haben và chia động từ ở Präsens"
+title: sein, haben và chia động từ ở Präsens
 level: beginner
 minutes: 10
 summary: Chia động từ thường, sein, haben ở thì hiện tại và nhận ra nhóm đổi nguyên âm như fahren, lesen.
 learn:
-  - Đuôi -e, -st, -t, -en, -t, -en theo từng ngôi
-  - sein và haben chia bất quy tắc
-  - Nhóm đổi nguyên âm ở du và er/sie/es
-  - Khi nào dùng sein, khi nào dùng haben (tuổi, đói, khát)
+- Đuôi -e, -st, -t, -en, -t, -en theo từng ngôi
+- sein và haben chia bất quy tắc
+- Nhóm đổi nguyên âm ở du và er/sie/es
+- Khi nào dùng sein, khi nào dùng haben (tuổi, đói, khát)
 diagram:
   nodes:
-    - { id: subj, label: "Chủ ngữ", kind: user, x: 10, y: 30 }
-    - { id: stamm, label: "Gốc động từ", kind: service, x: 38, y: 12 }
-    - { id: endung, label: "Đuôi", kind: cache, x: 66, y: 12 }
-    - { id: sein, label: "sein", kind: client, x: 38, y: 48 }
-    - { id: haben, label: "haben", kind: client, x: 66, y: 48 }
-    - { id: vokal, label: "ä / ie / i", kind: db, x: 88, y: 30 }
+  - id: subj
+    label: Chủ ngữ
+    kind: user
+    x: 10
+    y: 30
+  - id: stamm
+    label: Gốc động từ
+    kind: service
+    x: 38
+    y: 12
+  - id: endung
+    label: Đuôi
+    kind: cache
+    x: 66
+    y: 12
+  - id: sein
+    label: sein
+    kind: client
+    x: 38
+    y: 48
+  - id: haben
+    label: haben
+    kind: client
+    x: 66
+    y: 48
+  - id: vokal
+    label: ä / ie / i
+    kind: db
+    x: 88
+    y: 30
   edges:
-    - { id: e1, from: subj, to: stamm }
-    - { id: e2, from: stamm, to: endung, label: "+ đuôi" }
-    - { id: e3, from: subj, to: sein, label: "ich bin" }
-    - { id: e4, from: subj, to: haben, label: "ich habe" }
-    - { id: e5, from: stamm, to: vokal, label: "du, er" }
+  - id: e1
+    from: subj
+    to: stamm
+  - id: e2
+    from: stamm
+    to: endung
+    label: + đuôi
+  - id: e3
+    from: subj
+    to: sein
+    label: ich bin
+  - id: e4
+    from: subj
+    to: haben
+    label: ich habe
+  - id: e5
+    from: stamm
+    to: vokal
+    label: du, er
 steps:
-  - title: "Động từ phải chia theo chủ ngữ"
-    tag: idea
-    body: |
-      Tiếng Việt giữ nguyên động từ, tiếng Đức đổi đuôi theo người: **Ich lerne** (tôi học), **du lernst** (bạn học), **er lernt** (anh ấy học).
-      Cách làm: bỏ **-en** của nguyên mẫu để lấy gốc (**lern-**) rồi thêm đuôi.
-    show: [subj, stamm, endung]
-    flow: [e1, e2]
-    focus: [stamm]
-  - title: "Sáu đuôi cần thuộc"
-    tag: how
-    body: |
-      **ich -e, du -st, er/sie/es -t, wir -en, ihr -t, sie/Sie -en.** Ví dụ **wohnen** (sống): ich wohne, du wohnst, er wohnt, wir wohnen, ihr wohnt, sie wohnen.
-      Chú ý **wir** và **sie** luôn trùng với nguyên mẫu.
-    key: "Wir và sie: dạng nguyên mẫu."
-    focus: [endung]
-    note: "ich wohne, du wohnst, er wohnt"
-  - title: "Gốc kết thúc bằng t, d, ...: thêm e"
-    tag: how
-    body: |
-      Để dễ đọc, gốc kết thúc bằng **-t, -d** thêm **e** trước đuôi -st, -t: **arbeiten** (làm việc) → du arbeitest, er arbeitet; **finden** (thấy, tìm) → du findest.
-      Gốc kết thúc bằng s, ß, z chỉ thêm **-t** ở ngôi du: **heißen** → du heißt (không phải "heißst").
-    show: [subj, stamm, endung]
-    focus: [stamm, endung]
-    note: "arbeiten → du arbeitest"
-  - title: "sein và haben là bất quy tắc"
-    tag: how
-    body: |
-      **sein**: ich bin, du bist, er/sie/es ist, wir sind, ihr seid, sie/Sie sind. **haben**: ich habe, du hast, er hat, wir haben, ihr habt, sie haben.
-      Hai động từ này xuất hiện trong gần như mọi câu, hãy đọc to thành nhịp.
-    key: "bin, bist, ist, sind, seid, sind | habe, hast, hat, haben, habt, haben"
-    show: [subj, stamm, endung, sein, haben]
-    flow: [e3, e4]
-    focus: [sein, haben]
-    note: "Ich bin Studentin. Er hat einen Hund."
-  - title: "Chọn sein hay haben"
-    tag: problem
-    body: |
-      Người Việt dịch word-by-word và nhầm: tuổi dùng **sein** (**Ich bin 25 Jahre alt**, không phải habe), còn đói, khát, thời gian dùng **haben** (**Ich habe Hunger**, **Ich habe Durst**, **Ich habe Zeit**).
-      Nghề nghiệp dùng sein và không có mạo từ: **Ich bin Lehrer** (Tôi là giáo viên).
-    key: "alt: sein. Hunger, Durst, Zeit: haben."
-    show: [subj, stamm, endung, sein, haben]
-    focus: [sein, haben]
-    note: "Ich bin 25 ≠ Ich habe 25"
-  - title: "Nhóm đổi nguyên âm"
-    tag: how
-    body: |
-      Một số động từ mạnh đổi nguyên âm ở **du** và **er/sie/es**: **fahren** (đi bằng xe) → du fährst, er fährt; **schlafen** (ngủ) → du schläfst; **lesen** (đọc) → du liest, er liest; **sprechen** (nói) → du sprichst, er spricht; **essen** → du isst, er isst; **nehmen** (lấy) → du nimmst, er nimmt.
-      Ngôi ich, wir, ihr, sie giữ nguyên nguyên âm.
-    show: [subj, stamm, endung, sein, haben, vokal]
-    flow: [e5]
-    focus: [vokal]
-    note: "ich fahre, du fährst, er fährt"
-  - title: "Ví dụ trọn vẹn một ngày"
-    tag: how
-    body: |
-      **Ich bin müde, aber ich habe viel Arbeit. Mein Bruder fährt mit dem Bus, er liest ein Buch. Wir essen zusammen.** (Tôi mệt nhưng nhiều việc. Em trai tôi đi xe buýt, nó đọc sách. Chúng tôi cùng ăn.)
-      Lưu ý lịch sự: đối với người lạ dùng **Sie**: **Sind Sie Herr Müller?**
-    show: [subj, stamm, endung, sein, haben, vokal]
-    focus: [subj]
-  - title: "Tóm tắt"
-    tag: recap
-    body: |
-      Gốc + đuôi (-e, -st, -t, -en, -t, -en), sein và haben thuộc lòng, và để ý nhóm đổi nguyên âm khi du hoặc er/sie/es là chủ ngữ. Thử: **Sie liest, du liest, ich lese.**
-      Xem thêm [Thì hiện tại, sein và haben](/library/de/present-sein-haben).
-    show: [subj, stamm, endung, sein, haben, vokal]
-    focus: [stamm, sein, haben, vokal]
+- title: Động từ phải chia theo chủ ngữ
+  tag: idea
+  body: |
+    Tiếng Đức chia động từ theo chủ ngữ: **Ich lerne.** (Tôi học.) **Du lernst.** (Bạn học.) **Er lernt.** (Anh ấy học.) Với nhóm tận cùng -en như lernen, bỏ -en lấy gốc lern- rồi thêm đuôi; không cắt tùy ý hai chữ cuối cho mọi kiểu nguyên mẫu.
+  show:
+  - subj
+  - stamm
+  - endung
+  flow:
+  - e1
+  - e2
+  focus:
+  - stamm
+- title: Sáu đuôi cần thuộc
+  tag: how
+  body: |
+    Mẫu wohnen (sống): **ich wohne** (tôi sống), **du wohnst** (bạn sống), **er wohnt** (anh ấy sống), **wir wohnen** (chúng tôi sống), **ihr wohnt** (các bạn sống), **sie wohnen** (họ sống). Các đuôi cơ bản là -e/-st/-t/-en/-t/-en. Trong nhóm này wir/sie/Sie trùng nguyên mẫu, nhưng sein có **wir sind** (chúng tôi là/ở), không phải sein; không viết quy tắc “luôn” cho tất cả động từ.
+  key: Mẫu đuôi cho nhóm đang xét; sein là ngoại lệ.
+  focus:
+  - endung
+  note: ich wohne, du wohnst, er wohnt
+- title: 'Gốc kết thúc bằng t, d, ...: thêm e'
+  tag: how
+  body: |
+    Gốc như arbeit- cần âm đệm: **du arbeitest** (bạn làm việc), **er arbeitet** (anh ấy làm việc), **ihr arbeitet** (các bạn làm việc); find- có **du findest** (bạn tìm thấy). Gốc âm xát như heiß- không thêm s thứ hai: **du heißt** (bạn tên là). Không suy mọi cụm phụ âm đều cần e: lern- vẫn có **du lernst** (bạn học).
+  show:
+  - subj
+  - stamm
+  - endung
+  focus:
+  - stamm
+  - endung
+  note: arbeiten → du arbeitest
+- title: sein và haben là bất quy tắc
+  tag: how
+  body: |
+    sein: ich bin, du bist, er/sie/es ist, wir sind, ihr seid, sie/Sie sind; haben: ich habe, du hast, er/sie/es hat, wir haben, ihr habt, sie/Sie haben. Đây là các dạng theo sáu ngôi trong thứ tự đã học, không phải đuôi đều đặn gắn lên sein/haben. **Ich bin Studentin.** (Tôi là sinh viên nữ.) **Er hat einen Hund.** (Anh ấy có một con chó.)
+  key: bin, bist, ist, sind, seid, sind | habe, hast, hat, haben, habt, haben
+  show:
+  - subj
+  - stamm
+  - endung
+  - sein
+  - haben
+  flow:
+  - e3
+  - e4
+  focus:
+  - sein
+  - haben
+  note: Ich bin Studentin. Er hat einen Hund.
+- title: Chọn sein hay haben
+  tag: problem
+  body: |
+    Tuổi dùng sein: **Ich bin 25 Jahre alt.** (Tôi 25 tuổi.) Đói/khát/có thời gian trong các cụm này dùng haben: **Ich habe Hunger/Durst/Zeit.** (Tôi đói/khát/có thời gian.) Tên nghề không bổ nghĩa thường không có mạo từ: **Ich bin Lehrer.** (Tôi là giáo viên.) Nhưng **Er ist ein guter Lehrer.** (Anh ấy là một giáo viên giỏi.) vẫn đúng; không cấm mạo từ trong mọi câu nói nghề.
+  key: 'alt: sein. Hunger, Durst, Zeit: haben.'
+  show:
+  - subj
+  - stamm
+  - endung
+  - sein
+  - haben
+  focus:
+  - sein
+  - haben
+  note: 'Tuổi: Ich bin 25 Jahre alt. Sở hữu: Ich habe Zeit.'
+- title: Nhóm đổi nguyên âm
+  tag: how
+  body: |
+    Nhóm đang xét đổi nguyên âm ở du và er/sie/es: **fahren → du fährst, er fährt** (đi xe), **schlafen → du schläfst** (ngủ), **lesen → du liest, er liest** (đọc), **sprechen → du sprichst, er spricht** (nói). **essen → du isst, er isst** (ăn), **nehmen → du nimmst, er nimmt** (lấy) còn cần nhớ dạng riêng; **laufen → du läufst, er läuft** (chạy/đi bộ) đổi au→äu. Với chính nhóm này, ich/wir/ihr/sie giữ nguyên âm gốc.
+  show:
+  - subj
+  - stamm
+  - endung
+  - sein
+  - haben
+  - vokal
+  flow:
+  - e5
+  focus:
+  - vokal
+  note: ich fahre, du fährst, er fährt
+- title: Ví dụ trọn vẹn một ngày
+  tag: how
+  body: |
+    **Ich bin müde, aber ich habe viel Arbeit. Mein Bruder fährt mit dem Bus. Er liest ein Buch. Wir essen zusammen.** (Tôi mệt nhưng có nhiều việc. Anh/em trai tôi đi xe buýt. Anh ấy đọc sách. Chúng tôi ăn cùng nhau.) **Sind Sie Herr Müller?** (Ông có phải ông Müller không?) minh họa xưng Sie và chia như số nhiều; lựa chọn du/Sie theo quan hệ và quy ước giao tiếp, không chỉ tuổi.
+  show:
+  - subj
+  - stamm
+  - endung
+  - sein
+  - haben
+  - vokal
+  focus:
+  - subj
+- title: Tóm tắt
+  tag: recap
+  body: |
+    Dùng đúng ngôi, kiểm sein/haben riêng và nhớ nhóm đổi nguyên âm có giới hạn. **Sie liest, du liest, ich lese.** (Cô ấy đọc, bạn đọc, tôi đọc.) Chữ hoa ở đầu câu không tự phân biệt sie/Sie; nhìn dạng động từ và ngữ cảnh. Xem [Präsens](/library/de/present-sein-haben) và [Giới thiệu với sein/haben](/library/de/sein-haben-and-introductions).
+
+    **Áp dụng:** Với nhân vật giả Nam 30 tuổi, là giáo viên và đang khát, viết ba câu rồi đổi sang ich. Mẫu: **Nam ist 30 Jahre alt. Er ist Lehrer. Er hat Durst.** (Nam 30 tuổi. Anh ấy là giáo viên. Anh ấy khát.) Tự kiểm sáu câu có sein/haben đúng ngôi; không yêu cầu dùng mạo từ trước nghề không bổ nghĩa.
+  show:
+  - subj
+  - stamm
+  - endung
+  - sein
+  - haben
+  - vokal
+  focus:
+  - stamm
+  - sein
+  - haben
+  - vokal
 check:
-  - q: "Điền: \"Du ___ gut Deutsch.\" (sprechen)"
-    options: ["sprechst", "sprichst", "spricht", "sprech"]
-    answer: 1
-    why: "Sprechen đổi e thành i ở du và er: du sprichst. Dạng sprechst thiếu đổi nguyên âm."
-  - q: "Câu nào đúng khi nói tuổi?"
-    options: ["Ich habe 25 Jahre alt", "Ich bin 25 Jahre alt", "Ich werde 25 alt", "Ich habe 25 Jahre"]
-    answer: 1
-    why: "Tuổi dùng sein (Ich bin 25 Jahre alt). Câu \"Ich habe 25 Jahre\" là dịch sai từ tiếng Anh hoặc tiếng Pháp."
-  - q: "\"Er ___ am Wochenende.\" (arbeiten, er)"
-    options: ["arbeit", "arbeitt", "arbeitet", "arbeiten"]
-    answer: 2
-    why: "Gốc arbeit- kết thúc bằng t nên thêm e: er arbeitet."
+- q: 'Điền: "Du ___ gut Deutsch." (sprechen)'
+  options:
+  - sprechst
+  - sprichst
+  - spricht
+  - sprech
+  answer: 1
+  why: 'Sprechen đổi e thành i ở du và er: du sprichst. Dạng sprechst thiếu đổi nguyên âm.'
+- q: Câu nào đúng khi nói tuổi?
+  options:
+  - Ich habe 25 Jahre alt
+  - Ich bin 25 Jahre alt
+  - Ich werde 25 alt
+  - Ich habe 25 Jahre
+  answer: 1
+  why: Nói tuổi bằng Ich bin 25 Jahre alt (Tôi 25 tuổi). Ich habe 25 Jahre không diễn đạt tuổi theo mẫu này;
+    không cần suy đoán người học dịch từ ngôn ngữ nào.
+- q: '"Er ___ am Wochenende." (arbeiten, er)'
+  options:
+  - arbeit
+  - arbeitt
+  - arbeitet
+  - arbeiten
+  answer: 2
+  why: 'Gốc arbeit- kết thúc bằng t nên thêm e: er arbeitet.'

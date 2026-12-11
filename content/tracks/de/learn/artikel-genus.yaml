@@ -1,110 +1,229 @@
 id: artikel-genus
-chapter: "A1 · Nền tảng"
+chapter: A1 · Nền tảng
 order: 2
-title: "Artikel & Genus: der, die, das và số nhiều"
+title: 'Artikel & Genus: der, die, das và số nhiều'
 level: beginner
 minutes: 10
 summary: Học mỗi danh từ cùng mạo từ, đoán giống bằng đuôi từ và nắm các kiểu số nhiều thường gặp.
 learn:
-  - Ba giống der, die, das và mạo từ ein, eine
-  - Đuôi từ giúp đoán giống (-ung, -heit, -chen, -er...)
-  - Các kiểu số nhiều -e, -en, -er, -s, Umlaut
-  - Vì sao phải học danh từ kèm mạo từ
+- Ba giống der, die, das và mạo từ ein, eine
+- Đuôi từ giúp đoán giống (-ung, -heit, -chen, -er...)
+- Các kiểu số nhiều -e, -en, -er, -s, Umlaut
+- Vì sao phải học danh từ kèm mạo từ
 diagram:
   nodes:
-    - { id: nomen, label: "Danh từ", kind: generic, x: 10, y: 30 }
-    - { id: der, label: "der (giống đực)", kind: client, x: 48, y: 6 }
-    - { id: die, label: "die (giống cái)", kind: cache, x: 48, y: 30 }
-    - { id: das, label: "das (trung)", kind: db, x: 48, y: 54 }
-    - { id: ende, label: "Đuôi từ", kind: service, x: 20, y: 52 }
-    - { id: plural, label: "Plural: die", kind: user, x: 88, y: 30 }
+  - id: nomen
+    label: Danh từ
+    kind: generic
+    x: 10
+    y: 30
+  - id: der
+    label: der (giống đực)
+    kind: client
+    x: 48
+    y: 6
+  - id: die
+    label: die (giống cái)
+    kind: cache
+    x: 48
+    y: 30
+  - id: das
+    label: das (trung)
+    kind: db
+    x: 48
+    y: 54
+  - id: ende
+    label: Đuôi từ
+    kind: service
+    x: 20
+    y: 52
+  - id: plural
+    label: 'die: Nom./Akk.'
+    kind: user
+    x: 88
+    y: 30
   edges:
-    - { id: e1, from: nomen, to: der }
-    - { id: e2, from: nomen, to: die }
-    - { id: e3, from: nomen, to: das }
-    - { id: e4, from: ende, to: die, label: "-ung -heit" }
-    - { id: e5, from: ende, to: das, label: "-chen" }
-    - { id: e6, from: die, to: plural, label: "-n / -en" }
-    - { id: e7, from: der, to: plural, label: "-e / Umlaut" }
-    - { id: e8, from: das, to: plural, label: "-er / -s" }
+  - id: e1
+    from: nomen
+    to: der
+  - id: e2
+    from: nomen
+    to: die
+  - id: e3
+    from: nomen
+    to: das
+  - id: e4
+    from: ende
+    to: die
+    label: -ung -heit
+  - id: e5
+    from: ende
+    to: das
+    label: -chen
+  - id: e6
+    from: die
+    to: plural
+    label: -n / -en
+  - id: e7
+    from: der
+    to: plural
+    label: -e / Umlaut
+  - id: e8
+    from: das
+    to: plural
+    label: -er / -s
 steps:
-  - title: "Mỗi danh từ có một giống"
-    tag: problem
-    body: |
-      Tiếng Việt không có giống, nhưng mỗi danh từ tiếng Đức là **der** (đực), **die** (cái) hoặc **das** (trung), và giống ảnh hưởng đến mọi thứ đi kèm. Ví dụ **der Tisch** (cái bàn), **die Lampe** (cái đèn), **das Buch** (quyển sách).
-      Giống không theo nghĩa: **das Mädchen** (cô gái) là giống trung.
-    key: "Học der/die/das cùng với từ, không học riêng."
-    show: [nomen, der, die, das]
-    flow: [e1, e2, e3]
-    focus: [nomen]
-  - title: "Học cả cụm, đừng học từ đơn"
-    tag: tradeoff
-    body: |
-      Ghi **der Hund** (con chó), không ghi chỉ "Hund". Ở thẻ ghi nhớ, mặt trước nên là **der Hund**, **die Katze** (con mèo), **das Haus** (ngôi nhà).
-      Đoán giống sai chỉ ở mức cảm giác thì tốn thời gian, còn học cụm thì sau này bạn chia được Akkusativ và Dativ đúng.
-    key: "Lỗi thường gặp của người Việt: bỏ mạo từ vì tiếng Việt không có."
-    focus: [der, die, das]
-  - title: "Đuôi từ cho die"
-    tag: how
-    body: |
-      Các đuôi **-ung, -heit, -keit, -schaft, -ion, -tät** luôn là giống cái: **die Zeitung** (tờ báo), **die Gesundheit** (sức khỏe), **die Freundschaft** (tình bạn), **die Information** (thông tin), **die Universität** (trường đại học).
-      Nghề nữ có đuôi **-in** cũng là die: **die Lehrerin** (cô giáo).
-    show: [nomen, der, die, das, ende]
-    flow: [e4]
-    focus: [die, ende]
-    note: "-ung, -heit, -keit → die"
-  - title: "Đuôi từ cho der và das"
-    tag: how
-    body: |
-      Giống trung: đuôi **-chen** và **-lein** (nhỏ): **das Mädchen**, **das Brötchen** (bánh mì nhỏ); đuôi **-um, -ment**: **das Datum** (ngày tháng), **das Dokument** (tài liệu).
-      Giống đực: thứ trong tuần, tháng và mùa (**der Montag, der Mai, der Winter**) và nghề nghiệp đuôi **-er**: **der Lehrer** (thầy giáo).
-    show: [nomen, der, die, das, ende]
-    flow: [e5]
-    focus: [das, der]
-    note: "-chen → das, thứ/tháng → der"
-  - title: "Số nhiều: mạo từ luôn là die"
-    tag: how
-    body: |
-      Ở số nhiều không còn giống: **die Männer** (những người đàn ông), **die Frauen** (những người phụ nữ), **die Kinder** (những đứa trẻ).
-      Nhưng đuôi số nhiều khác nhau, nên học luôn dạng số nhiều của mỗi danh từ mới.
-    key: "Số nhiều: một mạo từ duy nhất là die."
-    show: [nomen, der, die, das, ende, plural]
-    flow: [e6, e7, e8]
-    focus: [plural]
-  - title: "Các kiểu số nhiều thường gặp"
-    tag: how
-    body: |
-      **-e / -¨e**: der Tag → die Tage (ngày), die Hand → die Hände (bàn tay). **-(e)n**: die Frau → die Frauen, die Lampe → die Lampen. **-er / -¨er**: das Kind → die Kinder, das Haus → die Häuser. **-s**: das Auto → die Autos. **không đổi**: der Lehrer → die Lehrer, nhưng der Apfel → die Äpfel (thêm Umlaut).
-      Danh từ giống cái đuôi -e hầu như luôn thêm -n.
-    show: [nomen, der, die, das, ende, plural]
-    flow: [e6]
-    focus: [die, plural]
-    note: "Apfel → Äpfel, Haus → Häuser"
-  - title: "ein và eine"
-    tag: how
-    body: |
-      Mạo từ không xác định: **ein** cho đực và trung, **eine** cho cái, và **không có** mạo từ ở số nhiều. Ví dụ **Das ist ein Tisch**, **Das ist eine Lampe**, **Das ist ein Buch**, **Das sind Bücher** (Đó là những quyển sách).
-      Khi nhắc lại món đã biết thì dùng der/die/das: **Der Tisch ist neu** (Cái bàn này mới).
-    show: [nomen, der, die, das, ende, plural]
-    focus: [nomen, der, die, das]
-    note: "ein Tisch, eine Lampe, ein Buch"
-  - title: "Tóm tắt"
-    tag: recap
-    body: |
-      Học danh từ với mạo từ và số nhiều: **der Tisch, die Tische**. Dùng đuôi từ để đoán giống, và nhớ **das Mädchen** là ví dụ nhắc rằng giống không theo nghĩa.
-      Đọc thêm [Giống và số nhiều](/library/de/gender-plural).
-    show: [nomen, der, die, das, ende, plural]
-    focus: [der, die, das, plural]
+- title: Mỗi danh từ có một giống
+  tag: problem
+  body: |
+    Ở số ít, danh từ có giống ngữ pháp: **der Tisch** (bàn), **die Lampe** (đèn), **das Buch** (sách). Giống ảnh hưởng dạng từ đi kèm nhưng không luôn suy từ giới tính hoặc nghĩa: **das Mädchen** (cô gái) là giống trung. der/die/das ở đây là mạo từ Nominativ số ít, chưa phải toàn bộ bảng biến cách.
+  key: Học der/die/das cùng với từ, không học riêng.
+  show:
+  - nomen
+  - der
+  - die
+  - das
+  flow:
+  - e1
+  - e2
+  - e3
+  focus:
+  - nomen
+- title: Học cả cụm, đừng học từ đơn
+  tag: tradeoff
+  body: |
+    Học cả **der Hund, die Hunde** (con chó, những con chó), **die Katze, die Katzen** (con mèo, những con mèo), **das Haus, die Häuser** (nhà, những ngôi nhà). Nhớ nghĩa và số nhiều cùng lúc giúp dùng câu đúng hơn việc chỉ đoán giống. Sau này đổi sang Akkusativ/Dativ phải giữ giống gốc và đổi dạng mạo từ theo chức năng, không đổi giống của từ.
+  key: 'Lỗi thường gặp của người Việt: bỏ mạo từ vì tiếng Việt không có.'
+  focus:
+  - der
+  - die
+  - das
+- title: Đuôi từ cho die
+  tag: how
+  body: |
+    Các **hậu tố tạo từ** -ung, -heit, -keit, -schaft, -tion, -ität là gợi ý rất vững cho giống cái: **die Zeitung** (báo), **die Gesundheit** (sức khỏe), **die Freundschaft** (tình bạn), **die Information** (thông tin), **die Universität** (đại học). Phải nhận hậu tố, không chỉ thấy mấy chữ giống ở cuối rồi áp máy móc: **der Sprung** (cú nhảy) không dùng hậu tố tạo danh từ -ung. Nghề nữ -in như **die Lehrerin** (giáo viên nữ) cũng dùng die.
+  show:
+  - nomen
+  - der
+  - die
+  - das
+  - ende
+  flow:
+  - e4
+  focus:
+  - die
+  - ende
+  note: -ung, -heit, -keit → die
+- title: Đuôi từ cho der và das
+  tag: how
+  body: |
+    Hậu tố giảm nhỏ -chen/-lein tạo giống trung: **das Mädchen** (cô gái), **das Brötchen** (bánh mì nhỏ). Nhiều từ mượn -um/-ment là das: **das Datum** (ngày tháng), **das Dokument** (tài liệu), nhưng có **der Moment** (khoảnh khắc), **der Reichtum** (sự giàu có); không dùng đuôi như luật không ngoại lệ. Tên ngày/tháng/mùa thường học với der: **der Montag** (thứ Hai), **der Mai** (tháng Năm), **der Winter** (mùa đông).
+  show:
+  - nomen
+  - der
+  - die
+  - das
+  - ende
+  flow:
+  - e5
+  focus:
+  - das
+  - der
+  note: -chen → das, thứ/tháng → der
+- title: Mạo từ số nhiều theo cách
+  tag: how
+  body: |
+    Ở **Nominativ/Akkusativ số nhiều**, mạo từ xác định là **die** cho mọi giống gốc: **die Männer** (những người đàn ông), **die Frauen** (những người phụ nữ), **die Kinder** (những đứa trẻ). Không phải mọi cách đều die: Dativ dùng den, sẽ học sau. Số nhiều dùng chung dạng mạo từ theo cách, không có nghĩa giống của danh từ số ít bị xóa hay đổi thành giống cái.
+  key: die cho Nominativ/Akkusativ số nhiều; Dativ khác.
+  show:
+  - nomen
+  - der
+  - die
+  - das
+  - ende
+  - plural
+  flow:
+  - e6
+  - e7
+  - e8
+  focus:
+  - plural
+- title: Các kiểu số nhiều thường gặp
+  tag: how
+  body: |
+    Có các mẫu **der Tag → die Tage** (ngày), **die Hand → die Hände** (bàn tay), **die Frau → die Frauen** (phụ nữ), **die Lampe → die Lampen** (đèn), **das Kind → die Kinder** (trẻ em), **das Haus → die Häuser** (nhà), **das Auto → die Autos** (ô tô). **der Lehrer → die Lehrer** (giáo viên nam) giữ nguyên dạng; **der Apfel → die Äpfel** (táo) đổi Umlaut, nên không xếp Apfel vào nhóm không đổi. Học dạng thực tế, không chọn đuôi bằng một quy tắc duy nhất.
+  show:
+  - nomen
+  - der
+  - die
+  - das
+  - ende
+  - plural
+  flow:
+  - e6
+  focus:
+  - die
+  - plural
+  note: Apfel → Äpfel, Haus → Häuser
+- title: ein và eine
+  tag: how
+  body: |
+    Ở Nominativ số ít, mạo từ không xác định là **ein** cho đực/trung, **eine** cho cái: **Das ist ein Tisch.** (Đó là một cái bàn.) **Das ist eine Lampe.** (Đó là một cái đèn.) **Das ist ein Buch.** (Đó là một quyển sách.) ein không có dạng số nhiều: **Das sind Bücher.** (Đó là những quyển sách.) Điều này không cấm mạo từ xác định số nhiều **die Bücher** (những quyển sách đã xác định).
+  show:
+  - nomen
+  - der
+  - die
+  - das
+  - ende
+  - plural
+  focus:
+  - nomen
+  - der
+  - die
+  - das
+  note: ein Tisch, eine Lampe, ein Buch
+- title: Tóm tắt
+  tag: recap
+  body: |
+    Ghi ba thứ cho từ mới: mạo từ số ít, nghĩa và số nhiều; dùng hậu tố có phạm vi để dự đoán rồi tra lại. **der Tisch, die Tische** (bàn, những cái bàn) không biến thành danh từ giống cái khi ở số nhiều. Đọc [Giống danh từ](/library/de/gender-plural) và [Nghĩa số nhiều/thực hành](/library/de/plural-meaning-and-practice).
+
+    **Áp dụng:** Trong danh mục ba món mới, ghi **der Apfel → die Äpfel** (táo), **das Fenster → die Fenster** (cửa sổ), **die Tasche → die Taschen** (túi). Phân loại đổi Umlaut/không đổi/thêm đuôi và kiểm mạo từ số ít. Không chép danh sách mua đồ lớp học của library làm bài mới.
+  show:
+  - nomen
+  - der
+  - die
+  - das
+  - ende
+  - plural
+  focus:
+  - der
+  - die
+  - das
+  - plural
 check:
-  - q: "Mạo từ đúng của \"Zeitung\" (tờ báo) là gì?"
-    options: ["der", "die", "das", "den"]
-    answer: 1
-    why: "Đuôi -ung luôn là giống cái: die Zeitung."
-  - q: "Số nhiều của \"das Kind\" là gì?"
-    options: ["die Kinds", "die Kinde", "die Kinder", "die Kindern"]
-    answer: 2
-    why: "Das Kind → die Kinder (đuôi -er). Dạng Kindern chỉ gặp ở Dativ số nhiều."
-  - q: "Vì sao \"das Mädchen\" là giống trung dù chỉ cô gái?"
-    options: ["Vì giống ngữ pháp theo nghĩa", "Vì đuôi -chen luôn là giống trung", "Vì Mädchen là từ mượn", "Vì không có giống cái cho người"]
-    answer: 1
-    why: "Đuôi -chen (nhỏ) luôn là das, bất kể nghĩa. Vì thế phải học theo đuôi từ chứ không theo nghĩa."
+- q: Mạo từ đúng của "Zeitung" (tờ báo) là gì?
+  options:
+  - der
+  - die
+  - das
+  - den
+  answer: 1
+  why: 'Zeitung có hậu tố tạo danh từ -ung nên dùng die. Không chỉ nhìn ba chữ cuối của bất kỳ từ nào: Sprung
+    là một đối chiếu.'
+- q: Số nhiều của "das Kind" là gì?
+  options:
+  - die Kinds
+  - die Kinde
+  - die Kinder
+  - die Kindern
+  answer: 2
+  why: Das Kind → die Kinder (đuôi -er). Dạng Kindern chỉ gặp ở Dativ số nhiều.
+- q: Vì sao "das Mädchen" là giống trung dù chỉ cô gái?
+  options:
+  - Vì giống ngữ pháp theo nghĩa
+  - Vì đuôi -chen luôn là giống trung
+  - Vì Mädchen là từ mượn
+  - Vì không có giống cái cho người
+  answer: 1
+  why: Hậu tố giảm nhỏ -chen tạo giống trung ở Mädchen. Không từ đây suy mọi danh từ đều đoán giống được chỉ
+    bằng đuôi; vẫn học và tra từng từ.

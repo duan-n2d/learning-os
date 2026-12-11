@@ -10,12 +10,12 @@ tags: [Modalverben, können, müssen, dürfen]
 
 # Động từ khuyết thiếu (Modalverben)
 
-Modalverb bổ sung sắc thái cho động từ chính: khả năng, bắt buộc, ý muốn, được phép. Chúng được chia theo ngôi, còn động từ chính đứng ở **cuối câu ở dạng nguyên mẫu**.
+Modalverb bổ sung sắc thái cho động từ chính: khả năng, bắt buộc, ý muốn, được phép. Trong mẫu câu chính nhập môn, modal chia theo ngôi, động từ đi kèm ở **nguyên mẫu không zu tại khung phải**. Câu hỏi đổi vị trí modal; có trường hợp không nêu động từ đi kèm khi nghĩa đã rõ.
 
 *Ich kann gut schwimmen.* (Tôi bơi giỏi.)
 *Wir müssen morgen früh aufstehen.* (Ngày mai chúng tôi phải dậy sớm.)
 
-## Bảng chia ở Präsens
+## Bảng dạng chia dùng trong bài
 
 | | können | müssen | wollen | sollen | dürfen | mögen | möchten |
 |---|---|---|---|---|---|---|---|
@@ -26,7 +26,7 @@ Modalverb bổ sung sắc thái cho động từ chính: khả năng, bắt bu�
 | ihr | könnt | müsst | wollt | sollt | dürft | mögt | möchtet |
 | sie/Sie | können | müssen | wollen | sollen | dürfen | mögen | möchten |
 
-Điểm cần nhớ: ở **ich** và **er/sie/es** modalverb **không có đuôi** (*ich kann, er kann*). Nguyên âm đổi giữa số ít và số nhiều (*kann/können, muss/müssen*).
+Sáu cột können/müssen/wollen/sollen/dürfen/mögen là **Präsens Indikativ**. Trong nhóm này, ich và er/sie/es cùng dạng, không thêm -e/-t: *ich kann, er kann* (tôi/anh ấy có thể). Cột möcht- dùng dạng Konjunktiv II: **ich möchte, er möchte**, có e; không áp mẹo “không đuôi” cho nó. So *kann/können, muss/müssen* (có thể/phải ở các ngôi); không phải mọi modal đổi nguyên âm theo cùng một mẫu.
 
 ## Ý nghĩa
 
@@ -40,44 +40,16 @@ Modalverb bổ sung sắc thái cho động từ chính: khả năng, bắt bu�
 | mögen | thích | *Ich mag Pizza.* (Tôi thích pizza.) |
 | möchten | muốn (lịch sự) | *Ich möchte einen Kaffee.* (Tôi muốn một cà phê.) |
 
-*möchten* thực ra là dạng Konjunktiv II của mögen, nhưng ở A1 cứ học như một modalverb riêng. Nó lịch sự hơn *wollen*: *Ich will einen Kaffee* nghe cộc lốc, nên dùng *Ich möchte...* khi gọi món.
+*möchten* thực ra là dạng Konjunktiv II của mögen, nhưng ở A1 cứ học như một modalverb riêng. Khi gọi món, *Ich möchte einen Kaffee.* (Tôi muốn một cà phê.) thường là lựa chọn nhã nhặn hơn *Ich will einen Kaffee.* (Tôi muốn một cà phê.) Wollen không luôn bất lịch sự; với ý định riêng như *Ich will Deutsch lernen.* (Tôi muốn học tiếng Đức.) nó rất bình thường.
 
 ## Vị trí trong câu
 
-Modalverb ở vị trí số 2, động từ nguyên mẫu ở **cuối**:
-- *Ich muss heute lange arbeiten.*
-- *Heute muss ich lange arbeiten.*
-- *Kannst du morgen kommen?* (câu hỏi Ja/Nein: modalverb đứng đầu)
-- *Was möchten Sie trinken?* (từ hỏi + modalverb + chủ ngữ + nguyên mẫu)
+Trong câu trần thuật cơ bản, modal ở ô 2 theo **thành phần**, nguyên mẫu ở khung phải; không phải mọi câu đều đặt modal ở chữ thứ hai:
+- *Ich muss heute lange arbeiten.* (Hôm nay tôi phải làm việc lâu.)
+- *Heute muss ich lange arbeiten.* (Hôm nay tôi phải làm việc lâu.)
+- *Kannst du morgen kommen?* (Mai bạn đến được không? Câu hỏi Ja/Nein: modalverb đứng đầu)
+- *Was möchten Sie trinken?* (Ông/bà muốn uống gì? Từ hỏi + modalverb + chủ ngữ + nguyên mẫu)
 
-Với động từ tách, nguyên mẫu nguyên vẹn: *Ich muss früh aufstehen.* Với **mögen/möchten** có thể bỏ động từ chính: *Ich möchte einen Tee. Ich mag keinen Fisch.*
+Với động từ tách, nguyên mẫu nguyên vẹn: *Ich muss früh aufstehen.* (Tôi phải dậy sớm.) Các mẫu như **Ich mag keinen Fisch.** (Tôi không thích cá.) hoặc **Ich möchte einen Tee.** (Tôi muốn một trà.) không cần tự thêm nguyên mẫu. Có mẫu lược theo ngữ cảnh, không kết luận mọi động từ trong bảng đều bắt buộc đi với động từ thứ hai ở mọi cách dùng.
 
-## müssen nicht, nicht dürfen
-
-Hai cụm này khác nghĩa:
-- *Du musst nicht kommen.* = Bạn **không cần** đến (không bắt buộc).
-- *Du darfst nicht kommen.* = Bạn **không được phép** đến (bị cấm).
-
-Đây là điểm hay xuất hiện trong đề thi. Một mẹo: *nicht müssen* = *nicht brauchen zu*.
-
-## Präteritum của modalverb
-
-Ở quá khứ, người Đức thường dùng **Präteritum** của modalverb thay vì Perfekt. Đuôi giống thì quá khứ có quy tắc, bỏ Umlaut:
-
-| | können | müssen | wollen | sollen | dürfen |
-|---|---|---|---|---|---|
-| ich / er | konnte | musste | wollte | sollte | durfte |
-| wir / sie | konnten | mussten | wollten | sollten | durften |
-
-*Ich konnte gestern nicht kommen.* (Hôm qua tôi không đến được.) *Wir mussten eine Stunde warten.* (Chúng tôi đã phải chờ một tiếng.) Xem [Präteritum của sein, haben và modalverb](/library/de/praeteritum-sein-haben-modal).
-
-## Lịch sự: Könnten Sie ...?
-
-Để nhờ vả lịch sự dùng **Könnten Sie ...?** (Konjunktiv II): *Könnten Sie mir bitte helfen?* (Ông/bà có thể giúp tôi được không ạ?) Hoặc *Würden Sie bitte das Fenster schließen?* Thường dùng trong bài thi nói và viết thư trang trọng.
-
-## Lỗi thường gặp
-
-1. Chia modalverb có đuôi ở ngôi ich: *Ich kanne* → *Ich kann.*
-2. Chia động từ chính thay vì dùng nguyên mẫu: *Ich muss arbeitet* → *Ich muss arbeiten.*
-3. Đặt nguyên mẫu ở giữa câu: *Ich will nach Berlin fahren morgen* → *Ich will morgen nach Berlin fahren.*
-4. Nhầm *müssen nicht* với *nicht dürfen* như đã nói ở trên.
+Đọc tiếp: [Nghĩa modal, phủ định và lời nhờ lịch sự](/library/de/modal-meaning-and-practice).
