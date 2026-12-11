@@ -305,6 +305,10 @@ export interface Week {
   next: string | null
   rows: WeekRow[]
   totals: { minutes: number; days: number; cards: number; lessons_mastered: number; answers: number }
+  performance: {
+    current: { correct: number; attempted: number; review_passes: number; review_lapses: number }
+    previous: { correct: number; attempted: number; review_passes: number; review_lapses: number }
+  }
   answers: { fast?: string; stuck?: string; next?: string }
   updated_at: number | null
 }

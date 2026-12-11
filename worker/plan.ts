@@ -467,6 +467,18 @@ planApi.get('/today', async (c) => {
 })
 
 // ---------- Weekly review ----------
+async function weekPerformance(env: Env, from: number, to: number) {
+  const questions = await env.DB.prepare(`SELECT count(*) AS attempted, coalesce(sum(a.correct),0) AS correct
+    FROM exam_answers a JOIN exams e ON e.id = a.exam_id JOIN questions q ON q.id = a.question_id
+    WHERE e.submitted_at >= ?1 AND e.submitted_at < ?2 AND a.correct IS NOT NULL AND q.type IN ('single','multi','text')`)
+    .bind(from, to).first<{ attempted: number; correct: number }>()
+  const reviews = await env.DB.prepare(`SELECT coalesce(sum(CASE WHEN rating >= 3 THEN 1 ELSE 0 END),0) AS review_passes,
+    coalesce(sum(CASE WHEN rating <= 2 THEN 1 ELSE 0 END),0) AS review_lapses
+    FROM review_log WHERE reviewed_at >= ?1 AND reviewed_at < ?2`)
+    .bind(from, to).first<{ review_passes: number; review_lapses: number }>()
+  return { attempted: questions?.attempted ?? 0, correct: questions?.correct ?? 0, review_passes: reviews?.review_passes ?? 0, review_lapses: reviews?.review_lapses ?? 0 }
+}
+
 planApi.get('/week', async (c) => {
   const env = c.env
   const today = dayKey(Date.now(), env)
@@ -492,6 +504,10 @@ planApi.get('/week', async (c) => {
     .bind(from, to)
     .first<{ cards: number; lessons_mastered: number; answers: number }>()
   const refl = await env.DB.prepare('SELECT answers, updated_at FROM weekly_reflections WHERE week_start = ?1').bind(start).first<{ answers: string; updated_at: number }>()
+  const performance = {
+    current: await weekPerformance(env, from, to),
+    previous: await weekPerformance(env, from - 7 * DAY_MS, from),
+  }
   const nextStart = addDays(start, 7)
   const out: Week = {
     week_start: start,
@@ -506,6 +522,7 @@ planApi.get('/week', async (c) => {
       lessons_mastered: counts?.lessons_mastered ?? 0,
       answers: counts?.answers ?? 0,
     },
+    performance,
     answers: parseJson(refl?.answers, {}),
     updated_at: refl?.updated_at ?? null,
   }

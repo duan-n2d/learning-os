@@ -481,6 +481,7 @@ function ResultView({ exam, setExam }: { exam: Exam; setExam: (e: Exam) => void 
   const [onlyWrong, setOnlyWrong] = useState(false)
   const [regrading, setRegrading] = useState<string | null>(null)
   const [retrying, setRetrying] = useState<string | null>(null)
+  const [retryingDomain, setRetryingDomain] = useState<string | null>(null)
   const [err, setErr] = useState<string | null>(null)
   const answers = new Map(exam.answers.map((a) => [a.question_id, a]))
   const r = exam.result
@@ -508,6 +509,18 @@ function ResultView({ exam, setExam }: { exam: Exam; setExam: (e: Exam) => void 
     } catch (e) {
       setErr(errMsg(e))
       setRetrying(null)
+    }
+  }
+
+  async function practiceDomain(domain: string) {
+    setRetryingDomain(domain)
+    setErr(null)
+    try {
+      const next = await api<{ id: string }>('/exams', { body: { track_id: exam.track_id, mode: 'short', domain, count: 5 } })
+      nav(`/exam/${next.id}`)
+    } catch (e) {
+      setErr(errMsg(e))
+      setRetryingDomain(null)
     }
   }
 
@@ -651,6 +664,12 @@ function ResultView({ exam, setExam }: { exam: Exam; setExam: (e: Exam) => void 
                   {wrong ? 'Học lại khái niệm: ' : 'Khái niệm liên quan: '}
                   {q.concepts.map((concept, index) => <span key={concept.id}>{index > 0 && ' · '}<Link to={`/concepts/${concept.id}`}>{concept.title}</Link></span>)}
                 </p>}
+                {wrong && !isEssay && !q.concepts?.length && <div className="stack">
+                  <p className="small muted">Câu này chưa được gắn khái niệm cụ thể. Bạn vẫn có thể luyện tiếp theo phần.</p>
+                  <button type="button" className="btn" onClick={() => practiceDomain(q.domain)} disabled={retryingDomain !== null}>
+                    {retryingDomain === q.domain ? 'Đang tạo bài…' : `Luyện phần ${exam.domain_names[q.domain] ?? q.domain}`}
+                  </button>
+                </div>}
               </div>
             </Row>
           )

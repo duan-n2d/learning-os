@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router'
-import type { Week } from '../../shared/types'
+import { Link, useSearchParams } from 'react-router'
+import type { ConceptSummary, Week } from '../../shared/types'
 import { Page, Row } from '../components/Page'
 import { Failure, InlineError, Loading } from '../components/bits'
 import { api, errMsg } from '../lib/api'
@@ -19,6 +19,7 @@ export function WeekScreen() {
   const [params, setParams] = useSearchParams()
   const start = params.get('start')
   const { data, error, loading, reload } = useApi<Week>(`/week${start ? `?start=${start}` : ''}`)
+  const concepts = useApi<ConceptSummary[]>('/concepts')
   const [answers, setAnswers] = useState<Answers>({ fast: '', stuck: '', next: '' })
   const [save, setSave] = useState<{ kind: 'idle' | 'saving' | 'saved' | 'error'; at?: number; msg?: string }>({ kind: 'idle' })
   const forWeek = useRef<string | null>(null)
@@ -62,6 +63,10 @@ export function WeekScreen() {
   const t = data.totals
   const dayTotals = Array.from({ length: 7 }, (_, i) => data.rows.reduce((n, r) => n + (r.minutes[i] ?? 0), 0))
   const hasAnswers = answers.fast || answers.stuck || answers.next
+  const { current, previous } = data.performance
+  const gaps = (concepts.data ?? []).filter((item) => item.evidence?.status === 'needs_review')
+    .sort((a, b) => (b.evidence?.updated_at ?? 0) - (a.evidence?.updated_at ?? 0)).slice(0, 3)
+  const demonstrated = (concepts.data ?? []).filter((item) => item.evidence?.status === 'demonstrated').length
 
   function go(to: string | null) {
     autosave.flush()
@@ -142,6 +147,33 @@ export function WeekScreen() {
           </div>
         )}
       </Row>
+
+      <Row gap m="kết quả">
+        <div className="stack measure">
+          <h2>Bằng chứng học tập</h2>
+          <p>{current.attempted > 0
+            ? `${current.correct}/${current.attempted} lượt trả lời câu khách quan đúng (${Math.round(100 * current.correct / current.attempted)}%).`
+            : 'Tuần này chưa có lượt trả lời câu khách quan nào được nộp và chấm.'}</p>
+          <p>{current.review_passes + current.review_lapses > 0
+            ? `${current.review_passes} lượt ôn tự đánh giá nhớ, ${current.review_lapses} lượt quên/khó.`
+            : 'Tuần này chưa có lượt ôn thẻ được đánh giá.'}</p>
+          {previous.attempted > 0 && <p className="small muted">Tuần trước: {previous.correct}/{previous.attempted} lượt đúng ({Math.round(100 * previous.correct / previous.attempted)}%). So sánh chỉ tham khảo vì câu hỏi và số lần làm có thể khác nhau.</p>}
+          <p className="small muted">Lượt ôn là tự đánh giá; số lượt trả lời đúng chưa chứng minh đã vận dụng được ngoài bài test.</p>
+        </div>
+      </Row>
+
+      {!data.next && <Row gap m="hiện tại">
+        <div className="stack measure">
+          <h2>Điểm cần củng cố</h2>
+          {concepts.error && <Failure error={concepts.error} retry={concepts.reload} />}
+          {concepts.loading && !concepts.data && <Loading>Đang đọc bằng chứng khái niệm…</Loading>}
+          {gaps.length ? <ul className="stack">{gaps.map((item) => <li key={item.id}>
+            <Link to={`/concepts/${item.id}`}>{item.title}</Link>
+            <span className="small muted"> · Xem bài liên quan và luyện lại</span>
+          </li>)}</ul> : concepts.data && <p className="muted">Chưa có khái niệm nào được gắn trạng thái cần ôn. Những nội dung chưa có câu hỏi liên kết vẫn chưa được đo.</p>}
+          {concepts.data && <p className="small muted">{demonstrated} khái niệm có bằng chứng từ ít nhất hai câu hỏi đúng khác nhau sau lỗi gần nhất. Đây là trạng thái hiện tại, không phải số khái niệm đạt riêng trong tuần.</p>}
+        </div>
+      </Row>}
 
       <Row gap m={hasAnswers ? null : 'khoảng 5 phút'}>
         <h2>Ba câu hỏi cho tuần này</h2>

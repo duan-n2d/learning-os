@@ -38,6 +38,7 @@ const { app: application } = await import('../worker/index.ts')
 const { knowledgeGraphApi, canonicalConcept, parseLinkDraft } = await import('../worker/knowledge-graph.ts')
 const { learningApi, searchLearning, learningResources, sourceConcepts, reviewRecommendations } = await import('../worker/learning.ts')
 const { conceptsApi } = await import('../worker/concepts.ts')
+const { planApi } = await import('../worker/plan.ts')
 const { contentPolicyApi, assertContentReviewed, POLICY } = await import('../worker/content-policy.ts')
 const { knowledgeImagesApi, fetchKnowledgeImage, imageInfo } = await import('../worker/knowledge-images.ts')
 const { imageUrl } = await import('../worker/knowledge-fetch.ts')
@@ -1341,4 +1342,27 @@ test('writing retry keeps the same active essay and returns submitted draft hist
   assert.equal(history.status, 200, await history.clone().text())
   assert.deepEqual(await history.json(), [{ exam_id: 'old', submitted_at: 10, score: 0.65, response: 'First draft' }])
   await assert.rejects(createExam(f.env, { track_id: 'fr', retry_question_id: 'writing' }), /Không tìm thấy câu viết/)
+})
+
+test('weekly personal dashboard separates submitted objective answers from review ratings', async () => {
+  const f = fixture()
+  f.DB.db.exec(`
+    INSERT INTO tracks(id,kind,name,created_at) VALUES ('demo','tech','Demo',1);
+    INSERT INTO questions(id,track_id,domain,type,stem,answer,created_at) VALUES
+      ('q1','demo','general','single','One?','0',1),('q2','demo','general','single','Two?','0',1),
+      ('essay-week','demo','general','essay','Write.','"Rubric"',1);
+    INSERT INTO decks(id,track_id,name,created_at) VALUES ('deck','demo','Deck',1);
+    INSERT INTO cards(id,deck_id,front,back,created_at) VALUES ('card','deck','Front','Back',1);
+  `)
+  const now = Date.parse('2026-12-08T12:00:00Z')
+  const prior = Date.parse('2026-12-01T12:00:00Z')
+  f.DB.db.prepare("INSERT INTO exams(id,track_id,mode,title,question_ids,started_at,submitted_at) VALUES ('week','demo','short','Week','[\"q1\",\"q2\",\"essay-week\"]',?,?),('prior','demo','short','Prior','[\"q1\"]',?,?)").run(now, now, prior, prior)
+  f.DB.db.prepare(`INSERT INTO exam_answers(exam_id,question_id,correct,score,answered_at) VALUES
+    ('week','q1',1,1,?),('week','q2',0,0,?),('week','essay-week',1,0.8,?),('prior','q1',0,0,?)`).run(now, now, now, prior)
+  f.DB.db.prepare("INSERT INTO review_log(card_id,rating,prev_state,next_due,revlog,reviewed_at) VALUES ('card',1,0,0,'{}',?),('card',4,0,0,'{}',?)").run(now, now)
+  const response = await planApi.request('http://test/week?start=2026-12-07', {}, f.env)
+  assert.equal(response.status, 200)
+  const week = await response.json()
+  assert.deepEqual(week.performance.current, { attempted: 2, correct: 1, review_passes: 1, review_lapses: 1 })
+  assert.deepEqual(week.performance.previous, { attempted: 1, correct: 0, review_passes: 0, review_lapses: 0 })
 })
