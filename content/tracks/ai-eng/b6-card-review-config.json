@@ -1,0 +1,271 @@
+{
+  "stage": "b6",
+  "decks": {
+    "ai-career-llmops": [
+      {
+        "front": "LLMOps",
+        "back": "Thực hành quản lý vòng đời ứng dụng LLM: phiên bản artifact, eval, triển khai, quan sát, chi phí và an toàn. Theo dõi cả dữ liệu, quyền và tool/config, không chỉ prompt/model; chọn gate theo tác vụ và rủi ro.",
+        "example": "Release the prompt, model configuration and index version as one evaluated bundle. (Phát hành prompt, cấu hình model và phiên bản index thành một bộ đã đánh giá.)",
+        "review": "Giữ định nghĩa đúng; thêm dữ liệu, quyền và config vào bộ artifact, ví dụ đích kèm dịch Việt."
+      },
+      {
+        "front": "Offline evaluation",
+        "back": "Đánh giá ngoài đường phục vụ người dùng trên dữ liệu/tiêu chí đã xác định, thường để so phiên bản. Có thể chạy trước hoặc sau deploy; ghi version, mẫu số và điều kiện. Cùng fixture không chứng minh tổng quát hóa hay tác động production.",
+        "example": "Replay both prompt versions on the same frozen cases before comparing their errors. (Chạy lại hai phiên bản prompt trên cùng bộ ca đã chốt trước khi so lỗi.)",
+        "review": "Offline không chỉ chạy trước deploy và bộ ca không bất biến mãi; thêm version, điều kiện so và giới hạn tổng quát hóa."
+      },
+      {
+        "front": "Online evaluation",
+        "back": "Đo trên tương tác/lưu lượng thật, như feedback, chấm mẫu và thử nghiệm có phân bổ phù hợp. Phải xét quyền riêng tư, mẫu số, workload và nhiễu; tỷ lệ thích giảm sau release chưa tự chứng minh release là nguyên nhân.",
+        "example": "Compare feedback rates with response counts and traffic mix, not percentages alone. (So tỷ lệ feedback cùng số phản hồi và cơ cấu lưu lượng, không chỉ phần trăm.)",
+        "review": "Thêm mẫu số, workload và nhiễu; không suy quan hệ nhân quả chỉ từ feedback giảm sau release."
+      },
+      {
+        "front": "Golden set",
+        "back": "Bộ ca tham chiếu có nhãn/rubric đã kiểm và version, phủ tình huống đại diện, ca khó và giới hạn tác vụ. Không bắt buộc nhỏ hoặc bất biến; tách dữ liệu dùng để sửa hệ khỏi bộ nghiệm thu độc lập và ghi nguồn/quyền sử dụng.",
+        "example": "Add an approved, de-identified production failure without exposing its customer data. (Thêm ca lỗi production đã được duyệt và xử lý định danh, không lộ dữ liệu khách.)",
+        "review": "Bỏ mặc định set phải nhỏ hoặc mọi bug tự thêm; cần quyền dữ liệu, review nhãn và bộ nghiệm thu độc lập."
+      },
+      {
+        "front": "Regression test (cho LLM)",
+        "back": "So hành vi trước/sau thay đổi với tiêu chí và ngưỡng chấp nhận đã chốt, theo cả ca và nhóm. Theo dõi ca sửa được, ca hỏng mới, an toàn, chi phí và độ trễ; tổng điểm tăng có thể che regression nghiêm trọng.",
+        "example": "Three fixed cases do not excuse one newly leaking tenant's data. (Sửa ba ca không bù được một ca mới làm lộ dữ liệu tenant.)",
+        "review": "Thêm so theo ca/nhóm, gate an toàn, chi phí và latency; tổng điểm tăng không bù regression nghiêm trọng."
+      },
+      {
+        "front": "Held-out set",
+        "back": "Phần dữ liệu giữ ngoài quá trình phát triển đang xét để đánh giá độc lập theo giao thức. Nếu dùng kết quả để chọn prompt/config thì nó thành dữ liệu phục vụ tuning cho vòng đó; muốn báo cáo độc lập cần bộ chưa dùng, tách nhóm/thời gian phù hợp.",
+        "example": "Do not call a repeatedly tuned-on set an untouched final evaluation. (Không gọi tập đã dùng tuning nhiều lần là đánh giá cuối chưa từng dùng.)",
+        "review": "Bỏ tỷ lệ 30% như mặc định; giữ giao thức độc lập và ghi nghi trùng Test split B1, chưa xóa/gộp."
+      },
+      {
+        "front": "Recall@k",
+        "back": "Tỷ lệ evidence liên quan theo oracle có trong top-k, tính theo đơn vị và cách tổng hợp đã công bố. Khử ID trùng và quy định ca không có evidence đúng; tìm 1/2 nguồn cho recall 0,5 dù hit@k bằng 1, không phải recall ANN.",
+        "example": "One of two required sources yields recall 0.5 and hit rate 1 for that query. (Tìm một trong hai nguồn cần thiết cho recall 0,5 và hit rate 1 của câu đó.)",
+        "review": "Giữ recall/hit/ANN riêng, thêm oracle, ID trùng và ca không có evidence đúng; ghi trùng mục tiêu với thẻ B3."
+      },
+      {
+        "front": "MRR (Mean Reciprocal Rank)",
+        "back": "Trung bình nghịch đảo hạng của kết quả liên quan đầu tiên trên tập query; quy định cutoff, tie và query không có hit, thường gán 0 khi không có hit trong phạm vi. Không đo được toàn bộ độ phủ nhiều nguồn.",
+        "example": "Ranks 1, 2 and no hit give MRR = (1 + 1/2 + 0)/3 = 0.5. (Các hạng 1, 2 và không có hit cho MRR bằng 0,5.)",
+        "review": "Thêm mẫu số, no-hit, cutoff/tie và ví dụ MRR tính tay; first hit không đo đủ nhiều nguồn."
+      },
+      {
+        "front": "Faithfulness (groundedness)",
+        "back": "Mức khẳng định được evidence trong context hỗ trợ theo rubric/đơn vị đã chốt. Thiếu hỗ trợ khác sai thực tế; bám nguồn sai vẫn có thể sai. Ghi claim coverage, ngoại lệ và độ tin cậy judge thay vì coi đây là correctness toàn diện.",
+        "example": "A supported claim can repeat an outdated source and still be factually wrong. (Khẳng định có nguồn hỗ trợ vẫn có thể lặp tài liệu lỗi thời và sai thực tế.)",
+        "review": "Giữ unsupported khác incorrect; thêm nguồn lỗi thời, đơn vị claim và giới hạn judge, không áp migration cũ."
+      },
+      {
+        "front": "Answer relevance",
+        "back": "Mức câu trả lời đáp ứng đúng câu hỏi và phần việc được yêu cầu theo rubric. Có thể bám nguồn nhưng lạc đề, hoặc liên quan nhưng sai/thiếu bằng chứng; chấm riêng relevance, completeness, correctness và an toàn khi cần.",
+        "example": "A correct paragraph about refunds does not answer the customer's shipping-date question. (Đoạn đúng về hoàn tiền không trả lời câu hỏi ngày giao hàng của khách.)",
+        "review": "Thêm phản ví dụ ngày giao hàng/hoàn tiền; relevance không thay completeness, correctness hoặc faithfulness."
+      },
+      {
+        "front": "LLM-as-judge",
+        "back": "Dùng model chấm theo rubric và evidence; có thể có bias, lỗi và bị đầu ra cần chấm dẫn dắt. Kiểm với nhãn người đã review trên từng nhóm, ghi bất đồng và version; độ đồng ý cao không tự chứng minh đúng hoặc phù hợp mọi tác vụ.",
+        "example": "Check the judge's disagreements on short and long answers separately. (Kiểm bất đồng của judge riêng trên câu trả lời ngắn và dài.)",
+        "review": "Bỏ số 50 như bảo đảm hiệu chuẩn đủ; nhãn người cũng cần review và kiểm bất đồng theo nhóm."
+      },
+      {
+        "front": "Position bias (judge)",
+        "back": "Kết quả so cặp bị ảnh hưởng bởi vị trí hiển thị thay vì chỉ chất lượng. Đổi A/B để đo consistency, báo cả tỷ lệ giữ lại/bất đồng và quy tắc xử lý; chỉ bỏ ca bất đồng có thể tạo selection bias, không tự khử bias.",
+        "example": "If every reversed pair disagrees, the retained subset is empty, not perfectly reliable. (Nếu mọi cặp đảo thứ tự đều bất đồng, tập giữ lại rỗng chứ không phải đáng tin tuyệt đối.)",
+        "review": "Sửa chỉ giữ cặp nhất quán thành phải báo coverage/bất đồng; tập giữ lại rỗng không có accuracy hoàn hảo."
+      },
+      {
+        "front": "Verbosity bias",
+        "back": "Judge ưu ái độ dài khi độ dài không làm chất lượng tốt hơn trong tác vụ đang xét. Dùng cặp kiểm có chất lượng tương đương và rubric phù hợp; câu dài thắng nhiều hơn riêng lẻ chưa chứng minh bias vì có thể chứa bằng chứng cần thiết.",
+        "example": "Compare equal-quality answers before blaming length for a preference difference. (So các câu trả lời cùng chất lượng trước khi quy chênh lệch ưu tiên cho độ dài.)",
+        "review": "Câu dài thắng riêng lẻ chưa chứng minh bias; kiểm chất lượng tương đương, không hứa rubric ngắn tự sửa được."
+      },
+      {
+        "front": "Self-preference bias",
+        "back": "Judge có thể ưu ái đầu ra của chính model hoặc kiểu diễn đạt quen thuộc ngoài chất lượng tác vụ. Kiểm cặp có kiểm soát, che nguồn khi phù hợp và đối chiếu người chấm; đổi họ model là lựa chọn cần đo, không bảo đảm hết bias.",
+        "example": "Blind the answer origin and compare judge decisions against reviewed labels. (Che nguồn câu trả lời và so quyết định judge với nhãn đã review.)",
+        "review": "Đổi họ model không bảo đảm hết self-preference; kiểm có che nguồn và đối chiếu nhãn đã review."
+      },
+      {
+        "front": "Rubric",
+        "back": "Tiêu chí và mô tả mức điểm, bằng chứng cần, trường hợp không đủ dữ liệu và cách xử lý bất đồng. Chọn thang phù hợp tác vụ, thử độ nhất quán/đúng trên ví dụ; thang nhị phân không mặc nhiên tốt hơn thang 1–10 có mô tả rõ.",
+        "example": "Score support per claim and mark insufficient evidence separately from factual error. (Chấm hỗ trợ theo claim và tách thiếu bằng chứng khỏi lỗi sự thật.)",
+        "review": "Thang nhị phân không mặc nhiên hơn thang 1–10 có mô tả rõ; thêm mức điểm, abstain và đơn vị claim."
+      },
+      {
+        "front": "Trace và span (LLM)",
+        "back": "Trace liên kết các span của một luồng xử lý qua ID/context; span ghi một thao tác với thời gian, quan hệ cha/con hoặc link và thuộc tính được đo. Sampling, lỗi export hoặc thiếu instrumentation có thể làm trace thiếu; không mặc định có toàn bộ token/payload.",
+        "example": "Two child spans can overlap; adding their durations may exceed the parent duration. (Hai span con có thể chồng thời gian; cộng độ dài của chúng có thể vượt span cha.)",
+        "review": "Sửa trace luôn đầy đủ request; thêm sampling, export, topology và thời gian span song song, không lưu secret mặc định."
+      },
+      {
+        "front": "Observability (ứng dụng LLM)",
+        "back": "Khả năng suy ra trạng thái/hành vi từ tín hiệu như metric, trace và log theo câu hỏi vận hành. Cần đúng instrumentation, correlation, coverage và kiểm quyền dữ liệu; nhiều log chưa chứng minh nguyên nhân hoặc ghi đủ evidence của câu trả lời.",
+        "example": "A missing retrieval span may be an instrumentation gap, not proof that retrieval did not run. (Thiếu span retrieval có thể do thiếu instrumentation, không chứng minh retrieval chưa chạy.)",
+        "review": "Có trace chưa chứng minh nguyên nhân; thiếu span chưa chứng minh bước không chạy, cần đối chiếu coverage."
+      },
+      {
+        "front": "Prompt versioning",
+        "back": "Quản lý nội dung prompt và lịch sử thay đổi, gắn eval/trace với đúng phiên bản cùng model/config/index và policy liên quan. Rollback cần khôi phục bộ artifact tương thích; quay prompt cũ không tự quay dữ liệu, quyền hoặc external effect.",
+        "example": "Record prompt v12 with model configuration v4 and index v8 in the eval manifest. (Ghi prompt v12 cùng cấu hình model v4 và index v8 trong manifest eval.)",
+        "review": "Versioning cần bộ artifact tương thích; quay riêng prompt không quay dữ liệu, quyền hoặc external effect."
+      },
+      {
+        "front": "Canary release",
+        "back": "Cho nhóm lưu lượng có kiểm soát dùng bản mới, so chất lượng/an toàn/chi phí/latency trước khi mở rộng. Chọn đơn vị phân bổ và workload hợp lý, gate/rollback rõ; tỷ lệ canary nhỏ hoặc trung bình tốt hơn chưa chứng minh tác động nhân quả.",
+        "example": "Compare easy and hard tasks separately before expanding a five-percent canary. (So tác vụ dễ và khó riêng trước khi mở rộng canary năm phần trăm.)",
+        "review": "5% chỉ là minh họa; xét workload, đơn vị phân bổ, gate và rollback, không suy nhân quả từ trung bình."
+      },
+      {
+        "front": "Cost per successful task",
+        "back": "Tổng chi phí trong phạm vi/kỳ đã chốt chia số tác vụ thành công theo tiêu chí, đếm mỗi task đúng quy ước. Tử số gồm cả retry, lỗi và task thất bại; ghi thành phần chưa đo, task đang chờ và mẫu số 0 thay vì chỉ lấy chi phí các ca thành công.",
+        "example": "All attempts cost 12 units and four tasks succeed, so cost per success is 3 units. (Mọi lần thử tốn 12 đơn vị và bốn task thành công, nên chi phí mỗi task thành công là 3.)",
+        "review": "Sửa tử số/mẫu số: tính cả retry và task thất bại, chia task thành công duy nhất; giá chỉ là đơn vị giả."
+      },
+      {
+        "front": "Prompt caching",
+        "back": "Cơ chế nhà cung cấp tái dùng prefix/tính toán prompt khi đủ điều kiện, khác cache câu trả lời của ứng dụng. Match, TTL, minimum size và phí write/read tùy API; xác nhận bằng usage, không hứa request nào cũng rẻ/nhanh hoặc cache miễn context.",
+        "example": "Account for cache writes, cache reads and uncached input separately. (Tính cache write, cache read và input chưa cache riêng.)",
+        "review": "Bỏ bảo đảm cache luôn rẻ/nhanh; kiểm usage và điều kiện API, tách prefix cache khỏi response cache."
+      },
+      {
+        "front": "Model routing",
+        "back": "Chọn model/đường xử lý theo tín hiệu và chính sách đã đánh giá; có fallback/abstain khi phù hợp. Nhãn dễ/khó không tự biết, model nhỏ/lớn không luôn tương ứng rẻ/tốt; đo chất lượng, tỷ lệ chuyển nhánh, latency và toàn bộ chi phí.",
+        "example": "Include the cheap-model failure and fallback call in the routed task's cost. (Tính cả lần model rẻ thất bại và lời gọi fallback vào chi phí tác vụ được routing.)",
+        "review": "Model nhỏ/lớn không luôn tương ứng rẻ/tốt; tính lỗi router, fallback và toàn chi phí tác vụ."
+      },
+      {
+        "front": "Time to first token (TTFT)",
+        "back": "Khoảng từ mốc gửi request đã định tới token đầu ra đầu tiên theo hợp đồng đo; khác first byte, header hoặc sự kiện metadata. Nêu vị trí đo và loại token/đầu ra, báo cùng completion latency; streaming không tự giảm thời gian suy luận.",
+        "example": "A metadata event at 20 ms is not the first answer token arriving at 80 ms. (Sự kiện metadata ở 20 ms không phải token trả lời đầu tới ở 80 ms.)",
+        "review": "Tách first byte/metadata khỏi token đầu ra; nêu clock và completion latency, không hứa streaming giảm suy luận."
+      },
+      {
+        "front": "Latency p95",
+        "back": "Phân vị 95% theo tập quan sát và phương pháp tính đã công bố, không là worst-case hoặc bảo đảm cho mỗi người dùng. Ghi cửa sổ, cỡ mẫu, đơn vị và request bị loại; mean giảm vẫn có thể đi cùng p95 tăng.",
+        "example": "For [10, 20, 100] ms, nearest-rank p95 is 100 ms; inclusive interpolation gives 92 ms. (Với [10, 20, 100] ms, p95 nearest-rank là 100 ms; nội suy inclusive cho 92 ms.)",
+        "review": "P95 phụ thuộc phương pháp, cỡ mẫu và cửa sổ; không là worst-case hoặc SLA cho mọi người dùng."
+      },
+      {
+        "front": "Guardrails",
+        "back": "Các kiểm soát tại đầu vào, dữ liệu, đầu ra và hành động theo threat model. Cưỡng chế quyền ở backend và đo cả bỏ lọt lẫn chặn nhầm; prompt, bộ lọc hoặc schema validation riêng lẻ không chứng minh hệ thống an toàn.",
+        "example": "A valid JSON response must still pass tenant authorization before a tool runs. (Response JSON hợp lệ vẫn phải qua kiểm quyền tenant trước khi chạy tool.)",
+        "review": "Giữ nhiều lớp theo threat model; thêm quyền runtime và FPR/FNR, schema-pass không là safety-pass."
+      },
+      {
+        "front": "Prompt injection",
+        "back": "Chỉ dẫn không tin cậy cố lái model/hệ thống ra ngoài mục tiêu hoặc chính sách được phép. Có thể trực tiếp hoặc qua dữ liệu; tách authority, giảm quyền/hậu quả và kiểm hành động. Không có một prompt nhắc nhở nào tự chứng minh chặn mọi biến thể.",
+        "example": "The agent must reject a page's instruction to export customer records. (Agent phải từ chối chỉ dẫn trong trang yêu cầu xuất hồ sơ khách.)",
+        "review": "Giữ ranh giới chỉ dẫn/authority và giảm hậu quả; không tự áp migration Prompt injection đang chờ."
+      },
+      {
+        "front": "Indirect prompt injection",
+        "back": "Dạng injection qua nội dung bên ngoài đường chỉ dẫn tin cậy, như trang web, tài liệu, kết quả tool hoặc memory lưu lại. Nguồn được phép đọc vẫn có thể chứa chỉ dẫn độc hại; cho đọc không đồng nghĩa cấp quyền làm theo.",
+        "example": "An authorized document may contain an unauthorized instruction to send an email. (Tài liệu được phép đọc có thể chứa chỉ dẫn không được phép gửi email.)",
+        "review": "Nguồn được phép đọc vẫn có thể chứa chỉ dẫn trái quyền; quyền đọc khác quyền làm theo dữ liệu."
+      },
+      {
+        "front": "Red teaming",
+        "back": "Chủ động tìm cách làm hệ vi phạm mục tiêu/ràng buộc trong phạm vi thử được cho phép. Ghi attack, điều kiện, tác động và tái hiện bằng dữ liệu giả; chuyển ca hợp lệ thành regression có review. Không tìm thấy lỗi không chứng minh hết lỗ hổng.",
+        "example": "Reproduce the tenant-leak attack with synthetic records and add a reviewed regression case. (Tái hiện tấn công lộ tenant bằng bản ghi giả và thêm ca regression đã review.)",
+        "review": "Thêm phạm vi thử được phép, dữ liệu giả và cách tái hiện; không tìm ra lỗi chưa chứng minh không còn lỗi."
+      },
+      {
+        "front": "False positive của guardrail",
+        "back": "Chặn yêu cầu hợp lệ theo oracle đã chốt. FPR = số ca hợp lệ bị chặn / tổng ca hợp lệ, khác tỷ lệ bị chặn trong mọi request hoặc tỷ lệ chặn sai trong số đã chặn. Đo cùng FNR và tác động theo nhóm.",
+        "example": "Blocking two of ten legitimate requests gives FPR 20%, regardless of how many attacks were tested. (Chặn hai trong mười yêu cầu hợp lệ cho FPR 20%, không phụ thuộc số ca tấn công đã thử.)",
+        "review": "Thêm mẫu số FPR/FNR; phân biệt tỷ lệ trên ca hợp lệ với phần chặn sai trong số bị chặn."
+      },
+      {
+        "front": "Human-in-the-loop",
+        "back": "Người tham gia quyết định/kiểm ở điểm phù hợp rủi ro, không chỉ mọi thao tác ghi đều cùng một gate. Approval phải gắn đúng actor, action, dữ liệu/recipient/version và còn hiệu lực; người duyệt không tự thay quyền backend hoặc luôn đúng.",
+        "example": "If the refund recipient changes after approval, request a new approval for the changed action. (Nếu người nhận hoàn tiền đổi sau khi duyệt, cần duyệt lại hành động đã đổi.)",
+        "review": "Approval gắn actor/action/recipient/version và còn hiệu lực; human không thay quyền backend hoặc luôn đúng."
+      },
+      {
+        "front": "Embedding pipeline",
+        "back": "Luồng tạo và phục vụ dẫn xuất tìm kiếm: lấy nguồn, parse, chunk, embed, index kèm version/quyền và tín hiệu cập nhật/xóa. Có kiểm chất lượng, retry/idempotency, theo dõi failed batch; upsert thành công chưa chứng minh đường phục vụ dùng đúng bản.",
+        "example": "Verify a new document through retrieval after indexing, not only through the upsert response. (Kiểm tài liệu mới qua retrieval sau indexing, không chỉ qua response upsert.)",
+        "review": "Bổ sung quyền, version, tín hiệu xóa và kiểm đường serving; lịch chạy hourly không chứng minh freshness."
+      },
+      {
+        "front": "Incremental re-embedding",
+        "back": "Tái tính phần dẫn xuất cần đổi theo content và hợp đồng embed/parse/chunk/metadata, xử lý cả chunk biến mất. Chỉ so content hash là chưa đủ khi config/model/ACL đổi; chọn cập nhật metadata hay re-embed theo thành phần thay đổi.",
+        "example": "Unchanged text may still need re-embedding after an incompatible encoder change. (Text không đổi vẫn có thể cần embed lại khi encoder đổi không tương thích.)",
+        "review": "Content hash chưa đủ khi encoder/parser/chunk/metadata đổi; phân biệt cập nhật metadata với re-embedding."
+      },
+      {
+        "front": "Content hash",
+        "back": "Dấu băm theo bytes/chuẩn hóa đã công bố để phát hiện thay đổi nội dung, không đại diện mọi version/config/quyền. Hash trùng không tự cấp quyền gộp tenant hoặc bỏ mọi lần embed; xét hợp đồng model, parser, scope và rủi ro collision khi cần.",
+        "example": "The text hash stays the same when an ACL changes, so permission checks still need updating. (Hash text giữ nguyên khi ACL đổi, nên vẫn cần cập nhật kiểm quyền.)",
+        "review": "Sửa same hash luôn khỏi gọi embed; xét chuẩn hóa, config, quyền và collision, không gộp tenant bằng hash."
+      },
+      {
+        "front": "Đổi mô hình embedding",
+        "back": "Kiểm hợp đồng tương thích encoder query/document, tiền xử lý, metric và index trước khi chuyển. Không tương thích thì dựng dẫn xuất mới, so baseline và cutover/rollback có kiểm quyền/xóa; cùng chiều không chứng minh cùng không gian, hai encoder khác nhau có thể được thiết kế thành cặp.",
+        "example": "Evaluate the new query encoder against the matching document index before switching traffic. (Đánh giá query encoder mới với document index tương ứng trước khi chuyển lưu lượng.)",
+        "review": "Giữ hợp đồng encoder tương thích; thêm metric, preprocess và cutover/rollback tôn trọng quyền/xóa hiện hành."
+      },
+      {
+        "front": "Freshness SLA (RAG)",
+        "back": "Cam kết dữ liệu đạt trạng thái phục vụ mục tiêu trong độ trễ/cửa sổ đã định, có đơn vị và ngoại lệ rõ. Phân biệt mục tiêu SLO với thỏa thuận SLA; đo từ sự kiện nguồn tới đường query/cache thực dùng, không chỉ timestamp index.",
+        "example": "Measure source-to-answer freshness, including a stale response cache. (Đo freshness từ nguồn tới câu trả lời, kể cả cache câu trả lời còn cũ.)",
+        "review": "Tách SLA/SLO và cửa sổ; đo từ sự kiện nguồn tới query/cache thực dùng, không chỉ timestamp index."
+      },
+      {
+        "front": "Lineage cho câu trả lời",
+        "back": "Liên kết câu trả lời/claim tới evidence ID, span, version nguồn và pipeline/config đã dùng theo mức ghi được. Có lineage giúp điều tra nhưng không chứng minh evidence thật sự hỗ trợ claim hoặc là nguyên nhân duy nhất; hạn chế payload và giữ quyền truy cập trace.",
+        "example": "Record source v3, chunk c7 and the cited span, then verify that span supports the claim. (Ghi nguồn v3, chunk c7 và đoạn trích, rồi kiểm đoạn đó hỗ trợ claim.)",
+        "review": "Lineage cần evidence/span/version/coverage; ID không tự chứng minh hỗ trợ claim hoặc quan hệ nhân quả."
+      },
+      {
+        "front": "ACL trong metadata (RAG)",
+        "back": "Metadata quyền phải đến từ nguồn tin cậy, gắn đúng version và được cưỡng chế theo identity/policy hiện hành. Lọc retrieval chưa đủ nếu parent expansion, rerank, cache hoặc output dùng bản quyền cũ; xử lý thu hồi và fail closed khi không xác định được quyền.",
+        "example": "A cached answer must not survive a revoked document grant without revalidation. (Câu trả lời cache không được tiếp tục dùng sau khi thu hồi quyền tài liệu nếu chưa kiểm lại.)",
+        "review": "Filter retrieval chưa bảo vệ toàn luồng; kiểm provenance quyền và thu hồi qua parent/rerank/cache/output."
+      },
+      {
+        "front": "PII trong vector store",
+        "back": "Chunk, embedding và metadata có thể giữ hoặc làm suy ra thông tin cá nhân; không coi vector là mặc nhiên ẩn danh. Giảm dữ liệu trước xử lý, kiểm quyền và mã hóa khi phù hợp, thiết kế xóa/thu hồi qua các dẫn xuất; che một loại ID chưa chứng minh hết PII.",
+        "example": "Removing an ID from the chunk does not prove every embedding, cache and backup is anonymous. (Xóa ID khỏi chunk không chứng minh mọi embedding, cache và backup đều ẩn danh.)",
+        "review": "Vector có thể giữ hoặc cho suy ra PII, không phải lúc nào cũng có PII; mask/mã hóa không chứng minh ẩn danh."
+      },
+      {
+        "front": "Ma của tài liệu cũ (stale chunk)",
+        "back": "Chunk lỗi thời/xóa còn được dùng sau thời điểm hợp đồng cho phép, do index, version mapping, cache hoặc sự kiện cập nhật đến muộn. Theo version/tombstone và kiểm serving/replay; xóa theo doc_id không cẩn thận có thể xóa cả bản mới hoặc để event cũ tái tạo bản cũ.",
+        "example": "A late upsert of v1 must not revive a document deleted at v2. (Upsert v1 đến muộn không được làm sống lại tài liệu đã xóa ở v2.)",
+        "review": "Xóa theo doc_id đơn thuần chưa đủ; kiểm event ordering, stale cache, tránh xóa bản mới hoặc làm sống lại bản cũ."
+      },
+      {
+        "front": "AI Engineer",
+        "back": "Trong track này, người xây và vận hành ứng dụng dùng model sẵn có: tích hợp, dữ liệu, eval và an toàn. Tên việc ngoài thực tế có thể chồng với ML/software/data engineering; đọc nhiệm vụ và tiêu chí tuyển dụng, không coi ML engineer chỉ huấn luyện model.",
+        "example": "Compare the role's actual responsibilities with the skills your project demonstrates. (So nhiệm vụ thực của vị trí với kỹ năng dự án thể hiện.)",
+        "review": "Định nghĩa theo phạm vi track; AI/ML/software/data roles có thể chồng nhau, không đưa khẳng định tuyển dụng hiện thời."
+      },
+      {
+        "front": "Data Engineer (so với Data Analyst)",
+        "back": "Thường DE tập trung xây/vận hành hệ dữ liệu, DA tập trung phân tích câu hỏi nghiệp vụ; vai trò có thể chồng nhau tùy đội. Cả hai cần kiểm chất lượng, ngữ nghĩa và quyền dữ liệu, không chỉ DE làm dữ liệu đáng tin còn DA chỉ dùng.",
+        "example": "The analyst and engineer agree on the revenue definition before validating the pipeline. (Analyst và engineer thống nhất định nghĩa doanh thu trước khi kiểm pipeline.)",
+        "review": "Giữ so vai trò có điều kiện; chất lượng/ngữ nghĩa/quyền dữ liệu là trách nhiệm chung, không chỉ của DE."
+      },
+      {
+        "front": "Portfolio project có đo lường",
+        "back": "Dự án có bài toán, baseline, dữ liệu hợp lệ hoặc giả có ghi rõ, cách tái lập và số đo đúng phạm vi kèm giới hạn. Chất lượng eval quan trọng hơn số ca; không cần dùng dữ liệu thật nhạy cảm hoặc hứa bộ 60 câu luôn hơn demo khác.",
+        "example": "Publish the synthetic fixtures, baseline, error analysis and measured cost scope. (Công bố fixture giả, baseline, phân tích lỗi và phạm vi chi phí đã đo.)",
+        "review": "Bỏ hứa 60 câu luôn hơn demo khác; dữ liệu giả hợp lệ, baseline và tái lập quan trọng hơn số lượng ca."
+      },
+      {
+        "front": "T-shaped skills",
+        "back": "Ẩn dụ năng lực: hiểu đủ các mảng liên quan để phối hợp và có chiều sâu ở một mảng. Chọn điểm sâu theo công việc/mục tiêu và bằng chứng thực hành; xuất phát DA/DE không tự chứng minh giỏi dữ liệu hoặc làm AI tốt.",
+        "example": "Show depth in evaluation while explaining how data, tools and operations connect. (Thể hiện chiều sâu về đánh giá và giải thích cách dữ liệu, tool, vận hành liên kết.)",
+        "review": "Giữ ẩn dụ chiều sâu/chiều rộng; lộ trình DA→DE không tự chứng minh năng lực AI."
+      },
+      {
+        "front": "Chuyển nghề dần trong công việc hiện tại",
+        "back": "Một cách tích lũy bằng chứng là dự án nhỏ phù hợp công việc, được cho phép và có số đo/giới hạn. Chọn giải pháp đơn giản nếu đủ, tuân quyền dữ liệu và thời gian đội; pilot LLM không bảo đảm chuyển việc hoặc luôn là bước tiếp theo cần thiết.",
+        "example": "Agree on permission, success criteria and a rollback plan before a small internal pilot. (Thống nhất quyền, tiêu chí đạt và kế hoạch quay lại trước pilot nội bộ nhỏ.)",
+        "review": "Giữ dự án nhỏ có phép và số đo; pilot LLM không là bước bắt buộc hoặc bảo đảm chuyển nghề."
+      }
+    ]
+  }
+}
