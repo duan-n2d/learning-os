@@ -32,14 +32,18 @@ Data engineering là vòng đời liên tục, không phải xây pipeline một
 - Tài liệu hóa quyết định/giả định mà người bảo trì sau cần biết.
 - Đo hành vi dịch vụ từ góc nhìn consumer, không chỉ trạng thái task.
 
-## Data Engineer và Software Engineer
+## Ví dụ vận hành: nguồn giao dữ liệu trễ
 
-Hai vai trò giao nhau ở lập trình, kiểm thử, tư duy hệ thống và vận hành. Data engineering bổ sung trách nhiệm về ý nghĩa dữ liệu, grain, hành vi thời gian, chất lượng, lineage và mẫu truy cập phân tích. Software engineering đóng góp thực hành có giá trị như thiết kế module, code review, CI/CD, API contract và ứng phó sự cố. Không vai trò nào chỉ là vận hành công cụ; cả hai cần hiểu hệ thống và người dùng.
+Giả sử bảng `orders` thường hoàn tất lúc 06:00, nhưng đến 06:40 phân vùng mới nhất vẫn là ngày hôm trước. Dashboard doanh thu chạy lúc 07:00 và SLA freshness là sáu giờ. Một quy trình vận hành có thể làm theo thứ tự:
 
-## Xây bằng chứng portfolio
+1. **Phát hiện:** kiểm tra thời điểm event mới nhất và thời điểm ingest thành công; không chỉ dựa vào trạng thái task màu xanh.
+2. **Khoanh vùng:** xác định độ trễ bắt đầu ở nguồn, hàng đợi ingestion hay phép biến đổi. So sánh số hàng và watermark giữa các ranh giới.
+3. **Giảm tác động:** giữ nguyên bản dashboard cuối cùng đã đạt kiểm tra, gắn nhãn thời điểm dữ liệu và thông báo cho consumer; không công bố một phân vùng cũ như thể là mới.
+4. **Khôi phục:** chạy lại từ checkpoint hoặc backfill khoảng thiếu với khóa ghi idempotent; sau đó kiểm tra count, khóa duy nhất và tổng tiền đối chiếu.
+5. **Đóng sự cố:** ghi timeline, nguyên nhân, consumer bị ảnh hưởng và hành động ngăn tái diễn; cập nhật runbook nếu bước xử lý còn phụ thuộc trí nhớ cá nhân.
 
-Dự án tốt cho thấy vấn đề, kiến trúc, contract dữ liệu, đánh đổi, test, sự cố quan sát được, khôi phục và hạn chế đã biết. Có hướng dẫn setup tái tạo và demo ngắn. Giải thích lý do chọn công cụ và điều gì thay đổi ở quy mô lớn; danh sách công nghệ dài là bằng chứng yếu hơn hệ thống chạy được, dễ hiểu.
+Tách chỉ số giúp chọn đúng hành động: freshness cho biết dữ liệu cũ bao lâu; lag cho thấy backlog; error rate cho biết lỗi xử lý; thời gian commit giúp nhận ra nút thắt xuất bản. Một cảnh báo nên chỉ rõ bảng, phân vùng, ngưỡng, lần thành công gần nhất và người chịu trách nhiệm.
 
-## Bài tập
+## Bài tập: viết runbook có thể bàn giao
 
-Viết kế hoạch vòng đời một trang cho đồ án kho dữ liệu: người dùng, quyết định thiết kế, kiểm tra trước phát hành, tín hiệu vận hành, chủ sở hữu sự cố, quy trình breaking change và điều kiện ngừng. Nêu một phản hồi production làm thay đổi thiết kế.
+Với ví dụ `orders` trễ ở trên, viết runbook tối đa một trang gồm điều kiện kích hoạt, ba truy vấn/kiểm tra đầu tiên, cách giữ nguyên dữ liệu đã công bố, bước replay an toàn, phép đối chiếu trước khi mở lại consumer và điều kiện đóng sự cố. Dùng số giả lập rõ ràng (ví dụ SLA sáu giờ, nguồn trễ 40 phút) và nêu cách xử lý nếu replay tạo bản ghi trùng. Một người khác phải có thể làm theo mà không cần hỏi tác giả.

@@ -52,4 +52,4 @@ Tạo năm câu hỏi trên một mart đơn hàng. Với mỗi câu, ghi hợp 
 
 ## Thực hành nối tiếp trong track
 
-[B5: lab và phạm vi bằng chứng](/library/data-eng/b5-metric-serving-lab) nối dữ liệu current B3, quyền B4 và báo cáo eval/tracing/cost. Baseline typed-request/lexical được kiểm local; chưa gọi LLM, vector store hoặc BI SaaS. Giữ yêu cầu generation/tích hợp đầy đủ của dự án như phần mở rộng cần kiểm riêng, không gắn điểm fixture local thành model accuracy.
+Dùng [B5 metric-serving lab](/library/data-eng/b5-metric-serving-lab) để kiểm schema/metric resolution và authorization trước SQL generation; sinh SQL từ câu hỏi tự nhiên vẫn nằm ngoài fixture hiện chạy.

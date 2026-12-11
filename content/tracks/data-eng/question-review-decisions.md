@@ -44,3 +44,20 @@ Exact-match 0 không chứng minh mọi nội dung tương tự đều đã đư
 Đối chiếu toàn bank trước chốt phát hiện phương án tombstone dự kiến đã có câu ở streaming-cdc. Vì yêu cầu không trùng, bản thay thế cuối dùng phạm vi idempotency orders + notification_outbox; không tạo lại câu tombstone chỉ đổi version. Bảng trên và manifest là bản cuối.
 
 Nguồn đối chiếu cho bản thay thế: [Flink session windows](https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/datastream/operators/windows/), [Iceberg evolution](https://iceberg.apache.org/docs/latest/evolution/), [Debezium outbox event ID](https://debezium.io/documentation/reference/transformations/outbox-event-router.html). Ví dụ outbox là phản ví dụ tự đặt về retry, không tuyên bố đã chạy Debezium.
+
+
+## New similarity scan (2026-12-06)
+
+Reviewed all 280 question stems with a character 2-4 gram TF-IDF candidate scan (11 pairs at cosine >= 0.35), then manually compared the stem, answer, choices and explanation. There are no exact normalized stem duplicates. The scan identified three additional likely semantic duplicates: WAP (`s_668b1fb659998435` / `s_0426b4c74bf92166`), inferred member (`s_bdf6082de204cdf0` / `s_1f90da1c721bc0e2`), and idempotent retry strategies (`s_9250dd1862b4a70a` / `s_ad75e59ac6098487`). Eight other candidates test distinct or complementary outcomes. Details: `practice/runtime-evidence/semantic-review-2026-12-06.json`.
+
+At the time of the initial scan, no new question stems or IDs had been changed. The three previously approved old-to-new migrations remained separately recorded. The three further pairs and initial proposals below were pending at that point; the follow-up execution recorded after that review supersedes the pending state.
+
+## Applied old-to-new mapping for 3 additional semantic duplicate pairs
+
+The current bank has zero exact normalized duplicate stems. Manual review found three additional same-objective pairs. Per the user's instruction to finish the follow-up plan, one question in each pair was replaced in source, with type and difficulty preserved; the remaining question in each pair stays as the keeper. No database or learning history was changed.
+
+- `s_0426b4c74bf92166` -> `s_7b7b7d1f439c634c`: duplicate Write-Audit-Publish prompt replaced with a dbt source-freshness/SLA scenario.
+- `s_1f90da1c721bc0e2` -> `s_e0345544920cdb82`: duplicate inferred-member prompt replaced with Flink sink-backpressure diagnosis.
+- `s_ad75e59ac6098487` -> `s_8882f934f3714da0`: duplicate idempotent-retry prompt replaced with the checkpoint/commit-to-snapshot freshness trade-off.
+
+The applied stems, choices, answer keys, explanations, and ID calculations are in `practice/runtime-evidence/semantic-review-2026-12-06.json`. The replacements preserve `type` and `difficulty`; the checkpoint/freshness replacement was chosen to avoid introducing another small-file/compaction question. The migration manifest and revision receipt include all six approved replacement pairs. No seed or deploy.

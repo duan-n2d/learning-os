@@ -58,7 +58,7 @@ Nhiều nền tảng lakehouse rơi vào giữa: streaming ingestion vào bảng
 
 **Cách hoạt động.**
 
-- **Kafka Connect:** đặt `errors.tolerance=all`, `errors.deadletterqueue.topic.name` và `errors.deadletterqueue.context.headers.enable=true` cho sink connector; record lỗi đi vào DLQ topic kèm header mô tả lỗi, topic, partition và offset gốc.
+- **Kafka Connect:** đặt `errors.tolerance=all`, `errors.deadletterqueue.topic.name` và <code>errors.<wbr>deadletterqueue.<wbr>context.<wbr>headers.<wbr>enable=true</code> cho sink connector; record lỗi đi vào DLQ topic kèm header mô tả lỗi, topic, partition và offset gốc.
 - **Flink:** định tuyến record parse hoặc kiểm định lỗi sang một *side output*, rồi sink stream đó vào DLQ topic hoặc bảng.
 - **Message queue (ví dụ Amazon SQS):** redrive policy chuyển message sang DLQ sau khi nó được nhận một số lần tối đa mà không bị xóa.
 - **Lakehouse:** một bảng Iceberg cách ly chứa payload raw, loại lỗi, thông điệp lỗi, tọa độ nguồn, phiên bản job và timestamp, dễ truy vấn và đếm.
