@@ -11,6 +11,7 @@ tags:
 - liaison
 - nguyên âm mũi
 - phần tiếp nối
+concepts: [fr/liaison-rules]
 ---
 
 # A1: liaison,enchaînement và lượt luyện có giới hạn

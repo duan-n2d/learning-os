@@ -76,6 +76,28 @@ learnApi.get('/learn/:track/:slug', async (c) => {
   return c.json(out)
 })
 
+learnApi.get('/learn/:track/:slug/attempts', async (c) => {
+  const id = `${c.req.param('track')}/${c.req.param('slug')}`
+  const exists = await c.env.DB.prepare('SELECT 1 FROM learn_lessons WHERE id = ?1').bind(id).first()
+  if (!exists) throw new HttpError(404, 'Không tìm thấy bài học này.')
+  const rows = await c.env.DB.prepare('SELECT id, response, reflection, created_at FROM practice_attempts WHERE lesson_id = ?1 ORDER BY id DESC LIMIT 20').bind(id).all()
+  return c.json(rows.results)
+})
+
+learnApi.post('/learn/:track/:slug/attempts', async (c) => {
+  const id = `${c.req.param('track')}/${c.req.param('slug')}`
+  const exists = await c.env.DB.prepare('SELECT 1 FROM learn_lessons WHERE id = ?1').bind(id).first()
+  if (!exists) throw new HttpError(404, 'Không tìm thấy bài học này.')
+  let b: Record<string, unknown>
+  try { b = await c.req.json() as Record<string, unknown> }
+  catch { throw new HttpError(400, 'Dữ liệu gửi lên không phải JSON hợp lệ.') }
+  const response = typeof b.response === 'string' ? b.response.trim() : ''
+  const reflection = typeof b.reflection === 'string' ? b.reflection.trim() : ''
+  if (!response || response.length > 8000 || reflection.length > 2000) throw new HttpError(400, 'Bài làm cần có nội dung và không vượt giới hạn ký tự.')
+  const result = await c.env.DB.prepare('INSERT INTO practice_attempts (lesson_id, response, reflection, created_at) VALUES (?1, ?2, ?3, ?4)').bind(id, response, reflection, Date.now()).run()
+  return c.json({ id: result.meta.last_row_id, response, reflection, created_at: Date.now() }, 201)
+})
+
 /** Remember where the learner is, the ticked "you will learn" items, the quiz score, and whether the lesson is finished. */
 learnApi.put('/learn/:track/:slug/progress', async (c) => {
   const id = `${c.req.param('track')}/${c.req.param('slug')}`

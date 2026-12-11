@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { speak } from './bits'
 
 type Example = { text: string; ipa?: string; note: string }
@@ -44,12 +44,53 @@ const examples: Record<string, Example[]> = {
 
 export function ArticlePronunciation({ articleId, trackId, selection }: { articleId: string; trackId: string; selection: string }) {
   const [error, setError] = useState('')
+  const [recording, setRecording] = useState(false)
+  const [recordingUrl, setRecordingUrl] = useState('')
+  const recorder = useRef<MediaRecorder | null>(null)
+  const stream = useRef<MediaStream | null>(null)
+  const url = useRef('')
+  const mounted = useRef(true)
+  useEffect(() => () => {
+    mounted.current = false
+    recorder.current?.stop()
+    stream.current?.getTracks().forEach((track) => track.stop())
+    if (url.current) URL.revokeObjectURL(url.current)
+  }, [])
   const lang = languages[trackId]
   if (!lang) return null
   const samples = examples[articleId] ?? []
 
   function play(text: string) {
     setError(speak(text, lang) ? '' : 'Trình duyệt này không hỗ trợ đọc văn bản. Hãy thử trình duyệt có Speech Synthesis.')
+  }
+
+  async function startRecording() {
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+      setError('Trình duyệt này không hỗ trợ ghi âm. Bạn vẫn có thể nghe mẫu và luyện đọc.')
+      return
+    }
+    try {
+      const microphone = await navigator.mediaDevices.getUserMedia({ audio: true })
+      stream.current = microphone
+      const chunks: BlobPart[] = []
+      const next = new MediaRecorder(microphone)
+      next.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data) }
+      next.onstop = () => {
+        microphone.getTracks().forEach((track) => track.stop())
+        stream.current = null
+        if (!mounted.current) return
+        if (url.current) URL.revokeObjectURL(url.current)
+        url.current = URL.createObjectURL(new Blob(chunks, { type: next.mimeType || 'audio/webm' }))
+        setRecordingUrl(url.current)
+        setRecording(false)
+      }
+      recorder.current = next
+      next.start()
+      setError('')
+      setRecording(true)
+    } catch {
+      setError('Chưa truy cập được micro. Hãy kiểm tra quyền micro trong trình duyệt.')
+    }
   }
 
   return (
@@ -70,6 +111,13 @@ export function ArticlePronunciation({ articleId, trackId, selection }: { articl
       <div className="article-pronunciation__selection">
         <span className="small">{selection ? `Đã chọn: ${selection}` : 'Bôi đen một từ hoặc cụm từ trong bài để nghe thêm.'}</span>
         <button type="button" className="btn" disabled={!selection} onClick={() => play(selection)}>Nghe đoạn đã chọn</button>
+      </div>
+      <div className="article-pronunciation__selection">
+        <span className="small">Tự ghi âm, nghe lại và so với mẫu. Bản ghi chỉ ở thiết bị này, không được tải lên hay chấm điểm.</span>
+        <button type="button" className="btn" onClick={() => recording ? recorder.current?.stop() : void startRecording()} aria-pressed={recording}>
+          {recording ? 'Dừng ghi âm' : 'Ghi âm để tự đối chiếu'}
+        </button>
+        {recordingUrl && <audio controls src={recordingUrl} aria-label="Nghe lại bản ghi của bạn" />}
       </div>
       {error && <p className="small" role="alert">{error}</p>}
     </section>

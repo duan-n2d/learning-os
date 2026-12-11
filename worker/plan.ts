@@ -504,6 +504,7 @@ planApi.get('/week', async (c) => {
     .bind(from, to)
     .first<{ cards: number; lessons_mastered: number; answers: number }>()
   const refl = await env.DB.prepare('SELECT answers, updated_at FROM weekly_reflections WHERE week_start = ?1').bind(start).first<{ answers: string; updated_at: number }>()
+  const practice = await env.DB.prepare('SELECT count(*) AS n FROM practice_attempts WHERE created_at >= ?1 AND created_at < ?2').bind(from, to).first<{ n: number }>()
   const performance = {
     current: await weekPerformance(env, from, to),
     previous: await weekPerformance(env, from - 7 * DAY_MS, from),
@@ -515,6 +516,7 @@ planApi.get('/week', async (c) => {
     prev: addDays(start, -7),
     next: nextStart <= today ? nextStart : null,
     rows: rows.filter((r) => r.minutes.some((m) => m > 0)),
+    practice_attempts: practice?.n ?? 0,
     totals: {
       minutes: Math.round(acts.reduce((a, x) => a + x.minutes, 0)),
       days: new Set(acts.filter((a) => a.minutes >= 1).map((a) => a.day)).size,

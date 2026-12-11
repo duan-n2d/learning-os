@@ -60,7 +60,7 @@ def main():
     thread=dict(id='readme-demo-chat',title='Hội thoại minh họa: timeout API',track_id='ai-eng',created_at=STAMP-600000,updated_at=STAMP-300000,messages=2,summary=None,summary_updated_at=None)
     messages=[dict(id=1,thread_id=thread['id'],role='user',content='Timeout sau khi gửi yêu cầu có nghĩa server chưa xử lý không?',created_at=STAMP-600000),
         dict(id=2,thread_id=thread['id'],role='assistant',content='**Chưa thể kết luận.** Timeout chỉ cho biết client chưa nhận đủ phản hồi.\n\nVí dụ ledger của bài có ba nhánh:\n- **pending**: chờ hoặc tra trạng thái trong ngân sách.\n- **committed**: lấy lại kết quả đã lưu, không tạo thêm hiệu ứng.\n- **absent**: chỉ đặt chỗ và thực hiện khi hợp đồng ledger cho phép kết luận này.\n\nĐọc [HTTP và lỗi API có giới hạn](/library/ai-eng/http-api-failures), rồi thử ca lỗi trước commit.\n\n_Hội thoại minh họa cho screenshot; không phải kết quả gọi model trực tiếp._',created_at=STAMP-300000)]
-    requests=[];errors=[];unexpected=[];cases=[]
+    requests=[];errors=[];unexpected=[];cases=[];practice_writes=[]
     with sync_playwright() as pw:
         chrome=os.environ.get('CHROME_PATH','C:/Program Files/Google/Chrome/Application/chrome.exe')
         browser=pw.chromium.launch(headless=True,**({'executable_path':chrome} if Path(chrome).exists() else {}))
@@ -69,6 +69,7 @@ def main():
                 ('today-desktop.png','/',(1440,1000),'light'),
                 ('today-mobile.png','/',(390,844),'light'),
                 ('lesson-desktop.png','/learn/ai-eng/'+slug,(1440,1000),'dark'),
+                ('lesson-mobile.png','/learn/ai-eng/'+slug,(390,844),'light'),
                 ('chat-desktop.png','/chat',(1440,1000),'light'),
             ]:
                 context=browser.new_context(viewport=dict(width=size[0],height=size[1]),color_scheme=theme,reduced_motion='reduce',locale='vi-VN',timezone_id='Asia/Ho_Chi_Minh')
@@ -76,14 +77,21 @@ def main():
                 def api(route):
                     req=route.request;path=urlparse(req.url).path.removeprefix('/api');requests.append(dict(method=req.method,path=path))
                     if req.method=='PUT' and path=='/learn/ai-eng/'+slug+'/progress':payload={'ok':True}
+                    elif req.method=='POST' and path=='/learn/ai-eng/'+slug+'/attempts':
+                        practice_writes.append(req.post_data_json)
+                        payload=dict(id=1,response=req.post_data_json['response'],reflection=req.post_data_json['reflection'],created_at=STAMP)
                     elif req.method!='GET':unexpected.append(req.method+' '+path);route.abort();return
                     elif path=='/settings':payload=dict(theme=theme)
                     elif path=='/today':payload=today
                     elif path=='/tracks':payload=tracks
+                    elif path=='/concepts':payload=[]
+                    elif path=='/storage/usage':payload=dict(status='unconfigured',level='normal',stale=False)
+                    elif path=='/learning/content':payload=dict(concepts=[],resources=[])
                     elif path=='/week':payload=week
                     elif path=='/decks':payload=[]
                     elif path=='/learn':payload=[summary]
                     elif path=='/learn/ai-eng/'+slug:payload=learn
+                    elif path=='/learn/ai-eng/'+slug+'/attempts':payload=[]
                     elif path=='/chat/threads':payload=[thread]
                     elif path=='/chat/threads/'+thread['id']:payload=dict(**thread,list=messages,has_more=False)
                     else:unexpected.append(req.method+' '+path);route.abort();return
@@ -107,17 +115,26 @@ def main():
                 page.evaluate('window.scrollTo(0,0)')
                 page.screenshot(path=str(OUT/name),full_page=False,animations='disabled')
                 cases.append(dict(file=name,path=route_path,viewport=list(size),theme=theme,sha256=sha(OUT/name)))
+                if name=='lesson-mobile.png':
+                    page.get_by_label('Bài làm hoặc đường dẫn bằng chứng').fill('Bản thử cho bài thực hành')
+                    page.get_by_label('Điểm cần sửa ở lần tiếp theo').fill('Cần giải thích bước đầu')
+                    page.get_by_role('button',name='Lưu lần thực hành').click()
+                    page.get_by_label('Bài làm hoặc đường dẫn bằng chứng').wait_for()
+                    assert practice_writes==[dict(response='Bản thử cho bài thực hành',reflection='Cần giải thích bước đầu')]
+                    assert page.get_by_label('Bài làm hoặc đường dẫn bằng chứng').input_value()==''
+                    page.keyboard.press('Tab')
+                    assert page.evaluate('document.activeElement!==document.body')
                 context.close()
         finally:browser.close()
-    assert len(cases)==4 and not errors and not unexpected
-    source_files=[*used,ROOT/'package-lock.json',ROOT/'src/App.tsx',ROOT/'src/main.tsx',ROOT/'src/components/Page.tsx',ROOT/'src/components/LazyChatBubble.tsx',ROOT/'src/components/ChatBubble.tsx',ROOT/'src/components/Diagram.tsx',ROOT/'src/screens/Today.tsx',ROOT/'src/screens/Learn.tsx',ROOT/'src/screens/Chat.tsx',ROOT/'src/lib/markdown.ts',ROOT/'src/styles/tokens.css',ROOT/'src/styles/base.css',ROOT/'src/styles/screens.css']
-    manifest=dict(captured_date='2026-12-05',source_revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
-        scope='Real built React UI with deterministic intercepted demo APIs; no production learner data or live model responses.',
+    assert len(cases)==5 and not errors and not unexpected,(cases,errors,unexpected)
+    source_files=[*used,ROOT/'package-lock.json',ROOT/'src/App.tsx',ROOT/'src/main.tsx',ROOT/'src/components/Page.tsx',ROOT/'src/components/LazyChatBubble.tsx',ROOT/'src/components/ChatBubble.tsx',ROOT/'src/components/Diagram.tsx',ROOT/'src/components/PracticeEvidence.tsx',ROOT/'src/screens/Today.tsx',ROOT/'src/screens/Learn.tsx',ROOT/'src/screens/Chat.tsx',ROOT/'src/lib/markdown.ts',ROOT/'src/styles/tokens.css',ROOT/'src/styles/base.css',ROOT/'src/styles/screens.css']
+    manifest=dict(captured_date='2026-12-05',source_revision=subprocess.check_output(['git','-c',f'safe.directory={ROOT.as_posix()}','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
+        scope='Real built React UI with deterministic intercepted demo APIs; one intercepted practice write, no production learner data or live model responses.',
         browser_version=browser.version,cases=cases,page_errors=errors,unexpected_API_requests=unexpected,
-        intercepted_API_requests=requests,real_API_writes=0,real_model_calls=0,helper_sha256=sha(Path(__file__)),
+        intercepted_API_requests=requests,intercepted_practice_writes=len(practice_writes),real_API_writes=0,real_model_calls=0,helper_sha256=sha(Path(__file__)),
         source_sha256={p.relative_to(ROOT).as_posix():sha(p) for p in sorted(source_files)},
         limits='Desktop browser viewport emulation; screenshots are not a full accessibility or all-control interaction assessment.')
     (OUT/'capture.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
-    print(json.dumps(dict(passed=True,screenshots=4,bytes=sum((OUT/c['file']).stat().st_size for c in cases),real_API_writes=0,real_model_calls=0)))
+    print(json.dumps(dict(passed=True,screenshots=len(cases),bytes=sum((OUT/c['file']).stat().st_size for c in cases),intercepted_practice_writes=len(practice_writes),real_API_writes=0,real_model_calls=0)))
 
 if __name__=='__main__':main()

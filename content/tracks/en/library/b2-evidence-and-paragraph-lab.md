@@ -6,6 +6,7 @@ level: "Bậc 2 curriculum — không phải nhãn CEFR"
 minutes: 25
 order: 21
 tags: [b2, reading, grammar, vocabulary, editing]
+concepts: [en/contextual-paraphrase]
 ---
 # B2: từ email đăng ký đến đoạn đề xuất có bằng chứng
 

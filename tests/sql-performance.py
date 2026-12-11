@@ -5,7 +5,10 @@ ROOT=Path(__file__).resolve().parents[1]
 old=(ROOT/'tests/fixtures/track-summary-before.sql').read_text(encoding='utf-8')
 new=(ROOT/'tests/fixtures/track-summary-candidate.sql').read_text(encoding='utf-8')
 s=(ROOT/'worker/index.ts').read_text(encoding='utf-8-sig');start=s.index('`SELECT t.*,',s.index('async function trackSummaries'));final=s[start+1:s.index('`,',start)]
-assert final==old, 'Rebenchmark before replacing the production query'
+assert final==old.rstrip('\n'), 'Rebenchmark before replacing the production query'
+retired=json.loads((ROOT/'content/identities/cards.json').read_text(encoding='utf-8'))['retirements']
+predicate="NOT (c.source='seed' AND c.id IN ("+','.join("'"+row['id']+"'" for row in retired)+"))"
+old=old.replace('${retiredSeedCardPredicate}',predicate)
 
 def run(n):
  db=sqlite3.connect(':memory:');db.row_factory=sqlite3.Row

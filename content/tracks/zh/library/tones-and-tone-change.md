@@ -6,6 +6,7 @@ level: HSK 1
 minutes: 8
 order: 2
 tags: [thanh điệu, biến điệu, 不, 一]
+concepts: [zh/tone-sandhi]
 ---
 
 # Bốn thanh điệu và quy tắc biến điệu

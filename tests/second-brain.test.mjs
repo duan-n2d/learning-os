@@ -39,6 +39,7 @@ const { knowledgeGraphApi, canonicalConcept, parseLinkDraft } = await import('..
 const { learningApi, searchLearning, learningResources, sourceConcepts, reviewRecommendations } = await import('../worker/learning.ts')
 const { conceptsApi } = await import('../worker/concepts.ts')
 const { planApi } = await import('../worker/plan.ts')
+const { learnApi } = await import('../worker/learn.ts')
 const { contentPolicyApi, assertContentReviewed, POLICY } = await import('../worker/content-policy.ts')
 const { knowledgeImagesApi, fetchKnowledgeImage, imageInfo } = await import('../worker/knowledge-images.ts')
 const { imageUrl } = await import('../worker/knowledge-fetch.ts')
@@ -73,7 +74,7 @@ function fixture() {
   const app = new Hono()
   app.onError((e,c) => c.json({ error: e.message }, e instanceof HttpError ? e.status : 500))
   app.route('/', knowledgeApi); app.route('/', brainApi); app.route('/', chatApi); app.route('/', knowledgeImportApi); app.route('/', semanticApi)
-  app.route('/', knowledgeGraphApi); app.route('/', learningApi); app.route('/', conceptsApi)
+  app.route('/', knowledgeGraphApi); app.route('/', learningApi); app.route('/', conceptsApi); app.route('/', learnApi)
   app.route('/', contentPolicyApi); app.route('/', knowledgeImagesApi)
   const env = { DB, KNOWLEDGE_CONTENT_POLICY: 'off', KNOWLEDGE_WRITE_LIMITS: 'off' }
   const request = async (path, body, method = body === undefined ? 'GET' : 'POST', extra = {}) => {
@@ -1382,4 +1383,20 @@ test('weekly personal dashboard separates submitted objective answers from revie
   const week = await response.json()
   assert.deepEqual(week.performance.current, { attempted: 2, correct: 1, review_passes: 1, review_lapses: 1 })
   assert.deepEqual(week.performance.previous, { attempted: 1, correct: 0, review_passes: 0, review_lapses: 0 })
+})
+
+test('open practice preserves revisions and rejects empty submissions', async () => {
+  const f = fixture()
+  f.DB.db.exec(`INSERT INTO tracks(id,kind,name,created_at) VALUES ('demo','tech','Demo',1);
+    INSERT INTO learn_lessons(id,track_id,slug,chapter,title,summary,data,created_at)
+    VALUES ('demo/lab','demo','lab','Basics','Lab','Practice','{"steps":[]}',1);`)
+  const path = '/learn/demo/lab/attempts'
+  assert.equal((await f.request(path, { response: '  ' })).status, 400)
+  const first = await f.request(path, { response: 'Version one', reflection: 'Need evidence' })
+  const second = await f.request(path, { response: 'Version two', reflection: 'Added evidence' })
+  assert.equal(first.status, 201)
+  assert.equal(second.status, 201)
+  const history = await f.request(path)
+  assert.equal(history.status, 200)
+  assert.deepEqual(history.json.map(a => a.response), ['Version two', 'Version one'])
 })

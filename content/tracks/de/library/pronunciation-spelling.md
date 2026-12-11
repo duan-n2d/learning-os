@@ -6,6 +6,7 @@ level: A1
 minutes: 9
 order: 1
 tags: [phát âm, Umlaut, ß, ch, sch]
+concepts: [de/umlaut-spelling]
 ---
 
 # Phát âm và chính tả tiếng Đức

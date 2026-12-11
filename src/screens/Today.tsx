@@ -235,6 +235,12 @@ export function TodayScreen() {
         <Link className="btn btn--primary" to={`/concepts/${gaps[0].id}`}>Mở lộ trình học lại</Link>
       </Card>}
 
+      {data.today_minutes > 0 && <Card>
+        <h2 className="section-title">Sau phiên học hôm nay</h2>
+        <p>Bạn đã hoàn thành {minutesText(data.today_minutes)} học tập trung. Xem kết quả theo kỹ năng, lỗi cần sửa và chọn bước tiếp theo dựa trên bằng chứng đã ghi.</p>
+        <Link to="/week">Xem bằng chứng học tập</Link>
+      </Card>}
+
       {!data.has_content && (
         <Card>
           <div className="stack measure">
@@ -261,6 +267,7 @@ export function TodayScreen() {
                 <li key={key} className={'plan-card' + (primary ? ' plan-card--first' : '')}>
                   <span className="plan-card__kind">{step.kind === 'review' ? 'Ôn thẻ' : step.kind === 'lesson' ? 'Bài học' : 'Test ngắn'}</span>
                   <h2>{stepTitle(step)}</h2>
+                  {primary && <p className="plan-card__sub">Ưu tiên đầu tiên vì {step.kind === 'review' ? 'thẻ đã đến hạn và cần được nhớ lại trước khi học mới' : step.kind === 'lesson' ? 'đây là bài tiếp theo trong lộ trình đang học' : step.last ? 'kết quả lần trước cho thấy phần này cần đo lại' : 'chưa có kết quả để xác định mức hiểu hiện tại'}.</p>}
                   {step.kind === 'review' && step.by_track.length > 0 && (
                     <p className="plan-card__sub">{step.by_track.map((t) => `${t.count} ${t.name}`).join(', ')}</p>
                   )}

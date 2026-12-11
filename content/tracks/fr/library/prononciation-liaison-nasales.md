@@ -6,6 +6,7 @@ level: A1
 minutes: 16
 order: 1
 tags: [phát âm, liaison, nguyên âm mũi]
+concepts: [fr/liaison-rules]
 ---
 
 # Phát âm: nhìn chữ, nghe mẫu, rồi kiểm bản thu

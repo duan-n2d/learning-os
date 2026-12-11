@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import type { LearnLesson, LearnSummary } from '../../shared/types'
+import { PracticeEvidence } from '../components/PracticeEvidence'
 import { Card, Page, PageHeader } from '../components/Page'
 import { Diagram, visibleAt } from '../components/Diagram'
 import { Failure, Loading, Markdown } from '../components/bits'
@@ -425,6 +426,8 @@ export function LessonScreen() {
           </li>
         ))}
       </ol>
+
+      <PracticeEvidence key={lesson.id} lessonId={lesson.id} objectives={lesson.learn} />
 
       <div className="article-nav">
         {lesson.prev && <Link to={`/learn/${lesson.prev.id}`}>← {lesson.prev.title}</Link>}

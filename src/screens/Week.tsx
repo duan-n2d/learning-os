@@ -157,6 +157,7 @@ export function WeekScreen() {
           <p>{current.review_passes + current.review_lapses > 0
             ? `${current.review_passes} lượt ôn tự đánh giá nhớ, ${current.review_lapses} lượt quên/khó.`
             : 'Tuần này chưa có lượt ôn thẻ được đánh giá.'}</p>
+          <p>{data.practice_attempts > 0 ? `${data.practice_attempts} bản thực hành mở đã lưu để so sánh và sửa lại.` : 'Tuần này chưa lưu bản thực hành mở nào.'} <Link to="/learn">Mở bài học</Link></p>
           {previous.attempted > 0 && <p className="small muted">Tuần trước: {previous.correct}/{previous.attempted} lượt đúng ({Math.round(100 * previous.correct / previous.attempted)}%). So sánh chỉ tham khảo vì câu hỏi và số lần làm có thể khác nhau.</p>}
           <p className="small muted">Lượt ôn là tự đánh giá; số lượt trả lời đúng chưa chứng minh đã vận dụng được ngoài bài test.</p>
         </div>
