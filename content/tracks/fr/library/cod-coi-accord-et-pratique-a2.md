@@ -1,6 +1,6 @@
 ---
 title: 'COD/COI A2: phân từ và bài tự kiểm có lời giải'
-summary: Đọc cấu trúc động từ và vị trí đại từ ở phần trước. Phần này kiểm hòa hợp phân từ và câu có ngữ cảnh;không
+summary: Đọc cấu trúc động từ và vị trí đại từ ở phần trước. Phần này kiểm hòa hợp phân từ và câu có ngữ cảnh; không
   thấy lui/leur rồi tự thêm dấu giống/số.
 category: Ngữ pháp
 level: A2
@@ -16,9 +16,9 @@ tags:
 
 # COD/COI A2: phân từ và bài tự kiểm có lời giải
 
-Đọc cấu trúc động từ và vị trí đại từ ở phần trước. Phần này kiểm hòa hợp phân từ và câu có ngữ cảnh;không thấy lui/leur rồi tự thêm dấu giống/số.
+Đọc cấu trúc động từ và vị trí đại từ ở phần trước. Phần này kiểm hòa hợp phân từ và câu có ngữ cảnh; không thấy lui/leur rồi tự thêm dấu giống/số.
 
-Chuẩn bị: đọc [phần cơ sở](/library/fr/pronoms-cod-coi). Các mục giữ số thứ tự của chuỗi để đối chiếu.
+Chuẩn bị: đọc [phần cơ sở](/library/fr/pronoms-cod-coi).
 
 ## 3. Phân từ không hòa hợp chỉ vì có lui/leur
 

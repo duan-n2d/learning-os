@@ -72,4 +72,4 @@ nhờ người nghe kiểm độ dễ hiểu. Các so sánh ch với “x”, gn
 gần đúng; không chứng minh hai hệ âm của mọi giọng Việt/Pháp trùng nhau.
 
 
-Tiếp tục [phần thực hành và đối chiếu](/library/fr/liaison-enchainement-et-pratique-a1);giữ nháp trước khi xem lời giải.
+Tiếp tục [A1: liaison, enchaînement và lượt luyện có giới hạn](/library/fr/liaison-enchainement-et-pratique-a1); giữ nháp trước khi xem lời giải.

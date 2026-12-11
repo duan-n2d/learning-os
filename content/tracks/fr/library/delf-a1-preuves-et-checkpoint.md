@@ -1,7 +1,7 @@
 ---
 title: 'A1: giữ giới hạn nguồn và tự kiểm trước project'
-summary: Đọc phần consigne và form trước. Phần này phân biệt đúng/sai/chưa biết rồi tổ chức lượt thử,review và mốc
-  nội bộ;không đổi bài chữ thành chứng nhận nghe/nói.
+summary: Đọc phần consigne và form trước. Phần này phân biệt đúng/sai/chưa biết rồi tổ chức lượt thử, review và mốc
+  nội bộ; không đổi bài chữ thành chứng nhận nghe/nói.
 category: Phương pháp và đánh giá
 level: A1
 minutes: 12
@@ -16,9 +16,9 @@ tags:
 
 # A1: giữ giới hạn nguồn và tự kiểm trước project
 
-Đọc phần consigne và form trước. Phần này phân biệt đúng/sai/chưa biết rồi tổ chức lượt thử,review và mốc nội bộ;không đổi bài chữ thành chứng nhận nghe/nói.
+Đọc phần consigne và form trước. Phần này phân biệt đúng/sai/chưa biết rồi tổ chức lượt thử, review và mốc nội bộ; không đổi bài chữ thành chứng nhận nghe/nói.
 
-Chuẩn bị: đọc [phần cơ sở](/library/fr/delf-a1-lire-consigne-et-evaluer). Các mục giữ số thứ tự của chuỗi để đối chiếu.
+Chuẩn bị: đọc [phần cơ sở](/library/fr/delf-a1-lire-consigne-et-evaluer).
 
 ## 4. Phân biệt sai, chưa biết và đúng trong nguồn
 

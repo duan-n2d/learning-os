@@ -1,7 +1,7 @@
 ---
 title: 'Bốn động từ cốt lõi: chọn ý và tự sửa'
-summary: Đọc bảng chia và cách dùng ở phần trước. Phần này chuyển quy tắc thành câu có ngữ cảnh;thử trước rồi đối
-  lời giải,không chỉ chép một bảng động từ.
+summary: Đọc bảng chia và cách dùng ở phần trước. Phần này chuyển quy tắc thành câu có ngữ cảnh; thử trước rồi đối
+  lời giải, không chỉ chép một bảng động từ.
 category: Ngữ pháp
 level: A1
 minutes: 12
@@ -15,9 +15,9 @@ tags:
 
 # Bốn động từ cốt lõi: chọn ý và tự sửa
 
-Đọc bảng chia và cách dùng ở phần trước. Phần này chuyển quy tắc thành câu có ngữ cảnh;thử trước rồi đối lời giải,không chỉ chép một bảng động từ.
+Đọc bảng chia và cách dùng ở phần trước. Phần này chuyển quy tắc thành câu có ngữ cảnh; thử trước rồi đối lời giải, không chỉ chép một bảng động từ.
 
-Chuẩn bị: đọc [phần cơ sở](/library/fr/etre-avoir-aller-faire). Các mục giữ số thứ tự của chuỗi để đối chiếu.
+Chuẩn bị: đọc [phần cơ sở](/library/fr/etre-avoir-aller-faire).
 
 ## Luyện tập
 

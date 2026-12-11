@@ -1,7 +1,7 @@
 ---
-title: 'A1: liaison,enchaînement và lượt luyện có giới hạn'
-summary: Đọc âm cuối,âm mũi và các tương phản ở phần trước. Phần này phân biệt liaison với enchaînement rồi tổ chức
-  lượt nghe/nói;quiz chữ không xác nhận người học đã phát âm đúng.
+title: 'A1: liaison, enchaînement và lượt luyện có giới hạn'
+summary: Đọc âm cuối, âm mũi và các tương phản ở phần trước. Phần này phân biệt liaison với enchaînement rồi tổ chức
+  lượt nghe/nói; quiz chữ không xác nhận người học đã phát âm đúng.
 category: Phát âm
 level: A1
 minutes: 12
@@ -14,11 +14,11 @@ tags:
 concepts: [fr/liaison-rules]
 ---
 
-# A1: liaison,enchaînement và lượt luyện có giới hạn
+# A1: liaison, enchaînement và lượt luyện có giới hạn
 
-Đọc âm cuối,âm mũi và các tương phản ở phần trước. Phần này phân biệt liaison với enchaînement rồi tổ chức lượt nghe/nói;quiz chữ không xác nhận người học đã phát âm đúng.
+Đọc âm cuối, âm mũi và các tương phản ở phần trước. Phần này phân biệt liaison với enchaînement rồi tổ chức lượt nghe/nói; quiz chữ không xác nhận người học đã phát âm đúng.
 
-Chuẩn bị: đọc [phần cơ sở](/library/fr/prononciation-liaison-nasales). Các mục giữ số thứ tự của chuỗi để đối chiếu.
+Chuẩn bị: đọc [phần cơ sở](/library/fr/prononciation-liaison-nasales).
 
 ## 4. Liaison: một phụ âm vốn câm xuất hiện giữa hai từ
 

@@ -5,8 +5,6 @@ ROOT=Path(__file__).resolve().parents[1]
 E=ROOT/'practice/runtime-evidence'
 def main():
     seen={'learn':{},'library':{}};states={'learn':0,'library':0};motion=0
-    split_path=E/'library-split-map.json'
-    replaced={x['original'] for x in json.loads(split_path.read_text(encoding='utf-8'))['items']} if split_path.exists() else set()
     reports=[
         ('a1/diagrams/render-results.json','learn',None),
         ('a2/final-first-diagrams/render-results.json','learn',None),
@@ -30,10 +28,11 @@ def main():
         ('b2/project-library/article-render-results.json','library',None),
         ('b2/proposal-diagram/render-results.json','learn',None),
         ('final-split-library/article-render-results.json','library',None),
+        ('2026-12-06-followup/library-render/article-render-results.json','library',None),
     ]
     for name,kind,only in reports:
         d=json.loads((E/name).read_text(encoding='utf-8-sig'));assert d['passed'],name
-        selected={k:v for k,v in d['source_sha256'].items() if (only is None or k in only) and not (kind=='library' and k in replaced and name!='final-split-library/article-render-results.json')}
+        selected={} if kind=='library' and name!='2026-12-06-followup/library-render/article-render-results.json' else {k:v for k,v in d['source_sha256'].items() if only is None or k in only}
         for slug,sha in selected.items():
             assert slug not in seen[kind],(name,slug)
             p=ROOT/kind/(slug+('.yaml' if kind=='learn' else '.md'))

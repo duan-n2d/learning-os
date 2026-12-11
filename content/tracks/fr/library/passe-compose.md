@@ -56,4 +56,4 @@ dịch “đi/chuyển” trong tiếng Việt. Khi chưa chắc, tra mẫu đ�
 trợ động từ theo hình dung có di chuyển hay không.
 
 
-Tiếp tục [phần thực hành và đối chiếu](/library/fr/passe-compose-accord-et-pratique-a2);giữ nháp trước khi xem lời giải.
+Tiếp tục [Passé composé A2: hòa hợp, phủ định và thực hành](/library/fr/passe-compose-accord-et-pratique-a2); giữ nháp trước khi xem lời giải.
