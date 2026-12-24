@@ -1,0 +1,225 @@
+id: ielts-r-tfng-09
+chapter: Reading · True / False / Not Given
+order: 1809
+title: 'Giải mẫu bảy phát biểu: đồ hộp từ quân lương tới gian bếp'
+level: advanced
+minutes: 14
+summary: Đi trọn một bài ba đoạn với bảy phát biểu, ghi mảnh quyết định trước khi đọc và viết bằng chứng cho từng
+  nhãn.
+learn:
+- Gạch mảnh quyết định của cả bảy câu trước khi vào bài
+- Ghi câu chứng cho True, False và lý do cho Not Given
+- Nhận ra bẫy cũ khi chúng trộn lẫn trong một bài
+diagram:
+  nodes:
+  - id: n1
+    label: bảy phát biểu
+    kind: queue
+    x: 12
+    y: 14
+  - id: n2
+    label: giải thưởng 1795
+    kind: client
+    x: 37
+    y: 14
+  - id: n3
+    label: mười bốn năm
+    kind: client
+    x: 63
+    y: 14
+  - id: n4
+    label: hộp sắt tráng thiếc
+    kind: client
+    x: 88
+    y: 14
+  - id: n5
+    label: búa và đục
+    kind: client
+    x: 80
+    y: 46
+  - id: n6
+    label: máy dập
+    kind: client
+    x: 50
+    y: 46
+  - id: n7
+    label: nhãn và lý do
+    kind: cache
+    x: 20
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+  - id: e6
+    from: n6
+    to: n7
+steps:
+- title: Gạch mảnh quyết định trước
+  tag: problem
+  body: |-
+    > 1 The prize was announced at a time of war.
+    > 2 The confectioner found his method within a few months.
+    > 3 The confectioner understood why boiling preserved food.
+    > 4 The London workshop paid the confectioner for his idea.
+    > 5 Early customers could buy a special tool for opening cans.
+    > 6 Factories were set up near the places where food was harvested.
+    > 7 Canned fish sold better than canned vegetables.
+
+    Mảnh quyết định lần lượt là: *war* (hoàn cảnh), *a few months* (thời gian), *understood why* (hiểu lý do), *paid* (có trả tiền), *could buy* (có bán), *near* (vị trí), *better than* (phép so).
+
+    *confectioner*: thợ làm bánh kẹo; *harvest*: thu hoạch.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Đoạn một
+  tag: how
+  body: |-
+    > In 1795, with its armies marching across Europe, the French government offered a large cash prize to anyone who could find a better way of preserving food. A Paris confectioner worked on the problem for some fourteen years. His answer was to pack meat, vegetables or milk into thick glass bottles, seal them tightly and stand them in boiling water. He won the prize, on condition that he made the method public. What he could not do was explain it: the part played by microbes was not understood until half a century later.
+
+    Cả đoạn: một người thợ tìm ra cách giữ thức ăn trong chai thuỷ tinh đun sôi, nhưng không ai biết vì sao nó hiệu nghiệm.
+
+    **Làm thử** câu 1, 2, 3 trước khi sang bước sau.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Nhãn của câu 1, 2, 3
+  tag: how
+  body: |-
+    1. **TRUE**: "with its armies marching across Europe" là đang có chiến tranh. Bài không dùng chữ *war*, bạn phải nhận ra cảnh.
+    2. **FALSE**: "for some fourteen years" loại trừ *within a few months*.
+    3. **FALSE**: "What he could not do was explain it". Kiểu câu *What… was…* đẩy điều ông **không** làm được lên đầu.
+
+    Câu 3 có bẫy kiến thức: ngày nay ai cũng biết đun sôi diệt vi khuẩn, nên dễ gán hiểu biết ấy cho người thợ.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Đoạn hai
+  tag: how
+  body: |-
+    > Glass was heavy and broke easily on the road. Within a few years a London workshop had turned instead to containers of iron coated with tin. Each was made by hand, and a skilled worker finished only about six in an hour. The navy was an early customer, as were the leaders of polar expeditions; ordinary families could not afford such food. There was a further inconvenience. The walls were so thick that the label recommended a hammer and chisel, and a purpose-made opener did not go on sale for another forty years or so.
+
+    *coated with tin*: tráng thiếc; *chisel*: cái đục; *purpose-made*: làm riêng cho việc đó. Cả đoạn: hộp sắt chắc hơn chai, nhưng đắt và khó mở.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Nhãn của câu 4 và câu 5
+  tag: how
+  body: |-
+    4. **NOT GIVEN**: bài nói xưởng London "turned to containers of iron", tức là theo cùng ý tưởng. Có trả tiền cho người thợ Paris hay không thì bài im lặng. Câu "he made the method public" gợi ý là không cần trả, nhưng gợi ý chưa phải thông tin.
+    5. **FALSE**: "a purpose-made opener did not go on sale for another forty years". Khách đời đầu chỉ có búa và đục.
+
+    Hai câu này đều dễ ghi nhầm sang nhãn của nhau. Câu 5 có thủ phạm để chỉ tay vào, câu 4 thì không.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Đoạn ba, câu 6 và câu 7
+  tag: how
+  body: |-
+    > What turned a military supply into an everyday product was the machine. By the middle of the nineteenth century new presses allowed one worker to make ten times as many cans in an hour, and prices fell. Factories moved close to the fields and the fishing ports, so that peas or salmon could be sealed within hours of being picked or caught. Public trust took longer to win, since a badly sealed can might spoil without any sign on the outside. Strictly speaking, it is the heat and the seal that preserve the food, not the metal, and glass jars have never gone away.
+
+    *press*: máy dập; *spoil*: hỏng. Cả đoạn: máy móc làm đồ hộp rẻ đi và phổ biến.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+- title: Câu 6, 7 và cách ghi bằng chứng
+  tag: recap
+  body: |-
+    6. **TRUE**: "moved close to the fields and the fishing ports".
+    7. **NOT GIVEN**: cá hồi và đậu cùng được nhắc, nhưng không ai cân doanh số của chúng.
+
+    Cả bộ: True, False, False, Not Given, False, True, Not Given. Khi tự chữa, viết cạnh mỗi câu ba thứ: nhãn, mấy chữ đầu của câu chứng, tên bẫy. Ví dụ "7, NG, không có, kể riêng từng bên". Ba cột ấy cho bạn biết mình đúng vì hiểu hay đúng vì đoán.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  - n7
+  flow:
+  - e6
+  focus:
+  - n7
+check:
+- q: 'Đoạn văn: "Zip fasteners were first sold for boots and tobacco pouches. Clothes makers held back until the
+    1930s, when a campaign argued that zips would help children to dress themselves." Phát biểu: "Zips appeared
+    in children''s clothes before they were used in boots."'
+  options:
+  - 'True'
+  - 'False'
+  - Not Given
+  answer: 1
+  why: Giày ống và túi thuốc lá có khoá kéo trước ("first sold for"), quần áo trẻ em mãi tới những năm 1930. Phát
+    biểu đảo ngược thứ tự thời gian.
+- q: 'Đoạn văn: "Amber is not a stone but the hardened resin of ancient trees. Pieces with insects inside fetch
+    high prices, which has encouraged a trade in clever fakes made of plastic." Phát biểu: "Some of the amber offered
+    for sale is not genuine."'
+  options:
+  - 'True'
+  - 'False'
+  - Not Given
+  answer: 0
+  why: '"A trade in clever fakes made of plastic" là có buôn bán hổ phách giả bằng nhựa. "Not genuine" (không phải
+    đồ thật) chính là "fakes".'
+- q: 'Đoạn văn: "The lighthouse at Corran Point was automated in 1989. Its last keeper, who had served there for
+    thirty years, was offered a job on the mainland." Phát biểu: "The last keeper went to work on the mainland."'
+  options:
+  - 'True'
+  - 'False'
+  - Not Given
+  answer: 2
+  why: Ông "was offered a job" (được mời làm), còn nhận hay không thì bài không kể. Lời mời chưa phải kết quả, giống
+    như hy vọng hay kế hoạch.
+- q: 'Đoạn văn: "Wool keeps its wearer warm even when it is damp, which few other fibres do. It is also slow to
+    catch fire." Phát biểu: "Most fibres are less warm than wool in wet conditions."'
+  options:
+  - 'True'
+  - 'False'
+  - Not Given
+  answer: 0
+  why: '"Few other fibres do" nghĩa là rất ít loại sợi khác giữ ấm được khi ẩm, tức là phần lớn thua len ở điểm
+    này. Phép so ẩn trong chữ "few other".'

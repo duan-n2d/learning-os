@@ -7,6 +7,8 @@ import { Login } from './screens/Login'
 import { Palette } from './components/Palette'
 import { LazyChatBubble } from './components/LazyChatBubble'
 import { D1UsageNotice } from './components/D1UsageNotice'
+import { CurrentLessonChat } from './lib/lesson-chat'
+import type { LessonChatCitation } from '../shared/lesson-chat'
 
 const TodayScreen = lazy(() => import('./screens/Today').then((m) => ({ default: m.TodayScreen })))
 const FocusScreen = lazy(() => import('./screens/Focus').then((m) => ({ default: m.FocusScreen })))
@@ -40,6 +42,7 @@ const NotFound = lazy(() => import('./screens/NotFound').then((m) => ({ default:
 export function App() {
   const [token, setTok] = useState<string | null>(() => getToken())
   const [loginError, setLoginError] = useState<string | null>(null)
+  const [lessonChatStep, setLessonChatStep] = useState<LessonChatCitation | null>(null)
 
   useEffect(() => {
     setUnauthorizedHandler((msg) => {
@@ -72,7 +75,7 @@ export function App() {
   }
 
   return (
-    <>
+    <CurrentLessonChat.Provider value={{ step: lessonChatStep, setStep: setLessonChatStep }}>
       <Palette />
       <LazyChatBubble />
       <D1UsageNotice compact />
@@ -118,6 +121,6 @@ export function App() {
       <Route path="*" element={<NotFound />} />
     </Routes>
     </Suspense>
-    </>
+    </CurrentLessonChat.Provider>
   )
 }

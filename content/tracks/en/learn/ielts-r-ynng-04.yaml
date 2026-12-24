@@ -1,0 +1,242 @@
+id: ielts-r-ynng-04
+chapter: Reading · Yes / No / Not Given
+order: 1904
+title: 'Nấc thang chắc chắn: beyond dispute, probably, may, unlikely'
+level: intermediate
+minutes: 11
+summary: So nấc chắc chắn của tác giả với nấc của phát biểu, tập trên bài về trang trại trong nhà, nơi mỗi ý được
+  nói ở một nấc khác nhau.
+learn:
+- 'Xếp cụm từ vào bốn nấc: chắc có, nhiều khả năng, để ngỏ, khó xảy ra'
+- Lệch nấc rõ ràng thì phát biểu thành No
+- Không phán chỉ từ cặp may và will
+diagram:
+  nodes:
+  - id: n1
+    label: trại rau trong nhà
+    kind: queue
+    x: 12
+    y: 14
+  - id: n2
+    label: chắc có
+    kind: service
+    x: 37
+    y: 14
+  - id: n3
+    label: nhiều khả năng
+    kind: service
+    x: 63
+    y: 14
+  - id: n4
+    label: để ngỏ
+    kind: service
+    x: 88
+    y: 14
+  - id: n5
+    label: khó xảy ra
+    kind: service
+    x: 80
+    y: 46
+  - id: n6
+    label: so hai nấc
+    kind: client
+    x: 50
+    y: 46
+  - id: n7
+    label: lệch nấc
+    kind: cache
+    x: 20
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+  - id: e6
+    from: n6
+    to: n7
+steps:
+- title: Mỗi ý một nấc
+  tag: problem
+  body: |-
+    > Stacked indoors under electric light, lettuces can be grown in the middle of a city with a fraction of the water used in a field. That much is beyond dispute. Whether such farms can make money is far less clear. Electricity is one of their largest bills, and several companies have already closed. Costs may fall as lamps improve, and salad leaves and herbs will probably find enough customers willing to pay extra. Wheat and rice are another matter. A crop that needs so much light for so little money is most unlikely ever to leave the open field. To claim, as some investors do, that towers of shelves will feed the world's cities is to mistake a useful sideline for a revolution.
+
+    *sideline*: việc phụ. Lập trường: tiết kiệm nước là thật, nuôi cả thành phố thì không.
+  show:
+  - n1
+  focus:
+  - n1
+- title: beyond dispute, undoubtedly, plainly
+  tag: idea
+  body: |-
+    - *beyond dispute, there is no doubt that*: không còn gì để cãi
+    - *undoubtedly, plainly, clearly, certainly*: chắc chắn, rõ ràng
+    - *is bound to, is certain to*: chắc chắn sẽ
+
+    > There is no doubt that indoor farms save water.
+
+    "That much is **beyond dispute**", với *that much* chỉ câu ngay trước. Cùng nấc: **YES**.
+
+    Để ý chữ *that much* (riêng điều đó thì): nó báo những điều **sau đó** không được chắc như vậy.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: probably, likely, tend to
+  tag: idea
+  body: |-
+    - *probably, in all likelihood*: có lẽ, rất có thể
+    - *is likely to*: nhiều khả năng sẽ
+    - *tend to*: có xu hướng
+    - *almost certainly*: gần như chắc chắn
+
+    > Herbs grown indoors are likely to find buyers.
+
+    "Will **probably** find enough customers willing to pay extra". *Probably* và *likely* cùng một nấc: **YES**.
+
+    Ở nấc này tác giả đã nghiêng về một phía. Đừng coi *probably* là không có ý kiến.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: may, whether, far less clear
+  tag: idea
+  body: |-
+    - *may, might, could*: có thể
+    - *whether… is unclear, is far less clear*: chưa rõ
+    - *it is too early to say*: còn quá sớm để nói
+    - *remains to be seen*: còn phải chờ xem
+
+    > Indoor farms are certain to make a profit.
+
+    "Whether such farms can make money is **far less clear**". Tác giả nói thẳng là chưa rõ, phát biểu nói chắc chắn: **NO**.
+  key: Tác giả nói "chưa rõ" thì phát biểu "chắc chắn" là No, không phải Not Given.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: unlikely, doubtful, hardly
+  tag: idea
+  body: |-
+    - *is unlikely to, is most unlikely ever to*: khó mà
+    - *is doubtful, I doubt that*: đáng ngờ, tôi ngờ rằng
+    - *there is little chance of*: ít cơ hội
+    - *cannot, is out of the question*: không thể
+
+    > Rice will one day be grown mainly indoors.
+
+    "Most unlikely ever to leave the open field": ở phía đối diện của thang. **NO**.
+
+    **Làm thử:** xếp *It is an open question* và *There is every chance that* vào nấc nào? Để ngỏ, và nhiều khả năng (*every chance* là đầy cơ hội).
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Làm thêm hai câu, và vùng mờ
+  tag: how
+  body: |-
+    > 1 Some investors exaggerate what indoor farms can achieve.
+    > 2 Cities should help such farms to pay for electricity.
+
+    1 **YES**: họ "mistake a useful sideline for a revolution". 2 **NOT GIVEN**: tiền điện được nhắc, trợ giá thì không.
+
+    Có một vùng mờ: bài viết *costs may fall*, phát biểu viết *costs will fall*. *May* không bác *will* mà cũng không ủng hộ nó. Đừng phán từ một chữ. Hãy tìm thêm câu tác giả nói rõ mình tin hay ngờ điều ấy.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+- title: Viết nấc ra lề
+  tag: recap
+  body: |-
+    Bốn ký hiệu: **++** chắc có, **+** nhiều khả năng, **?** để ngỏ, **−** khó hoặc không. Đọc bài bình luận, ghi ký hiệu cạnh mỗi nhận định. Làm vậy cả với phát biểu, rồi so.
+
+    - Cùng ký hiệu: Yes.
+    - Bên này **++**, bên kia **?** hoặc **−**: No.
+    - Phát biểu về điều không có ký hiệu nào trong bài: Not Given.
+
+    Dạng này chấm cả độ mạnh của ý, không chỉ nội dung.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  - n7
+  flow:
+  - e6
+  focus:
+  - n7
+check:
+- q: 'Đoạn văn: "It is too early to say whether the reintroduced storks will stay. Two pairs have nested, which
+    is two more than last year." Phát biểu: "The storks are sure to remain in the area."'
+  options:
+  - 'Yes'
+  - 'No'
+  - Not Given
+  answer: 1
+  why: '"Too early to say" là nấc để ngỏ, "are sure to" là nấc chắc chắn. Tác giả đã tỏ rõ là chưa kết luận được,
+    nên phát biểu trái với quan điểm ấy.'
+- q: 'Đoạn văn: "The painting is almost certainly a copy. Its canvas was woven on a type of loom that was invented
+    decades after the artist died." Phát biểu: "The artist probably did not paint this picture."'
+  options:
+  - 'Yes'
+  - 'No'
+  - Not Given
+  answer: 0
+  why: '"Almost certainly a copy" là gần như chắc chắn là bản sao, tức là nhiều khả năng không phải do hoạ sĩ vẽ.
+    Khung vải ra đời sau khi ông mất là lý do.'
+- q: 'Đoạn văn: "The sea will go on rising for centuries, whatever we do now. How fast it rises is still up to us."
+    Phát biểu: "Nothing that people do can change the speed at which the sea rises."'
+  options:
+  - 'Yes'
+  - 'No'
+  - Not Given
+  answer: 1
+  why: 'Tác giả chia hai ý: việc biển dâng thì chắc chắn, còn tốc độ thì "still up to us" (vẫn do chúng ta quyết
+    định). Phát biểu nói con người không tác động được tới tốc độ là trái ý.'
+- q: 'Đoạn văn: "The new vaccine may prove useful for cattle. Trials begin in the spring, on farms that have volunteered."
+    Phát biểu: "The vaccine should be given to farmers free of charge."'
+  options:
+  - 'Yes'
+  - 'No'
+  - Not Given
+  answer: 2
+  why: Tác giả để ngỏ công dụng của vắc-xin và cho biết lúc thử nghiệm. Ai trả tiền thì không được bàn, nên không
+    biết tác giả có ủng hộ phát miễn phí không.

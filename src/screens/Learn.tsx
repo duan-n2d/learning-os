@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router'
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { Link, useLocation, useParams, useSearchParams } from 'react-router'
+import { supportsLessonChat } from '../../shared/lesson-chat'
+import { CurrentLessonChat } from '../lib/lesson-chat'
 import type { LearnLesson, LearnSummary } from '../../shared/types'
 import { PracticeEvidence } from '../components/PracticeEvidence'
 import { Card, Page, PageHeader } from '../components/Page'
@@ -145,6 +147,8 @@ export function LearnScreen() {
 
 export function LessonScreen() {
   const { track, slug } = useParams()
+  const location = useLocation()
+  const { setStep: setChatStep } = useContext(CurrentLessonChat)
   const id = `${track}/${slug}`
   const { data: lesson, error, loading, reload, setData } = useApi<LearnLesson>(`/learn/${id}`)
   const { data: all, reload: reloadAll } = useApi<LearnSummary[]>(track ? `/learn?track=${encodeURIComponent(track)}` : null)
@@ -171,6 +175,21 @@ export function LessonScreen() {
   const hasQuiz = (lesson?.check.length ?? 0) > 0
   const quizStage = hasQuiz && step >= n // one extra stage after the last step
   const last = hasQuiz ? n : n - 1
+  const chatStepTitle = lesson?.id === id && supportsLessonChat(id) && !quizStage ? lesson.stepList[step]?.title : undefined
+  const chatLessonTitle = lesson?.title
+
+  useEffect(() => {
+    const value = new URLSearchParams(location.search).get('step')
+    if (lesson?.id !== id || !value || !/^[1-9]\d*$/.test(value)) return
+    const target = Number(value) - 1
+    if (target < n) setStep(target)
+  }, [id, lesson?.id, location.key, location.search, n])
+
+  useEffect(() => {
+    if (!chatStepTitle || !chatLessonTitle) return
+    setChatStep({ lesson_id: id, step_index: step, lesson_title: chatLessonTitle, step_title: chatStepTitle })
+    return () => setChatStep(null)
+  }, [chatLessonTitle, chatStepTitle, id, setChatStep, step])
 
   const save = useCallback(
     (body: Record<string, unknown>) => {
@@ -274,6 +293,11 @@ export function LessonScreen() {
                 <span className="keyidea__label">Ý chính</span>
                 <p>{cur.key}</p>
               </aside>
+            )}
+            {chatStepTitle && (
+              <button type="button" className="btn btn--quiet" onClick={() => window.dispatchEvent(new Event('open-chat'))}>
+                Hỏi AI về bước này
+              </button>
             )}
           </>
         ) : (

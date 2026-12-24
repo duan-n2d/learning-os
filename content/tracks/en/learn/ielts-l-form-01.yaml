@@ -1,0 +1,210 @@
+id: ielts-l-form-01
+chapter: Listening · Điền form, note, bảng, flow-chart
+order: 1101
+title: Năm hình thức điền từ và luật giới hạn từ
+level: intermediate
+minutes: 10
+summary: Nhận ra form, note, bảng, flow-chart, đoạn tóm tắt và đếm từ đúng theo lệnh, vì viết thừa một từ là mất
+  điểm câu đó.
+learn:
+- Năm hình thức và chỗ để bám của mỗi hình thức
+- 'Đếm từ theo lệnh in hoa: số, ngày, từ có gạch nối'
+- Ba cách mất điểm dù đã nghe đúng
+diagram:
+  nodes:
+  - id: n1
+    label: tự viết từ
+    kind: server
+    x: 50
+    y: 30
+  - id: n2
+    label: năm hình thức
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: giới hạn từ
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: sửa xe đạp
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: giữ nguyên từ
+    kind: service
+    x: 83
+    y: 48
+  - id: n6
+    label: soát hai điểm
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Không có phương án nào để chọn
+  tag: problem
+  body: |-
+    Ở dạng điền từ, bạn phải tự viết từ nghe được vào chỗ trống. Audio phát một lần, mỗi câu đúng được 1 điểm, và đáp án của một nhóm câu tới theo thứ tự trong bài nghe.
+
+    Nghe đúng vẫn có thể mất điểm theo ba cách:
+
+    - viết sai chính tả
+    - viết quá số từ cho phép
+    - viết một từ gần nghĩa thay cho từ người nói đã dùng
+  show:
+  - n1
+  focus:
+  - n1
+- title: Mỗi hình thức có một chỗ để bám
+  tag: idea
+  body: |-
+    - **Form** (biểu mẫu): nhãn đứng trước chỗ trống, hay đòi tên, số, ngày. Bám vào nhãn.
+    - **Notes** (ghi chú): gạch đầu dòng dưới từng mục. Bám vào tên mục.
+    - **Table** (bảng): mỗi ô thuộc một hàng và một cột. Bám vào hàng đang được nói tới.
+    - **Flow-chart** (lưu đồ): các bước nối bằng mũi tên. Bám vào từ chỉ thứ tự như *then, once*.
+    - **Summary** (tóm tắt): đoạn văn liền. Bám vào câu chứa chỗ trống.
+
+    Dạng này có thể nằm ở bất kỳ Part nào, từ cuộc gọi đặt chỗ tới bài giảng.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Đếm theo lệnh in hoa
+  tag: how
+  body: |-
+    > Write **ONE WORD AND/OR A NUMBER** for each answer.
+
+    Lệnh này cho phép một từ, một số, hoặc một từ kèm một số:
+
+    - *9 June*: một số và một từ, hợp lệ
+    - *self-service*: từ có gạch nối tính là một từ, hợp lệ
+    - *the garage*: hai từ, quá giới hạn
+    - *18* hay *eighteen*: viết kiểu nào cũng được, chữ số nhanh hơn
+
+    **Làm thử:** lệnh là NO MORE THAN TWO WORDS, đề in "in the main ………", bạn nghe "in the main car park". Ghi gì? Ghi *car park*, vì *main* đã có sẵn.
+  key: 'Giới hạn nằm trong lệnh của từng nhóm câu: sang nhóm mới thì đọc lại lệnh.'
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Một ví dụ Part 1 trọn vẹn
+  tag: how
+  body: |-
+    > Write ONE WORD AND/OR A NUMBER for each answer.
+    > **Pine Street Cycles: repair booking**
+    > Problem: the **1** ……… are worn
+    > Bring the bike in on: **2** ……… at 9.30
+    > Cost: from £ **3** ………
+
+    **Owen:** Hi. My bike makes a terrible noise whenever I slow down.
+    **Receptionist:** That'll be the brakes. They wear out quickly in winter. When could you drop it in?
+    **Owen:** Is Monday any good?
+    **Receptionist:** We're closed on Mondays. Tuesday, half past nine?
+    **Owen:** Perfect. How much will it be?
+    **Receptionist:** It starts at twenty-four pounds. If the cable needs changing too, it's thirty-one.
+
+    Tự điền ba chỗ trước khi sang bước sau.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Đề đổi lời, đáp án thì không
+  tag: idea
+  body: |-
+    **1 brakes** (phanh): chữ *are* đòi số nhiều, và "wear out" (mòn dần) ứng với *worn* trong đề. **2 Tuesday**: thứ Hai bị loại vì tiệm đóng cửa. **3 24**: "starts at" ứng với *from*; ba mươi mốt là giá khi phải thay cả dây phanh.
+
+    Phần in trong đề được viết lại bằng lời khác, còn chỗ trống lấy nguyên từ trong lời nói. Vì vậy, hãy hiểu theo nghĩa nhưng ghi theo âm đã nghe.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Đủ từ chưa, đúng chính tả chưa
+  tag: recap
+  body: |-
+    Với mỗi đáp án, hỏi hai câu: có quá số từ trong lệnh không, và có đúng chính tả không. Hai câu này không cần nghe lại vẫn trả lời được.
+
+    Mười bài của phần này đưa transcript để bạn tập phân tích. Đọc transcript không luyện được tai. Sau mỗi bài, hãy nghe một Part trong đề mẫu chính thức trên ielts.org, hoặc nhờ người khác đọc to transcript một lượt rồi mới mở phần chữ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Lệnh: "Write NO MORE THAN TWO WORDS for each answer." Đề in: "Proof of address: a recent ………". Người nói:
+    "I''ll need something with your address on it. A recent electricity bill will do." Đáp án nào được tính điểm?'
+  options:
+  - a recent electricity bill
+  - electric bill
+  - electricity bill
+  answer: 2
+  why: '"A recent" đã in sẵn, phần còn thiếu là "electricity bill" (hoá đơn tiền điện), vừa đúng hai từ. Chép cả
+    cụm thì thành bốn từ, quá giới hạn. "Electric" không phải từ người nói đã dùng.'
+- q: 'Lệnh: "Write ONE WORD AND/OR A NUMBER for each answer." Đề in: "Next first-aid session: ………". Người nói: "There''s
+    another one coming up on the fourteenth of March." Cách ghi nào hợp lệ và đủ thông tin?'
+  options:
+  - fourteenth of March
+  - 14 March
+  - March
+  answer: 1
+  why: '"14 March" là một số và một từ, vừa đúng lệnh. Thêm "of" thì thành hai từ kèm một số, quá giới hạn. Chỉ
+    ghi "March" thì thiếu ngày.'
+- q: 'Lệnh: "Write ONE WORD ONLY." Đề in: "Type of contract: ………". Người nói: "It''s a part-time contract, at least
+    to begin with." Nên ghi gì?'
+  options:
+  - part-time
+  - part-time contract
+  - contract
+  answer: 0
+  why: Từ có gạch nối tính là một từ nên "part-time" hợp lệ. Thêm "contract" là quá giới hạn, còn chỉ ghi "contract"
+    thì lặp lại nhãn mà không cho biết loại hợp đồng.
+- q: 'Người nói: "The talk''s in the library, on the first floor." Thí sinh hiểu đúng nhưng ghi "libary" vào dòng
+    "Place: ………". Câu này được chấm thế nào?'
+  options:
+  - Được điểm vì vẫn đoán ra từ
+  - Được nửa điểm vì nghe đúng
+  - Không được điểm vì sai chính tả
+  answer: 2
+  why: Từ đúng là "library", có hai chữ r. Đáp án sai chính tả không được tính, và mỗi câu chỉ có được hoặc mất
+    trọn 1 điểm.

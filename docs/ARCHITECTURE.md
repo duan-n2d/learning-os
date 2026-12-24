@@ -31,6 +31,8 @@ Exam creation supports track, mode, count, optional domain and approved assessme
 
 ## AI and chat
 
+See [AI and RAG architecture](rag-ai-architecture.md) for lesson-aware chat and the retrieval design.
+
 The browser sends a task to the Worker. Provider keys entered in Settings are encrypted in D1 using AES-GCM with a key derived from `APP_TOKEN`; environment secrets are another key source. Settings returns key hints. Workers AI uses the `AI` binding.
 
 `worker/ai.ts` resolves configured providers in the selected order: Gemini, Groq, OpenRouter and Workers AI are registered adapters. Transient failures have bounded retries, then the task can move to the next configured provider. Model IDs and provider order come from settings/configuration. Account eligibility, quotas and pricing remain provider-specific; the application currently has no free-only routing policy.

@@ -1,0 +1,239 @@
+id: ielts-r-mcq-01
+chapter: Reading · Multiple choice
+order: 1701
+title: Ba hình thức trắc nghiệm trong Reading, giải trọn ba câu mẫu
+level: intermediate
+minutes: 10
+summary: Nhận ra ba hình thức trắc nghiệm của Academic Reading, biết câu hỏi đi theo thứ tự bài, và giải trọn ba
+  câu về lưới bắt sương.
+learn:
+- Phân biệt câu hỏi đầy đủ, câu bỏ lửng và dạng chọn nhiều chữ
+- Câu hỏi đi theo thứ tự bài đọc, mỗi câu 1 điểm
+- Vì sao phương án sai hay mượn từ của bài
+diagram:
+  nodes:
+  - id: n1
+    label: MCQ Reading
+    kind: server
+    x: 50
+    y: 30
+  - id: n2
+    label: lưới bắt sương
+    kind: client
+    x: 17
+    y: 12
+  - id: n3
+    label: chọn 1 trong 4
+    kind: service
+    x: 50
+    y: 7
+  - id: n4
+    label: câu bỏ lửng
+    kind: service
+    x: 83
+    y: 12
+  - id: n5
+    label: chọn nhiều chữ
+    kind: service
+    x: 83
+    y: 48
+  - id: n6
+    label: theo thứ tự bài
+    kind: client
+    x: 50
+    y: 53
+  - id: n7
+    label: cùng một ý
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+  - id: e6
+    from: n1
+    to: n7
+steps:
+- title: Tìm đúng chỗ mà vẫn chọn sai
+  tag: problem
+  body: |-
+    Academic Reading có 3 bài đọc, 40 câu, 60 phút gồm cả lúc ghi đáp án, mỗi câu 1 điểm. Câu trắc nghiệm không được cộng thêm điểm nhưng tốn chữ hơn: một gốc câu kèm bốn phương án có khi dài gần bằng đoạn văn phải đọc.
+
+    Chỗ chứa đáp án thường không khó tìm. Khó là cả bốn phương án đều mượn từ của đúng đoạn ấy, mà chỉ một phương án nói điều bài nói.
+
+    Mọi bài đọc trong part này do tài liệu tự viết để luyện. Tên người, nếu có, là hư cấu.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Một đoạn văn cho cả ba ví dụ
+  tag: how
+  body: |-
+    > In some coastal deserts, years can pass without proper rain, yet thick fog rolls in from the sea on many mornings. Villagers there have learned to harvest it. They stretch sheets of plastic mesh between poles on hillsides facing the wind. As fog blows through, tiny droplets cling to the threads, merge and run down into a gutter that feeds a tank. The nets use no electricity and cost little to put up. Their weakness is the weather itself: strong winds rip the mesh, so somebody has to be ready to mend it.
+
+    *mesh*: tấm lưới; *cling to*: bám vào; *gutter*: máng dẫn nước; *mend*: vá lại. Cả đoạn: dân vùng hoang mạc ven biển giăng lưới hứng nước từ sương, rẻ nhưng hay rách.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: 'Hình thức một: câu hỏi đầy đủ'
+  tag: idea
+  body: |-
+    > 1 What problem with the nets does the writer mention?
+    > A They need a supply of electricity.
+    > B They can be damaged by wind.
+    > C They are expensive to install.
+    > D They collect salt from the sea air.
+
+    A và C dùng lại chữ của bài (*electricity*, *cost*) nhưng nói ngược: bài viết "use no electricity", "cost little". Muối ở D nghe hợp lý mà bài không nhắc. "Strong winds rip the mesh" là gió làm rách lưới, nên đáp án là **B**. Chữ *damaged* không có trong bài, chữ có trong bài là *rip*.
+  key: Phương án đúng hay đổi lời, phương án sai hay giữ lời.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: 'Hình thức hai: chọn phần cuối câu'
+  tag: idea
+  body: |-
+    > 2 Water reaches the tank after the droplets have
+    > A fallen as rain on the hillside.
+    > B been pumped up from the sea.
+    > C joined together and flowed down.
+    > D frozen on the poles overnight.
+
+    Ghép từng phần cuối vào gốc câu thành một câu trọn vẹn, rồi tìm câu ấy trong bài. "Merge and run down into a gutter" khớp với **C**: *merge* là nhập lại, *run down* là chảy xuống.
+
+    A vấp ngay câu đầu, vì nơi này nhiều năm không có mưa. B và D thêm việc bơm và việc đóng băng mà bài không có.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: 'Hình thức ba: 2 trong 5, hoặc 3 trong 7'
+  tag: idea
+  body: |-
+    > Questions 3 and 4. Choose TWO letters, A-E.
+    > Which TWO facts about the nets does the writer give?
+    > A how cheap they are
+    > B who invented them
+    > C where they are placed
+    > D how long they last
+    > E how much water they collect
+
+    Đáp án: **A** ("cost little to put up") và **C** ("on hillsides facing the wind"). Bài nói lưới hay rách nhưng không nói dùng được bao lâu, nên D không tính.
+
+    Danh sách này chiếm hai số câu 3 và 4, tức là hai điểm. Đề cũng có thể cho bảy phương án và bảo chọn ba.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Câu sau nằm phía dưới câu trước
+  tag: how
+  body: |-
+    Câu hỏi trắc nghiệm đi theo thứ tự bài đọc. Bạn dùng điều này để thu hẹp chỗ tìm:
+
+    - Câu 1 nằm ở đoạn hai thì bắt đầu tìm câu 2 từ ngay sau chỗ đó, không quay về đầu bài.
+    - Kẹt câu 2 mà đã xong câu 3: đáp án câu 2 nằm giữa hai mốc.
+
+    **Làm thử:** câu 5 được trả lời ở cuối đoạn B, câu 7 ở đầu đoạn D. Câu 6 nằm đâu? Ở đoạn C, hoặc sát hai mốc ấy. Bạn vừa bỏ được phần lớn bài khỏi chỗ phải tìm.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+- title: Một phép thử cho cả ba hình thức
+  tag: recap
+  body: |-
+    Đặt phương án cạnh câu trong bài rồi hỏi: hai câu này có nói **cùng một điều** không? Cùng chữ chưa đủ.
+
+    Chín bài sau đi từ cách đọc gốc câu, tự trả lời trước khi xem phương án, gọi tên từng kiểu phương án sai, tới câu hỏi mục đích, ý chính, thái độ và dạng chọn hai. Hai bài cuối dùng bài đọc ba đoạn: một bài giải cùng bạn, một bài bạn tự làm theo giờ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  - n7
+  flow:
+  - e6
+  focus:
+  - n7
+check:
+- q: 'Đoạn văn: "The village reading room closed in 2010, when its roof began to leak. The books themselves were
+    unharmed; they went to the primary school, which had been asking for more of them for years." Câu hỏi: Why did
+    the reading room close?'
+  options:
+  - The books had been damaged by water.
+  - The school needed the building.
+  - Too few people were using it.
+  - The building was in poor condition.
+  answer: 3
+  why: '"Its roof began to leak" (mái bắt đầu dột) là toà nhà xuống cấp. Sách thì "unharmed" (không hề gì). Trường
+    xin thêm sách chứ không xin toà nhà. Số người đến đọc không được nhắc.'
+- q: 'Đoạn văn: "Sea glass starts as broken bottles. For decades, waves roll the pieces against sand and pebbles
+    and wear away their sharp edges. Meanwhile the salt water slowly eats into the surface, which gives the glass
+    its frosted look." Gốc câu: "Sea glass looks frosted because"'
+  options:
+  - grains of sand have stuck to it.
+  - its surface has been attacked by salt water.
+  - it was made from a special kind of bottle.
+  - it has spent long periods in ice.
+  answer: 1
+  why: '"The salt water slowly eats into the surface" là nước mặn ăn mòn bề mặt, làm kính mờ đi. Cát chỉ mài mất
+    cạnh sắc, không dính lên kính. Băng là do chữ "frosted" gợi ra, còn loại chai đặc biệt thì bài không nói.'
+- q: 'Đoạn văn: "The new footbridge is lit by lamps that charge in sunlight. It was assembled on the riverbank and
+    pushed into place overnight, so boats lost only a few hours. Cyclists complain that it is too narrow to share
+    with walkers." Which TWO facts does the writer give: its cost, how its lights are powered, its age, a criticism
+    of its size, the name of its designer? Cặp nào đúng?'
+  options:
+  - its cost / a criticism of its size
+  - how its lights are powered / its age
+  - how its lights are powered / a criticism of its size
+  - its cost / the name of its designer
+  answer: 2
+  why: '"Lamps that charge in sunlight" cho biết nguồn điện của đèn, "too narrow" là lời chê về bề rộng. Giá tiền,
+    tuổi cầu và người thiết kế không có chỗ nào trong đoạn; "new" chưa phải là tuổi.'
+- q: Bạn đã tìm được câu 8 ở đoạn C và câu 10 ở đoạn E, còn câu 9 thì chưa thấy. Nên đọc lại chỗ nào trước?
+  options:
+  - Từ đầu bài, vì câu khó hay được trả lời ở mở bài
+  - Đoạn cuối, vì câu chưa tìm thấy bị dồn xuống cuối bài
+  - Từ ngay sau chỗ của câu 8 tới ngay trước chỗ của câu 10
+  answer: 2
+  why: Câu trắc nghiệm đi theo thứ tự bài đọc, nên đáp án câu 9 nằm giữa hai mốc đã biết. Hai cách còn lại bắt bạn
+    đọc lại những đoạn chắc chắn không chứa câu 9.

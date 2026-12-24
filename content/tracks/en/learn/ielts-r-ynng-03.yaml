@@ -1,0 +1,210 @@
+id: ielts-r-ynng-03
+chapter: Reading · Yes / No / Not Given
+order: 1903
+title: 'Ý của ai: tách ý được dẫn lại khỏi ý tác giả'
+level: intermediate
+minutes: 11
+summary: Bài bình luận chứa giọng của nhiều người. Tập gán từng ý cho đúng chủ trên bài về chuyện thu phí khách
+  tham quan phố cổ.
+learn:
+- 'Chữ báo dẫn lại: say, argue, predict, according to'
+- Tìm lời đáp của tác giả ngay sau ý được dẫn
+- Phân biệt phát biểu về sự việc với phát biểu về một nhóm người
+diagram:
+  nodes:
+  - id: n1
+    label: một ý kiến
+    kind: queue
+    x: 12
+    y: 30
+  - id: n2
+    label: say, argue, predict
+    kind: client
+    x: 36
+    y: 11
+  - id: n3
+    label: lời đáp
+    kind: client
+    x: 65
+    y: 11
+  - id: n4
+    label: seem to me, in fact
+    kind: client
+    x: 50
+    y: 49
+  - id: n5
+    label: gán đúng chủ
+    kind: cache
+    x: 88
+    y: 30
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n3
+    to: n5
+  - id: e5
+    from: n4
+    to: n5
+steps:
+- title: Câu có trong bài chưa chắc là ý tác giả
+  tag: problem
+  body: |-
+    > Supporters of an entry fee for day visitors say that it will thin the crowds in our most famous old towns. Hotel owners, whose own guests would not pay it, predict calmer streets and richer customers. Opponents reply that a town is not a museum and that nobody should need a ticket to walk through it. Both sides seem to me to be arguing about the wrong thing. A few euros will not discourage a family that has already paid for flights. The fee may still be worth having, but as a source of money for repairs rather than as a gate. Whether councils would spend it on repairs is another matter, and here the record is not encouraging.
+
+    *thin the crowds*: làm bớt đông; *discourage*: làm nản lòng. Đoạn có **bốn giọng**: người ủng hộ, chủ khách sạn, người phản đối và tác giả.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Đánh dấu chữ dẫn lại
+  tag: how
+  body: |-
+    Chữ báo ý của người khác: *say, claim, argue, insist, predict, reply, according to, critics, supporters, it is often said, some believe*.
+
+    Đọc với bút chì, viết tắt chủ của từng câu ra lề: **UH** (ủng hộ), **KS** (khách sạn), **PĐ** (phản đối), **TG** (tác giả).
+
+    **Làm thử:** câu "a town is not a museum" thuộc về ai? PĐ, vì đi sau "Opponents reply that". Câu ấy hay, dễ nhớ, và không phải của tác giả.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Tác giả gật, lắc hay bỏ lửng
+  tag: how
+  body: |-
+    Sau một ý được dẫn, tìm phản ứng:
+
+    - Gật: *They are right, That is true, rightly*
+    - Lắc: *This ignores…, wrongly, in fact, but, seem to me… the wrong thing*
+    - Bỏ lửng: không bình luận gì
+
+    > A small fee will reduce the number of day visitors.
+
+    Đây là ý của UH. TG đáp: "A few euros will **not** discourage a family…". **NO**.
+
+    > It is unacceptable to charge people for walking through a town.
+
+    Ý của PĐ. TG đáp: "The fee **may still be worth having**". **NO**.
+  key: Câu trong bài giống phát biểu mà chủ là người khác thì phải đọc tiếp lời đáp.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Câu tác giả nói thẳng
+  tag: how
+  body: |-
+    Khi không có chữ dẫn lại, mặc định câu ấy là lời tác giả. Dấu rõ hơn: *I, to me, in my view, in fact, the truth is, surely*.
+
+    > Money from a fee could help to maintain the towns.
+
+    "A source of money for repairs" là đề xuất của chính tác giả: **YES**.
+
+    > Councils can be relied on to spend the money well.
+
+    "The record is not encouraging" (thành tích trước nay không đáng tin): **NO**.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Phát biểu nói về chính nhóm người ấy
+  tag: tradeoff
+  body: |-
+    > Hotel owners expect to benefit from a fee.
+
+    Phát biểu không hỏi việc thu phí có lợi thật không. Nó hỏi **chủ khách sạn nghĩ gì**. Bài kể họ "predict calmer streets and richer customers", và đó là khẳng định của tác giả về họ: **YES**.
+
+    > Local shopkeepers are against the fee.
+
+    Người bán hàng không được nhắc: **NOT GIVEN**.
+
+    Vì vậy phải đọc chủ ngữ của phát biểu. *A fee will…* thì so với ý tác giả. *Hotel owners expect…* thì so với điều tác giả kể về họ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e1
+  - e2
+  - e3
+  focus:
+  - n1
+  - n4
+- title: Hai câu hỏi trước khi phán
+  tag: recap
+  body: |-
+    1. Ý trong bài khớp với phát biểu là **của ai**?
+    2. Tác giả đã **đáp** ý đó chưa, và đáp ra sao?
+
+    Nếu ý thuộc về người khác mà tác giả không bình luận gì, còn phát biểu nêu nó như một sự thật, thì chưa biết tác giả nghĩ gì: Not Given.
+
+    Lỗi điển hình là thấy một câu gần như nguyên văn rồi ghi Yes. Càng giống nguyên văn, càng phải kiểm chủ của câu.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  - e5
+  focus:
+  - n5
+check:
+- q: 'Đoạn văn: "Estate agents insist that a sea view adds a third to the price of a house. I have asked several
+    of them for figures and am still waiting." Phát biểu: "Estate agents have supplied evidence for their claim
+    about sea views."'
+  options:
+  - 'Yes'
+  - 'No'
+  - Not Given
+  answer: 1
+  why: Tác giả đã hỏi số liệu và "am still waiting" (vẫn đang đợi), tức là chưa ai đưa ra bằng chứng. "Insist" cũng
+    báo đây chỉ là lời khẳng định của người môi giới.
+- q: 'Đoạn văn: "Some historians hold that the canal ruined the old port; others say that the port was dying already.
+    The harbour records were burned in 1890, and neither camp has found any others." Phát biểu: "The canal was the
+    main cause of the port''s decline."'
+  options:
+  - 'Yes'
+  - 'No'
+  - Not Given
+  answer: 2
+  why: Đây là ý của một nhóm sử gia. Tác giả dẫn cả hai phe rồi nói tài liệu đã cháy, không nghiêng về bên nào,
+    nên không biết tác giả nghĩ gì về nguyên nhân.
+- q: 'Đoạn văn: "Farmers complain that the beavers flood their fields. They do, now and then. They also hold back
+    water that would otherwise rush through the villages downstream." Phát biểu: "Beavers sometimes flood farmland."'
+  options:
+  - 'Yes'
+  - 'No'
+  - Not Given
+  answer: 0
+  why: Lời than là của nông dân, nhưng tác giả đáp ngay "They do, now and then" (đúng thế, thỉnh thoảng). Tác giả
+    đã xác nhận, nên nó thành ý của tác giả.
+- q: 'Đoạn văn: "Critics describe the new tower as a monument to vanity. It is also the only building in the district
+    where a hospital cleaner can afford a flat." Phát biểu: "The tower does nothing for people on low incomes."'
+  options:
+  - 'Yes'
+  - 'No'
+  - Not Given
+  answer: 1
+  why: '"A monument to vanity" (tượng đài của thói phô trương) là lời của người chê. Câu của tác giả cho biết người
+    lao công bệnh viện thuê được nhà ở đó, tức là toà tháp có ích cho người thu nhập thấp.'

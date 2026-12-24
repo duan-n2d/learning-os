@@ -5,6 +5,7 @@
 //   node scripts/seed.mjs --remote   apply to the Cloudflare D1 database
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
+import { supportsLessonChat } from '../shared/lesson-chat.ts'
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, basename } from 'node:path'
 import { parse } from 'yaml'
@@ -13,6 +14,8 @@ const ROOT = join(import.meta.dirname, '..')
 const TRACKS = join(ROOT, 'content', 'tracks')
 const CONCEPTS = join(ROOT, 'content', 'concepts')
 const emitAt = process.argv.indexOf('--emit-sql')
+const lessonChatOnly = process.argv.includes('--lesson-chat-only')
+const lessonChatSql = []
 if (emitAt >= 0 && (!process.argv[emitAt + 1] || process.argv[emitAt + 1].startsWith('--'))) throw Error('--emit-sql requires an output path')
 const mode = emitAt >= 0 ? 'emit' : process.argv.includes('--remote') ? 'remote' : process.argv.includes('--local') ? 'local' : 'check'
 
@@ -272,6 +275,7 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
       `INSERT INTO learn_lessons (id, track_id, slug, chapter, position, title, level, minutes, summary, steps, data, source, created_at) VALUES (${q(id)}, ${q(t.id)}, ${q(slug)}, ${q(String(L.chapter))}, ${Number(L.order ?? 0) || 0}, ${q(String(L.title))}, ${q(L.level ?? null)}, ${Number(L.minutes) > 0 ? Number(L.minutes) : 10}, ${q(String(L.summary ?? ''))}, ${steps.length}, ${q(JSON.stringify(data))}, 'seed', ${now})
        ON CONFLICT(id) DO UPDATE SET chapter = excluded.chapter, position = excluded.position, title = excluded.title, level = excluded.level, minutes = excluded.minutes, summary = excluded.summary, steps = excluded.steps, data = excluded.data WHERE (learn_lessons.chapter IS NOT excluded.chapter OR learn_lessons.position IS NOT excluded.position OR learn_lessons.title IS NOT excluded.title OR learn_lessons.level IS NOT excluded.level OR learn_lessons.minutes IS NOT excluded.minutes OR learn_lessons.summary IS NOT excluded.summary OR learn_lessons.steps IS NOT excluded.steps OR learn_lessons.data IS NOT excluded.data);`,
     )
+    if (lessonChatOnly && supportsLessonChat(id)) lessonChatSql.push(sql.at(-1))
     if (L.concepts != null && !Array.isArray(L.concepts)) err(file, 'concepts must be a list')
     for (const ref of L.concepts ?? []) {
       const concept = typeof ref === 'string' ? ref : ref?.id
@@ -439,10 +443,13 @@ if (errors.length) {
   process.exit(1)
 }
 if (mode === 'check') process.exit(0)
-if (mode === 'emit') { writeFileSync(process.argv[emitAt + 1], sql.join('\n') + '\n'); console.log('SQL generated only; no database was contacted.'); process.exit(0) }
+if (lessonChatOnly && !lessonChatSql.length) throw Error('No Goethe A1 or IELTS lessons in the seed')
+const statements = lessonChatOnly ? lessonChatSql : sql
+if (lessonChatOnly) console.log('Scope: ' + statements.length + ' Goethe A1 and IELTS step lessons.')
+if (mode === 'emit') { writeFileSync(process.argv[emitAt + 1], statements.join('\n') + '\n'); console.log('SQL generated only; no database was contacted.'); process.exit(0) }
 
 const out = join(ROOT, '.seed.sql')
-writeFileSync(out, sql.join('\n') + '\n')
+writeFileSync(out, statements.join('\n') + '\n')
 const wrangler = join(ROOT, 'node_modules', 'wrangler', 'bin', 'wrangler.js')
 execFileSync(process.execPath, [wrangler, 'd1', 'execute', 'learning_os', `--${mode}`, '--file', out, '--yes', ...(mode === 'local' ? ['--env', 'local'] : [])], { stdio: 'inherit', cwd: ROOT })
 console.log(`Content loaded into D1 (${mode}).`)

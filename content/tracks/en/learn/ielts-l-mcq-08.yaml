@@ -1,0 +1,214 @@
+id: ielts-l-mcq-08
+chapter: Listening · Multiple choice
+order: 1208
+title: 'Giải mẫu Part 2: bốn câu về một khu vườn cộng đồng'
+level: intermediate
+minutes: 12
+summary: 'Đi trọn một đoạn Part 2 gồm bốn câu trắc nghiệm: đọc đề, dự đoán, nghe từng chặng, rồi chứng minh từng
+  đáp án.'
+learn:
+- Áp dụng gạch chân và loại trừ trên một đoạn liền mạch
+- Nhận ra chỗ người nói chuyển sang câu kế tiếp
+- Viết bằng chứng cho cả đáp án đúng lẫn phương án sai
+diagram:
+  nodes:
+  - id: n1
+    label: đọc đề
+    kind: queue
+    x: 12
+    y: 14
+  - id: n2
+    label: chặng một
+    kind: client
+    x: 37
+    y: 14
+  - id: n3
+    label: chứng minh 11-12
+    kind: client
+    x: 63
+    y: 14
+  - id: n4
+    label: chặng hai
+    kind: client
+    x: 88
+    y: 14
+  - id: n5
+    label: chứng minh 13-14
+    kind: client
+    x: 80
+    y: 46
+  - id: n6
+    label: chỗ chuyển câu
+    kind: storage
+    x: 50
+    y: 46
+  - id: n7
+    label: bảng bằng chứng
+    kind: cache
+    x: 20
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+  - id: e6
+    from: n6
+    to: n7
+steps:
+- title: Bốn câu, gạch tám chữ
+  tag: problem
+  body: |-
+    > 11 The garden was started by
+    > A a school. B a group of neighbours. C the city council.
+    > 12 Members must
+    > A pay a yearly fee. B work a fixed number of hours. C bring their own tools.
+    > 13 What is new this year?
+    > A a pond B a greenhouse C a children's area
+    > 14 On Saturday, visitors can
+    > A buy plants. B eat lunch. C take a class.
+
+    Gạch: *started by*, *must*, *new this year*, *Saturday can*. Trong câu 12, chữ **must** đòi điều bắt buộc; thứ "nên có" hay "được khuyến khích" sẽ không tính.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Nghe câu 11 và 12
+  tag: how
+  body: |-
+    "Welcome to Fenwick Garden. People often assume the council set this up, because they own the land. In fact it was half a dozen families from Moor Street who cleared the rubbish and planted the first beds. The primary school joined later. Now, joining is simple. There's no charge, and we've got a shed full of tools. All we ask is that everybody puts in three hours a month."
+
+    **Làm thử:** chọn đáp án câu 11 và 12 trước khi sang bước sau, và gạch dưới câu làm bằng chứng.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Vì sao B và B
+  tag: how
+  body: |-
+    **Câu 11, B.** "Half a dozen families from Moor Street" là sáu gia đình cùng phố, tức là hàng xóm. Hội đồng thành phố bị loại bằng "people often assume… In fact"; trường học "joined later" (tham gia sau).
+
+    **Câu 12, B.** "All we ask is that everybody puts in three hours a month" là điều bắt buộc duy nhất, và ba giờ là số giờ cố định. "There's no charge" loại phí năm; "a shed full of tools" loại việc mang dụng cụ.
+  key: '"All we ask is" tương đương "must".'
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Nghe câu 13 và 14
+  tag: how
+  body: '"You''ll notice a few changes. The pond''s been here from the beginning, though it looks better since we
+    fenced it. The glass building behind me went up in February, so for the first time we can grow tomatoes. We''re
+    hoping to add a play area for children, if we can raise the money. This Saturday is our open day. I''m afraid
+    the plant stall isn''t running because of the frost, and the café''s closed, but Anya''s running a session on
+    pruning fruit trees at eleven, and you''re all welcome."'
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Vì sao B và C
+  tag: how
+  body: |-
+    **Câu 13, B.** "The glass building… went up in February" là nhà kính mới dựng. Ao có "from the beginning"; khu trẻ em mới là hy vọng ("hoping to add… if").
+
+    **Câu 14, C.** "A session on pruning fruit trees" là một buổi dạy tỉa cây, tức là *take a class*. Quầy cây "isn't running", quán "closed".
+
+    Câu 13 không dùng chữ *greenhouse*, câu 14 không dùng chữ *class*. Từ in trong đề (*pond, children, plants*) đều nằm ở phương án sai.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: '"Now", "You''ll notice", "This Saturday"'
+  tag: tradeoff
+  body: |-
+    Ba cụm này báo chuyển chủ đề, và trùng đúng ranh giới giữa các câu hỏi:
+
+    - "Now, joining is simple": bắt đầu câu 12
+    - "You'll notice a few changes": bắt đầu câu 13
+    - "This Saturday is our open day": bắt đầu câu 14
+
+    Nếu bạn lỡ mất câu 12, cụm "You'll notice a few changes" là chỗ nhập lại. Mất một câu thì chỉ mất một điểm; đuổi theo nó thì mất hai.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+- title: Mỗi câu ghi hai dòng
+  tag: recap
+  body: |-
+    Khi tự chữa một bài nghe, viết hai dòng cho mỗi câu: câu nói chứng minh đáp án đúng, và câu nói loại phương án bạn đã phân vân. Không viết được dòng thứ hai nghĩa là bạn chọn đúng nhờ may.
+
+    Đoạn này không có từ khó. Điểm mất ở đây thường do khoanh theo từ trùng: *council*, *tools*, *pond*, *children*.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  - n7
+  flow:
+  - e6
+  focus:
+  - n7
+check:
+- q: '"The hall was built as a cinema and spent ten years as a warehouse. These days, of course, it''s where the
+    orchestra rehearses." Gốc câu: "The hall is currently used for". Đáp án nào đúng?'
+  options:
+  - showing films
+  - music practice
+  - storing goods
+  answer: 1
+  why: '"These days… it''s where the orchestra rehearses" là chỗ dàn nhạc tập. Rạp phim là mục đích ban đầu, nhà
+    kho là giai đoạn giữa.'
+- q: '"You don''t have to book, and there''s no upper age limit. We do insist on a swimming certificate, though."
+    Gốc câu: "To join the canoe club, people must". Đáp án nào đúng?'
+  options:
+  - prove that they can swim
+  - reserve a place in advance
+  - be under a certain age
+  answer: 0
+  why: '"We do insist on" là yêu cầu bắt buộc, chứng chỉ bơi là bằng chứng biết bơi. Đặt chỗ và giới hạn tuổi đều
+    bị phủ định.'
+- q: '"We''ve always had the bike racks. The showers are what everyone''s talking about, they opened last week.
+    Lockers are next on the list." Gốc câu: "What has the office just added?" Đáp án nào đúng?'
+  options:
+  - bike racks
+  - lockers
+  - showers
+  answer: 2
+  why: '"Opened last week" ứng với "just added". Giá để xe đã có từ lâu, tủ khoá mới là việc kế tiếp.'

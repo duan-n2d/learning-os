@@ -1,0 +1,223 @@
+id: ielts-r-tfng-05
+chapter: Reading · True / False / Not Given
+order: 1805
+title: 'So sánh: bài có đặt hai thứ lên cùng một cân không'
+level: intermediate
+minutes: 11
+summary: Phát biểu có more than, less, as much as chỉ đúng hoặc sai khi bài thật sự so hai bên. Tập tách "so ngược
+  chiều" khỏi "không hề so".
+learn:
+- Tìm đủ hai bên và cái cân trong bài
+- So ngược chiều là False, không so là Not Given
+- Chữ nhất trong bài cho phép so với mọi thứ còn lại
+diagram:
+  nodes:
+  - id: n1
+    label: phát biểu so sánh
+    kind: queue
+    x: 12
+    y: 30
+  - id: n2
+    label: cùng một cân
+    kind: client
+    x: 36
+    y: 11
+  - id: n3
+    label: đúng hay ngược
+    kind: client
+    x: 65
+    y: 11
+  - id: n4
+    label: thiếu cái cân
+    kind: client
+    x: 36
+    y: 49
+  - id: n5
+    label: kể riêng từng bên
+    kind: client
+    x: 65
+    y: 49
+  - id: n6
+    label: chốt nhãn so sánh
+    kind: cache
+    x: 88
+    y: 30
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n3
+    to: n6
+  - id: e6
+    from: n5
+    to: n6
+steps:
+- title: Đoạn văn về khí cầu chở hàng
+  tag: problem
+  body: |-
+    > Airships vanished from passenger travel in the late 1930s, after a series of accidents involving hydrogen, a gas that burns fiercely. Designers today use helium, which does not burn but is far more expensive and lifts slightly less. No airship will ever compete with a jet for speed; crossing an ocean would take days rather than hours. What it offers is different. It needs no runway, so it could carry a heavy generator straight to an Arctic mine, and it would use a fraction of the fuel that a cargo plane burns on the same route. Strong wind remains its greatest enemy, both in the air and on the ground, where so large a craft is hard to hold still.
+
+    *helium*: khí heli; *runway*: đường băng; *a fraction of*: một phần nhỏ. Cả đoạn: khí cầu chậm và sợ gió, bù lại không cần đường băng và ít tốn nhiên liệu.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Tìm bên một, bên hai, và cái cân
+  tag: how
+  body: |-
+    Một phép so có ba phần: **bên một**, **bên hai** và **cái cân** (giá, tốc độ, sức nâng...).
+
+    > Helium costs more than hydrogen.
+
+    Bên một *helium*, bên hai *hydrogen*, cái cân là *giá*. Bài: "far more expensive". Đủ ba phần, đúng chiều: **TRUE**.
+
+    Phép so trong bài có thể không dùng chữ *than*. "Designers today use helium, which… is far more expensive" không nhắc lại hydrogen, bạn phải tự nối.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Đủ hai bên thì xét chiều
+  tag: how
+  body: |-
+    > Helium lifts more than hydrogen.
+
+    Cùng hai bên, cùng có cái cân *sức nâng*, nhưng bài nói "lifts slightly **less**": **FALSE**.
+
+    Những khung hay bị đảo chiều: *less than, not as… as, unlike, compared with, twice as, outnumber, a fraction of*. "It would use a fraction of the fuel that a cargo plane burns" nghĩa là khí cầu tốn ít hơn **nhiều**. Viết lại bằng dấu < hoặc > ngoài lề cho chắc.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Có tên hai bên, không ai cân
+  tag: how
+  body: |-
+    > Airships are cheaper to build than cargo planes.
+
+    Bài có khí cầu, có máy bay chở hàng, và có so. Nhưng so **nhiên liệu** và **tốc độ**, không so **giá đóng**. Sai cái cân thì coi như chưa so: **NOT GIVEN**.
+
+    Chỗ dễ sập là mượn cân này trả lời cho cân kia: tốn ít nhiên liệu nên chắc là rẻ. Bay rẻ và đóng rẻ là hai chuyện.
+  key: 'Đúng hai bên mà khác cái cân: Not Given.'
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Hai sự thật cạnh nhau chưa phải là so
+  tag: how
+  body: |-
+    > Airships are in greater danger on the ground than in the air.
+
+    Bài nói gió là kẻ thù "**both** in the air **and** on the ground". Cả hai nơi đều nguy hiểm, không nơi nào được xếp hơn: **NOT GIVEN**.
+
+    **Làm thử:** *Airships can carry heavier loads than jets.* Bài nói khí cầu chở được máy phát điện nặng, không nói máy bay phản lực chở được bao nhiêu. Cũng **NOT GIVEN**.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Chữ "nhất" so với tất cả
+  tag: tradeoff
+  body: |-
+    > Rain causes airships more trouble than wind does.
+
+    Bài không có chữ *rain*, nên rất dễ ghi Not Given. Nhưng bài viết gió là "its **greatest** enemy". Đã lớn nhất thì mọi thứ khác, kể cả mưa, đều nhỏ hơn: **FALSE**.
+
+    Vậy *the greatest, the main, the least, more than any other, unrivalled* cho phép bạn so với những thứ bài không gọi tên. Đây là trường hợp hiếm mà một thứ vắng mặt vẫn không dẫn tới Not Given.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e1
+  - e2
+  - e3
+  - e4
+  focus:
+  - n1
+  - n5
+- title: Ba bước cho mọi câu có more than
+  tag: recap
+  body: |-
+    1. Gạch hai bên và cái cân trong phát biểu.
+    2. Tìm trong bài: có đủ hai bên trên **đúng cái cân ấy** không? Không đủ thì Not Given, trừ khi bài có chữ *nhất*.
+    3. Đủ thì xét chiều: cùng chiều True, ngược chiều False.
+
+    Phần lớn lỗi nằm ở bước 2, khi hai cái tên đều hiện ra và bạn tưởng thế là đã có phép so.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  - e6
+  focus:
+  - n6
+check:
+- q: 'Đoạn văn: "Glass bottles are heavier than plastic ones, so moving them uses more fuel, but they can be washed
+    and refilled dozens of times." Phát biểu: "It takes less fuel to transport plastic bottles than glass ones."'
+  options:
+  - 'True'
+  - 'False'
+  - Not Given
+  answer: 0
+  why: 'Hai bên là chai nhựa và chai thuỷ tinh, cái cân là nhiên liệu vận chuyển. Chở thuỷ tinh "uses more fuel"
+    cũng là chở nhựa tốn ít hơn: cùng một phép so nhìn từ phía kia.'
+- q: 'Đoạn văn: "The old stadium held 30,000 spectators and was bitterly cold in winter. The new one has heated
+    seats and stands beside a metro station." Phát biểu: "The new stadium holds more spectators than the old one."'
+  options:
+  - 'True'
+  - 'False'
+  - Not Given
+  answer: 2
+  why: Bài cho sức chứa của sân cũ nhưng không cho sức chứa của sân mới. Có tên hai bên mà thiếu một đầu cân thì
+    không so được.
+- q: 'Đoạn văn: "Three routes lead to the summit, from the north, the east and the west. The western path is the
+    longest of them but also the least steep." Phát biểu: "The western path is steeper than the northern one."'
+  options:
+  - 'True'
+  - 'False'
+  - Not Given
+  answer: 1
+  why: '"The least steep" là ít dốc nhất trong cả ba đường, nên đường phía tây không thể dốc hơn đường phía bắc.
+    Bài không so riêng hai đường này, nhưng chữ "nhất" đã so với cả hai đường còn lại.'
+- q: 'Đoạn văn: "The violin maker buys spruce from high, cold slopes. Such trees grow slowly, and their wood, he
+    says, gives a clearer sound than timber from the valley." Phát biểu: "In the violin maker''s opinion, valley
+    timber produces a less clear sound."'
+  options:
+  - 'True'
+  - 'False'
+  - Not Given
+  answer: 0
+  why: 'Phép so có đủ hai bên (gỗ núi cao, gỗ thung lũng) và một cái cân (độ trong của tiếng). Núi cao trong hơn
+    thì thung lũng kém trong hơn: cùng chiều.'

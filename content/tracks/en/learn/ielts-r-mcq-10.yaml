@@ -1,0 +1,230 @@
+id: ielts-r-mcq-10
+chapter: Reading · Multiple choice
+order: 1710
+title: 'Luyện bấm giờ: tiếng huýt sáo thay lời nói, sáu câu'
+level: advanced
+minutes: 18
+summary: Làm một bài đọc ba đoạn với sáu câu trong chín phút, chấm bằng câu chứng minh, rồi ghi sổ lỗi theo tên
+  từng kiểu sai.
+learn:
+- Tính giờ theo nhịp 60 phút cho 40 câu
+- Làm trộn chọn 1 trong 4 và chọn 2 trong 5
+- Ghi sổ lỗi theo nguyên nhân để chọn bài ôn
+diagram:
+  nodes:
+  - id: n1
+    label: 9 phút, 6 câu
+    kind: queue
+    x: 12
+    y: 14
+  - id: n2
+    label: qua thung lũng
+    kind: client
+    x: 37
+    y: 14
+  - id: n3
+    label: cao độ, nguyên âm
+    kind: client
+    x: 63
+    y: 14
+  - id: n4
+    label: trường tiểu học
+    kind: client
+    x: 88
+    y: 14
+  - id: n5
+    label: đối chiếu
+    kind: client
+    x: 80
+    y: 46
+  - id: n6
+    label: tên lỗi
+    kind: service
+    x: 50
+    y: 46
+  - id: n7
+    label: sổ lỗi
+    kind: cache
+    x: 20
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+  - id: e6
+    from: n6
+    to: n7
+steps:
+- title: Đặt đồng hồ trước khi đọc
+  tag: problem
+  body: |-
+    Cả đề Reading là 40 câu trong 60 phút, tính cả lúc đọc và lúc ghi đáp án, tức trung bình 1,5 phút một câu. Sáu câu dưới đây vì thế có **9 phút**.
+
+    Cách làm: bật đồng hồ, đọc lần lượt ba bước kế tiếp, ghi đáp án ra giấy, không tra từ. Hết giờ thì dừng bút và đánh dấu câu đang làm dở. Chỉ mở bước đáp án sau khi đã ghi đủ sáu chữ, kể cả câu phải đoán.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Đoạn A và câu 1
+  tag: how
+  body: |-
+    > **A** A shouted sentence fades quickly in the open air. A whistled one can cross a valley several kilometres wide. In dozens of communities, most of them in steep mountains or thick forest, people have turned this fact into a way of speaking. Herders whistle whole sentences from slope to slope: requests, warnings, news of a lost goat. Visitors often assume they are hearing a simple code, like the signals given to a sheepdog. In fact the whistlers are using their ordinary language, with the voice replaced by a whistle.
+
+    > 1 What mistake do visitors often make?
+    > A They think the whistles are calls to animals.
+    > B They think whistling is a small set of signals.
+    > C They think whistlers can speak no other language.
+    > D They think the sound cannot travel far.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Đoạn B và câu 2, 3, 4
+  tag: how
+  body: |-
+    > **B** How it is done depends on the language. Where pitch already separates one word from another, as in many languages of South-East Asia, the whistle follows the rise and fall of the tones. Where it does not, as in Spanish or Turkish, the whistler imitates the way each vowel changes the sound made by the mouth. Either way, much of the detail of speech is lost. Listeners make up for this by relying on the situation and on familiar set phrases. Outsiders who speak the same language, but have never learned to whistle it, usually understand very little.
+
+    > 2 In languages where pitch separates words, whistlers
+    > A copy the tones of the spoken words. B copy the shape of the speaker's mouth. C lose less detail than others. D are easily understood by outsiders.
+    > 3-4 Which TWO things help listeners?
+    > A expressions they know B hand movements C the context D a slower rhythm E the whistler's voice
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Đoạn C và câu 5, 6
+  tag: how
+  body: |-
+    > **C** Roads and mobile phones have removed most of the practical reasons for whistling, and in several places only old people still do it. On one of the Canary Islands the decline has been reversed by teaching whistled Spanish in primary schools. Critics complain that a skill learned in a classroom and performed for tourists is no longer the real thing. The complaint is understandable, but it sets an odd standard. Few of us would say that a folk song had died because children now learned it at school. A practice survives by finding new reasons to exist, and pride is as good a reason as distance.
+
+    > 5 The writer mentions folk songs in order to
+    > A show that music is easier to teach. B question the critics' view. C give an example of a dying art. D explain the island's appeal.
+    > 6 The writer thinks that lessons at school
+    > A help to keep the practice alive. B exist mainly for tourists. C cannot replace learning outdoors. D should be copied elsewhere.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Đáp án và câu quyết định
+  tag: how
+  body: |-
+    1. **B**: "assume they are hearing a simple code". Chó chăn cừu chỉ là hình ảnh so sánh, khách không nghĩ người ta đang gọi thú.
+    2. **A**: "the whistle follows the rise and fall of the tones". C hỏng vì "Either way": hai nhóm đều mất chi tiết.
+    3. và 4. **A, C**: "familiar set phrases" và "the situation". Giọng nói thì đã bị thay bằng tiếng huýt.
+    5. **B**: ví dụ dân ca đứng ngay sau "it sets an odd standard", dùng để chỉ ra chỗ vô lý của lời chê.
+    6. **A**: "A practice survives by finding new reasons to exist". D là lời khuyên bài không đưa ra.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Sáu nguyên nhân, sáu bài ôn
+  tag: idea
+  body: |-
+    - **Nhầm chỗ**: đọc sai đoạn. Ôn chữ định vị.
+    - **Phóng to**: bỏ qua *often, usually, some*. Ôn năm kiểu phương án sai.
+    - **Đảo chiều hoặc lệch câu hỏi**: hiểu bài nhưng nối sai. Ôn cùng bài ấy.
+    - **Kể lại chi tiết**: sai ở câu mục đích. Ôn cách lùi một câu.
+    - **Hẹp hoặc rộng**: sai ở câu ý chính. Ôn phép che đoạn.
+    - **Hết giờ**: ghi thêm số câu còn dở và chỗ bạn dừng lâu nhất.
+
+    Mỗi lỗi một dòng: số câu, tên lỗi, câu trong bài đáng lẽ phải dựa vào.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+- title: Lỗi nào lặp lại thì luyện lỗi đó
+  tag: recap
+  body: |-
+    Hai con số cần theo dõi: số câu đúng, và số câu bạn **chỉ được câu chứng minh**. Chênh lệch giữa hai số là phần may rủi.
+
+    Bước kế tiếp là làm trắc nghiệm trong một bài đọc thật dài của đề mẫu chính thức trên ielts.org, vẫn theo nhịp 1,5 phút một câu. Giữ nguyên điều kiện giữa các lần: không tra từ, không dừng đồng hồ. Có vậy bạn mới so được lần này với lần trước.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  - n7
+  flow:
+  - e6
+  focus:
+  - n7
+check:
+- q: 'Đoạn văn: "Shopping trolleys failed at first. Young men thought them unmanly, and young women said they had
+    pushed enough prams. The inventor hired people of all ages to walk about the shop pushing one, and customers
+    soon followed." Câu hỏi: Why did the inventor hire these people?'
+  options:
+  - To test whether the trolleys were strong
+  - To help elderly customers carry goods
+  - To find out what shoppers bought
+  - To make using a trolley look normal
+  answer: 3
+  why: Khách ngại vì sợ trông không hợp, nên người được thuê "of all ages" đẩy xe cho mọi người thấy ai cũng dùng
+    được, và khách làm theo. Độ bền, việc giúp người già và khảo sát hàng hoá không có trong đoạn.
+- q: Một bài luyện có 8 câu hỏi. Theo nhịp trung bình của đề (40 câu trong 60 phút), bạn đặt đồng hồ bao nhiêu phút?
+  options:
+  - 8 phút
+  - 12 phút
+  - 16 phút
+  - 20 phút
+  answer: 1
+  why: 60 chia 40 là 1,5 phút một câu; 8 câu nhân 1,5 là 12 phút, tính cả lúc đọc bài và ghi đáp án.
+- q: 'Đoạn văn: "Some towns have removed the traffic lights from their busiest squares. Drivers slow down, look
+    at one another and take turns. Engineers who had predicted chaos are now asking to see the figures." Câu hỏi:
+    What does the writer imply about the engineers?'
+  options:
+  - They designed the new squares.
+  - Things did not turn out as they expected.
+  - They refuse to accept the results.
+  - They want the lights to be put back.
+  answer: 1
+  why: 'Kỹ sư từng đoán sẽ hỗn loạn, thực tế người lái nhường nhau, và nay họ xin xem số liệu: dự đoán của họ đã
+    không xảy ra. Xin xem số liệu là quan tâm, không phải từ chối hay đòi lắp đèn trở lại.'
+- q: Bài viết "Sales rose in most regions". Bạn chọn phương án "Sales rose in every region" vì nhớ chữ "sales rose".
+    Nên ghi lỗi nào vào sổ?
+  options:
+  - Nhầm chỗ trong bài
+  - Kể lại chi tiết thay vì nêu mục đích
+  - Phóng to phạm vi
+  - Đảo nguyên nhân và kết quả
+  answer: 2
+  why: Bạn đọc đúng chỗ và đúng ý tăng, chỉ bỏ qua khác biệt giữa "most" (phần lớn) và "every" (mọi). Đó là lỗi
+    về phạm vi.

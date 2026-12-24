@@ -1,0 +1,236 @@
+id: ielts-w1-line-06
+chapter: Writing Task 1 · Line graph
+order: 2806
+title: 'Đỉnh, đáy, dao động, đi ngang: tả hình dạng của đường'
+level: intermediate
+minutes: 11
+summary: Chia một đường 12 tháng thành vài đoạn hình, rồi chọn động từ và trạng từ đúng với độ dốc và cỡ thay đổi
+  của từng đoạn.
+learn:
+- Chia đường thành đoạn trước khi chọn động từ
+- Nối đoạn bằng "before + V-ing" và "followed by"
+- Tách cỡ thay đổi khỏi tốc độ thay đổi
+diagram:
+  nodes:
+  - id: n1
+    label: 12 tháng
+    kind: queue
+    x: 12
+    y: 14
+  - id: n2
+    label: đoạn dốc
+    kind: client
+    x: 37
+    y: 14
+  - id: n3
+    label: đỉnh và đáy
+    kind: client
+    x: 63
+    y: 14
+  - id: n4
+    label: phẳng, dao động
+    kind: client
+    x: 88
+    y: 14
+  - id: n5
+    label: nối hai khúc
+    kind: client
+    x: 80
+    y: 46
+  - id: n6
+    label: cỡ và tốc độ
+    kind: storage
+    x: 50
+    y: 46
+  - id: n7
+    label: hình trước, số sau
+    kind: cache
+    x: 20
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+  - id: e6
+    from: n6
+    to: n7
+steps:
+- title: Kể từng tháng là đọc bảng, không phải tả hình
+  tag: problem
+  body: |-
+    > The graph below shows the number of visits to a town's outdoor and indoor swimming pools in each month of 2023.
+
+    Số liệu giả định, nghìn lượt, từ tháng 1 đến tháng 12:
+    - Bể ngoài trời (outdoor): 2, 2, 4, 7, 12, 19, 26, 25, 14, 6, 3, 2
+    - Bể trong nhà (indoor): 11, 12, 11, 10, 9, 8, 7, 7, 10, 12, 11, 10
+
+    *In January it was 2,000, in February 2,000, in March 4,000…* đúng từng số nhưng không cho người đọc thấy hình. Hãy tìm hình trước, rồi mới chọn số để minh hoạ.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Cắt đường thành bốn khúc
+  tag: how
+  body: |-
+    Bể ngoài trời gồm bốn khúc: phẳng đầu năm, dốc lên từ tháng 3 tới tháng 7, dốc xuống từ tháng 8 tới tháng 10, phẳng cuối năm.
+
+    > Outdoor visits climbed sharply from 4,000 in March to 26,000 in July.
+
+    (Lượt khách bể ngoài trời tăng vọt từ 4.000 trong tháng 3 lên 26.000 trong tháng 7.)
+
+    Một câu nuốt trọn năm tháng. Chỉ cần hai số ở hai đầu khúc dốc, ba số ở giữa bỏ đi mà hình vẫn nguyên.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: peak, low, at its busiest
+  tag: how
+  body: |-
+    Ba cách nói về điểm cao nhất, từ dễ tới linh hoạt:
+
+    > Visits peaked at 26,000 in July.
+    > Visits reached a high of 26,000 in July.
+    > The outdoor pool was at its busiest in July, when it received 26,000 visits.
+
+    Cách ba gắn con số vào mệnh đề *when*, nên câu dài hơn mà vẫn dễ đọc. Với điểm thấp: *The figure hit a low of 2,000 in the winter months.* (Con số chạm đáy 2.000 vào các tháng mùa đông.)
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Ba kiểu "không tăng không giảm"
+  tag: how
+  body: |-
+    - **remain stable**: đi ngang suốt đoạn đang nói
+    - **level off**: vừa lên hoặc xuống xong thì đi ngang
+    - **fluctuate**: lên xuống nhiều lần trong một khoảng
+
+    > Indoor visits fluctuated between 7,000 and 12,000 a month.
+    > They fell during the spring and levelled off at 7,000 in July and August.
+
+    (Lượt khách bể trong nhà dao động từ 7.000 đến 12.000 mỗi tháng. Chúng giảm suốt mùa xuân rồi đi ngang ở 7.000 trong tháng 7 và 8.)
+
+    *Fluctuate* cần hai giới hạn nối bằng *between … and*.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: before + V-ing, followed by
+  tag: how
+  body: |-
+    > Outdoor visits peaked at 26,000 in July before falling to 6,000 by October.
+    > A sharp rise in early summer was followed by an even steeper fall in autumn.
+
+    Sau *before* là **V-ing**, và chủ ngữ hai vế là một. *Followed by* đi với danh từ.
+
+    **Làm thử:** gộp "Indoor visits fell to 7,000 in July. They recovered to 12,000 in October." Kết quả: *Indoor visits fell to 7,000 in July before recovering to 12,000 in October.* (*recover*: hồi phục)
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: '"Gradual" không có nghĩa là "nhỏ"'
+  tag: tradeoff
+  body: |-
+    - Nói về **cỡ**: slight, marginal (nhỏ), considerable, substantial (lớn)
+    - Nói về **tốc độ**: gradual, steady (từ từ, đều), rapid, sudden (nhanh, đột ngột)
+    - Nói về cả hai: sharp, steep
+
+    Một thay đổi có thể vừa *gradual* vừa *substantial*: tăng đều mỗi tháng một ít nhưng cả năm thành gấp ba.
+
+    *Indoor visits plummeted from 8,000 to 7,000* là quá tay, vì *plummet* nghĩa là lao dốc. Trong hình này đường kia đổi tới 24 nghìn lượt, nên ở đây chỉ nên viết *dipped slightly*.
+  key: So mỗi thay đổi với thay đổi lớn nhất trong cùng hình rồi mới chọn trạng từ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+- title: Bốn việc cho một đường lắm mốc
+  tag: recap
+  body: |-
+    1. Cắt đường thành ba tới năm khúc hình: lên, xuống, phẳng, dao động.
+    2. Mỗi khúc lấy hai con số ở hai đầu.
+    3. Nối khúc bằng *before + V-ing*, *followed by*, *when*.
+    4. Kiểm trạng từ: đang nói cỡ hay tốc độ?
+
+    Tập nhanh mỗi ngày: nhìn đồ thị nhiệt độ bảy ngày trên điện thoại và nói một câu tiếng Anh về hình dạng của nó.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  - n7
+  flow:
+  - e6
+  focus:
+  - n7
+check:
+- q: 'Nhiệt độ nước hồ đo trong sáu tuần: 12, 13, 12, 14, 12, 13 độ. Cụm nào tả đúng?'
+  options:
+  - fluctuated between 12 and 14°C
+  - levelled off at 14°C
+  - rose steadily to 13°C
+  answer: 0
+  why: Dãy số lên xuống nhiều lần trong khoảng từ 12 đến 14 nên là "fluctuate". Không có đoạn đi ngang ở 14, và
+    cũng không tăng đều.
+- q: Doanh số từ 2018 đến 2022 là 10, 25, 40, 41, 41 nghìn chiếc. Câu nào đúng?
+  options:
+  - Sales levelled off until 2020 and then grew rapidly to 41,000.
+  - Sales grew rapidly until 2020 and then levelled off at around 41,000.
+  - Sales fluctuated between 10,000 and 41,000 over the period.
+  answer: 1
+  why: Ba mốc đầu tăng nhanh (10, 25, 40), hai mốc sau gần như phẳng. "Fluctuated" cần lên xuống nhiều lần, trong
+    khi dãy này không có lần giảm nào.
+- q: Trong cùng một biểu đồ, số lượt gọi taxi đi từ 10 lên 90 nghìn, còn lượt đi phà từ 48 lên 51 nghìn. Câu nào
+    đúng mức?
+  options:
+  - Taxi use edged up, while ferry use soared.
+  - Taxi and ferry use both rose dramatically.
+  - Taxi use soared, while ferry use edged up.
+  answer: 2
+  why: '"Soar" (vọt lên) hợp với mức tăng gấp chín. "Edge up" (nhích lên) hợp với mức tăng 3 nghìn. Gọi cả hai là
+    "dramatically" thì xoá mất khác biệt lớn nhất của hình.'
+- q: 'Gộp hai câu: "Attendance reached 500 in May. It fell to 200 in August." Câu nào đúng?'
+  options:
+  - Attendance reached 500 in May before falling to 200 in August.
+  - Attendance reached 500 in May before fell to 200 in August.
+  - Attendance before reached 500 in May falling to 200 in August.
+  answer: 0
+  why: 'Sau "before" không có chủ ngữ mới thì động từ ở dạng V-ing: "before falling". Câu cuối đảo trật tự nên không
+    còn mệnh đề chính.'

@@ -1,0 +1,212 @@
+id: ielts-l-match-06
+chapter: Listening · Matching
+order: 1306
+title: 'Ba chữ cái dùng lại nhiều lần: ai nhận việc nào'
+level: intermediate
+minutes: 11
+summary: Khi hộp chỉ có A, B, C cho năm câu, mỗi chữ có thể dùng vài lần. Theo dõi lời tự nhận, lời đẩy lại và lời
+  rủ làm chung.
+learn:
+- Nhận ra đề phân loại và bỏ thói quen gạch chữ đã dùng
+- Lời nhận việc, lời từ chối khéo, lời rủ làm chung
+- Chốt người làm sau câu trả lời, không phải sau câu đề nghị
+diagram:
+  nodes:
+  - id: n1
+    label: 3 chữ, 5 việc
+    kind: queue
+    x: 12
+    y: 30
+  - id: n2
+    label: nhận việc
+    kind: client
+    x: 36
+    y: 11
+  - id: n3
+    label: đẩy lại
+    kind: client
+    x: 65
+    y: 11
+  - id: n4
+    label: làm chung
+    kind: client
+    x: 36
+    y: 49
+  - id: n5
+    label: chia việc podcast
+    kind: client
+    x: 65
+    y: 49
+  - id: n6
+    label: người làm cuối
+    kind: cache
+    x: 88
+    y: 30
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n3
+    to: n6
+  - id: e6
+    from: n5
+    to: n6
+steps:
+- title: Hộp ngắn không có nghĩa là dễ
+  tag: problem
+  body: |-
+    > Who will do each task?
+    > **A** Tom, **B** Nadia, **C** both Tom and Nadia
+    > You may choose any letter more than once.
+
+    Ở dạng này, thói quen gạch chữ đã dùng sẽ làm hại bạn: đã có hai câu ghi A, câu thứ ba vẫn có thể là A. Cũng đừng cố chia đều.
+
+    Cái khó nằm ở lời phân công. Một việc có thể được đề nghị, bị từ chối, rồi về tay người khác chỉ trong ba câu. Người **được nhắc tên** đầu tiên chưa chắc là người làm.
+  show:
+  - n1
+  focus:
+  - n1
+- title: '"Leave it to me"'
+  tag: how
+  body: |-
+    - "**I'll see to it** this afternoon." (chiều nay tôi lo)
+    - "**Leave that to me.**" (để đó cho tôi)
+    - "I'm happy to do the photos."
+    - "**I'd better** ring them. They know me." (tôi nên gọi thì hơn)
+
+    Chủ ngữ *I* cộng với lời hứa là bằng chứng mạnh. Phải biết **ai** đang nói, vì cùng câu "I'll do it", Tom nói thì là A, Nadia nói thì là B.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Từ chối mà không nói "no"
+  tag: how
+  body: |-
+    - "I **would, but** my laptop's being repaired."
+    - "I'd offer, **only** I've never used the software." (*only* ở đây nghĩa là "chỉ có điều")
+    - "**You're** much better at that than I am."
+
+    Cả ba câu đều chuyển việc cho người kia. **Làm thử:** Nadia nói "I'd do the driving, only I haven't got a licence." Tom đáp "Fair enough, I'll drive." Đáp án là ai? Tom, chữ A.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: let's, both, each
+  tag: how
+  body: |-
+    - "**Let's** sit down together on Thursday."
+    - "**We'd both better** be there."
+    - "We could **each** do half."
+
+    *Each do half* vẫn là cả hai cùng làm. Ngược lại, "I'll do it and you can check it" thường tính cho người làm chính, nên đọc kỹ đề hỏi *do*, *write* hay *check*.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Nghe đoạn Part 3
+  tag: how
+  body: |-
+    > 26 book the studio, 27 write the questions, 28 contact the guests, 29 edit the sound, 30 design the poster
+
+    **Nadia:** Someone needs to book the studio. You're in that building every day.
+    **Tom:** I am, but it has to be a second-year student. That's you.
+    **Nadia:** OK, I'll see to it this afternoon.
+    **Tom:** And the questions? I could draft them tonight.
+    **Nadia:** Let's sit down together. We'll get a better mix.
+    **Tom:** Fair enough. Thursday?
+    **Nadia:** Fine. What about contacting the guests?
+    **Tom:** I know two of them already, so leave that to me.
+    **Nadia:** Great. I'd offer to do the editing, only I've never touched the software.
+    **Tom:** I'll do it this time, then, and you can watch.
+    **Nadia:** And the poster? My sister's a designer.
+    **Tom:** It has to be our own work, remember. We could each do a version and vote.
+    **Nadia:** I like that. Let's do it.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: 'Đáp án: B, C, A, A, C'
+  tag: recap
+  body: |-
+    - **26 là B**: việc bị đẩy lại cho Nadia, và cô nhận: "I'll see to it".
+    - **27 là C**: lời tự nhận của Tom bị thay bằng "Let's sit down together".
+    - **28 là A**, **29 là A**: Tom nhận cả hai; *watch* không phải là làm.
+    - **30 là C**: "each do a version". Chị của Nadia bị loại vì phải là bài tự làm.
+
+    Chỉ ghi chữ sau khi người kia **trả lời**. Đề nghị cộng chấp nhận mới thành phân công.
+  key: 'Hỏi ba câu: ai đề nghị, ai đáp, cuối cùng ai làm?'
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  - e6
+  focus:
+  - n6
+check:
+- q: 'A là Sam, B là Lena, C là cả hai. "Sam: Shall I ring the printers? Lena: They know me there, so I''d better
+    do it." Ai gọi nhà in?'
+  options:
+  - A
+  - B
+  - C
+  answer: 1
+  why: Sam đề nghị nhưng Lena nhận việc bằng "I'd better do it" vì nhà in quen cô. Người đề nghị đầu tiên không
+    phải người làm.
+- q: 'A là Sam, B là Lena, C là cả hai. "Lena: There are six people to interview. Sam: Three each? Lena: Perfect."
+    Ai phỏng vấn?'
+  options:
+  - A
+  - B
+  - C
+  answer: 2
+  why: '"Three each" là mỗi người ba cuộc phỏng vấn, và Lena đồng ý, nên cả hai cùng làm.'
+- q: 'A là Priya, B là Ben, C là cả hai. "Priya: You couldn''t take the photos, could you? Ben: I would, but my
+    camera''s broken. Priya: Never mind, I''ll borrow one and do it myself." Ai chụp ảnh?'
+  options:
+  - A
+  - B
+  - C
+  answer: 0
+  why: Ben từ chối khéo bằng "I would, but". Priya quyết định mượn máy và tự chụp ("do it myself").
+- q: Đề ghi "You may choose any letter more than once". Bạn đã ghi C cho hai câu và câu thứ ba cũng khớp C. Nên
+    làm gì?
+  options:
+  - Đổi sang chữ ít dùng hơn cho cân
+  - Sửa một trong hai câu trước thành chữ khác
+  - Ghi C lần nữa, vì đề cho dùng lại
+  answer: 2
+  why: Khi đề cho phép dùng lại, số lần một chữ xuất hiện không nói lên điều gì. Chỉ bằng chứng trong lời nói mới
+    là lý do để đổi.

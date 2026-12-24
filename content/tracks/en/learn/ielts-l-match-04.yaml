@@ -1,0 +1,229 @@
+id: ielts-l-match-04
+chapter: Listening · Matching
+order: 1304
+title: 'Đúng đặc điểm, sai chủ: bốn kiểu gán nhầm'
+level: intermediate
+minutes: 11
+summary: Nghe thấy một đặc điểm trong hộp chưa đủ, phải biết nó thuộc về mục nào. Tập bốn chỗ dễ gán nhầm qua một
+  cuộc gọi thuê nhà nghỉ.
+learn:
+- So sánh hai mục trong một câu
+- Đại từ that one, the other, neither trỏ về đâu
+- Tên gọi và câu hỏi của khách không phải bằng chứng
+diagram:
+  nodes:
+  - id: n1
+    label: nghe đặc điểm
+    kind: queue
+    x: 12
+    y: 30
+  - id: n2
+    label: lời so sánh
+    kind: client
+    x: 36
+    y: 11
+  - id: n3
+    label: đại từ
+    kind: client
+    x: 65
+    y: 11
+  - id: n4
+    label: cái tên gợi ý
+    kind: client
+    x: 36
+    y: 49
+  - id: n5
+    label: câu hỏi của khách
+    kind: client
+    x: 65
+    y: 49
+  - id: n6
+    label: đúng chủ
+    kind: cache
+    x: 88
+    y: 30
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n3
+    to: n6
+  - id: e6
+    from: n5
+    to: n6
+steps:
+- title: Đúng chữ trong hộp, nhầm người mang nó
+  tag: problem
+  body: |-
+    Bạn đang ở mục *Rose Cottage* và nghe chữ *garden*. Trong hộp có *a garden*. Ghi ngay là vội, vì câu đầy đủ có thể là "Has it got a garden, **like Mill House**?"
+
+    Lỗi này khó tự nhận ra: bạn nghe đúng, nhớ đúng, chỉ gán cho sai mục. Bốn bước sau là bốn chỗ hay xảy ra gán nhầm. Với mỗi chỗ, câu hỏi cần đặt là: **đặc điểm này của ai?**
+  show:
+  - n1
+  focus:
+  - n1
+- title: unlike, like, as with
+  tag: how
+  body: |-
+    - "**Unlike** the Crown, the Swan has parking." Có chỗ đỗ xe là **the Swan**.
+    - "It's cheap, though **not as cheap as** the hostel." Rẻ hơn là **the hostel**.
+    - "**As with** the first flat, there's no lift." Cả hai căn đều không có thang máy.
+
+    Trong câu so sánh có hai chủ. Mục bạn đang chờ thường đứng ở mệnh đề chính; mục còn lại đứng sau *unlike, than, as with*. **Làm thử:** "The Lodge is noisier than the Annexe." Phương án *quiet* hợp với đâu hơn? The Annexe.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: that one, the other, neither
+  tag: how
+  body: |-
+    - "The Lion does a cheap lunch and the Bell's even cheaper, but **that one**'s got no garden." *That one* trỏ về cái **gần nhất**: the Bell.
+    - "**Neither** of them takes cards." Cả hai đều không nhận thẻ.
+    - "One has a pool; **the other**, a gym." Theo đúng thứ tự đã kể.
+
+    Khi nghe đại từ, nhìn ngay về tên vừa được nói gần nhất, rồi kiểm nghĩa cả câu.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Tên gọi không phải bằng chứng
+  tag: how
+  body: |-
+    Một nơi tên *Meadow View* có thể nhìn ra đường cao tốc, *Sunny Lodge* có thể rất tối. Phải chờ lời nói mới biết cái tên đúng hay sai:
+
+    "Orchard House? The orchard went years ago, I'm afraid. It's a car park now."
+
+    Vì vậy, đừng ghép trước dựa vào tên. Nếu thấy một tên và một phương án **trông** rất hợp nhau, hãy đánh dấu hỏi cạnh đó và chờ câu xác nhận.
+  key: Tên mục và phương án càng giống nhau càng cần nghe thêm một câu.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Hỏi chưa phải là khẳng định
+  tag: how
+  body: |-
+    Trong hội thoại, đặc điểm hay xuất hiện lần đầu trong câu **hỏi** hoặc lời **đoán**: "Has it got…?", "That one must have…", "Isn't that the one with…?".
+
+    Người trả lời mới quyết định. "Only a yard, I'm afraid" là không. "That's right" là có. "It used to be" là trước có, nay không.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Nghe cuộc gọi Part 1
+  tag: how
+  body: |-
+    > **A** a garden, **B** a sea view, **C** a washing machine, **D** a rule against pets, **E** shops nearby
+    > 1 Rose Cottage, 2 Mill House, 3 the Barn, 4 Harbour View
+
+    **Agent:** We've four places left that week. Rose Cottage is the smallest.
+    **Caller:** Has it got a garden, like Mill House?
+    **Agent:** Only a yard, I'm afraid. It's handy for the shops, though.
+    **Caller:** And Mill House is the one we saw last year?
+    **Agent:** That's right, with the lawn and the apple trees.
+    **Caller:** We'd be bringing the dog, by the way.
+    **Agent:** That's fine at any of them.
+    **Caller:** Good. And the Barn?
+    **Agent:** It's a long way from the beach, but it's up on the hill, so you can see right across the bay.
+    **Caller:** Harbour View must be the same, then.
+    **Agent:** It used to be. Somebody's built flats in front of it. What it does have is a washing machine.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e1
+  - e2
+  - e3
+  - e4
+  focus:
+  - n2
+  - n3
+  - n4
+  - n5
+- title: 'Đáp án: E, A, B, C'
+  tag: recap
+  body: |-
+    - **Rose Cottage là E**: *garden* nằm trong câu hỏi và thuộc về Mill House.
+    - **Mill House là A**: *lawn and apple trees* là bãi cỏ và cây táo.
+    - **The Barn là B**: xa biển nhưng **nhìn thấy** vịnh.
+    - **Harbour View là C**: cái tên và lời đoán của khách đều gợi cảnh biển, nhưng "It used to be" bác cả hai.
+
+    Chữ D bị loại một lần cho cả bốn nơi bằng "That's fine at any of them". Khi chữa bài, ghi lại mục mà đặc điểm thật sự thuộc về, đừng chỉ ghi chữ đúng.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  - e6
+  focus:
+  - n6
+check:
+- q: '"Unlike the other hostels in town, Pinewood doesn''t charge for breakfast." Bữa sáng miễn phí có ở đâu?'
+  options:
+  - chỉ ở Pinewood
+  - ở các hostel khác
+  - ở mọi hostel trong thị trấn
+  answer: 0
+  why: '"Unlike the other hostels" cho biết những nơi khác có tính tiền, còn Pinewood "doesn''t charge" là không
+    tính.'
+- q: '"Don''t let the name Riverside Camp mislead you. The river dried up long ago. People go for the stars: there
+    isn''t a street lamp for miles." Phương án nào khớp với Riverside Camp?'
+  options:
+  - a good place to see the night sky
+  - close to the water
+  - well lit after dark
+  answer: 0
+  why: Sông đã cạn từ lâu nên cái tên không còn đúng. Không có đèn đường suốt nhiều dặm nghĩa là trời tối, hợp để
+    ngắm sao.
+- q: '"The red bus goes past the museum, and the blue one takes you right to the door, but that one only runs on
+    weekdays." Tuyến nào chỉ chạy ngày thường?'
+  options:
+  - tuyến đỏ
+  - tuyến xanh
+  - cả hai tuyến
+  answer: 1
+  why: '"That one" trỏ về tuyến vừa nhắc gần nhất, tức là tuyến xanh ("the blue one"). Tuyến đỏ đứng ở vế trước
+    và chỉ được nói là đi ngang bảo tàng.'
+- q: '"A: Studio B must be the big one, surely? B: You''d think so from the plans. It''s Studio A that takes sixty."
+    Phòng nào lớn?'
+  options:
+  - Studio B
+  - không ai cho biết
+  - Studio A
+  answer: 2
+  why: Lời đoán của người thứ nhất bị bác bằng "You'd think so". "It's Studio A that takes sixty" nhấn mạnh phòng
+    chứa được sáu mươi người.

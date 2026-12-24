@@ -1,0 +1,193 @@
+id: ielts-l-mcq-02
+chapter: Listening · Multiple choice
+order: 1202
+title: 'Đọc trước câu hỏi: biến ba phương án thành ba cảnh'
+level: intermediate
+minutes: 10
+summary: Dùng quãng nghỉ trước mỗi đoạn để tìm chữ quyết định trong gốc câu, tách ba phương án và đoán người nói
+  sẽ diễn đạt thế nào.
+learn:
+- Đọc gốc câu trước, phương án sau
+- Gạch đúng chữ làm ba phương án khác nhau
+- Đoán cách nói thay vì chờ nghe lại từ trong đề
+diagram:
+  nodes:
+  - id: n1
+    label: 9 phương án
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: gốc câu
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: chỗ khác nhau
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: ba cảnh
+    kind: service
+    x: 84
+    y: 46
+  - id: n5
+    label: nghe đối chiếu
+    kind: client
+    x: 50
+    y: 46
+  - id: n6
+    label: vào bài sẵn sàng
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Quãng nghỉ ngắn, chữ thì nhiều
+  tag: problem
+  body: |-
+    Ba câu trắc nghiệm là chín phương án, dài hơn hẳn ba dòng điền từ. Nếu đọc đều mọi chữ, bạn sẽ hết quãng nghỉ khi mới xong câu đầu, rồi vừa nghe vừa đọc nốt.
+
+    Mục tiêu của quãng nghỉ không phải là nhớ hết đề. Mục tiêu là biết **mỗi câu hỏi gì** và **ba phương án khác nhau ở đâu**. Hai thứ đó chỉ cần vài chữ gạch chân.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Tìm ai, việc gì, hỏi kiểu gì
+  tag: how
+  body: |-
+    Ví dụ một câu của Part 3:
+
+    > Why did Priya change the topic of her project?
+    > A Her tutor found it too narrow.
+    > B Another student had already chosen it.
+    > C She could not get enough data.
+
+    Trong gốc câu, gạch **Why** (cần lý do), **Priya** (lời của chính cô ấy hoặc nói về cô ấy) và **change** (đã đổi rồi, không phải định đổi). Ba chữ này loại sẵn mọi thông tin về người khác và về đề tài mới.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Gạch chữ phân biệt ba phương án
+  tag: how
+  body: |-
+    Đừng gạch chữ xuất hiện ở cả ba dòng. Gạch chữ làm chúng tách khỏi nhau:
+
+    - A: **tutor**, **narrow** (thầy chê hẹp)
+    - B: **another student**, **already** (có người làm rồi)
+    - C: **data** (thiếu số liệu)
+
+    **Làm thử** với ba phương án khác: "A It was too expensive. B It was too far from the campus. C It was too small for the group." Chữ cần gạch là *expensive*, *far*, *small*; cụm "it was too" bỏ qua.
+  key: Gạch chữ phân biệt, không gạch chữ chung.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Đổi mỗi phương án thành một cảnh
+  tag: idea
+  body: |-
+    Chữ trong đề hiếm khi được đọc nguyên văn. Hãy hình dung mỗi phương án là một cảnh, rồi đoán vài cách nói:
+
+    - Thầy chê hẹp: "He said it needed to be *broader*." (cần rộng hơn)
+    - Trùng đề tài: "Someone in the other group *is doing it*."
+    - Thiếu số liệu: "There's *hardly anything published* on it." (gần như không có gì được công bố)
+
+    Bạn không cần đoán trúng câu. Chỉ cần khi nghe, bạn nhận ra lời nói thuộc cảnh nào.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Kiểm bằng đoạn hội thoại
+  tag: how
+  body: |-
+    **Tutor:** So you've dropped the river pollution idea?
+    **Priya:** Yes. I was afraid somebody else had picked it, but nobody had. And I know you liked how specific it was. The trouble is, the water company only releases figures once a year, so I'd have had almost nothing to analyse.
+
+    Cảnh B bị xoá bằng "nobody had". Cảnh A bị đảo ngược: thầy *thích* đề tài cụ thể. "Almost nothing to analyse" (gần như không có gì để phân tích) là cảnh thiếu số liệu. Đáp án là C, dù chữ *data* không hề được nói ra.
+  note: '"The trouble is" báo trước lý do thật.'
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Bốn việc theo đúng thứ tự
+  tag: recap
+  body: |-
+    1. Đọc gốc câu, gạch từ hỏi và nhân vật.
+    2. Gạch một hoặc hai chữ phân biệt ở mỗi phương án.
+    3. Biến mỗi phương án thành một cảnh ngắn bằng tiếng Việt.
+    4. Còn thời gian thì đọc gốc câu của câu kế tiếp để biết khi nào phải chuyển.
+
+    Nếu quãng nghỉ quá ngắn, giữ việc 1 và 2, bỏ việc 3.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: Với ba phương án "A It opens earlier in summer. B It closes earlier in summer. C It is only open in summer.",
+    nên gạch chữ nào để phân biệt nhanh nhất?
+  options:
+  - summer / summer / summer
+  - It / It / It
+  - opens earlier / closes earlier / only open
+  answer: 2
+  why: '"Summer" có ở cả ba dòng nên không giúp phân biệt. Điểm khác nhau là mở sớm hơn, đóng sớm hơn, hay chỉ mở
+    vào mùa hè.'
+- q: 'Gốc câu là "What will the students do first?". Lời thoại: "We''ll have to interview the staff at some point,
+    and the photos can wait till Friday. Let''s get the permission form signed before anything else." Đáp án nào
+    đúng?'
+  options:
+  - get a form signed
+  - interview the staff
+  - take photographs
+  answer: 0
+  why: '"Before anything else" ứng với "first". Phỏng vấn thì "at some point" (lúc nào đó), chụp ảnh thì "can wait
+    till Friday" (để đến thứ Sáu).'
+- q: Phương án in là "The guide spoke too quietly." Câu nào trong bài nghe diễn đạt đúng cảnh này?
+  options:
+  - '"She kept to the quieter streets."'
+  - '"We could barely hear her from the back."'
+  - '"She asked us to keep our voices down."'
+  answer: 1
+  why: '"Could barely hear her" là gần như không nghe thấy cô ấy, tức là cô ấy nói nhỏ. Hai câu kia có ý "yên tĩnh"
+    nhưng nói về đường phố và về giọng của khách.'

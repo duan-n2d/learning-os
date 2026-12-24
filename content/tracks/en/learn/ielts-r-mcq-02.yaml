@@ -1,0 +1,200 @@
+id: ielts-r-mcq-02
+chapter: Reading · Multiple choice
+order: 1702
+title: 'Đọc gốc câu trước: tìm ở đâu và tìm cái gì'
+level: intermediate
+minutes: 10
+summary: Tách mỗi gốc câu thành chữ định vị và chữ nhiệm vụ, rồi dùng chúng để khoanh đúng hai ba câu cần đọc kỹ.
+learn:
+- Phân biệt chữ chỉ chỗ tìm với chữ chỉ việc phải trả lời
+- Nhận ra năm loại nhiệm vụ trong gốc câu
+- Đặt một cửa sổ đọc quanh chỗ tìm thấy
+diagram:
+  nodes:
+  - id: n1
+    label: bốn phương án
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: chữ định vị
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: chữ nhiệm vụ
+    kind: service
+    x: 84
+    y: 14
+  - id: n4
+    label: đoạn căn hộ
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: cửa sổ ba câu
+    kind: client
+    x: 50
+    y: 46
+  - id: n6
+    label: hai dấu gạch
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Đọc phương án sớm thì nặng đầu
+  tag: problem
+  body: |-
+    Một câu trắc nghiệm có một gốc câu và bốn phương án, trong đó ba phương án sai. Đọc hết ngay từ đầu nghĩa là nạp ba ý sai trước khi biết bài viết gì.
+
+    Ở lượt đầu chỉ đọc **gốc câu**. Nó cho bạn hai thứ: chỗ cần tìm nằm ở đâu trong bài, và câu hỏi muốn biết điều gì về chỗ ấy.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Chữ giúp bạn tìm ra chỗ
+  tag: idea
+  body: |-
+    > Why did hotel guests at first avoid the lifts?
+
+    *Hotel guests* và *lifts* là chữ định vị: danh từ cụ thể, tên riêng, năm tháng, con số, thuật ngữ. Mắt quét bài để tìm chính chúng hoặc từ cùng loại (*visitors, machines*).
+
+    Đừng lấy chữ có mặt ở khắp bài. Nếu cả bài nói về thang máy thì *lifts* không chỉ được chỗ nào; *hotel guests* mới chỉ được.
+  key: Chữ định vị tốt là chữ hiếm trong bài.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Chữ nói bạn phải trả lời gì
+  tag: idea
+  body: |-
+    - *Why, reason, because*: tìm nguyên nhân
+    - *What does the writer say about*: tìm điều được nói thẳng
+    - *Refers to… in order to*: tìm mục đích của một chi tiết
+    - *Suggest, imply*: tìm điều suy ra một bước
+    - *Main, best title*: tìm ý bao cả đoạn hay cả bài
+
+    Hai gốc câu có cùng chữ định vị vẫn cần hai câu trả lời khác nhau. "What was wrong with attic rooms?" hỏi nhược điểm. "Why does the writer mention attic rooms?" hỏi tác giả dùng chúng để nói điều gì.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Đọc và thử tìm chỗ
+  tag: how
+  body: |-
+    > For most of the nineteenth century, the best rooms in a city apartment block were near the ground. Wealthy tenants lived one floor above the street, while servants and poor lodgers climbed to the attic, which was hot in summer, cold in winter and a long way from the water pump. The passenger lift turned this order upside down. Once nobody had to climb, height meant quiet, daylight and cleaner air, and owners asked their highest rents for rooms they had once struggled to let. The change took time: some hotel guests distrusted the new machines and went on using the stairs for years.
+
+    *lodger*: người thuê trọ; *attic*: gác mái; *let*: cho thuê. Cả đoạn: thang máy biến tầng cao từ rẻ nhất thành đắt nhất.
+
+    **Làm thử:** "Why did the value of upper floors rise?" Câu nào trong đoạn trả lời?
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Đọc câu trước, chính nó, câu sau
+  tag: how
+  body: |-
+    Chữ định vị là *value* và *upper floors*. Trong bài chúng hiện ra dưới dạng *highest rents for rooms they had once struggled to let*. Đó là **kết quả**. Câu hỏi hỏi *why*, nên lùi lại nửa câu: "Once nobody had to climb, height meant quiet, daylight and cleaner air."
+
+    Trả lời: không còn phải leo, và ở cao thì yên, sáng, thoáng.
+
+    Tìm được chữ định vị rồi thì đọc kỹ câu chứa nó, câu trước và câu sau. Nguyên nhân hay đứng trước, ngoại lệ hay đứng sau.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Mỗi gốc câu đánh dấu hai chỗ
+  tag: recap
+  body: |-
+    Gạch chân chữ định vị, khoanh tròn chữ nhiệm vụ. Với "What does the writer **suggest** about **early lift passengers**?", bạn tìm đoạn nói về những người đi thang máy đầu tiên và chờ một điều được ngụ ý.
+
+    Làm việc này cho mọi câu trắc nghiệm của bài trước khi đọc kỹ. Vì câu hỏi đi theo thứ tự bài, dãy chữ định vị còn cho bạn một dàn ý sơ lược của bài đọc.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: Cả bài đọc nói về một khu chợ ven sông. Gốc câu là "Why did the council close the riverside market in 1962?"
+    Chữ nào giúp bạn tìm ra chỗ nhanh nhất?
+  options:
+  - '1962'
+  - market
+  - riverside
+  - Why
+  answer: 0
+  why: Năm 1962 hiếm và giữ nguyên dạng trong bài. "Market" và "riverside" có mặt khắp bài nên không chỉ được chỗ
+    nào. "Why" là chữ nhiệm vụ, cho biết phải tìm nguyên nhân chứ không cho biết tìm ở đâu.
+- q: 'Đoạn văn: "Cyclists campaigned for better roads long before motorists did. In the 1890s their clubs lobbied
+    politicians, printed guides to the worst surfaces and raised money for repairs. When cars arrived, drivers inherited
+    smoother roads and soon assumed they had been built for them." Câu hỏi: What does the writer say about the first
+    car drivers?'
+  options:
+  - They refused to pay for road repairs.
+  - They joined cycling clubs to demand better roads.
+  - They benefited from work that cyclists had done.
+  - They complained about the state of the roads.
+  answer: 2
+  why: 'Chữ định vị "first car drivers" dẫn tới câu cuối: "drivers inherited smoother roads", tức là được hưởng
+    công của người đi xe đạp. Việc vận động, quyên tiền và chê mặt đường đều do hội xe đạp làm.'
+- q: 'Đoạn văn: "Potatoes kept in a dark cupboard stay brown. On a bright shelf they turn green, because light makes
+    the skin produce chlorophyll. The colour itself is harmless, but the same conditions raise the level of a bitter,
+    poisonous substance." Câu hỏi: Why should people be careful with green potatoes?'
+  options:
+  - What makes them green also makes them more poisonous.
+  - Chlorophyll is dangerous to eat.
+  - The green colour shows that they are too old.
+  - Dark cupboards give them a bitter taste.
+  answer: 0
+  why: 'Phải đọc tới câu sau chữ "green": "the same conditions raise the level of a … poisonous substance". Màu
+    xanh "is harmless" (vô hại), nên chất diệp lục không phải thủ phạm. Tuổi của củ khoai không được nhắc, còn vị
+    đắng đi với chỗ sáng.'
+- q: Gốc câu "The writer refers to a spider's web in order to" giao cho bạn nhiệm vụ nào?
+  options:
+  - Tả lại mạng nhện được mô tả ra sao
+  - Tìm xem mạng nhện được dùng để làm rõ ý gì
+  - Tìm nguyên nhân khiến nhện giăng tơ
+  - Tóm tắt ý chính của cả bài đọc
+  answer: 1
+  why: '"Refers to… in order to" hỏi mục đích của chi tiết: tác giả nhắc mạng nhện để minh hoạ hay đối chiếu với
+    điều gì. "A spider''s web" chỉ là chữ định vị cho biết phải tìm ở đâu.'

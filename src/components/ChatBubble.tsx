@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import type { ChatMessage, ChatSaveResult, ChatThread, ChatThreadFull, TrackSummary } from '../../shared/types'
 import { api, errMsg } from '../lib/api'
 import { Markdown } from './bits'
 import { studyChatRoute } from '../lib/chat-launcher'
+import { CurrentLessonChat } from '../lib/lesson-chat'
+import { lessonStepHref, supportsLessonChat } from '../../shared/lesson-chat'
 
 const KEY = 'chat-thread'
 
@@ -22,6 +24,8 @@ interface Saving {
 /** Floating chat: ask anything, keep the history, and turn an answer (or a selected part) into flashcards or a lesson. */
 export function ChatBubble({ page = false, initiallyOpen = false }: { page?: boolean; initiallyOpen?: boolean } = {}) {
   const loc = useLocation()
+  const { step: lessonStep } = useContext(CurrentLessonChat)
+  const activeLessonStep = lessonStep && loc.pathname === `/learn/${lessonStep.lesson_id}` ? lessonStep : null
   const [open, setOpen] = useState(page || initiallyOpen)
   const [view, setView] = useState<'chat' | 'history'>('chat')
   const [threads, setThreads] = useState<ChatThread[]>([])
@@ -139,6 +143,9 @@ export function ChatBubble({ page = false, initiallyOpen = false }: { page?: boo
     if (!q || sending) return
     setSending(true)
     const controller = new AbortController()
+    const lessonContext = activeLessonStep
+      ? { lesson_id: activeLessonStep.lesson_id, step_index: activeLessonStep.step_index }
+      : undefined
     request.current = controller
     setErr(null)
     try {
@@ -147,7 +154,7 @@ export function ChatBubble({ page = false, initiallyOpen = false }: { page?: boo
       const tmp: ChatMessage = { id: -Date.now(), thread_id: t.id, role: 'user', content: q, created_at: Date.now() }
       setThread({ ...t, list: [...t.list, tmp] })
       setText('')
-      const r = await api<{ messages: ChatMessage[]; has_more?: boolean; thread: ChatThread }>(`/chat/threads/${t.id}/messages`, { body: { content: q, page: document.title }, signal: controller.signal })
+      const r = await api<{ messages: ChatMessage[]; has_more?: boolean; thread: ChatThread }>(`/chat/threads/${t.id}/messages`, { body: { content: q, page: document.title, lesson_context: lessonContext }, signal: controller.signal })
       setThread({ ...t, ...r.thread, list: [...t.list, ...r.messages] })
       void loadThreads()
     } catch (e) {
@@ -350,7 +357,12 @@ export function ChatBubble({ page = false, initiallyOpen = false }: { page?: boo
             threadList
           ) : (
             <>
-              {thread && (
+              {activeLessonStep ? (
+                <div className="chat__ctx small" role="status">
+                  <strong>Bước {activeLessonStep.step_index + 1}. {activeLessonStep.step_title}</strong>
+                  <div className="muted">{activeLessonStep.lesson_title}</div>
+                </div>
+              ) : thread && (
                 <div className="chat__ctx small">
                   <label>
                     Khoá học:{' '}
@@ -391,6 +403,11 @@ export function ChatBubble({ page = false, initiallyOpen = false }: { page?: boo
                     ) : m.role === 'assistant' ? (
                       <div onMouseUp={() => onSelect(m)} onKeyUp={() => onSelect(m)}>
                         <Markdown text={m.content} className="prose chat__prose" />
+                        {m.lesson_citation && supportsLessonChat(m.lesson_citation.lesson_id) && (
+                          <Link className="small" title={m.lesson_citation.lesson_title} to={lessonStepHref(m.lesson_citation)} onClick={() => { if (!page) setOpen(false) }}>
+                            Nguồn bài học · Bước {m.lesson_citation.step_index + 1}. {m.lesson_citation.step_title}
+                          </Link>
+                        )}
                       </div>
                     ) : (
                       <p>{m.content}</p>

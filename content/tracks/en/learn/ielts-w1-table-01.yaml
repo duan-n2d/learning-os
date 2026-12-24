@@ -1,0 +1,189 @@
+id: ielts-w1-table-01
+chapter: Writing Task 1 · Table
+order: 3101
+title: 'Bảng số liệu không có độ dốc: tự tìm ra quy luật'
+level: intermediate
+minutes: 10
+summary: Mười sáu con số về giờ nắng rút lại còn hai quy luật khi bạn đọc bảng theo hàng rồi theo cột. Đó là việc
+  chính của dạng table.
+learn:
+- Vì sao bảng dễ biến thành bài liệt kê
+- Đọc theo hàng, đọc theo cột để tìm quy luật
+- Một bài thu nhỏ chỉ lấy ba con số của bảng
+diagram:
+  nodes:
+  - id: n1
+    label: bảng số
+    kind: server
+    x: 50
+    y: 30
+  - id: n2
+    label: đọc theo hàng
+    kind: client
+    x: 17
+    y: 12
+  - id: n3
+    label: đọc theo cột
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: hai quy luật
+    kind: service
+    x: 83
+    y: 12
+  - id: n5
+    label: bài thu nhỏ
+    kind: client
+    x: 83
+    y: 48
+  - id: n6
+    label: quy luật và chỗ lệch
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Mọi con số trông như nhau
+  tag: problem
+  body: |-
+    Line graph có độ dốc, bar chart có cột cao cột thấp. Bảng chỉ có số, nên mắt không bị kéo về chỗ nào. Người viết vì thế dễ đi từ ô đầu tới ô cuối và nộp một danh sách.
+
+    Yêu cầu của Task 1 không đổi: ít nhất 150 từ, khoảng 20 phút, chọn đặc điểm chính và so sánh. Ở dạng này chữ "chọn" nặng nhất, vì bảng đã cho sẵn mọi con số chính xác và không nhắc bạn số nào quan trọng.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Một thị trấn qua bốn mùa
+  tag: how
+  body: |-
+    > The table below shows the hours of sunshine in four towns in each season of 2022.
+
+    Số liệu giả định, giờ nắng, theo thứ tự xuân, hè, thu, đông:
+    - Alwyn: 480, 650, 290, 160
+    - Carrick: 450, 600, 310, 190
+    - Dunmore: 390, 520, 240, 120
+    - Fairlee: 510, 720, 350, 230
+
+    Đi ngang từng hàng và hỏi mùa nào cao nhất, mùa nào thấp nhất. Cả bốn hàng đều trả lời giống nhau: hè cao nhất, đông thấp nhất. Bốn câu trả lời giống nhau là một **quy luật**.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Một mùa qua bốn thị trấn
+  tag: how
+  body: |-
+    **Làm thử:** đi dọc từng cột, tìm thị trấn cao nhất và thấp nhất trước khi đọc tiếp.
+
+    - Xuân: Fairlee 510, Dunmore 390
+    - Hè: Fairlee 720, Dunmore 520
+    - Thu: Fairlee 350, Dunmore 240
+    - Đông: Fairlee 230, Dunmore 120
+
+    Lại một quy luật nữa: Fairlee đứng đầu và Dunmore đứng cuối ở mọi mùa. Bảng nào cũng cần được đọc theo cả hai chiều, vì mỗi chiều cho một loại so sánh khác nhau.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Mười sáu số thành hai câu overview
+  tag: idea
+  body: |-
+    > Overall, summer was the sunniest season and winter the least sunny in all four towns. Fairlee had the most sunshine throughout the year, and Dunmore the least.
+
+    (Nhìn chung, hè nắng nhiều nhất và đông ít nắng nhất ở cả bốn thị trấn. Fairlee nhiều nắng nhất suốt năm, còn Dunmore ít nhất.)
+
+    Câu một là kết quả đọc theo hàng, câu hai là kết quả đọc theo cột. *In all four towns* và *throughout the year* cho biết quy luật phủ cả bảng.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Ba con số làm bằng chứng
+  tag: how
+  body: |-
+    > The table compares four towns in terms of hours of sunshine in each season of 2022. Overall, summer was the sunniest season and winter the least sunny in all four places, with Fairlee ahead of the others throughout the year. In summer, Fairlee enjoyed 720 hours, 200 more than Dunmore. The difference was smaller in winter, at 230 hours against 120. Alwyn and Carrick had similar totals, although Alwyn was brighter in spring and summer and Carrick in autumn and winter.
+
+    Bài chỉ chép 720, 230 và 120 từ bảng; con số 200 là tự trừ. Câu cuối so tám ô của Alwyn và Carrick mà không cần số nào.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Kiểm mọi hàng trước khi viết "all"
+  tag: recap
+  body: |-
+    Trước khi viết *in all four towns*, kiểm đủ bốn hàng. Có một hàng không theo thì viết khác:
+
+    - Bốn trên bốn: *in all four towns*
+    - Ba trên bốn: *in three of the four towns*
+    - Có một chỗ lệch: *in every town except Carrick*
+
+    Chỗ lệch không làm hỏng quy luật. Nó là một ý hay để đưa vào thân bài.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Số khách buổi sáng, trưa, tối ở ba quán (số liệu giả định): Vườn 40, 90, 60; Bến 35, 80, 50; Đồi 20, 70, 45.
+    Quy luật nào đúng với cả bảng?'
+  options:
+  - Buổi tối đông khách nhất ở cả ba quán
+  - Quán Đồi đông hơn quán Bến vào buổi trưa
+  - Buổi trưa đông khách nhất ở cả ba quán
+  answer: 2
+  why: 'Trưa cao nhất ở cả ba hàng: 90, 80, 70. Tối luôn thấp hơn trưa, và quán Đồi 70 khách vẫn kém quán Bến 80
+    khách.'
+- q: Câu nào nêu một quy luật của cả bảng, không phải một ô hay một điều hiển nhiên?
+  options:
+  - Bus fares were lower than train fares in all five cities.
+  - The bus fare in Linwood was £1.80.
+  - Bus fares were different from city to city.
+  answer: 0
+  why: Câu đúng so hai cột và nói rõ phạm vi "in all five cities". Câu về Linwood chỉ đọc một ô; câu cuối đúng với
+    hầu hết mọi bảng nên không có thông tin.
+- q: 'Lương trung bình mỗi giờ của nam và nữ ở bốn công ty (đô la): Alto 30 và 27, Brisa 25 và 25, Corda 40 và 36,
+    Dulce 28 và 26. Câu nào đúng?'
+  options:
+  - Men earned more than women in every company.
+  - Men earned more than women in three of the four companies.
+  - Women earned more than men in one of the four companies.
+  answer: 1
+  why: Ở Brisa lương bằng nhau nên "every company" sai. Bằng nhau cũng không phải là nữ cao hơn, nên câu cuối sai.

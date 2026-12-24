@@ -1,0 +1,198 @@
+id: ielts-w1-pie-02
+chapter: Writing Task 1 · Pie chart
+order: 3002
+title: 'Soi cái bánh: cộng đủ 100, xếp hạng rồi gom lát nhỏ'
+level: intermediate
+minutes: 11
+summary: Biến một cái bánh tám lát về rác gia đình thành ba mảng có tên, để bài viết so sánh được thay vì đọc danh
+  sách.
+learn:
+- Kiểm tổng để phát hiện lát đọc nhầm
+- Gom lát theo nhóm có tên tự nhiên
+- 'Nói về phần còn lại: "the remaining 10%", "other"'
+diagram:
+  nodes:
+  - id: n1
+    label: tám lát
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: cộng đủ 100
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: xếp hạng
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: gom lát
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: lát còn lại
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: ba mảng
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Tám lát là tám câu na ná nhau
+  tag: problem
+  body: |-
+    > The pie chart below shows what households in one town threw away in 2021, by weight.
+
+    Số liệu giả định, % khối lượng rác:
+    - Đồ ăn (food) 34, giấy và bìa (paper and card) 19
+    - Nhựa (plastic) 14, rác vườn (garden waste) 12
+    - Thuỷ tinh (glass) 7, vải (textiles) 5
+    - Kim loại (metal) 4, thứ khác (other) 5
+
+    Kể lần lượt tám lát thì bài thành danh sách. Cần giảm tám xuống còn ba, mà vẫn không bỏ mất thông tin quan trọng.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Kiểm tổng trước khi viết
+  tag: how
+  body: |-
+    34 + 19 + 14 + 12 + 7 + 5 + 4 + 5 = 100. Đúng.
+
+    Cộng ra 95 hay 108 nghĩa là bạn đọc nhầm một lát hoặc nhầm màu trong chú giải. Tổng 99 hoặc 101 thì có thể chỉ do làm tròn, không cần lo.
+
+    Phép cộng này mất chừng mười giây. Nếu đề có hai bánh, cộng cả hai: rất dễ nhầm ở bánh thứ hai, khi mắt đã quen với màu của bánh thứ nhất.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Từ lát lớn, không theo chiều kim đồng hồ
+  tag: how
+  body: |-
+    > Food was by far the largest component, at 34%, followed by paper and card at 19%.
+
+    (Đồ ăn là thành phần lớn nhất, bỏ xa phần còn lại, ở mức 34%, theo sau là giấy và bìa với 19%.)
+
+    *Component* (thành phần) hợp với rác, thức ăn, ngân sách. *Followed by* chỉ đúng khi bạn đã xếp hạng: thứ đứng sau nó phải là hạng kế tiếp, không phải lát nằm cạnh trên hình.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Hai lát thành một nhóm có tên
+  tag: how
+  body: |-
+    - Đồ ăn + rác vườn là rác hữu cơ (organic waste): 34 + 12 = 46%
+    - Giấy, nhựa, thuỷ tinh, kim loại là đồ tái chế được (recyclable materials): 19 + 14 + 7 + 4 = 44%
+
+    > Taken together, food and garden waste made up just under half of the total.
+    > Paper, plastic, glass and metal accounted for a further 44% between them.
+
+    *Taken together* và *between them* đều nghĩa là "cộng lại". *A further 44%* là "thêm 44% nữa", nối tiếp phần vừa nêu.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: '"Other" và chỗ không nên gom'
+  tag: tradeoff
+  body: |-
+    - Vải 5 + thứ khác 5 thành *the remaining 10%*.
+    - Lát *other* không có nội dung, nên nói sau cùng và đừng đoán trong đó có gì.
+    - Chỉ gom khi nhóm có tên. Gom nhựa với vải vì cộng ra số đẹp thì người đọc không hiểu vì sao hai thứ đó đi với nhau.
+
+    **Làm thử:** tiền giải trí của một nhóm sinh viên gồm rạp phim 22%, hoà nhạc 18%, sách 25%, game 35%. Gom hai lát nào? Rạp phim và hoà nhạc, vì đều là ra ngoài xem: 40%.
+  key: Nhóm phải có tên trước khi có tổng.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Overview viết từ ba mảng, không từ tám lát
+  tag: recap
+  body: |-
+    > Overall, organic waste and recyclable materials made up the vast majority of what was thrown away, in almost equal proportions.
+
+    (Nhìn chung, rác hữu cơ và đồ tái chế được chiếm phần áp đảo, với tỉ lệ gần bằng nhau.) Kiểm: 46 + 44 = 90, và 46 gần bằng 44.
+
+    Trình tự trên nháp: cộng tổng, xếp hạng, đặt tên nhóm, cộng nhóm, ghi phần còn lại.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Một cái bánh có năm lát. Bạn đọc được bốn lát: 40%, 25%, 15% và 12%. Lát thứ năm là bao nhiêu?'
+  options:
+  - 8%
+  - 12%
+  - 18%
+  answer: 0
+  why: 40 + 25 + 15 + 12 = 92, nên lát cuối là 100 - 92 = 8. Phép trừ này cũng giúp kiểm lại một lát in quá nhỏ.
+- q: '"Wheat made up 52% of the crop and maize 34%. ___ consisted of barley." Điền cụm nào?'
+  options:
+  - The remaining 14%
+  - The remaining 24%
+  - A further 34%
+  answer: 0
+  why: Lúa mì và ngô cộng lại là 86%, còn 14% cho lúa mạch (barley). 24% là trừ nhầm, còn 34% là nhắc lại lát của
+    ngô.
+- q: '"Buses and trams accounted for 60% of journeys between them." Câu này nghĩa là gì?'
+  options:
+  - Xe buýt và xe điện cộng lại chiếm 60% số chuyến đi
+  - Xe buýt và xe điện, mỗi loại chiếm 60% số chuyến đi
+  - 60% số chuyến đi nằm giữa trạm xe buýt và trạm xe điện
+  answer: 0
+  why: '"Between them" ở đây là gộp hai loại lại. Mỗi loại 60% thì tổng đã vượt 100%, còn nghĩa "ở giữa hai trạm"
+    không hợp với "accounted for".'
+- q: 'Đồ uống trong ngày của một nhóm nhân viên: nước lọc 45%, trà 15%, cà phê 12%, nước ngọt 20%, sữa 8%. Cách
+    gom nào có tên tự nhiên?'
+  options:
+  - Trà và cà phê là đồ uống nóng, 27%
+  - Nước lọc và trà là hai loại đầu danh sách, 60%
+  - Cà phê và sữa là hai loại nhỏ nhất, 20%
+  answer: 0
+  why: Trà và cà phê có chung một tên gọi rõ ràng (hot drinks), 15 + 12 = 27. Hai cách kia gom theo vị trí hoặc
+    cỡ lát, người đọc không thấy lý do.

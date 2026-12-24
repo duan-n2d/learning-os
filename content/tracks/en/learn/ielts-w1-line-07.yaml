@@ -1,0 +1,215 @@
+id: ielts-w1-line-07
+chapter: Writing Task 1 · Line graph
+order: 2807
+title: 'Chia thân bài: gom theo nhóm đường hay theo giai đoạn'
+level: intermediate
+minutes: 12
+summary: Bốn đường không cần bốn đoạn. So hai cách gom trên cùng một bộ số liệu về nguồn điện và chọn cách ít phải
+  nhắc lại hơn.
+learn:
+- 'Gom theo nhóm: đường tăng một đoạn, đường giảm một đoạn'
+- 'Gom theo giai đoạn: trước và sau một mốc chung'
+- Câu mở đoạn nêu lý do gom
+diagram:
+  nodes:
+  - id: n1
+    label: bốn đường
+    kind: queue
+    x: 12
+    y: 30
+  - id: n2
+    label: nhiên liệu cũ
+    kind: client
+    x: 36
+    y: 11
+  - id: n3
+    label: nguồn tái tạo
+    kind: client
+    x: 65
+    y: 11
+  - id: n4
+    label: 2000-2010
+    kind: client
+    x: 36
+    y: 49
+  - id: n5
+    label: 2010-2020
+    kind: client
+    x: 65
+    y: 49
+  - id: n6
+    label: ít nhắc lại
+    kind: cache
+    x: 88
+    y: 30
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n3
+    to: n6
+  - id: e6
+    from: n5
+    to: n6
+steps:
+- title: Bốn đoạn rời thì không còn so sánh
+  tag: problem
+  body: |-
+    > The graph below shows the amount of electricity generated from four sources in one region between 2000 and 2020.
+
+    Số liệu giả định, đơn vị TWh (tỉ kWh), theo các mốc 2000, 2005, 2010, 2015, 2020:
+    - Than (coal): 60, 62, 50, 28, 10
+    - Khí đốt (gas): 20, 24, 35, 38, 36
+    - Gió (wind): 1, 3, 10, 24, 42
+    - Mặt trời (solar): 0, 0, 2, 9, 20
+
+    Mỗi đường một đoạn thì bạn viết bốn câu chuyện riêng. Người đọc phải tự so, trong khi lệnh đề giao việc so sánh cho bạn.
+  show:
+  - n1
+  focus:
+  - n1
+- title: 'Cách một, đoạn đầu: than và khí đốt'
+  tag: how
+  body: |-
+    > Coal was by far the largest source in 2000, at 60 TWh, and its output was still rising slightly in 2005. After that it collapsed, reaching just 10 TWh by 2020. Gas, by contrast, grew from 20 to 38 TWh in 2015 before slipping to 36.
+
+    (Than là nguồn lớn nhất năm 2000 và còn tăng nhẹ tới 2005, sau đó sụt xuống 10 TWh. Khí đốt ngược lại, tăng tới 38 rồi tụt nhẹ còn 36.)
+
+    Hai nguồn được gom vì đều là nhiên liệu truyền thống và đều dẫn đầu lúc đầu. *By contrast* cho thấy chúng đi hai hướng.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: 'Cách một, đoạn sau: gió và mặt trời'
+  tag: how
+  body: |-
+    > The two renewable sources started from almost nothing. Wind power reached 42 TWh in 2020 and became the region's main source. Solar followed a similar path about five years behind, finishing at 20 TWh.
+
+    (Hai nguồn tái tạo gần như bắt đầu từ số không. Điện gió đạt 42 TWh năm 2020 và thành nguồn chính. Điện mặt trời theo lối tương tự, chậm hơn khoảng năm năm.)
+
+    *About five years behind* là nhận xét tự rút ra: mặt trời năm 2015 (9) gần bằng gió năm 2010 (10).
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: 'Cách hai, đoạn đầu: thập niên giữ thứ hạng'
+  tag: how
+  body: |-
+    > In the first decade, the ranking did not change: coal produced the most electricity, followed by gas, wind and solar. The gap was closing, however, because coal had started to decline while gas was growing.
+
+    (Trong thập niên đầu, thứ hạng không đổi: than nhiều nhất, rồi tới khí đốt, gió, mặt trời. Nhưng khoảng cách đang hẹp lại.)
+
+    Chữ *because* ở đây hợp lệ: nó giải thích khoảng cách bằng chính hai đường trong hình, không mượn lý do bên ngoài.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: 'Cách hai, đoạn sau: thập niên đảo ngược'
+  tag: how
+  body: |-
+    > Over the following ten years, this order was turned upside down. Wind overtook both coal and gas, while coal dropped to last place, behind even solar.
+
+    (Trong mười năm tiếp theo, trật tự này bị lật ngược. Gió vượt cả than lẫn khí đốt, còn than tụt xuống cuối, sau cả mặt trời.)
+
+    Năm 2020: gió 42, khí đốt 36, mặt trời 20, than 10. Trong bài thật, bạn thêm các con số này vào hai câu trên.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Khi nào chọn cách nào
+  tag: tradeoff
+  body: |-
+    - **Theo nhóm** khi các đường chia rõ thành phe tăng, phe giảm. Mỗi đường được kể một lần, ít sợ lặp.
+    - **Theo giai đoạn** khi có một mốc mà nhiều đường cùng đổi hướng hoặc đổi hạng. Mỗi đường bị nhắc hai lần, nên phải chọn số kỹ hơn.
+
+    **Làm thử:** ba đường cùng tăng tới 2008 rồi cùng giảm. Chọn cách nào? Theo giai đoạn, vì chia theo nhóm thì cả ba rơi vào một nhóm và bạn không còn đoạn thứ hai.
+  key: 'Tránh cách thứ ba: mỗi mốc năm một đoạn. Nó biến bài thành bảng kê.'
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e1
+  - e2
+  - e3
+  - e4
+  focus:
+  - n2
+  - n4
+- title: Quyết định trước khi viết thân bài
+  tag: recap
+  body: |-
+    Thử viết câu mở đoạn cho cả hai cách. Cách nào có câu mở đoạn nói được **vì sao các đường ở chung** thì chọn:
+
+    - *The two renewable sources started from almost nothing.* (cùng điểm xuất phát)
+    - *In the first decade, the ranking did not change.* (cùng một trạng thái)
+
+    Nếu câu mở đoạn chỉ là *Next, coal and wind…*, nghĩa là bạn đang gom ngẫu nhiên.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  - e6
+  focus:
+  - n6
+check:
+- q: Trà và cà phê tăng đều, nước ngọt và sữa giảm đều trong cả giai đoạn. Cách chia thân bài nào gọn nhất?
+  options:
+  - Một đoạn cho hai thức uống tăng, một đoạn cho hai thức uống giảm
+  - Bốn đoạn, mỗi thức uống một đoạn riêng
+  - Mỗi mốc năm một đoạn, mỗi đoạn nêu đủ bốn con số
+  answer: 0
+  why: Bốn đường chia rõ thành hai phe nên gom theo nhóm là gọn. Bốn đoạn riêng làm mất so sánh, còn chia theo từng
+    năm thì thành liệt kê.
+- q: Cả ba đường cùng tăng tới năm 2009, cùng lao xuống trong năm 2010, rồi cùng hồi phục. Nên chia thân bài thế
+    nào?
+  options:
+  - 'Theo nhóm: đường tăng và đường giảm'
+  - 'Theo giai đoạn: trước 2009 và từ 2010 trở đi'
+  - 'Theo đường: mỗi đường một đoạn'
+  answer: 1
+  why: Ba đường đổi hướng ở cùng một mốc, nên mốc đó là chỗ cắt tự nhiên. Không có phe tăng và phe giảm riêng để
+    gom theo nhóm.
+- q: Bạn gom xe buýt và xe đạp vào một đoạn vì số người dùng đều tăng. Câu mở đoạn nào tốt nhất?
+  options:
+  - Buses carried 20,000 commuters in 2001 and bicycles 3,000.
+  - Next, the graph shows buses and bicycles.
+  - Buses and bicycles both attracted more commuters over the period.
+  answer: 2
+  why: 'Câu đúng nói lý do hai phương tiện ở chung: cùng thu hút thêm người đi làm. Câu nêu số nên đứng sau làm
+    bằng chứng, còn "Next, the graph shows" không cho biết điều gì.'

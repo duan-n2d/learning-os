@@ -1,0 +1,188 @@
+id: ielts-l-match-01
+chapter: Listening · Matching
+order: 1301
+title: 'Matching trông thế nào: danh sách đánh số và hộp phương án'
+level: intermediate
+minutes: 9
+summary: Biết phần nào của đề chạy theo bài nghe, phần nào bị xáo trộn, đọc lệnh ra sao và vì sao chỉ cần ghi chữ
+  cái.
+learn:
+- Danh sách đánh số đi theo bài nghe, hộp phương án thì không
+- 'Đọc lệnh: mấy câu, mấy phương án, có được dùng lại chữ không'
+- Một ví dụ ba câu ở Part 2, có cả phương án thừa
+diagram:
+  nodes:
+  - id: n1
+    label: hai danh sách
+    kind: server
+    x: 50
+    y: 30
+  - id: n2
+    label: số có thứ tự
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: chữ bị xáo
+    kind: service
+    x: 50
+    y: 7
+  - id: n4
+    label: đoàn kịch
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: ghép từng người
+    kind: client
+    x: 83
+    y: 48
+  - id: n6
+    label: ghi chữ cái
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Đọc hai nơi, nghe một lượt
+  tag: problem
+  body: |-
+    Đề matching có hai danh sách. Một bên là các mục **đánh số**: người, nơi, tài liệu. Bên kia là hộp phương án mang **chữ cái**: đặc điểm, ý kiến, nhiệm vụ. Bạn ghép mỗi số với một chữ. Audio phát một lần, mỗi câu đúng được 1 điểm.
+
+    Ở câu trắc nghiệm, mỗi câu có ba phương án riêng. Ở matching, cả nhóm câu dùng **chung** một hộp. Mắt phải giữ hai nơi cùng lúc, và chọn nhầm ở câu này có thể làm hỏng luôn câu khác.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Mục đánh số là đường ray
+  tag: idea
+  body: |-
+    Các mục đánh số được nói tới theo đúng thứ tự câu: xong câu 11 mới tới câu 12. Tên của mục là chỗ để bạn biết mình đang ở đâu.
+
+    **Làm thử:** ba mục là *the kitchen, the hall, the garden*. Bạn đang nghe về căn bếp thì nghe "Then, through the double doors, the hall…". Mắt phải ở mục nào? Mục *the hall*, kể cả khi câu về căn bếp còn trống.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Hộp phương án không theo thứ tự
+  tag: idea
+  body: |-
+    Phương án cuối hộp có thể được nói đầu tiên. Đừng dò hộp từ trên xuống theo bài nghe.
+
+    Đọc lệnh để lấy ba thông tin:
+
+    - Có mấy câu và mấy phương án? Nhiều phương án hơn câu thì sẽ có chữ thừa.
+    - Mỗi chữ dùng một lần hay được dùng lại? Nếu được dùng lại, đề ghi rõ, ví dụ *You may use any letter more than once*.
+    - Ghi chữ cái hay ghi từ? Câu *write the correct letter* nghĩa là chỉ ghi chữ cái.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: 'Ví dụ Part 2: ai lo việc gì'
+  tag: how
+  body: |-
+    > What is each person responsible for?
+    > Choose THREE answers from the box and write the correct letter, A-E.
+    > **A** costumes
+    > **B** lighting
+    > **C** posters
+    > **D** the café
+    > **E** ticket sales
+    > 11 Gwen
+    > 12 Rashid
+    > 13 Tilly
+
+    "Let me tell you who's who. That's Gwen, up the ladder. If a bulb goes or the stage is too dark, she's the one who sorts it out. Rashid used to run the café, but he's moved to the box office, so see him if your family want seats. And Tilly: well, if you rip your cloak on the scenery, run to Tilly. She made half of what you'll be wearing."
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Không từ nào trong hộp được đọc nguyên văn
+  tag: how
+  body: |-
+    **11 Gwen là B.** *Bulb* (bóng đèn) và *too dark* chỉ việc ánh sáng.
+
+    **12 Rashid là E.** *Box office* là quầy vé, *want seats* là muốn có chỗ xem. Chữ *café* có được nói ra, nhưng *used to* cho biết đó là việc cũ.
+
+    **13 Tilly là A.** *Cloak* là áo choàng, *what you'll be wearing* là trang phục sân khấu.
+
+    Posters không ai nhắc tới, còn café bị loại. Hộp năm chữ cho ba câu nên thừa hai chữ là bình thường.
+  key: Từ duy nhất được đọc đúng như trong hộp, *café*, lại là từ sai.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Ba việc cho mỗi câu
+  tag: recap
+  body: |-
+    Nghe tên mục, gom ý được nói về mục đó, rồi tìm chữ cái mang **cùng ý**. Ghi *B*, đừng ghi *lighting*, khi lệnh đòi chữ cái.
+
+    Mười bài của phần này dùng transcript để bạn tập phân tích. Đọc transcript không luyện được tai, nên sau mỗi bài hãy nghe một Part trong đề mẫu chính thức trên ielts.org, hoặc nhờ người khác đọc to đoạn nghe một lượt trước khi bạn mở phần chữ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: Đề có các câu 15-19 và một hộp phương án A-H. Phần nào chạy theo trình tự của bài nghe?
+  options:
+  - các chữ A-H
+  - các câu 15-19
+  - cả hai danh sách
+  answer: 1
+  why: Các mục đánh số được nói tới theo thứ tự câu. Hộp phương án thì xáo trộn, chữ cuối hộp có thể được nói trước.
+- q: 'Đề hỏi mỗi tình nguyện viên làm việc gì. Người nói: "Deepak was on parking last year and hated every minute,
+    so this time he''s collecting the raffle prizes." Deepak làm việc nào?'
+  options:
+  - collecting prizes
+  - organising parking
+  - making posters
+  answer: 0
+  why: '"This time he''s collecting the raffle prizes" là việc năm nay: đi gom quà cho xổ số. Trông bãi xe là việc
+    năm ngoái, còn áp phích không ai nhắc.'
+- q: Hộp có 7 phương án cho 5 câu, mỗi chữ dùng một lần. Làm xong, bạn còn thừa hai chữ. Điều này nghĩa là gì?
+  options:
+  - Bạn đã chọn sai đúng hai câu
+  - Bạn phải ghi thêm hai chữ đó vào câu cuối
+  - Bình thường, vì hộp có nhiều phương án hơn số câu
+  answer: 2
+  why: Bảy chữ cho năm câu thì chắc chắn thừa hai chữ. Chữ thừa không nói gì về việc bạn chọn đúng hay sai.

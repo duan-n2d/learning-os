@@ -1,0 +1,199 @@
+id: ielts-r-tfng-07
+chapter: Reading · True / False / Not Given
+order: 1807
+title: Điều bạn biết sẵn không phải là bằng chứng
+level: intermediate
+minutes: 11
+summary: Phát biểu đúng ngoài đời vẫn có thể là Not Given, điều nhiều người tin vẫn có thể là False. Tập bỏ kiến
+  thức nền trên đoạn về vị cay của ớt.
+learn:
+- Nhận ra lúc mình đang trả lời bằng kiến thức riêng
+- Tách giả thuyết, kế hoạch khỏi sự thật đã xảy ra
+- Thói quen ghi số dòng làm bằng chứng
+diagram:
+  nodes:
+  - id: n1
+    label: điều biết sẵn
+    kind: queue
+    x: 12
+    y: 30
+  - id: n2
+    label: đúng ngoài đời
+    kind: client
+    x: 36
+    y: 11
+  - id: n3
+    label: bài im lặng
+    kind: client
+    x: 65
+    y: 11
+  - id: n4
+    label: bài nói khác
+    kind: client
+    x: 50
+    y: 49
+  - id: n5
+    label: chỉ tay vào bài
+    kind: cache
+    x: 88
+    y: 30
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n3
+    to: n5
+  - id: e5
+    from: n4
+    to: n5
+steps:
+- title: Đoạn văn về vị cay
+  tag: problem
+  body: |-
+    > Strictly speaking, the burning of a chilli is not a taste at all. The chemical responsible, capsaicin, acts on the nerve endings that warn us of dangerous heat, so the brain reports a burn although the mouth is at its normal temperature. The plant seems to use this trick to choose its customers. Mammals, whose teeth crush the seeds, are usually put off by the pain. Birds cannot feel it. They swallow the fruit whole and drop the seeds, undamaged, far from the parent plant. Why humans came to enjoy the sensation is harder to explain. One suggestion is that we take pleasure in a danger that we know to be harmless.
+
+    *nerve ending*: đầu dây thần kinh; *put off*: làm cho sợ, bỏ cuộc; *sensation*: cảm giác. Cả đoạn: ớt "đánh lừa" bộ não rằng miệng bị bỏng, thú sợ còn chim thì không, nên chim gieo hạt giúp cây.
+
+    Đề tài càng quen, càng dễ trả lời bằng trí nhớ.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Bạn biết chắc, bài không nói
+  tag: how
+  body: |-
+    > Milk eases the burning better than water does.
+    > Chillies were first grown in the Americas.
+
+    Cả hai đều đúng ngoài đời. Tìm trong đoạn: không có *milk*, *water* hay *Americas*, cũng không có ý tương đương. **NOT GIVEN** cả hai.
+
+    Dấu hiệu báo động là câu nói thầm "cái này ai chẳng biết". Nghe thấy nó trong đầu thì quay lại bài tìm chữ.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Bằng chứng là một câu, không phải trí nhớ
+  tag: how
+  body: |-
+    Tập một thói quen nhỏ: cạnh mỗi nhãn True hoặc False, ghi **hai chữ đầu** của câu đã dùng. Ví dụ, *Birds help chilli plants to spread* là **TRUE**, bằng chứng "They swallow…".
+
+    Với hai câu về sữa và châu Mỹ, bạn không có gì để ghi. Chỗ trống ấy chính là câu trả lời Not Given.
+  key: Không ghi được hai chữ đầu của câu chứng thì chưa được ghi True hay False.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Nhiều người tin, bài bác lại
+  tag: how
+  body: |-
+    > Eating a chilli raises the temperature of the mouth.
+
+    Cảm giác hằng ngày xui bạn ghi True. Bài viết: "the brain reports a burn **although the mouth is at its normal temperature**". **FALSE**.
+
+    > Birds find chillies painful to eat.
+
+    **FALSE**: "Birds cannot feel it". Kiểu câu này được viết ra chính vì nó khớp với điều người ta tưởng.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Giả thuyết, hy vọng, kế hoạch chưa phải kết quả
+  tag: idea
+  body: |-
+    > Researchers have proved why people enjoy chillies.
+
+    Bài viết *harder to explain* và *one suggestion is*: mới là gợi ý. **FALSE**, vì "khó giải thích" loại trừ "đã chứng minh".
+
+    **Làm thử** với câu ngắn: *Engineers hoped that the new wall would stop the floods.* Phát biểu *The wall stopped the floods* là gì? **NOT GIVEN**: bài kể điều người ta mong, không kể kết cục.
+
+    Nhóm chữ cần dừng lại: *hoped, planned, was designed to, was expected to, is thought to, may, seems to*.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e1
+  - e2
+  - e3
+  focus:
+  - n1
+  - n4
+- title: Đóng vai người chưa biết gì
+  tag: recap
+  body: |-
+    Trước khi ghi nhãn, tự hỏi: một người chưa từng ăn ớt, chỉ có đúng đoạn văn này, sẽ trả lời ra sao?
+
+    - Người ấy không biết sữa giúp đỡ cay: Not Given.
+    - Người ấy đọc thấy miệng vẫn ở nhiệt độ thường: False.
+
+    Đề tài bạn rành (y khoa, máy tính, món ăn) cần cẩn thận gấp đôi, vì ở đó trí nhớ trả lời nhanh hơn mắt. Đề tài xa lạ lại an toàn hơn: bạn buộc phải nhìn vào bài.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  - e5
+  focus:
+  - n5
+check:
+- q: 'Đoạn văn: "Coffee keeps us awake by blocking a chemical that builds up in the brain during the day and makes
+    us feel tired. The chemical goes on building up all the same, which is why tiredness can return suddenly when
+    the coffee wears off." Phát biểu: "Too much coffee can give people a headache."'
+  options:
+  - 'True'
+  - 'False'
+  - Not Given
+  answer: 2
+  why: Nhiều người từng nhức đầu vì cà phê, nhưng đoạn chỉ nói về cơn buồn ngủ. Không có câu nào về đau đầu để xác
+    nhận hay bác bỏ.
+- q: 'Đoạn văn: "The wall runs for thousands of kilometres, but it is only a few metres wide and close in colour
+    to the hills around it. From orbit, astronauts can hardly pick it out with the naked eye." Phát biểu: "The wall
+    is easy to see from space."'
+  options:
+  - 'True'
+  - 'False'
+  - Not Given
+  answer: 1
+  why: '"Can hardly pick it out" là gần như không nhận ra được. Chuyện nhìn thấy bức tường từ vũ trụ được đồn rất
+    nhiều, nhưng bài nói ngược lại.'
+- q: 'Đoạn văn: "When they drew the opera house, its designers hoped that the curved ceiling would carry sound to
+    the very last row." Phát biểu: "People in the last row can hear the singers clearly."'
+  options:
+  - 'True'
+  - 'False'
+  - Not Given
+  answer: 2
+  why: '"Hoped" chỉ cho biết điều người thiết kế mong muốn. Bài không cho biết khi nhà hát xây xong thì hàng ghế
+    cuối nghe ra sao.'
+- q: 'Đoạn văn: "The Moon is moving away from the Earth by nearly four centimetres a year, about the speed at which
+    fingernails grow." Phát biểu: "The distance between the Earth and the Moon is slowly increasing."'
+  options:
+  - 'True'
+  - 'False'
+  - Not Given
+  answer: 0
+  why: '"Moving away … by nearly four centimetres a year" là khoảng cách tăng dần, rất chậm. Bạn biết trước điều
+    này hay không cũng không quan trọng, vì bài đã nói.'

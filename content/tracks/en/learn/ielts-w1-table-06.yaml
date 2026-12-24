@@ -1,0 +1,222 @@
+id: ielts-w1-table-06
+chapter: Writing Task 1 · Table
+order: 3106
+title: 'The former, the latter, respectively: nối câu mà không lặp tên'
+level: intermediate
+minutes: 11
+summary: Hai sân bay, sáu con số, và bốn cách nhắc lại một thứ vừa nêu để đoạn văn ngắn lại mà vẫn rõ ai là ai.
+learn:
+- '"The former / the latter" chỉ dùng khi có đúng hai thứ'
+- '"Respectively" cần hai danh sách cùng thứ tự'
+- '"This + danh từ" để tóm ý câu trước'
+diagram:
+  nodes:
+  - id: n1
+    label: gọi tên mãi
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: former, latter
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: respectively
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: corresponding figure
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: this pattern
+    kind: client
+    x: 50
+    y: 46
+  - id: n6
+    label: đếm tên riêng
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Bốn câu, bốn lần gọi tên sân bay
+  tag: problem
+  body: |-
+    > The table below compares two regional airports in 2023.
+
+    Số liệu giả định, Kelby rồi tới Marston:
+    - Chuyến bay bị trễ (flights delayed): 14%, 29%
+    - Trễ trung bình (average delay): 22 phút, 48 phút
+    - Hành lý thất lạc trên 1,000 khách (bags lost): 3.1, 7.4
+
+    > At Kelby, 14% of flights were delayed. At Marston, 29% of flights were delayed. The average delay at Kelby was 22 minutes. The average delay at Marston was 48 minutes.
+
+    Đúng cả, nhưng nửa số chữ là nhắc lại. Các từ dưới đây trỏ về thứ đã nêu, giúp hai câu thành một.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Đúng hai thứ, vừa nêu xong
+  tag: how
+  body: |-
+    > Flights were more likely to be late at Marston than at Kelby, with 29% delayed at the former and 14% at the latter.
+
+    (Chuyến bay ở Marston dễ trễ hơn ở Kelby: 29% ở nơi nêu trước, 14% ở nơi nêu sau.)
+
+    *The former* là thứ nêu **trước** (Marston), *the latter* là thứ nêu **sau** (Kelby). Thứ tự tính theo câu của bạn, không theo bảng. Có ba thứ trở lên thì bỏ cặp này và gọi lại tên.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Hai danh sách, một thứ tự
+  tag: how
+  body: |-
+    > The average delays at Kelby and Marston were 22 and 48 minutes respectively.
+
+    (Thời gian trễ trung bình ở Kelby và Marston lần lượt là 22 và 48 phút.) Chữ này đứng cuối câu và chỉ có nghĩa khi có ít nhất hai cặp.
+
+    *The delay at Kelby was 22 minutes respectively* là sai, vì chỉ có một cặp.
+
+    **Làm thử:** gộp "Kelby lost 3.1 bags per 1,000 passengers. Marston lost 7.4." Đáp án: *Kelby and Marston lost 3.1 and 7.4 bags per 1,000 passengers respectively.*
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Cùng thước đo, nơi khác
+  tag: how
+  body: |-
+    > Passengers at Kelby waited for an extra 22 minutes on average, whereas the corresponding figure for Marston was 48.
+
+    (Khách ở Kelby phải chờ thêm trung bình 22 phút, còn con số tương ứng ở Marston là 48.)
+
+    *The corresponding figure for* + nơi hoặc nhóm mới giúp bạn khỏi viết lại cả cụm *passengers waited for an extra … on average*. Cùng nghĩa có *the equivalent figure for*.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: This + danh từ tóm ý
+  tag: how
+  body: |-
+    > Marston performed worse on all three measures. This pattern was clearest for lost luggage, where its figure was well over twice as high.
+
+    (Marston kém hơn ở cả ba thước đo. Điều này rõ nhất ở hành lý thất lạc, nơi con số của nó cao hơn hẳn hai lần.) Kiểm: 7.4 chia 3.1 là khoảng 2,4.
+
+    Đừng để *This* đứng một mình: người đọc phải đoán nó trỏ vào đâu. Thêm danh từ tóm: *this gap*, *this pattern*, *this difference*, *this ranking*.
+  key: 'This + danh từ: người đọc biết ngay bạn đang nói tiếp chuyện gì.'
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Ngắn hơn chưa chắc dễ đọc hơn
+  tag: tradeoff
+  body: |-
+    *The former* và *respectively* bắt người đọc quay lại tra thứ tự. Dùng mỗi thứ một lần trong bài là vừa.
+
+    Hai trường hợp nên nhắc lại tên:
+    - Từ lúc nêu hai thứ tới lúc nhắc lại đã cách một câu.
+    - Có hơn hai con số trong mỗi danh sách, chẳng hạn *3, 14, 41 and 63 respectively*.
+
+    Nhắc lại một cái tên không phải là lỗi. Làm người đọc nhầm nơi này với nơi kia thì có.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e1
+  - e2
+  - e3
+  focus:
+  - n2
+  - n3
+- title: Hai câu liền nhau, tên nào lặp?
+  tag: recap
+  body: |-
+    Khi soát đoạn thân bài, khoanh các tên riêng và các cụm dài lặp lại. Tên hoặc cụm nào xuất hiện hai lần trong hai câu liền nhau thì thử:
+
+    1. Gộp hai câu, dùng *respectively* hoặc *whereas the corresponding figure*.
+    2. Thay bằng *the former / the latter* nếu chỉ có hai thứ.
+    3. Mở câu sau bằng *this gap*, *this pattern*.
+
+    Đọc lại một lượt. Phải dừng để đoán thì trả lại tên cũ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: '"Both the café and the gym opened in 2019, but the latter closed after a year." Nơi nào đã đóng cửa?'
+  options:
+  - the café
+  - both of them
+  - the gym
+  answer: 2
+  why: '"The latter" là thứ được nêu sau trong cặp "the café and the gym", tức phòng gym. Quán cà phê là "the former".'
+- q: Câu nào dùng "respectively" đúng?
+  options:
+  - Rents in Ayton and Belford were £500 and £720 respectively.
+  - The rent in Ayton was £500 respectively.
+  - Rents in Ayton and Belford were £500, £650 and £720 respectively.
+  answer: 0
+  why: 'Cần hai danh sách cùng độ dài: hai nơi, hai giá. Câu thứ hai chỉ có một cặp, câu thứ ba có hai nơi mà tới
+    ba giá.'
+- q: '"Half of the men in the survey owned a bicycle." Câu tiếp theo nào nối đúng nhất?'
+  options:
+  - The corresponding figure for women was only 30%.
+  - The corresponding women were only 30%.
+  - The former was only 30% for women.
+  answer: 0
+  why: '"The corresponding figure for" giữ nguyên thước đo (tỉ lệ có xe đạp) và đổi nhóm. "The corresponding women"
+    gọi sai thứ tương ứng, còn "the former" cần một cặp đã nêu trước đó.'
+- q: '"Prices rose in the north but fell in the south. ___ was greatest in 2015." Điền cụm nào rõ nghĩa nhất?'
+  options:
+  - This
+  - This difference
+  - The latter
+  answer: 1
+  why: '"This difference" tóm ý hai vùng đi ngược nhau. "This" đứng một mình không rõ trỏ vào đâu, còn "the latter"
+    chỉ trỏ vào một vùng, không hợp với "greatest" ở đây.'

@@ -647,6 +647,73 @@ test('chat tutor rules cover the five anonymized production issues', () => {
   for (const term of ['follow-up','Vietnamese translations','synonyms','subject, predicate and object','property graphs','topic map','Never call a concept mastered']) assert.ok(CHAT_QUALITY_RULES.includes(term),term)
 })
 
+test('lesson chat grounds Goethe A1 and IELTS in the selected step and replays the original context', async () => {
+  const { DB, request } = fixture()
+  DB.db.exec(`INSERT INTO tracks(id,kind,name,created_at) VALUES ('de','language','German',1),('en','language','English',1)`)
+  const insert = DB.db.prepare(`
+    INSERT INTO learn_lessons(id,track_id,slug,chapter,title,data,created_at) VALUES (?,?,?,?,?,?,1)
+  `)
+  for (const [track, slug] of [['de', 'goethe-a1-h3-01'], ['en', 'ielts-w1-table-01'], ['de', 'goethe-a2-h3-01']]) {
+    const steps = ['Opening', 'Explanation'].map((title, index) => ({ title, body: `${slug} step ${index}` }))
+    insert.run(`${track}/${slug}`, track, slug, 'Test chapter', 'Lesson title',
+      JSON.stringify({ steps, check: [{ q: 'QUIZ_QUESTION', answer: 0, why: 'QUIZ_ANSWER' }] }))
+  }
+
+  const thread = (await request('/chat/threads', { track_id: 'en' })).json
+  const path = `/chat/threads/${thread.id}`
+  const calls = []
+  let modelText = 'Dựa vào nội dung bước học.\n[B1]'
+  const provider = { AI_PROVIDERS: 'workers', AI: { async run(_model, input) {
+    calls.push(input.messages)
+    return { response: modelText }
+  } } }
+  const send = (content, lesson_context) => request(path + '/messages', { content, lesson_context }, 'POST', provider)
+  const lastPrompt = () => JSON.parse(calls.at(-1).at(-1).content)
+  const germanStep = { lesson_id: 'de/goethe-a1-h3-01', step_index: 1 }
+  const englishStep = { lesson_id: 'en/ielts-w1-table-01', step_index: 0 }
+  const citation = { ...germanStep, lesson_title: 'Lesson title', step_title: 'Explanation' }
+
+  const german = await send('Goethe private thread marker', { ...germanStep, body: 'CLIENT_TEXT' })
+  assert.equal(german.status, 200, JSON.stringify(german.json))
+  assert.equal(lastPrompt().lesson_step.body, 'goethe-a1-h3-01 step 1')
+  assert.match(calls.at(-1)[0].content, /German at Goethe A1 level/)
+  assert.doesNotMatch(JSON.stringify(calls.at(-1)), /step 0|QUIZ_|CLIENT_TEXT/)
+  assert.deepEqual(german.json.messages[1].lesson_citation, citation)
+  assert.equal(german.json.messages[1].content, 'Dựa vào nội dung bước học.')
+  assert.deepEqual((await request(path)).json.list.at(-1).lesson_citation, citation)
+
+  const follow = await send('Còn trường hợp này?', { ...germanStep, step_index: 0 })
+  assert.equal(follow.status, 200)
+  assert.equal(lastPrompt().lesson_step.body, 'goethe-a1-h3-01 step 0')
+  assert.match(JSON.stringify(calls.at(-1)), /Goethe private thread marker/)
+
+  modelText = 'Một câu trả lời chung. [B9](https://example.invalid/forged)'
+  const english = await send('Why this step?', englishStep)
+  assert.equal(english.status, 200)
+  assert.equal(lastPrompt().lesson_step.body, 'ielts-w1-table-01 step 0')
+  assert.match(calls.at(-1)[0].content, /English for IELTS/)
+  assert.doesNotMatch(JSON.stringify(calls.at(-1)), /Goethe private thread marker|Còn trường hợp này/)
+  assert.equal(english.json.messages[1].lesson_citation, null)
+  assert.equal(english.json.messages[1].content, 'Một câu trả lời chung.')
+
+  modelText = 'Dựa vào nội dung bước học.\n[B1]'
+  const replay = await request(path + '/regenerate', { lesson_context: germanStep }, 'POST', provider)
+  assert.equal(replay.status, 200)
+  assert.equal(lastPrompt().lesson_step.body, 'ielts-w1-table-01 step 0')
+  assert.deepEqual(replay.json.message.lesson_citation, { ...englishStep, lesson_title: 'Lesson title', step_title: 'Opening' })
+
+  const revised = await request(`/chat/messages/${german.json.messages[0].id}`, { content: 'Giải thích lại?', lesson_context: englishStep }, 'PUT', provider)
+  assert.equal(revised.status, 200)
+  assert.equal(lastPrompt().lesson_step.body, 'goethe-a1-h3-01 step 1')
+  assert.deepEqual(revised.json.messages.at(-1).lesson_citation, citation)
+
+  const before = calls.length
+  assert.equal((await send('Quiz or missing step', { ...germanStep, step_index: 2 })).status, 404)
+  assert.equal((await send('Unsupported lesson', { lesson_id: 'de/goethe-a2-h3-01', step_index: 0 })).status, 400)
+  assert.equal((await send('Invalid step', { ...germanStep, step_index: -1 })).status, 400)
+  assert.equal(calls.length, before)
+})
+
 test('URL gate enforces exact trusted HTTPS hosts, no credentials/ports/literals or redirect bypass', async () => {
   assert.equal(importUrl('https://docs.python.org/3/tutorial/?x=1#top',{}).href,'https://docs.python.org/3/tutorial/?x=1')
   for (const host of ['learn.microsoft.com', 'www.aibuilderclub.com', 'aibuilderclub.com', 'www.baeldung.com']) {

@@ -1,0 +1,165 @@
+id: goethe-a1-h3-05
+chapter: Goethe A1 · Hören Teil 3 · Tin nhắn điện thoại
+order: 1305
+title: Nghe cả phương án cũ và thay đổi cuối cùng
+level: beginner
+minutes: 10
+summary: Nhận ra giờ, nơi hoặc việc đã đổi qua leider, erst, statt và cách người gọi báo lịch mới.
+learn:
+- Nhận biết ba dấu hiệu báo thay đổi
+- Ghi riêng lịch cũ và lịch mới
+- Giữ nguyên những chi tiết người gọi không đổi
+diagram:
+  nodes:
+  - id: n1
+    label: Lịch cũ
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: leider và erst
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: Thay địa điểm
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: Đề xuất
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: Một thuộc tính
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: Chốt lịch
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Chi tiết đầu tiên có thể bị loại
+  tag: problem
+  body: Trong tin báo đổi hẹn, thông tin ban đầu thường quen thuộc với người nhận. Người gọi nhắc lại nó để người
+    nhận biết đang nói đến lịch nào. Nếu đề hỏi giờ mới, giờ cũ rất dễ xuất hiện trong ba lựa chọn. Viết hai chỗ
+    “cũ” và “mới” để bảo toàn cả hai cho tới lượt nghe sau.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Phủ định hoặc lùi giờ
+  tag: idea
+  body: '*Leider kann ich am Dienstag nicht* (Tiếc là thứ Ba tôi không đi được) loại thứ Ba. *Ich habe erst am Donnerstag
+    Zeit* (Đến thứ Năm tôi mới rảnh) đưa ra thời điểm khác. *Leider* báo tin bất tiện, còn hành động nào bị loại
+    do phần còn lại của câu quyết định.'
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Ghép statt với lựa chọn bị thay
+  tag: how
+  body: |-
+    **Làm thử:** Ngày và chỗ nào được chốt?
+    > Hier ist Kira. Unser Treffen ist am Freitag. Wir treffen uns im Café statt im Park. Es regnet.
+
+    Cuộc hẹn vẫn thứ Sáu. *Im Café statt im Park* nghĩa là ở quán cà phê thay vì công viên. Lý do là mưa. Gạch công viên và giữ lại quán, rồi để nguyên ngày vì tin nhắn không đưa ra ngày khác.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Phân biệt ý muốn và lịch đã xác nhận
+  tag: how
+  body: '*Geht es vielleicht am Montag?* (Thứ Hai có được không?) là một đề xuất. *Der Termin ist jetzt am Montag*
+    (Lịch hẹn bây giờ là thứ Hai) là lời xác nhận của người gọi. Đề hỏi ngày nào được đề xuất thì khoanh thứ Hai
+    ngay cả khi người nhận chưa gọi lại đồng ý.'
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Có thể chỉ đổi giờ hoặc chỉ đổi nơi
+  tag: tradeoff
+  body: '*Wir bleiben beim Samstag, aber wir kommen eine Stunde später* (Vẫn thứ Bảy, nhưng chúng tôi đến muộn hơn
+    một giờ) giữ nguyên ngày. Với một lịch có ngày, giờ, nơi và người tham gia, đừng xoá cả dòng. Chỉ gạch phần
+    người nói thay, rồi dùng câu hỏi để chọn thuộc tính cần trả lời.'
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Đọc lại câu có tín hiệu đổi
+  tag: recap
+  body: Với tin mới, tự tìm chỗ người nói ngắt hoặc nói *aber* (nhưng). Dừng sau cả vế rồi viết phiên bản cuối bằng
+    vài chữ. Lượt hai kiểm xem bạn có bỏ sót một lời nhờ gọi lại để xác nhận không. Nếu có, phân biệt điều người
+    gọi đề xuất với điều đã hẹn.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: „Das Schwimmbad ist heute zu. Wir gehen statt ins Schwimmbad in die Sporthalle.“ Cả nhóm sẽ đi đâu?
+  options:
+  - Nhà thi đấu
+  - Bể bơi
+  - Công viên
+  answer: 0
+  why: „In die Sporthalle“ là nơi đi mới. „Statt ins Schwimmbad“ cho biết lựa chọn bể bơi được thay vì bể đã đóng
+    cửa.
+- q: „Montag klappt leider nicht. Geht es vielleicht am Mittwoch? Ruf mich bitte zurück.“ Người gọi đề xuất ngày
+    nào?
+  options:
+  - Thứ Hai
+  - Thứ Sáu
+  - Thứ Tư
+  answer: 2
+  why: „Geht es vielleicht am Mittwoch?“ đề xuất thứ Tư. Thứ Hai không được và người nhận được nhờ gọi lại.
+- q: „Der Termin bleibt am Sonntag. Bitte kommen Sie um neun statt um zehn.“ Điều gì thay đổi?
+  options:
+  - Giờ hẹn từ 10:00 sang 09:00
+  - Ngày hẹn từ Chủ nhật sang thứ Hai
+  - Giờ hẹn từ 09:00 sang 10:00
+  answer: 0
+  why: „Bleibt am Sonntag“ giữ Chủ nhật. „Um neun statt um zehn“ là lúc 9 giờ thay cho 10 giờ.

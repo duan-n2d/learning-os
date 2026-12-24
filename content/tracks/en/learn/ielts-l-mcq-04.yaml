@@ -1,0 +1,186 @@
+id: ielts-l-mcq-04
+chapter: Listening · Multiple choice
+order: 1204
+title: 'Bẫy nhắc tên: ba phương án đều được nói, chỉ một được xác nhận'
+level: intermediate
+minutes: 10
+summary: Tách "được nhắc tới" khỏi "được xác nhận" bằng những tín hiệu loại bỏ mà người nói dùng ngay trước hoặc
+  ngay sau phương án sai.
+learn:
+- Bốn nhóm tín hiệu loại một phương án
+- Đánh dấu loại trừ trong lúc nghe
+- Không bỏ qua điều kiện đi kèm như "only", "unless"
+diagram:
+  nodes:
+  - id: n1
+    label: nghe từ khoá
+    kind: queue
+    x: 12
+    y: 30
+  - id: n2
+    label: chỉ nhắc tới
+    kind: client
+    x: 36
+    y: 11
+  - id: n3
+    label: gạch bỏ
+    kind: client
+    x: 65
+    y: 11
+  - id: n4
+    label: khớp câu hỏi
+    kind: service
+    x: 36
+    y: 49
+  - id: n5
+    label: khoanh
+    kind: client
+    x: 65
+    y: 49
+  - id: n6
+    label: còn một
+    kind: cache
+    x: 88
+    y: 30
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n3
+    to: n6
+  - id: e6
+    from: n5
+    to: n6
+steps:
+- title: Khoanh ngay là sớm quá
+  tag: problem
+  body: |-
+    > What should walkers bring?
+    > A a map, B drinking water, C waterproof shoes
+
+    "We'll hand out *maps* at the start, and there are taps along the trail so don't weigh yourself down with *water*. What people regret not having is decent *footwear*, because the lower path is usually flooded."
+
+    Ai khoanh ngay khi nghe *maps* đã sai từ giây thứ ba. Cả A và B đều được nhắc trước, rõ hơn, và đúng nguyên chữ trong đề.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Bốn nhóm tín hiệu loại bỏ
+  tag: how
+  body: |-
+    - **Đã có sẵn, khỏi cần:** we'll provide, there's no need to, don't bother
+    - **Chuyện cũ hoặc không thành:** used to, was going to, would have been
+    - **So sánh rồi bỏ:** rather than, instead of, apart from
+    - **Ý của người khác:** people assume, some guidebooks say, you might think
+
+    Trong ví dụ trên, "we'll hand out" loại bản đồ, "don't weigh yourself down" loại nước uống.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Gạch chéo, đừng chờ nhớ
+  tag: how
+  body: |-
+    Mỗi khi nghe tín hiệu loại bỏ, gạch chéo phương án đó trên giấy nháp, hoặc trên máy thì ghi chữ cái kèm dấu x. Loại được hai là còn một, kể cả khi bạn nghe không trọn câu cuối.
+
+    **Làm thử:** phương án là *by email, by phone, in person*. Bạn nghe: "You might think email's the quickest, but we only check it on Mondays." Gạch được gì? Gạch *email*, và biết câu trả lời thật sắp tới ngay sau đó.
+  key: Tín hiệu loại bỏ vừa xoá một phương án, vừa báo đáp án đang tới.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Đáp án phải khớp cả điều kiện
+  tag: idea
+  body: |-
+    Một phương án có thể được khen mà vẫn sai vì lệch điều kiện:
+
+    > When can children use the pool?
+
+    "Children are welcome *any morning*, *unless* there's a school group, and *weekend afternoons* are for families only."
+
+    Nếu phương án A là "every morning", chữ *every* đã xoá ngoại lệ "unless". Nếu phương án B là "at weekends in the afternoon", nó khớp trọn. Hãy nghe tiếp hai nhịp sau mỗi thông tin có vẻ đúng để bắt *unless, except, only, as long as*.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Khoanh khi nghe đủ câu
+  tag: how
+  body: |-
+    Quay lại câu về người đi bộ. "What people regret not having is decent footwear" nghĩa đen là "thứ người ta tiếc vì không có là giày tử tế". Động từ *regret not having* biến thành "nên mang". "The lower path is usually flooded" (lối dưới thường ngập) giải thích vì sao phải là giày **chống nước**.
+
+    Đáp án là C. Từ in trong đề là *shoes*, từ nói ra là *footwear*.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Loại hai bằng chứng cứ, chọn một bằng nghĩa
+  tag: recap
+  body: |-
+    Quy trình cho mỗi câu: nghe thấy tên phương án thì **chấm bút vào đó**, chờ nhịp sau, rồi quyết định gạch hay giữ. Chỉ khoanh khi có cả hai: một câu khớp nghĩa và không có điều kiện nào phá nó.
+
+    Khi chữa bài, đừng chỉ ghi "nghe sót". Hãy ghi rõ câu nào loại phương án sai mà bạn đã chọn.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  - e6
+  focus:
+  - n6
+check:
+- q: '"How does the museum recommend visitors travel?" Người nói: "The car park''s tiny, and although the train
+    used to stop here, that station has closed. The number 9 bus stops right outside." Đáp án nào đúng?'
+  options:
+  - by car
+  - by bus
+  - by train
+  answer: 1
+  why: Bãi xe "tiny" (rất nhỏ) là lời can ngăn, ga tàu "has closed", còn xe buýt số 9 dừng ngay trước cửa.
+- q: 'Phương án in: "The library is open every Sunday." Người nói: "We''re open on Sundays, except during the university
+    holidays." Phương án này thế nào?'
+  options:
+  - Đúng, vì người nói có nhắc "open on Sundays"
+  - Đúng, vì kỳ nghỉ không tính là Chủ nhật
+  - Sai, vì có ngoại lệ trong kỳ nghỉ của trường
+  answer: 2
+  why: '"Every Sunday" không chừa ngoại lệ nào, trong khi "except during the university holidays" loại một số Chủ
+    nhật ra.'
+- q: Câu nào là tín hiệu cho thấy phương án "a guidebook" sắp bị loại?
+  options:
+  - '"Some people buy a guidebook, but honestly you won''t need one."'
+  - '"The guidebook is what I''d spend my money on."'
+  - '"You''ll be glad you bought the guidebook."'
+  answer: 0
+  why: '"But honestly you won''t need one" bác bỏ ngay việc vừa nhắc. Hai câu còn lại đều khuyên mua sách.'

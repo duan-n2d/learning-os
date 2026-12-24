@@ -1,0 +1,189 @@
+id: goethe-a1-h2-05
+chapter: Goethe A1 · Hören Teil 2 · Thông báo công cộng
+order: 1205
+title: 'Ở sân bay: nach hay aus, cửa nào, gọi ai'
+level: beginner
+minutes: 11
+summary: Cùng một thành phố có chuyến đi và chuyến đến. Nghe hai giới từ nach và aus để biết thông báo dành cho
+  ai.
+learn:
+- Flug nach … là chuyến đi, Flug aus … là chuyến đến
+- 'Đổi cửa: cửa cũ đi với nicht, cửa mới đi với bitte'
+- Câu loa gọi đích danh một hành khách
+diagram:
+  nodes:
+  - id: n1
+    label: Flug … Wien
+    kind: queue
+    x: 12
+    y: 30
+  - id: n2
+    label: nach Wien
+    kind: service
+    x: 36
+    y: 11
+  - id: n3
+    label: Ausgang C 20
+    kind: service
+    x: 65
+    y: 11
+  - id: n4
+    label: aus Wien
+    kind: service
+    x: 50
+    y: 49
+  - id: n5
+    label: đúng chuyến
+    kind: cache
+    x: 88
+    y: 30
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n3
+    to: n5
+  - id: e5
+    from: n4
+    to: n5
+steps:
+- title: Hai chuyến bay, một thành phố
+  tag: problem
+  body: |-
+    Loa đọc *Flug nach Wien* (chuyến bay đi Wien), rồi một câu sau là *Flug aus Wien* (chuyến bay từ Wien tới). Nếu bạn chỉ bắt chữ *Wien*, hai tin này trộn vào nhau.
+
+    Khác biệt nằm ở một chữ ngắn trước tên thành phố. Trong câu đề, hãy khoanh chữ đó trước cả tên thành phố, vì nó cho biết người nghe sắp bay hay vừa hạ cánh.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Người sắp bay
+  tag: idea
+  body: |-
+    - *der Flug nach Wien* (chuyến bay đi Wien)
+    - *Der Abflug ist um 15 Uhr 30.* (Giờ bay là 15:30.)
+    - *Die Passagiere nach Wien können jetzt einsteigen.* (Hành khách đi Wien có thể lên máy bay.)
+
+    Người sắp bay cần biết hai thứ: **cửa nào** và **mấy giờ**. Vì vậy sau *nach* thường là số cửa và giờ bay.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Cửa đổi vào phút cuối
+  tag: idea
+  body: |-
+    *Der Ausgang* là lối ra, và ở sân bay cũng là cửa ra máy bay, đọc chữ trước số sau: *C zwanzig*.
+
+    - *Bitte kommen Sie zu Ausgang C 20.* (Xin tới cửa C 20.)
+    - *Ausgang C 12 ist heute geschlossen.* (Cửa C 12 hôm nay đóng.)
+    - *Der Ausgang ist jetzt neu: C 20.* (Cửa đã đổi: C 20.)
+
+    Khi cửa bị đổi, loa đọc cả hai số. Số đi với *bitte* là số đúng.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Người vừa đến và người đi đón
+  tag: idea
+  body: |-
+    - *der Flug aus Wien* (chuyến bay từ Wien tới)
+    - *Die Ankunft ist um 13 Uhr 40.* (Giờ tới là 13:40.)
+    - *Ihr Gepäck kommt auf Band 4.* (Hành lý của quý khách ra ở băng chuyền 4.)
+
+    Sau *aus* thường là chuyện hành lý, chỗ đón, giờ đáp. *Das Band* là băng chuyền, từ này trên cấp A1 nhưng nghe ở sân bay nào cũng gặp.
+
+    **Làm thử:** bạn ra đón dì từ Đà Nẵng. Bạn nghe *Flug nach Da Nang* hay *Flug aus Da Nang*? *Aus*.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Một chuyến trễ, một chuyến đúng giờ
+  tag: how
+  body: |-
+    > Câu đề: Der Flug aus Wien kommt heute später an.
+
+    > „Eine Information für unsere Gäste: Der Flug nach Wien startet heute später, um 16 Uhr 10. Die Passagiere nach Wien warten bitte an Ausgang C 20. Der Flug aus Wien kommt pünktlich um 13 Uhr 40 an.“
+
+    Nghĩa câu đề: Chuyến bay từ Wien hôm nay tới muộn. Nghĩa lời loa: Thông tin cho quý khách: chuyến bay đi Wien hôm nay khởi hành muộn hơn, lúc 16:10. Hành khách đi Wien xin chờ ở cửa C 20. Chuyến bay từ Wien tới đáp đúng giờ, lúc 13:40.
+
+    *Später* (muộn hơn) gắn với *nach Wien*, còn *pünktlich* (đúng giờ) gắn với *aus Wien*. Đáp án **Falsch**. Ai chỉ bắt hai chữ *Wien* và *später* sẽ chọn nhầm Richtig.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e1
+  - e2
+  - e3
+  focus:
+  - n1
+  - n4
+- title: Khi loa gọi tên một người
+  tag: recap
+  body: |-
+    Có thông báo chỉ dành cho một hành khách: *Frau Lindner, Passagierin nach Rom, bitte kommen Sie zu Ausgang A 3.* (Bà Lindner, hành khách đi Rom, xin tới cửa A 3.) Câu đề khi đó thường bắt đầu bằng tên người, và vẫn kiểm ba mẩu: ai, *nach* hay *aus*, tới đâu.
+
+    Tóm lại: khoanh *nach* hoặc *aus* trong câu đề, và chỉ giữ giờ, cửa, băng chuyền đứng cùng câu với đúng chữ đó.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  - e5
+  focus:
+  - n5
+check:
+- q: 'Loa: „Achtung, Passagiere aus Athen: Ihr Gepäck kommt heute auf Band 6, nicht auf Band 2.“ Câu đề: „Das Gepäck
+    aus Athen ist auf Band 6.“'
+  options:
+  - Richtig
+  - Falsch
+  answer: 0
+  why: Hành lý ra ở băng số 6. Số 2 đi với „nicht“ nên bị loại. „Aus Athen“ cho biết đây là chuyến vừa tới.
+- q: 'Loa: „Herr Daniel Moser, Passagier nach Oslo, bitte kommen Sie sofort zu Ausgang A 3. Ihr Flugzeug wartet.“
+    Câu đề: „Herr Moser kommt gerade aus Oslo.“'
+  options:
+  - Richtig
+  - Falsch
+  answer: 1
+  why: „Passagier nach Oslo“ là hành khách sắp bay đi Oslo, nên ông được gọi ra cửa. Câu đề đổi „nach“ thành „aus“,
+    tức là vừa từ Oslo tới.
+- q: 'Loa trên máy bay: „Liebe Fluggäste, wir sind in zwanzig Minuten in Zürich. Bitte stehen Sie jetzt nicht mehr
+    auf.“ Câu đề: „Die Fluggäste sollen auf ihren Plätzen bleiben.“'
+  options:
+  - Richtig
+  - Falsch
+  answer: 0
+  why: „Nicht mehr aufstehen“ là đừng đứng dậy nữa, tức là ngồi yên tại chỗ. Hai câu nói cùng một việc bằng hai
+    cách.
+- q: Bảng điện tử ghi „Flug aus Lissabon“. Ai cần đọc dòng này?
+  options:
+  - Người sắp bay đi Lissabon
+  - Người ra đón khách từ Lissabon tới
+  - Người muốn mua vé đi Lissabon
+  answer: 1
+  why: „Aus“ chỉ nơi xuất phát, chuyến bay đang tới đây. Người sắp bay hoặc mua vé đi Lissabon phải tìm chữ „nach
+    Lissabon“.

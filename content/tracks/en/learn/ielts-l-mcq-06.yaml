@@ -1,0 +1,187 @@
+id: ielts-l-mcq-06
+chapter: Listening · Multiple choice
+order: 1206
+title: 'Chọn hai trong năm: lập bảng theo dõi thay vì nhớ'
+level: intermediate
+minutes: 11
+summary: Với "Choose TWO letters", năm phương án được nhắc lộn xộn. Dùng bảng A-E có ba dấu để không lẫn điều đúng
+  với điều được hỏi.
+learn:
+- Lập bảng A-E trước khi nghe
+- Phân biệt "đúng với bài" và "trả lời câu hỏi"
+- Xử lý khi chỉ chắc một chữ
+diagram:
+  nodes:
+  - id: n1
+    label: 5 phương án
+    kind: queue
+    x: 17
+    y: 12
+  - id: n2
+    label: bảng A-E
+    kind: client
+    x: 50
+    y: 7
+  - id: n3
+    label: đúng câu hỏi
+    kind: service
+    x: 83
+    y: 12
+  - id: n4
+    label: nghe và đánh dấu
+    kind: client
+    x: 83
+    y: 48
+  - id: n5
+    label: bảng đã điền
+    kind: client
+    x: 17
+    y: 48
+  - id: n6
+    label: đủ hai chữ
+    kind: cache
+    x: 50
+    y: 30
+  edges:
+  - id: e1
+    from: n1
+    to: n6
+  - id: e2
+    from: n2
+    to: n6
+  - id: e3
+    from: n3
+    to: n6
+  - id: e4
+    from: n4
+    to: n6
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Danh sách không theo thứ tự
+  tag: problem
+  body: |-
+    Các **câu hỏi** đi theo thứ tự bài nghe, nhưng năm **phương án** trong một danh sách thì không. Phương án E có thể được nói đầu tiên, A nói cuối cùng.
+
+    Thêm một khó khăn: hai đáp án thường cách nhau vài lượt lời. Khoanh xong chữ thứ nhất, nhiều người thở phào và bỏ lỡ chữ thứ hai.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Ba dấu cho năm dòng
+  tag: how
+  body: |-
+    Viết A B C D E thành cột trên nháp. Khi một phương án được nhắc, đánh một dấu:
+
+    - **v**: khớp câu hỏi
+    - **x**: bị bác
+    - **?**: có nhắc, chưa rõ
+
+    Kết thúc đoạn, bạn chỉ cần nhìn bảng: hai dấu v là xong; một v và một ? thì chọn cả hai; không có dấu nào cạnh một chữ nghĩa là nó chưa được nhắc hoặc bạn nghe sót.
+  show:
+  - n1
+  - n2
+  focus:
+  - n2
+- title: Đúng sự thật mà vẫn sai
+  tag: idea
+  body: |-
+    > Which TWO changes will the students make to their presentation?
+    > A use fewer slides, B speak more slowly, C add a video, D move the chart to the start, E practise in the room
+
+    "Our slides were easy to follow" cho biết slide **tốt**, nên không phải thay đổi. Một phương án có thể nói đúng về bài thuyết trình mà vẫn không trả lời câu "sẽ đổi gì".
+
+    Gạch đậm chữ **changes** và **will** trước khi nghe.
+  show:
+  - n1
+  - n2
+  - n3
+  focus:
+  - n3
+- title: Đoạn hội thoại của Part 3
+  tag: how
+  body: |-
+    **Ines:** People said they could follow the slides, so let's leave those alone.
+    **Marcus:** Agreed. But the bar chart came far too late. Nobody knew what we were comparing.
+    **Ines:** True, let's open with it. I'd love to show that clip from the factory as well.
+    **Marcus:** We've only got ten minutes. We were already rushing.
+    **Ines:** Which is my other point: we need to slow down, both of us.
+    **Marcus:** Fair enough. A run-through in the actual room would be nice, but it's booked all week.
+
+    Thử điền bảng trước khi đọc bước sau.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  focus:
+  - n4
+- title: Mỗi dấu có một lý do
+  tag: how
+  body: |-
+    - A **x**: "leave those alone" (để nguyên)
+    - B **v**: "we need to slow down", và Marcus đồng ý "Fair enough"
+    - C **x**: Ines muốn, Marcus bác vì chỉ có mười phút
+    - D **v**: "let's open with it", *it* là biểu đồ cột
+    - E **x**: muốn tập trong phòng thật nhưng phòng kín lịch
+
+    Đáp án là B và D. Chú ý D được nói trước B: thứ tự trong bài không theo bảng chữ cái.
+  key: Mỗi chữ được chọn phải kèm được câu nói chứng minh nó.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  focus:
+  - n5
+- title: Không để trống chữ thứ hai
+  tag: recap
+  body: |-
+    Nếu chỉ chắc một chữ, vẫn ghi chữ thứ hai: chọn trong những chữ mang dấu ?, rồi tới chữ chưa có dấu, không chọn chữ đã mang x. Bỏ trống thì chắc chắn mất điểm câu đó.
+
+    Đọc kỹ lệnh: "Choose TWO" thì ghi đúng hai chữ. Ghi ba chữ để "bao vây" không giúp được gì.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e1
+  - e2
+  - e3
+  - e4
+  - e5
+  focus:
+  - n6
+check:
+- q: '"Which TWO things did the hikers complain about?" (A) the food, (B) the guide, (C) the weather, (D) the beds,
+    (E) the price. Người nói: "The food was plain but there was plenty of it, and nobody minded. Our guide was brilliant.
+    It rained, but that''s Scotland. What people did moan about were the mattresses, and paying ninety pounds for
+    that!" Cặp nào đúng?'
+  options:
+  - the beds và the price
+  - the food và the weather
+  - the weather và the beds
+  answer: 0
+  why: '"Moan about" là phàn nàn: nệm giường và việc trả chín mươi bảng. Đồ ăn thì "nobody minded", mưa thì được
+    bỏ qua bằng "that''s Scotland".'
+- q: Đề hỏi "Which TWO skills does Omar want to improve?" và Omar nói "My spelling's always been good." Trong bảng,
+    "spelling" nên mang dấu gì?
+  options:
+  - v, vì "spelling" được nhắc tới
+  - x, vì đó là điểm mạnh chứ không phải điều muốn cải thiện
+  - ?, vì chưa ai nói tới "spelling"
+  answer: 1
+  why: Câu nói đúng về Omar nhưng không trả lời câu hỏi. Phương án phải khớp với "want to improve".
+- q: 'Hết đoạn nghe, bảng của bạn là: A x, B v, C ?, D x, E chưa có dấu. Nên ghi cặp nào?'
+  options:
+  - B và D
+  - chỉ ghi B
+  - B và C
+  answer: 2
+  why: B đã chắc. C được nhắc nhưng chưa rõ nên có cơ hội hơn D đã bị bác. Ghi một chữ là bỏ phí một điểm có thể
+    có.

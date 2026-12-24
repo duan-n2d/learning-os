@@ -1,0 +1,213 @@
+id: ielts-w1-bar-01
+chapter: Writing Task 1 · Bar chart
+order: 2901
+title: 'Đề bar chart: so nhóm với nhóm, không kể đường đi'
+level: intermediate
+minutes: 10
+summary: Nhận ra ba kiểu biểu đồ cột, xếp lại cột theo thứ tự trước khi viết và bỏ động từ tăng giảm khi hình không
+  có thời gian.
+learn:
+- Ba kiểu biểu đồ cột và việc phải làm với từng kiểu
+- Xếp cột từ cao xuống thấp trước khi viết
+- Vì sao "rose from Eastwick to Aldren" là câu sai
+diagram:
+  nodes:
+  - id: n1
+    label: biểu đồ cột
+    kind: server
+    x: 50
+    y: 30
+  - id: n2
+    label: một năm
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: hai năm
+    kind: service
+    x: 50
+    y: 7
+  - id: n4
+    label: hai màu cột
+    kind: service
+    x: 83
+    y: 12
+  - id: n5
+    label: không tăng giảm
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: bài thu nhỏ
+    kind: client
+    x: 50
+    y: 53
+  - id: n7
+    label: xếp hạng trước
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+  - id: e6
+    from: n1
+    to: n7
+steps:
+- title: Cột đứng cạnh nhau, không nối vào nhau
+  tag: problem
+  body: |-
+    Mỗi cột là một thành phố, một nghề, một nhóm tuổi. Chúng đứng cạnh nhau như người xếp hàng, nên việc chính của bạn là nói ai cao, ai thấp, hơn nhau bao nhiêu.
+
+    Yêu cầu của Task 1 giữ nguyên: ít nhất 150 từ, khoảng 20 phút, chọn đặc điểm chính và so sánh. Cột ngang hay cột dọc đọc như nhau, chỉ đổi hướng trục.
+  show:
+  - n1
+  focus:
+  - n1
+- title: 'Kiểu tĩnh: chỉ có thứ hạng và khoảng cách'
+  tag: idea
+  body: |-
+    > The chart below shows the average time people in five cities spent travelling to work in 2022.
+
+    Số liệu giả định, phút cho một lượt đi, theo thứ tự in trong hình:
+    - Corvale 27, Aldren 52, Eastwick 15, Bexford 38, Dunmoor 26
+
+    Hình in theo thứ tự bất kỳ. Việc đầu tiên là chép lại từ cao xuống thấp: Aldren 52, Bexford 38, Corvale 27, Dunmoor 26, Eastwick 15. Xếp xong mới thấy Aldren bỏ xa phần còn lại, còn Corvale và Dunmoor gần như bằng nhau.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: 'Kiểu có thời gian: thêm chiều thay đổi'
+  tag: idea
+  body: |-
+    Mỗi thành phố có hai cột, chẳng hạn 2012 và 2022. Khi đó bạn kể hai chuyện: ai đứng đầu **và** ai thay đổi nhiều nhất.
+
+    > The average journey in Bexford lengthened from 30 to 38 minutes.
+
+    (Chuyến đi trung bình ở Bexford dài ra, từ 30 lên 38 phút.) Chỉ kiểu này mới cần *rose*, *fell*, *lengthened*, vì cùng một thành phố được đo hai lần.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: 'Kiểu có chú giải: hai hướng so cùng lúc'
+  tag: idea
+  body: |-
+    Mỗi thành phố có một cột cho người đi xe buýt và một cột cho người đi ô tô. Bạn so được theo hai hướng:
+
+    - Giữa các thành phố: nơi nào đi lâu nhất?
+    - Giữa hai màu trong một thành phố: xe buýt hay ô tô nhanh hơn?
+
+    Viết cả hai hướng với độ chi tiết như nhau thì bài rối. Phải chọn một hướng làm chính, và đó là việc của bài 2.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: '"Rose from Eastwick to Aldren"'
+  tag: tradeoff
+  body: |-
+    **Làm thử:** câu này sai ở đâu? *The travel time rose from 15 minutes in Eastwick to 52 minutes in Aldren.*
+
+    Không có gì tăng cả: hai thành phố được đo trong cùng năm 2022. *Rise* và *fall* cần **cùng một đối tượng** ở hai thời điểm. Viết lại:
+
+    > Journeys in Aldren took 52 minutes, compared with only 15 in Eastwick.
+    > Travel times ranged from 15 minutes in Eastwick to 52 in Aldren.
+
+    *Range from … to …* (trải từ … đến …) dùng được vì nó nói về khoảng, không nói về thay đổi.
+  key: Không có hai mốc thời gian thì không có tăng giảm.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Xếp hạng rồi mới viết
+  tag: how
+  body: |-
+    > The bar chart compares the average time people in five cities spent travelling to work in 2022. Overall, commuting times varied widely, with Aldren residents facing by far the longest journey. Their average trip took 52 minutes, more than three times as long as in Eastwick (15 minutes). Bexford came second, at 38 minutes, while the figures for Corvale and Dunmoor were almost identical, at 27 and 26.
+
+    (Aldren lâu nhất, hơn ba lần Eastwick; Bexford đứng nhì; Corvale và Dunmoor gần như nhau.) Sau câu mở, câu nào cũng là so sánh, và không câu nào có *increase*.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+- title: Ba câu hỏi khi thấy cột
+  tag: recap
+  body: |-
+    1. Có mấy mốc thời gian? Một mốc thì bỏ hết động từ tăng giảm.
+    2. Có mấy màu cột? Hai màu thì phải chọn hướng so chính.
+    3. Xếp từ cao xuống thấp, chỗ nào hở rộng, chỗ nào gần bằng nhau?
+
+    Câu trả lời cho câu 3 chính là nội dung bài: chỗ hở rộng thành câu so sánh mạnh, chỗ gần bằng nhau thành câu *almost identical*.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  - n7
+  flow:
+  - e6
+  focus:
+  - n7
+check:
+- q: Năm 2021, tỉ lệ hộ nuôi mèo ở Ashby là 34%, ở Colton là 12%. Câu nào đúng?
+  options:
+  - Cat ownership fell from 34% in Ashby to 12% in Colton.
+  - Cat ownership was much more common in Ashby than in Colton.
+  - Cat ownership in Colton decreased to 12% in 2021.
+  answer: 1
+  why: Hai con số thuộc hai nơi trong cùng một năm, nên chỉ so được cao thấp. "Fell" và "decreased" đòi cùng một
+    nơi ở hai thời điểm.
+- q: Giá vé bể bơi ở sáu quận năm 2023 thấp nhất là 3 bảng, cao nhất là 9 bảng. Câu nào tả đúng?
+  options:
+  - Prices increased from £3 to £9.
+  - Prices fluctuated between £3 and £9 during the year.
+  - Prices ranged from £3 to £9.
+  answer: 2
+  why: '"Ranged from … to …" nói khoảng giá giữa các quận. "Increased" và "fluctuated during the year" biến khác
+    biệt giữa sáu nơi thành thay đổi theo thời gian.'
+- q: Một hình có ba nhóm tuổi, mỗi nhóm hai cột cho năm 2000 và năm 2020. Bài viết cần nói tới điều gì?
+  options:
+  - Cả thứ hạng giữa các nhóm lẫn thay đổi của từng nhóm
+  - Chỉ thứ hạng giữa các nhóm trong năm 2020
+  - Chỉ mức tăng giảm, vì hình đã có hai mốc năm
+  answer: 0
+  why: 'Cột hai năm có hai chuyện: nhóm nào cao thấp và nhóm nào đổi nhiều. Bỏ một trong hai là bỏ mất nửa số đặc
+    điểm của hình.'

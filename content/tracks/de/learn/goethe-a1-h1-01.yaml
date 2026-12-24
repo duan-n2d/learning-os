@@ -1,0 +1,196 @@
+id: goethe-a1-h1-01
+chapter: Goethe A1 · Hören Teil 1 · Hội thoại ngắn
+order: 1101
+title: 'Hören Teil 1: sáu hội thoại ngắn, mỗi câu ba hình'
+level: beginner
+minutes: 9
+summary: Biết tờ đề có gì, nghe mấy lần, và vì sao nghe thấy tên một thứ trong hình chưa có nghĩa đó là đáp án.
+learn:
+- Sáu hội thoại đời thường, chọn a, b hoặc c, nghe hai lần
+- Một câu mẫu trọn vẹn từ tờ đề tới đáp án
+- Phân biệt thứ được nhắc tới với thứ được chọn
+diagram:
+  nodes:
+  - id: n1
+    label: Hören Teil 1
+    kind: server
+    x: 50
+    y: 30
+  - id: n2
+    label: tờ đề
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: lời thoại
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: ba hình
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: nghe hai lần
+    kind: service
+    x: 83
+    y: 48
+  - id: n6
+    label: thứ được chọn
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Từ thì dễ, nhưng nhiều thứ được nhắc tới
+  tag: problem
+  body: |-
+    Phần Hören của Goethe A1 dài khoảng 20 phút, có 15 câu. Teil 1 là **sáu hội thoại ngắn** trong đời thường: ở tiệm bánh, ở ga, ở phòng khám, giữa hai người bạn. Mỗi hội thoại có một câu hỏi và ba đáp án a, b, c kèm hình. Bạn được nghe **hai lần**.
+
+    Từ ngữ ở đây đơn giản. Cái khó là hai người thường nhắc tới cả ba thứ trong hình rồi chỉ chọn một.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Một câu hỏi, ba hình
+  tag: idea
+  body: |-
+    Một câu tự soạn theo đúng kiểu này:
+
+    > Was kauft Frau Wolf?
+    > a [hình: ba ổ bánh mì nhỏ] Brötchen.
+    > b [hình: một ổ bánh mì to] Ein Brot.
+    > c [hình: một chiếc bánh ngọt] Einen Kuchen.
+
+    Nghĩa: Bà Wolf mua gì? a Bánh mì nhỏ. b Một ổ bánh mì. c Một cái bánh ngọt.
+
+    App này không có hình, nên bài học tả hình bằng tiếng Việt trong ngoặc vuông.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Đọc hội thoại và thử chọn
+  tag: how
+  body: |-
+    > **Verkäufer:** Guten Morgen, Frau Wolf! Drei Brötchen, wie immer?
+    > **Frau Wolf:** Heute nicht. Meine Schwester kommt zum Kaffee. Ich brauche einen Kuchen.
+    > **Verkäufer:** Gern. Und noch ein Brot?
+    > **Frau Wolf:** Nein, danke. Brot habe ich noch.
+
+    Nghĩa: Chào bà Wolf! Ba ổ bánh mì nhỏ như mọi khi ạ? / Hôm nay thì không. Em gái tôi tới uống cà phê. Tôi cần một cái bánh ngọt. / Vâng. Thêm một ổ bánh mì nữa chứ ạ? / Không, cảm ơn. Bánh mì thì tôi còn.
+
+    **Làm thử:** chọn a, b hay c rồi mới sang bước sau.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Cả ba thứ đều được nói ra
+  tag: how
+  body: |-
+    - *Brötchen*: người bán hỏi, bà Wolf đáp *Heute nicht* (hôm nay thì không). Loại.
+    - *Brot*: *Brot habe ich noch* (bánh mì thì tôi còn), tức là không cần mua. Loại.
+    - *Kuchen*: *Ich brauche einen Kuchen* (tôi cần một cái bánh ngọt). Đây là thứ được mua.
+
+    Đáp án là **c**. Người gợi ý *Brötchen* và *Brot* là người bán. Câu hỏi là *Was kauft Frau Wolf?*, nên lời của bà Wolf mới quyết định.
+  key: Tên một thứ vang lên mới là được nhắc tới. Đáp án là thứ được cần, được chọn, được mua.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Lần đầu khoanh tạm, lần sau tìm bằng chứng
+  tag: idea
+  body: |-
+    Lần nghe đầu, bạn chỉ cần biết hai người đang nói về chuyện gì và khoanh tạm một đáp án. Lần sau, bạn tìm đúng câu chứng minh đáp án đó.
+
+    Gặp một từ lạ thì cứ nghe tiếp. Trong hội thoại trên, không biết *wie immer* (như mọi khi) hay *noch* (còn, thêm) bạn vẫn chọn đúng được, vì câu có *Kuchen* đã đủ rõ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Câu hỏi, câu chứng minh, đáp án
+  tag: recap
+  body: |-
+    Cả bài thi có 100 điểm, đạt từ 60. Sáu hội thoại của Teil 1 tách rời nhau, nên lỡ một câu không kéo theo câu sau: hội thoại mới bắt đầu thì bỏ hẳn câu cũ.
+
+    Các bài trong phần này đưa lời thoại bằng chữ để bạn tập phân tích. Đọc chữ không thay được luyện tai. Hãy nghe thêm audio của đề mẫu chính thức trên trang của Goethe-Institut, hoặc nhờ ai đó đọc to lời thoại cho bạn nghe đúng hai lần.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Kellnerin: „Einen Kaffee, Herr Öztürk?“ Herr Öztürk: „Nein, so spät trinke ich keinen Kaffee. Einen Tee, bitte.“
+    Kellnerin: „Und ein Wasser dazu?“ Herr Öztürk: „Nein, danke, nur den Tee.“ Câu hỏi: Was trinkt Herr Öztürk?'
+  options:
+  - Kaffee
+  - Wasser
+  - Tee
+  answer: 2
+  why: „Einen Tee, bitte“ là cho tôi một trà. „Keinen Kaffee“ là không uống cà phê vì đã muộn, còn „nur den Tee“
+    (chỉ trà thôi) loại luôn nước lọc.
+- q: 'Mia: „Fährst du am Sonntag wieder Rad, Paul?“ Paul: „Mein Rad ist kaputt, und zum Schwimmen ist es zu kalt.
+    Ich koche für meine Eltern.“ Câu hỏi: Was macht Paul am Sonntag?'
+  options:
+  - '[hình: một người đạp xe]'
+  - '[hình: một người đang nấu ăn]'
+  - '[hình: một người đang bơi]'
+  answer: 1
+  why: „Ich koche für meine Eltern“ là mình nấu ăn cho bố mẹ. Xe đạp thì „kaputt“ (hỏng), còn bơi thì „zu kalt“
+    (lạnh quá).
+- q: 'Tochter: „Nimm die rote Tasche, Mama! Die ist so schön.“ Mutter: „Ja, sehr schön. Aber ich nehme die schwarze.“
+    Câu hỏi: Welche Tasche nimmt die Mutter?'
+  options:
+  - Die schwarze Tasche
+  - Die rote Tasche
+  - Beide Taschen
+  answer: 0
+  why: Câu hỏi hỏi người mẹ. Con gái khuyên lấy túi đỏ, mẹ khen đẹp nhưng nói „ich nehme die schwarze“ (mẹ lấy cái
+    màu đen). „Beide“ là cả hai, không ai nói vậy.
+- q: Trong Hören Teil 1, mỗi hội thoại được phát mấy lần?
+  options:
+  - Một lần
+  - Hai lần
+  - Ba lần
+  answer: 1
+  why: 'Teil 1 được nghe hai lần: lần đầu khoanh tạm, lần sau tìm câu chứng minh. Phần chỉ nghe một lần là Teil
+    2 (thông báo công cộng).'

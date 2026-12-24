@@ -1,0 +1,194 @@
+id: ielts-l-mcq-01
+chapter: Listening · Multiple choice
+order: 1201
+title: Ba kiểu câu trắc nghiệm trong Listening và cách tính điểm
+level: intermediate
+minutes: 9
+summary: Nhận ra ba kiểu câu trắc nghiệm, biết đáp án tới theo thứ tự nào và vì sao nghe thấy từ in trong đề chưa
+  phải là đáp án.
+learn:
+- Phân biệt câu hỏi đầy đủ, câu bỏ lửng và dạng chọn hai
+- Đáp án tới theo thứ tự câu hỏi, audio phát một lần
+- Vì sao cả ba phương án thường đều được nhắc tới
+diagram:
+  nodes:
+  - id: n1
+    label: Trắc nghiệm
+    kind: server
+    x: 50
+    y: 30
+  - id: n2
+    label: chọn 1 trong 3
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: câu bỏ lửng
+    kind: service
+    x: 50
+    y: 7
+  - id: n4
+    label: chọn 2 trong 5
+    kind: service
+    x: 83
+    y: 12
+  - id: n5
+    label: theo thứ tự câu
+    kind: client
+    x: 83
+    y: 48
+  - id: n6
+    label: khớp nghĩa
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Mắt đọc, tai nghe, chỉ một lần
+  tag: problem
+  body: |-
+    Câu trắc nghiệm bắt bạn đọc ba phương án và theo kịp người nói cùng lúc. Audio chỉ phát một lần, nên không có chuyện "để lát nghe lại".
+
+    Cái khó ít khi nằm ở từ hiếm. Người nói thường nhắc tới cả ba phương án rồi chỉ xác nhận một. Vì vậy, nghe thấy một từ in trong đề mới là dấu hiệu "đang nói tới câu này", chưa phải đáp án.
+
+    Dạng này có thể nằm ở bất kỳ Part nào, mỗi câu đúng được 1 điểm.
+  show:
+  - n1
+  focus:
+  - n1
+- title: 'Kiểu một: câu hỏi đầy đủ'
+  tag: idea
+  body: |-
+    > Where is the evening pottery class held now?
+    > A in the town library
+    > B in the old fire station
+    > C at the secondary school
+
+    Người nói: "Our evening pottery class *used to* meet in the town library, but we outgrew that room. *Since March* we've been in the old fire station. The secondary school has offered us a room too, though *only for weekend workshops*."
+
+    Cả ba nơi đều có mặt. Thư viện là chuyện cũ (used to), trường học chỉ dành cho cuối tuần. Câu hỏi có chữ **now**, nên đáp án là B, trạm cứu hoả cũ.
+  key: Ba nơi được nhắc, một nơi khớp với chữ "now" trong câu hỏi.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: 'Kiểu hai: chọn phần cuối câu'
+  tag: idea
+  body: |-
+    > Daniel took the night bus because it
+    > A was cheaper than the train.
+    > B saved him a night in a hotel.
+    > C stopped near the conference.
+
+    Người nói: "The bus wasn't any cheaper than the train, and it dropped me miles from the conference. But I slept on board, so I didn't have to pay for a room."
+
+    Ghép từng phần cuối vào gốc câu rồi hỏi "câu này đúng không?". A và C bị phủ định thẳng. "Didn't have to pay for a room" nghĩa là đỡ tiền phòng, tức là B.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: 'Kiểu ba: hai số câu, một danh sách'
+  tag: idea
+  body: |-
+    > Questions 21 and 22. Choose TWO letters, A-E.
+    > Which TWO facilities are free for members?
+    > A sauna, B swimming pool, C climbing wall, D car parking, E towels
+
+    "Membership covers *the pool* and *parking on site*. The climbing wall is five pounds a visit, and the sauna's extra as well. You can hire towels at reception."
+
+    Đáp án là B và D. Hai câu dùng chung một danh sách; mỗi chữ đúng được một điểm, ghi thứ tự nào cũng được. "Extra" và "hire" đều có nghĩa là phải trả thêm.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Dùng thứ tự để không bị lạc
+  tag: how
+  body: |-
+    Câu 13 luôn được trả lời trước câu 14 trong bài nghe. Bạn dùng điều này theo hai chiều:
+
+    - Đang chờ câu 13 mà nghe nội dung của câu 14: câu 13 đã qua. Chọn theo phần đã nghe được, rồi bám câu 14.
+    - Vừa khoanh xong câu 13: đưa mắt xuống gốc câu 14 ngay, đừng đọc lại câu 13.
+
+    **Làm thử:** gốc câu 13 nói về giá vé, gốc câu 14 nói về bãi xe. Bạn nghe "As for parking…". Hãy chốt câu 13 trong đầu và chuyển mắt xuống câu 14.
+  key: Nghe thấy chủ đề của câu sau thì câu trước đã hết cơ hội.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Chọn theo nghĩa, không theo từ trùng
+  tag: recap
+  body: |-
+    Ba kiểu câu khác hình thức nhưng cùng một phép thử: phương án phải khớp **toàn bộ** câu hỏi, gồm cả thời gian (now), đối tượng (members) và quan hệ (because).
+
+    Mười bài của phần này đưa transcript để bạn tập phân tích. Đọc transcript không thay được việc luyện tai: sau mỗi bài, hãy nghe một Part trong đề mẫu chính thức trên ielts.org và áp dụng đúng một kỹ thuật vừa học.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Đề: "What does the woman dislike about her new flat?" (A) the stairs, (B) the neighbours, (C) the heating.
+    Người nói: "Everyone warned me about the neighbours, but they''re lovely. The heating works perfectly. It''s
+    carrying shopping up four floors that gets me down." Đáp án nào đúng?'
+  options:
+  - the neighbours
+  - the stairs
+  - the heating
+  answer: 1
+  why: '"Carrying shopping up four floors" là xách đồ lên bốn tầng, tức là cầu thang; "gets me down" là làm tôi
+    nản. Hàng xóm được khen "lovely", còn lò sưởi "works perfectly".'
+- q: Bạn đang chờ đáp án câu 13 thì nghe người nói đã chuyển sang nội dung của câu 14. Nên làm gì?
+  options:
+  - Giữ câu 13 vì người nói sẽ nhắc lại ở cuối bài
+  - Bỏ cả hai câu và chờ câu 15 cho chắc
+  - Chọn câu 13 theo phần đã nghe, rồi bám ngay câu 14
+  answer: 2
+  why: Đáp án đi theo thứ tự câu hỏi và audio phát một lần, nên thông tin của câu 13 đã qua. Ở lại câu 13 sẽ làm
+    mất thêm câu 14.
+- q: Đề ghi "Questions 21 and 22. Choose TWO letters, A-E." Hai chữ đúng là B và E. Bạn ghi E ở câu 21 và B ở câu
+    22. Kết quả thế nào?
+  options:
+  - Được đủ hai điểm vì thứ tự ghi không quan trọng
+  - Mất cả hai điểm vì B phải đứng trước E
+  - Chỉ được một điểm vì hai câu tính chung
+  answer: 0
+  why: Hai số câu dùng chung một danh sách lựa chọn, mỗi chữ đúng tính một điểm và ghi theo thứ tự nào cũng được.

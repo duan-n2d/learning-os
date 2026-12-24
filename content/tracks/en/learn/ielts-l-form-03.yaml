@@ -1,0 +1,229 @@
+id: ielts-l-form-03
+chapter: Listening · Điền form, note, bảng, flow-chart
+order: 1103
+title: 'Nhãn trong đề, lời ngoài đời: nghe câu hỏi để biết tới dòng nào'
+level: intermediate
+minutes: 11
+summary: Nhãn của form là ngôn ngữ giấy tờ, còn người nói dùng câu hỏi thường ngày. Đổi nhãn thành câu hỏi trước
+  khi nghe để không lỡ dòng.
+learn:
+- Mười bốn nhãn hay gặp và câu hỏi tương ứng
+- Dùng câu hỏi của nhân viên làm mốc chuyển dòng
+- Nhập lại đúng chỗ khi đã lỡ một dòng
+diagram:
+  nodes:
+  - id: n1
+    label: nhãn in sẵn
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: hỏi về người
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: hỏi về giao dịch
+    kind: service
+    x: 84
+    y: 14
+  - id: n4
+    label: năm dòng
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: hỏi rồi đáp
+    kind: client
+    x: 50
+    y: 46
+  - id: n6
+    label: dòng kế tiếp
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Không ai đọc to chữ "Occupation"
+  tag: problem
+  body: |-
+    Form in *Occupation: ………*, nhân viên lại hỏi: "And what do you do?" Ai ngồi chờ nghe đúng chữ *occupation* sẽ lỡ luôn câu trả lời.
+
+    Nhãn là danh từ, trang trọng và rất ngắn. Lời nói là câu hỏi đời thường. Kỹ thuật chính của dạng form là đổi mỗi nhãn thành **câu hỏi mà người ta sẽ hỏi**, ngay trước khi audio bắt đầu.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Nhãn về con người
+  tag: idea
+  body: |-
+    - *Occupation* (nghề nghiệp): "What do you do for a living?"
+    - *Date of birth*: "When were you born?"
+    - *Contact number*: "What's the best number to get you on?"
+    - *Emergency contact*: "Who should we ring if anything happens?"
+    - *Dietary requirements* (dị ứng, ăn kiêng): "Is there anything you can't eat?"
+    - *Medical conditions*: "Any health problems we ought to know about?"
+    - *Previous experience*: "Have you done anything like this before?"
+
+    Che phần sau dấu hai chấm và tự hỏi bằng tiếng Anh trước khi nhìn.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Nhãn về đặt chỗ và tiền
+  tag: idea
+  body: |-
+    - *Length of stay*: "How many nights is it for?"
+    - *Purpose of visit*: "Is it business or pleasure?"
+    - *Deposit* (đặt cọc): "We ask for fifty pounds up front."
+    - *Method of payment*: "How would you like to pay?"
+    - *Reference number*: "Let me give you your booking code."
+    - *Special requests*: "Anything else you'd like us to arrange?"
+    - *Heard about us from*: "How did you come across us?"
+
+    **Làm thử:** nhãn *Reason for cancellation* sẽ được hỏi thế nào? Có thể là "Can I ask why you can't make it?"
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Form đồ thất lạc, Part 1
+  tag: how
+  body: |-
+    > Write ONE WORD ONLY for each answer.
+    > **Lost property report**
+    > Item: **1** ………
+    > Material: **2** ………
+    > Contents: keys and a pair of **3** ………
+    > Last seen: on a **4** ……… at Platform 2
+    > Identifying feature: **5** ……… tied to the strap
+
+    Trước khi đọc tiếp, đổi năm nhãn thành năm câu hỏi. Ví dụ, *Material* là "What's it made of?", còn *Identifying feature* (đặc điểm nhận dạng) là "How would we recognise it?"
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Nghe người hỏi trước, người đáp sau
+  tag: how
+  body: |-
+    **Clerk:** Lost property, good morning.
+    **Woman:** Hello. I was on the 8.15 from Harlow, and I've left my rucksack somewhere.
+    **Clerk:** Oh dear. What's it made of? Nylon?
+    **Woman:** No, canvas. It's dark green.
+    **Clerk:** And was there anything valuable in it?
+    **Woman:** Just my keys and my reading glasses, which I can't manage without. My phone was in my pocket, luckily.
+    **Clerk:** Could it still be on the train?
+    **Woman:** I don't think so. I remember putting it down on a bench at Platform 2.
+    **Clerk:** Is there anything that would help us recognise it?
+    **Woman:** There's a ribbon on the strap, a yellow one. I tied it on for airports.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Mỗi câu hỏi mở đúng một dòng
+  tag: idea
+  body: |-
+    - "I've left my…": *Item* là **rucksack** (ba lô)
+    - "What's it made of?": *Material* là **canvas** (vải bạt); *nylon* chỉ là lời đoán của nhân viên
+    - "anything valuable in it?": *Contents* là **glasses**
+    - "Could it still be on the train?": *Last seen* là **bench** (ghế băng)
+    - "help us recognise it?": *Identifying feature* là **ribbon** (dải ruy băng)
+
+    Ở câu 3, chữ *keys* đã in sẵn ngay trước chỗ trống. Nghe thấy "my keys" thì đặt bút, vì từ cần ghi tới liền sau đó.
+  key: Người hỏi cho biết đang ở dòng nào, người đáp cho biết phải ghi từ nào.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e3
+  - e4
+  focus:
+  - n4
+  - n5
+- title: Lỡ một dòng thì nhảy theo câu hỏi
+  tag: recap
+  body: |-
+    Nghe một câu hỏi mới mà dòng trên còn trống thì để trống, xuống dòng mới. Mỗi câu hỏi của nhân viên ứng với một nhãn, nên đó là chỗ nhập lại rất rõ.
+
+    Cách tập không cần audio: lấy một biểu mẫu thật như đơn mở thẻ hay phiếu đặt phòng, đọc từng nhãn và hỏi to thành một câu tiếng Anh. Làm vài mẫu, bạn sẽ thấy cùng một nhóm nhãn cứ lặp lại.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Nhân viên hỏi khách: "And who should we ring if you have a fall?" Câu trả lời sẽ được điền vào dòng nào?'
+  options:
+  - Emergency contact
+  - Contact number
+  - Medical conditions
+  answer: 0
+  why: '"If you have a fall" là nếu bạn bị ngã, tức là hỏi người cần gọi khi có sự cố. "Contact number" là số của
+    chính khách, "Medical conditions" là bệnh sẵn có.'
+- q: 'Form: "Method of payment: ………" (ONE WORD ONLY). "A: That''s forty pounds. How would you like to pay? B: Do
+    you take cards? A: Only over fifty, I''m afraid. B: Cash, then." Đáp án nào đúng?'
+  options:
+  - cards
+  - cash
+  - fifty
+  answer: 1
+  why: Thẻ chỉ dùng cho khoản trên năm mươi bảng, mà khách trả bốn mươi, nên khách chốt tiền mặt bằng "Cash, then".
+- q: 'Form: "Previous experience: taught ……… to children" (ONE WORD ONLY). "A: Have you coached football before?
+    B: Not football, no. But I did two summers at a holiday camp, teaching swimming to the under-tens." Đáp án nào
+    đúng?'
+  options:
+  - football
+  - camp
+  - swimming
+  answer: 2
+  why: Câu hỏi "Have you coached… before?" mở dòng kinh nghiệm. Bóng đá bị phủ định; "teaching swimming to the under-tens"
+    là dạy bơi cho trẻ dưới mười tuổi. "Camp" là nơi dạy, không phải môn dạy.
+- q: 'Đơn xin việc có dòng "Available from: ………". Người phỏng vấn sẽ hỏi câu nào để điền dòng này?'
+  options:
+  - '"How soon could you start?"'
+  - '"How long have you lived here?"'
+  - '"What time does the shop open?"'
+  answer: 0
+  why: '"Available from" là có thể bắt đầu làm từ khi nào, đúng với "How soon could you start?". Hai câu kia hỏi
+    thời gian cư trú và giờ mở cửa.'

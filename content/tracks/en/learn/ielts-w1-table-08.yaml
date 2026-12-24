@@ -1,0 +1,220 @@
+id: ielts-w1-table-08
+chapter: Writing Task 1 · Table
+order: 3108
+title: 'Bài mẫu 1: bốn mẫu xe đạp điện, bốn đơn vị đo'
+level: intermediate
+minutes: 13
+summary: Bảng sản phẩm không có năm nên cả bài ở hiện tại. Gom bốn hàng thành hai cặp và cho mỗi câu ít nhất hai
+  cột.
+learn:
+- Gom hàng thành cặp nhờ so các dãy xếp hạng
+- Dùng hiện tại đơn khi bảng không ghi năm
+- Câu "Despite this" cho chỗ trái với mong đợi
+diagram:
+  nodes:
+  - id: n1
+    label: bốn mẫu xe
+    kind: queue
+    x: 12
+    y: 14
+  - id: n2
+    label: hai cặp xe
+    kind: client
+    x: 37
+    y: 14
+  - id: n3
+    label: mở và overview
+    kind: client
+    x: 63
+    y: 14
+  - id: n4
+    label: cặp đắt tiền
+    kind: client
+    x: 88
+    y: 14
+  - id: n5
+    label: cặp rẻ hơn
+    kind: client
+    x: 80
+    y: 46
+  - id: n6
+    label: hiện tại đơn
+    kind: service
+    x: 50
+    y: 46
+  - id: n7
+    label: gom theo cặp
+    kind: cache
+    x: 20
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+  - id: e6
+    from: n6
+    to: n7
+steps:
+- title: Đề và số liệu
+  tag: problem
+  body: |-
+    > The table below compares four models of electric bicycle.
+
+    Số liệu giả định, theo thứ tự giá, cân nặng, quãng đường mỗi lần sạc, thời gian sạc:
+    - Swift: £1,200, 17 kg, 60 km, 3 giờ
+    - Urban: £950, 22 kg, 45 km, 4 giờ
+    - Trail: £2,400, 24 kg, 110 km, 5 giờ
+    - Cargo: £3,100, 38 kg, 80 km, 6 giờ
+
+    **Làm thử:** xếp hạng từng cột từ cao xuống thấp, rồi tìm xem bốn xe tự chia thành hai cặp ở chỗ nào.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Đắt, nặng, đi xa và rẻ, nhẹ, đi gần
+  tag: how
+  body: |-
+    - Giá: Cargo, Trail / Swift, Urban
+    - Cân nặng: Cargo, Trail / Urban, Swift
+    - Quãng đường: Trail, Cargo / Swift, Urban
+    - Thời gian sạc: Cargo, Trail / Urban, Swift
+
+    Ở cả bốn cột, Trail và Cargo luôn nằm nửa trên, Swift và Urban nằm nửa dưới. Vậy mỗi cặp một đoạn. Bên trong từng cặp, thứ hạng lại đảo ở vài cột, và đó là chi tiết cho thân bài.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Quy luật của cả bảng, rồi giới hạn của nó
+  tag: how
+  body: |-
+    > The table compares four models of electric bicycle in terms of price, weight, range and charging time.
+    >
+    > Overall, the two more expensive models, the Trail and the Cargo, can travel further but are heavier and take longer to charge. No single model comes first in every category.
+
+    - *range*: quãng đường đi được mỗi lần sạc, một nghĩa riêng của từ này
+    - *No single model comes first in every category*: không mẫu nào đứng đầu ở mọi mặt
+
+    Câu thứ hai ngăn người đọc hiểu rằng xe đắt thì tốt hơn về mọi mặt.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: 'Đoạn ba: Cargo trước, Trail sau'
+  tag: how
+  body: |-
+    > The Cargo is the most expensive bicycle, at £3,100, more than three times the price of the Urban (£950). It is also by far the heaviest, at 38 kilograms, and needs six hours to charge. Despite this, its range of 80 kilometres is well below that of the Trail, which can cover 110 kilometres on a single charge and costs £2,400.
+
+    *Despite this* (dù vậy) báo một điều trái với mong đợi: đắt nhất mà không đi xa nhất. Kiểm: 3,100 chia 950 là khoảng 3,3. *That of the Trail* là quãng đường của Trail.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: 'Đoạn bốn: mỗi câu ít nhất hai cột'
+  tag: how
+  body: |-
+    > The cheaper models do better on weight and charging time. The Swift weighs only 17 kilograms, less than half as much as the Cargo, and its battery is full after just three hours. The Urban is the cheapest option, but it has the shortest range, at 45 kilometres, and it is five kilograms heavier than the Swift.
+
+    - *do better on*: tốt hơn về mặt
+    - *less than half as much as the Cargo*: 17 so với 38
+    - *but* nối điểm mạnh và điểm yếu của Urban trong cùng một câu
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Bảng không có năm thì không có quá khứ
+  tag: idea
+  body: |-
+    Đề này không ghi thời điểm: nó mô tả sản phẩm như chúng đang có. Vì vậy cả bài dùng **present simple**: *is, weighs, needs, can cover*. Viết *was* sẽ làm người đọc tưởng các xe này không còn bán.
+
+    Nếu tiêu đề ghi "in 2022", mọi động từ chuyển sang quá khứ.
+
+    Bài dài WT1 từ và dùng 9 trong 16 con số.
+  key: Tìm năm trong đề trước khi chọn thì. Không có năm thì dùng hiện tại.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+- title: Ba bước cho bảng sản phẩm, dịch vụ
+  tag: recap
+  body: |-
+    1. Xếp hạng từng cột, tìm những hàng luôn đi cùng nửa trên hoặc nửa dưới.
+    2. Overview: cặp này hơn ở đâu, kém ở đâu, và có hàng nào thắng mọi mặt không.
+    3. Thân bài: mỗi cặp một đoạn, mỗi câu nối ít nhất hai cột bằng *but*, *despite this*, *and also*.
+
+    Khung này dùng được cho khách sạn, khoá học, điện thoại, tuyến xe, hay phòng tập.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  - n7
+  flow:
+  - e6
+  focus:
+  - n7
+check:
+- q: Bảng so ba máy giặt, không ghi năm. Câu nào nhất quán với bảng?
+  options:
+  - The Eco model uses the least water but takes the longest to finish a cycle.
+  - The Eco model used the least water but takes the longest to finish a cycle.
+  - The Eco model had used the least water but took the longest to finish a cycle.
+  answer: 0
+  why: Không có mốc thời gian nên mô tả bằng hiện tại đơn cho cả hai động từ. Trộn "used" với "takes" hoặc dùng
+    quá khứ hoàn thành đều không có lý do.
+- q: 'Bốn khách sạn, giá mỗi đêm và khoảng cách tới biển: Alba £180, 100 m; Brisa £150, 200 m; Cala £70, 1,500 m;
+    Duna £60, 1,200 m. Overview nào đúng?'
+  options:
+  - The two hotels closer to the beach are far more expensive.
+  - The two hotels closer to the beach are far cheaper.
+  - The closest hotel is also the cheapest.
+  answer: 0
+  why: Alba và Brisa gần biển, giá 180 và 150 bảng; Cala và Duna xa hơn, giá 70 và 60 bảng. Khách sạn gần nhất (Alba)
+    lại đắt nhất.
+- q: '"The Nova has the largest screen and the highest price. ___, its battery lasts only six hours, less than any
+    other model." Điền cụm nào?'
+  options:
+  - As a result
+  - In addition to
+  - Despite this
+  answer: 2
+  why: Pin ngắn nhất trái với điều người ta chờ ở mẫu đắt nhất, nên cần "Despite this". "As a result" gán nguyên
+    nhân; "In addition to" phải đi với danh từ, không đứng một mình trước dấu phẩy.

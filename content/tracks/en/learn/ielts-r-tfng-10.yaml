@@ -1,0 +1,231 @@
+id: ielts-r-tfng-10
+chapter: Reading · True / False / Not Given
+order: 1810
+title: 'Luyện bấm giờ: con lươn và biển Sargasso, bảy phát biểu'
+level: advanced
+minutes: 18
+summary: Làm bảy câu True, False, Not Given trong khoảng mười phút, chấm bằng câu chứng, rồi xếp lỗi vào năm nhóm
+  để biết ôn lại bài nào.
+learn:
+- Giữ nhịp 1,5 phút một câu, tính cả lúc đọc
+- Chấm cả nhãn lẫn bằng chứng
+- Xếp lỗi vào năm nhóm, mỗi nhóm có bài ôn riêng
+diagram:
+  nodes:
+  - id: n1
+    label: 10 phút, 7 câu
+    kind: queue
+    x: 12
+    y: 14
+  - id: n2
+    label: biển Sargasso
+    kind: client
+    x: 37
+    y: 14
+  - id: n3
+    label: sông, rồi ra biển
+    kind: client
+    x: 63
+    y: 14
+  - id: n4
+    label: con số sụt
+    kind: client
+    x: 88
+    y: 14
+  - id: n5
+    label: đối chiếu
+    kind: client
+    x: 80
+    y: 46
+  - id: n6
+    label: năm nhóm lỗi
+    kind: service
+    x: 50
+    y: 46
+  - id: n7
+    label: sổ ba cột
+    kind: cache
+    x: 20
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+  - id: e6
+    from: n6
+    to: n7
+steps:
+- title: Đọc bảy câu trước, rồi bật đồng hồ
+  tag: problem
+  body: |-
+    > 1 Ancient writers knew where eels began their lives.
+    > 2 The size of the larvae helped to identify the spawning area.
+    > 3 Adult eels stop eating before their final journey.
+    > 4 Female eels travel faster than males.
+    > 5 The fall in eel numbers has one main cause.
+    > 6 Eel farms depend on young eels taken from the wild.
+    > 7 More eels are farmed in Asia than in Europe.
+
+    Bốn mươi câu trong 60 phút là 1,5 phút một câu, vậy bảy câu có khoảng 10 phút. Gạch mảnh quyết định, bật đồng hồ, đọc ba bước kế tiếp và ghi nhãn ra giấy. *larva, larvae*: ấu trùng; *spawn*: đẻ trứng.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Đoạn A
+  tag: how
+  body: '> **A** For most of history nobody could say where eels came from. They filled the rivers of Europe, yet
+    no one found a single eel carrying ripe eggs, and ancient writers concluded that they were born from mud. The
+    truth is hardly less odd. European eels spend most of their lives in fresh water, but they begin and end them
+    in the Sargasso Sea, a calm region of the western Atlantic some six thousand kilometres away. Even now, nobody
+    has watched them spawn there in the wild. The place was worked out from the young: the nearer a net was to the
+    Sargasso, the smaller the larvae it caught.'
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Đoạn B
+  tag: how
+  body: '> **B** The larvae are flat and transparent, like leaves of glass. They drift towards Europe for a year
+    or more before they change into slender young eels and push upstream. There they may stay for twenty years,
+    growing slowly and turning a muddy yellow-brown. Then something switches. Their eyes grow larger, their bellies
+    turn silver and their stomachs shrink away, for they will not eat again. On dark autumn nights they slip down
+    to the sea. The fat stored in the river has to last for the whole journey.'
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Đoạn C
+  tag: how
+  body: '> **C** Since about 1980 the number of young eels reaching Europe has fallen by more than nine tenths.
+    No single cause explains the collapse. Dams and pumping stations block or kill the adults on their way to the
+    sea, a parasite brought in from Asia damages the organ that keeps them afloat, and fishing has taken a heavy
+    toll at every age. Farms offer little relief. Eels have been persuaded to breed in laboratories, but so far
+    at too high a cost, so the farms are stocked with young fish caught in the wild. For the same reason, young
+    eels are smuggled out of Europe, although their export has been banned since 2010.'
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Bảy nhãn và câu quyết định
+  tag: how
+  body: |-
+    1. **FALSE**: "concluded that they were born from mud", trong khi sự thật là biển Sargasso.
+    2. **TRUE**: càng gần Sargasso, ấu trùng càng nhỏ, nhờ đó suy ra nơi đẻ.
+    3. **TRUE**: "their stomachs shrink away, for they will not eat again", rồi mới xuống biển.
+    4. **NOT GIVEN**: không câu nào chia lươn đực, lươn cái.
+    5. **FALSE**: "No single cause explains the collapse".
+    6. **TRUE**: "the farms are stocked with young fish caught in the wild".
+    7. **NOT GIVEN**: *Asia* chỉ hiện ra như nơi ký sinh trùng đến từ đó. Có chữ *Asia*, có chữ *farms*, không có phép so.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Gọi tên lỗi, chọn bài ôn
+  tag: idea
+  body: |-
+    - **Lẫn False với Not Given**: ôn phép thử "cùng đúng".
+    - **Bỏ sót chữ chỉ lượng**: *one main* so với *no single*. Ôn bốn cái thước.
+    - **Tự thêm quan hệ**: so sánh, nhân quả, mục đích bài không nêu. Ôn cái cân và mũi tên.
+    - **Dùng kiến thức riêng**: ôn thói quen ghi hai chữ đầu của câu chứng.
+    - **Không tìm ra chỗ**: ôn cách cắt mảnh và chọn chữ định vị.
+
+    Câu nào đúng nhãn mà không ghi được câu chứng cũng xếp vào sổ, với dấu hỏi.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+- title: Nhãn, bằng chứng, tên lỗi
+  tag: recap
+  body: |-
+    Sau vài bộ, nhìn cột thứ ba. Nếu một nhóm lỗi chiếm quá nửa, buổi kế tiếp chỉ ôn nhóm ấy rồi làm lại đúng những câu sai cũ, che đáp án.
+
+    Tiếp theo, làm dạng này trong đề Academic Reading mẫu chính thức trên ielts.org, vẫn với đồng hồ 1,5 phút một câu. Đừng đổi nhãn ở phút cuối chỉ vì đếm thấy "nhiều False quá": số lượng mỗi nhãn không phải là bằng chứng.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  - n7
+  flow:
+  - e6
+  focus:
+  - n7
+check:
+- q: 'Đoạn văn: "Saffron comes from a small purple crocus. Each flower yields only three threads, which must be
+    picked by hand before the sun is high, and it takes about a hundred and fifty flowers to make a single gram."
+    Phát biểu: "Saffron is gathered early in the day."'
+  options:
+  - 'True'
+  - 'False'
+  - Not Given
+  answer: 0
+  why: '"Before the sun is high" là trước khi mặt trời lên cao, tức là buổi sáng sớm. Ba sợi mỗi hoa và số hoa cho
+    một gam chỉ là chi tiết đi kèm.'
+- q: 'Đoạn văn: "The ferry company says that its new boat can carry sixty cars. On its first weekend it never carried
+    more than forty." Phát biểu: "The new boat was full on its first weekend."'
+  options:
+  - 'True'
+  - 'False'
+  - Not Given
+  answer: 1
+  why: Sức chở là sáu mươi xe mà cuối tuần đầu chuyến nhiều nhất chỉ có bốn mươi, nên tàu không thể đầy. Đặt hai
+    con số cạnh nhau là đủ để bác phát biểu.
+- q: 'Đoạn văn: "In the oldest part of the city the streets are too narrow for fire engines, so the brigade keeps
+    two motorcycles fitted with water tanks there." Phát biểu: "The motorcycles reach fires more quickly than engines
+    do elsewhere in the city."'
+  options:
+  - 'True'
+  - 'False'
+  - Not Given
+  answer: 2
+  why: Bài nêu lý do dùng xe máy là đường hẹp, không đo thời gian tới nơi của xe máy hay xe cứu hoả. Có hai bên
+    nhưng thiếu cái cân tốc độ.
+- q: Bài viết "Cats may sleep for fifteen hours a day." Phát biểu là "Cats sleep more than dogs." Bạn ghi True vì
+    nhà nuôi cả hai con và thấy đúng như vậy. Lỗi này thuộc nhóm nào?
+  options:
+  - Không tìm ra chỗ cần đọc trong bài
+  - Dùng kiến thức riêng cho một phép so bài không có
+  - Bỏ sót chữ chỉ lượng trong phát biểu
+  - Đảo ngược chiều so sánh mà bài đưa ra
+  answer: 1
+  why: Bạn đã tìm đúng câu về mèo, nhưng bài không nhắc chó nên nhãn phải là Not Given. Phép so đến từ quan sát
+    ở nhà. Không thể gọi là đảo chiều, vì bài không có chiều nào để đảo.

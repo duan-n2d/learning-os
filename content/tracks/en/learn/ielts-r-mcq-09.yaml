@@ -1,0 +1,247 @@
+id: ielts-r-mcq-09
+chapter: Reading · Multiple choice
+order: 1709
+title: 'Giải mẫu ba đoạn: nghề buôn băng và bốn câu trộn bẫy'
+level: advanced
+minutes: 14
+summary: 'Đi trọn một bài đọc ba đoạn với bốn câu trắc nghiệm: hai câu chi tiết, một câu mục đích, một câu ý chính,
+  mỗi câu có lý do loại từng dòng.'
+learn:
+- Đọc bốn gốc câu để dựng dàn ý trước khi vào bài
+- Đổi cách làm theo loại câu hỏi ngay trong một bài
+- Viết lý do loại cho từng phương án sai
+diagram:
+  nodes:
+  - id: n1
+    label: bốn gốc câu
+    kind: queue
+    x: 12
+    y: 14
+  - id: n2
+    label: chuyến hàng lỗ
+    kind: client
+    x: 37
+    y: 14
+  - id: n3
+    label: khách chưa quen
+    kind: service
+    x: 63
+    y: 14
+  - id: n4
+    label: mùn cưa
+    kind: client
+    x: 88
+    y: 14
+  - id: n5
+    label: xếp khít
+    kind: client
+    x: 80
+    y: 46
+  - id: n6
+    label: thói quen lạnh
+    kind: client
+    x: 50
+    y: 46
+  - id: n7
+    label: hai dòng chứng
+    kind: cache
+    x: 20
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+  - id: e6
+    from: n6
+    to: n7
+steps:
+- title: Chưa đọc phương án, chỉ đọc gốc
+  tag: problem
+  body: |-
+    > 1 What was the main obstacle facing the first shipments?
+    > 2 The writer mentions India in order to
+    > 3 The horse-drawn cutter was useful because it
+    > 4 What is the writer's main point in the last paragraph?
+
+    Câu 1 và 3 hỏi chi tiết, câu 2 hỏi mục đích, câu 4 hỏi ý chính của một đoạn. Chữ định vị là *first shipments, India, horse-drawn cutter, last paragraph*.
+
+    Chỉ từ bốn dòng này đã đoán được bài: một món hàng được chở đi xa, rồi có dụng cụ tốt hơn, rồi tác giả đánh giá chung.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Đoạn một và câu 1
+  tag: how
+  body: |-
+    > In 1806 a young Boston merchant loaded a ship with ice cut from a frozen pond and sent it to the Caribbean. The newspapers treated the voyage as a joke, and the early cargoes did lose money. The sea was not the difficulty, for enough ice survived the crossing. The difficulty was that buyers in hot countries owned nothing in which to keep it, and had little idea what to do with it. The merchant responded by building storehouses at the ports and by giving ice away to bar owners until their customers could not imagine a warm drink.
+
+    > 1 A The ice melted before it arrived.
+    > B Newspapers persuaded people not to buy it.
+    > C Buyers were not used to storing or using ice.
+    > D Bar owners refused to pay for it.
+
+    **Làm thử** câu 1 trước khi sang bước sau. *cargo*: chuyến hàng; *storehouse*: kho.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Câu 1 là C, và vì sao ba dòng kia hỏng
+  tag: idea
+  body: |-
+    Câu nháp: "khách không có chỗ trữ và không biết dùng". Dòng C nói đúng vậy.
+
+    - A nói ngược: "enough ice survived the crossing".
+    - B thêm việc: báo chí đùa cợt, nhưng bài không nói báo chí ngăn ai mua.
+    - D suy quá tay: thương nhân **tặng** băng cho chủ quán, bài không nói họ từ chối trả tiền.
+
+    Chữ *main* trong gốc câu cũng quan trọng: bài tự gọi tên khó khăn chính bằng cấu trúc "X was not the difficulty. The difficulty was that…".
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Đoạn hai và câu 2
+  tag: how
+  body: |-
+    > Keeping the cargo frozen was largely a matter of sawdust, a waste product that northern sawmills were glad to be rid of. Packed around the blocks, it slowed melting so well that by the 1830s a ship could cross the equator twice and still unload ice fit for sale in India. Better tools followed. A horse-drawn cutter that scored the pond into neat squares gave blocks that could be stacked with hardly a gap between them, and the fewer the gaps, the less ice was lost.
+
+    > 2 A show how well a simple method worked.
+    > B explain why the trade moved to Asia.
+    > C suggest that the voyage was dangerous.
+    > D compare two markets for ice.
+
+    *sawdust*: mùn cưa; *score*: rạch. Lùi nửa câu trước chữ *India*: "it slowed melting **so well that**…". Ấn Độ là bằng chứng cho hiệu quả của mùn cưa. Câu 2 là **A**.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: 'Câu 3: chọn đúng lý do bài nêu'
+  tag: how
+  body: |-
+    > 3 The horse-drawn cutter was useful because it
+    > A needed fewer workers.
+    > B produced blocks that fitted closely together.
+    > C could be used on thin ice.
+    > D made sawdust unnecessary.
+
+    "Could be stacked with hardly a gap between them" (xếp gần như không còn khe) khớp với **B**. Dòng A rất hợp lý: có ngựa kéo thì đỡ người. Nhưng bài chỉ nêu một ích lợi, là khối vuông vức nên hao ít. C và D không có chỗ dựa nào.
+  key: Ích lợi bạn tự nghĩ ra không tính, dù nó đúng ngoài đời.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Đoạn ba và câu 4
+  tag: how
+  body: |-
+    > Histories of technology usually treat the ice trade as a quaint prelude to the refrigerator. That undersells it. Natural ice created the habits that machines would later serve: fresh fish sold far inland, fruit out of season, cold water on the table in July. When ice factories finally appeared, they did not have to persuade anybody to want cold food. They had only to supply it more reliably, and more cleanly, than ponds that were filling with sewage. The pond owners went out of business, but the demand that the factories met was one they had created.
+
+    > 4 A Ice factories struggled because people distrusted them.
+    > B The natural ice trade prepared the market for artificial cooling.
+    > C Ice from ponds became too dirty to sell.
+    > D Historians write too much about refrigerators.
+
+    *quaint prelude*: khúc dạo đầu ngồ ngộ; *undersell*: nói giảm giá trị; *sewage*: nước thải.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+- title: Câu 4 là B, và cách tự chữa
+  tag: recap
+  body: |-
+    Đoạn ba mở bằng ý cũ, bác nó ("That undersells it"), rồi nói lại một lần nữa ở câu cuối. Ý lặp hai lần ấy là ý chính: nghề băng tự nhiên **tạo ra nhu cầu** cho máy làm lạnh. Câu 4 là **B**.
+
+    A nói ngược (nhà máy "did not have to persuade anybody"). C lấy một chi tiết làm ý chính. D bóp méo câu đầu: các sử gia coi nhẹ nghề băng, chứ không viết quá nhiều về tủ lạnh.
+
+    Khi tự chữa, mỗi câu ghi hai dòng: câu chứng minh dòng đúng, và lý do loại dòng bạn đã phân vân.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  - n7
+  flow:
+  - e6
+  focus:
+  - n7
+check:
+- q: 'Đoạn văn: "For centuries, surveyors measured mountains from the valley with nothing but angles and a carefully
+    measured base line. The method was slow, yet some results differ from satellite figures by less than ten metres.
+    Precision did not begin with electronics." Gốc câu: "The writer mentions satellite figures in order to"'
+  options:
+  - argue that satellites often make mistakes.
+  - explain how mountains are measured today.
+  - show how accurate the older method could be.
+  - suggest that some mountains have grown.
+  answer: 2
+  why: 'Số đo vệ tinh được đặt cạnh kết quả cũ để thấy chênh chưa tới mười mét, phục vụ câu kết: độ chính xác không
+    bắt đầu từ điện tử. Bài không nói vệ tinh sai, không tả cách đo ngày nay, cũng không nói núi cao thêm.'
+- q: 'Đoạn văn: "Seaside piers were built so that steamers could land passengers when the tide was out. The shops
+    and theatres came later, once owners noticed that people would pay to stroll up and down without catching a
+    boat at all." Câu hỏi: What was the original purpose of the piers?'
+  options:
+  - to let people get on and off ships at low tide
+  - to provide space for shops and theatres
+  - to protect the beach from the sea
+  - to give visitors somewhere to stroll
+  answer: 0
+  why: '"When the tide was out" là lúc triều rút, "land passengers" là đưa khách lên bờ. Cửa hàng, nhà hát và việc
+    dạo chơi đều đến sau ("came later"). Bảo vệ bãi biển không được nhắc.'
+- q: 'Đoạn văn: "The letter, dated 1740, is exactly what the library had hoped to find. Unfortunately, its ink contains
+    a pigment that was first sold in the 1920s." Câu hỏi: What does the writer imply about the letter?'
+  options:
+  - It was damaged by the library.
+  - It is older than the library believed.
+  - It is not as old as it claims to be.
+  - It is of no interest because it is unsigned.
+  answer: 2
+  why: 'Màu mực có từ những năm 1920 thì bức thư không thể viết năm 1740: tác giả ngụ ý đây là đồ giả. Bài không
+    nói thư viện làm hỏng gì, không nói thư cổ hơn dự đoán, và không nhắc chữ ký.'
+- q: 'Đoạn văn: "Critics called the first supermarkets cold and impersonal, and so they were. Shoppers went back
+    all the same, partly for the prices but largely, they said, because nobody was watching when they put something
+    back on the shelf." Câu hỏi: What is the writer''s main point?'
+  options:
+  - Supermarkets failed because they were impersonal.
+  - Shoppers valued being left alone.
+  - Low prices were the chief attraction.
+  - Shop assistants were often rude to customers.
+  answer: 1
+  why: '"Partly for the prices but largely…" xếp hạng hai lý do, và lý do lớn hơn là không bị ai nhìn. Giá rẻ chỉ
+    là "partly". Khách vẫn quay lại nên siêu thị không thất bại, còn thái độ của người bán không được nói tới.'

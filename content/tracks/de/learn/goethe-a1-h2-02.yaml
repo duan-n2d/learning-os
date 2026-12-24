@@ -1,0 +1,172 @@
+id: goethe-a1-h2-02
+chapter: Goethe A1 · Hören Teil 2 · Thông báo công cộng
+order: 1202
+title: 'Đọc câu in sẵn: ai nghe, được yêu cầu làm gì, ở đâu'
+level: beginner
+minutes: 10
+summary: Tách câu đề thành ba mẩu kiểm được và đoán ra nơi phát loa trước khi nghe, chỉ từ một danh từ như Fahrgäste
+  hay Kunden.
+learn:
+- Danh từ chỉ người nghe cho biết đang ở đâu
+- sollen, müssen, können trong đề ứng với lời nào trên loa
+- Gạch mọi con số và nơi chốn trong câu đề
+diagram:
+  nodes:
+  - id: n1
+    label: câu đề
+    kind: queue
+    x: 17
+    y: 12
+  - id: n2
+    label: ai nghe?
+    kind: service
+    x: 83
+    y: 12
+  - id: n3
+    label: làm gì?
+    kind: service
+    x: 83
+    y: 48
+  - id: n4
+    label: ở đâu, lúc nào?
+    kind: service
+    x: 17
+    y: 48
+  - id: n5
+    label: ba mẩu
+    kind: cache
+    x: 50
+    y: 30
+  edges:
+  - id: e1
+    from: n1
+    to: n5
+  - id: e2
+    from: n2
+    to: n5
+  - id: e3
+    from: n3
+    to: n5
+  - id: e4
+    from: n4
+    to: n5
+steps:
+- title: Đọc lướt thì không biết so cái gì
+  tag: problem
+  body: |-
+    > Die Besucher sollen ihre Taschen abgeben.
+
+    Nghĩa: Khách tham quan được yêu cầu gửi túi xách.
+
+    Đọc lướt, bạn chỉ nhớ "có túi". Rồi loa nói hai câu về túi và bạn không biết câu nào cần so. Đọc câu đề không phải để nắm đại ý, mà để tách ra ba mẩu kiểm được: **ai**, **làm gì**, **ở đâu hoặc khi nào**.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Người nghe cho biết nơi phát loa
+  tag: idea
+  body: |-
+    - *die Fahrgäste* (hành khách): xe buýt, tàu, tàu điện
+    - *die Fluggäste, die Passagiere* (khách đi máy bay): sân bay, trên máy bay
+    - *die Kunden* (khách mua hàng): siêu thị, trung tâm thương mại
+    - *die Besucher* (khách tham quan): bảo tàng, sở thú
+    - *die Gäste* (khách): khách sạn, nhà hàng, bể bơi
+    - *die Eltern* (bố mẹ): chương trình cho trẻ em
+
+    Biết nơi rồi, bạn chờ sẵn nhóm từ của nơi đó. *Fahrgäste* thì chờ *Gleis, Bus, Halt* (đường ray, xe buýt, điểm dừng), *Kunden* thì chờ *Euro, Kasse, Angebot* (euro, quầy tính tiền, khuyến mãi).
+  show:
+  - n1
+  - n2
+  focus:
+  - n2
+- title: Câu đề kể lại, loa ra lời mời
+  tag: idea
+  body: |-
+    - *sollen*: được yêu cầu. *Die Gäste sollen warten.* (Khách được yêu cầu chờ.)
+    - *müssen*: bắt buộc. *Die Gäste müssen bezahlen.* (Khách phải trả tiền.)
+    - *können*: có thể. *Die Kinder können mitmachen.* (Trẻ em có thể tham gia.)
+    - *nicht dürfen*: không được. *Man darf hier nicht essen.* (Ở đây không được ăn.)
+
+    Loa hiếm khi dùng chữ *sollen*. Loa nói thẳng với người nghe: *Bitte warten Sie!* (Xin quý khách chờ!) Đề thuật lại: *Die Gäste sollen warten.* Hai câu là một.
+  key: „Bitte + động từ + Sie“ trên loa thành „sollen“ trong câu đề.
+  show:
+  - n1
+  - n2
+  - n3
+  focus:
+  - n3
+- title: Mẩu dễ bị đổi nhất
+  tag: idea
+  body: |-
+    Số quầy, số đường ray, tầng, giờ, ngày: chỉ cần đổi một âm là câu thành sai. Gạch chân mọi con số và nơi chốn, rồi nhẩm bằng tiếng Đức.
+
+    **Làm thử:** *Der Bus fährt um 16:15 Uhr vom Parkplatz ab.* (Xe buýt khởi hành lúc 16:15 từ bãi đỗ xe.) Gạch gì và nhẩm gì? Gạch *16:15* và *Parkplatz*, nhẩm *sechzehn Uhr fünfzehn* và *Viertel nach vier*.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  focus:
+  - n4
+- title: Dùng ba mẩu ở bảo tàng
+  tag: how
+  body: |-
+    > „Liebe Besucher, herzlich willkommen im Stadtmuseum! Bitte nehmen Sie keine großen Taschen mit in die Räume. Geben Sie Ihre Taschen unten an der Kasse ab. Das kostet nichts. Viel Spaß!“
+
+    Nghĩa: Quý khách thân mến, chào mừng tới bảo tàng thành phố! Xin đừng mang túi lớn vào các phòng. Quý khách hãy gửi túi ở dưới, chỗ quầy vé. Không mất tiền. Chúc vui vẻ!
+
+    Câu đề lúc đầu: *Die Besucher sollen ihre Taschen abgeben.* Người nghe khớp. Việc cần làm khớp, vì *Geben Sie … ab* chính là *abgeben* tách đôi. Đáp án **Richtig**.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  focus:
+  - n2
+  - n3
+- title: Mười giây cho mỗi câu đề
+  tag: recap
+  body: |-
+    1. Khoanh người nghe, đoán nơi.
+    2. Gạch động từ chính và chữ *nicht* nếu có.
+    3. Gạch con số, tầng, giờ, rồi nhẩm bằng tiếng Đức.
+
+    Tập riêng việc này không cần audio: lấy bốn câu đề bất kỳ, bấm giờ 40 giây, nói ra ba mẩu của từng câu.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e1
+  - e2
+  - e3
+  - e4
+  focus:
+  - n5
+check:
+- q: 'Câu đề ghi: „Die Fahrgäste sollen hinten einsteigen.“ Bạn đoán loa được phát ở đâu?'
+  options:
+  - Ở bến xe hoặc trong xe buýt
+  - Ở siêu thị
+  - Ở bảo tàng
+  answer: 0
+  why: „Fahrgäste“ là hành khách đi xe, tàu. Khách của siêu thị là „Kunden“, khách của bảo tàng là „Besucher“. Câu
+    này yêu cầu hành khách lên xe ở cửa sau.
+- q: 'Loa nói: „Bitte warten Sie hier!“ Câu đề nào có cùng nội dung?'
+  options:
+  - Die Gäste können jetzt gehen.
+  - Die Gäste sollen hier warten.
+  - Die Gäste dürfen hier nicht warten.
+  answer: 1
+  why: „Bitte warten Sie“ là yêu cầu chờ, đề thuật lại bằng „sollen warten“. Hai câu kia nói khách có thể đi, và
+    khách không được chờ ở đây.
+- q: 'Loa: „Liebe Eltern! Der Malkurs für Kinder ist heute nicht im Garten. Bitte bringen Sie Ihre Kinder in den
+    Raum neben dem Café.“ Câu đề: „Die Kinder malen heute im Garten.“'
+  options:
+  - Richtig
+  - Falsch
+  answer: 1
+  why: „Heute nicht im Garten“ là hôm nay không ở trong vườn, lớp vẽ chuyển vào phòng cạnh quán cà phê. Người nghe
+    và việc vẽ đều khớp, chỉ mẩu nơi chốn bị lệch.

@@ -1,0 +1,169 @@
+id: goethe-a1-h3-08
+chapter: Goethe A1 · Hören Teil 3 · Tin nhắn điện thoại
+order: 1308
+title: Giải mẫu ba tin về lớp học, đồ thất lạc và giao hàng
+level: beginner
+minutes: 12
+summary: Giải ba tin nhắn có người gọi và mục đích khác nhau, rồi chỉ ra câu nào xác nhận từng đáp án.
+learn:
+- Tìm đúng cặp ngày và vật trong tin về lớp học
+- Tách nơi tìm thấy khỏi nơi đến nhận
+- Ghép điều kiện vắng nhà với lời dặn giao hàng
+diagram:
+  nodes:
+  - id: n1
+    label: Ba câu hỏi
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: Đồ mang theo
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: Nơi đến nhận
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: Khi vắng nhà
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: Dò lại
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: Nối câu hỏi
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Đọc mục tiêu trước khi nghe
+  tag: problem
+  body: Bạn sẽ tìm lần lượt một vật cần mang, một địa điểm đến nhận đồ và một hành động khi giao hàng. Mỗi câu có
+    một loại thông tin riêng. Đọc câu hỏi của tin sắp nghe. Sau khi trả lời, chuyển mắt sang câu kế tiếp để chuẩn
+    bị và không giữ danh từ của tin trước.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Tin một ghép vật với ngày
+  tag: how
+  body: |-
+    **Làm thử:** Cần mang gì vào thứ Năm? Vở, ảnh hay kéo?
+    > Hallo, hier ist Doro vom Deutschkurs. Bringt bitte am Donnerstag ein Foto mit. Das Heft brauchen wir erst am Freitag.
+
+    *Ein Foto am Donnerstag* là một tấm ảnh vào thứ Năm. Vở dùng vào thứ Sáu. Lượt hai xác nhận *bringt … mit* (hãy mang theo) và ngày đứng trong cùng câu với ảnh.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Tin hai phân biệt hai địa điểm
+  tag: how
+  body: |-
+    **Làm thử:** Đến đâu nhận khăn? Sân tập, phòng thay đồ hay phòng bảo vệ?
+    > Hier ist Olli vom Sportverein. Dein Schal lag in der Umkleide. Jetzt ist er beim Hausmeister. Du kannst ihn dort abholen.
+
+    Khăn từng nằm trong phòng thay đồ, giờ ở chỗ người quản lý toà nhà. *Dort abholen* nghĩa là đến đó nhận lại. Vì đề hỏi nơi đến nhận, chọn chỗ người quản lý.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Tin ba nhận ra lời dặn có wenn
+  tag: how
+  body: |-
+    **Làm thử:** Nếu vắng nhà, người nhận cần làm gì? Gọi trước, để lại chìa khoá hay gặp ở sảnh?
+    > Guten Tag, hier ist Mo vom Lieferdienst. Ich bringe das Regal morgen. Wenn Sie nicht zu Hause sind, rufen Sie mich bitte heute noch an.
+
+    Câu có *wenn* nghĩa là “nếu quý khách không ở nhà”. Phần sau nhờ gọi cho Mo ngay trong hôm nay. Giờ giao tủ là ngày mai, thời điểm báo vắng là hôm nay. Hai ngày đi với hai hành động.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Chỉ sửa khi có câu làm căn cứ
+  tag: tradeoff
+  body: Giả sử bạn khoanh phòng thay đồ ở tin hai. Lượt hai nghe lại *lag* (đã nằm ở) và *jetzt* (bây giờ) để phát
+    hiện sự chuyển chỗ. Với tin ba, nếu bạn nghĩ lái xe sẽ gọi, nghe lại *rufen Sie mich* (quý khách gọi cho tôi).
+    Đổi đáp án dựa vào dấu hiệu đó.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Tóm tắt từng căn cứ bằng một dòng
+  tag: recap
+  body: Chữa bài bằng ba dòng “thứ Năm → ảnh”, “lấy khăn → người quản lý”, “vắng nhà → gọi hôm nay”. Đọc lại bản
+    chép và chỉ đúng từ nối hoặc động từ quyết định từng dòng. Nếu không giải thích được vì sao một phương án sai,
+    mở lại câu chứa chi tiết gây nhầm.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: „Am Montag brauchen Sie einen Stift. Bringen Sie am Dienstag ein Lineal mit.“ Thứ Ba cần mang vật gì?
+  options:
+  - Bút
+  - Thước kẻ
+  - Vở
+  answer: 1
+  why: „Am Dienstag ein Lineal mit“ yêu cầu mang thước kẻ vào thứ Ba. Bút cần vào thứ Hai.
+- q: „Ihr Rucksack war im Bus. Jetzt liegt er im Fundbüro. Dort können Sie ihn abholen.“ Đến đâu lấy ba lô?
+  options:
+  - Trên xe buýt
+  - Phòng đồ thất lạc
+  - Trạm xe
+  answer: 1
+  why: „Jetzt liegt er im Fundbüro“ cho biết ba lô đang ở phòng đồ thất lạc. „War im Bus“ chỉ vị trí trước đó.
+- q: „Ich komme morgen zur Reparatur. Wenn Ihre Klingel nicht geht, schicken Sie mir heute Ihre Handynummer per
+    SMS.“ Chuông cửa hỏng thì cần làm gì?
+  options:
+  - Đợi thợ gọi vào ngày mai
+  - Gọi điện báo địa chỉ vào ngày mai
+  - Nhắn số di động hôm nay
+  answer: 2
+  why: „Schicken Sie mir heute Ihre Handynummer per SMS“ yêu cầu gửi số di động bằng SMS trong hôm nay. Ngày mai
+    mới là ngày thợ tới.

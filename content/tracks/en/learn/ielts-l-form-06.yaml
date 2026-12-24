@@ -1,0 +1,216 @@
+id: ielts-l-form-06
+chapter: Listening · Điền form, note, bảng, flow-chart
+order: 1106
+title: 'Lời sửa và dữ liệu lạc dòng: khi nào mới ghi hẳn'
+level: intermediate
+minutes: 11
+summary: Con số nghe được đầu tiên có thể bị chính người nói sửa, bị người kia bác, hoặc thuộc về một dòng khác.
+  Tập giữ bút thêm một lượt lời.
+learn:
+- Nghe ra lời tự sửa và lời người kia sửa
+- So con số với nhãn để không ghi nhầm dòng
+- Giải năm câu Part 1 về một đơn đặt bánh
+diagram:
+  nodes:
+  - id: n1
+    label: số đầu tiên
+    kind: queue
+    x: 12
+    y: 30
+  - id: n2
+    label: tự sửa
+    kind: client
+    x: 36
+    y: 11
+  - id: n3
+    label: người kia sửa
+    kind: client
+    x: 65
+    y: 11
+  - id: n4
+    label: lạc dòng
+    kind: storage
+    x: 36
+    y: 49
+  - id: n5
+    label: đặt bánh
+    kind: client
+    x: 65
+    y: 49
+  - id: n6
+    label: nghe thêm một lượt
+    kind: cache
+    x: 88
+    y: 30
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n3
+    to: n6
+  - id: e6
+    from: n5
+    to: n6
+steps:
+- title: Viết xong là thôi nghe
+  tag: problem
+  body: |-
+    **Guide:** So that's three adults.
+    **Visitor:** Four, actually. My mother's decided to come.
+
+    Ai ghi 3 rồi đưa mắt xuống dòng dưới sẽ không nghe thấy chữ *four*. Với form, lời sửa thường chỉ dài hai ba từ và tới ngay sau con số.
+
+    Vì vậy hãy **ghi nhẹ, nghe thêm một lượt lời**, rồi mới chuyển dòng. Bài này tách ba tình huống làm con số đầu tiên bị sai: người nói tự sửa, người kia sửa, và con số thuộc dòng khác.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Người nói sửa lời của chính mình
+  tag: how
+  body: |-
+    - "It's 47, **no, sorry**, 57 Park Road."
+    - "A table for ten. **Make that** twelve."
+    - "On the Tuesday, **or rather** the Wednesday." (hay đúng hơn là)
+    - "I've had it two years. No, **I tell a lie**, three." (à không, nhầm)
+
+    Ở bốn câu trên, số đúng đứng **sau** cụm sửa. Riêng mẫu "It's room nine, **not** ten" thì số đúng đứng trước *not*.
+  key: Nghe "no, sorry" thì gạch cái vừa ghi; nghe "not" thì giữ cái đứng trước nó.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Câu hỏi chưa phải là xác nhận
+  tag: how
+  body: |-
+    - "So it's the fourth?" "**The fifth.**"
+    - "You wanted blue, didn't you?" "**I did, but** I've changed my mind. Green."
+    - "Twenty pounds?" "**That was last year.** It's twenty-two now."
+
+    Khi một người hỏi lại, con số trong câu hỏi mới là phỏng đoán. Dấu hiệu là giọng lên cuối câu hoặc đuôi *isn't it? didn't you?*. Chờ người kia đáp rồi mới ghi.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Số đúng, nhưng của dòng khác
+  tag: tradeoff
+  body: |-
+    Có khi không ai sửa gì, con số chỉ thuộc về một nhãn khác:
+
+    - *Date of party* và *Collection date* (ngày lấy hàng)
+    - *Total cost, Deposit* (tiền cọc) và *Balance* (phần còn phải trả)
+    - *Closing time* và *Last entry* (lượt vào cuối)
+
+    **Làm thử:** form in "Balance: £ ………". Bạn nghe: "It's ninety altogether. You've paid thirty, so there's sixty to come." Ba con số đều đúng, nhưng chỉ 60 khớp với chữ *balance*.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Nghe cả hội thoại rồi điền
+  tag: how
+  body: |-
+    > ONE WORD AND/OR A NUMBER
+    > Flavour: **1** ………
+    > Number of guests: **2** ………
+    > Collection day: **3** ………
+    > Colour of writing: **4** ………
+    > Balance: £ **5** ………
+
+    **Baker:** So, a chocolate cake?
+    **Karen:** It was going to be, but two of the guests can't have it. Lemon, please.
+    **Baker:** And it's for thirty?
+    **Karen:** It was. My brother's lot can't make it now, so twenty-six.
+    **Baker:** The party's on the Saturday, isn't it?
+    **Karen:** Yes, but could I pick the cake up on Friday?
+    **Baker:** Of course. Shall I do the writing in white?
+    **Karen:** Will that show up on yellow icing?
+    **Baker:** Good point. Blue would be better.
+    **Karen:** Blue it is.
+    **Baker:** That's forty-eight pounds, less your fifteen deposit, so thirty-three when you collect.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: 'Đáp án: lemon, 26, Friday, blue, 33'
+  tag: recap
+  body: |-
+    1. **lemon**: *chocolate* bị bác bằng "It was going to be, but".
+    2. **26**: ba mươi là số cũ, "It was" ở thì quá khứ.
+    3. **Friday**: thứ Bảy là ngày tiệc, lạc dòng.
+    4. **blue**: *white* chỉ là đề nghị; *yellow* là màu kem phủ.
+    5. **33**: 48 là tổng, 15 là tiền cọc, và 48 trừ 15 còn 33.
+
+    Trước khi rời một dòng, tự hỏi: sau con số này có ai sửa không, và nó có trả lời đúng nhãn không?
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  - e6
+  focus:
+  - n6
+check:
+- q: 'Form: "Flat number: ………". "A: Is that flat twelve, on the third floor? B: Third floor, yes, but it''s flat
+    ten. Twelve''s my sister''s." Ghi gì?'
+  options:
+  - '12'
+  - '10'
+  - '3'
+  answer: 1
+  why: B xác nhận tầng ba nhưng sửa số căn hộ thành mười. Mười hai là căn của chị gái, ba là số tầng.
+- q: 'Form: "Last entry: ……… p.m." Người nói: "The gallery''s open from ten till six, but we stop letting people
+    in at quarter past five." Ghi gì?'
+  options:
+  - '5.15'
+  - '6'
+  - '4.45'
+  answer: 0
+  why: '"Last entry" là lượt khách vào cuối cùng, ứng với "stop letting people in at quarter past five". Sáu giờ
+    là giờ đóng cửa; 4.45 là "quarter to five".'
+- q: 'Form lớp trượt băng: "Level: ………" (ONE WORD ONLY). "Put me down for intermediate. Actually, no, I haven''t
+    skated for years. Beginners." Ghi gì?'
+  options:
+  - intermediate
+  - beginners
+  - years
+  answer: 1
+  why: '"Actually, no" huỷ lựa chọn đầu, rồi người nói chốt "Beginners" vì đã nhiều năm không trượt.'
+- q: 'Form: "Number of nights: ………". "Staff: That''s two nights, the sixth and the seventh. Guest: Make it three,
+    would you? We''ll stay on the eighth as well." Ghi gì?'
+  options:
+  - '2'
+  - '8'
+  - '3'
+  answer: 2
+  why: '"Make it three" sửa con số của nhân viên. Số tám là ngày của đêm thêm vào, không phải số đêm.'

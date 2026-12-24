@@ -1,0 +1,177 @@
+id: goethe-a1-h2-01
+chapter: Goethe A1 · Hören Teil 2 · Thông báo công cộng
+order: 1201
+title: 'Hören Teil 2: bốn thông báo, nghe một lần, Richtig hay Falsch'
+level: beginner
+minutes: 9
+summary: Biết đề in sẵn điều gì, vì sao phần này chỉ có một cơ hội nghe, và làm trọn một câu mẫu ở siêu thị.
+learn:
+- Bốn thông báo công cộng, mỗi cái một câu, chỉ phát một lần
+- So lời loa với câu in sẵn theo từng mẩu
+- Lệch một mẩu là Falsch
+diagram:
+  nodes:
+  - id: n1
+    label: nghe một lần
+    kind: server
+    x: 50
+    y: 30
+  - id: n2
+    label: câu in sẵn
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: lời loa
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: so từng mẩu
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: hai ô để chọn
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: đọc, nghe, so
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Loa nói xong là hết
+  tag: problem
+  body: |-
+    Teil 2 có **bốn thông báo** ở nơi công cộng: loa ga, loa siêu thị, loa sân bay, loa trên máy bay. Mỗi thông báo ứng với một câu in sẵn trong đề. Bạn chọn **Richtig** (đúng) hoặc **Falsch** (sai). Khác với Teil 1 và Teil 3, ở đây bạn chỉ được nghe **một lần**.
+
+    Thông báo do một người nói liền mạch, không có người thứ hai hỏi lại giúp bạn. Vì vậy phần lớn công việc phải làm xong trước khi loa vang lên.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Đề đã cho biết nửa câu chuyện
+  tag: idea
+  body: |-
+    > Die Kunden sollen zu Kasse 2 gehen.
+    > Richtig / Falsch
+
+    Nghĩa: Khách hàng được yêu cầu tới quầy thu ngân số 2.
+
+    Chưa nghe gì, bạn đã biết ba điều: chuyện xảy ra ở cửa hàng (*Kunden* là khách mua hàng), có một việc được yêu cầu (*sollen*), và có một con số cần kiểm (*Kasse 2*).
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Nghe thông báo
+  tag: how
+  body: |-
+    > „Liebe Kunden! Kasse 2 schließt jetzt. Bitte gehen Sie zu Kasse 5. Kasse 5 ist für Sie geöffnet. Vielen Dank!“
+
+    Nghĩa: Quý khách thân mến! Quầy số 2 đóng bây giờ. Xin mời quý khách tới quầy số 5. Quầy số 5 đang mở để phục vụ quý khách. Xin cảm ơn!
+
+    **Làm thử:** che lời loa, nhìn lại câu đề và quyết định Richtig hay Falsch trước khi sang bước sau.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Đúng chủ đề, sai con số
+  tag: how
+  body: |-
+    - ai: *Kunden*, khớp
+    - làm gì: tới một quầy khác, khớp
+    - quầy nào: đề ghi 2, loa mời tới 5, **không khớp**
+
+    Một mẩu lệch là đủ: **Falsch**. Số 2 có vang lên thật, nhưng nó đi với *schließt* (đóng). Nghe thấy đúng con số in trong đề chưa có nghĩa là Richtig, vì đề và loa cùng nói về một chuyện nên thế nào cũng có từ giống nhau.
+  key: Câu đề chỉ đúng khi mọi mẩu đều đúng.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Đoán trúng chưa phải là hiểu
+  tag: tradeoff
+  body: |-
+    Với hai lựa chọn, đoán bừa cũng có lúc trúng. Khi tự luyện, đừng tính những câu bạn không nói được lý do. Viết cạnh mỗi câu một từ làm bằng chứng, ví dụ *Kasse 5*.
+
+    Trong phòng thi thì khác: lỡ không nghe kịp vẫn phải chọn một ô, vì ô trống chắc chắn không có điểm. Chọn xong thì đọc ngay câu đề kế tiếp, đừng tiếc câu vừa qua.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Ba việc cho mỗi thông báo
+  tag: recap
+  body: |-
+    Đọc câu in sẵn và tách mẩu, nghe đúng một lần, so từng mẩu. Các bài sau đi qua ga tàu, sân bay, siêu thị, rồi tới những chữ nhỏ làm đổi nghĩa.
+
+    Lời loa trong các bài này được viết thành chữ để bạn phân tích. Muốn luyện tai thì phải nghe audio của đề mẫu chính thức trên trang của Goethe-Institut, và chỉ bấm phát một lần cho mỗi thông báo.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Loa: „Liebe Gäste! Das Restaurant im ersten Stock ist heute geschlossen. Essen und Getränke bekommen Sie im
+    Café am Eingang.“ Câu đề: „Im Café kann man heute etwas essen.“'
+  options:
+  - Richtig
+  - Falsch
+  answer: 0
+  why: „Essen und Getränke bekommen Sie im Café“ nghĩa là đồ ăn thức uống có ở quán cà phê cạnh lối vào. Nơi đóng
+    cửa là nhà hàng ở tầng một, không phải quán cà phê.
+- q: 'Loa: „Achtung, liebe Kinder! Das Theater beginnt um drei Uhr in Raum 4, nicht in Raum 2.“ Câu đề: „Das Theater
+    ist in Raum 2.“'
+  options:
+  - Richtig
+  - Falsch
+  answer: 1
+  why: Loa nói „in Raum 4, nicht in Raum 2“ (ở phòng 4, không phải phòng 2). Số 2 có được đọc lên nhưng đi với „nicht“.
+- q: Hören Teil 2 khác Teil 1 ở điểm nào?
+  options:
+  - Mỗi câu có ba hình để chọn
+  - Người nghe phải ghi số điện thoại
+  - Mỗi thông báo chỉ phát một lần
+  answer: 2
+  why: Teil 2 là bốn thông báo công cộng, nghe một lần, chọn Richtig hoặc Falsch. Ba hình là đặc điểm của Teil 1,
+    còn tin nhắn điện thoại thuộc Teil 3.

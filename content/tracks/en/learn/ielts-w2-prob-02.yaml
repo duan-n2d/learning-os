@@ -1,0 +1,214 @@
+id: ielts-w2-prob-02
+chapter: Writing Task 2 · Problem – solution
+order: 3802
+title: 'Chuỗi nhân quả: tách nguyên nhân gốc, sự việc và hậu quả'
+level: intermediate
+minutes: 10
+summary: Đặt sự việc vào giữa, đi ngược để tìm nguyên nhân gốc, đi xuôi để tìm hậu quả, rồi chọn mắt xích có thể
+  can thiệp.
+learn:
+- Vẽ chuỗi hai chiều quanh sự việc trong đề
+- Phân biệt root cause với symptom
+- Tìm chỗ đặt giải pháp có tác dụng nhất
+diagram:
+  nodes:
+  - id: n1
+    label: lẫn ba thứ
+    kind: queue
+    x: 12
+    y: 14
+  - id: n2
+    label: hồ phủ tảo
+    kind: client
+    x: 37
+    y: 14
+  - id: n3
+    label: ngược về gốc
+    kind: client
+    x: 63
+    y: 14
+  - id: n4
+    label: xuôi về sau
+    kind: client
+    x: 88
+    y: 14
+  - id: n5
+    label: chỗ can thiệp
+    kind: service
+    x: 80
+    y: 46
+  - id: n6
+    label: chuỗi của bạn
+    kind: client
+    x: 50
+    y: 46
+  - id: n7
+    label: 1 dòng, 5 ô
+    kind: cache
+    x: 20
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+  - id: e6
+    from: n6
+    to: n7
+steps:
+- title: Dàn ý ghi "nguyên nhân" mà toàn hậu quả
+  tag: problem
+  body: |-
+    > In many regions, lakes that were once clean enough to swim in are now covered with green algae every summer.
+
+    Nghĩa: Ở nhiều vùng, những hồ từng đủ sạch để bơi nay mùa hè nào cũng phủ kín tảo xanh.
+
+    Dàn ý của một người học, mục "nguyên nhân": nước có màu xanh, cá chết, không ai bơi được. Cả ba đều là chuyện xảy ra **sau** khi có tảo. Viết theo dàn ý này, đoạn nguyên nhân sẽ không giải thích được gì.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Đặt sự việc vào giữa tờ nháp
+  tag: how
+  body: |-
+    Viết sự việc của đề vào giữa, chừa chỗ hai bên. Bên trái hỏi *vì sao?*, bên phải hỏi *rồi sao?*.
+
+    Sự việc phải là điều **đề nói**, ở đây là *lakes covered with algae every summer*. Đừng thay bằng chủ đề rộng như "water pollution". Đổi sang chủ đề rộng, bạn sẽ viết cả về dầu tràn và túi nhựa, những thứ không làm tảo mọc.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Hỏi "vì sao" tới khi gặp một người
+  tag: how
+  body: |-
+    - Vì sao tảo mọc? Nước hồ có quá nhiều chất dinh dưỡng.
+    - Vì sao có chất ấy? Mưa cuốn phân bón (*fertiliser*) từ ruộng xuống hồ.
+    - Vì sao ruộng thừa phân bón? Nông dân bón dư cho chắc, vì sợ mất mùa hơn sợ tốn phân.
+
+    Dừng khi gặp **quyết định của một nhóm người**. Đó là *root cause* (nguyên nhân gốc), và cũng là chỗ có thể thay đổi. Dừng ở "chất dinh dưỡng" thì chưa biết phải nói với ai.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Hỏi "rồi sao" tới khi chạm đời sống
+  tag: how
+  body: |-
+    - Tảo chết đi, phân huỷ và hút hết oxy trong nước. Rồi sao? Cá chết.
+    - Người bơi bị ngứa da. Rồi sao? Không ai xuống hồ nữa.
+    - Khách không tới. Rồi sao? Nhà trọ và quán ăn quanh hồ mất thu nhập.
+
+    > The hotels around the lake lose the guests they depend on.
+
+    (Các khách sạn quanh hồ mất lượng khách mà họ sống nhờ vào.) Hậu quả nên dừng ở chỗ có người chịu thiệt.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Chữa gốc hay chữa ngọn
+  tag: idea
+  body: |-
+    - Vớt tảo mỗi tuần: chữa *symptom* (triệu chứng). Tuần sau tảo lại mọc.
+    - Trồng dải cây ven hồ giữ phân bón lại: chữa giữa đường.
+    - Thử đất miễn phí để nông dân biết bón bao nhiêu là đủ: chữa gốc.
+
+    Bài viết không cấm chữa ngọn, vì có khi phải làm ngay. Nhưng ít nhất một giải pháp nên chạm tới gốc, và bạn nên nói rõ nó chạm vào mắt xích nào.
+  key: 'Hỏi về mỗi giải pháp: làm xong, tháng sau sự việc có quay lại không?'
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Vẽ cho một sự việc khác
+  tag: how
+  body: |-
+    > Many people take up cycling to work but give up within a month.
+
+    **Làm thử:** một chuỗi ngược, một chuỗi xuôi.
+
+    - Ngược: bỏ vì tới nơi ướt đẫm mồ hôi; vì công ty không có chỗ tắm và thay đồ; vì người thiết kế toà nhà không nghĩ tới người đi xe đạp.
+    - Xuôi: xe đạp nằm trong kho; họ quay lại lái ô tô; làn xe đạp vắng nên thành phố thôi xây thêm.
+
+    Giải pháp chạm gốc: yêu cầu toà nhà văn phòng mới có phòng tắm nhỏ và tủ đồ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+- title: Viết cả chuỗi bằng "vì… nên…"
+  tag: recap
+  body: |-
+    Rút chuỗi thành một dòng: *gốc, mắt giữa, sự việc, hậu quả gần, hậu quả với con người*. Đề hỏi *causes* thì dùng hai ô trái. Đề hỏi *problems* thì dùng hai ô phải.
+
+    Hai lỗi cần soát ngay trên nháp: ô trái chứa điều xảy ra sau sự việc, và ô phải chứa điều đúng với mọi chủ đề (*affects the environment*).
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  - n7
+  flow:
+  - e6
+  focus:
+  - n7
+check:
+- q: 'Sự việc: "Many people buy a treadmill (máy chạy bộ) and then stop using it." Đâu là nguyên nhân, không phải
+    hậu quả?'
+  options:
+  - Máy để trong phòng kho lạnh, muốn tập phải dọn đồ ra trước
+  - Máy chiếm chỗ trong nhà suốt nhiều năm
+  - Nhiều máy còn mới bị rao bán với giá rẻ
+  answer: 0
+  why: Phải dọn đồ trước khi tập là điều có trước và làm người ta nản. Chiếm chỗ và bị rao bán đều xảy ra sau khi
+    máy đã bị bỏ không.
+- q: Một con đường ngập mỗi khi mưa lớn vì cống bị rác lấp. Việc nào chạm tới nguyên nhân?
+  options:
+  - Phát ủng cho người đi bộ
+  - Đặt biển báo "đường ngập" ở hai đầu phố
+  - Lắp lưới chắn rác và dọn cống trước mùa mưa
+  answer: 2
+  why: Lưới chắn và việc dọn cống loại bỏ chỗ tắc nên nước thoát được. Ủng và biển báo giúp người đi đường chịu
+    đựng, nhưng lần mưa sau đường vẫn ngập.
+- q: '"Painkillers treat the symptom, not the root cause." Câu này nghĩa là gì?'
+  options:
+  - Thuốc giảm đau là nguyên nhân gốc của cơn đau.
+  - Thuốc giảm đau làm đỡ đau nhưng không xử lý nguyên nhân gốc.
+  - Thuốc giảm đau chữa khỏi hẳn cả cơn đau lẫn nguyên nhân.
+  answer: 1
+  why: '"Symptom" là triệu chứng, "root cause" là nguyên nhân gốc. Chữ "not" cho biết thuốc chỉ tác động lên triệu
+    chứng.'

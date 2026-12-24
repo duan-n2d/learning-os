@@ -1,0 +1,171 @@
+id: goethe-a1-h3-09
+chapter: Goethe A1 · Hören Teil 3 · Tin nhắn điện thoại
+order: 1309
+title: Giải mẫu năm tin với bẫy người nói, giờ và mục đích
+level: beginner
+minutes: 14
+summary: Làm bộ năm tin độc lập, mỗi tin chọn giữa ba phương án rồi đọc phần phân tích các chi tiết dễ gán nhầm.
+learn:
+- Làm năm câu theo đúng nhịp hai lượt
+- Phân biệt thời gian, người thực hiện và lý do gọi
+- Chữa từng câu bằng một cụm bằng chứng
+diagram:
+  nodes:
+  - id: n1
+    label: Năm mục tiêu
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: Hai mốc giờ
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: Ai làm gì
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: Mục đích gọi
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: Một căn cứ
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: Nhãn lỗi
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Đọc câu hỏi và che lời giải
+  tag: problem
+  body: Nhờ một người đọc từng đoạn hai lần hoặc tự đọc từng đoạn rồi che lại. Dùng ba lựa chọn trong câu hỏi, ghi
+    lựa chọn tạm sau lượt một và chốt sau lượt hai. Bắt đầu với hai tin có thời gian, sau đó chuyển sang người làm
+    một việc và cuối cùng là mục đích của cuộc gọi.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Tin 1 và tin 2
+  tag: how
+  body: |-
+    **1. Người nói tới thư viện lúc nào?** A. 15:00, B. 15:20, C. 14:40.
+    > Hier ist Inga. Wir wollten uns um drei Uhr nachmittags vor der Bibliothek treffen. Ich komme zwanzig Minuten später.
+
+    **2. Hạn gọi báo số khách là lúc nào?** A. 17:00, B. 18:00, C. 19:00.
+    > Das Essen beginnt um sieben. Sagt mir bitte bis sechs, wie viele Leute kommen.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Tin 3 và tin 4
+  tag: how
+  body: |-
+    **3. Ai sẽ nhận bàn?** A. Nora, B. Leyla, C. Người gọi.
+    > Nora, hier ist Leyla. Ich bleibe länger im Büro. Kannst du bitte den Tisch annehmen? Der Fahrer kommt um vier.
+
+    **4. Ai mang theo bánh mì?** A. Gunnar, B. Petra, C. Bạn của Petra.
+    > Gunnar hier. Petra bringt Käse. Ihr Freund bringt Saft. Das Brot kaufe ich und bringe es mit.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Tin 5 yêu cầu nghe từ cuối
+  tag: how
+  body: |-
+    **5. Tin nhắn chủ yếu nhằm làm gì?** A. Báo đổi nơi tập, B. Báo huỷ buổi tập, C. Nhờ đổi giờ tập.
+    > Juri vom Tanzkurs hier. Heute ist das Training im kleinen Saal, nicht im großen. Wir fangen wie immer um sechs an.
+
+    Nếu lượt một chỉ nghe được tên khoá, lượt hai tìm sự thay đổi giữa *im kleinen Saal* và *im großen* (ở phòng nhỏ và ở phòng lớn).
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Chấm rồi khoanh câu quyết định
+  tag: tradeoff
+  body: '**1 B.** 15:00 cộng *zwanzig Minuten später* (muộn 20 phút) thành 15:20. **2 B.** *Bis sechs* là hạn trước
+    giờ ăn 19:00. **3 A.** Leyla nhờ Nora nhận bàn. **4 A.** *Ich* là Gunnar, người vừa giới thiệu. **5 A.** Tập
+    ở phòng nhỏ, giờ vẫn như cũ lúc sáu giờ.'
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Chữa theo chỗ chuyển nghĩa
+  tag: recap
+  body: Với câu sai, ghi đúng một nhãn. “Giờ gốc” nếu chọn 15:00 ở câu 1, “giờ sự kiện” nếu chọn 19:00 ở câu 2,
+    “đổi chủ ngữ” nếu gán lời nhờ cho người gọi, hoặc “đổi phòng” nếu lại chọn phương án đổi giờ. Dùng nhãn đó để
+    chọn bài luyện tiếp.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: „Der Film beginnt heute Abend um acht. Holt die Karten bitte bis halb acht ab.“ Hạn lấy vé là lúc mấy giờ?
+  options:
+  - '19:30'
+  - '20:00'
+  - '20:30'
+  answer: 0
+  why: Trong ngữ cảnh suất phim buổi tối, „halb acht“ là 19:30. 20:00 là giờ phim bắt đầu.
+- q: „Tessa hier. Ich hole das Obst. Malik backt den Kuchen. Den Kaffee bringt seine Schwester.“ Ai mang cà phê?
+  options:
+  - Chị hoặc em gái của Malik
+  - Tessa
+  - Malik
+  answer: 0
+  why: „Den Kaffee bringt seine Schwester“ nêu rõ người mang cà phê. Tessa lấy trái cây, Malik nướng bánh.
+- q: „Die Probe ist heute wie geplant um fünf. Wir sind aber in Raum drei statt in Raum zwei.“ Tin nhắn thay đổi
+    điều gì?
+  options:
+  - Phòng tập
+  - Giờ tập
+  - Hôm tổ chức
+  answer: 0
+  why: „Raum drei statt … Raum zwei“ đổi phòng từ 2 sang 3. „Wie geplant um fünf“ giữ nguyên giờ và tin vẫn nói
+    hôm nay.

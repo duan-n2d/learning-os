@@ -1,0 +1,231 @@
+id: ielts-r-ynng-05
+chapter: Reading · Yes / No / Not Given
+order: 1905
+title: 'Nhượng bộ: tác giả gật đầu trước rồi mới rẽ'
+level: intermediate
+minutes: 11
+summary: Câu "Admittedly ... but ..." chứa hai ý và cả hai đều là ý tác giả. Tập tách vế gật đầu khỏi kết luận trên
+  bài về bản đồ giấy.
+learn:
+- Nhận chữ mở vế nhượng bộ và chữ báo rẽ
+- Điều tác giả đã thừa nhận vẫn cho nhãn Yes
+- Không đẩy kết luận đi xa hơn chỗ tác giả dừng
+diagram:
+  nodes:
+  - id: n1
+    label: hai ý, một câu
+    kind: queue
+    x: 12
+    y: 14
+  - id: n2
+    label: bản đồ, điện thoại
+    kind: client
+    x: 37
+    y: 14
+  - id: n3
+    label: vế gật đầu
+    kind: service
+    x: 63
+    y: 14
+  - id: n4
+    label: chữ rẽ
+    kind: service
+    x: 88
+    y: 14
+  - id: n5
+    label: chỗ dừng
+    kind: service
+    x: 80
+    y: 46
+  - id: n6
+    label: phần còn trống
+    kind: client
+    x: 50
+    y: 46
+  - id: n7
+    label: nhận, rẽ, dừng
+    kind: cache
+    x: 20
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+  - id: e6
+    from: n6
+    to: n7
+steps:
+- title: Vế đầu có phải ý tác giả không
+  tag: problem
+  body: |-
+    > Admittedly, the hall is small, but no other room in the city sounds as good.
+
+    Tác giả có cho rằng phòng nhỏ không? **Có.** *Admittedly* nghĩa là "phải thừa nhận rằng". Tác giả nhận điều đó, rồi nói điều quan trọng hơn.
+
+    Hai lỗi ngược nhau hay xảy ra ở đây. Một là lấy vế thừa nhận làm kết luận: "tác giả chê căn phòng". Hai là gạt vế ấy đi, coi như lời của người khác, rồi ghi No cho *The hall is small*.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Đọc và tìm chỗ rẽ
+  tag: how
+  body: |-
+    > Nobody would deny that a phone finds an address faster than a folded map. It steers us round traffic jams, and it never has to be wrestled shut in the wind. Granted all that, something is lost when we simply obey the voice. A person who reads a map must picture the streets, choose a route and check it against what is passing outside. A person who follows instructions need do none of these things and, often enough, could not repeat the journey alone. This is not a reason to give up the phone. It is a reason to switch it off now and then, on a walk where arriving late does not matter.
+
+    *steer*: lái, dẫn; *wrestle*: vật lộn; *obey*: vâng theo. **Làm thử:** tác giả rẽ ở chữ nào?
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: admittedly, granted, nobody would deny
+  tag: idea
+  body: |-
+    - *admittedly, granted, to be fair*: phải thừa nhận
+    - *it is true that, of course, certainly*: đúng là
+    - *nobody would deny that*: không ai chối cãi
+    - *for all its faults, although*: dù có khuyết điểm
+
+    > A phone is quicker than a paper map at finding an address.
+
+    Nằm trong vế gật đầu, và tác giả nói không ai chối được: **YES**. Vế này dài hai câu, chứ không chỉ một mệnh đề.
+  key: Điều đã được thừa nhận cũng là quan điểm của tác giả.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: but, yet, even so, granted all that
+  tag: idea
+  body: |-
+    Chỗ rẽ ở đoạn trên là "**Granted all that**, something is lost…" (nhận hết những điều ấy rồi, vẫn có cái mất đi).
+
+    Những chữ rẽ khác: *but, yet, still, even so, all the same, nevertheless, that said*. Phần sau chữ rẽ là phần tác giả muốn bạn nhớ.
+
+    > People who follow spoken directions may not learn the way.
+
+    "Could not repeat the journey alone" nằm sau chỗ rẽ: **YES**.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Kết luận đi tới đâu thì dừng ở đó
+  tag: idea
+  body: |-
+    > We should stop using phones to find our way.
+
+    Tác giả vừa kể cái hại của việc nghe theo giọng dẫn đường, nên phát biểu có vẻ hợp. Nhưng bài tự đặt hàng rào: "This is **not** a reason to give up the phone." **NO**.
+
+    > There are times when it is better to manage without the phone.
+
+    "Switch it off **now and then**": **YES**. Hai phát biểu chỉ khác nhau ở độ xa, và tác giả đã nói rõ mình dừng ở đâu.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Điều không ở vế nào
+  tag: how
+  body: |-
+    > Paper maps contain fewer mistakes than digital ones.
+
+    Vế gật đầu nói về tốc độ và sự tiện lợi, vế sau nói về việc ghi nhớ đường. Không vế nào nói về độ chính xác: **NOT GIVEN**.
+
+    Khi hai thứ được đem ra cân, bạn dễ nghĩ mọi ưu và nhược đều đã được bàn. Hãy liệt kê đúng những điểm có trong bài: nhanh, tránh kẹt xe, khỏi gập giấy, nhớ được đường. Ngoài bốn điểm ấy là im lặng.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+- title: Ba dấu trên lề
+  tag: recap
+  body: |-
+    Ghi **N** cạnh điều tác giả nhận, **R** cạnh chữ rẽ, **D** cạnh câu đặt giới hạn cho kết luận. Rồi phán:
+
+    - Phát biểu lặp lại điều ở N: Yes.
+    - Phát biểu lấy N làm kết luận chung, trái với phần sau R: No.
+    - Phát biểu đi quá D: No.
+
+    Tập viết ba câu theo khung *Admittedly…, but…; this does not mean…* về thành phố bạn ở. Viết được thì đọc sẽ nhận ra ngay.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  - n7
+  flow:
+  - e6
+  focus:
+  - n7
+check:
+- q: 'Đoạn văn: "Admittedly, the old tram was slow and its seats were hard. Even so, it went where people wanted
+    to go, which is more than can be said for the new one." Phát biểu: "The old tram was not very comfortable."'
+  options:
+  - 'Yes'
+  - 'No'
+  - Not Given
+  answer: 0
+  why: '"Its seats were hard" nằm trong vế thừa nhận, nên vẫn là ý tác giả. Phần sau "Even so" khen tuyến đường
+    chứ không rút lại lời chê ghế cứng.'
+- q: 'Đoạn văn: "For all its faults, the written exam is fairer than the interviews it replaced, in which the right
+    accent counted for more than the right answer." Phát biểu: "The written exam has no weaknesses."'
+  options:
+  - 'Yes'
+  - 'No'
+  - Not Given
+  answer: 1
+  why: '"For all its faults" là dù có những khuyết điểm của nó: tác giả công nhận bài thi viết có khuyết điểm, chỉ
+    cho rằng nó công bằng hơn cuộc phỏng vấn cũ.'
+- q: 'Đoạn văn: "It is true that few tourists ask for menus in the local dialect. That said, a language is not kept
+    alive for the sake of tourists." Phát biểu: "What tourists want should not decide whether a dialect is used."'
+  options:
+  - 'Yes'
+  - 'No'
+  - Not Given
+  answer: 0
+  why: 'Phần sau "That said" là kết luận: người ta giữ một ngôn ngữ không phải vì du khách. Phát biểu nói cùng ý
+    bằng lời khác. Vế "few tourists ask" chỉ là điều được thừa nhận trước đó.'
+- q: 'Đoạn văn: "Of course a wooden floor is harder to keep clean than a plastic one. It is also the only kind that
+    looks better after fifty years." Phát biểu: "In the long run a wooden floor costs less than a plastic one."'
+  options:
+  - 'Yes'
+  - 'No'
+  - Not Given
+  answer: 2
+  why: Hai điểm được cân là việc lau chùi và vẻ ngoài sau năm mươi năm. Tiền bạc không thuộc điểm nào, dù nghe rất
+    gần với chuyện dùng lâu.

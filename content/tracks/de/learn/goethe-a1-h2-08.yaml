@@ -1,0 +1,217 @@
+id: goethe-a1-h2-08
+chapter: Goethe A1 · Hören Teil 2 · Thông báo công cộng
+order: 1208
+title: Khác chữ mà cùng nghĩa, giống chữ mà lệch nghĩa
+level: beginner
+minutes: 11
+summary: Câu Richtig hay dùng từ khác với lời loa, còn câu Falsch hay lặp lại gần hết từ của loa. Tập so nghĩa thay
+  vì so chữ.
+learn:
+- Năm cặp nói khác mà cùng nghĩa
+- 'Bốn chữ nhỏ làm lệch cả câu: nur, alle, erst, schon'
+- 'Phép thử: loa đúng thì câu đề có buộc phải đúng không'
+diagram:
+  nodes:
+  - id: n1
+    label: so chữ?
+    kind: queue
+    x: 12
+    y: 30
+  - id: n2
+    label: khác chữ
+    kind: service
+    x: 36
+    y: 11
+  - id: n3
+    label: cùng nghĩa
+    kind: service
+    x: 65
+    y: 11
+  - id: n4
+    label: giống chữ
+    kind: service
+    x: 36
+    y: 49
+  - id: n5
+    label: lệch một mẩu
+    kind: service
+    x: 65
+    y: 49
+  - id: n6
+    label: Richtig, Falsch
+    kind: cache
+    x: 88
+    y: 30
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n3
+    to: n6
+  - id: e6
+    from: n5
+    to: n6
+steps:
+- title: Trùng từ nhiều chưa chắc là Richtig
+  tag: problem
+  body: |-
+    Loa: *Der Eintritt kostet nichts.* (Vé vào cửa không mất tiền.) Câu đề: *Man muss nichts bezahlen.* (Không phải trả gì.) Gần như không có từ nào chung, vậy mà **Richtig**.
+
+    Loa: *Nur Kinder bekommen ein Eis.* (Chỉ trẻ em được tặng kem.) Câu đề: *Alle bekommen ein Eis.* (Ai cũng được tặng kem.) Giống nhau ba từ, vậy mà **Falsch**.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Những cặp cùng nghĩa
+  tag: idea
+  body: |-
+    - *geschlossen* = *zu* (đóng cửa)
+    - *kostenlos* = *kostet nichts* (miễn phí)
+    - *sofort* = *jetzt gleich* (ngay bây giờ)
+    - *Der Zug fährt nicht.* = *Der Zug fällt aus.* (Tàu không chạy.)
+    - *Das Essen ist im ersten Stock.* = *Man kann im ersten Stock essen.* (Ăn uống ở tầng một.)
+
+    Học theo cặp. Khi đọc câu đề, hãy đoán loa sẽ dùng chữ kia trong cặp.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Phép thử một chiều
+  tag: idea
+  body: |-
+    Nghe xong, hỏi: nếu lời loa là đúng, câu đề có **buộc phải đúng** không?
+
+    - Loa *Wir haben von 9 bis 18 Uhr geöffnet.* (Chúng tôi mở từ 9 tới 18 giờ.) Câu đề *Um 19 Uhr ist geschlossen.* (19 giờ thì đóng cửa.) Buộc phải đúng: Richtig.
+    - Loa *Heute kommt der Zug pünktlich.* (Hôm nay tàu tới đúng giờ.) Câu đề *Der Zug kommt immer pünktlich.* (Tàu luôn đúng giờ.) Không suy ra được: Falsch.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Chỉ một chữ nhỏ bị đổi
+  tag: idea
+  body: |-
+    - *nur* (chỉ): *Nur die Tür links ist offen.* (Chỉ cửa bên trái mở.)
+    - *alle* (tất cả): *Alle Türen sind offen.* (Mọi cửa đều mở.)
+    - *erst* (mãi tới): *Das Bad ist erst ab zwölf Uhr offen.* (Bể bơi mãi tới 12 giờ mới mở.)
+    - *schon* (đã, sớm): *Das Bad ist schon ab acht Uhr offen.* (Bể bơi đã mở từ 8 giờ.)
+
+    Những chữ này ngắn và đọc lướt. Trong câu đề, chúng đáng được gạch chân như con số.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Bốn mẩu hay bị đánh tráo
+  tag: idea
+  body: |-
+    - **người**: loa nói trẻ em, đề nói mọi người
+    - **thời gian**: loa nói ngày mai, đề nói hôm nay
+    - **nơi**: loa nói trong nhà, đề nói ngoài vườn
+    - **chiều**: loa nói *bringen* (mang tới), đề nói *holen* (tới lấy)
+
+    Câu Falsch hiếm khi bịa ra chuyện mới. Nó giữ nguyên câu chuyện và đánh tráo một mẩu, nên nghe rất "quen".
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Một thông báo, hai câu đề
+  tag: how
+  body: |-
+    > 1 Das Konzert beginnt später.
+    > 2 Alle Gäste bekommen einen Saft.
+
+    > „Liebe Gäste, unser Konzert kann leider nicht um acht Uhr beginnen. Die Musiker sind noch im Zug. Wir beginnen um halb neun. Die Kinder bekommen an der Bar einen Saft. Das kostet nichts.“
+
+    Nghĩa: 1 Buổi hoà nhạc bắt đầu muộn hơn. 2 Mọi khách đều được một ly nước ép. Lời loa: Quý khách thân mến, tiếc là buổi hoà nhạc không thể bắt đầu lúc tám giờ. Các nhạc công còn trên tàu. Chúng ta bắt đầu lúc tám rưỡi. Các cháu được nhận một ly nước ép ở quầy. Không mất tiền.
+
+    **Làm thử** rồi mới đọc tiếp. Câu 1 **Richtig**: từ *acht* sang *halb neun* là muộn hơn, dù loa không nói *später*. Câu 2 **Falsch**: nước ép chỉ dành cho *Kinder*.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e1
+  - e2
+  - e3
+  - e4
+  focus:
+  - n1
+  - n5
+- title: Nghi ngờ cả hai phía
+  tag: recap
+  body: |-
+    Thấy câu đề quen tai quá, tìm xem chữ nhỏ nào bị đổi. Thấy câu đề lạ hoắc, thử phép "buộc phải đúng".
+
+    Lập một trang trong vở tên là "cặp cùng nghĩa", mỗi bài nghe thêm hai cặp. Che một cột rồi đọc cột kia.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  - e6
+  focus:
+  - n6
+check:
+- q: 'Loa: „Der Eintritt ist heute für alle kostenlos.“ Câu đề: „Heute muss man keinen Eintritt bezahlen.“'
+  options:
+  - Richtig
+  - Falsch
+  answer: 0
+  why: „Kostenlos“ là miễn phí, cùng nghĩa với „keinen Eintritt bezahlen“ (không phải trả tiền vào cửa). „Für alle“
+    khớp với „man“.
+- q: 'Loa: „Nur Gäste mit einer roten Karte dürfen in den Garten.“ Câu đề: „Alle Gäste dürfen in den Garten.“'
+  options:
+  - Richtig
+  - Falsch
+  answer: 1
+  why: „Nur“ giới hạn cho khách có thẻ đỏ, còn câu đề nói tất cả. Các từ còn lại giống hệt nhau, chỉ mẩu "người"
+    bị đổi.
+- q: 'Loa: „Unser Schwimmbad ist heute erst ab zwölf Uhr geöffnet.“ Câu đề: „Am Vormittag ist das Schwimmbad heute
+    zu.“'
+  options:
+  - Richtig
+  - Falsch
+  answer: 0
+  why: „Erst ab zwölf Uhr“ là mãi tới 12 giờ mới mở, nên buổi sáng („Vormittag“) đóng cửa („zu“). Lời loa đúng thì
+    câu đề buộc phải đúng.
+- q: 'Loa ở rạp phim: „Für den Film um 20 Uhr gibt es keine Karten mehr.“ Câu nào cùng nghĩa?'
+  options:
+  - Alle Karten für 20 Uhr sind schon weg.
+  - Der Film um 20 Uhr ist kostenlos.
+  - Die Karten gibt es erst um 20 Uhr.
+  answer: 0
+  why: „Keine Karten mehr“ là không còn vé, tức là vé đã hết („schon weg“). Không cần vé khác với hết vé, và „erst
+    um 20 Uhr“ nói về lúc bắt đầu bán.

@@ -1,0 +1,193 @@
+id: ielts-r-mcq-03
+chapter: Reading · Multiple choice
+order: 1703
+title: Che bốn phương án, tự trả lời trước rồi mới so
+level: intermediate
+minutes: 11
+summary: Trả lời gốc câu bằng lời của mình ngay khi đọc xong đoạn, rồi chọn phương án gần câu nháp nhất. Biết khi
+  nào cách này không dùng được.
+learn:
+- Viết câu nháp 5-8 từ trước khi xem phương án
+- So phương án với câu nháp, không so với trí nhớ mơ hồ
+- Đổi cách làm với gốc câu kiểu "Which of the following"
+diagram:
+  nodes:
+  - id: n1
+    label: bị kéo đi
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: giờ của đường sắt
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: câu nháp
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: so bốn dòng
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: gốc câu mở
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: nháp rồi chọn
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Phương án được viết để nghe có lý
+  tag: problem
+  body: |-
+    Nếu đọc phương án khi chưa hiểu bài, bạn sẽ đi tìm chỗ khớp cho từng dòng, và dòng nào cũng khớp vài chữ. Một phương án viết trôi chảy còn dễ trộn vào trí nhớ: lát sau, bạn tưởng mình đã đọc điều đó trong bài.
+
+    Cách tránh là đổi thứ tự: đọc gốc câu, đọc bài, **tự trả lời**, rồi mới mở bốn phương án. Một câu nháp vụng về của chính bạn là thước đo tốt hơn bốn câu trau chuốt của người ra đề.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Chỉ cầm theo một câu hỏi
+  tag: how
+  body: |-
+    **Làm thử** với gốc câu: "Why did the railway companies adopt a single time?"
+
+    > Until the middle of the nineteenth century, each British town set its clocks by the sun, so a place 170 kilometres west of London ran about ten minutes behind the capital. Nobody minded while travel was slow. Railways made the differences dangerous as well as confusing. Drivers sharing a line had to agree on when a stretch of track would be clear, and passengers could not plan a change of train between towns that disagreed about the hour. The companies therefore began to run every service on London time. Town councils were slower to give up their own noon, and for years some public clocks had two minute hands, one for local time and one for the railway.
+
+    *stretch of track*: một đoạn đường ray. Cả đoạn: tàu hoả buộc các thị trấn bỏ giờ riêng để theo giờ London.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Viết ra năm đến tám từ
+  tag: how
+  body: |-
+    Một câu nháp đủ tốt: "giờ lệch nhau làm tàu dễ đụng, khách khó nối chuyến". Hai chữ khoá trong bài là *dangerous* và *confusing*; câu kế tiếp giải thích từng chữ.
+
+    Câu nháp không cần hay, chỉ cần có **nội dung**. "Vì thuận tiện hơn" chưa dùng được, vì nó hợp với hầu hết phương án. Nếu chỉ viết được như vậy, quay lại đọc hai câu đứng trước chữ *therefore*.
+  key: Câu nháp mơ hồ là dấu hiệu chưa đọc xong.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Tìm dòng gần câu nháp nhất
+  tag: how
+  body: |-
+    > A Passengers had complained that trains were slower than coaches.
+    > B Town councils had asked for all clocks to show the same hour.
+    > C Local times made it hard to run trains safely and plan journeys.
+    > D London time was more accurate than the time in other towns.
+
+    **C** mang đủ hai nửa của câu nháp: *safely* và *plan journeys*. B ngược với bài, vì các hội đồng là bên chậm đổi. D nghe rất có lý với người thời nay, nhưng bài chỉ nói các giờ **khác nhau**, không nói giờ nào **đúng hơn**. A không có trong bài.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Khi không có gì để tự trả lời
+  tag: tradeoff
+  body: |-
+    Cách che phương án cần một gốc câu hỏi điều cụ thể. Hai gốc câu sau thì khác:
+
+    > Which of the following is mentioned in the paragraph?
+    > What does the writer say about public clocks?
+
+    Với câu đầu, đáp án có thể là bất cứ chi tiết nào. Hãy đổi cách: lấy từng phương án đi hỏi bài, xem bài **có nói**, **nói ngược** hay **không nói**. Với câu sau, bạn đoán được một nửa: tìm *public clocks*, nhớ "một số có hai kim phút", rồi mới mở phương án.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Bốn động tác cho mỗi câu
+  tag: recap
+  body: |-
+    1. Đọc gốc câu, đánh dấu chữ định vị và chữ nhiệm vụ.
+    2. Đọc cửa sổ ba câu trong bài.
+    3. Viết câu nháp, nếu gốc câu cho phép.
+    4. Mở phương án, chọn dòng gần câu nháp nhất, rồi tìm một lý do để loại từng dòng còn lại.
+
+    Nếu không dòng nào gần câu nháp, hãy nghi câu nháp trước. Đọc lại cửa sổ ba câu, đừng chọn dòng "đỡ sai nhất".
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Đoạn văn: "Flamingos hatch grey. Their pink comes from pigments in the algae and small shrimps they eat, and
+    a bird given a different diet slowly fades. Zoos therefore mix the same pigments into its food." Tự trả lời
+    trước, rồi chọn: Why do zoos add pigments to the birds'' food?'
+  options:
+  - To help young birds grow faster
+  - To make the food taste of shrimp
+  - To stop the birds from eating algae
+  - To keep the birds' natural colour
+  answer: 3
+  why: Câu nháp nên là "để chim không phai màu". Bài nói chim ăn khác đi thì "slowly fades" (nhạt màu dần), nên
+    sở thú trộn sắc tố vào thức ăn. Tốc độ lớn và vị tôm không được nhắc; tảo lại là nguồn sắc tố, không phải thứ
+    cần tránh.
+- q: 'Bài viết: "Trade at the Wednesday market had dwindled once the mill began working a full week. On Saturdays
+    the workers were free and had just been paid." Gốc câu: "Why did the town move its market to Saturday?" Câu
+    nháp nào dùng được nhất trước khi mở phương án?'
+  options:
+  - Vì như thế tiện hơn cho cả thị trấn
+  - Vì nhà máy đóng cửa vào thứ Tư
+  - Vì chợ thứ Tư quá đông người
+  - Thứ Bảy công nhân được nghỉ và vừa lĩnh lương
+  answer: 3
+  why: 'Câu nháp phải mang nội dung của bài: người mua rảnh và có tiền. "Tiện hơn" quá mơ hồ nên phương án nào cũng
+    hợp. Hai câu còn lại nói ngược: nhà máy làm cả tuần, chợ thứ Tư thì vắng ("dwindled" là teo dần).'
+- q: 'Đoạn văn: "The theatre''s new seats are made from old fishing nets. They are lighter than the previous ones
+    and can be cleared away in an hour, which lets the hall be used for dances." Câu hỏi: Which of the following
+    is mentioned?'
+  options:
+  - The new seats were cheaper than the old ones.
+  - The hall is suitable for more than one type of event.
+  - The new seats are more comfortable than the old ones.
+  - Dances take place in the hall every week.
+  answer: 1
+  why: Gốc câu này mở nên phải kiểm từng dòng. Ghế dọn được trong một giờ để khiêu vũ, vậy hội trường dùng cho nhiều
+    loại sự kiện. Bài so độ nặng, không so giá hay độ êm, và không nói khiêu vũ bao lâu một lần.

@@ -1,0 +1,207 @@
+id: ielts-l-form-02
+chapter: Listening · Điền form, note, bảng, flow-chart
+order: 1102
+title: 'Đọc chỗ trống như một câu hỏi: đoán loại từ trước khi nghe'
+level: intermediate
+minutes: 11
+summary: Dùng những từ đứng quanh chỗ trống để biết mình đang chờ danh từ, số hay tính từ, rồi kiểm dự đoán bằng
+  một bài nói Part 2.
+learn:
+- Đọc từ ngay trước và ngay sau chỗ trống
+- Nêu hai ba ứng viên hợp nghĩa mà không chốt sẵn
+- Giải sáu câu Part 2 về một buổi đi xem dơi
+diagram:
+  nodes:
+  - id: n1
+    label: sáu chỗ trống
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: từ đứng cạnh
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: ứng viên
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: nghe Part 2
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: ứng viên bị loại
+    kind: service
+    x: 50
+    y: 46
+  - id: n6
+    label: ba câu hỏi
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Trống chữ nhưng không trống manh mối
+  tag: problem
+  body: |-
+    Đây là bảng ghi chú của một bài nói Part 2, lệnh là ONE WORD AND/OR A NUMBER. *Bat* là con dơi, *torch* là đèn pin.
+
+    > **Bat walk: notes for visitors**
+    > - Meeting point: next to the **1** ………
+    > - The walk takes about **2** ……… minutes
+    > - Put a **3** ……… cover over your torch
+    > - Children must be at least **4** ………
+    > - Round here, bats live mostly in old **5** ………
+    > - Do not use a **6** ……… when taking photos
+
+    Vào nghe ngay, bạn sẽ vừa đọc vừa đuổi theo người nói. Đọc trước nửa phút, mỗi chỗ trống đã thành một câu hỏi.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Ngữ pháp cho biết loại từ
+  tag: how
+  body: |-
+    - **1** sau *next to the*: danh từ chỉ vật mốc
+    - **2** giữa *about* và *minutes*: một con số
+    - **3** giữa *a* và *cover*: từ bổ nghĩa, có thể là màu hoặc chất liệu
+    - **4** sau *at least*: tuổi, tức là số
+    - **5** sau *old*, không có *a* phía trước: danh từ số nhiều
+    - **6** sau *a*: danh từ đếm được, số ít
+
+    **Làm thử:** trong "Visitors are asked to wear ………", bạn chờ gì? Đồ mặc trên người, không có mạo từ, nên là số nhiều (*boots*) hoặc không đếm được (*clothing*).
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Nêu vài khả năng, đừng chốt sẵn
+  tag: how
+  body: |-
+    Với câu 5, nghĩ nhanh: *caves* (hang), *barns* (nhà kho ở trang trại), *houses, trees*. Với câu 3: *red, dark, plastic*.
+
+    Danh sách này không để ghi vào bài. Nó giúp bạn nhận ra từ khi từ đó lướt qua. Nó cũng nhắc bạn rằng người nói có thể kể **nhiều** ứng viên cùng loại rồi chỉ giữ một. Ai chốt sẵn *caves* trong đầu sẽ ghi *caves* ngay khi nghe thấy.
+  key: Dự đoán để biết mình chờ loại từ nào, không phải để chọn trước đáp án.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Người hướng dẫn nói
+  tag: how
+  body: '> Good evening, and welcome to Colbrook Woods. A quick word about next week, because some of you were waiting
+    in the car park tonight. The meeting point''s actually by the bridge, so please go straight there. We only cover
+    two kilometres, but we stop a lot, so allow ninety minutes. Torches are fine. White light does upset the bats,
+    though, so slip one of these red covers over the glass. Children are welcome, provided they''re eight or over.
+    Now, where do bats live? Everyone says caves. We haven''t got any round here. What they look for is old trees
+    with holes in the trunk. And finally, take as many pictures as you like, but please, no flash.'
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Đáp án và thứ đứng cạnh nó
+  tag: idea
+  body: |-
+    1. **bridge**: *car park* là chỗ nhiều người đợi nhầm.
+    2. **90**: *two kilometres* là quãng đường, đề hỏi số phút.
+    3. **red**: *white* là ánh sáng cần tránh.
+    4. **8**: "provided they're eight or over" là với điều kiện từ tám tuổi trở lên.
+    5. **trees**: *caves* bị loại bằng "We haven't got any round here".
+    6. **flash**: chụp ảnh thì được, đèn flash thì không.
+
+    Câu 1, 3 và 5 đều có hai từ cùng loại. Ngữ pháp giúp bạn chờ đúng loại từ, còn nghĩa của cả câu mới quyết định chọn từ nào.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Làm gì trong quãng nghỉ
+  tag: recap
+  body: |-
+    Với mỗi chỗ trống, hỏi lần lượt:
+
+    - Cần danh từ, số hay từ bổ nghĩa?
+    - Nếu là danh từ thì số ít hay số nhiều?
+    - Chữ in nào sẽ báo rằng người nói đã tới dòng này?
+
+    Ghi ký hiệu thật ngắn cạnh số câu, ví dụ *n* cho danh từ, *ns* cho danh từ số nhiều, *#* cho số. Sáu câu chỉ mất chừng nửa phút khi đã quen.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Đề in: "The reading room is closed every ………" (ONE WORD ONLY). Trước khi nghe, bạn nên chờ loại từ nào?'
+  options:
+  - một danh từ số nhiều chỉ thời gian
+  - một danh từ số ít chỉ thời gian
+  - một giờ cụ thể trong ngày
+  answer: 1
+  why: Sau "every" là danh từ số ít, ví dụ "Monday" hoặc "morning". Danh từ số nhiều như "Mondays" không đi thẳng
+    sau "every", và giờ cụ thể thì cần "at".
+- q: 'Đề in: "Guests should bring two ………" (ONE WORD ONLY). Người nói: "You''ll want a warm coat, and a couple of
+    towels, because the beach huts don''t supply them." Đáp án nào đúng?'
+  options:
+  - towels
+  - towel
+  - coat
+  answer: 0
+  why: '"Two" đòi danh từ số nhiều, khớp với "a couple of towels" (hai chiếc khăn tắm). Áo khoác chỉ có một, còn
+    "towel" thiếu -s.'
+- q: 'Đề in: "The ferry carries up to ……… passengers." Người nói: "She was built in 1962, she''s fourteen metres
+    long, and there''s room for thirty on board." Đáp án nào đúng?'
+  options:
+  - '14'
+  - '1962'
+  - '30'
+  answer: 2
+  why: 'Chỗ trống cần số hành khách: "room for thirty on board" là đủ chỗ cho ba mươi người. Mười bốn là chiều dài
+    tính bằng mét, 1962 là năm đóng tàu.'
+- q: 'Đề in: "The path leads to an old ………" (ONE WORD ONLY). Bạn đoán trước là "castle". Người nói: "With a name
+    like King''s Hill you''d expect a castle, but all you''ll find up there is an old mill." Ghi gì?'
+  options:
+  - castle
+  - mill
+  - old mill
+  answer: 1
+  why: '"You''d expect a castle, but" bác bỏ lâu đài, thứ có thật là cối xay cũ. Chữ "old" đã in sẵn, viết lại là
+    thừa và vượt giới hạn một từ.'

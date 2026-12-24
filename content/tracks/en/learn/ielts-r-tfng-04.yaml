@@ -1,0 +1,216 @@
+id: ielts-r-tfng-04
+chapter: Reading · True / False / Not Given
+order: 1804
+title: 'Chữ chỉ lượng: một chữ most hay only đổi hẳn nhãn'
+level: intermediate
+minutes: 11
+summary: 'Đo độ rộng của phát biểu và của bài bằng bốn thước: số lượng, tần suất, độc nhất, ngưỡng số. Tập trên
+  đoạn về tre trổ hoa.'
+learn:
+- Xếp all, most, some, few theo thứ tự lượng
+- Phân biệt few với a few, usually với always
+- Tìm ngoại lệ mà bài nêu rõ để ghi False
+diagram:
+  nodes:
+  - id: n1
+    label: độ rộng
+    kind: server
+    x: 50
+    y: 30
+  - id: n2
+    label: số lượng
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: tần suất
+    kind: service
+    x: 83
+    y: 12
+  - id: n4
+    label: độc nhất
+    kind: service
+    x: 83
+    y: 48
+  - id: n5
+    label: ngưỡng số
+    kind: service
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+steps:
+- title: Đoạn văn về tre trổ hoa
+  tag: problem
+  body: |-
+    > Most garden plants flower every year. Many bamboos do so once in a lifetime. Depending on the species, a stand may grow for thirty, sixty or even over a hundred years without a single blossom; then almost every plant flowers in the same season, sets seed and dies. Nobody is certain how they keep time. The sudden mass of seed feeds birds, wild pigs and above all rats, whose numbers explode. When the seed runs out, the rats usually, though not invariably, move into nearby rice fields. In parts of north-east India, farmers have learned to expect such a disaster about twice a century. A few kinds of bamboo behave quite differently and flower a little each year.
+
+    *stand*: cụm, bụi; *invariably*: lần nào cũng vậy. Cả đoạn: nhiều loài tre mấy chục năm mới trổ hoa một lần rồi chết, chuột sinh sôi theo và phá lúa.
+  show:
+  - n1
+  focus:
+  - n1
+- title: none, few, some, many, most, all
+  tag: idea
+  body: |-
+    Từ ít tới nhiều: *none, few, a few, some, many, most, almost all, all*.
+
+    > All bamboos flower only once.
+
+    Bài nói *many bamboos*, và câu cuối nêu ngoại lệ: *a few kinds flower a little each year*. **FALSE**, nhờ ngoại lệ được viết ra.
+
+    Để ý một chữ nhỏ: *few* (rất ít, gần như không) khác *a few* (có vài). "Few people came" là lời than; "A few people came" là có người tới.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: never, rarely, usually, always
+  tag: idea
+  body: |-
+    Từ thấp tới cao: *never, rarely, sometimes, often, usually, always (invariably)*.
+
+    > Rats always move into rice fields when the seed runs out.
+
+    Bài viết *usually, though not invariably*, tức là có lần không. **FALSE**.
+
+    Nếu bài chỉ nói chuột đã tràn vào ruộng **một lần** mà phát biểu nói *usually*, không có câu nào chống lại, nhưng cũng không câu nào xác nhận: Not Given.
+  key: Muốn ghi False cho always hay all, hãy tìm ngoại lệ trong bài.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: only, sole, the first, except
+  tag: idea
+  body: |-
+    > Rats are the only animals that feed on bamboo seed.
+
+    Chữ *only* đuổi mọi con khác ra ngoài, còn bài kể thêm *birds, wild pigs*. **FALSE**.
+
+    *Above all* (trên hết là) và *mainly* (chủ yếu) không phải *only*: chúng thừa nhận còn thứ khác. Cùng nhóm này có *the sole* (duy nhất), *the first* (đầu tiên), *no other* (không cái nào khác), *exclusively* (chỉ dành riêng). Gặp chúng trong phát biểu thì đi tìm "kẻ thứ hai" trong bài.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: over, at least, up to, about
+  tag: idea
+  body: |-
+    > Some bamboos grow for more than a century before they flower.
+
+    Bài: "even **over a hundred years** without a single blossom". Hơn một trăm năm là hơn một thế kỷ: **TRUE**.
+
+    Với con số, đổi về cùng đơn vị rồi mới so: *twice a century* là khoảng năm mươi năm một lần; *a dozen* là 12; *a decade* là 10 năm. *At least* đặt sàn, *up to* đặt trần, *about* thì lỏng hai phía.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Làm thử ba câu trên cùng đoạn
+  tag: how
+  body: |-
+    > 1 Experts fully understand how bamboos time their flowering.
+    > 2 Farmers in parts of India face a plague of rats roughly every fifty years.
+    > 3 Most Indian farmers have stopped planting rice near bamboo.
+
+    1 **FALSE**: *nobody is certain* là không một ai, đối đầu với *fully understand*. 2 **TRUE**: *about twice a century* đổi ra khoảng năm mươi năm, *such a disaster* là nạn chuột. 3 **NOT GIVEN**: nông dân *learned to expect*, tức là biết trước, còn họ đổi cách trồng hay không thì bài không nói.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e1
+  - e2
+  - e3
+  - e4
+  focus:
+  - n1
+  - n5
+- title: Đo hai bên bằng cùng một thước
+  tag: recap
+  body: |-
+    Mỗi khi phát biểu có chữ chỉ lượng, viết hai chữ cạnh nhau: chữ của phát biểu và chữ của bài. *all / many*, *always / usually*, *only / above all*.
+
+    - Phát biểu rộng hơn, bài có nêu ngoại lệ: False.
+    - Phát biểu rộng hơn, bài không nói gì về phần còn lại: Not Given.
+    - Hai chữ cùng cỡ: xét tiếp các mảnh khác.
+
+    Ghi cặp chữ ấy vào sổ, vì chúng quay lại ở mọi đề tài.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e1
+  - e2
+  - e3
+  - e4
+  focus:
+  - n1
+check:
+- q: 'Đoạn văn: "Nearly all the island''s visitors arrive by ferry. The small airfield is used mainly by doctors,
+    and now and then by a tourist in a hurry." Phát biểu: "Every visitor to the island comes by ferry."'
+  options:
+  - 'True'
+  - 'False'
+  - Not Given
+  answer: 1
+  why: '"Nearly all" chưa phải tất cả, và bài nêu ngoại lệ: thỉnh thoảng có du khách vội đi bằng máy bay. "Every"
+    vì thế bị loại trừ.'
+- q: 'Đoạn văn: "Few of the men who laid the railway could read, and most signed their contracts with a cross."
+    Phát biểu: "The majority of the workers were unable to read."'
+  options:
+  - 'True'
+  - 'False'
+  - Not Given
+  answer: 0
+  why: '"Few … could read" là rất ít người biết đọc, tức là đa số không biết đọc. Việc ký bằng dấu chữ thập cũng
+    khớp với ý đó.'
+- q: 'Đoạn văn: "The cave may be visited by groups of up to twelve, and only with a guide." Phát biểu: "A group
+    of fifteen is allowed in if it has a guide."'
+  options:
+  - 'True'
+  - 'False'
+  - Not Given
+  answer: 1
+  why: '"Up to twelve" đặt trần là mười hai người, nên nhóm mười lăm người không được vào, có hướng dẫn viên hay
+    không cũng vậy. Hai điều kiện phải thoả cùng lúc.'
+- q: 'Đoạn văn: "At least forty species of bird nest on the cliff, and the noise in June can be heard from the village."
+    Phát biểu: "No other cliff in the country has as many species of nesting birds."'
+  options:
+  - 'True'
+  - 'False'
+  - Not Given
+  answer: 2
+  why: '"At least forty" cho biết số loài ở vách đá này, còn các vách đá khác thì bài không nhắc. Con số lớn không
+    tự biến thành "nhiều nhất nước".'

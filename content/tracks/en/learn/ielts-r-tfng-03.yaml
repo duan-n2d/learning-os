@@ -1,0 +1,199 @@
+id: ielts-r-tfng-03
+chapter: Reading · True / False / Not Given
+order: 1803
+title: 'False hay Not Given: hai câu có thể cùng đúng không'
+level: intermediate
+minutes: 11
+summary: 'Phân biệt hai nhãn dễ lẫn nhất bằng một phép thử: coi bài là đúng, rồi hỏi phát biểu còn cơ hội đúng hay
+  không.'
+learn:
+- Phép thử "cùng đúng" để tách False khỏi Not Given
+- Viết ra câu mà bài phải có thì phát biểu mới là False
+- Không ghi False chỉ vì phát biểu nghe lạ
+diagram:
+  nodes:
+  - id: n1
+    label: coi bài là đúng
+    kind: queue
+    x: 12
+    y: 30
+  - id: n2
+    label: hết cơ hội đúng
+    kind: client
+    x: 36
+    y: 11
+  - id: n3
+    label: chỉ tay vào câu
+    kind: client
+    x: 65
+    y: 11
+  - id: n4
+    label: còn cơ hội đúng
+    kind: client
+    x: 50
+    y: 49
+  - id: n5
+    label: chốt nhãn
+    kind: cache
+    x: 88
+    y: 30
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n3
+    to: n5
+  - id: e5
+    from: n4
+    to: n5
+steps:
+- title: Không thấy câu xác nhận thì ghi gì
+  tag: problem
+  body: |-
+    Khi bài không xác nhận phát biểu, bạn còn hai nhãn. Phép thử: **coi mọi câu trong bài là đúng**, phát biểu có còn cơ hội đúng không?
+
+    > A hummingbird lives close to the edge. In flight its heart may beat more than a thousand times a minute, and without frequent meals of nectar it would starve within hours. On cold nights many species solve the problem by switching themselves almost off, a state known as torpor. Body temperature falls by twenty degrees or more and the heart slows to a small fraction of its daytime rate. The saving is enormous, but it has a price. A bird in torpor cannot fly away from danger, and it must shiver for around half an hour before it is warm enough to leave its perch.
+
+    *torpor*: trạng thái lịm đi; *shiver*: run; *perch*: cành đậu. Cả đoạn: chim ruồi "tắt máy" qua đêm để khỏi đói, nhưng lúc ấy không trốn được kẻ thù.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Hai câu loại trừ nhau
+  tag: how
+  body: |-
+    > A bird in torpor can fly off as soon as it is disturbed.
+
+    Nếu bài đúng, chim phải run khoảng nửa giờ mới rời được cành. Phát biểu nói bay được ngay. Không có cách nào để cả hai cùng đúng: hết cơ hội, **FALSE**.
+
+    > Torpor brings hummingbirds nothing but benefits.
+
+    "It has a price" (có cái giá phải trả) loại trừ *nothing but benefits* (chỉ toàn lợi). Cũng **FALSE**, dù hai câu không có động từ nào chung.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: False phải có thủ phạm
+  tag: how
+  body: |-
+    Mỗi lần định ghi False, hãy đặt ngón tay lên đúng câu loại trừ phát biểu. Hai câu vừa rồi có "must shiver for around half an hour" và "it has a price".
+
+    Không đặt được ngón tay vào đâu thì bạn đang ghi False vì một lý do khác: phát biểu nghe lạ, hoặc bạn bực vì tìm không ra. Cả hai lý do ấy đều không tính.
+  key: Không có câu loại trừ thì không có False.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Bài đúng mà phát biểu vẫn có thể đúng
+  tag: how
+  body: |-
+    > Larger hummingbirds enter torpor less often than smaller ones.
+
+    Coi cả đoạn là đúng. Chim to có thể lịm ít hơn, cũng có thể nhiều hơn. Bài chỉ nói *many species*, không chia theo cỡ. Còn cơ hội cho cả hai chiều: **NOT GIVEN**.
+
+    > Owls are the main danger to birds in torpor.
+
+    Bài nói có *danger*, không nói từ đâu. Có thể là cú, có thể là rắn. **NOT GIVEN**.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Viết ra câu mà bài còn thiếu
+  tag: how
+  body: |-
+    Khi còn lưỡng lự, tự viết câu mà bài **phải có** để phát biểu thành False. Với câu về chim to, đó là *Larger species enter torpor just as often.* Quét lại đoạn: không có câu ấy, cũng không có câu tương đương. Vậy là Not Given.
+
+    **Làm thử** hai câu:
+    > a) A hummingbird can go a whole day without food and come to no harm.
+    > b) Hummingbirds feed after dark when the weather is warm.
+
+    a) Câu cần có: "nhịn lâu thì chết". Có thật: "it would starve within hours". **FALSE**. b) Câu cần có: "chúng không ăn đêm". Đoạn chỉ nói về đêm lạnh. **NOT GIVEN**.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e1
+  - e2
+  - e3
+  focus:
+  - n1
+  - n4
+- title: Hai câu hỏi, không cần cảm giác
+  tag: recap
+  body: |-
+    - Bài đúng thì phát biểu **chắc chắn đúng**: True.
+    - Bài đúng thì phát biểu **không thể đúng**: False.
+    - Bài đúng mà phát biểu **đúng hay sai đều được**: Not Given.
+
+    Lỗi hay gặp chạy theo cả hai chiều. Ghi False cho câu im lặng vì "bài đâu có nói thế". Ghi Not Given cho câu trái ý vì hai câu dùng chữ khác nhau quá. Phép thử "cùng đúng" chặn được cả hai, vì nó hỏi về nghĩa chứ không hỏi về chữ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  - e5
+  focus:
+  - n5
+check:
+- q: 'Đoạn văn: "The café at the top of the tower seats only twenty people, so most visitors never see the inside
+    of it." Phát biểu: "The majority of visitors have a meal in the café."'
+  options:
+  - 'True'
+  - 'False'
+  - Not Given
+  answer: 1
+  why: Phần lớn khách chưa từng vào trong quán ("never see the inside of it") thì không thể ăn ở đó. Hai câu không
+    cùng đúng được.
+- q: 'Đoạn văn: "In 2009 the island council banned plastic bags. Shops that ignored the rule were fined, and within
+    months most had switched to paper." Phát biểu: "After the ban there was less plastic on the island''s beaches."'
+  options:
+  - 'True'
+  - 'False'
+  - Not Given
+  answer: 2
+  why: 'Coi bài là đúng, bãi biển có thể sạch hơn mà cũng có thể không: bài chỉ kể chuyện cửa hàng đổi sang túi
+    giấy. Kết quả ở bãi biển là điều người đọc tự suy ra.'
+- q: 'Đoạn văn: "The cheap paper of many nineteenth-century novels was made from wood and treated with chemicals
+    that slowly turn to acid and eat into the page. Paper made from cotton rags lasts far longer." Phát biểu: "Some
+    old novels were printed on paper that gradually damages itself."'
+  options:
+  - 'True'
+  - 'False'
+  - Not Given
+  answer: 0
+  why: Hoá chất trong giấy "slowly turn to acid and eat into the page" (từ từ thành axit và ăn mòn trang sách),
+    tức là giấy tự làm hỏng mình. Bài gắn loại giấy này với "many nineteenth-century novels", nên "some old novels"
+    đúng.
+- q: 'Đoạn văn: "The pottery workshop burned down in 1911. It was rebuilt on the same spot within two years, and
+    members of the founding family still run it." Phát biểu: "After the fire the workshop moved to a new site."'
+  options:
+  - 'True'
+  - 'False'
+  - Not Given
+  answer: 1
+  why: '"Rebuilt on the same spot" là xây lại đúng chỗ cũ, loại trừ việc chuyển đi nơi khác. Đây là câu để đặt ngón
+    tay vào.'

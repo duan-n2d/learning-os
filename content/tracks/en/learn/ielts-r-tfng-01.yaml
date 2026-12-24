@@ -1,0 +1,213 @@
+id: ielts-r-tfng-01
+chapter: Reading · True / False / Not Given
+order: 1801
+title: 'True, False, Not Given: ba nhãn và ba phép thử'
+level: intermediate
+minutes: 10
+summary: Hiểu chính xác ba nhãn hỏi gì, thử cả ba trên một đoạn về cây bẫy ruồi, và không trả lời bằng kiến thức
+  có sẵn của mình.
+learn:
+- True là cùng ý, False là trái ý, Not Given là bài im lặng
+- Mỗi nhãn cần một loại bằng chứng khác nhau
+- So phát biểu với bài, không so với đời thực
+diagram:
+  nodes:
+  - id: n1
+    label: so với bài
+    kind: server
+    x: 50
+    y: 30
+  - id: n2
+    label: cây bẫy ruồi
+    kind: client
+    x: 17
+    y: 12
+  - id: n3
+    label: 'True: cùng ý'
+    kind: service
+    x: 83
+    y: 12
+  - id: n4
+    label: 'False: trái ý'
+    kind: service
+    x: 83
+    y: 48
+  - id: n5
+    label: 'Not Given: im lặng'
+    kind: service
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+steps:
+- title: Đề không hỏi điều này có thật không
+  tag: problem
+  body: |-
+    Đề đưa ra một loạt câu phát biểu và hỏi chúng có khớp với **thông tin trong bài đọc** hay không. Bạn ghi TRUE, FALSE hoặc NOT GIVEN, mỗi câu 1 điểm.
+
+    Phép so chỉ có hai bên: phát biểu và bài. Điều bạn nhớ từ trường học hay báo chí không thuộc bên nào. Một lỗi rất dễ mắc là đi trả lời câu "điều này ngoài đời có đúng không", rồi ghi True cho một điều bài chưa từng nhắc.
+
+    Các bài đọc trong part này do tài liệu tự viết để luyện; tên người, nếu có, là hư cấu.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Đoạn văn cho mọi ví dụ của bài
+  tag: how
+  body: |-
+    > The Venus flytrap grows wild in only one small area on the east coast of the United States. The soil there is wet and poor in nitrogen, so the plant takes what it needs from insects. A few fine hairs stand on the inside of each trap. A single touch does nothing, but a second touch within about twenty seconds makes the trap snap shut. This saves energy, because a raindrop or a dead leaf rarely brushes the hairs twice. After a meal, a trap stays closed for a week or more before it opens again.
+
+    *snap shut*: sập lại; *brush*: chạm nhẹ. Cả đoạn: cây mọc ở đất nghèo đạm, bắt côn trùng bằng cái bẫy chỉ sập khi bị chạm hai lần.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Tìm được câu nói cùng một điều
+  tag: idea
+  body: |-
+    > A trap may stay shut for more than seven days after feeding.
+
+    Bài viết: "After a meal, a trap stays closed for **a week or more**." Cụm *a week or more* gồm cả trường hợp hơn bảy ngày; *after a meal* là *after feeding*. Hai câu nói cùng một điều bằng chữ khác nhau: **TRUE**.
+
+    Với True, bạn phải chỉ được câu trong bài. "Nghe có lý" chưa phải bằng chứng.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Tìm được câu chống lại phát biểu
+  tag: idea
+  body: |-
+    > One touch is enough to close a trap.
+
+    Bài viết: "A single touch does nothing." Hai câu không thể cùng đúng: **FALSE**.
+
+    Với False, bạn cũng phải chỉ được một câu trong bài, lần này là câu **chống lại**. Không có câu nào chống lại thì chưa được ghi False, dù phát biểu nghe vô lý đến đâu.
+  key: True và False đều cần một câu trong bài để chỉ tay vào.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Đúng đề tài nhưng thiếu thông tin
+  tag: idea
+  body: |-
+    > The flytrap catches more insects in summer than in winter.
+
+    Cây, côn trùng, việc bắt mồi: đều có trong bài. Mùa hè và mùa đông thì không. Bài không xác nhận, cũng không bác bỏ: **NOT GIVEN**.
+
+    Phát biểu nghe rất hợp lý, vì mùa đông ít côn trùng. Nhưng đó là suy luận của bạn. Not Given không có nghĩa là bài chẳng nhắc gì tới đề tài; nó có nghĩa là bài không cho đủ thông tin để phán phát biểu này đúng hay sai.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Làm thử ba câu
+  tag: how
+  body: |-
+    > 1 Raindrops often cause a trap to close.
+    > 2 The soil where the plant grows contains little nitrogen.
+    > 3 The plant is protected by law.
+
+    1 **FALSE**: "a raindrop or a dead leaf **rarely** brushes the hairs twice", mà phải chạm hai lần bẫy mới sập. 2 **TRUE**: *poor in nitrogen* là *contains little nitrogen*. 3 **NOT GIVEN**: bài nói cây chỉ mọc ở một vùng nhỏ, không nói gì về luật.
+
+    Khi ghi đáp án, nhìn lại lệnh đề. Dạng Yes, No, Not Given là một dạng khác, hỏi quan điểm của người viết. Hãy ghi đúng bộ chữ mà lệnh yêu cầu.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e1
+  - e2
+  - e3
+  - e4
+  focus:
+  - n1
+  - n5
+- title: Ba câu hỏi theo thứ tự
+  tag: recap
+  body: |-
+    1. Bài có câu nào nói **cùng điều** với phát biểu không? Có thì True.
+    2. Bài có câu nào **không thể cùng đúng** với phát biểu không? Có thì False.
+    3. Cả hai đều không: Not Given.
+
+    Hỏi theo thứ tự này, bạn chỉ tới Not Given sau khi đã đi tìm hai loại bằng chứng, chứ không phải vì đọc lướt mà chưa thấy. Chín bài sau tập từng chỗ khó: cắt phát biểu, tách False khỏi Not Given, chữ chỉ lượng, so sánh, nhân quả, kiến thức nền.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e1
+  - e2
+  - e3
+  - e4
+  focus:
+  - n1
+check:
+- q: 'Đoạn văn: "The Rowan Street tram line carried its last passengers in 1956. The rails were never taken up,
+    and when the road was resurfaced last year workers found them under the tar, almost free of rust." Phát biểu:
+    "The rails were removed when the line closed."'
+  options:
+  - 'True'
+  - 'False'
+  - Not Given
+  answer: 1
+  why: '"Never taken up" là chưa từng được dỡ lên, và năm ngoái công nhân còn thấy ray dưới lớp nhựa đường. Bài
+    chống lại phát biểu nên là False.'
+- q: 'Đoạn văn: "Honey can stay safe to eat for a very long time in a sealed jar. It contains so little water that
+    bacteria cannot grow in it, and it is slightly acid." Phát biểu: "The low water content of honey stops bacteria
+    from growing."'
+  options:
+  - 'True'
+  - 'False'
+  - Not Given
+  answer: 0
+  why: '"So little water that bacteria cannot grow in it": ít nước tới mức vi khuẩn không sống được. "Low water
+    content" chỉ là cách nói khác của "so little water".'
+- q: 'Đoạn văn: "The town''s new swimming pool is warmed by waste heat from a nearby data centre, which would otherwise
+    have to pay to cool its machines. The pool opened in March." Phát biểu: "Tickets for the pool cost less than
+    at other pools in the region."'
+  options:
+  - 'True'
+  - 'False'
+  - Not Given
+  answer: 2
+  why: Bài nói nguồn nhiệt và tháng mở cửa, không nói giá vé, cũng không nhắc hồ bơi nào khác. Dùng nhiệt thừa nghe
+    như sẽ rẻ hơn, nhưng đó là suy luận của người đọc.
+- q: Một phát biểu nói đúng điều bạn từng học ở trường, nhưng bài đọc viết điều ngược hẳn lại. Bạn ghi nhãn nào?
+  options:
+  - 'True'
+  - 'False'
+  - Not Given
+  answer: 1
+  why: Nhãn chỉ dựa vào bài. Bài nói ngược với phát biểu thì là False, dù bạn tin rằng bài viết sai.

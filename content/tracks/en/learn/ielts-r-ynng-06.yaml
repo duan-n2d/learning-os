@@ -1,0 +1,219 @@
+id: ielts-r-ynng-06
+chapter: Reading · Yes / No / Not Given
+order: 1906
+title: 'Ẩn ý: câu hỏi tu từ, lời mỉa và câu giả định'
+level: intermediate
+minutes: 11
+summary: Đổi câu nói vòng thành câu nói thẳng rồi mới phán nhãn. Tập trên câu chuyện chiếc máy giặt không sửa được.
+learn:
+- Dịch câu hỏi tu từ thành lời khẳng định
+- Nhận lời mỉa qua chỗ khen lệch với sự việc
+- Đọc ngược câu If ... were để biết sự thật hiện tại
+diagram:
+  nodes:
+  - id: n1
+    label: nói vòng
+    kind: server
+    x: 50
+    y: 30
+  - id: n2
+    label: câu hỏi tu từ
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: lời mỉa
+    kind: service
+    x: 83
+    y: 12
+  - id: n4
+    label: câu giả định
+    kind: service
+    x: 83
+    y: 48
+  - id: n5
+    label: nói giảm
+    kind: service
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+steps:
+- title: Tác giả không viết thẳng ý mình
+  tag: problem
+  body: |-
+    > My grandmother's washing machine ran for thirty years and was mended four times by a man on a bicycle. Mine died last month, aged six. A repair, I was cheerfully informed, would cost more than a new machine, because the broken part is now sealed inside a larger one. Are we really to believe that this was an accident of design? Manufacturers say that customers want thinner, lighter products. Perhaps some do. If they were ever offered a machine that could be opened with a screwdriver, however, I suspect that a good many would put up with an extra kilogram.
+
+    *mend*: sửa; *sealed inside*: gắn kín bên trong; *put up with*: chịu được. Lập trường: máy ngày nay khó sửa là do nhà sản xuất cố ý, và khách không được cho lựa chọn khác.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Hỏi để khẳng định
+  tag: idea
+  body: |-
+    "Are we really to believe that this was an accident of design?" (Chẳng lẽ ta phải tin đây là thiết kế vô tình?) Câu trả lời có sẵn: không. Dịch thẳng: **họ cố ý làm thế**.
+
+    > Manufacturers deliberately make some parts hard to replace.
+
+    **YES**, dù bài không có chữ *deliberately*.
+
+    Dấu hiệu: *Are we really to…? Who would…? Does anyone seriously…? What use is…?* Mỗi câu đổi thành một câu khẳng định trái chiều với câu hỏi.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Khen mà lệch với sự việc
+  tag: idea
+  body: |-
+    "I was **cheerfully** informed" (người ta vui vẻ báo cho tôi): tin xấu mà báo bằng giọng vui. Độ lệch giữa *cheerfully* và tình cảnh cho thấy tác giả bực.
+
+    Vài kiểu mỉa hay gặp:
+    - "The report has the great merit of being short." (ưu điểm lớn nhất là ngắn: vậy chẳng có ưu điểm nào khác)
+    - "One wonders what they would call a delay." (thế này còn chưa gọi là trễ sao)
+
+    Đọc lời khen mà thấy chuyện chẳng đáng khen thì đảo chiều.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: If ... were nghĩa là hiện không có
+  tag: idea
+  body: |-
+    "If they **were** ever **offered** a machine that could be opened with a screwdriver…": câu giả định trái với hiện tại. Sự thật là khách **không** được mời mua loại máy ấy.
+
+    > Machines that are easy to open are widely available.
+
+    **NO**.
+
+    **Làm thử:** "Had anyone asked the passengers, the stop would be on the other side of the road." Có ai hỏi hành khách không? Không. Trạm có ở phía bên kia không? Cũng không. Một câu giả định cho bạn hai sự thật.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: perhaps some do, hardly, not exactly
+  tag: idea
+  body: |-
+    "Manufacturers say that customers want thinner, lighter products. **Perhaps some do.**" (Có lẽ vài người muốn thế.) Nghe như đồng ý, thật ra là thu nhỏ lại: *some*, không phải *all*, và còn kèm *perhaps*.
+
+    > Most customers care more about weight than about repairs.
+
+    Tác giả ngờ rằng "a good many" sẵn sàng chịu thêm một ký để máy dễ sửa: **NO**.
+
+    Cùng nhóm: *hardly a triumph* (chẳng phải thắng lợi gì), *not exactly cheap* (đắt).
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Suy một bước, đừng suy hai bước
+  tag: how
+  body: |-
+    > 1 A repair would have been cheaper than buying a new machine.
+    > 2 Old washing machines used more water than modern ones.
+    > 3 The writer wants a law on spare parts.
+
+    1 **NO**: "would cost more than a new machine", câu này nói thẳng. 2 **NOT GIVEN**: bài so tuổi thọ và việc sửa, không so lượng nước. 3 **NOT GIVEN**: người bực về máy khó sửa có thể muốn có luật, nhưng đó là bước suy thứ hai. Bài chỉ cho phép bước thứ nhất: họ cố ý, và khách không được chọn.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e1
+  - e2
+  - e3
+  - e4
+  focus:
+  - n1
+  - n5
+- title: Viết lại thành câu thẳng
+  tag: recap
+  body: |-
+    Gặp câu nói vòng, viết ngay bản thẳng bằng tiếng Việt ngoài lề:
+
+    - Câu hỏi tu từ: viết câu trả lời có sẵn.
+    - Lời mỉa: đảo chiều lời khen.
+    - *If… were, had… been*: viết sự thật ngược lại.
+    - Nói giảm: tăng lại đúng độ.
+
+    Sau đó phán nhãn dựa trên bản thẳng. Nếu bạn cần thêm một chữ "vậy chắc là…" mới tới được phát biểu, bạn đã suy quá một bước.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e1
+  - e2
+  - e3
+  - e4
+  focus:
+  - n1
+check:
+- q: 'Bài viết: "If the architects had ever carried shopping up these steps, there would be a handrail." Phát biểu:
+    "There is a handrail on the steps."'
+  options:
+  - 'Yes'
+  - 'No'
+  - Not Given
+  answer: 1
+  why: 'Câu giả định trái sự thật: kiến trúc sư chưa từng xách đồ lên đó, và vì thế không có tay vịn. Phát biểu
+    nói có tay vịn là trái.'
+- q: 'Bài viết: "The brochure describes the hotel as ''steps from the beach''. It does not say how many steps."
+    Phát biểu: "The brochure gives a misleading idea of how near the beach is."'
+  options:
+  - 'Yes'
+  - 'No'
+  - Not Given
+  answer: 0
+  why: 'Lời mỉa nằm ở câu sau: tờ quảng cáo không dám nói bao nhiêu bước, tức là bãi biển xa hơn cảm giác mà cụm
+    "steps from the beach" (cách biển vài bước) gợi ra.'
+- q: 'Bài viết: "Does anyone seriously think that a museum exists to sell mugs?" Phát biểu: "Selling souvenirs is
+    not what a museum is for."'
+  options:
+  - 'Yes'
+  - 'No'
+  - Not Given
+  answer: 0
+  why: 'Câu hỏi tu từ có sẵn câu trả lời "không ai nghĩ thế". Dịch thẳng: bảo tàng không sinh ra để bán cốc lưu
+    niệm, đúng với phát biểu.'
+- q: 'Bài viết: "The new timetable was clearly drawn up by somebody who has never waited for a bus in January."
+    Phát biểu: "The buses need to be replaced with newer ones."'
+  options:
+  - 'Yes'
+  - 'No'
+  - Not Given
+  answer: 2
+  why: 'Lời mỉa nhắm vào người soạn giờ xe: người ấy không biết cảnh đứng chờ mùa đông. Xe cũ hay mới không được
+    nói tới, nên không biết tác giả nghĩ gì về việc thay xe.'

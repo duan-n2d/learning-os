@@ -1,0 +1,181 @@
+id: ielts-r-mcq-08
+chapter: Reading · Multiple choice
+order: 1708
+title: 'Chọn hai trong năm: tìm câu chứng minh cho từng chữ'
+level: intermediate
+minutes: 12
+summary: Với "Choose TWO letters", dừng ngay khi có hai chữ nghe được là cách dễ mất điểm. Kiểm đủ năm chữ bằng
+  bảng ba dấu trên bài về cây đường phố.
+learn:
+- Lập bảng A-E rồi đi tìm bằng chứng cho cả năm
+- Loại chữ nói ngược, chữ không có trong bài, chữ lệch câu hỏi
+- Không ép điều có trong bài vào một phương án không có nó
+diagram:
+  nodes:
+  - id: n1
+    label: năm phương án
+    kind: queue
+    x: 17
+    y: 12
+  - id: n2
+    label: đoạn một
+    kind: client
+    x: 83
+    y: 12
+  - id: n3
+    label: đoạn hai
+    kind: client
+    x: 83
+    y: 48
+  - id: n4
+    label: bảng ba dấu
+    kind: client
+    x: 17
+    y: 48
+  - id: n5
+    label: đúng hai chữ
+    kind: cache
+    x: 50
+    y: 30
+  edges:
+  - id: e1
+    from: n1
+    to: n5
+  - id: e2
+    from: n2
+    to: n5
+  - id: e3
+    from: n3
+    to: n5
+  - id: e4
+    from: n4
+    to: n5
+steps:
+- title: Hai chữ có thể ở hai đoạn
+  tag: problem
+  body: |-
+    > Which TWO problems connected with street trees does the writer mention?
+    > A Their roots break pipes under the road.
+    > B They can stop dirty air from escaping.
+    > C They cause drains to overflow in storms.
+    > D They may not survive their early years without care.
+    > E They cost too much to plant.
+
+    Gạch chữ **problems** và **mention** trước. Đừng mặc định năm dòng xếp theo thứ tự bài, cũng đừng mặc định hai đáp án nằm cạnh nhau. Lợi thế so với bài nghe: bạn được quay lại văn bản, vậy hãy kiểm đủ năm chữ.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Mát, đỡ ngập, và ba mùa hè đầu
+  tag: how
+  body: |-
+    > On a hot afternoon, the pavement under a mature tree can be many degrees cooler than the road beside it. Shade does most of the work, but the leaves also release water, which takes heat from the air as it evaporates. After a storm, the same tree slows the rush of rainwater into the drains. City planners know all this. What they tend to forget is the first few summers, when a newly planted tree has few roots and will die unless somebody waters it.
+
+    *pavement*: vỉa hè; *evaporate*: bay hơi; *drain*: cống. Cả đoạn: cây lớn làm mát và giảm nước tràn, nhưng cây non cần người tưới.
+
+    **Làm thử:** sau đoạn này, đánh dấu được những chữ nào?
+  show:
+  - n1
+  - n2
+  focus:
+  - n2
+- title: Khói xe và phấn hoa
+  tag: how
+  body: |-
+    > Nor is every street a good place for a tree. Where traffic is heavy and the buildings stand close together, a dense canopy can hold exhaust fumes at the level where people walk. Some species release pollen that makes spring miserable for anyone with hay fever. A careful choice of tree and site avoids most of these problems. A campaign that does nothing but count the trees it has planted does not.
+
+    *canopy*: tán lá; *exhaust fumes*: khói xe; *hay fever*: dị ứng phấn hoa. Cả đoạn: trồng sai chỗ, sai loài thì cây cũng gây hại.
+  show:
+  - n1
+  - n2
+  - n3
+  focus:
+  - n3
+- title: v có câu chứng, x nói ngược, 0 không nhắc
+  tag: how
+  body: |-
+    - **A: 0.** Bài có chữ *roots*, nhưng là cây non ít rễ, không nói rễ phá ống nước.
+    - **B: v.** "Hold exhaust fumes at the level where people walk": khói bị giữ lại.
+    - **C: x.** "Slows the rush of rainwater into the drains": cây làm nhẹ gánh cho cống.
+    - **D: v.** "Will die unless somebody waters it", trong *the first few summers*.
+    - **E: 0.** Không có chữ nào về tiền.
+
+    Hai dấu v: **B và D**, một ở đoạn hai, một ở đoạn một.
+  key: Mỗi chữ được chọn phải chỉ ra được câu chứng minh.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  focus:
+  - n4
+- title: Có trong bài mà không có trong danh sách
+  tag: tradeoff
+  body: |-
+    Phấn hoa gây dị ứng là một vấn đề có thật trong bài, nhưng không dòng nào nói về nó. Người nhớ kỹ chi tiết này dễ cố ép nó vào B, vì *dirty air* nghe hơi giống. Kết quả vẫn đúng nhưng do may.
+
+    Có thêm một kiểu nhiễu nữa: dòng đúng với bài nhưng **không phải vấn đề**. Nếu danh sách có "They make pavements cooler", dòng ấy khớp hoàn toàn với bài và vẫn sai, vì gốc câu hỏi *problems*.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  focus:
+  - n1
+  - n4
+- title: Đủ bằng chứng thì chốt, thiếu thì vẫn ghi
+  tag: recap
+  body: |-
+    Ba việc theo thứ tự: gạch chữ quyết định trong gốc câu, đánh dấu đủ năm dòng, viết đúng hai chữ.
+
+    Nếu chỉ có một dấu v, chọn chữ thứ hai trong những dòng bạn còn ngờ, bỏ qua dòng đã mang x. Đừng để trống. Dạng chọn ba trong bảy làm y như vậy với bảng bảy dòng; vì nhiều dòng hơn, hãy ghi cạnh mỗi dấu số đoạn đã tìm thấy.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e1
+  - e2
+  - e3
+  - e4
+  focus:
+  - n5
+check:
+- q: 'Đoạn văn: "A tower crane operator works alone, eighty metres up. The pay is good, several told me, and the
+    view is better. What wears them down is the winter cold and the climb, since few of the older cranes have a
+    lift. None mentioned fear." Which TWO difficulties do the operators mention: loneliness, low pay, low temperatures,
+    fear of heights, reaching the cabin?'
+  options:
+  - loneliness / low temperatures
+  - low pay / reaching the cabin
+  - loneliness / fear of heights
+  - low temperatures / reaching the cabin
+  answer: 3
+  why: '"The winter cold and the climb" là hai điều làm họ mệt mỏi. "Works alone" là lời tả của tác giả, không ai
+    than cô đơn. Lương thì "good", còn nỗi sợ thì "none mentioned".'
+- q: 'Đoạn văn: "Night trains are back on European timetables. Passengers like saving the price of a hotel and arriving
+    in the middle of town. The press talks a great deal about the climate, but few travellers name it when asked.
+    The tickets are no cheaper than a flight." Which TWO reasons do passengers give: lower fares than planes, no
+    hotel to pay for, concern about the climate, central stations, a shorter journey?'
+  options:
+  - lower fares than planes / no hotel to pay for
+  - no hotel to pay for / central stations
+  - concern about the climate / central stations
+  - concern about the climate / a shorter journey
+  answer: 1
+  why: Hành khách thích đỡ tiền khách sạn và tới thẳng trung tâm ("in the middle of town"). Khí hậu là chuyện báo
+    chí nói, "few travellers name it". Vé không rẻ hơn máy bay, thời gian đi thì không được nhắc.
+- q: 'Đoạn văn: "The library has not grown: its walls are where they were in 1910. But the reading room now stays
+    open until midnight, and the old card index has been turned into drawers of seeds that gardeners swap for free.
+    The café promised in the plans never opened." Which TWO changes have been made: a larger building, longer opening
+    hours, a café, a new use for old furniture, a new card index?'
+  options:
+  - longer opening hours / a new use for old furniture
+  - a larger building / longer opening hours
+  - a café / a new use for old furniture
+  - longer opening hours / a new card index
+  answer: 0
+  why: '"Stays open until midnight" là mở cửa lâu hơn; tủ phích cũ nay đựng hạt giống là công dụng mới của đồ cũ,
+    không phải tủ phích mới. Tường vẫn ở chỗ cũ nên nhà không to ra, còn quán cà phê "never opened".'

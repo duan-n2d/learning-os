@@ -1,0 +1,159 @@
+id: goethe-a1-h3-03
+chapter: Goethe A1 · Hören Teil 3 · Tin nhắn điện thoại
+order: 1303
+title: Nhận ra việc người nhận cần làm sau tiếng bíp
+level: beginner
+minutes: 10
+summary: Tách lời giải thích khỏi lời nhờ để chọn đúng việc người nhận cần làm sau khi nghe tin nhắn.
+learn:
+- Nhận ra lời nhờ dùng bitte hoặc können
+- Xác định ai làm việc gì bằng chủ ngữ
+- Phân biệt gọi lại, mang theo và báo tin
+diagram:
+  nodes:
+  - id: n1
+    label: Lời giải thích
+    kind: queue
+    x: 17
+    y: 12
+  - id: n2
+    label: Lời nhờ
+    kind: service
+    x: 50
+    y: 7
+  - id: n3
+    label: Người thực hiện
+    kind: client
+    x: 83
+    y: 12
+  - id: n4
+    label: Gọi lại
+    kind: client
+    x: 83
+    y: 48
+  - id: n5
+    label: Báo tin
+    kind: storage
+    x: 17
+    y: 48
+  - id: n6
+    label: Việc cần làm
+    kind: cache
+    x: 50
+    y: 30
+  edges:
+  - id: e1
+    from: n1
+    to: n6
+  - id: e2
+    from: n2
+    to: n6
+  - id: e3
+    from: n3
+    to: n6
+  - id: e4
+    from: n4
+    to: n6
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Người gọi thường báo lý do trước
+  tag: problem
+  body: Một người có thể kể mình bị ốm, nói đã gửi email, rồi nhờ bạn mở cửa cho khách. Nếu đề hỏi *Was soll die
+    Person tun?* (Người đó cần làm gì?), chi tiết bệnh và email chỉ cho biết vì sao có lời nhờ. Chờ tới động từ
+    nói người nhận cần làm gì.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Nhận diện bitte ở giữa câu
+  tag: idea
+  body: '*Öffne bitte die Tür* (Mở cửa giúp mình nhé) và *Bitte öffne die Tür* đều là lời nhờ. *Kannst du die Tür
+    öffnen?* (Bạn mở cửa giúp được không?) cũng có chức năng đó. Với *kannst du*, nghe đến cuối câu để bắt động
+    từ *öffnen*. Chữ *bitte* có thể đứng trước hoặc sau động từ.'
+  show:
+  - n1
+  - n2
+  focus:
+  - n2
+- title: Chuyển ich và du về đúng người
+  tag: how
+  body: |-
+    **Làm thử:** *Was soll Toni mitbringen?* (Toni nên mang theo gì?)
+    > Toni, hier ist Elke. Ich bringe die Getränke. Kannst du bitte drei Gläser mitbringen?
+
+    Elke mang đồ uống. Toni mang ba cái ly. Động từ ở cuối câu *mitbringen* nghĩa là mang theo. Chủ ngữ *du* là Toni vì người gọi đã gọi tên Toni.
+  show:
+  - n1
+  - n2
+  - n3
+  focus:
+  - n3
+- title: Nghe cả hai đầu câu
+  tag: how
+  body: '*Ruf mich nach der Arbeit an* (Gọi cho mình sau giờ làm) dùng động từ tách *anrufen*. *Ruf bitte zurück*
+    (Vui lòng gọi lại) dùng *zurückrufen*. Khi nghe *ruf*, giữ chỗ trong đầu cho phần cuối câu. Nếu có giờ hoặc
+    địa điểm chen vào, đợi nghe *an* hoặc *zurück* rồi mới kết luận.'
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  focus:
+  - n4
+- title: Phân biệt nói với người khác và gọi lại
+  tag: tradeoff
+  body: '*Sag bitte Jana Bescheid* (Báo cho Jana giúp nhé) yêu cầu chuyển tin cho Jana. *Ruf mich bitte an* (Gọi
+    cho mình nhé) yêu cầu liên hệ người gọi. Với *mich* hãy quay về người đang nói, còn tên riêng sau *sag* chỉ
+    người cần nhận tin. Hai việc đều liên quan đến liên lạc nhưng có người nhận khác nhau.'
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  focus:
+  - n5
+- title: Ghép người nhận với một động từ
+  tag: recap
+  body: Ghi “bạn → động từ” khi gặp câu hỏi về việc cần làm. Sau đó thêm vật hoặc người nếu đáp án đòi hỏi. Ví dụ
+    với *Kannst du Oma anrufen?* (Bạn gọi điện cho bà được không?), chỉ ghi “bạn → gọi bà”. Một dòng như vậy đủ
+    để đối chiếu nhanh với đề.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e1
+  - e2
+  - e3
+  - e4
+  - e5
+  focus:
+  - n6
+check:
+- q: „Ich kaufe Brot. Kauf du bitte sechs Eier. Milch haben wir schon.“ Người nhận cần mua gì?
+  options:
+  - Trứng
+  - Bánh mì
+  - Sữa
+  answer: 0
+  why: „Kauf du bitte sechs Eier“ nhờ người nghe mua sáu quả trứng. Người gọi mua bánh mì và nhà đã có sữa.
+- q: „Ich schreibe Emil eine Nachricht. Kannst du bitte Rita anrufen?“ Người nhận phải liên lạc với ai?
+  options:
+  - Emil
+  - Rita
+  - Người gọi
+  answer: 1
+  why: „Kannst du bitte Rita anrufen?“ nhờ người nghe gọi Rita. Người gọi tự nhắn cho Emil.
+- q: „Die Post ist da. Ich bin im Bad. Mach bitte die Haustür auf.“ Người nhận nên làm gì?
+  options:
+  - Vào phòng tắm
+  - Mang thư ra bưu điện
+  - Mở cửa ra vào
+  answer: 2
+  why: „Mach bitte die Haustür auf“ là lời nhờ mở cửa nhà. Phòng tắm là nơi người gọi đang ở và bưu phẩm đã đến.

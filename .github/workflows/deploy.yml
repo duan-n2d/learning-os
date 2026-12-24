@@ -10,6 +10,10 @@ on:
         description: 'Explicit full content seed (writes D1; review curriculum and quota first)'
         type: boolean
         default: false
+      seed_lesson_chat:
+        description: 'Publish only Goethe A1 and IELTS step lessons'
+        type: boolean
+        default: false
 
 concurrency: deploy-${{ github.ref }}
 
@@ -67,5 +71,10 @@ jobs:
         run: npm run db:migrate:remote
       - if: steps.gate.outputs.run == 'true' && github.event_name == 'workflow_dispatch' && inputs.seed_content
         run: npm run seed:remote
+      - if: steps.gate.outputs.run == 'true' && github.event_name == 'workflow_dispatch' && inputs.seed_lesson_chat && !inputs.seed_content
+        run: |
+          node scripts/seed.mjs --emit-sql "$RUNNER_TEMP/lesson-chat-seed.sql" --lesson-chat-only
+          npx wrangler d1 execute learning_os --remote --file "$RUNNER_TEMP/lesson-chat-seed.sql" --yes > "$RUNNER_TEMP/lesson-chat-seed.log" 2>&1 || { tail -n 20 "$RUNNER_TEMP/lesson-chat-seed.log"; exit 1; }
+          tail -n 12 "$RUNNER_TEMP/lesson-chat-seed.log"
       - if: steps.gate.outputs.run == 'true'
         run: npx wrangler deploy

@@ -1,0 +1,231 @@
+id: ielts-w1-pie-04
+chapter: Writing Task 1 · Pie chart
+order: 3004
+title: 'Just over a quarter, one in five: đổi phần trăm thành phân số'
+level: intermediate
+minutes: 11
+summary: Thay bớt dấu phần trăm bằng phân số và "one in five", đúng chiều "just over / just under", và không gọi
+  lát lớn nhất là majority.
+learn:
+- Bảng đổi nhanh và chữ s trong "two-thirds"
+- 'Đúng chiều: almost chỉ dùng khi số thật nhỏ hơn'
+- '"Majority" là hơn một nửa, không phải lát lớn nhất'
+diagram:
+  nodes:
+  - id: n1
+    label: thay chữ cho %
+    kind: server
+    x: 50
+    y: 30
+  - id: n2
+    label: a third, a fifth
+    kind: client
+    x: 17
+    y: 12
+  - id: n3
+    label: just over, under
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: one in five
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: majority
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: số ít, số nhiều
+    kind: client
+    x: 50
+    y: 53
+  - id: n7
+    label: trộn hai kiểu
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+  - id: e6
+    from: n1
+    to: n7
+steps:
+- title: Năm câu cùng kết thúc bằng dấu %
+  tag: problem
+  body: |-
+    > The pie chart below shows the reasons why customers called an online shop's helpline in March 2022.
+
+    Số liệu giả định, % cuộc gọi:
+    - Giao hàng (delivery) 33, hoá đơn (billing) 26
+    - Trả hàng (returns) 19, lỗi kỹ thuật (technical faults) 12
+    - Lý do khác (other) 10
+
+    Viết năm câu có năm dấu % thì đúng số nhưng đọc rất đều. Phân số vừa đổi nhịp câu, vừa giúp người đọc hình dung cỡ của lát.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Bảng đổi nhanh
+  tag: how
+  body: |-
+    - 50%: *half*, 33%: *a third*, 25%: *a quarter*
+    - 20%: *a fifth*, 10%: *a tenth*
+    - 67%: *two-thirds*, 75%: *three-quarters*
+
+    Tử số lớn hơn một thì mẫu số có **s**: *two-third**s***, *three-quarter**s***. Lỗi *two third* rất dễ mắc vì tiếng Việt nói "hai phần ba" không đổi dạng.
+
+    > Delivery problems were behind a third of all calls.
+
+    (Rắc rối khi giao hàng là lý do của một phần ba số cuộc gọi.) *Be behind* ở đây là "đứng sau, là nguyên do".
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Đúng chiều của "gần"
+  tag: how
+  body: |-
+    - 26%: *just over a quarter* (hơn một phần tư một chút)
+    - 19%: *just under a fifth* (chưa tới một phần năm)
+    - *almost, nearly, just under*: chỉ dùng khi số thật **nhỏ hơn** mốc
+    - *around, roughly, about*: dùng được cả hai phía
+
+    Vậy *almost a quarter* cho 26% là sai chiều, dù tiếng Việt nói "gần một phần tư" cho cả 24 lẫn 26.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Khi đang đếm người
+  tag: how
+  body: |-
+    > Almost one in five callers wanted to return an item.
+    > Around one in eight reported a technical fault.
+
+    (Gần một trong năm người gọi muốn trả hàng. Khoảng một trong tám người báo lỗi kỹ thuật.) 12% rất gần 12,5%, tức một phần tám.
+
+    Khung *one in five* hợp với **người** hoặc vật đếm được. Với tiền, nước, khối lượng, dùng *a fifth of*.
+
+    **Làm thử:** 24% khách đi một mình. Đáp án: *Almost one in four visitors came alone.*
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Lớn nhất chưa phải là đa số
+  tag: tradeoff
+  body: |-
+    *The majority* là **hơn một nửa**. Lát giao hàng 33% là lát lớn nhất nhưng không phải đa số:
+
+    - Đúng: *Delivery was **the most common reason**.*
+    - Đúng: *Delivery had **the largest share**.*
+    - Sai: *The majority of calls were about delivery.*
+
+    Cộng hai lát đầu, 33 + 26 = 59%, thì được viết: *Delivery and billing together were behind **the majority** of calls.*
+  key: Dưới 50% thì chưa được gọi là majority.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Động từ theo danh từ sau "of"
+  tag: how
+  body: |-
+    - *A third of **calls were** about delivery.* Calls là số nhiều.
+    - *A third of **the money was** spent on rent.* Money không đếm được.
+
+    Còn *per cent* và *percentage*: *per cent* đứng sau con số (*26 per cent*), *percentage* đứng sau *a, the* hoặc tính từ (*a small percentage of calls*). Không viết *26 percentage*.
+
+    Điền thử: *Half of the water ___ lost.* Water không đếm được, nên là **was**.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+- title: Số chính xác cho lát lớn, phân số cho phần còn lại
+  tag: recap
+  body: |-
+    > About a third of calls (33%) concerned deliveries, and just over a quarter were about billing. Almost one in five callers wanted to return an item.
+
+    Lát quan trọng nhất có cả phân số lẫn số chính xác trong ngoặc. Các lát sau chỉ cần một dạng. Viết cả hai dạng cho mọi lát thì câu nào cũng dài gấp đôi mà không thêm ý.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  - n7
+  flow:
+  - e6
+  focus:
+  - n7
+check:
+- q: 48% cư dân thuê nhà. Cụm nào tả đúng?
+  options:
+  - just over half of residents
+  - almost half of residents
+  - the majority of residents
+  answer: 1
+  why: 48 nhỏ hơn 50 một chút nên là "almost half". "Just over half" sai chiều, còn "the majority" cần hơn 50%.
+- q: Tối thứ Bảy, 41% người được hỏi xem phim, 30% nghe nhạc, 29% chơi game. Câu nào đúng?
+  options:
+  - The majority of people watched films.
+  - Watching films was the most popular choice.
+  - Almost half of people listened to music.
+  answer: 1
+  why: 41% là lát lớn nhất nhưng chưa quá nửa nên không phải "majority". 30% còn xa một nửa, gần với "just under
+    a third" hơn.
+- q: 'Điền động từ: "Two-thirds of the land ___ used for farming, and a quarter of the farmers ___ under 40."'
+  options:
+  - were / was
+  - was / was
+  - was / were
+  answer: 2
+  why: '"Land" không đếm được nên đi với "was"; "farmers" là số nhiều nên đi với "were". Động từ hoà hợp với danh
+    từ sau "of", không với phân số.'
+- q: 27% học viên học buổi tối. Câu nào vừa đúng chiều vừa đúng ngữ pháp?
+  options:
+  - Just over a quarter of learners studied in the evening.
+  - Almost a quarter of learners studied in the evening.
+  - Just over one quarters of learners studied in the evening.
+  answer: 0
+  why: 27 lớn hơn 25 nên dùng "just over". "Almost" chỉ hợp với số dưới 25, còn "one quarters" thừa chữ s vì tử
+    số là một.

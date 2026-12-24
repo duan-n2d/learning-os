@@ -1,0 +1,198 @@
+id: ielts-r-tfng-02
+chapter: Reading · True / False / Not Given
+order: 1802
+title: Cắt phát biểu thành từng mảnh trước khi đi tìm
+level: intermediate
+minutes: 11
+summary: Một phát biểu thường gồm bốn năm điều phải kiểm. Cắt nó ra, kiểm từng mảnh trên đoạn về giếng bậc thang,
+  rồi ghép lại thành một nhãn.
+learn:
+- 'Năm loại mảnh: ai, làm gì, bao nhiêu, khi nào và ở đâu, vì sao'
+- 'Luật ghép: một mảnh trái là False, một mảnh trống là Not Given'
+- Chọn chữ định vị để tìm và chữ quyết định để phán
+diagram:
+  nodes:
+  - id: n1
+    label: câu quá dài
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: năm loại mảnh
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: luật ghép nhãn
+    kind: service
+    x: 84
+    y: 14
+  - id: n4
+    label: giếng bậc thang
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: kiểm từng mảnh
+    kind: client
+    x: 50
+    y: 46
+  - id: n6
+    label: mảnh quyết định
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Hỏi "đúng không" với cả câu thì quá mờ
+  tag: problem
+  body: |-
+    > Most stepwells in western India were built by farmers to store grain.
+
+    Đọc liền một mạch, câu này chỉ để lại cảm giác "hình như có nói tới". Thật ra nó chứa năm điều riêng: **phần lớn** (không phải vài cái), **giếng bậc thang**, **miền tây Ấn Độ**, do **nông dân** xây, để **chứa thóc**.
+
+    Chỉ cần một điều trái với bài là cả câu hỏng. Vì vậy, đơn vị để kiểm không phải là câu mà là mảnh.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Gạch chéo giữa các mảnh
+  tag: idea
+  body: |-
+    - **Ai, cái gì**: *stepwells, farmers*
+    - **Làm gì, ra sao**: *were built, are cooler*
+    - **Bao nhiêu, bao lâu một lần**: *most, always, at least two*
+    - **Khi nào, ở đâu**: *in western India, before 1900*
+    - **Vì sao, so với gì**: *to store grain, because, more than*
+
+    Trong năm loại, loại đầu giúp bạn **tìm chỗ**, vì tên gọi ít bị đổi lời. Ba loại cuối hay **quyết định nhãn**, vì người ra đề chỉ cần đổi một chữ nhỏ ở đó.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Từ các mảnh tới một nhãn
+  tag: idea
+  body: |-
+    - Có một mảnh **trái** với bài: False, dù các mảnh khác đều đúng.
+    - Không mảnh nào trái, nhưng có mảnh bài **không nói**: Not Given.
+    - Mọi mảnh đều **được nói**: True.
+
+    **Làm thử:** phát biểu có bốn mảnh. Bài xác nhận ba, mảnh thứ tư bài không nhắc. Nhãn là gì? Not Given, không phải True: đúng ba phần tư chưa phải là đúng.
+  key: Tìm mảnh trái trước, rồi mới tìm mảnh trống.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Đọc đoạn văn
+  tag: how
+  body: |-
+    > In the dry west of India, the water table can drop by many metres between one monsoon and the next. A bucket on a rope soon becomes useless, so for well over a thousand years builders dug wells that people could walk into. Long flights of steps led down to the water, however low it sank. The deepest levels stayed noticeably cooler than the street, and travellers rested there in the hottest hours. Some of the finest wells were paid for by queens or by merchants' wives. Under British rule, officials came to see them as a danger to health, and pumps and pipes gradually took their place. Many filled with rubbish; a few have recently been cleaned and store rainwater once more.
+
+    *water table*: mực nước ngầm; *flight of steps*: dãy bậc thang. Cả đoạn: giếng có bậc để đi xuống tận mặt nước, bị bỏ hoang rồi vài cái được phục hồi.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Bốn phát biểu, bốn mảnh quyết định
+  tag: how
+  body: |-
+    1. *The steps let people reach the water / even when its level was low.* **TRUE**: "led down to the water, however low it sank".
+    2. *British officials / thought the wells / good for public health.* **FALSE**: "a danger to health".
+    3. *Queens paid for wells / in order to win the support of the people.* **NOT GIVEN**: có nữ hoàng, có trả tiền, còn mục đích thì bài im lặng.
+    4. *Most of the old wells / now store rainwater again.* **FALSE**: bài nói *a few*.
+
+    Câu 3 và câu 4 cùng "chỉ sai một mảnh", nhưng một bên là trống, một bên là trái.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Cắt, tìm, phán
+  tag: recap
+  body: |-
+    Trước khi đọc bài, gạch chéo các mảnh của từng phát biểu, khoanh chữ định vị và gạch chân mảnh dễ bị đổi.
+
+    Khi đi tìm, cứ thử lần lượt từ trên xuống. Nếu một câu không thấy đâu, hãy quét cả bài bằng chữ định vị của nó trước khi ghi Not Given: "tôi chưa tìm ra" và "bài không nói" là hai chuyện khác nhau. Ghi cạnh nhãn số đoạn và mảnh quyết định để lúc chữa còn biết mình đã dựa vào đâu.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Đoạn văn: "Kites were flown in China long before they became toys. Soldiers used them to measure distances
+    and to send signals, and islanders to the south-east fished with them, lowering bait into deep water." Phát
+    biểu: "Chinese soldiers used kites to drop weapons on the enemy."'
+  options:
+  - 'True'
+  - 'False'
+  - Not Given
+  answer: 2
+  why: Mảnh "soldiers used kites" có trong bài, mảnh "drop weapons" thì không. Bài kể hai công dụng nhưng không
+    nói chỉ có hai, nên không có câu nào chống lại phát biểu.
+- q: 'Đoạn văn: "The first public library in the valley opened in 1887 in a room above the bakery. It moved to the
+    old courthouse in 1912, and a children''s section was added two years later." Phát biểu: "The children''s section
+    opened while the library was still above the bakery."'
+  options:
+  - 'True'
+  - 'False'
+  - Not Given
+  answer: 1
+  why: Khu thiếu nhi thêm vào năm 1914, lúc ấy thư viện đã ở toà án cũ được hai năm. Mảnh thời gian và nơi chốn
+    trái với bài nên cả câu là False.
+- q: 'Đoạn văn: "More than a thousand languages are spoken today by fewer than a thousand people each. Many have
+    never been written down, and when the last speakers die there is often no recording to show how the language
+    sounded." Phát biểu: "Some languages vanish without any record of their sounds."'
+  options:
+  - 'True'
+  - 'False'
+  - Not Given
+  answer: 0
+  why: '"When the last speakers die there is often no recording to show how the language sounded" là biến mất mà
+    không để lại bản ghi âm. "Some" trong phát biểu nhẹ hơn "often" của bài nên không vướng gì.'
+- q: 'Phát biểu: "The bridge was built by prisoners in 1840." Bài đọc viết "The bridge dates from 1840" và không
+    nói gì về người xây. Nhãn nào đúng?'
+  options:
+  - 'True'
+  - 'False'
+  - Not Given
+  answer: 2
+  why: 'Mảnh năm 1840 được xác nhận, mảnh "by prisoners" thì bài bỏ trống. Không mảnh nào trái, có một mảnh trống:
+    Not Given.'

@@ -1,0 +1,192 @@
+id: goethe-a1-h2-04
+chapter: Goethe A1 · Hören Teil 2 · Thông báo công cộng
+order: 1204
+title: 'Ở ga tàu: Gleis mấy, trễ bao lâu, chuyến nào không chạy'
+level: beginner
+minutes: 11
+summary: Nối đúng con số với đúng chuyến tàu khi một thông báo nhắc tới hai chuyến, hai đường ray và số phút trễ.
+learn:
+- 'Từ khoá ở ga: Gleis, Verspätung, fällt aus, hält nicht'
+- Tính giờ mới khi tàu trễ
+- Bám tên nơi đến rồi mới bắt con số
+diagram:
+  nodes:
+  - id: n1
+    label: loa ở ga
+    kind: server
+    x: 50
+    y: 30
+  - id: n2
+    label: Gleis
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: Verspätung
+    kind: service
+    x: 50
+    y: 7
+  - id: n4
+    label: fällt aus
+    kind: service
+    x: 83
+    y: 12
+  - id: n5
+    label: hai chuyến tàu
+    kind: client
+    x: 83
+    y: 48
+  - id: n6
+    label: nơi đến + số
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Ba con số trong một hơi
+  tag: problem
+  body: |-
+    Một thông báo ở ga có thể chứa số đường ray, số phút trễ và giờ chạy, đôi khi của hai chuyến khác nhau. Nghe được cả ba con số mà gán nhầm chuyến thì vẫn chọn sai.
+
+    Câu đề cho bạn cái móc: tên nơi đến. *Der Zug nach Emden …* (Chuyến tàu đi Emden …) nghĩa là mọi con số trước khi nghe chữ *Emden* chưa chắc là của bạn.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Đường ray số mấy
+  tag: idea
+  body: |-
+    - *Der Zug fährt heute von Gleis 3.* (Hôm nay tàu chạy từ đường ray số 3.)
+    - *Achtung an Gleis 2!* (Chú ý ở đường ray số 2!)
+    - *Bitte gehen Sie zu Gleis 11.* (Xin tới đường ray số 11.)
+
+    Hai số dễ lẫn nhất là *zwei* và *drei*, vì cùng vần *ei*. Âm đầu mới khác: *zw* đọc gần như "ts" rồi "v", còn *dr* là "đ" rồi "r". Trên loa và điện thoại, người Đức đôi khi nói *zwo* thay cho *zwei* để khỏi nhầm. Nghe *zwo* thì ghi số 2.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Trễ bao lâu, giờ mới là mấy giờ
+  tag: idea
+  body: |-
+    - *Der Zug hat zehn Minuten Verspätung.* (Tàu trễ mười phút.)
+    - *Der Zug kommt zehn Minuten später.* (Tàu tới muộn mười phút.)
+    - *Der Zug ist pünktlich.* (Tàu đúng giờ.)
+
+    Đề có thể in giờ mới, còn loa chỉ đọc giờ cũ và số phút trễ.
+
+    **Làm thử:** *Abfahrt 14 Uhr 20, heute fünfzehn Minuten Verspätung.* (Khởi hành 14:20, hôm nay trễ 15 phút.) Tàu chạy lúc mấy giờ? 14:35.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Ba câu nghe na ná "không"
+  tag: idea
+  body: |-
+    - *Der Zug fällt heute aus.* (Chuyến tàu hôm nay bị huỷ.)
+    - *Der Zug hält nicht in Altdorf.* (Tàu không dừng ở Altdorf.)
+    - *Dieser Zug endet hier.* (Tàu này chạy tới đây là hết.)
+
+    Câu một: không có chuyến đó, phải chờ chuyến sau. Câu hai: tàu vẫn chạy, chỉ bỏ qua một ga. Câu ba: mọi người phải xuống. Đề dễ đổi câu hai thành "tàu không chạy", và thế là sai.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Bám tên Emden
+  tag: how
+  body: |-
+    > Câu đề: Der Zug nach Emden fährt heute von Gleis 3.
+
+    > „Achtung an Gleis 2! Der Zug nach Bremen hat zwanzig Minuten Verspätung. Der Zug nach Emden fährt heute nicht von Gleis 2. Er fährt von Gleis 3. Vielen Dank.“
+
+    Nghĩa câu đề: Tàu đi Emden hôm nay chạy từ đường ray 3. Nghĩa lời loa: Chú ý ở đường ray 2! Tàu đi Bremen trễ hai mươi phút. Tàu đi Emden hôm nay không chạy từ đường ray 2 mà từ đường ray 3. Xin cảm ơn.
+
+    Hai mươi phút là của tàu Bremen. Sau chữ *Emden* có hai số: số 2 đi với *nicht*, số 3 được giữ. Đáp án **Richtig**.
+  key: Tên nơi đến trước, con số sau. Số đi với nicht thì bỏ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Thứ tự nghe ở ga
+  tag: recap
+  body: |-
+    1. Gạch nơi đến trong câu đề.
+    2. Nghe tới đúng tên đó mới ghi số.
+    3. Hỏi: tàu này trễ, đổi đường ray, hay không chạy?
+
+    Tên thành phố lạ không cần hiểu, chỉ cần nhận ra. Trước khi loa vang lên, đọc nhẩm tên ấy hai lần theo cách đọc tiếng Đức.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Loa: „Achtung an Gleis 5! Der Zug nach Fulda, Abfahrt 9 Uhr 10, hat heute fünfzehn Minuten Verspätung.“ Câu
+    đề: „Der Zug nach Fulda fährt heute um 9:25 Uhr.“'
+  options:
+  - Richtig
+  - Falsch
+  answer: 0
+  why: Giờ thường là 9:10, trễ mười lăm phút nên thành 9:25. Loa không đọc con số 9:25, bạn phải tự cộng.
+- q: 'Loa: „Der Zug nach Lindau fährt heute von Gleis dreizehn, nicht von Gleis zwölf. Ich wiederhole: Lindau, Gleis
+    dreizehn.“ Câu đề: „Der Zug nach Lindau fährt von Gleis 12.“'
+  options:
+  - Richtig
+  - Falsch
+  answer: 1
+  why: Số mười hai đi với „nicht“ nên bị loại. Câu nhắc lại xác nhận đường ray 13 („dreizehn“).
+- q: 'Loa: „Der Zug um 11 Uhr 05 nach Celle fällt heute aus. Der nächste Zug nach Celle fährt um 12 Uhr 05.“ Câu
+    nào đúng?'
+  options:
+  - Um 11:05 Uhr fährt heute kein Zug nach Celle.
+  - Der Zug um 11:05 Uhr fährt von einem anderen Gleis.
+  - Heute fährt gar kein Zug nach Celle.
+  answer: 0
+  why: „Fällt aus“ là bị huỷ, chỉ riêng chuyến 11:05. Chuyến 12:05 vẫn chạy nên không thể nói cả ngày không có tàu.
+    Đường ray không được nhắc tới.
+- q: „Der Zug hält heute nicht in Altdorf.“ nghĩa là gì?
+  options:
+  - Tàu tới Altdorf muộn
+  - Hôm nay tàu không chạy
+  - Tàu chạy qua Altdorf mà không dừng
+  answer: 2
+  why: „Halten“ là dừng lại. Tàu vẫn chạy, chỉ bỏ ga Altdorf. Tới muộn là „hat Verspätung“, không chạy là „fällt
+    aus“.

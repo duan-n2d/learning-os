@@ -1,0 +1,197 @@
+id: ielts-w1-table-02
+chapter: Writing Task 1 · Table
+order: 3102
+title: 'Đánh dấu bảng bằng bút chì: khoanh, mũi tên, dấu sao'
+level: intermediate
+minutes: 11
+summary: Bốn loại dấu biến hai mươi ô số về đồ thất lạc trên tàu thành một dàn ý, không phải đọc đi đọc lại cả bảng.
+learn:
+- Khoanh cực trị từng cột để thấy chỗ đổi ngôi
+- Mũi tên cuối hàng để thấy chiều thay đổi
+- Từ các dấu viết ra overview và hai đoạn thân bài
+diagram:
+  nodes:
+  - id: n1
+    label: hai mươi ô số
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: khoanh cực trị
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: mũi tên
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: dấu sao
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: hiệu hai đầu
+    kind: client
+    x: 50
+    y: 46
+  - id: n6
+    label: dàn ý từ dấu
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Đọc ba lần vẫn chưa thấy gì
+  tag: problem
+  body: |-
+    > The table below shows the number of items handed in to a railway company's lost property office in four years, by type.
+
+    Số liệu giả định, món, theo các năm 2010, 2014, 2018, 2022:
+    - Ô (umbrellas): 920, 870, 640, 510
+    - Điện thoại (phones): 310, 480, 760, 690
+    - Túi (bags): 540, 560, 530, 550
+    - Quần áo (clothing): 420, 390, 450, 610
+    - Chìa khoá (keys): 180, 170, 160, 90
+
+    Mỗi loại dấu dưới đây trả lời một câu hỏi. Chép bảng ra giấy và đánh dấu cùng lúc với bài.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Số cao nhất và thấp nhất mỗi cột
+  tag: how
+  body: |-
+    - 2010: cao nhất ô 920, thấp nhất khoá 180
+    - 2014: ô 870, khoá 170
+    - 2018: điện thoại 760, khoá 160
+    - 2022: điện thoại 690, khoá 90
+
+    Bốn vòng khoanh kể xong chuyện đổi ngôi: ô dẫn đầu hai năm trước, điện thoại dẫn đầu hai năm sau. Còn chìa khoá đứng cuối suốt giai đoạn. Bạn chưa phải đọc kỹ dòng nào mà đã có nửa overview.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Một ký hiệu ở cuối mỗi hàng
+  tag: how
+  body: |-
+    So số đầu với số cuối của hàng rồi vẽ: ô đi xuống, điện thoại đi lên, túi đi ngang, quần áo đi lên, khoá đi xuống.
+
+    **Làm thử:** hàng nào cần thêm mũi tên thứ hai vì đổi chiều ở cuối? Điện thoại: tăng tới 760 năm 2018 rồi lùi về 690.
+
+    Quần áo cũng có một nhịp giảm, từ 420 xuống 390, nhưng quá nhỏ so với bước nhảy sau đó nên không cần dấu riêng.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Ô nào thay đổi đột ngột so với hàng của nó?
+  tag: how
+  body: |-
+    - Quần áo: 390, 450, rồi **610**. Bước cuối cộng thêm 160 món.
+    - Chìa khoá: ba năm đầu quanh 170, rồi rơi xuống **90**, gần còn một nửa.
+
+    > Lost keys fell slowly at first and then dropped sharply to 90 in 2022.
+
+    (Chìa khoá thất lạc lúc đầu giảm chậm, rồi giảm mạnh còn 90 món năm 2022.) Dấu sao báo chỗ cần một mệnh đề riêng; ô không có sao thì có thể gộp.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Chỉ tính cho hàng sẽ vào bài
+  tag: how
+  body: |-
+    - Ô: 920 - 510 = 410, tức mất gần một nửa
+    - Điện thoại: 690 chia 310, hơn gấp đôi
+    - Túi: nằm gọn trong khoảng 530 tới 560
+
+    > Bags were the most stable category, with between 530 and 560 handed in each year shown.
+
+    Không cần tính cho mọi hàng. Hàng có mũi tên mạnh hoặc hàng phẳng nhất mới đáng một phép tính.
+  key: Dấu quyết định phép tính, không phải ngược lại.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Vòng khoanh thành overview, mũi tên thành đoạn
+  tag: recap
+  body: |-
+    > Overall, phones replaced umbrellas as the item most often handed in, while keys were the least common throughout.
+
+    (Nhìn chung, điện thoại thay ô thành món được nộp lại nhiều nhất, còn chìa khoá ít nhất suốt giai đoạn.)
+
+    - Thân bài 1: ô và điện thoại, hai hàng đổi ngôi
+    - Thân bài 2: quần áo (có sao), chìa khoá (có sao), túi (phẳng)
+
+    Việc đánh dấu mất chừng ba phút và thay cho mọi lần đọc lại bảng sau đó.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Số cây trồng mới ở ba công viên năm 2018, 2020, 2022: Linden 50, 80, 120; Harbour 90, 95, 92; Station 70,
+    40, 20. Cuối hàng nào nên vẽ mũi tên ngang?'
+  options:
+  - Linden
+  - Station
+  - Harbour
+  answer: 2
+  why: Harbour chỉ dao động từ 90 đến 95. Linden tăng hơn gấp đôi nên mũi tên đi lên, Station giảm từ 70 còn 20
+    nên đi xuống.
+- q: 'Vẫn ba công viên đó: năm 2018 cao nhất là Harbour 90 cây, năm 2020 là Harbour 95, năm 2022 là Linden 120.
+    Các vòng khoanh cho phép viết câu nào?'
+  options:
+  - Harbour stayed in first place throughout.
+  - Linden had overtaken Harbour by 2022.
+  - Station had overtaken Harbour by 2022.
+  answer: 1
+  why: Vòng khoanh chuyển từ Harbour sang Linden ở cột cuối, tức là Linden đã vượt lên. Station không được khoanh
+    lần nào.
+- q: 'Hàng "gloves" (găng tay) có bốn số: 300, 290, 305, 140. Nên đánh sao ở ô nào và vì sao?'
+  options:
+  - 140, vì nó rơi đột ngột so với cả hàng
+  - 290, vì đó là lần giảm đầu tiên
+  - 305, vì đó là số cao nhất của hàng
+  answer: 0
+  why: Ba số đầu gần như bằng nhau, nên 140 là chỗ bất thường. Chênh lệch giữa 300, 290 và 305 quá nhỏ để đáng một
+    dấu riêng.

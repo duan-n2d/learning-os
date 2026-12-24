@@ -1,0 +1,167 @@
+id: goethe-a1-h3-07
+chapter: Goethe A1 · Hören Teil 3 · Tin nhắn điện thoại
+order: 1307
+title: Tin nhắn tự động về giờ mở cửa và đặt lại lịch
+level: beginner
+minutes: 11
+summary: Tập nghe tin nhắn của cơ sở dịch vụ để chọn hành động phù hợp với mục đích của người gọi lại.
+learn:
+- Nhận ra lời chào của cơ sở hoặc bộ phận
+- Phân biệt giờ mở cửa với giờ nhận điện thoại
+- Xác định điều kiện cho từng cách liên hệ
+diagram:
+  nodes:
+  - id: n1
+    label: Giọng tự động
+    kind: server
+    x: 50
+    y: 30
+  - id: n2
+    label: Lời chào
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: Öffnen và erreichen
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: Một nhánh
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: Lời dặn cuối
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: Nhu cầu đến cách
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Một đoạn có thể phục vụ nhiều người
+  tag: problem
+  body: Tin của hiệu sách, xưởng sửa xe hoặc phòng tập có thể nêu cả giờ mở cửa và cách đổi lịch. Đề thường hỏi
+    một việc vừa phải, như khi nào gọi được hoặc dùng cách nào để huỷ. Đưa tình huống của đề vào đầu để nghe đúng
+    nhánh liên quan.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Nhận diện chỗ đã gọi
+  tag: idea
+  body: '*Hier ist die Buchhandlung* (Đây là hiệu sách) giới thiệu đơn vị. *Sie sind mit der Werkstatt verbunden*
+    (Quý khách đã kết nối với xưởng) là mẫu thường nghe trong máy trả lời. Tên người sau lời chào có thể là nhân
+    viên ghi âm, nên khi câu hỏi hỏi loại cơ sở, tìm danh từ chỉ cơ sở.'
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Tách giờ tại chỗ khỏi giờ gọi
+  tag: how
+  body: '*Wir öffnen um neun* (Chúng tôi mở cửa lúc chín giờ). *Sie erreichen uns telefonisch ab zehn* (Quý khách
+    liên hệ được qua điện thoại từ mười giờ). Hai mốc đều có thật. *Telefonisch* (qua điện thoại) giới hạn mốc thứ
+    hai, vì thế trước giờ đó vẫn có thể đến nếu cửa đã mở.'
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Chọn điều kiện ứng với nhu cầu
+  tag: how
+  body: |-
+    **Làm thử:** Bạn có lịch nhưng muốn dời sang ngày khác. Phải làm gì?
+    > Hier ist das Fotostudio. Für einen neuen Termin schicken Sie uns bitte eine E-Mail. Wenn Sie Ihren Termin ändern möchten, rufen Sie uns nach zehn Uhr an.
+
+    Email dùng để đặt lịch mới. Bạn đã có lịch, nên nhánh *Ihren Termin ändern* (đổi lịch của quý khách) dẫn đến gọi điện sau 10 giờ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Để lại lời nhắn là một lựa chọn riêng
+  tag: tradeoff
+  body: '*Hinterlassen Sie bitte eine Nachricht* nghĩa là vui lòng để lại lời nhắn. Người nghe có thể được yêu cầu
+    đọc tên và số gọi lại khi chưa có nhân viên bắt máy. Câu này không đồng nghĩa với *Rufen Sie später noch einmal
+    an* (Vui lòng gọi lại lần nữa sau). Ghi hai hành động khác nhau.'
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Ghi đúng một dòng rồi đối chiếu
+  tag: recap
+  body: Đặt mỗi nhu cầu một dòng, ví dụ “đặt mới → email”, “dời lịch → gọi”. Khi chữa, hỏi bạn đã nghe nhầm động
+    từ hay đã chọn đúng động từ của nhánh khác. Luyện lại một đoạn theo cả hai câu hỏi khác nhau để thấy cùng một
+    tin có thể cho hai đáp án đúng ở hai câu riêng.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: „Wir öffnen um acht. Telefonisch sind wir ab neun erreichbar.“ Từ mấy giờ có thể liên hệ qua điện thoại?
+  options:
+  - 08:00
+  - 09:00
+  - '17:00'
+  answer: 1
+  why: „Telefonisch … ab neun“ nghĩa là liên hệ được qua điện thoại từ 9 giờ. 8 giờ là giờ mở cửa tại chỗ.
+- q: „Neue Kunden schreiben uns bitte eine E-Mail. Für Fragen zu Ihrer Rechnung wählen Sie die Zwei.“ Khách có thắc
+    mắc về hoá đơn cần làm gì?
+  options:
+  - Gửi email đặt chỗ
+  - Đọc số điện thoại sau tiếng bíp
+  - Bấm phím 2
+  answer: 2
+  why: „Fragen zu Ihrer Rechnung“ là thắc mắc về hoá đơn và dẫn tới „wählen Sie die Zwei“ (bấm số 2). Email dành
+    cho khách mới.
+- q: „Wir können gerade nicht ans Telefon gehen. Bitte sagen Sie nach dem Signal Ihren Namen und Ihre Telefonnummer.“
+    Người gọi được yêu cầu làm gì?
+  options:
+  - Để lại tên và số điện thoại
+  - Giữ máy tới khi có nhân viên
+  - Đọc địa chỉ và số nhà
+  answer: 0
+  why: „Nach dem Signal“ là sau tiếng hiệu, và lời dặn yêu cầu nói tên cùng số điện thoại. Tin nhắn không yêu cầu
+    giữ máy hoặc đọc địa chỉ.

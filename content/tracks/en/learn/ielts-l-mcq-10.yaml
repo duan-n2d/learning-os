@@ -1,0 +1,207 @@
+id: ielts-l-mcq-10
+chapter: Listening · Multiple choice
+order: 1210
+title: 'Luyện bấm giờ: sáu câu, rồi ghi sổ lỗi theo nguyên nhân'
+level: intermediate
+minutes: 15
+summary: Làm một bộ sáu câu theo đúng nhịp thi, chấm bằng bằng chứng và phân loại lỗi để biết tuần sau luyện gì.
+learn:
+- Mô phỏng nhịp một lần nghe bằng transcript được đọc to
+- Chấm bằng câu chứng minh, không chỉ bằng chữ cái
+- Xếp lỗi vào năm nhóm và chọn bài ôn tương ứng
+diagram:
+  nodes:
+  - id: n1
+    label: nhịp thi
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: đề 1-3
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: đề 4-6
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: chấm bằng chứng
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: 5 nhóm lỗi
+    kind: service
+    x: 50
+    y: 46
+  - id: n6
+    label: sổ lỗi
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Đọc thầm transcript thì quá dễ
+  tag: problem
+  body: |-
+    Đọc transcript, bạn có thể dừng và quay lại. Trong phòng thi thì không. Để giữ áp lực thật, hãy nhờ một người đọc to đoạn dưới đây với tốc độ nói chuyện, hoặc tự thu âm rồi nghe lại vào ngày hôm sau.
+
+    Đọc đề trong 40 giây, nghe một lần, không dừng. Chỉ mở lại phần chữ khi đã khoanh đủ. Nếu tự thu, đừng làm bài ngay sau khi thu vì bạn còn nhớ nội dung.
+  show:
+  - n1
+  focus:
+  - n1
+- title: 'Hội thoại Part 1: đăng ký khoá bơi'
+  tag: how
+  body: |-
+    > 1 The woman wants lessons for
+    > A herself. B her son. C her father.
+    > 2 Lessons take place on
+    > A Monday. B Wednesday. C Friday.
+    > 3 She will pay
+    > A online. B by phone. C at the desk.
+
+    **Man:** Hill Street Pool, can I help?
+    **Woman:** Hello, I'd like to book beginners' lessons. My son learned with you, and now my dad's decided it's his turn.
+    **Man:** Lovely. Beginners are Mondays and Fridays. Oh, sorry, the Friday group's full. Wednesday's for improvers.
+    **Woman:** Then it's Monday. Can I pay now over the phone?
+    **Man:** We can't take cards by phone, I'm afraid. The website's down as well, so it'd have to be when you arrive.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: 'Trao đổi Part 3: bài khảo sát'
+  tag: how
+  body: |-
+    > 4 What was the main weakness of the survey?
+    > A too few people B unclear questions C the time of day
+    > 5 What surprised Yusuf?
+    > A how honest people were B how long it took C how many refused
+    > 6 They will next
+    > A write the introduction. B speak to their tutor. C repeat part of the survey.
+
+    **Erin:** Two hundred replies. I was afraid we'd get fifty.
+    **Yusuf:** Yes, numbers weren't the problem. But we only asked in the mornings, so we missed anyone with a job.
+    **Erin:** The questions were clear enough, at least. Were you expecting so many to say no?
+    **Yusuf:** I was, actually. It's how openly they talked about money that I hadn't expected.
+    **Erin:** So, do we start on the introduction?
+    **Yusuf:** Let's do some evening interviews first. Dr Patel's already said that's fine.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Đáp án và câu quyết định
+  tag: how
+  body: |-
+    1. **C**: "now my dad's decided it's his turn"; con trai đã học xong
+    2. **A**: thứ Sáu bị sửa "sorry… full", thứ Tư cho lớp nâng cao
+    3. **C**: không nhận thẻ qua điện thoại, web hỏng, "when you arrive"
+    4. **C**: "we only asked in the mornings"
+    5. **A**: "how openly they talked… I hadn't expected"; chuyện nhiều người từ chối thì đã đoán trước
+    6. **C**: "Let's do some evening interviews first"; thầy đã đồng ý nên không cần hỏi nữa
+
+    Chỉ tính đúng khi bạn chỉ ra được câu quyết định.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Gọi tên lỗi để biết sửa gì
+  tag: idea
+  body: |-
+    - **Từ trùng**: khoanh vì nghe thấy chữ trong đề. Ôn bài về bẫy nhắc tên.
+    - **Đổi ý**: khoanh trước câu sửa. Ôn bài về quyết định cuối.
+    - **Diễn đạt lại**: không nối được lời nói với phương án. Ôn năm kiểu đổi lời.
+    - **Thái độ**: hiểu từng chữ mà nhầm chiều. Ôn gói câu Part 3.
+    - **Lạc nhịp**: còn nghĩ câu trước khi câu sau đã tới. Luyện nhập lại ở cụm chuyển ý.
+
+    Ghi mỗi lỗi một dòng: số câu, nhóm lỗi, câu nói đã bỏ lỡ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Luyện nhóm lỗi nhiều nhất trước
+  tag: recap
+  body: |-
+    Sau ba bộ đề, đếm xem nhóm nào nhiều lỗi nhất và dành buổi kế tiếp cho riêng nhóm đó. Làm thêm đề mới mà không đổi cách nghe thì chỉ lặp lại cùng một lỗi.
+
+    Giữ nguyên một điều kiện khi so các lần làm: nghe một lần, không dừng. Nếu lần này bạn nghe lại hai lần thì điểm không so được với lần trước.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: '"Staff: The small van''s forty pounds a day. The big one''s sixty, but there''s an offer this week, so it''s
+    the same as the small one. Customer: I''ll take the big one, then." Khách trả bao nhiêu một ngày?'
+  options:
+  - £40
+  - £60
+  - £100
+  answer: 0
+  why: '"The same as the small one" nghĩa là xe lớn tuần này cũng bốn mươi bảng. Sáu mươi là giá thường.'
+- q: '"Mia: Was the lecture any good? Ben: I''d expected to be bored, to be honest. I ended up taking six pages
+    of notes." Ben cảm thấy thế nào về bài giảng?'
+  options:
+  - It was as boring as he had expected.
+  - It was too long to take notes.
+  - It was more interesting than he had expected.
+  answer: 2
+  why: '"I''d expected to be bored" là dự đoán trước đó, "ended up taking six pages of notes" cho thấy thực tế ngược
+    lại.'
+- q: Bạn chọn "online" vì nghe chữ "website", trong khi người nói bảo "The website's down". Lỗi này thuộc nhóm nào?
+  options:
+  - 'Đổi ý: khoanh trước câu sửa'
+  - 'Từ trùng: khoanh vì nghe thấy chữ trong đề'
+  - 'Lạc nhịp: còn nghĩ câu trước'
+  answer: 1
+  why: Bạn bắt đúng chủ đề nhưng dừng ở từ khoá, bỏ qua "down" (đang hỏng) vốn loại phương án đó.
+- q: '"Tom: Shall we email the museum? Zoe: I rang them this morning, actually. They''re sending the photos tonight.
+    Tom: Great, then let''s sort out the captions while we wait." Việc tiếp theo họ làm là gì?'
+  options:
+  - write the captions
+  - email the museum
+  - take some photos
+  answer: 0
+  why: '"Let''s sort out the captions while we wait" là câu chốt. Email không cần nữa vì Zoe đã gọi, còn ảnh thì
+    bảo tàng gửi.'

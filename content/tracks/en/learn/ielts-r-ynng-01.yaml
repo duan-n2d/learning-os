@@ -1,0 +1,214 @@
+id: ielts-r-ynng-01
+chapter: Reading · Yes / No / Not Given
+order: 1901
+title: 'Yes, No, Not Given: đề hỏi tác giả nghĩ gì'
+level: intermediate
+minutes: 10
+summary: Biết dạng này khác True, False, Not Given ở chỗ nào, và thử cả ba nhãn trên một bài bình luận về văn phòng
+  mở.
+learn:
+- Đối tượng để so là quan điểm hay khẳng định của tác giả
+- Yes là tác giả đồng ý, No là trái ý, Not Given là không bàn tới
+- Tìm lập trường trước, tìm chi tiết sau
+diagram:
+  nodes:
+  - id: n1
+    label: ý của tác giả
+    kind: server
+    x: 50
+    y: 30
+  - id: n2
+    label: văn phòng mở
+    kind: client
+    x: 17
+    y: 12
+  - id: n3
+    label: 'Yes: đồng ý'
+    kind: service
+    x: 83
+    y: 12
+  - id: n4
+    label: 'No: trái ý'
+    kind: service
+    x: 83
+    y: 48
+  - id: n5
+    label: 'Not Given: không bàn'
+    kind: service
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+steps:
+- title: Cùng ba nhãn, khác điều được hỏi
+  tag: problem
+  body: |-
+    Dạng True, False, Not Given hỏi bài **ghi thông tin gì**. Dạng Yes, No, Not Given hỏi **tác giả đứng ở đâu**: phát biểu có khớp với quan điểm hoặc khẳng định của người viết không.
+
+    Đề Academic có ít nhất một bài mang lập luận chi tiết, và giọng tác giả lộ rõ nhất ở loại bài ấy. Ở đó một câu có thể chứa thông tin đúng mà vẫn là ý của người khác, hoặc nói điều này để ngụ ý điều kia.
+
+    Các bài trong part này do tài liệu tự viết. "Tôi" trong bài là một người viết hư cấu.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Một đoạn bình luận
+  tag: how
+  body: |-
+    > The open-plan office was sold to us as a machine for conversation. Take away the walls, the argument went, and ideas will flow. Anyone who has worked in one knows what flows instead: the noise of other people's phone calls. It is hardly surprising that staff put on headphones and send messages to colleagues sitting three metres away. Managers like the arrangement because it is cheap, and I have no quarrel with saving money. What I object to is the pretence that it was done for our benefit. A firm that truly wants people to talk should first give them somewhere quiet to think.
+
+    *open-plan*: không vách ngăn; *have no quarrel with*: không phản đối; *pretence*: sự giả vờ. Lập trường: tác giả không chê tiết kiệm, tác giả chê sự thiếu thành thật.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Tác giả sẽ gật đầu
+  tag: idea
+  body: |-
+    > Companies have not been honest about why they chose open-plan offices.
+
+    Tìm câu có lập trường: "What I **object to** is the **pretence** that it was done for our benefit." Công ty giả vờ làm vì nhân viên, trong khi thật ra vì rẻ. Đưa phát biểu cho tác giả đọc, người ấy sẽ gật đầu: **YES**.
+
+    Phép thử này dùng được cho cả dạng: hình dung tác giả đọc từng phát biểu và phản ứng ra sao.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Tác giả sẽ lắc đầu
+  tag: idea
+  body: |-
+    > It is wrong for companies to save money on office space.
+
+    "I have no quarrel with saving money" (tôi không phản đối việc tiết kiệm). Tác giả sẽ lắc đầu: **NO**.
+
+    Câu này dễ ghi nhầm Yes, vì cả đoạn đang chê văn phòng mở. Tác giả chê **một điều** không có nghĩa là chê mọi điều liên quan. Hãy tìm đúng thứ bị chê: sự giả vờ, không phải việc tiết kiệm.
+  key: Chê A không kéo theo chê mọi thứ đi cùng A.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Tác giả chưa hề nói
+  tag: idea
+  body: |-
+    > Staff would work better at home.
+
+    Tác giả không thích văn phòng mở, và người đọc dễ nối tiếp: vậy chắc ủng hộ làm ở nhà. Đoạn không nhắc tới chuyện đó. Không biết tác giả nghĩ gì thì ghi **NOT GIVEN**.
+
+    Cái bẫy riêng của dạng này là **đoán hộ tác giả** điều tiếp theo. Bạn có thể đoán rất đúng tính người viết, nhưng nhãn chỉ dựa vào điều đã viết ra.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Làm thử ba câu
+  tag: how
+  body: |-
+    > 1 Open-plan offices have made conversation easier.
+    > 2 Firms should provide quiet spaces if they want staff to talk.
+    > 3 Employers ought to pay for headphones.
+
+    1 **NO**: người ngồi cách nhau ba mét còn nhắn tin cho nhau, và câu "knows what flows instead" cho thấy lời hứa không thành. 2 **YES**: "should first give them somewhere quiet to think". 3 **NOT GIVEN**: có nhắc tai nghe, không bàn ai trả tiền.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e1
+  - e2
+  - e3
+  - e4
+  focus:
+  - n1
+  - n5
+- title: Tìm lập trường trước chi tiết
+  tag: recap
+  body: |-
+    Đọc xong một đoạn bình luận, viết một dòng: tác giả **khen, chê, khuyên hay còn ngờ** điều gì. Rồi mới xét từng phát biểu:
+
+    - Tác giả sẽ gật đầu, và tôi chỉ được câu nào khiến tôi nghĩ vậy: Yes.
+    - Tác giả sẽ lắc đầu, cũng có câu để chỉ: No.
+    - Không biết người ấy sẽ phản ứng ra sao: Not Given.
+
+    Chín bài sau tập nghe giọng tác giả, gán ý đúng chủ, đo mức chắc chắn, nhận nhượng bộ và ẩn ý.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e1
+  - e2
+  - e3
+  - e4
+  focus:
+  - n1
+check:
+- q: 'Đoạn văn: "City planners love fountains, and so do I, in moderation. But a square that has three of them and
+    not one bench has been designed for photographs, not for people." Phát biểu: "Squares should have somewhere
+    for people to sit."'
+  options:
+  - 'Yes'
+  - 'No'
+  - Not Given
+  answer: 0
+  why: Tác giả chê quảng trường không có lấy một chiếc ghế dài là làm để chụp ảnh chứ không phải cho con người.
+    Người viết câu ấy sẽ gật đầu với phát biểu.
+- q: 'Đoạn văn: "The council calls its new bins a success. Since half of them were taken away again within a year,
+    one wonders what a failure would look like." Phát biểu: "The new bins have been successful."'
+  options:
+  - 'Yes'
+  - 'No'
+  - Not Given
+  answer: 1
+  why: '"A success" là lời của hội đồng. Tác giả đáp rằng một nửa số thùng đã bị dỡ đi và hỏi mỉa: vậy thất bại
+    thì trông thế nào? Lập trường của tác giả trái với phát biểu.'
+- q: 'Đoạn văn: "The cookery programme is charming, and its presenter has the rare gift of making mistakes gracefully.
+    I have watched every episode and learned, I think, one recipe." Phát biểu: "The programme ought to be shown
+    earlier in the evening."'
+  options:
+  - 'Yes'
+  - 'No'
+  - Not Given
+  answer: 2
+  why: Tác giả khen chương trình dễ thương và đùa rằng chỉ học được một món. Giờ chiếu không được bàn tới, nên không
+    biết tác giả nghĩ gì về nó.
+- q: Trong dạng Yes, No, Not Given, bạn đối chiếu phát biểu với điều gì?
+  options:
+  - Ý kiến của số đông được nhắc trong bài
+  - Ý kiến của chính bạn về vấn đề
+  - Quan điểm hoặc khẳng định của người viết
+  - Sự thật mà bạn đã biết từ trước
+  answer: 2
+  why: Đề hỏi phát biểu có khớp với quan điểm, khẳng định của tác giả không. Ý của số đông có thể xuất hiện trong
+    bài, nhưng tác giả có đồng ý hay không là chuyện khác.

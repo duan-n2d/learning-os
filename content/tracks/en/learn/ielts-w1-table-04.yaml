@@ -1,0 +1,199 @@
+id: ielts-w1-table-04
+chapter: Writing Task 1 · Table
+order: 3104
+title: 'Hai mươi bốn ô, năm câu: giữ gì, bỏ gì, gộp gì'
+level: intermediate
+minutes: 11
+summary: Với bảng sáu hàng bốn cột, giữ số cực trị và số tương phản, bỏ số ở giữa, gộp những số gần nhau thành một
+  khoảng.
+learn:
+- Hai loại số nên giữ nguyên trong bài
+- Câu hỏi thử để quyết định bỏ một con số
+- Gộp nhiều ô bằng "between … and …", "around"
+diagram:
+  nodes:
+  - id: n1
+    label: 24 con số
+    kind: queue
+    x: 12
+    y: 30
+  - id: n2
+    label: 'giữ: cực trị'
+    kind: client
+    x: 36
+    y: 11
+  - id: n3
+    label: 'giữ: tương phản'
+    kind: client
+    x: 65
+    y: 11
+  - id: n4
+    label: 'bỏ: số ở giữa'
+    kind: client
+    x: 36
+    y: 49
+  - id: n5
+    label: 'gộp: một khoảng'
+    kind: client
+    x: 65
+    y: 49
+  - id: n6
+    label: năm câu, 12 ô
+    kind: cache
+    x: 88
+    y: 30
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n3
+    to: n6
+  - id: e6
+    from: n5
+    to: n6
+steps:
+- title: Đọc hết bảng là hết chỗ
+  tag: problem
+  body: |-
+    > The table below shows the number of members in six sports clubs in one town in 2022, by age group.
+
+    Số liệu giả định, theo thứ tự dưới 12 tuổi, 12-17, 18-40, trên 40:
+    - Bơi (swimming): 140, 95, 60, 85
+    - Bóng đá (football): 120, 130, 110, 15
+    - Tennis: 30, 45, 70, 75
+    - Cầu lông (badminton): 20, 35, 90, 60
+    - Judo: 55, 50, 25, 5
+    - Golf: 0, 5, 30, 95
+
+    Nếu mỗi số cần tám từ để thành câu, 24 số đã ngốn gần 200 từ mà chưa có so sánh nào.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Số cao nhất và thấp nhất
+  tag: how
+  body: |-
+    Cao nhất bảng là 140 (bơi, dưới 12 tuổi). Thấp nhất là 0 (golf, cũng dưới 12 tuổi). Hai số nằm cùng một cột, nên ghép được:
+
+    > Swimming was the most popular sport among children under 12, with 140 members, whereas golf had none at all in this group.
+
+    (Bơi được trẻ dưới 12 tuổi ưa chuộng nhất, còn golf không có em nào.) Với số 0, viết *none at all* hoặc *no members*, tự nhiên hơn *0 members*.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Hàng đổi mạnh từ trái sang phải
+  tag: how
+  body: |-
+    > Football clubs had 130 teenage members but only 15 over the age of 40.
+    > Golf was the reverse, with just five teenagers and 95 members over 40.
+
+    (Bóng đá có 130 hội viên tuổi thiếu niên nhưng chỉ 15 người trên 40 tuổi. Golf thì ngược lại.)
+
+    Mỗi câu giữ đúng hai số, là hai đầu của sự tương phản. *Was the reverse* nối hai hàng ngược chiều mà không cần giải thích thêm. Ô 110 của bóng đá nằm giữa nên bỏ.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Câu hỏi thử cho từng con số
+  tag: how
+  body: |-
+    Hỏi: **nếu xoá số này, nhận xét nào của tôi mất bằng chứng?** Không có thì xoá.
+
+    - Bơi 95 và 60: không cực trị, không tương phản mạnh. Bỏ.
+    - Judo 25: nằm giữa 50 và 5. Bỏ.
+    - Golf 30: nằm giữa 5 và 95. Bỏ.
+
+    Bỏ số không có nghĩa là bỏ hàng. Cả sáu câu lạc bộ vẫn cần có mặt trong bài, dù chỉ trong một mệnh đề.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Bốn ô thành một cụm
+  tag: how
+  body: |-
+    > Tennis and badminton were more popular with adults, attracting between 60 and 90 members in each of the two older groups.
+
+    (Tennis và cầu lông được người lớn chuộng hơn, thu hút từ 60 đến 90 hội viên ở mỗi nhóm lớn tuổi.) Cụm này thay cho 70, 75, 90 và 60.
+
+    **Làm thử:** gộp hai số của judo ở hai nhóm nhỏ tuổi, 55 và 50. Một đáp án: *Judo had around 50 members in each of the two youngest groups.*
+  key: Hai số gần nhau thì gộp, hai số xa nhau thì đặt đối diện.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Overview viết sau khi đã chọn số
+  tag: recap
+  body: |-
+    > Overall, children and teenagers mainly joined swimming and football clubs, while golf and racket sports appealed more to adults.
+
+    (Trẻ em và thiếu niên chủ yếu vào câu lạc bộ bơi và bóng đá, còn golf và các môn dùng vợt hấp dẫn người lớn hơn.)
+
+    Năm câu ở trên phủ 12 trong 24 ô, nhưng chỉ đọc sáu con số chính xác: 140, 130, 15, 5, 95 và số 0. Phần còn lại đi theo khoảng. Khi luyện, hãy gạch trên bảng những ô mình đã dùng và xem còn hàng nào trống hoàn toàn.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  - e6
+  focus:
+  - n6
+check:
+- q: Doanh số pho mát trong bốn quý là 12, 13, 12 và 13 tấn. Cách viết nào gọn và đúng?
+  options:
+  - Cheese sales stayed at around 12 to 13 tonnes.
+  - Cheese sales were 12, then 13, then 12, then 13 tonnes.
+  - Cheese sales rose and fell sharply during the year.
+  answer: 0
+  why: Bốn số gần nhau nên gộp thành một khoảng. Đọc từng quý thì tốn chữ, còn "sharply" nói quá về mức chênh một
+    tấn.
+- q: 'Doanh số kem theo quý: 20, 90, 140, 30 (nghìn hộp). Bạn muốn chứng minh "Sales were highly seasonal" (bán
+    theo mùa rất rõ). Cặp số nào hợp nhất?'
+  options:
+  - 90 ở quý hai và 30 ở quý bốn
+  - 140 ở quý ba và 20 ở quý một
+  - 90 ở quý hai và 140 ở quý ba
+  answer: 1
+  why: Tính mùa vụ rõ nhất khi đặt số cao nhất cạnh số thấp nhất. Hai cặp kia bỏ mất một trong hai cực nên bằng
+    chứng yếu hơn.
+- q: Bảng cho giá bốn loại vé ở ba rạp. Nhận xét của bạn là "The Orion was the most expensive cinema for every type
+    of ticket." Nên đưa bao nhiêu số làm bằng chứng?
+  options:
+  - Đủ mười hai con số của bảng
+  - Không cần con số nào
+  - Một hoặc hai cặp số tiêu biểu
+  answer: 2
+  why: Nhận xét đã phủ cả bảng nhờ "every type of ticket", nên một hoặc hai ví dụ là đủ. Mười hai số biến câu thành
+    danh sách, còn không có số nào thì thiếu bằng chứng.

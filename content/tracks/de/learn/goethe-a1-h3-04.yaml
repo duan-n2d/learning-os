@@ -1,0 +1,170 @@
+id: goethe-a1-h3-04
+chapter: Goethe A1 · Hören Teil 3 · Tin nhắn điện thoại
+order: 1304
+title: Phân biệt giờ hẹn, thời lượng và hạn cuối trong tin nhắn
+level: beginner
+minutes: 11
+summary: Tập chọn đúng loại thông tin thời gian khi người gọi nói giờ, thêm số phút và đặt hạn chót trong cùng một
+  đoạn.
+learn:
+- Phân biệt um, bis và noch
+- Tính giờ mới khi người gọi báo lùi hoặc đến muộn
+- Kiểm lại thời điểm được hỏi ở lượt hai
+diagram:
+  nodes:
+  - id: n1
+    label: Nhiều con số
+    kind: queue
+    x: 12
+    y: 30
+  - id: n2
+    label: um và bis
+    kind: service
+    x: 36
+    y: 11
+  - id: n3
+    label: noch và seit
+    kind: client
+    x: 65
+    y: 11
+  - id: n4
+    label: Giờ mới
+    kind: client
+    x: 36
+    y: 49
+  - id: n5
+    label: Trước hay sau
+    kind: storage
+    x: 65
+    y: 49
+  - id: n6
+    label: Ghi theo loại
+    kind: cache
+    x: 88
+    y: 30
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n3
+    to: n6
+  - id: e6
+    from: n5
+    to: n6
+steps:
+- title: Một con số có thể là mốc hoặc khoảng
+  tag: problem
+  body: '*Wie lange?* (Bao lâu?) và *Um wie viel Uhr?* (Lúc mấy giờ?) đều dẫn đến số. Tuy vậy, một câu hỏi cần khoảng
+    thời gian và câu kia cần giờ đồng hồ. Khi đề cho 15 phút, 15 giờ và 15 giờ 15, hãy khoanh loại đáp án đúng trước
+    khi so từng số.'
+  show:
+  - n1
+  focus:
+  - n1
+- title: Giờ diễn ra và hạn cuối
+  tag: idea
+  body: '*Der Kurs beginnt um zehn* (Khoá học bắt đầu lúc mười giờ) nêu giờ khởi đầu. *Ich bin bis zehn im Büro*
+    (Tôi ở văn phòng đến mười giờ) nêu hạn cuối của việc ở văn phòng. Nghe số *zehn* là chưa đủ. Ghép nó với *beginnt
+    um* hoặc *bin bis* để biết nó mô tả điều gì.'
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Một khoảng còn lại hoặc đã qua
+  tag: how
+  body: '*Noch fünf Minuten* (thêm năm phút nữa) đếm từ bây giờ về sau. *Seit fünf Minuten* (đã được năm phút) đếm
+    khoảng bắt đầu trước bây giờ. Khi ai đó nói đã đợi mười phút và chỉ muốn đợi thêm năm phút, câu hỏi *Wie lange
+    noch?* yêu cầu năm phút.'
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Ghép giờ gốc với số phút lùi
+  tag: how
+  body: |-
+    **Làm thử:** *Wann kommt Arno?* (Arno đến lúc nào?)
+    > Hallo, hier ist Arno. Wir haben um zwölf ein Treffen. Ich komme heute zehn Minuten später.
+
+    Giờ hẹn là 12:00, Arno đến muộn mười phút nên đáp án là 12:10. Ghi “12 + 10” ở lượt một. Lượt hai nghe lại *später* (muộn hơn) trước khi chốt.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Kiểm đơn vị và hướng
+  tag: tradeoff
+  body: '*Zehn vor zwölf* (mười hai giờ kém mười) là 11:50. *Zehn nach zwölf* (mười hai giờ mười) là 12:10. Nếu
+    câu nói kèm hai mốc, đừng đổi giờ của cả hai. Chỉ đổi mốc trực tiếp đi cùng động từ đề hỏi, ví dụ giờ tàu đến
+    hoặc giờ phòng khám mở cửa.'
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Viết giờ và số phút khác nhau
+  tag: recap
+  body: Tập ghi giờ dưới dạng 08:20 và khoảng thời gian dưới dạng 20 phút. Với hạn cuối, ghi thêm “đến”. Cách ghi
+    giữ nghĩa của con số trong lúc bạn chờ lượt nghe tiếp theo. Khi chữa, đánh dấu mình nghe sai số hay nghe đúng
+    số nhưng gán sai vai trò.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  - e6
+  focus:
+  - n6
+check:
+- q: „Der Laden öffnet um acht. Ich komme eine halbe Stunde später.“ Người gọi sẽ đến lúc mấy giờ?
+  options:
+  - 08:00
+  - 07:30
+  - 08:30
+  answer: 2
+  why: „Eine halbe Stunde später“ nghĩa là muộn hơn nửa tiếng. Cộng 30 phút vào giờ cửa hàng mở lúc 08:00.
+- q: „Ich warte seit zwanzig Minuten. Ich bleibe noch fünf Minuten hier.“ Người gọi sẽ đợi thêm bao lâu?
+  options:
+  - 5 phút
+  - 20 phút
+  - 25 phút
+  answer: 0
+  why: „Noch fünf Minuten“ là khoảng còn lại. Hai mươi phút đã qua, hai mươi lăm phút là tổng nếu người gọi đợi
+    hết.
+- q: „Die Anmeldung beginnt um neun. Bitte melden Sie sich bis zwölf an. Der Kurs startet um zwei.“ Hạn đăng ký
+    là lúc nào?
+  options:
+  - 09:00
+  - '12:00'
+  - '14:00'
+  answer: 1
+  why: „Bis zwölf“ cho biết hạn đăng ký là 12 giờ. 09:00 là lúc bắt đầu nhận đăng ký, 14:00 là lúc lớp bắt đầu.
