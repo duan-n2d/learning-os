@@ -69,11 +69,13 @@ test('a late 401 cannot log out a new session with the same token', async () => 
 
 test('cached requests use the identity captured when invoked, not a later login', async () => {
   setToken('old')
-  globalThis.fetch = async (_, init) => Response.json({identity:init.headers.Authorization})
+  const credentials = []
+  globalThis.fetch = async (_, init) => { credentials.push(init.headers.Authorization); return Response.json({identity:init.headers.Authorization}) }
   const old = api('/learn',{cacheMs:1000})
   setToken('new')
-  assert.equal((await old).identity,'Bearer old')
+  await assert.rejects(old, e => e.status === 0)
   assert.equal((await api('/learn',{cacheMs:1000})).identity,'Bearer new')
+  assert.deepEqual(credentials,['Bearer old','Bearer new'])
 })
 
 test('current implicit 401 notifies, explicit credential checks do not', async () => {
@@ -104,4 +106,63 @@ test('explicit and implicit cached calls with the same token have separate auth 
   assert.deepEqual(results.map(r => r.status),['rejected','rejected'])
   assert.equal(notifications,1)
   assert.equal(getToken(),null)
+})
+
+test('late settings success cannot apply a prior session theme', async () => {
+  let finish
+  let theme = 'new'
+  globalThis.fetch = () => new Promise(resolve => { finish = resolve })
+  setToken('old')
+  const effect = api('/settings').then(s => { theme = s.theme })
+  setToken(null)
+  setToken('new')
+  finish(Response.json({theme:'old'}))
+  await assert.rejects(effect, e => e.status === 0)
+  assert.equal(theme,'new')
+})
+
+test('late chat create cannot continue a multi-step mutation with the next login', async () => {
+  let finish, calls = 0
+  globalThis.fetch = () => {
+    calls++
+    return new Promise(resolve => { finish = resolve })
+  }
+  setToken('same')
+  const send = api('/chat/threads',{body:{track_id:'x'}})
+    .then(thread => api('/chat/threads/'+thread.id+'/messages',{body:{content:'old question'}}))
+  setToken(null)
+  setToken('same')
+  globalThis.fetch = async () => { calls++; return Response.json({ok:true}) }
+  finish(Response.json({id:'old-thread'}))
+  await assert.rejects(send, e => e.status === 0)
+  assert.equal(calls,1)
+})
+
+test('explicit credential checks remain independent of local login changes', async () => {
+  let finish
+  globalThis.fetch = () => new Promise(resolve => { finish=resolve })
+  setToken('old')
+  const check = api('/auth/check',{token:'candidate'})
+  setToken('new')
+  finish(Response.json({ok:true}))
+  assert.deepEqual(await check,{ok:true})
+})
+
+
+test('late write rejects its continuation but invalidates the shared backend cache', async () => {
+  let finish, progress = 0, calls = 0
+  globalThis.fetch = async (_, init) => {
+    if (init.method === 'PUT') return new Promise(resolve => { finish = resolve })
+    calls++
+    return Response.json({progress})
+  }
+  setToken('old')
+  const pending = api('/learn/progress',{method:'PUT',body:{}})
+  setToken('new')
+  assert.equal((await api('/learn',{cacheMs:1000})).progress,0)
+  progress=1
+  finish(Response.json({progress}))
+  await assert.rejects(pending,e => e.status === 0)
+  assert.equal((await api('/learn',{cacheMs:1000})).progress,1)
+  assert.equal(calls,2)
 })

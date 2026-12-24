@@ -39,6 +39,20 @@ export function setToken(t: string | null) {
 }
 
 type ApiInit = { method?: string; body?: unknown; token?: string; signal?: AbortSignal; cacheMs?: number }
+type SessionSnapshot = { token: string | null; explicit: boolean; epoch: number }
+
+function isCurrentSession(session: SessionSnapshot): boolean {
+  return session.epoch === sessionEpoch && session.token === getToken()
+}
+
+function acceptSessionResult<T>(value: T, session: SessionSnapshot): T {
+  if (!session.explicit && !isCurrentSession(session)) {
+    // The server may already have processed a mutation. Do not retry or
+    // continue the previous session's asynchronous UI action automatically.
+    throw new ApiError(0, 'Phiên truy cập đã thay đổi. Tải lại trước khi thử lại.')
+  }
+  return value
+}
 
 export async function api<T>(path: string, init: ApiInit = {}): Promise<T> {
   // Bind the wire credential and auth side-effects to the initiating session.
@@ -47,16 +61,17 @@ export async function api<T>(path: string, init: ApiInit = {}): Promise<T> {
   if (method === 'GET') {
     // Abortable callers own their request; never share another caller's cancellation.
     if (!init.signal && (init.cacheMs ?? 0) > 0) {
-      return getCache.get(JSON.stringify([session.token, session.explicit, path]), () => request<T>(path, init, session), init.cacheMs!)
+      return acceptSessionResult(await getCache.get(JSON.stringify([session.token, session.explicit, path]), () => request<T>(path, init, session), init.cacheMs!), session)
     }
-    return request<T>(path, init, session)
+    return acceptSessionResult(await request<T>(path, init, session), session)
   }
   invalidateApiCache()
-  try { return await request<T>(path, init, session) }
+  try { return acceptSessionResult(await request<T>(path, init, session), session) }
+  // A completed write may change this single-learner backend even after re-login.
   finally { invalidateApiCache() }
 }
 
-async function request<T>(path: string, init: ApiInit, session: { token: string | null; explicit: boolean; epoch: number }): Promise<T> {
+async function request<T>(path: string, init: ApiInit, session: SessionSnapshot): Promise<T> {
   const { token } = session
   let res: Response
   try {
@@ -86,7 +101,7 @@ async function request<T>(path: string, init: ApiInit, session: { token: string 
       (data && typeof data === 'object' && 'error' in data && typeof (data as { error: unknown }).error === 'string'
         ? (data as { error: string }).error
         : null) ?? `Máy chủ trả lỗi ${res.status}. Thử lại sau ít phút.`
-    if (res.status === 401 && !session.explicit && session.epoch === sessionEpoch && token === getToken()) {
+    if (res.status === 401 && !session.explicit && isCurrentSession(session)) {
       invalidateApiCache()
       onUnauthorized('Mã truy cập không đúng hoặc đã đổi. Nhập lại mã APP_TOKEN của Worker.')
     }
