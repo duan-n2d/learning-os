@@ -673,7 +673,7 @@ test('lesson chat grounds Goethe A1 and IELTS in the selected step and replays t
   const englishStep = { lesson_id: 'en/ielts-w1-table-01', step_index: 0 }
   const citation = { ...germanStep, lesson_title: 'Lesson title', step_title: 'Explanation' }
 
-  const german = await send('Goethe private thread marker', { ...germanStep, body: 'CLIENT_TEXT' })
+  const german = await send('Isolated turn marker', { ...germanStep, body: 'CLIENT_TEXT' })
   assert.equal(german.status, 200, JSON.stringify(german.json))
   assert.equal(lastPrompt().lesson_step.body, 'goethe-a1-h3-01 step 1')
   assert.match(calls.at(-1)[0].content, /German at Goethe A1 level/)
@@ -685,14 +685,14 @@ test('lesson chat grounds Goethe A1 and IELTS in the selected step and replays t
   const follow = await send('Còn trường hợp này?', { ...germanStep, step_index: 0 })
   assert.equal(follow.status, 200)
   assert.equal(lastPrompt().lesson_step.body, 'goethe-a1-h3-01 step 0')
-  assert.match(JSON.stringify(calls.at(-1)), /Goethe private thread marker/)
+  assert.match(JSON.stringify(calls.at(-1)), /Isolated turn marker/)
 
   modelText = 'Một câu trả lời chung. [B9](https://example.invalid/forged)'
   const english = await send('Why this step?', englishStep)
   assert.equal(english.status, 200)
   assert.equal(lastPrompt().lesson_step.body, 'ielts-w1-table-01 step 0')
   assert.match(calls.at(-1)[0].content, /English for IELTS/)
-  assert.doesNotMatch(JSON.stringify(calls.at(-1)), /Goethe private thread marker|Còn trường hợp này/)
+  assert.doesNotMatch(JSON.stringify(calls.at(-1)), /Isolated turn marker|Còn trường hợp này/)
   assert.equal(english.json.messages[1].lesson_citation, null)
   assert.equal(english.json.messages[1].content, 'Một câu trả lời chung.')
 
@@ -712,6 +712,81 @@ test('lesson chat grounds Goethe A1 and IELTS in the selected step and replays t
   assert.equal((await send('Unsupported lesson', { lesson_id: 'de/goethe-a2-h3-01', step_index: 0 })).status, 400)
   assert.equal((await send('Invalid step', { ...germanStep, step_index: -1 })).status, 400)
   assert.equal(calls.length, before)
+})
+
+test('FTS step search stays within seeded courses and follows edits and deletes', async () => {
+  const { DB, request } = fixture()
+  DB.db.exec("INSERT INTO tracks(id,kind,name,created_at) VALUES ('de','language','German',1),('en','language','English',1)")
+  const insert = DB.db.prepare('INSERT INTO learn_lessons(id,track_id,slug,chapter,title,data,source,created_at) VALUES (?,?,?,?,?,?,?,1)')
+  const data = JSON.stringify({
+    steps: [{ title: 'Đặt nhãn bằng chứng', body: 'Đặt dấu nhắc. Die Straße ist leer.', key: 'Tách dữ kiện.' },
+      { title: 'Kết luận', body: 'KiemchungFTS chỉ nằm trong bước hai.' }],
+    check: [{ q: 'khoabimatkiemtra', why: 'dapankiemtra' }],
+  })
+  for (const [track, slug, source] of [
+    ['de', 'goethe-a1-h3-01', 'seed'],
+    ['de', 'goethe-a2-h3-01', 'seed'],
+    ['en', 'ielts-r-summary-01', 'seed'],
+    ['en', 'ielts-custom', 'user'],
+  ]) insert.run(`${track}/${slug}`, track, slug, 'Test chapter', 'Một bài học', data, source)
+  const search = (q, track = '') => request(`/learn/search?${new URLSearchParams(track ? { q, track } : { q })}`)
+
+  const german = await search('dat nhan bang chung strasse', 'de')
+  assert.equal(german.status, 200, JSON.stringify(german.json))
+  assert.equal(german.json[0].lesson_id, 'de/goethe-a1-h3-01')
+  assert.equal(german.json[0].step_index, 0)
+  assert.equal(german.json[0].step_title, 'Đặt nhãn bằng chứng')
+  assert.match(german.json[0].excerpt, /Đặt dấu nhắc\./)
+  const street = (await search('straße', 'de')).json
+  assert.deepEqual(street.map((row) => row.step_index), [0])
+  assert.equal(street[0].excerpt, 'Die Straße ist leer.')
+  assert.deepEqual((await search('Đặt nhãn', 'en')).json.map((row) => row.lesson_id), ['en/ielts-r-summary-01'])
+  assert.equal((await search('kiemchungfts')).json.length, 2)
+  assert.deepEqual((await search('khoabimatkiemtra OR dapankiemtra')).json, [])
+  assert.deepEqual((await search('"* () :')).json, [])
+  assert.equal((await search('tin', 'fr')).status, 400)
+
+  const id = 'de/goethe-a1-h3-01'
+  const revised = { ...JSON.parse(data), steps: [{ title: 'Bước thay thế', body: 'MetadatchangeFTS' }] }
+  DB.db.prepare('UPDATE learn_lessons SET data=? WHERE id=?').run(JSON.stringify(revised), id)
+  assert.deepEqual((await search('straße', 'de')).json, [])
+  assert.deepEqual((await search('kiemchungfts', 'de')).json, [])
+  assert.equal((await search('metadatchangefts', 'de')).json[0].step_title, 'Bước thay thế')
+  const before = DB.db.prepare('SELECT total_changes() n').get().n
+  DB.db.prepare('UPDATE learn_lessons SET data=? WHERE id=?').run(JSON.stringify({ ...revised, check: [{ q: 'New quiz only' }] }), id)
+  assert.equal(DB.db.prepare('SELECT total_changes() n').get().n - before, 1, 'a quiz-only edit should not reindex any steps')
+  DB.db.prepare('DELETE FROM learn_lessons WHERE id=?').run(id)
+  assert.deepEqual((await search('metadatchangefts', 'de')).json, [])
+})
+
+test('current-step chat supplies related FTS results from the same course and persists only offered citations', async () => {
+  const { DB, request } = fixture()
+  DB.db.exec("INSERT INTO tracks(id,kind,name,created_at) VALUES ('de','language','German',1),('en','language','English',1)")
+  const insert = DB.db.prepare('INSERT INTO learn_lessons(id,track_id,slug,chapter,title,data,created_at) VALUES (?,?,?,?,?,?,1)')
+  const lesson = (steps) => JSON.stringify({ steps })
+  insert.run('en/ielts-w1-table-01', 'en', 'ielts-w1-table-01', 'Tables', 'Sunshine',
+    lesson([{ title: 'Overview', body: 'The warm season stands out.' }, { title: 'Quantile', body: 'Fairlee has 720 hours.' }]))
+  insert.run('de/goethe-a1-h3-01', 'de', 'goethe-a1-h3-01', 'Audio', 'Message',
+    lesson([{ title: 'Fairlee', body: 'CROSS_TRACK_MARKER Fairlee 720 hours.' }]))
+  const thread = (await request('/chat/threads', { track_id: 'de' })).json
+  const path = `/chat/threads/${thread.id}`
+  const provider = { AI_PROVIDERS: 'workers', AI: { async run(_model, input) {
+    const prompt = JSON.parse(input.messages.at(-1).content)
+    assert.equal(prompt.lesson_step.body, 'The warm season stands out.')
+    assert.deepEqual(prompt.related_steps.map(({ id, body }) => ({ id, body })), [{ id: 'B2', body: 'Fairlee has 720 hours.' }])
+    return { response: 'Fairlee có 720 giờ nắng.\n[B1] [B2] [B999]' }
+  } } }
+  const result = await request(path + '/messages', {
+    content: 'Fairlee', lesson_context: { lesson_id: 'en/ielts-w1-table-01', step_index: 0 },
+  }, 'POST', provider)
+  assert.equal(result.status, 200, JSON.stringify(result.json))
+  assert.equal(result.json.messages[1].content, 'Fairlee có 720 giờ nắng.')
+  assert.deepEqual(result.json.messages[1].lesson_citations.map((hit) => hit.step_index), [0, 1])
+  const history = (await request(path)).json.list
+  assert.deepEqual(history.at(-1).lesson_citations, result.json.messages[1].lesson_citations)
+  DB.db.prepare('UPDATE chat_messages SET lesson_citation=? WHERE id=?')
+    .run(JSON.stringify(history.at(-1).lesson_citations[0]), history.at(-1).id)
+  assert.equal((await request(path)).json.list.at(-1).lesson_citations.length, 1, 'existing production citation objects still load')
 })
 
 test('URL gate enforces exact trusted HTTPS hosts, no credentials/ports/literals or redirect bypass', async () => {

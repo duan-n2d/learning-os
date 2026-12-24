@@ -554,6 +554,7 @@ export interface ChatMessage {
   prompt_version?: string | null
   latency_ms?: number | null
   lesson_citation?: import('./lesson-chat').LessonChatCitation | null
+  lesson_citations?: import('./lesson-chat').LessonChatCitation[]
   feedback_rating?: 'up' | 'down' | null
   feedback_reason?: string | null
   eval_consent?: number | null

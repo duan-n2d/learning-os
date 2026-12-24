@@ -9,6 +9,16 @@ export interface LessonChatCitation extends LessonChatContext {
   step_title: string
 }
 
+export type LessonSearchTrack = 'de' | 'en'
+
+export interface LessonStepHit extends LessonChatCitation {
+  excerpt: string
+}
+
+export function isLessonSearchTrack(track: unknown): track is LessonSearchTrack {
+  return track === 'de' || track === 'en'
+}
+
 export function supportsLessonChat(lessonId: unknown): lessonId is string {
   return typeof lessonId === 'string'
     && lessonId.length <= 160

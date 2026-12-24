@@ -403,11 +403,13 @@ export function ChatBubble({ page = false, initiallyOpen = false }: { page?: boo
                     ) : m.role === 'assistant' ? (
                       <div onMouseUp={() => onSelect(m)} onKeyUp={() => onSelect(m)}>
                         <Markdown text={m.content} className="prose chat__prose" />
-                        {m.lesson_citation && supportsLessonChat(m.lesson_citation.lesson_id) && (
-                          <Link className="small" title={m.lesson_citation.lesson_title} to={lessonStepHref(m.lesson_citation)} onClick={() => { if (!page) setOpen(false) }}>
-                            Nguồn bài học · Bước {m.lesson_citation.step_index + 1}. {m.lesson_citation.step_title}
-                          </Link>
-                        )}
+                        {(m.lesson_citations ?? (m.lesson_citation ? [m.lesson_citation] : [])).map((citation) => supportsLessonChat(citation.lesson_id) && (
+                          <div key={lessonStepHref(citation)}>
+                            <Link className="small" title={citation.lesson_title} to={lessonStepHref(citation)} onClick={() => { if (!page) setOpen(false) }}>
+                              Nguồn bài học · Bước {citation.step_index + 1}. {citation.step_title}
+                            </Link>
+                          </div>
+                        ))}
                       </div>
                     ) : (
                       <p>{m.content}</p>

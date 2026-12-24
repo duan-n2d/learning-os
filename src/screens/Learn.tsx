@@ -1,6 +1,6 @@
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router'
-import { supportsLessonChat } from '../../shared/lesson-chat'
+import { isLessonSearchTrack, lessonStepHref, supportsLessonChat, type LessonSearchTrack, type LessonStepHit } from '../../shared/lesson-chat'
 import { CurrentLessonChat } from '../lib/lesson-chat'
 import type { LearnLesson, LearnSummary } from '../../shared/types'
 import { PracticeEvidence } from '../components/PracticeEvidence'
@@ -29,11 +29,61 @@ function progressText(l: LearnSummary) {
 
 // ---------------------------------------------------------------- course list
 
+function LessonSearchResults({ query, track }: { query: string; track: LessonSearchTrack | null }) {
+  const params = new URLSearchParams({ q: query })
+  if (track) params.set('track', track)
+  const { data, error, loading, reload } = useApi<LessonStepHit[]>(`/learn/search?${params}`)
+  if (loading) return <Loading>Đang tìm theo bước…</Loading>
+  if (error) return <Failure error={error} retry={reload} />
+  if (!data?.length) return (
+    <Card>
+      <p role="status">Không tìm thấy bước phù hợp. Thử tên dạng đề hoặc từ khóa trong bài.</p>
+    </Card>
+  )
+
+  return (
+    <Card>
+      <p className="small muted" role="status">Đang hiển thị {data.length} bước phù hợp.</p>
+      <ul className="tree__list lesson-search__results" aria-label="Kết quả tìm theo bước">
+        {data.map((hit) => (
+          <li key={lessonStepHref(hit)}>
+            <Link className="tree__lesson" to={lessonStepHref(hit)}>
+              <span className="tree__text">
+                <strong>Bước {hit.step_index + 1}. {hit.step_title}</strong>
+                <span className="small muted">
+                  {!track && (hit.lesson_id.startsWith('de/') ? 'Goethe A1 · ' : 'IELTS · ')}
+                  {hit.lesson_title}
+                </span>
+                {hit.excerpt && <span className="small">{hit.excerpt}</span>}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  )
+}
+
 export function LearnScreen() {
   useTitle('Bài học từng bước')
   const [params, setParams] = useSearchParams()
   const track = params.get('track') ?? ''
+  const canSearch = !track || isLessonSearchTrack(track)
+  const searchLabel = track === 'de' ? 'Tìm theo bước trong Goethe A1'
+    : track === 'en' ? 'Tìm theo bước trong IELTS'
+    : 'Tìm theo bước trong Goethe A1 và IELTS'
+  const query = canSearch ? (params.get('q') ?? '').trim().slice(0, 400) : ''
+  const [searchInput, setSearchInput] = useState(query)
   const { data, error, loading, reload } = useApi<LearnSummary[]>('/learn')
+
+  useEffect(() => setSearchInput(query), [query])
+
+  function setLessonFilters(nextTrack: string, nextQuery: string) {
+    const next = new URLSearchParams()
+    if (nextTrack) next.set('track', nextTrack)
+    if (nextQuery && (!nextTrack || isLessonSearchTrack(nextTrack))) next.set('q', nextQuery)
+    setParams(next)
+  }
 
   const tracks = useMemo(() => {
     const m = new Map<string, { id: string; name: string; n: number; done: number }>()
@@ -94,16 +144,31 @@ export function LearnScreen() {
       {data && data.length > 0 && (
         <>
           <div className="chips">
-            <button type="button" className={'chip-btn' + (!track ? ' chip-btn--on' : '')} onClick={() => setParams({})}>
+            <button type="button" className={'chip-btn' + (!track ? ' chip-btn--on' : '')} aria-pressed={!track} onClick={() => setLessonFilters('', query)}>
               Tất cả ({data.length})
             </button>
             {tracks.map((t) => (
-              <button key={t.id} type="button" className={'chip-btn' + (track === t.id ? ' chip-btn--on' : '')} onClick={() => setParams({ track: t.id })}>
+              <button key={t.id} type="button" className={'chip-btn' + (track === t.id ? ' chip-btn--on' : '')} aria-pressed={track === t.id} onClick={() => setLessonFilters(t.id, query)}>
                 {t.name} ({t.done}/{t.n})
               </button>
             ))}
           </div>
-          {(track ? [[tracks.find((t) => t.id === track)?.name ?? track, shown] as const] : tracks.map((t) => [t.name, shown.filter((l) => l.track_id === t.id)] as const)).map(([name, list]) => (
+          {canSearch && (
+            <form className="lesson-search" role="search" aria-label="Tìm bước học" onSubmit={(event) => {
+              event.preventDefault()
+              const nextQuery = searchInput.trim()
+              setSearchInput(nextQuery)
+              setLessonFilters(track, nextQuery)
+            }}>
+              <input type="search" name="q" aria-label={searchLabel}
+                placeholder={searchLabel} value={searchInput} maxLength={400}
+                onChange={(event) => setSearchInput(event.target.value)} />
+              <button type="submit" className="btn">Tìm theo bước</button>
+              {query && <Link className="btn btn--quiet" to={track ? `/learn?track=${encodeURIComponent(track)}` : '/learn'}>Xóa tìm kiếm</Link>}
+            </form>
+          )}
+          {query ? <LessonSearchResults key={`${track}:${query}`} query={query} track={isLessonSearchTrack(track) ? track : null} />
+          : (track ? [[tracks.find((t) => t.id === track)?.name ?? track, shown] as const] : tracks.map((t) => [t.name, shown.filter((l) => l.track_id === t.id)] as const)).map(([name, list]) => (
             <section key={name} className="lib-cat">
               {!track && <h2 className="lib-cat__title">{name}</h2>}
               {byChapter(list).map(([chapter, items]) => (
@@ -451,7 +516,7 @@ export function LessonScreen() {
         ))}
       </ol>
 
-      <PracticeEvidence key={lesson.id} lessonId={lesson.id} objectives={lesson.learn} />
+      <PracticeEvidence key={`practice:${lesson.id}`} lessonId={lesson.id} objectives={lesson.learn} />
 
       <div className="article-nav">
         {lesson.prev && <Link to={`/learn/${lesson.prev.id}`}>← {lesson.prev.title}</Link>}

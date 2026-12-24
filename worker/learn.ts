@@ -1,6 +1,8 @@
 import { Hono } from 'hono'
 import type { LearnLesson, LearnSummary } from '../shared/types'
+import { isLessonSearchTrack } from '../shared/lesson-chat'
 import { type Env, HttpError, clampInt, parseJson } from './util'
+import { searchLessonSteps } from './lesson-search'
 
 export const learnApi = new Hono<{ Bindings: Env }>()
 
@@ -51,6 +53,13 @@ learnApi.get('/learn', async (c) => {
     .bind(...(track ? [track] : []))
     .all<Row>()
   return c.json(rows.results.map(toSummary))
+})
+
+learnApi.get('/learn/search', async (c) => {
+  const track = c.req.query('track')
+  if (track !== undefined && !isLessonSearchTrack(track)) throw new HttpError(400, 'Tìm theo bước hiện hỗ trợ Goethe A1 và IELTS.')
+  const results = await searchLessonSteps(c.env, c.req.query('q') ?? '', track ?? null)
+  return c.json(results.map(({ hit }) => hit))
 })
 
 learnApi.get('/learn/:track/:slug', async (c) => {
