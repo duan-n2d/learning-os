@@ -113,3 +113,9 @@ C13 là tài liệu giả định riêng của item,có nhãn rõ và không ghi
 [OQLF:ne explétif](https://vitrinelinguistique.oqlf.gouv.qc.ca/22467/la-syntaxe/la-negation-et-la-restriction/constructions-avec-un-ne-expletif)
 được đối chiếu cho G21;ne sau avant que trong mẫu không tự phủ định việc đặt.
 Không cần thêm nguồn về cấu trúc mới cho việc tách bài:mọi phần gốc được giữ.
+
+## Direct URL recheck after replacing the blocked dont reference — 2026-12-06
+
+GET de 36 URL distinct trong path/library/learn; kết quả mới là **35/36 status HTTP 200**. Article `relatives-dont-et-reference-b1.md` đã chuyển từ trang Canada trả403 sang fiche chính thức OQLF về pronom relatif *dont*; GET trả200 và nội dung nêu *dont* chứa sẵn `de`, lỗi lặp với `en`/tính từ sở hữu, cùng cách phân biệt *que/dont*. Bằng chứng: `practice/runtime-evidence/2026-12-06-source-recheck/after-oqlf-repair.json`.
+
+URL Jyväskylä trả 503 nên đã được thay bằng tài liệu grammaire công khai của George Washington University: `https://www2.gwu.edu/~francais/fr06/grammaire/ex/discours-ind.pdf`. Truy cập trực tiếp mới trả 200 `application/pdf`; 36/36 URL hiện dùng trong path/library/learn trả HTTP 200. Nội dung nguồn có phần về câu kể, câu hỏi, mệnh lệnh, lùi thì và trạng từ thời gian. Xem lượt quét URL trong `practice/runtime-evidence/2026-12-06-source-recheck/final-source-links.json` và render hai bài bị cập nhật trong `practice/runtime-evidence/2026-12-06-source-update-render/article-render-results.json`. GET thành công chỉ xác nhận khả dụng, không chứng minh mọi claim. Riêng trang FEI có thể trả status 200 nhưng body vẫn challenge ERR-BOT-403; `content_verified=false` vẫn giữ nguyên.

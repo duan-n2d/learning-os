@@ -11,7 +11,7 @@ tags: [b2, lettre, argumentation, révision]
 # Người nhận cần biết phải quyết định gì
 
 Trong dự án Atelier, Nora cần biết nên tiếp tục phương án nào khi giá đổi,
-vì sao,và phải xác nhận gì trước đặt. Giữ [đề xuất B1](/library/fr/b1-atelier-proposition-lab)
+vì sao, và phải xác nhận gì trước đặt. Giữ [đề xuất B1](/library/fr/b1-atelier-proposition-lab)
 để thấy kết luận nào cần sửa; dùng [nguồn cập nhật B2](/library/fr/b2-atelier-devis-et-objection-lab)
 thay vì tự tưởng tượng kết quả buổi sau. Đây là thư thực hành gốc, không đề
 thi thật hoặc chứng nhận năng lực CEFR.
@@ -19,9 +19,9 @@ thi thật hoặc chứng nhận năng lực CEFR.
 ## 1. Đọc vai trò và hành động cần người nhận làm
 
 Ghi bốn ô trước nháp: người viết Linh; người nhận Nora, người phụ trách;
-vấn đề là báo giá mới;yêu cầu cuối là xác minh lịch/phòng hoặc thương lượng.
+vấn đề là báo giá mới; yêu cầu cuối là xác minh lịch/phòng hoặc thương lượng.
 Có thể mở *Madame,* (Thưa bà,) theo khung trang trọng của bài. Xưng hô có
-thể đổi theo quan hệ,không coi mọi Bonjour là sai. Giữ nhất quán,không chuyển
+thể đổi theo quan hệ, không coi mọi Bonjour là sai. Giữ nhất quán, không chuyển
 vous sang tu vô cớ.
 
 *Je vous écris pour réexaminer notre proposition à la suite du nouveau
@@ -31,7 +31,7 @@ có vai trò trong quyết định hiện tại.
 
 ## 2. Mỗi đoạn làm một việc
 
-Một cách tổ chức,không là khuôn duy nhất:
+Một cách tổ chức, không là khuôn duy nhất:
 
 | Phần | Câu hỏi phải trả lời |
 |---|---|
@@ -41,7 +41,7 @@ Một cách tổ chức,không là khuôn duy nhất:
 | Phản biện | Lo ngại nào hợp lý, vì sao chưa đủ để đổi kết luận? |
 | Kết | Đề nghị có điều kiện nào và ai cần xác nhận điều gì? |
 
-Không bắt năm đoạn hoặc số connector cố định. Ghép ý cùng nhiệm vụ,tách
+Không bắt năm đoạn hoặc số connector cố định. Ghép ý cùng nhiệm vụ, tách
 đoạn đổi hướng không có cầu nối. “C tốt hơn” cần thêm cơ sở cụ thể.
 
 ## 3. Nhượng bộ không phải tự bác bỏ mình

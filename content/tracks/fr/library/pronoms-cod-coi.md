@@ -54,4 +54,4 @@ Hai động từ đều có à nhưng cách thay khác. Tra mẫu động từ n
 *Ne la regarde pas.* (Đừng nhìn cô ấy.) Học vị trí ở [bài impératif](/library/fr/imperatif).
 
 
-Tiếp tục [phần thực hành và đối chiếu](/library/fr/cod-coi-accord-et-pratique-a2);giữ nháp trước khi xem lời giải.
+Tiếp tục [COD/COI A2: phân từ và bài tự kiểm có lời giải](/library/fr/cod-coi-accord-et-pratique-a2); giữ nháp trước khi xem lời giải.

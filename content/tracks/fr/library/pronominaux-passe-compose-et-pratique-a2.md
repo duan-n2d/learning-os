@@ -1,7 +1,7 @@
 ---
 title: 'Động từ pronominal A2: passé composé và nhật ký'
 summary: Đọc đại từ đi với chủ ngữ và vị trí trong câu ở phần trước. Phần này tiếp passé composé/hòa hợp và nhật
-  ký buổi học;chọn theo vai của đại từ,không tự hòa hợp mọi động từ.
+  ký buổi học; chọn theo vai của đại từ, không tự hòa hợp mọi động từ.
 category: Ngữ pháp
 level: A2
 minutes: 12
@@ -16,9 +16,9 @@ tags:
 
 # Động từ pronominal A2: passé composé và nhật ký
 
-Đọc đại từ đi với chủ ngữ và vị trí trong câu ở phần trước. Phần này tiếp passé composé/hòa hợp và nhật ký buổi học;chọn theo vai của đại từ,không tự hòa hợp mọi động từ.
+Đọc đại từ đi với chủ ngữ và vị trí trong câu ở phần trước. Phần này tiếp passé composé/hòa hợp và nhật ký buổi học; chọn theo vai của đại từ, không tự hòa hợp mọi động từ.
 
-Chuẩn bị: đọc [phần cơ sở](/library/fr/verbes-pronominaux-a2). Các mục giữ số thứ tự của chuỗi để đối chiếu.
+Chuẩn bị: đọc [phần cơ sở](/library/fr/verbes-pronominaux-a2).
 
 ## 3. Passé composé: être là trợ động từ, hòa hợp cần xét vai
 

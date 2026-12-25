@@ -50,4 +50,4 @@ Nếu chưa học impératif, nhận ra hai mẫu cuối rồi quay lại bài h
 để một bài chuẩn bị bắt buộc thành điều kiện vòng tròn của chính bài ấy.
 
 
-Tiếp tục [phần thực hành và đối chiếu](/library/fr/pronominaux-passe-compose-et-pratique-a2);giữ nháp trước khi xem lời giải.
+Tiếp tục [Động từ pronominal A2: passé composé và nhật ký](/library/fr/pronominaux-passe-compose-et-pratique-a2); giữ nháp trước khi xem lời giải.

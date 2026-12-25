@@ -86,4 +86,4 @@ Tính từ đã tận cùng -e (jeune, rouge, triste, facile) giữ nguyên ở 
 - C’est un très bel immeuble. (Đó là một toà nhà cũ rất đẹp.)
 
 
-Tiếp tục [phần thực hành và đối chiếu](/library/fr/genre-nombre-pratique-a1);giữ nháp trước khi xem lời giải.
+Tiếp tục [Giống và số: sửa lỗi, vị trí tính từ và tự kiểm](/library/fr/genre-nombre-pratique-a1); giữ nháp trước khi xem lời giải.

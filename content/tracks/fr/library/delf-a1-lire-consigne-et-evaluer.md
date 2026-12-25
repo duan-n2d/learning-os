@@ -73,4 +73,4 @@ một phần giới thiệu và một câu hỏi về chỗ. Không biến câu 
 *Il reste vingt places* khi nguồn chưa nêu số chỗ.
 
 
-Tiếp tục [phần thực hành và đối chiếu](/library/fr/delf-a1-preuves-et-checkpoint);giữ nháp trước khi xem lời giải.
+Tiếp tục [A1: giữ giới hạn nguồn và tự kiểm trước project](/library/fr/delf-a1-preuves-et-checkpoint); giữ nháp trước khi xem lời giải.

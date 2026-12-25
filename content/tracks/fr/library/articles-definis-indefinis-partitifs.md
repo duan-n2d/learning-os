@@ -78,4 +78,4 @@ Khi nêu lượng trực tiếp, các cụm beaucoup de, peu de, assez de, trop 
 - trop **de** bruit (quá ồn)
 
 
-Tiếp tục [phần thực hành và đối chiếu](/library/fr/articles-erreurs-et-pratique-a1);giữ nháp trước khi xem lời giải.
+Tiếp tục [Mạo từ A1: sửa lỗi và chọn theo tình huống](/library/fr/articles-erreurs-et-pratique-a1); giữ nháp trước khi xem lời giải.
