@@ -41,6 +41,25 @@ async function loadQuestions(env: Env, ids: string[]): Promise<Map<string, QRow>
   return new Map(r.results.map((q) => [q.id, q]))
 }
 
+const UNSCOPED_SNAPSHOT_KIND = 'unscoped-question-snapshot'
+type UnscopedQuestionSnapshot = { version: 1; kind: typeof UNSCOPED_SNAPSHOT_KIND; question_snapshots: QRow[] }
+type StoredExamSnapshot = UnscopedQuestionSnapshot | (AssessmentSnapshot & { question_snapshots: QRow[] })
+
+function boundedSnapshot(snapshot: StoredExamSnapshot): string {
+  const payload = JSON.stringify(snapshot)
+  if (new TextEncoder().encode(payload).length > 1_500_000) throw new HttpError(413, 'Đề quá lớn để lưu phiên bản an toàn. Cần chia nhỏ phạm vi.')
+  return payload
+}
+
+function unscopedSnapshot(questions: QRow[]): string {
+  // Store only the immutable grading/display payload, not unrelated source metadata.
+  return boundedSnapshot({
+    version: 1, kind: UNSCOPED_SNAPSHOT_KIND,
+    question_snapshots: questions.map(({ id, track_id, domain, type, stem, options, answer, explanation, difficulty }) =>
+      ({ id, track_id, domain, type, stem, options, answer, explanation, difficulty })),
+  })
+}
+
 /** Split `total` across weights with the largest-remainder method. */
 function apportion(total: number, weights: number[]): number[] {
   const sum = weights.reduce((a, b) => a + b, 0) || 1
@@ -70,8 +89,7 @@ export async function createExam(
     const scope = await chooseScopedQuestions(env, track.id, body.scope_id)
     const versions = [...(await loadQuestions(env, scope.question_ids)).values()]
     if (versions.length !== scope.question_ids.length || versions.some(q => { const expected = scope.selected_questions.find(x => x.id === q.id); return q.active === 0 || !expected || expected.domain !== q.domain || expected.type !== q.type || expected.difficulty !== q.difficulty })) throw new HttpError(409, 'Ngân hàng vừa thay đổi. Tải lại phạm vi trước khi tạo đề.')
-    const snapshot = JSON.stringify({ ...scope, question_snapshots: versions })
-    if (new TextEncoder().encode(snapshot).length > 1_500_000) throw new HttpError(413, 'Đề quá lớn để lưu phiên bản an toàn. Cần chia nhỏ phạm vi.')
+    const snapshot = boundedSnapshot({ ...scope, question_snapshots: versions })
     const id = uid('ex')
     await env.DB.prepare(`INSERT INTO exams (id,track_id,mode,title,question_ids,time_limit_s,pass_pct,started_at,scope_json) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9)`)
       .bind(id,track.id,scope.kind === 'stage' ? 'long' : 'short',scope.title,JSON.stringify(scope.question_ids),scope.minutes*60,scope.pass_pct,scope.created_at,snapshot).run()
@@ -79,13 +97,13 @@ export async function createExam(
   }
   if (body.retry_question_id != null) {
     if (typeof body.retry_question_id !== 'string' || body.mode === 'long' || body.domain != null || body.difficulty != null) throw new HttpError(400, 'Chỉ có thể viết lại một câu hỏi trong test ngắn.')
-    const question = await env.DB.prepare("SELECT id, stem FROM questions WHERE id = ?1 AND track_id = ?2 AND type = 'essay' AND active = 1")
-      .bind(body.retry_question_id, track.id).first<{ id: string; stem: string }>()
+    const question = await env.DB.prepare("SELECT * FROM questions WHERE id = ?1 AND track_id = ?2 AND type = 'essay' AND active = 1")
+      .bind(body.retry_question_id, track.id).first<QRow>()
     if (!question) throw new HttpError(404, 'Không tìm thấy câu viết còn hiệu lực trong lộ trình này.')
     const id = uid('ex')
-    await env.DB.prepare(`INSERT INTO exams (id, track_id, mode, title, question_ids, time_limit_s, pass_pct, started_at)
-      VALUES (?1, ?2, 'short', ?3, ?4, NULL, 70, ?5)`)
-      .bind(id, track.id, `Viết lại: ${question.stem.slice(0, 90)}`, JSON.stringify([question.id]), Date.now()).run()
+    await env.DB.prepare(`INSERT INTO exams (id, track_id, mode, title, question_ids, time_limit_s, pass_pct, started_at, question_snapshot_json)
+      VALUES (?1, ?2, 'short', ?3, ?4, NULL, 70, ?5, ?6)`)
+      .bind(id, track.id, `Viết lại: ${question.stem.slice(0, 90)}`, JSON.stringify([question.id]), Date.now(), unscopedSnapshot([question])).run()
     return { id }
   }
   const mode = body.mode === 'long' ? 'long' : 'short'
@@ -172,17 +190,28 @@ export async function createExam(
     }
   }
 
+  const selected = await loadQuestions(env, picked)
+  const expectedById = new Map(pool.map(q => [q.id, q]))
+  const versions = picked.map(id => selected.get(id))
+  if (!versions.length || new Set(picked).size !== picked.length ||
+      versions.some((q, i) => {
+        const expected = expectedById.get(picked[i])
+        return !q || !expected || q.active === 0 || q.track_id !== track.id ||
+          q.domain !== expected.domain || q.type !== expected.type || q.difficulty !== expected.difficulty
+      })) throw new HttpError(409, 'Ngân hàng vừa thay đổi. Tải lại trước khi tạo đề.')
+  const snapshot = unscopedSnapshot(versions as QRow[])
   const id = uid('ex')
   await env.DB.prepare(
-    `INSERT INTO exams (id, track_id, mode, title, question_ids, time_limit_s, pass_pct, started_at)
-     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)`,
+    `INSERT INTO exams (id, track_id, mode, title, question_ids, time_limit_s, pass_pct, started_at, question_snapshot_json)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)`,
   )
-    .bind(id, track.id, mode, title, JSON.stringify(picked), timeLimit, passPct, Date.now())
+    .bind(id, track.id, mode, title, JSON.stringify(picked), timeLimit, passPct, Date.now(), snapshot)
     .run()
   return { id }
 }
 
 interface ExamRow {
+  question_snapshot_json: string | null
   scope_json: string | null
   id: string
   track_id: string
@@ -198,22 +227,41 @@ interface ExamRow {
   result: string | null
 }
 
-function scopedSnapshot(e: ExamRow): (AssessmentSnapshot & { question_snapshots: QRow[] }) | null {
-  if (!e.scope_json) return null
-  const parsed = parseJson<(AssessmentSnapshot & { question_snapshots: QRow[] }) | null>(e.scope_json, null)
-  if (!parsed || parsed.version !== 1 || !Array.isArray(parsed.question_snapshots)) throw new HttpError(500, 'Phiên bản đề mốc không hợp lệ; không chấm bằng dữ liệu thay thế.')
+// Keep unscoped snapshots separate from assessment scope metadata. Older
+// readers still see scope_json=NULL, so their UI cannot mistake a snapshot
+// for a scoped assessment. They do not use the new immutable payload.
+function storedSnapshot(e: ExamRow): StoredExamSnapshot | null {
+  const unscoped = e.question_snapshot_json != null
+  const scoped = e.scope_json != null
+  if (!scoped && !unscoped) return null // legacy lookup for pre-snapshot unscoped exams
+  const invalid = () => new HttpError(500, 'Phiên bản đề không hợp lệ; không chấm bằng dữ liệu thay thế.')
+  if (scoped && unscoped) throw invalid()
+  const parsed = parseJson<StoredExamSnapshot | null>(unscoped ? e.question_snapshot_json! : e.scope_json!, null)
+  const ids = parseJson<string[]>(e.question_ids, [])
+  if (!parsed || parsed.version !== 1 ||
+      (unscoped ? parsed.kind !== UNSCOPED_SNAPSHOT_KIND : !['chapter', 'stage'].includes(parsed.kind)) ||
+      !Array.isArray(parsed.question_snapshots) || !Array.isArray(ids) || !ids.length) throw invalid()
+  const wanted = new Set(ids)
+  const questions = parsed.question_snapshots
+  if (wanted.size !== ids.length || questions.length !== ids.length ||
+      new Set(questions.map(q => q?.id)).size !== wanted.size ||
+      questions.some(q => !q || typeof q.id !== 'string' || !wanted.has(q.id) || q.track_id !== e.track_id ||
+        typeof q.domain !== 'string' || !['single', 'multi', 'text', 'essay'].includes(q.type) ||
+        typeof q.stem !== 'string' || (q.options !== null && typeof q.options !== 'string') ||
+        typeof q.answer !== 'string' || typeof q.explanation !== 'string' ||
+        !Number.isFinite(q.difficulty))) throw invalid()
   return parsed
 }
 async function examQuestions(env: Env, e: ExamRow, ids: string[]) {
-  const scope = scopedSnapshot(e)
-  if (!scope) return loadQuestions(env, ids)
+  const snapshot = storedSnapshot(e)
+  if (!snapshot) return loadQuestions(env, ids)
   const wanted = new Set(ids)
-  return new Map(scope.question_snapshots.filter(q => wanted.has(q.id)).map(q => [q.id,q]))
+  return new Map(snapshot.question_snapshots.filter(q => wanted.has(q.id)).map(q => [q.id,q]))
 }
 function publicScope(e: ExamRow): AssessmentSnapshot | null {
-  const scope = scopedSnapshot(e)
-  if (!scope) return null
-  const { question_snapshots: _answers, ...metadata } = scope
+  const snapshot = storedSnapshot(e)
+  if (!snapshot || snapshot.kind === UNSCOPED_SNAPSHOT_KIND) return null
+  const { question_snapshots: _answers, ...metadata } = snapshot
   return metadata
 }
 
@@ -369,6 +417,7 @@ export async function saveAnswer(env: Env, examId: string, qid: string, body: { 
   const e = await loadExam(env, examId)
   assertOpen(e)
   assertInExam(e, qid)
+  storedSnapshot(e) // malformed private snapshots cannot create answer writes
   const existing = await env.DB.prepare('SELECT correct FROM exam_answers WHERE exam_id = ?1 AND question_id = ?2')
     .bind(examId, qid)
     .first<{ correct: number | null }>()
