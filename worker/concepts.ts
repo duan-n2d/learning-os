@@ -63,7 +63,7 @@ conceptsApi.get('/concepts/:namespace/:slug/content', async (c) => {
   const exists = await c.env.DB.prepare('SELECT 1 FROM concepts WHERE id = ?1').bind(id).first()
   if (!exists) throw new HttpError(404, 'Không tìm thấy concept.')
   const r = await c.env.DB.prepare(
-    `${CONTENT_SELECT} WHERE cc.concept_id = ?1
+    `${CONTENT_SELECT} WHERE cc.concept_id = ?1 AND (cc.content_type != 'question' OR q.active = 1)
      ORDER BY cc.content_type, t.name, a.title, cc.content_id`,
   ).bind(id).all<ConceptContent>()
   return c.json([...r.results, ...await personalContent(c.env, id)])
@@ -79,7 +79,7 @@ conceptsApi.get('/concepts/:namespace/:slug', async (c) => {
      WHERE e.from_id = ?1 OR e.to_id = ?1 ORDER BY e.type, e.position, c.title`,
   ).bind(id).all<ConceptEdge & { title: string }>()
   const content = await c.env.DB.prepare(
-    `${CONTENT_SELECT} WHERE cc.concept_id = ?1 ORDER BY cc.content_type, t.name, title`,
+    `${CONTENT_SELECT} WHERE cc.concept_id = ?1 AND (cc.content_type != 'question' OR q.active = 1) ORDER BY cc.content_type, t.name, title`,
   ).bind(id).all<ConceptContent>()
   const practice = await c.env.DB.prepare(`SELECT q.track_id, t.name AS track_name, count(DISTINCT q.id) AS questions
     FROM content_concepts cc JOIN questions q ON cc.content_type = 'question' AND cc.content_id = q.id

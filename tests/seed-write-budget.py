@@ -107,12 +107,19 @@ if manifest.exists():
         retirement_db.execute(statement)
         assert retirement_db.execute('SELECT active FROM questions WHERE id=?',(old,)).fetchone() == (1,)
     old_exams = retirement_db.execute('SELECT * FROM exams ORDER BY id').fetchall()
+    # Retired historical concept evidence must not be pruned. Seed a real concept
+    # fixture before upgrading, and preserve its link without exposing it to the active pool.
+    retirement_db.execute("INSERT INTO concepts(id,title,aliases,created_at) VALUES ('data/lakehouse','Historical','[]',0)")
+    if replacements:
+        retirement_db.execute("INSERT INTO content_concepts(content_type,content_id,concept_id,role,source) VALUES ('question',?,'data/lakehouse','assesses','seed')", (replacements[0]['id'],))
     old_answers = retirement_db.execute('SELECT * FROM exam_answers ORDER BY exam_id').fetchall()
     retirement_db.executescript(sql)
     for row in replacements:
         old, replacement = row['id'], row['replacement_id']
         assert retirement_db.execute('SELECT active,stem FROM questions WHERE id=?',(old,)).fetchone() == (0,'old fixture')
         assert retirement_db.execute('SELECT active FROM questions WHERE id=?',(replacement,)).fetchone() == (1,)
+    if replacements:
+        assert retirement_db.execute("SELECT count(*) FROM content_concepts WHERE content_type='question' AND content_id=? AND concept_id='data/lakehouse'",(replacements[0]['id'],)).fetchone() == (1,)
     assert retirement_db.execute('SELECT * FROM exams ORDER BY id').fetchall() == old_exams
     assert retirement_db.execute('SELECT * FROM exam_answers ORDER BY exam_id').fetchall() == old_answers
     assert retirement_db.execute('PRAGMA foreign_key_check').fetchall() == []

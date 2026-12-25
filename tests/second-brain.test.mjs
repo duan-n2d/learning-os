@@ -1787,3 +1787,100 @@ test('open practice preserves revisions and rejects empty submissions', async ()
   assert.deepEqual(history.json.map(a => a.response), ['Version two', 'Version one'])
   assert.deepEqual(history.json.map(a => a.self_scores), [[2, 1, 2, 2], [1, 0, 1, 1]])
 })
+
+// Full release audit: baseline and candidate must be emitted with --emit-sql from
+// isolated source revisions. This optional test never contacts D1.
+test('English versioned bank preserves historical exam and review evidence on upgrade', {
+  skip: !process.env.EN_BASELINE_SQL || !process.env.EN_CANDIDATE_SQL || !process.env.EN_RAW_CANDIDATE_SQL,
+}, async()=>{
+  const f=fixture(), db=f.DB.db
+  const seed=(path)=>db.exec(readFileSync(path,'utf8'))
+  seed(process.env.EN_BASELINE_SQL)
+  const manifest=JSON.parse(readFileSync(new URL('../content/identities/questions.json',import.meta.url),'utf8'))
+  const replacements=manifest.retirements.filter(r=>r.track_id==='en')
+  assert.equal(replacements.length,68)
+  assert.equal(manifest.versions.filter(r=>r.track_id==='en').length,28)
+  const oldIds=new Set(replacements.map(r=>r.id)), newIds=new Set(replacements.map(r=>r.replacement_id))
+  assert.equal(oldIds.size,68);assert.equal(newIds.size,68)
+  const payload=(id,d=db)=>d.prepare('SELECT id,track_id,domain,type,stem,options,answer,explanation,difficulty,source,created_at FROM questions WHERE id=?').get(id)
+  const historicalRows=replacements.map(r=>payload(r.id))
+  assert.ok(historicalRows.every(Boolean))
+  const objective=historicalRows.filter(q=>q.type==='single'||q.type==='multi'||q.type==='text')
+  const count=()=>db.prepare("SELECT count(*) n FROM questions WHERE active=1 AND track_id='en'").get().n
+  const oldCount=count()
+  const historicalLinks=db.prepare("SELECT * FROM content_concepts WHERE content_type='question' ORDER BY content_id,concept_id").all().filter(r=>oldIds.has(r.content_id))
+  assert.ok(historicalLinks.length>0)
+  db.exec("INSERT INTO card_state(card_id,due,state,fsrs,updated_at) SELECT id,123,2,'{}',1 FROM cards; INSERT INTO lesson_progress(lesson_id,status,updated_at) SELECT id,'mastered',1 FROM lessons; INSERT INTO learn_progress(lesson_id,step,done,checked,updated_at) SELECT id,1,1,'[]',1 FROM learn_lessons;")
+  const legacy=(id)=>db.prepare("INSERT INTO exams(id,track_id,mode,title,question_ids,started_at) VALUES(?,'en','long','Legacy fixture',?,?)").run(id,JSON.stringify(objective.map(q=>q.id)),Date.now())
+  legacy('legacy-active');legacy('legacy-submitted')
+  const response=(q)=>{const a=JSON.parse(q.answer);return q.type==='text'?a[0]:a}
+  const finish=async(id)=>{for(const q of (await getExam(f.env,id)).questions)await saveAnswer(f.env,id,q.id,{response:response(payload(q.id))});return submitExam(f.env,id)}
+  const legacyDone=await finish('legacy-submitted'); assert.equal(legacyDone.score,objective.length)
+  const {id:unscoped}=await createExam(f.env,{track_id:'en',mode:'long',count:200})
+  const unscopedView=await getExam(f.env,unscoped); assert.ok(unscopedView.questions.some(q=>oldIds.has(q.id)))
+  const {id:unscopedSubmitted}=await createExam(f.env,{track_id:'en',mode:'long',domain:'grammar',count:10})
+  const submittedView=await getExam(f.env,unscopedSubmitted)
+  assert.equal((await finish(unscopedSubmitted)).score,submittedView.questions.length)
+  const scopedRows=objective.slice(0,6), targets={}
+  for(const row of scopedRows)targets[row.domain]=(targets[row.domain]??0)+1
+  const prerequisite=db.prepare("SELECT id FROM lessons WHERE track_id='en' LIMIT 1").get().id
+  const scope={id:'en:version-audit',track_id:'en',title:'Version audit',stage:'B1',kind:'stage',lesson_id:prerequisite,optional:false,minutes:15,pass_pct:70,targets,domain_pass_pct:{},required_lessons:[prerequisite],questions:scopedRows.map(({id,domain,type,difficulty})=>({id,domain,type,difficulty}))}
+  assessmentScopes.push(scope)
+  try {
+    const {id:scoped}=await createExam(f.env,{track_id:'en',scope_id:scope.id})
+    const {id:scopedSubmitted}=await createExam(f.env,{track_id:'en',scope_id:scope.id})
+    assert.equal((await finish(scopedSubmitted)).score,scopedRows.length)
+    const ids=['legacy-active','legacy-submitted',unscoped,unscopedSubmitted,scoped,scopedSubmitted]
+    const views=await Promise.all(ids.map(id=>getExam(f.env,id)))
+    // Preserve both full attempt rows and all user progress through the seed.
+    const tables=['exams','exam_answers','card_state','lesson_progress','learn_progress']
+    const state=()=>Object.fromEntries(tables.map(t=>[t,db.prepare(`SELECT * FROM ${t} ORDER BY 1,2`).all()]))
+    const before=state()
+    seed(process.env.EN_CANDIDATE_SQL)
+    assert.deepEqual(state(),before);assert.equal(count(),oldCount)
+    for(let i=0;i<replacements.length;i++){
+      const {id,replacement_id}=replacements[i]
+      assert.deepEqual(payload(id),historicalRows[i]);assert.equal(db.prepare('SELECT active FROM questions WHERE id=?').get(id).active,0)
+      assert.equal(db.prepare('SELECT active FROM questions WHERE id=?').get(replacement_id).active,1)
+    }
+    const retained=db.prepare("SELECT * FROM content_concepts WHERE content_type='question' ORDER BY content_id,concept_id").all().filter(r=>oldIds.has(r.content_id))
+    assert.deepEqual(retained,historicalLinks)
+    for(const conceptId of new Set(historicalLinks.map(r=>r.concept_id))){
+      const result=await f.request('/concepts/'+conceptId+'/content')
+      assert.equal(result.status,200)
+      assert.ok(result.json.every(r=>r.content_type!=='question'||!oldIds.has(r.content_id)))
+    }
+    for(let i=0;i<ids.length;i++){
+      const after=await getExam(f.env,ids[i]);assert.deepEqual(after.questions,views[i].questions);assert.deepEqual(after.scope,views[i].scope)
+    }
+    const raw=new D1();raw.db.exec(readFileSync(process.env.EN_RAW_CANDIDATE_SQL,'utf8'))
+    for(const r of manifest.versions.filter(r=>r.track_id==='en')){
+      const {id:_old,created_at:_t,...expected}=payload(r.base_id,raw.db)
+      const {id:_new,created_at:_u,...actual}=payload(r.id)
+      assert.deepEqual(actual,expected)
+    }
+    const versionMap=new Map(manifest.versions.filter(r=>r.track_id==='en').map(r=>[r.base_id,r.id]))
+    const active=(d)=>d.prepare("SELECT id FROM questions WHERE track_id='en' AND active=1 ORDER BY id").all().map(q=>q.id)
+    assert.deepEqual(active(db),active(raw.db).map(id=>versionMap.get(id)??id).sort())
+    for(const id of active(raw.db)){
+      const {id:_old,created_at:_t,...expected}=payload(id,raw.db)
+      const {id:_new,created_at:_u,...actual}=payload(versionMap.get(id)??id)
+      assert.deepEqual(actual,expected)
+    }
+    const forms=readFileSync(new URL('../content/tracks/en/assessment-map.md',import.meta.url),'utf8')
+    const activeIds=new Set(active(db))
+    for(const id of forms.match(/s_[a-f0-9]{16}/g)??[])assert.ok(activeIds.has(id),`stale assessment form ID: ${id}`)
+    raw.db.close()
+    const changes=()=>db.prepare('SELECT total_changes() n').get().n
+    const n=changes();seed(process.env.EN_CANDIDATE_SQL);assert.equal(changes(),n)
+    assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[])
+    assert.equal((await finish('legacy-active')).score,objective.length)
+    assert.equal((await finish(scoped)).score,scopedRows.length)
+    // New exams must not select any historical IDs, even though history still resolves them.
+    const {id:next}=await createExam(f.env,{track_id:'en',mode:'long',count:200})
+    const nextView=await getExam(f.env,next)
+    assert.ok(nextView.questions.some(q=>newIds.has(q.id)))
+    assert.ok(nextView.questions.every(q=>!oldIds.has(q.id)))
+    assert.equal(db.prepare('SELECT scope_json FROM exams WHERE id=?').get(unscoped).scope_json,null)
+  } finally {assessmentScopes.pop();db.close()}
+})
