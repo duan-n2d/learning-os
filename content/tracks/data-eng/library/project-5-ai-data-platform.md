@@ -118,4 +118,4 @@ Một nền tảng portfolio thể hiện cả kỹ nghệ dữ liệu cốt lõ
 
 ## Thực hành nối tiếp trong track
 
-[B5: lab và phạm vi bằng chứng](/library/data-eng/b5-eval-trace-cost-lab) nối dữ liệu current B3, quyền B4 và báo cáo eval/tracing/cost. Baseline typed-request/lexical được kiểm local; chưa gọi LLM, vector store hoặc BI SaaS. Giữ yêu cầu generation/tích hợp đầy đủ của dự án như phần mở rộng cần kiểm riêng, không gắn điểm fixture local thành model accuracy.
+Capstone tích hợp publish B3, policy B4 và đánh giá B5; [B5 eval-trace-cost lab](/library/data-eng/b5-eval-trace-cost-lab) kiểm phần typed/lexical local, còn LLM, vector store và BI SaaS là tích hợp chưa chạy.

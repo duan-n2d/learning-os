@@ -1,4 +1,9 @@
 domain: orchestration-quality
+concepts:
+- data/data-quality
+- data/orchestration
+- data/idempotency
+
 questions:
 - type: single
   difficulty: 1
@@ -123,15 +128,16 @@ questions:
     (nên đặt tường minh vì giá trị mặc định khác nhau giữa các phiên bản/cấu hình).
 - type: single
   difficulty: 3
-  stem: Bạn muốn người dùng chỉ thấy dữ liệu đã qua kiểm tra chất lượng. Mẫu nào phù hợp?
+  stem: Model dbt `fct_orders` đạt `unique` và `not_null`, nhưng phân vùng nguồn mới nhất đã 14 giờ trong khi
+    SLA freshness là 6 giờ. Bước kiểm tra nào nên chạy trước model downstream?
   options:
-  - Ghi thẳng vào bảng production rồi chạy test sau
-  - Ghi vào staging, chạy kiểm tra, chỉ publish (swap/merge) khi pass — Write-Audit-Publish
-  - Chạy test trên dashboard bằng mắt
-  - Tắt test để pipeline luôn xanh
+  - Thêm `unique` test cho khóa order_id
+  - Cấu hình source freshness trên nguồn với `loaded_at_field` và ngưỡng `warn_after`/`error_after`
+  - Tạo dbt snapshot cho model downstream
+  - Thêm `not_null` test cho cột loaded_at
   answer: 1
-  explanation: WAP đảm bảo dữ liệu chưa kiểm tra không bao giờ tới người dùng. Ghi trước test sau để lộ dữ
-    liệu xấu trong lúc chờ.
+  explanation: Source freshness kiểm tra độ mới theo thời điểm tải đã cấu hình; unique/not_null kiểm tra dòng dữ
+    liệu và không phát hiện nguồn đã ngừng cập nhật.
 - type: single
   difficulty: 2
   stem: Sensor trong Airflow poke mỗi 60 giây trong 6 giờ và chiếm worker slot suốt thời gian chờ. Cải thiện

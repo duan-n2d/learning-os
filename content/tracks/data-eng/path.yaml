@@ -45,6 +45,9 @@ chapters:
       url: /library/data-eng/b1-ingestion-and-transactions
     deck: de-foundation-tools
     domain: processing
+    concepts:
+    - data/idempotency
+
   - id: foundations-checkpoint
     title: 'Mốc: Python, file và HTTP'
     minutes: 25
@@ -68,6 +71,10 @@ chapters:
       url: /library/data-eng/b1-ingestion-and-transactions
     deck: de-foundation-tools
     domain: processing
+    concepts:
+    - data/idempotency
+    - data/data-quality
+
 - id: sql
   title: Bậc 1 · SQL và grain
   lessons:
@@ -81,6 +88,9 @@ chapters:
       url: /library/data-eng/b1-sql-grain-and-null
     deck: de-foundation-tools
     domain: sql
+    concepts:
+    - data/sql-querying
+
   - id: sql-join-grain
     title: Join và fanout
     minutes: 25
@@ -92,6 +102,10 @@ chapters:
       url: /library/data-eng/b1-sql-grain-and-null
     deck: de-foundation-tools
     domain: sql
+    concepts:
+    - data/star-schema
+    - data/sql-querying
+
   - id: null-subquery
     title: Subquery, NULL và bẫy NOT IN
     minutes: 25
@@ -105,6 +119,9 @@ chapters:
       url: https://www.postgresql.org/docs/current/functions-subquery.html
     deck: de-sql-spark
     domain: sql
+    concepts:
+    - data/sql-querying
+
   - id: window-functions
     title: Window functions và frame
     minutes: 25
@@ -120,6 +137,9 @@ chapters:
       url: https://spark.apache.org/docs/latest/sql-ref-syntax-qry-select-window.html
     deck: de-sql-spark
     domain: sql
+    concepts:
+    - data/sql-querying
+
   - id: b1-project
     title: 'Mốc bậc 1: Batch đơn hàng có thể đối soát'
     minutes: 25
@@ -161,6 +181,11 @@ chapters:
       url: /library/data-eng/b1-window-and-query-plan-lab
     deck: de-foundation-tools
     domain: sql
+    concepts:
+    - data/star-schema
+    - data/data-quality
+    - data/sql-querying
+
   - id: sql-checkpoint
     title: 'Mốc: SQL và grain'
     minutes: 25
@@ -186,6 +211,10 @@ chapters:
       url: /library/data-eng/b1-window-and-query-plan-lab
     deck: de-sql-spark
     domain: sql
+    concepts:
+    - data/star-schema
+    - data/sql-querying
+
 - id: modeling
   title: Bậc 2 · Mô hình hóa và lịch sử
   lessons:
@@ -202,6 +231,9 @@ chapters:
       url: https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/
     deck: de-core-concepts
     domain: modeling
+    concepts:
+    - data/star-schema
+
   - id: scd
     title: Slowly Changing Dimensions
     minutes: 25
@@ -242,6 +274,10 @@ chapters:
       url: /library/data-eng/b2-modeling-and-scd2-lab
     deck: de-core-concepts
     domain: modeling
+    concepts:
+    - data/star-schema
+    - data/scd-type-2
+
 - id: storage
   title: Bậc 2 · File, table format và snapshot
   lessons:
@@ -260,6 +296,10 @@ chapters:
       url: https://spark.apache.org/docs/latest/sql-data-sources-parquet.html
     deck: de-core-concepts
     domain: storage-formats
+    concepts:
+    - data/parquet
+    - data/storage-formats
+
   - id: avro-orc
     title: Avro và ORC — khi nào dùng
     minutes: 25
@@ -275,6 +315,9 @@ chapters:
       url: https://orc.apache.org/docs/
     deck: de-core-concepts
     domain: storage-formats
+    concepts:
+    - data/storage-formats
+
   - id: delta-lake
     concepts:
     - data/delta-lake
@@ -311,6 +354,7 @@ chapters:
     domain: storage-formats
     concepts:
     - data/iceberg
+    - data/lakehouse
   - id: b2-project
     title: 'Mốc bậc 2: Mart có lịch sử và snapshot'
     minutes: 25
@@ -349,6 +393,11 @@ chapters:
       url: /library/data-eng/b2-modeling-and-scd2-lab
     deck: de-core-concepts
     domain: modeling
+    concepts:
+    - data/delta-lake
+    - data/iceberg
+    - data/lakehouse
+
   - id: storage-checkpoint
     title: 'Mốc: File và snapshot'
     minutes: 25
@@ -373,6 +422,10 @@ chapters:
       url: /library/data-eng/b2-storage-snapshots-lab
     deck: de-core-concepts
     domain: storage-formats
+    concepts:
+    - data/storage-formats
+    - data/lakehouse
+
 - id: ingestion
   title: Bậc 3 · Ingestion, CDC và replay
   lessons:
@@ -388,6 +441,10 @@ chapters:
       url: /library/data-eng/b3-cdc-replay-lab
     deck: de-cdc-streaming
     domain: streaming-cdc
+    concepts:
+    - data/idempotency
+    - data/orchestration
+
   - id: cdc
     concepts:
     - data/cdc
@@ -430,6 +487,10 @@ chapters:
       url: /library/data-eng/b3-cdc-replay-lab
     deck: de-cdc-streaming
     domain: streaming-cdc
+    concepts:
+    - data/cdc
+    - data/idempotency
+
 - id: orchestration
   title: Bậc 3 · Orchestration và kiểm chất lượng
   lessons:
@@ -449,6 +510,9 @@ chapters:
       url: https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html
     deck: de-sql-spark
     domain: orchestration-quality
+    concepts:
+    - data/orchestration
+
   - id: airflow-practices
     title: XCom, sensor và best practices
     minutes: 25
@@ -466,6 +530,9 @@ chapters:
       url: https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html
     deck: de-sql-spark
     domain: orchestration-quality
+    concepts:
+    - data/orchestration
+
   - id: dbt-incremental
     title: dbt incremental models
     minutes: 25
@@ -479,6 +546,10 @@ chapters:
       url: https://docs.getdbt.com/docs/build/incremental-models
     deck: de-sql-spark
     domain: orchestration-quality
+    concepts:
+    - data/orchestration
+    - data/data-quality
+
   - id: dbt-snapshots-tests
     title: dbt snapshots và data tests
     minutes: 25
@@ -494,6 +565,10 @@ chapters:
       url: https://docs.getdbt.com/docs/build/data-tests
     deck: de-sql-spark
     domain: orchestration-quality
+    concepts:
+    - data/scd-type-2
+    - data/data-quality
+
   - id: b3-project
     title: 'Mốc bậc 3: Thay đổi nguồn, hồi phục và công bố'
     minutes: 25
@@ -534,6 +609,11 @@ chapters:
       url: /library/data-eng/b3-tools-and-quality-lab
     deck: de-quality-orchestration
     domain: orchestration-quality
+    concepts:
+    - data/cdc
+    - data/orchestration
+    - data/data-quality
+
   - id: orchestration-checkpoint
     title: 'Mốc: Điều phối và cổng chất lượng'
     minutes: 25
@@ -559,6 +639,10 @@ chapters:
       url: /library/data-eng/b3-tools-and-quality-lab
     deck: de-quality-orchestration
     domain: orchestration-quality
+    concepts:
+    - data/orchestration
+    - data/data-quality
+
 - id: processing
   title: Xử lý batch và streaming
   lessons:
@@ -622,6 +706,9 @@ chapters:
       url: https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html
     deck: de-core-concepts
     domain: processing
+    concepts:
+    - data/streaming
+
   - id: exactly-once
     title: Delivery semantics và ghi idempotent
     minutes: 25
@@ -641,6 +728,10 @@ chapters:
       url: https://docs.delta.io/delta-update/
     deck: de-core-concepts
     domain: processing
+    concepts:
+    - data/exactly-once
+    - data/idempotency
+
   - id: processing-checkpoint
     title: 'Mốc: Spark, state và phục hồi'
     minutes: 25
@@ -667,6 +758,10 @@ chapters:
       url: /library/data-eng/b4-spark-watermark-lab
     deck: de-cdc-streaming
     domain: processing
+    concepts:
+    - data/streaming
+    - data/exactly-once
+
 - id: governance
   title: Quyền truy cập, riêng tư và vận hành
   lessons:
@@ -682,6 +777,9 @@ chapters:
       url: /library/data-eng/b4-governance-privacy-lab
     deck: de-security-privacy
     domain: governance-security
+    concepts:
+    - security/access-control
+
   - id: privacy-retention-lab
     title: PII, preference và snapshot sau DELETE
     minutes: 25
@@ -694,6 +792,9 @@ chapters:
       url: /library/data-eng/b4-governance-privacy-lab
     deck: de-security-privacy
     domain: governance-security
+    concepts:
+    - data/pii-protection
+
   - id: operations-evidence
     title: Contract, lineage và runbook có bằng chứng
     minutes: 25
@@ -707,6 +808,10 @@ chapters:
       url: /library/data-eng/b4-governance-privacy-lab
     deck: de-metadata-governance
     domain: governance-security
+    concepts:
+    - data/data-quality
+    - data/orchestration
+
   - id: b4-project
     title: 'Mốc bậc 4: pipeline có chính sách và phục hồi'
     minutes: 25
@@ -747,6 +852,10 @@ chapters:
       url: /library/data-eng/b4-governance-privacy-lab
     deck: de-security-privacy
     domain: governance-security
+    concepts:
+    - security/access-control
+    - data/pii-protection
+
   - id: governance-checkpoint
     title: 'Mốc: chính sách có phép thử'
     minutes: 25
@@ -772,6 +881,10 @@ chapters:
       url: /library/data-eng/b4-governance-privacy-lab
     deck: de-security-privacy
     domain: governance-security
+    concepts:
+    - security/access-control
+    - data/pii-protection
+
 - id: serving
   title: Serving, ứng dụng AI và portfolio
   lessons:
@@ -817,6 +930,8 @@ chapters:
     concepts:
     - ai/text-to-sql
     - security/access-control
+    - data/semantic-layer
+    - data/sql-querying
   - id: rag-serving-boundary
     title: 'RAG: nguồn, quyền và bằng chứng'
     minutes: 25
@@ -832,6 +947,7 @@ chapters:
     concepts:
     - ai/rag
     - data/pii-protection
+    - security/access-control
   - id: extraction-review-boundary
     title: Trích xuất và tác dụng phụ cần ranh giới
     minutes: 25
@@ -847,6 +963,7 @@ chapters:
     concepts:
     - ai/structured-output
     - ai/tool-calling
+    - data/pii-protection
   - id: pipeline-eval-trace-cost
     title: Đánh giá, tracing và chi phí dự án trước
     minutes: 25
@@ -905,6 +1022,9 @@ chapters:
     concepts:
     - ai/evaluation
     - ai/llm-observability
+    - data/semantic-layer
+    - ai/rag
+    - data/sql-querying
   - id: serving-checkpoint
     title: 'Mốc: từ dữ liệu tới kết quả có căn cứ'
     minutes: 25

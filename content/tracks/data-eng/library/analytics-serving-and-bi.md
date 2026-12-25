@@ -72,4 +72,4 @@ Lấy doanh thu thanh toán theo ngày và khu vực. Định nghĩa metric, cơ
 
 ## Thực hành nối tiếp trong track
 
-[B5: lab và phạm vi bằng chứng](/library/data-eng/b5-metric-serving-lab) nối dữ liệu current B3, quyền B4 và báo cáo eval/tracing/cost. Baseline typed-request/lexical được kiểm local; chưa gọi LLM, vector store hoặc BI SaaS. Giữ yêu cầu generation/tích hợp đầy đủ của dự án như phần mở rộng cần kiểm riêng, không gắn điểm fixture local thành model accuracy.
+[B5 metric-serving lab](/library/data-eng/b5-metric-serving-lab) kiểm đường metric read-only bằng typed request trên fixture local; nó chưa chứng minh BI SaaS hay truy vấn ngôn ngữ tự nhiên.

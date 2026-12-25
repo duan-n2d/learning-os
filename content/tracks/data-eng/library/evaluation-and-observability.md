@@ -44,4 +44,4 @@ Tạo bộ đánh giá 20 ví dụ cho một workflow, trong đó ít nhất ba 
 
 ## Thực hành nối tiếp trong track
 
-[B5: lab và phạm vi bằng chứng](/library/data-eng/b5-eval-trace-cost-lab) nối dữ liệu current B3, quyền B4 và báo cáo eval/tracing/cost. Baseline typed-request/lexical được kiểm local; chưa gọi LLM, vector store hoặc BI SaaS. Giữ yêu cầu generation/tích hợp đầy đủ của dự án như phần mở rộng cần kiểm riêng, không gắn điểm fixture local thành model accuracy.
+Dùng [B5 eval-trace-cost lab](/library/data-eng/b5-eval-trace-cost-lab) để xem bộ case, trace đã lọc và cách tách chi phí giả định khỏi provider charge; lượt kiểm không gọi model hoặc provider.

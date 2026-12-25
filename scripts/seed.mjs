@@ -74,6 +74,7 @@ function pruneRelations(table) {
 }
 const sql = []
 const questionSqlIndex = new Map()
+const questionTracks = new Map()
 let repeatedQuestionIds = 0
 const now = Date.now()
 let nTracks = 0, nDecks = 0, nCards = 0, nQuestions = 0, nLessons = 0, nArticles = 0, nLearn = 0, nPlans = 0, nConcepts = 0
@@ -410,6 +411,7 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
       // avoiding intermediate overwrites on every seed. Content/IDs stay unchanged.
       if (questionSqlIndex.has(id)) { sql[questionSqlIndex.get(id)] = ''; repeatedQuestionIds++ }
       questionSqlIndex.set(id, sql.length)
+      questionTracks.set(id, t.id)
       sql.push(
         `INSERT INTO questions (id, track_id, domain, type, stem, options, answer, explanation, difficulty, source, created_at) VALUES (${q(id)}, ${q(t.id)}, ${q(domain)}, ${q(x.type)}, ${q(String(x.stem).trim())}, ${q(opts ? JSON.stringify(opts) : null)}, ${q(JSON.stringify(answer))}, ${q(x.explanation ?? '')}, ${Number(x.difficulty ?? 2)}, 'seed', ${now})
          ON CONFLICT(id) DO UPDATE SET domain = excluded.domain, type = excluded.type, options = excluded.options, answer = excluded.answer, explanation = excluded.explanation, difficulty = excluded.difficulty WHERE (questions.domain IS NOT excluded.domain OR questions.type IS NOT excluded.type OR questions.options IS NOT excluded.options OR questions.answer IS NOT excluded.answer OR questions.explanation IS NOT excluded.explanation OR questions.difficulty IS NOT excluded.difficulty);`,
@@ -434,6 +436,22 @@ for (const row of identities.retirements) {
 
 sql[contentRelationsPruneAt] = pruneRelations('content_concepts')
 sql[conceptRelationsPruneAt] = pruneRelations('concept_edges')
+
+// Explicit question replacements only: retire after the full seed inserts an active replacement.
+const questionIdentityFile = join(ROOT, 'content', 'identities', 'questions.json')
+const questionRetirements = existsSync(questionIdentityFile) ? JSON.parse(readFileSync(questionIdentityFile, 'utf8')).retirements : []
+if (!Array.isArray(questionRetirements)) throw Error('Invalid question retirement manifest')
+const retiredQuestionIds = new Set()
+for (const row of questionRetirements) {
+  if (!/^s_[a-f0-9]{16}$/.test(row.id) || !/^s_[a-f0-9]{16}$/.test(row.replacement_id) ||
+      typeof row.track_id !== 'string' || !row.track_id || retiredQuestionIds.has(row.id) || questionTracks.has(row.id) ||
+      !questionTracks.has(row.replacement_id) ||
+      questionTracks.get(row.replacement_id) !== row.track_id) {
+    throw Error('Invalid or ambiguous retired question mapping: ' + row.id)
+  }
+  retiredQuestionIds.add(row.id)
+  sql.push(`UPDATE questions SET active=0 WHERE id=${q(row.id)} AND track_id=${q(row.track_id)} AND source='seed' AND active=1 AND EXISTS(SELECT 1 FROM questions replacement WHERE replacement.id=${q(row.replacement_id)} AND replacement.track_id=${q(row.track_id)} AND replacement.source='seed' AND replacement.active=1);`)
+}
 
 for (const { where, target } of linkChecks) if (!articleIds.has(target)) err(where, `links to /library/${target}, which does not exist`)
 console.log(`${nTracks} tracks, ${nDecks} decks, ${nCards} cards, ${nQuestions} questions, ${nLessons} lessons, ${nArticles} articles, ${nLearn} step lessons, ${nPlans} 30-day plans, ${nConcepts} concepts`)

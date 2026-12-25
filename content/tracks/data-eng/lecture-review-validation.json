@@ -1,0 +1,186 @@
+{
+  "track": "data-eng",
+  "completed_stages": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "pending_stages": [],
+  "synced_articles_deep_reviewed": 53,
+  "synced_articles_pending": 0,
+  "next_tracks": [
+    "en",
+    "fr",
+    "zh",
+    "de",
+    "databricks-de",
+    "dp600",
+    "kafka",
+    "sysdesign"
+  ],
+  "seeded": false,
+  "deployed": false,
+  "completion_scope": "B1-B5 reviewed; all 53 synced articles deep-reviewed; all 65 library scopes checked; all known semantic question/article overlaps resolved or documented as distinct; practice, ID, library render, and repo validators passed. Source-only; no seed/deploy.",
+  "pending_items": [],
+  "counts": {
+    "cards": 377,
+    "questions": 280,
+    "path_lessons": 47,
+    "library": 65,
+    "learn": 8
+  },
+  "approved_question_replacements": 6,
+  "unapproved_id_changes": 0,
+  "full_track_review_complete": true,
+  "semantic_duplicate_review": {
+    "evidence": "practice/runtime-evidence/semantic-review-2026-12-06.json",
+    "questions_reviewed": 280,
+    "candidate_pairs": 11,
+    "likely_duplicate_pairs": 3,
+    "distinct_or_complementary_pairs": 8,
+    "exact_normalized_duplicate_stems": 0,
+    "new_id_changes_applied": 3,
+    "pending_approval_ids": [],
+    "seeded": false,
+    "deployed": false,
+    "replacement_proposals": [
+      {
+        "pair": [
+          "s_668b1fb659998435",
+          "s_0426b4c74bf92166"
+        ],
+        "keep_id": "s_668b1fb659998435",
+        "replace_id": "s_0426b4c74bf92166",
+        "file": "questions/orchestration-quality.yaml",
+        "index": 10,
+        "type": "single",
+        "difficulty": 3,
+        "new_stem": "Model dbt `fct_orders` đạt `unique` và `not_null`, nhưng phân vùng nguồn mới nhất đã 14 giờ trong khi SLA freshness là 6 giờ. Bước kiểm tra nào nên chạy trước model downstream?",
+        "options": [
+          "Thêm `unique` test cho khóa order_id",
+          "Cấu hình source freshness trên nguồn với `loaded_at_field` và ngưỡng `warn_after`/`error_after`",
+          "Tạo dbt snapshot cho model downstream",
+          "Thêm `not_null` test cho cột loaded_at"
+        ],
+        "answer": 1,
+        "explanation": "Freshness kiểm tra độ mới của nguồn theo thời điểm tải đã cấu hình; unique/not_null kiểm tra thuộc tính của các dòng và không phát hiện nguồn ngừng cập nhật.",
+        "reason": "Thay câu WAP trùng bằng một kiểm tra dbt source freshness thực tế, khác mục tiêu và đáp án.",
+        "new_id": "s_7b7b7d1f439c634c",
+        "status": "applied source-only; old-to-new recorded; no seed"
+      },
+      {
+        "pair": [
+          "s_bdf6082de204cdf0",
+          "s_1f90da1c721bc0e2"
+        ],
+        "keep_id": "s_bdf6082de204cdf0",
+        "replace_id": "s_1f90da1c721bc0e2",
+        "file": "questions/processing.yaml",
+        "index": 6,
+        "type": "single",
+        "difficulty": 3,
+        "new_stem": "Job Flink đọc Kafka và ghi Iceberg. Consumer lag tăng đều dù source throughput ổn định; thời gian commit/checkpoint tăng và backpressure tập trung ở sink. Bước kiểm tra đầu tiên hợp lý nhất là gì?",
+        "options": [
+          "Đo throughput, thời gian commit/checkpoint và backpressure theo operator để xác nhận nghẽn sink trước khi scale source",
+          "Reset consumer offset về latest để bỏ backlog",
+          "Đổi event-time watermark sang processing time",
+          "Tăng source parallelism ngay mà không đo operator"
+        ],
+        "answer": 0,
+        "explanation": "Lag cùng checkpoint chậm và backpressure tại sink chỉ ra cần đo bottleneck ở đường ghi/commit trước. Tăng source parallelism có thể làm backlog hoặc sức ép sink lớn hơn.",
+        "reason": "Thay câu inferred-member trùng bằng chẩn đoán backpressure Flink được dạy trong bài stream processing.",
+        "new_id": "s_e0345544920cdb82",
+        "status": "applied source-only; old-to-new recorded; no seed"
+      },
+      {
+        "pair": [
+          "s_9250dd1862b4a70a",
+          "s_ad75e59ac6098487"
+        ],
+        "keep_id": "s_9250dd1862b4a70a",
+        "replace_id": "s_ad75e59ac6098487",
+        "file": "questions/processing.yaml",
+        "index": 9,
+        "type": "multi",
+        "difficulty": 2,
+        "new_stem": "Flink sink chỉ publish Iceberg snapshot sau checkpoint. Interval hiện là 10 phút nhưng mục tiêu freshness dưới 2 phút. Cần làm gì để đánh giá và đáp ứng SLA? (chọn tất cả)",
+        "options": [
+          "Giảm interval xuống không quá 2 phút rồi đo checkpoint overhead và độ trễ từ commit đến snapshot visible",
+          "Đo thời gian hoàn tất checkpoint/commit thực tế; interval chỉ là lịch kích hoạt, không phải SLA visibility",
+          "Chạy compaction thường xuyên hơn để buộc output chưa commit thành snapshot visible",
+          "Tăng Kafka retention để checkpoint hoàn tất nhanh hơn"
+        ],
+        "answer": [
+          0,
+          1
+        ],
+        "explanation": "Sink commit theo checkpoint; interval ngắn hơn giúp đạt freshness nhưng thời gian checkpoint, commit và snapshot visibility vẫn phải đo. Compaction không publish output chưa commit, còn retention không tăng tốc checkpoint.",
+        "reason": "Thay câu idempotency trùng bằng mối quan hệ checkpoint/commit và snapshot freshness, khác câu small-file compaction.",
+        "new_id": "s_8882f934f3714da0",
+        "status": "applied source-only; old-to-new recorded; no seed"
+      }
+    ]
+  },
+  "latest_question_id_check": {
+    "evidence": "practice/runtime-evidence/revision-results.json",
+    "baseline_ids": "practice/runtime-evidence/baseline-ids.json",
+    "approved_migrations": "practice/runtime-evidence/approved-question-migrations.json",
+    "approved_replacements": 6,
+    "preserved_original_questions": 118,
+    "unapproved_id_changes": 0,
+    "exact_normalized_duplicate_stems": 0,
+    "passed": true
+  },
+  "latest_practice_verification": {
+    "unit_tests": 28,
+    "unit_test_status": "passed",
+    "scope": "B1-B3 test_*.py suite; dependencies resolved from temp-only environment",
+    "B5": {
+      "passed": true,
+      "contract_fixtures": 24,
+      "engine_denials": 7,
+      "provider_calls": 0,
+      "trace_redaction_canary_passed": true,
+      "receipt": "practice/runtime-evidence/b5/service-results.json"
+    },
+    "diagram_render": {
+      "passed": true,
+      "lessons": 8,
+      "states": 118,
+      "geometry_issues": 0,
+      "page_errors": 0,
+      "receipt": "practice/runtime-evidence/2026-12-06-current-render/render-results.json"
+    },
+    "library_render": {
+      "passed": true,
+      "articles": 65,
+      "states": 195,
+      "modes": [
+        "desktop",
+        "mobile",
+        "dark"
+      ],
+      "page_overflow": 0,
+      "page_errors": 0,
+      "mutating_api_calls": 0,
+      "receipt": "practice/runtime-evidence/2026-12-06-library-current-render/article-render-results.json",
+      "content_fixes": [
+        "<wbr> in cdc-with-debezium",
+        "<wbr> in streaming-architectures-and-recovery",
+        "replace repeated B5 status boilerplate in eight library articles",
+        "specialize lifecycle-and-practice on incident/runbook handoff"
+      ]
+    },
+    "seeded": false,
+    "deployed": false
+  },
+  "last_updated": "2026-12-06",
+  "latest_validation": {
+    "validate": "passed",
+    "content_check": "passed",
+    "exact_duplicate_article_groups": 0,
+    "receipt": "npm run validate && npm run content:check (equivalent direct Node scripts; npm not on PATH)"
+  }
+}
