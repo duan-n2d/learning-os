@@ -1,4 +1,4 @@
-import { assertCardNotRetired, retiredSeedCardPredicate } from './card-identity'
+import { assertCardNotRetired, activeCardIdentityPredicate } from './card-identity'
 import { DefaultScheduler, Rating } from 'ts-fsrs'
 import type { ReviewCard } from '../shared/types'
 import { type Env, HttpError, dayStart, getSettings, parseJson } from './util'
@@ -80,7 +80,7 @@ export async function buildQueue(env: Env, opts: { track?: string; deck?: string
     `SELECT ${CARD_COLS}, cs.fsrs, cs.due, cs.state
      FROM cards c JOIN decks d ON d.id = c.deck_id JOIN tracks t ON t.id = d.track_id
      JOIN card_state cs ON cs.card_id = c.id
-     WHERE c.suspended = 0 AND ${retiredSeedCardPredicate} AND cs.due <= ?1 ${filter}
+     WHERE c.suspended = 0 AND ${activeCardIdentityPredicate} AND cs.due <= ?1 ${filter}
      ORDER BY cs.due LIMIT ?3`,
   )
     .bind(now, filterVal, opts.limit)
@@ -88,7 +88,7 @@ export async function buildQueue(env: Env, opts: { track?: string; deck?: string
 
   const dueTotal = await env.DB.prepare(
     `SELECT count(*) AS n FROM cards c JOIN decks d ON d.id = c.deck_id JOIN card_state cs ON cs.card_id = c.id
-     WHERE c.suspended = 0 AND ${retiredSeedCardPredicate} AND cs.due <= ?1 ${filter}`,
+     WHERE c.suspended = 0 AND ${activeCardIdentityPredicate} AND cs.due <= ?1 ${filter}`,
   )
     .bind(now, filterVal)
     .first<{ n: number }>()
@@ -104,7 +104,7 @@ export async function buildQueue(env: Env, opts: { track?: string; deck?: string
            (c.source = 'mistake') AS is_mistake
          FROM cards c JOIN decks d ON d.id = c.deck_id JOIN tracks t ON t.id = d.track_id
          LEFT JOIN card_state cs ON cs.card_id = c.id
-         WHERE c.suspended = 0 AND ${retiredSeedCardPredicate} AND cs.card_id IS NULL AND ?1 >= 0 ${filter}
+         WHERE c.suspended = 0 AND ${activeCardIdentityPredicate} AND cs.card_id IS NULL AND ?1 >= 0 ${filter}
        ) ORDER BY is_mistake DESC, rn, track_id LIMIT ?3`,
     )
       .bind(now, filterVal, newLeft)

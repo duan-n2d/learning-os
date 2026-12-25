@@ -35,6 +35,28 @@ const hash = (...parts) => createHash('sha1').update(parts.join('\u0000')).diges
 const q = (v) => (v == null ? 'NULL' : typeof v === 'number' ? String(v) : `'${String(v).replace(/'/g, "''")}'`)
 const yamlFiles = (dir) => (existsSync(dir) ? readdirSync(dir).filter((f) => /\.ya?ml$/.test(f)).sort() : [])
 
+const questionIdentityFile = join(ROOT, 'content', 'identities', 'questions.json')
+const questionIdentities = existsSync(questionIdentityFile) ? JSON.parse(readFileSync(questionIdentityFile, 'utf8')) : { retirements: [] }
+const questionRetirements = questionIdentities.retirements
+const questionVersions = questionIdentities.versions ?? []
+const masteryLineages = questionIdentities.mastery_lineages ?? []
+if (!Array.isArray(questionRetirements) || !Array.isArray(questionVersions) || !Array.isArray(masteryLineages)) throw Error('Invalid question identity manifest')
+const versionByBaseId = new Map(), versionIds = new Set(), seenVersions = new Set()
+for (const row of questionVersions) {
+  if (!/^s_[a-f0-9]{16}$/.test(row.base_id) || !/^s_[a-f0-9]{16}$/.test(row.id) ||
+      !/^[a-f0-9]{64}$/.test(row.payload_sha256) || typeof row.track_id !== 'string' ||
+      row.id !== `s_${hash(row.base_id, row.payload_sha256)}` || versionByBaseId.has(row.base_id) || versionIds.has(row.id) ||
+      !questionRetirements.some(r => r.id === row.base_id && r.replacement_id === row.id && r.track_id === row.track_id)) {
+    throw Error('Invalid question version manifest: ' + row.base_id)
+  }
+  versionByBaseId.set(row.base_id, row); versionIds.add(row.id)
+}
+// Retired historical question concept links remain visible in old exam reviews.
+// The manifest is validated against the complete current source before any SQL is emitted.
+const retainedQuestionLinks = questionRetirements.length
+  ? ` AND NOT (content_type='question' AND content_id IN (${questionRetirements.map(r => q(r.id)).join(',')}))`
+  : ''
+
 const relations = { content_concepts: new Map(), concept_edges: new Map() }
 function seedRelation(table, values) {
   const cols = table === 'content_concepts' ? ['content_type','content_id','concept_id','role'] : ['from_id','to_id','type','position']
@@ -47,7 +69,8 @@ function seedRelation(table, values) {
 function pruneRelations(table) {
   const cols = table === 'content_concepts' ? ['content_type','content_id','concept_id','role'] : ['from_id','to_id','type','position']
   const rows = [...relations[table].values()]
-  if (!rows.length) return `DELETE FROM ${table} WHERE source='seed';`
+  const keepHistorical = table === 'content_concepts' ? retainedQuestionLinks : ''
+  if (!rows.length) return `DELETE FROM ${table} WHERE source='seed'${keepHistorical};`
   // Disjoint binary-collation ranges cover the entire key space, including old
   // keys absent from the manifest. Each statement stays below D1's query limit.
   // Do not prune against independent VALUES chunks: that would delete rows in
@@ -57,7 +80,7 @@ function pruneRelations(table) {
   rows.sort((a, b) => compare(a[keyIndex], b[keyIndex]))
   function range(values, lower, upper) {
     const bounds = [lower == null ? '' : `${keyColumn}>=${q(lower)} COLLATE BINARY`, upper == null ? '' : `${keyColumn}<${q(upper)} COLLATE BINARY`].filter(Boolean)
-    const result = `WITH desired(${cols.join(',')}) AS (VALUES ${values.map(row => '('+row.map(q).join(',')+')').join(',')}) DELETE FROM ${table} WHERE source='seed'${bounds.map(b => ` AND ${b}`).join('')} AND NOT EXISTS(SELECT 1 FROM desired d WHERE ${cols.slice(0,3).map(c => `d.${c}=${table}.${c}`).join(' AND ')});`
+    const result = `WITH desired(${cols.join(',')}) AS (VALUES ${values.map(row => '('+row.map(q).join(',')+')').join(',')}) DELETE FROM ${table} WHERE source='seed'${keepHistorical}${bounds.map(b => ` AND ${b}`).join('')} AND NOT EXISTS(SELECT 1 FROM desired d WHERE ${cols.slice(0,3).map(c => `d.${c}=${table}.${c}`).join(' AND ')});`
     if (Buffer.byteLength(result) <= 90000) return result
     if (values.length < 2) throw Error(`Single seed relation exceeds safe query size: ${table}`)
     let split = Math.floor(values.length / 2)
@@ -392,12 +415,14 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
           return err(where, `invalid type: ${x.type}`)
       }
       let answer = x.type === 'multi' ? [...new Set(x.answer)].sort((a, b) => a - b) : x.type === 'text' ? x.answer.map(String) : x.answer
-      const id = `s_${hash(t.id, fileDomain, String(x.stem).trim())}`
+      const baseId = `s_${hash(t.id, fileDomain, String(x.stem).trim())}`
+      const version = versionByBaseId.get(baseId)
+      const id = version?.id ?? baseId
       // Writers tend to put the right answer in the same few slots, so options are permuted with a seed taken from the
       // question id (stable across reloads). Questions whose options point at each other ("cả A và B") keep their order.
       if (opts && (x.type === 'single' || x.type === 'multi') && !POSITIONAL.test(opts.join(' | '))) {
         const order = opts.map((_, i) => i)
-        let seed = parseInt(id.slice(2, 10), 16) || 1
+        let seed = parseInt(baseId.slice(2, 10), 16) || 1
         const rnd = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296)
         for (let i = order.length - 1; i > 0; i--) {
           const j = Math.floor(rnd() * (i + 1))
@@ -407,6 +432,15 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
         opts.splice(0, opts.length, ...order.map((i) => opts[i]))
         answer = x.type === 'multi' ? answer.map(pos).sort((a, b) => a - b) : pos(answer)
       }
+      if (version) {
+        const payload = [domain, x.type, String(x.stem).trim(), opts ? JSON.stringify(opts) : null,
+          JSON.stringify(answer), x.explanation ?? '', Number(x.difficulty ?? 2)]
+        const digest = createHash('sha256').update(JSON.stringify(payload)).digest('hex')
+        if (seenVersions.has(baseId) || version.track_id !== t.id || digest !== version.payload_sha256) {
+          throw Error('Question version payload mismatch: ' + baseId)
+        }
+        seenVersions.add(baseId)
+      } else if (versionIds.has(id)) throw Error('Question version ID collision: ' + id)
       // Preserve the existing last-writer result for legacy repeated IDs, while
       // avoiding intermediate overwrites on every seed. Content/IDs stay unchanged.
       if (questionSqlIndex.has(id)) { sql[questionSqlIndex.get(id)] = ''; repeatedQuestionIds++ }
@@ -438,10 +472,9 @@ sql[contentRelationsPruneAt] = pruneRelations('content_concepts')
 sql[conceptRelationsPruneAt] = pruneRelations('concept_edges')
 
 // Explicit question replacements only: retire after the full seed inserts an active replacement.
-const questionIdentityFile = join(ROOT, 'content', 'identities', 'questions.json')
-const questionRetirements = existsSync(questionIdentityFile) ? JSON.parse(readFileSync(questionIdentityFile, 'utf8')).retirements : []
-if (!Array.isArray(questionRetirements)) throw Error('Invalid question retirement manifest')
+if (seenVersions.size !== versionByBaseId.size) throw Error('Missing question version source')
 const retiredQuestionIds = new Set()
+const retirementById = new Map()
 for (const row of questionRetirements) {
   if (!/^s_[a-f0-9]{16}$/.test(row.id) || !/^s_[a-f0-9]{16}$/.test(row.replacement_id) ||
       typeof row.track_id !== 'string' || !row.track_id || retiredQuestionIds.has(row.id) || questionTracks.has(row.id) ||
@@ -450,7 +483,31 @@ for (const row of questionRetirements) {
     throw Error('Invalid or ambiguous retired question mapping: ' + row.id)
   }
   retiredQuestionIds.add(row.id)
+  retirementById.set(row.id, row)
   sql.push(`UPDATE questions SET active=0 WHERE id=${q(row.id)} AND track_id=${q(row.track_id)} AND source='seed' AND active=1 AND EXISTS(SELECT 1 FROM questions replacement WHERE replacement.id=${q(row.replacement_id)} AND replacement.track_id=${q(row.track_id)} AND replacement.source='seed' AND replacement.active=1);`)
+  // Retain SRS state/review history; only suspend the generated mistake card for
+  // an actually retired seed question with an active same-track replacement.
+  sql.push(`UPDATE cards SET suspended=1 WHERE id=${q('m_'+row.id)} AND source='mistake' AND suspended=0 AND EXISTS(SELECT 1 FROM decks d WHERE d.id=cards.deck_id AND d.id=${q('mistakes-'+row.track_id)} AND d.track_id=${q(row.track_id)} AND d.source='mistake') AND EXISTS(SELECT 1 FROM questions old WHERE old.id=${q(row.id)} AND old.track_id=${q(row.track_id)} AND old.source='seed' AND old.active=0) AND EXISTS(SELECT 1 FROM questions replacement WHERE replacement.id=${q(row.replacement_id)} AND replacement.track_id=${q(row.track_id)} AND replacement.source='seed' AND replacement.active=1);`)
+
+}
+
+// Only explicitly equivalent rendered items share evidence identity. This is not
+// inferred from text, ID proximity, or retirement alone (a replacement may test a different skill).
+const lineageMembers = new Set()
+for (const row of masteryLineages) {
+  const members = row.question_ids
+  if (!Array.isArray(members) || members.length < 2 || !members.includes(row.logical_id) ||
+      questionTracks.has(row.logical_id) || typeof row.track_id !== 'string') throw Error('Invalid question mastery lineage')
+  const active = members.filter(id => questionTracks.get(id) === row.track_id)
+  if (active.length !== 1) throw Error('Question mastery lineage needs one active item: ' + row.logical_id)
+  for (const id of members) {
+    const retirement = retirementById.get(id)
+    if (!/^s_[a-f0-9]{16}$/.test(id) || lineageMembers.has(id) ||
+        (id !== active[0] && (retirement?.track_id !== row.track_id || retirement.replacement_id !== active[0]))) {
+      throw Error('Invalid question mastery lineage member: ' + id)
+    }
+    lineageMembers.add(id)
+  }
 }
 
 for (const { where, target } of linkChecks) if (!articleIds.has(target)) err(where, `links to /library/${target}, which does not exist`)

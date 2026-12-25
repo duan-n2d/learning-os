@@ -545,31 +545,41 @@ export async function submitExam(env: Env, examId: string): Promise<Exam> {
   // Wrong objective answers become flashcards in the track's "Lỗi sai" deck.
   const deckId = `mistakes-${track.id}`
   const wrong = ids.map((id) => qs.get(id)).filter((q): q is QRow => !!q && q.type !== 'essay' && graded.get(q.id)?.correct === 0)
+  const mistakeWrites: number[] = []
   if (wrong.length) {
     stmts.push(
       env.DB.prepare(
-        `INSERT OR IGNORE INTO decks (id, track_id, name, description, source, created_at) VALUES (?1, ?2, ?3, ?4, 'mistake', ?5)`,
-      ).bind(deckId, track.id, `Câu làm sai (${track.name})`, 'Tự thêm khi bạn trả lời sai trong bài test.', now),
+        `INSERT OR IGNORE INTO decks (id, track_id, name, description, source, created_at)
+         SELECT ?1, ?2, ?3, ?4, 'mistake', ?5 WHERE EXISTS(SELECT 1 FROM questions q WHERE q.track_id=?2 AND q.active=1 AND q.id IN (SELECT value FROM json_each(?6)))`,
+      ).bind(deckId, track.id, `Câu làm sai (${track.name})`, 'Tự thêm khi bạn trả lời sai trong bài test.', now, JSON.stringify(wrong.map(q => q.id))),
     )
     for (const q of wrong) {
       const opts = parseJson<string[]>(q.options, [])
       const front = opts.length ? `${q.stem}\n\n${opts.map((o, i) => `${LETTERS[i]}. ${o}`).join('\n')}` : q.stem
       const back = `${answerText(q)}${q.explanation ? `\n\n${q.explanation}` : ''}`
+      mistakeWrites.push(stmts.length)
       stmts.push(
         env.DB.prepare(
-          `INSERT INTO cards (id, deck_id, front, back, tags, position, source, created_at) VALUES (?1, ?2, ?3, ?4, ?5, 0, 'mistake', ?6)
-           ON CONFLICT(id) DO UPDATE SET suspended = 0`,
-        ).bind(`m_${q.id}`, deckId, front, back, JSON.stringify([q.domain]), now),
-        // A repeated mistake resets the card so it comes back as new.
-        env.DB.prepare('DELETE FROM card_state WHERE card_id = ?1').bind(`m_${q.id}`),
+          `INSERT INTO cards (id, deck_id, front, back, tags, position, source, created_at)
+           SELECT ?1, ?2, ?3, ?4, ?5, 0, 'mistake', ?6
+           WHERE EXISTS(SELECT 1 FROM questions q WHERE q.id=?7 AND q.track_id=?8 AND q.active=1)
+             AND EXISTS(SELECT 1 FROM decks d WHERE d.id=?2 AND d.track_id=?8 AND d.source='mistake')
+           ON CONFLICT(id) DO UPDATE SET suspended = 0 WHERE cards.source='mistake' AND cards.deck_id=?2`,
+        ).bind(`m_${q.id}`, deckId, front, back, JSON.stringify([q.domain]), now, q.id, track.id),
+        // A repeated active mistake resets the generated card, never a historical
+        // retired version or a colliding user-owned card.
+        env.DB.prepare(`DELETE FROM card_state WHERE card_id=?1 AND EXISTS(
+          SELECT 1 FROM cards c JOIN decks d ON d.id=c.deck_id JOIN questions q ON q.id=?2
+          WHERE c.id=?1 AND c.source='mistake' AND d.id=?3 AND d.source='mistake' AND d.track_id=?4 AND q.track_id=?4 AND q.active=1
+        )`).bind(`m_${q.id}`, q.id, deckId, track.id),
       )
     }
   }
   stmts.push(env.DB.prepare('UPDATE exams SET submitted_at = ?2 WHERE id = ?1').bind(examId, now))
-  await env.DB.batch(stmts)
+  const writes = await env.DB.batch(stmts)
 
   const fresh = await loadExam(env, examId)
-  const r = await computeResult(env, fresh, wrong.length)
+  const r = await computeResult(env, fresh, mistakeWrites.reduce((n,i) => n + Number(writes[i]?.meta.changes ?? 0),0))
   await env.DB.prepare('UPDATE exams SET score = ?2, max_score = ?3, result = ?4 WHERE id = ?1')
     .bind(examId, r.score, r.max, JSON.stringify(r.result))
     .run()

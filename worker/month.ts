@@ -1,3 +1,4 @@
+import { activeCardIdentityPredicate } from './card-identity'
 import { assessmentScopes } from './assessment'
 import { Hono } from 'hono'
 import type { MonthMetric, MonthPlan, MonthReport, MonthTargets } from '../shared/types'
@@ -84,7 +85,7 @@ async function report(env: Env, id: string, requestedStage?: string): Promise<Mo
     env.DB.prepare(
       `SELECT d.id, d.name, COUNT(c.id) AS cards,
               COUNT(DISTINCT CASE WHEN c.id IN (SELECT card_id FROM review_log WHERE reviewed_at >= ?2) THEN c.id END) AS seen
-       FROM decks d LEFT JOIN cards c ON c.deck_id = d.id AND c.suspended = 0 WHERE d.track_id = ?1 GROUP BY d.id ORDER BY d.created_at`,
+       FROM decks d LEFT JOIN cards c ON c.deck_id = d.id AND c.suspended = 0 AND ${activeCardIdentityPredicate} WHERE d.track_id = ?1 GROUP BY d.id ORDER BY d.created_at`,
     )
       .bind(id, since)
       .all<{ id: string; name: string; cards: number; seen: number }>(),

@@ -1,4 +1,4 @@
-import { retiredSeedCardsJson, assertCardNotRetired, retiredSeedCardPredicate } from './card-identity'
+import { assertCardNotRetired, activeCardIdentityPredicate } from './card-identity'
 import { assessmentApi } from './assessment'
 import { Hono } from 'hono'
 import type { Card, ConceptSummary, DeckSummary, DomainStat, ExamBlueprint, Track, TrackDetail, TrackSummary, BankQuestion } from '../shared/types'
@@ -118,11 +118,11 @@ async function trackSummaries(env: Env): Promise<TrackSummary[]> {
   const now = Date.now()
   const r = await env.DB.prepare(
     `SELECT t.*,
-       (SELECT count(*) FROM cards c JOIN decks d ON d.id = c.deck_id WHERE d.track_id = t.id AND c.suspended = 0 AND ${retiredSeedCardPredicate}) AS cards,
+       (SELECT count(*) FROM cards c JOIN decks d ON d.id = c.deck_id WHERE d.track_id = t.id AND c.suspended = 0 AND ${activeCardIdentityPredicate}) AS cards,
        (SELECT count(*) FROM cards c JOIN decks d ON d.id = c.deck_id JOIN card_state cs ON cs.card_id = c.id
-          WHERE d.track_id = t.id AND c.suspended = 0 AND ${retiredSeedCardPredicate} AND cs.due <= ?1) AS due,
+          WHERE d.track_id = t.id AND c.suspended = 0 AND ${activeCardIdentityPredicate} AND cs.due <= ?1) AS due,
        (SELECT count(*) FROM cards c JOIN decks d ON d.id = c.deck_id LEFT JOIN card_state cs ON cs.card_id = c.id
-          WHERE d.track_id = t.id AND c.suspended = 0 AND ${retiredSeedCardPredicate} AND cs.card_id IS NULL) AS new_available,
+          WHERE d.track_id = t.id AND c.suspended = 0 AND ${activeCardIdentityPredicate} AND cs.card_id IS NULL) AS new_available,
        (SELECT count(*) FROM questions q WHERE q.track_id = t.id AND q.active = 1) AS questions,
        (SELECT count(*) FROM learn_lessons ll WHERE ll.track_id = t.id) AS learn_total,
        (SELECT count(*) FROM track_plans tp WHERE tp.track_id = t.id) AS has_plan,
@@ -219,7 +219,7 @@ app.get('/tracks/:id', async (c) => {
        count(c.id) AS cards,
        sum(CASE WHEN cs.due <= ?2 THEN 1 ELSE 0 END) AS due,
        sum(CASE WHEN c.id IS NOT NULL AND cs.card_id IS NULL THEN 1 ELSE 0 END) AS new_cards
-     FROM decks d LEFT JOIN cards c ON c.deck_id = d.id AND c.suspended = 0 AND ${retiredSeedCardPredicate}
+     FROM decks d LEFT JOIN cards c ON c.deck_id = d.id AND c.suspended = 0 AND ${activeCardIdentityPredicate}
      LEFT JOIN card_state cs ON cs.card_id = c.id
      WHERE d.track_id = ?1 GROUP BY d.id ORDER BY d.source = 'mistake', d.created_at, d.id`,
   )
@@ -299,9 +299,9 @@ app.get('/decks/:id', async (c) => {
   const track = toTrack(await getTrackRow(c.env, d.track_id))
   const cards = await c.env.DB.prepare(
     `SELECT c.id, c.deck_id, c.front, c.back, c.reading, c.han_viet, c.example, c.tags, c.source, c.suspended, cs.due, cs.state
-     FROM cards c LEFT JOIN card_state cs ON cs.card_id = c.id WHERE c.deck_id = ?1 AND NOT (c.source='seed' AND c.id IN (SELECT value FROM json_each(?2))) ORDER BY c.position, c.created_at`,
+     FROM cards c LEFT JOIN card_state cs ON cs.card_id = c.id WHERE c.deck_id = ?1 AND ${activeCardIdentityPredicate} ORDER BY c.position, c.created_at`,
   )
-    .bind(d.id, retiredSeedCardsJson)
+    .bind(d.id)
     .all<CardRow>()
   return c.json({ deck: d, track, cards: cards.results.map(toCard) })
 })

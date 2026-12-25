@@ -11,7 +11,7 @@ band IELTS. B1 có40câu mới28/12/0,ba form không lặpID;projectemail chấm
 
 2. `s_7f58488fb65415dd` · `reading` · mức1 · Bậc 1 · Đọc thông báo gốc: “The club meets at the public library every Tuesday from 6 p.m. to 7 p.m. The first meeting is on 12 January 2027. New members should bring a notebook. There is no membership fee. To join, send your name to Mai before Friday, 8 January 2027. The notice does not say how many people can join.” Lịch gặp hằng tuần là ngày nào?
 
-3. `s_41163ac99b2c5102` · `reading` · mức1 · Bậc 1 · Đọc thông báo gốc: “The club meets at the public library every Tuesday from 6 p.m. to 7 p.m. The first meeting is on 12 January 2027. New members should bring a notebook. There is no membership fee. To join, send your name to Mai before Friday, 8 January 2027. The notice does not say how many people can join.” Buổi gặp kết thúc lúc mấy giờ?
+3. `s_7aab4582f12c14b6` · `reading` · mức1 · Bậc 1 · Đọc thông báo gốc: “The club meets at the public library every Tuesday from 6 p.m. to 7 p.m. The first meeting is on 12 January 2027. New members should bring a notebook. There is no membership fee. To join, send your name to Mai before Friday, 8 January 2027. The notice does not say how many people can join.” Buổi gặp kết thúc lúc mấy giờ?
 
 4. `s_224095149121f4c6` · `reading` · mức1 · Bậc 1 · Đọc thông báo gốc: “The club meets at the public library every Tuesday from 6 p.m. to 7 p.m. The first meeting is on 12 January 2027. New members should bring a notebook. There is no membership fee. To join, send your name to Mai before Friday, 8 January 2027. The notice does not say how many people can join.” Thành viên mới nên mang gì?
 
@@ -21,11 +21,11 @@ band IELTS. B1 có40câu mới28/12/0,ba form không lặpID;projectemail chấm
 
 7. `s_d977f8bc3d91b6c0` · `reading` · mức1 · Bậc 1 · Đọc thông báo gốc: “The club meets at the public library every Tuesday from 6 p.m. to 7 p.m. The first meeting is on 12 January 2027. New members should bring a notebook. There is no membership fee. To join, send your name to Mai before Friday, 8 January 2027. The notice does not say how many people can join.” Buổi đầu được ghi ngày nào?
 
-8. `s_1e38f471c4625c60` · `reading` · mức2 · Bậc 1 · Đọc thông báo gốc: “The club meets at the public library every Tuesday from 6 p.m. to 7 p.m. The first meeting is on 12 January 2027. New members should bring a notebook. There is no membership fee. To join, send your name to Mai before Friday, 8 January 2027. The notice does not say how many people can join.” Một buổi gặp theo giờ được ghi dài bao lâu?
+8. `s_4398d8773e6562a2` · `reading` · mức2 · Bậc 1 · Đọc thông báo gốc: “The club meets at the public library every Tuesday from 6 p.m. to 7 p.m. The first meeting is on 12 January 2027. New members should bring a notebook. There is no membership fee. To join, send your name to Mai before Friday, 8 January 2027. The notice does not say how many people can join.” Một buổi gặp theo giờ được ghi dài bao lâu?
 
 9. `s_94cf6f76ec539889` · `reading` · mức2 · Bậc 1 · Đọc thông báo gốc: “The club meets at the public library every Tuesday from 6 p.m. to 7 p.m. The first meeting is on 12 January 2027. New members should bring a notebook. There is no membership fee. To join, send your name to Mai before Friday, 8 January 2027. The notice does not say how many people can join.” Nhận định “The club can accept a maximum of twenty members” là gì?
 
-10. `s_e6a0de151e14b543` · `reading` · mức2 · Bậc 1 · Đọc thông báo gốc: “The club meets at the public library every Tuesday from 6 p.m. to 7 p.m. The first meeting is on 12 January 2027. New members should bring a notebook. There is no membership fee. To join, send your name to Mai before Friday, 8 January 2027. The notice does not say how many people can join.” Câu hỏi nào hợp lý để hỏi thêm điều thông báo chưa trả lời?
+10. `s_f7b1901d11e3dd3a` · `reading` · mức2 · Bậc 1 · Đọc thông báo gốc: “The club meets at the public library every Tuesday from 6 p.m. to 7 p.m. The first meeting is on 12 January 2027. New members should bring a notebook. There is no membership fee. To join, send your name to Mai before Friday, 8 January 2027. The notice does not say how many people can join.” Câu hỏi nào hợp lý để hỏi thêm điều thông báo chưa trả lời?
 
 ## EN-B1-GRAM
 
@@ -65,7 +65,7 @@ band IELTS. B1 có40câu mới28/12/0,ba form không lặpID;projectemail chấm
 
 7. `s_987c20fde26d2be8` · `grammar` · mức1 · Bậc 1 · Chọn cụm trật tự tính từ cơ bản nghĩa căn phòng yên tĩnh.
 
-8. `s_99e3d52f6818e8c8` · `grammar` · mức2 · Bậc 1 · Người viết vẫn sống tại Huế: “I have lived here ___ 2020.”
+8. `s_dd9797fef4c528cf` · `grammar` · mức2 · Bậc 1 · Người viết vẫn sống tại Huế: “I have lived here ___ 2020.”
 
 9. `s_81a6d2bb07d74a35` · `grammar` · mức2 · Bậc 1 · Chọn câu mệnh đề thời gian tương lai, không phải câu hỏi gián tiếp.
 
@@ -137,17 +137,17 @@ band IELTS. B1 có40câu mới28/12/0,ba form không lặpID;projectemail chấm
 
 9. `s_dc3be1e9a69cf2bc` · `vocabulary` · mức3 · Bậc 2 · Trong “The result was satisfactory, but I was not fully satisfied”, hai dạng khác nhau thế nào?
 
-10. `s_1d47ee41f8931284` · `vocabulary` · mức3 · Bậc 2 · Đoạn nguồn chỉ nói “a useful tool”. Vì sao đổi thành “an indispensable tool” có thể sai?
+10. `s_b3794f5a0c1a7b8f` · `vocabulary` · mức3 · Bậc 2 · Đoạn nguồn chỉ nói “a useful tool”. Vì sao đổi thành “an indispensable tool” có thể sai?
 
 ## EN-B2-GATE
 
 1. `s_773a94e8dfc40b96` · `grammar` · mức1 · Bậc 2 · Ở bị động hiện tại đơn, “The room ___ every evening.” (phòng được dọn)
 
-2. `s_a3d6d3656ad72e95` · `grammar` · mức1 · Bậc 2 · Điền quan hệ sở hữu: “The applicant ___ notebook is blue is waiting.”
+2. `s_f5b4013947dc58ad` · `grammar` · mức1 · Bậc 2 · Điền quan hệ sở hữu: “The applicant ___ notebook is blue is waiting.”
 
 3. `s_86f4f4fcc35c0366` · `grammar` · mức2 · Bậc 2 · Giữ phủ định khi chuyển: “The club does not record the sessions.”
 
-4. `s_94fa51f8afcbf2d6` · `grammar` · mức2 · Bậc 2 · Chỉ một văn bản đã biết: “The update, ___ was emailed yesterday, includes a timetable.”
+4. `s_a00b28ba17b76746` · `grammar` · mức2 · Bậc 2 · Chỉ một văn bản đã biết: “The update, ___ was emailed yesterday, includes a timetable.”
 
 5. `s_f68146e3d762ed97` · `grammar` · mức2 · Bậc 2 · “If the room is full, we will wait outside.” Câu này khẳng định điều gì?
 
@@ -169,7 +169,7 @@ Có bao nhiêu người không nêu preference?
 
 Hoạt động nào diễn ra ngay sau đọc cá nhân?
 
-13. `s_e0bc80180995bb26` · `reading` · mức2 · Bậc 2 · Đọc bản cập nhật gốc: “Mai has received eighteen registration emails. Ten applicants asked for help with vocabulary, and six asked for help with grammar. Two did not state a preference. These requests describe what applicants want, not their test results. Each Tuesday session will start with ten minutes of individual reading, followed by twenty minutes of pair work and thirty minutes of discussion. Worksheets will be sent by email on Monday. Printed copies will be available at the library. Members who cannot attend should email Mai before the session. The update does not say whether meetings will be recorded.”
+13. `s_db6030bc0e8f0737` · `reading` · mức2 · Bậc 2 · Đọc bản cập nhật gốc: “Mai has received eighteen registration emails. Ten applicants asked for help with vocabulary, and six asked for help with grammar. Two did not state a preference. These requests describe what applicants want, not their test results. Each Tuesday session will start with ten minutes of individual reading, followed by twenty minutes of pair work and thirty minutes of discussion. Worksheets will be sent by email on Monday. Printed copies will be available at the library. Members who cannot attend should email Mai before the session. The update does not say whether meetings will be recorded.”
 
 Statement: “Printed copies will only be available online.” Chọn T/F/NG.
 
@@ -215,7 +215,7 @@ Suy luận nào được trình tự trong update hỗ trợ mà không thêm l�
 
 4. `s_6f6f275879825bac` · `grammar` · mức2 · Bậc 3 · Cấu trúc no sooner: “No sooner had the call ended ___ Mai sent the draft.”
 
-5. `s_04a9cf7112052614` · `grammar` · mức2 · Bậc 3 · Mai nói với Lan thứ Hai11/01/2027: “I will send you a draft tomorrow.” Lan thuật thứ Năm14/01: “Mai said she would send me a draft the following day.” Ngày gửi trong nội dung lời hứa?
+5. `s_4ac6c0a2b2a102c9` · `grammar` · mức2 · Bậc 3 · Mai nói với Lan thứ Hai11/01/2027: “I will send you a draft tomorrow.” Lan thuật thứ Năm14/01: “Mai said she would send me a draft the following day.” Ngày gửi trong nội dung lời hứa?
 
 6. `s_c8582038251f74c0` · `grammar` · mức2 · Bậc 3 · “Are you available?” → “Mai asked me whether ___ available.” Chọn lời thuật quá khứ.
 
@@ -223,7 +223,7 @@ Suy luận nào được trình tự trong update hỗ trợ mà không thêm l�
 
 8. `s_f18f462769bcccd7` · `grammar` · mức2 · Bậc 3 · “Mai told me not to share the draft.” Điều nào được câu này trực tiếp báo?
 
-9. `s_d5190f306da16f16` · `grammar` · mức3 · Bậc 3 · Tình huống: tôi đã không lưu nháp hôm qua và hiện không có bản để so. Chọn mixed conditional.
+9. `s_af7097b824a50832` · `grammar` · mức3 · Bậc 3 · Tình huống: tôi đã không lưu nháp hôm qua và hiện không có bản để so. Chọn mixed conditional.
 
 10. `s_b505790db9f774d8` · `grammar` · mức3 · Bậc 3 · “If you will wait here, I can check the room.” Ngữ cảnh: nhờ người nghe vui lòng đợi. Nhận xét phù hợp?
 
@@ -239,7 +239,7 @@ Suy luận nào được trình tự trong update hỗ trợ mà không thêm l�
 
 5. `s_fef4827a2c0c4b7c` · `vocabulary` · mức2 · Bậc 3 · So nguyên nhân/kết quả: “The delay resulted from a missing attachment.” Cụm nào chỉ nguyên nhân?
 
-6. `s_cb6592b59eb90b5e` · `vocabulary` · mức2 · Bậc 3 · “Please fill it out” và “Please fill it in” trong ngữ cảnh biểu mẫu. Nhận xét nào đúng?
+6. `s_5309bb3d332c19c4` · `vocabulary` · mức2 · Bậc 3 · “Please fill it out” và “Please fill it in” trong ngữ cảnh biểu mẫu. Nhận xét nào đúng?
 
 7. `s_41acfe5c7dbec709` · `vocabulary` · mức2 · Bậc 3 · Trong “Business started to pick up”, pick up thuộc nghĩa nào?
 
@@ -247,11 +247,11 @@ Suy luận nào được trình tự trong update hỗ trợ mà không thêm l�
 
 9. `s_5a94c36642e64616` · `vocabulary` · mức3 · Bậc 3 · Một sản phẩm được gọi eco-friendly trong quảng cáo. Câu nào giữ đúng trạng thái bằng chứng?
 
-10. `s_fd46275ecd075846` · `vocabulary` · mức3 · Bậc 3 · “A smaller gender pay gap” trong một bảng số liệu chưa nêu phương pháp. Có tự suy ra không còn phân biệt lương cho cùng một việc không?
+10. `s_75523fe5be4c0334` · `vocabulary` · mức3 · Bậc 3 · “A smaller gender pay gap” trong một bảng số liệu chưa nêu phương pháp. Có tự suy ra không còn phân biệt lương cho cùng một việc không?
 
 ## EN-B3-GATE
 
-1. `s_9593c30026c0ca17` · `reading` · mức1 · Bậc 3 · Đọc đoạn gốc: “A vocabulary log could keep unfamiliar words and original examples in one place. Members could revisit entries before the next meeting instead of searching several email threads. The proposal is intended to organise review, not to replace reading words in context. It does not predict a particular increase in test scores.”
+1. `s_a8852c2787e4573a` · `reading` · mức1 · Bậc 3 · Đọc đoạn gốc: “A vocabulary log could keep unfamiliar words and original examples in one place. Members could revisit entries before the next meeting instead of searching several email threads. The proposal is intended to organise review, not to replace reading words in context. It does not predict a particular increase in test scores.”
 
 Heading nào bao quát đoạn?
 
@@ -259,27 +259,27 @@ Heading nào bao quát đoạn?
 
 Original examples được đề xuất lưu ở đâu?
 
-3. `s_9396f6261301bf0c` · `reading` · mức2 · Bậc 3 · Đọc đoạn gốc: “A vocabulary log could keep unfamiliar words and original examples in one place. Members could revisit entries before the next meeting instead of searching several email threads. The proposal is intended to organise review, not to replace reading words in context. It does not predict a particular increase in test scores.”
+3. `s_0c089b8ede5d6c14` · `reading` · mức2 · Bậc 3 · Đọc đoạn gốc: “A vocabulary log could keep unfamiliar words and original examples in one place. Members could revisit entries before the next meeting instead of searching several email threads. The proposal is intended to organise review, not to replace reading words in context. It does not predict a particular increase in test scores.”
 
 Statement: “The log is intended to replace reading in context.” ChọnT/F/NG.
 
-4. `s_d19b7a7a80a0ef54` · `reading` · mức2 · Bậc 3 · Đọc đoạn gốc: “A vocabulary log could keep unfamiliar words and original examples in one place. Members could revisit entries before the next meeting instead of searching several email threads. The proposal is intended to organise review, not to replace reading words in context. It does not predict a particular increase in test scores.”
+4. `s_b1222d759d95160b` · `reading` · mức2 · Bậc 3 · Đọc đoạn gốc: “A vocabulary log could keep unfamiliar words and original examples in one place. Members could revisit entries before the next meeting instead of searching several email threads. The proposal is intended to organise review, not to replace reading words in context. It does not predict a particular increase in test scores.”
 
 “Entries” trong câu thứhai chỉ gì?
 
-5. `s_07eb39d0a9f703c3` · `reading` · mức2 · Bậc 3 · Đọc đoạn gốc: “A vocabulary log could keep unfamiliar words and original examples in one place. Members could revisit entries before the next meeting instead of searching several email threads. The proposal is intended to organise review, not to replace reading words in context. It does not predict a particular increase in test scores.”
+5. `s_40b2b0ec3b1f6027` · `reading` · mức2 · Bậc 3 · Đọc đoạn gốc: “A vocabulary log could keep unfamiliar words and original examples in one place. Members could revisit entries before the next meeting instead of searching several email threads. The proposal is intended to organise review, not to replace reading words in context. It does not predict a particular increase in test scores.”
 
 Statement: “Members must use a particular brand of software.” ChọnT/F/NG.
 
-6. `s_6f4568b9dec27a30` · `reading` · mức2 · Bậc 3 · Đọc đoạn gốc: “A vocabulary log could keep unfamiliar words and original examples in one place. Members could revisit entries before the next meeting instead of searching several email threads. The proposal is intended to organise review, not to replace reading words in context. It does not predict a particular increase in test scores.”
+6. `s_fa2f6dfd1805f2c1` · `reading` · mức2 · Bậc 3 · Đọc đoạn gốc: “A vocabulary log could keep unfamiliar words and original examples in one place. Members could revisit entries before the next meeting instead of searching several email threads. The proposal is intended to organise review, not to replace reading words in context. It does not predict a particular increase in test scores.”
 
 Modal could ở câu đầu đóng vai trò gì?
 
-7. `s_c3289245bfbe2790` · `reading` · mức3 · Bậc 3 · Đọc đoạn gốc: “A vocabulary log could keep unfamiliar words and original examples in one place. Members could revisit entries before the next meeting instead of searching several email threads. The proposal is intended to organise review, not to replace reading words in context. It does not predict a particular increase in test scores.”
+7. `s_608f83f58f2b0b62` · `reading` · mức3 · Bậc 3 · Đọc đoạn gốc: “A vocabulary log could keep unfamiliar words and original examples in one place. Members could revisit entries before the next meeting instead of searching several email threads. The proposal is intended to organise review, not to replace reading words in context. It does not predict a particular increase in test scores.”
 
 Đổi “before the next meeting” thành “only during the meeting”. Điều gì bị thay?
 
-8. `s_0d1af0052087d382` · `reading` · mức1 · Bậc 3 · Đọc đoạn gốc: “In a fictional trial, eight members said that the log made review easier. However, only volunteers answered the questionnaire, and no language test was given. The comments describe those respondents’ experience. They cannot show whether the log caused learning gains or whether members who did not respond had the same experience.”
+8. `s_0873520189a34d39` · `reading` · mức1 · Bậc 3 · Đọc đoạn gốc: “In a fictional trial, eight members said that the log made review easier. However, only volunteers answered the questionnaire, and no language test was given. The comments describe those respondents’ experience. They cannot show whether the log caused learning gains or whether members who did not respond had the same experience.”
 
 Có bao nhiêu người trong trial giả định được nói đã nhận xét?
 
@@ -287,47 +287,47 @@ Có bao nhiêu người trong trial giả định được nói đã nhận xét
 
 Công cụ nào thu comments ở đoạn B?
 
-10. `s_a43a1ff1d05ce7d3` · `reading` · mức2 · Bậc 3 · Đọc đoạn gốc: “In a fictional trial, eight members said that the log made review easier. However, only volunteers answered the questionnaire, and no language test was given. The comments describe those respondents’ experience. They cannot show whether the log caused learning gains or whether members who did not respond had the same experience.”
+10. `s_cbd09cfc5e619dc3` · `reading` · mức2 · Bậc 3 · Đọc đoạn gốc: “In a fictional trial, eight members said that the log made review easier. However, only volunteers answered the questionnaire, and no language test was given. The comments describe those respondents’ experience. They cannot show whether the log caused learning gains or whether members who did not respond had the same experience.”
 
 However làm gì trong đoạn?
 
-11. `s_5b7ba0dc91ac3ee3` · `reading` · mức2 · Bậc 3 · Đọc đoạn gốc: “In a fictional trial, eight members said that the log made review easier. However, only volunteers answered the questionnaire, and no language test was given. The comments describe those respondents’ experience. They cannot show whether the log caused learning gains or whether members who did not respond had the same experience.”
+11. `s_2c6a576c4d3f19d0` · `reading` · mức2 · Bậc 3 · Đọc đoạn gốc: “In a fictional trial, eight members said that the log made review easier. However, only volunteers answered the questionnaire, and no language test was given. The comments describe those respondents’ experience. They cannot show whether the log caused learning gains or whether members who did not respond had the same experience.”
 
 Heading phù hợp nhất?
 
-12. `s_38aa7a0d33523fde` · `reading` · mức2 · Bậc 3 · Đọc đoạn gốc: “In a fictional trial, eight members said that the log made review easier. However, only volunteers answered the questionnaire, and no language test was given. The comments describe those respondents’ experience. They cannot show whether the log caused learning gains or whether members who did not respond had the same experience.”
+12. `s_9dd67f97a04a0770` · `reading` · mức2 · Bậc 3 · Đọc đoạn gốc: “In a fictional trial, eight members said that the log made review easier. However, only volunteers answered the questionnaire, and no language test was given. The comments describe those respondents’ experience. They cannot show whether the log caused learning gains or whether members who did not respond had the same experience.”
 
 “Those respondents” có thể đồng nhất với mọi thành viên không?
 
-13. `s_f94564d05c50c8aa` · `reading` · mức2 · Bậc 3 · Đọc đoạn gốc: “In a fictional trial, eight members said that the log made review easier. However, only volunteers answered the questionnaire, and no language test was given. The comments describe those respondents’ experience. They cannot show whether the log caused learning gains or whether members who did not respond had the same experience.”
+13. `s_f05a55259b21afa0` · `reading` · mức2 · Bậc 3 · Đọc đoạn gốc: “In a fictional trial, eight members said that the log made review easier. However, only volunteers answered the questionnaire, and no language test was given. The comments describe those respondents’ experience. They cannot show whether the log caused learning gains or whether members who did not respond had the same experience.”
 
 Statement: “No respondent improved their test score.” ChọnT/F/NG.
 
-14. `s_18a7f641b7e3894b` · `reading` · mức3 · Bậc 3 · Đọc đoạn gốc: “In a fictional trial, eight members said that the log made review easier. However, only volunteers answered the questionnaire, and no language test was given. The comments describe those respondents’ experience. They cannot show whether the log caused learning gains or whether members who did not respond had the same experience.”
+14. `s_9129aa382a54bdf9` · `reading` · mức3 · Bậc 3 · Đọc đoạn gốc: “In a fictional trial, eight members said that the log made review easier. However, only volunteers answered the questionnaire, and no language test was given. The comments describe those respondents’ experience. They cannot show whether the log caused learning gains or whether members who did not respond had the same experience.”
 
 Từcomments thuậnlợi, suy luận nào đãđổi outcome?
 
-15. `s_a87dfd0041a13fac` · `reading` · mức2 · Bậc 3 · Đọc đoạn gốc: “To make participation possible without a laptop, the club could accept paper logs as well as digital files. A short example would explain the task before members choose a format. If the club introduced this option, it would also need a way to share feedback privately. The text proposes these arrangements; it does not say that they are already in place.”
+15. `s_60d48b7355a962d0` · `reading` · mức2 · Bậc 3 · Đọc đoạn gốc: “To make participation possible without a laptop, the club could accept paper logs as well as digital files. A short example would explain the task before members choose a format. If the club introduced this option, it would also need a way to share feedback privately. The text proposes these arrangements; it does not say that they are already in place.”
 
 Vì sao đề xuất cảpaper vàdigital?
 
-16. `s_cf96c816c803b12f` · `reading` · mức2 · Bậc 3 · Đọc đoạn gốc: “To make participation possible without a laptop, the club could accept paper logs as well as digital files. A short example would explain the task before members choose a format. If the club introduced this option, it would also need a way to share feedback privately. The text proposes these arrangements; it does not say that they are already in place.”
+16. `s_3eb0004b9470e41e` · `reading` · mức2 · Bậc 3 · Đọc đoạn gốc: “To make participation possible without a laptop, the club could accept paper logs as well as digital files. A short example would explain the task before members choose a format. If the club introduced this option, it would also need a way to share feedback privately. The text proposes these arrangements; it does not say that they are already in place.”
 
 Short example xuất hiện trước việc gì?
 
-17. `s_03a76c47e2439428` · `reading` · mức2 · Bậc 3 · Đọc đoạn gốc: “To make participation possible without a laptop, the club could accept paper logs as well as digital files. A short example would explain the task before members choose a format. If the club introduced this option, it would also need a way to share feedback privately. The text proposes these arrangements; it does not say that they are already in place.”
+17. `s_bdb0efc1d7631c40` · `reading` · mức2 · Bậc 3 · Đọc đoạn gốc: “To make participation possible without a laptop, the club could accept paper logs as well as digital files. A short example would explain the task before members choose a format. If the club introduced this option, it would also need a way to share feedback privately. The text proposes these arrangements; it does not say that they are already in place.”
 
 Heading nào hợp toàn đoạn?
 
-18. `s_318484576438c38c` · `reading` · mức2 · Bậc 3 · Đọc đoạn gốc: “To make participation possible without a laptop, the club could accept paper logs as well as digital files. A short example would explain the task before members choose a format. If the club introduced this option, it would also need a way to share feedback privately. The text proposes these arrangements; it does not say that they are already in place.”
+18. `s_7bab4aa89857af2d` · `reading` · mức2 · Bậc 3 · Đọc đoạn gốc: “To make participation possible without a laptop, the club could accept paper logs as well as digital files. A short example would explain the task before members choose a format. If the club introduced this option, it would also need a way to share feedback privately. The text proposes these arrangements; it does not say that they are already in place.”
 
 Feedback được đề xuất chia sẻ thế nào?
 
-19. `s_6b9372f11f230d19` · `reading` · mức3 · Bậc 3 · Đọc đoạn gốc: “To make participation possible without a laptop, the club could accept paper logs as well as digital files. A short example would explain the task before members choose a format. If the club introduced this option, it would also need a way to share feedback privately. The text proposes these arrangements; it does not say that they are already in place.”
+19. `s_5a735fd2c5d365bd` · `reading` · mức3 · Bậc 3 · Đọc đoạn gốc: “To make participation possible without a laptop, the club could accept paper logs as well as digital files. A short example would explain the task before members choose a format. If the club introduced this option, it would also need a way to share feedback privately. The text proposes these arrangements; it does not say that they are already in place.”
 
 Statement: “The club has already accepted both formats.” ChọnT/F/NG theo đoạn C.
 
-20. `s_d01203b8e76213a3` · `reading` · mức3 · Bậc 3 · Đọc đoạn gốc: “To make participation possible without a laptop, the club could accept paper logs as well as digital files. A short example would explain the task before members choose a format. If the club introduced this option, it would also need a way to share feedback privately. The text proposes these arrangements; it does not say that they are already in place.”
+20. `s_aa4612fb86875860` · `reading` · mức3 · Bậc 3 · Đọc đoạn gốc: “To make participation possible without a laptop, the club could accept paper logs as well as digital files. A short example would explain the task before members choose a format. If the club introduced this option, it would also need a way to share feedback privately. The text proposes these arrangements; it does not say that they are already in place.”
 
 Bản viết lại “The club will accept both formats and every member will improve” thêm điều gì?
 
@@ -337,25 +337,25 @@ Bản viết lại “The club will accept both formats and every member will im
 
 ## EN-B4-DATA
 
-1. `s_6e50c294ae58bc71` · `reading` · mức1 · Bậc 4 · Dữ liệu: đơn vị ghi “percentage of households with internet access”. Đối tượng nào đang đượcđo?
+1. `s_648eb69911f6a49b` · `reading` · mức1 · Bậc 4 · Dữ liệu: đơn vị ghi “percentage of households with internet access”. Đối tượng nào đang đượcđo?
 
-2. `s_dc50ec1f3a56b369` · `reading` · mức2 · Bậc 4 · Linefixture: A10/50/90%, B5/30/60%, C20/45/75% qua2000/2010/2020. Kết luận nào vềthứhạng đúng?
+2. `s_8dcef1b226eacb9b` · `reading` · mức2 · Bậc 4 · Linefixture: A10/50/90%, B5/30/60%, C20/45/75% qua2000/2010/2020. Kết luận nào vềthứhạng đúng?
 
-3. `s_7528ca14beea3ad6` · `reading` · mức2 · Bậc 4 · Barfixture: tỷtrọngcar40%→20%, chưa cótổng journeys. Câu nào được hỗ trợ?
+3. `s_c87732cba4d8c91a` · `reading` · mức2 · Bậc 4 · Barfixture: tỷtrọngcar40%→20%, chưa cótổng journeys. Câu nào được hỗ trợ?
 
-4. `s_70e893fc830b08c7` · `reading` · mức2 · Bậc 4 · Piefixture: other20% ở cả hai năm. Giả địnhriêng tổng100 rồi200 bài. Lượngother làbao nhiêu trong giả định?
+4. `s_376f2dcf858a3291` · `reading` · mức2 · Bậc 4 · Piefixture: other20% ở cả hai năm. Giả địnhriêng tổng100 rồi200 bài. Lượngother làbao nhiêu trong giả định?
 
-5. `s_64e76eac02c88112` · `reading` · mức2 · Bậc 4 · Tablefixture: before5+3+2+0 giờ; after3+2+3+2 giờ. Overview nào đúng?
+5. `s_24b6b2627600c4e9` · `reading` · mức2 · Bậc 4 · Tablefixture: before5+3+2+0 giờ; after3+2+3+2 giờ. Overview nào đúng?
 
-6. `s_416240d0abadbddd` · `reading` · mức3 · Bậc 4 · Processfixture ghi5 stage: collect, sort, shred, mixwithwater, dryandroll. Đếm stage theo nguồn thế nào?
+6. `s_73f671c09433ee02` · `reading` · mức3 · Bậc 4 · Processfixture ghi5 stage: collect, sort, shred, mixwithwater, dryandroll. Đếm stage theo nguồn thế nào?
 
-7. `s_0bf56d9e79952be3` · `reading` · mức3 · Bậc 4 · Mapfixture: storageNEở2020; computerroomNEở2025; gardenSWgiữ. Câu nào giữ đúngchiều thay thế?
+7. `s_74c2c17c46dcc0cf` · `reading` · mức3 · Bậc 4 · Mapfixture: storageNEở2020; computerroomNEở2025; gardenSWgiữ. Câu nào giữ đúngchiều thay thế?
 
-8. `s_34789692c7319431` · `reading` · mức3 · Bậc 4 · Linefixture: B5%→60%. Mức tăng tươngđối so baseline5% làbao nhiêu?
+8. `s_df80899ec3652e4a` · `reading` · mức3 · Bậc 4 · Linefixture: B5%→60%. Mức tăng tươngđối so baseline5% làbao nhiêu?
 
-9. `s_a52a566b86e2278e` · `reading` · mức3 · Bậc 4 · Barfixture: walking20→25%, bicycle15→25%. Tổng hai share đổi thế nào?
+9. `s_5bd2da9b5a706013` · `reading` · mức3 · Bậc 4 · Barfixture: walking20→25%, bicycle15→25%. Tổng hai share đổi thế nào?
 
-10. `s_d40797d22db9edca` · `reading` · mức3 · Bậc 4 · Piefixture: paper55%→30%. Mức giảm tươngđối gầnđúng so banđầu?
+10. `s_40885019b33cfa5f` · `reading` · mức3 · Bậc 4 · Piefixture: paper55%→30%. Mức giảm tươngđối gầnđúng so banđầu?
 
 ## EN-B4-LANGUAGE
 
@@ -369,19 +369,19 @@ Bản viết lại “The club will accept both formats and every member will im
 
 5. `s_ab5902973f6677e7` · `grammar` · mức2 · Bậc 4 · “The reviewer suggested ___ the deadline in the first sentence.”
 
-6. `s_0607cc4767c5a591` · `vocabulary` · mức3 · Bậc 4 · Elaborate có hai POS trong deck. Chọn cặp cách đọc/ý nghĩa phù hợp.
+6. `s_080b729da8a07675` · `vocabulary` · mức3 · Bậc 4 · Elaborate có hai POS trong deck. Chọn cặp cách đọc/ý nghĩa phù hợp.
 
-7. `s_8b50a8d7e8b9c610` · `vocabulary` · mức3 · Bậc 4 · “It is undeniable that every log raises test scores.” Vấn đề của cụm undeniable ởclaim này?
+7. `s_648bec70036770bb` · `vocabulary` · mức3 · Bậc 4 · “It is undeniable that every log raises test scores.” Vấn đề của cụm undeniable ởclaim này?
 
-8. `s_dc1f10c610bc9f70` · `vocabulary` · mức3 · Bậc 4 · “Proponents of ... claim that” là khung cóplaceholder. Cách dùng nào tránh giả làm nguồn thật?
+8. `s_0cb10e3dae4d4448` · `vocabulary` · mức3 · Bậc 4 · “Proponents of ... claim that” là khung cóplaceholder. Cách dùng nào tránh giả làm nguồn thật?
 
-9. `s_147ce05bb432a14e` · `vocabulary` · mức3 · Bậc 4 · Vì sao không nên thay “a useful feature” bằng “an inevitable feature” như một synonym?
+9. `s_c854865041d4d592` · `vocabulary` · mức3 · Bậc 4 · Vì sao không nên thay “a useful feature” bằng “an inevitable feature” như một synonym?
 
-10. `s_cc8c160eaf7ec56c` · `vocabulary` · mức3 · Bậc 4 · Bảy từ bổsung trong en-academic-3 không cótrong các nguồn AWL đã đối chiếu. Cách gắn nhãn phùhợp?
+10. `s_02c0aca996f0b921` · `vocabulary` · mức3 · Bậc 4 · Bảy từ bổsung trong en-academic-3 không cótrong các nguồn AWL đã đối chiếu. Cách gắn nhãn phùhợp?
 
 ## EN-B4-GATE
 
-1. `s_5e30311399d0f680` · `grammar` · mức3 · Bậc 4 · Trong “The maps show the site; the storage room was replaced in 2025”, hai thì khác nhau có tự là lỗi không?
+1. `s_377c2e965808ed56` · `grammar` · mức3 · Bậc 4 · Trong “The maps show the site; the storage room was replaced in 2025”, hai thì khác nhau có tự là lỗi không?
 
 2. `s_4870da09402a3482` · `grammar` · mức3 · Bậc 4 · Chọn câu tránh dangling participle khi người trộn làtutor, vật được trộn làpaper.
 
@@ -391,35 +391,35 @@ Bản viết lại “The club will accept both formats and every member will im
 
 5. `s_9c793669f3b30fa5` · `grammar` · mức3 · Bậc 4 · Dùng một điều kiện cho giấy phép tham gia: “Provided that the booking is confirmed, members can use the room.” Có thể đổi thành “The booking is confirmed, so all members have used the room” không?
 
-6. `s_ee0677f7895cd8da` · `vocabulary` · mức1 · Bậc 4 · Trong nhận xét bài viết,“an ambiguous reference” là gì?
+6. `s_b1088d1cf2cf6f84` · `vocabulary` · mức1 · Bậc 4 · Trong nhận xét bài viết,“an ambiguous reference” là gì?
 
-7. `s_74f928bb671ce772` · `vocabulary` · mức2 · Bậc 4 · “The two meetings coincide.” Từcoincide diễn đạt điều gì?
+7. `s_cfafa2129f16e3b4` · `vocabulary` · mức2 · Bậc 4 · “The two meetings coincide.” Từcoincide diễn đạt điều gì?
 
-8. `s_9e0c07223be222ef` · `vocabulary` · mức2 · Bậc 4 · “Mitigate a difficulty” cónghĩa nào?
+8. `s_aa692c344623fd8a` · `vocabulary` · mức2 · Bậc 4 · “Mitigate a difficulty” cónghĩa nào?
 
-9. `s_91b896cd17a5d502` · `vocabulary` · mức2 · Bậc 4 · “Adequate evidence” cóbắt buộc làbằng chứng tốt nhất có thể có không?
+9. `s_0bc7abeccbb7c8f3` · `vocabulary` · mức2 · Bậc 4 · “Adequate evidence” cóbắt buộc làbằng chứng tốt nhất có thể có không?
 
 10. `s_811c7e3d59b9cb77` · `vocabulary` · mức2 · Bậc 4 · Cụm nào trình bày phản biện theo đúng vai?
 
-11. `s_daf89a865a4b2942` · `reading` · mức1 · Bậc 4 · Prompt:“Discuss both views and give your own opinion.” Cóbao nhiêu phần cầnđáp ứng?
+11. `s_15ac0b6231e7cefa` · `reading` · mức1 · Bậc 4 · Prompt:“Discuss both views and give your own opinion.” Cóbao nhiêu phần cầnđáp ứng?
 
 12. `s_f8f6f82cf952e6f8` · `reading` · mức2 · Bậc 4 · Opiniondraftủng hộlog linh hoạt ởMở bài. Kết luận nào phùhợp?
 
-13. `s_7d8232722efb682d` · `reading` · mức2 · Bậc 4 · Prompt:“Irregular attendance: what problems can this cause, and what measures could help?” Thân 1 chỉnói learners are busy. Thiếu gì?
+13. `s_22b4e1769997b57d` · `reading` · mức2 · Bậc 4 · Prompt:“Irregular attendance: what problems can this cause, and what measures could help?” Thân 1 chỉnói learners are busy. Thiếu gì?
 
-14. `s_b35820f9e2e2e7d1` · `reading` · mức2 · Bậc 4 · Two-partprompt hỏi why onlinelearning và positive/negative. Bài chỉnói hai cách quảngbá học online. Vấnđề?
+14. `s_977bfce581228d29` · `reading` · mức2 · Bậc 4 · Two-partprompt hỏi why onlinelearning và positive/negative. Bài chỉnói hai cách quảngbá học online. Vấnđề?
 
-15. `s_aa8cf7b34de22e2d` · `reading` · mức2 · Bậc 4 · Outweighdraft đếm3 ưu/1 nhược, một nhược làhọc viên không thể truy cập. Cầnlàmthêm gì?
+15. `s_17ef472d147a0694` · `reading` · mức2 · Bậc 4 · Outweighdraft đếm3 ưu/1 nhược, một nhược làhọc viên không thể truy cập. Cầnlàmthêm gì?
 
-16. `s_e4e878cb79af1a0c` · `reading` · mức3 · Bậc 4 · Nháp so55%paper submissions và40%car journeys rồi nói đó là cùng một nhóm người chuyển từgiấy sangxe. Vì sao suy luận sai?
+16. `s_5745055df66dc391` · `reading` · mức3 · Bậc 4 · Nháp so55%paper submissions và40%car journeys rồi nói đó là cùng một nhóm người chuyển từgiấy sangxe. Vì sao suy luận sai?
 
-17. `s_ae4d03d135dffa98` · `reading` · mức3 · Bậc 4 · AIfeedback nói “đổi mọi từ share thành number cho đỡ lặp”. Khi nguồn chỉcótỷ trọng, đáp ứng nào hợp lý?
+17. `s_243e33b8b5f58072` · `reading` · mức3 · Bậc 4 · AIfeedback nói “đổi mọi từ share thành number cho đỡ lặp”. Khi nguồn chỉcótỷ trọng, đáp ứng nào hợp lý?
 
-18. `s_cd64fdf692b60bba` · `reading` · mức3 · Bậc 4 · Một bài Task 1 thiếuoverview. Có thể từduy nhất lỗi này xác nhận điểm Writing tổng chínhxác không?
+18. `s_32c350cfbb36ad0f` · `reading` · mức3 · Bậc 4 · Một bài Task 1 thiếuoverview. Có thể từduy nhất lỗi này xác nhận điểm Writing tổng chínhxác không?
 
-19. `s_fc720b2c511f4a74` · `reading` · mức3 · Bậc 4 · Mapnot-to-scalecho thấythêmstudy pods và đổiparking, không cókíchthước. Câu nào thêm dữ kiệnchưa được hỗ trợ?
+19. `s_817006d7fd09e156` · `reading` · mức3 · Bậc 4 · Mapnot-to-scalecho thấythêmstudy pods và đổiparking, không cókíchthước. Câu nào thêm dữ kiệnchưa được hỗ trợ?
 
-20. `s_492746ee887dcce2` · `reading` · mức3 · Bậc 4 · Rubricportfolio yêu cầu mỗi task≥6/8, không mục0, đủ từ và5 claim. Task 1 được8, Task 2 được5, đủ từ. Đãqua mốc chưa?
+20. `s_2ddcf5809089d9e2` · `reading` · mức3 · Bậc 4 · Rubricportfolio yêu cầu mỗi task≥6/8, không mục0, đủ từ và5 claim. Task 1 được8, Task 2 được5, đủ từ. Đãqua mốc chưa?
 
 ## Bậc 5: form và điều kiện
 
@@ -431,7 +431,7 @@ Bản viết lại “The club will accept both formats and every member will im
 
 Điểm lần nghe đầu là bao nhiêu?
 
-2. `s_26d56f4fe14f6b9b` · `reading` · mức2 · Bậc 5 · Đọc ghi chép gốc: “Mai completed only the second Writing task in forty minutes. She did not write the first task. Her log describes the session as a complete sixty-minute, two-task Writing practice.”
+2. `s_9e7afb1da51e208a` · `reading` · mức2 · Bậc 5 · Đọc ghi chép gốc: “Mai completed only the second Writing task in forty minutes. She did not write the first task. Her log describes the session as a complete sixty-minute, two-task Writing practice.”
 
 Ghi nhận “đã hoàn thành lượt Writing đủ hai task trong 60 phút” có đúng phạm vi không?
 
@@ -471,7 +471,7 @@ Có đủ để báo đã hoàn thành một lượt nghe không?
 
 1. `s_895155374feea9d8` · `grammar` · mức1 · Bậc 5 · “I am getting the hang of ___ the recording tool.” Chọn dạng sau of.
 
-2. `s_ebbaa442f9f81002` · `grammar` · mức2 · Bậc 5 · Trong lời kể “I revised the message yesterday. I now use a checklist.”, hai thì khác nhau có phù hợp không?
+2. `s_88fd6f4f17b03640` · `grammar` · mức2 · Bậc 5 · Trong lời kể “I revised the message yesterday. I now use a checklist.”, hai thì khác nhau có phù hợp không?
 
 3. `s_dec80c0d849be3d3` · `grammar` · mức2 · Bậc 5 · Chọn câu có cấu trúc song song trong checklist.
 
@@ -493,7 +493,7 @@ Có đủ để báo đã hoàn thành một lượt nghe không?
 
 1. `s_ddcc98790c01bbec` · `grammar` · mức3 · Bậc 5 · Trong văn viết thông thường, chọn danh từ không đếm: “Could you give me ___ on this recording?”
 
-2. `s_343035666762423a` · `grammar` · mức3 · Bậc 5 · Chọn câu giữ đúng vai của người nghe bản thu và đánh dấu lỗi.
+2. `s_02ce21881bfa62fd` · `grammar` · mức3 · Bậc 5 · Chọn câu giữ đúng vai của người nghe bản thu và đánh dấu lỗi.
 
 3. `s_eb7f5e5d4d3ed16c` · `grammar` · mức3 · Bậc 5 · Trong “The reviewer asked where I had paused”, câu có khẳng định reviewer đã tự dừng bản thu không?
 
