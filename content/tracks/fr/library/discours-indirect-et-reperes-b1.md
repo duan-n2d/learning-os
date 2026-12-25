@@ -77,4 +77,4 @@ không chứng minh phòng đã đặt, thư đã đến hoặc toàn nhóm đã
 câu 6 **không**, phải xét mốc nhìn và thông tin còn đúng.
 
 Đầu ra: ba hàng lời gốc/người thuật/ngày tuyệt đối, thêm một điều chưa được
-xác nhận. Đối chiếu [giáo trình của tác giả trên kho University of Jyväskylä, mục discours indirect](https://jyx.jyu.fi/bitstream/handle/123456789/37015/grammaire_2011.pdf?isAllowed=n&sequence=1).
+xác nhận. Đối chiếu [tài liệu grammaire công khai của George Washington University](https://www2.gwu.edu/~francais/fr06/grammaire/ex/discours-ind.pdf), nhất là các phần thời điểm, lời kể và câu hỏi gián tiếp.

@@ -72,4 +72,4 @@ Ngoại lệ: với **être** thì giữ nguyên: Ce n'est pas **un** film fran�
 - Si: trả lời "có" cho câu hỏi phủ định. Tu ne viens pas ? — **Si**, je viens. (Bạn không đến à? — Có chứ, tôi đến.)
 
 
-Tiếp tục [phần thực hành và đối chiếu](/library/fr/negation-pratique-a1-a2);giữ nháp trước khi xem lời giải.
+Tiếp tục [Phủ định: sửa lỗi và giữ phạm vi thông tin](/library/fr/negation-pratique-a1-a2); giữ nháp trước khi xem lời giải.

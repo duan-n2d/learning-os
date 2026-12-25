@@ -1,7 +1,7 @@
 ---
 title: 'Động từ -er A1: từ bảng chia đến lời nhắn và tự sửa'
-summary: Đọc bảng chia,biến thể và các phần mở rộng đã đánh dấu ở bài trước. Phần này giữ ví dụ sửa/lời giải để
-  bạn tạo câu riêng;không chép bảng như bằng chứng đã vận dụng.
+summary: Đọc bảng chia, biến thể và các phần mở rộng đã đánh dấu ở bài trước. Phần này giữ ví dụ sửa/lời giải để
+  bạn tạo câu riêng; không chép bảng như bằng chứng đã vận dụng.
 category: Ngữ pháp
 level: A1
 minutes: 12
@@ -15,9 +15,9 @@ tags:
 
 # Động từ -er A1: từ bảng chia đến lời nhắn và tự sửa
 
-Đọc bảng chia,biến thể và các phần mở rộng đã đánh dấu ở bài trước. Phần này giữ ví dụ sửa/lời giải để bạn tạo câu riêng;không chép bảng như bằng chứng đã vận dụng.
+Đọc bảng chia, biến thể và các phần mở rộng đã đánh dấu ở bài trước. Phần này giữ ví dụ sửa/lời giải để bạn tạo câu riêng; không chép bảng như bằng chứng đã vận dụng.
 
-Chuẩn bị: đọc [phần cơ sở](/library/fr/verbes-er). Các mục giữ số thứ tự của chuỗi để đối chiếu.
+Chuẩn bị: đọc [phần cơ sở](/library/fr/verbes-er).
 
 ## Lỗi thường gặp
 

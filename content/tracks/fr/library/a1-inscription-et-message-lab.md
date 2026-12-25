@@ -85,4 +85,4 @@ cụm như *j’habite* tính một nhóm. Cách kiểm đơn giản giúp phát
 không thay mọi quy ước chấm của một đề thi. Mốc 50–70 từ là yêu cầu nội bộ đã nêu.
 
 
-Tiếp tục [phần thực hành và đối chiếu](/library/fr/a1-inscription-revision-et-rubric);giữ nháp trước khi xem lời giải.
+Tiếp tục [A1: sửa lời đăng ký và tự chấm bằng bằng chứng](/library/fr/a1-inscription-revision-et-rubric); giữ nháp trước khi xem lời giải.

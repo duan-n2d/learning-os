@@ -90,4 +90,4 @@ Ví dụ: Hier, j'ai fait des courses et je suis allé à la poste. (Hôm qua t�
 5. Khi chỉ giới thiệu nghề, dùng Je suis ingénieur. Không gạch sai mọi câu Je suis un ingénieur: Je suis un ingénieur expérimenté (Tôi là một kỹ sư có kinh nghiệm) có thêm mô tả và có thể đúng.
 
 
-Tiếp tục [phần thực hành và đối chiếu](/library/fr/quatre-verbes-pratique-a1);giữ nháp trước khi xem lời giải.
+Tiếp tục [Bốn động từ cốt lõi: chọn ý và tự sửa](/library/fr/quatre-verbes-pratique-a1); giữ nháp trước khi xem lời giải.

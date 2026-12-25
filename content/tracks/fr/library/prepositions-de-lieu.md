@@ -82,4 +82,4 @@ Chú ý: sau **à côté de, en face de, près de, loin de** dùng **de + mạo 
 Khi nơi chốn đã rõ, dùng y: Tu vas **à la gare** ? Oui, j'**y** vais. Xem [Y và en](/library/fr/y-et-en).
 
 
-Tiếp tục [phần thực hành và đối chiếu](/library/fr/lieu-directions-et-pratique-a1);giữ nháp trước khi xem lời giải.
+Tiếp tục [Giới từ nơi chốn: sửa lỗi và chỉ nơi bằng ngữ cảnh](/library/fr/lieu-directions-et-pratique-a1); giữ nháp trước khi xem lời giải.

@@ -1,6 +1,6 @@
 ---
 title: 'A2: viết theo nhiệm vụ và lên lượt luyện có phản hồi'
-summary: Ôn cách đọc và bốn loại đầu ra ở phần trước. Phần này tiếp việc viết,luyện nghe/nói ngoài app và lịch ôn;giữ
+summary: Ôn cách đọc và bốn loại đầu ra ở phần trước. Phần này tiếp việc viết, luyện nghe/nói ngoài app và lịch ôn; giữ
   giới hạn bằng chứng của từng kỹ năng.
 category: Chiến lược
 level: A2
@@ -16,9 +16,9 @@ tags:
 
 # A2: viết theo nhiệm vụ và lên lượt luyện có phản hồi
 
-Ôn cách đọc và bốn loại đầu ra ở phần trước. Phần này tiếp việc viết,luyện nghe/nói ngoài app và lịch ôn;giữ giới hạn bằng chứng của từng kỹ năng.
+Ôn cách đọc và bốn loại đầu ra ở phần trước. Phần này tiếp việc viết, luyện nghe/nói ngoài app và lịch ôn; giữ giới hạn bằng chứng của từng kỹ năng.
 
-Chuẩn bị: đọc [phần cơ sở](/library/fr/delf-a2-strategie). Các mục giữ số thứ tự của chuỗi để đối chiếu.
+Chuẩn bị: đọc [phần cơ sở](/library/fr/delf-a2-strategie).
 
 ## 3. Viết: nhiệm vụ trước khuôn mẫu
 

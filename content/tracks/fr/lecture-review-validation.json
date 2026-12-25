@@ -1,7 +1,7 @@
 {
   "track": "fr",
   "stage": "A1-A2-B1-B2",
-  "status": "written-content-reviewed-and-verified",
+  "status": "content-reviewed-with-one-probable-writing-task-overlap-awaiting-user-decision",
   "inventory": {
     "cards": 763,
     "questions": 268,
@@ -250,10 +250,12 @@
     "passed": true
   },
   "latest_npm": {
+    "date": "2026-12-06",
     "deployed": false,
     "validate": 0,
     "seeded": false,
-    "content_check": 0
+    "content_check": 0,
+    "method": "node scripts/seed.mjs --check and node scripts/content-report.mjs --check"
   },
   "a2_validation": {
     "track": "fr",
@@ -1108,5 +1110,110 @@
     "de",
     "remaining specialist tracks"
   ],
-  "learner_language_proficiency_assessed": false
+  "learner_language_proficiency_assessed": false,
+  "latest_source_recheck": {
+    "date": "2026-12-06",
+    "total": 36,
+    "http_200": 36,
+    "unconfirmed": 0,
+    "unconfirmed_urls": [],
+    "evidence": "practice/runtime-evidence/2026-12-06-source-recheck/final-source-links.json",
+    "scope": "Fresh direct GET and one response chunk per current path/library/learn URL. HTTP status confirms availability only, not claim verification; FEI pages can return challenge body even when status is 200.",
+    "seeded": false,
+    "deployed": false
+  },
+  "latest_library_render": {
+    "date": "2026-12-06",
+    "articles": 61,
+    "states": 183,
+    "modes": [
+      "desktop",
+      "mobile",
+      "dark"
+    ],
+    "page_errors": 0,
+    "overflow": false,
+    "evidence": "practice/runtime-evidence/2026-12-06-followup/library-render/article-render-results.json",
+    "source_hashes_checked": 61,
+    "seeded": false,
+    "deployed": false
+  },
+  "question_semantic_review": {
+    "scope": {
+      "comprehension": 83,
+      "grammar": 100,
+      "vocabulary": 75,
+      "writing": 10,
+      "total": 268
+    },
+    "candidate_pairs": 13,
+    "manually_reviewed_candidates": 13,
+    "probable_duplicate_pairs": 1,
+    "pending_user_decision": [
+      {
+        "domain": "writing",
+        "kept_id": "s_130ba78e9df20179",
+        "old_id": "s_d38076486a021b1a",
+        "proposed_id": "s_9f074050fc06af29",
+        "action": "Replace writing question 5 with a lost-item email prompt; source YAML unchanged until approved."
+      }
+    ],
+    "limits": [
+      "Lexical candidate scanning is not proof of complete semantic uniqueness.",
+      "Five cross-domain candidate pairs were manually checked and judged distinct; two within-domain pairs are documented as contrasts."
+    ],
+    "evidence": "question-semantic-review.md and practice/runtime-evidence/question-semantic-candidates.json",
+    "within_domain_candidates": 8,
+    "cross_domain_candidates": 5,
+    "source_unchanged": true,
+    "approved_replacements_applied": 2,
+    "remaining_user_decision": "Writing Q1/Q5 probable duplicate; proposed old?new s_d38076486a021b1a ? s_9f074050fc06af29 is not applied."
+  },
+  "library_overlap_review": {
+    "evidence": "library-overlap-review.md and library-similarity-review.md",
+    "similarity_scan": "practice/runtime-evidence/2026-12-06-followup/library-similarity.json",
+    "article_count": 61,
+    "candidate_pairs_above_threshold": 2,
+    "candidate_pairs_manually_reviewed": 2,
+    "exact_repeated_paragraph_groups_min_160_chars": 0,
+    "unintended_article_overlap_confirmed": 0,
+    "semantic_uniqueness_fully_reviewed": false,
+    "limits": [
+      "Similarity scan is a candidate finder and cannot prove no possible semantic overlap.",
+      "Both detected pairs were reviewed and judged to be distinct sequential teaching/practice pages."
+    ]
+  },
+  "latest_followup_review": {
+    "date": "2026-12-06",
+    "current_render": "practice/runtime-evidence/current-render-check.json",
+    "library_render_sha256": "de65caa68ff5f4abd09183b34936e492b73d9b8a791c6bf13bbca95af4eca680",
+    "split_integrity": "practice/runtime-evidence/library-split-check.json",
+    "split_integrity_sha256": "c84b4d90a5d0c7d417e0b026d1b532b9b1770ee198c000820c036bcf2f75e115",
+    "library_similarity": "practice/runtime-evidence/2026-12-06-followup/library-similarity.json",
+    "library_similarity_sha256": "90d4f39fa2e97cc00cccea4d488b78e1f70f14de8219fc722c33d15fc2efffd4",
+    "card_review": "practice/runtime-evidence/card-review-check.json",
+    "stage_checks": [
+      "check_a1_structure.py",
+      "check_a2_structure.py",
+      "check_b1_structure.py",
+      "check_b2_structure.py"
+    ],
+    "source_edits": {
+      "library_articles": 42,
+      "spacing_repairs": 208,
+      "question_stems": 0,
+      "card_fronts": 0
+    },
+    "source_urls": {
+      "http_200": 36,
+      "total": 36
+    },
+    "root_checks": {
+      "validate": 0,
+      "content_check": 0,
+      "method": "node scripts/seed.mjs --check and node scripts/content-report.mjs --check"
+    },
+    "seeded": false,
+    "deployed": false
+  }
 }

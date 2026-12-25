@@ -79,4 +79,4 @@ je parle** (bỏ en lặp vai); **la participante dont le texte plaît au groupe
 **parler de** không có COD trong phần dont đang thay, không áp hòa hợp que/COD.
 
 Đầu ra: ba cặp câu gốc/câu nối và một câu quyết định không nối vì mơ hồ. Đối
-chiếu [Portail linguistique du Canada về dont](https://nos-langues.canada.ca/fr/cles-de-la-redaction/dont).
+chiếu [Banque de dépannage linguistique de l’OQLF về pronom relatif dont](https://vitrinelinguistique.oqlf.gouv.qc.ca/22904/la-grammaire/les-pronoms/pronoms-relatifs/le-pronom-relatif-dont).
