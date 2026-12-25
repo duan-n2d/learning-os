@@ -1,5 +1,14 @@
 import type { ConceptEvidence } from '../shared/types'
 import type { Env } from './util'
+import questionIdentities from '../content/identities/questions.json' with { type: 'json' }
+
+// Only the distinct-item mastery gate uses lineage; historical answer/review counts
+// and foreign-keyed attempts keep their concrete version IDs.
+export function questionLineageMap(lineages: readonly { logical_id: string; question_ids: readonly string[] }[]): ReadonlyMap<string,string> {
+  return new Map(lineages.flatMap(row => row.question_ids.map(id => [id, row.logical_id] as const)))
+}
+const logicalQuestionId = questionLineageMap(questionIdentities.mastery_lineages)
+
 
 export interface EvidenceRow {
   concept_id: string
@@ -10,7 +19,7 @@ export interface EvidenceRow {
 }
 
 /** Only graded answers and reviews with a direct concept link count as evidence. */
-export function summarizeEvidence(rows: EvidenceRow[]): Map<string, ConceptEvidence> {
+export function summarizeEvidence(rows: EvidenceRow[], lineage = logicalQuestionId): Map<string, ConceptEvidence> {
   const groups = new Map<string, EvidenceRow[]>()
   for (const row of rows) {
     const group = groups.get(row.concept_id)
@@ -23,7 +32,7 @@ export function summarizeEvidence(rows: EvidenceRow[]): Map<string, ConceptEvide
     const questions = events.filter((e) => e.source_type === 'question')
     const reviews = events.filter((e) => e.source_type === 'review')
     const lastNegativeAt = events.find((e) => !e.positive)?.observed_at ?? -Infinity
-    const positiveQuestions = new Set(questions.filter((e) => e.positive && e.observed_at > lastNegativeAt).map((e) => e.source_id))
+    const positiveQuestions = new Set(questions.filter((e) => e.positive && e.observed_at > lastNegativeAt).map((e) => lineage.get(e.source_id) ?? e.source_id))
     result.set(id, {
       status: !events[0].positive ? 'needs_review' : positiveQuestions.size >= 2 ? 'demonstrated' : 'developing',
       correct_questions: questions.filter((e) => e.positive).length,

@@ -103,10 +103,23 @@ if manifest.exists():
         retirement_db.execute("INSERT INTO questions(id,track_id,domain,type,stem,answer,source,created_at) VALUES(?,?,'test','single','old fixture','0','seed',0)", (old,track))
         retirement_db.execute("INSERT INTO exams(id,track_id,mode,title,question_ids,started_at) VALUES(?,?,'short','Existing exam',?,0)", (f'fixture-{i}',track,json.dumps([old])))
         retirement_db.execute("INSERT INTO exam_answers(exam_id,question_id,response,score) VALUES(?,?,'0',1)", (f'fixture-{i}',old))
+        deck = 'mistakes-'+track
+        retirement_db.execute("INSERT OR IGNORE INTO decks(id,track_id,name,source,created_at) VALUES(?,?,'Mistakes','mistake',0)",(deck,track))
+        retirement_db.execute("INSERT INTO cards(id,deck_id,front,back,source,suspended,created_at) VALUES(?,?,'Historical','Answer',?,?,0)",('m_'+old,deck,'user' if i==0 else 'mistake',int(i==1)))
+        retirement_db.execute("INSERT INTO card_state(card_id,due,state,fsrs,updated_at) VALUES(?,123,2,'{}',1)",('m_'+old,))
+        retirement_db.execute("INSERT INTO review_log(card_id,rating,prev_state,next_due,revlog,reviewed_at) VALUES(?,2,0,123,'{}',1)",('m_'+old,))
+
         statement = next(line for line in sql.splitlines() if line.startswith('UPDATE questions SET active=0') and old in line)
         retirement_db.execute(statement)
         assert retirement_db.execute('SELECT active FROM questions WHERE id=?',(old,)).fetchone() == (1,)
+        card_statement=next(line for line in sql.splitlines() if line.startswith('UPDATE cards SET suspended=1') and ('m_'+old) in line)
+        retirement_db.execute(card_statement)
+        assert retirement_db.execute('SELECT suspended FROM cards WHERE id=?',('m_'+old,)).fetchone()==(int(i==1),)
+
     old_exams = retirement_db.execute('SELECT * FROM exams ORDER BY id').fetchall()
+    old_card_state=retirement_db.execute('SELECT * FROM card_state ORDER BY card_id').fetchall()
+    old_review_log=retirement_db.execute('SELECT * FROM review_log ORDER BY id').fetchall()
+
     # Retired historical concept evidence must not be pruned. Seed a real concept
     # fixture before upgrading, and preserve its link without exposing it to the active pool.
     retirement_db.execute("INSERT INTO concepts(id,title,aliases,created_at) VALUES ('data/lakehouse','Historical','[]',0)")
@@ -114,14 +127,18 @@ if manifest.exists():
         retirement_db.execute("INSERT INTO content_concepts(content_type,content_id,concept_id,role,source) VALUES ('question',?,'data/lakehouse','assesses','seed')", (replacements[0]['id'],))
     old_answers = retirement_db.execute('SELECT * FROM exam_answers ORDER BY exam_id').fetchall()
     retirement_db.executescript(sql)
-    for row in replacements:
+    for i,row in enumerate(replacements):
         old, replacement = row['id'], row['replacement_id']
+        assert retirement_db.execute('SELECT suspended,source FROM cards WHERE id=?',('m_'+old,)).fetchone()==(int(i!=0),'user' if i==0 else 'mistake')
         assert retirement_db.execute('SELECT active,stem FROM questions WHERE id=?',(old,)).fetchone() == (0,'old fixture')
         assert retirement_db.execute('SELECT active FROM questions WHERE id=?',(replacement,)).fetchone() == (1,)
     if replacements:
         assert retirement_db.execute("SELECT count(*) FROM content_concepts WHERE content_type='question' AND content_id=? AND concept_id='data/lakehouse'",(replacements[0]['id'],)).fetchone() == (1,)
     assert retirement_db.execute('SELECT * FROM exams ORDER BY id').fetchall() == old_exams
     assert retirement_db.execute('SELECT * FROM exam_answers ORDER BY exam_id').fetchall() == old_answers
+    assert retirement_db.execute('SELECT * FROM card_state ORDER BY card_id').fetchall()==old_card_state
+    assert retirement_db.execute('SELECT * FROM review_log ORDER BY id').fetchall()==old_review_log
+
     assert retirement_db.execute('PRAGMA foreign_key_check').fetchall() == []
     before = retirement_db.total_changes
     retirement_db.executescript(sql)

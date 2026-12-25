@@ -39,7 +39,8 @@ const questionIdentityFile = join(ROOT, 'content', 'identities', 'questions.json
 const questionIdentities = existsSync(questionIdentityFile) ? JSON.parse(readFileSync(questionIdentityFile, 'utf8')) : { retirements: [] }
 const questionRetirements = questionIdentities.retirements
 const questionVersions = questionIdentities.versions ?? []
-if (!Array.isArray(questionRetirements) || !Array.isArray(questionVersions)) throw Error('Invalid question identity manifest')
+const masteryLineages = questionIdentities.mastery_lineages ?? []
+if (!Array.isArray(questionRetirements) || !Array.isArray(questionVersions) || !Array.isArray(masteryLineages)) throw Error('Invalid question identity manifest')
 const versionByBaseId = new Map(), versionIds = new Set(), seenVersions = new Set()
 for (const row of questionVersions) {
   if (!/^s_[a-f0-9]{16}$/.test(row.base_id) || !/^s_[a-f0-9]{16}$/.test(row.id) ||
@@ -473,6 +474,7 @@ sql[conceptRelationsPruneAt] = pruneRelations('concept_edges')
 // Explicit question replacements only: retire after the full seed inserts an active replacement.
 if (seenVersions.size !== versionByBaseId.size) throw Error('Missing question version source')
 const retiredQuestionIds = new Set()
+const retirementById = new Map()
 for (const row of questionRetirements) {
   if (!/^s_[a-f0-9]{16}$/.test(row.id) || !/^s_[a-f0-9]{16}$/.test(row.replacement_id) ||
       typeof row.track_id !== 'string' || !row.track_id || retiredQuestionIds.has(row.id) || questionTracks.has(row.id) ||
@@ -481,7 +483,31 @@ for (const row of questionRetirements) {
     throw Error('Invalid or ambiguous retired question mapping: ' + row.id)
   }
   retiredQuestionIds.add(row.id)
+  retirementById.set(row.id, row)
   sql.push(`UPDATE questions SET active=0 WHERE id=${q(row.id)} AND track_id=${q(row.track_id)} AND source='seed' AND active=1 AND EXISTS(SELECT 1 FROM questions replacement WHERE replacement.id=${q(row.replacement_id)} AND replacement.track_id=${q(row.track_id)} AND replacement.source='seed' AND replacement.active=1);`)
+  // Retain SRS state/review history; only suspend the generated mistake card for
+  // an actually retired seed question with an active same-track replacement.
+  sql.push(`UPDATE cards SET suspended=1 WHERE id=${q('m_'+row.id)} AND source='mistake' AND suspended=0 AND EXISTS(SELECT 1 FROM decks d WHERE d.id=cards.deck_id AND d.id=${q('mistakes-'+row.track_id)} AND d.track_id=${q(row.track_id)} AND d.source='mistake') AND EXISTS(SELECT 1 FROM questions old WHERE old.id=${q(row.id)} AND old.track_id=${q(row.track_id)} AND old.source='seed' AND old.active=0) AND EXISTS(SELECT 1 FROM questions replacement WHERE replacement.id=${q(row.replacement_id)} AND replacement.track_id=${q(row.track_id)} AND replacement.source='seed' AND replacement.active=1);`)
+
+}
+
+// Only explicitly equivalent rendered items share evidence identity. This is not
+// inferred from text, ID proximity, or retirement alone (a replacement may test a different skill).
+const lineageMembers = new Set()
+for (const row of masteryLineages) {
+  const members = row.question_ids
+  if (!Array.isArray(members) || members.length < 2 || !members.includes(row.logical_id) ||
+      questionTracks.has(row.logical_id) || typeof row.track_id !== 'string') throw Error('Invalid question mastery lineage')
+  const active = members.filter(id => questionTracks.get(id) === row.track_id)
+  if (active.length !== 1) throw Error('Question mastery lineage needs one active item: ' + row.logical_id)
+  for (const id of members) {
+    const retirement = retirementById.get(id)
+    if (!/^s_[a-f0-9]{16}$/.test(id) || lineageMembers.has(id) ||
+        (id !== active[0] && (retirement?.track_id !== row.track_id || retirement.replacement_id !== active[0]))) {
+      throw Error('Invalid question mastery lineage member: ' + id)
+    }
+    lineageMembers.add(id)
+  }
 }
 
 for (const { where, target } of linkChecks) if (!articleIds.has(target)) err(where, `links to /library/${target}, which does not exist`)

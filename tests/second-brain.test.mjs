@@ -17,6 +17,7 @@ registerHooks({
 })
 const { d1Usage, usageLevel, shouldLogD1UsageAlert } = await import('../worker/d1-usage.ts')
 const { assessmentScopes, chooseScopedQuestions, assessAvailability } = await import('../worker/assessment.ts')
+const { summarizeEvidence, loadConceptEvidence, questionLineageMap } = await import('../worker/concept-evidence.ts')
 test('stage gates require their preceding chapter checkpoint and mandatory gates exclude optional graph', () => {
   for (const [stage, chapter] of [['b1','ml-evaluation'],['b2','llm-apps'],['b3','rag-data'],['b4','safety-ethics'],['b5','workflow-reliability'],['b6','ops-portfolio']]) {
     const scope = assessmentScopes.find(s => s.id === `ai-eng:${stage}-project-checkpoint`)
@@ -25,6 +26,7 @@ test('stage gates require their preceding chapter checkpoint and mandatory gates
   }
 })
 const { createExam, essayAttempts, getExam, saveAnswer, checkAnswer, submitExam } = await import('../worker/exam.ts')
+const { reviewCard, resetCard, buildQueue } = await import('../worker/srs.ts')
 const pressure = await import('../worker/storage-pressure.ts')
 const { knowledgeApi, splitKnowledge, searchExpression, saveKnowledge, searchKnowledge } = await import('../worker/knowledge.ts')
 const { brainApi, parseBrainAction } = await import('../worker/brain.ts')
@@ -1816,6 +1818,15 @@ test('English versioned bank preserves historical exam and review evidence on up
   const response=(q)=>{const a=JSON.parse(q.answer);return q.type==='text'?a[0]:a}
   const finish=async(id)=>{for(const q of (await getExam(f.env,id)).questions)await saveAnswer(f.env,id,q.id,{response:response(payload(q.id))});return submitExam(f.env,id)}
   const legacyDone=await finish('legacy-submitted'); assert.equal(legacyDone.score,objective.length)
+  const mistakeOriginal=objective.find(q=>q.type==='single'&&JSON.parse(q.options).length>=2)
+  const mistakeReplacement=replacements.find(r=>r.id===mistakeOriginal.id).replacement_id
+  const mistakeId='m_'+mistakeOriginal.id
+  const insertOne=(id,qid)=>db.prepare("INSERT INTO exams(id,track_id,mode,title,question_ids,started_at) VALUES(?,'en','long','Mistake fixture',?,?)").run(id,JSON.stringify([qid]),Date.now())
+  const answerWrong=async(id,qid)=>{const q=payload(qid);await saveAnswer(f.env,id,qid,{response:(JSON.parse(q.answer)+1)%JSON.parse(q.options).length});return submitExam(f.env,id)}
+  insertOne('old-mistake-before',mistakeOriginal.id);assert.equal((await answerWrong('old-mistake-before',mistakeOriginal.id)).result.mistakes_added,1)
+  await reviewCard(f.env,mistakeId,2,null)
+  insertOne('old-mistake-pending',mistakeOriginal.id)
+
   const {id:unscoped}=await createExam(f.env,{track_id:'en',mode:'long',count:200})
   const unscopedView=await getExam(f.env,unscoped); assert.ok(unscopedView.questions.some(q=>oldIds.has(q.id)))
   const {id:unscopedSubmitted}=await createExam(f.env,{track_id:'en',mode:'long',domain:'grammar',count:10})
@@ -1833,11 +1844,13 @@ test('English versioned bank preserves historical exam and review evidence on up
     const ids=['legacy-active','legacy-submitted',unscoped,unscopedSubmitted,scoped,scopedSubmitted]
     const views=await Promise.all(ids.map(id=>getExam(f.env,id)))
     // Preserve both full attempt rows and all user progress through the seed.
-    const tables=['exams','exam_answers','card_state','lesson_progress','learn_progress']
+    const tables=['exams','exam_answers','card_state','review_log','lesson_progress','learn_progress']
     const state=()=>Object.fromEntries(tables.map(t=>[t,db.prepare(`SELECT * FROM ${t} ORDER BY 1,2`).all()]))
     const before=state()
+    const evidenceBefore=await loadConceptEvidence(f.env)
     seed(process.env.EN_CANDIDATE_SQL)
     assert.deepEqual(state(),before);assert.equal(count(),oldCount)
+    assert.deepEqual(await loadConceptEvidence(f.env),evidenceBefore)
     for(let i=0;i<replacements.length;i++){
       const {id,replacement_id}=replacements[i]
       assert.deepEqual(payload(id),historicalRows[i]);assert.equal(db.prepare('SELECT active FROM questions WHERE id=?').get(id).active,0)
@@ -1874,6 +1887,17 @@ test('English versioned bank preserves historical exam and review evidence on up
     const changes=()=>db.prepare('SELECT total_changes() n').get().n
     const n=changes();seed(process.env.EN_CANDIDATE_SQL);assert.equal(changes(),n)
     assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[])
+    const mistakeState=db.prepare('SELECT * FROM card_state WHERE card_id=?').get(mistakeId)
+    const mistakeReview=db.prepare('SELECT * FROM review_log WHERE card_id=?').all(mistakeId)
+    assert.ok(mistakeState);assert.equal(mistakeReview.length,1)
+    assert.equal(db.prepare('SELECT suspended FROM cards WHERE id=?').get(mistakeId).suspended,1)
+    assert.equal((await answerWrong('old-mistake-pending',mistakeOriginal.id)).result.mistakes_added,0)
+    assert.deepEqual(db.prepare('SELECT * FROM card_state WHERE card_id=?').get(mistakeId),mistakeState)
+    assert.deepEqual(db.prepare('SELECT * FROM review_log WHERE card_id=?').all(mistakeId),mistakeReview)
+    assert.equal(db.prepare('SELECT suspended FROM cards WHERE id=?').get(mistakeId).suspended,1)
+    insertOne('replacement-mistake',mistakeReplacement)
+    assert.equal((await answerWrong('replacement-mistake',mistakeReplacement)).result.mistakes_added,1)
+    assert.equal(db.prepare('SELECT suspended FROM cards WHERE id=?').get('m_'+mistakeReplacement).suspended,0)
     assert.equal((await finish('legacy-active')).score,objective.length)
     assert.equal((await finish(scoped)).score,scopedRows.length)
     // New exams must not select any historical IDs, even though history still resolves them.
@@ -1883,4 +1907,72 @@ test('English versioned bank preserves historical exam and review evidence on up
     assert.ok(nextView.questions.every(q=>!oldIds.has(q.id)))
     assert.equal(db.prepare('SELECT scope_json FROM exams WHERE id=?').get(unscoped).scope_json,null)
   } finally {assessmentScopes.pop();db.close()}
+})
+
+
+test('question mastery counts same-item revisions once but preserves historical attempt counts',()=>{
+  const identities=JSON.parse(readFileSync(new URL('../content/identities/questions.json',import.meta.url),'utf8'))
+  const lineage=identities.mastery_lineages.find(r=>r.question_ids.includes(identities.versions[0].id))
+  const [oldId,newId]=lineage.question_ids
+  const event=(id,observed_at,positive=1)=>({concept_id:'en/contextual-paraphrase',source_type:'question',source_id:id,positive,observed_at})
+  const summary=(rows)=>summarizeEvidence(rows).get('en/contextual-paraphrase')
+  assert.equal(summary([event(oldId,1)]).status,'developing')
+  const both=summary([event(oldId,1),event(newId,2)])
+  assert.equal(both.status,'developing');assert.equal(both.correct_questions,2)
+  const unrelated=summary([event(oldId,1),event(newId,2),event('independent-item',3)])
+  assert.equal(unrelated.status,'demonstrated');assert.equal(unrelated.correct_questions,3)
+  // A content replacement that tests a different item is not implicitly equivalent.
+  const distinct=identities.retirements.find(r=>r.track_id==='en'&&!identities.mastery_lineages.some(l=>l.question_ids.includes(r.id)))
+  assert.equal(summary([event(distinct.id,1),event(distinct.replacement_id,2)]).status,'demonstrated')
+  const copyedit=identities.mastery_lineages.find(r=>!identities.versions.some(v=>r.question_ids.includes(v.id)))
+  assert.equal(summary(copyedit.question_ids.map((id,i)=>event(id,i+1))).status,'developing')
+  // Future versions extend the same explicit group; no graph traversal or heuristic needed.
+  const thirdId='third-version'
+  const chain=questionLineageMap([{logical_id:oldId,question_ids:[oldId,newId,thirdId]}])
+  const triple=summarizeEvidence([event(oldId,1),event(newId,2),event(thirdId,3)],chain).get('en/contextual-paraphrase')
+  assert.equal(triple.status,'developing');assert.equal(triple.correct_questions,3)
+  const wrong=summary([event(oldId,1),event(newId,2,0),event(oldId,3)])
+  assert.equal(wrong.status,'developing');assert.equal(wrong.wrong_questions,1);assert.equal(wrong.correct_questions,2)
+})
+
+
+test('retired historical grading cannot recreate mistakes or erase SRS history',async()=>{
+  const f=assessmentFixture(),db=f.DB.db
+  const [old,missing,collision,replacement]=f.rows.map(r=>r.id)
+  const wrongExam=async(id,questionIds)=>{
+    db.prepare("INSERT INTO exams(id,track_id,mode,title,question_ids,started_at) VALUES(?,'scope-test','long','Fixture',?,?)").run(id,JSON.stringify(questionIds),Date.now())
+    for(const q of questionIds)await saveAnswer(f.env,id,q,{response:1})
+    return submitExam(f.env,id)
+  }
+  const first=await wrongExam('initial',[old]);assert.equal(first.result.mistakes_added,1)
+  const oldCard='m_'+old, userCard='m_'+collision
+  await reviewCard(f.env,oldCard,2,null)
+  db.prepare("INSERT INTO cards(id,deck_id,front,back,source,created_at) VALUES(?, 'mistakes-scope-test','Personal','Private','user',1)").run(userCard)
+  db.prepare("INSERT INTO card_state(card_id,due,state,fsrs,updated_at) VALUES(?,9999999999999,2,'{}',1)").run(userCard)
+  const state=()=>db.prepare('SELECT * FROM card_state ORDER BY card_id').all()
+  const log=()=>db.prepare('SELECT * FROM review_log ORDER BY id').all()
+  const beforeState=state(), beforeLog=log()
+  // The seed's guarded mutation only changes the exact generated card's suspension.
+  db.prepare('UPDATE questions SET active=0 WHERE id IN (?,?,?)').run(old,missing,collision)
+  db.prepare('UPDATE cards SET suspended=1 WHERE id=?').run(oldCard)
+  assert.equal((await wrongExam('historical',[old,missing,collision])).result.mistakes_added,0)
+  assert.deepEqual(state(),beforeState);assert.deepEqual(log(),beforeLog)
+  assert.equal(db.prepare('SELECT suspended FROM cards WHERE id=?').get(oldCard).suspended,1)
+  assert.equal(db.prepare('SELECT count(*) n FROM cards WHERE id=?').get('m_'+missing).n,0)
+  assert.equal(db.prepare('SELECT suspended FROM cards WHERE id=?').get(userCard).suspended,0)
+  assert.equal(db.prepare('SELECT front FROM cards WHERE id=?').get(userCard).front,'Personal')
+  await assert.rejects(reviewCard(f.env,oldCard,3,null),e=>e.status===409)
+  await assert.rejects(resetCard(f.env,oldCard),e=>e.status===409)
+  assert.deepEqual(state(),beforeState);assert.deepEqual(log(),beforeLog)
+  assert.ok(!(await buildQueue(f.env,{deck:'mistakes-scope-test',limit:20})).cards.some(c=>c.id===oldCard))
+  assert.ok(!(await reviewRecommendations(f.env)).some(c=>c.id===oldCard))
+  const newCard='m_'+replacement
+  assert.equal((await wrongExam('replacement',[replacement])).result.mistakes_added,1)
+  assert.equal(db.prepare('SELECT suspended FROM cards WHERE id=?').get(newCard).suspended,0)
+  await reviewCard(f.env,newCard,2,null)
+  assert.ok(db.prepare('SELECT 1 FROM card_state WHERE card_id=?').get(newCard))
+  assert.equal((await wrongExam('replacement-repeat',[replacement])).result.mistakes_added,1)
+  assert.equal(db.prepare('SELECT 1 FROM card_state WHERE card_id=?').get(newCard),undefined)
+  assert.ok(db.prepare('SELECT 1 FROM review_log WHERE card_id=?').get(newCard))
+  assert.deepEqual(db.prepare('SELECT * FROM card_state WHERE card_id IN (?,?) ORDER BY card_id').all(oldCard,userCard),beforeState)
 })
