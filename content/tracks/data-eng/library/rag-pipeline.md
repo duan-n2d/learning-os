@@ -43,4 +43,4 @@ Lập chỉ mục một nhóm tài liệu kỹ thuật nhỏ, rồi hỏi bằng
 
 ## Thực hành nối tiếp trong track
 
-[B5: lab và phạm vi bằng chứng](/library/data-eng/b5-eval-trace-cost-lab) nối dữ liệu current B3, quyền B4 và báo cáo eval/tracing/cost. Baseline typed-request/lexical được kiểm local; chưa gọi LLM, vector store hoặc BI SaaS. Giữ yêu cầu generation/tích hợp đầy đủ của dự án như phần mở rộng cần kiểm riêng, không gắn điểm fixture local thành model accuracy.
+Sau khi chọn retrieval baseline, dùng [B5 eval-trace-cost lab](/library/data-eng/b5-eval-trace-cost-lab) để thực hành ghi case, trace và giới hạn chi phí; lab hiện không thực hiện embedding hoặc generation.

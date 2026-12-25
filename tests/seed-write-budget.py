@@ -87,6 +87,42 @@ result = {'passed': True, 'core_rows': {t: len(rows) for t, rows in ids.items()}
           'changed_article_repaired': True, 'IDs_and_SRS_state_preserved': True,
           'private_concept_links_preserved': links is not None, 'production_writes': 0,
           'measurement': 'SQLite mutations, not Cloudflare billed rows/index costs'}
+# Validate explicit question retirements on a disposable pre-upgrade fixture.
+manifest = root / 'content/identities/questions.json'
+if manifest.exists():
+    replacements = json.loads(manifest.read_text(encoding='utf-8'))['retirements']
+    retirement_db = sqlite3.connect(':memory:')
+    retirement_db.execute('PRAGMA foreign_keys=ON')
+    for migration in sorted((root / 'migrations').glob('*.sql')):
+        retirement_db.executescript(migration.read_text(encoding='utf-8'))
+    # Start with the replacement missing. Running the retirement statement alone
+    # (e.g. a partial content seed) cannot deactivate the previous question.
+    for i, row in enumerate(replacements):
+        track, old, replacement = (row[k] for k in ('track_id', 'id', 'replacement_id'))
+        retirement_db.execute('INSERT OR IGNORE INTO tracks(id,kind,name,created_at) VALUES(?,?,?,0)', (track, 'tech', track))
+        retirement_db.execute("INSERT INTO questions(id,track_id,domain,type,stem,answer,source,created_at) VALUES(?,?,'test','single','old fixture','0','seed',0)", (old,track))
+        retirement_db.execute("INSERT INTO exams(id,track_id,mode,title,question_ids,started_at) VALUES(?,?,'short','Existing exam',?,0)", (f'fixture-{i}',track,json.dumps([old])))
+        retirement_db.execute("INSERT INTO exam_answers(exam_id,question_id,response,score) VALUES(?,?,'0',1)", (f'fixture-{i}',old))
+        statement = next(line for line in sql.splitlines() if line.startswith('UPDATE questions SET active=0') and old in line)
+        retirement_db.execute(statement)
+        assert retirement_db.execute('SELECT active FROM questions WHERE id=?',(old,)).fetchone() == (1,)
+    old_exams = retirement_db.execute('SELECT * FROM exams ORDER BY id').fetchall()
+    old_answers = retirement_db.execute('SELECT * FROM exam_answers ORDER BY exam_id').fetchall()
+    retirement_db.executescript(sql)
+    for row in replacements:
+        old, replacement = row['id'], row['replacement_id']
+        assert retirement_db.execute('SELECT active,stem FROM questions WHERE id=?',(old,)).fetchone() == (0,'old fixture')
+        assert retirement_db.execute('SELECT active FROM questions WHERE id=?',(replacement,)).fetchone() == (1,)
+    assert retirement_db.execute('SELECT * FROM exams ORDER BY id').fetchall() == old_exams
+    assert retirement_db.execute('SELECT * FROM exam_answers ORDER BY exam_id').fetchall() == old_answers
+    assert retirement_db.execute('PRAGMA foreign_key_check').fetchall() == []
+    before = retirement_db.total_changes
+    retirement_db.executescript(sql)
+    assert retirement_db.total_changes == before
+    result['explicit_question_retirements'] = len(replacements)
+    result['replacement_presence_and_exam_history_preserved'] = True
+    retirement_db.close()
+
 print(json.dumps(result))
 if args.output:
     args.output.write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')

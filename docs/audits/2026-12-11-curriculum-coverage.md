@@ -5,7 +5,7 @@ Báo cáo kiểm kê từ nội dung trong Git. Các tỷ lệ dưới đây **k
 | Track | Bài có guide | Bài nối thực hành | Bài nối domain kiểm tra | Câu có giải thích | Câu gắn concept | Bài học từng bước | Bài đọc |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | AI Engineer · Ứng dụng LLM bằng Python (`ai-eng`) | 90/90 | 90/90 | 90/90 | 351/351 | 351/351 | 30 | 52 |
-| Data engineering nền tảng (`data-eng`) | 47/47 | 47/47 | 47/47 | 280/280 | 0/280 | 8 | 65 |
+| Data engineering nền tảng (`data-eng`) | 47/47 | 47/47 | 47/47 | 280/280 | 280/280 | 8 | 65 |
 | Databricks Data Engineer Associate (`databricks-de`) | 19/19 | 19/19 | 19/19 | 131/131 | 0/131 | 5 | 12 |
 | Tiếng Đức A1–A2 (Goethe A2) (`de`) | 29/29 | 29/29 | 28/29 | 128/128 | 3/128 | 54 | 15 |
 | Microsoft DP-600 Fabric Analytics Engineer (`dp600`) | 29/29 | 29/29 | 26/29 | 148/148 | 0/148 | 8 | 22 |
@@ -27,7 +27,7 @@ Bậc bài đọc ghi nhận: advanced, beginner, intermediate; 315 thẻ, 350 c
 
 Bậc bài đọc ghi nhận: beginner, intermediate; 377 thẻ, 280 câu khách quan, 0 câu viết.
 
-- 280 câu chưa gắn concept; ưu tiên các câu hay sai và nội dung cốt lõi.
+- Cấu trúc cơ bản đã có; cần kiểm thử nội dung, độ khó và khả năng vận dụng với người học thật.
 
 ### Databricks Data Engineer Associate (`databricks-de`)
 
