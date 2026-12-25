@@ -17,7 +17,7 @@ tags: [b4, task1, table, units]
 > Write at least 150 words.
 
 Dịch: mô tả cách nhóm giả định phân bổ10 giờ mỗi tuần trước/sau thay đổi lịch.
-Không có năm cụ thể, không tự thêm2020/2025. Hai trạng thái làbefore/after trong
+Không có năm cụ thể, không tự thêm 2020/2025. Hai trạng thái là before/after trong
 bài giả định, không lịch thực đã đo của Riverside. Đơn vị làgiờ/tuần, không phần trăm.
 
 <img src="/content/en/task1-table.svg" alt="Vocabulary5→3 giờ, grammar3→2, reading2→3, peerreview0→2; tổng10 giờ mỗi lịch" style="max-width:100%; height: auto" />
@@ -79,7 +79,7 @@ vừa nhắc; reference cần rõ, không dùnglatter với một danh sách khi
 2. “Vocabulary and reading both received three per cent after the change.” Sai gì?
 3. “Peer review rose by 200%.” Vì sao không thể tính như vậy từ0→2 giờ?
 
-Đáp án:1.tổng10=10;2.đơn vị3 giờ, không3%;3.phần trăm tăng tương đối chia cho0
+Đáp án: 1. tổng 10 = 10; 2. đơn vị là 3 giờ, không phải 3%; 3. phần trăm tăng tương đối chia cho 0
 không xác định. Viết “Two hours were allocated to peer review, which had received
 no scheduled time before.”
 

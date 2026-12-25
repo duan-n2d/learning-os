@@ -61,7 +61,7 @@ Chuyển sang bị động:
 - Scientists have discovered a new species. → A new species **has been discovered**. (Một loài mới đã được phát hiện.)
 - People believe that the library needs more space. → It **is believed that** the library needs more space. (Người ta cho rằng thư viện cần thêm chỗ.)
 
-Không có quota bị động2–4 lần để đạt range. Dùng khi đúng nghĩa/trọng tâm, kiểm tense,subject agreement và V3; không đếm cấu trúc thay đánh giá cả bài. Xem tiếp [mệnh đề quan hệ](/library/en/relative-clauses) để học cách rút gọn mệnh đề bị động.
+Không có quota bị động2–4 lần để đạt range. Dùng khi đúng nghĩa/trọng tâm, kiểm tense, subject agreement và V3; không đếm cấu trúc thay đánh giá cả bài. Xem tiếp [mệnh đề quan hệ](/library/en/relative-clauses) để học cách rút gọn mệnh đề bị động.
 
 ## Thực hành trên cùng dự án thư viện
 

@@ -77,7 +77,7 @@ chức năng từng cách và nêu lựa chọn, tránh lặp đề mà không �
 2. “Peer feedback is always correct.” Sửa mà giữ được ý có lợi của trao đổi.
 3. “Both are good” có đủ là opinion được phát triển không?
 
-Đáp án:1.chưa thảo luận viewindividual study;2.“A partner can identify unclear meaning,
+Đáp án:1. chưa thảo luận viewindividual study;2.“A partner can identify unclear meaning,
 but feedback still needs checking.” (Bạn học có thể chỉ chỗ chưa rõ, nhưng vẫn cần
 kiểm phản hồi.)3.đó chỉlà phán đoán ngắn, cần nêu vai trò/điều kiện hoặc lý do kết hợp.
 

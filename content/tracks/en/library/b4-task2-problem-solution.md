@@ -30,7 +30,7 @@ bận việc/đi xa, bạn đã trả lời causes thay vìproblems caused trong
 Không dùng “the government should spend more money” cho mọi vấn đề mà không nói tiền
 phục vụ hànhđộng nào. Biện pháp nên cóngười thực hiện, cách làm và giới hạn: thời
 gian của tutor, người không cóthiết bị, quá nhiều việc bù. Có thể chia một thân cho
-vấn đề và một thân cho biện pháp, hoặc mỗi thân làcặp problem→response. Bài mẫu dùng
+vấn đề và một thân cho biện pháp, hoặc mỗi thân là cặp problem → response. Bài mẫu dùng
 cách thứ nhất nhưng ghép lại bằng từkhóa mạch học/phản hồi.
 
 ## Bài mẫu
@@ -77,14 +77,14 @@ nêu khả năng, không kết luận vắng mặt tựđộng làm mấtđộng
 2. Vấn đề làthiếu feedback nhưng giải pháp chỉgửi thêm50 trang bài đọc. Đãnhắm đúngchưa?
 3. “Recaps will guarantee that nobody leaves the course.” Giới hạn claim thếnào?
 
-Đáp án:1.cần nêu problems caused và measures theođề, không chỉcauses of absence;
-2.chưa, một mình bàiđọc không cungcấp trao đổi kiểm lỗi; thêm một check-in có mục đích;
+Đáp án:1. cần nêu problems caused và measures theođề, không chỉcauses of absence;
+2. chưa, một mình bàiđọc không cungcấp trao đổi kiểm lỗi; thêm một check-in có mục đích;
 3.“A short recap could give returning learners a clear starting point.” Nêu outcome hẹp,
 không bảođảm mọi người tiếp tục hoặc điểm tăng.
 
 ## Bài thực hành
 
-Viết250 từ trở lên, kèm bảng hai cặp problem→measure và lý do ghép. Đánh dấu người thực
+Viết 250 từ trở lên, kèm bảng hai cặp problem → measure và lý do ghép. Đánh dấu người thực
 hiện, nguồn lực và một giới hạn. Tự rà đủhai phần đề, không nhầmcauses/consequences,
 biện pháp giải quyết đúngvấnđề, không bịa số liệu, ý đi theo logic. Dùng rubric 4 nhóm
 trong [Opinion](/library/en/b4-task2-opinion), mục tiêu≥6/8 không mục 0. Nếu kẹt, viết
