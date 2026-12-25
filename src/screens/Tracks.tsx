@@ -419,6 +419,19 @@ function LessonLine({
       setBusy(null)
     }
   }
+
+  async function startCheckpointTest() {
+    if (!l.domain) return
+    setBusy('checkpoint')
+    setErr(null)
+    try {
+      const r = await api<{ id: string }>('/exams', { body: { track_id: l.track_id, mode: 'long', count: 10, domain: l.domain, time_limit_s: 600, pass_pct: 80 } })
+      nav(`/exam/${r.id}`)
+    } catch (e) {
+      setErr(errMsg(e))
+      setBusy(null)
+    }
+  }
   async function mark(status: LessonStatus) {
     setBusy(status)
     setErr(null)
@@ -456,7 +469,7 @@ function LessonLine({
               {l.notes ? `, ${l.notes} ghi chú` : ''}
             </p>
             {l.guide && <Markdown text={l.guide} />}
-            <LessonLearnPreview lesson={l} open={open} />
+            {!l.id.endsWith('-checkpoint') && <LessonLearnPreview lesson={l} open={open} />}
             {l.resources.length > 0 && (
               <ul className="stack ui">
                 {l.resources.map((r) => (
@@ -488,6 +501,11 @@ function LessonLine({
               )}
               {l.notes > 0 && <Link to={`/notes?lesson=${encodeURIComponent(l.id)}`}>Xem ghi chú của bài</Link>}
               {l.deck_id && <Link to={`/review?deck=${encodeURIComponent(l.deck_id)}`}>Ôn thẻ của bài</Link>}
+              {l.id.endsWith('-checkpoint') && l.domain && (
+                <button type="button" className="btn btn--quiet" onClick={startCheckpointTest} disabled={busy !== null}>
+                  {busy === 'checkpoint' ? 'Đang soạn checkpoint…' : 'Làm checkpoint: 10 câu, 10 phút, đạt 8/10'}
+                </button>
+              )}
             </div>
           </div>
         )}

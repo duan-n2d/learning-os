@@ -4,11 +4,21 @@ import type { Env } from './util'
 import type { D1Usage } from '../shared/d1-usage'
 type Entry = { day: string; value?: D1Usage; expires: number; pending?: Promise<D1Usage> }
 const cache = new WeakMap<object, Entry>()
+const alertState = new WeakMap<object, { day: string; level: D1Usage['level'] }>()
 export const d1UsageApi = new Hono<{ Bindings: Env }>()
 const cap = (value: string | undefined, fallback: number) => value && /^\d+$/.test(value) && Number.isSafeInteger(Number(value)) && Number(value) > 0 ? Number(value) : fallback
 export function usageLevel(reads: number, writes: number, readLimit: number, writeLimit: number): D1Usage['level'] {
   const ratio = Math.max(reads / readLimit, writes / writeLimit)
   return ratio >= 1 ? 'exceeded' : ratio >= .95 ? 'critical' : ratio >= .8 ? 'warning' : 'normal'
+}
+const alertRank: Record<D1Usage['level'], number> = { unknown: 0, normal: 0, warning: 1, critical: 2, exceeded: 3 }
+/** Deduplicate server alert logs within a warm Worker isolate as usage rises during a UTC day. */
+export function shouldLogD1UsageAlert(db: object, usage: D1Usage): boolean {
+  if (usage.status !== 'ok' || alertRank[usage.level] < 1) return false
+  const previous = alertState.get(db)
+  if (previous?.day === usage.day && alertRank[usage.level] <= alertRank[previous.level]) return false
+  alertState.set(db, { day: usage.day, level: usage.level })
+  return true
 }
 export async function d1Usage(env: Env, now = Date.now()): Promise<D1Usage> {
   const day = new Date(now).toISOString().slice(0, 10)

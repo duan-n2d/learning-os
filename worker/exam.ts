@@ -57,7 +57,7 @@ function apportion(total: number, weights: number[]): number[] {
 
 export async function createExam(
   env: Env,
-  body: { track_id?: unknown; mode?: unknown; count?: unknown; domain?: unknown; difficulty?: unknown; scope_id?: unknown; concept_id?: unknown; retry_question_id?: unknown },
+  body: { track_id?: unknown; mode?: unknown; count?: unknown; domain?: unknown; difficulty?: unknown; scope_id?: unknown; concept_id?: unknown; retry_question_id?: unknown; pass_pct?: unknown; time_limit_s?: unknown },
 ): Promise<{ id: string }> {
   const track = await loadTrack(env, String(body.track_id ?? ''))
   if (body.scope_id != null && body.retry_question_id != null) throw new HttpError(400, 'Chọn mốc học hoặc câu viết cần làm lại.')
@@ -163,8 +163,13 @@ export async function createExam(
     picked = shuffle(picked).sort((a, b) => Number(types.get(a) === 'essay') - Number(types.get(b) === 'essay'))
     title = blueprint?.title || `Thi thử: ${track.name}`
     const minutes = blueprint?.minutes ?? Math.ceil(picked.length * 1.5)
-    timeLimit = Math.round((minutes * 60 * picked.length) / Math.max(1, blueprint?.questions ?? picked.length))
-    passPct = blueprint?.pass_pct ?? 70
+    const defaultTimeLimit = Math.round((minutes * 60 * picked.length) / Math.max(1, blueprint?.questions ?? picked.length))
+    timeLimit = body.time_limit_s == null ? defaultTimeLimit : clampInt(body.time_limit_s, 60, 7200, defaultTimeLimit)
+    passPct = body.pass_pct == null ? blueprint?.pass_pct ?? 70 : clampInt(body.pass_pct, 50, 100, blueprint?.pass_pct ?? 70)
+    if (domainFilter) {
+      const domainName = blueprint?.domains.find(d => d.id === domainFilter)?.name ?? domainFilter
+      title = `Checkpoint: ${domainName}`
+    }
   }
 
   const id = uid('ex')
