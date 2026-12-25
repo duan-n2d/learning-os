@@ -101,7 +101,7 @@ export async function createExam(
       .bind(body.retry_question_id, track.id).first<QRow>()
     if (!question) throw new HttpError(404, 'Không tìm thấy câu viết còn hiệu lực trong lộ trình này.')
     const id = uid('ex')
-    await env.DB.prepare(`INSERT INTO exams (id, track_id, mode, title, question_ids, time_limit_s, pass_pct, started_at, scope_json)
+    await env.DB.prepare(`INSERT INTO exams (id, track_id, mode, title, question_ids, time_limit_s, pass_pct, started_at, question_snapshot_json)
       VALUES (?1, ?2, 'short', ?3, ?4, NULL, 70, ?5, ?6)`)
       .bind(id, track.id, `Viết lại: ${question.stem.slice(0, 90)}`, JSON.stringify([question.id]), Date.now(), unscopedSnapshot([question])).run()
     return { id }
@@ -202,7 +202,7 @@ export async function createExam(
   const snapshot = unscopedSnapshot(versions as QRow[])
   const id = uid('ex')
   await env.DB.prepare(
-    `INSERT INTO exams (id, track_id, mode, title, question_ids, time_limit_s, pass_pct, started_at, scope_json)
+    `INSERT INTO exams (id, track_id, mode, title, question_ids, time_limit_s, pass_pct, started_at, question_snapshot_json)
      VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)`,
   )
     .bind(id, track.id, mode, title, JSON.stringify(picked), timeLimit, passPct, Date.now(), snapshot)
@@ -211,6 +211,7 @@ export async function createExam(
 }
 
 interface ExamRow {
+  question_snapshot_json: string | null
   scope_json: string | null
   id: string
   track_id: string
@@ -226,16 +227,19 @@ interface ExamRow {
   result: string | null
 }
 
-// scope_json already stores private immutable question snapshots for scoped exams.
-// An explicit discriminator distinguishes new unscoped snapshots; they have no
-// assessment scope, stage metadata, or per-domain grading constraints.
+// Keep unscoped snapshots separate from assessment scope metadata. Older
+// readers still see scope_json=NULL, so their UI cannot mistake a snapshot
+// for a scoped assessment. They do not use the new immutable payload.
 function storedSnapshot(e: ExamRow): StoredExamSnapshot | null {
-  if (!e.scope_json) return null // old unscoped exams continue their legacy lookup
-  const parsed = parseJson<StoredExamSnapshot | null>(e.scope_json, null)
-  const ids = parseJson<string[]>(e.question_ids, [])
+  const unscoped = e.question_snapshot_json != null
+  const scoped = e.scope_json != null
+  if (!scoped && !unscoped) return null // legacy lookup for pre-snapshot unscoped exams
   const invalid = () => new HttpError(500, 'Phiên bản đề không hợp lệ; không chấm bằng dữ liệu thay thế.')
+  if (scoped && unscoped) throw invalid()
+  const parsed = parseJson<StoredExamSnapshot | null>(unscoped ? e.question_snapshot_json! : e.scope_json!, null)
+  const ids = parseJson<string[]>(e.question_ids, [])
   if (!parsed || parsed.version !== 1 ||
-      !['chapter', 'stage', UNSCOPED_SNAPSHOT_KIND].includes(parsed.kind) ||
+      (unscoped ? parsed.kind !== UNSCOPED_SNAPSHOT_KIND : !['chapter', 'stage'].includes(parsed.kind)) ||
       !Array.isArray(parsed.question_snapshots) || !Array.isArray(ids) || !ids.length) throw invalid()
   const wanted = new Set(ids)
   const questions = parsed.question_snapshots

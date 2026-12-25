@@ -29,6 +29,11 @@ The application is a single-learner workspace. Cloudflare Access can be placed o
 
 Exam creation supports track, mode, count, optional domain and approved assessment scopes. Scoped milestones check required lesson progress and choose from the allowed question pool; general tests still use their normal track/domain selection. Question IDs, option order, answers and retirement/version handling need to be reviewed together when publishing changed assessments.
 
+New unscoped exams persist immutable question display/grading payloads in the private `exams.question_snapshot_json` column (migration 0029); `scope_json` stays NULL, so unscoped exams have no assessment metadata. Scoped exams retain their existing private snapshots in `scope_json`. Public exam responses never include the private snapshot; answers and explanations follow the existing reveal policy. Authenticated backups retain the snapshot just as they retain the existing answer bank; legacy exports without it continue normal lookup.
+
+Apply migration 0029 before deploying the snapshot writer. An older Worker can still read unscoped rows without a false scope or a UI crash, but it ignores the new column and grades from current question rows. Older unscoped exams also have no recoverable snapshot of earlier payloads. Keep existing question IDs and grading payloads immutable when publishing changes: allocate reviewed new IDs and retire (never delete) old rows only after their replacements exist. Before publishing any changes relying on immutable snapshots, set the minimum compatible Worker rollback version to the snapshot-aware reader; do not roll back below that floor after publication. This migration does not seed course content.
+
+
 ## AI and chat
 
 See [AI and RAG architecture](rag-ai-architecture.md) for lesson-aware chat and the retrieval design.

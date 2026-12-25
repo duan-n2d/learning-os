@@ -1414,6 +1414,10 @@ test('unscoped long and short exams freeze grading payloads without publishing a
   const f=assessmentFixture()
   const {id:long}=await createExam(f.env,{track_id:'scope-test',mode:'long',count:5})
   const {id:short}=await createExam(f.env,{track_id:'scope-test',mode:'short',count:3})
+  const row=f.DB.db.prepare('SELECT scope_json,question_snapshot_json FROM exams WHERE id=?').get(long)
+  assert.equal(row.scope_json,null) // the previous Worker would render no public scope
+  assert.ok(row.question_snapshot_json)
+  assert.equal(f.DB.db.prepare("SELECT json_extract(scope_json,'$.stage') stage FROM exams WHERE id=?").get(long).stage,null)
   const before=await getExam(f.env,long)
   assert.equal(before.scope,null)
   assert.ok(before.questions.length>0)
@@ -1451,7 +1455,9 @@ test('unscoped writing retries freeze rubric; legacy exams retain fallback until
   const retryView=await getExam(f.env,retry)
   assert.equal(retryView.scope,null);assert.equal(retryView.questions[0].stem,'original essay')
   assert.ok(!('answer' in retryView.questions[0]))
-  const frozen=JSON.parse(f.DB.db.prepare('SELECT scope_json FROM exams WHERE id=?').get(retry).scope_json)
+  const stored=f.DB.db.prepare('SELECT scope_json,question_snapshot_json FROM exams WHERE id=?').get(retry)
+  assert.equal(stored.scope_json,null)
+  const frozen=JSON.parse(stored.question_snapshot_json)
   assert.equal(frozen.question_snapshots[0].answer,'old rubric')
   const qid=f.rows[0].id
   f.DB.db.prepare("INSERT INTO exams(id,track_id,mode,title,question_ids,started_at) VALUES ('legacy','scope-test','short','Old',?,?)").run(JSON.stringify([qid]),Date.now())
@@ -1464,19 +1470,69 @@ test('a corrupt new question snapshot fails closed before rendering or writing a
   const f=assessmentFixture()
   const {id}=await createExam(f.env,{track_id:'scope-test',mode:'short',count:3})
   const before=await getExam(f.env,id)
-  const original=JSON.parse(f.DB.db.prepare('SELECT scope_json FROM exams WHERE id=?').get(id).scope_json)
+  const original=JSON.parse(f.DB.db.prepare('SELECT question_snapshot_json FROM exams WHERE id=?').get(id).question_snapshot_json)
   const malformed=[
     {...original,question_snapshots:[]},
     {...original,kind:'unknown'},
     {...original,question_snapshots:original.question_snapshots.map((q,i)=>i===0?{...q,answer:undefined}:q)},
   ]
   for (const value of malformed) {
-    f.DB.db.prepare('UPDATE exams SET scope_json=? WHERE id=?').run(JSON.stringify(value),id)
+    f.DB.db.prepare('UPDATE exams SET question_snapshot_json=? WHERE id=?').run(JSON.stringify(value),id)
     await assert.rejects(getExam(f.env,id),e=>e.status===500)
     await assert.rejects(saveAnswer(f.env,id,before.questions[0].id,{response:0}),e=>e.status===500)
     await assert.rejects(submitExam(f.env,id),e=>e.status===500)
     assert.equal(f.DB.db.prepare('SELECT count(*) n FROM exam_answers').get().n,0)
   }
+  f.DB.db.prepare('UPDATE exams SET question_snapshot_json=?,scope_json=? WHERE id=?').run(JSON.stringify(original),JSON.stringify(original),id)
+  await assert.rejects(getExam(f.env,id),e=>e.status===500)
+})
+
+test('additive exam snapshot migration preserves populated legacy and scoped records',()=>{
+  const db=new DatabaseSync(':memory:')
+  db.exec('PRAGMA foreign_keys=ON')
+  const migration='0029_unscoped_exam_snapshot.sql'
+  const files=readdirSync(new URL('../migrations/',import.meta.url)).filter(x=>x.endsWith('.sql')).sort()
+  for(const f of files.filter(f=>f<migration))db.exec(readFileSync(new URL('../migrations/'+f,import.meta.url),'utf8'))
+  db.exec(`INSERT INTO tracks(id,kind,name,created_at) VALUES ('migration','tech','Migration',1);
+    INSERT INTO questions(id,track_id,domain,type,stem,answer,created_at) VALUES ('old','migration','a','single','Old','0',1);
+    INSERT INTO exams(id,track_id,mode,title,question_ids,started_at,scope_json) VALUES
+      ('legacy','migration','short','Legacy','["old"]',1,NULL),
+      ('scoped','migration','long','Scoped','["old"]',1,'{"version":1,"kind":"stage","stage":"B1"}');
+    INSERT INTO exam_answers(exam_id,question_id,response,score) VALUES ('legacy','old','0',1),('scoped','old','0',1);`)
+  const oldColumns=db.prepare('PRAGMA table_info(exams)').all().map(r=>r.name).join(',')
+  const before=db.prepare('SELECT '+oldColumns+' FROM exams ORDER BY id').all()
+  const answers=db.prepare('SELECT * FROM exam_answers ORDER BY exam_id').all()
+  db.exec(readFileSync(new URL('../migrations/'+migration,import.meta.url),'utf8'))
+  assert.deepEqual(db.prepare('SELECT '+oldColumns+' FROM exams ORDER BY id').all(),before)
+  assert.deepEqual(db.prepare('SELECT * FROM exam_answers ORDER BY exam_id').all(),answers)
+  assert.ok(db.prepare('SELECT question_snapshot_json FROM exams').all().every(r=>r.question_snapshot_json===null))
+  assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[])
+  db.close()
+})
+
+test('authorized export and restore preserve the private unscoped snapshot and legacy public shape',async()=>{
+  const f=assessmentFixture()
+  const {id}=await createExam(f.env,{track_id:'scope-test',mode:'long',count:5})
+  f.DB.db.exec(`UPDATE questions SET answer='1',options='["no","yes"]'`)
+  const call=(DB,path,body,token='fixture-token')=>application.request('http://test/api'+path,{
+    method:body===undefined?'GET':'POST',
+    headers:{authorization:'Bearer '+token,'content-type':'application/json'},
+    ...(body===undefined?{}:{body:JSON.stringify(body)}),
+  },{...f.env,DB,APP_TOKEN:'fixture-token'})
+  assert.equal((await call(f.DB,'/export',undefined,'wrong')).status,401)
+  const response=await call(f.DB,'/export')
+  assert.equal(response.status,200)
+  const backup=await response.json()
+  const row=backup.tables.exams.find(e=>e.id===id)
+  assert.equal(row.scope_json,null);assert.ok(row.question_snapshot_json)
+  const restored=fixture()
+  assert.equal((await call(restored.DB,'/import',backup)).status,200)
+  const before=await getExam(restored.env,id)
+  assert.equal(before.scope,null)
+  assert.ok(before.questions.every(q=>q.options[0]==='yes'&&!('answer' in q)))
+  for(const q of before.questions) await saveAnswer(restored.env,id,q.id,{response:0})
+  assert.equal((await submitExam(restored.env,id)).score,before.questions.length)
+  assert.deepEqual(restored.DB.db.prepare('PRAGMA foreign_key_check').all(),[])
 })
 
 test('oversized unscoped question snapshots are rejected before writing exams',async()=>{
