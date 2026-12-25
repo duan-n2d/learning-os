@@ -7,7 +7,7 @@ Báo cáo kiểm kê từ nội dung trong Git. Các tỷ lệ dưới đây **k
 | AI Engineer · Ứng dụng LLM bằng Python (`ai-eng`) | 90/90 | 90/90 | 90/90 | 351/351 | 351/351 | 30 | 52 |
 | Data engineering nền tảng (`data-eng`) | 47/47 | 47/47 | 47/47 | 280/280 | 280/280 | 8 | 65 |
 | Databricks Data Engineer Associate (`databricks-de`) | 19/19 | 19/19 | 19/19 | 131/131 | 0/131 | 5 | 12 |
-| Tiếng Đức A1–A2 (Goethe A2) (`de`) | 29/29 | 29/29 | 28/29 | 128/128 | 3/128 | 54 | 47 |
+| Tiếng Đức A1–A2 (Goethe A2) (`de`) | 29/29 | 29/29 | 28/29 | 333/333 | 3/333 | 54 | 47 |
 | Microsoft DP-600 Fabric Analytics Engineer (`dp600`) | 29/29 | 29/29 | 26/29 | 148/148 | 0/148 | 8 | 22 |
 | IELTS 7.0+ (`en`) | 54/54 | 54/54 | 53/54 | 295/295 | 3/295 | 162 | 51 |
 | Tiếng Pháp A1–B2 (`fr`) | 73/73 | 73/73 | 73/73 | 271/271 | 3/271 | 86 | 61 |
@@ -37,10 +37,10 @@ Bậc bài đọc ghi nhận: beginner, intermediate; 211 thẻ, 131 câu khách
 
 ### Tiếng Đức A1–A2 (Goethe A2) (`de`)
 
-Bậc bài đọc ghi nhận: A 2, A1, A1-A2, A1–A2, A2; 681 thẻ, 125 câu khách quan, 3 câu viết.
+Bậc bài đọc ghi nhận: A 2, A1, A1-A2, A1–A2, A2; 681 thẻ, 313 câu khách quan, 20 câu viết.
 
 - 1 bài path chưa nối tới domain câu hỏi có sẵn; kiểm tra xem bài nào cần bài thực hành thay cho quiz.
-- 125 câu chưa gắn concept; ưu tiên các câu hay sai và nội dung cốt lõi.
+- 330 câu chưa gắn concept; ưu tiên các câu hay sai và nội dung cốt lõi.
 
 ### Microsoft DP-600 Fabric Analytics Engineer (`dp600`)
 
