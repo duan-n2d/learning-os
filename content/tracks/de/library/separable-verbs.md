@@ -10,11 +10,11 @@ tags: [trennbare Verben, tiền tố, Satzklammer]
 
 # Động từ tách (trennbare Verben)
 
-Nhiều động từ tiếng Đức gồm **tiền tố + động từ gốc**. Khi chia ở thì hiện tại trong câu chính, tiền tố **tách ra và đứng ở cuối câu**. Ví dụ *aufstehen* (thức dậy):
+Nhiều động từ tiếng Đức gồm **tiền tố + động từ gốc**. Ở mẫu câu chính có động từ hữu hạn dạng V1/V2 đang học, phần tiền tố tách nằm ở **khung phải**; nguyên mẫu và động từ hữu hạn trong mệnh đề phụ có cách viết khác. Ví dụ *aufstehen* (thức dậy):
 
 *Ich stehe um sieben Uhr auf.* (Tôi dậy lúc bảy giờ.)
 
-Phần gốc **stehe** chia và ở vị trí số 2, tiền tố **auf** đứng cuối. Hai phần này tạo thành khung câu (Satzklammer).
+Trong câu trần thuật mẫu, **stehe** đã chia ở ô 2 theo thành phần, tiền tố **auf** đóng khung phải. Hai phần này tạo thành khung câu (Satzklammer).
 
 ## Một số tiền tố tách thường gặp
 
@@ -31,11 +31,11 @@ an-, auf-, aus-, ein-, mit-, vor-, zu-, ab-, fern-, zurück-, um-, teil-, statt-
 | fernsehen | xem tivi | *Abends sehen wir fern.* (Buổi tối chúng tôi xem tivi.) |
 | aufräumen | dọn dẹp | *Ich räume die Wohnung auf.* (Tôi dọn nhà.) |
 
-Động từ đổi nguyên âm vẫn đổi: *fernsehen → er sieht fern*; *abfahren → er fährt ab*; *einladen → er lädt ein*.
+Nếu động từ gốc đổi nguyên âm ở ngôi đang xét, dạng tách vẫn đổi: *fernsehen → er sieht fern* (xem tivi → anh ấy xem tivi); *abfahren → er fährt ab* (khởi hành → nó khởi hành); *einladen → er lädt ein* (mời → anh ấy mời).
 
 ## Trong câu hỏi và câu mệnh lệnh
 
-- *Kommst du mit?* (hỏi Ja/Nein: động từ đứng đầu, tiền tố cuối.)
+- *Kommst du mit?* (Bạn đi cùng không? Hỏi Ja/Nein: động từ đứng đầu, tiền tố cuối.)
 - *Wann fängt der Film an?* (Khi nào phim bắt đầu?)
 - *Steh bitte auf!* (Làm ơn đứng dậy!) *Rufen Sie mich an!* (Hãy gọi cho tôi!)
 
@@ -48,11 +48,11 @@ Nếu có modalverb, động từ giữ nguyên nguyên mẫu ở cuối câu, t
 
 Ở Nebensatz, động từ ở cuối câu nên tiền tố **dính lại** với gốc:
 *Ich weiß, dass der Zug um 10 Uhr ankommt.* (Tôi biết tàu đến lúc 10 giờ.)
-*Ich bleibe zu Hause, weil ich früh aufstehen muss.*
+*Ich bleibe zu Hause, weil ich früh aufstehen muss.* (Tôi ở nhà vì phải dậy sớm.) Cách đặt mệnh đề với dass/weil học kỹ sau; ở đây nhận diện rằng không phải động từ hễ đã chia là luôn tách tiền tố.
 
 ## Perfekt của động từ tách
 
-Partizip II chèn **-ge-** giữa tiền tố và gốc, viết liền thành một từ:
+Partizip II là dạng phân từ dùng cùng trợ động từ để tạo Perfekt trong các mẫu này; học cấu trúc đầy đủ ở bài Perfekt. **Khi gốc nhận ge-**, nó nằm giữa tiền tố tách và gốc, viết liền. Không phải mọi động từ tách đều thêm ge: *ausprobieren → ausprobiert* (thử → đã thử) không có ge vì gốc probieren thuộc nhóm -ieren.
 
 | Nguyên mẫu | Partizip II | Trợ động từ |
 |---|---|---|
@@ -64,30 +64,4 @@ Partizip II chèn **-ge-** giữa tiền tố và gốc, viết liền thành m�
 
 *Ich habe dich gestern angerufen.* (Hôm qua tôi đã gọi cho bạn.) *Wir sind um acht Uhr angekommen.* (Chúng tôi đã đến lúc tám giờ.) Xem [Perfekt](/library/de/perfekt).
 
-## Tiền tố không tách (untrennbare)
-
-Các tiền tố **be-, ver-, ent-, er-, ge-, zer-, miss-** không bao giờ tách, và Partizip II **không có ge-**:
-
-| Nguyên mẫu | Chia | Partizip II |
-|---|---|---|
-| bezahlen | Ich bezahle die Rechnung. | bezahlt |
-| verstehen | Ich verstehe dich nicht. | verstanden |
-| besuchen | Wir besuchen Oma. | besucht |
-| bekommen | Er bekommt eine E-Mail. | bekommen |
-
-So sánh: *anrufen* (tách) – *ich rufe an*; *besuchen* (không tách) – *ich besuche*.
-
-## Tiền tố vừa tách vừa không tách
-
-Một số tiền tố như **über-, unter-, um-, wieder-, durch-** có thể tách hoặc không tách tùy từ và nghĩa. Ở A2 hãy học theo từng từ: *umziehen* (chuyển nhà, tách: *Wir ziehen um*), *wiederholen* (lặp lại, không tách: *Ich wiederhole die Frage*).
-
-## Cách nhận biết trong từ điển
-
-Từ điển ghi **trennbar** hoặc có dấu chấm: *an|kommen*. Khi học, ghi luôn dạng er/sie/es và Partizip II: *ankommen – er kommt an – ist angekommen*.
-
-## Lỗi thường gặp
-
-1. Không tách: *Ich aufstehe um sieben* → *Ich stehe um sieben auf.*
-2. Quên -ge- ở Partizip II: *Ich habe eingekauft*, không phải *Ich habe einkauft*.
-3. Dùng sai trợ động từ: *Ich habe aufgestanden* → *Ich bin aufgestanden*.
-4. Tách nhầm tiền tố không tách: *Ich zahle be* → *Ich bezahle.*
+Đọc tiếp: [Dạng động từ tách, ngoại lệ ge và thực hành](/library/de/separable-forms-and-practice).

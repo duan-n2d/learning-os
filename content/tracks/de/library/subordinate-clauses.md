@@ -10,7 +10,7 @@ tags: [Nebensatz, weil, dass, wenn, ob, denn, deshalb]
 
 # Mệnh đề phụ: weil, dass, wenn, ob
 
-**Mệnh đề phụ (Nebensatz)** là mệnh đề không đứng một mình mà bổ sung cho mệnh đề chính. Quy tắc quan trọng nhất: sau liên từ phụ thuộc, **động từ chia đứng cuối mệnh đề**. Mệnh đề phụ luôn tách khỏi mệnh đề chính bằng **dấu phẩy**.
+Chuẩn bị: biết câu V2, động từ tách, modal và Perfekt. Bài này luyện mệnh đề phụ có liên từ weil/dass/wenn/ob trong câu viết trung tính: chúng phụ thuộc vào một mệnh đề khác và được phân cách bằng **dấu phẩy**. Động từ tạo **khung phải**; ở các mẫu đơn giản dưới đây, dạng đã chia nằm cuối mệnh đề phụ. Không suy thành mọi Nebensatz đều bắt đầu bằng bốn liên từ này hoặc luôn cần đúng một Hauptsatz sát bên.
 
 ## Các liên từ phụ thuộc thường gặp
 
@@ -20,35 +20,37 @@ tags: [Nebensatz, weil, dass, wenn, ob, denn, deshalb]
 | dass | rằng | *Ich glaube, dass er morgen kommt.* (Tôi tin rằng mai anh ấy đến.) |
 | wenn | nếu; mỗi khi | *Wenn es regnet, bleibe ich zu Hause.* (Nếu trời mưa tôi ở nhà.) |
 | ob | liệu có | *Ich weiß nicht, ob er Zeit hat.* (Tôi không biết liệu anh ấy có thời gian không.) |
-| als | khi (một lần trong quá khứ) | *Als ich Kind war, wohnte ich auf dem Land.* |
-| obwohl | mặc dù | *Er geht arbeiten, obwohl er krank ist.* |
-| bevor | trước khi | *Bevor ich gehe, trinke ich einen Kaffee.* |
-| nachdem | sau khi | *Nachdem ich gegessen habe, gehe ich spazieren.* |
-| während | trong khi | *Während ich koche, hört er Musik.* |
+| als | khi (mốc hoặc giai đoạn xác định trong quá khứ) | *Als ich Kind war, wohnte ich auf dem Land.* (Khi còn là trẻ con, tôi sống ở nông thôn.) |
+| obwohl | mặc dù | *Er geht arbeiten, obwohl er krank ist.* (Anh ấy đi làm mặc dù bị ốm.) |
+| bevor | trước khi | *Bevor ich gehe, trinke ich einen Kaffee.* (Trước khi đi, tôi uống một cà phê.) |
+| nachdem | sau khi | *Nachdem ich gegessen habe, gehe ich spazieren.* (Sau khi ăn xong, tôi đi dạo.) |
+| während | trong khi | *Während ich koche, hört er Musik.* (Trong khi tôi nấu, anh ấy nghe nhạc.) |
+
+Các liên từ ngoài weil/dass/wenn/ob trong bảng là phần mở rộng để nhận diện. Chưa cần tự tạo hệ thì phức với nachdem; học các dạng quá khứ trong câu mẫu trước.
 
 ## Cấu trúc câu
 
 **Mệnh đề chính + mệnh đề phụ**
-*Ich lerne Deutsch, weil ich in Deutschland arbeiten möchte.*
+*Ich lerne Deutsch, weil ich in Deutschland arbeiten möchte.* (Tôi học tiếng Đức vì muốn làm việc tại Đức.)
 
 | Mệnh đề chính | Liên từ | Chủ ngữ | ... | Động từ chia (cuối) |
 |---|---|---|---|---|
 | Ich lerne Deutsch, | weil | ich | in Deutschland arbeiten | möchte. |
 
-Nếu có nhiều động từ (modalverb + nguyên mẫu, Perfekt), **động từ chia đứng cuối cùng**:
+Với **modal Präsens + nguyên mẫu** hoặc **Perfekt đơn** trong các mẫu sau, động từ chia nằm sau dạng không chia:
 - *..., weil ich in Berlin arbeiten **will**.* (modalverb ở cuối cùng)
 - *Er ist böse, weil ich gestern nicht gekommen **bin**.* (Anh ấy giận vì hôm qua tôi không đến.) Trợ động từ đứng cuối cùng, sau Partizip II.
 
-Động từ tách: tiền tố dính lại: *..., weil der Zug um zehn Uhr **ankommt**.*
+Động từ tách viết liền ở mẫu này: *..., weil der Zug um zehn Uhr **ankommt**.* (…vì tàu đến lúc mười giờ.) Khung phải không luôn là từ cuối tuyệt đối: phần so sánh hay mệnh đề khác có thể theo sau, như *…, weil er besser spielt als ich.* (…vì anh ấy chơi tốt hơn tôi.) Tổ hợp Perfekt có modal và nguyên mẫu còn có quy tắc riêng; chưa tự áp “động từ chia cuối cùng” cho mọi cụm nhiều động từ.
 
 ## Mệnh đề phụ đứng đầu câu
 
-Khi mệnh đề phụ đứng **trước**, toàn bộ mệnh đề là "vị trí 1" nên mệnh đề chính bắt đầu bằng **động từ** (vị trí 2):
+Khi một mệnh đề phụ nguyên nhân/điều kiện đứng **trước** trong các mẫu trần thuật này, cả mệnh đề chiếm "vị trí 1" của câu chính; động từ chia của câu chính theo ngay dấu phẩy:
 
-*Weil ich krank bin, bleibe ich zu Hause.*
-*Wenn es regnet, **bleibe** ich zu Hause.*
+*Weil ich krank bin, bleibe ich zu Hause.* (Vì bị ốm, tôi ở nhà.)
+*Wenn es regnet, **bleibe** ich zu Hause.* (Nếu trời mưa, tôi ở nhà.)
 
-## weil, denn, deshalb: ba cách nói "vì"
+## weil/denn nêu nguyên nhân, deshalb nêu hệ quả
 
 | Từ | Loại | Trật tự | Ví dụ |
 |---|---|---|---|
@@ -56,36 +58,6 @@ Khi mệnh đề phụ đứng **trước**, toàn bộ mệnh đề là "vị t
 | **denn** | liên từ đẳng lập | động từ vị trí 2 như bình thường | *Ich bleibe zu Hause, denn ich **bin** krank.* |
 | **deshalb** | trạng từ (hậu quả) | động từ **ngay sau** deshalb | *Ich bin krank, deshalb **bleibe** ich zu Hause.* |
 
-Ba câu trên có cùng nghĩa. Trong bài thi viết A2, câu có **weil** thường được đánh giá cao vì cho thấy bạn biết trật tự mệnh đề phụ.
+Ba câu mô tả cùng quan hệ ốm→ở nhà, nhưng deshalb nghĩa là “vì thế”, không phải liên từ “bởi vì”. Deshalb chỉ ở ngay trước động từ khi chính nó chiếm ô 1; *Ich bleibe deshalb zu Hause.* (Vì thế tôi ở nhà.) cũng đúng. Chọn cấu trúc diễn đạt đúng ý; chỉ thêm weil không tự được cộng điểm viết. Khẩu ngữ có weil + V2 trong một số chức năng hội thoại; ở bài này tập mẫu viết weil với khung phải, không kết luận mọi người bản ngữ nói V2 đều “sai tiếng Đức”.
 
-## dass
-
-**dass** (rằng) nối sau động từ tư duy hay nói: *glauben, denken, wissen, sagen, hoffen, finden*:
-- *Ich hoffe, dass du kommst.* (Tôi hy vọng bạn đến.)
-- *Ich finde, dass das Essen gut ist.* (Tôi thấy món ăn ngon.)
-- *Es ist schön, dass du hier bist.* (Thật vui vì bạn ở đây.)
-
-Phân biệt **dass** (liên từ, hai chữ s) với **das** (mạo từ/đại từ): *Das ist ein Buch.* và *Ich weiß, dass das ein Buch ist.*
-
-## wenn, als, ob
-
-- **wenn**: điều kiện hoặc việc lặp lại (mỗi khi): *Wenn ich Zeit habe, lese ich.* (Khi nào có thời gian, tôi đọc.)
-- **als**: một sự kiện **trong quá khứ**: *Als ich gestern nach Hause kam, regnete es.* (Khi hôm qua về nhà thì trời mưa.)
-- **ob**: câu hỏi gián tiếp có/không: *Weißt du, ob der Laden noch offen ist?*; còn câu hỏi có từ hỏi giữ nguyên từ hỏi: *Ich weiß nicht, wann er kommt.*
-
-## Thứ tự trong câu hỏi gián tiếp
-
-| Trực tiếp | Gián tiếp |
-|---|---|
-| *Kommt er heute?* | *Ich weiß nicht, ob er heute **kommt**.* |
-| *Wo wohnt sie?* | *Ich frage, wo sie **wohnt**.* |
-
-## Lỗi thường gặp
-
-1. *Ich lerne Deutsch, weil ich will arbeiten in Berlin* → *weil ich in Berlin arbeiten will.*
-2. Dùng weil nhưng giữ trật tự câu chính: *weil ich bin krank* → *weil ich krank bin.*
-3. Quên dấu phẩy trước weil, dass, wenn.
-4. Nhầm dass và das.
-5. Quên rằng Nebensatz ở đầu câu làm động từ chính đứng ngay sau dấu phẩy.
-
-Quy tắc tổng quát về trật tự từ nằm ở [Vị trí động từ](/library/de/verb-position).
+Đọc tiếp [Chọn dass, wenn, als, ob và nối ý theo ngữ cảnh](/library/de/clause-meaning-and-practice) để hoàn thành bài và thực hành.
