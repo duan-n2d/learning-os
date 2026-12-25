@@ -10,13 +10,13 @@ tags: [Kasus, Nominativ, Akkusativ, Dativ, mạo từ]
 
 # Nominativ, Akkusativ, Dativ
 
-Tiếng Đức dùng **cách (Kasus)** để cho biết vai trò của danh từ trong câu. Cách thể hiện ở **mạo từ** (và đôi khi ở đuôi danh từ), không phải ở thứ tự từ như tiếng Việt. Ở trình độ A1-A2 bạn cần ba cách.
+Tiếng Đức dùng **cách (Kasus)** để cho biết vai trò của danh từ trong câu. Cách có thể thể hiện ở **mạo từ, đại từ, tính từ** và một số đuôi danh từ; thứ tự từ vẫn có vai trò, không phải bị thay thế hoàn toàn. Tiếng Đức có cả Genitiv; bài nhập môn này tập trung ba cách Nominativ, Akkusativ, Dativ.
 
 | Cách | Vai trò | Câu hỏi |
 |---|---|---|
 | Nominativ | chủ ngữ | Wer? Was? (Ai? Cái gì?) |
 | Akkusativ | tân ngữ trực tiếp | Wen? Was? (Ai? Cái gì bị tác động?) |
-| Dativ | tân ngữ gián tiếp | Wem? (Cho ai? Với ai?) |
+| Dativ | thường là người nhận trong mẫu geben; cũng do động từ/giới từ yêu cầu | Wem? (hỏi tân ngữ Dativ) |
 
 ## Bảng mạo từ xác định
 
@@ -34,9 +34,9 @@ Tiếng Đức dùng **cách (Kasus)** để cho biết vai trò của danh từ
 | Akkusativ | **einen / keinen** | eine / keine | ein / kein | — / keine |
 | Dativ | **einem / keinem** | **einer / keiner** | **einem / keinem** | — / **keinen** |
 
-Từ sở hữu (*mein, dein, sein, ihr, unser, euer*) chia giống hệt **ein**: *mein Bruder, meinen Bruder, meinem Bruder*.
+Từ sở hữu (*mein, dein, sein, ihr, unser, euer*) theo mẫu đuôi **ein** trong các cụm đang xét; euer thường thành eure/euren khi thêm đuôi: *mein Bruder, meinen Bruder, meinem Bruder*.
 
-Điều dễ nhớ: ở **Akkusativ chỉ giống đực thay đổi** (der → den, ein → einen). Giống cái, giống trung và số nhiều giữ nguyên như Nominativ.
+Điều dễ nhớ **khi so mạo từ trong hai bảng với Nominativ**: ở Akkusativ chỉ cột giống đực thay đổi (der → den, ein → einen). Các cột mạo từ cái/trung/số nhiều trong hai bảng giữ dạng như Nominativ; không suy mọi đại từ, tính từ hoặc danh từ đều không đổi.
 
 ## Ví dụ
 
@@ -49,28 +49,8 @@ Từ sở hữu (*mein, dein, sein, ihr, unser, euer*) chia giống hệt **ein*
 
 ## Khi nào dùng Akkusativ
 
-1. Sau hầu hết động từ có tân ngữ trực tiếp: *haben, sehen, kaufen, essen, trinken, brauchen, lesen, suchen*.
-2. Sau giới từ **für, ohne, durch, gegen, um, bis**: *für den Chef, ohne die Tasche*.
-3. Sau giới từ hai chiều khi chỉ **chuyển động có hướng** (Wohin?): *Ich gehe in die Stadt*. Xem [Giới từ](/library/de/prepositions).
+1. Khi dùng tân ngữ trực tiếp của nhóm *haben, sehen, kaufen, essen, trinken, brauchen, lesen, suchen* (có, thấy, mua, ăn, uống, cần, đọc, tìm). Học động từ cùng mẫu cách; nghĩa Việt “ai/cái gì” không tự quyết định Akkusativ, vì helfen (giúp) dùng Dativ.
+2. Sau giới từ **für, ohne, durch, gegen, um** trong cách dùng đang học: *für den Chef* (cho người sếp), *ohne die Tasche* (không có túi). bis học thêm ở bài giới từ: *bis zum Bahnhof* (đến tận nhà ga) có Dativ do zu, không nhìn chữ bis rồi đổi mọi thứ thành Akkusativ.
+3. Sau giới từ hai chiều khi chỉ **đích đến của chuyển động** (Wohin?): *Ich gehe in die Stadt.* (Tôi đi vào thành phố.) Có chuyển động trong một nơi vẫn có Dativ: *Ich laufe im Park.* (Tôi chạy trong công viên.) Xem [Giới từ](/library/de/prepositions).
 
-## Khi nào dùng Dativ
-
-1. Sau giới từ **mit, nach, bei, aus, von, zu, seit, gegenüber**: *mit dem Bus, bei der Arbeit, zum Arzt*.
-2. Sau động từ đi với Dativ: **helfen, gefallen, gehören, danken, schmecken, antworten, zuhören**: *Das Essen schmeckt mir. Das Buch gehört meinem Bruder.*
-3. Tân ngữ gián tiếp (người nhận) của **geben, schenken, zeigen, schicken, sagen**: *Ich schicke meiner Mutter eine Karte.*
-4. Giới từ hai chiều khi chỉ **vị trí** (Wo?): *Ich bin in der Stadt*.
-
-## Thứ tự Dativ và Akkusativ
-
-Nếu cả hai tân ngữ là danh từ, Dativ thường đứng trước Akkusativ: *Ich gebe dem Kind einen Apfel.* Nếu Akkusativ là đại từ, nó đứng trước: *Ich gebe ihn dem Kind.* Đại từ xem ở [Đại từ nhân xưng](/library/de/personal-pronouns).
-
-## Danh từ đặc biệt: nhóm -n
-
-Một số danh từ giống đực có đuôi -n/-en ở mọi cách trừ Nominativ số ít: *der Student → den Studenten → dem Studenten*; *der Tourist → den Touristen*; *der Junge → den Jungen*. Ở A2 chỉ cần nhận ra chúng.
-
-## Lỗi thường gặp
-
-- Dùng **dem** hoặc **den** sai chỗ vì không xác định được giống. Hãy tự hỏi: danh từ giống gì, vai trò gì.
-- Nói *Ich habe ein Bruder*. Đúng: *Ich habe einen Bruder* (haben + Akkusativ).
-- Nói *Ich helfe den Mann*. Đúng: *Ich helfe dem Mann* (helfen + Dativ).
-- Quên **-n** ở Dativ số nhiều: *mit den Freunden*.
+Đọc tiếp: [Chọn cách theo động từ và thực hành bàn giao](/library/de/cases-patterns-and-practice).

@@ -10,17 +10,17 @@ tags: [Perfekt, Partizip II, haben, sein]
 
 # Perfekt với haben và sein
 
-**Perfekt** là thì quá khứ thông dụng nhất trong **văn nói và tin nhắn, thư từ**. Trong bài thi Goethe A2, nội dung viết về chuyện đã xảy ra (cuối tuần, kỳ nghỉ) chủ yếu dùng Perfekt.
+**Perfekt** rất thường gặp khi kể việc đã qua trong hội thoại, tin nhắn và thư cá nhân. Bài này luyện kể cuối tuần; không quy định mọi thư từ hay bài thi đều phải dùng một thì duy nhất. Präteritum cũng xuất hiện, nhất là với sein/haben/modal và theo vùng/phong cách.
 
 ## Cấu trúc
 
-**haben / sein** (chia ở vị trí 2) + **Partizip II** (cuối câu)
+**haben / sein** chia ở ô 2 trong câu trần thuật cơ bản + **Partizip II** ở khung phải. Ô 2 đếm thành phần, không đếm chữ; câu hỏi có mẫu khác.
 
 - *Ich habe gestern Pizza gegessen.* (Hôm qua tôi đã ăn pizza.)
 - *Wir sind nach München gefahren.* (Chúng tôi đã đi München.)
 - *Hast du schon gefrühstückt?* (Bạn đã ăn sáng chưa?)
 
-Câu hỏi và liên từ: Partizip II luôn ở cuối mệnh đề. *Ich weiß, dass er gestern gekommen ist.* (Trợ động từ xuống cuối cùng, sau Partizip II.)
+Ở câu hỏi Ja/Nein, trợ động từ mở đầu, như ví dụ trên. Trong mệnh đề phụ có dass: *Ich weiß, dass er gestern gekommen ist.* (Tôi biết hôm qua anh ấy đã đến.) gekommen đứng trước ist, nên không gọi Partizip II luôn là từ cuối mọi mệnh đề. Phần mệnh đề phụ sẽ học riêng; chưa yêu cầu tự tạo câu phức tại đây.
 
 ## Lập Partizip II
 
@@ -30,51 +30,23 @@ Câu hỏi và liên từ: Partizip II luôn ở cuối mệnh đề. *Ich weiß
 | Gốc kết thúc t/d | ge- + gốc + **-et** | arbeiten → gearbeitet; warten → gewartet; antworten → geantwortet |
 | Bất quy tắc (mạnh) | ge- + gốc (có thể đổi nguyên âm) + **-en** | schreiben → geschrieben; trinken → getrunken; sehen → gesehen; essen → gegessen; nehmen → genommen; lesen → gelesen |
 | Hỗn hợp | ge- + gốc đổi + **-t** | bringen → gebracht; denken → gedacht; wissen → gewusst; kennen → gekannt |
-| Động từ tách | tiền tố + ge + gốc | aufstehen → aufgestanden; einkaufen → eingekauft |
+| Động từ tách có gốc nhận ge- | tiền tố + ge + gốc/phần đuôi phù hợp | aufstehen → aufgestanden; einkaufen → eingekauft |
 | Tiền tố không tách | **không có ge-** | bezahlen → bezahlt; verstehen → verstanden; besuchen → besucht |
 | Đuôi -ieren | **không có ge-** | telefonieren → telefoniert; studieren → studiert |
 
-Bất quy tắc phải **học thuộc**, tốt nhất theo bộ ba: *gehen – ging – ist gegangen*. Bộ thẻ "50 động từ quan trọng" trong ứng dụng đã liệt kê sẵn Partizip II.
+Các dạng bất quy tắc cần **học cùng từ và kiểm từ điển**, tốt nhất theo bộ ba: *gehen – ging – ist gegangen*. Deck de-verbs-50 giữ tên cũ nhưng hiện có 55 thẻ; dùng trường dạng động từ để ôn, không suy số trong tên là số thẻ thực.
 
 ## haben hay sein?
 
-Phần lớn động từ dùng **haben**. Dùng **sein** cho hai nhóm:
+Phần lớn động từ dùng **haben**. Mẹo chọn **sein** có ích cho các mẫu không có tân ngữ Akkusativ và biểu thị chuyển nơi/đổi trạng thái dưới đây; phải xét cả nghĩa và cấu trúc, không chỉ nhãn “có chuyển động”:
 
 1. **Chuyển động từ nơi này đến nơi khác**: *gehen, fahren, kommen, fliegen, laufen, ankommen, abfahren*.
    - *Ich bin nach Hause gegangen.* (Tôi đã đi về nhà.)
 2. **Thay đổi trạng thái**: *aufstehen, einschlafen, aufwachen, werden, sterben*.
    - *Er ist früh aufgestanden.* (Anh ấy đã dậy sớm.)
 
-Ngoài ra **sein, bleiben, passieren** cũng dùng sein: *Wir sind zu Hause geblieben. Ich bin müde gewesen.* (Với sein và haben thường dùng Präteritum, xem bài [Präteritum](/library/de/praeteritum-sein-haben-modal).)
+Ngoài ra các mẫu đang học có *sein/bleiben* và *passieren* với nghĩa “xảy ra”: *Wir sind zu Hause geblieben.* (Chúng tôi đã ở lại nhà.) *Ich bin müde gewesen.* (Tôi đã mệt.) *Das ist gestern passiert.* (Việc đó đã xảy ra hôm qua.) (Với sein và haben thường dùng Präteritum, xem bài [Präteritum](/library/de/praeteritum-sein-haben-modal).)
 
-Động từ có **tân ngữ Akkusativ** (*kaufen, essen, sehen, machen*) gần như luôn dùng **haben**. Nếu không chắc, dùng haben, trừ khi là chuyển động hoặc đổi trạng thái.
+Các mẫu **có tân ngữ Akkusativ** như kaufen/essen/sehen/machen (mua/ăn/thấy/làm) dùng **haben**. So *Ich bin nach Bonn gefahren.* (Tôi đã đi xe tới Bonn.) với *Ich habe den Bus gefahren.* (Tôi đã lái chiếc xe buýt.) Cùng fahren nhưng cấu trúc khác; khi chưa chắc, tra cả động từ theo nghĩa/cấu trúc thay vì đoán haben. Giống vậy, từ tách có gốc -ieren không thêm ge: *ausprobieren → ausprobiert* (thử → đã thử).
 
-## Vị trí các thành phần
-
-Trợ động từ ở vị trí 2, Partizip II ở cuối. Mọi thứ khác nằm giữa:
-
-| Vị trí 1 | Vị trí 2 | Giữa | Cuối |
-|---|---|---|---|
-| Ich | habe | gestern ein Buch | gelesen. |
-| Am Samstag | sind | wir in den Park | gegangen. |
-| Wo | bist | du gestern | gewesen? |
-
-## Ví dụ dùng trong thư
-
-*Am Wochenende bin ich mit Freunden nach Dresden gefahren. Wir haben viele Fotos gemacht und lecker gegessen. Leider hat es geregnet, aber das Wochenende hat mir gut gefallen.* (Cuối tuần tôi đi Dresden cùng bạn. Chúng tôi chụp nhiều ảnh và ăn ngon. Tiếc là trời mưa, nhưng tôi rất thích cuối tuần đó.)
-
-## Từ chỉ thời gian đi kèm
-
-gestern (hôm qua), vorgestern (hôm kia), letzte Woche (tuần trước), am Montag, vor zwei Tagen (cách đây hai ngày), schon (đã), noch nicht (chưa), schon einmal (đã từng).
-
-## Phủ định ở Perfekt
-
-*nicht* đứng trước Partizip II: *Ich habe das nicht verstanden.* *kein* thay cho mạo từ: *Ich habe keine Zeit gehabt.*
-
-## Lỗi thường gặp
-
-1. Dùng sai trợ động từ: *Ich habe nach Hause gegangen* → *Ich bin nach Hause gegangen.*
-2. Quên chèn -ge- ở động từ tách: *Ich habe eingekauft*, không phải *einkauft*.
-3. Thêm ge- thừa: *Ich habe gebezahlt* → *Ich habe bezahlt.*
-4. Đặt Partizip II không ở cuối câu: *Ich habe gelesen ein Buch* → *Ich habe ein Buch gelesen.*
-5. Đổi dạng gốc: *trinken → getrinkt* → đúng là *getrunken.*
+Đọc tiếp: [Chọn haben/sein và kể một chuyến đi](/library/de/perfekt-auxiliary-and-practice).

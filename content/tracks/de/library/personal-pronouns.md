@@ -26,7 +26,7 @@ tags: [Pronomen, Akkusativ, Dativ, du, Sie]
 | sie (họ) | sie | sie | ihnen |
 | Sie (ông/bà, lịch sự) | Sie | Sie | Ihnen |
 
-Điều đáng nhớ: **er** chỉ đổi ở Akkusativ (ihn) và Dativ (ihm). **sie, es, wir, ihr, sie** ở Akkusativ không đổi hoặc đổi rất ít.
+So với Nominativ, ở Akkusativ **ich → mich, du → dich, er → ihn, wir → uns, ihr → euch** đều đổi dạng. sie (cô ấy/họ), es và Sie giữ dạng trong cột Akkusativ. Không học mẹo “chỉ er đổi” hoặc coi wir/ihr gần như không đổi.
 
 ## Dùng như thế nào
 
@@ -43,50 +43,19 @@ tags: [Pronomen, Akkusativ, Dativ, du, Sie]
 
 ## Đại từ thay danh từ theo giống
 
-Đại từ khớp **giống ngữ pháp** của danh từ, không phải giới tính thật:
+Với các đồ vật trong ví dụ, đại từ theo **giống ngữ pháp** của danh từ đã nhắc. Với người và diễn ngôn dài còn có lựa chọn theo người được nói tới; không biến thành luật cấm mọi cách quy chiếu theo giới tính tự nhiên:
 - *Der Tisch ist neu. **Er** ist teuer.* (Cái bàn mới. Nó đắt.)
-- *Die Lampe ist schön. **Sie** kostet 20 Euro.*
-- *Das Buch ist gut. **Es** ist spannend.*
+- *Die Lampe ist schön. **Sie** kostet 20 Euro.* (Cái đèn đẹp. Nó giá 20 euro; giá giả định để luyện câu.)
+- *Das Buch ist gut. **Es** ist spannend.* (Cuốn sách hay. Nó hấp dẫn.)
 - *Ich kaufe den Tisch. Ich kaufe **ihn**.* (Akkusativ đực.)
-- *Ich sehe die Lampe. Ich sehe **sie**.*
+- *Ich sehe die Lampe. Ich sehe **sie**.* (Tôi thấy cái đèn. Tôi thấy nó.)
 
 ## du, ihr, Sie
 
 - **du**: một người thân quen.
 - **ihr**: nhiều người thân quen (bạn bè, trẻ em).
-- **Sie**: một hoặc nhiều người cần lịch sự (người lạ, cấp trên, khách hàng). Viết hoa Sie và Ihnen, Ihr (của ông/bà).
+- **Sie**: một hoặc nhiều người trong cách xưng hô lịch sự; chọn theo quan hệ và quy ước, không chỉ tuổi hoặc chức vụ. Viết hoa Sie và Ihnen, Ihr (của ông/bà).
 
-*Wie heißt du?* (với bạn) / *Wie heißen Sie?* (với người lạ). *Habt ihr Zeit?* (với nhóm bạn) / *Haben Sie Zeit?*
+*Wie heißt du?* (Bạn tên gì?) / *Wie heißen Sie?* (Ông/bà tên gì?). *Habt ihr Zeit?* (Các bạn có thời gian không?) / *Haben Sie Zeit?* (Ông/bà/các vị có thời gian không?). Chữ hoa đầu câu chưa đủ để phân biệt Sie/sie; dùng cả động từ và ngữ cảnh.
 
-## Thứ tự trong câu có hai tân ngữ
-
-1. **Danh từ + danh từ**: Dativ trước Akkusativ: *Ich gebe dem Kind einen Apfel.*
-2. **Đại từ + đại từ**: Akkusativ trước Dativ: *Ich gebe ihn ihm.*
-3. **Đại từ + danh từ**: đại từ trước danh từ: *Ich gebe ihm einen Apfel.* / *Ich gebe ihn dem Kind.*
-
-Ở A2 cách 1 và 3 gặp nhiều nhất.
-
-## Đại từ phản thân (nâng cao nhẹ)
-
-Với động từ phản thân như **sich freuen, sich beeilen, sich verspäten**: *Ich freue mich. Du freust dich. Er freut sich. Wir freuen uns.* *Ich habe mich verspätet.* (Tôi đã đến muộn.) Đại từ phản thân giống Akkusativ, trừ ngôi er/sie/es/Sie/sie là **sich**.
-
-## Từ sở hữu tương ứng
-
-| Ngôi | Từ sở hữu |
-|---|---|
-| ich | mein |
-| du | dein |
-| er / es | sein |
-| sie | ihr |
-| wir | unser |
-| ihr | euer |
-| sie / Sie | ihr / Ihr |
-
-Chia đuôi như ein: *mein Bruder – meine Schwester – meinen Bruder – meinem Bruder*. *Sein* nghĩa "của anh ấy" chứ không phải động từ sein.
-
-## Lỗi thường gặp
-
-1. Dùng Nominativ thay Dativ: *Kannst du ich helfen?* → *Kannst du mir helfen?*
-2. Nhầm *ihn* (Akkusativ) và *ihm* (Dativ): *Ich helfe ihm* (helfen + Dativ), *Ich sehe ihn.*
-3. Dùng *sie* thay *Sie* khi nói với ông/bà: viết hoa Sie.
-4. Dịch "nó" luôn thành *es*: phải dùng *er/sie/es* theo giống danh từ.
+Đọc tiếp: [Thứ tự đại từ, sở hữu và phản thân](/library/de/pronoun-order-and-reflexives).
