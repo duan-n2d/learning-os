@@ -80,8 +80,8 @@ Mỗi khi gặp một từ mới, ghi các dạng có thật (không ép đủ b
 3. She explained the rule ___ (CLEAR). Cô ấy giải thích quy tắc rõ ràng.
 4. They want to ___ (SIMPLE) the form. Họ muốn đơn giản hóa biểu mẫu.
 
-Đáp án:1.decision là noun sau a;2.useful là adjective theo nghĩa có ích, không
-phải useless nghĩa vô dụng;3.clearly bổ nghĩa explained;4.simplify sau want to.
+Đáp án:1. decision là noun sau a;2. useful là adjective theo nghĩa có ích, không
+phải useless nghĩa vô dụng;3. clearly bổ nghĩa explained;4. simplify sau want to.
 Nêu root thôi vẫn chưa đủ nếu cả useful/useless có thể đúng cấu trúc: nghĩa
 trong tình huống quyết định. Friendly có -ly nhưng thường là adjective; không
 đoán POS chỉ từ đuôi. Dùng lại nhật ký B1, thêm một cột root/POS/nghĩa/khung câu.

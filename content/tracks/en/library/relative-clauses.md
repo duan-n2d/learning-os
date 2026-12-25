@@ -8,6 +8,7 @@ order: 4
 tags: [mệnh đề quan hệ, who, which, whose]
 ---
 
+
 # Mệnh đề quan hệ
 
 Mệnh đề quan hệ bổ nghĩa cho danh từ đứng trước nó. Đây là công cụ chính để tạo câu phức mà không bị lặp lại, khi cần bổ sung đúng thông tin; dùng một relative clause không tự chứng minh một band cụ thể.
@@ -43,32 +44,9 @@ Khi relative pronoun trực tiếp theo sau giới từ trong cấu trúc trang 
 ## Rút gọn mệnh đề quan hệ
 
 1. **V-ing** (chủ động): *The students **studying** abroad face high costs.* = who study/are studying abroad khi ngữ cảnh cho phép cùng cách hiểu; dạng rút gọn có thể làm mờ góc nhìn thời gian nên cần kiểm ý. (Sinh viên đang du học phải chịu chi phí cao.)
-2. **V3** (bị động): *The data **collected** in 2020 are stored here.* = which were collected. (Dữ liệu thu thập năm2020 được lưu ở đây.)
+2. **V3** (bị động): *The data **collected** in 2020 are stored here.* = which were collected. (Dữ liệu thu thập năm 2020 được lưu ở đây.)
 3. **to V** sau số thứ tự, the first/last/only: *She was the first woman **to win** the award.* (Cô là người phụ nữ đầu tiên giành giải.)
 4. **Cụm danh từ đồng vị**: *Dr Lan, a leading economist, argues...* (Tiến sĩ Lan, một nhà kinh tế hàng đầu, cho rằng...)
 
-## Lỗi thường gặp
-
-1. **Thêm đại từ thừa**: ~~The man who he lives next door is a doctor.~~ Đúng: The man **who** lives next door is a doctor. (Người đàn ông sống bên cạnh là bác sĩ.)
-2. **Dùng that sau dấu phẩy**: ~~Hanoi, that is large...~~ Đúng: Hanoi, **which** is large...
-3. **Nhầm which và who**: ~~The company who employs...~~ Đúng: The company **which/that** employs...
-4. **Quên dấu phẩy** ở mệnh đề không xác định.
-5. **Sai động từ với whose**: danh từ sau whose quyết định số của động từ: *a country whose economy is growing* (một quốc gia có nền kinh tế đang tăng trưởng).
-
-## Áp dụng vào Writing
-
-Gộp hai câu đơn:
-- Many students use online platforms. These platforms offer flexible schedules.
-- → Many students use online platforms, **which** offer flexible schedules. (Nhiều sinh viên dùng nền tảng trực tuyến, nơi cung cấp lịch học linh hoạt.)
-
-Ở Task 1, cụm *which* và *V-ing* giúp bạn bổ sung chi tiết gọn gàng: *Sales rose by 10%, reaching 5 million.* Xem thêm [liên kết ý](/library/en/linking-devices) để kết hợp các câu phức vào đoạn văn mạch lạc.
-
-## Dấu phẩy có thể đổi tập đối tượng
-
-*The students who joined the club received an email.* (Những sinh viên đã
-tham gia nhóm nhận email.) Câu chọn một tập con, không nói mọi sinh viên.
-*The students, who joined the club, received an email.* (Các sinh viên ấy,
-những người đã tham gia nhóm, nhận email.) Trong bối cảnh đã xác định nhóm,
-phần giữa phẩy bổ sung thông tin về cả nhóm được nhắc. Đừng thêm phẩy chỉ để
-trông học thuật. B2 ưu tiên xác định antecedent,subject/object và nghĩa của dấu
-phẩy; rút gọn/participle chỉ dùng sau khi đã học subject và kiểm giữ nghĩa.
+## Bài tiếp theo
+[Đọc tiếp phần thực hành và cách dùng trong ngữ cảnh](/library/en/relative-clauses-use-and-practice)

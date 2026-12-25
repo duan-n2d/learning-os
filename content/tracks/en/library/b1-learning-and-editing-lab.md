@@ -1,13 +1,13 @@
 ---
-title: "B1: đọc một thông báo, viết một email và tự sửa"
-summary: "Dự án nền tảng có văn bản gốc, từ vựng trong bối cảnh, bản nháp cần sửa và tiêu chí tự chấm; không quy đổi điểm luyện thành band IELTS."
+title: 'B1: đọc thông báo và từ vựng trong bối cảnh'
+summary: 'Đọc thông báo ngắn, tìm bằng chứng và học cụm từ trong ngữ cảnh; bậc B1 curriculum không đại diện cho CEFR B1.'
 category: "Thực hành nền tảng"
 level: "Nền tảng trước luyện dạng đề"
 minutes: 25
 order: 20
 tags: [foundation, editing, b1, reading, grammar]
 ---
-# B1: đọc một thông báo, viết một email và tự sửa
+# B1: đọc thông báo và từ vựng trong bối cảnh
 
 ## Bạn đang tập khả năng nào?
 
@@ -32,7 +32,7 @@ không có audio/ghi âm để xác nhận Listening hoặc Speaking thật.
 > The notice does not say how many people can join.
 
 Dịch kiểm tra sau khi đọc: nhóm gặp tại thư viện công cộng vào thứ Ba hằng tuần,
-từ 6 đến 7 giờ tối. Buổi đầu ngày 12 tháng 1 năm2027. Thành viên mới nên mang sổ. Không
+từ 6 đến 7 giờ tối. Buổi đầu ngày 12 tháng 1 năm 2027. Thành viên mới nên mang sổ. Không
 thu phí thành viên. Muốn tham gia, gửi tên cho Mai trước thứ Sáu, 8/1/2027. Thông báo không
 nêu số người được tham gia. 
 
@@ -61,47 +61,4 @@ deck collocation đang có. Ghi cả nghĩa, cấu trúc và bối cảnh; đừ
 bằng do hoặc coi mọi danh từ đều thêm-s. Information không đếm trực tiếp trong
 cách dùng này; notebook là danh từ đếm được.
 
-## Sửa email theo từng lượt
-
-Bản nháp cố ý có lỗi:
-
-> Dear Mai, I want join the club. I works near the library. I have two question.
-> Is the first meeting at Tuesday? The informations are useful. Thank you.
-
-Dịch ý định: chào Mai, tôi muốn tham gia nhóm; tôi làm gần thư viện; tôi có hai
-câu hỏi; buổi đầu có vào thứ Ba không; thông tin hữu ích; cảm ơn. Đừng coi bản
-nháp sai là mẫu để học thuộc.
-
-Bản sửa tham khảo:
-
-> Dear Mai, I want to join the club. I work near the library. I have two questions.
-> Is the first meeting on Tuesday? The information is useful. Thank you.
-
-Giải thích: want to+verb; I work không thêm-s; two questions cần plural;
-on Tuesday dùng cho ngày; information thường không có-s và đi với is. Bản sửa
-giữ ý người viết, không thêm một số liệu hoặc hứa hẹn không có trong nguồn.
-Khi sửa câu, phải giữ đúng ý chứ không chỉ làm câu dài hơn.
-
-## Dự án nhỏ nối tiếp tới bậc sau
-
-Viết email80–100 từ để đăng ký và hỏi một điều thông báo chưa nêu. Nêu tên,
-mục đích học, khả năng tham gia, một chi tiết đã đọc đúng và câu hỏi hợp lý.
-Lưu ba phần: bản đầu, nhật ký sửa (ít nhất3 mục đã rà, không bắt buộc bịa ra3 lỗi)
-và bản cuối. Gạch chân noun heads, determiners, động từ chính; giải thích ít
-nhất một lựa chọn thì và một lựa chọn a/an/the/zero.
-
-Chấm nội bộ trên10: đáp ứng yêu cầu và đúng thông báo2.5; tổ chức/đọc hiểu được2.5;
-dùng cụm đúng nghĩa2.5; ngữ pháp/dấu câu2.5. Mục tiêu≥6/10 cùng ít nhất4/5 câu
-đọc hiểu đúng, không đổi thông tin thời gian/phí. Đây không là rubric quy đổi band
-IELTS hoặc bài Writing Task1 chính thức; nhờ người/AI phản hồi phải kiểm lại lý do.
-
-Ở bậc sau, giữ email và nhật ký lỗi này, phát triển thành đoạn có liên kết và
-ví dụ rồi thành dàn bài Writing. Dự án sau cần chỉ ra lỗi nào đã giảm và sửa
-câu nào tốt hơn, không bỏ bản đầu để chỉ nộp bản cuối trông hoàn hảo.
-
-## Nếu kẹt
-
-Viết5 câu ngắn đúng trước: tôi là ai, tôi muốn gì, tôi biết lịch nào, tôi còn
-thiếu thông tin gì, lời kết. Sau đó kiểm want to/work/questions/on/information
-ở bản sửa mẫu. Đừng thêm đảo ngữ khi câu cơ bản còn thiếu động từ. Tự đọc to
-giúp thấy nhịp câu nhưng không thay phản hồi nghe thật về âm cuối/trọng âm.
+Tiếp tục với [dự án viết email và tự sửa](/library/en/b1-email-writing-and-editing-project). Bài sau dùng lại đúng thông báo Riverside và các bằng chứng vừa tìm được.
