@@ -1,0 +1,192 @@
+id: delf-a1-co1-02
+chapter: DELF A1 · Nghe 1 · Nhận ra một sự kiện
+order: 1102
+title: 'Trước khi nghe: mỗi từ để hỏi là một ô chờ điền'
+level: beginner
+minutes: 10
+summary: Đọc câu hỏi trước để biết tai đang chờ một nơi, một ngày, một con số hay một món đồ, rồi đọc thầm các lựa
+  chọn thành tiếng Pháp.
+learn:
+- Nối từng từ để hỏi với loại thông tin cần nghe
+- Đọc thầm số và tên hình thành tiếng trước khi audio chạy
+- Nhận ra chữ báo hiệu đứng ngay trước thông tin
+diagram:
+  nodes:
+  - id: n1
+    label: từ để hỏi
+    kind: queue
+    x: 17
+    y: 12
+  - id: n2
+    label: lựa chọn
+    kind: client
+    x: 83
+    y: 12
+  - id: n3
+    label: từ báo hiệu
+    kind: client
+    x: 83
+    y: 48
+  - id: n4
+    label: tiệc hàng xóm
+    kind: client
+    x: 17
+    y: 48
+  - id: n5
+    label: nghe có đích
+    kind: cache
+    x: 50
+    y: 30
+  edges:
+  - id: e1
+    from: n1
+    to: n5
+  - id: e2
+    from: n2
+    to: n5
+  - id: e3
+    from: n3
+    to: n5
+  - id: e4
+    from: n4
+    to: n5
+steps:
+- title: Chưa đọc đề thì từ nào cũng như nhau
+  tag: problem
+  body: |-
+    Nghe mà chưa đọc đề, bạn sẽ mải dịch câu đầu trong khi thông tin được hỏi đã trôi qua. Từ để hỏi cho biết tai phải chờ gì:
+
+    - *où* (ở đâu): một nơi
+    - *quand, quel jour* (khi nào, ngày nào): một ngày
+    - *à quelle heure* (mấy giờ): con số đi với *heures*
+    - *combien* (bao nhiêu): giá hoặc số lượng
+    - *quoi, qu'est-ce que* (cái gì): đồ vật, việc
+    - *qui* (ai): tên hoặc người thân
+    - *comment* (thế nào): phương tiện, cách trả lời
+  show:
+  - n1
+  focus:
+  - n1
+- title: Đọc thầm thành tiếng Pháp
+  tag: how
+  body: |-
+    Trên giấy là *16 h*, trong audio là *seize heures*. Nếu chưa đọc thầm trước, bạn phải đổi âm ra số đúng lúc đang nghe.
+
+    > La visite est à quelle heure ? (Buổi tham quan lúc mấy giờ?)
+    > a. 13 h, đọc là treize heures
+    > b. 16 h, đọc là seize heures
+    > c. 19 h, đọc là dix-neuf heures
+
+    Với hình cũng vậy. Thấy [hình: cái ghế], hãy nghĩ *une chaise*. Thấy [hình: cái ô], hãy nghĩ *un parapluie*.
+
+    **Làm thử:** đọc thầm ba giá 2 €, 10 €, 12 €. Đáp án: *deux euros, dix euros, douze euros*.
+  show:
+  - n1
+  - n2
+  focus:
+  - n2
+- title: Chữ nhỏ đứng trước thông tin
+  tag: how
+  body: |-
+    - Nơi: *au théâtre* (ở nhà hát), *à la piscine* (ở hồ bơi), *chez Luc* (ở nhà Luc), *devant la mairie* (trước toà thị chính)
+    - Ngày: *samedi* (thứ Bảy), *demain soir* (tối mai), *le 4 mai* (ngày 4 tháng 5)
+    - Giờ: *à dix heures* (lúc 10 giờ), *de neuf heures à midi* (từ 9 giờ tới trưa)
+    - Đồ cần mang: *apportez* (hãy mang), *n'oubliez pas* (đừng quên), *venez avec* (tới cùng với)
+
+    Những chữ *au, chez, à, le, apportez* rất ngắn nhưng quyết định loại thông tin theo sau.
+  key: Nghe thấy chữ báo hiệu là cầm bút, thông tin tới ngay sau đó.
+  show:
+  - n1
+  - n2
+  - n3
+  focus:
+  - n3
+- title: Đọc ba câu hỏi rồi mới nghe
+  tag: how
+  body: |-
+    > 1. C'est quel jour ? (Vào ngày nào?) vendredi / samedi / dimanche (thứ Sáu / thứ Bảy / Chủ nhật)
+    > 2. On se retrouve où ? (Gặp nhau ở đâu?) dans la cour (trong sân) / dans la rue (ngoài phố) / chez madame Diallo (ở nhà bà Diallo)
+    > 3. Il faut apporter quoi ? (Cần mang gì?) une table (bàn) / une chaise (ghế) / un jeu (trò chơi)
+
+    Tin nhắn:
+
+    > Bonjour à tous, c'est madame Diallo, du premier étage. Samedi, c'est la fête des voisins ! On se retrouve dans la cour à dix-neuf heures. J'ai deux grandes tables, alors apportez une chaise et un plat. À samedi !
+
+    Nghĩa: Chào mọi người, tôi là Diallo ở lầu một. Thứ Bảy là tiệc hàng xóm! Chúng ta gặp nhau trong sân lúc 19 giờ. Tôi có hai cái bàn lớn, nên mọi người hãy mang một cái ghế và một món ăn. Hẹn thứ Bảy!
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  focus:
+  - n4
+- title: Ba câu trả lời và chữ báo hiệu
+  tag: how
+  body: |-
+    1. *Samedi*: nói ở đầu tin và nhắc lại trong lời chào cuối.
+    2. *Dans la cour*: đứng sau *on se retrouve*. Bà Diallo là người gọi, nhà bà không phải nơi tổ chức.
+    3. *Une chaise*: đứng sau *apportez*. Bàn thì bà đã có (*j'ai deux grandes tables*), trò chơi không ai nhắc.
+
+    Lựa chọn sai lấy từ tên người gọi, từ món đồ đã có sẵn, hoặc từ thứ không hề được nói. Biết trước ba nguồn này, bạn bớt giật mình khi nghe thấy từ quen.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  focus:
+  - n1
+  - n3
+- title: Ba việc trước khi audio chạy
+  tag: recap
+  body: |-
+    1. Khoanh từ để hỏi của từng câu và ghi cạnh nó một chữ: nơi, ngày, giờ, giá, đồ.
+    2. Đọc thầm lựa chọn: số thành tiếng, hình thành một danh từ có *un* hoặc *une*.
+    3. Nghĩ sẵn một chữ báo hiệu cho mỗi câu.
+
+    Nếu quãng đọc đề ngắn, giữ việc 1 trước tiên. Biết mình chờ một nơi thì dù chỉ nghe được *chez…*, bạn vẫn biết phải bắt chữ tiếp theo.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e1
+  - e2
+  - e3
+  - e4
+  focus:
+  - n5
+check:
+- q: Đề hỏi « On y va comment ? » (Đi tới đó bằng cách nào?). Khi nghe, bạn chờ cụm nào?
+  options:
+  - en bus ou à pied
+  - à midi ou à 14 h
+  - dix ou douze euros
+  answer: 0
+  why: '« Comment » hỏi cách đi, nên thông tin cần nghe là phương tiện: en bus (bằng xe buýt), à pied (đi bộ). Giờ
+    trả lời cho « à quelle heure », giá tiền trả lời cho « combien ».'
+- q: Lựa chọn trong đề ghi « 16 h ». Đọc thầm thế nào để tai nhận ra khi nghe?
+  options:
+  - six heures
+  - seize heures
+  - soixante heures
+  answer: 1
+  why: 16 là seize. Six là 6, soixante là 60. Đọc thầm đúng từ trước khi nghe giúp bạn khớp âm với số ngay.
+- q: « Bonjour, ici le club de danse. Jeudi, on fait un spectacle au théâtre du Lac. Rendez-vous à dix-huit heures
+    devant la porte rouge. » On se retrouve où ?
+  options:
+  - au club de danse
+  - derrière le théâtre
+  - devant la porte rouge
+  answer: 2
+  why: « Rendez-vous … devant la porte rouge » là hẹn nhau trước cánh cửa đỏ. Câu lạc bộ múa là nơi gọi tới, còn
+    « derrière » (phía sau) không có trong tin.
+- q: Đề hỏi « Il faut apporter quoi ? » (Cần mang gì?). Cụm nào báo rằng thông tin sắp tới?
+  options:
+  - « Ça commence à… »
+  - « C'est gratuit pour… »
+  - « N'oubliez pas… »
+  answer: 2
+  why: « N'oubliez pas » (đừng quên) thường đứng ngay trước món đồ cần mang. « Ça commence à » (bắt đầu lúc) báo
+    một giờ, « c'est gratuit pour » (miễn phí cho) báo giá vé.

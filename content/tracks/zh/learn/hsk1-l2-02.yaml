@@ -1,0 +1,195 @@
+id: hsk1-l2-02
+chapter: HSK 1 · Nghe 2 · Nghe câu hỏi, chọn câu đáp
+order: 1202
+title: Đọc ba câu đáp trước và đoán câu hỏi đang tới
+level: beginner
+minutes: 10
+summary: Mỗi câu đáp tự khai nó đang chờ loại câu hỏi nào. Tập gắn nhãn cho các dạng đáp hay gặp để khi nghe chỉ
+  còn việc so nhãn.
+learn:
+- 'Gắn nhãn câu đáp bằng một từ: giờ, nơi, người, số, cách, ý'
+- 'Dấu hiệu nhận nhãn: 点, 在, 坐, 很, lượng từ'
+- Khi các câu đáp có cùng con số thì bám vào đâu
+diagram:
+  nodes:
+  - id: n1
+    label: câu đáp
+    kind: server
+    x: 50
+    y: 30
+  - id: n2
+    label: giờ, ngày
+    kind: client
+    x: 17
+    y: 12
+  - id: n3
+    label: nơi, người
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: số, cách, ý
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: cùng số tám
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: so nhãn
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Dịch cả ba câu thì hết giờ
+  tag: problem
+  body: |-
+    Ba câu đáp, mỗi câu chỉ vài chữ, nhưng dịch hết ra tiếng Việt là đã mất quãng nghỉ. Bạn không cần dịch. Chỉ cần trả lời: câu này nói về **giờ, nơi, người, số, cách làm hay ý kiến**?
+
+    Nhãn ấy chính là loại câu hỏi mà nó đang chờ. Thấy 星期六 (xīngqīliù) thứ Bảy là biết câu hỏi sẽ có "thứ mấy" hoặc "khi nào".
+  show:
+  - n1
+  focus:
+  - n1
+- title: Nhìn thấy 点, 半, 号, 月, 星期
+  tag: how
+  body: |-
+    - 星期六 (xīngqīliù) thứ Bảy, chờ 星期几 (xīngqī jǐ) thứ mấy
+    - 十点半 (shí diǎn bàn) mười rưỡi, chờ 几点 (jǐ diǎn) mấy giờ
+    - 五月八号 (wǔ yuè bā hào) ngày 8 tháng 5, chờ 几月几号 (jǐ yuè jǐ hào) ngày mấy tháng mấy
+    - 明天上午 (míngtiān shàngwǔ) sáng mai, chờ 什么时候 (shénme shíhou) khi nào
+
+    什么时候 rộng nhất: cả bốn câu đáp trên đều trả lời được cho nó. 星期几 thì chỉ nhận câu đầu.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Nhìn thấy 在, 去, và tên gọi người
+  tag: how
+  body: |-
+    - 在家 (zài jiā) ở nhà, chờ 在哪儿 (zài nǎr) ở đâu
+    - 去饭店 (qù fàndiàn) tới nhà hàng, chờ 去哪儿 (qù nǎr) đi đâu
+    - 我姐姐 (wǒ jiějie) chị tôi, chờ 谁 (shéi) ai
+    - 我姐姐的 (wǒ jiějie de) của chị tôi, chờ 谁的 (shéi de) của ai
+
+    Hai dòng cuối chỉ khác một chữ 的 (de) mà nhãn đã đổi từ **người** sang **của ai**. Khi trên đề có 的 đứng cuối câu đáp, hãy khoanh nhẹ nó bằng bút chì.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Lượng từ, phương tiện, 很
+  tag: how
+  body: |-
+    - 六个 (liù gè) sáu cái, chờ 几个 (jǐ gè) mấy cái
+    - 坐飞机 (zuò fēijī) đi máy bay, chờ 怎么去 (zěnme qù) đi bằng gì
+    - 很好看 (hěn hǎokàn) rất đẹp, chờ 怎么样 (zěnmeyàng) thế nào
+    - 会一点儿 (huì yìdiǎnr) biết một chút, chờ câu hỏi có 会 (huì) và 吗 (ma)
+
+    **Làm thử:** gắn nhãn cho 二十块 (èrshí kuài), 我朋友 (wǒ péngyou), 太贵了 (tài guì le). Lần lượt là giá tiền (hai mươi tệ), người (bạn tôi), ý kiến (đắt quá).
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Ba câu đáp có chung một con số
+  tag: tradeoff
+  body: |-
+    Trên đề in:
+
+    - A: 八点 (bā diǎn) tám giờ
+    - B: 八个 (bā gè) tám cái
+    - C: 八岁 (bā suì) tám tuổi
+
+    Nhãn "số" lúc này quá rộng, phải chia nhỏ: giờ, số lượng, tuổi. Khi nghe, bám **đơn vị** đứng ngay sau 几 (jǐ): *jǐ diǎn*, *jǐ gè* hay *jǐ suì*. Đơn vị trong câu hỏi sẽ lặp lại trong câu đáp.
+  key: Con số giống nhau thì chọn bằng đơn vị.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Đọc đáp thành nhãn, nghe hỏi thành nhãn
+  tag: recap
+  body: |-
+    1. Trong quãng nghỉ, ghi một chữ cạnh mỗi câu đáp: g (giờ), n (nơi), ng (người), s (số), c (cách), y (ý kiến).
+    2. Nghe câu hỏi, gọi tên nhãn của nó.
+    3. Hai nhãn trùng nhau là xong; hai câu đáp cùng nhãn thì dùng lần đọc thứ hai.
+
+    Tập ở nhà: viết mười câu đáp lên mười mẩu giấy, bốc một mẩu và nói ngay một câu hỏi hợp với nó.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: Câu đáp 坐出租车 (zuò chūzūchē) đang chờ câu hỏi nào?
+  options:
+  - 你去哪儿？(Nǐ qù nǎr?)
+  - 你什么时候去？(Nǐ shénme shíhou qù?)
+  - 你怎么去？(Nǐ zěnme qù?)
+  answer: 2
+  why: '"Đi taxi" là cách đi, hợp với 怎么去 (đi bằng gì). 去哪儿 hỏi nơi đến, 什么时候去 hỏi khi nào đi.'
+- q: 'Trên đề có 我同学 (wǒ tóngxué), 我同学的 (wǒ tóngxué de), 在我同学家 (zài wǒ tóngxué jiā). Bạn nghe: 这是谁的手机？(Zhè shì shéi
+    de shǒujī?) Chọn câu nào?'
+  options:
+  - 我同学 (wǒ tóngxué)
+  - 我同学的 (wǒ tóngxué de)
+  - 在我同学家 (zài wǒ tóngxué jiā)
+  answer: 1
+  why: Câu hỏi là "Đây là điện thoại của ai?", nên đáp "của bạn học tôi". Thiếu 的 thì thành "bạn học tôi" (là ai),
+    còn câu có 在 trả lời "ở đâu".
+- q: Ba câu đáp là 三本 (sān běn), 三点 (sān diǎn), 三岁 (sān suì). Khi nghe câu hỏi, nên rình tiếng nào?
+  options:
+  - Tiếng đứng ngay sau 几 (jǐ)
+  - Con số có trong câu hỏi
+  - Tên người ở đầu câu hỏi
+  answer: 0
+  why: 'Ba câu cùng số ba, chỉ khác đơn vị: quyển, giờ, tuổi. Đơn vị nằm ngay sau 几 trong câu hỏi, còn câu hỏi thì
+    không nói sẵn con số.'
+- q: 'Bạn nghe: 你什么时候去中国？(Nǐ shénme shíhou qù Zhōngguó?) Câu đáp nào KHÔNG hợp?'
+  options:
+  - 明年 (míngnián)
+  - 星期天 (xīngqītiān)
+  - 坐飞机去 (zuò fēijī qù)
+  answer: 2
+  why: Câu hỏi là "Khi nào bạn đi Trung Quốc?". Sang năm và Chủ nhật đều là thời gian. "Đi bằng máy bay" là cách
+    đi, hợp với 怎么去 (zěnme qù).

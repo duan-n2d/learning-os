@@ -1,0 +1,194 @@
+id: delf-a1-pe1-05
+chapter: DELF A1 · Viết 1 · Điền phiếu
+order: 2005
+title: 'Ngày sinh, tuổi, chiều cao, số đêm: những ô chỉ có con số'
+level: beginner
+minutes: 10
+summary: Điền phiếu thuê ván trượt với sáu ô số, viết đúng kiểu Pháp và kiểm các số có khớp với nhau không.
+learn:
+- Viết ngày theo JJ/MM/AAAA và bằng chữ
+- Phân biệt taille, pointure, âge
+- Kiểm tuổi với ngày sinh, số đêm với ngày đi và đến
+diagram:
+  nodes:
+  - id: n1
+    label: sáu ô số
+    kind: queue
+    x: 17
+    y: 12
+  - id: n2
+    label: né(e) le
+    kind: client
+    x: 50
+    y: 7
+  - id: n3
+    label: âge
+    kind: client
+    x: 83
+    y: 12
+  - id: n4
+    label: taille, pointure
+    kind: client
+    x: 83
+    y: 48
+  - id: n5
+    label: du … au …
+    kind: client
+    x: 17
+    y: 48
+  - id: n6
+    label: số khớp số
+    kind: cache
+    x: 50
+    y: 30
+  edges:
+  - id: e1
+    from: n1
+    to: n6
+  - id: e2
+    from: n2
+    to: n6
+  - id: e3
+    from: n3
+    to: n6
+  - id: e4
+    from: n4
+    to: n6
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Con số đúng nhưng viết kiểu khác
+  tag: problem
+  body: |-
+    > Location de skis, fiche client
+    > Nom : DANG
+    > Prénom : Quoc Bao
+    > Né le : 02/11/1999
+    > Âge : 26 ans
+    > Taille : 1,72 m
+    > Pointure : 41
+    > Location : du 12/01/2026 au 16/01/2026
+    > Nombre de jours : 5
+
+    Nghĩa: Thuê ván trượt tuyết, phiếu khách hàng. Sinh ngày 2 tháng 11 năm 1999, 26 tuổi, cao 1 mét 72, cỡ giày 41, thuê từ 12 đến 16 tháng 1 năm 2026, 5 ngày.
+
+    Mỗi ô có đơn vị và cách viết riêng. Số trần trụi như *26* hay *172* làm người đọc phải đoán.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Ngày, tháng, năm
+  tag: how
+  body: |-
+    *Né le* dùng cho nam, *née le* cho nữ (sinh ngày). Phiếu hay in sẵn *JJ/MM/AAAA*: hai số ngày (*jour*), hai số tháng (*mois*), bốn số năm (*année*).
+
+    - Bằng số: *02/11/1999*, thứ tự giống tiếng Việt
+    - Bằng chữ: *le 2 novembre 1999*, tháng viết thường, không có dấu phẩy
+    - Ngày đầu tháng: *le 1er mai 2001*
+
+    **Làm thử:** viết 21 tháng 8 năm 2005 bằng hai cách. *21/08/2005* và *le 21 août 2005*.
+  show:
+  - n1
+  - n2
+  focus:
+  - n2
+- title: Số kèm chữ ans
+  tag: how
+  body: |-
+    Ô *Âge* ghi *26 ans*. Trong câu, tuổi đi với động từ *avoir* (có): *J'ai 26 ans.* (Tôi 26 tuổi.) Không viết *Je suis 26 ans*, dù tiếng Việt hay tiếng Anh gợi ý như vậy.
+
+    Tính tuổi tới **ngày điền phiếu**. Bảo sinh ngày 2 tháng 11 năm 1999, điền phiếu tháng 1 năm 2026: đã qua sinh nhật thứ 26 vào tháng 11 năm trước, nên ghi *26 ans*.
+  show:
+  - n1
+  - n2
+  - n3
+  focus:
+  - n3
+- title: Dấu phẩy, không phải dấu chấm
+  tag: how
+  body: |-
+    - *Taille : 1,72 m* (chiều cao): tiếng Pháp dùng dấu **phẩy** cho số lẻ, giống tiếng Việt; cũng viết được *1 m 72*
+    - *Pointure : 41* (cỡ giày): không có đơn vị
+    - *Taille : M* (cỡ áo): cũng là chữ *taille*, nhưng phiếu mua áo thì cần S, M, L
+
+    Nhìn tên phiếu để biết *taille* nào: thuê ván trượt hỏi chiều cao, đặt áo hỏi cỡ áo.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  focus:
+  - n4
+- title: Ngày đến, ngày đi, số đêm
+  tag: how
+  body: |-
+    - *Date d'arrivée* (ngày đến), *Date de départ* (ngày đi)
+    - *Du 12 au 16 janvier* (từ 12 đến 16 tháng 1)
+    - *Nombre de jours* (số ngày) và *Nombre de nuits* (số đêm)
+
+    Thuê ván từ 12 đến 16 là **5 ngày**: 12, 13, 14, 15, 16. Nếu ở khách sạn cùng khoảng đó thì chỉ có **4 đêm**, vì ngày 16 đã trả phòng.
+  key: Số đêm ít hơn số ngày một đơn vị.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  focus:
+  - n5
+- title: Kiểm chéo trước khi rời phiếu
+  tag: recap
+  body: |-
+    Ba phép kiểm nhanh:
+
+    1. Năm điền phiếu trừ năm sinh có ra tuổi đã ghi không? Chưa tới sinh nhật thì bớt một.
+    2. Ngày đi có sau ngày đến không, số đêm có đúng không?
+    3. Mỗi số có đơn vị cần thiết chưa: *ans*, *m*, *€*?
+
+    Hãy viết sẵn dòng của bạn: *Né(e) le …*, *… ans*, *Taille : …*. Ba dòng này dùng được cho nhiều loại phiếu.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e1
+  - e2
+  - e3
+  - e4
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Phiếu in "Née le : JJ/MM/AAAA". Hoa sinh ngày 7 tháng 12 năm 2003. Cô điền gì?'
+  options:
+  - 12/07/2003
+  - 2003/12/07
+  - 07/12/2003
+  answer: 2
+  why: JJ là ngày, MM là tháng, AAAA là năm, đúng thứ tự tiếng Việt. Dòng 12/07/2003 sẽ bị đọc là 12 tháng 7.
+- q: '"Date d''arrivée : 28/06. Date de départ : 02/07." Ô "Nombre de nuits" ghi bao nhiêu?'
+  options:
+  - '3'
+  - '4'
+  - '5'
+  answer: 1
+  why: Các đêm 28, 29, 30 tháng 6 và 1 tháng 7 là bốn đêm; ngày 2 tháng 7 trả phòng. Năm là số ngày có mặt, không
+    phải số đêm.
+- q: Phiếu điền ngày 15/05/2026, ngày sinh ghi 20/10/2005. Ô "Âge" phải ghi gì?
+  options:
+  - 19 ans
+  - 20 ans
+  - 21 ans
+  answer: 1
+  why: '2026 trừ 2005 là 21, nhưng tới 15 tháng 5 thì chưa qua sinh nhật 20 tháng 10, nên bớt một: 20 tuổi.'
+- q: Phiếu thuê giày trượt băng ghi "Pointure". Nên điền gì?
+  options:
+  - 1,60 m
+  - '38'
+  - 21 ans
+  answer: 1
+  why: '"Pointure" là cỡ giày. Chiều cao (1,60 m) thuộc ô "Taille", 21 ans thuộc ô "Âge".'

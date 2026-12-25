@@ -1,0 +1,204 @@
+id: delf-a1-pe2-06
+chapter: DELF A1 · Viết 2 · Tin nhắn đơn giản
+order: 2106
+title: 'Mời, nhận lời, từ chối: để người đọc không phải hỏi lại'
+level: beginner
+minutes: 12
+summary: 'Viết lời mời có đủ ngày, giờ, nơi, đồ mang theo, rồi trả lời theo hai hướng: nhận lời hoặc từ chối kèm
+  hẹn khác.'
+learn:
+- Bốn mẩu tin bắt buộc của một lời mời
+- Nhận lời bằng avec plaisir, từ chối bằng je suis désolé
+- Đề nghị một ngày khác khi từ chối
+diagram:
+  nodes:
+  - id: n1
+    label: lời mời
+    kind: queue
+    x: 12
+    y: 30
+  - id: n2
+    label: nhận lời
+    kind: client
+    x: 36
+    y: 11
+  - id: n3
+    label: hỏi thêm
+    kind: client
+    x: 65
+    y: 11
+  - id: n4
+    label: từ chối
+    kind: client
+    x: 36
+    y: 49
+  - id: n5
+    label: hẹn lại
+    kind: client
+    x: 65
+    y: 49
+  - id: n6
+    label: có hoặc không
+    kind: cache
+    x: 88
+    y: 30
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n3
+    to: n6
+  - id: e6
+    from: n5
+    to: n6
+steps:
+- title: Thiếu một mẩu là phải nhắn lại
+  tag: problem
+  body: |-
+    > Salut Hugo,
+    > Samedi 14 juin, je fais une petite fête chez moi pour mon nouvel appartement. Tu veux venir ? Ça commence à 19 h. J'habite 6, rue des Violettes, au deuxième étage. Tu peux apporter une boisson ou un dessert. Réponds-moi avant jeudi !
+    > À samedi, j'espère !
+    > Trang
+
+    Nghĩa: Chào Hugo, thứ Bảy 14 tháng 6 mình mở tiệc nhỏ ở nhà mừng căn hộ mới. Bạn tới nhé? Bắt đầu lúc 19 giờ. Nhà mình số 6 phố Violettes, lầu hai. Bạn có thể mang đồ uống hoặc món tráng miệng. Trả lời mình trước thứ Năm nhé! Mong gặp bạn thứ Bảy! Trang.
+
+    Bài 47 từ có đủ: việc gì, khi nào, ở đâu, mang gì.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Avec plaisir
+  tag: how
+  body: |-
+    - *Merci pour ton invitation !* (Cảm ơn lời mời của bạn!)
+    - *Je viens avec plaisir.* (Mình rất vui được tới.)
+    - *C'est une bonne idée !* (Ý hay đấy!)
+    - *Je vais apporter une salade de fruits.* (Mình sẽ mang salad trái cây.)
+
+    *Apporter* dùng cho **đồ vật** mang tới. Khi trả lời, nhắc lại ngày hoặc giờ để người mời biết bạn hiểu đúng: *À samedi, 19 h !* (Hẹn thứ Bảy, 19 giờ!)
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Ba câu hỏi khách hay cần
+  tag: how
+  body: |-
+    - *Est-ce que je peux venir avec ma sœur ?* (Mình tới cùng chị mình được không?)
+    - *Quel bus est-ce que je prends ?* (Mình đi xe buýt nào?)
+    - *Qu'est-ce que je peux apporter ?* (Mình mang gì được?)
+
+    Một câu hỏi thêm vừa tự nhiên vừa cho bài thêm sáu đến tám từ. Đề chỉ yêu cầu nhận lời thì một câu là đủ, đừng biến tin nhắn thành bảng câu hỏi.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Je suis désolé, mais …
+  tag: how
+  body: |-
+    Từ chối có ba nhịp: cảm ơn, xin lỗi, lý do.
+
+    - *Merci, c'est gentil, mais je ne peux pas venir.* (Cảm ơn, bạn tử tế quá, nhưng mình không tới được.)
+    - *Je suis désolé, désolée.* (Mình rất tiếc. Nữ viết *désolée*.)
+    - *Je travaille ce soir-là.* (Tối đó mình đi làm.)
+    - *Je pars en week-end avec mes parents.* (Cuối tuần mình đi chơi xa với bố mẹ.)
+
+    Phủ định ôm động từ chia: *je **ne** peux **pas** venir*, không phải *je peux ne pas venir*.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Đưa ra một ngày khác
+  tag: how
+  body: |-
+    > Salut Trang,
+    > Merci beaucoup pour ton invitation ! Je suis désolé, mais je ne peux pas venir samedi, parce que je travaille au restaurant jusqu'à 23 h. Est-ce que tu es libre dimanche après-midi ? Je veux voir ton appartement et je vais apporter un gâteau au chocolat !
+    > Bisous,
+    > Hugo
+
+    Nghĩa: Chào Trang, cảm ơn bạn nhiều vì lời mời! Mình rất tiếc nhưng thứ Bảy mình không tới được, vì mình làm ở nhà hàng tới 23 giờ. Chiều Chủ nhật bạn rảnh không? Mình muốn xem căn hộ của bạn và sẽ mang bánh sô cô la! Hugo.
+
+    48 từ: cảm ơn, từ chối, lý do, đề nghị khác.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Người đọc biết chắc câu trả lời
+  tag: recap
+  body: |-
+    Lời mời: đọc lại và gạch bốn mẩu *quoi, quand, où, apporter quoi* (gì, khi nào, ở đâu, mang gì). Lời đáp: câu đầu tiên hoặc thứ hai phải cho biết **có** hay **không**.
+
+    **Làm thử:** *Merci pour l'invitation, j'adore les fêtes !* (Cảm ơn lời mời, mình mê tiệc tùng!) Người này có tới không? Chưa rõ, còn thiếu *Je viens* hoặc *Je ne peux pas venir*.
+  key: 'Người mời chỉ cần biết: có tới không, mấy giờ, mang gì.'
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  - e6
+  focus:
+  - n6
+check:
+- q: 'Tin mời: "Viens dîner chez moi vendredi ! J''habite 9, rue du Four." Tin này còn thiếu mẩu nào?'
+  options:
+  - Ngày
+  - Giờ bắt đầu
+  - Địa chỉ
+  answer: 1
+  why: Đã có ngày (vendredi), nơi (chez moi, 9 rue du Four) và việc (dîner, ăn tối). Chưa có giờ nên khách phải
+    nhắn hỏi lại.
+- q: Câu nào từ chối lịch sự và rõ ràng?
+  options:
+  - C'est gentil, mais je ne suis pas libre samedi.
+  - Bonne fête, à samedi !
+  - Je ne sais pas, peut-être.
+  answer: 0
+  why: Câu đúng cảm ơn khéo rồi nói rõ mình không rảnh thứ Bảy. "À samedi" là nhận lời, còn "je ne sais pas, peut-être"
+    (mình không biết, có lẽ) để người mời phải chờ.
+- q: 'Điền: "Est-ce que tu peux ___ une bouteille d''eau ?"'
+  options:
+  - porter
+  - partir
+  - apporter
+  answer: 2
+  why: 'Mang một món đồ tới cho ai là "apporter". "Porter" là mặc hoặc mang vác, "partir" là rời đi. Nghĩa: Bạn
+    mang theo một chai nước được không?'
+- q: Câu nào đặt phủ định đúng chỗ?
+  options:
+  - Je ne peux pas venir dimanche.
+  - Je ne peux venir pas dimanche.
+  - Je peux ne venir pas dimanche.
+  answer: 0
+  why: '"Ne … pas" ôm lấy động từ đã chia "peux", rồi mới tới nguyên mẫu "venir". Nghĩa: Chủ nhật mình không tới
+    được.'

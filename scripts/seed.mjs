@@ -443,9 +443,9 @@ if (errors.length) {
   process.exit(1)
 }
 if (mode === 'check') process.exit(0)
-if (lessonChatOnly && !lessonChatSql.length) throw Error('No Goethe A1 or IELTS lessons in the seed')
+if (lessonChatOnly && !lessonChatSql.length) throw Error('No supported exam step lessons in the seed')
 const statements = lessonChatOnly ? lessonChatSql : sql
-if (lessonChatOnly) console.log('Scope: ' + statements.length + ' Goethe A1 and IELTS step lessons.')
+if (lessonChatOnly) console.log('Scope: ' + statements.length + ' Goethe, IELTS, DELF and HSK step lessons.')
 if (mode === 'emit') { writeFileSync(process.argv[emitAt + 1], statements.join('\n') + '\n'); console.log('SQL generated only; no database was contacted.'); process.exit(0) }
 
 const out = join(ROOT, '.seed.sql')

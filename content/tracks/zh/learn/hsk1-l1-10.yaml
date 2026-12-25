@@ -1,0 +1,193 @@
+id: hsk1-l1-10
+chapter: HSK 1 · Nghe 1 · Nghe, chọn một trong ba tranh
+order: 1110
+title: 'Luyện bấm giờ: năm câu, đọc hai lần, rồi ghi sổ lỗi'
+level: beginner
+minutes: 14
+summary: Làm một bộ năm câu theo nhịp của audio đề mẫu, chấm bằng tiếng quyết định và xếp lỗi vào năm nhóm để biết
+  ôn bài nào.
+learn:
+- Dựng lại nhịp thi bằng người đọc hoặc bản tự thu
+- Chỉ tính đúng khi chỉ ra được tiếng quyết định
+- Năm nhóm lỗi và việc cần làm cho từng nhóm
+diagram:
+  nodes:
+  - id: n1
+    label: nhịp thi
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: đề 15 tranh
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: lời nghe
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: chấm
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: 5 nhóm lỗi
+    kind: service
+    x: 50
+    y: 46
+  - id: n6
+    label: sổ lỗi
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Đọc thầm thì không có áp lực
+  tag: problem
+  body: |-
+    Nhờ một người biết tiếng Trung đọc các lời ở bước 3, hoặc tự thu âm rồi để sang hôm sau mới nghe. Mỗi câu đọc **hai lần**, nghỉ **10 giây**, rồi sang câu kế tiếp. Cả bộ mất khoảng một phút rưỡi.
+
+    Không dừng, không tua lại, câu nào chưa chắc vẫn chọn. Nếu học một mình và chưa thu được, hãy đọc to từng lời đúng hai lần, che lại, rồi chọn tranh trong 10 giây.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Xem tranh trước, chưa đọc lời
+  tag: how
+  body: |-
+    - Câu 1: A [tranh: cốc sữa], B [tranh: quả trứng gà], C [tranh: quả táo]
+    - Câu 2: A [tranh: người nằm ngủ], B [tranh: người ăn sáng], C [tranh: người vươn vai, bước xuống giường]
+    - Câu 3: A [tranh: bốn cốc nước], B [tranh: mười cốc nước], C [tranh: bốn quyển sách]
+    - Câu 4: A [tranh: áo ghi giá 2000 tệ], B [tranh: mớ rau ghi giá 5 tệ], C [tranh: áo ghi giá 20 tệ]
+    - Câu 5: A [tranh: lớp học có cô giáo đứng trước bảng], B [tranh: lớp học chỉ có học sinh], C [tranh: cô giáo ngồi uống trà]
+
+    **Làm thử:** dành một phút gọi thầm từ Trung cho từng tranh, rồi mới sang bước sau.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Mỗi lời đọc hai lần, nghỉ 10 giây
+  tag: how
+  body: |-
+    > 1. 鸡蛋 (jīdàn)
+    > 2. 起床 (qǐchuáng)
+    > 3. 四杯水 (sì bēi shuǐ)
+    > 4. 衣服很便宜。(Yīfu hěn piányi.)
+    > 5. 老师不在。(Lǎoshī bú zài.)
+
+    Khoanh xong cả năm câu mới sang bước sau. Câu nào chọn theo cảm giác thì đánh dấu sao bên cạnh; lát nữa dù đúng vẫn phải xem lại câu ấy như một câu sai.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Đáp án và tiếng quyết định
+  tag: how
+  body: |-
+    1. **B**: *jīdàn* trứng gà. Sữa là 牛奶 (niúnǎi), táo là 苹果 (píngguǒ).
+    2. **C**: *qǐchuáng* thức dậy, ra khỏi giường. Đang ngủ là 睡觉 (shuìjiào).
+    3. **A**: *sì* giọng rơi là bốn, *bēi* đi với nước. Mười là 十 (shí).
+    4. **C**: "Quần áo rất rẻ." *piányi* là rẻ, và lời nói về áo chứ không nói về rau.
+    5. **B**: "Cô giáo không có ở đây." *bú zài* là không có mặt, nên tìm lớp vắng cô giáo.
+
+    Chỉ tính đúng khi bạn chỉ ra được tiếng quyết định.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Gọi tên lỗi để biết sửa gì
+  tag: idea
+  body: |-
+    - **Từ mới**: chưa biết từ. Chép từ kèm một hình vẽ nhỏ.
+    - **Thanh**: đúng âm, sai thanh. Ôn bài mua và bán.
+    - **Âm**: lẫn âm đầu hoặc âm cuối. Ôn bài d/t, z/zh.
+    - **Nửa cụm**: chỉ giữ được động từ hoặc danh từ. Ôn bài động từ + vật.
+    - **Tiếng nhẹ**: bỏ rơi 不 (bù) không, 们 (men) chỉ nhiều người, hoặc số đếm. Ôn bài lượng từ và bài tính từ.
+
+    Mỗi lỗi ghi một dòng: tranh đã chọn, tranh đúng, tên nhóm.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Ôn nhóm nhiều lỗi nhất trước
+  tag: recap
+  body: |-
+    Làm ba bộ như vậy rồi đếm. Nhóm nào nhiều dòng nhất thì dành cả buổi sau cho nhóm đó, thay vì làm thêm đề mới với cùng một kiểu nghe.
+
+    Lời cho các bộ sau có thể lấy từ audio của đề mẫu chính thức. Giữ nguyên hai điều kiện để so được các lần làm: mỗi câu nghe hai lần, nghỉ 10 giây.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: Bạn chọn tranh người bán trái cây, trong khi lời là 买水果 (mǎi shuǐguǒ). Lỗi này thuộc nhóm nào?
+  options:
+  - 'Thanh: đúng âm nhưng lẫn thanh 3 với thanh 4'
+  - 'Nửa cụm: chỉ giữ được danh từ trái cây'
+  - 'Từ mới: chưa biết từ trái cây'
+  answer: 0
+  why: Bạn chọn đúng cảnh có trái cây và nghe ra tiếng "mai", chỉ lẫn mǎi (mua) với mài (bán). Vì vậy cần ôn thanh
+    điệu, không phải ôn từ vựng.
+- q: 'Bạn nghe: 牛奶 (niúnǎi). Tranh nào khớp?'
+  options:
+  - '[tranh: một con bò]'
+  - '[tranh: một cốc trà]'
+  - '[tranh: một cốc sữa]'
+  answer: 2
+  why: 牛奶 là sữa bò. Tiếng đầu 牛 (niú) nghĩa là bò, nhưng cả từ là sữa. Cốc trà là 一杯茶 (yì bēi chá).
+- q: 'Bạn nghe: 妈妈不在家。(Māma bú zài jiā.) Tranh nào khớp?'
+  options:
+  - '[tranh: người mẹ ngồi trong phòng khách]'
+  - '[tranh: người mẹ đang nấu cơm trong bếp]'
+  - '[tranh: trong nhà chỉ có hai đứa trẻ]'
+  answer: 2
+  why: 'Cả câu: Mẹ không có ở nhà. Nghe bú zài thì tìm tranh vắng người mẹ. Hai tranh kia đều có mẹ ở nhà.'
+- q: 'Bạn nghe: 十块钱 (shí kuài qián). Tranh nào khớp?'
+  options:
+  - '[tranh: bảng giá ghi 10 tệ]'
+  - '[tranh: bảng giá ghi 4 tệ]'
+  - '[tranh: bảng giá ghi 7 tệ]'
+  answer: 0
+  why: 十 (shí) giọng lên là mười, 块 (kuài) là đồng tệ trong lời nói hằng ngày. Bốn là 四 (sì) giọng rơi, bảy là 七
+    (qī) giọng cao ngang.

@@ -1,0 +1,194 @@
+id: hsk1-l2-08
+chapter: HSK 1 · Nghe 2 · Nghe câu hỏi, chọn câu đáp
+order: 1208
+title: 'Lời rủ, lời xin phép, lời hỏi lại: 吧, 可以, 呢'
+level: beginner
+minutes: 10
+summary: 'Có câu hỏi không cần thông tin mà cần thái độ: nhận lời, cho phép, hỏi lại. Học câu đi liền với nhau để
+  chọn trong một nhịp.'
+learn:
+- 吧 và cách nhận lời, từ chối
+- 可以, 能 trong câu xin phép và nhờ
+- 呢 hỏi lại, và ba câu xã giao hay làm đáp án sai
+diagram:
+  nodes:
+  - id: n1
+    label: hỏi để làm gì?
+    kind: server
+    x: 50
+    y: 30
+  - id: n2
+    label: 'rủ: 吧'
+    kind: client
+    x: 17
+    y: 12
+  - id: n3
+    label: 'xin phép: 可以'
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: 'hỏi lại: 呢'
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: ba câu xã giao
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: thái độ
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Không có từ hỏi để rình
+  tag: problem
+  body: |-
+    我们去外边玩吧？(Wǒmen qù wàibian wán ba?) Mình ra ngoài chơi nhé?
+
+    Câu này không có 谁 (shéi) ai, 什么 (shénme) gì hay 几 (jǐ) mấy. Nó cũng không hỏi thông tin. Người nói đang **rủ**, và chờ bạn nhận lời hoặc từ chối.
+
+    Có ba nhóm như vậy ở cấp 1: rủ (吧), xin phép và nhờ (可以, 能), hỏi lại (呢). Nhóm nào cũng có dấu hiệu riêng, và phần lớn nằm ở cuối câu.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Nhận lời hoặc từ chối kèm lý do
+  tag: how
+  body: |-
+    星期六去饭店吃饭吧？(Xīngqīliù qù fàndiàn chī fàn ba?) Thứ Bảy đi nhà hàng ăn nhé?
+
+    - Nhận: 好的 (hǎo de) được; 太好了 (tài hǎo le) hay quá; 好，几点去？(hǎo, jǐ diǎn qù?) được, mấy giờ đi?
+    - Từ chối: 对不起，我没有时间 (duìbuqǐ, wǒ méiyǒu shíjiān) xin lỗi, tôi không có thời gian; 我星期六上班 (wǒ xīngqīliù shàngbān) thứ Bảy tôi đi làm.
+
+    Câu từ chối cuối không có chữ "không" nào. Nó đưa lý do, và lý do ấy chính là lời từ chối.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: '"Được không ạ?"'
+  tag: how
+  body: |-
+    - 我可以坐这儿吗？(Wǒ kěyǐ zuò zhèr ma?) Tôi ngồi đây được không? Đáp: 可以，请坐 (kěyǐ, qǐng zuò) được, mời ngồi.
+    - 你能来一下吗？(Nǐ néng lái yíxià ma?) Bạn tới đây một chút được không? Đáp: 好，我现在去 (hǎo, wǒ xiànzài qù) được, tôi tới ngay.
+
+    Hai câu đều có 吗, nhưng ngoài cách lặp động từ (可以, 能), bạn còn đáp được bằng 好 (hǎo), vì đây là lời xin và lời nhờ.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: '"Còn bạn thì sao?"'
+  tag: how
+  body: |-
+    呢 (ne) đứng ngay sau một người hoặc một vật, không cần động từ:
+
+    - 我喝水，你呢？(Wǒ hē shuǐ, nǐ ne?) Tôi uống nước, còn bạn? Đáp: 我也喝水 (wǒ yě hē shuǐ) tôi cũng uống nước.
+    - 我的手机呢？(Wǒ de shǒujī ne?) Điện thoại của tôi đâu? Đáp: 在椅子上 (zài yǐzi shang) ở trên ghế.
+
+    Có câu kể đi trước thì 呢 hỏi **cùng một chuyện** với người khác. Đứng một mình sau đồ vật thì nó hỏi vật ấy **ở đâu**.
+
+    **Làm thử:** 我是学生，你呢？(Wǒ shì xuéshēng, nǐ ne?) Tôi là học sinh, còn bạn? Tự đáp một câu, bắt đầu bằng 我 (wǒ) và có 是 (shì).
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Biết chúng đi với câu nào để loại
+  tag: tradeoff
+  body: |-
+    - 不客气 (bú kèqi) không có gì: đáp lời 谢谢 (xièxie) cảm ơn
+    - 没关系 (méi guānxi) không sao: đáp lời 对不起 (duìbuqǐ) xin lỗi
+    - 明天见 (míngtiān jiàn) mai gặp: đáp lời 再见 (zàijiàn) tạm biệt
+
+    Khi một trong ba câu này nằm trên đề mà bạn nghe một câu hỏi về giờ, nơi hay giá, có thể gạch nó ngay. Còn 你好吗？(Nǐ hǎo ma?) Bạn khoẻ không? thì đáp 我很好 (wǒ hěn hǎo) tôi khoẻ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Nghe cuối câu, đoán người hỏi cần gì
+  tag: recap
+  body: |-
+    - Cuối câu là 吧: cần nhận lời hoặc từ chối.
+    - Có 可以, 能 và 吗: cần cho phép hoặc nhận giúp.
+    - Người hoặc vật + 呢: cần một câu cùng kiểu với câu trước, hoặc một nơi.
+
+    Rủ bạn học ba việc trong tuần bằng 吧, và yêu cầu bạn ấy từ chối một lần bằng lý do, không dùng chữ 不 (bù).
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Bạn nghe: 明天我们去商店吧？(Míngtiān wǒmen qù shāngdiàn ba?) Câu đáp nào hợp?'
+  options:
+  - 是，是商店 (shì, shì shāngdiàn)
+  - 好的，几点去？(hǎo de, jǐ diǎn qù?)
+  - 我昨天去了 (wǒ zuótiān qù le)
+  answer: 1
+  why: Đây là lời rủ "Mai mình đi cửa hàng nhé?", đáp "Được, mấy giờ đi?". 是 không nhận lời rủ được; "hôm qua tôi
+    đi rồi" không nói gì về ngày mai.
+- q: 'Bạn nghe: 我爱看书，你呢？(Wǒ ài kàn shū, nǐ ne?) Câu đáp nào hợp?'
+  options:
+  - 书在桌子上 (shū zài zhuōzi shang)
+  - 不客气 (bú kèqi)
+  - 我爱听歌 (wǒ ài tīng gē)
+  answer: 2
+  why: '你呢 hỏi cùng một chuyện: tôi thích đọc sách, còn bạn? Đáp "Tôi thích nghe nhạc". Câu về chỗ để sách chỉ trùng
+    từ, 不客气 đáp lời cảm ơn.'
+- q: 'Bạn nghe: 我可以看一下你的书吗？(Wǒ kěyǐ kàn yíxià nǐ de shū ma?) Câu đáp nào hợp?'
+  options:
+  - 可以，在这儿 (kěyǐ, zài zhèr)
+  - 有三本 (yǒu sān běn)
+  - 没关系 (méi guānxi)
+  answer: 0
+  why: Người hỏi xin xem sách một chút, đáp "Được, ở đây này". "Có ba quyển" trả lời câu hỏi số lượng, 没关系 đáp lời
+    xin lỗi.
+- q: 'Bạn nghe: 我的衣服呢？(Wǒ de yīfu ne?) Câu đáp nào hợp?'
+  options:
+  - 我也很好 (wǒ yě hěn hǎo)
+  - 在你房间里 (zài nǐ fángjiān li)
+  - 衣服很漂亮 (yīfu hěn piàoliang)
+  answer: 1
+  why: '呢 đứng một mình sau đồ vật là hỏi vật ở đâu: Quần áo của tôi đâu? Đáp "Ở trong phòng bạn". "Quần áo rất
+    đẹp" chỉ là nhận xét.'

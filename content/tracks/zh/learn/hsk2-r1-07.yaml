@@ -1,0 +1,204 @@
+id: hsk2-r1-07
+chapter: HSK 2 · Đọc 1 · Ghép câu với tranh
+order: 2207
+title: 'Ai đưa, ai nhận: 给, 送, 教, 帮 và vai của từng người'
+level: beginner
+minutes: 10
+summary: Khi hai tranh có cùng hai người, câu hỏi thật là ai làm, ai nhận. Đọc thứ tự người trong câu để không đảo
+  vai.
+learn:
+- Khung "người làm + 给 + người nhận + việc"
+- '送, 教, 帮: người nhận đứng ngay sau động từ'
+- '跟…一起: hai người cùng làm, không ai nhận'
+diagram:
+  nodes:
+  - id: n1
+    label: cùng hai người
+    kind: queue
+    x: 12
+    y: 30
+  - id: n2
+    label: 给 + người + V
+    kind: client
+    x: 36
+    y: 11
+  - id: n3
+    label: 给 = đưa
+    kind: client
+    x: 65
+    y: 11
+  - id: n4
+    label: 送, 教, 帮
+    kind: client
+    x: 36
+    y: 49
+  - id: n5
+    label: 跟…一起
+    kind: storage
+    x: 65
+    y: 49
+  - id: n6
+    label: vẽ mũi tên
+    kind: cache
+    x: 88
+    y: 30
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n3
+    to: n6
+  - id: e6
+    from: n5
+    to: n6
+steps:
+- title: Hai tranh chỉ khác chiều bông hoa
+  tag: problem
+  body: |-
+    > A [tranh: con trai đưa hoa cho mẹ]
+    > B [tranh: mẹ đưa hoa cho con trai]
+
+    Câu: 儿子送给妈妈一些花。(Érzi sòng gěi māma yìxiē huā.) Con trai tặng mẹ ít hoa.
+
+    Hai tranh có đủ con trai, mẹ và hoa. Chọn được A nhờ **thứ tự**: người đứng đầu câu là người làm, người đứng ngay sau 给 (gěi, cho) là người nhận.
+
+    Nhìn thấy đủ ba chữ rồi chọn đại là lỗi dễ mắc nhất ở cặp tranh kiểu này.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Làm việc gì đó cho ai
+  tag: how
+  body: |-
+    爸爸给孩子们做晚饭。(Bàba gěi háizimen zuò wǎnfàn.) Bố nấu bữa tối cho các con.
+    她给奶奶打了一个电话。(Tā gěi nǎinai dǎle yí gè diànhuà.) Cô ấy gọi điện cho bà.
+
+    Người làm đứng trước 给, người nhận đứng sau 给, rồi mới tới việc. Tiếng Việt nói "nấu cơm **cho con**", cụm "cho con" ở cuối; tiếng Trung đưa cụm ấy lên trước động từ.
+
+    Trong tranh của câu đầu, người đứng bếp phải là **bố**. Tranh các con nấu cho bố là sai vai.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Khi phía sau không còn động từ
+  tag: how
+  body: |-
+    医生给了他一些药。(Yīshēng gěile tā yìxiē yào.) Bác sĩ đưa anh ấy ít thuốc.
+    请给我一杯红茶。(Qǐng gěi wǒ yì bēi hóngchá.) Cho tôi một cốc hồng trà.
+
+    Ở đây 给 chính là động từ "đưa, cho". Sau nó là người nhận, rồi tới đồ vật.
+
+    Câu thứ hai là lời của khách. Tranh hợp: khách gọi đồ uống, người bán đứng sau quầy. Chữ 我 (wǒ, tôi) trong câu là người sẽ nhận cốc trà.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Người nhận đứng sát động từ
+  tag: how
+  body: |-
+    姐姐教弟弟游泳。(Jiějie jiāo dìdi yóuyǒng.) Chị dạy em trai bơi.
+    小林帮爷爷拿东西。(Xiǎo Lín bāng yéye ná dōngxi.) Tiểu Lâm xách đồ giúp ông.
+    哥哥送妹妹去学校。(Gēge sòng mèimei qù xuéxiào.) Anh đưa em gái tới trường.
+
+    送 (sòng) có hai nghĩa: **tặng** khi trong câu có món đồ, **đưa đi, tiễn** khi sau nó là người và nơi tới.
+
+    **Làm thử:** ở câu đầu, ai là người biết bơi? Người đứng trước 教 (jiāo, dạy), tức là chị gái.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Không ai nhận, cả hai cùng làm
+  tag: tradeoff
+  body: |-
+    她给丈夫洗衣服。(Tā gěi zhàngfu xǐ yīfu.) Cô ấy giặt quần áo cho chồng.
+    她跟丈夫一起洗衣服。(Tā gēn zhàngfu yìqǐ xǐ yīfu.) Cô ấy cùng chồng giặt quần áo.
+
+    Với câu đầu, tranh chỉ cần một người giặt. Với câu sau, tranh phải có **hai người cùng giặt**.
+
+    跟 (gēn, cùng với) không tạo ra người nhận. Thấy 跟…一起, hãy đếm xem trong tranh có đủ hai người cùng làm không.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Người làm, mũi tên, người nhận
+  tag: recap
+  body: |-
+    Với câu có hai người, vẽ nhanh trên nháp:
+
+    - 给, 送, 教, 帮: mũi tên từ người đứng trước sang người đứng sau.
+    - 跟…一起: không có mũi tên, nối hai người bằng dấu cộng.
+
+    Rồi soi tranh: ai đang cử động, đồ vật nằm trên tay ai, nó đang hướng về phía ai. Tranh khớp là tranh có cùng chiều mũi tên.
+  key: Người đứng trước 给, 送, 教, 帮 là người làm.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  - e6
+  focus:
+  - n6
+check:
+- q: 'Câu: 女儿在教奶奶上网。(Nǚ''ér zài jiāo nǎinai shàngwǎng.) Ghép với tranh nào?'
+  options:
+  - '[tranh: bà chỉ vào điện thoại trên tay cô gái]'
+  - '[tranh: cô gái ngồi xem điện thoại, bà ngủ bên cạnh]'
+  - '[tranh: cô gái chỉ vào điện thoại trên tay bà]'
+  answer: 2
+  why: 'Câu nghĩa là: Con gái đang dạy bà lên mạng. Người đứng trước 教 là người dạy, nên cô gái phải là người chỉ,
+    bà là người học.'
+- q: 'Câu: 同学们给老师唱歌。(Tóngxuémen gěi lǎoshī chàng gē.) Trong tranh đúng, ai đang hát?'
+  options:
+  - Cô giáo
+  - Các bạn học sinh
+  - Cả học sinh và cô giáo cùng hát
+  answer: 1
+  why: 'Câu nghĩa là: Các bạn học sinh hát cho cô giáo nghe. Người đứng trước 给 làm việc hát, cô giáo là người nghe.
+    Muốn nói cùng hát thì dùng 跟…一起.'
+- q: 'Câu: 他跟妻子一起做饭。(Tā gēn qīzi yìqǐ zuò fàn.) Ghép với tranh nào?'
+  options:
+  - '[tranh: chồng nấu ăn, vợ ngồi xem ti vi]'
+  - '[tranh: vợ nấu ăn, chồng ngồi chờ ở bàn]'
+  - '[tranh: hai vợ chồng cùng nấu ăn trong bếp]'
+  answer: 2
+  why: 'Câu nghĩa là: Anh ấy cùng vợ nấu cơm. 跟…一起 đòi cả hai người cùng làm; hai tranh kia chỉ có một người nấu.'
+- q: 'Câu: 妈妈送孩子去车站。(Māma sòng háizi qù chēzhàn.) Ghép với tranh nào?'
+  options:
+  - '[tranh: mẹ và con đi cùng nhau tới bến xe]'
+  - '[tranh: mẹ tặng con một chiếc xe đồ chơi]'
+  - '[tranh: con đứng chờ xe buýt một mình]'
+  answer: 0
+  why: 'Câu nghĩa là: Mẹ đưa con ra bến xe. Sau 送 là người và nơi tới nên 送 nghĩa là đưa đi, không phải tặng. Con
+    đi một mình thì không có ai đưa.'

@@ -1,0 +1,171 @@
+id: goethe-a2-s1-07
+chapter: Goethe A2 · Schreiben Teil 1 · SMS
+order: 3007
+title: 'Trật tự từ trong SMS: động từ đứng thứ hai'
+level: intermediate
+minutes: 10
+summary: Mở câu bằng Leider, Heute hay Am Samstag thì chủ ngữ phải nhường chỗ. Tập đúng ba kiểu câu mà SMS nào cũng
+  dùng.
+learn:
+- 'Câu kể: động từ ở vị trí hai, dù mở đầu bằng gì'
+- 'Câu hỏi Ja/Nein và lời nhờ: động từ đứng đầu'
+- 'Động từ tách: phần đuôi về cuối câu'
+diagram:
+  nodes:
+  - id: n1
+    label: '"Leider ich …"'
+    kind: queue
+    x: 12
+    y: 30
+  - id: n2
+    label: vị trí hai
+    kind: client
+    x: 36
+    y: 11
+  - id: n3
+    label: đuôi về cuối
+    kind: client
+    x: 65
+    y: 11
+  - id: n4
+    label: động từ đầu câu
+    kind: service
+    x: 50
+    y: 49
+  - id: n5
+    label: tìm động từ
+    kind: cache
+    x: 88
+    y: 30
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n3
+    to: n5
+  - id: e5
+    from: n4
+    to: n5
+steps:
+- title: Lỗi nghe rất xuôi tai
+  tag: problem
+  body: |-
+    *Leider ich kann nicht kommen.* Người Việt viết câu này vì tiếng Việt nói "Tiếc là mình không đến được": chữ mở đầu không làm chủ ngữ dịch chỗ.
+
+    Trong tiếng Đức, chữ mở đầu chiếm **vị trí một**. Động từ giữ **vị trí hai**. Chủ ngữ lùi ra sau: *Leider **kann ich** nicht kommen.*
+  show:
+  - n1
+  focus:
+  - n1
+- title: Đổi chữ đầu, giữ động từ
+  tag: how
+  body: |-
+    Cùng một ý, ba cách mở:
+
+    > Ich **habe** heute leider keine Zeit.
+    > Heute **habe** ich leider keine Zeit.
+    > Leider **habe** ich heute keine Zeit.
+
+    Nghĩa của cả ba: Tiếc là hôm nay mình không có thời gian.
+
+    Vị trí một có thể dài hơn một từ: *Am Samstag um acht* **bin** ich schon weg. (Tám giờ thứ Bảy mình đã đi rồi.) Bốn từ đầu vẫn tính là một vị trí.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: anrufen, mitbringen, abholen
+  tag: how
+  body: |-
+    Động từ tách rời phần đầu và gửi nó về cuối câu:
+
+    - **anrufen** (gọi điện): Ich **rufe** dich morgen **an**.
+    - **mitbringen** (mang theo): Ich **bringe** einen Salat **mit**.
+    - **abholen** (đón): Ich **hole** dich um sieben **ab**.
+
+    Có động từ tình thái thì chúng dính lại ở cuối: *Ich kann dich um sieben **abholen**.* (Bảy giờ mình đón bạn được.)
+
+    **Làm thử:** viết "Mai mình mang bánh theo." Đáp án: *Morgen bringe ich Kuchen mit.*
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Hỏi và nhờ
+  tag: idea
+  body: |-
+    > **Hast** du am Freitag Zeit?
+    > **Kannst** du mir bitte helfen?
+    > **Bring** bitte Getränke **mit**!
+
+    Nghĩa: Thứ Sáu bạn rảnh không? Bạn giúp mình được không? Bạn mang đồ uống theo nhé!
+
+    Câu hỏi có từ để hỏi thì từ đó ở vị trí một, động từ vẫn thứ hai: *Wann **kommst** du?* (Khi nào bạn đến?)
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Khoanh động từ khi soát bài
+  tag: recap
+  body: |-
+    Soát trật tự từ trong 30 giây: khoanh động từ chia của từng câu, rồi kiểm:
+
+    - Câu kể: đứng thứ hai
+    - Câu hỏi Ja/Nein, lời nhờ: đứng đầu
+    - Sau weil, dass, wenn: đứng cuối
+
+    Mỗi SMS chỉ có ba hoặc bốn động từ chia, nên bước này luôn kịp làm.
+  key: Khoanh động từ chia, đếm vị trí, sửa trước khi soát đuôi.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  - e5
+  focus:
+  - n5
+check:
+- q: Câu nào đúng trật tự từ?
+  options:
+  - Morgen ich muss früh aufstehen.
+  - Morgen muss früh ich aufstehen.
+  - Morgen muss ich früh aufstehen.
+  answer: 2
+  why: '"Morgen" chiếm vị trí một, "muss" ở vị trí hai, chủ ngữ "ich" đứng ngay sau động từ. Nghĩa: Mai mình phải
+    dậy sớm.'
+- q: '"Ich ___ dich am Bahnhof ___." (abholen) Điền thế nào?'
+  options:
+  - abhole / (để trống)
+  - hole / ab
+  - ab / hole
+  answer: 1
+  why: 'Trong câu kể hiện tại, động từ tách rời: phần chia "hole" ở vị trí hai, "ab" về cuối. Nghĩa: Mình đón bạn
+    ở ga.'
+- q: 'Sắp xếp thành lời nhờ đúng: mir / schick / die Adresse / bitte'
+  options:
+  - Schick mir bitte die Adresse!
+  - Mir schick bitte die Adresse!
+  - Bitte mir schick die Adresse!
+  answer: 0
+  why: 'Lời nhờ với du bắt đầu bằng động từ "Schick"; nếu mở bằng "Bitte" thì động từ vẫn phải theo ngay sau: "Bitte
+    schick mir die Adresse!".'

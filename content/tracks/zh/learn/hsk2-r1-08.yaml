@@ -1,0 +1,194 @@
+id: hsk2-r1-08
+chapter: HSK 2 · Đọc 1 · Ghép câu với tranh
+order: 2208
+title: Khi câu là lời của người trong tranh, không phải lời tả tranh
+level: beginner
+minutes: 11
+summary: Có câu không nhắc tên vật nào trong tranh vì đó là điều một nhân vật đang nói. Hỏi ai nói, với ai, ở đâu
+  để tìm ra cảnh.
+learn:
+- Nhận ra câu là lời nói nhờ 你, 您, 吧, 请
+- Đoán nơi chốn từ câu nói ở quán, cửa hàng, bệnh viện
+- Đoán thời tiết và cảm giác từ lời than, lời rủ
+diagram:
+  nodes:
+  - id: n1
+    label: ai đang nói?
+    kind: server
+    x: 50
+    y: 30
+  - id: n2
+    label: mua và ăn
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: gọi và gặp
+    kind: service
+    x: 83
+    y: 12
+  - id: n4
+    label: lạnh, nóng, mệt
+    kind: service
+    x: 83
+    y: 48
+  - id: n5
+    label: ba câu hỏi
+    kind: client
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+steps:
+- title: Không có chữ "bác sĩ" mà vẫn là bác sĩ
+  tag: problem
+  body: |-
+    您哪儿不舒服？(Nín nǎr bù shūfu?) Anh chị thấy khó chịu ở đâu?
+
+    Trong câu không có bác sĩ, bệnh viện hay thuốc. Nhưng người hỏi câu này bằng cách xưng hô lịch sự 您 (nín) hợp nhất là bác sĩ. Tranh khớp: [tranh: bác sĩ ngồi đối diện một bệnh nhân].
+
+    Dấu hiệu của lời nói: có 你, 您, 我们, có 吧, 请, hoặc cả câu là câu hỏi. Khi đó đừng dò từng chữ, hãy hỏi **ai nói, nói với ai, ở đâu**.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Lời ở quầy hàng, quán ăn
+  tag: idea
+  body: |-
+    太贵了，便宜一点儿吧。(Tài guì le, piányi yìdiǎnr ba.) Đắt quá, bớt một chút đi.
+    Người nói là khách đang trả giá với người bán.
+
+    你们这儿有什么好吃的菜？(Nǐmen zhèr yǒu shénme hǎochī de cài?) Quán mình có món gì ngon?
+    Người nói là khách trong quán, có thể đang xem thực đơn.
+
+    这件衣服有大一点儿的吗？(Zhè jiàn yīfu yǒu dà yìdiǎnr de ma?) Áo này có cỡ lớn hơn không?
+    Người nói đang thử áo và thấy chật. Không có chữ "chật" trong câu, bạn suy ra từ yêu cầu đổi cỡ.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Điện thoại, lần đầu gặp mặt
+  tag: idea
+  body: |-
+    喂，你到哪儿了？我在车站等你呢。(Wèi, nǐ dào nǎr le? Wǒ zài chēzhàn děng nǐ ne.) A lô, cậu tới đâu rồi? Mình đang đợi ở bến xe đây.
+    Tranh: một người cầm điện thoại đứng ở bến, nhìn quanh.
+
+    你好，我姓高，很高兴认识你。(Nǐ hǎo, wǒ xìng Gāo, hěn gāoxìng rènshi nǐ.) Chào bạn, tôi họ Cao, rất vui được làm quen.
+    Tranh: hai người bắt tay.
+
+    喂 (wèi, a lô) mở đầu một cuộc điện thoại, nên hãy tìm người đang cầm điện thoại.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Lời than thay cho lời tả
+  tag: idea
+  body: |-
+    外面这么冷，你怎么穿这么少？(Wàimiàn zhème lěng, nǐ zěnme chuān zhème shǎo?) Ngoài trời lạnh thế này, sao cậu mặc ít vậy?
+    Tranh: trời tuyết, một người mặc áo mỏng.
+
+    我太累了，我们休息一会儿吧。(Wǒ tài lèi le, wǒmen xiūxi yíhuìr ba.) Tôi mệt quá, mình nghỉ một lát đi.
+    Tranh: hai người đi đường dài, một người ngồi xuống ven đường.
+
+    Câu đầu không có chữ "tuyết", câu sau không có chữ "đi bộ". Bạn đi từ **cảm giác** ra **cảnh**.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Làm thử với hai câu nói
+  tag: how
+  body: |-
+    **Làm thử:** ai nói, với ai, ở đâu?
+
+    1. 来，再吃一个饺子！(Lái, zài chī yí gè jiǎozi!) Nào, ăn thêm một cái sủi cảo nữa!
+    2. 你看，这是我小时候，那时候我六岁。(Nǐ kàn, zhè shì wǒ xiǎoshíhou, nà shíhou wǒ liù suì.) Cậu xem, đây là tớ hồi nhỏ, lúc ấy tớ sáu tuổi.
+
+    **Đáp án:** câu 1 là người đang gắp thức ăn (bà, mẹ) nói với người ngồi cùng bàn. Câu 2 là một người lớn nói với bạn khi hai người xem ảnh cũ. Chữ 这 (zhè, đây) trỏ vào tấm ảnh, không trỏ vào một em bé thật.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Đặt câu vào miệng nhân vật
+  tag: recap
+  body: |-
+    Câu là lời nói thì trong tranh phải có người **nói được** câu đó: đúng vai, đúng lúc, đúng chỗ.
+
+    Kiểm bằng cách đặt câu vào miệng từng nhân vật. Em bé đang ngủ không thể nói "mình nghỉ một lát đi". Người bán hàng không nói "bớt một chút đi".
+
+    Mỗi ngày, chọn một câu tiếng Trung đã học và tả bằng tiếng Việt một bức tranh mà câu ấy có thể được nói ra.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e1
+  - e2
+  - e3
+  - e4
+  focus:
+  - n1
+  - n5
+check:
+- q: 'Câu: 慢点儿开车，路上人很多。(Màn diǎnr kāichē, lùshang rén hěn duō.) Ghép với tranh nào?'
+  options:
+  - '[tranh: người vợ ngồi trong ô tô nói với người chồng đang lái]'
+  - '[tranh: người đàn ông đi bộ giữa phố đông]'
+  - '[tranh: hai người đứng chờ xe buýt ở bến]'
+  answer: 0
+  why: 'Câu nghĩa là: Lái chậm thôi, đường đông người lắm. Lời này nói với người đang lái xe. Hai tranh kia có đường
+    phố hoặc bến xe nhưng không ai cầm lái.'
+- q: 'Câu: 生日快乐！这块手表是送给你的。(Shēngrì kuàilè! Zhè kuài shǒubiǎo shì sòng gěi nǐ de.) Ghép với tranh nào?'
+  options:
+  - '[tranh: cô gái trả tiền mua đồng hồ trong cửa hàng]'
+  - '[tranh: cô gái đưa hộp đồng hồ cho bạn ở tiệc sinh nhật]'
+  - '[tranh: cô gái một mình nhìn đồng hồ trên tay]'
+  answer: 1
+  why: 'Câu nghĩa là: Chúc mừng sinh nhật! Chiếc đồng hồ này tặng bạn. Lời này cần có người nhận đứng trước mặt,
+    nên cảnh mua hàng và cảnh một mình đều không hợp.'
+- q: 'Câu: 里面有人吗？我可以进来吗？(Lǐmiàn yǒu rén ma? Wǒ kěyǐ jìnlái ma?) Ghép với tranh nào?'
+  options:
+  - '[tranh: người đàn ông ngồi trong phòng đọc sách]'
+  - '[tranh: người đàn ông khoá cửa ra về]'
+  - '[tranh: người đàn ông gõ cửa một căn phòng]'
+  answer: 2
+  why: 'Câu nghĩa là: Trong đó có ai không? Tôi vào được không? Người nói đang ở ngoài và chưa vào, nên hợp với
+    cảnh gõ cửa.'
+- q: 'Câu: 请问，去机场怎么走？(Qǐngwèn, qù jīchǎng zěnme zǒu?) Ghép với tranh nào?'
+  options:
+  - '[tranh: người kéo vali ngồi trên máy bay]'
+  - '[tranh: người lái taxi ngồi một mình chờ khách]'
+  - '[tranh: người kéo vali hỏi một người đi đường]'
+  answer: 2
+  why: 'Câu nghĩa là: Xin hỏi, ra sân bay đi đường nào? 请问 mở đầu lời hỏi người lạ, và người hỏi còn chưa tới sân
+    bay.'

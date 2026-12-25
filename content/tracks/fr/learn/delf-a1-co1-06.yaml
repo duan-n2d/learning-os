@@ -1,0 +1,195 @@
+id: delf-a1-co1-06
+chapter: DELF A1 · Nghe 1 · Nhận ra một sự kiện
+order: 1106
+title: 'Nghe giá vé: số tiền nào là của bạn'
+level: beginner
+minutes: 11
+summary: Bắt đúng số tiền từ 70 đến 99, phần lẻ sau chữ euros, rồi xác định giá dành cho ai và cả nhóm trả bao nhiêu.
+learn:
+- Chờ chữ "euros" rồi mới viết số
+- Nối từng giá với đúng nhóm người
+- Phân biệt giá một vé với tổng tiền
+diagram:
+  nodes:
+  - id: n1
+    label: chờ euros
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: phần lẻ
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: giá của ai
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: gratuit
+    kind: service
+    x: 68
+    y: 46
+  - id: n5
+    label: đếm người
+    kind: client
+    x: 32
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+steps:
+- title: Viết 60 quá sớm khi người ta nói 70
+  tag: problem
+  body: |-
+    Số từ 70 đến 99 ghép từ nhiều phần:
+
+    - *soixante-dix* = 60 + 10 = **70**
+    - *soixante-quinze* = 60 + 15 = **75**
+    - *quatre-vingts* = 4 × 20 = **80**
+    - *quatre-vingt-cinq* = 80 + 5 = **85**
+    - *quatre-vingt-dix* = 80 + 10 = **90**
+
+    Nghe *soixante* mà viết ngay 60 thì lỡ mất phần sau. Hãy để bút chờ tới chữ *euros* rồi mới viết con số trọn vẹn.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Số đứng sau chữ "euros"
+  tag: how
+  body: |-
+    Phần lẻ đứng **sau** *euros*:
+
+    - *trois euros cinquante*: 3,50 €
+    - *douze euros vingt*: 12,20 €
+
+    Trước *euros* cũng có nối âm như trước *heures*: *deux euros* (2 €) là "đơ-zơ-rô", *douze euros* (12 €) là "đu-zơ-rô".
+
+    **Làm thử:** viết bằng số *six euros soixante* và *seize euros dix*. Đáp án: 6,60 € và 16,10 €.
+  key: Trước "euros" là phần chẵn, sau "euros" là phần lẻ.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Mỗi giá đi với một nhóm người
+  tag: how
+  body: |-
+    > Le cirque Baladin est en ville ! Les places sont à quatorze euros. Pour les étudiants, c'est dix euros. C'est gratuit pour les enfants de moins de cinq ans.
+
+    Nghĩa: Đoàn xiếc Baladin tới thành phố! Vé giá 14 euro. Sinh viên thì 10 euro. Trẻ dưới 5 tuổi được miễn phí.
+
+    Khi nghe, ghi thành cặp: *14, tous* (mọi người), *10, étudiants* (sinh viên), *0, moins de 5 ans* (dưới 5 tuổi). Chữ *pour* (cho) báo rằng tên một nhóm người sắp tới. *Moins de … ans* là "dưới … tuổi", *plus de … ans* là "trên … tuổi".
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Miễn phí cái gì?
+  tag: idea
+  body: |-
+    *C'est gratuit* (miễn phí) và *L'entrée est libre* (vào cửa tự do) đều nghĩa là không phải mua vé. Nhưng miễn phí vào cửa chưa phải miễn phí mọi thứ:
+
+    > L'entrée est gratuite, mais le repas est à huit euros. (Vào cửa miễn phí, nhưng bữa ăn giá 8 euro.)
+
+    Nếu đề hỏi *Le repas coûte combien ?* (Bữa ăn bao nhiêu tiền?) thì đáp án là 8 €. Nếu đề hỏi *L'entrée coûte combien ?* (Vào cửa bao nhiêu tiền?) thì đáp án là *C'est gratuit*. Hãy gạch danh từ trong câu hỏi trước khi nghe.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Một vé hay cả nhà
+  tag: how
+  body: |-
+    **Làm thử** với đoàn xiếc Baladin: anh Karim đi cùng vợ và con trai 3 tuổi. Cả nhà trả bao nhiêu?
+
+    - Karim và vợ không phải sinh viên: 14 + 14 = 28 €
+    - Con trai dưới 5 tuổi: 0 €
+    - Tổng: **28 €**
+
+    Câu hỏi *Une place coûte combien ?* (Một vé bao nhiêu?) thì trả lời 14 €. Câu hỏi *La famille paie combien ?* (Cả nhà trả bao nhiêu?) thì trả lời 28 €. *Par personne* (mỗi người) và *par famille* (mỗi gia đình) cũng đổi cách tính như vậy.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Số, người, phép tính
+  tag: recap
+  body: |-
+    Đi theo ba bước: chờ chữ *euros* để có số trọn vẹn, tìm chữ *pour* để biết giá của ai, rồi xem câu hỏi hỏi một vé hay cả nhóm.
+
+    Ghi giá theo cặp "số và người" ngay trong lượt nghe đầu. Lượt hai chỉ còn việc kiểm phần lẻ và tuổi.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e1
+  - e2
+  - e3
+  - e4
+  focus:
+  - n1
+  - n3
+  - n5
+check:
+- q: « Le dîner du nouvel an coûte soixante-quinze euros par personne. » Một người trả bao nhiêu?
+  options:
+  - 65 €
+  - 75 €
+  - 95 €
+  answer: 1
+  why: '« Soixante-quinze » là 60 + 15 = 75. Sáu mươi lăm là « soixante-cinq », chín mươi lăm là « quatre-vingt-quinze
+    ». Nghĩa: Bữa tối mừng năm mới giá 75 euro mỗi người.'
+- q: « L'entrée est à douze euros, et à six euros pour les moins de seize ans. » Samira 35 tuổi đi với con gái 10
+    tuổi. Hai mẹ con trả tổng cộng bao nhiêu?
+  options:
+  - 12 €
+  - 18 €
+  - 24 €
+  answer: 1
+  why: 'Người lớn 12 €, con gái dưới 16 tuổi trả 6 €: 12 + 6 = 18 €. 24 € là hai vé người lớn. « Seize ans » (16
+    tuổi) là tuổi, không phải giá.'
+- q: « L'entrée de la fête est libre. Le repas est à onze euros. » Léon chỉ vào nghe nhạc, không ăn. Anh ấy trả
+    bao nhiêu?
+  options:
+  - 0 €, c'est gratuit
+  - 11 €
+  - 22 €
+  answer: 0
+  why: « L'entrée est libre » là vào cửa không mất tiền. 11 € chỉ dành cho bữa ăn (le repas), mà Léon không ăn.
+- q: « La visite guidée coûte sept euros cinquante. » Viết bằng số thế nào?
+  options:
+  - 7,50 €
+  - 17,50 €
+  - 57 €
+  answer: 0
+  why: '« Sept euros » là phần chẵn, « cinquante » đứng sau chữ euros nên là phần lẻ: 7,50 €. Mười bảy là « dix-sept
+    », năm mươi bảy là « cinquante-sept euros ». Nghĩa: Buổi tham quan có người hướng dẫn giá 7 euro 50.'

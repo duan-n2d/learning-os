@@ -1,0 +1,186 @@
+id: goethe-a2-s1-01
+chapter: Goethe A2 · Schreiben Teil 1 · SMS
+order: 3001
+title: 'Đề SMS của Goethe A2: ba ý, 20 đến 30 từ'
+level: intermediate
+minutes: 9
+summary: Biết đề Schreiben Teil 1 yêu cầu gì, một SMS đủ ý trông thế nào và vì sao thiếu một ý thiệt hơn sai một
+  đuôi từ.
+learn:
+- 'Đọc đúng ba phần của đề: tình huống, người nhận, ba ý'
+- Độ dài 20-30 từ và cách đếm
+- Một SMS mẫu bóc theo từng ý
+diagram:
+  nodes:
+  - id: n1
+    label: SMS A2
+    kind: server
+    x: 50
+    y: 30
+  - id: n2
+    label: tình huống
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: ba ý
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: 20-30 từ
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: đủ ý trước
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: một mạch
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Ngắn nhưng phải đủ ba việc
+  tag: problem
+  body: |-
+    Phần Schreiben của A2 dài 30 phút cho hai bài. Bài đầu là một SMS gửi bạn bè hoặc người quen, khoảng **20-30 từ**, và phải trả lời đủ **ba ý** in trong đề.
+
+    Với chừng ấy từ, không còn chỗ cho câu dạo đầu. Người viết hay mắc hai lỗi: kể dài ý thứ nhất rồi quên ý thứ ba, hoặc viết ba câu rời mà người nhận không hiểu chuyện gì.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Ai viết, cho ai, vì chuyện gì
+  tag: idea
+  body: |-
+    Một đề tự soạn theo đúng kiểu này:
+
+    > Sie haben das Fahrrad von Ihrem Nachbarn Felix geliehen. Schreiben Sie Felix eine SMS.
+    > – Bedanken Sie sich für das Fahrrad.
+    > – Schreiben Sie, was kaputt ist.
+    > – Fragen Sie, wann er zu Hause ist.
+
+    Nghĩa: Bạn đã mượn xe đạp của anh hàng xóm Felix. Hãy cảm ơn, viết cái gì bị hỏng, hỏi khi nào anh ấy ở nhà.
+
+    Felix là hàng xóm quen, nên dùng **du**, không dùng Sie. Chữ *Sie* trong đề là lời đề nói với bạn.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Mỗi ý thành một câu
+  tag: how
+  body: |-
+    > Hallo Felix,
+    > vielen Dank für dein Fahrrad! Leider ist das Licht kaputt, aber ich habe schon ein neues gekauft. Wann bist du heute zu Hause?
+    > Liebe Grüße
+    > Minh
+
+    Nghĩa: Chào Felix, cảm ơn cậu nhiều vì chiếc xe đạp! Tiếc là đèn bị hỏng, nhưng mình đã mua cái mới rồi. Hôm nay khi nào cậu ở nhà? Thân mến, Minh.
+
+    Ba câu ứng với ba ý, đúng thứ tự của đề. Chữ *Leider* (tiếc là) nối ý hai vào ý một, nên tin nhắn đọc liền mạch.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Đếm cả lời chào và tên
+  tag: how
+  body: |-
+    Đếm SMS trên: Hallo, Felix là 2 từ; câu cảm ơn 5 từ; câu về đèn 12 từ; câu hỏi 6 từ; lời chào cuối và tên 3 từ. Tổng cộng **28 từ**.
+
+    **Làm thử:** đếm câu "Ich komme leider erst um acht Uhr." Câu này có 7 từ. Số viết bằng chữ số (8) hay bằng chữ (acht) đều tính một từ.
+
+    Viết quen vài bài, bạn sẽ thấy ba câu cộng lời chào thường rơi vào khoảng 25-30 từ, nên không cần đếm từng chữ.
+  key: Ba câu vừa phải cộng chào và tên là đủ 20-30 từ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Thiếu ý nặng hơn sai đuôi
+  tag: tradeoff
+  body: |-
+    Bài viết được xem ở hai mặt: bạn có hoàn thành nhiệm vụ không, và ngôn ngữ có đủ rõ, đúng không. Sai *eine neue Licht* thay cho *ein neues Licht* vẫn hiểu được. Quên hỏi "khi nào ở nhà" thì mất hẳn một phần nhiệm vụ.
+
+    Vì vậy, viết xong hãy chỉ tay vào từng gạch đầu dòng của đề và tìm câu trả lời tương ứng trước khi soát ngữ pháp.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Chào, ba câu, chào cuối, tên
+  tag: recap
+  body: |-
+    Khung của mọi SMS A2: lời chào có tên, ba câu cho ba ý, một lời kết ngắn, tên bạn.
+
+    Chín bài sau đi vào từng phần: đọc lệnh, mở và kết, xin lỗi kèm lý do, đề nghị và hẹn giờ, từ vựng, trật tự từ, cắt gọn, sửa lỗi và luyện bấm giờ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Đề yêu cầu: cảm ơn vì cuốn sách, viết bạn thích phần nào, hỏi Lena có rảnh cuối tuần không. Bài làm: "Hallo
+    Lena, danke für das Buch! Das Ende finde ich super. Liebe Grüße, An". Bài này thiếu gì?'
+  options:
+  - Lời cảm ơn vì cuốn sách
+  - Câu hỏi về cuối tuần
+  - Phần bạn thích trong sách
+  answer: 1
+  why: '"Danke für das Buch" là lời cảm ơn, "Das Ende finde ich super" là phần yêu thích (đoạn kết). Chưa có câu
+    nào hỏi Lena rảnh cuối tuần không.'
+- q: Bạn nhắn cho anh hàng xóm quen tên Felix. Câu nào hợp nhất?
+  options:
+  - Wann sind Sie zu Hause, Herr Felix?
+  - Wann ist er zu Hause?
+  - Wann bist du zu Hause?
+  answer: 2
+  why: Với người quen gọi bằng tên thì dùng du. "Herr" đi với họ chứ không đi với tên riêng, còn "er" là hỏi về
+    một người thứ ba.
+- q: Câu "Leider kann ich morgen nicht kommen." có bao nhiêu từ?
+  options:
+  - '5'
+  - '6'
+  - '7'
+  answer: 1
+  why: 'Leider, kann, ich, morgen, nicht, kommen: sáu từ. Dấu chấm không tính.'

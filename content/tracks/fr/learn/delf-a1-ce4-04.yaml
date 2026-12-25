@@ -1,0 +1,201 @@
+id: delf-a1-ce4-04
+chapter: DELF A1 · Đọc 4 · Đọc lấy thông tin
+order: 1904
+title: 'Il, elle, ils, son, chez lui: đang nói về ai?'
+level: beginner
+minutes: 11
+summary: Bài giới thiệu người thay tên bằng đại từ liên tục. Tập nối từng il, elle, son, chez lui về đúng nhân vật
+  để không gán nhầm việc.
+learn:
+- Nối il, elle, ils, elles với người đứng trước
+- Hiểu son, sa, ses theo người sở hữu, không theo giống
+- Lập hai cột cho bài có hai nhân vật
+diagram:
+  nodes:
+  - id: n1
+    label: hai nhân vật
+    kind: queue
+    x: 12
+    y: 30
+  - id: n2
+    label: il, elle
+    kind: client
+    x: 36
+    y: 11
+  - id: n3
+    label: ils, elles
+    kind: client
+    x: 65
+    y: 11
+  - id: n4
+    label: son, sa, ses
+    kind: client
+    x: 36
+    y: 49
+  - id: n5
+    label: chez lui
+    kind: client
+    x: 65
+    y: 49
+  - id: n6
+    label: đúng người
+    kind: cache
+    x: 88
+    y: 30
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n3
+    to: n6
+  - id: e6
+    from: n5
+    to: n6
+steps:
+- title: Tên chỉ xuất hiện vài lần
+  tag: problem
+  body: |-
+    > Deux amis, deux villes
+    > Emma et Lucas sont amis depuis l'école primaire. Emma habite à Lille. Elle est infirmière et elle travaille la nuit. Lucas est professeur de musique à Bruxelles. Il a deux filles, Rose et Nina. Elles adorent Emma ! Le dimanche, les deux amis se téléphonent. En juillet, Emma va une semaine chez lui. Elle prend le train avec son vélo.
+
+    Nghĩa: Hai người bạn, hai thành phố. Emma và Lucas là bạn từ hồi tiểu học. Emma sống ở Lille, là y tá, làm ca đêm. Lucas dạy nhạc ở Bruxelles. Anh có hai con gái, Rose và Nina. Hai bé rất mến Emma! Chủ nhật hai người bạn gọi điện cho nhau. Tháng Bảy, Emma tới nhà anh một tuần. Cô đi tàu, mang theo xe đạp.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Lùi về người gần nhất cùng giống
+  tag: how
+  body: |-
+    - *Elle est infirmière* (Cô ấy là y tá): người nữ vừa nhắc là *Emma*
+    - *Il a deux filles* (Anh ấy có hai con gái): người nam vừa nhắc là *Lucas*
+
+    Khi gặp *il* hoặc *elle*, lùi lại tìm tên hoặc danh từ gần nhất cùng giống. Đồ vật cũng vậy: *J'ai une montre. Elle est vieille.* (Mình có một chiếc đồng hồ. Nó cũ rồi.) Ở đây *elle* là chiếc đồng hồ, không phải một cô gái.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Một nhóm người
+  tag: how
+  body: |-
+    - *Elles adorent Emma* (Hai bé rất mến Emma): *elles* là nhóm toàn nữ, tức Rose và Nina
+    - *ils* dùng cho nhóm nam, hoặc nhóm có **ít nhất một** nam
+
+    **Làm thử:** nếu bài viết *Le dimanche, ils se téléphonent* (Chủ nhật họ gọi điện cho nhau), *ils* có thể là Rose và Nina không? Không, vì hai bé là nữ. *Ils* phải là Emma và Lucas.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Giống theo đồ vật, không theo chủ
+  tag: how
+  body: |-
+    *Elle prend le train avec son vélo.* (Cô ấy đi tàu, mang theo xe đạp của mình.) Chữ *son* là giống đực vì *vélo* giống đực, còn chủ xe là Emma.
+
+    - *son vélo*: xe đạp của anh ấy **hoặc** của cô ấy
+    - *sa voiture*: ô tô của anh ấy **hoặc** của cô ấy
+    - *ses filles*: các con gái của anh ấy **hoặc** của cô ấy
+
+    Vì vậy *son*, *sa*, *ses* không cho biết chủ là nam hay nữ. Phải đọc xem câu đang nói về ai.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Nhà của ai
+  tag: how
+  body: |-
+    - *chez lui* (ở nhà anh ấy), *chez elle* (ở nhà cô ấy)
+    - *chez eux* (ở nhà họ), *chez ses parents* (ở nhà bố mẹ)
+
+    *Emma va une semaine chez lui*: *lui* là nam, nên đó là nhà Lucas ở Bruxelles, không phải nhà Emma ở Lille.
+
+    Câu hỏi hay gài chỗ này: *Où est-ce qu'Emma passe une semaine ?* (Emma ở đâu một tuần?) Đáp án *à Bruxelles* không đứng cạnh *chez lui* trong bài, bạn phải nối hai câu.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Lập hai cột tên
+  tag: recap
+  body: |-
+    Bài có hai nhân vật thì viết hai tên lên nháp, mỗi khi đọc một câu thì ghi một chữ vào đúng cột:
+
+    - **Emma**: Lille, y tá, làm đêm, đi tàu
+    - **Lucas**: Bruxelles, dạy nhạc, hai con gái
+
+    Khi làm câu hỏi, tìm tên trong câu hỏi trước rồi chỉ nhìn cột đó. Lựa chọn sai hay lấy đúng một chi tiết có thật nhưng thuộc cột bên kia.
+  key: Chi tiết có thật mà sai người thì vẫn là sai.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  - e6
+  focus:
+  - n6
+check:
+- q: 'Đọc: "Aline travaille avec son frère Rémi. Il prépare le pain et elle sert les clients." Câu hỏi: "Qui prépare
+    le pain ?"'
+  options:
+  - Aline
+  - les clients
+  - Rémi
+  answer: 2
+  why: '"Il" là người nam vừa nhắc: Rémi, em (anh) trai của Aline. "Elle" là Aline, người phục vụ khách (sert les
+    clients).'
+- q: 'Đọc: "Paul a deux sœurs, Marie et Inès. Elles habitent à Nice avec leur mère." Câu hỏi: "Qui habite à Nice
+    ?"'
+  options:
+  - Marie, Inès et leur mère
+  - Paul, Marie et Inès
+  - Paul et sa mère
+  answer: 0
+  why: '"Elles" là nhóm toàn nữ nên không có Paul: đó là Marie và Inès, sống cùng mẹ của họ (leur mère). Nếu có
+    Paul thì bài phải viết "ils".'
+- q: 'Đọc: "Claire va au cinéma avec Marc. Ils prennent sa voiture, parce que Claire n''a pas le permis." Câu hỏi:
+    "C''est la voiture de qui ?"'
+  options:
+  - de Claire
+  - de Marc
+  - de leurs parents
+  answer: 1
+  why: '"Sa voiture" không cho biết chủ là nam hay nữ. Vế sau nói Claire không có bằng lái (n''a pas le permis),
+    nên chiếc xe họ đi là của Marc. Bố mẹ không được nhắc.'
+- q: 'Đọc: "Monsieur Ba téléphone à sa fille. Elle est malade, alors il va chez elle." Câu hỏi: "Où va Monsieur
+    Ba ?"'
+  options:
+  - chez le médecin
+  - chez lui
+  - chez sa fille
+  answer: 2
+  why: '"Chez elle" là nhà người nữ vừa nhắc, tức con gái ông. "Malade" (ốm) làm nhiều người nghĩ tới bác sĩ, nhưng
+    bài không nói ông tới phòng khám.'

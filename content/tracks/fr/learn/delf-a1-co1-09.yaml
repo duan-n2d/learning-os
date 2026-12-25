@@ -1,0 +1,192 @@
+id: delf-a1-co1-09
+chapter: DELF A1 · Nghe 1 · Nhận ra một sự kiện
+order: 1109
+title: 'Giải mẫu: lời mời đám cưới có hai nơi và bốn con số'
+level: beginner
+minutes: 12
+summary: Đi trọn một tin nhắn dài với bốn câu hỏi, có hạn trả lời xen giữa ngày cưới, có nơi bị gạt đi và món đồ
+  bị từ chối.
+learn:
+- Tách ngày của sự kiện khỏi hạn trả lời
+- Dùng "attention" và "pas de" để loại lựa chọn
+- Viết bằng chứng cho từng đáp án
+diagram:
+  nodes:
+  - id: n1
+    label: đọc đề
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: lời mời
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: hai ngày
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: hai nơi
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: giày, hoa
+    kind: client
+    x: 50
+    y: 46
+  - id: n6
+    label: bằng chứng
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Bốn câu hỏi, bốn thứ cần chờ
+  tag: problem
+  body: |-
+    > 1. Le mariage est quel jour ? (Đám cưới ngày nào?) le 2 mai / le 12 juin / le 12 juillet
+    > 2. La fête est où ? (Tiệc ở đâu?) à la mairie (toà thị chính) / au restaurant (nhà hàng) / à la ferme (trang trại)
+    > 3. Samir arrive à quelle heure ? (Samir tới lúc mấy giờ?) 9 h / 15 h / 19 h
+    > 4. Samir prend quoi ? (Samir mang gì?) [hình: bó hoa] / [hình: đôi giày đế bằng] / [hình: chai rượu]
+
+    Đọc thầm số trước: *le deux mai, le douze juin, le douze juillet*. Câu 3 hỏi riêng **Samir**, không hỏi cô dâu chú rể.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Nghe tin của Élodie
+  tag: how
+  body: |-
+    > Bonjour Samir, c'est ta cousine Élodie ! Alors voilà, Julien et moi, on se marie le douze juin. On va à la mairie à quinze heures, juste avec les parents. Toi, tu viens à la fête, à dix-neuf heures. Attention, ce n'est pas au restaurant, c'est à la ferme de mon oncle ! On danse dans l'herbe, alors prends des chaussures plates. Pas de fleurs, s'il te plaît, il y a déjà un grand jardin. Réponds-moi avant le deux mai. Bisous !
+
+    Nghĩa: Chào Samir, chị họ Élodie đây! Chuyện là thế này, chị và Julien cưới nhau ngày 12 tháng 6. Bọn chị tới toà thị chính lúc 15 giờ, chỉ có bố mẹ đi cùng. Còn em thì tới dự tiệc lúc 19 giờ. Chú ý, không phải ở nhà hàng đâu, ở trang trại của cậu chị! Mình nhảy trên cỏ, nên em đi giày đế bằng nhé. Đừng mang hoa, ở đó có vườn lớn rồi. Trả lời chị trước ngày 2 tháng 5. Hôn em!
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: 'Câu 1: ngày cưới và hạn trả lời'
+  tag: how
+  body: |-
+    **Làm thử:** chọn câu 1 trước khi đọc tiếp.
+
+    Tin có hai ngày. *Le douze juin* đi với *on se marie* (chúng tôi cưới nhau). *Le deux mai* đi với *réponds-moi avant* (trả lời trước). Câu hỏi nói về đám cưới, nên đáp án là **le 12 juin**.
+
+    *Le 12 juillet* có đúng số nhưng sai tháng. Người chỉ ghi "12" mà bỏ tên tháng sẽ phân vân giữa hai lựa chọn này.
+  key: 'Ghi ngày kèm động từ: "12 juin, cưới" và "2 mai, trả lời".'
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: 'Câu 2 và 3: mairie hay ferme'
+  tag: how
+  body: |-
+    **Câu 2.** *Attention, ce n'est pas au restaurant, c'est à la ferme* (không phải ở nhà hàng, mà ở trang trại). Nhà hàng bị gạt đi. Toà thị chính là nơi làm lễ, chỉ có bố mẹ. Tiệc ở **trang trại**.
+
+    **Câu 3.** *Quinze heures* là giờ tới toà thị chính của cô dâu chú rể. *Toi, tu viens à la fête, à dix-neuf heures*: chữ *toi* (còn em) báo rằng câu này dành cho Samir. Đáp án là **19 h**. Lựa chọn 9 h dành cho người chỉ nghe được *neuf* trong *dix-neuf*.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: 'Câu 4: món cần và món bị từ chối'
+  tag: how
+  body: |-
+    *Prends des chaussures plates* (mang giày đế bằng) đứng ngay sau lý do *on danse dans l'herbe* (mình nhảy trên cỏ). Đáp án là hình đôi giày.
+
+    *Pas de fleurs* (không hoa) nhắc tới hoa để từ chối. Rượu không có trong tin, chỉ hợp với suy nghĩ "đi đám cưới thì mang rượu". Đừng chọn theo thói quen ngoài đời khi không có câu nào nói vậy.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Mỗi đáp án kèm một cụm trong tin
+  tag: recap
+  body: |-
+    Bảng chữa bài gọn trong bốn dòng:
+
+    - Câu 1: *on se marie le douze juin* (chúng tôi cưới ngày 12/6)
+    - Câu 2: *c'est à la ferme* (ở trang trại)
+    - Câu 3: *toi, tu viens … à dix-neuf heures* (em tới lúc 19 giờ)
+    - Câu 4: *prends des chaussures plates* (mang giày đế bằng)
+
+    Khi tự chữa, dòng nào không viết được bằng chứng thì coi như chưa chắc, dù bạn chọn đúng.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: « Allô Romain ? C'est papi. Ton concert de piano, c'est bien le seize mars ? J'arrive avec mamie à deux heures.
+    » Buổi biểu diễn piano ngày nào?
+  options:
+  - le 2 mars
+  - le 6 mars
+  - le 16 mars
+  answer: 2
+  why: '« Le seize mars » là 16 tháng 3. Số 2 trong tin là giờ ông bà tới (à deux heures). Mùng 6 là « le six ».
+    Cả tin: Romain à? Ông đây. Buổi diễn piano của cháu đúng là ngày 16 tháng 3 chứ? Ông tới cùng bà lúc 2 giờ.'
+- q: « Samedi, on fête les trente ans de Julie. Le repas est chez ses parents, mais la surprise est au bowling,
+    à seize heures ! » La surprise est où ?
+  options:
+  - au bowling
+  - chez les parents de Julie
+  - au restaurant
+  answer: 0
+  why: Câu hỏi về điều bất ngờ (la surprise), nên lấy « au bowling ». Nhà bố mẹ Julie là nơi ăn (le repas). Nhà
+    hàng không được nhắc.
+- q: « Répondez avant le vingt mai pour le pique-nique du trente mai. » Buổi dã ngoại ngày nào?
+  options:
+  - le 13 mai
+  - le 20 mai
+  - le 30 mai
+  answer: 2
+  why: « Le pique-nique du trente mai » là buổi dã ngoại ngày 30/5. Ngày 20 là hạn trả lời (répondez avant). Ngày
+    13 là « treize », dễ nhầm với « trente ».
+- q: « Pour la photo de classe, mettez un tee-shirt blanc. Pas de casquette, s'il vous plaît ! » Học sinh cần gì?
+  options:
+  - '[hình: mũ lưỡi trai]'
+  - '[hình: máy ảnh]'
+  - '[hình: áo phông trắng]'
+  answer: 2
+  why: « Mettez un tee-shirt blanc » là hãy mặc áo phông trắng. « Pas de casquette » là không đội mũ lưỡi trai.
+    Chữ « photo » là ảnh chụp cả lớp, không ai bảo học sinh mang máy ảnh.

@@ -1,0 +1,218 @@
+id: delf-a1-ce4-05
+chapter: DELF A1 · Đọc 4 · Đọc lấy thông tin
+order: 1905
+title: 'Mỗi con số một nhãn: giá, tuổi, khoảng cách, số người'
+level: beginner
+minutes: 11
+summary: Tờ rơi dồn hơn mười con số vào vài dòng. Gắn nhãn cho từng số rồi tính tiền vé cho một gia đình cụ thể.
+learn:
+- Đọc đúng de 4 à 12 ans, moins de 4 ans, à partir de 10 personnes
+- Phân biệt khoảng cách với thời lượng
+- Tính tổng tiền theo từng người
+diagram:
+  nodes:
+  - id: n1
+    label: tờ rơi đầy số
+    kind: server
+    x: 50
+    y: 30
+  - id: n2
+    label: số + €
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: số + ans
+    kind: service
+    x: 50
+    y: 7
+  - id: n4
+    label: số + km, h
+    kind: service
+    x: 83
+    y: 12
+  - id: n5
+    label: số + personnes
+    kind: service
+    x: 83
+    y: 48
+  - id: n6
+    label: 18 €
+    kind: client
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Hơn mười con số, một câu hỏi
+  tag: problem
+  body: |-
+    > La ferme des Trois Chênes
+    > 60 animaux à découvrir en famille
+    > Visite : 1 h 30
+    > Adultes : 7 €. Enfants de 4 à 12 ans : 4 €. Moins de 4 ans : gratuit
+    > Groupes à partir de 10 personnes : 5 € par personne
+    > À 12 km de Saint-Aubert, bus 8
+    > Réservation : 05 36 49 12 30
+
+    Nghĩa: Nông trại Ba Cây Sồi. 60 con vật cho cả nhà khám phá. Tham quan: 1 tiếng 30. Người lớn 7 €, trẻ 4 đến 12 tuổi 4 €, dưới 4 tuổi miễn phí. Nhóm từ 10 người: 5 € một người. Cách Saint-Aubert 12 km, xe buýt số 8. Đặt chỗ qua điện thoại.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Giá đi với một nhóm người
+  tag: idea
+  body: |-
+    Giá tiền ít khi đứng một mình. Hãy đọc chữ đứng trước nó:
+
+    - *Adultes : 7 €* (người lớn)
+    - *Enfants : 4 €* (trẻ em)
+    - *5 € par personne* (5 € một người, chỉ khi đi nhóm)
+
+    *Tarif réduit* (giá giảm) dành cho một số người, *plein tarif* (giá đầy đủ) cho người còn lại. *Gratuit* là 0 €, *offert* (được tặng) cũng là 0 €.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Tuổi quyết định giá
+  tag: idea
+  body: |-
+    - *de 4 à 12 ans*: từ 4 đến 12 tuổi, **tính cả** 4 và 12
+    - *moins de 4 ans*: dưới 4 tuổi, tức 0, 1, 2, 3
+    - *plus de 65 ans*: trên 65 tuổi
+    - *à partir de 16 ans*: từ 16 tuổi trở lên, tính cả 16
+
+    **Làm thử:** một bé 4 tuổi vào nông trại trả bao nhiêu? 4 €, vì *moins de 4 ans* không gồm bé đủ 4 tuổi. Một bạn 13 tuổi thì trả 7 €, giá người lớn.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Xa bao nhiêu, lâu bao nhiêu
+  tag: idea
+  body: |-
+    - *à 12 km de Saint-Aubert*: cách Saint-Aubert 12 cây số
+    - *à 5 minutes de la gare*: cách ga 5 phút đi
+    - *Visite : 1 h 30*: chuyến tham quan dài 1 tiếng rưỡi
+
+    Chữ *à* cộng khoảng cách nghĩa là "cách". Câu hỏi có thể hỏi vòng: *La ferme est dans la ville ?* (Nông trại ở trong thành phố à?) Không, nó nằm ngoài, cách 12 km và phải đi xe buýt số 8.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Từ bao nhiêu người
+  tag: idea
+  body: |-
+    - *à partir de 10 personnes*: từ 10 người trở lên
+    - *10 personnes maximum*: nhiều nhất 10 người
+    - *pour 4 personnes*: dành cho 4 người
+
+    Nhóm chín người không được giá nhóm. Nhóm mười hai người lớn thì trả 12 nhân 5, tức 60 €, thay vì 84 €.
+
+    Hai số còn lại trên tờ rơi chỉ là tên gọi: *bus 8* là xe buýt số 8, dãy 05 36 49 12 30 là số điện thoại.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Tính vé cho một gia đình
+  tag: how
+  body: |-
+    > La famille Lopez arrive : deux adultes, Tina, 9 ans, et Milo, 2 ans. Combien est-ce qu'ils paient ?
+
+    Nghĩa: Nhà Lopez tới: hai người lớn, Tina 9 tuổi và Milo 2 tuổi. Họ trả bao nhiêu?
+
+    - hai người lớn: 7 cộng 7 là 14 €
+    - Tina: 4 €
+    - Milo: miễn phí
+
+    Tổng cộng **18 €**. Bốn người chưa đủ mười nên không dùng giá nhóm. Lựa chọn sai dễ gặp là 22 € (tính tiền cả Milo) và 20 € (lấy 5 € nhân bốn).
+  key: Viết từng người ra nháp rồi mới cộng.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+- title: Gắn nhãn trước, tính sau
+  tag: recap
+  body: |-
+    Khi gặp tờ rơi nhiều số, đi một lượt và ghi một chữ cạnh mỗi số: **T** (tiền), **t** (tuổi), **G** (giờ), **K** (khoảng cách), **N** (số người). Số điện thoại và số xe buýt thì bỏ qua.
+
+    Sau đó đọc câu hỏi, chỉ nhìn những số có nhãn cần dùng. Hai con số giống nhau, như 4 € và 4 ans trong bài này, sẽ không còn lẫn vào nhau.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e1
+  - e2
+  - e3
+  - e4
+  - e5
+  focus:
+  - n1
+check:
+- q: 'Đọc: "Cinéma : 8 €. Moins de 14 ans et plus de 65 ans : 5 €." Une dame de 70 ans va au cinéma avec son petit-fils
+    de 10 ans. Combien est-ce qu''ils paient ?'
+  options:
+  - 10 €
+  - 13 €
+  - 16 €
+  answer: 0
+  why: 'Bà 70 tuổi thuộc "plus de 65 ans", cháu 10 tuổi thuộc "moins de 14 ans", nên cả hai trả giá giảm: 5 cộng
+    5 là 10 €. Kết quả 13 € là do tính bà theo giá thường.'
+- q: 'Đọc: "Maison pour 8 personnes, à 400 m de la plage, 120 € la nuit." Câu hỏi: "Combien coûtent deux nuits ?"'
+  options:
+  - 120 €
+  - 240 €
+  - 400 €
+  answer: 1
+  why: 120 € là giá một đêm (la nuit), hai đêm là 240 €. Số 400 là khoảng cách tới bãi biển tính bằng mét, không
+    phải giá.
+- q: 'Đọc: "Course de 10 km, départ à 9 h. Inscription : 12 €, à partir de 16 ans." Câu nào đúng?'
+  options:
+  - Un garçon de 15 ans ne peut pas participer.
+  - L'inscription coûte 10 €.
+  - La course dure 9 heures.
+  answer: 0
+  why: '"À partir de 16 ans" là từ 16 tuổi trở lên nên cậu bé 15 tuổi chưa được tham gia. Phí đăng ký là 12 €, số
+    10 là quãng đường. 9 h là giờ xuất phát, không phải thời lượng.'

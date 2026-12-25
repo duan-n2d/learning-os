@@ -1,0 +1,191 @@
+id: goethe-a2-s1-09
+chapter: Goethe A2 · Schreiben Teil 1 · SMS
+order: 3009
+title: Sửa một SMS có sáu lỗi người Việt hay mắc
+level: intermediate
+minutes: 11
+summary: Soi một tin nhắn hiểu được nhưng nhiều lỗi, sửa theo thứ tự động từ, đại từ, giới từ rồi viết hoa.
+learn:
+- Danh sách sáu lỗi cần soát mỗi lần viết
+- danken dir, treffen uns, weil và động từ cuối
+- Quy trình soát bài trong ba phút
+diagram:
+  nodes:
+  - id: n1
+    label: bản gốc
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: động từ
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: đại từ
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: viết hoa
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: bản đã sửa
+    kind: service
+    x: 50
+    y: 46
+  - id: n6
+    label: soát ba lượt
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Hiểu được, nhưng lỗi ở cả ba câu
+  tag: problem
+  body: |-
+    Đề: trả lời lời mời của Lukas. Cảm ơn, viết vì sao không tới được, đề nghị ngày khác.
+
+    > Hallo Lukas, Ich danke dich für die Einladung. Leider ich kann nicht kommen, weil ich habe eine Prüfung am Samstag. Können wir treffen am Sonntag? Viele grüße Hoa
+
+    Ý muốn nói: Chào Lukas, cảm ơn bạn vì lời mời. Tiếc là mình không đến được vì thứ Bảy có bài thi. Chủ nhật mình gặp nhau được không? Thân mến, Hoa.
+
+    **Làm thử:** tìm đủ sáu lỗi trước khi sang bước sau.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Lỗi vị trí ở câu hai
+  tag: how
+  body: |-
+    - *Leider ich kann* thành **Leider kann ich**: động từ ở vị trí hai.
+    - *weil ich habe eine Prüfung am Samstag* thành **weil ich am Samstag eine Prüfung habe**: sau weil, động từ về cuối.
+
+    Hai lỗi này đứng đầu danh sách soát vì chúng làm người Đức phải đọc lại câu. Sửa động từ xong, câu đã rõ hơn hẳn dù đại từ còn sai.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: dir hay dich, và chữ uns bị quên
+  tag: how
+  body: |-
+    - *Ich danke dich* thành **Ich danke dir**: *danken* đi với Dativ. Nhóm hay gặp cùng kiểu: *helfen* (giúp), *gefallen* (thấy thích), *gehören* (thuộc về).
+    - *Können wir treffen* thành **Können wir uns … treffen**.
+
+    So sánh: *Ich rufe **dich** an* (Akkusativ), *Ich helfe **dir*** (Dativ). Học động từ kèm sẵn đại từ thì không phải đoán.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Hai chữ cái cuối cùng
+  tag: how
+  body: |-
+    - *Hallo Lukas, **I**ch* thành **ich**: viết thường sau dấu phẩy của lời chào.
+    - *Viele **g**rüße* thành **Grüße**: danh từ luôn viết hoa.
+
+    Danh từ trong SMS này: Einladung, Prüfung, Samstag, Sonntag, Grüße. Thử đặt mạo từ phía trước: *die Einladung, der Samstag* đều đặt được, nên đều là danh từ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: 29 từ, đủ ba ý
+  tag: idea
+  body: |-
+    > Hallo Lukas,
+    > ich danke dir für die Einladung. Leider kann ich nicht kommen, weil ich am Samstag eine Prüfung habe. Können wir uns am Sonntag treffen?
+    > Viele Grüße
+    > Hoa
+
+    Không có từ mới nào được thêm. Bài tốt lên nhờ đặt lại đúng chỗ những từ bạn đã biết.
+  key: Bài này không thiếu từ vựng, nó thiếu vị trí và dạng đúng của từ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Động từ, đại từ, chữ hoa
+  tag: recap
+  body: |-
+    Dành ba phút cuối, mỗi lượt chỉ nhìn một thứ:
+
+    1. **Động từ**: vị trí hai, hay cuối câu sau weil/dass?
+    2. **Đại từ**: mir/mich, dir/dich, có thiếu *uns* không?
+    3. **Chữ hoa**: danh từ hoa, chữ sau lời chào thường.
+
+    Ghi lại lỗi nào bạn mắc quá hai lần. Danh sách riêng đó có ích hơn mọi danh sách chung.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: Câu nhờ giúp nào viết đúng?
+  options:
+  - Kannst du mich helfen?
+  - Kannst du ich helfen?
+  - Kannst du mir helfen?
+  answer: 2
+  why: '"Helfen" đi với Dativ nên là "mir". "Mich" là Akkusativ, "ich" là chủ ngữ. Nghĩa: Bạn giúp mình được không?'
+- q: Tìm câu viết đúng hoàn toàn.
+  options:
+  - Am Montag ich habe leider keine Zeit.
+  - Am Montag habe ich leider keine Zeit.
+  - Am montag habe ich leider keine Zeit.
+  answer: 1
+  why: '"Am Montag" chiếm vị trí một nên "habe" phải đứng ngay sau. "Montag" là danh từ, viết hoa. Nghĩa: Tiếc là
+    thứ Hai mình không có thời gian.'
+- q: '"Ich komme nicht mit, weil ich ___." Phần nào điền đúng?'
+  options:
+  - habe zu viel gegessen
+  - zu viel habe gegessen
+  - zu viel gegessen habe
+  answer: 2
+  why: 'Sau weil, động từ chia "habe" đứng cuối cùng, sau cả phân từ "gegessen". Nghĩa: Mình không đi cùng vì đã
+    ăn quá nhiều.'
+- q: '"___ Mia, vielen Dank für das Foto!" Chọn lời chào đúng cho một bạn nữ.'
+  options:
+  - Lieber
+  - Liebe
+  - Lieben
+  answer: 1
+  why: Người nhận là nữ, số ít, nên dùng Liebe. Lieber dành cho nam.

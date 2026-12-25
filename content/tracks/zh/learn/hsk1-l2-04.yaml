@@ -1,0 +1,196 @@
+id: hsk1-l2-04
+chapter: HSK 1 · Nghe 2 · Nghe câu hỏi, chọn câu đáp
+order: 1204
+title: '几, 多少, 多大: câu đáp phải trùng đơn vị'
+level: beginner
+minutes: 10
+summary: Hỏi số lượng thì đáp bằng số kèm đơn vị. Nghe tiếng đứng sau 几 để chọn đúng giữa ba câu đáp có cùng một
+  con số.
+learn:
+- '几 kèm đơn vị: 几口人, 几岁, 几件, 几只'
+- 多少钱 và cách nói giá bằng 块
+- 多大 với 几岁, và câu hỏi có số nhưng không hỏi số
+diagram:
+  nodes:
+  - id: n1
+    label: cùng số sáu
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: 几 + đơn vị
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: 多少
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: 多大
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: số trong câu hỏi
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: số + đơn vị
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Ba câu đáp, một con số
+  tag: problem
+  body: |-
+    Trên đề in:
+
+    - A: 六本 (liù běn) sáu quyển
+    - B: 六岁 (liù suì) sáu tuổi
+    - C: 六块钱 (liù kuài qián) sáu tệ
+
+    Bạn nghe: 你妹妹几岁？(Nǐ mèimei jǐ suì?) Em gái bạn mấy tuổi?
+
+    Con số không giúp gì vì câu nào cũng là sáu. Tiếng *suì* sau *jǐ* mới chọn được B. Hỏi bằng đơn vị nào thì đáp bằng **đơn vị đó**.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Bỏ được danh từ, không bỏ được đơn vị
+  tag: how
+  body: |-
+    - 你家有几口人？(Nǐ jiā yǒu jǐ kǒu rén?) Nhà bạn có mấy người? Đáp: 四口人 (sì kǒu rén) bốn người
+    - 你有几个哥哥？(Nǐ yǒu jǐ gè gēge?) Bạn có mấy anh trai? Đáp: 两个 (liǎng gè) hai người
+    - 你买了几件衣服？(Nǐ mǎile jǐ jiàn yīfu?) Bạn mua mấy chiếc áo? Đáp: 三件 (sān jiàn) ba chiếc
+    - 你家有几只猫？(Nǐ jiā yǒu jǐ zhī māo?) Nhà bạn có mấy con mèo? Đáp: 一只 (yì zhī) một con
+
+    Câu đáp bỏ được danh từ vì ai cũng hiểu, nhưng vẫn giữ 个, 件, 只.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Số lớn hơn và giá tiền
+  tag: how
+  body: |-
+    你们学校有多少学生？(Nǐmen xuéxiào yǒu duōshao xuéshēng?) Trường các bạn có bao nhiêu học sinh? Đáp: 八百个 (bābǎi gè) tám trăm.
+
+    这个杯子多少钱？(Zhège bēizi duōshao qián?) Cái cốc này bao nhiêu tiền? Đáp: 十五块 (shíwǔ kuài) mười lăm tệ.
+
+    几 (jǐ) thường dùng khi người hỏi đoán số nhỏ; 多少 (duōshao) dùng được cho số bất kỳ. Khi nói giá, đơn vị là 块 (kuài); trên nhãn hàng hay thấy 元 (yuán), cùng một giá trị.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Hỏi tuổi, đừng trả lời "to"
+  tag: how
+  body: |-
+    - 几岁 (jǐ suì) thường hỏi trẻ nhỏ: 小朋友，你几岁？(Xiǎopéngyǒu, nǐ jǐ suì?) Bé ơi, cháu mấy tuổi?
+    - 多大 (duō dà) hỏi người lớn hơn: 你哥哥多大？(Nǐ gēge duō dà?) Anh trai bạn bao nhiêu tuổi?
+
+    **Làm thử:** nghe 你弟弟多大？(Nǐ dìdi duō dà?) rồi chọn: 很大 (hěn dà), 两个 (liǎng gè) hay 十九岁 (shíjiǔ suì). Câu này là "Em trai bạn bao nhiêu tuổi?", nên chọn mười chín tuổi. 大 ở đây không phải "to", nên "rất to" là bẫy từ trùng.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: 'Có số, có 吗: hỏi đúng hay không'
+  tag: tradeoff
+  body: |-
+    你家有五口人吗？(Nǐ jiā yǒu wǔ kǒu rén ma?) Nhà bạn có năm người phải không?
+
+    Câu này đã nói sẵn con số và kết thúc bằng 吗 (ma), nên nó hỏi "đúng không". Câu đáp hợp là 对，五口人 (duì, wǔ kǒu rén) đúng, năm người; hoặc 没有，四口人 (méiyǒu, sì kǒu rén) không, bốn người.
+
+    Nghe thấy số ngay trong câu hỏi thì phải chờ tiếng cuối rồi mới chọn.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Nghe đơn vị, nhìn đơn vị
+  tag: recap
+  body: |-
+    Ba bước với câu hỏi số lượng:
+
+    1. Nghe 几 hoặc 多少: biết câu đáp có số.
+    2. Bắt tiếng ngay sau: 口, 岁, 个, 件, 只, 本 hay 钱.
+    3. Tìm câu đáp có cùng đơn vị; riêng 钱 thì tìm 块 hoặc 元.
+
+    Tự hỏi đáp về nhà mình: mấy người, mấy phòng, mấy tuổi, bao nhiêu tiền. Mỗi câu đáp nói đủ số và đơn vị.
+  key: Câu hỏi mang đơn vị nào thì câu đáp mang đơn vị ấy.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Bạn nghe: 你有几本汉语书？(Nǐ yǒu jǐ běn Hànyǔ shū?) Câu đáp nào hợp?'
+  options:
+  - 三岁 (sān suì)
+  - 三点 (sān diǎn)
+  - 三本 (sān běn)
+  answer: 2
+  why: 几本 là mấy quyển, nên đáp "ba quyển". 岁 là tuổi, 点 là giờ. Con số giống nhau, chỉ đơn vị là khác.
+- q: 'Bạn nghe: 这个手机多少钱？(Zhège shǒujī duōshao qián?) Câu đáp nào hợp?'
+  options:
+  - 两个 (liǎng gè)
+  - 两千块 (liǎngqiān kuài)
+  - 两年 (liǎng nián)
+  answer: 1
+  why: 多少钱 hỏi giá, nên đáp "hai nghìn tệ". 两个 là hai cái, trả lời 几个 (jǐ gè); 两年 là hai năm.
+- q: 'Bạn nghe: 你姐姐多大？(Nǐ jiějie duō dà?) Câu đáp nào hợp?'
+  options:
+  - 二十三岁 (èrshísān suì)
+  - 非常大 (fēicháng dà)
+  - 有一个姐姐 (yǒu yí gè jiějie)
+  answer: 0
+  why: 'Với người, 多大 hỏi tuổi: hai mươi ba tuổi. "Rất to" lặp lại tiếng dà nhưng sai nghĩa; "có một chị gái" trả
+    lời câu hỏi có mấy chị.'
+- q: 'Bạn nghe: 你们公司有一百个人吗？(Nǐmen gōngsī yǒu yìbǎi gè rén ma?) Câu đáp nào hợp?'
+  options:
+  - 没有，八十个 (méiyǒu, bāshí gè)
+  - 一百块 (yìbǎi kuài)
+  - 一百岁 (yìbǎi suì)
+  answer: 0
+  why: 'Câu hỏi có 吗: "Công ty bạn có một trăm người không?". Đáp "Không, tám mươi" là hợp. Hai câu kia lặp số một
+    trăm nhưng nói về tiền và tuổi.'

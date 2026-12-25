@@ -709,7 +709,7 @@ test('lesson chat grounds Goethe A1 and IELTS in the selected step and replays t
 
   const before = calls.length
   assert.equal((await send('Quiz or missing step', { ...germanStep, step_index: 2 })).status, 404)
-  assert.equal((await send('Unsupported lesson', { lesson_id: 'de/goethe-a2-h3-01', step_index: 0 })).status, 400)
+  assert.equal((await send('Unsupported lesson', { lesson_id: 'de/goethe-b1-h3-01', step_index: 0 })).status, 400)
   assert.equal((await send('Invalid step', { ...germanStep, step_index: -1 })).status, 400)
   assert.equal(calls.length, before)
 })
@@ -725,7 +725,7 @@ test('FTS step search stays within seeded courses and follows edits and deletes'
   })
   for (const [track, slug, source] of [
     ['de', 'goethe-a1-h3-01', 'seed'],
-    ['de', 'goethe-a2-h3-01', 'seed'],
+    ['de', 'goethe-b1-h3-01', 'seed'],
     ['en', 'ielts-r-summary-01', 'seed'],
     ['en', 'ielts-custom', 'user'],
   ]) insert.run(`${track}/${slug}`, track, slug, 'Test chapter', 'Một bài học', data, source)
@@ -744,7 +744,7 @@ test('FTS step search stays within seeded courses and follows edits and deletes'
   assert.equal((await search('kiemchungfts')).json.length, 2)
   assert.deepEqual((await search('khoabimatkiemtra OR dapankiemtra')).json, [])
   assert.deepEqual((await search('"* () :')).json, [])
-  assert.equal((await search('tin', 'fr')).status, 400)
+  assert.equal((await search('tin', 'it')).status, 400)
 
   const id = 'de/goethe-a1-h3-01'
   const revised = { ...JSON.parse(data), steps: [{ title: 'Bước thay thế', body: 'MetadatchangeFTS' }] }
@@ -787,6 +787,52 @@ test('current-step chat supplies related FTS results from the same course and pe
   DB.db.prepare('UPDATE chat_messages SET lesson_citation=? WHERE id=?')
     .run(JSON.stringify(history.at(-1).lesson_citations[0]), history.at(-1).id)
   assert.equal((await request(path)).json.list.at(-1).lesson_citations.length, 1, 'existing production citation objects still load')
+})
+
+test('DELF, HSK and Goethe A2 search and chat use the correct exam level', async () => {
+  const { DB, request } = fixture()
+  DB.db.exec(`INSERT INTO tracks(id,kind,name,created_at) VALUES
+    ('de','language','German',1),('fr','language','French',1),('zh','language','Chinese',1)`)
+  const insert = DB.db.prepare('INSERT INTO learn_lessons(id,track_id,slug,chapter,title,data,created_at) VALUES (?,?,?,?,?,?,1)')
+  const cases = [
+    { track: 'de', slug: 'goethe-a2-s1-01', other: 'goethe-a1-h1-01',
+      query: 'Überweisung', alt: 'Uberweisung', body: 'Die Überweisung ist morgen fällig.', language: /Goethe A2/ },
+    { track: 'fr', slug: 'ecrire-message-delf-a2', other: 'delf-a1-pe2-01',
+      query: 'réservation', alt: 'reservation', body: 'Votre réservation est confirmée.', language: /DELF A2/ },
+    { track: 'zh', slug: 'hsk1-l1-01', other: 'hsk2-r1-01', query: '喜欢', alt: 'xihuan',
+      body: '我很喜欢喝牛奶。 Wǒ hěn xǐhuan hē niúnǎi.', language: /HSK\s*1/ },
+  ]
+  for (const { track, slug, other, body } of cases) {
+    const steps = [{ title: 'Opening', body: 'Current lesson context.' }, { title: 'Example', body }]
+    insert.run(`${track}/${slug}`, track, slug, 'Exam practice', 'Example lesson', JSON.stringify({ steps }))
+    const otherSteps = [{ title: 'Other example', body: `${body} CROSS_LEVEL_MARKER` }]
+    insert.run(`${track}/${other}`, track, other, 'Exam practice', 'Other level', JSON.stringify({ steps: otherSteps }))
+  }
+  for (const { track, slug, query, alt, body, language } of cases) {
+    const lesson_id = `${track}/${slug}`
+    for (const q of [query, alt]) {
+      const found = await request(`/learn/search?${new URLSearchParams({ q, track })}`)
+      assert.equal(found.status, 200, JSON.stringify(found.json))
+      assert.ok(found.json.some((row) => row.lesson_id === lesson_id && row.step_index === 1 && row.excerpt))
+      assert.equal(found.json.length, 2, 'track search spans both seeded levels')
+    }
+    const thread = (await request('/chat/threads', { track_id: track })).json
+    const AI = { async run(_model, input) {
+      const prompt = JSON.parse(input.messages.at(-1).content)
+      assert.match(input.messages[0].content, language)
+      assert.equal(prompt.lesson_step.body, 'Current lesson context.')
+      assert.deepEqual(prompt.related_steps.map((step) => step.body), [body])
+      return { response: 'This step has the relevant example.\n[B2]' }
+    } }
+    const result = await request(`/chat/threads/${thread.id}/messages`, {
+      content: query, lesson_context: { lesson_id, step_index: 0 },
+    }, 'POST', { AI, AI_PROVIDERS: 'workers' })
+    assert.equal(result.status, 200, JSON.stringify(result.json))
+    assert.deepEqual(result.json.messages[1].lesson_citations.map((hit) => [hit.lesson_id, hit.step_index]), [[lesson_id, 1]])
+  }
+  const han = await request(`/learn/search?${new URLSearchParams({ q: '奶', track: 'zh' })}`)
+  assert.equal(han.status, 200)
+  assert.equal(han.json.length, 2, 'single Han characters match inside unspaced text')
 })
 
 test('URL gate enforces exact trusted HTTPS hosts, no credentials/ports/literals or redirect bypass', async () => {

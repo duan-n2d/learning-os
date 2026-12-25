@@ -1,0 +1,207 @@
+id: hsk2-r2-03
+chapter: HSK 2 · Đọc 2 · Chọn từ điền chỗ trống
+order: 2303
+title: Nhìn chữ ngay trước và ngay sau chỗ trống
+level: intermediate
+minutes: 10
+summary: 'Vài chữ nhỏ cạnh chỗ trống cho biết nó cần loại từ nào: 很, 不, 的, số đếm ở bên trái; động từ, nơi chốn,
+  người ở bên phải.'
+learn:
+- Hai nhóm tín hiệu ở bên trái chỗ trống
+- Hai nhóm tín hiệu ở bên phải chỗ trống
+- Ghép hai phía để chốt từ loại trước khi xét nghĩa
+diagram:
+  nodes:
+  - id: n1
+    label: chỗ trống
+    kind: queue
+    x: 12
+    y: 30
+  - id: n2
+    label: sau 很, 太, 真
+    kind: client
+    x: 36
+    y: 11
+  - id: n3
+    label: sau 不, số, 的
+    kind: client
+    x: 65
+    y: 11
+  - id: n4
+    label: trước động từ
+    kind: client
+    x: 36
+    y: 49
+  - id: n5
+    label: trước nơi, người
+    kind: client
+    x: 65
+    y: 49
+  - id: n6
+    label: khớp hai phía
+    kind: cache
+    x: 88
+    y: 30
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n3
+    to: n6
+  - id: e6
+    from: n5
+    to: n6
+steps:
+- title: Dịch được câu mà vẫn không biết điền gì
+  tag: problem
+  body: |-
+    妈妈在……买菜。(Māma zài …… mǎi cài.)
+
+    Dịch được "mẹ ở … mua đồ ăn" nhưng chưa biết điền gì. Nhìn hai phía: bên trái là 在 (zài, ở), bên phải là động từ 买 (mǎi, mua). Vậy chỗ trống là **nơi chốn**.
+
+    Quay lại sáu từ, chỉ cần tìm từ chỉ nơi, ví dụ 超市 (chāoshì, siêu thị). Câu đủ là: Mẹ đang mua đồ ăn ở siêu thị.
+
+    Hai chữ hàng xóm đã làm xong nửa việc, trước khi bạn cân nhắc nghĩa.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Bên trái là mức độ
+  tag: how
+  body: |-
+    Sau 很 (hěn, rất), 太 (tài, quá), 真 (zhēn, thật), 最 (zuì, nhất) là **tính từ**:
+
+    小月今天真……，穿了一件新衣服。(Xiǎoyuè jīntiān zhēn ……, chuānle yí jiàn xīn yīfu.)
+
+    Điền 漂亮 (piàoliang, đẹp): Tiểu Nguyệt hôm nay đẹp thật, mặc áo mới.
+
+    Ngoại lệ nên nhớ: vài động từ chỉ tình cảm, mong muốn cũng đứng sau 很, như 想 (xiǎng, muốn, nhớ), 喜欢 (xǐhuan, thích), 爱 (ài, yêu).
+
+    我很……去中国旅游。(Wǒ hěn …… qù Zhōngguó lǚyóu.) Điền 想: Tôi rất muốn đi Trung Quốc du lịch.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Ba tín hiệu nữa ở bên trái
+  tag: how
+  body: |-
+    - 不, 没, 会, 可以 đòi **động từ**: 我不……他的意思。(Wǒ bù …… tā de yìsi.) Điền 懂 (dǒng, hiểu): Tôi không hiểu ý anh ấy.
+    - Số đếm, 这, 那, 几 đòi **lượng từ**: 那……先生是谁？(Nà …… xiānsheng shì shéi?) Điền 位 (wèi): Vị kia là ai?
+    - 的 đòi **danh từ**: 你的……真好看！(Nǐ de …… zhēn hǎokàn!) Điền 手表 (shǒubiǎo, đồng hồ): Đồng hồ của bạn đẹp thật!
+
+    Ba tín hiệu này phải đứng sát chỗ trống. Nếu ở giữa còn chữ khác thì xét lại.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Bên phải là việc đang làm
+  tag: how
+  body: |-
+    Chủ ngữ, chỗ trống, rồi tới động từ: đó là chỗ của **phó từ**.
+
+    他……到家了。(Tā …… dào jiā le.) Điền 已经 (yǐjīng, đã): Anh ấy về tới nhà rồi.
+    我们……走吧。(Wǒmen …… zǒu ba.) Điền 一起 (yìqǐ, cùng nhau): Mình cùng đi nhé.
+
+    Nếu bên trái có thêm 在 như câu "mẹ ở … mua đồ ăn" thì chỗ ấy thành nơi chốn. Vì vậy phải nhìn cả hai phía rồi mới chốt.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Danh từ trước, động từ sau
+  tag: how
+  body: |-
+    Chỗ trống, rồi một nơi hoặc một người, rồi mới tới động từ: đó là chỗ của **giới từ**.
+
+    他……公司回来了。(Tā …… gōngsī huílái le.) Điền 从 (cóng, từ): Anh ấy từ công ty về rồi.
+    你……奶奶打个电话吧。(Nǐ …… nǎinai dǎ gè diànhuà ba.) Điền 给 (gěi, cho): Bạn gọi điện cho bà đi.
+
+    So với bước trước: sau phó từ là động từ ngay, sau giới từ phải qua một danh từ rồi mới tới động từ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Chốt loại từ rồi mới xét nghĩa
+  tag: recap
+  body: |-
+    **Làm thử:** mỗi chỗ trống cần loại từ nào?
+
+    1. 我有两……本子。(Wǒ yǒu liǎng …… běnzi.) Tôi có hai … vở.
+    2. 她……喝咖啡。(Tā …… hē kāfēi.) Cô ấy … uống cà phê.
+    3. 这个字我不……。(Zhège zì wǒ bù …….) Chữ này tôi không …
+
+    **Đáp án:** câu 1 lượng từ, như 个 (gè); câu 2 phó từ, như 经常 (jīngcháng, thường); câu 3 động từ, như 懂.
+
+    Loại từ chốt xong mà vẫn còn hai từ thì mới cần dịch cả câu.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  - e6
+  focus:
+  - n6
+check:
+- q: 'Câu: 那……女士是我们的汉语老师。(Nà …… nǚshì shì wǒmen de Hànyǔ lǎoshī.) Điền từ nào?'
+  options:
+  - 最 (zuì)
+  - 位 (wèi)
+  - 很 (hěn)
+  answer: 1
+  why: 'Giữa 那 (nà, kia) và danh từ 女士 (nǚshì, quý bà) cần lượng từ. Câu nghĩa là: Vị nữ sĩ kia là cô giáo tiếng
+    Trung của chúng tôi. 最 và 很 phải đứng trước tính từ.'
+- q: 'Câu: 他每天……家走到学校。(Tā měi tiān …… jiā zǒu dào xuéxiào.) Điền từ nào?'
+  options:
+  - 已经 (yǐjīng)
+  - 不 (bù)
+  - 从 (cóng)
+  answer: 2
+  why: 'Chỗ trống đứng trước danh từ chỉ nơi rồi mới tới động từ 走, là chỗ của giới từ. Câu nghĩa là: Ngày nào cậu
+    ấy cũng đi bộ từ nhà tới trường. 已经 và 不 cần động từ ngay phía sau.'
+- q: Trong câu 你的……在椅子上。(Nǐ de …… zài yǐzi shang.), chỗ trống cần loại từ nào?
+  options:
+  - Tính từ, ví dụ 舒服 (shūfu)
+  - Danh từ, ví dụ 书包 (shūbāo)
+  - Phó từ, ví dụ 一起 (yìqǐ)
+  answer: 1
+  why: 'Bên trái là 的, bên phải là 在 cộng nơi chốn, nên chỗ trống phải là tên một đồ vật. Câu nghĩa là: Cặp của
+    bạn ở trên ghế.'
+- q: 'Câu: 我很……喝一杯热水。(Wǒ hěn …… hē yì bēi rè shuǐ.) Điền từ nào?'
+  options:
+  - 想 (xiǎng)
+  - 冷 (lěng)
+  - 多 (duō)
+  answer: 0
+  why: 'Sau chỗ trống là động từ 喝, nên cần một động từ chỉ mong muốn, và 想 đứng được sau 很. Câu nghĩa là: Tôi rất
+    muốn uống một cốc nước nóng. 冷 (lěng, lạnh) hợp nghĩa nhưng không nối thẳng với động từ được.'

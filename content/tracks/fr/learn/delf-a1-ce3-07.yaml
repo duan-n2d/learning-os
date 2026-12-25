@@ -1,0 +1,206 @@
+id: delf-a1-ce3-07
+chapter: DELF A1 · Đọc 3 · Lịch và giờ giấc
+order: 1807
+title: 'Bảng giờ tàu xe: départ, arrivée, durée và chuyến phù hợp'
+level: beginner
+minutes: 12
+summary: 'Đọc giờ tàu như người sắp đi thật: chọn chuyến theo giờ phải có mặt, tính thời gian đi và xem chuyến đó
+  có chạy hôm ấy không.'
+learn:
+- Phân biệt giờ đi (départ) và giờ đến (arrivée)
+- Tính durée bằng cách đếm qua từng giờ
+- Hiểu direct, changement, toutes les 20 minutes
+diagram:
+  nodes:
+  - id: n1
+    label: hai giờ mỗi tàu
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: arrivée
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: durée
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: chú thích
+    kind: service
+    x: 84
+    y: 46
+  - id: n5
+    label: toutes les 20 min
+    kind: client
+    x: 50
+    y: 46
+  - id: n6
+    label: đúng chuyến
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Giờ đi đẹp nhưng đến muộn
+  tag: problem
+  body: |-
+    > Montrieux - Port-Clair
+    > Train 1 : départ 8 h 05, arrivée 9 h 20, direct
+    > Train 2 : départ 9 h 35, arrivée 11 h 25, un changement
+    > Train 3 : départ 12 h 10, arrivée 13 h 25, direct, sauf le dimanche
+    > Train 4 : départ 17 h 40, arrivée 18 h 55, direct
+
+    Nghĩa: *départ* là giờ khởi hành, *arrivée* là giờ đến, *direct* là đi thẳng, *un changement* là phải đổi tàu một lần, *sauf le dimanche* là không chạy Chủ nhật.
+
+    Mỗi chuyến có hai con số giờ. Chọn nhầm số là hỏng cả câu, dù bạn hiểu hết từ.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Phải có mặt thì nhìn giờ đến
+  tag: how
+  body: |-
+    > Vous avez un rendez-vous à Port-Clair à 11 h. Quel train est-ce que vous prenez ?
+
+    Nghĩa: Bạn có hẹn ở Port-Clair lúc 11 giờ. Bạn đi chuyến nào?
+
+    Tàu 2 khởi hành lúc 9 h 35, nghe như còn sớm, nhưng đến nơi lúc 11 h 25 thì đã trễ hẹn. Chỉ tàu 1, đến lúc 9 h 20, là kịp.
+
+    Khi câu hỏi nói *partir* (đi), nhìn *départ*. Khi câu hỏi nói *être à*, *arriver à* (có mặt ở, đến), nhìn *arrivée*.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Đếm từng giờ rồi cộng phút
+  tag: how
+  body: |-
+    *Combien de temps dure le voyage ?* (Chuyến đi mất bao lâu?)
+
+    - Tàu 1: từ 8 h 05 tới 9 h 05 là 1 tiếng, tới 9 h 20 thêm 15 phút, tổng 1 h 15
+    - Tàu 2: từ 9 h 35 tới 10 h 35 là 1 tiếng, tới 11 h 25 thêm 50 phút, tổng 1 h 50
+
+    **Làm thử:** tàu 4 đi bao lâu? Từ 17 h 40 tới 18 h 40 là 1 tiếng, tới 18 h 55 thêm 15 phút, tổng 1 h 15.
+  key: Đi hết từng giờ tròn rồi mới cộng phút, đừng lấy phút trừ phút.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Chuyến tàu có chạy hôm đó không
+  tag: idea
+  body: |-
+    - *en semaine* (ngày thường, thứ Hai đến thứ Sáu)
+    - *le week-end et les jours fériés* (cuối tuần và ngày lễ)
+    - *premier train*, *dernier train* (chuyến đầu, chuyến cuối)
+    - *sans changement* (không đổi tàu), cùng nghĩa với *direct*
+
+    Ví dụ: Chủ nhật bạn muốn đi vào khoảng giữa trưa. Tàu 3 đúng giờ nhưng *sauf le dimanche*, nên phải đi tàu 2 trước đó hoặc đợi tàu 4 buổi chiều.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Khi bảng không liệt kê hết chuyến
+  tag: how
+  body: |-
+    > Bus 14 : premier départ à 6 h, dernier départ à 22 h. Un bus toutes les 20 minutes.
+
+    Nghĩa: Xe buýt 14: chuyến đầu lúc 6 giờ, chuyến cuối lúc 22 giờ. Cứ 20 phút có một chuyến.
+
+    Bạn ra bến lúc 7 h 45. Trong mỗi giờ xe chạy vào phút 00, 20, 40, nên chuyến 7 h 40 vừa đi, chuyến kế là 8 h. Bạn đợi 15 phút.
+
+    *Toutes les 20 minutes* là "cứ mỗi 20 phút", không phải "chạy trong 20 phút".
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Ba câu tự hỏi trước khi khoanh
+  tag: recap
+  body: |-
+    1. Câu hỏi cho giờ **đi** hay giờ **phải đến**?
+    2. Hôm đó là thứ mấy, chuyến này có chạy không?
+    3. Người đi có đòi *direct* hay một điều kiện nào khác không?
+
+    Ghi số chuyến còn lại sau mỗi câu. Sau ba câu, danh sách thường chỉ còn một chuyến. Khi luyện thêm, hãy mở trang giờ tàu của một ga bất kỳ và tự đặt cho mình ba câu như trên.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Đọc: "Car pour l''aéroport. Départ 5 h 30, arrivée 6 h 15. Départ 7 h, arrivée 7 h 45. Départ 9 h, arrivée
+    9 h 45." Vous devez être à l''aéroport avant 8 h. Vous ne voulez pas partir avant 6 h. Quel car est-ce que vous
+    prenez ?'
+  options:
+  - le car de 5 h 30
+  - le car de 9 h
+  - le car de 7 h
+  answer: 2
+  why: Car là xe khách. Phải có mặt trước 8 h nên chuyến đến 9 h 45 bị loại. Không muốn đi trước 6 h nên chuyến
+    5 h 30 bị loại. Còn chuyến 7 h, đến lúc 7 h 45.
+- q: 'Đọc: "Départ 14 h 50, arrivée 16 h 10." Câu hỏi: "Combien de temps dure le voyage ?"'
+  options:
+  - 1 h 40
+  - 1 h 20
+  - 2 h 20
+  answer: 1
+  why: Từ 14 h 50 tới 15 h 50 là 1 tiếng, tới 16 h 10 thêm 20 phút, tổng 1 h 20. Lấy 50 trừ 10 ra 40 là cách tính
+    sai vì đã sang giờ khác.
+- q: 'Đọc: "Métro : premier train à 5 h 30, dernier train à 0 h 40." Vous êtes à la station à minuit et demi. Câu
+    nào đúng?'
+  options:
+  - Il y a encore un train.
+  - Le dernier train est déjà parti.
+  - Le prochain train est à 5 h 30.
+  answer: 0
+  why: Minuit et demi là 0 h 30, chuyến cuối chạy lúc 0 h 40 nên vẫn còn tàu (il y a encore un train). Phải tới
+    sau 0 h 40 mới chờ chuyến 5 h 30.
+- q: 'Đọc: "Navette pour le stade à partir de 17 h, toutes les 15 minutes." Vous arrivez à l''arrêt à 17 h 20. À
+    quelle heure est la prochaine navette ?'
+  options:
+  - à 17 h 35
+  - à 17 h 45
+  - à 17 h 30
+  answer: 2
+  why: Xe đưa đón chạy lúc 17 h, 17 h 15, 17 h 30, 17 h 45... Bạn tới lúc 17 h 20 nên chuyến kế tiếp là 17 h 30.
+    Kết quả 17 h 35 là do cộng 15 phút vào giờ mình tới.

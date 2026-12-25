@@ -1,0 +1,196 @@
+id: hsk1-l2-07
+chapter: HSK 1 · Nghe 2 · Nghe câu hỏi, chọn câu đáp
+order: 1207
+title: 'Câu hỏi có hay không: đáp lại bằng chính động từ'
+level: beginner
+minutes: 10
+summary: Với 吗 hay kiểu 去不去, câu đáp thường lặp động từ của câu hỏi. Biết khi nào phủ định bằng 不, khi nào bằng
+  没.
+learn:
+- Vì sao 是 không trả lời được mọi câu hỏi có 吗
+- 'Hai cách hỏi cùng nghĩa: 吗 và V不V'
+- 不 và 没 trong câu đáp
+diagram:
+  nodes:
+  - id: n1
+    label: câu hỏi 吗
+    kind: queue
+    x: 12
+    y: 30
+  - id: n2
+    label: lặp động từ
+    kind: client
+    x: 36
+    y: 11
+  - id: n3
+    label: V 不 V
+    kind: client
+    x: 65
+    y: 11
+  - id: n4
+    label: đáp bằng 不
+    kind: client
+    x: 36
+    y: 49
+  - id: n5
+    label: đáp bằng 没
+    kind: client
+    x: 65
+    y: 49
+  - id: n6
+    label: soi động từ
+    kind: cache
+    x: 88
+    y: 30
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n3
+    to: n6
+  - id: e6
+    from: n5
+    to: n6
+steps:
+- title: '"Vâng" không dịch thẳng được'
+  tag: problem
+  body: |-
+    Bạn nghe: 你会做饭吗？(Nǐ huì zuò fàn ma?) Bạn biết nấu cơm không? Trên đề có 是 (shì), 会 (huì), 做饭 (zuò fàn).
+
+    Tiếng Việt đáp "vâng" hay "có" cho hầu hết câu hỏi, nên nhiều người chọn 是. Nhưng 是 nghĩa là "là", chỉ dùng khi câu hỏi có 是. Câu này hỏi bằng 会, nên đáp **会** (biết) hoặc 不会 (bú huì) không biết.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Câu hỏi có động từ nào, đáp bằng động từ ấy
+  tag: how
+  body: |-
+    - 你喝牛奶吗？(Nǐ hē niúnǎi ma?) Bạn uống sữa không? Đáp: 喝 (hē) có uống.
+    - 你喜欢猫吗？(Nǐ xǐhuan māo ma?) Bạn thích mèo không? Đáp: 喜欢 (xǐhuan) thích.
+    - 她是中国人吗？(Tā shì Zhōngguórén ma?) Cô ấy là người Trung Quốc à? Đáp: 是 (shì) phải.
+    - 外边热吗？(Wàibian rè ma?) Bên ngoài nóng không? Đáp: 很热 (hěn rè) rất nóng.
+
+    Câu cuối không có động từ, tính từ 热 làm thay phần đó.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Hỏi mà không có 吗
+  tag: how
+  body: |-
+    - 你去不去？(Nǐ qù bu qù?) bằng 你去吗？(Nǐ qù ma?) Bạn có đi không?
+    - 你有没有时间？(Nǐ yǒu méiyǒu shíjiān?) bằng 你有时间吗？(Nǐ yǒu shíjiān ma?) Bạn có thời gian không?
+    - 这是不是你的书？(Zhè shì bu shì nǐ de shū?) Đây có phải sách của bạn không?
+
+    Dấu hiệu nghe: một động từ lặp hai lần, ở giữa có *bu* hoặc *méi*. Cách đáp giống hệt câu có 吗: lặp động từ. Đừng nghe thấy *bu* mà tưởng câu đang phủ định.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Không làm, không muốn, không phải
+  tag: how
+  body: |-
+    不 dùng cho hiện tại, thói quen, ý muốn và việc sắp tới:
+
+    - 你喝茶吗？(Nǐ hē chá ma?) Bạn uống trà không? Đáp: 不喝 (bù hē) không uống.
+    - 明天你来吗？(Míngtiān nǐ lái ma?) Mai bạn tới không? Đáp: 不来 (bù lái) không tới.
+    - 他是你哥哥吗？(Tā shì nǐ gēge ma?) Anh ấy là anh trai bạn à? Đáp: 不是 (bú shì) không phải.
+
+    Câu đáp thường thêm tin mới phía sau: 不是，他是我弟弟 (bú shì, tā shì wǒ dìdi) không, đó là em trai tôi.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Không có, hoặc chưa làm
+  tag: how
+  body: |-
+    没 đi với 有, và với việc đã không xảy ra:
+
+    - 你有女儿吗？(Nǐ yǒu nǚ'ér ma?) Bạn có con gái không? Đáp: 没有 (méiyǒu) không có.
+    - 你吃早饭了吗？(Nǐ chī zǎofàn le ma?) Bạn ăn sáng chưa? Đáp: 吃了 (chī le) ăn rồi, 没吃 (méi chī) không ăn, hoặc 还没有 (hái méiyǒu) chưa.
+
+    **Làm thử:** 你昨天去学校了吗？(Nǐ zuótiān qù xuéxiào le ma?) Hôm qua bạn có tới trường không? Chọn 不去 (bú qù) hay 没去 (méi qù)? Chuyện hôm qua, có 了, nên chọn 没去.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Hai bước với câu hỏi có hay không
+  tag: recap
+  body: |-
+    1. Động từ chính là gì: 是, 有, 会, 去, hay một tính từ? Câu đáp dùng lại nó.
+    2. Hỏi về một việc làm mà có 了 hoặc 昨天 (zuótiān) hôm qua thì phủ định bằng 没; hỏi bằng 有 thì đáp 没有. Còn lại dùng 不.
+
+    对 (duì) đúng dùng khi người hỏi nêu một điều và chờ bạn xác nhận: 你是学生吧？(Nǐ shì xuéshēng ba?) Bạn là học sinh nhỉ? Đáp: 对 (duì) đúng.
+  key: 是 chỉ trả lời câu hỏi có 是.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  - e6
+  focus:
+  - n6
+check:
+- q: 'Bạn nghe: 你会开车吗？(Nǐ huì kāichē ma?) Câu đáp nào hợp?'
+  options:
+  - 是，我是 (shì, wǒ shì)
+  - 有，我有车 (yǒu, wǒ yǒu chē)
+  - 会，我会开 (huì, wǒ huì kāi)
+  answer: 2
+  why: Câu hỏi dùng 会 (biết), nên đáp "Biết, tôi biết lái". 是 không khớp động từ, còn "có, tôi có xe" trả lời câu
+    hỏi có xe không.
+- q: 'Bạn nghe: 你买面包了吗？(Nǐ mǎi miànbāo le ma?) Câu đáp nào hợp?'
+  options:
+  - 不是 (bú shì)
+  - 没买 (méi mǎi)
+  - 很好吃 (hěn hǎochī)
+  answer: 1
+  why: 'Câu hỏi là "Bạn mua bánh mì chưa?", có 了 nên phủ định bằng 没: không mua. 不是 cần câu hỏi có 是; "rất ngon"
+    trả lời 怎么样 (zěnmeyàng).'
+- q: 'Bạn nghe: 你有没有中国朋友？(Nǐ yǒu méiyǒu Zhōngguó péngyou?) Câu đáp nào hợp?'
+  options:
+  - 有，有两个 (yǒu, yǒu liǎng gè)
+  - 是，中国朋友 (shì, Zhōngguó péngyou)
+  - 在，在中国 (zài, zài Zhōngguó)
+  answer: 0
+  why: '有没有 hỏi có hay không, nên đáp bằng 有: Có, có hai người. 是 và 在 (ở) không phải động từ của câu hỏi, dù cả
+    hai câu đều nhắc lại Trung Quốc.'
+- q: 'Bạn nghe: 他是你爸爸吗？(Tā shì nǐ bàba ma?) Câu đáp nào hợp?'
+  options:
+  - 不是，他是我老师 (bú shì, tā shì wǒ lǎoshī)
+  - 没有，他是我老师 (méiyǒu, tā shì wǒ lǎoshī)
+  - 不会，他是我老师 (bú huì, tā shì wǒ lǎoshī)
+  answer: 0
+  why: 'Câu hỏi có 是 nên phủ định là 不是: Không phải, ông ấy là thầy tôi. 没有 phủ định của 有, 不会 phủ định của 会.'

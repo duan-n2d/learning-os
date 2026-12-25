@@ -1,0 +1,185 @@
+id: delf-a1-co1-04
+chapter: DELF A1 · Nghe 1 · Nhận ra một sự kiện
+order: 1104
+title: 'Nghe giờ: deux heures hay douze heures, six hay seize'
+level: beginner
+minutes: 11
+summary: Ba cặp giờ dễ nhầm nhất chỉ khác một nguyên âm. Tập phân biệt 2 và 12, 3 và 13, 6 và 16, rồi đổi giờ nói
+  sang giờ viết.
+learn:
+- Vì sao "deux heures" và "douze heures" nghe gần giống nhau
+- Nghe nguyên âm trước âm z để bắt đúng số
+- Đổi giờ nói với bạn bè sang giờ 24
+diagram:
+  nodes:
+  - id: n1
+    label: nghe giờ
+    kind: queue
+    x: 12
+    y: 30
+  - id: n2
+    label: nối âm z
+    kind: client
+    x: 50
+    y: 12
+  - id: n3
+    label: đuôi -ze
+    kind: client
+    x: 50
+    y: 48
+  - id: n4
+    label: đổi ra số
+    kind: cache
+    x: 88
+    y: 30
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n2
+    to: n4
+  - id: e4
+    from: n3
+    to: n4
+steps:
+- title: Khác một nguyên âm, lệch mười tiếng
+  tag: problem
+  body: |-
+    Chữ *x* trong *deux* (2) vốn câm. Đứng trước *heures*, nó được nối âm và đọc thành z: *deux heures* (2 giờ) nghe như "đơ-zơ", phiên âm /dø.zœʁ/. Còn *douze heures* (12 giờ) nghe như "đu-zơ", phiên âm /du.zœʁ/.
+
+    Hai giờ cách nhau mười tiếng mà chỉ khác một nguyên âm. Nếu ba lựa chọn là 2 h, 12 h và 22 h, nghe lơ mơ phần đầu là chọn sai. Ba cặp cần nghe kỹ: **2 và 12, 3 và 13, 6 và 16**.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Số nhỏ đứng trước "heures"
+  tag: how
+  body: |-
+    - *deux heures* (2 h): "đơ-zơ", môi tròn
+    - *trois heures* (3 h): "troa-zơ"
+    - *six heures* (6 h): "xi-zơ"
+    - *dix heures* (10 h): "đi-zơ"
+    - *neuf heures* (9 h): "nơ-vơ", chữ f đổi thành v
+    - *vingt heures* (20 h): có âm t nối vào, "văng-tơ"
+
+    Âm z không cho biết đó là số nào, vì *deux, trois, six, dix* đều có nó. Cái phải nghe là nguyên âm đứng **trước** z.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Các số từ 11 đến 16
+  tag: how
+  body: |-
+    *Onze, douze, treize, quatorze, quinze, seize* (11 đến 16) có sẵn âm z ở cuối:
+
+    - *douze heures* (12 h): "đu-zơ"
+    - *treize heures* (13 h): "tre-zơ"
+    - *seize heures* (16 h): "xe-zơ"
+
+    Đặt cạnh nhau: 2 là "đơ", 12 là "đu". 3 là "troa", 13 là "tre". 6 là "xi", 16 là "xe".
+
+    **Làm thử:** đọc to rồi viết ra số: *six heures, seize heures, dix heures, treize heures*. Đáp án: 6 h, 16 h, 10 h, 13 h.
+  key: Phân biệt bằng nguyên âm đứng trước z, không bằng âm z.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Giờ 24 và giờ nói với bạn bè
+  tag: idea
+  body: |-
+    Thông báo hay dùng giờ 24: *vingt heures* (20 giờ). Bạn bè có thể nói *huit heures du soir* (8 giờ tối). Hai cách là cùng một giờ.
+
+    - *du matin* (sáng), *de l'après-midi* (chiều), *du soir* (tối)
+    - *midi* (12 giờ trưa), *minuit* (nửa đêm)
+    - *trois heures et demie* (3 giờ rưỡi): 3 h 30
+    - *trois heures et quart* (3 giờ 15): 3 h 15
+    - *trois heures moins le quart* (3 giờ kém 15): 2 h 45
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e1
+  - e2
+  focus:
+  - n1
+- title: Chương trình một giải chạy
+  tag: how
+  body: |-
+    > Bonjour et bienvenue à la Course du Lac ! Les enfants partent à treize heures. Les adultes partent à seize heures quinze. À six heures du soir, il y a un repas pour tout le monde.
+
+    Nghĩa: Xin chào và mừng mọi người tới giải chạy quanh hồ! Trẻ em xuất phát lúc 13 giờ. Người lớn xuất phát lúc 16 giờ 15. 6 giờ tối có bữa ăn cho tất cả.
+
+    **Làm thử:** viết ba giờ thành số. Đáp án: 13 h, 16 h 15 và 18 h. *Six heures du soir* là 18 h, nên lựa chọn ghi 18 h vẫn đúng dù bạn không nghe thấy chữ *dix-huit*.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  - e4
+  focus:
+  - n4
+- title: Nguyên âm trước, phần đuôi sau
+  tag: recap
+  body: |-
+    Mỗi lần nghe giờ, đi theo thứ tự: nguyên âm của con số (đơ hay đu, troa hay tre, xi hay xe), rồi phần sau *heures* (*et demie, et quart, moins le quart*), cuối cùng là buổi (*du matin, du soir*).
+
+    Mỗi ngày năm phút: viết sáu giờ bất kỳ, nhờ người đọc hoặc tự thu âm, rồi chép lại bằng số mà không nhìn giấy.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e1
+  - e2
+  - e3
+  - e4
+  focus:
+  - n2
+  - n3
+check:
+- q: « Le concert commence à douze heures trente, dans le jardin. » Buổi hoà nhạc bắt đầu lúc nào?
+  options:
+  - 2 h 30
+  - 22 h 30
+  - 12 h 30
+  answer: 2
+  why: '« Douze » (đu) là 12. Hai giờ rưỡi là « deux heures trente » (đơ), hai mươi hai giờ rưỡi là « vingt-deux
+    heures trente ». Câu này nghĩa là: Buổi hoà nhạc bắt đầu lúc 12 giờ 30, trong vườn.'
+- q: « Demain, on part à six heures du matin. Le voyage est long ! » Họ khởi hành lúc nào?
+  options:
+  - 6 h
+  - 16 h
+  - 18 h
+  answer: 0
+  why: « Six heures du matin » là 6 giờ sáng. Mười sáu giờ là « seize heures »; mười tám giờ có thể nói là « six
+    heures du soir », nhưng ở đây là « du matin ».
+- q: « Rendez-vous à neuf heures moins le quart devant le stade. » Cuộc hẹn lúc mấy giờ?
+  options:
+  - 9 h 15
+  - 9 h 45
+  - 8 h 45
+  answer: 2
+  why: '« Moins le quart » là trừ đi 15 phút: 9 giờ kém 15, tức 8 h 45. Chín giờ mười lăm là « neuf heures et quart
+    ». Nghĩa: Hẹn nhau lúc 9 giờ kém 15 trước sân vận động.'
+- q: « Le film est à vingt heures. » Cách nói nào chỉ cùng một giờ?
+  options:
+  - huit heures du soir
+  - dix heures du soir
+  - midi
+  answer: 0
+  why: Hai mươi giờ là 8 giờ tối. « Dix heures du soir » là 22 giờ, « midi » là 12 giờ trưa.

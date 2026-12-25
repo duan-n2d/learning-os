@@ -1,0 +1,203 @@
+id: delf-a1-ce3-05
+chapter: DELF A1 · Đọc 3 · Lịch và giờ giấc
+order: 1805
+title: 'Sauf, fermé, jour férié: dòng nhỏ đổi cả đáp án'
+level: beginner
+minutes: 10
+summary: Quy tắc chung nằm ở dòng đầu, ngoại lệ nằm ở các dòng dưới. Tập đọc sauf, fermé, dernière entrée trước
+  khi trả lời về một ngày cụ thể.
+learn:
+- Hiểu tous les jours sauf, jours fériés, fermeture exceptionnelle
+- Tính giờ vào cửa cuối cùng
+- Lọc một ngày cụ thể qua ba câu hỏi
+diagram:
+  nodes:
+  - id: n1
+    label: dòng đầu tiên
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: sauf
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: jour férié
+    kind: service
+    x: 84
+    y: 14
+  - id: n4
+    label: dernière entrée
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: ba cửa lọc
+    kind: client
+    x: 50
+    y: 46
+  - id: n6
+    label: dòng cuối cùng
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Đọc một dòng rồi khoanh là sớm
+  tag: problem
+  body: |-
+    > Musée du Jouet
+    > Ouvert tous les jours de 10 h à 18 h, sauf le mardi
+    > Le jeudi : ouvert jusqu'à 21 h
+    > Dernière entrée : 45 minutes avant la fermeture
+    > Fermé le 1er janvier, le 1er mai et le 25 décembre
+
+    Nghĩa: Bảo tàng Đồ chơi. Mở cửa mỗi ngày từ 10 đến 18 giờ, trừ thứ Ba. Thứ Năm mở tới 21 giờ. Lượt vào cuối: 45 phút trước giờ đóng cửa. Đóng cửa ngày 1 tháng 1, 1 tháng 5 và 25 tháng 12.
+
+    Ai dừng ở chữ *tous les jours* (mỗi ngày) sẽ tới bảo tàng vào đúng thứ Ba.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Trừ ra một ngày hoặc một tháng
+  tag: idea
+  body: |-
+    - *tous les jours sauf le lundi* (mỗi ngày trừ thứ Hai)
+    - *toute l'année sauf en août* (quanh năm trừ tháng Tám)
+    - *du lundi au samedi* (từ thứ Hai đến thứ Bảy): không có chữ *sauf* nhưng cũng ngầm bỏ Chủ nhật
+
+    *Sauf* đứng ngay trước thứ bị loại. Khi gặp nó, khoanh tròn cả cụm phía sau. Với tài liệu không có *sauf*, hãy đếm xem ngày nào không được nhắc tới.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Ngày lễ và đợt nghỉ
+  tag: idea
+  body: |-
+    - *un jour férié* (một ngày nghỉ lễ), như *le 1er mai*, *le 14 juillet*
+    - *fermé les jours fériés* (đóng cửa các ngày lễ)
+    - *fermeture exceptionnelle le 12 mars* (đóng cửa bất thường ngày 12 tháng 3)
+    - *congés du 4 au 24 août* (nghỉ phép từ 4 đến 24 tháng 8)
+
+    *Férié* nhìn thoáng qua giống *février* (tháng Hai), nhưng không liên quan gì tới tháng Hai. Hễ câu hỏi nêu một **ngày có số**, hãy đối chiếu nó với các dòng này.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Giờ vào cuối sớm hơn giờ đóng
+  tag: how
+  body: |-
+    Bảo tàng đóng lúc 18 h, lượt vào cuối là 45 phút trước đó: 17 h 15. Thứ Năm đóng lúc 21 h, lượt vào cuối là 20 h 15.
+
+    > Jeudi, jusqu'à quelle heure est-ce que vous pouvez entrer ?
+
+    Nghĩa: Thứ Năm, bạn được vào tới mấy giờ? Đáp án là 20 h 15, dù con số in trong bảng là 21 h.
+
+    **Làm thử:** *Piscine ouverte jusqu'à 19 h. Sortie de l'eau 20 minutes avant la fermeture.* (Bể bơi mở tới 19 giờ. Lên bờ 20 phút trước giờ đóng cửa.) Phải lên bờ lúc nào? 18 h 40.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Hỏi về một ngày cụ thể
+  tag: how
+  body: |-
+    > Vous voulez visiter le musée le jeudi 1er mai à 19 h. C'est possible ?
+
+    Nghĩa: Bạn muốn thăm bảo tàng thứ Năm 1 tháng 5 lúc 19 giờ. Có được không?
+
+    1. Thứ Năm có mở không? Có.
+    2. 19 h có nằm trong giờ mở không? Có, vì thứ Năm mở tới 21 h.
+    3. Ngày 1 tháng 5 có nằm trong danh sách đóng cửa không? **Có**, nên không vào được.
+  key: Ngoại lệ thắng quy tắc chung.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Đọc hết rồi mới trả lời
+  tag: recap
+  body: |-
+    Tài liệu về giờ mở cửa thường chỉ dài bốn đến sáu dòng, nên hãy đọc tới dòng cuối cùng một lần trước khi làm câu đầu tiên. Vừa đọc vừa khoanh năm chữ: *sauf*, *fermé*, *férié*, *jusqu'à*, *avant*.
+
+    Sau đó, mỗi câu hỏi có ngày thì đi qua ba cửa lọc: thứ mấy, giờ nào, có phải ngày ngoại lệ không.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Đọc: "Marché de la place : tous les matins, sauf le lundi et le jeudi." Câu hỏi: "Quel jour est-ce qu''il
+    n''y a pas de marché ?"'
+  options:
+  - le mercredi
+  - le jeudi
+  - le samedi
+  answer: 1
+  why: '"Sauf le lundi et le jeudi" là trừ thứ Hai và thứ Năm, nên thứ Năm không có chợ. Thứ Tư và thứ Bảy thuộc
+    "tous les matins" (mọi buổi sáng).'
+- q: 'Đọc: "Pharmacie : du lundi au samedi, 8 h 30 - 19 h 30. Fermée les jours fériés." Vous allez à la pharmacie
+    le lundi 14 juillet, un jour férié, à 10 h. Chuyện gì xảy ra?'
+  options:
+  - La pharmacie est fermée.
+  - La pharmacie est ouverte jusqu'à 19 h 30.
+  - La pharmacie ouvre à 14 h.
+  answer: 0
+  why: Thứ Hai lúc 10 h vốn nằm trong giờ mở, nhưng ngày 14 tháng 7 là ngày lễ (jour férié) và hiệu thuốc đóng cửa
+    ngày lễ. Số 14 là ngày, không phải giờ mở cửa.
+- q: 'Đọc: "Zoo : 9 h - 18 h. Dernière entrée une heure avant la fermeture." Câu hỏi: "Jusqu''à quelle heure est-ce
+    que vous pouvez entrer ?"'
+  options:
+  - jusqu'à 9 h
+  - jusqu'à 17 h
+  - jusqu'à 18 h
+  answer: 1
+  why: 'Lượt vào cuối là một tiếng trước giờ đóng cửa: 18 h trừ 1 tiếng là 17 h. 18 h là giờ sở thú đóng cửa, 9
+    h là giờ mở cửa.'
+- q: 'Đọc: "Restaurant ouvert tous les soirs. Fermeture exceptionnelle le vendredi 6 juin. Congés du 1er au 15 août."
+    Bạn ăn tối ở đây được vào ngày nào?'
+  options:
+  - le vendredi 6 juin
+  - le dimanche 3 août
+  - le samedi 7 juin
+  answer: 2
+  why: Ngày 6 tháng 6 quán đóng cửa bất thường, ngày 3 tháng 8 nằm trong đợt nghỉ phép (congés) từ 1 đến 15 tháng
+    8. Ngày 7 tháng 6 không vướng ngoại lệ nào.

@@ -1,0 +1,194 @@
+id: hsk1-l2-10
+chapter: HSK 1 · Nghe 2 · Nghe câu hỏi, chọn câu đáp
+order: 1210
+title: 'Luyện bấm giờ: năm câu hỏi, mỗi câu nghỉ 15 giây'
+level: beginner
+minutes: 14
+summary: Làm một bộ năm câu theo nhịp audio đề mẫu, chấm theo từ hỏi, rồi xếp lỗi theo họ từ hỏi để biết quay lại
+  bài nào.
+learn:
+- Đọc 15 câu đáp thành nhãn trong một phút
+- Chấm bằng từ hỏi, không chỉ bằng đáp án
+- Sổ lỗi theo sáu họ từ hỏi
+diagram:
+  nodes:
+  - id: n1
+    label: nhịp 15 giây
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: đọc đáp
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: câu hỏi
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: chấm
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: 6 họ từ hỏi
+    kind: service
+    x: 50
+    y: 46
+  - id: n6
+    label: bắt từ hỏi
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Đọc nhanh hơn, không phải nghe nhanh hơn
+  tag: problem
+  body: |-
+    Quãng nghỉ khoảng 15 giây nghe thì dài, nhưng phải đủ cho hai việc: khoanh câu này và đọc ba câu đáp của câu sau. Người chưa quen thường mất gần hết quãng đó cho việc thứ hai.
+
+    Nhờ một người đọc to năm câu hỏi ở bước 3, mỗi câu **hai lần**, nghỉ **15 giây**. Học một mình thì tự thu âm rồi để hôm sau mới nghe. Bạn chỉ được nhìn bước 2 trong lúc nghe.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Năm bộ câu đáp, gắn nhãn trước
+  tag: how
+  body: |-
+    > 1. A 一百块 (yìbǎi kuài) / B 一百个 (yìbǎi gè) / C 一个月 (yí gè yuè)
+    > 2. A 在饭店 (zài fàndiàn) / B 我女儿 (wǒ nǚ'ér) / C 我女儿的 (wǒ nǚ'ér de)
+    > 3. A 很好玩儿 (hěn hǎowánr) / B 没事 (méishì) / C 坐飞机 (zuò fēijī)
+    > 4. A 我病了 (wǒ bìng le) / B 汉语课 (Hànyǔ kè) / C 在学校 (zài xuéxiào)
+    > 5. A 九号 (jiǔ hào) / B 九点半 (jiǔ diǎn bàn) / C 九个小时 (jiǔ gè xiǎoshí)
+
+    **Làm thử:** ghi nhãn cho cả 15 câu trong một phút: giá, số lượng, bao lâu, nơi, người, của ai, nhận xét, cách đi, giờ, ngày.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Mỗi câu đọc hai lần
+  tag: how
+  body: |-
+    > 1. 这个椅子多少钱？(Zhège yǐzi duōshao qián?)
+    > 2. 那个小朋友是谁？(Nàge xiǎopéngyǒu shì shéi?)
+    > 3. 你们怎么去上海？(Nǐmen zěnme qù Shànghǎi?)
+    > 4. 你今天能来上课吗？(Nǐ jīntiān néng lái shàngkè ma?)
+    > 5. 你明天几点起床？(Nǐ míngtiān jǐ diǎn qǐchuáng?)
+
+    Khoanh đủ năm câu rồi mới sang bước chấm. Cạnh mỗi câu, ghi thêm từ hỏi mà bạn nghe được. Ghi không ra từ hỏi thì đánh dấu sao, dù đáp án có đúng.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Đáp án và từ hỏi
+  tag: how
+  body: |-
+    1. **A**: *duōshao qián*, ghế này bao nhiêu tiền? Một trăm tệ. B là một trăm cái, C là một tháng.
+    2. **B**: *shéi*, em bé kia là ai? Con gái tôi. A là ở nhà hàng; C "của con gái tôi" cần câu hỏi 谁的 (shéi de).
+    3. **C**: *zěnme qù*, các bạn đi Thượng Hải bằng gì? Đi máy bay. A là rất vui, B là không sao.
+    4. **A**: *néng … ma*, hôm nay bạn đi học được không? Tôi ốm rồi, tức là không. B là giờ học tiếng Trung, C là ở trường, chỉ gợi chuyện học.
+    5. **B**: *jǐ diǎn*, mai mấy giờ bạn dậy? Chín rưỡi. A là mùng chín, C là chín tiếng.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Sổ lỗi xếp theo họ
+  tag: idea
+  body: |-
+    - Người, vật, nơi: 谁 (shéi), 什么 (shénme), 哪儿 (nǎr)
+    - Số lượng: 几 (jǐ), 多少 (duōshao)
+    - Thời gian: lúc nào với bao lâu
+    - 怎么 (zěnme) và ba ngã rẽ của nó
+    - Có hay không: 吗 (ma), 不 (bù), 没 (méi)
+    - Rủ, xin, hỏi lại: 吧 (ba), 可以 (kěyǐ), 呢 (ne)
+
+    Mỗi câu sai ghi một dòng: từ hỏi, câu đã chọn, câu đúng. Nếu chọn sai vì **từ trùng**, viết thêm chữ T. Dòng có chữ T cho thấy bạn nghe được từ vựng nhưng chưa bắt được từ hỏi.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Tập từ hỏi trước, cả câu sau
+  tag: recap
+  body: |-
+    Trước khi làm bộ mới, luyện riêng từ hỏi: nhờ người đọc mười câu hỏi bất kỳ trong part này, bạn chỉ nói ra loại đáp cần có như "người", "giờ", "giá", không cần chọn câu.
+
+    Khi nói đúng cả mười thì làm lại bộ năm câu với nhịp 15 giây. Với đề mẫu chính thức, giữ cách làm này: nhãn trước, từ hỏi sau, từ trùng thì nghi ngờ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: Bạn nghe 你去几天？(Nǐ qù jǐ tiān?) và khoanh 星期五 (xīngqīwǔ). Lỗi này là gì?
+  options:
+  - Lẫn câu hỏi về người với câu hỏi về nơi
+  - Lẫn khoảng thời gian với thời điểm
+  - Lẫn câu hỏi có hay không với lời rủ
+  answer: 1
+  why: Câu hỏi là "Bạn đi mấy ngày?", cần độ dài như 五天 (wǔ tiān) năm ngày. 星期五 là thứ Sáu, một thời điểm, trả lời
+    cho 星期几 (xīngqī jǐ).
+- q: 'Bạn nghe: 你妈妈会做什么菜？(Nǐ māma huì zuò shénme cài?) Câu đáp nào hợp?'
+  options:
+  - 她是老师 (tā shì lǎoshī)
+  - 她八点做饭 (tā bā diǎn zuò fàn)
+  - 她不会做菜 (tā bú huì zuò cài)
+  answer: 2
+  why: Hỏi "Mẹ bạn biết nấu món gì?", đáp "Mẹ tôi không biết nấu ăn" vẫn trả lời đúng điều được hỏi. Hai câu kia
+    nói về nghề và giờ nấu cơm.
+- q: 'Bạn nghe: 你认识王先生吗？(Nǐ rènshi Wáng xiānsheng ma?) Câu đáp nào hợp?'
+  options:
+  - 认识，他是我老师 (rènshi, tā shì wǒ lǎoshī)
+  - 是，我是王先生 (shì, wǒ shì Wáng xiānsheng)
+  - 有，他有一个儿子 (yǒu, tā yǒu yí gè érzi)
+  answer: 0
+  why: Động từ của câu hỏi là 认识 (quen), nên đáp "Quen, ông ấy là thầy tôi". 是 cần câu hỏi có 是, 有 cần câu hỏi có
+    有.
+- q: 'Bạn nghe: 我们几点见？(Wǒmen jǐ diǎn jiàn?) Câu đáp nào hợp?'
+  options:
+  - 下午两点，好吗？(xiàwǔ liǎng diǎn, hǎo ma?)
+  - 见了两个人 (jiànle liǎng gè rén)
+  - 两个小时 (liǎng gè xiǎoshí)
+  answer: 0
+  why: '几点 hỏi giờ gặp: Hai giờ chiều, được không? "Gặp hai người" nói số người, "hai tiếng" nói độ dài. Cả ba câu
+    đều có số hai, chỉ đơn vị là khác.'

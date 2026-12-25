@@ -1,0 +1,197 @@
+id: delf-a1-ce3-01
+chapter: DELF A1 · Đọc 3 · Lịch và giờ giấc
+order: 1801
+title: 'Đọc 3 của DELF A1: tìm đúng ngày, đúng giờ trong một tài liệu'
+level: beginner
+minutes: 9
+summary: Biết bài đọc số 3 đưa tài liệu gì, câu hỏi xoay quanh những mảnh thời gian nào, và giải trọn một ví dụ
+  nhỏ.
+learn:
+- Nhận ra bốn loại tài liệu về thời gian hay gặp
+- Đọc chữ đứng cạnh con số trước khi chọn
+- Chỉ ra được dòng chứng minh cho đáp án
+diagram:
+  nodes:
+  - id: n1
+    label: giờ giấc
+    kind: server
+    x: 50
+    y: 30
+  - id: n2
+    label: bốn loại giấy
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: tấm bảng mẫu
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: câu hỏi mẫu
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: số có thật
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: một dòng
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Ít chữ, nhiều con số
+  tag: problem
+  body: |-
+    Phần đọc (*Compréhension des écrits*) của DELF A1 dài 30 phút cho bốn bài, tính trên 25 điểm. Bài thứ ba kiểm tra khả năng **định hướng thời gian**: bạn xem lịch, giờ mở cửa hoặc một chương trình, rồi trả lời về ngày và giờ.
+
+    Ở định dạng mới, câu hỏi chủ yếu là trắc nghiệm ba lựa chọn, bằng chữ hoặc bằng hình. Phần đọc hiện còn hai định dạng song song, khác nhau về số bài tập và kiểu câu hỏi, nên hãy hỏi trung tâm thi xem mình làm định dạng nào.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Nhìn hình dạng là đoán được nội dung
+  tag: idea
+  body: |-
+    - *les horaires d'ouverture* (giờ mở cửa) trước cửa tiệm, thư viện
+    - *un emploi du temps* (thời khoá biểu) của một lớp học
+    - *un programme* (chương trình) của rạp phim, ngày hội
+    - *un rendez-vous* (cuộc hẹn) trong tin nhắn hay sổ tay
+
+    Các tài liệu này viết gọn, thường bỏ động từ, chỉ còn tên ngày, dấu hai chấm và số. *Mardi : 10 h - 18 h* nghĩa là thứ Ba, từ 10 giờ đến 18 giờ. Chữ *h* viết tắt của *heure* (giờ).
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Đọc bảng giờ trước cửa thư viện
+  tag: how
+  body: |-
+    > Médiathèque des Tilleuls
+    > Mardi, jeudi, vendredi : 14 h - 18 h
+    > Mercredi, samedi : 10 h - 18 h
+    > Fermée le dimanche et le lundi
+    > Heure du conte : le mercredi à 16 h
+
+    Nghĩa: Thư viện Tilleuls. Thứ Ba, thứ Năm, thứ Sáu: 14 đến 18 giờ. Thứ Tư, thứ Bảy: 10 đến 18 giờ. Đóng cửa Chủ nhật và thứ Hai. Giờ kể chuyện: thứ Tư lúc 16 giờ.
+
+    Trước khi xem câu hỏi, chỉ cần nhận ra ba vùng: ngày mở, ngày đóng, một hoạt động riêng.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Tìm chữ quyết định trong câu hỏi
+  tag: how
+  body: |-
+    > Quel jour est-ce que vous pouvez aller à la médiathèque le matin ?
+    > le lundi / le mardi / le mercredi
+
+    Nghĩa: Bạn có thể tới thư viện vào buổi sáng ngày nào? Thứ Hai, thứ Ba hay thứ Tư?
+
+    Chữ quyết định là *le matin* (buổi sáng). Thứ Hai đóng cửa, thứ Ba mở từ 14 giờ, thứ Tư mở từ 10 giờ. Đáp án là *le mercredi*.
+
+    **Làm thử:** *À quelle heure commence l'heure du conte ?* (Giờ kể chuyện bắt đầu lúc mấy giờ?) Đáp án là 16 h, nằm ở dòng cuối.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Lựa chọn sai cũng in trong bài
+  tag: tradeoff
+  body: |-
+    Với câu về giờ kể chuyện, ba lựa chọn có thể là 10 h, 16 h và 18 h. Cả ba đều có trong tấm bảng, nhưng 10 h là giờ mở cửa và 18 h là giờ đóng cửa của ngày thứ Tư.
+
+    Vì vậy, thấy một con số trùng chưa đủ để chọn. Hãy đọc chữ đứng **ngay trước** con số: đó là giờ của việc gì, vào ngày nào?
+  key: Con số chỉ đúng khi đi cùng đúng ngày và đúng việc.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Đáp án phải chỉ được bằng ngón tay
+  tag: recap
+  body: |-
+    Quy tắc làm bài: đọc câu hỏi, gạch chữ quyết định, đặt ngón tay vào dòng chứng minh trong tài liệu, rồi mới khoanh. Không chỉ được dòng nào nghĩa là bạn đang đoán.
+
+    Chín bài sau đi lần lượt qua: cách hỏi về thời gian, cách dò lịch, giờ 24, ngoại lệ, khoảng ngày, giờ tàu xe, từ vựng ngày tháng, một bài giải mẫu và một buổi luyện bấm giờ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Đọc bảng: "Piscine du Lac. Lundi, mercredi : 12 h - 20 h. Samedi, dimanche : 9 h - 17 h. Fermée le mardi,
+    le jeudi et le vendredi." Câu hỏi: "Vous voulez nager le matin. Quel jour est-ce possible ?"'
+  options:
+  - le lundi
+  - le samedi
+  - le jeudi
+  answer: 1
+  why: '"Nager le matin" là bơi buổi sáng. Thứ Bảy mở từ 9 giờ nên được. Thứ Hai mở từ 12 giờ trưa, còn thứ Năm
+    bể bơi đóng cửa.'
+- q: 'Đọc: "Cours de guitare : le jeudi de 18 h à 19 h. Concert des élèves : samedi 14 juin à 17 h." Câu hỏi: "À
+    quelle heure commence le concert ?"'
+  options:
+  - à 17 h
+  - à 18 h
+  - à 19 h
+  answer: 0
+  why: Dòng "Concert des élèves" (buổi hoà nhạc của học sinh) ghi 17 h. Còn 18 h và 19 h là giờ bắt đầu và giờ kết
+    thúc của lớp guitar ngày thứ Năm.
+- q: 'Đọc: "Boulangerie du Pont. Du mardi au samedi : 7 h - 19 h. Le dimanche : 7 h - 13 h." Câu hỏi: "Quel jour
+    est-ce que la boulangerie est fermée ?"'
+  options:
+  - le lundi
+  - le mardi
+  - le dimanche
+  answer: 0
+  why: '"Du mardi au samedi" là từ thứ Ba đến thứ Bảy, Chủ nhật mở buổi sáng. Chỉ thứ Hai không có giờ nào, nên
+    tiệm bánh đóng cửa ngày đó.'
+- q: Ba lựa chọn của câu hỏi là 9 h, 12 h và 17 h, cả ba đều có in trong tài liệu. Cách chọn nào chắc nhất?
+  options:
+  - Chọn số xuất hiện đầu tiên khi đọc từ trên xuống
+  - Chọn số được in nhiều lần nhất trong tài liệu
+  - Đọc chữ cạnh mỗi số để biết đó là giờ của ngày nào, việc nào
+  answer: 2
+  why: Lựa chọn sai thường là số có thật nhưng thuộc ngày khác hoặc việc khác. Vị trí và số lần xuất hiện không
+    cho biết con số đó trả lời câu hỏi nào.

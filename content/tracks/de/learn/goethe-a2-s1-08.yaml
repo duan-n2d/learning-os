@@ -1,0 +1,183 @@
+id: goethe-a2-s1-08
+chapter: Goethe A2 · Schreiben Teil 1 · SMS
+order: 3008
+title: 'Từ 45 từ xuống 26 từ: viết dài rồi cắt gọn'
+level: intermediate
+minutes: 11
+summary: 'Lấy một bản nháp đủ ý nhưng quá dài và cắt theo ba nhóm: lời dạo đầu, chi tiết thừa, câu lặp. Giữ nguyên
+  ba ý của đề.'
+learn:
+- Nhận ra phần không phục vụ ý nào
+- Gộp hai câu bằng und, aber, weil
+- Kiểm ba ý sau khi cắt
+diagram:
+  nodes:
+  - id: n1
+    label: nháp 45 từ
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: bỏ lời dạo đầu
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: bỏ chi tiết thừa
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: gộp câu lặp
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: bản 26 từ
+    kind: service
+    x: 50
+    y: 46
+  - id: n6
+    label: ba lượt cắt
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Đủ ý nhưng quá dài
+  tag: problem
+  body: |-
+    Đề tự soạn: Bạn có vé hoà nhạc và nhắn cho Clara. Kể bạn có gì, rủ cô ấy đi, nêu nơi và giờ gặp.
+
+    > Hallo Clara, wie geht es dir? Ich hoffe, es geht dir gut. Ich habe gestern im Internet zwei Karten für ein Konzert gekauft. Das Konzert ist am Freitag. Möchtest du mit mir zu dem Konzert gehen? Wir können uns um 19 Uhr am Stadtpark treffen.
+
+    Nghĩa: Chào Clara, bạn khoẻ không? Mình mong bạn khoẻ. Hôm qua mình mua trên mạng hai vé cho một buổi hoà nhạc. Buổi hoà nhạc vào thứ Sáu. Bạn có muốn đi buổi hoà nhạc với mình không? Mình có thể gặp nhau lúc 19 giờ ở công viên thành phố.
+
+    Bản này 45 từ, còn chưa có lời kết và tên.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Cắt 10 từ không thuộc ý nào
+  tag: how
+  body: |-
+    "Wie geht es dir? Ich hoffe, es geht dir gut." là 10 từ và không trả lời ý nào của đề. Cắt cả hai câu, còn 35 từ.
+
+    Trong đời thật, hỏi thăm là lịch sự. Trong bài 20-30 từ, sự thân thiện thể hiện bằng *Hallo*, một dấu chấm than và lời kết là đủ.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: '"gestern im Internet"'
+  tag: how
+  body: |-
+    Mua hôm nào, mua ở đâu không ảnh hưởng tới lời rủ. Bỏ *gestern im Internet* (3 từ).
+
+    **Làm thử:** trong câu "Meine Schwester Julia, sie wohnt in Bonn, kommt am Samstag zu Besuch" (chị Julia của mình, chị sống ở Bonn, thứ Bảy tới chơi), phần nào cắt được? *Julia, sie wohnt in Bonn*, trừ khi đề hỏi về chị.
+  key: 'Hỏi từng chi tiết: thiếu nó thì người nhận có làm sai gì không?'
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: '"Konzert" xuất hiện ba lần'
+  tag: how
+  body: |-
+    "… zwei Karten für ein Konzert gekauft. Das Konzert ist am Freitag. Möchtest du mit mir zu dem Konzert gehen?"
+
+    Gộp lại: *Ich habe zwei Karten für ein Konzert am Freitag. Möchtest du mitkommen?*
+
+    Nghĩa: Mình có hai vé hoà nhạc thứ Sáu. Bạn đi cùng không? Ngày nhập vào câu đầu, còn *mitkommen* (đi cùng) thay cho *mit mir zu dem Konzert gehen*.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Đủ ba ý, có chào, có tên
+  tag: idea
+  body: |-
+    > Hallo Clara,
+    > ich habe zwei Karten für ein Konzert am Freitag! Möchtest du mitkommen? Wir können uns um 19 Uhr am Stadtpark treffen.
+    > Viele Grüße
+    > Khang
+
+    Kiểm ba ý: có gì (hai vé), rủ (Möchtest du mitkommen?), nơi và giờ (Stadtpark, 19 Uhr).
+
+    Bản này có 26 từ, vẫn còn chỗ cho một câu như *Hast du Lust?* nếu bạn muốn.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Dạo đầu, thừa, lặp
+  tag: recap
+  body: |-
+    1. Gạch câu không thuộc ý nào của đề.
+    2. Gạch chi tiết mà người nhận không cần để hành động.
+    3. Tìm danh từ lặp lại, gộp hai câu thành một.
+
+    Nếu cắt xong còn dưới 20 từ, thêm một lý do ngắn hoặc một câu mong chờ: *Ich freue mich!* (Mình mong lắm!)
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Đề đòi: cảm ơn quà, nói bạn dùng nó thế nào, mời uống cà phê. Câu nào nên cắt trước tiên?'
+  options:
+  - Vielen Dank für den Rucksack!
+  - Heute ist das Wetter bei uns sehr schön.
+  - Ich nehme ihn jeden Tag zur Arbeit mit.
+  answer: 1
+  why: 'Câu về thời tiết đẹp không thuộc ý nào. Hai câu còn lại là lời cảm ơn vì chiếc ba lô và cách dùng: ngày
+    nào cũng mang đi làm.'
+- q: Gộp hai câu "Ich habe einen Tisch reserviert. Der Tisch ist für vier Personen." Cách nào gọn và đúng?
+  options:
+  - Ich habe reserviert einen Tisch vier Personen.
+  - Ich habe einen Tisch reserviert der ist vier Personen.
+  - Ich habe einen Tisch für vier Personen reserviert.
+  answer: 2
+  why: '"Für vier Personen" bổ nghĩa cho bàn, phân từ "reserviert" ở cuối câu. Nghĩa: Mình đã đặt bàn cho bốn người.'
+- q: Bài của bạn mới có 17 từ và đã đủ ba ý. Cách nào hợp lý nhất?
+  options:
+  - Thêm một lý do ngắn hoặc câu "Ich freue mich!"
+  - Viết lại câu đã có bằng từ khác
+  - Để nguyên vì đủ ba ý là xong
+  answer: 0
+  why: Yêu cầu là 20-30 từ nên cần thêm vài từ có ích. Lặp lại một ý không giúp gì cho người đọc.

@@ -1,0 +1,165 @@
+id: goethe-a2-s1-04
+chapter: Goethe A2 · Schreiben Teil 1 · SMS
+order: 3004
+title: 'Xin lỗi và nêu lý do: tut mir leid, leider, weil, denn'
+level: intermediate
+minutes: 11
+summary: 'Viết ý xin lỗi thành hai mẩu: điều không làm được và lý do. So hai cách nối weil và denn để không đặt
+  sai động từ.'
+learn:
+- Ba cách mở lời xin lỗi hoặc báo tin không vui
+- weil đẩy động từ về cuối, denn thì không
+- Bộ lý do đời thường viết chắc tay
+diagram:
+  nodes:
+  - id: n1
+    label: xin lỗi
+    kind: queue
+    x: 12
+    y: 30
+  - id: n2
+    label: weil
+    kind: client
+    x: 36
+    y: 11
+  - id: n3
+    label: lỗi hay gặp
+    kind: storage
+    x: 65
+    y: 11
+  - id: n4
+    label: denn
+    kind: client
+    x: 50
+    y: 49
+  - id: n5
+    label: việc + lý do
+    kind: cache
+    x: 88
+    y: 30
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n3
+    to: n5
+  - id: e5
+    from: n4
+    to: n5
+steps:
+- title: Xin lỗi suông là chưa đủ
+  tag: problem
+  body: |-
+    Đề thường tách thành hai ý: xin lỗi vì việc gì, và vì sao. Nếu chỉ viết "Tut mir leid!" (Xin lỗi!) thì người nhận chưa biết chuyện gì.
+
+    Ba cách mở lời nói rõ việc:
+    - **Leider** kann ich heute nicht kommen. (Tiếc là hôm nay mình không đến được.)
+    - **Tut mir leid, dass** ich erst jetzt schreibe. (Xin lỗi vì giờ mình mới nhắn.)
+    - **Entschuldige bitte**, ich habe deinen Schlüssel vergessen. (Xin lỗi bạn, mình quên chìa khoá của bạn rồi.)
+  show:
+  - n1
+  focus:
+  - n1
+- title: Động từ về cuối vế
+  tag: how
+  body: |-
+    > Ich komme später, weil mein Zug Verspätung **hat**.
+    > Ich kann nicht kommen, weil ich arbeiten **muss**.
+    > Ich bin müde, weil ich schlecht geschlafen **habe**.
+
+    Nghĩa: Mình đến muộn vì tàu bị trễ. Mình không đến được vì phải làm việc. Mình mệt vì ngủ không ngon.
+
+    Sau *weil*, động từ đã chia đứng cuối cùng, kể cả sau động từ nguyên mẫu (arbeiten **muss**) và phân từ (geschlafen **habe**).
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: '"weil ich bin krank"'
+  tag: tradeoff
+  body: |-
+    Tiếng Việt giữ nguyên trật tự sau "vì", nên câu *weil ich bin krank* nghe rất xuôi tai với người Việt. Đúng phải là *weil ich krank **bin***.
+
+    **Làm thử:** ghép "weil" với "mein Sohn hat Fieber" (con trai mình bị sốt). Kết quả: *weil mein Sohn Fieber hat*. Động từ *hat* đi từ vị trí hai về cuối.
+  key: Viết "weil", rồi giữ động từ lại cho tới chữ cuối cùng.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Giữ nguyên trật tự câu chính
+  tag: how
+  body: |-
+    > Ich komme später, denn mein Zug **hat** Verspätung.
+    > Ich kann nicht kommen, denn ich **muss** arbeiten.
+
+    *Denn* cũng nghĩa là "vì" nhưng nối hai câu chính, nên động từ vẫn ở vị trí thứ hai. Nếu trong phòng thi bạn không chắc chỗ đặt động từ, *denn* là lối an toàn.
+
+    Đừng nhầm với *dann* (sau đó): *Ich arbeite bis fünf, dann komme ich.* (Mình làm tới năm giờ, sau đó mình đến.)
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Một câu, hai vế
+  tag: recap
+  body: |-
+    Ghép ngân hàng lý do sau vào *weil* hoặc *denn*:
+
+    - Ich habe den Bus verpasst. (Mình lỡ xe buýt.)
+    - Ich muss länger arbeiten. (Mình phải làm thêm giờ.)
+    - Meine Tochter ist krank. (Con gái mình ốm.)
+    - Mein Auto ist kaputt. (Xe mình hỏng.)
+    - Ich habe einen Termin beim Arzt. (Mình có hẹn với bác sĩ.)
+
+    Ví dụ: *Leider komme ich später, weil ich den Bus verpasst habe.* Mười từ, xong hai ý.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  - e5
+  focus:
+  - n5
+check:
+- q: Câu nào đúng trật tự từ?
+  options:
+  - Ich komme nicht, weil ich einen Termin habe.
+  - Ich komme nicht, weil ich habe einen Termin.
+  - Ich komme nicht, weil habe ich einen Termin.
+  answer: 0
+  why: 'Sau weil, động từ chia "habe" phải đứng cuối vế. Câu này nghĩa là: Mình không đến vì có hẹn.'
+- q: 'Điền từ: "Wir bleiben zu Hause, ___ es regnet stark."'
+  options:
+  - weil
+  - dann
+  - denn
+  answer: 2
+  why: Động từ "regnet" đứng ngay sau chủ ngữ "es", tức là trật tự câu chính, nên cần denn. Với weil phải là "weil
+    es stark regnet"; dann nghĩa là sau đó, và sẽ phải viết "dann regnet es".
+- q: '"Tut mir leid, dass ich ___." Phần nào điền đúng?'
+  options:
+  - erst morgen antworte
+  - antworte erst morgen
+  - erst antworte morgen
+  answer: 0
+  why: 'Dass cũng mở câu phụ như weil, nên động từ "antworte" đứng cuối. Nghĩa: Xin lỗi vì mai mình mới trả lời.'

@@ -1,0 +1,203 @@
+id: delf-a1-ce4-02
+chapter: DELF A1 · Đọc 4 · Đọc lấy thông tin
+order: 1902
+title: Nhận ra loại tài liệu trong mười giây đầu
+level: beginner
+minutes: 10
+summary: Tiêu đề, ký hiệu và dạng động từ cho biết đó là rao vặt, áp phích, tờ rơi hay bài báo, từ đó đoán được
+  câu hỏi sẽ hỏi gì.
+learn:
+- Phân biệt annonce, affiche, dépliant, article
+- Dùng ký hiệu và động từ làm dấu hiệu
+- Đoán câu hỏi trước khi đọc câu hỏi
+diagram:
+  nodes:
+  - id: n1
+    label: 10 giây đầu
+    kind: queue
+    x: 17
+    y: 12
+  - id: n2
+    label: tiêu đề
+    kind: service
+    x: 50
+    y: 7
+  - id: n3
+    label: số, ký hiệu
+    kind: service
+    x: 83
+    y: 12
+  - id: n4
+    label: động từ
+    kind: service
+    x: 83
+    y: 48
+  - id: n5
+    label: thử một tờ
+    kind: client
+    x: 17
+    y: 48
+  - id: n6
+    label: loại tài liệu
+    kind: cache
+    x: 50
+    y: 30
+  edges:
+  - id: e1
+    from: n1
+    to: n6
+  - id: e2
+    from: n2
+    to: n6
+  - id: e3
+    from: n3
+    to: n6
+  - id: e4
+    from: n4
+    to: n6
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Nhìn cả tờ giấy đã
+  tag: problem
+  body: |-
+    Phản xạ tự nhiên là đọc từ chữ đầu tới chữ cuối. Mười giây nhìn hình dạng lại cho biết nhiều hơn: đó là loại tài liệu gì, tin nằm ở đâu.
+
+    Bốn loại hay gặp khi luyện bài này:
+    - *une petite annonce* (tin rao vặt)
+    - *une affiche* (áp phích)
+    - *un dépliant* (tờ rơi)
+    - *un article* (bài báo)
+
+    Ba dấu hiệu dưới đây đủ để phân biệt chúng.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Tên sự kiện hay một câu trọn vẹn
+  tag: idea
+  body: |-
+    - *Grand vide-grenier, dimanche 15 juin* (Chợ đồ cũ lớn, Chủ nhật 15 tháng 6): tên sự kiện kèm ngày, đây là áp phích.
+    - *Colocation : chambre libre* (Ở ghép: còn phòng trống): nhu cầu nói cộc lốc, đây là rao vặt.
+    - *À 10 ans, Lola fabrique des jouets en bois* (Mới 10 tuổi, Lola đã làm đồ chơi bằng gỗ): một câu có chủ ngữ và động từ, đây là bài báo về một người.
+
+    Tiêu đề có tên người thì câu hỏi nhiều khả năng xoay quanh người đó.
+  show:
+  - n1
+  - n2
+  focus:
+  - n2
+- title: Đọc những gì không phải là chữ
+  tag: idea
+  body: |-
+    - *€*, *par mois* (mỗi tháng): có chuyện tiền bạc
+    - *Tél.*, *@*: có cách liên lạc
+    - *km*, *h*: có đường đi, thời lượng
+    - *« … »*: có lời nói của một người, thường là bài báo
+
+    Tài liệu nhiều số và xuống dòng liên tục hay bị hỏi về giá, giờ, điều kiện. Tài liệu toàn câu dài kèm ngoặc kép hay bị hỏi về người, lý do, sở thích.
+  show:
+  - n1
+  - n2
+  - n3
+  focus:
+  - n3
+- title: Mời gọi hay kể chuyện
+  tag: idea
+  body: |-
+    Mệnh lệnh dành cho người đọc:
+    - *Venez !* (Hãy tới!), *Appelez Sofia.* (Hãy gọi cho Sofia.), *Réservez !* (Hãy đặt chỗ!)
+
+    Kể về người khác:
+    - *Elle habite à Lyon.* (Cô ấy sống ở Lyon.), *Il travaille la nuit.* (Anh ấy làm việc ban đêm.)
+
+    Mệnh lệnh báo quảng cáo, áp phích, rao vặt. Câu kể với *il*, *elle* báo bài báo.
+
+    **Làm thử:** *Goûtez nos glaces !* (Hãy nếm kem của chúng tôi!) thuộc loại nào? Quảng cáo, vì người viết đang mời khách.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  focus:
+  - n4
+- title: Đoán câu hỏi từ hình dạng
+  tag: how
+  body: |-
+    > Le lac de Brume en trois balades
+    > Balade bleue : 3 km, 1 h, facile
+    > Balade verte : 7 km, 2 h 30, pique-nique à la cascade
+    > Balade rouge : 12 km, 5 h, pour les bons marcheurs
+    > Plan gratuit à l'office de tourisme
+
+    Nghĩa: Hồ Brume qua ba cung đi bộ. Cung xanh dương: 3 km, 1 giờ, dễ. Cung xanh lá: 7 km, 2 giờ 30, ăn dã ngoại bên thác nước. Cung đỏ: 12 km, 5 giờ, dành cho người đi bộ giỏi. Bản đồ miễn phí ở văn phòng du lịch.
+
+    Nhiều số, không có nhân vật: đây là tờ rơi. Câu hỏi đoán được: cung nào hợp với trẻ nhỏ, cung nào dài nhất, lấy bản đồ ở đâu.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  focus:
+  - n5
+- title: Từ hình dạng tới câu hỏi
+  tag: recap
+  body: |-
+    - Rao vặt: giá, điều kiện, cách liên lạc
+    - Áp phích: ngày, nơi, có phải trả tiền không
+    - Tờ rơi: so sánh các lựa chọn, giờ, giá
+    - Bài báo, bài giới thiệu: ai, làm gì, vì sao, thích gì
+
+    Đoán xong mới đọc câu hỏi thật. Đoán trúng thì bạn đi thẳng tới đúng dòng. Đoán trật cũng không mất gì, vì bạn đã biết mỗi loại tin nằm ở chỗ nào.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e1
+  - e2
+  - e3
+  - e4
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Đọc: "Perdu : gants rouges, bus 12, lundi matin. Merci d''appeler Hugo au 06 39 98 20 11." Đây là loại tài
+    liệu nào?'
+  options:
+  - une petite annonce
+  - un article
+  - un dépliant
+  answer: 0
+  why: 'Câu cụt, có số điện thoại và lời nhờ gọi lại: đây là tin rao vặt tìm đôi găng tay đỏ bị mất (perdu). Bài
+    báo thì viết câu đầy đủ, tờ rơi thì giới thiệu một nơi hay dịch vụ.'
+- q: 'Đọc: "Découvrez notre nouvelle piscine ! Première visite offerte jusqu''au 30 juin." Người viết muốn gì?'
+  options:
+  - Kể chuyện một người bơi giỏi
+  - Mời khách tới thử bể bơi mới
+  - Báo bể bơi đóng cửa từ 30 tháng 6
+  answer: 1
+  why: '"Découvrez" (hãy khám phá) là mệnh lệnh mời khách và "première visite offerte" là lần đầu miễn phí. Ngày
+    30 tháng 6 là hạn của ưu đãi, không phải ngày đóng cửa.'
+- q: Câu nào có nhiều khả năng nằm trong một bài báo giới thiệu một người?
+  options:
+  - « Je dors dans un arbre trois nuits par semaine », dit Basile, 34 ans.
+  - Dormez dans les arbres ! Cabanes à partir de 80 € la nuit.
+  - 'À louer : cabane dans un arbre, deux personnes, juillet et août.'
+  answer: 0
+  why: Câu có lời nói trong ngoặc kép, tên và tuổi là dấu hiệu bài báo về một người ngủ trên cây. Hai câu kia là
+    quảng cáo (mệnh lệnh, giá) và rao vặt cho thuê (à louer).
+- q: 'Đọc tờ rơi: "Sentier des Fleurs : 2 km, poussettes possibles. Sentier du Loup : 9 km, difficile. Sentier de
+    la Neige : 5 km, fermé en hiver." Vous avez un bébé en poussette. Quel sentier est-ce que vous choisissez ?'
+  options:
+  - le sentier du Loup
+  - le sentier de la Neige
+  - le sentier des Fleurs
+  answer: 2
+  why: '"Poussettes possibles" là đi được với xe đẩy em bé, chỉ có ở đường mòn Fleurs. Đường Loup khó đi, đường
+    Neige đóng cửa mùa đông và không nhắc gì tới xe đẩy.'

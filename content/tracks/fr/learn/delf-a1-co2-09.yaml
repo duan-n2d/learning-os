@@ -1,0 +1,194 @@
+id: delf-a1-co2-09
+chapter: DELF A1 · Nghe 2 · Nhận ra một hoạt động
+order: 1209
+title: 'Giải mẫu: chuyến đi chơi có phương án cho trời mưa'
+level: beginner
+minutes: 13
+summary: Một lời nhắn có hai kế hoạch, chọn kế hoạch nào tuỳ thời tiết. Tập ghép "s'il fait beau", "s'il pleut"
+  với bản tin thời tiết.
+learn:
+- Từ vựng thời tiết hay đi kèm hoạt động ngoài trời
+- Tách kế hoạch A khỏi kế hoạch B
+- Dùng một thông tin ở cuối tin để chọn giữa hai kế hoạch
+diagram:
+  nodes:
+  - id: n1
+    label: trời thế nào ?
+    kind: queue
+    x: 12
+    y: 30
+  - id: n2
+    label: s'il fait beau
+    kind: client
+    x: 50
+    y: 12
+  - id: n3
+    label: s'il pleut
+    kind: client
+    x: 50
+    y: 48
+  - id: n4
+    label: dimanche
+    kind: cache
+    x: 88
+    y: 30
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n2
+    to: n4
+  - id: e4
+    from: n3
+    to: n4
+steps:
+- title: Hai kế hoạch, một hôm
+  tag: problem
+  body: |-
+    > Bonjour Sylvain, c'est Nora, du bureau. Dimanche, avec les collègues, on fait une sortie. S'il fait beau, on marche autour du lac, six kilomètres, c'est facile ! S'il pleut, on visite le musée du Train. À midi, on mange tous ensemble. Pierre apporte les sandwichs, toi, prends des fruits. Attention, la météo annonce du soleil samedi et de la pluie dimanche !
+
+    Nghĩa: Chào Sylvain, Nora ở văn phòng đây. Chủ nhật cả nhóm đồng nghiệp đi chơi. Nếu trời đẹp thì đi bộ quanh hồ, sáu cây số, dễ thôi! Nếu trời mưa thì thăm bảo tàng Tàu hoả. Trưa ăn chung. Pierre mang bánh mì kẹp, còn anh mang trái cây. Chú ý, dự báo thời tiết báo thứ Bảy nắng, Chủ nhật mưa!
+  show:
+  - n1
+  focus:
+  - n1
+- title: Kế hoạch A
+  tag: how
+  body: |-
+    *S'il* là *si* + *il*, nghĩa là "nếu". Trời đẹp thì có nhiều cách nói:
+
+    - *il fait beau* (trời đẹp), *il y a du soleil* (có nắng)
+    - *il fait chaud* (trời nóng)
+
+    > 1. S'il fait beau, ils font quoi ? (Nếu trời đẹp thì họ làm gì?)
+    > a. [hình: nhóm người đi bộ quanh hồ]
+    > b. [hình: nhóm người bơi trong hồ]
+    > c. [hình: nhóm người chèo thuyền]
+
+    **Làm thử:** chọn trước khi đọc tiếp. *On marche autour du lac* là đi bộ **quanh** hồ. Hai hình kia có hồ nhưng không có ai đi bộ.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Kế hoạch B
+  tag: how
+  body: |-
+    - *il pleut* (trời mưa), *il y a de la pluie* (có mưa)
+    - *il neige* (tuyết rơi), *il y a du vent* (có gió), *il fait froid* (trời lạnh)
+
+    > 2. S'il pleut, ils vont où ? (Nếu trời mưa thì họ đi đâu?)
+    > a. à la gare (ra ga)
+    > b. au musée (đến bảo tàng)
+    > c. au bureau (đến văn phòng)
+
+    *Le musée du Train* là bảo tàng nói về tàu hoả. Chữ *Train* có thể kéo bạn tới *la gare* (nhà ga), nhưng danh từ chính là *musée*.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Bản tin thời tiết quyết định
+  tag: how
+  body: |-
+    > 3. Dimanche, ils vont probablement faire quoi ? (Chủ nhật có lẽ họ sẽ làm gì?)
+    > a. marcher (đi bộ)
+    > b. visiter un musée (thăm bảo tàng)
+    > c. rester chez eux (ở nhà)
+
+    Câu cuối của tin: *du soleil samedi et de la pluie dimanche*. Chuyến đi vào Chủ nhật, Chủ nhật mưa, vậy là kế hoạch B: thăm bảo tàng. Người chỉ nghe thấy *soleil* (nắng) sẽ chọn đi bộ, nhưng nắng là của **thứ Bảy**.
+  key: 'Ghép ba mẩu: ngày đi, thời tiết của ngày đó, kế hoạch tương ứng.'
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  - e4
+  focus:
+  - n4
+- title: 'Câu hỏi thứ tư: ai mang gì?'
+  tag: how
+  body: |-
+    > 4. Sylvain apporte quoi ? (Sylvain mang gì?)
+    > a. des sandwichs (bánh mì kẹp)
+    > b. des fruits (trái cây)
+    > c. des boissons (đồ uống)
+
+    Sylvain là người nhận, tức là *toi*: *toi, prends des fruits*. Bánh mì kẹp là phần của Pierre. Đồ uống không ai nhắc, dù nghe rất hợp lý với một buổi ăn trưa ngoài trời.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e1
+  - e2
+  focus:
+  - n1
+- title: Chờ câu cuối rồi mới chốt
+  tag: recap
+  body: |-
+    Khi nghe *si* (nếu), kẻ hai cột: **đẹp** và **mưa**. Ghi mỗi cột một việc. Sau đó chờ thông tin chọn cột: bản tin thời tiết, hoặc câu *aujourd'hui, il pleut* (hôm nay trời mưa).
+
+    Câu hỏi có *s'il fait beau* thì lấy cột thứ nhất, không cần biết trời thật ra sao. Câu hỏi hỏi thẳng *dimanche* thì phải dùng bản tin.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e1
+  - e2
+  - e3
+  - e4
+  focus:
+  - n2
+  - n3
+check:
+- q: « S'il neige, on fait du ski. S'il ne neige pas, on va à la patinoire. » Hôm đó trời nắng, không có tuyết.
+    Họ làm gì?
+  options:
+  - đi trượt băng
+  - đi trượt tuyết
+  - đi tắm biển
+  answer: 0
+  why: 'Không có tuyết thì dùng vế thứ hai: « on va à la patinoire », đi sân trượt băng. Trượt tuyết cần « s''il
+    neige » (nếu tuyết rơi). Trời nắng không có nghĩa là đi biển.'
+- q: « Il y a beaucoup de vent cet après-midi, alors pas de bateau ! On fait du vélo dans la forêt. » Chiều nay
+    họ làm gì?
+  options:
+  - '[hình: người đi thuyền]'
+  - '[hình: người thả diều]'
+  - '[hình: người đạp xe trong rừng]'
+  answer: 2
+  why: « Pas de bateau » là không đi thuyền vì gió to. « On fait du vélo dans la forêt » là đạp xe trong rừng. Thả
+    diều hợp với gió nhưng không ai nói tới.
+- q: « Demain, il va faire très chaud. Le matin, on reste à la maison, et à dix-sept heures, on va à la rivière.
+    » Sáng mai họ làm gì?
+  options:
+  - ở nhà
+  - ra sông
+  - đi làm
+  answer: 0
+  why: « Le matin, on reste à la maison » là buổi sáng ở nhà. Ra sông (la rivière) là lúc 17 giờ. Đi làm không được
+    nhắc.
+- q: « Avec ma classe, on part en car à la montagne. Là-bas, on va apprendre à faire du fromage. » Cả lớp sẽ học
+    gì?
+  options:
+  - lái xe khách
+  - làm phô mai
+  - leo núi
+  answer: 1
+  why: '« Apprendre à faire du fromage » là học làm phô mai. Xe khách (le car) chỉ chở lớp đi, núi (la montagne)
+    là nơi tới. Nghĩa: Lớp mình đi xe khách lên núi. Ở đó bọn mình sẽ học làm phô mai.'

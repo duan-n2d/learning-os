@@ -1,6 +1,6 @@
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router'
-import { isLessonSearchTrack, lessonStepHref, supportsLessonChat, type LessonSearchTrack, type LessonStepHit } from '../../shared/lesson-chat'
+import { isLessonSearchTrack, lessonSearchCourse, lessonStepHref, supportsLessonChat, type LessonSearchTrack, type LessonStepHit } from '../../shared/lesson-chat'
 import { CurrentLessonChat } from '../lib/lesson-chat'
 import type { LearnLesson, LearnSummary } from '../../shared/types'
 import { PracticeEvidence } from '../components/PracticeEvidence'
@@ -13,6 +13,7 @@ import { ContentConnections } from '../components/LearningLinks'
 
 const LEVEL: Record<string, string> = { beginner: 'Cơ bản', intermediate: 'Trung cấp', advanced: 'Nâng cao' }
 const TAG: Record<string, string> = { problem: 'Vấn đề', idea: 'Ý tưởng', how: 'Cách làm', tradeoff: 'Đánh đổi', recap: 'Tóm lại' }
+const SEARCH_TRACK: Record<LessonSearchTrack, string> = { de: 'Goethe A1/A2', en: 'IELTS', fr: 'DELF', zh: 'HSK' }
 
 function byChapter(list: LearnSummary[]) {
   const m = new Map<string, LearnSummary[]>()
@@ -28,6 +29,13 @@ function progressText(l: LearnSummary) {
 }
 
 // ---------------------------------------------------------------- course list
+
+function lessonSearchCourseLabel(id: string) {
+  const course = lessonSearchCourse(id)
+  if (!course) return ''
+  if (course.startsWith('goethe-')) return `Goethe ${course.slice(7).toUpperCase()} · `
+  return `${course.toUpperCase().replace('-', ' ').replace(/^HSK(\d)/, 'HSK $1')} · `
+}
 
 function LessonSearchResults({ query, track }: { query: string; track: LessonSearchTrack | null }) {
   const params = new URLSearchParams({ q: query })
@@ -51,7 +59,7 @@ function LessonSearchResults({ query, track }: { query: string; track: LessonSea
               <span className="tree__text">
                 <strong>Bước {hit.step_index + 1}. {hit.step_title}</strong>
                 <span className="small muted">
-                  {!track && (hit.lesson_id.startsWith('de/') ? 'Goethe A1 · ' : 'IELTS · ')}
+                  {lessonSearchCourseLabel(hit.lesson_id)}
                   {hit.lesson_title}
                 </span>
                 {hit.excerpt && <span className="small">{hit.excerpt}</span>}
@@ -68,10 +76,9 @@ export function LearnScreen() {
   useTitle('Bài học từng bước')
   const [params, setParams] = useSearchParams()
   const track = params.get('track') ?? ''
-  const canSearch = !track || isLessonSearchTrack(track)
-  const searchLabel = track === 'de' ? 'Tìm theo bước trong Goethe A1'
-    : track === 'en' ? 'Tìm theo bước trong IELTS'
-    : 'Tìm theo bước trong Goethe A1 và IELTS'
+  const searchTrack = isLessonSearchTrack(track) ? track : null
+  const canSearch = !track || searchTrack !== null
+  const searchLabel = `Tìm theo bước trong ${searchTrack ? SEARCH_TRACK[searchTrack] : 'Goethe A1/A2, IELTS, DELF và HSK'}`
   const query = canSearch ? (params.get('q') ?? '').trim().slice(0, 400) : ''
   const [searchInput, setSearchInput] = useState(query)
   const { data, error, loading, reload } = useApi<LearnSummary[]>('/learn')
@@ -167,7 +174,7 @@ export function LearnScreen() {
               {query && <Link className="btn btn--quiet" to={track ? `/learn?track=${encodeURIComponent(track)}` : '/learn'}>Xóa tìm kiếm</Link>}
             </form>
           )}
-          {query ? <LessonSearchResults key={`${track}:${query}`} query={query} track={isLessonSearchTrack(track) ? track : null} />
+          {query ? <LessonSearchResults key={`${track}:${query}`} query={query} track={searchTrack} />
           : (track ? [[tracks.find((t) => t.id === track)?.name ?? track, shown] as const] : tracks.map((t) => [t.name, shown.filter((l) => l.track_id === t.id)] as const)).map(([name, list]) => (
             <section key={name} className="lib-cat">
               {!track && <h2 className="lib-cat__title">{name}</h2>}

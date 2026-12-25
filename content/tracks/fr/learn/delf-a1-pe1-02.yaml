@@ -1,0 +1,193 @@
+id: delf-a1-pe1-02
+chapter: DELF A1 · Viết 1 · Điền phiếu
+order: 2002
+title: 'Nom là họ, Prénom là tên: điền tên người Việt cho đúng ô'
+level: beginner
+minutes: 9
+summary: Tách một họ tên Việt bốn chữ vào hai ô của phiếu Pháp, xử lý tên đệm, dấu tiếng Việt và các ô họ hàng như
+  Civilité.
+learn:
+- Ghi họ vào Nom, tên và tên đệm vào Prénom
+- Biết khi nào viết hoa, viết không dấu
+- Đọc Civilité, nom de naissance, nom de l'enfant
+diagram:
+  nodes:
+  - id: n1
+    label: tên bốn chữ
+    kind: queue
+    x: 12
+    y: 30
+  - id: n2
+    label: 'Nom : NGUYEN'
+    kind: client
+    x: 36
+    y: 11
+  - id: n3
+    label: bỏ dấu tiếng Việt
+    kind: client
+    x: 65
+    y: 11
+  - id: n4
+    label: 'Prénom : Thu Ha'
+    kind: client
+    x: 36
+    y: 49
+  - id: n5
+    label: ô họ hàng
+    kind: client
+    x: 65
+    y: 49
+  - id: n6
+    label: hai ô, hai phần
+    kind: cache
+    x: 88
+    y: 30
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n3
+    to: n6
+  - id: e6
+    from: n5
+    to: n6
+steps:
+- title: Chữ "nom" đánh lừa người Việt
+  tag: problem
+  body: |-
+    *Nom* trong từ điển là "tên", nên nhiều người Việt tên *Nguyễn Thị Thu Hà* điền ô *Nom* là *Hà*. Trên giấy tờ Pháp, *Nom* là cách nói tắt của *nom de famille*, tức **họ**. *Prénom* mới là tên.
+
+    Cộng thêm chuyện tiếng Việt nói họ trước tên sau, còn người Pháp thường nói tên trước: *Je m'appelle Julie Fabre.* (Tôi tên là Julie Fabre.) Ở đây *Julie* là tên, *Fabre* là họ.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Họ, thường viết hoa
+  tag: how
+  body: |-
+    > Nom : NGUYEN
+
+    Ô này chỉ ghi họ: *NGUYEN*, *TRAN*, *LE*, *PHAM*. Người Pháp hay viết hoa cả họ để không nhầm với tên, nhất là khi hai phần đứng cạnh nhau: *Thu Ha NGUYEN*.
+
+    Nhiều phiếu dặn *en majuscules* hoặc *en lettres capitales* (viết hoa toàn bộ). Khi đó hãy viết hoa cả hai ô. Không có lời dặn thì viết hoa họ là đủ rõ.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Viết như trên hộ chiếu
+  tag: how
+  body: |-
+    Hộ chiếu Việt Nam in họ tên bằng chữ hoa không dấu. Trên phiếu tiếng Pháp, viết giống hộ chiếu là cách an toàn: *NGUYEN*, không phải *NGUYỄN*. Người đọc sẽ không phân vân đó là dấu gì.
+
+    Ngược lại, dấu của **tiếng Pháp** thì phải giữ: *étudiante*, *prénom*, *français*. Thiếu dấu ở những từ này là lỗi chính tả.
+
+    Chữ *Đ* viết thành *D*: *Đặng* thành *DANG*, *Đức* thành *Duc*.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Tên, kèm tên đệm nếu có
+  tag: how
+  body: |-
+    > Prénom : Thi Thu Ha
+
+    Tên đệm (*Thị*, *Văn*, *Ngọc*) đi cùng tên vào ô *Prénom* hoặc *Prénom(s)*. Người Pháp không có khái niệm tên đệm giống ta, nên đừng để nó lạc sang ô *Nom*.
+
+    **Làm thử:** Lê Ngọc Bảo Trân điền thế nào? *Nom : LE*, *Prénom : Ngoc Bao Tran*. Còn *Trần Văn Đức*? *Nom : TRAN*, *Prénom : Van Duc*. Chú ý *Trân* là tên còn *Trần* là họ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Civilité, nom de naissance
+  tag: how
+  body: |-
+    - *Civilité : M. / Mme* (Danh xưng: ông / bà)
+    - *Nom de naissance* (họ khi sinh ra): phụ nữ Việt giữ họ sau khi cưới thì ghi lại đúng họ của mình
+    - *Nom et prénom de l'enfant* (họ và tên của con): không phải của bạn
+    - *Nom du père*, *Nom de la mère* (họ của bố, họ của mẹ)
+
+    Mỗi khi thấy *de* sau *Nom*, đọc tiếp xem đang hỏi họ của ai.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Chữ đầu vào Nom, phần còn lại vào Prénom
+  tag: recap
+  body: |-
+    Với họ tên Việt thông thường, quy tắc gọn là: chữ đầu tiên vào *Nom*, tất cả phần còn lại vào *Prénom*. Người có họ kép dùng trên giấy tờ thì giữ cả hai chữ ở ô *Nom*.
+
+    Hãy viết ngay hai dòng của chính bạn, không dấu, họ viết hoa. Học thuộc như học số điện thoại, để vào phòng thi tay tự viết.
+  key: 'Trên phiếu tiếng Pháp: Nom là họ, Prénom là tên.'
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  - e6
+  focus:
+  - n6
+check:
+- q: Bạn tên Đặng Hoàng Long. Hai ô đầu phiếu điền thế nào?
+  options:
+  - 'Nom : LONG, Prénom : Dang Hoang'
+  - 'Nom : HOANG LONG, Prénom : Dang'
+  - 'Nom : DANG, Prénom : Hoang Long'
+  answer: 2
+  why: Đặng là họ nên vào ô Nom, tên đệm Hoàng đi cùng tên Long vào ô Prénom. Hai cách kia để tên vào ô của họ.
+- q: '"Bonjour, je m''appelle Antoine Vasseur." Ô "Nom" trên phiếu của người này ghi gì?'
+  options:
+  - ANTOINE
+  - VASSEUR
+  - MONSIEUR
+  answer: 1
+  why: 'Người Pháp thường nói tên trước, họ sau: Antoine là tên (prénom), Vasseur là họ (nom). Monsieur là cách
+    xưng hô, thuộc ô Civilité.'
+- q: 'Phiếu có ô "Civilité : M. / Mme". Ô này hỏi gì?'
+  options:
+  - Bạn là ông hay bà
+  - Bạn mang quốc tịch nào
+  - Bạn đã kết hôn hay chưa
+  answer: 0
+  why: M. là Monsieur (ông), Mme là Madame (bà). Quốc tịch là "Nationalité", tình trạng hôn nhân là "Situation de
+    famille".
+- q: Phiếu đăng ký học vẽ ghi "Nom et prénom de l'enfant". Chị Trịnh Thị Mai đăng ký cho con trai Vũ Gia Huy. Dòng
+    này ghi gì?
+  options:
+  - VU Gia Huy
+  - TRINH Thi Mai
+  - TRINH Gia Huy
+  answer: 0
+  why: '"De l''enfant" là của đứa trẻ, nên ghi họ tên của con: họ VU, tên Gia Huy. Ghi TRINH là lấy họ của mẹ; tên
+    chị Mai chỉ ghi ở ô dành cho người đăng ký.'

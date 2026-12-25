@@ -1,0 +1,200 @@
+id: hsk2-r1-03
+chapter: HSK 2 · Đọc 1 · Ghép câu với tranh
+order: 2203
+title: Chữ vẽ được và chữ không vẽ được trong một câu
+level: beginner
+minutes: 10
+summary: Tách câu thành phần hiện lên trong tranh và phần chỉ nằm trong đầu người nói, dò tranh bằng phần đầu, kiểm
+  lại bằng phần sau.
+learn:
+- Nhận ra vật, việc, màu là những chữ để dò tranh
+- Bỏ qua 觉得, 希望, 经常 khi tìm tranh
+- Gạch phần đứng sau 不, 没 để không chọn đúng thứ bị phủ định
+diagram:
+  nodes:
+  - id: n1
+    label: 15 chữ Hán
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: vẽ được
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: không vẽ được
+    kind: service
+    x: 84
+    y: 14
+  - id: n4
+    label: việc trước, vật sau
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: sau 不, 没
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: hai chữ khớp
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Câu dài mà tranh chỉ có hai thứ
+  tag: problem
+  body: |-
+    我觉得这家饭馆的鱼做得非常好吃。(Wǒ juéde zhè jiā fànguǎn de yú zuò de fēicháng hǎochī.) Tôi thấy món cá ở quán này làm rất ngon.
+
+    Câu có 15 chữ, nhưng tranh chỉ vẽ được 饭馆 (fànguǎn, quán ăn) và 鱼 (yú, cá). "Tôi thấy" và "rất" không vẽ ra được.
+
+    Dịch đủ 15 chữ rồi mới nhìn tranh thì lâu. Tìm ra hai chữ này là đã đủ để dò, phần còn lại dùng để kiểm.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Vật, việc, màu, kích thước
+  tag: idea
+  body: |-
+    - Vật và nơi: 书包 (shūbāo, cặp sách), 医院 (yīyuàn, bệnh viện), 鸟 (niǎo, chim)
+    - Việc nhìn thấy: 游泳 (yóuyǒng, bơi), 洗 (xǐ, rửa, giặt), 跳舞 (tiàowǔ, nhảy múa)
+    - Thấy bằng mắt: 红色 (hóngsè, màu đỏ), 长 (cháng, dài), 高 (gāo, cao), 大 (dà, to)
+
+    Đây là nhóm chữ để **dò tranh**. Khi đọc, khoanh nhẹ chúng bằng bút chì. Nếu cả câu có hai chữ như vậy thì tranh đúng phải chứa cả hai.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Ý nghĩ, tần suất, lý do
+  tag: idea
+  body: |-
+    - Ý nghĩ: 觉得 (juéde, thấy rằng), 希望 (xīwàng, hy vọng), 知道 (zhīdào, biết)
+    - Thời điểm, tần suất: 明年 (míngnián, sang năm), 经常 (jīngcháng, thường xuyên)
+    - Chữ nối: 因为 (yīnwèi, vì), 但是 (dànshì, nhưng)
+
+    我希望明年能去中国旅游。(Wǒ xīwàng míngnián néng qù Zhōngguó lǚyóu.) Tôi hy vọng sang năm được đi Trung Quốc du lịch.
+
+    Chữ dò tranh ở đây là 旅游 (lǚyóu, du lịch). Tranh có thể là vali, máy bay, hoặc một người xem bản đồ. Những chữ còn lại để kiểm xem câu có trái với tranh không.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Cùng quả táo, khác việc
+  tag: how
+  body: |-
+    妹妹在洗苹果。(Mèimei zài xǐ píngguǒ.) Em gái đang rửa táo.
+    妹妹在买苹果。(Mèimei zài mǎi píngguǒ.) Em gái đang mua táo.
+
+    Dò bằng 苹果 thì cả hai tranh đều đúng. Dò bằng động từ 洗 và 买 thì tách được ngay. Vì vậy hãy tìm **động từ trước, đồ vật sau**.
+
+    **Làm thử:** ba tranh [bé trai vẽ con chó], [bé trai dắt chó đi dạo], [bé trai tắm cho chó]. Câu: 他画了一只小狗，画得很好看。(Tā huàle yì zhī xiǎogǒu, huà de hěn hǎokàn.)
+
+    画 (huà, vẽ) là động từ, nên chọn tranh đầu. Cả câu nghĩa là: Cậu ấy vẽ một chú chó, vẽ rất đẹp.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Chữ vẽ được nhưng bị xoá
+  tag: tradeoff
+  body: |-
+    我不要咖啡，给我一杯水吧。(Wǒ búyào kāfēi, gěi wǒ yì bēi shuǐ ba.) Tôi không lấy cà phê, cho tôi cốc nước nhé.
+    今天没下雨，我们去外面跑步吧。(Jīntiān méi xià yǔ, wǒmen qù wàimiàn pǎobù ba.) Hôm nay không mưa, mình ra ngoài chạy bộ đi.
+
+    Câu đầu có chữ cà phê, nhưng thứ người nói muốn là cốc nước. Câu sau có chữ mưa, nhưng cảnh là người chạy bộ lúc trời khô ráo.
+
+    Gặp 不 (bù) hoặc 没 (méi), gạch luôn chữ đứng sau nó trước khi dò tranh.
+  key: Chữ đứng sau 不, 没 không phải chỗ khớp. Tìm phần còn lại của câu.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Dò bằng mắt, kiểm bằng nghĩa
+  tag: recap
+  body: |-
+    Ba nhịp cho mỗi câu:
+
+    1. Khoanh động từ nhìn thấy được, rồi khoanh đồ vật.
+    2. Gạch phần đứng sau 不, 没.
+    3. Tìm tranh có đủ các chữ đã khoanh và không trái với chữ nào còn lại.
+
+    Nếu câu chỉ có một chữ vẽ được, như 旅游 ở trên, hãy để câu đó lại và làm sau khi đã loại bớt tranh.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Câu: 姐姐经常跟朋友一起去游泳。(Jiějie jīngcháng gēn péngyou yìqǐ qù yóuyǒng.) Nên dùng chữ nào để dò tranh trước tiên?'
+  options:
+  - 经常 (jīngcháng)
+  - 游泳 (yóuyǒng)
+  - 跟 (gēn)
+  answer: 1
+  why: '游泳 là bơi, một việc nhìn thấy được. 经常 (jīngcháng, thường xuyên) nói về tần suất, 跟 (gēn, cùng với) chỉ
+    nối người, cả hai không hiện lên tranh. Câu nghĩa là: Chị thường cùng bạn đi bơi.'
+- q: 'Câu: 爷爷没看电视，他在外面跟朋友喝茶。(Yéye méi kàn diànshì, tā zài wàimiàn gēn péngyou hē chá.) Ghép với tranh nào?'
+  options:
+  - '[tranh: ông cụ ngồi xem ti vi trong phòng]'
+  - '[tranh: hai ông cụ ngồi uống trà ngoài sân]'
+  - '[tranh: ông cụ uống trà một mình bên ti vi]'
+  answer: 1
+  why: 'Câu nghĩa là: Ông không xem ti vi, ông đang uống trà với bạn ở ngoài. 看电视 bị 没 xoá; 跟朋友 và 外面 đòi cảnh có
+    hai người ở ngoài trời.'
+- q: 'Câu: 你看，这只鸟的眼睛是红色的。(Nǐ kàn, zhè zhī niǎo de yǎnjing shì hóngsè de.) Ghép với tranh nào?'
+  options:
+  - '[tranh: con chim lông đỏ, mắt đen]'
+  - '[tranh: con mèo lông trắng, mắt xanh]'
+  - '[tranh: con chim lông xanh, mắt đỏ]'
+  answer: 2
+  why: '眼睛 là mắt, 红色 là màu đỏ, nên thứ màu đỏ là mắt chứ không phải lông. Câu nghĩa là: Bạn xem, mắt con chim
+    này màu đỏ.'
+- q: 'Câu: 他想学做饺子，今天没去饭馆。(Tā xiǎng xué zuò jiǎozi, jīntiān méi qù fànguǎn.) Ghép với tranh nào?'
+  options:
+  - '[tranh: người đàn ông tập gói sủi cảo trong bếp]'
+  - '[tranh: người đàn ông ăn sủi cảo trong quán]'
+  - '[tranh: người đàn ông đứng trước cửa một quán ăn]'
+  answer: 0
+  why: 'Câu nghĩa là: Anh ấy muốn học làm sủi cảo, hôm nay không ra quán. 做 là làm chứ không phải ăn, và 饭馆 đứng
+    sau 没 nên loại hai cảnh ở quán.'

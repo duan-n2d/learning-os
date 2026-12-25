@@ -1,0 +1,217 @@
+id: hsk1-l3-04
+chapter: HSK 1 · Nghe 3 · Nghe hội thoại, ghép tranh
+order: 1304
+title: Đoán nơi chốn khi không ai nói tên nơi đó
+level: beginner
+minutes: 11
+summary: Người trong cửa hàng không nói "chúng ta đang ở cửa hàng". Học câu nói đặc trưng của sáu nơi để nhận ra
+  cảnh từ lời.
+learn:
+- 'Cửa hàng, nhà hàng, taxi: ba nơi đều có thể nghe 多少钱'
+- 'Phòng khám và lớp học: nhận ra nhờ lời gọi'
+- 'Mời khách vào nhà: 请坐, 这是我的房间'
+diagram:
+  nodes:
+  - id: n1
+    label: ở đâu?
+    kind: server
+    x: 50
+    y: 30
+  - id: n2
+    label: cửa hàng
+    kind: client
+    x: 17
+    y: 12
+  - id: n3
+    label: nhà hàng
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: taxi
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: phòng khám
+    kind: client
+    x: 83
+    y: 48
+  - id: n6
+    label: lớp học, nhà
+    kind: client
+    x: 50
+    y: 53
+  - id: n7
+    label: câu và nơi
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+  - id: e6
+    from: n1
+    to: n7
+steps:
+- title: Tên nơi thường không được nói ra
+  tag: problem
+  body: |-
+    Tranh vẽ một nhà hàng, bạn chờ nghe *fàndiàn*. Nhưng người ngồi trong nhà hàng nói "Tôi muốn món này", chứ không nói "Tôi đang ở nhà hàng".
+
+    Vì vậy cần học theo chiều ngược lại: **câu này thường nghe ở đâu?** Mỗi nơi ở cấp 1 có vài câu riêng. Gặp đúng câu ấy là nhận ra cảnh, dù không có tên nơi nào.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Giá, rẻ, đắt, thử
+  tag: how
+  body: |-
+    > **Nữ:** 这个杯子多少钱？(Zhège bēizi duōshao qián?) Cái cốc này bao nhiêu tiền?
+    > **Nam:** 三十块，很便宜。(Sānshí kuài, hěn piányi.) Ba mươi tệ, rất rẻ.
+
+    Dấu hiệu: 多少钱 (duōshao qián) bao nhiêu tiền, 块 (kuài) tệ, 太贵了 (tài guì le) đắt quá, 我看一下 (wǒ kàn yíxià) để tôi xem một chút.
+
+    Vật được hỏi giá cho biết cửa hàng gì: hỏi giá cái áo thì tìm tranh có áo.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Ăn gì, uống gì, 我要
+  tag: how
+  body: |-
+    > **Nam:** 您好，您吃什么？(Nín hǎo, nín chī shénme?) Xin chào, bà dùng gì ạ?
+    > **Nữ:** 我要饺子和一杯茶。(Wǒ yào jiǎozi hé yì bēi chá.) Cho tôi sủi cảo và một cốc trà.
+
+    Dấu hiệu: 您 (nín) lịch sự với khách, 我要 (wǒ yào) tôi muốn, tên món kèm đồ uống.
+
+    Ở nhà cũng nói chuyện ăn, nhưng người nhà gọi nhau bằng 你 (nǐ): 你吃什么？(Nǐ chī shénme?) Con ăn gì? Chữ 您 kéo cảnh ra khỏi nhà.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Đi đâu, tới rồi
+  tag: how
+  body: |-
+    > **Nam:** 您去哪儿？(Nín qù nǎr?) Bà đi đâu ạ?
+    > **Nữ:** 去大学，谢谢。(Qù dàxué, xièxie.) Tới trường đại học, cảm ơn.
+
+    Người hỏi một người lạ "đi đâu" bằng 您 thường là tài xế. Tranh là trong xe, không phải ở trường đại học: nơi được nhắc là nơi **sắp tới**.
+
+    Câu cuối chuyến: 到了 (dào le) tới rồi. Sau câu này cũng có thể nghe *duōshao qián*, vậy nên hỏi giá chưa chắc là ở cửa hàng.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Lời gọi bác sĩ
+  tag: how
+  body: |-
+    > **Nữ:** 医生，我儿子不想吃饭。(Yīshēng, wǒ érzi bù xiǎng chī fàn.) Bác sĩ ơi, con trai tôi không muốn ăn.
+    > **Nam:** 没事，在家休息一下。(Méishì, zài jiā xiūxi yíxià.) Không sao, ở nhà nghỉ ngơi một chút.
+
+    *chī fàn* gợi tới bàn ăn, *zài jiā* gợi tới nhà. Cả hai đều là bẫy. Tiếng gọi 医生 (yīshēng) bác sĩ ở đầu câu mới đặt cảnh vào phòng khám.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Vào học và mời khách
+  tag: how
+  body: |-
+    Lớp học:
+
+    > **Nữ:** 同学们，上课了。(Tóngxuémen, shàngkè le.) Các em, vào học nào.
+    > **Nam:** 老师好！(Lǎoshī hǎo!) Em chào cô ạ!
+
+    Nhà riêng:
+
+    > **Nam:** 你看，这是我的房间。(Nǐ kàn, zhè shì wǒ de fángjiān.) Bạn xem, đây là phòng tôi.
+    > **Nữ:** 真漂亮！(Zhēn piàoliang!) Đẹp thật!
+
+    **Làm thử:** nghe 请进来喝茶 thì cảnh ở đâu? 进来 (jìnlái) là "vào", từ cấp 2. Câu *Qǐng jìnlái hē chá* là "Mời vào uống trà", nên là cửa nhà chủ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+- title: Một nơi, hai dấu hiệu
+  tag: recap
+  body: |-
+    Đừng chốt nơi bằng một dấu hiệu dùng được ở nhiều chỗ. *Duōshao qián* nghe được ở cửa hàng, nhà hàng, taxi; *hē chá* nghe được ở nhà và ở quán.
+
+    Tìm dấu hiệu thứ hai: lời gọi (医生, 老师, 您), động từ riêng của nơi đó (上课, 到了), hoặc đồ vật được nhắc.
+
+    Khi đi mua đồ, đi ăn, đi xe, tự nói thầm một câu Trung của nơi đang đứng.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  - n7
+  flow:
+  - e6
+  focus:
+  - n7
+check:
+- q: '"Nam: 这件太贵了。(Zhè jiàn tài guì le.) Nữ: 那件便宜，六十块。(Nà jiàn piányi, liùshí kuài.)" Tranh nào khớp?'
+  options:
+  - '[tranh: khách xem thực đơn trong nhà hàng]'
+  - '[tranh: khách trả tiền cho tài xế taxi]'
+  - '[tranh: khách đứng trước hai chiếc áo trong cửa hàng]'
+  answer: 2
+  why: '件 (jiàn) là lượng từ cho áo: "Chiếc này đắt quá", "Chiếc kia rẻ, sáu mươi tệ". Chuyện giá tiền có thể ở
+    cả ba nơi, nhưng 件 chỉ hợp với áo.'
+- q: '"Nữ: 先生，到了。(Xiānsheng, dào le.) Nam: 好，多少钱？(Hǎo, duōshao qián?)" Tranh nào khớp?'
+  options:
+  - '[tranh: khách ngồi trong taxi, lấy tiền ra trả]'
+  - '[tranh: khách hỏi giá trái cây ở siêu thị]'
+  - '[tranh: khách gọi món trong nhà hàng]'
+  answer: 0
+  why: 到了 là "tới rồi", câu của tài xế ở cuối chuyến đi. Hỏi giá không chỉ có ở siêu thị, nên phải dựa vào lượt
+    một.
+- q: '"Nữ: 您的面条儿来了。(Nín de miàntiáor lái le.) Nam: 谢谢，真好吃！(Xièxie, zhēn hǎochī!)" Tranh nào khớp?'
+  options:
+  - '[tranh: hai vợ chồng cùng nấu mì trong bếp]'
+  - '[tranh: người phục vụ bưng bát mì tới bàn khách]'
+  - '[tranh: khách chọn gói mì trên kệ siêu thị]'
+  answer: 1
+  why: '"Mì của ông đây ạ" có 您 lịch sự với khách, và món đã được đem ra. Trong bếp nhà mình thì không gọi nhau
+    bằng 您; ở siêu thị thì chưa ăn được.'

@@ -57,7 +57,7 @@ learnApi.get('/learn', async (c) => {
 
 learnApi.get('/learn/search', async (c) => {
   const track = c.req.query('track')
-  if (track !== undefined && !isLessonSearchTrack(track)) throw new HttpError(400, 'Tìm theo bước hiện hỗ trợ Goethe A1 và IELTS.')
+  if (track !== undefined && !isLessonSearchTrack(track)) throw new HttpError(400, 'Khóa học này chưa hỗ trợ tìm theo bước.')
   const results = await searchLessonSteps(c.env, c.req.query('q') ?? '', track ?? null)
   return c.json(results.map(({ hit }) => hit))
 })

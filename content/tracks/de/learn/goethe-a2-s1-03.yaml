@@ -1,0 +1,194 @@
+id: goethe-a2-s1-03
+chapter: Goethe A2 · Schreiben Teil 1 · SMS
+order: 3003
+title: 'Mở và kết SMS: Liebe, Lieber, Hallo và lời chào cuối'
+level: intermediate
+minutes: 9
+summary: Chọn lời chào theo người nhận, viết đúng sau dấu phẩy và kết bằng một câu ngắn hợp với chuyện vừa viết.
+learn:
+- Lieber với nam, Liebe với nữ, Hallo với mọi người
+- Viết thường sau dấu phẩy của lời chào
+- Lời kết hợp tình huống, không dấu phẩy sau Grüße
+diagram:
+  nodes:
+  - id: n1
+    label: chào ai?
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: tên + dấu phẩy
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: vào thẳng việc
+    kind: service
+    x: 84
+    y: 14
+  - id: n4
+    label: lời kết
+    kind: service
+    x: 84
+    y: 46
+  - id: n5
+    label: tên bạn
+    kind: client
+    x: 50
+    y: 46
+  - id: n6
+    label: khung hoàn chỉnh
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Ba chữ đầu đã có thể sai
+  tag: problem
+  body: |-
+    *Lieber Anna* hay *Liebe Tom* là lỗi rất hay gặp vì tiếng Việt chỉ có một chữ "thân mến". Đuôi của *lieb-* đổi theo người nhận:
+
+    - **Lieber** Tom (nam)
+    - **Liebe** Anna (nữ)
+    - **Liebe** Anna, **lieber** Tom (hai người: mỗi người một chữ)
+
+    Nếu không nhớ, hãy dùng **Hallo**: *Hallo Tom*, *Hallo Anna*, *Hallo ihr zwei* (chào hai bạn). *Hallo* không đổi đuôi.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Sau dấu phẩy viết thường
+  tag: how
+  body: |-
+    Sau lời chào là dấu phẩy, và câu tiếp theo **viết thường** chữ đầu, trừ khi chữ đó là danh từ hoặc tên riêng:
+
+    > Liebe Anna,
+    > vielen Dank für die Blumen!
+
+    Nghĩa: Anna thân mến, cảm ơn cậu nhiều vì bó hoa!
+
+    *vielen* viết thường vì cả lời chào và câu này được coi là một câu. Tiếng Việt và tiếng Anh thường viết hoa ở đây, nên bạn cần tập riêng thói quen này.
+
+    **Làm thử:** sửa "Hallo Ben, Ich bin krank." Đúng là *Hallo Ben, ich bin krank.*
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Câu đầu là ý một
+  tag: idea
+  body: |-
+    Trong 20-30 từ, câu hỏi thăm "Wie geht es dir?" (Bạn khoẻ không?) tốn bốn từ mà không trả lời ý nào. Chỉ thêm khi bài đang thiếu từ.
+
+    Câu đầu nên chứa luôn ý một:
+    - Danke für deine Nachricht! (Cảm ơn tin nhắn của bạn!)
+    - Ich habe eine gute Nachricht: … (Mình có tin vui: …)
+    - Leider kann ich heute nicht kommen. (Tiếc là hôm nay mình không đến được.)
+  key: Hỏi thăm là phần thêm, ba ý của đề là phần bắt buộc.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Chọn theo chuyện vừa viết
+  tag: idea
+  body: |-
+    - Đã hẹn gặp: **Bis morgen!** (Mai gặp!), **Bis Samstag!** (Thứ Bảy gặp!), **Bis dann!** (Gặp sau!)
+    - Đang chờ trả lời: **Schreib mir bitte!** (Nhắn lại cho mình nhé!)
+    - Người đang ốm: **Gute Besserung!** (Mau khoẻ nhé!)
+    - Dùng được mọi lúc: **Liebe Grüße** hoặc **Viele Grüße** (Thân mến)
+
+    *Mit freundlichen Grüßen* là lời kết của thư trang trọng, không hợp với SMS cho bạn.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Không dấu phẩy sau Grüße
+  tag: how
+  body: |-
+    Lời kết và tên viết trên hai dòng, không có dấu phẩy ở giữa:
+
+    > Bis Samstag!
+    > Liebe Grüße
+    > Thảo
+
+    Trong tiếng Anh có *Best wishes,* kèm dấu phẩy, tiếng Đức thì không. Viết tắt **LG** (Liebe Grüße) quen thuộc trong tin nhắn thật; trong bài thi, viết đủ chữ vừa rõ vừa thêm được một từ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Bốn dòng dùng cho mọi đề
+  tag: recap
+  body: |-
+    > Lieber … / Liebe … / Hallo …,
+    > (ý một, ý hai, ý ba)
+    > Bis …! hoặc Viele Grüße
+    > (tên bạn)
+
+    Học thuộc khung này để phòng thi chỉ còn phải nghĩ ba câu giữa. Kiểm ba điểm trước khi rời khung: đuôi *Lieber/Liebe*, chữ thường sau dấu phẩy, có tên ở cuối.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: Bạn viết cho Sophie (nữ) và Paul (nam). Lời chào nào đúng?
+  options:
+  - Liebe Sophie, lieber Paul,
+  - Lieber Sophie, liebe Paul,
+  - Liebe Sophie und Paul,
+  answer: 0
+  why: Nữ dùng Liebe, nam dùng lieber, mỗi người một chữ. "Liebe Sophie und Paul" để Paul dùng chung đuôi của nữ
+    nên sai với tên nam.
+- q: Dòng nào viết hoa, viết thường đúng?
+  options:
+  - Hallo Emil, Ich habe eine Frage.
+  - Hallo Emil, ich habe eine Frage.
+  - Hallo Emil, ich habe eine frage.
+  answer: 1
+  why: Sau dấu phẩy của lời chào viết thường (ich), còn danh từ Frage phải viết hoa.
+- q: Bạn nhắn cho một người bạn đang bị cảm và không hẹn gặp. Lời kết nào hợp nhất?
+  options:
+  - Bis heute Abend! Mit freundlichen Grüßen
+  - Guten Appetit! Bis morgen!
+  - Gute Besserung! Viele Grüße, dann Name
+  answer: 2
+  why: '"Gute Besserung" là chúc mau khoẻ. "Bis heute Abend" và "Bis morgen" dành cho khi đã hẹn, "Mit freundlichen
+    Grüßen" quá trang trọng, "Guten Appetit" là chúc ăn ngon.'

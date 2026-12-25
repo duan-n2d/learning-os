@@ -1,0 +1,207 @@
+id: hsk2-r1-06
+chapter: HSK 2 · Đọc 1 · Ghép câu với tranh
+order: 2206
+title: 'Vật ở đâu, mấy cái, màu gì: đọc câu tả chỗ'
+level: beginner
+minutes: 11
+summary: Ba khung câu tả vị trí dùng 有, 是, 在 cùng các từ trên, dưới, trong, cạnh, trái, phải, rồi kiểm số lượng
+  và màu.
+learn:
+- Nơi + 有 + vật, nơi + 是 + vật, vật + 在 + nơi
+- Tìm mốc để không đảo trái phải
+- Dùng số lượng và màu để tách hai tranh cùng vị trí
+diagram:
+  nodes:
+  - id: n1
+    label: cùng một phòng
+    kind: queue
+    x: 12
+    y: 30
+  - id: n2
+    label: nơi + 有
+    kind: service
+    x: 36
+    y: 11
+  - id: n3
+    label: nơi + 是
+    kind: service
+    x: 65
+    y: 11
+  - id: n4
+    label: vật + 在
+    kind: service
+    x: 36
+    y: 49
+  - id: n5
+    label: trái và phải
+    kind: client
+    x: 65
+    y: 49
+  - id: n6
+    label: đếm và màu
+    kind: cache
+    x: 88
+    y: 30
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n3
+    to: n6
+  - id: e6
+    from: n5
+    to: n6
+steps:
+- title: Hai tranh chỉ khác chỗ con mèo
+  tag: problem
+  body: |-
+    > A [tranh: con mèo trên bàn, hai quyển sách dưới bàn]
+    > B [tranh: con mèo dưới bàn, hai quyển sách trên bàn]
+
+    Câu: 猫在桌子下面，桌子上有两本书。(Māo zài zhuōzi xiàmiàn, zhuōzi shang yǒu liǎng běn shū.) Con mèo ở dưới bàn, trên bàn có hai quyển sách.
+
+    Hai tranh có đủ mèo, bàn, sách. Muốn chọn được B, bạn phải đọc ra **cái gì nằm ở đâu**. Ba khung câu sau lo việc đó, mỗi khung đặt vật và nơi ở vị trí khác nhau.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Chỗ này có cái gì
+  tag: idea
+  body: |-
+    房间里有桌子和椅子，没有床。(Fángjiān li yǒu zhuōzi hé yǐzi, méiyǒu chuáng.) Trong phòng có bàn và ghế, không có giường.
+    商店前面有很多车。(Shāngdiàn qiánmiàn yǒu hěn duō chē.) Trước cửa hàng có nhiều xe.
+
+    Nơi chốn đứng đầu, vật đứng sau 有 (yǒu, có). Sau danh từ chỉ nơi hay thêm 里 (li, trong), 上 (shang, trên), 前面 (qiánmiàn, phía trước), 后面 (hòumiàn, phía sau).
+
+    有 chỉ nói chỗ ấy có vật này; vẫn có thể còn vật khác.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Chỗ này chính là cái gì
+  tag: idea
+  body: |-
+    药店旁边是一家书店。(Yàodiàn pángbiān shì yì jiā shūdiàn.) Bên cạnh hiệu thuốc là một hiệu sách.
+    我家后面是学校。(Wǒ jiā hòumiàn shì xuéxiào.) Phía sau nhà tôi là trường học.
+
+    Cũng mở đầu bằng nơi chốn, nhưng 是 (shì, là) cho biết chỗ đó **chính là** vật ấy. Khung này hợp với toà nhà, cửa hàng, người đứng cạnh nhau.
+
+    Trong tranh, hãy tìm mốc trước (hiệu thuốc, nhà tôi), rồi nhìn sang phía được nhắc.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Cái này nằm chỗ nào
+  tag: idea
+  body: |-
+    洗手间在右边，教室在左边。(Xǐshǒujiān zài yòubian, jiàoshì zài zuǒbian.) Nhà vệ sinh ở bên phải, phòng học ở bên trái.
+
+    Lần này **vật đứng đầu**, nơi đứng sau 在 (zài, ở). Cùng một cảnh, hai khung đổi chỗ cho nhau:
+
+    书包里有手机。(Shūbāo li yǒu shǒujī.) Trong cặp có điện thoại.
+    手机在书包里。(Shǒujī zài shūbāo li.) Điện thoại ở trong cặp.
+
+    Hai câu cùng khớp một tranh. Đọc sai khung thì bạn sẽ đi tìm cặp sách nằm trong điện thoại.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Tìm mốc trước, đừng đảo hai vật
+  tag: how
+  body: |-
+    书店在药店的左边。(Shūdiàn zài yàodiàn de zuǒbian.) Hiệu sách ở bên trái hiệu thuốc.
+
+    Mốc là vật đứng ngay trước 的 (de), ở đây là 药店. Đặt ngón tay lên hiệu thuốc rồi nhìn sang trái.
+
+    **Làm thử:** 姐姐在妈妈的右边，妹妹在姐姐的右边。(Jiějie zài māma de yòubian, mèimei zài jiějie de yòubian.) Chị ở bên phải mẹ, em ở bên phải chị. Từ trái sang phải trong tranh là ai?
+
+    Mốc đầu là mẹ, chị bên phải mẹ, em bên phải chị: mẹ, chị, em.
+  key: Vật đứng trước 的 là mốc để nhìn sang trái hoặc phải.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Vị trí khớp rồi thì đếm
+  tag: recap
+  body: |-
+    门口有两只狗，一只是黑色的，一只是白色的。(Ménkǒu yǒu liǎng zhī gǒu, yì zhī shì hēisè de, yì zhī shì báisè de.) Ở cửa có hai con chó, một con đen, một con trắng.
+
+    Hai tranh cùng có chó ở cửa thì kiểm **số lượng**, rồi tới **màu**: 红色 (hóngsè, đỏ), 绿色 (lǜsè, xanh lá), 黑色 (hēisè, đen), 白色 (báisè, trắng).
+
+    Thứ tự đọc một câu tả chỗ: mốc nào, phía nào, vật gì, mấy cái, màu gì.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  - e6
+  focus:
+  - n6
+check:
+- q: 'Câu: 医院的左边是书店，右边是药店。(Yīyuàn de zuǒbian shì shūdiàn, yòubian shì yàodiàn.) Nhìn tranh từ trái sang phải, thứ
+    tự nào đúng?'
+  options:
+  - hiệu thuốc, bệnh viện, hiệu sách
+  - hiệu sách, bệnh viện, hiệu thuốc
+  - bệnh viện, hiệu sách, hiệu thuốc
+  answer: 1
+  why: Mốc là 医院 (yīyuàn, bệnh viện). Bên trái nó là 书店 (shūdiàn, hiệu sách), bên phải là 药店 (yàodiàn, hiệu thuốc),
+    nên bệnh viện đứng giữa.
+- q: 'Câu: 床上有一只黑色的猫，床下面有一个球。(Chuáng shang yǒu yì zhī hēisè de māo, chuáng xiàmiàn yǒu yí gè qiú.) Ghép với tranh
+    nào?'
+  options:
+  - '[tranh: mèo đen trên giường, quả bóng dưới gầm giường]'
+  - '[tranh: mèo đen dưới gầm giường, quả bóng trên giường]'
+  - '[tranh: mèo trắng trên giường, quả bóng dưới gầm giường]'
+  answer: 0
+  why: 'Câu nghĩa là: Trên giường có một con mèo đen, dưới giường có một quả bóng. Tranh thứ hai đảo vị trí, tranh
+    thứ ba sai màu mèo.'
+- q: 'Câu nào tả đúng [tranh: cặp sách trên ghế, trong cặp có hai quyển vở]?'
+  options:
+  - 椅子在书包上，里面有两个本子。(Yǐzi zài shūbāo shang, lǐmiàn yǒu liǎng gè běnzi.)
+  - 书包在椅子上，里面有两个本子。(Shūbāo zài yǐzi shang, lǐmiàn yǒu liǎng gè běnzi.)
+  - 本子在椅子上，里面有两个书包。(Běnzi zài yǐzi shang, lǐmiàn yǒu liǎng gè shūbāo.)
+  answer: 1
+  why: 'Khung "vật + 在 + nơi" đặt vật lên đầu: cặp sách (书包) ở trên ghế (椅子), bên trong có hai quyển vở (本子). Hai
+    câu kia đảo ghế với cặp, hoặc đảo vở với cặp.'
+- q: 'Câu của một người đang xếp hàng: 我前面有五个人，后面有两个人。(Wǒ qiánmiàn yǒu wǔ gè rén, hòumiàn yǒu liǎng gè rén.) Trong
+    tranh đúng, cả hàng có mấy người, tính cả người nói?'
+  options:
+  - 7 người
+  - 8 người
+  - 9 người
+  answer: 1
+  why: 'Câu nghĩa là: Trước tôi có năm người, sau tôi có hai người. Năm cộng hai cộng chính người nói là tám. Chọn
+    bảy là quên tính 我.'

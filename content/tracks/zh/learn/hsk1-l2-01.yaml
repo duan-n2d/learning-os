@@ -1,0 +1,192 @@
+id: hsk1-l2-01
+chapter: HSK 1 · Nghe 2 · Nghe câu hỏi, chọn câu đáp
+order: 1201
+title: Nghe một câu hỏi, chọn câu đáp in sẵn
+level: beginner
+minutes: 9
+summary: Phần Nghe 2 đưa câu hỏi bằng tai và ba câu đáp bằng mắt. Giải trọn một câu để thấy từ hỏi quyết định loại
+  đáp án ra sao.
+learn:
+- 'Năm câu: câu hỏi chỉ nghe, câu đáp in sẵn có pinyin'
+- Cùng ba câu đáp, đổi từ hỏi là đổi đáp án
+- Câu đáp ngắn, bỏ chủ ngữ vẫn là câu đúng
+diagram:
+  nodes:
+  - id: n1
+    label: nghe và đọc
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: một ví dụ
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: đổi từ hỏi
+    kind: service
+    x: 84
+    y: 14
+  - id: n4
+    label: 15 giây
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: đáp cụt
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: từ hỏi trước
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Tai một việc, mắt một việc
+  tag: problem
+  body: |-
+    Phần Nghe 2 của HSK 1 có **5 câu**. Mỗi câu, bạn nghe một câu hỏi rồi chọn một trong ba câu đáp A, B, C in sẵn trên đề. Chữ Hán trong đề có pinyin in phía trên.
+
+    Trong audio đề mẫu, câu hỏi được đọc **hai lần**, sau đó nghỉ khoảng **15 giây**.
+
+    Chỗ khó là hai việc chồng lên nhau. Đợi nghe xong mới bắt đầu đọc ba câu đáp thì vừa đọc vừa quên mất câu hỏi.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Giải trọn một câu
+  tag: how
+  body: |-
+    Trên đề in:
+
+    - A: 两点半 (liǎng diǎn bàn) hai giờ rưỡi
+    - B: 我哥哥 (wǒ gēge) anh trai tôi
+    - C: 在商店 (zài shāngdiàn) ở cửa hàng
+
+    Bạn nghe: 那个人是谁？(Nàge rén shì shéi?) Người kia là ai?
+
+    谁 (shéi) là "ai", nên câu đáp phải chỉ một **người**. Trong ba câu chỉ có B là người. Bạn chưa cần hiểu trọn câu hỏi, một tiếng *shéi* đã loại được A và C.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Vẫn ba câu đáp ấy, câu hỏi khác
+  tag: idea
+  body: |-
+    - 现在几点？(Xiànzài jǐ diǎn?) Bây giờ mấy giờ? Chọn A.
+    - 你妈妈在哪儿？(Nǐ māma zài nǎr?) Mẹ bạn ở đâu? Chọn C.
+
+    **Làm thử:** nếu bạn nghe 谁在商店？(Shéi zài shāngdiàn?) thì chọn câu nào? Câu này là "Ai ở cửa hàng?". Trong câu hỏi có 商店, trùng với câu C, nhưng từ hỏi vẫn là 谁, nên đáp án là B.
+  key: Từ hỏi chọn đáp án, từ trùng thì không.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Chia việc cho hai lần nghe
+  tag: how
+  body: |-
+    - Trước khi nghe: lướt ba câu đáp, ghi cạnh mỗi câu một chữ như "giờ", "người", "nơi".
+    - Lần một: chỉ rình **từ hỏi**.
+    - Lần hai: nghe phần còn lại để kiểm xem hỏi về ai, việc gì.
+    - 15 giây nghỉ: khoanh, rồi lướt ba câu đáp của câu sau.
+
+    Không nghe thấy từ hỏi nào thì để ý tiếng cuối câu. Tiếng 吗 (ma) đọc nhẹ báo đây là câu hỏi có hay không.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Thiếu chủ ngữ không phải là sai
+  tag: tradeoff
+  body: |-
+    Câu đáp hay rút gọn: 在商店 (zài shāngdiàn) thay cho 我妈妈在商店 (wǒ māma zài shāngdiàn). Người Trung nói chuyện hằng ngày cũng vậy, nên đừng loại một câu vì nó "không đủ câu".
+
+    App không phát âm thanh, câu hỏi trong mười bài này được ghi ra chữ. Đọc như thế chỉ luyện cách chọn. Muốn luyện tai, hãy nghe đề mẫu chính thức trên chinesetest.cn, hoặc nhờ người đọc to câu hỏi hai lần trong khi bạn chỉ nhìn ba câu đáp.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Một câu, ba nhịp
+  tag: recap
+  body: |-
+    Nhịp một: đọc lướt ba câu đáp, biết mỗi câu nói về cái gì. Nhịp hai: bắt từ hỏi, loại hai câu khác loại. Nhịp ba: nghe lại, kiểm người và việc.
+
+    Các bài sau đi vào từng họ từ hỏi: 谁 (shéi) ai, 什么 (shénme) gì, 哪儿 (nǎr) đâu, 几 (jǐ) mấy, 怎么 (zěnme) thế nào, rồi tới câu hỏi có hay không và lời rủ, lời xin phép.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Bạn nghe: 你的书在哪儿？(Nǐ de shū zài nǎr?) Câu đáp nào hợp?'
+  options:
+  - 三本 (sān běn)
+  - 在桌子上 (zài zhuōzi shang)
+  - 是我的 (shì wǒ de)
+  answer: 1
+  why: '哪儿 là đâu, nên đáp bằng nơi: ở trên bàn. "Ba quyển" trả lời câu hỏi mấy quyển, "là của tôi" trả lời câu
+    hỏi của ai.'
+- q: 'Bạn nghe: 谁是你的老师？(Shéi shì nǐ de lǎoshī?) Câu đáp nào hợp?'
+  options:
+  - 王女士 (Wáng nǚshì)
+  - 在学校 (zài xuéxiào)
+  - 上午九点 (shàngwǔ jiǔ diǎn)
+  answer: 0
+  why: 'Câu hỏi là "Ai là giáo viên của bạn?", nên đáp bằng người: bà Vương. "Ở trường" là nơi, "chín giờ sáng"
+    là giờ; cả hai chỉ gợi tới chuyện học.'
+- q: Bạn nghe 你今天忙吗？(Nǐ jīntiān máng ma?), trên đề có câu đáp 很忙 (hěn máng) không có chủ ngữ. Nhận xét nào đúng?
+  options:
+  - Không hợp, vì thiếu 我 (wǒ) thì không thành câu
+  - Không hợp, vì câu hỏi có 吗 phải đáp bằng 是 (shì)
+  - Hợp, vì câu đáp được phép bỏ chữ "tôi"
+  answer: 2
+  why: Hỏi "Hôm nay bạn bận không?", đáp "Rất bận" là đủ. Câu hỏi không có động từ 是 nên cũng không đáp bằng 是.
+- q: 'Câu đáp trên đề là: 我姐姐 (wǒ jiějie), 四点 (sì diǎn), 在医院 (zài yīyuàn). Bạn nghe: 谁去医院？(Shéi qù yīyuàn?) Chọn
+    câu nào?'
+  options:
+  - 我姐姐 (wǒ jiějie)
+  - 在医院 (zài yīyuàn)
+  - 四点 (sì diǎn)
+  answer: 0
+  why: 'Câu hỏi là "Ai đi bệnh viện?", từ hỏi 谁 đòi một người: chị tôi. Câu "ở bệnh viện" lặp lại từ vừa nghe nhưng
+    trả lời câu hỏi "ở đâu".'

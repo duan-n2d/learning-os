@@ -1,0 +1,191 @@
+id: delf-a1-pe2-02
+chapter: DELF A1 · Viết 2 · Tin nhắn đơn giản
+order: 2102
+title: 'Phân tích đề: viết cho ai, làm mấy việc, mỗi việc bao nhiêu từ'
+level: beginner
+minutes: 11
+summary: Từ một đề xin nghỉ học vì ốm, gạch người nhận và ba động từ, lập dàn ý 40 từ rồi viết thành bài 48 từ.
+learn:
+- Chọn tu hay vous từ người nhận
+- Gạch expliquez, demandez, dites và làm đúng từng việc
+- Chia 40 từ cho các ý
+diagram:
+  nodes:
+  - id: n1
+    label: ba chỗ gạch
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: tu hay vous
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: ba động từ
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: dàn ý 40 từ
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: thành bài
+    kind: client
+    x: 50
+    y: 46
+  - id: n6
+    label: đối chiếu
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Đọc lướt đề là viết lạc hướng
+  tag: problem
+  body: |-
+    > Vous êtes malade. Vous écrivez un courriel à votre professeure de français, Madame Vidal. Vous expliquez le problème, vous demandez les devoirs et vous dites quand vous revenez. (40 mots minimum)
+
+    Nghĩa: Bạn bị ốm. Bạn viết email cho cô giáo tiếng Pháp, bà Vidal. Bạn giải thích vấn đề, xin bài tập và nói khi nào bạn đi học lại.
+
+    Trước khi viết, gạch ba chỗ: **tình huống** (*malade*), **người nhận** (*Madame Vidal*), **các động từ** (*expliquez, demandez, dites*).
+  show:
+  - n1
+  focus:
+  - n1
+- title: Người nhận quyết định đại từ
+  tag: how
+  body: |-
+    *Madame Vidal* là cô giáo, nên dùng *vous*:
+    - *Est-ce que **vous pouvez** m'envoyer les devoirs ?* (Cô có thể gửi bài tập cho em không ạ?)
+
+    Nếu đề đổi thành *votre camarade Louis* (bạn cùng lớp Louis) thì dùng *tu*:
+    - *Est-ce que **tu peux** m'envoyer les devoirs ?* (Bạn gửi bài tập cho mình được không?)
+
+    Dấu hiệu: có *Madame*, *Monsieur* thì *vous*; có tên riêng, *ami*, *amie*, *cousin* thì *tu*.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Mỗi động từ là một việc
+  tag: how
+  body: |-
+    - *expliquer* (giải thích): kể vấn đề, dùng câu thường: *Je suis malade.* (Em bị ốm.)
+    - *demander* (hỏi, xin): viết thành câu hỏi: *Est-ce que… ?*
+    - *dire* (nói): cho thông tin: *Je reviens lundi.* (Thứ Hai em đi học lại.)
+
+    Các động từ khác hay gặp trong đề luyện: *proposer* (đề nghị), *inviter* (mời), *remercier* (cảm ơn), *raconter* (kể), *décrire* (tả), *accepter* (nhận lời), *refuser* (từ chối).
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Mười hai từ cho mỗi ý
+  tag: how
+  body: |-
+    Ba ý, mỗi ý khoảng 12 từ là 36 từ. Lời chào, lời kết và tên thêm 6 đến 8 từ. Tổng cộng 42 đến 44 từ, vừa qua mức.
+
+    Dàn ý chỉ cần vài chữ:
+    - xin lỗi, không tới được; sốt, đau họng
+    - xin bài tập, *s'il vous plaît*
+    - quay lại thứ Hai
+    - cảm ơn, tên
+
+    Ghi dàn ý bằng tiếng Việt cho nhanh, nhưng ghi luôn từ tiếng Pháp khó: *fièvre* (sốt), *gorge* (họng).
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: 48 từ gửi cô Vidal
+  tag: how
+  body: |-
+    > Bonjour Madame,
+    > Je suis désolé, je ne peux pas venir au cours aujourd'hui. Je suis malade : j'ai de la fièvre et j'ai mal à la gorge. Est-ce que vous pouvez m'envoyer les devoirs, s'il vous plaît ? Je vais revenir lundi prochain.
+    > Merci beaucoup et bonne journée,
+    > Quang Huy
+
+    Nghĩa: Chào cô, em xin lỗi, hôm nay em không tới lớp được. Em bị ốm: em sốt và đau họng. Cô có thể gửi bài tập cho em được không ạ? Thứ Hai tới em sẽ quay lại. Em cảm ơn cô nhiều, chúc cô một ngày tốt lành.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Đặt bài cạnh đề
+  tag: recap
+  body: |-
+    Đánh số ba động từ trong đề và ghi cùng số đó vào câu trả lời tương ứng trong bài:
+
+    1. *expliquez*: câu 1 và 2
+    2. *demandez*: câu 3
+    3. *dites quand*: câu 4
+
+    Số nào không tìm thấy câu tương ứng thì viết thêm ngay. **Làm thử:** đổi người nhận thành bạn Louis, bạn phải sửa bao nhiêu chỗ? Lời chào (*Salut Louis*), *tu peux*, *s'il te plaît*, lời kết: bốn chỗ.
+  key: Mỗi động từ trong đề phải chỉ được vào một câu trong bài.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Đề: "Vous écrivez à votre voisin, Monsieur Colin." Câu nào hợp với người nhận?'
+  options:
+  - Est-ce que tu es libre samedi ?
+  - Est-ce qu'il est libre samedi ?
+  - Est-ce que vous êtes libre samedi ?
+  answer: 2
+  why: '"Monsieur Colin" là hàng xóm gọi bằng ông, dùng vous. "Tu" dành cho bạn bè, còn "il" là hỏi về một người
+    thứ ba. Nghĩa: Thứ Bảy ông có rảnh không?'
+- q: 'Đề: "Vous refusez l''invitation et vous expliquez pourquoi." Câu nào làm đủ hai việc?'
+  options:
+  - Pourquoi est-ce que tu ne viens pas ?
+  - Merci, je viens avec plaisir !
+  - Je ne peux pas venir, parce que je travaille.
+  answer: 2
+  why: Câu đúng từ chối (je ne peux pas venir) và nêu lý do (parce que je travaille). Câu thứ hai hỏi người khác
+    vì sao không tới, câu thứ ba nhận lời.
+- q: 'Đề: "Vous demandez l''adresse du restaurant." Câu nào đúng lệnh?'
+  options:
+  - L'adresse du restaurant est 5, rue Verte.
+  - Quelle est l'adresse du restaurant ?
+  - J'aime beaucoup ce restaurant.
+  answer: 1
+  why: '"Demander" là hỏi, nên cần một câu hỏi. Câu thứ hai cho địa chỉ thay vì hỏi, câu thứ ba khen nhà hàng.'

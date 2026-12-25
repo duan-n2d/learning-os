@@ -1,0 +1,183 @@
+id: delf-a1-co3-09
+chapter: DELF A1 · Nghe 3 · Hiểu chỉ dẫn
+order: 1309
+title: 'Giải mẫu: hộp thư thoại của phòng khám'
+level: beginner
+minutes: 12
+summary: Một lời dặn tự động có phím bấm, số cấp cứu, giấy tờ và giờ tới. Giải bốn câu hỏi, mỗi câu cho bạn một
+  hoàn cảnh khác nhau.
+learn:
+- Khớp hoàn cảnh trong câu hỏi với đúng câu trong lời dặn
+- Bỏ qua phím bấm không phải của mình
+- Làm phép tính giờ nhỏ khi nghe "dix minutes avant"
+diagram:
+  nodes:
+  - id: n1
+    label: bốn hoàn cảnh
+    kind: queue
+    x: 13
+    y: 14
+  - id: n2
+    label: lời dặn
+    kind: client
+    x: 32
+    y: 46
+  - id: n3
+    label: phím bấm
+    kind: client
+    x: 50
+    y: 14
+  - id: n4
+    label: khẩn cấp
+    kind: client
+    x: 69
+    y: 46
+  - id: n5
+    label: lần đầu tới khám
+    kind: client
+    x: 87
+    y: 14
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+steps:
+- title: Mỗi câu hỏi là một người gọi khác
+  tag: problem
+  body: |-
+    > 1. Vous voulez annuler un rendez-vous. Vous tapez… (Bạn muốn huỷ hẹn. Bạn bấm…) 1 / 2 / 15
+    > 2. C'est une urgence. Vous faites quoi ? (Trường hợp khẩn cấp. Bạn làm gì?) attendre (chờ) / appeler le 15 (gọi số 15) / laisser un message (để lại lời nhắn)
+    > 3. C'est votre première visite. Vous apportez quoi ? (Bạn tới lần đầu. Bạn mang gì?) [hình: thẻ căn cước] / [hình: hộ chiếu] / [hình: tiền mặt]
+    > 4. Votre rendez-vous est à 10 h. Vous arrivez à quelle heure ? (Bạn hẹn lúc 10 giờ. Bạn tới lúc mấy giờ?) 9 h 50 / 10 h / 10 h 10
+
+    Gạch hoàn cảnh: *annuler, urgence, première visite, 10 h*.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Nghe hộp thư của bác sĩ Morel
+  tag: how
+  body: |-
+    > Bonjour, vous êtes au cabinet du docteur Morel. Pour prendre rendez-vous, tapez un. Pour annuler un rendez-vous, tapez deux. Pour une urgence, n'attendez pas : appelez le quinze. Pour votre première visite, il faut apporter votre carte d'identité. Vous devez aussi arriver dix minutes avant l'heure, pour remplir un papier. Merci et à bientôt.
+
+    Nghĩa: Xin chào, đây là phòng khám của bác sĩ Morel. Để đặt hẹn, bấm phím 1. Để huỷ hẹn, bấm phím 2. Trường hợp khẩn cấp, đừng chờ: hãy gọi số 15. Khi tới khám lần đầu, cần mang thẻ căn cước. Quý vị cũng phải tới trước giờ hẹn mười phút để điền một tờ giấy. Cảm ơn và hẹn gặp lại.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: 'Câu 1: đặt hẹn hay huỷ hẹn'
+  tag: how
+  body: |-
+    **Làm thử:** trả lời câu 1 trước khi đọc tiếp.
+
+    *Prendre rendez-vous* là đặt hẹn, phím 1. *Annuler un rendez-vous* là huỷ hẹn, phím **2**. Cả hai câu có chữ *rendez-vous*, nên động từ mới quyết định.
+
+    Số 15 cũng được nói sau một câu có *pour*, nhưng đó là số điện thoại đi với *appelez* (hãy gọi), không phải phím đi với *tapez* (bấm).
+  key: Nghe "tapez" thì là phím, nghe "appelez" thì là số điện thoại.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: 'Câu 2: đừng chờ, gọi số 15'
+  tag: how
+  body: |-
+    *Pour une urgence, n'attendez pas : appelez le quinze.* Lựa chọn "chờ" bị loại bằng *n'attendez pas* (đừng chờ). Để lại lời nhắn không có trong lời dặn.
+
+    Ở Pháp, 15 là số cấp cứu y tế. Biết điều này giúp bạn đoán đúng, nhưng vẫn phải kiểm bằng câu nghe được.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Câu 3 và câu 4
+  tag: how
+  body: |-
+    **Câu 3:** *il faut apporter votre carte d'identité*, đáp án là thẻ căn cước. Hộ chiếu cũng là giấy tờ, nhưng không được nói tới.
+
+    **Câu 4:** *arriver dix minutes avant l'heure* là tới trước giờ hẹn mười phút. Hẹn 10 h, trừ mười phút, tới lúc **9 h 50**. Lựa chọn 10 h 10 dành cho người nghe *avant* (trước) thành *après* (sau).
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Hoàn cảnh trước, lời dặn sau
+  tag: recap
+  body: |-
+    Với hộp thư tự động, mỗi câu có dạng *Pour* + hoàn cảnh, rồi tới lệnh. Nghe hoàn cảnh, so với chữ đã gạch: không khớp thì chờ câu kế, khớp thì ghi lệnh.
+
+    Kẻ bảng bốn dòng trước khi nghe: *annuler*, *urgence*, *première visite*, *10 h*. Hết lượt một, dòng nào trống thì lượt hai chỉ canh dòng đó.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e1
+  - e2
+  - e3
+  - e4
+  focus:
+  - n1
+  - n3
+  - n4
+check:
+- q: « Pour écouter ce message encore une fois, tapez cinq. Pour parler au vétérinaire, tapez sept. » Con mèo của
+    bạn ốm và bạn muốn nói chuyện với bác sĩ thú y. Bấm phím nào?
+  options:
+  - '5'
+  - '7'
+  - '57'
+  answer: 1
+  why: « Pour parler au vétérinaire, tapez sept » là phím 7. Phím 5 để nghe lại lời nhắn (encore une fois).
+- q: Bạn hẹn lúc 15 h. « Merci d'arriver un quart d'heure avant votre rendez-vous. » Bạn nên tới lúc nào?
+  options:
+  - 15 h 15
+  - 14 h 45
+  - 14 h 30
+  answer: 1
+  why: '« Un quart d''heure avant » là trước mười lăm phút: 15 h trừ 15 phút là 14 h 45. 15 h 15 là đến sau giờ
+    hẹn, 14 h 30 là trước nửa tiếng (une demi-heure).'
+- q: « Le cabinet est fermé cette semaine. Pour une ordonnance, allez à la pharmacie de la place. Pour les autres
+    questions, envoyez un mail. » Bạn cần đơn thuốc. Bạn làm gì?
+  options:
+  - gửi email
+  - quay lại tuần sau
+  - đi tới hiệu thuốc
+  answer: 2
+  why: '« Pour une ordonnance » (đơn thuốc) thì « allez à la pharmacie ». Gửi email dành cho các câu hỏi khác. Nghĩa:
+    Tuần này phòng khám đóng cửa. Cần đơn thuốc thì tới hiệu thuốc ở quảng trường.'
+- q: « Pour changer la date de votre visite, appelez-nous. N'envoyez pas de SMS, nous ne lisons pas les messages.
+    » Muốn đổi ngày thì làm gì?
+  options:
+  - nhắn tin
+  - gọi điện
+  - viết thư
+  answer: 1
+  why: « Appelez-nous » là hãy gọi cho chúng tôi. « N'envoyez pas de SMS » cấm nhắn tin vì không ai đọc tin nhắn.
+    Viết thư không được nhắc.

@@ -1,0 +1,206 @@
+id: delf-a1-co2-02
+chapter: DELF A1 · Nghe 2 · Nhận ra một hoạt động
+order: 1202
+title: Đặt tên tiếng Pháp cho ba hình trước khi nghe
+level: beginner
+minutes: 10
+summary: Với mỗi hình, gọi sẵn một động từ, một nơi, một đồ vật bằng tiếng Pháp, để khi nghe chỉ còn việc khớp âm
+  với hình.
+learn:
+- Gọi tên hành động trong hình bằng một động từ tiếng Pháp
+- Thêm một nơi và một đồ vật cho mỗi hình
+- Tìm chỗ khác nhau khi ba hình có cùng đồ vật
+diagram:
+  nodes:
+  - id: n1
+    label: nhìn hình
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: động từ
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: nơi, đồ vật
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: chỗ khác nhau
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: nghe tin
+    kind: client
+    x: 50
+    y: 46
+  - id: n6
+    label: khớp âm
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Nghĩ bằng tiếng Việt là chậm một nhịp
+  tag: problem
+  body: |-
+    Thấy [hình: người đang chạy], bạn nghĩ "chạy bộ" rồi chờ. Trong audio lại là *courir*. Lúc nghe, bạn phải làm hai việc: nhận ra âm *courir*, rồi dịch để nối với hình. Trong khi dịch, câu sau đã tới.
+
+    Cách chữa là dịch **trước**: mỗi hình có sẵn một từ tiếng Pháp trong đầu. Khi từ đó vang lên, bạn chỉ còn việc chọn.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Mỗi hình một động từ
+  tag: how
+  body: |-
+    - [hình: người chạy] *courir*
+    - [hình: người đọc sách] *lire*
+    - [hình: người vẽ] *dessiner*
+    - [hình: người khiêu vũ] *danser*
+    - [hình: người nấu ăn] *cuisiner*
+    - [hình: người chụp ảnh] *prendre des photos*
+
+    Trong lời nói, động từ đã chia nên âm có thể đổi: *courir* thành *je cours* (tôi chạy), *lire* thành *je lis* (tôi đọc), *prendre* thành *je prends* (tôi cầm, lấy).
+
+    **Làm thử:** *Je dessine un chat.* (Tôi vẽ con mèo.) Đó là hình nào? Hình người vẽ.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Hai từ dự phòng cho mỗi hình
+  tag: how
+  body: |-
+    Nếu lỡ động từ, bạn còn nơi và đồ vật để bám:
+
+    - *lire*: *à la bibliothèque* (ở thư viện), *un roman* (tiểu thuyết)
+    - *courir*: *au parc* (ở công viên), *des baskets* (giày thể thao)
+    - *cuisiner*: *dans la cuisine* (trong bếp), *une recette* (công thức)
+    - *danser*: *à une fête* (ở bữa tiệc), *la musique* (nhạc)
+
+    Ba từ cho một hình là đủ. Quá nhiều thì không kịp trước khi audio bắt đầu.
+  key: 'Mỗi hình ba từ: một động từ, một nơi, một đồ vật.'
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Ba hình cùng có táo
+  tag: how
+  body: |-
+    > a. [hình: hai người hái táo trong vườn]
+    > b. [hình: hai người làm bánh táo trong bếp]
+    > c. [hình: hai người ăn bánh táo ở quán]
+
+    Từ *pomme* (táo) không giúp gì vì hình nào cũng có. Hãy chuẩn bị chữ phân biệt:
+
+    - a: *le jardin* (vườn), *l'arbre* (cây)
+    - b: *faire une tarte* (làm bánh tart), *la recette* (công thức), *les œufs* (trứng)
+    - c: *manger* (ăn), *le café* (quán cà phê)
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Lời nhắn của Nino
+  tag: how
+  body: |-
+    > Coucou Selma, c'est Nino ! Dimanche, je suis seul à la maison et j'ai trois kilos de pommes. Viens, on fait une tarte ! J'ai la recette de ma grand-mère. Toi, prends des œufs, s'il te plaît.
+
+    Nghĩa: Selma ơi, Nino đây! Chủ nhật mình ở nhà một mình và có ba ký táo. Qua đây đi, mình làm bánh tart! Mình có công thức của bà. Cậu mang trứng giúp mình nhé.
+
+    Ba chữ *tarte, recette, œufs* đều thuộc hình b. Không có *arbre* hay *jardin*, và táo thì đã có sẵn ba ký nên không phải đi hái.
+  note: '"Des œufs" đọc là "đê-zơ", chữ f câm ở số nhiều.'
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Từ hình sang chữ, rồi mới nghe
+  tag: recap
+  body: |-
+    Trước mỗi bài có hình:
+
+    1. Gọi tên hành động bằng một động từ tiếng Pháp.
+    2. Thêm một nơi và một đồ vật.
+    3. Bỏ những từ mà cả ba hình cùng có.
+
+    Gặp hình không biết gọi tên thì ghi dấu hỏi. Nếu tin nhắn có một động từ lạ và hai hình kia đều không khớp, hình mang dấu hỏi là lựa chọn hợp lý nhất.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Bạn thấy [hình: một người đang vẽ]. Nên chuẩn bị sẵn động từ nào?'
+  options:
+  - danser
+  - dormir
+  - dessiner
+  answer: 2
+  why: 'Dessiner là vẽ. Danser là nhảy múa, dormir là ngủ. Ba từ cùng bắt đầu bằng d nên cần nhớ chắc phần giữa:
+    -ssi-, -an-, -or-.'
+- q: 'Ba hình: người đọc sách, người viết thư, người nghe nhạc. Bạn nghe: « Je suis dans ma chambre, j''écoute une
+    chanson. » Chọn hình nào?'
+  options:
+  - người nghe nhạc
+  - người đọc sách
+  - người viết thư
+  answer: 0
+  why: « J'écoute une chanson » là tôi nghe một bài hát. Đọc là « je lis », viết là « j'écris ». Phòng ngủ (ma chambre)
+    không giúp phân biệt vì cả ba việc đều có thể làm ở đó.
+- q: « Coucou ! Je suis au jardin des plantes, je prends des photos des roses. » Người nói đang làm gì?
+  options:
+  - '[hình: người chụp ảnh hoa]'
+  - '[hình: người tưới hoa]'
+  - '[hình: người bán hoa]'
+  answer: 0
+  why: « Je prends des photos » là chụp ảnh. Hoa hồng (des roses) có trong cả ba hình nên không quyết định được.
+    Tưới và bán không có trong câu nói.
+- q: 'Ba hình đều có quả bóng: đá bóng, bóng rổ, quần vợt. Nên chuẩn bị nhóm từ nào để phân biệt?'
+  options:
+  - le ballon, le ballon, la balle
+  - le foot, le basket, le tennis
+  - le parc, la rue, la maison
+  answer: 1
+  why: Phải chuẩn bị tên môn thể thao, vì đó là chữ khác nhau giữa ba hình. Chữ « ballon » dùng cho nhiều môn, còn
+    địa điểm thì môn nào cũng có thể chơi ở công viên hay ngoài phố.

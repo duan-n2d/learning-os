@@ -1,0 +1,203 @@
+id: hsk2-r2-07
+chapter: HSK 2 · Đọc 2 · Chọn từ điền chỗ trống
+order: 2307
+title: '又, 再, 就, 才: bốn phó từ mang cảm giác về thời gian'
+level: intermediate
+minutes: 12
+summary: 又 cho việc đã lặp lại, 再 cho lần sắp tới, 就 nghe là sớm, 才 nghe là muộn. Kèm chữ 还 cho việc chưa dừng.
+learn:
+- Phân biệt 又 và 再 dù cùng dịch là "lại"
+- Phân biệt 就 và 才 qua cảm giác sớm, muộn
+- Dùng 还 cho việc vẫn tiếp tục hoặc chưa xong
+diagram:
+  nodes:
+  - id: n1
+    label: trước động từ
+    kind: queue
+    x: 12
+    y: 30
+  - id: n2
+    label: '又: đã lặp'
+    kind: client
+    x: 36
+    y: 11
+  - id: n3
+    label: '再: sẽ lặp'
+    kind: client
+    x: 65
+    y: 11
+  - id: n4
+    label: '就: sớm, nhanh'
+    kind: client
+    x: 36
+    y: 49
+  - id: n5
+    label: '才: muộn, lâu'
+    kind: client
+    x: 65
+    y: 49
+  - id: n6
+    label: hai câu hỏi
+    kind: cache
+    x: 88
+    y: 30
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n3
+    to: n6
+  - id: e6
+    from: n5
+    to: n6
+steps:
+- title: Một chữ "lại" thành hai chữ Trung
+  tag: problem
+  body: |-
+    昨天他……来了。(Zuótiān tā …… lái le.) Hôm qua anh ấy lại tới.
+    明天你……来吧。(Míngtiān nǐ …… lái ba.) Mai bạn lại tới nhé.
+
+    Tiếng Việt dùng "lại" cho cả hai câu. Tiếng Trung tách ra: việc **đã xảy ra** thêm lần nữa dùng 又 (yòu), việc **sẽ làm** thêm lần nữa dùng 再 (zài).
+
+    Syllabus xếp 又 và 才 (cái) ở cấp 3, 再 và 就 ở cấp 1, 2. Học cả bốn cùng lúc thì dễ phân biệt hơn, vì chúng đi thành từng cặp đối nhau.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Lại nữa, và chuyện đã rồi
+  tag: how
+  body: |-
+    弟弟又生病了。(Dìdi yòu shēngbìng le.) Em trai lại ốm rồi.
+    今天又下雨了。(Jīntiān yòu xià yǔ le.) Hôm nay lại mưa.
+
+    Dấu hiệu: cuối câu có 了, thời gian là hôm nay, hôm qua, và trước đó việc ấy đã xảy ra ít nhất một lần.
+
+    Câu có 又 hay kèm một chút than phiền: lại ốm, lại mưa, lại đến muộn. Nhưng chuyện vui cũng dùng được: 他又考了一百分！(Tā yòu kǎole yì bǎi fēn!) Cậu ấy lại được một trăm điểm!
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Lần nữa, nhưng chưa làm
+  tag: how
+  body: |-
+    请您再说一次。(Qǐng nín zài shuō yí cì.) Xin ông nói lại một lần nữa.
+    这家饭馆真不错，我们下个月再来吧。(Zhè jiā fànguǎn zhēn búcuò, wǒmen xià gè yuè zài lái ba.) Quán này được đấy, tháng sau mình lại tới nhé.
+
+    Dấu hiệu: 请, 吧, 明天, 下个月.
+
+    再 còn nghĩa "xong việc này **rồi hãy** làm việc kia": 吃完饭再看电视。(Chīwán fàn zài kàn diànshì.) Ăn cơm xong rồi hãy xem ti vi. Ở nghĩa này nó cũng nói về việc chưa làm.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Người nói thấy nhanh hơn mong đợi
+  tag: how
+  body: |-
+    哥哥五点就起床了。(Gēge wǔ diǎn jiù qǐchuáng le.) Anh trai mới năm giờ đã dậy.
+    走路五分钟就到。(Zǒulù wǔ fēnzhōng jiù dào.) Đi bộ năm phút là tới.
+
+    就 (jiù) đứng sau mốc giờ hoặc khoảng thời gian, trước động từ. Nó thêm ý "mới… đã…", "chỉ… là…".
+
+    Cùng là năm giờ, bỏ 就 đi thì câu chỉ báo giờ dậy. Có 就 thì người nghe hiểu bạn cho là **sớm**.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Người nói thấy chậm hơn mong đợi
+  tag: how
+  body: |-
+    哥哥十点才起床。(Gēge shí diǎn cái qǐchuáng.) Anh trai mười giờ mới dậy.
+    他学了两年才会说一点儿。(Tā xuéle liǎng nián cái huì shuō yìdiǎnr.) Anh ấy học hai năm mới biết nói một chút.
+
+    才 cũng đứng sau mốc giờ, trước động từ, nhưng cuối câu thường **không có 了**.
+
+    **Làm thử:** 电影七点开始，他八点……来。(Diànyǐng qī diǎn kāishǐ, tā bā diǎn …… lái.) Phim chiếu bảy giờ, anh ấy tám giờ … tới. Tới sau giờ chiếu là muộn, điền 才.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Đã hay sẽ, sớm hay muộn
+  tag: recap
+  body: |-
+    - Dịch ra là "lại": việc đã xảy ra thì 又, chưa xảy ra thì 再.
+    - Đứng sau mốc giờ: thấy sớm, nhanh thì 就; thấy muộn, lâu thì 才.
+
+    Chữ thứ năm hay đứng cạnh chúng là 还 (hái, vẫn, còn): việc chưa dừng hoặc chưa xong.
+
+    他还没来。(Tā hái méi lái.) Anh ấy vẫn chưa tới.
+    外面还在下雨。(Wàimiàn hái zài xià yǔ.) Ngoài trời vẫn đang mưa.
+
+    Thấy 没 hoặc 在 ở ngay sau chỗ trống thì thử 还.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  - e6
+  focus:
+  - n6
+check:
+- q: 'Câu: 我没听懂，您能……说一次吗？(Wǒ méi tīngdǒng, nín néng …… shuō yí cì ma?) Điền từ nào?'
+  options:
+  - 又 (yòu)
+  - 才 (cái)
+  - 再 (zài)
+  answer: 2
+  why: 'Người nói xin nhắc lại, việc nói lại chưa xảy ra nên dùng 再. Câu nghĩa là: Tôi nghe chưa hiểu, ông nói lại
+    một lần nữa được không?'
+- q: 'Câu: 今天小张……来晚了，昨天他也来晚了。(Jīntiān Xiǎo Zhāng …… láiwǎn le, zuótiān tā yě láiwǎn le.) Điền từ nào?'
+  options:
+  - 再 (zài)
+  - 又 (yòu)
+  - 就 (jiù)
+  answer: 1
+  why: 'Hôm qua đã muộn, hôm nay muộn nữa, việc lặp lại đã xảy ra nên dùng 又. Câu nghĩa là: Hôm nay Tiểu Trương
+    lại đến muộn, hôm qua cậu ấy cũng muộn.'
+- q: 'Câu: 从这儿到车站很近，走五分钟……到了。(Cóng zhèr dào chēzhàn hěn jìn, zǒu wǔ fēnzhōng …… dào le.) Điền từ nào?'
+  options:
+  - 就 (jiù)
+  - 才 (cái)
+  - 再 (zài)
+  answer: 0
+  why: '很近 (rất gần) cho thấy người nói coi năm phút là nhanh, và cuối câu có 了, nên dùng 就. Câu nghĩa là: Từ đây
+    tới bến xe gần lắm, đi năm phút là tới.'
+- q: 'Câu: 昨天工作太多，他晚上十一点……下班。(Zuótiān gōngzuò tài duō, tā wǎnshang shíyī diǎn …… xiàbān.) Điền từ nào?'
+  options:
+  - 就 (jiù)
+  - 又 (yòu)
+  - 才 (cái)
+  answer: 2
+  why: 'Việc quá nhiều nên mười một giờ đêm mới xong, là muộn, và cuối câu không có 了: chọn 才. Câu nghĩa là: Hôm
+    qua nhiều việc quá, anh ấy mười một giờ đêm mới tan làm.'

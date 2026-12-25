@@ -1,0 +1,176 @@
+id: delf-a1-co2-06
+chapter: DELF A1 · Nghe 2 · Nhận ra một hoạt động
+order: 1206
+title: Đang làm, sắp làm hay làm hằng tuần?
+level: beginner
+minutes: 11
+summary: Một lời nhắn có thể kể việc đang làm, việc sắp làm và thói quen. Tập nghe dấu hiệu thời gian để trả lời
+  đúng "maintenant" hay "après".
+learn:
+- Nhận ra "aller + động từ" là việc sắp làm
+- 'Bắt chữ báo thói quen: d''habitude, normalement, le + thứ'
+- Khớp thời gian trong câu hỏi với thời gian trong tin
+diagram:
+  nodes:
+  - id: n1
+    label: khi nào ?
+    kind: queue
+    x: 12
+    y: 30
+  - id: n2
+    label: đang làm
+    kind: client
+    x: 36
+    y: 11
+  - id: n3
+    label: sắp làm
+    kind: client
+    x: 65
+    y: 11
+  - id: n4
+    label: hằng tuần
+    kind: client
+    x: 50
+    y: 49
+  - id: n5
+    label: khớp thời gian
+    kind: cache
+    x: 88
+    y: 30
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n3
+    to: n5
+  - id: e5
+    from: n4
+    to: n5
+steps:
+- title: Ba việc đều thật, khác thời điểm
+  tag: problem
+  body: |-
+    > Allô maman, c'est Quentin. Je suis à la bibliothèque, je finis mes devoirs. Après, je vais jouer au foot avec les copains. Normalement, le mercredi, j'ai mon cours de guitare, mais le prof est malade. Je rentre à dix-neuf heures !
+
+    Nghĩa: Alô mẹ, Quentin đây. Con đang ở thư viện, làm nốt bài tập. Lát nữa con đi đá bóng với các bạn. Bình thường thứ Tư con có lớp ghi-ta, nhưng thầy bị ốm. 19 giờ con về!
+
+    Bài tập, bóng đá, ghi-ta: không có từ *pas* nào, nhưng mỗi việc thuộc một thời điểm.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Thì hiện tại, maintenant
+  tag: how
+  body: |-
+    Tiếng Pháp dùng thì hiện tại cho việc đang diễn ra: *Je finis mes devoirs.* (Con đang làm nốt bài tập.)
+
+    Chữ đi kèm: *maintenant* (bây giờ), *là* (lúc này), *en ce moment* (hiện giờ), hoặc câu *je suis à…* (con đang ở …) ngay phía trước.
+
+    > Quentin fait quoi maintenant ? (Bây giờ Quentin làm gì?)
+
+    Đáp án là *ses devoirs* (bài tập).
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Aller + động từ nguyên thể
+  tag: how
+  body: |-
+    *Je vais jouer* là "con sắp chơi". Khung là *aller* đã chia cộng một động từ nguyên thể:
+
+    - *je vais partir* (tôi sắp đi), *tu vas voir* (bạn sẽ thấy)
+    - *on va manger* (bọn mình sắp ăn), *ils vont danser* (họ sắp nhảy)
+
+    Chữ đi kèm: *après* (sau đó), *tout à l'heure* (lát nữa), *ce soir* (tối nay), *demain* (mai).
+
+    **Phân biệt:** *Je vais au stade* (tôi đi tới sân) có danh từ chỉ nơi. *Je vais jouer* có động từ.
+  key: Sau "vais, vas, va" là động từ thì đó là việc sắp làm.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Thói quen, có khi hôm nay không diễn ra
+  tag: how
+  body: |-
+    Chữ báo thói quen: *d'habitude* (thường thì), *normalement* (bình thường thì), *tous les jours* (mỗi ngày), *le mercredi* (thứ Tư hằng tuần).
+
+    Sau những chữ này hay có *mais* (nhưng), rồi một thay đổi cho riêng hôm nay. Trong tin của Quentin, lớp ghi-ta là thói quen, và hôm nay lớp nghỉ.
+
+    **Làm thử:** *D'habitude, je prends le bus, mais aujourd'hui je marche.* (Thường thì tôi đi xe buýt, nhưng hôm nay tôi đi bộ.) Hôm nay đi bằng gì? Đi bộ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Gạch chữ chỉ thời gian trong câu hỏi
+  tag: recap
+  body: |-
+    > Qu'est-ce que Quentin va faire après ? (Lát nữa Quentin sẽ làm gì?)
+
+    Câu hỏi có *va faire* và *après*, nên lấy việc có *je vais jouer*: đá bóng.
+
+    Trước khi nghe, gạch chữ thời gian trong câu hỏi: *maintenant, après, ce soir, le mercredi*. Trong khi nghe, gắn cho mỗi việc một nhãn: **đang**, **sắp**, **thường**. Chọn việc có nhãn trùng với câu hỏi.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  - e5
+  focus:
+  - n5
+check:
+- q: « Là, je prépare le dîner. Après, je vais appeler ma mère. » Bây giờ người nói đang làm gì?
+  options:
+  - gọi điện cho mẹ
+  - nấu bữa tối
+  - ăn tối
+  answer: 1
+  why: '« Là » trong lời nói là lúc này, đi với « je prépare le dîner » (tôi đang nấu bữa tối). Gọi cho mẹ là việc
+    sau đó: « je vais appeler ». Ăn tối chưa diễn ra.'
+- q: « D'habitude, le jeudi, je fais du judo. Mais cette semaine, je vais voir un spectacle de magie. » Thứ Năm
+    tuần này người nói làm gì?
+  options:
+  - xem biểu diễn ảo thuật
+  - tập judo
+  - dạy ảo thuật
+  answer: 0
+  why: '« D''habitude » là thói quen, còn « mais cette semaine » báo thay đổi: đi xem ảo thuật. Người nói đi xem
+    (voir), không phải đi dạy.'
+- q: « Demain matin, Hugo va réparer son vélo. » Câu nào đúng?
+  options:
+  - Hugo đang sửa xe đạp.
+  - Hugo sẽ sửa xe đạp vào sáng mai.
+  - Sáng nào Hugo cũng đạp xe.
+  answer: 1
+  why: « Va réparer » là aller cộng động từ, chỉ việc sắp làm, và « demain matin » là sáng mai. Đang sửa thì nói
+    « il répare son vélo », còn mỗi sáng là « tous les matins ».
+- q: « Je vais au stade tous les lundis, je cours avec un groupe. Ce lundi, le stade est fermé, alors je vais nager.
+    » Thứ Hai này người nói làm gì?
+  options:
+  - chạy ở sân vận động
+  - nghỉ ở nhà
+  - đi bơi
+  answer: 2
+  why: « Tous les lundis » là thói quen chạy. « Ce lundi » (thứ Hai này) sân đóng cửa nên « je vais nager », tôi
+    đi bơi. Không ai nói sẽ ở nhà.

@@ -1,0 +1,224 @@
+id: delf-a1-ce3-09
+chapter: DELF A1 · Đọc 3 · Lịch và giờ giấc
+order: 1809
+title: 'Giải mẫu: chương trình ngày hội khu phố, năm câu hỏi'
+level: beginner
+minutes: 13
+summary: Đi trọn một tài liệu dài với năm câu hỏi trộn giờ kết thúc, độ dài, phương án khi trời mưa và một con số
+  gài sẵn.
+learn:
+- Đọc một chương trình dài mà không cần hiểu hết từ
+- Chọn đúng dòng cho từng câu và nêu bằng chứng
+- Phát hiện con số gài sẵn để đánh lạc hướng
+diagram:
+  nodes:
+  - id: n1
+    label: buổi sáng, trưa
+    kind: queue
+    x: 12
+    y: 14
+  - id: n2
+    label: tối và ghi chú
+    kind: queue
+    x: 37
+    y: 14
+  - id: n3
+    label: năm câu hỏi
+    kind: client
+    x: 63
+    y: 14
+  - id: n4
+    label: tính giờ
+    kind: client
+    x: 88
+    y: 14
+  - id: n5
+    label: trời mưa, tới muộn
+    kind: client
+    x: 80
+    y: 46
+  - id: n6
+    label: 23 h hay minuit
+    kind: storage
+    x: 50
+    y: 46
+  - id: n7
+    label: bằng chứng
+    kind: cache
+    x: 20
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+  - id: e6
+    from: n6
+    to: n7
+steps:
+- title: Nửa đầu của chương trình
+  tag: problem
+  body: |-
+    > Fête du quartier des Moulins
+    > Samedi 24 mai, de 10 h à 23 h
+    > 10 h : petit déjeuner dans la cour de l'école
+    > 11 h 30 - 12 h 30 : course des enfants, rue des Lilas
+    > 13 h : pique-nique au parc
+    > 14 h 30 et 16 h 30 : spectacle de magie (40 minutes)
+
+    Nghĩa: Hội khu phố Moulins. Thứ Bảy 24 tháng 5, từ 10 đến 23 giờ. 10 giờ: ăn sáng trong sân trường. 11 giờ 30 đến 12 giờ 30: trẻ em chạy đua ở phố Lilas. 13 giờ: ăn trưa dã ngoại ở công viên. 14 giờ 30 và 16 giờ 30: ảo thuật (40 phút).
+  show:
+  - n1
+  focus:
+  - n1
+- title: Nửa sau và những dòng in nhỏ
+  tag: problem
+  body: |-
+    > 18 h : concert de la chorale
+    > 20 h 30 : bal, jusqu'à la fin de la fête
+    > En cas de pluie, le pique-nique et le bal sont dans la salle des fêtes. La course est annulée.
+    > Attention : pas de voitures dans les rues de 9 h à minuit.
+
+    Nghĩa: 18 giờ: dàn hợp xướng biểu diễn. 20 giờ 30: khiêu vũ tới khi hết hội. Nếu trời mưa, bữa dã ngoại và buổi khiêu vũ chuyển vào nhà văn hoá, cuộc chạy bị huỷ. Chú ý: ô tô không được vào các phố từ 9 giờ đến nửa đêm.
+
+    Hai dòng cuối không phải là hoạt động, nhưng câu hỏi rất hay lấy từ đó.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Tự làm trước khi xem lời giải
+  tag: how
+  body: |-
+    1. *Combien de temps dure la course ?* (Cuộc chạy kéo dài bao lâu?) 30 minutes / 1 heure / 2 heures
+    2. *À quelle heure finit le deuxième spectacle de magie ?* (Suất ảo thuật thứ hai kết thúc lúc mấy giờ?) 16 h 30 / 17 h 10 / 17 h 30
+    3. *Il pleut. Qu'est-ce qui est annulé ?* (Trời mưa. Việc gì bị huỷ?) le pique-nique / le bal / la course
+    4. *À quelle heure finit le bal ?* (Buổi khiêu vũ kết thúc lúc mấy giờ?) 20 h 30 / 23 h / minuit
+    5. *Vous arrivez à 17 h 30. Qu'est-ce que vous pouvez voir ?* (Bạn tới lúc 17 giờ 30. Bạn xem được gì?) la magie / le concert / la course
+
+    **Làm thử** trong năm phút, ghi cạnh mỗi câu dòng chứng minh.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Câu 1 và câu 2
+  tag: how
+  body: |-
+    **Câu 1: 1 heure.** Dòng *11 h 30 - 12 h 30* cho cả giờ đầu lẫn giờ cuối, chỉ cần trừ. Ai lấy số 30 ở cuối sẽ chọn *30 minutes*.
+
+    **Câu 2: 17 h 10.** Chữ quyết định là *deuxième* (thứ hai): lấy 16 h 30, bỏ 14 h 30. Độ dài nằm trong ngoặc: 40 phút. 16 h 30 thêm 30 phút là 17 h, thêm 10 phút nữa là 17 h 10.
+
+    Đây là loại câu phải ghép **hai** mảnh ở hai chỗ khác nhau.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Câu 3 và câu 5
+  tag: how
+  body: |-
+    **Câu 3: la course.** Dòng *En cas de pluie* nhắc cả ba việc. Dã ngoại và khiêu vũ chỉ **đổi chỗ** (*sont dans la salle des fêtes*), riêng cuộc chạy *est annulée* (bị huỷ).
+
+    **Câu 5: le concert.** 17 h 30 là sau suất ảo thuật cuối (kết thúc 17 h 10) và sau cuộc chạy buổi trưa. Hoạt động kế tiếp là buổi hoà nhạc lúc 18 h.
+
+    Câu 5 dùng lại kết quả của câu 2, nên hãy giữ các phép tính trên nháp.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Câu 4 và con số gài sẵn
+  tag: tradeoff
+  body: |-
+    **Câu 4: 23 h.** Dòng khiêu vũ không ghi giờ kết thúc, chỉ ghi *jusqu'à la fin de la fête* (tới khi hết hội). Giờ hết hội nằm ở dòng thứ hai: *de 10 h à 23 h*.
+
+    *Minuit* có trong tài liệu nhưng thuộc về ô tô: phố cấm xe tới nửa đêm. Ai chọn *minuit* thường vì thấy nó muộn nhất và hợp với hình dung về một buổi khiêu vũ.
+  key: Trả lời theo tài liệu, không theo hình dung của mình.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+- title: Mỗi câu một dòng, đôi khi hai
+  tag: recap
+  body: |-
+    Chữa bài bằng cách viết cạnh mỗi câu dòng chứng minh:
+
+    - câu 1: một dòng, một phép trừ
+    - câu 2 và 4: ghép hai chỗ
+    - câu 3: đọc hết câu có *En cas de pluie*
+    - câu 5: loại các việc đã xong
+
+    Bạn không cần biết *chorale* hay *salle des fêtes* để làm đúng cả năm câu. Từ lạ chỉ đáng tra khi nó nằm trong dòng chứng minh.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  - n7
+  flow:
+  - e6
+  focus:
+  - n7
+check:
+- q: 'Đọc: "Journée du sport, dimanche 15 juin, de 9 h à 18 h. 10 h : match de basket (1 h 30). 14 h : tournoi de
+    ping-pong, jusqu''à la fin de la journée." Câu hỏi: "À quelle heure finit le tournoi de ping-pong ?"'
+  options:
+  - à 11 h 30
+  - à 14 h
+  - à 18 h
+  answer: 2
+  why: Giải bóng bàn kéo dài "jusqu'à la fin de la journée" (tới hết ngày hội), mà ngày hội kết thúc lúc 18 h. 11
+    h 30 là lúc trận bóng rổ xong, 14 h là giờ bắt đầu giải.
+- q: 'Đọc: "En cas de pluie, le concert est dans l''église et la promenade à vélo est annulée." Il pleut. Câu nào
+    đúng?'
+  options:
+  - Le concert est annulé.
+  - Vous pouvez faire la promenade à vélo.
+  - Vous pouvez écouter le concert dans l'église.
+  answer: 2
+  why: Khi mưa (en cas de pluie), buổi hoà nhạc chuyển vào nhà thờ chứ không bị huỷ. Bị huỷ (annulée) là buổi dạo
+    xe đạp.
+- q: 'Đọc: "Spectacle de marionnettes (35 minutes) : 11 h et 15 h 15." Câu hỏi: "À quelle heure finit le premier
+    spectacle ?"'
+  options:
+  - à 15 h 15
+  - à 11 h 35
+  - à 15 h 50
+  answer: 1
+  why: '"Le premier" là suất thứ nhất: 11 h cộng 35 phút là 11 h 35. 15 h 50 là lúc suất thứ hai kết thúc, 15 h
+    15 là lúc suất thứ hai bắt đầu.'

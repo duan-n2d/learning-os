@@ -1,0 +1,203 @@
+id: delf-a1-co1-03
+chapter: DELF A1 · Nghe 1 · Nhận ra một sự kiện
+order: 1103
+title: 'Hai lần nghe, hai việc: lượt một lấy khung, lượt hai lấy số'
+level: beginner
+minutes: 10
+summary: 'Chia việc cho hai lần nghe: lượt đầu nắm sự kiện và chọn tạm, lượt sau chỉ canh những ô còn trống như
+  giờ hay số lầu.'
+learn:
+- Biết lượt một cần gì và được bỏ qua gì
+- Ghi chép bằng bốn chữ cái J, H, L, A
+- Canh danh từ đi kèm để bắt đúng con số ở lượt hai
+diagram:
+  nodes:
+  - id: n1
+    label: 'lượt 1: khung'
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: lời mời
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: ghi J H L A
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: chọn tạm
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: 'lượt 2: số'
+    kind: client
+    x: 50
+    y: 46
+  - id: n6
+    label: soát lại
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Đuổi theo con số là lỡ mấy câu sau
+  tag: problem
+  body: |-
+    Nghe tới *dix-huit heures trente*, nhiều người dừng lại tính trong đầu. Khi tính xong thì ba câu sau đã trôi qua. Vì tài liệu được nghe hai lần, lượt một không cần bắt đủ số.
+
+    Lượt một chỉ trả lời ba điều: **ai gọi, gọi cho ai, về chuyện gì**. Có khung này, ở lượt hai bạn đã biết thông tin nào nằm ở khúc nào.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Nghe tin của Adrien
+  tag: how
+  body: |-
+    > Coucou Manon, c'est Adrien ! Ça y est, j'ai mon appartement ! Je fais une petite fête vendredi, à partir de dix-huit heures trente. C'est au douze, rue des Lilas, au troisième étage. Pas de cadeau, mais apporte ta guitare ! À vendredi !
+
+    Nghĩa: Manon ơi, Adrien đây! Xong rồi, mình có căn hộ riêng rồi! Thứ Sáu mình mở một bữa tiệc nhỏ, từ 18 giờ 30 trở đi. Nhà ở số 12 phố Lilas, lầu ba. Không cần quà, nhưng mang đàn ghi-ta của cậu theo nhé! Hẹn thứ Sáu!
+
+    Sau lượt một, bạn cần biết chừng này: Adrien mời bạn là Manon tới tiệc mừng nhà mới.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Bốn chữ cái thay cho câu dài
+  tag: how
+  body: |-
+    Kẻ sẵn bốn dòng trên giấy nháp:
+
+    - **J** (*jour*, ngày): ven
+    - **H** (*heure*, giờ): 18:30
+    - **L** (*lieu*, nơi): 12 Lilas, lầu 3
+    - **A** (*apporter*, mang): gui
+
+    Viết tắt bằng số và vài chữ đầu của từ. Nếu mới nghe được *dix-* mà chưa rõ phần sau, ghi "10+?" rồi nghe tiếp. Ô nào còn dấu hỏi là việc của lượt hai.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Trả lời phần đã chắc
+  tag: how
+  body: |-
+    > 1. Adrien fête quoi ? (Adrien ăn mừng gì?)
+    > a. son anniversaire (sinh nhật)
+    > b. son nouvel appartement (căn hộ mới)
+    > c. ses vacances (kỳ nghỉ)
+    > 2. Manon apporte quoi ? (Manon mang gì?)
+    > a. [hình: một hộp quà]
+    > b. [hình: một chiếc bánh]
+    > c. [hình: một cây đàn ghi-ta]
+
+    **Làm thử:** chọn trước khi đọc tiếp. Câu 1 là căn hộ mới. Câu 2 là đàn ghi-ta, vì *pas de cadeau* (không cần quà) đã loại hộp quà. Hai câu này không cần con số nào, nên đánh dấu được ngay sau lượt một.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Canh chữ "heures" và chữ "étage"
+  tag: how
+  body: |-
+    > 3. La fête commence à quelle heure ? (Tiệc bắt đầu mấy giờ?)
+    > a. à 8 h 30
+    > b. à 16 h 30
+    > c. à 18 h 30
+    > 4. Adrien habite à quel étage ? (Adrien ở lầu mấy?)
+    > a. au 2e
+    > b. au 3e
+    > c. au 12e
+
+    Ở lượt hai, chờ chữ *heures* và nhặt số đứng ngay trước nó: *dix-huit*, tức 18. Với chữ *étage* (lầu), ngay trước nó là *troisième* (thứ ba). Số 12 đứng trước *rue* (phố), đó là số nhà, nên không trả lời câu 4.
+  key: 'Số nào cũng có một danh từ đi kèm: heures, rue, étage, euros. Hãy nghe cả cặp.'
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Chỉ đổi đáp án khi nghe được bằng chứng
+  tag: recap
+  body: |-
+    Hết lượt hai, nhìn lại những câu đã chọn tạm. Đổi khi bạn vừa nghe được một câu nói khác đi, đừng đổi chỉ vì thấy lo. Câu nào vẫn trống thì chọn phương án hợp lý nhất, không để trắng.
+
+    Khi tập ở nhà, giữ đúng hai lượt. Lượt thứ ba là để chữa bài, không tính vào kết quả.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: Sau lượt một, bạn đã chắc sự kiện và món đồ cần mang, chỉ còn trống câu hỏi về giờ. Lượt hai nên làm gì?
+  options:
+  - Canh chữ « heures » và nhặt con số đứng trước
+  - Dịch lại cả tin từ câu đầu tiên
+  - Đổi các đáp án đã chọn cho chắc
+  answer: 0
+  why: Chỉ còn một ô trống nên chỉ cần canh đúng chữ đi kèm giờ. Dịch cả tin làm bạn lỡ con số lần nữa, còn đổi
+    đáp án mà không có bằng chứng dễ biến đúng thành sai.
+- q: « Bonjour, c'est Fatou, du bureau. Jeudi midi, on mange ensemble pour le départ de Marc. C'est au restaurant,
+    à côté de la poste. » Bữa ăn này nhân dịp gì?
+  options:
+  - l'anniversaire de Marc
+  - le départ de Marc
+  - le mariage de Fatou
+  answer: 1
+  why: '« Pour le départ de Marc » nghĩa là nhân dịp Marc chuyển đi. Sinh nhật và đám cưới không được nhắc. Cả tin:
+    Trưa thứ Năm cả nhóm ăn chung chia tay Marc, ở nhà hàng cạnh bưu điện.'
+- q: 'Bạn nghe: « La réunion des parents est mardi, à dix-huit heures, salle quatre. » Dòng ghi chép nào đúng?'
+  options:
+  - J mercredi, H 18, L salle 4
+  - J mardi, H 18, L salle 4
+  - J mardi, H 8, L salle 14
+  answer: 1
+  why: Họp phụ huynh thứ Ba (mardi), lúc 18 giờ (dix-huit), phòng 4 (salle quatre). Mercredi là thứ Tư; 8 là huit
+    và 14 là quatorze, đều không có trong câu.
+- q: « Le spectacle est au neuf, rue du Port, à vingt heures. La place coûte cinq euros. » Số 9 trong tin này là
+    gì?
+  options:
+  - số nhà
+  - giờ bắt đầu
+  - giá vé
+  answer: 0
+  why: « Au neuf, rue du Port » là số 9 phố Port, một địa chỉ. Giờ là « vingt heures » (20 giờ), giá là « cinq euros
+    » (5 euro). Danh từ đi kèm cho biết mỗi con số thuộc về ô nào.

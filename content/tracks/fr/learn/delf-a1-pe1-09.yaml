@@ -1,0 +1,206 @@
+id: delf-a1-pe1-09
+chapter: DELF A1 · Viết 1 · Điền phiếu
+order: 2009
+title: Sửa một phiếu có chín lỗi người Việt hay mắc
+level: beginner
+minutes: 12
+summary: Soi phiếu đăng ký học bơi của một học viên, tìm chín lỗi, sửa từng nhóm rồi so với bản đã sửa.
+learn:
+- Nhận ra lỗi sai ô, lỗi dạng từ và lỗi câu
+- Sửa élision, chữ hoa thừa, mạo từ thừa
+- Có danh sách chín điểm để tự soát
+diagram:
+  nodes:
+  - id: n1
+    label: phiếu gốc
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: sai ô
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: dạng của từ
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: cụm và câu
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: bản đã sửa
+    kind: service
+    x: 50
+    y: 46
+  - id: n6
+    label: soát ba vòng
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Đọc vẫn hiểu, nhưng dòng nào cũng vấp
+  tag: problem
+  body: |-
+    > Inscription au cours de natation
+    > Nom : Dung
+    > Prénom : Nguyen Van
+    > Date de naissance : 24 ans
+    > Nationalité : Vietnam
+    > Adresse : Lyon 69007, rue des Lilas 15
+    > Profession : un cuisinier
+    > Langues : Vietnamien, Anglais
+    > Loisirs : je aime football
+    > Disponibilités : lundi, mercredi
+    > Pourquoi voulez-vous apprendre ? : pour je nage bien
+
+    Ý định của người viết: Nguyễn Văn Dũng, 24 tuổi, người Việt, ở số 15 phố Lilas, Lyon, là đầu bếp, thích bóng đá, rảnh tối thứ Hai và tối thứ Tư, muốn bơi giỏi.
+
+    **Làm thử:** tìm đủ chín lỗi trước khi đọc tiếp. Mỗi dòng tính một lỗi, riêng họ và tên tính chung.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Lỗi 1, 2 và 3
+  tag: how
+  body: |-
+    1. *Nom : Dung* thành **Nom : NGUYEN**, **Prénom : Van Dung**. Họ vào *Nom*, tên đệm và tên vào *Prénom*.
+    2. *Date de naissance : 24 ans* thành **09/05/2001**. Nhãn hỏi ngày sinh, không hỏi tuổi.
+    3. *Nationalité : Vietnam* thành **vietnamienne**. Tên nước dành cho ô *Pays*.
+
+    Ba lỗi này nặng nhất vì thông tin không trả lời đúng nhãn. Người đọc không thể tự đoán ra ngày sinh từ tuổi.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Lỗi 4, 5 và 6
+  tag: how
+  body: |-
+    4. *Lyon 69007, rue des Lilas 15* thành **15, rue des Lilas, 69007 Lyon**. Số nhà đi đầu, mã bưu chính đứng trước thành phố.
+    5. *un cuisinier* thành **cuisinier**. Nghề nghiệp không kèm mạo từ.
+    6. *Vietnamien, Anglais* thành **vietnamien, anglais**. Tên ngôn ngữ viết thường, khác với tiếng Anh.
+
+    Lỗi số 6 đến từ thói quen viết tiếng Anh. Tương tự, tên tháng và tên thứ trong tiếng Pháp cũng viết thường.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Lỗi 7, 8 và 9
+  tag: how
+  body: |-
+    7. *je aime football* thành **le football**. Ô *Loisirs* cần danh từ có mạo từ. Nếu viết câu thì phải là *J'aime le football.* (Tôi thích bóng đá.): *je* rút gọn thành *j'* trước nguyên âm.
+    8. *lundi, mercredi* thành **le lundi soir et le mercredi soir**. Có *le* và có buổi thì người ta mới xếp lớp được.
+    9. *pour je nage bien* thành **pour bien nager** (để bơi giỏi). Sau *pour* là động từ nguyên mẫu, *bien* đứng trước nó.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Cùng thông tin, không còn chỗ vấp
+  tag: idea
+  body: |-
+    > Nom : NGUYEN
+    > Prénom : Van Dung
+    > Date de naissance : 09/05/2001
+    > Nationalité : vietnamienne
+    > Adresse : 15, rue des Lilas, 69007 Lyon
+    > Profession : cuisinier
+    > Langues : vietnamien, anglais
+    > Loisirs : le football
+    > Disponibilités : le lundi soir et le mercredi soir
+    > Pourquoi voulez-vous apprendre ? Pour bien nager.
+
+    Nghĩa của ba dòng cuối: Sở thích: bóng đá. Lúc rảnh: tối thứ Hai và tối thứ Tư. Vì sao bạn muốn học? Để bơi giỏi.
+
+    Phiếu này không dùng từ nào khó hơn bản gốc. Khác biệt nằm ở chỗ đặt và ở đuôi từ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Đúng ô, đúng dạng, đúng dấu
+  tag: recap
+  body: |-
+    1. **Đúng ô**: mỗi dòng có trả lời đúng nhãn không?
+    2. **Đúng dạng**: đuôi nam nữ, có hay không có mạo từ, sau *pour* là nguyên mẫu.
+    3. **Đúng dấu**: *é*, *è*, *ç*, chữ thường cho quốc tịch, ngôn ngữ, tháng.
+
+    Mỗi vòng mất chừng nửa phút. Ghi lại lỗi nào bạn mắc hơn một lần: danh sách riêng ấy quan trọng hơn chín lỗi của anh Dũng.
+  key: Đúng ô trước, đúng đuôi sau.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: Ô "Nationalité". Dòng nào đúng?
+  options:
+  - Vietnam
+  - Vietnamese
+  - vietnamienne
+  answer: 2
+  why: Ô này cần tính từ tiếng Pháp. "Vietnam" là tên nước, "Vietnamese" là tiếng Anh.
+- q: 'Ô "Date d''arrivée": bạn đến ngày 1 tháng 8. Cách viết bằng chữ nào đúng?'
+  options:
+  - le 1 Août
+  - le 1er août
+  - le premier de août
+  answer: 1
+  why: 'Ngày đầu tháng là "le 1er", tên tháng viết thường và không có "de" ở giữa. Tháng Tám có dấu mũ: août.'
+- q: Phiếu hỏi "Pourquoi voulez-vous entrer dans la chorale ?". Câu trả lời nào viết đúng?
+  options:
+  - Parce que je aime chanter.
+  - Parce que aimer chanter.
+  - Parce que j'aime chanter.
+  answer: 2
+  why: '"Je" rút gọn thành "j''" trước nguyên âm: j''aime. Sau "parce que" cần câu có chủ ngữ nên không để động
+    từ nguyên mẫu. Nghĩa: vì tôi thích hát.'
+- q: Dòng nào điền sai loại thông tin so với nhãn?
+  options:
+  - 'Lieu de naissance : 17/02/2000'
+  - 'Profession : dentiste'
+  - 'Situation de famille : célibataire'
+  answer: 0
+  why: '"Lieu de naissance" là nơi sinh nên phải ghi tên thành phố, không ghi ngày. Dentiste (nha sĩ) đúng là một
+    nghề, célibataire (độc thân) đúng là tình trạng gia đình.'

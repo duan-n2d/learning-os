@@ -1,0 +1,200 @@
+id: hsk1-l1-01
+chapter: HSK 1 · Nghe 1 · Nghe, chọn một trong ba tranh
+order: 1101
+title: Nghe một cụm ngắn, chọn một trong ba tranh
+level: beginner
+minutes: 9
+summary: Biết phần Nghe 1 của HSK 1 có mấy câu, đọc mấy lần, chọn từ đâu, rồi giải trọn một câu từ lúc nhìn tranh
+  tới lúc chốt.
+learn:
+- Năm câu, mỗi câu ba tranh, mỗi mục đọc hai lần
+- Bốn kiểu lời nghe và chỗ cần nhìn trong tranh
+- Vì sao đọc transcript chưa phải là luyện tai
+diagram:
+  nodes:
+  - id: n1
+    label: 3 tranh
+    kind: server
+    x: 50
+    y: 30
+  - id: n2
+    label: đọc hai lần
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: 喝茶
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: 4 kiểu lời
+    kind: service
+    x: 83
+    y: 12
+  - id: n5
+    label: transcript
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: khớp tranh
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Không có chữ để dò, chỉ có hình
+  tag: problem
+  body: |-
+    Phần đầu tiên của bài nghe HSK 1 có **5 câu**. Mỗi câu, bạn nghe một cụm từ hoặc một câu ngắn rồi chọn một trong ba tranh A, B, C.
+
+    Cái khó là lời rất ngắn: vừa nhận ra một tiếng thì câu đã hết. Bù lại, bạn không phải dịch cả câu, chỉ cần biết lời ấy khớp với tranh nào.
+
+    Cả bài HSK 1 có 40 câu, tổng 200 điểm, đạt từ 120.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Hai lần nghe làm hai việc khác nhau
+  tag: idea
+  body: |-
+    Trong audio đề mẫu, mỗi mục được đọc **hai lần**, rồi nghỉ khoảng **10 giây** trước mục kế tiếp.
+
+    - Lần một: bắt ý chính, nghiêng về một tranh.
+    - Lần hai: kiểm chi tiết làm ba tranh khác nhau.
+    - 10 giây nghỉ: khoanh trên đề, rồi nhìn ngay ba tranh của câu sau.
+
+    Hết phần nghe còn 3 phút riêng để điền phiếu trả lời, nên trong lúc nghe đừng loay hoay với tờ phiếu.
+  key: Lần một để chọn, lần hai để kiểm, quãng nghỉ để nhìn tranh tiếp theo.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Giải trọn một câu
+  tag: how
+  body: |-
+    Ba tranh trước mặt bạn:
+
+    - A: [tranh: một người đang ăn cơm]
+    - B: [tranh: một người đang uống trà]
+    - C: [tranh: một người đang ngủ]
+
+    Bạn nghe hai lần: 喝茶 (hē chá).
+
+    喝 (hē) là uống, 茶 (chá) là trà. Tranh A phải là 吃饭 (chī fàn) ăn cơm, tranh C phải là 睡觉 (shuìjiào) ngủ. Đáp án: B.
+
+    **Làm thử:** vẫn ba tranh ấy, bạn nghe 她在睡觉。(Tā zài shuìjiào.) Chọn tranh nào? Câu này là "Cô ấy đang ngủ"; 在 (zài) đứng trước động từ nghĩa là "đang". Chọn C.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Nghe ra kiểu lời là biết nhìn vào đâu
+  tag: idea
+  body: |-
+    - Tên một vật: 苹果 (píngguǒ) quả táo. Tìm đồ vật.
+    - Số và vật: 三本书 (sān běn shū) ba quyển sách. Đếm.
+    - Việc đang làm: 看电视 (kàn diànshì) xem ti vi. Nhìn tay và mắt của người trong tranh.
+    - Câu tả ngắn: 天气很冷。(Tiānqì hěn lěng.) Trời rất lạnh. Nhìn cảnh và quần áo.
+
+    Nghe có số thì đừng mất công xem vẻ mặt; nghe có động từ thì đừng ngồi đếm đồ vật.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Đọc hiểu được chưa chắc nghe ra được
+  tag: tradeoff
+  body: |-
+    App không phát âm thanh. Mười bài này ghi lời nghe bằng chữ Hán kèm pinyin để bạn tập phân tích; đọc như vậy **không luyện được tai**.
+
+    Muốn luyện tai, hãy nghe audio của đề mẫu chính thức trên chinesetest.cn. Với lời trong bài, có thể nhờ một người biết tiếng Trung đọc to hai lần, còn bạn che phần chữ và chỉ nhìn mô tả tranh.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Ba việc cho mỗi câu
+  tag: recap
+  body: |-
+    1. Nhìn ba tranh trước khi có tiếng.
+    2. Nghe lần một, nghiêng về một tranh.
+    3. Nghe lần hai, tìm xem có chi tiết nào chống lại tranh đó không.
+
+    Không nghe kịp cả cụm thì vẫn chọn. Một tiếng nhận ra được, ví dụ 茶 (chá) trà, nhiều khi đã đủ để loại hai tranh kia.
+
+    Các bài sau lần lượt đi vào cách nhìn tranh, động từ, thanh điệu, âm đầu, số lượng và tính từ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Bạn nghe: 写字 (xiě zì). Chọn tranh nào?'
+  options:
+  - '[tranh: một người đang hát]'
+  - '[tranh: một người đang viết chữ]'
+  - '[tranh: một người đang lái xe]'
+  answer: 1
+  why: 写字 là viết chữ. Hát là 唱歌 (chàng gē), lái xe là 开车 (kāichē).
+- q: 'Bạn nghe: 两个苹果 (liǎng gè píngguǒ). Chọn tranh nào?'
+  options:
+  - '[tranh: hai quả táo]'
+  - '[tranh: ba quả táo]'
+  - '[tranh: hai cái cốc]'
+  answer: 0
+  why: 两 (liǎng) là hai khi đếm đồ vật, 苹果 là quả táo. Ba quả táo là 三个苹果 (sān gè píngguǒ), hai cái cốc là 两个杯子
+    (liǎng gè bēizi).
+- q: Nghe xong lần một, bạn nghiêng về tranh "người đang mua rau". Nên dùng lần đọc thứ hai vào việc gì?
+  options:
+  - Dịch cả câu sang tiếng Việt rồi mới nhìn lại tranh
+  - Chuyển sang xem trước tranh của câu tiếp theo
+  - Tìm xem lời có chi tiết nào không khớp với tranh đó
+  answer: 2
+  why: Lần hai dành cho việc kiểm chi tiết. Tranh của câu sau thì xem trong quãng nghỉ khoảng 10 giây; dịch cả câu
+    vừa không kịp vừa không cần.
+- q: 'Bạn nghe: 他在打电话。(Tā zài dǎ diànhuà.) Chọn tranh nào?'
+  options:
+  - '[tranh: một người đàn ông đang xem ti vi]'
+  - '[tranh: một người đàn ông đang gọi điện thoại]'
+  - '[tranh: một người đàn ông đang gõ máy tính]'
+  answer: 1
+  why: 打电话 là gọi điện thoại. Ti vi là 电视 (diànshì), máy tính là 电脑 (diànnǎo). Cả ba từ đều mở đầu bằng 电 (diàn),
+    nên phải nghe tiếng đứng sau.

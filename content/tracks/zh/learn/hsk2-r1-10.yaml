@@ -1,0 +1,238 @@
+id: hsk2-r1-10
+chapter: HSK 2 · Đọc 1 · Ghép câu với tranh
+order: 2210
+title: 'Luyện bấm giờ: hai bộ năm câu và sổ lỗi theo tên bẫy'
+level: beginner
+minutes: 16
+summary: Làm hai bộ đủ sáu tranh, mỗi bộ năm phút, chấm bằng chữ quyết định rồi gọi tên lỗi để biết ôn lại bài nào.
+learn:
+- Giữ nhịp năm phút cho một bộ
+- Chấm bằng chữ chứng cứ, không chỉ bằng chữ cái
+- Xếp lỗi vào năm nhóm và biết bài cần ôn
+diagram:
+  nodes:
+  - id: n1
+    label: 5 phút một bộ
+    kind: queue
+    x: 12
+    y: 14
+  - id: n2
+    label: bộ một
+    kind: client
+    x: 37
+    y: 14
+  - id: n3
+    label: chấm bộ một
+    kind: client
+    x: 63
+    y: 14
+  - id: n4
+    label: bộ hai
+    kind: client
+    x: 88
+    y: 14
+  - id: n5
+    label: chấm bộ hai
+    kind: client
+    x: 80
+    y: 46
+  - id: n6
+    label: năm tên lỗi
+    kind: service
+    x: 50
+    y: 46
+  - id: n7
+    label: bộ kế tiếp
+    kind: cache
+    x: 20
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+  - id: e6
+    from: n6
+    to: n7
+steps:
+- title: Luật chơi trước khi bấm giờ
+  tag: problem
+  body: |-
+    Mỗi bộ có sáu tranh và năm câu. Làm theo đúng nhịp phòng thi:
+
+    - Một phút đầu: gọi tên sáu tranh, mỗi tranh hai từ.
+    - Ba phút: ghép câu, câu chắc trước, câu khó sau.
+    - Một phút cuối: kiểm năm chữ cái khác nhau.
+
+    Không tra từ điển trong lúc làm. Chữ nào không biết thì gạch chân, tra sau khi chấm. Hai bộ dưới đây chưa kèm nghĩa; nghĩa nằm ở bước chấm.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Sáu cảnh khác nhau
+  tag: how
+  body: |-
+    > A [tranh: hai người xem vé máy bay trên màn hình máy tính]
+    > B [tranh: người đàn ông đứng dưới trời tuyết, cầm cốc cà phê]
+    > C [tranh: cô giáo viết chữ Hán lên bảng, học sinh chép vào vở]
+    > D [tranh: con chim đậu ngoài cửa sổ]
+    > E [tranh: cậu bé nằm trên giường, mẹ đưa thuốc]
+    > F [tranh: các cậu bé đang đá bóng]
+
+    1. 老师正在教我们写汉字。(Lǎoshī zhèngzài jiāo wǒmen xiě Hànzì.)
+    2. 弟弟生病了，妈妈给他拿来了药。(Dìdi shēngbìng le, māma gěi tā náláile yào.)
+    3. 网上的机票便宜，我们在网上买吧。(Wǎngshang de jīpiào piányi, wǒmen zài wǎngshang mǎi ba.)
+    4. 你听，外面有一只小鸟在唱歌呢。(Nǐ tīng, wàimiàn yǒu yì zhī xiǎoniǎo zài chàng gē ne.)
+    5. 下雪了，喝杯咖啡就不冷了。(Xià xuě le, hē bēi kāfēi jiù bù lěng le.)
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: C, E, A, D, B
+  tag: how
+  body: |-
+    1. **C**: 教 và 写汉字. Cô giáo đang dạy chúng tôi viết chữ Hán.
+    2. **E**: 生病 và 药. Em trai ốm, mẹ mang thuốc tới cho em.
+    3. **A**: 机票 và 网上. Vé trên mạng rẻ, mình mua trên mạng đi.
+    4. **D**: 小鸟. Nghe kìa, ngoài kia có chú chim đang hót.
+    5. **B**: 下雪 và 咖啡. Có tuyết rồi, uống cốc cà phê là hết lạnh.
+
+    F thừa: không câu nào có 足球 (zúqiú, bóng đá). Bộ này dễ vì mỗi tranh là một nơi khác nhau. Nếu sai từ hai câu trở lên, hãy ôn lại bộ từ gọi tên tranh trước khi làm bộ hai.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Tranh giống nhau từng đôi
+  tag: how
+  body: |-
+    > A [tranh: bà ngồi trên ghế, mèo ngủ dưới ghế]
+    > B [tranh: bà đứng cạnh ghế, mèo ngủ trên ghế]
+    > C [tranh: cô gái mặc thử quần trắng trước gương]
+    > D [tranh: cô gái ôm mấy bộ quần áo ở quầy trả tiền]
+    > E [tranh: xe buýt đã rời bến, người đàn ông chạy theo]
+    > F [tranh: xe buýt đang vào bến, hai người đứng dậy]
+
+    1. 奶奶坐着，小猫在椅子下面睡觉。(Nǎinai zuòzhe, xiǎomāo zài yǐzi xiàmiàn shuìjiào.)
+    2. 你觉得我穿这条白色的裤子好看吗？(Nǐ juéde wǒ chuān zhè tiáo báisè de kùzi hǎokàn ma?)
+    3. 我来晚了，公交车已经开走了。(Wǒ láiwǎn le, gōngjiāochē yǐjīng kāizǒu le.)
+    4. 这些衣服我都要，多少钱？(Zhèxiē yīfu wǒ dōu yào, duōshao qián?)
+    5. 车来了，我们准备上车吧。(Chē lái le, wǒmen zhǔnbèi shàng chē ba.)
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: A, C, E, D, F
+  tag: how
+  body: |-
+    1. **A**: 坐着 và 下面. Bà ngồi, chú mèo ngủ dưới ghế.
+    2. **C**: 穿 và 白色的裤子. Cậu thấy tớ mặc chiếc quần trắng này đẹp không?
+    3. **E**: 开走了. Tôi đến muộn, xe buýt chạy mất rồi.
+    4. **D**: 都要 và 多少钱. Tôi lấy hết mấy bộ này, bao nhiêu tiền?
+    5. **F**: 来了 và 准备. Xe tới rồi, mình chuẩn bị lên xe thôi.
+
+    B thừa. Nó đảo cả hai chi tiết của câu 1: bà đứng, mèo ở trên ghế. Ai chỉ dò chữ bà và chữ mèo sẽ thấy A và B như nhau.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Gọi tên lỗi để biết ôn bài nào
+  tag: idea
+  body: |-
+    - **Dò một chữ**: thấy đúng đồ vật là chọn. Ôn bài về chữ vẽ được.
+    - **Nhầm lúc**: lẫn sắp, đang, đã. Ôn bài về 快要…了 và 在…呢.
+    - **Nhầm tư thế, vị trí**: đứng thành ngồi, trên thành dưới. Ôn bài về 着 và bài tả chỗ.
+    - **Đảo vai**: người đưa thành người nhận. Ôn bài về 给.
+    - **Bỏ sót lời nói**: đi tìm vật trong khi câu là lời của nhân vật. Ôn bài về lời nói.
+
+    Mỗi lỗi ghi một dòng: số câu, tên lỗi, chữ đã bỏ sót.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+- title: Tự làm bộ mới từ ảnh của mình
+  tag: recap
+  body: |-
+    Khi hết đề mẫu, bạn vẫn luyện được: chọn sáu ảnh trong máy, viết năm câu tiếng Trung mỗi câu cho một ảnh, để hai ngày rồi tự ghép lại. Nếu chính bạn cũng phân vân, câu ấy còn thiếu một chữ quyết định, hãy thêm vào.
+
+    So các lần làm với cùng một điều kiện: năm phút, không tra từ. Nhóm lỗi nào lặp lại ở hai bộ liền nhau thì học lại bài tương ứng trước khi làm bộ thứ ba.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  - n7
+  flow:
+  - e6
+  focus:
+  - n7
+check:
+- q: 'Câu: 他太累了，穿着衣服就睡觉了。(Tā tài lèi le, chuānzhe yīfu jiù shuìjiào le.) Ghép với tranh nào?'
+  options:
+  - '[tranh: người đàn ông mặc đồ đi làm, ngồi ngáp ở bàn làm việc]'
+  - '[tranh: người đàn ông đang mặc áo trước khi ra khỏi nhà]'
+  - '[tranh: người đàn ông mặc nguyên đồ đi làm, ngủ trên giường]'
+  answer: 2
+  why: 'Câu nghĩa là: Anh ấy mệt quá, mặc nguyên quần áo đi ngủ luôn. 睡觉了 loại cảnh còn ngồi ngáp; 穿着 là đã có trên
+    người, khác với đang mặc vào.'
+- q: 'Câu: 前面那个穿红色衣服的人是我哥哥。(Qiánmiàn nàge chuān hóngsè yīfu de rén shì wǒ gēge.) Ghép với tranh nào?'
+  options:
+  - '[tranh: cô gái chỉ về một thanh niên áo đỏ đứng phía trước]'
+  - '[tranh: cô gái áo đỏ đứng cạnh anh trai áo trắng]'
+  - '[tranh: anh trai mua cho em gái một chiếc áo đỏ]'
+  answer: 0
+  why: 'Câu nghĩa là: Người mặc áo đỏ phía trước kia là anh trai tôi. Người mặc áo đỏ phải là người anh, và người
+    nói đang chỉ từ xa.'
+- q: Câu là 弟弟教爷爷用手机。(Dìdi jiāo yéye yòng shǒujī.), nghĩa là em trai dạy ông dùng điện thoại. Bạn đã chọn tranh
+    ông cầm tay cháu chỉ vào điện thoại của cháu. Lỗi này tên gì?
+  options:
+  - 'Nhầm lúc: lẫn việc đang làm với việc đã xong'
+  - 'Đảo vai: người dạy thành người học'
+  - 'Bỏ sót lời nói: không nhận ra câu là lời nhân vật'
+  answer: 1
+  why: Người đứng trước 教 là người dạy, tức là em trai. Tranh đã chọn để ông làm người dạy, nên vai bị đảo. Câu
+    này tả việc, không phải lời nhân vật.
+- q: 'Câu: 门开着，小狗跑出去了。(Mén kāizhe, xiǎogǒu pǎo chūqù le.) Ghép với tranh nào?'
+  options:
+  - '[tranh: cửa mở, chú chó nằm ngủ trong nhà]'
+  - '[tranh: cửa đóng, chú chó ngồi trước cửa]'
+  - '[tranh: cửa mở, chú chó đã ở ngoài sân]'
+  answer: 2
+  why: 'Câu nghĩa là: Cửa mở, chú chó chạy ra ngoài mất rồi. 开着 đòi cửa mở, 跑出去了 đòi chú chó đã ở bên ngoài.'

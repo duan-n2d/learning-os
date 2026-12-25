@@ -1,0 +1,234 @@
+id: delf-a1-ce3-10
+chapter: DELF A1 · Đọc 3 · Lịch và giờ giấc
+order: 1810
+title: 'Luyện bấm giờ: phòng khám, chương trình tivi và sổ lỗi'
+level: beginner
+minutes: 15
+summary: Làm hai tài liệu mới trong 14 phút, chữa bằng dòng chứng minh rồi xếp lỗi vào năm nhóm để biết ôn bài nào.
+learn:
+- Chia 30 phút cho bốn bài đọc
+- Tự làm tám câu trên hai loại tài liệu
+- Ghi lỗi theo nguyên nhân thay vì chỉ đếm số câu sai
+diagram:
+  nodes:
+  - id: n1
+    label: 7 phút một bài
+    kind: queue
+    x: 12
+    y: 14
+  - id: n2
+    label: đề A, phòng khám
+    kind: client
+    x: 37
+    y: 14
+  - id: n3
+    label: chữa đề A
+    kind: client
+    x: 63
+    y: 14
+  - id: n4
+    label: đề B, tivi tối nay
+    kind: client
+    x: 88
+    y: 14
+  - id: n5
+    label: chữa đề B
+    kind: client
+    x: 80
+    y: 46
+  - id: n6
+    label: năm nhóm lỗi
+    kind: service
+    x: 50
+    y: 46
+  - id: n7
+    label: sổ lỗi
+    kind: cache
+    x: 20
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+  - id: e6
+    from: n6
+    to: n7
+steps:
+- title: Chia đều rồi chừa phút soát
+  tag: problem
+  body: |-
+    Phần đọc có 30 phút cho bốn bài. Một cách chia dễ nhớ: 7 phút mỗi bài, còn 2 phút cuối để soát câu bỏ trống. Đây là gợi ý, bạn chỉnh lại theo tốc độ của mình.
+
+    Trong 7 phút: 1 phút đọc câu hỏi và gạch từ để hỏi, 1 phút đọc hết tài liệu, 4 phút trả lời, 1 phút kiểm dòng chứng minh.
+
+    Bấm đồng hồ, làm đề A rồi đề B, sau đó mới xem phần chữa.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Bốn câu, tính giờ
+  tag: how
+  body: |-
+    > Cabinet du docteur Morin
+    > Sans rendez-vous : lundi, mercredi et vendredi, 8 h 30 - 11 h 30
+    > Sur rendez-vous : lundi, mardi et vendredi, 14 h - 18 h 30
+    > Fermé le jeudi et le week-end
+    > Le docteur Morin est en vacances du 10 au 17 février. Appelez le docteur Faure.
+
+    Nghĩa từ khó: *cabinet* (phòng khám), *sans rendez-vous* (không cần hẹn), *sur rendez-vous* (phải hẹn trước).
+
+    1. *Mercredi, vous venez sans rendez-vous. À quelle heure ?* 8 h 45 / 12 h / 15 h
+    2. *Mardi, vous avez rendez-vous. C'est…* le matin / l'après-midi / le soir après 19 h
+    3. *Quel jour est-ce que le cabinet est fermé ?* lundi / jeudi / vendredi
+    4. *Le 12 février, vous êtes malade. Vous appelez…* le docteur Morin / le docteur Faure
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Dòng nào chứng minh?
+  tag: how
+  body: |-
+    1. **8 h 45.** (Thứ Tư, bạn tới không hẹn trước. Lúc mấy giờ?) Thứ Tư chỉ có buổi *sans rendez-vous*, từ 8 h 30 đến 11 h 30.
+    2. **L'après-midi** (buổi chiều). Thứ Ba chỉ có buổi *sur rendez-vous*, từ 14 h đến 18 h 30.
+    3. **Jeudi.** (Phòng khám đóng cửa ngày nào?) Dòng *Fermé le jeudi et le week-end*.
+    4. **Le docteur Faure.** (Ngày 12 tháng 2 bạn ốm. Bạn gọi ai?) Ngày 12 nằm trong khoảng 10 đến 17, bác sĩ Morin đang nghỉ.
+
+    Câu 4 là bẫy khoảng ngày: tên bác sĩ Morin xuất hiện nhiều hơn nhưng ông vắng mặt.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Bốn câu, có giờ viết bằng chữ
+  tag: how
+  body: |-
+    > Ce soir à la télé
+    > 18 h 50 : Les Rois du gâteau (jeu)
+    > 19 h 45 : le journal
+    > 20 h 30 : la météo
+    > 20 h 40 : Retour sur l'île (film, 1 h 50)
+    > 22 h 30 : Trains du monde (documentaire)
+
+    Nghĩa: Tối nay trên tivi. Trò chơi Vua làm bánh, bản tin thời sự, dự báo thời tiết, phim Trở lại hòn đảo (1 tiếng 50), phim tài liệu Tàu hoả thế giới.
+
+    5. *Combien de temps dure le jeu ?* 45 minutes / 55 minutes / 1 h 10
+    6. *La météo est à…* huit heures et demie / neuf heures moins vingt / dix heures et demie
+    7. *Lili va au lit à dix heures du soir. Est-ce qu'elle voit la fin du film ?* oui / non
+    8. *Quel programme commence à dix heures et demie ?* le film / le documentaire / le journal
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Đổi giờ chữ thành giờ số trước
+  tag: how
+  body: |-
+    5. **55 minutes.** (Trò chơi dài bao lâu?) Bắt đầu 18 h 50, chương trình sau bắt đầu 19 h 45: tới 19 h là 10 phút, thêm 45 phút nữa.
+    6. **Huit heures et demie** (8 rưỡi tối), tức 20 h 30. *Neuf heures moins vingt* là 20 h 40, giờ của phim.
+    7. **Non.** (Lili đi ngủ lúc 10 giờ tối. Bé có xem được đoạn kết phim không?) Phim bắt đầu 20 h 40, dài 1 h 50, hết lúc 22 h 30, sau giờ đi ngủ.
+    8. **Le documentaire.** (Chương trình nào bắt đầu lúc 10 rưỡi tối?) 22 h 30.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Gọi tên lỗi thì biết ôn gì
+  tag: idea
+  body: |-
+    - **Nhầm dòng**: lấy giờ của ngày khác. Ôn bài dò thời khoá biểu.
+    - **Nhầm đầu, cuối**: *commence* thành *finit*. Ôn bài sáu cách hỏi.
+    - **Sót ngoại lệ**: bỏ qua *sauf*, *fermé*, ngày nghỉ. Ôn bài ngoại lệ.
+    - **Tính sai**: cộng trừ giờ, đếm ngày. Ôn bài tàu xe và khoảng ngày.
+    - **Đổi giờ sai**: *moins le quart*, *du soir*. Ôn bài giờ 24.
+
+    Mỗi câu sai ghi một dòng: số câu, nhóm lỗi, dòng chứng minh đã bỏ qua.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+- title: Mỗi tuần một tài liệu thật
+  tag: recap
+  body: |-
+    Sau hai đề, đếm xem nhóm lỗi nào có nhiều dòng nhất và ôn đúng bài tương ứng trước khi làm đề mới.
+
+    Mỗi tuần, tìm trên mạng giờ mở cửa của một bể bơi, một rạp phim hay một bảo tàng ở Pháp. Đọc một lần, đóng tay lên giờ, rồi tự trả lời: hôm nay có mở không, tới mấy giờ, ngày nào nghỉ. Sau đó làm phần đọc của đề mẫu chính thức với đúng 30 phút.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  - n7
+  flow:
+  - e6
+  focus:
+  - n7
+check:
+- q: 'Đọc: "Coiffeur Léo. Mardi - vendredi : 9 h - 19 h. Samedi : 9 h - 17 h. Le mercredi, sans rendez-vous." Bạn
+    muốn cắt tóc mà không hẹn trước. Quel jour est-ce que vous venez ?'
+  options:
+  - mercredi
+  - samedi
+  - lundi
+  answer: 0
+  why: '"Sans rendez-vous" là không cần hẹn, chỉ gắn với thứ Tư (mercredi). Thứ Bảy mở cửa nhưng phải hẹn, thứ Hai
+    không có trong bảng nên đóng cửa.'
+- q: 'Đọc: "21 h 05 : L''Hiver à Québec (film, 1 h 35)." Câu hỏi: "À quelle heure finit le film ?"'
+  options:
+  - à 22 h 40
+  - à 22 h 05
+  - à 22 h 35
+  answer: 0
+  why: 21 h 05 cộng 1 tiếng là 22 h 05, cộng tiếp 35 phút là 22 h 40. Kết quả 22 h 35 là do quên 5 phút ở giờ bắt
+    đầu.
+- q: 'Đọc: "Le cours est à onze heures moins vingt." Trong thời khoá biểu, giờ này được in thế nào?'
+  options:
+  - 11 h 20
+  - 10 h 20
+  - 10 h 40
+  answer: 2
+  why: 11 giờ kém 20 là 10 h 40. 11 h 20 là "onze heures vingt", không có "moins". 10 h 20 là "dix heures vingt".
+- q: Bạn chọn "mardi" cho câu "Quel jour est-ce que le musée est fermé ?" trong khi tài liệu ghi "Ouvert tous les
+    jours, sauf le lundi". Lỗi này thuộc nhóm nào?
+  options:
+  - 'Tính sai: cộng trừ giờ nhầm'
+  - 'Sót ngoại lệ: bỏ qua chữ sauf'
+  - 'Đổi giờ sai: hiểu sai moins le quart'
+  answer: 1
+  why: Tài liệu nói mở mỗi ngày trừ thứ Hai, nên ngày đóng cửa là lundi. Không có phép tính hay giờ viết bằng chữ
+    nào trong câu này.

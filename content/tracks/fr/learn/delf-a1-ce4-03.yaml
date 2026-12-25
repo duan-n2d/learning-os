@@ -1,0 +1,227 @@
+id: delf-a1-ce4-03
+chapter: DELF A1 · Đọc 4 · Đọc lấy thông tin
+order: 1903
+title: 'Từ để hỏi dẫn mắt tới đâu: qui, où, combien, pourquoi, comment'
+level: beginner
+minutes: 11
+summary: 'Mỗi từ để hỏi có một dấu hiệu nhìn thấy được trong bài: chữ hoa, con số, parce que, tính từ. Dò theo dấu
+  hiệu rồi đọc trọn câu.'
+learn:
+- Tìm người, nơi bằng chữ viết hoa; tìm số lượng bằng con số
+- Tìm lý do bằng parce que, pour
+- Đọc trọn câu chứa tin trước khi chọn
+diagram:
+  nodes:
+  - id: n1
+    label: đọc từng chữ
+    kind: queue
+    x: 12
+    y: 14
+  - id: n2
+    label: qui, où
+    kind: client
+    x: 37
+    y: 14
+  - id: n3
+    label: combien, quand
+    kind: client
+    x: 63
+    y: 14
+  - id: n4
+    label: pourquoi
+    kind: client
+    x: 88
+    y: 14
+  - id: n5
+    label: comment, quel
+    kind: client
+    x: 80
+    y: 46
+  - id: n6
+    label: đọc trọn câu
+    kind: storage
+    x: 50
+    y: 46
+  - id: n7
+    label: câu chứng minh
+    kind: cache
+    x: 20
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+  - id: e6
+    from: n6
+    to: n7
+steps:
+- title: Dịch hết bài thì hết giờ
+  tag: problem
+  body: |-
+    > Le bus aux livres
+    > Un bus bleu apporte des livres dans six villages de montagne. Nadia conduit le bus et aide les lecteurs. Le mardi, elle est à Orgeval. Le jeudi, elle est à Sainte-Luce. Dans le bus, il y a 2 000 livres et un petit coin café. Les habitants sont contents, parce que la bibliothèque est loin, à 30 kilomètres.
+
+    Nghĩa: Chuyến xe sách. Một chiếc xe buýt màu xanh dương chở sách tới sáu ngôi làng trên núi. Nadia lái xe và giúp người đọc. Thứ Ba cô ở Orgeval, thứ Năm ở Sainte-Luce. Trên xe có 2 000 cuốn sách và một góc cà phê nhỏ. Dân làng vui vì thư viện ở xa, cách 30 cây số.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Dò chữ viết hoa
+  tag: how
+  body: |-
+    *Qui conduit le bus ?* (Ai lái xe buýt?) Trong tiếng Pháp, tên người và tên nơi viết hoa ngay giữa câu, nên mắt bắt được *Nadia*, *Orgeval*, *Sainte-Luce* mà không cần đọc hết.
+
+    - *Qui ?* tìm tên người hoặc nghề: *Nadia*
+    - *Où ?* tìm tên nơi, hoặc các chữ *à*, *dans*, *chez*, *devant*
+
+    Chữ hoa đứng đầu câu thì không tính, vì từ nào đứng đầu câu cũng viết hoa.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Dò con số và tên ngày
+  tag: how
+  body: |-
+    *Combien de livres est-ce qu'il y a dans le bus ?* (Trên xe có bao nhiêu sách?)
+
+    Bài có ba số lượng: *six* viết bằng chữ, *2 000* và *30* viết bằng số. Đọc danh từ đi kèm: *six villages* (làng), *2 000 livres* (sách), *30 kilomètres* (cây số). Đáp án là 2 000.
+
+    Số nhỏ hay được viết bằng chữ, nên khi tìm *combien*, đừng chỉ dò chữ số.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Dò parce que và pour
+  tag: how
+  body: |-
+    *Pourquoi est-ce que les habitants sont contents ?* (Vì sao dân làng vui?)
+
+    Lý do hay đứng sau:
+    - *parce que* + câu: *parce que la bibliothèque est loin* (vì thư viện ở xa)
+    - *pour* + động từ nguyên mẫu: *pour lire* (để đọc)
+
+    Nếu không có hai chữ này, đọc câu đứng ngay trước hoặc ngay sau điều được hỏi.
+
+    **Làm thử:** *Léo prend le bus pour regarder les montagnes.* (Léo đi xe buýt để ngắm núi.) Vì sao Léo đi xe buýt? *Pour regarder les montagnes.*
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Dò tính từ và cách đi lại
+  tag: how
+  body: |-
+    - *Comment est le bus ?* (Chiếc xe trông thế nào?): cần tính từ, *bleu*
+    - *De quelle couleur est le bus ?* (Xe màu gì?): *bleu*
+    - *Comment est-ce que Nadia va dans les villages ?* (Nadia tới các làng bằng cách nào?): *en bus*
+
+    *Comment* có hai nghĩa tuỳ động từ đi sau: với *être* là "như thế nào", với *aller* là "bằng cách nào". Tính từ tiếng Pháp thường đứng **sau** danh từ: *un bus bleu*.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Tìm thấy chữ chưa phải là xong
+  tag: tradeoff
+  body: |-
+    *Où est Nadia le jeudi ?* (Thứ Năm Nadia ở đâu?) Nếu chỉ dò chữ hoa, bạn gặp *Orgeval* trước và dễ khoanh ngay. Nhưng *Orgeval* đi với *le mardi*.
+
+    Hai câu đứng cạnh nhau và có cấu trúc giống hệt là nơi hay bị nhầm. Khi đã bắt được dấu hiệu, đọc từ đầu câu tới dấu chấm: *Le jeudi, elle est à Sainte-Luce.*
+  key: Dò bằng dấu hiệu, quyết định bằng cả câu.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+- title: Gạch từ để hỏi, dò, đọc, chọn
+  tag: recap
+  body: |-
+    1. Gạch từ để hỏi và một chữ khoá: *Où … le jeudi*.
+    2. Dò dấu hiệu tương ứng: chữ hoa, số, *parce que*, tính từ.
+    3. Đọc trọn câu chứa dấu hiệu.
+    4. So câu đó với ba lựa chọn.
+
+    Tập với bất kỳ đoạn tiếng Pháp ngắn nào: tự đặt sáu câu hỏi *qui, où, quand, combien, pourquoi, comment* rồi chỉ tay vào câu trả lời.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  - n7
+  flow:
+  - e6
+  focus:
+  - n7
+check:
+- q: 'Đọc: "Tous les vendredis, Marc prépare une soupe pour ses voisins, parce qu''il n''aime pas manger seul."
+    Câu hỏi: "Pourquoi est-ce que Marc cuisine pour ses voisins ?"'
+  options:
+  - Il travaille dans un restaurant.
+  - Ses voisins sont malades.
+  - Il n'aime pas manger seul.
+  answer: 2
+  why: 'Lý do đứng ngay sau "parce que": anh không thích ăn một mình. Chuyện làm ở nhà hàng hay hàng xóm ốm đều
+    không có trong bài.'
+- q: 'Đọc: "Le magasin de jouets est fermé. En mars, Madame Roy ouvre une librairie à la même adresse." Câu hỏi:
+    "Qu''est-ce qu''il y a à cette adresse en mars ?"'
+  options:
+  - une librairie
+  - un magasin de jouets
+  - une bibliothèque
+  answer: 0
+  why: Tháng Ba, bà Roy mở một hiệu sách (librairie) ở đúng địa chỉ đó. Tiệm đồ chơi đã đóng cửa. Bibliothèque là
+    thư viện, nơi mượn sách, không phải nơi bán sách.
+- q: 'Đọc: "Julie va au travail à pied quand il fait beau, et en bus quand il pleut." Il pleut. Comment est-ce que
+    Julie va au travail ?'
+  options:
+  - à pied
+  - en bus
+  - en voiture
+  answer: 1
+  why: '"Il pleut" là trời mưa, và "en bus quand il pleut" là đi xe buýt khi mưa. Đi bộ (à pied) là khi trời đẹp.
+    Ô tô không được nhắc.'
+- q: 'Đọc: "Le lundi, Tom va à la piscine avec Léa. Le mercredi, il fait du judo avec Samuel." Câu hỏi: "Avec qui
+    est-ce que Tom fait du judo ?"'
+  options:
+  - avec Léa
+  - avec Samuel
+  - tout seul
+  answer: 1
+  why: 'Hai câu có cấu trúc giống nhau nên phải đọc trọn câu có chữ judo: "avec Samuel". Léa đi cùng Tom tới bể
+    bơi vào thứ Hai.'

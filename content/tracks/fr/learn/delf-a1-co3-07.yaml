@@ -1,0 +1,183 @@
+id: delf-a1-co3-07
+chapter: DELF A1 · Nghe 3 · Hiểu chỉ dẫn
+order: 1307
+title: Câu này dành cho ai? Tìm đúng nhóm của bạn trong thông báo
+level: beginner
+minutes: 11
+summary: Một thông báo có thể dặn hai ba nhóm người khác nhau. Đọc đề để biết mình là ai, rồi chỉ giữ lời dặn cho
+  nhóm đó.
+learn:
+- Tìm trong câu hỏi chi tiết cho biết bạn là ai
+- Nghe "les … qui", "si vous avez", "les autres"
+- Nhận ra lời dặn chung cho mọi người
+diagram:
+  nodes:
+  - id: n1
+    label: cả đoàn
+    kind: queue
+    x: 12
+    y: 30
+  - id: n2
+    label: groupe rouge
+    kind: client
+    x: 50
+    y: 12
+  - id: n3
+    label: si vous avez
+    kind: client
+    x: 50
+    y: 48
+  - id: n4
+    label: bạn là ai ?
+    kind: cache
+    x: 88
+    y: 30
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n2
+    to: n4
+  - id: e4
+    from: n3
+    to: n4
+steps:
+- title: Lệnh đúng, nhưng cho người khác
+  tag: problem
+  body: |-
+    > Bonjour à tous ! On arrive au château de Fontbrune. Le groupe rouge visite la tour avec madame Ferry. Le groupe bleu mange d'abord, dans le jardin. Si vous avez un billet vert, allez à l'entrée numéro deux. Les autres, attendez ici. À quinze heures, tout le monde revient au car !
+
+    Nghĩa: Chào mọi người! Chúng ta tới lâu đài Fontbrune rồi. Nhóm đỏ tham quan tháp với cô Ferry. Nhóm xanh ăn trước, trong vườn. Ai có vé xanh lá thì ra lối vào số 2. Những người còn lại chờ ở đây. 15 giờ tất cả quay lại xe!
+  show:
+  - n1
+  focus:
+  - n1
+- title: Nhóm gọi bằng tên
+  tag: how
+  body: |-
+    > Vous êtes dans le groupe bleu. Vous faites quoi d'abord ? (Bạn ở nhóm xanh. Trước hết bạn làm gì?)
+    > a. [hình: tham quan tháp]
+    > b. [hình: ăn trong vườn]
+    > c. [hình: lên xe]
+
+    Vế đầu của câu hỏi cho biết **bạn là ai**. Gạch chữ *bleu*. Khi nghe *le groupe rouge*, bạn được phép nghỉ tai. Khi nghe *le groupe bleu*, bắt lấy động từ: *mange*.
+
+    Hình tháp là việc thật, nhưng của nhóm đỏ.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Nhóm gọi bằng điều kiện
+  tag: how
+  body: |-
+    *Si* (nếu) chia người nghe thành hai: người có và người không có.
+
+    - *Si vous avez un billet vert, allez à l'entrée deux.* (Nếu có vé xanh lá, ra lối vào số 2.)
+    - *Si vous n'avez pas de billet, achetez un ticket.* (Nếu không có vé, hãy mua vé.)
+    - *Les autres, attendez ici.* (Những người khác chờ ở đây.)
+
+    **Làm thử:** bạn không có vé xanh lá. Bạn làm gì? Bạn thuộc *les autres*, nên chờ tại chỗ.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Lời dặn cho tất cả
+  tag: idea
+  body: |-
+    Một số câu không chia nhóm. Dấu hiệu là *tout le monde* (mọi người), *tous* (tất cả), *vous* không kèm điều kiện.
+
+    *À quinze heures, tout le monde revient au car* áp dụng cho nhóm đỏ, nhóm xanh, người có vé và người không có vé. Nếu đề hỏi một nhóm làm gì lúc 15 giờ, câu chung này là đáp án.
+  key: '"Tout le monde" luôn gồm cả bạn, dù đề xếp bạn vào nhóm nào.'
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e1
+  - e2
+  focus:
+  - n1
+- title: Tuổi, hướng đi, loại vé
+  tag: tradeoff
+  body: |-
+    Nhóm còn được gọi theo ba cách nữa:
+
+    - tuổi: *les enfants de moins de douze ans* (trẻ dưới 12 tuổi)
+    - hướng đi: *les voyageurs pour Brest* (hành khách đi Brest)
+    - giấy tờ: *les personnes avec une carte* (người có thẻ)
+
+    Chữ *avec* (có) và *sans* (không có) ngược nghĩa mà đều ngắn: *avec bagages* (có hành lý), *sans bagages* (không có hành lý). Nghe sót chữ này là đứng nhầm hàng.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e1
+  - e2
+  focus:
+  - n2
+  - n3
+- title: Gạch tên nhóm trước khi nghe
+  tag: recap
+  body: |-
+    Đọc câu hỏi, tìm vế nói về bạn: *vous êtes…, vous avez…, vous allez à…*. Gạch đúng chữ phân nhóm.
+
+    Trong khi nghe, mỗi lần người nói đổi nhóm, tự hỏi "có phải tôi không?". Không phải thì để câu đó trôi qua. Cách này cho tai bạn nghỉ, thay vì cố giữ cả ba lời dặn trong đầu.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  - e4
+  focus:
+  - n4
+check:
+- q: 'Bạn đi tàu tới Metz. Loa báo: « Les voyageurs pour Nancy, montez en tête du train. Les voyageurs pour Metz,
+    montez en queue du train. » Bạn lên ở đâu?'
+  options:
+  - cuối tàu
+  - đầu tàu
+  - giữa tàu
+  answer: 0
+  why: Lời dặn cho Metz là « montez en queue du train » (lên phía đuôi tàu). « En tête » (đầu tàu) dành cho khách
+    đi Nancy. Giữa tàu không được nhắc.
+- q: 'Bạn có một chiếc va li lớn. Loa báo: « Sans bagages, prenez l''escalier. Avec bagages, prenez l''ascenseur,
+    à droite. » Bạn đi lối nào?'
+  options:
+  - cầu thang bộ
+  - thang máy
+  - cửa bên trái
+  answer: 1
+  why: 'Bạn có hành lý nên thuộc nhóm « avec bagages »: đi thang máy (l''ascenseur). Cầu thang bộ dành cho người
+    « sans bagages ». Bên phải, không phải bên trái.'
+- q: Con bạn 9 tuổi. « Les enfants de moins de dix ans jouent dans la salle jaune. Les grands jouent dehors. » Con
+    bạn chơi ở đâu?
+  options:
+  - trong phòng vàng
+  - ở ngoài sân
+  - ở nhà
+  answer: 0
+  why: 9 tuổi là dưới 10 (moins de dix ans), nên chơi ở phòng vàng. « Dehors » (bên ngoài) là chỗ của các bé lớn
+    hơn.
+- q: « Le groupe A travaille avec Lise, le groupe B avec Karl. À midi, tout le monde mange à la cantine. » Bạn ở
+    nhóm B. Buổi trưa bạn làm gì?
+  options:
+  - làm việc với Lise
+  - làm việc với Karl
+  - ăn ở căng tin
+  answer: 2
+  why: « À midi, tout le monde mange à la cantine » là lời dặn chung nên áp dụng cho cả nhóm B. Làm việc với Karl
+    là trước buổi trưa, còn Lise thuộc nhóm A.

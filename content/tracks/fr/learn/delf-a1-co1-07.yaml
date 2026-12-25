@@ -1,0 +1,167 @@
+id: delf-a1-co1-07
+chapter: DELF A1 · Nghe 1 · Nhận ra một sự kiện
+order: 1107
+title: 'Một tin nhắn, hai giờ, hai nơi: đề đang hỏi cái nào?'
+level: beginner
+minutes: 11
+summary: Tách chỗ hẹn gặp khỏi chỗ diễn ra sự kiện, và nhận ra khi người nói sửa lại ngày, giờ hay địa điểm.
+learn:
+- Phân biệt "se retrouver" với "commencer"
+- Khớp động từ trong câu hỏi với động từ trong tin
+- Bỏ thông tin cũ khi nghe "non, pardon" hoặc "attention"
+diagram:
+  nodes:
+  - id: n1
+    label: hai mốc
+    kind: queue
+    x: 12
+    y: 30
+  - id: n2
+    label: chỗ gặp nhau
+    kind: client
+    x: 50
+    y: 12
+  - id: n3
+    label: chỗ diễn ra
+    kind: client
+    x: 50
+    y: 48
+  - id: n4
+    label: đọc câu hỏi
+    kind: cache
+    x: 88
+    y: 30
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n2
+    to: n4
+  - id: e4
+    from: n3
+    to: n4
+steps:
+- title: Nghe đúng cả hai mà vẫn chọn sai
+  tag: problem
+  body: |-
+    > Salut Yanis, c'est Chloé. J'ai deux billets pour le match de foot ! Le match commence à vingt heures au stade Bellevue. On se retrouve à dix-neuf heures devant le métro, d'accord ?
+
+    Nghĩa: Chào Yanis, Chloé đây. Mình có hai vé xem bóng đá! Trận đấu bắt đầu lúc 20 giờ ở sân Bellevue. Bọn mình gặp nhau lúc 19 giờ trước ga métro, được không?
+
+    Tin này có hai giờ và hai nơi, cái nào cũng đúng. Câu hỏi mới quyết định cái nào là đáp án.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Nhóm động từ hẹn
+  tag: how
+  body: |-
+    Những chữ nói về **việc hai người gặp nhau**:
+
+    - *On se retrouve à 19 h.* (Bọn mình gặp nhau lúc 19 giờ.)
+    - *Rendez-vous devant le métro.* (Hẹn nhau trước ga métro.)
+    - *On part ensemble à 18 h.* (Mình cùng xuất phát lúc 18 giờ.)
+    - *Je passe chez toi à midi.* (Trưa mình ghé nhà bạn.)
+
+    Câu hỏi đi với nhóm này: *Ils se retrouvent où ?* (Họ gặp nhau ở đâu?). Với tin của Chloé, đáp án là *devant le métro*.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Nhóm động từ của sự kiện
+  tag: how
+  body: |-
+    Những chữ nói về **chính sự kiện**:
+
+    - *Le match commence à 20 h.* (Trận đấu bắt đầu lúc 20 giờ.)
+    - *Le film finit à 23 h.* (Phim kết thúc lúc 23 giờ.)
+    - *Les portes ouvrent à 19 h 30.* (Cửa mở lúc 19 giờ 30.)
+
+    Câu hỏi đi với nhóm này: *Le match est où ?* (Trận đấu ở đâu?). Đáp án là *au stade Bellevue*.
+
+    **Làm thử:** *Le match est à quelle heure ?* (Trận đấu lúc mấy giờ?) Chọn 20 h, vì chủ ngữ là *le match*, không phải *on*.
+  key: 'Xem chủ ngữ của câu hỏi: "ils" thì tìm giờ hẹn, tên sự kiện thì tìm giờ bắt đầu.'
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Người nói tự sửa lời
+  tag: tradeoff
+  body: |-
+    Thông tin nói trước có thể bị thay ngay trong câu sau:
+
+    > La répétition, c'est mardi… non, pardon, c'est jeudi ! (Buổi tập là thứ Ba… à không, xin lỗi, thứ Năm!)
+    > Attention, le cours n'est pas au gymnase, il est à la piscine. (Chú ý, lớp học không ở nhà thể chất, mà ở hồ bơi.)
+
+    Nghe *non, pardon, attention, mais*, hãy gạch thông tin vừa ghi và chờ thông tin mới.
+
+    **Làm thử:** *On mange au bord du lac. Ah non, il pleut ! On mange chez moi.* (Mình ăn bên bờ hồ. Ôi không, trời mưa! Mình ăn ở nhà tớ.) Ăn ở đâu? Ở nhà người nói.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e1
+  - e2
+  focus:
+  - n1
+- title: Khớp động từ với động từ
+  tag: recap
+  body: |-
+    Trong lượt nghe đầu, ghi hai cột: **gặp** (giờ, nơi) và **sự kiện** (giờ, nơi). Mỗi khi người nói sửa lời, gạch chữ cũ và viết chữ mới bên cạnh.
+
+    Trước khi chọn, đọc lại câu hỏi và khớp: *se retrouver, rendez-vous, partir* thì lấy cột gặp; *commencer, finir, être* đi với tên sự kiện thì lấy cột sự kiện.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  - e4
+  focus:
+  - n4
+check:
+- q: « Le film commence à vingt et une heures, mais viens à vingt heures trente pour les billets. » Le film commence
+    à quelle heure ?
+  options:
+  - à 20 h 30
+  - à 21 h
+  - à 21 h 30
+  answer: 1
+  why: '« Le film commence à vingt et une heures » trả lời thẳng câu hỏi: 21 giờ. 20 h 30 là giờ đến để lấy vé (pour
+    les billets). 21 h 30 là ghép nhầm hai giờ với nhau.'
+- q: « Rendez-vous chez moi à midi. Après, on va au stade pour la course. » La course est où ?
+  options:
+  - chez la personne qui parle
+  - au parc
+  - au stade
+  answer: 2
+  why: Câu hỏi nói về cuộc chạy (la course), nên lấy « on va au stade ». Nhà người nói là chỗ hẹn gặp lúc trưa.
+    Công viên không được nhắc.
+- q: « La fête de Lou, c'est samedi. Non, attends, samedi elle travaille. C'est dimanche ! » C'est quel jour ?
+  options:
+  - dimanche
+  - samedi
+  - samedi et dimanche
+  answer: 0
+  why: « Non, attends » (không, khoan đã) huỷ thông tin trước, vì thứ Bảy Lou đi làm. Câu cuối chốt lại Chủ nhật.
+- q: « Attention, le concert n'est pas dans la salle des fêtes. Il est dans l'église, à côté. » Le concert est où
+    ?
+  options:
+  - dans la salle des fêtes
+  - dans l'église
+  - dans la rue
+  answer: 1
+  why: « N'est pas dans la salle des fêtes » gạt nhà văn hoá đi. Buổi hoà nhạc ở nhà thờ, ngay bên cạnh (à côté).

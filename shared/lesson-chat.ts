@@ -9,20 +9,25 @@ export interface LessonChatCitation extends LessonChatContext {
   step_title: string
 }
 
-export type LessonSearchTrack = 'de' | 'en'
+export type LessonSearchTrack = 'de' | 'en' | 'fr' | 'zh'
 
 export interface LessonStepHit extends LessonChatCitation {
   excerpt: string
 }
 
 export function isLessonSearchTrack(track: unknown): track is LessonSearchTrack {
-  return track === 'de' || track === 'en'
+  return track === 'de' || track === 'en' || track === 'fr' || track === 'zh'
+}
+
+export function lessonSearchCourse(lessonId: unknown): string | null {
+  if (typeof lessonId !== 'string' || lessonId.length > 160) return null
+  if (lessonId === 'fr/ecrire-message-delf-a2') return 'delf-a2'
+  const match = /^(?:de\/(goethe-a[12])|en\/(ielts)|fr\/(delf-[ab][12])|zh\/(hsk[1-9]))-[a-z0-9]+(?:-[a-z0-9]+)*$/.exec(lessonId)
+  return match ? (match[1] ?? match[2] ?? match[3] ?? match[4] ?? null) : null
 }
 
 export function supportsLessonChat(lessonId: unknown): lessonId is string {
-  return typeof lessonId === 'string'
-    && lessonId.length <= 160
-    && /^(?:de\/goethe-a1-|en\/ielts-)[a-z0-9]+(?:-[a-z0-9]+)*$/.test(lessonId)
+  return lessonSearchCourse(lessonId) !== null
 }
 
 export function lessonStepHref({ lesson_id, step_index }: LessonChatContext) {

@@ -1,0 +1,220 @@
+id: delf-a1-co1-01
+chapter: DELF A1 · Nghe 1 · Nhận ra một sự kiện
+order: 1101
+title: 'Dạng bài nhận ra sự kiện: nghe hai lần, chọn một trong ba'
+level: beginner
+minutes: 9
+summary: Bài nghe đầu tiên của DELF A1 hỏi gì về một sự kiện, nghe mấy lần, trả lời ra sao. Có một tin nhắn mời
+  sinh nhật giải trọn vẹn.
+learn:
+- 'Năm điều cần nhặt: sự kiện gì, ở đâu, khi nào, mang gì, bao nhiêu tiền'
+- Mỗi tài liệu nghe hai lần, câu hỏi chủ yếu có ba lựa chọn
+- Vì sao món đồ được nhắc tới chưa chắc là đáp án
+diagram:
+  nodes:
+  - id: n1
+    label: sự kiện
+    kind: server
+    x: 50
+    y: 30
+  - id: n2
+    label: quoi (gì)
+    kind: client
+    x: 17
+    y: 12
+  - id: n3
+    label: où, quand
+    kind: client
+    x: 83
+    y: 12
+  - id: n4
+    label: apporter (mang)
+    kind: client
+    x: 83
+    y: 48
+  - id: n5
+    label: combien (giá)
+    kind: service
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+steps:
+- title: Nghe để biết đường mà tới
+  tag: problem
+  body: |-
+    Bài nghe này là một tin nhắn thoại hoặc thông báo ngắn về một **sự kiện**: tiệc sinh nhật, buổi hoà nhạc, ngày hội của trường. Câu hỏi xoay quanh những điều bạn phải biết để tới được đó.
+
+    Phần nghe của A1 (*compréhension de l'oral*, viết tắt CO) dài khoảng 20 phút và tính trên 25 điểm. Mỗi tài liệu được nghe **hai lần**. Câu hỏi chủ yếu là chọn một trong ba, bằng chữ hoặc bằng hình.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Tin nhắn của Inès
+  tag: how
+  body: |-
+    > Salut Hugo, c'est Inès ! Dimanche, c'est l'anniversaire de Théo. On fait une fête au parc, à quinze heures. On a déjà le gâteau, mais on n'a pas de boissons. Tu peux apporter du jus d'orange ? À dimanche !
+
+    Nghĩa: Chào Hugo, Inès đây! Chủ nhật là sinh nhật Théo. Bọn mình mở tiệc ở công viên, lúc 15 giờ. Bánh thì có rồi, nhưng chưa có đồ uống. Bạn mang nước cam được không? Hẹn Chủ nhật!
+
+    Sự kiện gì? *L'anniversaire de Théo*, sinh nhật của Théo. Thông tin này nằm ngay sau lời chào.
+  note: '"On" trong lời nói hằng ngày nghĩa là "bọn mình, chúng ta".'
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Ở đâu, lúc mấy giờ
+  tag: how
+  body: |-
+    > 1. La fête est où ? (Bữa tiệc ở đâu?)
+    > a. chez Théo (ở nhà Théo)
+    > b. au parc (ở công viên)
+    > c. au restaurant (ở nhà hàng)
+    > 2. La fête commence à quelle heure ? (Tiệc bắt đầu lúc mấy giờ?)
+    > a. à 5 h
+    > b. à 13 h
+    > c. à 15 h
+
+    Câu 1 là *au parc*. Tên Théo có được nói tới, nhưng đó là người có sinh nhật, không phải nơi tổ chức.
+
+    Câu 2 là *quinze heures*, tức 15 giờ. Lựa chọn 5 h dành cho người nghe *quinze* (15) thành *cinq* (5).
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Câu hỏi có hình
+  tag: how
+  body: |-
+    > 3. Qu'est-ce que Hugo apporte ? (Hugo mang gì?)
+    > a. [hình: một cái bánh sinh nhật]
+    > b. [hình: một hộp quà]
+    > c. [hình: một chai nước cam]
+
+    App này không có hình, nên hình được tả bằng chữ trong ngoặc vuông.
+
+    *Le gâteau* (cái bánh) được nói trước, nhưng *on a déjà* nghĩa là "bọn mình có rồi". Thứ Hugo phải mang đứng sau *tu peux apporter* (bạn mang … được không): nước cam. Không ai nhắc tới quà.
+  key: Nghe thấy tên một món đồ chưa đủ, phải nghe cả động từ đi với nó.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Khi sự kiện có bán vé
+  tag: idea
+  body: |-
+    Tin của Inès không nói tới tiền. Với buổi diễn hay trận đấu, bạn có thể gặp thêm câu hỏi về giá:
+
+    - *L'entrée, c'est combien ?* (Vé vào cửa bao nhiêu?)
+    - *C'est gratuit.* (Miễn phí.)
+    - *C'est huit euros.* (Tám euro.)
+
+    **Làm thử:** *Le concert est gratuit pour les enfants. Pour les adultes, c'est six euros.* (Buổi hoà nhạc miễn phí cho trẻ em. Người lớn thì sáu euro.) Bạn là người lớn, bạn trả bao nhiêu? Trả **6 €**, vì chữ *gratuit* chỉ đi với *les enfants*.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Đọc lời thoại luyện phân tích, audio mới luyện tai
+  tag: tradeoff
+  body: |-
+    Bạn đang **đọc** lời thoại. Cách này cho thấy bẫy nằm ở đâu, nhưng không luyện được tai. Sau mỗi bài, hãy nghe audio của một đề mẫu chính thức, hoặc nhờ ai đó đọc to đoạn mẫu hai lần.
+
+    France Éducation international cho biết phần nghe và phần đọc còn **hai định dạng** song song, khác nhau ở số bài tập và kiểu câu hỏi. Mười bài này theo định dạng mới. Trước ngày thi, hỏi trung tâm xem họ dùng định dạng nào.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e1
+  - e2
+  - e3
+  - e4
+  focus:
+  - n1
+- title: Nhặt mẩu tin, không dịch cả bài
+  tag: recap
+  body: |-
+    Tự hỏi năm điều trước mỗi bài nghe: *quoi* (gì), *où* (ở đâu), *quand* (khi nào), *apporter* (mang gì), *combien* (bao nhiêu). Đề hỏi mẩu nào thì chờ mẩu đó, phần còn lại không hiểu cũng không sao.
+
+    Các bài sau tách riêng từng mẩu: từ để hỏi, giờ, ngày, giá, hai nơi hẹn, tên sự kiện, rồi tới bài giải mẫu và bộ đề.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e1
+  - e2
+  - e3
+  - e4
+  focus:
+  - n1
+  - n2
+  - n3
+  - n4
+check:
+- q: « Bonjour Nadia, c'est Paul. Vendredi soir, je fais un dîner chez moi pour mon nouveau travail. Viens à vingt
+    heures ! » Le dîner est où ?
+  options:
+  - au travail
+  - au restaurant
+  - chez Paul
+  answer: 2
+  why: '« Chez moi » là ở nhà người nói, tức là nhà Paul. « Mon nouveau travail » (công việc mới) là lý do ăn mừng,
+    không phải địa điểm. Cả tin: Tối thứ Sáu mình làm bữa tối ở nhà nhân việc mới, đến lúc 20 giờ nhé!'
+- q: « Samedi, grand match de basket au gymnase ! L'entrée est gratuite. Apportez une bouteille d'eau, il fait chaud
+    ! » Người xem nên mang gì?
+  options:
+  - '[hình: một quả bóng rổ]'
+  - '[hình: một chai nước]'
+  - '[hình: một tờ 5 euro]'
+  answer: 1
+  why: « Apportez une bouteille d'eau » là hãy mang một chai nước. Bóng rổ (basket) là môn thi đấu, còn tiền thì
+    không cần vì « l'entrée est gratuite » (vào cửa miễn phí).
+- q: Trong phần nghe của DELF A1, mỗi tài liệu được nghe mấy lần?
+  options:
+  - 1 lần
+  - 2 lần
+  - 3 lần
+  answer: 1
+  why: Mỗi tài liệu ngắn của phần nghe A1 được nghe hai lần. Nhờ vậy bạn có thể dành lượt đầu cho ý chung và lượt
+    sau cho chi tiết như giờ hay giá.
+- q: « Coucou, c'est Rania. Demain, c'est la fête de l'école. J'ai déjà les assiettes. Toi, tu apportes les verres,
+    d'accord ? » Người nghe phải mang gì?
+  options:
+  - '[hình: những chiếc cốc]'
+  - '[hình: những chiếc đĩa]'
+  - '[hình: những chiếc ghế]'
+  answer: 0
+  why: « J'ai déjà les assiettes » nghĩa là Rania có đĩa rồi. « Tu apportes les verres » (bạn mang cốc) mới là việc
+    của người nghe. Ghế không ai nhắc tới.

@@ -1,0 +1,236 @@
+id: delf-a1-pe1-03
+chapter: DELF A1 · Viết 1 · Điền phiếu
+order: 2003
+title: 'Địa chỉ, mã bưu chính, thư điện tử: viết để người khác tìm được bạn'
+level: beginner
+minutes: 10
+summary: Dựng một địa chỉ Pháp từ số nhà tới tên nước, rồi chuyển một địa chỉ Việt Nam và một địa chỉ thư điện tử
+  sang cách ghi của phiếu.
+learn:
+- 'Thứ tự: số, đường, mã bưu chính, thành phố'
+- Dùng chez khi ở nhờ nhà người khác
+- Đọc arobase, point, tiret, tiret bas
+diagram:
+  nodes:
+  - id: n1
+    label: phiếu giao hàng
+    kind: queue
+    x: 12
+    y: 14
+  - id: n2
+    label: số + tên đường
+    kind: client
+    x: 37
+    y: 14
+  - id: n3
+    label: mã rồi thành phố
+    kind: client
+    x: 63
+    y: 14
+  - id: n4
+    label: chez …
+    kind: client
+    x: 88
+    y: 14
+  - id: n5
+    label: địa chỉ Việt Nam
+    kind: client
+    x: 80
+    y: 46
+  - id: n6
+    label: a còng, chấm, gạch
+    kind: client
+    x: 50
+    y: 46
+  - id: n7
+    label: thư tới nơi
+    kind: cache
+    x: 20
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+  - id: e6
+    from: n6
+    to: n7
+steps:
+- title: Sai một dòng là gói hàng đi lạc
+  tag: problem
+  body: |-
+    > Fiche de livraison
+    > Nom : VO
+    > Prénom : Hai Nam
+    > Adresse : 27, avenue du Port
+    > Bâtiment C, 4e étage, porte 12
+    > Code postal : 44000
+    > Ville : Nantes
+    > Pays : France
+    > Téléphone : 06 39 98 73 15
+    > Courriel : hainam.vo@exemple.fr
+
+    Nghĩa: Phiếu giao hàng. Toà nhà C, lầu 4, cửa số 12. Mã bưu chính 44000, thành phố Nantes.
+
+    Ô địa chỉ hay bị tách thành ba bốn dòng. Bạn cần biết mẩu nào vào dòng nào, và *étage* (tầng), *porte* (cửa) đứng sau tên đường.
+  show:
+  - n1
+  focus:
+  - n1
+- title: 27, avenue du Port
+  tag: how
+  body: |-
+    Số nhà đứng **trước** loại đường:
+
+    - *27, avenue du Port* (số 27, đại lộ Cảng)
+    - *5, rue des Écoles* (số 5, phố Trường Học)
+    - *12 bis, boulevard du Nord* (số 12A, đại lộ Bắc)
+    - *3, place du Marché* (số 3, quảng trường Chợ)
+
+    *Bis* giống chữ "A" sau số nhà ở Việt Nam. *Rue*, *avenue*, *place* viết thường, tên riêng phía sau viết hoa.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: 44000 Nantes
+  tag: how
+  body: |-
+    Mã bưu chính ở Pháp có **năm chữ số** và đứng ngay trước tên thành phố: *44000 Nantes*. Nếu phiếu tách hai ô thì chia ra, nếu phiếu chỉ có một ô *Adresse* thì viết liền: *27, avenue du Port, 44000 Nantes*.
+
+    Tên nước ghi sau cùng, và chỉ cần khi phiếu có ô *Pays*.
+
+    **Làm thử:** sắp lại *Rennes / rue du Moulin / 35000 / 9*. Kết quả: *9, rue du Moulin, 35000 Rennes*.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Ở nhờ nhà gia đình bản xứ
+  tag: how
+  body: |-
+    Trên hộp thư ở Pháp ghi họ của chủ nhà. Nếu bạn ở nhờ, thư gửi tên bạn có thể bị trả lại, nên thêm một dòng:
+
+    > Linh PHAM
+    > chez M. et Mme Leroy
+    > 16, rue du Canal
+    > 67000 Strasbourg
+
+    Nghĩa: Linh Phạm, ở nhà ông bà Leroy, số 16 phố Kênh Đào, Strasbourg.
+
+    *Chez* đi với **người**: *chez Marie* (ở nhà Marie), *chez mon oncle* (ở nhà chú tôi). Không dùng *à Marie* hay *avec Marie* cho địa chỉ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Giữ tên riêng, dịch phần chung
+  tag: how
+  body: |-
+    > 56, rue Tran Phu, Hanoï, Vietnam
+
+    Nghĩa: 56 đường Trần Phú, Hà Nội, Việt Nam. Giữ tên riêng không dấu, đổi "đường, phố" thành *rue*. Nếu cần thêm quận thì ghi *3e arrondissement* (quận 3).
+
+    Hai thành phố có cách viết quen thuộc trong tiếng Pháp: *Hanoï* (hai chấm trên chữ i) và *Hô Chi Minh-Ville*. Các nơi khác giữ tên không dấu: *Da Nang*, *Can Tho*.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Ô Courriel
+  tag: how
+  body: |-
+    Khi ai đó đọc địa chỉ thư điện tử cho bạn ghi, ký hiệu được đọc thành từ:
+
+    - *arobase*: @
+    - *point*: dấu chấm
+    - *tiret*: gạch nối (-)
+    - *tiret bas*: gạch dưới (_)
+
+    *Hainam point vo arobase exemple point fr* là *hainam.vo@exemple.fr*. Địa chỉ thư không có dấu, không có khoảng trắng. Số điện thoại ở Pháp viết thành từng cặp: *06 39 98 73 15*; số Việt Nam thêm +84 và bỏ số 0 đầu.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+- title: Đóng vai người đưa thư
+  tag: recap
+  body: |-
+    Điền xong, thử đi theo địa chỉ như người đưa thư: thành phố nào, phố nào, số mấy, cửa nào, tên ai trên hộp thư. Thiếu một bước là còn sót một mẩu.
+
+    Viết sẵn cho mình hai địa chỉ thuộc lòng: địa chỉ thật ở Việt Nam, và một địa chỉ ở Pháp dùng khi đề đặt bối cảnh bên đó.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  - n7
+  flow:
+  - e6
+  focus:
+  - n7
+check:
+- q: Cách ghi địa chỉ nào đúng thứ tự ở Pháp?
+  options:
+  - 31000 Toulouse, rue des Lilas, 14
+  - rue des Lilas 14, Toulouse 31000
+  - 14, rue des Lilas, 31000 Toulouse
+  answer: 2
+  why: Thứ tự là số nhà, tên đường, mã bưu chính, thành phố. Số nhà không đứng sau tên đường và mã năm chữ số đứng
+    trước tên thành phố.
+- q: Bạn ở nhờ nhà gia đình Roussel. Dòng nào cần thêm vào địa chỉ?
+  options:
+  - à M. et Mme Roussel
+  - chez M. et Mme Roussel
+  - avec M. et Mme Roussel
+  answer: 1
+  why: '"Chez" cộng tên người là "ở nhà của". "À M. et Mme Roussel" nghĩa là gửi cho ông bà Roussel, còn "avec"
+    là cùng với, không chỉ nơi ở.'
+- q: 'Nhân viên đọc: "lan point do arobase exemple point fr". Bạn viết thế nào?'
+  options:
+  - lan-do@exemple.fr
+  - lan.do@exemple.fr
+  - lan_do@exemple.fr
+  answer: 1
+  why: '"Point" là dấu chấm, "arobase" là @. Gạch nối đọc là "tiret", gạch dưới đọc là "tiret bas", cả hai không
+    có trong lời đọc.'
+- q: Ô "Code postal" của một người sống ở Marseille. Nên điền gì?
+  options:
+  - '13005'
+  - 04 65 71 20 18
+  - '+33'
+  answer: 0
+  why: Mã bưu chính ở Pháp gồm năm chữ số. Dãy bắt đầu bằng 04 là số điện thoại, +33 là mã gọi quốc tế của Pháp.

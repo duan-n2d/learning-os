@@ -1,0 +1,203 @@
+id: delf-a1-ce3-03
+chapter: DELF A1 · Đọc 3 · Lịch và giờ giấc
+order: 1803
+title: 'Dò thời khoá biểu: cho ngày, giờ và hoạt động gặp nhau'
+level: beginner
+minutes: 11
+summary: Khi câu hỏi kèm hai, ba điều kiện của một người, hãy liệt kê mọi suất khả dĩ rồi loại dần bằng lý do ghi
+  ra giấy.
+learn:
+- Liệt kê hết các suất của một hoạt động trước khi chọn
+- Đổi lịch bận của một người thành điều kiện loại
+- Xử lý khi còn hai suất hoặc không còn suất nào
+diagram:
+  nodes:
+  - id: n1
+    label: 10 suất tập
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: người hỏi
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: liệt kê
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: loại dần
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: nói vòng
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: còn một suất
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Lịch thì đông, người hỏi thì bận
+  tag: problem
+  body: |-
+    > Salle Énergie, planning de la semaine
+    > Lundi : yoga 12 h 15, boxe 19 h
+    > Mardi : danse 18 h, yoga 19 h 30
+    > Mercredi : gym enfants 14 h, danse 17 h 30
+    > Jeudi : yoga 7 h 30, boxe 18 h 30
+    > Vendredi : danse 12 h 30, boxe 20 h
+
+    Nghĩa: Phòng tập Énergie, lịch trong tuần, từ thứ Hai đến thứ Sáu. *Boxe* là quyền Anh, *danse* là nhảy, *gym enfants* là thể dục cho trẻ em.
+
+    Đọc kỹ cả mười suất thì tốn thời gian. Câu hỏi sẽ cho biết chỉ cần nhìn vài suất trong đó.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Gạch hoạt động và lúc bận
+  tag: how
+  body: |-
+    > Samir travaille tous les jours de 9 h à 17 h. Il n'est pas libre le mardi soir. Il veut faire du yoga. Quel cours est-ce qu'il choisit ?
+
+    Nghĩa: Samir làm việc mỗi ngày từ 9 giờ đến 17 giờ. Tối thứ Ba anh không rảnh. Anh muốn tập yoga. Anh chọn lớp nào?
+
+    Gạch ba chỗ: *yoga*, *de 9 h à 17 h*, *pas libre le mardi soir*. Chỗ thứ nhất cho biết phải tìm gì. Hai chỗ sau cho biết phải loại gì.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Ghi mọi suất yoga ra nháp
+  tag: how
+  body: |-
+    Dò riêng chữ *yoga* từ thứ Hai tới thứ Sáu:
+
+    - *lundi, 12 h 15*
+    - *mardi, 19 h 30*
+    - *jeudi, 7 h 30*
+
+    Dừng ở đây, chưa chọn vội. Khoanh ngay suất đầu tiên nhìn thấy là lỗi hay gặp nhất, vì hai suất còn lại chưa được xét. Danh sách ba dòng dễ xử lý hơn nhiều so với cả tuần.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Mỗi suất bị loại phải có lý do
+  tag: how
+  body: |-
+    - *lundi, 12 h 15*: Samir đang làm việc, loại
+    - *mardi, 19 h 30*: tối thứ Ba anh bận, loại
+    - *jeudi, 7 h 30*: trước giờ làm, được
+
+    Đáp án là *le jeudi à 7 h 30* (thứ Năm lúc 7 giờ 30). Suất này dễ bị bỏ qua vì ít ai nghĩ tới việc tập trước khi đi làm, nhưng tài liệu không quan tâm bạn thấy có tiện hay không.
+  key: Không nêu được lý do thì chưa được loại.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Điều kiện không ghi sẵn chữ "bận"
+  tag: tradeoff
+  body: |-
+    - *Elle finit le travail à 19 h.* (Cô ấy tan làm lúc 19 giờ.) Loại mọi suất trước 19 h.
+    - *Il est libre seulement le midi.* (Anh ấy chỉ rảnh buổi trưa.) Giữ suất quanh 12 h.
+    - *Elle garde son fils le mercredi.* (Thứ Tư cô ấy trông con trai.) Loại thứ Tư.
+
+    **Làm thử:** Inès muốn tập *boxe*, cô tan làm lúc 19 h 15 và về quê mỗi cuối tuần, từ thứ Bảy. Ba suất boxe là lundi 19 h, jeudi 18 h 30, vendredi 20 h. Chỉ *vendredi, 20 h* diễn ra sau khi cô tan làm.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Gạch, liệt kê, loại
+  tag: recap
+  body: |-
+    1. Gạch hoạt động và các điều kiện trong câu hỏi.
+    2. Ghi mọi suất của hoạt động đó ra nháp.
+    3. Loại từng suất, mỗi suất một lý do.
+
+    Còn **hai** suất: bạn đã bỏ sót một điều kiện, hãy đọc lại câu hỏi. **Không còn** suất nào: có thể bạn đã nhầm *libre* (rảnh) với *occupé* (bận), hoặc đọc sai một giờ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Đọc: "Cours de français. Groupe 1 : lundi et mercredi, 9 h - 11 h. Groupe 2 : mardi et jeudi, 18 h - 20 h.
+    Groupe 3 : samedi, 9 h - 13 h." Mai travaille du lundi au vendredi jusqu''à 17 h. Le samedi, elle est chez ses
+    parents. Quel groupe est-ce qu''elle choisit ?'
+  options:
+  - le groupe 1
+  - le groupe 2
+  - le groupe 3
+  answer: 1
+  why: Mai làm việc tới 17 giờ từ thứ Hai đến thứ Sáu nên không học buổi sáng được; thứ Bảy cô ở nhà bố mẹ. Chỉ
+    nhóm học từ 18 h thứ Ba và thứ Năm là hợp.
+- q: 'Đọc: "Dentiste, rendez-vous possibles : mardi 8 h 45, mercredi 15 h, vendredi 17 h 30." Paul a école le mardi
+    et le vendredi jusqu''à 17 h. Le mercredi après-midi, il joue au football. Quand est-ce qu''il peut aller chez
+    le dentiste ?'
+  options:
+  - vendredi à 17 h 30
+  - mardi à 8 h 45
+  - mercredi à 15 h
+  answer: 0
+  why: Thứ Ba 8 h 45 Paul đang ở trường, chiều thứ Tư em đá bóng. Thứ Sáu tan học lúc 17 h nên kịp hẹn 17 h 30.
+- q: 'Đọc: "Bateau pour l''île : 8 h, 11 h, 16 h. Le voyage dure une heure." Lina arrive au port à 10 h 20. Elle
+    doit être sur l''île avant 14 h. Quel bateau est-ce qu''elle prend ?'
+  options:
+  - le bateau de 8 h
+  - le bateau de 11 h
+  - le bateau de 16 h
+  answer: 1
+  why: Lina tới cảng lúc 10 h 20 nên chuyến 8 h đã đi. Chuyến 11 h tới đảo lúc 12 h, kịp trước 14 h. Chuyến 16 h
+    thì quá muộn.
+- q: '"Thomas est libre seulement le matin." Suất nào hợp với Thomas?'
+  options:
+  - lundi, 14 h
+  - samedi, 9 h 30
+  - jeudi, 19 h 30
+  answer: 1
+  why: '"Libre seulement le matin" là chỉ rảnh buổi sáng, nên chỉ giữ 9 h 30. Hai suất kia là 2 giờ chiều và 7 giờ
+    rưỡi tối.'

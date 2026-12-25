@@ -1,0 +1,200 @@
+id: hsk1-l2-09
+chapter: HSK 1 · Nghe 2 · Nghe câu hỏi, chọn câu đáp
+order: 1209
+title: 'Giải mẫu năm câu: đáp án đúng không nhắc lại câu hỏi'
+level: beginner
+minutes: 13
+summary: Câu đáp đúng có thể không chứa từ nào của câu hỏi, còn câu sai lại nhắc đúng từ vừa nghe. Giải năm câu
+  kiểu đó và ghi lý do loại.
+learn:
+- 'Nhận câu đáp vòng: nêu lý do thay cho "không"'
+- Gạch câu lặp từ mà không trả lời
+- 怎么卖 là hỏi giá
+diagram:
+  nodes:
+  - id: n1
+    label: '1: chưa ăn'
+    kind: queue
+    x: 17
+    y: 12
+  - id: n2
+    label: '2: đi làm rồi'
+    kind: client
+    x: 50
+    y: 7
+  - id: n3
+    label: '3: hai người'
+    kind: client
+    x: 83
+    y: 12
+  - id: n4
+    label: '4: bận mất rồi'
+    kind: client
+    x: 83
+    y: 48
+  - id: n5
+    label: '5: giá tiền'
+    kind: client
+    x: 17
+    y: 48
+  - id: n6
+    label: khớp nghĩa
+    kind: cache
+    x: 50
+    y: 30
+  edges:
+  - id: e1
+    from: n1
+    to: n6
+  - id: e2
+    from: n2
+    to: n6
+  - id: e3
+    from: n3
+    to: n6
+  - id: e4
+    from: n4
+    to: n6
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Từ trùng nằm ở câu sai
+  tag: problem
+  body: |-
+    Bạn nghe: 你吃午饭了吗？(Nǐ chī wǔfàn le ma?) Bạn ăn trưa chưa?
+
+    - A: 现在十二点 (xiànzài shí'èr diǎn) bây giờ mười hai giờ
+    - B: 还没呢 (hái méi ne) vẫn chưa
+    - C: 我会做午饭 (wǒ huì zuò wǔfàn) tôi biết nấu bữa trưa
+
+    Câu C lặp lại 午饭, câu A gợi tới giờ ăn trưa. Câu hỏi có 了吗, tức là hỏi đã làm chưa, nên chọn **B**, dù nó không trùng chữ nào với câu hỏi.
+
+    Bốn câu tiếp theo cũng vậy. Hãy tự chọn trước khi đọc lời giải.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Trả lời bằng lý do
+  tag: how
+  body: |-
+    Bạn nghe: 你爸爸在家吗？(Nǐ bàba zài jiā ma?) Bố bạn có nhà không?
+
+    - A: 我爸爸是医生 (wǒ bàba shì yīshēng) bố tôi là bác sĩ
+    - B: 我家很大 (wǒ jiā hěn dà) nhà tôi rất to
+    - C: 他去上班了 (tā qù shàngbān le) ông ấy đi làm rồi
+
+    "Đi làm rồi" nghĩa là không có nhà. Câu C trả lời trọn vẹn dù không có 不在 (bú zài). Câu A lặp 爸爸, câu B lặp 家, nhưng không câu nào cho biết ông có nhà hay không. Chọn **C**.
+  show:
+  - n1
+  - n2
+  focus:
+  - n2
+- title: 谁 thì phải có người
+  tag: how
+  body: |-
+    Bạn nghe: 谁想去看电影？(Shéi xiǎng qù kàn diànyǐng?) Ai muốn đi xem phim?
+
+    - A: 我和小月 (wǒ hé Xiǎoyuè) tôi và Tiểu Nguyệt
+    - B: 看电视 (kàn diànshì) xem ti vi
+    - C: 电影院在那儿 (diànyǐngyuàn zài nàr) rạp phim ở đằng kia
+
+    谁 đòi người, chọn **A**. Câu B gần âm với *kàn diànyǐng*, câu C chứa cả 电影. Cả hai được viết ra cho ai chỉ nghe được nửa cuối câu hỏi.
+  show:
+  - n1
+  - n2
+  - n3
+  focus:
+  - n3
+- title: Từ chối mà không nói "không"
+  tag: how
+  body: |-
+    Bạn nghe: 你能来我家玩吗？(Nǐ néng lái wǒ jiā wán ma?) Bạn tới nhà tôi chơi được không?
+
+    - A: 你家很漂亮 (nǐ jiā hěn piàoliang) nhà bạn rất đẹp
+    - B: 对不起，我今天很忙 (duìbuqǐ, wǒ jīntiān hěn máng) xin lỗi, hôm nay tôi rất bận
+    - C: 我会玩 (wǒ huì wán) tôi biết chơi
+
+    Đây là lời mời. 对不起 kèm lý do là cách từ chối. Câu C dùng 会 (biết) trong khi câu hỏi dùng 能 (có thể), và nghĩa cũng lạc hẳn. Chọn **B**.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  focus:
+  - n4
+- title: 怎么卖 không hỏi cách bán
+  tag: how
+  body: |-
+    Bạn nghe: 这些苹果怎么卖？(Zhèxiē píngguǒ zěnme mài?)
+
+    - A: 在超市卖 (zài chāoshì mài) bán ở siêu thị
+    - B: 我不买 (wǒ bù mǎi) tôi không mua
+    - C: 十块钱五个 (shí kuài qián wǔ gè) mười tệ năm quả
+
+    **Làm thử:** dịch từng chữ thì câu hỏi là "Táo này bán thế nào?". Ở chợ, người ta hỏi gì khi nói vậy? Hỏi **giá**. Tiếng Việt cũng nói "Bán thế nào đây chị?" với nghĩa ấy. Chọn **C**.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  focus:
+  - n5
+- title: Ghép hỏi với đáp rồi đọc liền
+  tag: recap
+  body: |-
+    Đáp án của bộ này: B, C, A, B, C. Khi còn hai câu phân vân, đọc liền câu hỏi với từng câu đáp như một đoạn hội thoại và hỏi: người hỏi đã biết điều mình cần chưa?
+
+    - Biết rồi: giữ, dù không trùng chữ nào.
+    - Chưa biết: bỏ, dù trùng tới hai chữ.
+
+    Sau mỗi bộ đề, chép riêng những câu đáp vòng bạn gặp. Đó là phần khó đoán nhất của dạng này.
+  key: Câu đáp đúng là câu làm người hỏi thôi phải hỏi tiếp.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e1
+  - e2
+  - e3
+  - e4
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Bạn nghe: 你们喝什么？(Nǐmen hē shénme?) Câu đáp nào hợp?'
+  options:
+  - 在饭店喝 (zài fàndiàn hē)
+  - 喝了两杯 (hēle liǎng bēi)
+  - 请给我一杯水 (qǐng gěi wǒ yì bēi shuǐ)
+  answer: 2
+  why: Hỏi "Các bạn uống gì?", đáp "Cho tôi một cốc nước" là trả lời đúng ý dù không có 喝. Hai câu kia lặp 喝 nhưng
+    nói về nơi uống và số cốc đã uống.
+- q: 'Bạn nghe: 小文今天来上课了吗？(Xiǎowén jīntiān lái shàngkè le ma?) Câu đáp nào hợp?'
+  options:
+  - 九点上课 (jiǔ diǎn shàngkè)
+  - 她病了，在医院 (tā bìng le, zài yīyuàn)
+  - 来我家吧 (lái wǒ jiā ba)
+  answer: 1
+  why: Hỏi "Hôm nay Tiểu Văn có đi học không?", đáp "Bạn ấy ốm, đang ở bệnh viện", tức là không. Câu có 上课 nói giờ
+    học, câu có 来 là lời mời.
+- q: 'Bạn nghe: 我们坐出租车去吧？(Wǒmen zuò chūzūchē qù ba?) Câu đáp nào hợp?'
+  options:
+  - 太贵了，坐火车吧 (tài guì le, zuò huǒchē ba)
+  - 他开出租车 (tā kāi chūzūchē)
+  - 去了三天 (qùle sān tiān)
+  answer: 0
+  why: 'Lời rủ "Mình đi taxi nhé?" được đáp bằng một lời chê và đề nghị khác: Đắt quá, đi tàu đi. "Anh ấy lái taxi"
+    chỉ trùng từ, "đi ba ngày rồi" trả lời 几天 (jǐ tiān).'
+- q: 'Bạn nghe: 牛奶怎么卖？(Niúnǎi zěnme mài?) Câu đáp nào hợp?'
+  options:
+  - 他喝牛奶 (tā hē niúnǎi)
+  - 牛奶很好喝 (niúnǎi hěn hǎohē)
+  - 六块一杯 (liù kuài yì bēi)
+  answer: 2
+  why: '怎么卖 là hỏi giá: sáu tệ một cốc. Hai câu kia đều nhắc 牛奶 (sữa) nhưng không cho biết giá.'
