@@ -1,0 +1,63 @@
+domain: processing
+concepts: [data/kafka, data/streaming]
+questions:
+  - type: single
+    difficulty: 1
+    stem: "Kafka Streams cần dựng lại state store sau khi local state mất. Cơ chế nào thường giữ thay đổi của state?"
+    options: ["Changelog topic", "Consumer group name", "Schema ID cuối", "Dashboard export"]
+    answer: 0
+    explanation: "State store có thể được khôi phục từ changelog topic; cần cấu hình topic và retention phù hợp."
+  - type: single
+    difficulty: 1
+    stem: "Một pipeline chỉ filter từng record độc lập. Đặc điểm xử lý nào phù hợp?"
+    options: ["Session window bắt buộc", "Stateless transform", "State store bắt buộc", "Global table join"]
+    answer: 1
+    explanation: "Filter độc lập không cần state qua thời gian; chỉ thêm stateful processing khi workload đòi hỏi."
+  - type: single
+    difficulty: 1
+    stem: "Session window thường kết thúc khi điều kiện nào xảy ra?"
+    options: ["Đúng nửa đêm UTC", "Mỗi record tạo window cố định", "Khoảng im lặng vượt gap cấu hình", "Group đổi tên"]
+    answer: 2
+    explanation: "Session được nhóm theo hoạt động và khoảng im lặng, khác tumbling window có kích thước cố định."
+  - type: single
+    difficulty: 1
+    stem: "Flink job dùng checkpoint. Ngoài trạng thái trong bộ nhớ, điều gì cần có?"
+    options: ["Tên dashboard", "Mọi topic phải compacted", "Producer cùng consumer group", "Checkpoint storage bền và source/sink recovery phù hợp"]
+    answer: 3
+    explanation: "Checkpoint cần storage và source/sink semantics tương thích; bật checkpoint đơn lẻ không đủ."
+  - type: single
+    difficulty: 2
+    stem: "Stream join theo customer_id giữ state để chờ dữ liệu từ stream kia. Điều gì cần thiết kế?"
+    options: ["Màu output", "State TTL/retention và xử lý event đến trễ", "Tên controller", "Số schema field"]
+    answer: 1
+    explanation: "Join state có thể tăng nếu cleanup không được thiết kế; lateness ảnh hưởng kết quả join."
+  - type: single
+    difficulty: 2
+    stem: "Spark query đổi state schema không tương thích. Điều gì an toàn trước khi tái dùng checkpoint?"
+    options: ["Xóa checkpoint mỗi deploy", "Dùng checkpoint query khác", "Đánh giá tương thích và lập recovery/migration plan", "Đổi trigger để tự migrate"]
+    answer: 2
+    explanation: "Checkpoint gắn với query identity và state shape; reset bừa có thể replay hoặc mất tiến độ."
+  - type: single
+    difficulty: 2
+    stem: "Output mode của streaming query chủ yếu quyết định điều gì?"
+    options: ["State bị xóa ngay", "Sink ngoài thành transactional", "Event time thành processing time", "Row nào được phát theo mỗi trigger"]
+    answer: 3
+    explanation: "Output mode điều khiển kết quả phát theo trigger, không tự tạo transaction cho sink."
+  - type: single
+    difficulty: 2
+    stem: "Stream được partition theo order_id nhưng join stateful theo customer_id. Vì sao có thể cần repartition theo customer_id?"
+    options: ["Đưa key cần ghép về cùng partition trước khi join stateful", "Tạo ordering toàn cục giữa mọi customer", "Xóa checkpoint cũ", "Ép mọi event vào partition 0"]
+    answer: 0
+    explanation: "Stateful key join cần các bản ghi cùng key có thể được xử lý cùng task/state. Repartition có chi phí shuffle và không tạo thứ tự toàn cục."
+  - type: multi
+    difficulty: 3
+    stem: "Job stateful cần tái lập output sau restart. Artifact nào nên version/lưu?"
+    options: ["Code và cấu hình window/lateness", "Checkpoint identity và input offset/range", "Schema/contract và sink version", "Dashboard image không có run ID"]
+    answer: [0, 1, 2]
+    explanation: "Output phụ thuộc code, state/time config, input range, schema và sink state; ảnh dashboard không đủ tái lập."
+  - type: single
+    difficulty: 3
+    stem: "Chọn engine cho aggregate, stateful join và late data. So sánh nào có cơ sở?"
+    options: ["Chọn framework phổ biến nhất", "Giả định watermark giống nhau", "Cùng fixture để so semantics, recovery, latency và vận hành", "Chỉ so số partition"]
+    answer: 2
+    explanation: "Engine khác nhau về window, state, checkpoint, late data, sink và vận hành; quyết định theo workload."
