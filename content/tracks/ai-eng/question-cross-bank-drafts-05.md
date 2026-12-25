@@ -1,0 +1,46 @@
+# Tám đề LLMOps xuyên bank, lô05 — chưa áp dụng
+
+Đã soạn đủ đề, bốn lựa chọn, đáp án, giải thích và oracle cho toàn bộ tám target LLMOps còn lại trong ledger: sáu câu trùng ý và hai scope revision. [JSON đề đầy đủ](question-cross-bank-drafts-05.json) chưa áp dụng vào bank. Không nhận câu cũ sai về sự thật chỉ vì kỹ năng đánh giá lặp; hai câu scope giữ chủ đề gốc nhưng buộc thực hiện phép kiểm cụ thể thay vì chọn lời khuyên tổng quát.
+
+| Câu | ID cũ | ID đề xuất | Difficulty | Kỹ năng cũ/canonical |
+|---|---|---|---|---|
+| Ops #24 | `s_517f15cd239a7b6d` | `s_fc1983d899b9b6ec` | 2 → 2 | Cache revoke giữ ở Safety #25 |
+| Ops #31 | `s_ba6989a700762cf0` | `s_3728e5cfbc55ceab` | 3 → 3 | Cost-per-success giữ ở Ops #5 |
+| Ops #15 | `s_d00042580c8b54aa` | `s_9aa46b3d48780b21` | 2 → 3 | Chẩn đoán freshness giữ ở RAG #12 |
+| Ops #29 | `s_a96104e095a9f491` | `s_650e728f65d19eb5` | 3 → 3 | Hiệu chuẩn judge giữ ở Ops #23 |
+| Ops #33 | `s_41203b6135386494` | `s_cf45a970f1f15dee` | 3 → 3 | Redaction mọi sink giữ ở Safety #6 |
+| Ops #46 | `s_76247df5e76f71aa` | `s_52d64e3ad1d92ef4` | 3 → 2 | Scope replay/model giữ ở Foundations #42 |
+| Ops #43 | `s_732423e1adf9ae38` | `s_dd208b734453560e` | 3 → 3 | Scope numerator: đọc chargeability/unknown thực sự |
+| Ops #9 | `s_f0925a0dc124a0c0` | `s_c639ae9229ec7efa` | 3 → 3 | Scope outbound: recipient hợp lệ nhưng payload không được phép |
+
+## Review từng phép kiểm
+
+**#24 — clock local cho TTL.** Native đọc clock info thật nhưng dùng timestamp fixture, không chỉnh đồng hồ máy. Tuổi elapsed11 giây vượt TTL10; wall-clock990 vẫn nhỏ hơn1010 cho thấy phép kiểm wall expiry sẽ nhận nhầm. Kiểm đúng boundary30 là miss, trước boundary là hit, TTL0, input âm/NaN/bool và elapsed không hợp lệ. Safety #25 vẫn kiểm quyền hiện hành trên cache hit; Foundations #41 kiểm HTTP-date/Retry-After và deadline. Đề mới chỉ áp cùng miền clock cho TTL, không cấp quyền hoặc chia deadline monotonic local qua restart/máy khác. [Python monotonic](https://docs.python.org/3.14/library/time.html#time.monotonic) là nguồn về clock elapsed; phần chuẩn bị cache chưa có counterexample này.
+
+**#31 — aggregate đảo chiều do mix.** Fraction cho standardized A=1/2,B=27/40; pooled A=91/110,B=59/120. B tốt hơn ở cả easy/hard và tại mix50/50, nhưng pooled thấp hơn do nhiều ca hard hơn. Ops #35 vẫn hỏi giữ điều kiện canary phù hợp; đề mới cần tính hai kiểu mẫu số và target weight, không chỉ chọn “đo cùng workload”. Kiểm weight sum sai, thiếu slice, denominator0 và correct>total. Không kiểm confidence interval, significance hoặc causal effect; độ bất định theo cỡ mẫu vẫn phải báo. Cần dạy standardization trước `ops-evaluation-checkpoint`, không đợi người học suy từ điểm tổng.
+
+**#15 — complete-through theo manifest.** SQLite thật trả min80 khi A100/B80. Đặt B=NULL thì MIN trả100 nhưng completeness guard trả None; thiếu B hoặc thay B bằng C để vẫn đủ hai hàng cũng không nhận complete. Contract giả định từng marker là bảo đảm xử lý đến mốc, không mặc định max observed event hoặc watermark bất kỳ có nghĩa đó. [SQLite aggregate MIN](https://www.sqlite.org/lang_aggfunc.html) bỏ NULL nên cần kiểm manifest/coverage trước aggregate. Khác RAG #12 hỏi tìm lớp stale tổng quát: đề này buộc đọc bảo đảm từng partition và nhận unknown khi không đủ bằng chứng. Cần phần chuẩn bị ở ingestion/freshness; không sao chép bài streaming DE hay nhận native này đã kiểm một pipeline thật.
+
+**#29 — agreement không là oracle accuracy.** Bảng20 ca có p_o=9/10,p_e=41/50,kappa=4/9. Native dùng Fraction, kiểm kappa undefined khi p_e=1, perfect nonconstant kappa1, balanced opposite kappa−1, counts rỗng/âm/bool. Khác paired win/tie của nháp Ops #40: ở đây hai rater categorical và chance baseline theo marginal; không so prompt win score. Khác Safety #32 tính FPR theo actual-negative: không có ground truth trong bài kappa. [Định nghĩa Cohen kappa](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html) hỗ trợ công thức; native không cài sklearn hoặc dùng model judge. Cần dạy công thức/counterexample trước eval checkpoint, không áp nhãn mức tốt/xấu từ bảng nhỏ.
+
+**#33 — context còn dù không sampled.** OpenTelemetry SDK1.45.3 thực, ParentBased(ALWAYS_ON) với remote parent sampled0 tạo child hợp lệ cùng trace ID, recording false, export0; W3C traceparent vẫn có flag00. Native đối chiếu sampled parent, không parent và ALWAYS_ON override, mỗi provider/exporter riêng. ID generator cố định chỉ làm fixture xác định, không dùng production hoặc nhận uniqueness toàn hệ. [Sampler SDK](https://opentelemetry-python.readthedocs.io/en/latest/sdk/trace.sampling.html) phân biệt parent delegate với root sampler. Khác nháp Ops #18 bỏ trace fail gây sai mẫu số: đề mới kiểm propagation identity so recording/export, không suy task success. Chưa chạy Collector/HTTP hoặc kiểm mọi sampler; cần phần chuẩn bị tracing.
+
+**#46 — shared RNG seed chưa gắn randomness với case ID.** Hai lượt A/B và B/A cùng reset seed7 nhưng draw gắn theo vị trí, nên keep/drop theo A/B đổi. [Receipt draw](practice/runtime-evidence/question-cross-bank-drafts-05/rng-draws.json) ghi hai số thực0.3238327648 và0.1508491739. RNG riêng từ digest của generator version+case ID cho kết quả invariant theo thứ tự fixture đã kiểm; native cũng kiểm ID trùng/rỗng và seed thay theo version/identity. [Random riêng](https://docs.python.org/3.14/library/random.html) tránh shared state; [built-in hash chuỗi](https://docs.python.org/3.14/reference/datamodel.html#object.__hash__) không là digest bền giữa process. Không nhận đã kiểm thread race, provider/model determinism hoặc khả năng tái lập qua mọi thuật toán/version. Cần bổ sung bài offline gates trước eval checkpoint.
+
+**#43 — phí xác nhận, không charged và unknown.** Decimal cho known subtotal2+1+3=6, trên hai task đạt là3; timeout C1 còn unknown nên không có total ratio cuối cùng. Quote5 của B1 đã xác nhận không charged không cộng vào paid cost, trong khi A2 failed có phí vẫn phải cộng. Kiểm attempt ID trùng, zero-success ratio=None, charged thiếu giá, bool chargeability sai type, phí âm/NaN và tổng0.1+0.2=0.3. [Decimal](https://docs.python.org/3.14/library/decimal.html) tránh sai số binary trong fixture nhỏ; không chứng minh đã đối soát invoice/provider thật hoặc precision không giới hạn. Câu scope bây giờ buộc đọc từng attempt thay chọn công thức giống Ops #5; cần bài known/unknown billing ở cache/cost.
+
+**#9 — route hợp lệ chưa đủ.** Backend policy giả định chỉ cho ticket_id/status tới recipient/purpose đã chốt. Payload thêm email/phone bị chặn trước spy,0 send; cùng field allowlist nhưng status đổi cũng fail approval exact request. Kiểm principal khác, purpose khác và replay request được duyệt với object key order đảo; chỉ request approved dispatch đúng bytes đã đóng băng. SHA binding dùng trusted approval record trong fixture, không là chữ ký, credential hoặc auth service. Khác Safety #2 chọn least privilege, và nháp Safety #11 so consent-purpose: ở đây recipient/purpose hợp lệ nhưng payload cụ thể không được phép. Chưa gửi email/SMTP, gọi mô hình, kiểm pháp luật hay TOCTOU của một API production; cần dạy coupling policy/approval thay coi mọi quyền dữ liệu là quyền gửi.
+
+## Bằng chứng và phần chưa làm
+
+[Native receipt](practice/runtime-evidence/question-cross-bank-drafts-05/native.json) ghi **8 oracle/50 ca biên**, full350 câu gốc và52 proposed ID trước lô này, SHA nguồn và draft/helper. [Grading](practice/runtime-evidence/question-cross-bank-drafts-05/draft-worker-grading.json) đạt80 probe body Worker; [render](practice/runtime-evidence/question-cross-bank-drafts-05/draft-render.json) đạt48 presentation ba viewport/hai theme, không page error hoặc overflow ngang toàn trang. Đã xem tám ảnh mobile light; ảnh cuối có nút chat nổi che một đoạn explanation, chưa đạt kiểm mọi hit target/occlusion.
+
+UI dùng fixture HTTP, không Worker route/auth/D1 thật hoặc thiết bị/AT thật. Không có live model, billing provider, gửi email hoặc DB production. Không sửa source bài giảng/bank trong lô đề; tám chủ đề mới chưa có phần chuẩn bị đủ để đưa vào checkpoint. Map05 vẫn52 hàng, không tự mở thành60 hoặc gọi là map toàn350 câu; app chưa lọc chapter/prerequisite.
+
+Node checker so350 câu hiện hành và60 proposed ID, không va chạm ID hoặc stem bổ sung trùng chính xác sau normalize; không thay kiểm trùng ý61.075 cặp toàn bank. Validate/content:check đạt. Giữ nguyên324 ID thẻ,350 ID câu và source88 bài/path/deck/learn theo teaching chain12 transition.
+
+## Difficulty và tiến độ
+
+LLMOps hiện5/20/25 dễ/trung bình/khó; projection của60 proposal vẫn5/20/25: #15 tăng2→3 vì kiểm contract partition/unknown/manifest, #46 giảm3→2 vì counterexample RNG trực tiếp; các nhãn khác giữ. Đây là đánh giá thiết kế, chưa hiệu chuẩn với người học. Projection còn thiếu3 khó agent,1 khó RAG và2 khó SQL theo quota cũ; không tự nâng nhãn để bù.
+
+[Catalog09](question-cross-bank-draft-progress-09.json) ghi **31/42 target thêm có đề đầy đủ**, còn **11**, đều là duplicate target safety. Cả ba scope revision đã có đề nháp; chưa có nghĩa được duyệt/áp dụng. Tổng29 nháp đầu+31 thêm=**60 proposal**.23 target thêm đã có chủ đề chuẩn bị được dạy; tám ops mới chưa đủ. Các factual stems/card migrations vẫn theo dõi riêng, không gộp vào11 này. Lô05 chưa commit/seed/deploy; toàn track chưa nghiệm thu.

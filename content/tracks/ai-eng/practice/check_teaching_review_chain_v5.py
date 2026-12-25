@@ -1,0 +1,202 @@
+"""Read all historical receipts plus the explicitly scoped RAG expansion.
+
+The frozen v1 reader only supports library revisions and the old native schema.
+This version validates the nucleus receipt's actual schema and the one declared
+article/path expansion; it does not edit or regenerate earlier evidence.
+"""
+from pathlib import Path
+import hashlib,json
+from apply_card_stage_review import inventories
+
+R=Path(__file__).resolve().parents[1];E=R/'practice/runtime-evidence'
+def read(p):return json.loads(p.read_text(encoding='utf-8-sig'))
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def verify_sql_expansion(folder,receipt,native,render,expected,additions,current):
+    assert native['source_sha256']=={**expected,**additions} and render['source_sha256']==additions
+    assert native['old_path_lessons_preserved']==73 and native['new_path_lessons']==2
+    assert native['bag_pair_cases']==7225 and native['bag_invalid_schema_cases']==7
+    focus=read(folder/'path-render.json')
+    assert focus['passed'] and len(focus['cases'])==6 and len(focus['sections'])==2 and not focus['page_errors']
+    assert focus['path_sha256']==current['path.yaml'] and focus['article_sha256']==additions['library/sql-result-contracts.md']
+    assert focus['helper_sha256']==sha(R/'practice/render_sql_result_guides.py') and focus['GETs_only']
+    assert focus['real_database_writes']==focus['real_AI_calls']==0
+    for row in focus['cases']+focus['sections']:assert sha(folder/row['screenshot'])==row['sha256']
+    for n,h in focus['UI_sha256'].items():assert sha(R.parents[2]/n)==h
+    assert receipt['added_article_IDs']==['sql-result-contracts']
+    assert receipt['added_path_IDs']==['sql-code-identity','sql-result-bags']
+    grade=read(folder/'draft-worker-grading.json');ui=read(folder/'draft-render.json')
+    assert grade['passed'] and grade['checks']==20 and ui['passed'] and len(ui['cases'])==12 and not ui['page_errors']
+    assert grade['draft_sha256']==ui['draft_sha256']==sha(R/'question-kernel-replacement-drafts-04.json')
+    assert grade['worker_sha256']==sha(R.parents[2]/'worker/exam.ts')
+    assert ui['worker_grading_sha256']==sha(folder/'draft-worker-grading.json')
+    assert grade['helper_sha256']==sha(R/'practice/check_kernel_draft_grading.mjs')
+    assert ui['helper_sha256']==sha(R/'practice/render_kernel_draft_batch.py')
+    assert ui['all_api_requests_intercepted'] and ui['real_database_writes']==ui['real_ai_requests']==0
+    for n,h in ui['ui_sha256'].items():assert sha(R.parents[2]/n)==h
+    for n,h in ui['screenshots_sha256'].items():assert sha(folder/n)==h
+    audit=read(folder/'node-ids-all.json')
+    assert audit['passed'] and audit['total_proposed_IDs_verified']==79 and audit['live_ID_changes']==0
+
+def verify_sql_boundary_expansion(folder,receipt,native,render,expected,additions,current):
+    assert native['source_sha256']=={**expected,**additions} and render['source_sha256']==additions
+    assert native['old_path_lessons_preserved']==75 and native['new_path_lessons']==2
+    assert native['plan_semantic_cases']==204 and native['policy_cases']==48 and native['denied_before_SQL']==45
+    focus=read(folder/'path-render.json')
+    assert focus['passed'] and len(focus['cases'])==6 and len(focus['sections'])==2 and not focus['page_errors']
+    assert focus['path_sha256']==current['path.yaml'] and focus['article_sha256']==additions['library/sql-plans-and-tenant-boundaries.md']
+    assert focus['helper_sha256']==sha(R/'practice/render_sql_boundary_guides.py') and focus['GETs_only']
+    assert focus['real_database_writes']==focus['real_AI_calls']==0
+    for row in focus['cases']+focus['sections']:assert sha(folder/row['screenshot'])==row['sha256']
+    for n,h in focus['UI_sha256'].items():assert sha(R.parents[2]/n)==h
+    assert receipt['added_article_IDs']==['sql-plans-and-tenant-boundaries']
+    assert receipt['added_path_IDs']==['sql-plan-range','sql-tenant-aggregate']
+    grade=read(folder/'draft-worker-grading.json');ui=read(folder/'draft-render.json')
+    assert grade['passed'] and grade['checks']==20 and ui['passed'] and len(ui['cases'])==12 and not ui['page_errors']
+    assert grade['draft_sha256']==ui['draft_sha256']==sha(R/'question-kernel-replacement-drafts-05.json')
+    assert grade['worker_sha256']==sha(R.parents[2]/'worker/exam.ts')
+    assert ui['worker_grading_sha256']==sha(folder/'draft-worker-grading.json')
+    assert grade['helper_sha256']==sha(R/'practice/check_kernel_draft_grading.mjs')
+    assert ui['helper_sha256']==sha(R/'practice/render_kernel_draft_batch.py')
+    assert ui['all_api_requests_intercepted'] and ui['real_database_writes']==ui['real_ai_requests']==0
+    for n,h in ui['ui_sha256'].items():assert sha(R.parents[2]/n)==h
+    for n,h in ui['screenshots_sha256'].items():assert sha(folder/n)==h
+    audit=read(folder/'node-ids-all.json')
+    assert audit['passed'] and audit['total_proposed_IDs_verified']==81 and audit['live_ID_changes']==0
+
+def verify_rag_replay(folder,receipt,native,render,expected):
+    assert native['source_sha256']==expected
+    assert render['source_sha256']=={'library/ingestion-acl-freshness.md':expected['library/ingestion-acl-freshness.md']}
+    assert native['delivery_cases']==42 and native['conflict_cases']==5 and native['invalid_event_cases']==7
+    assert native['shared_CDC_permutations']==6 and native['preserved_existing_python_blocks']==2
+    assert native['old_path_lessons_preserved']==77 and native['new_path_lessons']==1
+    assert native['shared_code_sha256']==receipt['additional_repo_file_sha256']
+    focus=read(folder/'path-render.json')
+    assert focus['passed'] and len(focus['cases'])==3 and len(focus['sections'])==1 and not focus['page_errors']
+    assert focus['path_sha256']==expected['path.yaml'] and focus['article_sha256']==expected['library/ingestion-acl-freshness.md']
+    assert focus['helper_sha256']==sha(R/'practice/render_rag_replay_guide.py') and focus['GETs_only']
+    for row in focus['cases']+focus['sections']:assert sha(folder/row['screenshot'])==row['sha256']
+    for n,h in focus['UI_sha256'].items():assert sha(R.parents[2]/n)==h
+    assert receipt['added_article_IDs']==[] and receipt['added_path_IDs']==['rag-version-replay']
+    grade=read(folder/'draft-worker-grading.json');ui=read(folder/'draft-render.json')
+    assert grade['passed'] and grade['checks']==10 and ui['passed'] and len(ui['cases'])==6 and not ui['page_errors']
+    assert grade['draft_sha256']==ui['draft_sha256']==sha(R/'question-kernel-replacement-drafts-06.json')
+    assert grade['worker_sha256']==sha(R.parents[2]/'worker/exam.ts')
+    assert ui['worker_grading_sha256']==sha(folder/'draft-worker-grading.json')
+    for n,h in ui['ui_sha256'].items():assert sha(R.parents[2]/n)==h
+    for n,h in ui['screenshots_sha256'].items():assert sha(folder/n)==h
+    assert focus['real_database_writes']==focus['real_AI_calls']==ui['real_database_writes']==ui['real_ai_requests']==0
+    assert ui['all_api_requests_intercepted']
+    audit=read(folder/'node-ids-all.json');assert audit['passed'] and audit['total_proposed_IDs_verified']==82 and audit['live_ID_changes']==0
+
+def verify(require_current=True):
+    index=read(E/'teaching-review-chain.json');baseline=read(E/'content-review-chain.json')
+    assert sha(E/'content-review-chain.json')==index['baseline_sha256']
+    current=dict(baseline['source_sha256']);previous=None;phases=[]
+    for entry in index['phases']:
+        p=E/entry['receipt'];folder=p.parent
+        assert p.name=='transition.json' and p.parent.parent==E and sha(p)==entry['receipt_sha256']
+        receipt=read(p);before=read(folder/'before.json')
+        assert receipt['passed'] and receipt['before_snapshot_sha256']==sha(folder/'before.json')
+        assert before['source_sha256']==current
+        if previous:
+            assert before['parent_receipt']==previous.relative_to(E).as_posix()
+            assert before['parent_receipt_sha256']==sha(previous)
+            if 'parent_chain_sha256' in receipt:
+                assert receipt['parent_chain_sha256']==sha(previous)
+        else:
+            assert receipt['parent_chain_sha256']==index['baseline_sha256']
+            for name,h in before['historical_receipt_sha256'].items():assert sha(E/name)==h
+        kind=receipt['kind'];changes=receipt['source_changes'];additions=receipt.get('source_additions',{})
+        assert changes
+        if kind=='kernel-nucleus-prerequisite-teaching':
+            assert folder.name=='kernel-nucleus-prerequisite-review-01' and set(changes)=={'library/attention-and-context.md'} and not additions
+            copies={'library/attention-and-context.md':'attention-and-context.before.md'}
+        else:copies=before['before_copies']
+        assert set(copies)==set(changes)
+        if kind=='rag-evidence-curriculum-expansion':
+            assert folder.name=='kernel-rag-evidence-review-02' and set(changes)=={'path.yaml'}
+            assert set(additions)=={'library/evidence-units-and-conditions.md'}
+        elif kind=='rag-version-replay-curriculum':
+            assert folder.name=='kernel-rag-replay-review-01' and set(changes)=={'path.yaml','library/ingestion-acl-freshness.md'} and not additions
+        elif kind=='sql-boundaries-curriculum-expansion':
+            assert folder.name=='kernel-sql-boundaries-review-01' and set(changes)=={'path.yaml'}
+            assert set(additions)=={'library/sql-plans-and-tenant-boundaries.md'}
+        elif kind=='sql-results-curriculum-expansion':
+            assert folder.name=='kernel-sql-results-review-01' and set(changes)=={'path.yaml'}
+            assert set(additions)=={'library/sql-result-contracts.md'}
+        else:
+            assert not additions and all(n.startswith('library/') and n.endswith('.md') for n in changes)
+        for name,delta in changes.items():
+            assert current[name]==delta['before']!=delta['after']
+            assert sha(folder/copies[name])==delta['before'];current[name]=delta['after']
+        for name,h in additions.items():assert name not in current;current[name]=h
+        assert receipt['source_sha256']==current
+        assert receipt['card_ID_changes']==receipt['question_ID_changes']==receipt['article_ID_changes']==0
+        for name,h in receipt['evidence_sha256'].items():assert sha(folder/name)==h
+        for name,h in receipt.get('pending_draft_bindings',{}).items():assert sha(R/name)==h
+        for name,h in receipt.get('additional_helper_sha256',{}).items():
+            assert Path(name).name==name and sha(R/'practice'/name)==h
+        for name,h in receipt.get('additional_repo_file_sha256',{}).items():
+            assert not Path(name).is_absolute() and '..' not in Path(name).parts and sha(R.parents[2]/name)==h
+        native=read(folder/'native.json');render=read(folder/'render.json')
+        assert native['passed'] and render['passed']
+        assert native['helper_sha256']==sha(R/'practice'/entry['native_helper'])
+        assert render['helper_sha256']==sha(R/'practice'/entry['render_helper'])
+        expected={n:current[n] for n in changes}
+        if kind=='rag-version-replay-curriculum':
+            verify_rag_replay(folder,receipt,native,render,expected)
+        elif kind=='sql-boundaries-curriculum-expansion':
+            verify_sql_boundary_expansion(folder,receipt,native,render,expected,additions,current)
+        elif kind=='sql-results-curriculum-expansion':
+            verify_sql_expansion(folder,receipt,native,render,expected,additions,current)
+        elif kind=='rag-evidence-curriculum-expansion':
+            assert native['source_sha256']=={**expected,**additions} and render['source_sha256']==additions
+            assert native['old_path_lessons_preserved']==71 and native['new_path_lessons']==2
+            focus=read(folder/'path-render.json');assert focus['passed'] and len(focus['cases'])==6 and not focus['page_errors']
+            assert focus['path_sha256']==current['path.yaml'] and focus['real_database_writes']==0
+            assert focus['article_sha256']==additions['library/evidence-units-and-conditions.md']
+            assert focus['helper_sha256']==sha(R/'practice/render_rag_evidence_guides_v2.py')
+            assert len(focus['sections'])==2 and focus['GETs_only']
+            for row in focus['cases']:assert sha(folder/row['screenshot'])==row['sha256']
+            for row in focus['sections']:assert sha(folder/row['screenshot'])==row['sha256']
+            for n,h in focus['UI_sha256'].items():assert sha(R.parents[2]/n)==h
+            assert receipt['added_article_IDs']==['evidence-units-and-conditions']
+            assert set(receipt['added_path_IDs'])=={'rag-source-coverage','rag-claim-conditions'}
+            assert read(folder/'node-ids-all.json')['total_proposed_IDs_verified']==77
+            reused=read(folder/'proposal-prior-checks.json')
+            assert reused['passed'] and reused['reused_not_rerun']
+            prior=E/reused['phase'];assert prior.name=='kernel-rag-evidence-review-01'
+            for n,h in reused['evidence_sha256'].items():assert sha(prior/n)==h
+            grade=read(prior/'draft-worker-grading.json');question_ui=read(prior/'draft-render.json')
+            assert grade['passed'] and grade['checks']==20 and len(question_ui['cases'])==12
+            assert question_ui['passed'] and not question_ui['page_errors']
+            assert grade['draft_sha256']==question_ui['draft_sha256']==sha(R/'question-kernel-replacement-drafts-03.json')
+            assert grade['worker_sha256']==sha(R.parents[2]/'worker/exam.ts')
+            for n,h in question_ui['ui_sha256'].items():assert sha(R.parents[2]/n)==h
+            for n,h in question_ui['screenshots_sha256'].items():assert sha(prior/n)==h
+        else:assert native['source_sha256']==render['source_sha256']==expected
+        if kind=='kernel-nucleus-prerequisite-teaching':
+            assert native['displayed_python_blocks_executed']==2 and native['old_block_preserved']
+            assert receipt['added_python_blocks']==entry['python_blocks']==1 and receipt['preserved_existing_python_blocks']==1
+            audit=read(folder/'current-node-ID-audit.json');assert audit['passed'] and audit['total_proposed_IDs_verified']==75 and audit['live_ID_changes']==0
+        else:
+            assert len(native['python_blocks'])==entry['python_blocks']
+            if kind not in ['rag-evidence-curriculum-expansion','sql-results-curriculum-expansion','sql-boundaries-curriculum-expansion','rag-version-replay-curriculum']:
+                assert read(folder/'node-ids.json')==dict(passed=True,current_questions_compared=350,proposed_ids_verified=29,current_ids_changed=0,applied=False)
+        assert len(render['cases'])==entry['article_presentations'] and not render['page_errors']
+        assert render['all_api_requests_intercepted'] and render['real_database_writes']==render['real_ai_requests']==0
+        for n,h in render['ui_sha256'].items():assert sha(R.parents[2]/n)==h
+        for n,h in render['screenshots_sha256'].items():assert sha(folder/n)==h
+        assert read(folder/'commands.json')==dict(validate=0,content_check=0)
+        assert not receipt['seeded'] and not receipt['deployed']
+        previous=p;phases.append(dict(receipt=entry['receipt'],source_changes=len(changes),source_additions=len(additions)))
+    if require_current:
+        actual={'track.yaml','path.yaml'}
+        for kind in ['decks','questions','library','learn']:
+            actual.update(p.relative_to(R).as_posix() for p in (R/kind).iterdir() if p.suffix in ['.yaml','.md'])
+        assert actual==set(current) and all(sha(R/n)==h for n,h in current.items())
+        cards,questions=inventories();original=read(E/'b1-card-review/before.json')
+        assert cards==original['card_inventory'] and questions==original['question_ids'] and len(cards)==324 and len(questions)==350
+    return dict(passed=True,phases=phases,current_source_sha256=current,current_source_files=len(current),current_source_checked=require_current,historical_receipts_preserved=True,full_track_review_complete=False,seeded=False,deployed=False)
+if __name__=='__main__':
+    result=verify();print(json.dumps({k:v for k,v in result.items() if k!='current_source_sha256'}))

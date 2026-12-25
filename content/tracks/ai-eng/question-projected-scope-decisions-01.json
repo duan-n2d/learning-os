@@ -1,0 +1,19 @@
+{
+  "scope":"Chốt hai cặp scope đã được ghi trước đợt Graph; không thêm profile hoặc đếm lại cặp duy nhất.",
+  "decisions":[
+    {
+      "bank":"text-to-sql","number":31,"compare_with":[["llm-basics",25]],
+      "verdict":"duplicate-candidate","keep":["llm-basics",25],
+      "why":"Câu SQL31 đưa syntax100%/execution60% nhưng không cho query, kết quả hoặc lỗi để phân loại. Đáp án đúng vẫn chỉ là parse/schema pass chưa đủ, cần kiểm nội dung thực; cùng thao tác được chấm ởLLM25. Danh sách join/metric/filter nằm trong lời giải chưa thành oracle riêng. GiữLLM25, đề nghị thaySQL31 bằng bài có kết quả SQLite cụ thể.",
+      "objective":"Cho cột SQLite TEXT chứa mã 01 và1, so parameter numeric/text với explicit CAST và expected matched IDs để kiểm type-affinity/identity contract. Phải phân biệt với bài leading-zero Python và integer division SQL37; dạy ví dụ SQLite trước khi dùng câu.",
+      "full_draft_written":false
+    },
+    {
+      "bank":"agents","number":28,"compare_with":[["llm-basics",27]],
+      "verdict":"duplicate-candidate","keep":["llm-basics",27],
+      "why":"Schema quảng bá trongMCP vàannotationPython là hai dạng khai báo khác nhau, nhưng câu28 chưa có request/schema/runtime trace để chấm khác biệt; vẫn chọn cần validate lúc chạy. Phần quyền đi kèm đã có câu khác, không làm riêng một thao tác kiểmMCP. Theo tiêu chí nghiêm không chỉ đổi bối cảnh, giữLLM27 và thayAgents28 bằng oracle schema cụ thể.",
+      "objective":"Cho inputSchema oneOf với hai nhánh required khác nhau và payload khớp cả hai để phân biệt exactly-one với anyOf. Kiểm số nhánh khớp và server validator, không lặp Python type hint, required-key đơn hoặc structuredContent/text consistency. Dạy JSON Schema alternatives và đối chiếu MCP revision trước khi viết.",
+      "full_draft_written":false
+    }
+  ]
+}
