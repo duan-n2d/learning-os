@@ -1,3 +1,4 @@
+import { activeCardIdentityPredicate } from './card-identity'
 import { Hono } from 'hono'
 import type { Chapter, ExamBlueprint, FocusSession, Goal, Lesson, LessonStatus, Note, PlanStep, Resource, Today, TrackPath, Week, WeekRow } from '../shared/types'
 import { newStudiedToday } from './srs'
@@ -341,12 +342,12 @@ planApi.get('/today', async (c) => {
   // 1. Review: due cards + today's remaining new cards.
   const due = await env.DB.prepare(
     `SELECT d.track_id, count(*) AS n FROM card_state cs JOIN cards c ON c.id = cs.card_id JOIN decks d ON d.id = c.deck_id
-     WHERE c.suspended = 0 AND cs.due <= ?1 GROUP BY d.track_id ORDER BY n DESC`,
+     WHERE c.suspended = 0 AND ${activeCardIdentityPredicate} AND cs.due <= ?1 GROUP BY d.track_id ORDER BY n DESC`,
   )
     .bind(now)
     .all<{ track_id: string; n: number }>()
   const newAvail = await env.DB.prepare(
-    `SELECT count(*) AS n FROM cards c LEFT JOIN card_state cs ON cs.card_id = c.id WHERE c.suspended = 0 AND cs.card_id IS NULL`,
+    `SELECT count(*) AS n FROM cards c LEFT JOIN card_state cs ON cs.card_id = c.id WHERE c.suspended = 0 AND ${activeCardIdentityPredicate} AND cs.card_id IS NULL`,
   ).first<{ n: number }>()
   const newCards = Math.min(newAvail?.n ?? 0, Math.max(0, settings.new_per_day - (await newStudiedToday(env))))
   const dueTotal = due.results.reduce((a, r) => a + r.n, 0)

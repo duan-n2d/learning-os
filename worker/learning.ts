@@ -1,3 +1,4 @@
+import { activeCardIdentityPredicate } from './card-identity'
 import { Hono } from 'hono'
 import type { LearningHit, ReviewRecommendation } from '../shared/learning'
 import { type Env, HttpError } from './util'
@@ -85,9 +86,9 @@ async function reviewConcepts(env: Env, type: 'card' | 'question', id: string) {
 
 export async function reviewRecommendations(env: Env, cardId?: string): Promise<ReviewRecommendation[]> {
   const candidates = cardId
-    ? (await env.DB.prepare(`SELECT 'card' AS type,c.id,c.front AS title,d.track_id,c.deck_id FROM cards c JOIN decks d ON d.id=c.deck_id WHERE c.id=?1 AND c.suspended=0`).bind(cardId).all<{ type: 'card'; id: string; title: string; track_id: string; deck_id: string }>()).results
+    ? (await env.DB.prepare(`SELECT 'card' AS type,c.id,c.front AS title,d.track_id,c.deck_id FROM cards c JOIN decks d ON d.id=c.deck_id WHERE c.id=?1 AND c.suspended=0 AND ${activeCardIdentityPredicate}`).bind(cardId).all<{ type: 'card'; id: string; title: string; track_id: string; deck_id: string }>()).results
     : (await env.DB.prepare(`SELECT 'card' AS type,c.id,c.front AS title,d.track_id,c.deck_id,r.reviewed_at AS time FROM review_log r JOIN cards c ON c.id=r.card_id JOIN decks d ON d.id=c.deck_id
-        WHERE r.rating<=2 AND c.suspended=0 AND r.reviewed_at=(SELECT max(r2.reviewed_at) FROM review_log r2 WHERE r2.card_id=r.card_id)
+        WHERE r.rating<=2 AND c.suspended=0 AND ${activeCardIdentityPredicate} AND r.reviewed_at=(SELECT max(r2.reviewed_at) FROM review_log r2 WHERE r2.card_id=r.card_id)
         UNION ALL SELECT 'question',q.id,q.stem,q.track_id,NULL,a.answered_at FROM exam_answers a JOIN questions q ON q.id=a.question_id JOIN exams e ON e.id=a.exam_id
         WHERE a.correct=0 AND q.active=1 AND e.submitted_at IS NOT NULL AND a.answered_at=(SELECT max(a2.answered_at) FROM exam_answers a2 JOIN exams e2 ON e2.id=a2.exam_id WHERE a2.question_id=a.question_id AND e2.submitted_at IS NOT NULL)
         ORDER BY time DESC LIMIT 6`).all<{ type: 'card' | 'question'; id: string; title: string; track_id: string; deck_id: string | null }>()).results

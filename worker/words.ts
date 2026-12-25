@@ -1,3 +1,4 @@
+import { activeCardIdentityPredicate } from './card-identity'
 import { Hono } from 'hono'
 import type { WordBatch, WordCard, WordExtra, WordLookupResult } from '../shared/types'
 import { lookupContexts, targetLanguage } from '../shared/language-lookup'
@@ -244,7 +245,7 @@ wordsApi.post('/words/lookup', async (c) => {
   const context = str(b.context, 30)
   const selectedContext = lookupContexts(track.lang).find((option) => option.id === context)
   if (!selectedContext) throw new HttpError(400, 'Ngữ cảnh không phù hợp với khóa ngoại ngữ này.')
-  const existing = await c.env.DB.prepare('SELECT c.id,c.deck_id FROM cards c JOIN decks d ON d.id=c.deck_id WHERE d.track_id=?1 AND lower(c.front)=lower(?2) AND c.suspended=0 LIMIT 1')
+  const existing = await c.env.DB.prepare(`SELECT c.id,c.deck_id FROM cards c JOIN decks d ON d.id=c.deck_id WHERE d.track_id=?1 AND lower(c.front)=lower(?2) AND c.suspended=0 AND ${activeCardIdentityPredicate} LIMIT 1`)
     .bind(track.id, term).first<{ id: string; deck_id: string }>()
   const draft = await complete(c.env, 'word-context-lookup', [
     { role: 'system', content: SYSTEM_TUTOR },

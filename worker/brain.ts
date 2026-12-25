@@ -1,3 +1,4 @@
+import { activeCardIdentityPredicate } from './card-identity'
 import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import type { BrainResult, KnowledgeHit } from '../shared/knowledge'
@@ -90,7 +91,7 @@ Bạn có tối đa 3 lượt model và 2 công cụ bổ sung. Lượt cuối p
       result = (await env.DB.prepare(`SELECT t.id,t.name,
         (SELECT count(*) FROM lessons l JOIN lesson_progress p ON p.lesson_id=l.id WHERE l.track_id=t.id AND p.status='mastered') AS mastered,
         (SELECT count(*) FROM lessons l WHERE l.track_id=t.id) AS total,
-        (SELECT count(*) FROM cards c JOIN decks d ON d.id=c.deck_id JOIN card_state cs ON cs.card_id=c.id WHERE d.track_id=t.id AND cs.due<=?1 AND c.suspended=0) AS due
+        (SELECT count(*) FROM cards c JOIN decks d ON d.id=c.deck_id JOIN card_state cs ON cs.card_id=c.id WHERE d.track_id=t.id AND cs.due<=?1 AND c.suspended=0 AND ${activeCardIdentityPredicate}) AS due
         FROM tracks t ORDER BY t.id LIMIT 30`).bind(Date.now()).all()).results
       trace.push({ tool: action.action, summary: 'Tiến độ bài đã đánh dấu và thẻ đến hạn; không phải chứng nhận năng lực' })
     }

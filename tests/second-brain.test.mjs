@@ -1976,3 +1976,51 @@ test('retired historical grading cannot recreate mistakes or erase SRS history',
   assert.ok(db.prepare('SELECT 1 FROM review_log WHERE card_id=?').get(newCard))
   assert.deepEqual(db.prepare('SELECT * FROM card_state WHERE card_id IN (?,?) ORDER BY card_id').all(oldCard,userCard),beforeState)
 })
+
+
+test('active selectors exclude proven retired generated mistakes even when an older unmapped card is unsuspended',async()=>{
+  const f=assessmentFixture(),db=f.DB.db
+  const [retired,personal,active,wrongDeck]=f.rows.map(r=>r.id)
+  const deck='mistakes-scope-test', otherDeck='other-mistake-deck'
+  db.prepare("INSERT INTO decks(id,track_id,name,source,created_at) VALUES(?, 'scope-test','Mistakes','mistake',1)").run(deck)
+  db.prepare("INSERT INTO decks(id,track_id,name,source,created_at) VALUES(?, 'scope-test','Other','mistake',1)").run(otherDeck)
+  const card=(id,source='mistake',d=deck)=>db.prepare("INSERT INTO cards(id,deck_id,front,back,source,created_at) VALUES(?,?,?,'Answer',?,1)").run(id,d,id,source)
+  const historical='m_'+retired, user='m_'+personal, current='m_'+active, wrong='m_'+wrongDeck, missing='m_missing-question'
+  card(historical);card(user,'user');card(current);card(wrong,'mistake',otherDeck);card(missing)
+  await reviewCard(f.env,historical,2,null)
+  await reviewCard(f.env,user,2,null)
+  await reviewCard(f.env,wrong,2,null)
+  await reviewCard(f.env,missing,2,null)
+  db.prepare('UPDATE questions SET active=0 WHERE id IN (?,?,?)').run(retired,personal,wrongDeck)
+  assert.equal(db.prepare('SELECT suspended FROM cards WHERE id=?').get(historical).suspended,0)
+  db.prepare('UPDATE card_state SET due=0').run()
+  const state=db.prepare('SELECT * FROM card_state ORDER BY card_id').all(), logs=db.prepare('SELECT * FROM review_log ORDER BY id').all()
+  const queue=await buildQueue(f.env,{track:'scope-test',limit:20,extraNew:20})
+  assert.deepEqual(new Set(queue.cards.map(c=>c.id)),new Set([user,current,wrong,missing]))
+  assert.equal(queue.due_total,3)
+  const recommendations=await reviewRecommendations(f.env)
+  assert.ok(!recommendations.some(c=>c.id===historical))
+  assert.ok(recommendations.some(c=>c.id===user));assert.ok(recommendations.some(c=>c.id===missing));assert.ok(recommendations.some(c=>c.id===wrong))
+  assert.deepEqual(await reviewRecommendations(f.env,historical),[])
+  const call=async(path)=>{
+    const r=await application.request('http://test/api'+path,{headers:{authorization:'Bearer fixture-token'}},{...f.env,APP_TOKEN:'fixture-token'})
+    assert.equal(r.status,200);return r.json()
+  }
+  const tracks=await call('/tracks'), summary=tracks.find(t=>t.id==='scope-test')
+  assert.equal(summary.cards,4);assert.equal(summary.due,3);assert.equal(summary.new_available,1)
+  const detail=await call('/tracks/scope-test')
+  assert.equal(detail.decks.find(d=>d.id===deck).cards,3)
+  assert.equal(detail.decks.find(d=>d.id===otherDeck).cards,1)
+  const deckView=await call('/decks/'+deck)
+  assert.deepEqual(new Set(deckView.cards.map(c=>c.id)),new Set([user,current,missing]))
+  const month=await call('/tracks/scope-test/month')
+  assert.equal(month.decks.find(d=>d.id===deck).cards,3)
+  assert.equal(month.decks.find(d=>d.id===otherDeck).cards,1)
+  const today=await call('/today'), review=today.plan.find(s=>s.kind==='review')
+  assert.equal(review.due,3);assert.equal(review.new_cards,1)
+
+  await assert.rejects(reviewCard(f.env,historical,3,null),e=>e.status===409)
+  await assert.rejects(resetCard(f.env,historical),e=>e.status===409)
+  assert.deepEqual(db.prepare('SELECT * FROM card_state ORDER BY card_id').all(),state)
+  assert.deepEqual(db.prepare('SELECT * FROM review_log ORDER BY id').all(),logs)
+})
