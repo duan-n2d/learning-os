@@ -1,0 +1,214 @@
+id: hsk1-r3-08
+chapter: HSK 1 · Đọc 3 · Chọn từ điền chỗ trống
+order: 1708
+title: 'Câu 35: dòng đủ chữ cho biết dòng kia thiếu gì'
+level: beginner
+minutes: 11
+summary: Hội thoại hai dòng thiếu một từ, nên còn một dòng đủ. Đọc dòng đủ trước, rồi suy ra dòng kia hỏi gì hoặc
+  phải đáp gì.
+learn:
+- Từ câu đáp suy ngược ra 谁, 哪儿, 几, 怎么, 怎么样
+- 'Chỗ trống ở dòng đáp: đọc câu hỏi để biết cần người, nơi hay giờ'
+- 吗, 呢, 吧 ở cuối dòng
+diagram:
+  nodes:
+  - id: n1
+    label: dòng đủ trước
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: đáp ra hỏi
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: thế vào chỗ
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: trống ở dòng B
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: 吗, 呢, 吧
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: hỏi khớp đáp
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Đọc riêng dòng A thì hai từ đều vừa
+  tag: problem
+  body: |-
+    A：你妈妈……去上海？(A: Nǐ māma …… qù Shànghǎi?)
+    B：星期五去。(B: Xīngqīwǔ qù.)
+
+    Còn 怎么 (zěnme, bằng cách nào) và 什么时候 (shénme shíhou, khi nào). Nếu chỉ đọc dòng A, "mẹ bạn đi Thượng Hải bằng gì?" và "mẹ bạn đi Thượng Hải khi nào?" đều xuôi.
+
+    Dòng B nói 星期五, thứ Sáu. Đó là thời gian, nên dòng A hỏi 什么时候.
+
+    Ở câu 35, hãy đọc **dòng không có chỗ trống trước**, dù nó nằm dưới. Bài này tập cả hai trường hợp: trống ở dòng A và trống ở dòng B.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Câu đáp nói gì thì chữ hỏi là gì
+  tag: how
+  body: |-
+    - Người: 谁 (shéi) ai
+    - Nơi: 哪儿 (nǎr) ở đâu
+    - Vật, việc: 什么 (shénme) cái gì
+    - Ngày, buổi: 什么时候 (shénme shíhou) khi nào
+    - Số nhỏ kèm đơn vị: 几 (jǐ) mấy
+    - Giá tiền: 多少钱 (duōshao qián) bao nhiêu tiền
+    - Phương tiện, cách làm: 怎么 (zěnme) thế nào, bằng gì
+    - Lời khen chê: 怎么样 (zěnmeyàng) ra sao
+
+    **Làm thử:** A：那个电影……？B：非常好看！(A: Nàge diànyǐng ……? B: Fēicháng hǎokàn!) Dòng B là lời khen "rất hay", vậy điền 怎么样: Phim đó thế nào?
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Chữ hỏi ngồi đúng chỗ của câu đáp
+  tag: how
+  body: |-
+    Giống tiếng Việt, tiếng Trung không đưa chữ hỏi lên đầu câu:
+
+    - 我喝茶。(Wǒ hē chá.) Tôi uống trà.
+    - 你喝什么？(Nǐ hē shénme?) Bạn uống gì?
+
+    Vì vậy có một cách kiểm: lấy phần tin mới ở dòng B đặt vào chỗ trống của dòng A. Đọc thành câu xuôi là đúng chỗ.
+
+    A：你弟弟在……等我们？(A: Nǐ dìdi zài …… děng wǒmen?)
+    B：他在饭店前面。(B: Tā zài fàndiàn qiánmiàn.)
+
+    Đặt 饭店前面 (trước quán ăn) vào chỗ trống thì xuôi. Đó là nơi chốn, nên điền 哪儿: Em trai bạn đợi mình ở đâu?
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Câu hỏi đặt hàng, câu đáp phải giao đúng
+  tag: how
+  body: |-
+    A：这个人是谁？(A: Zhège rén shì shéi?)
+    B：他是我的……。(B: Tā shì wǒ de …….)
+
+    Còn 同学 (tóngxué, bạn học), 手机 (shǒujī, điện thoại), 下午 (xiàwǔ, buổi chiều). Câu hỏi có 谁 nên phải đáp bằng người: 同学. Anh ấy là bạn học của tôi. Riêng dòng B thì "của tôi" ghép với điện thoại cũng được.
+
+    Đổi câu hỏi:
+
+    A：你几点下课？(A: Nǐ jǐ diǎn xiàkè?)
+    B：……四点。(B: …… sì diǎn.)
+
+    Lần này hỏi giờ, nên điền 下午: Bốn giờ chiều.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Ba chữ nhỏ ở cuối dòng
+  tag: tradeoff
+  body: |-
+    - 吗 (ma) biến câu kể thành câu hỏi có hay không: 你忙吗？(Nǐ máng ma?) Bạn có bận không? Câu đã có 谁, 什么, 几 thì không thêm 吗.
+    - 呢 (ne) hỏi lại điều vừa nói về mình: 我很好，你呢？(Wǒ hěn hǎo, nǐ ne?) Tôi khoẻ, còn bạn?
+    - 吧 (ba) là lời rủ, đề nghị: 我们走吧。(Wǒmen zǒu ba.) Mình đi thôi.
+
+    **Làm thử:** A：十二点了，去吃饭……。B：好！(A: Shí'èr diǎn le, qù chī fàn ……. B: Hǎo!) Dòng B là lời đồng ý, dòng A kết thúc bằng dấu chấm, vậy điền 吧: Mười hai giờ rồi, đi ăn thôi. Ừ!
+  key: 'Dòng kia đáp có hay không: 吗. Dòng kia đồng ý một lời rủ: 吧.'
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Bốn việc cho câu 35
+  tag: recap
+  body: |-
+    1. Tìm dòng không có chỗ trống, đọc trước.
+    2. Chỗ trống nằm ở câu hỏi: phần tin mới của dòng đáp là người, nơi, giờ, số hay lời khen chê?
+    3. Chỗ trống nằm ở câu đáp: chữ hỏi đòi loại tin nào?
+    4. Chỗ trống đứng riêng hoặc nằm cuối dòng: thử lời nói sẵn như 没关系 (méi guānxi, không sao), rồi thử 吗, 呢, 吧.
+
+    Điền xong, đọc liền hai dòng như hai người đang nói.
+  note: 哪 (nǎ, nào) có thêm chữ 口 nhỏ ở bên trái, 那 (nà, kia) thì không. Khi vội, nhìn dấu thanh trong pinyin cho
+    chắc.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Hội thoại: A：……是小东？B：那个人是小东。(A: …… shì Xiǎodōng? B: Nàge rén shì Xiǎodōng.) Điền từ nào?'
+  options:
+  - 谁 (shéi)
+  - 什么 (shénme)
+  - 哪儿 (nǎr)
+  answer: 0
+  why: 'Dòng B chỉ vào một người: Người kia là Tiểu Đông. Vậy dòng A hỏi: Ai là Tiểu Đông? 什么 hỏi vật, 哪儿 hỏi nơi.'
+- q: 'Hội thoại: A：你们……去火车站？B：坐出租车去。(A: Nǐmen …… qù huǒchēzhàn? B: Zuò chūzūchē qù.) Điền từ nào?'
+  options:
+  - 几点 (jǐ diǎn)
+  - 怎么 (zěnme)
+  - 什么时候 (shénme shíhou)
+  answer: 1
+  why: 'Dòng B nói phương tiện: đi bằng taxi. Vậy dòng A hỏi: Các bạn ra ga bằng gì? 几点 (mấy giờ) và 什么时候 (khi nào)
+    cũng xuôi ở dòng A, nhưng dòng B không nói thời gian.'
+- q: 'Hội thoại: A：我喜欢吃面条，你……？B：我也喜欢。(A: Wǒ xǐhuan chī miàntiáo, nǐ ……? B: Wǒ yě xǐhuan.) Điền từ nào?'
+  options:
+  - 吧 (ba)
+  - 吗 (ma)
+  - 呢 (ne)
+  answer: 2
+  why: 'Người A nói về mình rồi hỏi lại: Tớ thích ăn mì, còn cậu? Tớ cũng thích. Việc này dành cho 呢. 吗 cần một
+    câu kể đầy đủ ở trước, 吧 dùng khi rủ hoặc đề nghị.'
+- q: 'Hội thoại: A：你哥哥在哪儿工作？B：他在……工作。(A: Nǐ gēge zài nǎr gōngzuò? B: Tā zài …… gōngzuò.) Điền từ nào?'
+  options:
+  - 学校 (xuéxiào)
+  - 老师 (lǎoshī)
+  - 今天 (jīntiān)
+  answer: 0
+  why: '哪儿 đòi một nơi chốn: Anh ấy làm việc ở trường học. 老师 (giáo viên) là người làm việc ở trường chứ không phải
+    nơi; 今天 (hôm nay) là thời gian.'

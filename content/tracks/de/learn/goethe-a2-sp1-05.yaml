@@ -1,0 +1,204 @@
+id: goethe-a2-sp1-05
+chapter: Goethe A2 · Sprechen Teil 1 · Hỏi và đáp
+order: 3205
+title: 'Động từ và giới từ cho từng thẻ: Geburtstag, Essen, Hobby'
+level: intermediate
+minutes: 11
+summary: Gắn mỗi loại thẻ với động từ và giới từ riêng để thôi dùng bin cho mọi câu.
+learn:
+- Vì sao "Ich bin arbeiten" không phải tiếng Đức
+- Ngày sinh nhật với am và đuôi -ten, -sten
+- gern, mögen, spielen, machen, fahren mit
+diagram:
+  nodes:
+  - id: n1
+    label: bin ở khắp nơi
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: Geburtstag
+    kind: client
+    x: 17
+    y: 12
+  - id: n3
+    label: Sprachen, Essen
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: Verkehrsmittel
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: Hobby
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: động từ kèm thẻ
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Dịch chữ "là", chữ "đang"
+  tag: problem
+  body: |-
+    > Hast du ein Hobby?
+    > Bản yếu: Ich bin spielen Badminton. Ich bin gern Musik.
+    > Bản tốt hơn: Ich spiele gern Badminton. Ich höre auch gern Musik.
+
+    Nghĩa: Bạn có sở thích gì không? Mình thích chơi cầu lông. Mình cũng thích nghe nhạc.
+
+    *Bin* hợp với nghề, tính từ, tên, tuổi: *Ich bin Koch, ich bin müde, ich bin dreißig.* Khi câu có hành động, động từ đó tự chia và thay chỗ *bin*. Tiếng Đức cũng không cần chữ nào cho "đang", thì hiện tại là đủ.
+  show:
+  - n1
+  focus:
+  - n1
+- title: am, rồi đuôi -ten hoặc -sten
+  tag: how
+  body: |-
+    > Wann hast du Geburtstag?
+    > Am zwölften März. / Am einundzwanzigsten Juni.
+
+    Nghĩa: Sinh nhật bạn khi nào? Ngày 12 tháng 3. / Ngày 21 tháng 6.
+
+    - Từ 2 tới 19 thêm **-ten**: *zweiten, zehnten, neunzehnten*
+    - Từ 20 trở lên thêm **-sten**: *zwanzigsten, dreißigsten*
+    - Bất quy tắc: *ersten* (1), *dritten* (3), *siebten* (7), *achten* (8)
+
+    **Làm thử:** nói ngày 3 tháng 7. Đáp: *am dritten Juli*. Chỉ nói tháng thì dùng *im*: *im Juli*.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Không mạo từ, có gern
+  tag: how
+  body: |-
+    **Sprachen?** *Ich spreche Vietnamesisch und ein bisschen Englisch.* (Mình nói tiếng Việt và một ít tiếng Anh.) Tên ngôn ngữ sau *sprechen* không có mạo từ.
+
+    **Essen?** Có hai cách nói thích:
+    - *Ich **esse gern** Fisch.* (động từ + gern)
+    - *Ich **mag** Fisch.* (mögen + danh từ)
+
+    Đừng trộn thành *Ich mag gern essen Fisch*. Món thích nhất: ***Am liebsten** esse ich Nudelsuppe.* (Mình thích ăn mì nước nhất.) Sau *am liebsten* ở đầu câu, động từ đứng ngay kế tiếp.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: mit dem, mit der, zu Fuß
+  tag: how
+  body: |-
+    > Wie kommst du zur Arbeit?
+    > Ich fahre mit der U-Bahn. / Ich gehe zu Fuß.
+
+    Nghĩa: Bạn đi làm bằng gì? Mình đi tàu điện ngầm. / Mình đi bộ.
+
+    - *der Bus, das Fahrrad, das Auto*: **mit dem** Bus, Fahrrad, Auto
+    - *die U-Bahn, die Straßenbahn*: **mit der** U-Bahn, Straßenbahn
+
+    *Mit* luôn kéo theo Dativ, nên *die* thành *der*. Đi bộ là ngoại lệ, không có *mit*: *zu Fuß*.
+  key: Học phương tiện kèm sẵn mit dem hoặc mit der.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: spielen không dùng cho mọi môn
+  tag: tradeoff
+  body: |-
+    - **spielen** + tên trò chơi hoặc nhạc cụ: *Ich spiele Tischtennis, Schach, Gitarre.* (bóng bàn, cờ vua, đàn ghi-ta)
+    - **machen**: *Ich mache Sport, ich mache Yoga.*
+    - động từ riêng: *Ich schwimme, tanze, male, koche gern.* (bơi, nhảy, vẽ, nấu ăn)
+
+    Lỗi hay gặp là *Ich spiele Sport*, dịch từ "chơi thể thao". Phải nói *Ich mache Sport*. *Ich spiele Schwimmen* cũng sai, chỉ cần *Ich schwimme gern*.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Đọc thẻ, bật ra động từ
+  tag: recap
+  body: |-
+    - *Geburtstag?* → haben, am …-ten
+    - *Sprachen?* → sprechen
+    - *Essen?* → essen gern, mögen
+    - *Verkehrsmittel?* → fahren mit
+    - *Hobby?* → spielen, machen, động từ + gern
+
+    **Làm thử:** che phần sau mũi tên, nhìn từng thẻ và nói một câu về mình trong năm giây. Thẻ nào bí thì ghi lại đúng một câu mẫu, hôm sau thử lại thẻ đó đầu tiên.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Điền phần đúng: "Ich fahre ___ Straßenbahn zur Arbeit."'
+  options:
+  - mit dem
+  - mit der
+  - mit die
+  answer: 1
+  why: '"Die Straßenbahn" là giống cái, sau mit là Dativ nên thành der. "Mit dem" dành cho Bus, Auto, Fahrrad; "die"
+    không phải Dativ.'
+- q: Sinh nhật ngày 25 tháng 6. "Ich habe am ___ Juni Geburtstag."
+  options:
+  - fünfundzwanzig
+  - fünfundzwanzigten
+  - fünfundzwanzigsten
+  answer: 2
+  why: Từ 20 trở lên thêm -sten. "Fünfundzwanzig" là số đếm, "-ten" chỉ dùng tới 19.
+- q: Câu nào đúng?
+  options:
+  - Ich mache gern Sport.
+  - Ich spiele gern Sport.
+  - Ich bin gern Sport.
+  answer: 0
+  why: '"Sport" đi với machen. "Spielen" cần tên một trò như Tischtennis, còn "bin" không nói được hành động.'
+- q: '"Was isst du gern?" Câu trả lời nào đúng trật tự và đúng động từ?'
+  options:
+  - Ich gern esse Suppe mit Nudeln.
+  - Ich mag gern essen Suppe mit Nudeln.
+  - Ich esse gern Suppe mit Nudeln.
+  answer: 2
+  why: Động từ "esse" ở vị trí hai, "gern" theo sau. Câu với "mag gern essen" trộn hai cách nói, câu còn lại để
+    gern chen trước động từ.

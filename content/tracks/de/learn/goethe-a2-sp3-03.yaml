@@ -1,0 +1,209 @@
+id: goethe-a2-sp3-03
+chapter: Goethe A2 · Sprechen Teil 3 · Hẹn lịch chung
+order: 3403
+title: 'halb sieben là sáu rưỡi: nói và nghe giờ trên lịch'
+level: intermediate
+minutes: 11
+summary: Đổi giờ in trên lịch sang cách nói hằng ngày với halb, Viertel vor, Viertel nach, và xác nhận lại để không
+  lệch một tiếng.
+learn:
+- 'Hai cách đọc giờ: theo số và theo lối hằng ngày'
+- Bẫy halb với người nói tiếng Việt
+- um, ab, bis, von … bis khi nói về lịch
+- Câu xác nhận giờ bằng cách đọc khác
+diagram:
+  nodes:
+  - id: n1
+    label: lệch một tiếng
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: hai cách đọc
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: hai trang lịch
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: um, ab, bis
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: hỏi cho chắc
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: bảng giờ
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Hai người cùng nghe "halb sieben"
+  tag: problem
+  body: |-
+    > A: Treffen wir uns um halb sieben?
+    > B: Ja, gut, um halb sieben.
+
+    Nghĩa: Mình gặp nhau lúc sáu rưỡi nhé? Ừ, được, sáu rưỡi.
+
+    A nghĩ tới 18.30. Nếu B nghe thấy *sieben* và hiểu là "bảy rưỡi", B sẽ ghi 19.30. Tiếng Việt lấy giờ đã qua rồi cộng nửa tiếng: **sáu** rưỡi. Tiếng Đức nhìn về giờ sắp tới: *halb **sieben*** là đã đi được nửa đường tới bảy giờ.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Theo số hoặc theo lối hằng ngày
+  tag: idea
+  body: |-
+    - 18.30: *achtzehn Uhr dreißig* hoặc **halb sieben**
+    - 16.15: *sechzehn Uhr fünfzehn* hoặc **Viertel nach vier**
+    - 17.45: *siebzehn Uhr fünfundvierzig* hoặc **Viertel vor sechs**
+
+    *Viertel nach* là hơn mười lăm phút, *Viertel vor* là kém mười lăm. Cách đọc theo số luôn đúng và dễ hiểu, nên khi rối bạn cứ dùng nó. Nhưng bạn thi có thể nói *halb*, vì vậy phải nghe được.
+
+    **Làm thử:** nói theo lối hằng ngày 9.30, 12.45, 20.15. Đáp án: *halb zehn*, *Viertel vor eins*, *Viertel nach acht*.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Đọc từng mục bằng lối hằng ngày
+  tag: how
+  body: |-
+    > Sie möchten am Mittwoch zusammen eine Pizza essen.
+
+    Nghĩa: Thứ Tư hai bạn muốn cùng đi ăn pizza.
+
+    **Kalender A** (14–21 Uhr)
+    - 14.00–15.30 Physiotherapie (vật lý trị liệu)
+    - 16.15–17.45 Nähkurs (lớp may)
+    - 19.30–21.00 Chorprobe (tập hợp xướng)
+
+    **Kalender B** (14–21 Uhr)
+    - 14.00–14.45 Post (bưu điện)
+    - 15.30–16.30 Mathe mit Max (dạy Toán cho Max)
+    - 17.15–18.30 Yoga
+
+    Lớp may của A là *von Viertel nach vier bis Viertel vor sechs*. Buổi yoga của B là *von Viertel nach fünf bis halb sieben*.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Bốn từ nhỏ quyết định khe trống
+  tag: how
+  body: |-
+    - **um** halb sieben: đúng lúc 18.30
+    - **ab** halb sieben: từ 18.30 trở đi
+    - **bis** halb acht: cho đến 19.30
+    - **von** halb sieben **bis** halb acht: từ 18.30 đến 19.30
+
+    > B: Ab halb sieben bin ich frei.
+    > A: Und ich habe bis halb acht Zeit. Dann beginnt die Chorprobe.
+
+    Nghĩa: Từ sáu rưỡi mình rảnh. Còn mình rảnh đến bảy rưỡi. Lúc đó buổi tập hợp xướng bắt đầu.
+
+    Ghép *ab* của người này với *bis* của người kia, hai bạn có khe chung **18.30-19.30**. Trong hai trang lịch trên, đó là khe chung duy nhất.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Đọc lại bằng cách khác
+  tag: tradeoff
+  body: |-
+    Lặp lại *um halb sieben* không giúp gì, vì hai người vẫn có thể hiểu khác nhau. Đổi sang cách đọc theo số:
+
+    > B: Um halb sieben, also um achtzehn Uhr dreißig?
+    > A: Ja, genau.
+
+    Nghĩa: Halb sieben, tức là 18 giờ 30 hả? Ừ, đúng rồi.
+
+    Cũng nên hỏi khi giờ có thể là sáng hoặc tối: *Um acht am Morgen oder am Abend?* (Tám giờ sáng hay tối?). Câu hỏi này ngắn, và nó còn là một lượt nói tự nhiên trong hội thoại.
+  key: Nghe "halb" thì trừ nửa tiếng, rồi xác nhận bằng số.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Mười giây mỗi mục lịch
+  tag: recap
+  body: |-
+    Tập với lịch in: chỉ vào một mục, nói giờ bắt đầu theo lối hằng ngày, rồi theo số. Ví dụ 10.30: *halb elf, zehn Uhr dreißig*.
+
+    Tập nghe với một người khác: họ nói năm giờ có *halb* hoặc *Viertel*, bạn viết ra bằng số. Nếu viết lệch đúng một tiếng, lỗi nằm ở *halb*. Nếu lệch ba mươi phút, bạn đang nhầm *vor* với *nach*.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 10.30 Uhr nói theo lối hằng ngày thế nào?
+  options:
+  - halb zehn
+  - halb elf
+  - halb zwölf
+  answer: 1
+  why: '"Halb elf" là đã đi nửa đường tới mười một giờ, tức 10.30. "Halb zehn" là 9.30, "halb zwölf" là 11.30.'
+- q: 'Buổi chiều, bạn thi nói: "Um Viertel vor drei." Đó là mấy giờ?'
+  options:
+  - '14.45'
+  - '15.15'
+  - '15.45'
+  answer: 0
+  why: '"Viertel vor drei" là ba giờ kém mười lăm. 15.15 là "Viertel nach drei", 15.45 là "Viertel vor vier".'
+- q: '"Mein Kurs geht bis Viertel nach fünf, und um halb sieben kommt mein Bus." Người này rảnh khi nào?'
+  options:
+  - 17.15 đến 19.30
+  - 16.45 đến 18.30
+  - 17.15 đến 18.30
+  answer: 2
+  why: '"Viertel nach fünf" là 17.15, "halb sieben" là 18.30. 16.45 là "Viertel vor fünf", 19.30 là "halb acht".'
+- q: 'Bạn thi nói: "Treffen wir uns um halb neun." Bạn xác nhận lại bằng số thế nào cho đúng?'
+  options:
+  - Also um acht Uhr dreißig?
+  - Also um neun Uhr dreißig?
+  - Also um acht Uhr fünfzehn?
+  answer: 0
+  why: '"Halb neun" là 8.30. 9.30 là "halb zehn", còn 8.15 là "Viertel nach acht".'

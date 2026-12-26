@@ -1,0 +1,215 @@
+id: hsk2-w1-05
+chapter: HSK 2 · Viết 1 · Chọn bộ phận còn thiếu của chữ
+order: 2605
+title: 'Nửa chữ mách cách đọc: dùng phần gợi âm'
+level: beginner
+minutes: 11
+summary: Nhiều chữ có một nửa gợi nghĩa và một nửa gợi âm. Khi mảnh thiếu là nửa gợi âm, đọc pinyin của câu rồi
+  tìm mảnh có vần gần nhất.
+learn:
+- Những phần âm đọc gần như trùng với cả chữ
+- Những phần âm giữ vần, đổi âm đầu hoặc thanh
+- Tìm mảnh thiếu khi nửa còn lại là bộ gợi nghĩa
+- Chỗ phần âm không còn giúp được
+diagram:
+  nodes:
+  - id: n1
+    label: 立 + □
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: âm trùng
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: giữ vần
+    kind: service
+    x: 50
+    y: 7
+  - id: n4
+    label: bốn câu
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: 课 và 果
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: chỉ gì, đọc gì
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Lần này thiếu nửa bên phải
+  tag: problem
+  body: |-
+    Câu: 前面就是公交车（立+□）。(Qiánmiàn jiù shì gōngjiāochē zhàn.) Phía trước là trạm xe buýt.
+
+    Còn hai mảnh: 占 (zhàn) và 青 (qīng).
+
+    Từ cần là 站 (zhàn, trạm). Bên trái đã có 立 (đứng), mảnh thiếu không phải bộ gợi nghĩa mà là phần **gợi âm**. 占 đọc zhàn, trùng hẳn với 站, nên chọn 占.
+
+    Ở những câu như vậy, pinyin in trên chữ là manh mối tốt nhất.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Phần âm đọc gần y như cả chữ
+  tag: idea
+  body: |-
+    - 平 (píng) → 苹 (píng), trong 苹果 (píngguǒ, táo)
+    - 气 (qì) → 汽 (qì), trong 汽车 (qìchē, ô tô)
+    - 票 (piào) → 漂 (piào), trong 漂亮 (piàoliang, đẹp)
+    - 弟 (dì) → 第 (dì), trong 第一 (dì-yī, thứ nhất); 第 bỏ hai chấm của 弟
+    - 库 (kù) → 裤 (kù), trong 裤子 (kùzi, quần)
+    - 相 (xiāng) → 想 (xiǎng, nghĩ): chỉ khác thanh
+    - 羊 (yáng) → 样 (yàng), trong 怎么样 (zěnmeyàng, thế nào)
+
+    Bạn đã biết 气, 票, 弟 thì coi như biết đọc luôn ba chữ kia.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Âm đầu đổi, vần còn lại
+  tag: idea
+  body: |-
+    - 青 (qīng) → 请 (qǐng, mời), 晴 (qíng, nắng), 睛 (jīng, mắt)
+    - 包 (bāo) → 跑 (pǎo, chạy)
+    - 元 (yuán) → 远 (yuǎn, xa), 玩 (wán, chơi), 完 (wán, xong)
+    - 门 (mén) → 们 (men), 问 (wèn, hỏi)
+    - 交 (jiāo) → 饺 (jiǎo), 校 (xiào)
+    - 艮 (gèn) → 跟 (gēn, cùng), 很 (hěn, rất)
+    - 工 (gōng) → 红 (hóng, đỏ); 未 (wèi) → 妹 (mèi, em gái)
+
+    Tai nghe thấy **vần giống nhau** là đủ để nghi ngờ hai chữ có chung một mảnh.
+  key: Thiếu nửa gợi âm thì đọc pinyin, tìm mảnh cùng vần.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Đọc pinyin rồi dò mảnh
+  tag: how
+  body: |-
+    > 包 · 马 · 元 · 青
+
+    1. 妹妹在外面（王+□）。(Mèimei zài wàimiàn wán.) Em gái chơi ở ngoài. Tìm vần an: 元 → 玩.
+    2. 路上有雪，别（足+□）。(Lùshang yǒu xuě, bié pǎo.) Trên đường có tuyết, đừng chạy. Tìm vần ao: 包 → 跑.
+
+    **Làm thử:** còn 马 và 青.
+
+    3. 她的眼（目+□）很大。(Tā de yǎnjing hěn dà.)
+    4. 你要喝水（口+□）？(Nǐ yào hē shuǐ ma?)
+
+    **Đáp án:** câu 3 là 青 → 睛: Mắt cô ấy rất to. Câu 4 là 马 (mǎ) → 吗: Bạn có uống nước không?
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Có khi phần âm đã lệch xa
+  tag: tradeoff
+  body: |-
+    - 果 (guǒ) trong 课 (kè, bài học)
+    - 乍 (zhà) trong 昨 (zuó), của từ 昨天 (zuótiān, hôm qua)
+    - 每 (měi) trong 海 (hǎi), của tên 上海 (Shànghǎi, Thượng Hải)
+    - 各 (gè) trong 路 (lù, đường)
+    - 台 (tái) trong 始 (shǐ), của từ 开始 (kāishǐ, bắt đầu)
+
+    Nếu cứ đòi vần phải giống, bạn sẽ bỏ sót những chữ này. Vì vậy phần âm chỉ là gợi ý: khớp thì yên tâm hơn, không khớp cũng chưa phải là sai.
+
+    Chữ nào có phần âm lệch, hãy ghi riêng thành cặp, như 课 với 果, rồi học thuộc.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Thiếu nửa nào thì hỏi nửa ấy
+  tag: recap
+  body: |-
+    Nhìn nửa còn lại của chữ khuyết:
+
+    - Nửa còn lại là phần gợi âm, như 青 hay 包: mảnh thiếu là bộ gợi nghĩa. Hỏi chữ ấy **chỉ gì**.
+    - Nửa còn lại là bộ, như 口, 足, 王: mảnh thiếu là phần gợi âm. Hỏi chữ ấy **đọc gì**.
+
+    Cả hai trường hợp đều kết thúc giống nhau: ráp chữ, đọc lại câu, xem nghĩa có thông không.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Chữ trong ngoặc thiếu bên phải, bên trái còn 王. Câu: 哥哥在打篮（王+□）。(Gēge zài dǎ lánqiú.) Lắp mảnh nào?'
+  options:
+  - 元 (yuán)
+  - 求 (qiú)
+  - 平 (píng)
+  answer: 1
+  why: 'Câu nghĩa là: Anh trai đang chơi bóng rổ. 球 (qiú, bóng) = 王 + 求, hai chữ đọc y hệt nhau. 王 + 元 là 玩 (wán,
+    chơi), không khớp với pinyin qiú và không đi sau 打篮. 平 đọc píng, cũng không khớp.'
+- q: 羊 (yáng, con dê) là phần gợi âm của chữ nào?
+  options:
+  - 样 (yàng), trong 怎么样 (zěnmeyàng, thế nào)
+  - 床 (chuáng), cái giường
+  - 姓 (xìng), họ
+  answer: 0
+  why: 样 = 木 + 羊, chỉ khác thanh với 羊. 床 (chuáng) nghe cũng có vần ang nhưng gồm 广 và 木, không có 羊. 姓 gồm 女 và
+    生.
+- q: 'Chữ trong ngoặc thiếu bên phải, bên trái còn 亻. Câu: 同学（亻+□）都来了。(Tóngxuémen dōu lái le.) Lắp mảnh nào?'
+  options:
+  - 主 (zhǔ)
+  - 尔 (ěr)
+  - 门 (mén)
+  answer: 2
+  why: 'Câu nghĩa là: Các bạn học đều đến rồi. 们 (men) = 亻 + 门, âm gần như nhau. 亻 + 主 là 住 (zhù, ở), 亻 + 尔 là 你
+    (nǐ, bạn), cả hai không đứng sau 同学 để chỉ số nhiều.'
+- q: 'Chữ trong ngoặc thiếu phía dưới, phía trên còn 艹. Câu: 这个（艹/□）果多少钱？(Zhège píngguǒ duōshao qián?) Lắp mảnh
+    nào?'
+  options:
+  - 化 (huà)
+  - 平 (píng)
+  - 采 (cǎi)
+  answer: 1
+  why: 'Câu nghĩa là: Quả táo này bao nhiêu tiền? 苹 (píng) = 艹 + 平, đọc giống hệt nhau. 艹 + 化 là 花 (huā, hoa), 艹
+    + 采 là 菜 (cài, rau), cả hai không khớp pinyin píng.'

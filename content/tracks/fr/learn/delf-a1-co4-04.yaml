@@ -1,0 +1,211 @@
+id: delf-a1-co4-04
+chapter: DELF A1 · Nghe 4 · Nhận ra tình huống
+order: 1404
+title: 'Ga, bưu điện, phòng khám, trường học: chữ nào chỉ nghe ở một nơi'
+level: beginner
+minutes: 11
+summary: Nhiều tranh cùng có một nhân viên đứng sau quầy. Tập dùng aller-retour, colis, ordonnance, devoirs để biết
+  mình đang ở đâu.
+learn:
+- Nhận ra từ riêng của ga, bưu điện, khách sạn, thư viện
+- Phân biệt lời bác sĩ với lời giáo viên
+- Xử lý chữ dùng ở nhiều nơi như carte, billet
+diagram:
+  nodes:
+  - id: n1
+    label: ba cái quầy
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: ga và sân bay
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: bốn cái bàn
+    kind: service
+    x: 84
+    y: 14
+  - id: n4
+    label: ouvrez…
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: une carte
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: từ riêng
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Tranh giống nhau, từ thì khác
+  tag: problem
+  body: |-
+    - A [hình: một người đứng trước quầy vé nhà ga]
+    - B [hình: một người đứng trước quầy bưu điện]
+    - C [hình: một người đứng trước quầy lễ tân khách sạn]
+
+    Cả ba tranh đều có một nhân viên, một cái quầy, một khách. Câu *Bonjour, je voudrais…* (Chào anh, tôi muốn…) dùng được cho cả ba. Từ quyết định nằm ngay sau đó: *un aller-retour* (vé khứ hồi) đưa bạn tới A, *un timbre* (con tem) tới B, *une chambre* (một phòng) tới C.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Từ của chuyến đi
+  tag: idea
+  body: |-
+    Ở ga (*la gare*):
+    - *un aller simple* (vé một chiều), *un aller-retour* (vé khứ hồi)
+    - *la voie* (đường ray), *le quai* (sân ga)
+
+    Ở sân bay (*l'aéroport*):
+    - *le vol* (chuyến bay), *la porte* (cửa ra máy bay)
+    - *enregistrer une valise* (gửi vali)
+
+    Nghe *billet* (vé) thì mới biết là có vé. Tàu, máy bay, bảo tàng, buổi hoà nhạc đều dùng *billet*. Hãy đợi thêm *voie* hoặc *vol*.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Bưu điện, khách sạn, thư viện
+  tag: idea
+  body: |-
+    - *la poste* (bưu điện): *un timbre* (tem), *un colis* (bưu kiện), *envoyer* (gửi)
+    - *l'hôtel* (khách sạn): *une chambre* (phòng), *une nuit* (một đêm), *la clé* (chìa khoá)
+    - *la bibliothèque* (thư viện): *emprunter* (mượn), *rendre* (trả lại)
+
+    Thư viện là *bibliothèque*, còn *librairie* là hiệu sách. Ở thư viện người ta mượn trong vài tuần. Ở hiệu sách người ta mua và trả tiền.
+
+    **Làm thử:** *Je peux garder ce livre trois semaines ?* (Tôi giữ cuốn này ba tuần được không?) Nơi nào? Thư viện.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Bác sĩ hay cô giáo?
+  tag: how
+  body: |-
+    > **Femme :** Ouvrez la bouche, s'il vous plaît. Votre gorge est rouge.
+    > **Homme :** C'est grave ?
+    > **Femme :** Non. Voici une ordonnance.
+
+    Nghĩa: Anh há miệng ra. Họng anh đỏ. / Có nặng không ạ? / Không. Đơn thuốc đây.
+
+    *Ouvrez* (Hãy mở) dùng ở cả hai nơi. Danh từ đứng sau quyết định: *ouvrez la bouche* (há miệng) là phòng khám, *ouvrez vos livres* (mở sách ra) là lớp học.
+
+    Phòng khám còn có *avoir mal* (đau), *une ordonnance* (đơn thuốc). Lớp học có *les devoirs* (bài tập về nhà), *un contrôle* (bài kiểm tra).
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Một chữ, nhiều nơi
+  tag: tradeoff
+  body: |-
+    *Une carte* có thể là bưu thiếp, thẻ thư viện, bản đồ, thực đơn, thẻ ngân hàng. Đọc cả câu mới biết:
+
+    > « Je voudrais envoyer cette carte au Vietnam. »
+    > « Vous avez votre carte ? Les BD, c'est pour deux semaines. »
+    > « Une carte de la région ? Oui, c'est gratuit. »
+
+    Nghĩa: "Tôi muốn gửi tấm bưu thiếp này về Việt Nam." "Chị có thẻ không? Truyện tranh thì mượn hai tuần." "Bản đồ của vùng ạ? Có, miễn phí."
+
+    Lần lượt là bưu điện, thư viện, văn phòng du lịch (*l'office de tourisme*).
+  key: Chữ dùng ở nhiều nơi thì đợi thêm một chữ nữa rồi mới ghép.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Mỗi nơi giữ hai từ chìa khoá
+  tag: recap
+  body: |-
+    Lập một bảng nhỏ, mỗi nơi hai từ mà nơi khác ít dùng:
+
+    - ga: *voie*, *aller-retour*
+    - bưu điện: *colis*, *timbre*
+    - khách sạn: *chambre*, *nuit*
+    - thư viện: *emprunter*, *rendre*
+    - phòng khám: *ordonnance*, *avoir mal*
+    - lớp học: *devoirs*, *contrôle*
+
+    Che cột từ, nhìn tên nơi và tự nói ra. Sau đó làm ngược lại, vì khi thi bạn đi từ chữ tới nơi.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: « – C'est un colis pour le Canada. – Deux kilos… Alors, dix-neuf euros, s'il vous plaît. » Chọn tranh nào?
+  options:
+  - '[hình: người bán cân cà chua ngoài chợ]'
+  - '[hình: hành khách đặt vali lên băng cân ở sân bay]'
+  - '[hình: nhân viên đặt một hộp giấy lên cân ở bưu điện]'
+  answer: 2
+  why: « Un colis » là bưu kiện, gửi ở bưu điện. Chợ và sân bay cũng có cân, nhưng ở chợ người ta cân hàng bán,
+    ở sân bay người ta gọi hành lý là « valise » hoặc « bagage ».
+- q: « – Vous avez une réservation ? – Oui, une chambre pour trois nuits, au nom de Morel. » Chọn tranh nào?
+  options:
+  - '[hình: một người kéo vali tới quầy lễ tân]'
+  - '[hình: người phục vụ dẫn khách tới bàn ăn]'
+  - '[hình: một người mua vé tàu ở quầy]'
+  answer: 0
+  why: « Une chambre pour trois nuits » (một phòng ba đêm) chỉ có ở khách sạn. « Réservation » dùng được cho cả
+    nhà hàng lẫn vé tàu, nên một mình nó chưa đủ.
+- q: « – Le train de 17 h 05 part de quelle voie ? – Voie 4, mais il a dix minutes de retard. » Chọn tranh nào?
+  options:
+  - '[hình: hành khách xếp hàng trước cửa ra máy bay]'
+  - '[hình: hành khách hỏi nhân viên trong nhà ga]'
+  - '[hình: người đợi xe buýt nhìn đồng hồ]'
+  answer: 1
+  why: '« Voie 4 » là đường ray số 4, và « le train » nói rõ là tàu hoả. Máy bay ra ở « porte », xe buýt đỗ ở «
+    arrêt ». Nghĩa: Tàu 17 giờ 05 đi từ đường ray nào? / Đường số 4, nhưng tàu trễ mười phút.'
+- q: « – Madame, je n'ai pas mon livre. – Regarde avec ton voisin, Théo. Page 32. » Chọn tranh nào?
+  options:
+  - '[hình: cậu bé trả sách cho thủ thư]'
+  - '[hình: cậu bé chọn sách trong hiệu sách]'
+  - '[hình: cậu bé ngồi trong lớp học]'
+  answer: 2
+  why: « Page 32 » và « regarde avec ton voisin » (xem chung với bạn bên cạnh) là lời cô giáo trong lớp. Ở thư viện
+    và hiệu sách không ai bảo mở đúng một trang.

@@ -1,0 +1,193 @@
+id: goethe-a2-h4-01
+chapter: Goethe A2 · Hören Teil 4 · Phỏng vấn
+order: 2901
+title: 'Hören Teil 4: một cuộc phỏng vấn radio, năm câu Ja hoặc Nein'
+level: intermediate
+minutes: 10
+summary: Biết Teil 4 phát gì, năm nhận định được chấm ra sao, rồi giải trọn hai nhận định trên một đoạn phỏng vấn
+  ngắn.
+learn:
+- Một phỏng vấn, năm nhận định, hai lượt nghe
+- Khi nào chọn Ja, khi nào chọn Nein
+- Vì sao kiến thức riêng của bạn không được tính
+diagram:
+  nodes:
+  - id: n1
+    label: một phỏng vấn
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: Ja và Nein
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: đoạn mẫu
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: hai nhận định
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: chỉ theo lời khách
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: đường đi tiếp
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Nghe chuyện của một người, xét năm nhận định
+  tag: problem
+  body: |-
+    Teil 4 là phần cuối của Hören (cả Hören khoảng 30 phút, 20 câu, 25 điểm). Bạn nghe **một cuộc phỏng vấn trên radio**: người dẫn hỏi, khách kể, chẳng hạn về nghề hay sở thích của mình. Đề in **năm nhận định**. Mỗi câu chọn **Ja** (đúng với bài nghe) hoặc **Nein** (không đúng). Bài được phát **hai lượt**.
+
+    Phỏng vấn dài hơn nhiều so với một thông báo ở Teil 1. Phải luôn biết mình đang chờ nhận định nào.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Lệch một chi tiết là Nein
+  tag: idea
+  body: |-
+    Đề không in câu hỏi mà in câu khẳng định, ví dụ:
+
+    > Frau Berger sammelt seit zehn Jahren alte Uhren.
+
+    Nghĩa: Bà Berger sưu tầm đồng hồ cổ đã mười năm nay.
+
+    Để chọn Ja, mọi phần phải khớp: đúng người, đúng đồ vật, đúng khoảng thời gian. Nếu bà kể *seit zwanzig Jahren* (đã hai mươi năm nay) thì câu thành Nein, dù bà vẫn sưu tầm đồng hồ.
+  key: Ja cần mọi chi tiết khớp, Nein chỉ cần một chi tiết lệch.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Người dẫn hỏi, bà Haas kể
+  tag: how
+  body: |-
+    > **Moderator:** Frau Haas, Sie sind Fitnesstrainerin. Wollten Sie das schon als Kind werden?
+    > **Frau Haas:** Nein, als Kind wollte ich Tierärztin werden. Nach der Schule habe ich in einer Bäckerei gearbeitet. Da musste ich um drei Uhr aufstehen! Jetzt arbeite ich meistens am Nachmittag, das gefällt mir viel besser.
+
+    Nghĩa: Bà Haas, bà là huấn luyện viên thể dục. Hồi nhỏ bà đã muốn làm nghề này chưa? / Chưa, hồi nhỏ tôi muốn làm bác sĩ thú y. Học xong tôi làm ở một tiệm bánh. Hồi đó tôi phải dậy lúc ba giờ sáng! Giờ tôi thường làm vào buổi chiều, tôi thích hơn nhiều.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Mỗi câu một bằng chứng
+  tag: how
+  body: |-
+    > 1 Frau Haas wollte schon als Kind Fitnesstrainerin werden.
+    > 2 Frau Haas findet ihre Arbeitszeit jetzt besser als früher.
+
+    Nghĩa: 1 Bà Haas từ nhỏ đã muốn làm huấn luyện viên thể dục. 2 Bà Haas thấy giờ làm bây giờ tốt hơn trước.
+
+    Câu 1: **Nein**. Hồi nhỏ bà muốn làm *Tierärztin* (bác sĩ thú y).
+
+    Câu 2: **Ja**. *Das gefällt mir viel besser* (tôi thích hơn nhiều) so giờ làm buổi chiều với việc dậy lúc ba giờ sáng. Từ *Arbeitszeit* không hề được nói ra, nhưng ý thì khớp.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Điều bạn biết sẵn không phải bằng chứng
+  tag: tradeoff
+  body: |-
+    Bạn có thể nghĩ huấn luyện viên nào cũng dậy sớm, vì phòng tập mở từ sáng. Bà Haas thì *meistens am Nachmittag* (thường vào buổi chiều). Vậy với nhận định *Frau Haas muss jeden Tag früh aufstehen* (Ngày nào bà Haas cũng phải dậy sớm), hãy chọn Nein.
+
+    Đề chỉ có hai ô, không có ô "không được nhắc tới". Nếu hết lượt hai vẫn không có câu nào xác nhận nhận định, nghiêng về Nein. Đừng để trống.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Chín bài sau tập gì
+  tag: recap
+  body: |-
+    Bài 2 và 3: đoán trước cuộc phỏng vấn và gạch từ quyết định. Bài 4 đến 8: diễn đạt khác, từ chỉ mức độ, câu hỏi của người dẫn, chuyện xưa và nay, lý do và ý kiến. Bài 9 giải trọn một bộ, bài 10 luyện bấm giờ.
+
+    Bạn đang đọc bản chép lời. Cách này rèn phân tích, không rèn tai. Bạn cần nghe thêm đề mẫu chính thức có âm thanh trên trang web của Goethe-Institut, đủ hai lượt rồi mới xem lời.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: Hören Teil 4 gồm những gì?
+  options:
+  - Một phỏng vấn, năm nhận định, phát một lượt
+  - Một phỏng vấn, năm nhận định, phát hai lượt
+  - Năm hội thoại ngắn, mỗi hội thoại một nhận định
+  answer: 1
+  why: Teil 4 có một cuộc phỏng vấn trên radio, năm nhận định Ja/Nein và hai lượt nghe. Năm đoạn riêng lẻ là dạng
+    của Teil 1 và Teil 3.
+- q: 'Khách: „Als Studentin habe ich in einem Café gearbeitet. Seit zwei Jahren habe ich mein eigenes Café.“ Nhận
+    định nào là Ja?'
+  options:
+  - Die Frau hat jetzt ein Café.
+  - Die Frau ist noch Studentin.
+  - Die Frau hat nie in einem Café gearbeitet.
+  answer: 0
+  why: „Seit zwei Jahren habe ich mein eigenes Café“ là chuyện hiện tại. „Als Studentin“ kể về thời đã qua, và chính
+    lúc đó cô làm trong một quán cà phê.
+- q: 'Moderatorin: „Herr Lindner, Sie haben viele Schallplatten.“ Herr Lindner: „Ja, ungefähr vierzig. Die meisten
+    habe ich auf Flohmärkten gefunden, einige hat mir mein Onkel geschenkt.“ Vì sao câu „Alle Schallplatten sind
+    von seinem Onkel“ là Nein?'
+  options:
+  - Vì chú của ông không tặng đĩa nào
+  - Vì ông Lindner không còn đĩa hát
+  - Vì phần lớn đĩa ông tìm được ở chợ trời
+  answer: 2
+  why: „Die meisten … auf Flohmärkten“ (phần lớn ở chợ trời) trái với „alle“ (tất cả). Người chú có tặng vài đĩa,
+    và ông Lindner vẫn có khoảng bốn mươi đĩa.
+- q: Một nhận định đúng với điều bạn biết ngoài đời, nhưng khách nói ngược lại. Bạn chọn gì?
+  options:
+  - Ja, vì ngoài đời đúng là như vậy
+  - Nein, vì chỉ lời khách được tính
+  - Bỏ trống, vì hai nguồn trái nhau
+  answer: 1
+  why: Nhận định được xét theo cuộc phỏng vấn. Khách nói ngược lại thì chọn Nein. Bỏ trống thì chắc chắn không có
+    điểm cho câu đó.

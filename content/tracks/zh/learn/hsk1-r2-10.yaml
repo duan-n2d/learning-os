@@ -1,0 +1,267 @@
+id: hsk1-r2-10
+chapter: HSK 1 · Đọc 2 · Ghép câu hỏi với câu đáp
+order: 1610
+title: 'Luyện bấm giờ: hai bộ câu đáp, bốn vòng gạch'
+level: beginner
+minutes: 15
+summary: 'Làm hai bộ đủ năm câu theo bốn vòng: cặp cố định, từ hỏi có nhãn riêng, câu có 吗 và 吧, rồi phần còn lại.
+  Chấm và ghi nguyên nhân sai.'
+learn:
+- Chia năm phút cho một bộ năm câu
+- Bốn vòng gạch từ câu chắc tới câu khó
+- Bộ một có nhãn rõ, bộ hai có chữ trùng để đánh lừa
+- Sổ lỗi ghi nguyên nhân và câu bị mất theo
+diagram:
+  nodes:
+  - id: n1
+    label: bốn vòng
+    kind: queue
+    x: 12
+    y: 14
+  - id: n2
+    label: bộ một
+    kind: client
+    x: 37
+    y: 14
+  - id: n3
+    label: chấm bộ một
+    kind: client
+    x: 63
+    y: 14
+  - id: n4
+    label: bộ hai
+    kind: client
+    x: 88
+    y: 14
+  - id: n5
+    label: chấm bộ hai
+    kind: client
+    x: 80
+    y: 46
+  - id: n6
+    label: sổ lỗi
+    kind: storage
+    x: 50
+    y: 46
+  - id: n7
+    label: câu chắc trước
+    kind: cache
+    x: 20
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+  - id: e6
+    from: n6
+    to: n7
+steps:
+- title: Mỗi vòng gạch bớt vài dòng trong bảng
+  tag: problem
+  body: |-
+    Năm câu gói trong năm phút. Phút đầu để gạch câu mẫu và dán nhãn, ba phút giữa để ghép, phút cuối để đổi chỗ thử và ghi phiếu.
+
+    Ba phút giữa đi theo bốn vòng:
+
+    - **Vòng 1:** cảm ơn, xin lỗi, tạm biệt.
+    - **Vòng 2:** từ hỏi mà bảng chỉ có một câu mang nhãn đó.
+    - **Vòng 3:** câu có 吗, 呢, 吧.
+    - **Vòng 4:** lời kể và những câu còn giằng co.
+
+    Đặt đồng hồ rồi làm bộ một. Nghĩa của câu nằm ở bước chấm.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Nhãn khá rõ
+  tag: how
+  body: |-
+    - A 没关系，我还有。(Méi guānxi, wǒ hái yǒu.)
+    - B 不会，你问老师吧。(Bú huì, nǐ wèn lǎoshī ba.)
+    - C 四点十分。(Sì diǎn shí fēn.)
+    - D 太小了，我不喜欢。(Tài xiǎo le, wǒ bù xǐhuan.)
+    - E 她们是我妹妹的同学。(Tāmen shì wǒ mèimei de tóngxué.)
+    - F 在椅子上。(Zài yǐzi shang.)
+
+    Câu mẫu, đã ghi F: 我的包呢？(Wǒ de bāo ne?)
+
+    26. 你看，这个房间怎么样？(Nǐ kàn, zhège fángjiān zěnmeyàng?)
+    27. 那些学生是谁？(Nàxiē xuésheng shì shéi?)
+    28. 对不起，我喝了你的水。(Duìbuqǐ, wǒ hēle nǐ de shuǐ.)
+    29. 你会写这个字吗？(Nǐ huì xiě zhège zì ma?)
+    30. 你下午几点上课？(Nǐ xiàwǔ jǐ diǎn shàngkè?)
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: D, E, A, B, C
+  tag: how
+  body: |-
+    Câu mẫu: Túi của tôi đâu? Ở trên ghế.
+
+    **Vòng 1:** câu 28, **A**. Xin lỗi, tôi uống nước của bạn rồi. Không sao, tôi còn nữa.
+
+    **Vòng 2:** ba từ hỏi, mỗi nhãn một câu.
+
+    - Câu 30, **C**: 几点 (jǐ diǎn). Chiều bạn học lúc mấy giờ? Bốn giờ mười.
+    - Câu 27, **E**: 谁 (shéi). Mấy học sinh kia là ai? Họ là bạn học của em gái tôi.
+    - Câu 26, **D**: 怎么样 (zěnmeyàng). Bạn xem, phòng này thế nào? Nhỏ quá, tôi không thích.
+
+    **Vòng 3:** câu 29, **B**: 会 (huì). Bạn biết viết chữ này không? Không, bạn hỏi thầy đi.
+
+    B và D đều có 不 (bù), nhưng chỉ B lặp lại chữ 会 của câu hỏi.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Chữ trùng nằm sai chỗ
+  tag: how
+  body: |-
+    - A 是我女儿写的。(Shì wǒ nǚ'ér xiě de.)
+    - B 好，坐出租车去。(Hǎo, zuò chūzūchē qù.)
+    - C 不客气，明天见。(Bú kèqi, míngtiān jiàn.)
+    - D 她今年六岁。(Tā jīnnián liù suì.)
+    - E 他去买面包了。(Tā qù mǎi miànbāo le.)
+    - F 八个，都是我的学生。(Bā gè, dōu shì wǒ de xuésheng.)
+
+    Câu mẫu, đã ghi E: 你爸爸呢？(Nǐ bàba ne?)
+
+    26. 这些字真漂亮！(Zhèxiē zì zhēn piàoliang!)
+    27. 八点了，我们去学校吧。(Bā diǎn le, wǒmen qù xuéxiào ba.)
+    28. 你女儿几岁了？(Nǐ nǚ'ér jǐ suì le?)
+    29. 谢谢你，我回家了。(Xièxie nǐ, wǒ huí jiā le.)
+    30. 房间里有几个人？(Fángjiān li yǒu jǐ gè rén?)
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: A, B, D, C, F
+  tag: how
+  body: |-
+    Câu mẫu: Bố bạn đâu? Bố tôi đi mua bánh mì rồi.
+
+    **Vòng 1:** câu 29, **C**. Cảm ơn bạn, tôi về nhà đây. Không có gì, mai gặp.
+
+    **Vòng 2:**
+
+    - Câu 28, **D**: 几岁 (jǐ suì). Con gái bạn mấy tuổi rồi? Cháu năm nay sáu tuổi.
+    - Câu 30, **F**: 几个人 (jǐ gè rén). Trong phòng có mấy người? Tám người, đều là học sinh của tôi.
+
+    **Vòng 3:** câu 27, **B**: 吧 rủ gọi 好. Tám giờ rồi, mình tới trường thôi. Được, đi taxi nhé.
+
+    **Vòng 4:** câu 26, **A**. Mấy chữ này đẹp thật! Con gái tôi viết đấy.
+
+    Hai cái bẫy: 女儿 trùng ở câu 28 và A, 八 trùng ở câu 27 và F.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Một câu sai thường kéo theo một câu nữa
+  tag: tradeoff
+  body: |-
+    Mỗi lỗi ghi ba ý: **câu**, **nguyên nhân**, **câu bị mất theo**. Nguyên nhân chọn trong năm tên:
+
+    - Trùng chữ: thấy chữ giống là ghép
+    - Sai nhãn: hỏi nơi mà đáp người
+    - Sai người: hỏi về bạn mà đáp về anh ấy
+    - Sai phía: việc đã qua, việc sắp tới
+    - Giằng co: ghép câu dễ tính trước
+
+    Ví dụ ở bộ hai: "28 chọn A, trùng chữ 女儿, mất luôn câu 26". Nguyên nhân nào xuất hiện ba lần thì quay lại bài dạy phần đó.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+- title: Thứ tự làm cho phòng thi
+  tag: recap
+  body: |-
+    1. Gạch câu mẫu, dán nhãn năm câu đáp.
+    2. Bốn vòng: cặp cố định, từ hỏi, 吗 呢 吧, phần còn lại.
+    3. Đổi chỗ thử hai câu đáp từng giằng co.
+    4. Ghi phiếu, kiểm năm chữ cái khác nhau, sang câu 31.
+
+    Làm lại hai bộ này sau ba ngày, lần này che phần chữ Hán của lời thoại và chỉ nhìn pinyin. Lần sau nữa che pinyin. Câu nào chậm hẳn khi mất pinyin thì chép chữ Hán của câu đó.
+  key: Vòng sau dễ hơn nhờ vòng trước đã gạch đúng, nên đừng gạch khi chưa chắc.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  - n7
+  flow:
+  - e6
+  focus:
+  - n7
+check:
+- q: Bảng còn một câu đáp nói về giờ và hai câu đáp cùng mở đầu bằng 好 (hǎo). Nên ghép lời thoại nào trước?
+  options:
+  - 我们去商店吧。(Wǒmen qù shāngdiàn ba.)
+  - 现在几点了？(Xiànzài jǐ diǎn le?)
+  - 你来我家吧。(Nǐ lái wǒ jiā ba.)
+  answer: 1
+  why: Câu "Bây giờ mấy giờ rồi?" chỉ có một câu đáp mang nhãn giờ nên chốt được ngay. Hai lời rủ kia đều có thể
+    nhận 好, phải đọc thêm nửa sau, nên làm sau.
+- q: 'Lời thoại: 我姐姐明天来北京。(Wǒ jiějie míngtiān lái Běijīng.) Chọn câu đáp nào?'
+  options:
+  - 太好了，她几点到？(Tài hǎo le, tā jǐ diǎn dào?)
+  - 没关系，北京很大。(Méi guānxi, Běijīng hěn dà.)
+  - 是，我是北京人。(Shì, wǒ shì Běijīngrén.)
+  answer: 0
+  why: 'Lời kể: Mai chị tôi tới Bắc Kinh. Phản ứng hợp là vui và hỏi thêm: Hay quá, mấy giờ chị ấy tới? Hai câu
+    kia trùng 北京, nhưng không ai xin lỗi và cũng không ai hỏi quê quán.'
+- q: 'Lời thoại: 你怎么不喝牛奶？(Nǐ zěnme bù hē niúnǎi?) Chọn câu đáp nào?'
+  options:
+  - 牛奶二十块。(Niúnǎi èrshí kuài.)
+  - 好，我们去买牛奶。(Hǎo, wǒmen qù mǎi niúnǎi.)
+  - 我不喜欢，我喝茶。(Wǒ bù xǐhuan, wǒ hē chá.)
+  answer: 2
+  why: '怎么不 hỏi lý do: Sao bạn không uống sữa? Đáp: Tôi không thích, tôi uống trà. Câu đầu trả lời giá, câu thứ
+    hai nhận một lời rủ.'
+- q: Bạn ghép 你儿子在哪儿上学？(Nǐ érzi zài nǎr shàngxué?) với 我儿子七岁。(Wǒ érzi qī suì.) và bị sai. Ghi nguyên nhân nào vào
+    sổ lỗi?
+  options:
+  - 'Trùng chữ: thấy 儿子 là ghép, quên từ hỏi 哪儿'
+  - 'Sai người: hỏi về con trai mà đáp về con gái'
+  - 'Sai phía: hỏi việc sắp tới mà đáp việc đã qua'
+  answer: 0
+  why: Lời thoại hỏi "Con trai bạn học ở đâu?", câu đáp nói "Con trai tôi bảy tuổi". Cả hai câu cùng nói về con
+    trai và không có mốc đã qua hay sắp tới. Lỗi là bám chữ 儿子, bỏ qua nhãn nơi.

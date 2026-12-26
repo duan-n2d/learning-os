@@ -1,0 +1,215 @@
+id: hsk1-r2-02
+chapter: HSK 1 · Đọc 2 · Ghép câu hỏi với câu đáp
+order: 1602
+title: 'Hai câu 吗 trong một bộ: soi động từ, rồi soi người'
+level: beginner
+minutes: 10
+summary: Khi cả bảng có nhiều câu đáp mở đầu bằng 是, 没有, 不, chữ đầu không đủ để chọn. Người và nửa sau của câu đáp
+  mới tách được chúng.
+learn:
+- 你 trong câu hỏi thành 我 trong câu đáp
+- 'Khớp động từ: hỏi 有 đáp 有, hỏi 会 đáp 会'
+- Hai câu đáp cùng mở đầu bằng 没有 thì đọc nửa sau
+- 好吗 ở cuối câu là lời rủ, không phải câu hỏi có hay không
+diagram:
+  nodes:
+  - id: n1
+    label: hai câu có 是
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: đổi vai
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: khớp động từ
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: hai câu 没有
+    kind: storage
+    x: 84
+    y: 46
+  - id: n5
+    label: có 好吗
+    kind: client
+    x: 50
+    y: 46
+  - id: n6
+    label: ba lần soi
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Cùng động từ, khác người
+  tag: problem
+  body: |-
+    Hai lời thoại:
+
+    - 你是学生吗？(Nǐ shì xuésheng ma?) Bạn là học sinh à?
+    - 你妹妹是学生吗？(Nǐ mèimei shì xuésheng ma?) Em gái bạn là học sinh à?
+
+    Hai câu đáp:
+
+    - 是，我在北京学习。(Shì, wǒ zài Běijīng xuéxí.) Phải, tôi học ở Bắc Kinh.
+    - 不是，她今年三岁。(Bú shì, tā jīnnián sān suì.) Không phải, em ấy năm nay ba tuổi.
+
+    Cả hai lời thoại đều hỏi bằng 是, nên cả 是 lẫn 不是 đều có vẻ dùng được. Thứ tách chúng là **người**: 你 (nǐ) bạn đi với 我 (wǒ) tôi, 你妹妹 đi với 她 (tā) em ấy.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Người trong câu hỏi đổi tên ở câu đáp
+  tag: idea
+  body: |-
+    - 你, 您 (nǐ, nín) bạn, ông, bà: đáp bằng 我
+    - 你们 (nǐmen) các bạn: đáp bằng 我们 (wǒmen) chúng tôi
+    - 你妈妈 (nǐ māma) mẹ bạn: đáp bằng 她 hoặc 我妈妈
+    - 李先生 (Lǐ xiānsheng) ông Lý: đáp bằng 他 (tā)
+    - 这个, 那个 (zhège, nàge) cái này, cái kia: thường được bỏ hẳn
+
+    Câu hỏi về "các bạn" mà câu đáp nói 他 thì gần như chắc là câu đáp của người khác. Khi hai câu đáp cùng nhãn, hãy so người trước, vì chỉ cần nhìn một chữ.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: 有, 会, 想 mỗi chữ một câu đáp
+  tag: how
+  body: |-
+    - 你家有小狗吗？(Nǐ jiā yǒu xiǎogǒu ma?) Nhà bạn có chó con không?
+    - 你会写我的名字吗？(Nǐ huì xiě wǒ de míngzi ma?) Bạn biết viết tên tôi không?
+    - 你想喝茶吗？(Nǐ xiǎng hē chá ma?) Bạn muốn uống trà không?
+
+    Bảng câu đáp:
+
+    - 不会，我不会写汉字。(Bú huì, wǒ bú huì xiě Hànzì.) Không, tôi không biết viết chữ Hán.
+    - 不想，我想喝水。(Bù xiǎng, wǒ xiǎng hē shuǐ.) Không, tôi muốn uống nước.
+    - 没有，有一只猫。(Méiyǒu, yǒu yì zhī māo.) Không, có một con mèo.
+
+    Tiếng Việt dịch cả ba thành "không", tiếng Trung giữ động từ: 会, 想, 有. Đọc hai chữ đầu là ghép xong.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Chữ đầu giống nhau, nửa sau mới chọn
+  tag: tradeoff
+  body: |-
+    - 你有弟弟吗？(Nǐ yǒu dìdi ma?) Bạn có em trai không?
+    - 你有汉语书吗？(Nǐ yǒu Hànyǔ shū ma?) Bạn có sách tiếng Trung không?
+
+    Hai câu đáp còn lại:
+
+    - 没有，我想去买一本。(Méiyǒu, wǒ xiǎng qù mǎi yì běn.) Không, tôi muốn đi mua một quyển.
+    - 没有，我有两个妹妹。(Méiyǒu, wǒ yǒu liǎng gè mèimei.) Không, tôi có hai em gái.
+
+    Bỏ qua 没有, đọc sau dấu phẩy: 一本 (yì běn) một quyển thuộc về sách, 妹妹 (mèimei) em gái thuộc về em trai.
+  key: Chữ đầu câu đáp khớp động từ, nửa sau dấu phẩy khớp chuyện đang nói.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Cái đuôi 好吗 đổi câu kể thành lời rủ
+  tag: how
+  body: |-
+    我们坐火车去，好吗？(Wǒmen zuò huǒchē qù, hǎo ma?) Mình đi tàu nhé?
+
+    Câu này có 吗 nhưng người nói không hỏi bạn có đi tàu hay không. Đây là lời đề nghị: bạn nhận lời bằng 好 (hǎo) được, hoặc nêu lý do từ chối.
+
+    **Làm thử:** ghép 这是你的杯子吗？(Zhè shì nǐ de bēizi ma?) Đây là cốc của bạn à? và 你喝我的水，好吗？(Nǐ hē wǒ de shuǐ, hǎo ma?) Bạn uống nước của tôi nhé? với hai câu đáp: 不是，我的是大的 (bú shì, wǒ de shì dà de) không, của tôi là cái to; 好，谢谢 (hǎo, xièxie) được, cảm ơn.
+
+    Câu có 是 lấy 不是, câu có 好吗 lấy 好.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Động từ, người, nửa sau
+  tag: recap
+  body: |-
+    Với mỗi lời thoại có 吗, soi theo thứ tự:
+
+    1. **Động từ**: 是, 有, 会, 想 hay 好吗? Câu đáp mở đầu bằng cùng chữ đó.
+    2. **Người**: 你 thành 我, 你们 thành 我们, người thứ ba thành 他 hoặc 她.
+    3. **Nửa sau** dấu phẩy: có cùng chuyện với câu hỏi không?
+
+    Tự viết hai câu hỏi có 有…吗 về hai đồ vật khác nhau, rồi viết hai câu đáp cùng bắt đầu bằng 没有 sao cho người khác vẫn ghép đúng được.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Lời thoại: 你们是同学吗？(Nǐmen shì tóngxué ma?) Chọn câu đáp nào?'
+  options:
+  - 是，我们在一个学校。(Shì, wǒmen zài yí gè xuéxiào.)
+  - 是，他在学校工作。(Shì, tā zài xuéxiào gōngzuò.)
+  - 有，我有很多同学。(Yǒu, wǒ yǒu hěn duō tóngxué.)
+  answer: 0
+  why: 'Câu hỏi là "Các bạn là bạn học à?". 你们 đổi thành 我们: Phải, chúng tôi học cùng trường. Câu thứ hai nói về
+    他 (anh ấy), câu thứ ba đáp cho câu hỏi có 有.'
+- q: 'Lời thoại: 你哥哥会说汉语吗？(Nǐ gēge huì shuō Hànyǔ ma?) Chọn câu đáp nào?'
+  options:
+  - 会，我会说汉语。(Huì, wǒ huì shuō Hànyǔ.)
+  - 会，他在中国工作。(Huì, tā zài Zhōngguó gōngzuò.)
+  - 有，他有汉语书。(Yǒu, tā yǒu Hànyǔ shū.)
+  answer: 1
+  why: 'Hỏi về anh trai thì đáp bằng 他: Biết, anh ấy làm việc ở Trung Quốc. Câu đầu trùng nhiều chữ nhất nhưng nói
+    về "tôi", câu cuối sai động từ.'
+- q: 'Lời thoại: 你有苹果吗？(Nǐ yǒu píngguǒ ma?) Chọn câu đáp nào?'
+  options:
+  - 没有，我没有哥哥。(Méiyǒu, wǒ méiyǒu gēge.)
+  - 不是，这是苹果。(Bú shì, zhè shì píngguǒ.)
+  - 没有，我有面包。(Méiyǒu, wǒ yǒu miànbāo.)
+  answer: 2
+  why: 'Câu hỏi là "Bạn có táo không?". Đáp: Không, tôi có bánh mì. Câu đầu đúng động từ nhưng nói về anh trai;
+    不是 chỉ đáp cho câu hỏi có 是.'
+- q: 'Lời thoại: 我们今天在家吃饭，好吗？(Wǒmen jīntiān zài jiā chī fàn, hǎo ma?) Chọn câu đáp nào?'
+  options:
+  - 是，这是我家。(Shì, zhè shì wǒ jiā.)
+  - 好，我去买菜。(Hǎo, wǒ qù mǎi cài.)
+  - 没有，家里没有人。(Méiyǒu, jiā li méiyǒu rén.)
+  answer: 1
+  why: 'Đây là lời rủ: Hôm nay mình ăn ở nhà nhé? Nhận lời bằng 好: Được, tôi đi mua đồ ăn. Hai câu kia nhắc 家 (nhà)
+    nhưng không nhận lời cũng không từ chối.'

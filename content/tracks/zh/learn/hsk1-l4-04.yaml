@@ -1,0 +1,208 @@
+id: hsk1-l4-04
+chapter: HSK 1 · Nghe 4 · Nghe một câu, trả lời câu hỏi
+order: 1404
+title: 'Giờ, thứ, ngày: nghe số nhưng đừng dịch thẳng'
+level: beginner
+minutes: 11
+summary: 星期二 là thứ Ba chứ không phải thứ Hai. Bài này tập nghe đúng thứ, giờ, ngày tháng và đổi được "ngày mai"
+  ra một thứ cụ thể.
+learn:
+- 星期 cộng số, lệch một bậc so với "thứ" của tiếng Việt
+- 点, 半 và tiếng chỉ buổi đứng trước giờ
+- Tháng đứng trước ngày, ngược với tiếng Việt
+- 八点 là lúc tám giờ, 八个小时 là tám tiếng đồng hồ
+diagram:
+  nodes:
+  - id: n1
+    label: sān mà thứ Tư
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: so tiếng với tiếng
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: buổi + giờ + 半
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: tháng rồi ngày
+    kind: storage
+    x: 84
+    y: 46
+  - id: n5
+    label: 点 và 小时
+    kind: service
+    x: 50
+    y: 46
+  - id: n6
+    label: đọc thành tiếng
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Nghe số ba, nghĩ ngay "thứ Ba"
+  tag: problem
+  body: |-
+    Đề in:
+
+    - A: 星期二 (xīngqī'èr) thứ Ba
+    - B: 星期三 (xīngqīsān) thứ Tư
+    - C: 星期四 (xīngqīsì) thứ Năm
+
+    > **Kể:** 我星期三去中国。(Wǒ xīngqīsān qù Zhōngguó.) Thứ Tư tôi đi Trung Quốc.
+    > **Hỏi:** 他星期几去中国？(Tā xīngqī jǐ qù Zhōngguó?) Thứ mấy anh ấy đi Trung Quốc?
+
+    Người Việt nghe *sān* hay dịch thành "thứ Ba", rồi nhìn sang A. Đáp án là B. Tiếng Trung đếm từ 星期一 (xīngqīyī) là thứ Hai, nên số luôn **kém một** so với tiếng Việt. Chủ nhật không có số: 星期天 (xīngqītiān).
+  show:
+  - n1
+  focus:
+  - n1
+- title: Đừng đi vòng qua tiếng Việt
+  tag: how
+  body: |-
+    Lựa chọn in bằng chữ Hán có pinyin. Vậy nghe *xīngqīsān* thì tìm đúng *xīngqīsān*, không cần biết đó là thứ mấy trong tiếng Việt.
+
+    Chỉ phải tính khi câu kể dùng 今天 (jīntiān) hôm nay, 明天 (míngtiān) ngày mai, 后天 (hòutiān) ngày kia:
+
+    > **Kể:** 今天星期四，我明天去上海。(Jīntiān xīngqīsì, wǒ míngtiān qù Shànghǎi.) Hôm nay thứ Năm, mai tôi đi Thượng Hải.
+    > **Hỏi:** 她星期几去上海？(Tā xīngqī jǐ qù Shànghǎi?) Thứ mấy cô ấy đi Thượng Hải?
+
+    Đếm tiếp một bậc: bốn rồi năm. Đáp án: 星期五 (xīngqīwǔ) thứ Sáu. Từ "thứ Năm" có trong câu kể nhưng là hôm nay.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Giờ có ba mảnh, mất mảnh nào cũng sai
+  tag: how
+  body: |-
+    上午九点半 (shàngwǔ jiǔ diǎn bàn) chín rưỡi sáng gồm buổi, số giờ và phần lẻ.
+
+    - **Buổi đứng trước:** 早上 (zǎoshang) sáng sớm, 上午 (shàngwǔ) buổi sáng, 中午 (zhōngwǔ) trưa, 下午 (xiàwǔ) chiều, 晚上 (wǎnshang) tối.
+    - **Hai giờ** là 两点 (liǎng diǎn), không nói 二点.
+    - **Phần lẻ đứng sau 点:** 半 (bàn) rưỡi, 二十分 (èrshí fēn) hai mươi phút.
+
+    **Làm thử:** đề in 八点 (bā diǎn), 八点半 (bā diǎn bàn), 九点半 (jiǔ diǎn bàn). Nghe 我们早上八点半上课。(Wǒmen zǎoshang bā diǎn bàn shàngkè.) Sáng chúng tôi vào học lúc tám rưỡi. Chọn 八点半; ai dừng tai ở *bā diǎn* sẽ chọn nhầm tám giờ.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: 四月十号 không phải ngày bốn tháng mười
+  tag: tradeoff
+  body: |-
+    Tiếng Việt nói ngày trước, tháng sau. Tiếng Trung nói từ lớn đến nhỏ: 月 (yuè) tháng, rồi 号 (hào) ngày.
+
+    - 四月十号 (sì yuè shí hào) ngày 10 tháng 4
+    - 十月四号 (shí yuè sì hào) ngày 4 tháng 10
+
+    Hai lựa chọn đảo số như vậy là bẫy dễ gặp, vì cả hai số bạn đều nghe thấy. Bám vào tiếng đứng sau số: số trước *yuè* là tháng, số trước *hào* là ngày.
+  key: 'Tiếng Trung nói từ lớn tới nhỏ: tháng, ngày, thứ, buổi, giờ, phút.'
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Lúc mấy giờ, hay trong mấy tiếng
+  tag: idea
+  body: |-
+    > 我妈妈八点上班，一天工作七个小时。(Wǒ māma bā diǎn shàngbān, yì tiān gōngzuò qī gè xiǎoshí.) Mẹ tôi tám giờ vào làm, một ngày làm bảy tiếng.
+
+    - 几点 (jǐ diǎn) hỏi thời điểm: 他妈妈几点上班？(Tā māma jǐ diǎn shàngbān?) Mẹ anh ấy mấy giờ vào làm? Đáp: 八点.
+    - 几个小时 (jǐ gè xiǎoshí) hỏi độ dài: 她一天工作几个小时？(Tā yì tiān gōngzuò jǐ gè xiǎoshí?) Bà làm mấy tiếng một ngày? Đáp: 七个小时 (qī gè xiǎoshí).
+
+    Tiếng Việt cũng tách "tám giờ" với "bảy tiếng". Có 个 đứng trước 小时 là độ dài.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Đọc thầm ba lựa chọn trước khi nghe
+  tag: recap
+  body: |-
+    Khi thấy ba lựa chọn là thời gian:
+
+    1. Đọc thầm bằng tiếng Trung, để tai chờ đúng âm thay vì chờ con số.
+    2. Xem chúng khác nhau ở mảnh nào: buổi, giờ, phần lẻ, tháng hay ngày.
+    3. Nghe có 今天, 明天, 后天 kèm một thứ thì chuẩn bị đếm.
+
+    Tập tại chỗ: nhìn lịch, nói hôm nay là tháng mấy, ngày mấy, thứ mấy, rồi nói ngày kia là thứ mấy.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Kể: 今天星期六，我明天和家人去吃饭。(Jīntiān xīngqīliù, wǒ míngtiān hé jiārén qù chī fàn.) Hỏi: 他们星期几去吃饭？(Tāmen xīngqī jǐ
+    qù chī fàn?)'
+  options:
+  - 星期五 (xīngqīwǔ)
+  - 星期六 (xīngqīliù)
+  - 星期天 (xīngqītiān)
+  answer: 2
+  why: '"Hôm nay thứ Bảy, mai tôi đi ăn với gia đình." Sau thứ Bảy là Chủ nhật. 星期六 có trong câu kể nhưng là hôm
+    nay; 星期五 là hôm qua.'
+- q: 'Kể: 我们晚上七点半看电影。(Wǒmen wǎnshang qī diǎn bàn kàn diànyǐng.) Hỏi: 他们几点看电影？(Tāmen jǐ diǎn kàn diànyǐng?)'
+  options:
+  - 七点 (qī diǎn)
+  - 七点半 (qī diǎn bàn)
+  - 八点半 (bā diǎn bàn)
+  answer: 1
+  why: '"Bảy rưỡi tối chúng tôi xem phim." Phải giữ cả tiếng bàn sau diǎn. Bảy giờ thiếu nửa tiếng, tám rưỡi lệch
+    một giờ.'
+- q: 'Kể: 我九月二号去中国。(Wǒ jiǔ yuè èr hào qù Zhōngguó.) Hỏi: 她几月几号去中国？(Tā jǐ yuè jǐ hào qù Zhōngguó?)'
+  options:
+  - 九月二号 (jiǔ yuè èr hào)
+  - 二月九号 (èr yuè jiǔ hào)
+  - 九月十二号 (jiǔ yuè shí'èr hào)
+  answer: 0
+  why: '"Ngày 2 tháng 9 tôi đi Trung Quốc." Số trước yuè là tháng chín, số trước hào là ngày hai. Ngày 9 tháng 2
+    đảo hai số; ngày 12 tháng 9 thêm tiếng shí vào ngày.'
+- q: 'Kể: 我下午三点学汉语，学两个小时。(Wǒ xiàwǔ sān diǎn xué Hànyǔ, xué liǎng gè xiǎoshí.) Hỏi: 他学几个小时？(Tā xué jǐ gè xiǎoshí?)'
+  options:
+  - 三个小时 (sān gè xiǎoshí)
+  - 两个小时 (liǎng gè xiǎoshí)
+  - 五个小时 (wǔ gè xiǎoshí)
+  answer: 1
+  why: '"Ba giờ chiều tôi học tiếng Trung, học hai tiếng." Độ dài là hai tiếng. Số ba đi với 点 nên là giờ bắt đầu,
+    còn năm giờ là lúc học xong chứ không phải số tiếng học.'

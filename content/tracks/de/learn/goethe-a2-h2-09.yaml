@@ -1,0 +1,254 @@
+id: goethe-a2-h2-09
+chapter: Goethe A2 · Hören Teil 2 · Một cuộc trò chuyện
+order: 2709
+title: 'Giải mẫu: tuần làm việc đầu tiên của Miriam ở khách sạn'
+level: intermediate
+minutes: 13
+summary: Một đề đủ chín hình và năm ngày, giải từng ngày với bằng chứng và lý do loại, rồi kiểm lại bằng danh sách
+  hình.
+learn:
+- Đi trọn một đề theo đúng trình tự
+- Nêu bằng chứng tiếng Đức cho từng đáp án
+- Giải thích vì sao ba hình thừa ra
+- Kiểm tra mỗi hình chỉ dùng một lần
+diagram:
+  nodes:
+  - id: n1
+    label: đề chín hình
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: Montag, Dienstag
+    kind: client
+    x: 17
+    y: 12
+  - id: n3
+    label: Mittwoch
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: Donnerstag
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: Freitag, Samstag
+    kind: client
+    x: 83
+    y: 48
+  - id: n6
+    label: kiểm chín hình
+    kind: storage
+    x: 50
+    y: 53
+  - id: n7
+    label: bốn chữ khoá
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+  - id: e6
+    from: n1
+    to: n7
+steps:
+- title: Nhìn đề và đặt tên cho hình
+  tag: problem
+  body: |-
+    > Was macht Miriam an welchem Tag?
+    > Beispiel: Montag: **i**
+    > Dienstag, Mittwoch, Donnerstag, Freitag, Samstag: ?
+
+    - a [hình: dọn giường]: *Betten machen*
+    - b [hình: bày đĩa lên bàn]: *Tische decken*
+    - c [hình: đón khách ở quầy]: *Rezeption*
+    - d [hình: xách va li]: *Koffer tragen*
+    - e [hình: cắm hoa]: *Blumen*
+    - f [hình: gõ máy tính]: *E-Mails*
+    - g [hình: dẫn khách xem phố]: *Stadt zeigen*
+    - h [hình: gọt khoai tây]: *Kartoffeln*
+    - i [hình: mặc thử đồng phục]: *Uniform*
+
+    Hình i đã dùng cho ví dụ, gạch đi.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Câu ví dụ, rồi nhà bếp
+  tag: how
+  body: |-
+    > **Kolja:** Miriam, wie war deine erste Woche im Hotel?
+    > **Miriam:** Toll! Am Montag habe ich nur die Uniform anprobiert.
+    > **Kolja:** Und dann musstest du Betten machen?
+    > **Miriam:** Nein, das macht eine Firma. Am Dienstag war ich in der Küche und habe drei Stunden Kartoffeln geschält.
+
+    Nghĩa: Tuần đầu ở khách sạn thế nào? / Tuyệt! Thứ Hai mình chỉ mặc thử đồng phục. / Rồi cậu phải dọn giường à? / Không, việc đó có công ty làm. Thứ Ba mình ở trong bếp, gọt khoai tây ba tiếng liền.
+
+    **Dienstag: h**, nhờ *Kartoffeln geschält*. Hình a đi vào ngoặc: *das macht eine Firma*.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Quầy lễ tân đã có người
+  tag: how
+  body: |-
+    > **Kolja:** Oje. Und am Tag danach?
+    > **Miriam:** Da wollte ich an die Rezeption, aber dort war schon eine Kollegin. Also habe ich im Restaurant die Tische gedeckt.
+
+    Nghĩa: Ôi. Thế hôm sau? / Hôm đó mình muốn ra quầy lễ tân, nhưng ở đó đã có một chị đồng nghiệp. Thế là mình bày bàn trong nhà hàng.
+
+    *Am Tag danach* đếm từ thứ Ba, vậy là thứ Tư. *Wollte … aber* báo kế hoạch đổ. Việc thật đứng sau *also*: **Mittwoch: b**.
+
+    Gạch c trong ô thứ Tư, nhưng giữ hình c trong danh sách.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Va li là việc của Sven
+  tag: how
+  body: |-
+    > **Kolja:** Musst du auch die Koffer tragen?
+    > **Miriam:** Nein, das macht mein Kollege Sven. Ich habe am Donnerstag Rosen gekauft und in jedes Zimmer eine Vase gestellt.
+
+    Nghĩa: Cậu có phải xách va li không? / Không, việc đó đồng nghiệp Sven của mình làm. Thứ Năm mình mua hoa hồng rồi đặt vào mỗi phòng một bình.
+
+    Hình d vào ngoặc. Người nói không dùng chữ *Blumen*, chỉ có *Rosen* (hoa hồng) và *Vase* (bình hoa). Cả hai dẫn về hình cắm hoa: **Donnerstag: e**.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Thứ Bảy được kể trước thứ Sáu
+  tag: how
+  body: |-
+    > **Kolja:** Und die Rezeption?
+    > **Miriam:** Da war ich endlich am Samstag und habe viele Gäste begrüßt. Einen Tag vorher war es ruhig. Da habe ich nur E-Mails geschrieben.
+    > **Kolja:** Zeigst du den Gästen auch die Stadt?
+    > **Miriam:** Noch nicht. Das darf ich erst im Sommer.
+
+    Nghĩa: Còn quầy lễ tân? / Cuối cùng thứ Bảy mình được ra đó, đón rất nhiều khách. Hôm trước đó thì vắng. Mình chỉ viết e-mail. / Cậu có dẫn khách đi xem phố không? / Chưa. Đến hè mình mới được làm.
+
+    **Samstag: c**, **Freitag: f** nhờ *einen Tag vorher*. Hình g bị loại vì *noch nicht*.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Mỗi hình một số phận
+  tag: tradeoff
+  body: |-
+    Đáp án: Di **h**, Mi **b**, Do **e**, Fr **f**, Sa **c**. Đi qua danh sách một lượt:
+
+    - a: thừa, công ty khác làm
+    - b: thứ Tư
+    - c: bị bỏ ở thứ Tư, dùng ở thứ Bảy
+    - d: thừa, Sven làm
+    - e: thứ Năm
+    - f: thứ Sáu
+    - g: thừa, đến hè mới làm
+    - h: thứ Ba
+    - i: ví dụ
+
+    Sáu hình được dùng, ba hình thừa, không chữ cái nào lặp lại.
+  key: Nói được lý do thừa của cả ba hình thì bài gần như chắc chắn đúng.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+- title: Những chữ đã quyết định đề này
+  tag: recap
+  body: |-
+    - *Am Tag danach*, *einen Tag vorher*: đặt việc vào đúng ngày
+    - *wollte … aber … also*: bỏ quầy lễ tân, lấy bày bàn
+    - *das macht …*: việc của người khác
+    - *noch nicht*: việc chưa xảy ra
+
+    **Làm thử:** nếu Miriam nói *Sven war krank, also habe ich am Donnerstag die Koffer getragen* (Sven ốm nên thứ Năm mình xách va li), thứ Năm là hình nào? Đáp án: d, vì *also habe ich* chuyển việc sang cho Miriam.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  - n7
+  flow:
+  - e6
+  focus:
+  - n7
+check:
+- q: „Am Montag wollte ich an der Kaffeemaschine arbeiten, aber sie war kaputt. Also habe ich nur Gläser poliert.“
+    Thứ Hai người nói đã làm gì?
+  options:
+  - '[hình: pha cà phê bằng máy]'
+  - '[hình: lau ly thuỷ tinh]'
+  - '[hình: sửa máy pha cà phê]'
+  answer: 1
+  why: 'Việc thật đứng sau „also“: „Gläser poliert“ (lau bóng ly). Pha cà phê chỉ là ý định. Máy hỏng nhưng người
+    nói không kể mình sửa.'
+- q: „Am Samstag waren wir oben auf dem Turm. Einen Tag vorher haben wir im Park Enten gefüttert.“ Thứ Sáu họ làm
+    gì?
+  options:
+  - '[hình: đứng trên đỉnh tháp]'
+  - '[hình: đạp xe trong công viên]'
+  - '[hình: cho vịt ăn bên hồ]'
+  answer: 2
+  why: „Einen Tag vorher“ lùi một ngày từ thứ Bảy, vậy thứ Sáu là „Enten gefüttert“ (cho vịt ăn). Lên tháp là thứ
+    Bảy. Công viên có nhắc nhưng không ai đạp xe.
+- q: '„Ludwig: Musst du auch Traktor fahren? Edda: Nein, das macht mein Onkel. Ich habe am Mittwoch Äpfel gepflückt.“
+    Thứ Tư Edda làm gì?'
+  options:
+  - '[hình: hái táo trên cây]'
+  - '[hình: lái máy kéo]'
+  - '[hình: nướng bánh táo]'
+  answer: 0
+  why: „Äpfel gepflückt“ là hái táo. Lái máy kéo là việc của người bác (das macht mein Onkel). Bánh táo có táo nhưng
+    động từ không khớp.
+- q: „Am Dienstag habe ich den Kindern nur vorgelesen. Am Donnerstag auch, und danach haben wir einen Schneemann
+    gebaut.“ Thứ Năm chọn hình nào?
+  options:
+  - '[hình: đọc truyện cho trẻ em]'
+  - '[hình: trượt tuyết]'
+  - '[hình: đắp người tuyết]'
+  answer: 2
+  why: Thứ Ba chỉ có một việc nên hình đọc truyện thuộc về thứ Ba. Thứ Năm còn „einen Schneemann gebaut“ (đắp người
+    tuyết). Trượt tuyết không được nhắc.

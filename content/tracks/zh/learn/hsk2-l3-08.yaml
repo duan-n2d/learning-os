@@ -1,0 +1,215 @@
+id: hsk2-l3-08
+chapter: HSK 2 · Nghe 3 · Nghe hội thoại, trả lời câu hỏi
+order: 2108
+title: 'Phép tính giờ: còn, sớm hơn, muộn hơn'
+level: beginner
+minutes: 11
+summary: Đoạn thoại cho một mốc và một khoảng, câu hỏi lấy mốc còn lại. Biết từ nào bắt cộng, từ nào bắt trừ thì
+  phép tính chỉ còn một bước.
+learn:
+- '还有 kèm một khoảng: từ mốc sắp tới lùi lại ra bây giờ'
+- '以后 và 晚: tiến lên; 早: lùi lại'
+- Tính ngày qua 昨天, 明天, 后天
+- Khi nào không cần tính gì
+diagram:
+  nodes:
+  - id: n1
+    label: bây giờ mấy giờ
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: cộng hay trừ
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: tàu chạy lúc nào
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: sớm và muộn
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: ngày và số thừa
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: đường thẳng
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Hai mốc, một cái phải tự tìm
+  tag: problem
+  body: |-
+    Đề in:
+
+    - A: 七点半 (qī diǎn bàn) 7 giờ 30
+    - B: 八点 (bā diǎn) 8 giờ
+    - C: 八点半 (bā diǎn bàn) 8 giờ 30
+
+    > **Nữ:** 快走吧，电影八点开始！(Kuài zǒu ba, diànyǐng bā diǎn kāishǐ!) Đi nhanh lên, tám giờ phim chiếu rồi!
+    > **Nam:** 别急，还有半个小时呢。(Bié jí, hái yǒu bàn gè xiǎoshí ne.) Đừng vội, còn nửa tiếng nữa cơ.
+    > **Hỏi:** 现在几点？(Xiànzài jǐ diǎn?) Bây giờ mấy giờ?
+
+    8 giờ lùi nửa tiếng là 7 giờ 30: đáp án A. B nghe rõ nhất nhưng là giờ phim chiếu. C là cộng thay vì trừ.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Bốn từ quyết định chiều của phép tính
+  tag: idea
+  body: |-
+    Tìm giờ **hiện tại** từ một mốc:
+
+    - 还有十分钟 (hái yǒu shí fēnzhōng) còn mười phút nữa: mốc trừ mười phút.
+
+    Tìm giờ **việc xảy ra**:
+
+    - 十分钟以后 (shí fēnzhōng yǐhòu) mười phút sau: bây giờ cộng mười phút.
+    - 早到十分钟 (zǎo dào shí fēnzhōng) đến sớm mười phút: giờ hẹn trừ mười phút.
+    - 晚到十分钟 (wǎn dào shí fēnzhōng) đến muộn mười phút: giờ hẹn cộng mười phút.
+
+    Khoảng thời gian luôn có 分钟 (fēnzhōng) phút hoặc 小时 (xiǎoshí) tiếng; mốc giờ thì có 点 (diǎn). Nghe đơn vị là biết số nào là mốc, số nào là khoảng.
+  key: Có 点 là mốc, có 分钟 hoặc 小时 là khoảng.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Khi câu hỏi lấy mốc phía sau
+  tag: how
+  body: |-
+    > **Nam:** 现在三点四十，火车几点开？(Xiànzài sān diǎn sìshí, huǒchē jǐ diǎn kāi?) Bây giờ 3 giờ 40, mấy giờ tàu chạy?
+    > **Nữ:** 还有二十分钟。(Hái yǒu èrshí fēnzhōng.) Còn hai mươi phút nữa.
+    > **Hỏi:** 火车几点开？(Huǒchē jǐ diǎn kāi?) Mấy giờ tàu chạy?
+
+    Vẫn là 还有, nhưng lần này đã biết "bây giờ" và phải tìm giờ tàu chạy: 3 giờ 40 cộng 20 phút là 4 giờ, 四点 (sì diǎn).
+
+    Vì vậy đừng học thuộc "还有 là trừ". Vẽ nhanh một đường thẳng: bên trái là bây giờ, bên phải là sự kiện, ở giữa là khoảng. Điền hai số đã nghe, số thứ ba tự hiện ra.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Đến sớm hai mươi phút
+  tag: how
+  body: |-
+    > **Nam:** 不是九点上课吗？你怎么来得这么早？(Bú shì jiǔ diǎn shàngkè ma? Nǐ zěnme lái de zhème zǎo?) Chẳng phải chín giờ vào học sao? Sao bạn đến sớm thế?
+    > **Nữ:** 路上车少，早到了二十分钟。(Lùshang chē shǎo, zǎo dàole èrshí fēnzhōng.) Đường ít xe, nên đến sớm hai mươi phút.
+    > **Hỏi:** 女的几点到的？(Nǚ de jǐ diǎn dào de?) Người nữ đến lúc mấy giờ?
+
+    9 giờ trừ 20 phút là 8 giờ 40, 八点四十 (bā diǎn sìshí).
+
+    **Làm thử:** 我以前七点起床，现在早起半个小时。(Wǒ yǐqián qī diǎn qǐchuáng, xiànzài zǎo qǐ bàn gè xiǎoshí.) Trước đây tôi dậy lúc bảy giờ, bây giờ dậy sớm hơn nửa tiếng. Bây giờ dậy lúc nào? Đáp: 6 giờ 30.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Tính ngày, hoặc không tính gì cả
+  tag: tradeoff
+  body: |-
+    > **Nữ:** 今天是八号吧？(Jīntiān shì bā hào ba?) Hôm nay là mùng tám nhỉ?
+    > **Nam:** 不，八号是昨天。(Bù, bā hào shì zuótiān.) Không, mùng tám là hôm qua.
+
+    Hôm nay là 九号 (jiǔ hào) mùng chín. Ngày được gọi là 昨天 thì cộng một để ra hôm nay; gọi là 明天 (míngtiān) ngày mai thì trừ một; gọi là 后天 (hòutiān) ngày kia thì trừ hai.
+
+    Ngược lại, có câu không cần tính. Với đoạn phim ở đầu bài, nếu hỏi 电影几点开始？(Diànyǐng jǐ diǎn kāishǐ?) mấy giờ phim chiếu, đáp án là tám giờ, đúng như đã nghe. Nghe câu hỏi xong mới quyết định có tính hay không.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Vẽ một nét, điền hai số
+  tag: recap
+  body: |-
+    1. Vẽ một nét ngang, trên giấy khi luyện và trong đầu khi thi: trái là sớm hơn, phải là muộn hơn.
+    2. Đặt mốc có 点 vào đúng đầu.
+    3. Ghi khoảng có 分钟 hoặc 小时 lên trên nét.
+    4. Nghe câu hỏi: hỏi đầu trái, đầu phải hay chính cái khoảng?
+
+    Dùng lần nghe thứ hai để kiểm chiều: *hái yǒu*, *yǐhòu*, *zǎo* hay *wǎn*. Tính sai chiều vẫn ra một giờ có thật, có khi in sẵn trong ba lựa chọn, nên rất khó tự phát hiện.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Nam: 飞机不是十点到吗？(Fēijī bú shì shí diǎn dào ma?) Nữ: 对，但是今天晚到一个小时。(Duì, dànshì jīntiān wǎn dào yí gè xiǎoshí.)
+    Hỏi: 今天飞机几点到？(Jīntiān fēijī jǐ diǎn dào?)'
+  options:
+  - 九点 (jiǔ diǎn)
+  - 十点 (shí diǎn)
+  - 十一点 (shíyī diǎn)
+  answer: 2
+  why: '"Chẳng phải mười giờ máy bay tới sao?", "Đúng, nhưng hôm nay tới muộn một tiếng." 晚到 là cộng: mười cộng
+    một là mười một giờ. Chín giờ là trừ nhầm chiều, mười giờ là giờ thường ngày.'
+- q: 'Nữ: 考试几点开始？(Kǎoshì jǐ diǎn kāishǐ?) Nam: 两点，还有十分钟，快进去吧。(Liǎng diǎn, hái yǒu shí fēnzhōng, kuài jìnqù ba.)
+    Hỏi: 现在几点？(Xiànzài jǐ diǎn?)'
+  options:
+  - 一点五十 (yī diǎn wǔshí)
+  - 两点 (liǎng diǎn)
+  - 两点十分 (liǎng diǎn shí fēn)
+  answer: 0
+  why: '"Mấy giờ thi?", "Hai giờ, còn mười phút nữa, mau vào đi." Hai giờ lùi mười phút là 1 giờ 50. Hai giờ là
+    giờ bắt đầu thi, 2 giờ 10 là cộng thay vì trừ.'
+- q: 'Nam: 今天是你的生日吗？(Jīntiān shì nǐ de shēngrì ma?) Nữ: 不是，是明天，十五号。(Bú shì, shì míngtiān, shíwǔ hào.) Hỏi: 今天几号？(Jīntiān
+    jǐ hào?)'
+  options:
+  - 十五号 (shíwǔ hào)
+  - 十四号 (shísì hào)
+  - 十六号 (shíliù hào)
+  answer: 1
+  why: '"Hôm nay là sinh nhật bạn à?", "Không, ngày mai cơ, ngày 15." Mai là 15 thì hôm nay là 14. Ngày 16 là cộng
+    nhầm chiều.'
+- q: 'Nữ: 从你家到公司要多长时间？(Cóng nǐ jiā dào gōngsī yào duō cháng shíjiān?) Nam: 坐车二十分钟，走路一个小时。(Zuò chē èrshí fēnzhōng,
+    zǒulù yí gè xiǎoshí.) Hỏi: 男的走路去公司要多长时间？(Nán de zǒulù qù gōngsī yào duō cháng shíjiān?)'
+  options:
+  - 二十分钟 (èrshí fēnzhōng)
+  - 四十分钟 (sìshí fēnzhōng)
+  - 一个小时 (yí gè xiǎoshí)
+  answer: 2
+  why: '"Từ nhà bạn tới công ty mất bao lâu?", "Đi xe 20 phút, đi bộ một tiếng." Hỏi đi bộ nên lấy một tiếng, không
+    phải tính. 20 phút là đi xe; 40 phút là phần chênh, không ai hỏi.'

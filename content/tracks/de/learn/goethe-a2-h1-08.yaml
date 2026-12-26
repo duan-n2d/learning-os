@@ -1,0 +1,208 @@
+id: goethe-a2-h1-08
+chapter: Goethe A2 · Hören Teil 1 · Tin ngắn
+order: 2608
+title: 'Giá và giảm giá: con số nào là số phải trả'
+level: intermediate
+minutes: 11
+summary: Phân biệt giá cũ, giá mới, phần được bớt và điều kiện đi kèm trong lời giới thiệu ở cửa hàng và trên radio.
+learn:
+- statt, nur noch, um, auf, ab trong câu nói về giá
+- Ai được giảm, với điều kiện nào
+- So sánh billiger, günstiger, am günstigsten
+diagram:
+  nodes:
+  - id: n1
+    label: ba con số
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: um và auf
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: điều kiện
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: gợi ý trên radio
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: so sánh giá
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: ba câu kiểm
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Chỉ một số là giá hôm nay
+  tag: problem
+  body: |-
+    > Liebe Kundinnen und Kunden, nur heute kosten unsere Rucksäcke statt 60 Euro nur noch 45 Euro. Wenn Sie zwei kaufen, bezahlen Sie zusammen 80 Euro.
+
+    Nghĩa: Kính thưa quý khách, chỉ hôm nay ba lô của chúng tôi từ 60 euro còn 45 euro. Nếu mua hai chiếc, quý khách trả tổng cộng 80 euro.
+
+    > Was kostet heute ein Rucksack?
+    > a 45 Euro. b 60 Euro. c 80 Euro.
+
+    Nghĩa: Hôm nay một chiếc ba lô giá bao nhiêu?
+
+    60 là giá cũ, 80 là giá hai chiếc. Đề hỏi *ein Rucksack*: chọn **a**.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Bớt đi bao nhiêu hay còn bao nhiêu
+  tag: idea
+  body: |-
+    - *statt 60 Euro* (thay vì 60 euro): giá cũ
+    - *nur noch 45 Euro* (chỉ còn 45 euro): giá mới
+    - *um 15 Euro reduziert* (giảm đi 15 euro): phần bớt
+    - *auf 45 Euro reduziert* (giảm còn 45 euro): giá còn lại
+    - *zum halben Preis* (nửa giá): chia đôi
+    - *ab 10 Euro* (từ 10 euro): giá thấp nhất, có thể cao hơn
+
+    Hai chữ *um* và *auf* rất ngắn nhưng cho hai kết quả khác hẳn. Chiếc áo 50 euro giảm *um 20 Euro* còn 30, giảm *auf 20 Euro* thì còn 20.
+  key: '"um" là phần bớt đi, "auf" là giá còn lại.'
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Ai được giảm nhiều hơn
+  tag: how
+  body: |-
+    > Heute ist in unserer Sportabteilung alles um 20 Prozent reduziert. Mit der Kundenkarte bekommen Sie sogar 30 Prozent. Das Angebot gilt nicht für Fahrräder.
+
+    Nghĩa: Hôm nay mọi thứ ở khu thể thao giảm 20 phần trăm. Có thẻ khách hàng, quý khách còn được giảm 30 phần trăm. Ưu đãi không áp dụng cho xe đạp.
+
+    *Wer bekommt 30 Prozent?* (Ai được giảm 30 phần trăm?) Khách có thẻ.
+
+    **Làm thử:** giày thể thao 50 euro thì trả bao nhiêu? Không thẻ: bớt 10, còn 40 euro. Có thẻ: bớt 15, còn 35 euro. Xe đạp thì vẫn giá cũ.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Giá vé theo từng người
+  tag: how
+  body: |-
+    > Unser Tipp fürs Wochenende: Im Museum am Hafen gibt es eine neue Ausstellung über alte Schiffe. Der Eintritt kostet neun Euro, für Studierende sechs Euro. Kinder bis zwölf Jahre bezahlen nichts.
+
+    Nghĩa: Gợi ý cho cuối tuần: bảo tàng bên cảng có triển lãm mới về tàu cổ. Vé vào cửa chín euro, sinh viên sáu euro. Trẻ em đến mười hai tuổi không phải trả tiền.
+
+    Đề hỏi *Was bezahlt eine Studentin?* (Một nữ sinh viên trả bao nhiêu?): sáu euro. Hai người lớn đi với con mười tuổi trả 9 + 9 + 0 = 18 euro.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Từ rẻ hơn đến rẻ nhất
+  tag: tradeoff
+  body: |-
+    > Die grüne Jacke ist günstiger als die blaue, aber die rote ist am günstigsten.
+
+    Nghĩa: Áo khoác xanh lá rẻ hơn áo xanh dương, nhưng áo đỏ rẻ nhất.
+
+    **Làm thử:** áo nào đắt nhất? Áo đỏ rẻ nhất, áo xanh lá rẻ hơn xanh dương, vậy áo xanh dương đắt nhất. Câu không có chữ *teuer* (đắt) nhưng vẫn cho biết điều đó.
+
+    *Billiger* cũng là rẻ hơn, như *günstiger*. *Genauso teuer wie* là đắt bằng, *nicht so teuer wie* là không đắt bằng. Đừng nghe *teuer* rồi kết luận món đó đắt hơn.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Món nào, cho ai, trong thời gian nào
+  tag: recap
+  body: |-
+    Trước khi chốt một con số, kiểm:
+
+    1. **Món nào?** Một chiếc hay hai chiếc, giày hay xe đạp.
+    2. **Cho ai?** Mọi khách, khách có thẻ, sinh viên, trẻ em.
+    3. **Khi nào?** *nur heute* (chỉ hôm nay), *bis Samstag* (đến thứ Bảy), *letzte Woche* (tuần trước).
+
+    Ở lượt một, ghi mỗi số kèm một chữ: 60 cũ, 45 mới, 80 hai chiếc. Lượt hai chỉ cần kiểm ba câu trên. Số ghi trơ trọi không giúp gì khi phải chọn.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: '„Der Drucker kostet normalerweise 120 Euro, heute ist er um 30 Euro reduziert.“ Câu hỏi: Was kostet der Drucker
+    heute?'
+  options:
+  - 30 Euro
+  - 90 Euro
+  - 120 Euro
+  answer: 1
+  why: '„Um 30 Euro reduziert“ là bớt đi 30 euro: 120 − 30 = 90. Số 30 chỉ là giá nếu câu nói „auf 30 Euro reduziert“.
+    120 là giá thường ngày.'
+- q: '„Ein frisches Brot kostet vier Euro. Das Brot von gestern bekommen Sie zum halben Preis.“ Câu hỏi: Was kostet
+    das Brot von gestern?'
+  options:
+  - 2 Euro
+  - 4 Euro
+  - 6 Euro
+  answer: 0
+  why: '„Zum halben Preis“ là nửa giá: 4 : 2 = 2 euro. Bốn euro là giá bánh mới ra lò, còn sáu là cộng thêm nửa
+    giá thay vì bớt đi.'
+- q: '„Ab einem Einkauf von 50 Euro bringen wir Ihnen die Waren kostenlos nach Hause.“ Câu hỏi: Wem bringt das Geschäft
+    die Waren kostenlos nach Hause?'
+  options:
+  - Allen Kunden
+  - Kunden mit einem Einkauf von 45 Euro
+  - Kunden mit einem Einkauf von 65 Euro
+  answer: 2
+  why: „Ab 50 Euro“ nghĩa là từ 50 euro trở lên. 65 đủ điều kiện, 45 thì chưa đủ, nên cũng không phải khách nào
+    cũng được giao miễn phí.
+- q: '„Unser Mittagsmenü kostet acht Euro fünfzig. Mit Dessert bezahlen Sie zwei Euro mehr.“ Câu hỏi: Was kostet
+    das Menü mit Dessert?'
+  options:
+  - 6,50 Euro
+  - 8,50 Euro
+  - 10,50 Euro
+  answer: 2
+  why: '„Zwei Euro mehr“ là thêm hai euro: 8,50 + 2 = 10,50. Giá 8,50 là suất ăn không có tráng miệng.'

@@ -1,0 +1,212 @@
+id: hsk1-r4-08
+chapter: HSK 1 · Đọc 4 · Đọc đoạn ngắn, trả lời câu ★
+order: 1808
+title: 'Không ai nói tên nơi hay tên nghề: ráp hai chi tiết'
+level: beginner
+minutes: 11
+summary: Khi dòng ★ hỏi nơi chốn hoặc nghề mà đoạn không gọi tên, hãy ráp hai chi tiết để suy ra, và cảnh giác với
+  phương án lặp chữ.
+learn:
+- Chi tiết nào chỉ ra quán ăn, cửa hàng, bệnh viện, ga tàu
+- Suy ra nghề từ việc làm và người cùng làm
+- Vì sao phương án lặp chữ trong đoạn hay là bẫy
+diagram:
+  nodes:
+  - id: n1
+    label: ba món, hai trà
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: nơi chốn
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: nghề nghiệp
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: lời gọi
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: phương án lặp chữ
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: hai chi tiết
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Chữ "quán ăn" không xuất hiện
+  tag: problem
+  body: |-
+    > 你好，我们要三个菜和两杯茶。请问，有米饭吗？(Nǐ hǎo, wǒmen yào sān gè cài hé liǎng bēi chá. Qǐngwèn, yǒu mǐfàn ma?)
+    > ★ 他们在：(Tāmen zài:)
+    > A 学校 (xuéxiào) B 饭店 (fàndiàn) C 医院 (yīyuàn)
+
+    Nghĩa: Chào bạn, chúng tôi lấy ba món và hai cốc trà. Cho hỏi có cơm không? ★ Họ đang ở:
+
+    Hai chi tiết: 要三个菜 (gọi ba món) và 有米饭吗 (có cơm không). Người ta gọi món và hỏi cơm ở quán ăn. Chọn B.
+
+    Dò từng chữ thì không thấy 饭店 trong đoạn. Dạng này phải hỏi: người ta nói câu ấy **ở đâu**?
+  show:
+  - n1
+  focus:
+  - n1
+- title: Mỗi nơi có vài việc riêng
+  tag: how
+  body: |-
+    - 商店 (shāngdiàn, cửa hàng): 多少钱 (duōshao qián), 太贵了 (tài guì le), 有小的吗 (yǒu xiǎo de ma)
+    - 医院 (yīyuàn, bệnh viện): 医生 (yīshēng), 病 (bìng), 哪儿不舒服 (nǎr bù shūfu)
+    - 学校 (xuéxiào, trường): 上课 (shàngkè), 同学们 (tóngxuémen), 看书 (kàn shū)
+    - 火车站 (huǒchēzhàn, ga tàu): 票 (piào, vé), 几点开 (jǐ diǎn kāi)
+
+    **Làm thử:** 现在十点，火车十点二十开。我在买水，你在哪儿？(Xiànzài shí diǎn, huǒchē shí diǎn èrshí kāi. Wǒ zài mǎi shuǐ, nǐ zài nǎr?) Người nói ở đâu?
+
+    Đáp án: 火车站. Hai mươi phút nữa tàu chạy nên người ấy đã ở ga. "Mua nước" thì nơi nào cũng có, không giúp chọn.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Làm việc gì, với ai
+  tag: how
+  body: |-
+    > 我每天教学生写汉字，晚上在家看学生的本子。(Wǒ měi tiān jiāo xuésheng xiě Hànzì, wǎnshang zài jiā kàn xuésheng de běnzi.) Hằng ngày tôi dạy học sinh viết chữ Hán, buổi tối ở nhà xem vở của học sinh.
+
+    Việc là 教 (jiāo, dạy), người là 学生 (học sinh): nghề 老师 (lǎoshī, giáo viên).
+
+    Nơi làm việc chưa đủ để suy ra nghề. 她在医院工作 (tā zài yīyuàn gōngzuò) là cô ấy làm ở bệnh viện, nhưng bệnh viện còn có người nấu ăn, lái xe. Phải có thêm việc như 给人看病 (gěi rén kàn bìng, khám bệnh cho người ta) mới chọn được 医生 (yīshēng, bác sĩ).
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Ai đang nói với ai
+  tag: how
+  body: |-
+    Tiếng gọi ở đầu câu cho biết hai bên là ai:
+
+    - 同学们 (tóngxuémen, các em): giáo viên nói với học sinh
+    - 先生 (xiānsheng, ông), 女士 (nǚshì, bà, cô): người bán hàng, lái xe nói với khách
+    - 您 (nín): lời lịch sự với người lớn tuổi, với khách
+
+    > 同学们好！今天我们学习写汉字，请看书。(Tóngxuémen hǎo! Jīntiān wǒmen xuéxí xiě Hànzì, qǐng kàn shū.)
+    > ★ 说话的人是：(Shuōhuà de rén shì:)
+
+    Nghĩa: Chào các em! Hôm nay chúng ta học viết chữ Hán, mời các em nhìn sách. ★ Người nói là: 老师. Phương án 学生 lặp lại ý "học", nhưng học sinh là người **nghe**.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Chữ cũ để bẫy, chữ mới mới đúng
+  tag: tradeoff
+  body: |-
+    > 我妈妈在医院工作。她不是医生，她给大家做饭。(Wǒ māma zài yīyuàn gōngzuò. Tā bú shì yīshēng, tā gěi dàjiā zuò fàn.)
+    > ★ 他妈妈：(Tā māma:)
+    > A 是医生 (shì yīshēng) B 在饭店工作 (zài fàndiàn gōngzuò) C 会做饭 (huì zuò fàn)
+
+    Nghĩa: Mẹ tôi làm ở bệnh viện. Mẹ không phải bác sĩ, mẹ nấu cơm cho mọi người.
+
+    A lặp chữ 医生 nhưng bỏ 不是 (không phải). B suy từ "nấu cơm" ra "quán ăn", trái với 在医院. C là điều chắc chắn: ngày nào cũng nấu cho mọi người thì biết nấu.
+  key: Với câu phải suy ra, phương án lặp nguyên chữ của đoạn càng cần đọc kỹ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Một chi tiết để đoán, một chi tiết để chốt
+  tag: recap
+  body: |-
+    1. Ba phương án là nơi, nghề hoặc người, mà đoạn không có chữ nào trong đó: đây là câu phải suy ra.
+    2. Tìm chi tiết thứ nhất, đoán một phương án.
+    3. Tìm chi tiết thứ hai ủng hộ nó. Không có thì đoán lại.
+
+    **Làm thử:** 十块钱三个，很好吃，您要几个？(Shí kuài qián sān gè, hěn hǎochī, nín yào jǐ gè?) Người nói đang làm gì?
+
+    Đáp án: 卖东西 (mài dōngxi), bán hàng. Chi tiết một là giá mười tệ ba cái; chi tiết hai là câu hỏi khách lấy mấy cái.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Đoạn: 这件太大了，有小的吗？白色的多少钱？(Zhè jiàn tài dà le, yǒu xiǎo de ma? Báisè de duōshao qián?) ★ 他在做什么？(Tā zài zuò shénme?)'
+  options:
+  - 洗衣服 (xǐ yīfu)
+  - 看房间 (kàn fángjiān)
+  - 买衣服 (mǎi yīfu)
+  answer: 2
+  why: 件 là đơn vị của quần áo, và người nói hỏi cỡ nhỏ hơn, hỏi giá cái màu trắng, nên đang mua quần áo. Giặt quần
+    áo thì không hỏi giá; phòng ở không đếm bằng 件.
+- q: 'Đoạn: 先生，您去机场吗？请上车。现在路上车很少，二十分钟就到。(Xiānsheng, nín qù jīchǎng ma? Qǐng shàng chē. Xiànzài lùshang chē hěn shǎo,
+    èrshí fēnzhōng jiù dào.) ★ 说话的人做什么工作？(Shuōhuà de rén zuò shénme gōngzuò?)'
+  options:
+  - 开出租车 (kāi chūzūchē)
+  - 开飞机 (kāi fēijī)
+  - 卖飞机票 (mài fēijīpiào)
+  answer: 0
+  why: Người nói gọi khách là 先生, mời lên xe và báo hai mươi phút là tới, nên là người lái taxi. Sân bay chỉ là
+    nơi khách muốn tới, vì vậy lái máy bay và bán vé máy bay đều là bẫy cùng chủ đề.
+- q: 'Đoạn: 喂，你在哪儿？我没看见你。这儿人很多，现在七点五十了，我们的电影是八点的。(Wéi, nǐ zài nǎr? Wǒ méi kànjiàn nǐ. Zhèr rén hěn duō, xiànzài
+    qī diǎn wǔshí le, wǒmen de diànyǐng shì bā diǎn de.) ★ 说话的人在哪儿？(Shuōhuà de rén zài nǎr?)'
+  options:
+  - 家里 (jiā li)
+  - 电影院 (diànyǐngyuàn)
+  - 火车站 (huǒchēzhàn)
+  answer: 1
+  why: 'Đoạn nói: Alô, bạn ở đâu? Tôi không thấy bạn. Ở đây đông lắm, bây giờ 7:50 rồi, phim của mình lúc tám giờ.
+    Mười phút nữa phim chiếu, lại đang tìm nhau giữa chỗ đông người, nên là rạp chiếu phim. Ở nhà thì không đông
+    như vậy; ga tàu cũng đông nhưng không có phim.'
+- q: 'Đoạn: 你今天不要上班，回家多喝水，多休息。星期五再来我这儿看病。(Nǐ jīntiān bú yào shàngbān, huí jiā duō hē shuǐ, duō xiūxi. Xīngqīwǔ zài
+    lái wǒ zhèr kàn bìng.) ★ 说话的人是：(Shuōhuà de rén shì:)'
+  options:
+  - 医生 (yīshēng)
+  - 老师 (lǎoshī)
+  - 病人 (bìngrén)
+  answer: 0
+  why: Người nói dặn uống nước, nghỉ ngơi, thứ Sáu quay lại chỗ mình khám, nên là bác sĩ. Bệnh nhân là người nghe.
+    Giáo viên không khám bệnh.

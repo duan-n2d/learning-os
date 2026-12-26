@@ -1,0 +1,223 @@
+id: hsk1-r4-03
+chapter: HSK 1 · Đọc 4 · Đọc đoạn ngắn, trả lời câu ★
+order: 1803
+title: 'Hai người trong một đoạn: việc nào của ai'
+level: beginner
+minutes: 11
+summary: Đoạn có hai ba người thì dễ gặp phương án đúng việc nhưng sai người. Gắn mỗi việc với chủ của nó trước
+  khi chọn.
+learn:
+- Kẻ hai cột để tách việc của từng người
+- 都, 我们, 他们 gộp những ai
+- Đọc chuỗi có 的 và câu có 给 để biết ai là ai
+diagram:
+  nodes:
+  - id: n1
+    label: hai anh em
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: hai cột
+    kind: client
+    x: 17
+    y: 12
+  - id: n3
+    label: 都, 我们, 他们
+    kind: service
+    x: 50
+    y: 7
+  - id: n4
+    label: chuỗi 的
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: 给
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: việc của ai
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Phương án sai nằm ngay trong đoạn
+  tag: problem
+  body: |-
+    > 我哥哥是老师，在北京工作。我是医生，在上海工作。(Wǒ gēge shì lǎoshī, zài Běijīng gōngzuò. Wǒ shì yīshēng, zài Shànghǎi gōngzuò.)
+    > ★ 他哥哥在哪儿工作？(Tā gēge zài nǎr gōngzuò?)
+    > A 北京 (Běijīng) B 上海 (Shànghǎi) C 河内 (Hénèi)
+
+    Nghĩa: Anh trai tôi là giáo viên, làm việc ở Bắc Kinh. Tôi là bác sĩ, làm việc ở Thượng Hải. ★ Anh trai anh ấy làm việc ở đâu?
+
+    Cả Bắc Kinh lẫn Thượng Hải đều có trong đoạn. Thượng Hải là nơi của 我 (wǒ, tôi), dòng ★ hỏi 哥哥 (gēge, anh trai). Chọn A.
+
+    Khi đoạn có hai người, câu hỏi "có trong đoạn không" chưa đủ. Phải hỏi thêm "của ai".
+  show:
+  - n1
+  focus:
+  - n1
+- title: Tách việc của từng người
+  tag: how
+  body: |-
+    > 星期六小丽去书店看书，弟弟在家听歌。(Xīngqīliù Xiǎolì qù shūdiàn kàn shū, dìdi zài jiā tīng gē.)
+
+    Nghĩa: Thứ Bảy, Tiểu Lệ ra hiệu sách đọc sách, em trai ở nhà nghe hát.
+
+    Viết nhanh hai cột ra nháp:
+
+    - 小丽: 书店 (hiệu sách), 看书 (đọc sách)
+    - 弟弟: 家 (nhà), 听歌 (nghe hát)
+
+    ★ 弟弟星期六做什么？(Dìdi xīngqīliù zuò shénme?) Nhìn cột em trai: 听歌. Phương án 看书 sẽ xuất hiện để thử bạn, vì nó có thật nhưng ở cột bên kia.
+
+    Dấu phẩy giữa hai người là chỗ đổi cột.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Một chữ gộp nhiều người
+  tag: idea
+  body: |-
+    - 都 (dōu, đều): mọi người vừa nhắc. 他们都会开车。(Tāmen dōu huì kāichē.) Họ đều biết lái xe.
+    - 我们 (wǒmen, chúng tôi): có cả người đang nói.
+    - 他们 (tāmen, họ): không có người đang nói.
+
+    > 我和小龙是同学，我们都住在学校。(Wǒ hé Xiǎolóng shì tóngxué, wǒmen dōu zhù zài xuéxiào.) Tôi và Tiểu Long là bạn học, chúng tôi đều ở trong trường.
+
+    ★ 小龙住在哪儿？(Xiǎolóng zhù zài nǎr?) Câu sau không nhắc tên Tiểu Long, nhưng 我们都 đã gồm cậu ấy. Đáp: 学校 (xuéxiào, trường).
+
+    Thấy 都 thì ghi tin ấy vào **cả hai cột**.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Người được nói tới đứng cuối
+  tag: how
+  body: |-
+    李老师的女儿在医院工作。(Lǐ lǎoshī de nǚ'ér zài yīyuàn gōngzuò.) Con gái thầy Lý làm việc ở bệnh viện.
+
+    Tiếng Việt nói "con gái" trước, tiếng Trung nói sau cùng. Ai đọc vội thấy 李老师 đứng đầu sẽ tưởng thầy Lý làm ở bệnh viện. Hãy lấy danh từ đứng **sau** 的 cuối cùng.
+
+    **Làm thử:** 小龙的妹妹会说汉语，小龙不会。(Xiǎolóng de mèimei huì shuō Hànyǔ, Xiǎolóng bú huì.) ★ 谁会说汉语？(Shéi huì shuō Hànyǔ?)
+
+    Đáp án: 小龙的妹妹, em gái của Tiểu Long. Riêng Tiểu Long thì đoạn nói thẳng là không biết.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Người trước làm, người sau nhận
+  tag: tradeoff
+  body: |-
+    妈妈给我买了一个手机。(Māma gěi wǒ mǎile yí gè shǒujī.) Mẹ mua cho tôi một cái điện thoại.
+
+    Một câu này trả lời được hai dòng ★ khác nhau:
+
+    - ★ 谁买了手机？(Shéi mǎile shǒujī?) Ai mua điện thoại? 妈妈, mẹ.
+    - ★ 手机是谁的？(Shǒujī shì shéi de?) Điện thoại của ai? Của người nói.
+
+    Đứng trước 给 (gěi, cho) là người làm, đứng sau 给 là người nhận. 我给爷爷打电话 (wǒ gěi yéye dǎ diànhuà) là tôi gọi cho ông, không phải ông gọi cho tôi.
+  key: 'Có 给 thì hỏi rõ: dòng ★ cần người làm hay người nhận?'
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Làm thử với bốn người
+  tag: recap
+  body: |-
+    > 晚上爸爸做饭，妈妈给奶奶打电话，我和妹妹看书。(Wǎnshang bàba zuò fàn, māma gěi nǎinai dǎ diànhuà, wǒ hé mèimei kàn shū.)
+
+    Nghĩa: Buổi tối bố nấu cơm, mẹ gọi điện cho bà, tôi và em gái đọc sách.
+
+    **Làm thử:** trả lời hai dòng ★.
+
+    1. ★ 谁和奶奶说话？(Shéi hé nǎinai shuōhuà?) Ai nói chuyện với bà?
+    2. ★ 妹妹在：(Mèimei zài:) Em gái đang:
+
+    **Đáp án:** câu 1 là 妈妈, vì mẹ gọi điện cho bà. Câu 2 là 看书, vì 我和妹妹 gộp hai người làm chung một việc.
+
+    Ba câu hỏi để kiểm: người ở dòng ★ là ai trong đoạn, việc này nằm ở cột nào, có 都 hay 和 gộp người không.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Đoạn: 姐姐喜欢喝咖啡，我喜欢喝茶。早上我们都喝牛奶。(Jiějie xǐhuan hē kāfēi, wǒ xǐhuan hē chá. Zǎoshang wǒmen dōu hē niúnǎi.) ★ 姐姐早上喝什么？(Jiějie
+    zǎoshang hē shénme?)'
+  options:
+  - 咖啡 (kāfēi)
+  - 牛奶 (niúnǎi)
+  - 茶 (chá)
+  answer: 1
+  why: 'Đoạn nói: chị thích uống cà phê, tôi thích uống trà, buổi sáng chúng tôi đều uống sữa. 我们都 gồm cả chị. Cà
+    phê là thứ chị thích, không phải thứ chị uống buổi sáng; trà là sở thích của người nói.'
+- q: 'Đoạn: 张先生的儿子在北京上学，张先生在河内工作。(Zhāng xiānsheng de érzi zài Běijīng shàngxué, Zhāng xiānsheng zài Hénèi gōngzuò.)
+    ★ 谁在北京？(Shéi zài Běijīng?)'
+  options:
+  - 张先生 (Zhāng xiānsheng)
+  - 张先生的老师 (Zhāng xiānsheng de lǎoshī)
+  - 张先生的儿子 (Zhāng xiānsheng de érzi)
+  answer: 2
+  why: 'Người đứng sau 的 mới là người được nói tới: con trai ông Trương đi học ở Bắc Kinh. Ông Trương làm việc ở
+    Hà Nội, còn giáo viên nào đó thì đoạn không nhắc.'
+- q: 'Đoạn: 小红给我买了一本书，我给她买了一个杯子。(Xiǎohóng gěi wǒ mǎile yì běn shū, wǒ gěi tā mǎile yí gè bēizi.) ★ 小红买了什么？(Xiǎohóng
+    mǎile shénme?)'
+  options:
+  - 书 (shū)
+  - 杯子 (bēizi)
+  - 手机 (shǒujī)
+  answer: 0
+  why: Tiểu Hồng đứng trước 给 ở vế đầu nên cô ấy là người mua sách. Cái cốc do người nói mua, Tiểu Hồng là người
+    nhận. Điện thoại không có trong đoạn.
+- q: 'Đoạn: 我和小江去商店。他买了一个电脑，我没买东西，我的钱太少了。(Wǒ hé Xiǎo Jiāng qù shāngdiàn. Tā mǎile yí gè diànnǎo, wǒ méi mǎi dōngxi,
+    wǒ de qián tài shǎo le.) ★ 小江：(Xiǎo Jiāng:)'
+  options:
+  - 没买东西 (méi mǎi dōngxi)
+  - 钱太少 (qián tài shǎo)
+  - 买了电脑 (mǎile diànnǎo)
+  answer: 2
+  why: '他 trong đoạn là Tiểu Giang: cậu ấy mua một cái máy tính. Không mua gì và ít tiền đều là chuyện của 我, tức
+    người nói.'

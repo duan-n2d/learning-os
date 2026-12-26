@@ -1,0 +1,205 @@
+id: goethe-a2-sp2-07
+chapter: Goethe A2 · Sprechen Teil 2 · Kể về mình
+order: 3307
+title: 'Giám khảo hỏi thêm: trả lời đúng điều được hỏi'
+level: intermediate
+minutes: 10
+summary: Bắt từ để hỏi, trả lời thẳng rồi thêm một chi tiết, và biết hỏi lại khi nghe không rõ thay vì đoán bừa.
+learn:
+- Nhận ra điều được hỏi qua từ để hỏi
+- Khung "trả lời thẳng + một chi tiết"
+- Kéo dài câu trả lời ja/nein
+- Hai câu để xin nhắc lại và làm rõ
+diagram:
+  nodes:
+  - id: n1
+    label: lặp bài cũ
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: từ để hỏi
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: thẳng rồi thêm
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: ja hoặc nein
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: nghe không rõ
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: ba nhịp
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Câu hỏi mới, câu trả lời cũ
+  tag: problem
+  body: |-
+    Thẻ hỏi *Was essen Sie an einem normalen Tag?* (Ngày thường bạn ăn gì?). Bạn đã kể:
+
+    > Mittags esse ich in der Kantine. Abends koche ich selbst.
+
+    Nghĩa: Buổi trưa mình ăn ở căng tin. Buổi tối mình tự nấu. Giám khảo hỏi tiếp:
+
+    > Prüfer: Und was essen Sie am Sonntag?
+    > Sie: Mittags esse ich in der Kantine.
+
+    Câu trả lời đúng ngữ pháp nhưng sai câu hỏi: giám khảo hỏi về **Chủ nhật**. Người thi nghe thấy *essen* rồi đọc lại câu đã thuộc.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Chữ đầu câu cho biết phải nói gì
+  tag: idea
+  body: |-
+    - *Wie oft …?* (bao lâu một lần) cần số lần: *zweimal pro Woche* (hai lần mỗi tuần)
+    - *Warum …?* (vì sao) cần lý do: *weil …*
+    - *Mit wem …?* (với ai) cần người: *mit meiner Kollegin* (với cô đồng nghiệp)
+    - *Seit wann …?* (từ khi nào) cần mốc: *seit zwei Jahren* (từ hai năm nay)
+
+    Nghe chữ đầu trước, rồi nghe phần cuối câu xem có mốc mới không: *am Sonntag*, *als Kind* (hồi nhỏ), *in Vietnam*. Điều mới thường nằm ở hai chỗ đó.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Một câu trả lời, một câu chi tiết
+  tag: how
+  body: |-
+    > Prüfer: Wie oft kochen Sie Fisch?
+    > Sie: Ungefähr zweimal pro Woche. Meine Kinder essen Fisch sehr gern.
+
+    > Prüfer: Warum essen Sie in der Kantine?
+    > Sie: Weil das praktisch ist. Ich habe nur eine halbe Stunde Pause.
+
+    Nghĩa: Bạn nấu cá bao lâu một lần? Khoảng hai lần mỗi tuần. Các con mình rất thích ăn cá. Vì sao bạn ăn ở căng tin? Vì tiện. Mình chỉ được nghỉ nửa tiếng.
+
+    Mẩu đầu có thể rất ngắn, miễn đúng loại thông tin. Câu thứ hai cho thấy bạn nói được nhiều hơn điều tối thiểu.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Đừng dừng ở một chữ
+  tag: how
+  body: |-
+    Câu hỏi mở đầu bằng động từ cần *ja* hoặc *nein*, nhưng sau đó phải có thêm:
+
+    > Prüfer: Kochen Sie gern?
+    > Sie: Ja, sehr gern. Am liebsten koche ich mit meinem Bruder.
+    > Prüfer: Essen Sie oft Süßigkeiten?
+    > Sie: Nein, nur am Sonntag. Dann gibt es Eis.
+
+    Nghĩa: Bạn có thích nấu ăn không? Có, rất thích. Mình thích nhất là nấu cùng anh trai. Bạn có hay ăn đồ ngọt không? Không, chỉ Chủ nhật thôi. Hôm đó nhà mình có kem.
+
+    **Làm thử:** *Trinken Sie morgens Kaffee?* Ví dụ: *Nein, ich trinke lieber Tee. Kaffee ist mir zu stark.* (Không, mình thích trà hơn. Cà phê đậm quá với mình.)
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Hỏi lại tốt hơn đoán
+  tag: tradeoff
+  body: |-
+    Gật đầu rồi trả lời bừa là cách mất cả câu. Hãy xin nhắc lại:
+
+    - **Entschuldigung, können Sie das bitte wiederholen?** (Xin lỗi, ông/bà nhắc lại được không ạ?)
+    - **Meinen Sie das Frühstück oder das Abendessen?** (Ý ông/bà là bữa sáng hay bữa tối?)
+
+    Câu thứ hai hợp khi bạn hiểu phần lớn và chỉ phân vân một điểm. Tránh nói cụt *Was?* (Cái gì?), vì nghe thiếu lịch sự với người lạ.
+  key: Hiểu một nửa thì hỏi lại đúng nửa còn thiếu.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Nghe chữ đầu, trả lời thẳng, thêm một câu
+  tag: recap
+  body: |-
+    Tập với bất kỳ thẻ nào: kể xong, tự đặt ba câu hỏi *Wie oft?*, *Warum?*, *Mit wem?* về điều vừa kể rồi trả lời thành tiếng. Người đặt câu hỏi giỏi nhất cho bài của bạn chính là bạn, vì bạn biết chỗ nào mình kể còn sơ sài.
+
+    Nếu tập với bạn học, nhờ họ thêm một mốc lạ vào cuối câu, như *als Kind* hay *im Urlaub*, để bạn không trả lời theo quán tính.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Prüferin: "Mit wem frühstücken Sie?" Câu nào trả lời đúng?'
+  options:
+  - Meistens mit meiner Schwester.
+  - Meistens um halb sieben.
+  - Meistens in der Küche.
+  answer: 0
+  why: '"Mit wem" hỏi người: thường là với chị gái. "Um halb sieben" trả lời "mấy giờ", "in der Küche" trả lời "ở
+    đâu".'
+- q: 'Prüfer: "Seit wann kochen Sie selbst?" Câu nào trả lời đúng?'
+  options:
+  - Zweimal pro Woche, am Abend.
+  - Seit drei Jahren, seit meinem Umzug.
+  - Ungefähr eine Stunde, manchmal länger.
+  answer: 1
+  why: '"Seit wann" hỏi từ khi nào: từ ba năm nay, từ lúc chuyển nhà. "Zweimal pro Woche" là số lần, "eine Stunde"
+    là thời lượng nấu.'
+- q: 'Prüfer: "Essen Sie gern scharf?" Câu nào vừa đúng câu hỏi vừa có thêm chi tiết?'
+  options:
+  - Ja, gern, danke schön.
+  - Ja, ich esse abends immer um acht Uhr, manchmal später.
+  - Ja, sehr gern. Meine Suppe ist immer scharf.
+  answer: 2
+  why: Câu này xác nhận thích ăn cay và kể thêm món canh luôn cay. Câu có "danke schön" giống lời nhận món ăn và
+    không thêm gì, câu "um acht Uhr" nói về giờ ăn.
+- q: Giám khảo hỏi về bữa ăn hồi nhỏ của bạn, nhưng bạn không nghe rõ. Nói gì là hợp nhất?
+  options:
+  - Ja, genau, das stimmt, das war bei uns zu Hause auch so.
+  - Entschuldigung, können Sie das bitte wiederholen?
+  - Was? Das war viel zu schnell.
+  answer: 1
+  why: Câu này lịch sự và cho bạn nghe lại lần nữa. "Ja, genau" là đoán bừa, còn "Was?" quá cụt và trách người hỏi.

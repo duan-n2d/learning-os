@@ -1,0 +1,204 @@
+id: delf-a1-po2-04
+chapter: DELF A1 · Nói 2 · Đặt câu hỏi từ thẻ
+order: 2304
+title: Chọn từ để hỏi theo câu trả lời bạn muốn nghe
+level: beginner
+minutes: 10
+summary: Hình dung câu trả lời trước, rồi chọn où, quand, comment, pourquoi, avec qui hay à quelle heure cho khớp.
+learn:
+- Đi ngược từ câu trả lời về từ để hỏi
+- 'Giới từ đứng trước từ để hỏi: avec qui, d''où, à quelle heure'
+- Phân biệt quand với à quelle heure
+diagram:
+  nodes:
+  - id: n1
+    label: toàn oui, non
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: đi ngược
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: ghép câu
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: giới từ đi trước
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: ngày hay giờ
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: một thẻ, năm cửa
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Ba câu hỏi nghe như một phiếu khảo sát
+  tag: problem
+  body: |-
+    > Hạnh : Vous travaillez ici ?
+    > Examinateur : Oui.
+    > Hạnh : Vous aimez votre travail ?
+    > Examinateur : Oui.
+    > Hạnh : Vous travaillez le samedi ?
+    > Examinateur : Non.
+
+    Nghĩa: Ông làm ở đây à? Vâng. Ông thích công việc không? Có. Thứ Bảy ông có làm không? Không.
+
+    Các câu đều đúng, nhưng cả ba cùng một kiểu. Có từ để hỏi thì câu hỏi đa dạng hơn, và cho thấy bạn có thêm từ vựng.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Nghĩ tới câu đáp rồi mới chọn từ hỏi
+  tag: idea
+  body: |-
+    Với thẻ *Marché ?* (chợ), hình dung giám khảo sẽ đáp:
+
+    - *Près de l'église.* (Gần nhà thờ.) Hỏi bằng **où**.
+    - *À vélo.* (Bằng xe đạp.) Hỏi bằng **comment**.
+    - *Le jeudi.* (Thứ Năm.) Hỏi bằng **quand**.
+    - *Avec ma voisine.* (Với bà hàng xóm.) Hỏi bằng **avec qui**.
+    - *Parce que c'est moins cher.* (Vì rẻ hơn.) Hỏi bằng **pourquoi**.
+
+    Chọn một câu đáp dễ hiểu, rồi hỏi ngược lại. Bạn cũng sẽ nghe hiểu câu trả lời dễ hơn vì đã đoán trước.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Từ hỏi, est-ce que, câu kể
+  tag: how
+  body: |-
+    Công thức gọn: **từ để hỏi + est-ce que + vous + động từ**.
+
+    - *Où est-ce que vous faites vos courses ?* (Ông đi chợ ở đâu?)
+    - *Quand est-ce que vous allez au marché ?* (Khi nào ông đi chợ?)
+    - *Pourquoi est-ce que vous aimez ce marché ?* (Sao ông thích chợ này?)
+
+    **Làm thử:** thẻ *Marché ?*, câu đáp mong đợi là *À pied* (đi bộ). Đáp: *Comment est-ce que vous allez au marché ?* (Ông tới chợ bằng cách nào?)
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Avec qui, d'où, à quelle heure
+  tag: how
+  body: |-
+    Tiếng Việt để "với ai", "từ đâu" ở cuối câu. Ở dạng *est-ce que*, tiếng Pháp đưa **cả cụm** lên đầu:
+
+    - *Avec qui est-ce que vous déjeunez ?* (Ông ăn trưa với ai?)
+    - *D'où est-ce que vous venez ?* (Ông từ đâu tới?)
+    - *À quelle heure est-ce que vous déjeunez ?* (Ông ăn trưa lúc mấy giờ?)
+
+    Bỏ quên giới từ là lỗi hay gặp: *Qui est-ce que vous déjeunez ?* thiếu *avec*, người nghe sẽ ngạc nhiên vì câu nghe như "ông ăn trưa ai".
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Hỏi ngày hay hỏi giờ
+  tag: tradeoff
+  body: |-
+    *Quand* (khi nào) mở rộng: câu đáp có thể là một ngày, một mùa hay một buổi. *À quelle heure* chỉ nhận một giờ.
+
+    > Hạnh : Quand est-ce que vous déjeunez ?
+    > Examinateur : Après mon cours de midi.
+
+    Nghĩa: Khi nào ông ăn trưa? Sau giờ dạy buổi trưa.
+
+    Câu đáp đúng với *quand*, nhưng nếu Hạnh muốn nghe một con số thì phải hỏi *à quelle heure*. Tương tự, *comment* hỏi cách làm hoặc phương tiện, không dùng để hỏi giờ hay nơi chốn.
+  key: Muốn nghe loại thông tin nào thì chọn từ hỏi của loại đó.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Đổi từ hỏi khi đổi thẻ
+  tag: recap
+  body: |-
+    Lấy thẻ *Déjeuner ?* (bữa trưa) và hỏi đủ năm kiểu: *où, avec qui, à quelle heure, comment, pourquoi*. Có một kiểu nghe gượng, *comment* thường không hợp với bữa trưa. Biết bỏ kiểu gượng cũng là một phần của bài tập.
+
+    Với sáu thẻ trong đề, đặt mục tiêu dùng ít nhất **ba từ hỏi khác nhau**. Những thẻ còn lại hỏi *oui, non* là được.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Giám khảo đáp: "Avec mes collègues, à la cantine." Bạn đã hỏi câu nào?'
+  options:
+  - À quelle heure est-ce que vous déjeunez ?
+  - Pourquoi est-ce que vous déjeunez ici ?
+  - Avec qui est-ce que vous déjeunez ?
+  answer: 2
+  why: 'Câu đáp mở đầu bằng người: "với đồng nghiệp, ở căng tin", nên câu hỏi là "avec qui". Hỏi giờ sẽ được một
+    con số, hỏi "pourquoi" sẽ được câu có "parce que".'
+- q: Bạn muốn nghe giám khảo nói phương tiện đi làm. Từ nào hợp?
+  options:
+  - comment
+  - pourquoi
+  - quand
+  answer: 0
+  why: 'Phương tiện (en train, à vélo…) trả lời cho "comment". "Pourquoi" hỏi lý do, "quand" hỏi thời gian. Câu
+    đầy đủ: Comment est-ce que vous allez au travail ? (Ông đi làm bằng gì?)'
+- q: Câu nào thiếu một từ quan trọng?
+  options:
+  - D'où est-ce que vous venez ?
+  - Qui est-ce que vous habitez ?
+  - Où est-ce que vous travaillez ?
+  answer: 1
+  why: 'Sống với ai phải là "Avec qui est-ce que vous habitez ?", thiếu "avec" thì câu vô nghĩa. Hai câu kia đủ:
+    Ông từ đâu tới? Ông làm việc ở đâu?'
+- q: Thẻ "Marché ?". Bạn đoán giám khảo sẽ đáp "Le mercredi matin". Câu nào dẫn tới câu đáp đó?
+  options:
+  - Comment est-ce que vous allez au marché ?
+  - Quand est-ce que vous allez au marché ?
+  - Où est le marché dans votre ville ?
+  answer: 1
+  why: '"Sáng thứ Tư" là thời gian nên hỏi bằng "quand". "Comment" dẫn tới phương tiện, "où" dẫn tới địa điểm.'

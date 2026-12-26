@@ -1,0 +1,211 @@
+id: hsk1-r3-02
+chapter: HSK 1 · Đọc 3 · Chọn từ điền chỗ trống
+order: 1702
+title: 'Bốn giỏ từ: tên gọi, việc làm, từ tả, lời nói sẵn'
+level: beginner
+minutes: 10
+summary: Hỏi mỗi từ một câu tiếng Việt để biết nó vào giỏ nào, rồi biết giỏ ấy hợp với kiểu chỗ trống nào trong
+  câu HSK 1.
+learn:
+- Ba câu hỏi tiếng Việt để chia sáu từ vào giỏ
+- Chỗ quen của từng giỏ trong câu ngắn
+- Phân biệt 叫 với 名字, 住 với 家
+diagram:
+  nodes:
+  - id: n1
+    label: bảng sáu từ
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: tên gọi
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: việc hay tả
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: lời nói sẵn
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: tên, nhà
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: xếp giỏ rồi điền
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Sáu từ đứng cạnh nhau, chưa từ nào có chỗ
+  tag: problem
+  body: |-
+    > A 狗 (gǒu, chó)
+    > B 认识 (rènshi, quen)
+    > C 漂亮 (piàoliang, đẹp)
+    > D 没关系 (méi guānxi, không sao)
+    > E 学生 (xuésheng, học sinh)
+    > F 写 (xiě, viết)
+
+    Hỏi từng từ bằng tiếng Việt: "ai, cái gì?", "làm gì?", "thế nào?". 狗 và 学生 trả lời câu đầu. 认识 và 写 trả lời câu thứ hai. 漂亮 trả lời câu thứ ba.
+
+    没关系 không trả lời câu nào, vì nó đã là một lời nói trọn vẹn. Nó vào giỏ thứ tư.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Giỏ "ai, cái gì" đứng sau 是 và sau 的
+  tag: how
+  body: |-
+    这是我的狗。(Zhè shì wǒ de gǒu.) Đây là con chó của tôi.
+    他们都是学生。(Tāmen dōu shì xuésheng.) Họ đều là học sinh.
+
+    Sau 是 (shì, là) thường là tên gọi của người hoặc vật. Sau 我的 (wǒ de, của tôi), 你的 (nǐ de, của bạn) cũng vậy.
+
+    Tên gọi còn đứng đầu câu làm chủ: 学生在写字。(Xuésheng zài xiě zì.) Học sinh đang viết chữ. Vậy chỗ trống ở đầu câu, trước 在 (zài) hay 很 (hěn), hãy lấy từ giỏ này ra thử.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: 喜欢 kéo được vật, 高兴 thì không
+  tag: how
+  body: |-
+    Hai từ này đều nói về cảm xúc nên dễ xếp nhầm.
+
+    我喜欢你的猫。(Wǒ xǐhuan nǐ de māo.) Tôi thích con mèo của bạn.
+    我今天很高兴。(Wǒ jīntiān hěn gāoxìng.) Hôm nay tôi rất vui.
+
+    喜欢 (xǐhuan, thích) nối thẳng tới một vật, nên nằm ở giỏ việc làm. 高兴 (gāoxìng, vui) dừng ở đó, nên nằm ở giỏ từ tả.
+
+    Phép thử bằng tiếng Việt cũng ra: "thích con mèo" nghe được, "vui con mèo" thì không.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Giỏ thứ tư đứng một mình
+  tag: how
+  body: |-
+    Năm lời hay gặp ở mức HSK 1:
+
+    - 谢谢 (xièxie) cảm ơn
+    - 不客气 (bú kèqi) đừng khách sáo, đáp lại lời cảm ơn
+    - 对不起 (duìbuqǐ) xin lỗi
+    - 没关系 (méi guānxi) không sao, đáp lại lời xin lỗi
+    - 再见 (zàijiàn) tạm biệt
+
+    Chúng không cần chủ ngữ. Chỗ trống đứng riêng trước dấu phẩy, dấu chấm hoặc dấu chấm than là chỗ của giỏ này: 对不起，我不认识他。(Duìbuqǐ, wǒ bú rènshi tā.) Xin lỗi, tôi không quen anh ấy.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Một chữ Việt nằm ở hai giỏ
+  tag: tradeoff
+  body: |-
+    Tiếng Việt nói "tôi **tên** Lan" và "**tên** của tôi". Tiếng Trung dùng hai từ khác giỏ:
+
+    - 我叫小兰。(Wǒ jiào Xiǎolán.) 叫 là việc làm: tên là, gọi là.
+    - 我的名字很好听。(Wǒ de míngzi hěn hǎotīng.) 名字 là tên gọi: Tên của tôi rất hay.
+
+    "Nhà" và "ở" cũng thế:
+
+    - 我住在河内。(Wǒ zhù zài Hénèi.) 住 là việc làm: Tôi sống ở Hà Nội.
+    - 我的家很大。(Wǒ de jiā hěn dà.) 家 là tên gọi: Nhà tôi rất rộng.
+  key: Sau 我的 thì lấy 名字 hoặc 家; ngay sau 我 mà cần một việc thì lấy 叫 hoặc 住.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Làm thử với sáu từ khác
+  tag: recap
+  body: |-
+    **Làm thử:** xếp giỏ 医生 (yīshēng), 听 (tīng), 贵 (guì), 不客气 (bú kèqi), 飞机 (fēijī), 来 (lái), rồi điền ba câu:
+
+    1. 你在……什么？(Nǐ zài …… shénme?)
+    2. 这个手机很……。(Zhège shǒujī hěn …….)
+    3. 她妈妈是……。(Tā māma shì …….)
+
+    **Đáp án:** tên gọi có 医生, 飞机; việc làm có 听, 来; từ tả có 贵; lời nói sẵn có 不客气. Câu 1 là 听: Bạn đang nghe gì? Câu 2 là 贵: Cái điện thoại này rất đắt. Câu 3 cần tên gọi; người thì không thể là máy bay nên điền 医生: Mẹ cô ấy là bác sĩ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Câu: 她的……叫什么？我不知道。(Tā de …… jiào shénme? Wǒ bù zhīdào.) Điền từ nào?'
+  options:
+  - 认识 (rènshi)
+  - 狗 (gǒu)
+  - 漂亮 (piàoliang)
+  answer: 1
+  why: 'Sau 她的 (của cô ấy) cần một tên gọi. Câu nghĩa là: Con chó của cô ấy tên gì? Tôi không biết. 认识 (quen) là
+    việc làm, 漂亮 (đẹp) là từ tả.'
+- q: 'Câu: 你……什么水果？(Nǐ …… shénme shuǐguǒ?) Điền từ nào?'
+  options:
+  - 喜欢 (xǐhuan)
+  - 高兴 (gāoxìng)
+  - 朋友 (péngyou)
+  answer: 0
+  why: 'Chỗ trống nối 你 với 什么水果 (hoa quả gì), nên cần một việc làm kéo được vật. Câu nghĩa là: Bạn thích hoa quả
+    gì? 高兴 (vui) là từ tả, 朋友 (bạn bè) là tên gọi.'
+- q: 'Câu: 老师，您的……怎么写？(Lǎoshī, nín de …… zěnme xiě?) Điền từ nào?'
+  options:
+  - 住 (zhù)
+  - 叫 (jiào)
+  - 名字 (míngzi)
+  answer: 2
+  why: 'Sau 您的 (của thầy, của cô) cần tên gọi. Câu nghĩa là: Thưa thầy, tên của thầy viết thế nào? 叫 cũng dịch là
+    "tên" nhưng nó là việc làm, phải đứng ngay sau người.'
+- q: 'Câu: A：你的汉语真好！B：……！(A: Nǐ de Hànyǔ zhēn hǎo! B: ……!) Điền từ nào?'
+  options:
+  - 没关系 (méi guānxi)
+  - 谢谢 (xièxie)
+  - 对不起 (duìbuqǐ)
+  answer: 1
+  why: 'Người A khen: Tiếng Trung của bạn tốt thật! Được khen thì cảm ơn. 没关系 dùng để đáp lại lời xin lỗi, 对不起 là
+    chính lời xin lỗi.'

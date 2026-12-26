@@ -1,0 +1,217 @@
+id: hsk2-r3-08
+chapter: HSK 2 · Đọc 3 · Ghép hai câu liên quan
+order: 2408
+title: 'Hai câu cùng có vẻ hợp: tìm chi tiết để loại một câu'
+level: beginner
+minutes: 12
+summary: Khi một câu số có hai ứng viên, ghi cả hai ra, làm câu ít ứng viên trước, rồi dùng vai người nói, con số,
+  mốc thời gian để loại.
+learn:
+- Ghi ứng viên thay vì chọn vội
+- Giải câu ít ứng viên trước
+- Năm loại chi tiết giúp loại một ứng viên
+- Sửa một cặp sai mà không làm lại cả bộ
+diagram:
+  nodes:
+  - id: n1
+    label: một câu, hai cửa
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: ít ứng viên trước
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: cảnh thử giày
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: năm chi tiết loại
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: sửa đúng chỗ
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: hai lượt đọc
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Chọn cặp đầu tiên thấy hợp là hỏng cặp sau
+  tag: problem
+  body: |-
+    > 1. 马先生在家吗？(Mǎ xiānsheng zài jiā ma?) Ông Mã có nhà không?
+    > 2. 这几天怎么没看见马先生？(Zhè jǐ tiān zěnme méi kànjiàn Mǎ xiānsheng?) Sao mấy hôm nay không thấy ông Mã?
+    > A 他去旅游了，星期五回来。(Tā qù lǚyóu le, xīngqīwǔ huílái.) Ông ấy đi du lịch rồi, thứ sáu về.
+    > B 在，请进。(Zài, qǐng jìn.) Có, mời vào.
+
+    Câu 1 đi được với cả A lẫn B. Nếu bạn vội ghép 1-A, câu 2 chỉ còn "Có, mời vào", nghe vô lý.
+
+    Câu 2 chỉ hợp A. Làm câu 2 trước thì câu 1 còn đúng B, và cả hai cặp đều trơn.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Ghi chữ cái ra giấy rồi gỡ dần
+  tag: idea
+  body: |-
+    Giả sử sau lượt đọc đầu, bạn ghi được:
+
+    - Câu 1: B, D
+    - Câu 2: D
+    - Câu 3: A, B
+    - Câu 4: C
+
+    Câu 2 và câu 4 chỉ có một ứng viên, chốt luôn 2-D và 4-C. Gạch D thì câu 1 còn B. Gạch B thì câu 3 còn A. Bạn không phải đoán lần nào.
+
+    Mỗi chữ chỉ dùng một lần, nên mỗi cặp chắc sẽ lấy bớt ứng viên của câu khác. Vì thế thứ tự làm bài là thứ tự **số ứng viên**, không phải thứ tự in trên đề.
+  key: Câu ít ứng viên làm trước, câu nhiều ứng viên để sau.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Cùng hỏi "thế nào" nhưng hỏi hai người khác nhau
+  tag: how
+  body: |-
+    > 1. 您穿这双鞋怎么样？(Nín chuān zhè shuāng xié zěnmeyàng?) Ông đi đôi giày này thấy thế nào ạ?
+    > 2. 你看，我穿这双鞋怎么样？(Nǐ kàn, wǒ chuān zhè shuāng xié zěnmeyàng?) Cậu xem, tớ đi đôi này trông thế nào?
+    > A 很好看，买吧。(Hěn hǎokàn, mǎi ba.) Đẹp lắm, mua đi.
+    > B 有点儿小，有大一点儿的吗？(Yǒudiǎnr xiǎo, yǒu dà yìdiǎnr de ma?) Hơi chật, có đôi to hơn không?
+
+    Hai câu số gần giống hệt. Chỗ khác là vai: câu 1 có 您 và người nghe đang đi giày, tức người bán hỏi khách. Khách mới hỏi đôi to hơn, vậy 1-B. Câu 2 là bạn hỏi bạn, và 买吧 là lời khuyên người khác mua, vậy 2-A.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Tìm một chữ nói "không" với ứng viên
+  tag: how
+  body: |-
+    Khi còn hai ứng viên, dò lần lượt:
+
+    - **Vai**: 你 hay 您, khách hay người bán.
+    - **Số người**: 他 hay 他们.
+    - **Nam nữ**: 他 hay 她.
+    - **Thời gian**: đã xong hay chưa tới.
+    - **Có hay không**: 有, 没有, 还没.
+
+    **Làm thử:**
+
+    > 1. 孩子们呢？(Háizimen ne?) Bọn trẻ đâu rồi?
+    > 2. 你儿子呢？(Nǐ érzi ne?) Con trai anh đâu?
+    > A 他在楼下踢球。(Tā zài lóuxià tī qiú.) Nó đang đá bóng dưới nhà.
+    > B 他们去公园了。(Tāmen qù gōngyuán le.) Chúng ra công viên rồi.
+
+    Đáp án: 1-B, 2-A. Chữ 们 (men) báo nhiều người, nên đi với 他们.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Cặp cuối gượng thì đổi, đừng xoá cả bộ
+  tag: tradeoff
+  body: |-
+    Bạn đã ghép 41-A, 42-C, 43-D, 44-B. Câu 45 chỉ còn E mà đọc không khớp. Nhìn lại ghi chú: câu 42 lúc đầu ghi "C, E", còn 41, 43, 44 chỉ có một ứng viên.
+
+    Vậy chỉ cần thử đổi: 42 lấy E, 45 lấy C. Đọc lại hai cặp ấy, nếu cả hai trơn thì xong.
+
+    Không có ghi chú, bạn sẽ phải đọc lại cả năm cặp. Vài giây ghi chữ cái ở lượt đầu tiết kiệm được cả phút ở cuối.
+
+    Cũng đừng đổi một cặp chỉ vì thấy lo. Phải chỉ ra được một chi tiết mâu thuẫn mới đổi.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Lượt đầu ghi, lượt sau chốt
+  tag: recap
+  body: |-
+    1. **Lượt một**: với mỗi câu số, ghi mọi câu chữ có thể hợp. Không quá mười lăm giây một câu.
+    2. Chốt những câu chỉ có một ứng viên, gạch chữ đã dùng ở các câu khác.
+    3. **Lượt hai**: câu nào vẫn còn hai ứng viên thì dò năm chi tiết: vai, số người, nam nữ, thời gian, có hay không.
+    4. Cặp cuối không khớp thì quay lại đúng câu từng có hai ứng viên.
+
+    Khi chữa bài, ghi thêm chi tiết đã giúp bạn loại ứng viên sai.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: Trong một bộ ghép câu, mỗi chữ cái chỉ dùng một lần. Câu 1 hợp A hoặc C, câu 2 chỉ hợp C, câu 3 hợp A hoặc
+    B. Câu 3 phải ghép với chữ nào?
+  options:
+  - A
+  - B
+  - C
+  answer: 1
+  why: Câu 2 lấy C trước. Khi đó câu 1 chỉ còn A, nên câu 3 chỉ còn B. Nếu làm theo thứ tự in và chọn vội ở câu
+    1, bạn dễ lấy mất chữ của câu khác.
+- q: 你的孩子几岁了？(Nǐ de háizi jǐ suì le?) Ghép với câu nào?
+  options:
+  - 六岁，明年上学。(Liù suì, míngnián shàngxué.)
+  - 两个，一男一女。(Liǎng gè, yì nán yì nǚ.)
+  - 他六点就起床了。(Tā liù diǎn jiù qǐchuáng le.)
+  answer: 0
+  why: 'Ba câu đều có số và đều nói được về con cái, nhưng 几岁 hỏi tuổi: sáu tuổi, sang năm đi học. "Hai đứa, một
+    trai một gái" đáp câu hỏi mấy con, còn sáu giờ là giờ dậy.'
+- q: 妈妈，我的白衣服洗了吗？(Māma, wǒ de bái yīfu xǐ le ma?) Ghép với câu nào?
+  options:
+  - 白色的比黑色的好看。(Báisè de bǐ hēisè de hǎokàn.)
+  - 吃饭以前要先洗手。(Chīfàn yǐqián yào xiān xǐshǒu.)
+  - 还没呢，明天穿黑色的吧。(Hái méi ne, míngtiān chuān hēisè de ba.)
+  answer: 2
+  why: 'Người hỏi cần biết áo trắng giặt chưa: "Chưa đâu, mai mặc cái màu đen đi". So màu nào đẹp hơn không trả
+    lời đã giặt hay chưa. Câu "trước khi ăn phải rửa tay" chỉ lặp chữ 洗 (xǐ, rửa, giặt).'
+- q: 先生，这儿不能打电话。(Xiānsheng, zhèr bù néng dǎ diànhuà.) Ghép với câu nào?
+  options:
+  - 对不起，我出去打。(Duìbuqǐ, wǒ chūqù dǎ.)
+  - 他不在，您晚上再打吧。(Tā bú zài, nín wǎnshang zài dǎ ba.)
+  - 好，我等你的电话。(Hǎo, wǒ děng nǐ de diànhuà.)
+  answer: 0
+  why: Người gọi bị nhắc "Ở đây không được gọi điện", nên xin lỗi và ra ngoài gọi. "Ông ấy không có đây, tối gọi
+    lại" là lời người nghe máy, còn "tôi đợi điện thoại của bạn" là lời chia tay sau khi hẹn gọi.

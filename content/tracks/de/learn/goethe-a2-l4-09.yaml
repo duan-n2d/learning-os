@@ -1,0 +1,236 @@
+id: goethe-a2-l4-09
+chapter: Goethe A2 · Lesen Teil 4 · Quảng cáo
+order: 2509
+title: 'Giải mẫu trọn bộ: sáu khoá học, năm người, một chữ X'
+level: intermediate
+minutes: 13
+summary: Đi hết một bộ đủ cỡ đề thi về khoá học buổi rảnh, ghép từng người bằng chữ làm bằng chứng và loại từng
+  quảng cáo gần giống.
+learn:
+- Gạch điều kiện của sáu người trước khi đọc quảng cáo
+- Giải theo cặp quảng cáo cùng chủ đề
+- Chứng minh người X và quảng cáo thừa
+diagram:
+  nodes:
+  - id: n1
+    label: sáu người
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: sáu quảng cáo
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: a và b
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: c và d
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: e và f
+    kind: client
+    x: 83
+    y: 48
+  - id: n6
+    label: bẫy ở Paul
+    kind: storage
+    x: 50
+    y: 53
+  - id: n7
+    label: b, c, f, d, X
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+  - id: e6
+    from: n1
+    to: n7
+steps:
+- title: Đọc phần này trước, gạch điều kiện
+  tag: problem
+  body: |-
+    > **Ví dụ** Tobias möchte fotografieren lernen, hat aber keine Kamera.
+    > **1** Samira fotografiert seit Jahren. Sie sucht eine Gruppe am Wochenende.
+    > **2** Frau Krüger möchte nähen. Ihr kleiner Sohn muss mitkommen.
+    > **3** Herr Wolters sucht Gitarrenunterricht für seine Tochter (10).
+    > **4** Lina möchte nähen lernen. Sie arbeitet jeden Tag bis 17 Uhr.
+    > **5** Paul ist 35 und möchte mit anderen zusammen Gitarre lernen.
+
+    Ba chủ đề, mỗi chủ đề hai người: *fotografieren* (chụp ảnh), *nähen* (may vá), *Gitarre* (ghi ta). Vậy chủ đề không đủ để chọn. Hãy gạch thêm: *keine Kamera*, *seit Jahren*, *am Wochenende*, *Sohn*, *10*, *bis 17 Uhr*, *35*, *mit anderen*.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Mỗi chủ đề có hai khoá
+  tag: idea
+  body: |-
+    > **a Fotokurs:** Für Anfänger, mittwochs um 19 Uhr. Kameras bekommen Sie von uns.
+    > **b Fotorunde:** Samstags von 10 bis 13 Uhr, nur mit Erfahrung und eigener Kamera.
+    > **c Nähstube:** Jeden Dienstag von 9 bis 11 Uhr, mit Spielecke für Kinder.
+    > **d Nähtreff:** Nur für Erwachsene, freitags ab 18 Uhr. Auch für Anfänger.
+    > **e Gitarre online:** Einzelunterricht per Video, ab 14 Jahren.
+    > **f Gitarrengruppe:** Montags um 16 Uhr, für Kinder von 8 bis 12 Jahren.
+
+    Mỗi cặp khác nhau ở vài chữ: người mới hay có kinh nghiệm, sáng hay tối, học riêng hay học nhóm. Nghĩa từng dòng nằm trong phần giải.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Hai khoá chụp ảnh
+  tag: how
+  body: |-
+    **Ví dụ, Tobias:** muốn học chụp ảnh nhưng không có máy. a dành cho người mới và cho mượn máy (*Kameras bekommen Sie von uns*). b đòi kinh nghiệm và máy riêng. Đáp án **a**, gạch a.
+
+    **1, Samira:** chụp ảnh đã nhiều năm, tìm nhóm cuối tuần. b học thứ Bảy, chỉ nhận người có kinh nghiệm: **b**. Quảng cáo a đã dùng, mà cũng trượt vì học thứ Tư và dành cho người mới.
+
+    Chữ phân xử là *seit Jahren* đối với *Anfänger*.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Hai chỗ may vá
+  tag: how
+  body: |-
+    **2, Frau Krüger:** muốn may, con trai nhỏ phải đi cùng. c có góc chơi cho trẻ (*Spielecke für Kinder*): **c**. d ghi *Nur für Erwachsene* (chỉ người lớn), nên cậu bé không vào được.
+
+    **4, Lina:** muốn học may, ngày nào cũng làm tới 17 giờ. c học 9 tới 11 giờ sáng thứ Ba, trượt. d bắt đầu 18 giờ thứ Sáu, nhận cả người mới: **d**.
+
+    Lina không nhắc tới con cái, nên *Spielecke* không giúp gì cho cô. Bé trai của cô Krüger thì quyết định cả câu 2.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Hai lớp ghi ta và người không có lớp
+  tag: how
+  body: |-
+    **3, Herr Wolters:** tìm lớp ghi ta cho con gái 10 tuổi. e nhận từ 14 tuổi, trượt. f dành cho trẻ 8 tới 12 tuổi: **f**.
+
+    **5, Paul:** 35 tuổi, muốn học ghi ta cùng người khác. Loại từng cái:
+    - b: chụp ảnh; c, d: may vá
+    - e: *Einzelunterricht* (học một thầy một trò), trái với *mit anderen*
+    - f: chỉ cho trẻ em
+
+    Đủ lý do cho mọi quảng cáo còn lại: **X**.
+  key: Paul trượt e vì một chữ, trượt f vì một con số.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Ghép e cho Paul sẽ hết chữ X
+  tag: tradeoff
+  body: |-
+    Nếu bạn ghép Paul với e vì "ghi ta, người lớn, được rồi", bộ đáp án thành b, c, f, d, e: năm chữ cái, không có X. Phép đếm báo có lỗi ngay.
+
+    **Làm thử:** không đọc lại từ đầu, bạn tìm chỗ sai thế nào? Rà từng cặp, hỏi "điều kiện nào chưa có chữ chứng minh?" Bốn cặp kia đều đủ chữ. Ở Paul, ý *mit anderen zusammen* không có gì đỡ, còn e nói ngược lại.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+- title: Bộ đáp án và bằng chứng
+  tag: recap
+  body: |-
+    - 1 Samira: b, *samstags, Erfahrung*
+    - 2 Krüger: c, *Spielecke*
+    - 3 Wolters: f, *8 bis 12 Jahre*
+    - 4 Lina: d, *ab 18 Uhr*
+    - 5 Paul: X, *Einzelunterricht* và *für Kinder*
+
+    Quảng cáo thừa là e. Kiểm bộ: bốn chữ cái khác nhau, không có a của ví dụ, một chữ X.
+
+    Khi tự luyện, hãy chép lại dạng này: mỗi người một chữ cái và một, hai chữ bằng chứng.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  - n7
+  flow:
+  - e6
+  focus:
+  - n7
+check:
+- q: 'Khoá học: „Malen für alle: donnerstags um 18 Uhr, Farben sind da.“ và „Malen in der Natur: samstags, bitte
+    Farben mitbringen.“ Người: „Greta möchte malen lernen. Sie hat noch keine Farben und am Wochenende keine Zeit.“
+    Chọn gì?'
+  options:
+  - Malen für alle
+  - Malen in der Natur
+  - X
+  answer: 0
+  why: 'Greta chưa có màu vẽ và bận cuối tuần. Khoá thứ Năm có sẵn màu, còn khoá thứ Bảy trượt cả hai điều kiện:
+    đúng cuối tuần và phải tự mang màu.'
+- q: 'Khoá học: „Klavier für Kinder: 6 bis 10 Jahre, in der Musikschule.“ và „Klavier für Erwachsene: Lehrer kommt
+    nach Hause, Klavier nötig.“ Người: „Herr Brandt ist 50 und möchte Klavier lernen. Er hat aber kein eigenes Klavier.“
+    Chọn gì?'
+  options:
+  - Klavier für Kinder
+  - Klavier für Erwachsene
+  - X
+  answer: 2
+  why: Ông Brandt 50 tuổi nên không vào lớp trẻ em. Lớp người lớn đòi có đàn ở nhà („Klavier nötig“), mà ông không
+    có. Mỗi khoá có một chữ bác bỏ, nên là X.
+- q: 'Khoá học: „Tango: Kurs für Paare, freitags.“, „Salsa: Kommen Sie allein oder zu zweit, sonntags.“, „Ballett:
+    für Mädchen und Jungen ab 5.“ Người: „Mehmet ist 28, möchte tanzen lernen und hat keine Partnerin.“ Chọn gì?'
+  options:
+  - Tango
+  - Salsa
+  - Ballett
+  answer: 1
+  why: Mehmet không có bạn nhảy, còn Salsa nhận cả người đi một mình („allein oder zu zweit“). Tango chỉ dành cho
+    các cặp. Ballett là lớp cho trẻ em trai và gái.
+- q: 'Bạn ghép xong: 1 c, 2 f, 3 b, 4 e, 5 d. Ví dụ là a. Kết luận nào đúng?'
+  options:
+  - Ít nhất một câu sai, vì không có chữ X nào
+  - Có thể đúng cả, vì năm chữ cái đều khác nhau
+  - Câu 5 sai, vì X luôn là người cuối cùng
+  answer: 0
+  why: Đề luôn có một người không có quảng cáo, nên năm chữ cái mà không có X thì phải có câu sai. Khác nhau thôi
+    chưa đủ. X có thể là người thứ nhất, thứ ba hay bất kỳ ai.

@@ -1,0 +1,209 @@
+id: delf-a1-ce1-07
+chapter: DELF A1 · Đọc 1 · Làm theo chỉ dẫn
+order: 1607
+title: 'Mang gì, bao nhiêu: con số và chữ đứng sau nó'
+level: beginner
+minutes: 11
+summary: Đọc danh sách đồ cần mang, hiểu lượng bằng litre, paquet, pot, rồi so ba tấm hình chỉ khác nhau một chi
+  tiết.
+learn:
+- Từ đong đếm hay gặp trong tin nhờ mua đồ
+- Nhận ra đồ vật khi câu hỏi gọi bằng tên chung
+- Loại thứ đã có người lo
+diagram:
+  nodes:
+  - id: n1
+    label: buổi làm bánh
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: chữ đong đếm
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: tên chung
+    kind: service
+    x: 50
+    y: 7
+  - id: n4
+    label: ba tấm hình
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: đã có rồi
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: danh sách ngoài lề
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Bảy món đồ, ba người mang
+  tag: problem
+  body: |-
+    > Salut Nam,
+    > Samedi, on fait des crêpes chez moi ! J'ai la farine et le sucre. Apporte un litre de lait, six œufs et un pot de confiture. Prends aussi ta grande poêle, s'il te plaît. Pas besoin de boissons : Malik apporte du jus.
+    > À samedi,
+    > Justine
+
+    Nghĩa: Chào Nam, thứ Bảy làm bánh crêpe ở nhà mình nhé! Mình có bột và đường. Bạn mang một lít sữa, sáu quả trứng và một lọ mứt. Mang cả cái chảo lớn của bạn nữa. Không cần đồ uống: Malik mang nước quả. Hẹn thứ Bảy, Justine.
+
+    Bảy món đồ, nhưng phần của Nam chỉ có bốn: sữa, trứng, mứt, chảo.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Lọ, gói, chai, miếng
+  tag: idea
+  body: |-
+    - *un litre de lait* (một lít sữa), *une bouteille d'eau* (một chai nước)
+    - *un kilo de pommes* (một ký táo), *200 grammes de beurre* (200 gam bơ)
+    - *un paquet de biscuits* (một gói bánh quy), *une boîte de thon* (một hộp cá ngừ)
+    - *un pot de confiture* (một lọ mứt), *un morceau de fromage* (một miếng phô mai)
+    - *une douzaine d'œufs* (mười hai quả trứng)
+
+    Sau các chữ này là *de* hoặc *d'*, không phải *du*, *de la*, *des*, rồi tới món đồ. Con số đi với chữ đong đếm: *deux paquets de riz* là hai gói gạo.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Bài viết baguette, câu hỏi viết du pain
+  tag: idea
+  body: |-
+    - *une baguette* → *du pain* (bánh mì)
+    - *des pommes, des poires* → *des fruits* (trái cây)
+    - *un pull, un manteau* → *des vêtements* (quần áo)
+    - *un cahier, un stylo* → *des affaires de classe* (đồ dùng học tập)
+    - *du jus, de l'eau* → *une boisson* (đồ uống)
+    - *une carte d'identité, un passeport* → *une pièce d'identité* (giấy tờ tuỳ thân)
+
+    Khi không thấy chữ trong lựa chọn ở bài, đừng loại ngay. Hãy hỏi: có món nào trong bài **thuộc loại** này không?
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Tìm chỗ khác nhau trước
+  tag: how
+  body: |-
+    *Qu'est-ce que vous devez acheter ?* (Bạn phải mua gì?)
+
+    - [hình: một chai sữa, sáu quả trứng, một túi bột]
+    - [hình: một chai sữa, mười hai quả trứng, một lọ mứt]
+    - [hình: một chai sữa, sáu quả trứng, một lọ mứt]
+
+    Cả ba hình đều có sữa, nên sữa không giúp gì. So hai chỗ khác nhau: số trứng (6 hay 12) và món thứ ba (bột hay mứt). Bài ghi *six œufs* và *un pot de confiture*, bột thì Justine có rồi. Hình thứ ba đúng.
+
+    **Làm thử:** nếu đề hỏi *Qui apporte les boissons ?* (Ai mang đồ uống?), đáp án là ai? Malik.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Ba dấu hiệu gạch bỏ một món
+  tag: tradeoff
+  body: |-
+    - *J'ai la farine* (Mình có bột): người viết lo
+    - *Il y a des chaises sur place* (Ở đó có ghế): có sẵn
+    - *Pas besoin de boissons* (Không cần đồ uống): khỏi mang
+
+    Đôi khi phải làm phép trừ:
+
+    > Nous sommes sept et j'ai quatre chaises. Apporte les autres !
+
+    Nghĩa: Chúng ta có bảy người và mình có bốn cái ghế. Mang những cái còn lại nhé! Bảy trừ bốn là **ba** ghế. Số 3 không in ở đâu trong tin.
+  key: Số cần tìm có thể là kết quả của một phép trừ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Món đồ, số lượng, người lo
+  tag: recap
+  body: |-
+    Viết ra lề ba cột: món gì, bao nhiêu, ai lo. Gạch bỏ mọi món không phải của bạn. Phần còn lại là đáp án cho hầu hết câu hỏi *Qu'est-ce que vous devez apporter ?*
+
+    Với lựa chọn bằng hình, gọi thầm tên tiếng Pháp của từng vật trong hình, bỏ qua vật có ở cả ba, chỉ đối chiếu chỗ khác nhau.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Đọc: "Pour le gâteau, achète 250 grammes de beurre et deux paquets de biscuits. J''ai le chocolat." Câu hỏi:
+    "Qu''est-ce que vous devez acheter ?"'
+  options:
+  - '[hình: một miếng bơ và hai thanh sô cô la]'
+  - '[hình: một miếng bơ và một gói bánh quy]'
+  - '[hình: một miếng bơ và hai gói bánh quy]'
+  answer: 2
+  why: '"Deux paquets de biscuits" là hai gói bánh quy. Hình chỉ có một gói thì thiếu số lượng. Sô cô la người viết
+    có rồi (j''ai le chocolat) nên không phải mua.'
+- q: 'Đọc: "Nous sommes six au pique-nique. J''ai déjà quatre assiettes dans mon sac. Apporte les autres, s''il
+    te plaît." Câu hỏi: "Combien d''assiettes est-ce que vous apportez ?"'
+  options:
+  - deux
+  - quatre
+  - six
+  answer: 0
+  why: Sáu người cần sáu cái đĩa, đã có bốn, còn thiếu hai. Bốn là số người viết có sẵn, sáu là số người đi dã ngoại.
+- q: 'Đọc: "Pour le cours de dessin, prenez un crayon, une gomme et trois feuilles blanches. La peinture est dans
+    la classe." Câu hỏi: "Qu''est-ce que vous n''avez pas besoin d''apporter ?"'
+  options:
+  - du papier
+  - de la peinture
+  - un crayon
+  answer: 1
+  why: Màu vẽ (la peinture) có sẵn trong lớp nên khỏi mang. Bút chì được nêu tên, còn "trois feuilles blanches"
+    (ba tờ giấy trắng) chính là "du papier" (giấy).
+- q: 'Đọc: "Pour la nuit au camping, prends un pull et des chaussettes de laine. Pas besoin de lampe." Câu hỏi:
+    "Qu''est-ce que vous mettez dans votre sac ?"'
+  options:
+  - une lampe
+  - des sandales
+  - des vêtements chauds
+  answer: 2
+  why: Áo len và tất len được gọi chung là "des vêtements chauds" (quần áo ấm). Đèn thì không cần (pas besoin).
+    Dép xăng đan không có trong tin.

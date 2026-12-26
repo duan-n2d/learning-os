@@ -1,0 +1,208 @@
+id: goethe-a2-l4-06
+chapter: Goethe A2 · Lesen Teil 4 · Quảng cáo
+order: 2506
+title: 'Giới hạn bằng số: giá, tuổi và trình độ trong tin du lịch'
+level: intermediate
+minutes: 11
+summary: Một con số chỉ có nghĩa khi đi với ab, bis, unter hay höchstens. Tập đọc giới hạn, cộng đủ chi phí và so
+  tuổi của từng người.
+learn:
+- Sáu từ giới hạn dùng chung cho tiền và tuổi
+- Cộng giá cho cả nhóm, kể cả phần extra
+- 'Trình độ: Anfänger, Fortgeschrittene, ohne Vorkenntnisse'
+diagram:
+  nodes:
+  - id: n1
+    label: cùng số 50
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: sáu từ giới hạn
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: cộng đủ tiền
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: trình độ
+    kind: storage
+    x: 84
+    y: 46
+  - id: n5
+    label: thêm một người
+    kind: client
+    x: 50
+    y: 46
+  - id: n6
+    label: ba phép so
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: '"Ab 50" và "bis 50" là hai chuyện khác nhau'
+  tag: problem
+  body: |-
+    > Herr Voigt möchte für den Ausflug höchstens 50 Euro ausgeben.
+    > **Wanderungen mit Picknick:** verschiedene Touren bis 50 Euro.
+    > **Fahrt im Ballon:** ab 150 Euro.
+
+    Nghĩa: Ông Voigt muốn chi nhiều nhất 50 euro cho chuyến đi chơi. Các chuyến đi bộ có ăn ngoài trời: giá tới 50 euro. Bay khinh khí cầu: từ 150 euro trở lên.
+
+    *Höchstens 50* của người khớp với *bis 50* của quảng cáo. Còn *ab* cho biết giá **thấp nhất**, nên giá thật có thể cao hơn nữa.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Dùng cho tiền thế nào thì dùng cho tuổi thế ấy
+  tag: idea
+  body: |-
+    - *ab 16*: từ 16 trở lên, 16 được tính
+    - *bis 16*: tới 16, 16 được tính
+    - *unter 16*: dưới 16, 16 **không** được tính
+    - *über 16*: trên 16, 16 **không** được tính
+    - *mindestens 16*: ít nhất 16
+    - *höchstens 16, maximal 16*: nhiều nhất 16
+
+    Vậy *ab* và *mindestens* cùng phía, *bis* và *höchstens* cùng phía. Khi tuổi của người trong đề đúng bằng con số giới hạn, hãy dừng lại xem đó là *bis* hay *unter*.
+  key: Ab, bis tính cả con số đó; unter, über thì không.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Pro Person, extra, inklusive
+  tag: how
+  body: |-
+    > **Radtour zur Burg:** für Eltern und Kinder ab 8 Jahren, 12 Euro pro Person, Leihrad 10 Euro extra.
+
+    Nghĩa: Chuyến đạp xe tới lâu đài, cho cha mẹ và trẻ từ 8 tuổi, 12 euro một người, thuê xe thêm 10 euro.
+
+    > Frau Engel hat zwei Kinder (8 und 12), aber keine Fahrräder. Zusammen wollen sie höchstens 70 Euro bezahlen.
+
+    Nghĩa: Cô Engel có hai con (8 và 12 tuổi), không có xe đạp, cả nhà trả nhiều nhất 70 euro.
+
+    Mỗi người 12 + 10 = 22 euro. Ba người 66 euro, dưới 70. Bé 8 tuổi vừa đủ *ab 8 Jahren*. Quảng cáo này hợp.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: '"Auch für Anfänger" khác "nur für Fortgeschrittene"'
+  tag: tradeoff
+  body: |-
+    - *für Anfänger, ohne Vorkenntnisse*: người mới, chưa cần biết gì
+    - *Grundkenntnisse nötig*: phải biết căn bản
+    - *für Fortgeschrittene, mit Erfahrung, für Geübte*: người đã khá, đã quen
+
+    Hai chữ nhỏ đổi nghĩa cả dòng: *auch* (cũng) mở thêm cửa, *nur* (chỉ) đóng cửa lại.
+
+    Đề có thể không viết thẳng trình độ của một người. Khi đó hãy suy ra từ câu chuyện: *noch nie* (chưa bao giờ) là người mới, *seit Jahren* (từ nhiều năm nay) là người có kinh nghiệm.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Tuổi đạt, trình độ đạt, giá đạt
+  tag: how
+  body: |-
+    > **Schiff am Abend:** Fahrt mit Essen, 62 Euro pro Person, ab 18 Jahren.
+    > **Klettertour:** nur für Fortgeschrittene, mindestens 16 Jahre, 35 Euro.
+
+    Nghĩa: Du thuyền buổi tối có bữa ăn, 62 euro một người, từ 18 tuổi. Chuyến leo núi, chỉ cho người đã khá, ít nhất 16 tuổi, 35 euro.
+
+    **Làm thử:** *Jonas ist 17 und klettert seit fünf Jahren. Er hat 40 Euro.* (Jonas 17 tuổi, leo núi đã năm năm, có 40 euro.) Tàu loại vì tuổi và giá. Leo núi: 17 trên 16, có kinh nghiệm, 35 dưới 40. Chọn **Klettertour**.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Viết phép so ra giấy, đừng nhẩm
+  tag: recap
+  body: |-
+    Với mỗi con số trong quảng cáo, viết một phép so ngắn:
+
+    - tuổi: 17 ≥ 16, được
+    - tiền: 3 × 22 = 66 ≤ 70, được
+    - trình độ: *seit fünf Jahren* thuộc nhóm *Fortgeschrittene*, được
+
+    Một phép so sai là đủ loại quảng cáo. Nhớ tính cho **mọi** người trong nhóm: có hai đứa trẻ thì xét tuổi cả hai, và nhân giá với đủ số người.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: „Eintritt frei für Kinder unter 6 Jahren.“ Con bạn vừa tròn 6 tuổi. Điều gì đúng?
+  options:
+  - Bé được vào miễn phí
+  - Bé phải có vé
+  - Bé chưa được vào cửa
+  answer: 1
+  why: „Unter 6“ là chưa tới 6 tuổi, nên bé tròn 6 không còn được miễn phí và phải có vé. Câu này nói về giá vé,
+    không cấm ai vào.
+- q: '„Busreise nach Dresden: 28 Euro pro Person, Stadtführung 7 Euro extra.“ Hai người cùng đi và cùng muốn có
+    Stadtführung (tham quan có hướng dẫn). Tổng cộng bao nhiêu?'
+  options:
+  - 56 Euro
+  - 63 Euro
+  - 70 Euro
+  answer: 2
+  why: Mỗi người 28 + 7 = 35 euro, hai người 70 euro. 56 euro là quên phần tham quan, 63 euro là chỉ tính tham quan
+    cho một người.
+- q: 'Quảng cáo: „Skikurs ohne Vorkenntnisse: ein Tag, 85 Euro.“, „Skitag für Geübte: 60 Euro.“, „Skiwochenende
+    für Anfänger: 190 Euro.“ Người: „Linh ist noch nie Ski gefahren und möchte höchstens 100 Euro bezahlen.“ Chọn
+    gì?'
+  options:
+  - Skikurs ohne Vorkenntnisse
+  - Skitag für Geübte
+  - Skiwochenende für Anfänger
+  answer: 0
+  why: Linh chưa trượt tuyết bao giờ nên cần lớp không đòi biết trước, giá 85 dưới 100. Skitag rẻ hơn nhưng dành
+    cho người đã quen. Skiwochenende đúng trình độ nhưng 190 euro.
+- q: „Ferienlager am Meer für Kinder von 9 bis 13 Jahren.“ Bé nào đi được?
+  options:
+  - Tom, 8 Jahre
+  - Kim, 13 Jahre
+  - Lea, 14 Jahre
+  answer: 1
+  why: „Von 9 bis 13“ tính cả 9 và 13, nên Kim đi được. Tom còn thiếu một tuổi, Lea đã quá một tuổi.

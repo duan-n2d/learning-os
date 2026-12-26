@@ -1,0 +1,212 @@
+id: hsk2-w2-02
+chapter: HSK 2 · Viết 2 · Viết chữ còn thiếu theo pinyin
+order: 2702
+title: Thanh điệu loại trước, câu chọn sau
+level: beginner
+minutes: 11
+summary: 'Cùng vần mà khác thanh là khác chữ. Đọc dấu thanh, viết ra hai ba chữ ứng viên, rồi để câu chọn: ba bước
+  cho mọi chỗ trống.'
+learn:
+- Vì sao phải nhìn dấu thanh trước khi nghĩ tới chữ
+- Những nhóm chữ HSK 2 chỉ khác nhau ở thanh
+- Viết ứng viên ra nháp rồi loại dần
+- Chỗ dấu pinyin dễ làm người Việt đọc nhầm
+diagram:
+  nodes:
+  - id: n1
+    label: mǎi và mài
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: nhóm khác thanh
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: ba bước
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: ba câu wan
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: dấu pinyin
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: dấu, ứng viên, câu
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Đổi một dấu là đổi nghĩa
+  tag: problem
+  body: |-
+    - 我想（mǎi）一个西瓜。(Wǒ xiǎng mǎi yí gè xīguā.) Tôi muốn mua một quả dưa hấu.
+    - 这家店（mài）西瓜。(Zhè jiā diàn mài xīguā.) Cửa hàng này bán dưa hấu.
+
+    Hai câu cùng nói về dưa hấu. Khác nhau ở thanh:
+
+    - mǎi, thanh 3 → 买 (mua), 6 nét
+    - mài, thanh 4 → 卖 (bán), 8 nét, có thêm 十 trên đầu
+
+    Nếu chỉ nhìn "mai" rồi viết chữ hiện ra đầu tiên, bạn có thể viết ngược hẳn nghĩa của câu.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Học theo nhóm, mỗi chữ một thanh
+  tag: idea
+  body: |-
+    - wán 玩 (chơi), wǎn 晚 (tối, muộn), wàn 万 (vạn, mười nghìn)
+    - qī 七 (bảy), qǐ 起 (dậy), qì 汽 (trong 汽车, qìchē, ô tô)
+    - jiǔ 九 (chín), jiù 就 (thì, liền)
+    - shuǐ 水 (nước), shuì 睡 (ngủ)
+    - wén 文 (chữ, văn), wèn 问 (hỏi)
+    - xiǎng 想 (muốn, nghĩ), xiàng 向 (về phía)
+    - nǎ 哪 (nào), nà 那 (kia)
+
+    Đọc to từng nhóm và giơ ngón tay theo số thanh. Khi thi, bạn chỉ việc nhìn dấu để vào đúng chữ trong nhóm.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Từ pinyin tới một chữ duy nhất
+  tag: how
+  body: |-
+    Câu: 不懂就（wèn）老师。(Bù dǒng jiù wèn lǎoshī.) Không hiểu thì hỏi thầy cô.
+
+    1. **Đọc dấu:** wèn, thanh 4. Bỏ 文 (wén, thanh 2).
+    2. **Viết ứng viên:** ghi nhỏ ra nháp mọi chữ đọc wèn mà bạn biết. Ở đây chỉ có 问.
+    3. **Câu chọn:** "Không hiểu thì … thầy cô" cần động từ hỏi. 问 hợp.
+
+    Có khi bước 2 còn hai chữ, ví dụ 是 và 事 cùng đọc shì. Lúc ấy bước 3 phải làm việc nhiều hơn, bài sau nói kỹ.
+  key: Dấu thanh loại chữ, nghĩa câu chọn chữ.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Viết ra giấy ba chữ khác nhau
+  tag: how
+  body: |-
+    **Làm thử:** viết từng chữ rồi mới đọc đáp án.
+
+    1. 我们（wǎn）上七点见。(Wǒmen wǎnshang qī diǎn jiàn.)
+    2. 这个手机要一（wàn）块钱。(Zhège shǒujī yào yí wàn kuài qián.)
+    3. 小猫在床上（wán）球。(Xiǎomāo zài chuáng shang wán qiú.)
+
+    **Đáp án:**
+
+    1. 晚, 11 nét: Tối bảy giờ mình gặp nhau.
+    2. 万, 3 nét: Cái điện thoại này giá mười nghìn tệ.
+    3. 玩, 8 nét: Mèo con đang chơi bóng trên giường.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Mắt người Việt đọc dấu theo tiếng Việt
+  tag: tradeoff
+  body: |-
+    Dấu của pinyin trông giống dấu tiếng Việt nhưng không phải là một:
+
+    - **mài** trong pinyin là thanh 4: bắt đầu cao, rơi nhanh và mạnh. Chữ "mài" tiếng Việt thì thấp và êm.
+    - **wán** là thanh 2: giọng đi lên từ quãng giữa, không gắt như dấu sắc trước "p, t, c".
+    - **mǎi** là thanh 3: xuống thấp. Dấu ˇ không phải dấu hỏi hay dấu ngã.
+
+    Đọc thầm kiểu Việt thì âm trong đầu không trùng với âm bạn từng nghe, và chữ không hiện ra. Hãy đọc khẽ thành tiếng theo đúng thanh.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Mười giây trước khi đặt bút
+  tag: recap
+  body: |-
+    1. Nhìn dấu thanh và đọc khẽ.
+    2. Ghi ứng viên ra nháp, thường là một hoặc hai chữ.
+    3. Đọc cả câu, chọn chữ hợp nghĩa.
+    4. Viết vào chỗ trống.
+
+    Tập ở nhà: lấy một âm như ma, shi, wan, viết ra mọi chữ bạn biết theo bốn thanh. Chữ nào không nhớ thanh thì tra lại, vì trong đề pinyin luôn đi kèm chỗ trống và đó là thông tin chắc nhất bạn có.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Câu: 你想喝热（shuǐ）吗？(Nǐ xiǎng hē rè shuǐ ma?) Viết chữ nào vào chỗ pinyin?'
+  options:
+  - 睡
+  - 谁
+  - 水
+  answer: 2
+  why: 'Câu nghĩa là: Bạn có muốn uống nước nóng không? 水 (shuǐ, nước) mang thanh 3. 睡 (shuì, ngủ) mang thanh 4,
+    谁 (shéi, có khi đọc shuí, ai) mang thanh 2, và cả hai không uống được.'
+- q: 'Câu: 这本（shū）很有意思。(Zhè běn shū hěn yǒu yìsi.) Viết chữ nào vào chỗ pinyin?'
+  options:
+  - 书
+  - 舒
+  - 时
+  answer: 0
+  why: 'Câu nghĩa là: Quyển sách này rất hay. Sau từ đếm 本 cần 书 (shū, sách). 舒 (shū) cùng âm cùng thanh nhưng thường
+    gặp trong 舒服 (shūfu, dễ chịu), không đứng một mình sau 本. 时 (shí) khác vần.'
+- q: 'Câu: 现在（jiǔ）点了，快起床！(Xiànzài jiǔ diǎn le, kuài qǐchuáng!) Viết chữ nào vào chỗ pinyin?'
+  options:
+  - 就
+  - 九
+  - 酒
+  answer: 1
+  why: 'Câu nghĩa là: Chín giờ rồi, dậy mau! Trước 点 (diǎn, giờ) cần số 九 (jiǔ, chín). 酒 (jiǔ, rượu) đọc giống hệt
+    nhưng không phải số. 就 (jiù) mang thanh 4.'
+- q: 'Câu: 他的房间很（xiǎo）。(Tā de fángjiān hěn xiǎo.) Viết chữ nào vào chỗ pinyin?'
+  options:
+  - 笑
+  - 校
+  - 小
+  answer: 2
+  why: 'Câu nghĩa là: Phòng của anh ấy rất nhỏ. 小 (xiǎo, nhỏ) mang thanh 3. 笑 (xiào, cười) và 校 (xiào, trong 学校,
+    trường học) đều mang thanh 4.'

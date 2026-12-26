@@ -1,0 +1,209 @@
+id: delf-a1-ce1-03
+chapter: DELF A1 · Đọc 1 · Làm theo chỉ dẫn
+order: 1603
+title: 'Apporte, apportez: động từ đứng đầu câu là việc của bạn'
+level: beginner
+minutes: 11
+summary: Nhận ra thức mệnh lệnh với tu và vous, đổi nó về nguyên mẫu để khớp với lựa chọn, và biết chữ dính sau
+  động từ chỉ cái gì.
+learn:
+- Phân biệt lời dặn với câu kể nhờ chủ ngữ
+- Nối viens với venir, mets với mettre, va với aller
+- Hiểu appelle-moi, prends-les, envoie-la
+diagram:
+  nodes:
+  - id: n1
+    label: bốn lời dặn
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: tu hay vous
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: về nguyên mẫu
+    kind: service
+    x: 50
+    y: 7
+  - id: n4
+    label: chữ dính đuôi
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: toi, moi, Simon
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: gạch động từ
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Đếm động từ không có chủ ngữ
+  tag: problem
+  body: |-
+    > Bonjour Phúc,
+    > Bienvenue dans l'équipe ! Demain, entre par la porte B. Demande Valérie, elle a ton badge. Mets des chaussures confortables : on marche beaucoup ! Laisse ton manteau dans la petite salle.
+    > À demain,
+    > Marc
+
+    Nghĩa: Chào Phúc, chào mừng vào nhóm! Ngày mai, hãy vào bằng cửa B. Hỏi gặp Valérie, chị ấy giữ thẻ của bạn. Đi giày thoải mái: mình đi bộ nhiều lắm! Để áo khoác ở phòng nhỏ. Hẹn mai gặp, Marc.
+
+    Bốn động từ đứng một mình: *entre*, *demande*, *mets*, *laisse*. Đó là bốn việc của Phúc. Còn *elle a*, *on marche* có chủ ngữ, nên là câu kể.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Cùng một việc, hai đuôi
+  tag: idea
+  body: |-
+    - *Regarde* / *Regardez* (hãy nhìn)
+    - *Prends* / *Prenez* (hãy lấy, hãy đi bằng)
+    - *Viens* / *Venez* (hãy tới)
+    - *Va* / *Allez* (hãy đi)
+    - *Fais* / *Faites* (hãy làm)
+    - *Mets* / *Mettez* (hãy đặt, hãy mặc)
+
+    Dạng *vous* gần như luôn có đuôi *-ez*, trừ *faites* và *dites* (hãy nói). Dạng *tu* của động từ nhóm *-er* bỏ chữ *-s*: *tu regardes* nhưng *Regarde !* Đuôi còn cho biết quan hệ: *-ez* là lời dặn lịch sự hoặc dặn cả nhóm.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Lựa chọn viết venir, bài viết viens
+  tag: idea
+  body: |-
+    Câu hỏi hay mở bằng *Vous devez…* (Bạn phải…), nên lựa chọn đứng ở nguyên mẫu. Những cặp nhìn khác nhau nhiều:
+
+    - *viens*, *venez* → *venir* (tới)
+    - *va*, *allez* → *aller* (đi)
+    - *fais*, *faites* → *faire* (làm)
+    - *mets*, *mettez* → *mettre* (đặt, mặc)
+    - *écris*, *écrivez* → *écrire* (viết)
+    - *sois*, *soyez* → *être* (là, ở trạng thái)
+
+    Ví dụ *Sois à l'heure !* (Hãy đúng giờ!) có thể thành *arriver à l'heure* trong lựa chọn.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Gạch nối thay cho một danh từ
+  tag: how
+  body: |-
+    - *Appelle-moi* (gọi cho mình), *Attends-nous* (đợi bọn mình)
+    - *Prends-le*, *Prends-la* (lấy nó), *Prends-les* (lấy chúng)
+
+    *Le*, *la*, *les* thay cho đồ vật vừa nói ở câu trước. Muốn hiểu phải lùi lại một câu.
+
+    > Tes photos sont chez moi. Prends-les ce soir.
+
+    Nghĩa: Ảnh của bạn ở nhà mình. Tối nay lấy chúng nhé. *Les* là *tes photos*.
+
+    **Làm thử:** *La lettre est sur mon bureau. Envoie-la à Mme Gauthier.* (Lá thư ở trên bàn mình. Gửi nó cho bà Gauthier.) Phải gửi gì? Đáp án: *la lettre*, không phải cái bàn.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Cùng chữ réserve, ba người làm
+  tag: tradeoff
+  body: |-
+    > Simon réserve le taxi. Toi, réserve l'hôtel. Moi, j'achète les billets.
+
+    Nghĩa: Simon đặt taxi. Còn bạn, đặt khách sạn nhé. Mình thì mua vé.
+
+    Chữ *réserve* xuất hiện hai lần, viết y hệt. Lần đầu có chủ ngữ *Simon* nên là việc của Simon. Lần hai đứng sau *Toi* và dấu phẩy, nên là việc của bạn. Với câu *Qu'est-ce que vous devez réserver ?* (Bạn phải đặt gì?), taxi và vé là hai lựa chọn sai rất tự nhiên.
+  key: Có chủ ngữ là việc của người đó, không có chủ ngữ là việc của bạn.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Danh sách việc trong ba mươi giây
+  tag: recap
+  body: |-
+    Đọc tin và chỉ gạch những động từ **không có chủ ngữ**. Viết nguyên mẫu ra lề: *entre* thành *entrer*, *mets* thành *mettre*. Đó là danh sách việc của bạn.
+
+    Khi xem lựa chọn, so nguyên mẫu ngoài lề với nguyên mẫu trong đề. Nếu động từ có gạch nối, hỏi thêm một câu: *le*, *la*, *les* này là vật nào ở câu trước?
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Đọc: "Prenez le petit sac bleu et laissez la valise à l''hôtel." Câu hỏi: "Qu''est-ce que vous devez prendre
+    ?"'
+  options:
+  - '[hình: một chiếc túi nhỏ màu xanh]'
+  - '[hình: một chiếc va li]'
+  - '[hình: một chiếc túi và một chiếc va li]'
+  answer: 0
+  why: '"Prenez" (hãy lấy) đi với túi nhỏ màu xanh. "Laissez" là để lại: va li ở lại khách sạn, nên hai hình có
+    va li đều sai.'
+- q: 'Đọc: "J''ai fini les deux livres. Ils sont dans mon casier. Rends-les à la bibliothèque, s''il te plaît. Karim"
+    Câu hỏi: "Qu''est-ce que vous devez faire ?"'
+  options:
+  - acheter deux livres
+  - rendre les livres à Karim
+  - rapporter les livres à la bibliothèque
+  answer: 2
+  why: '"Rends-les" là trả chúng, "les" thay cho "les deux livres", nơi nhận là thư viện. Karim là người đã đọc
+    xong và nhờ trả, không phải người nhận sách. Không có việc mua bán nào.'
+- q: Bạn viết cho em trai (dùng tu). Câu nào viết đúng?
+  options:
+  - Faites la vaisselle, s'il te plaît.
+  - Fais la vaisselle, s'il te plaît.
+  - Fait la vaisselle, s'il te plaît.
+  answer: 1
+  why: 'Mệnh lệnh của "faire" với tu là "fais". "Faites" là dạng vous, không đi với "s''il te plaît". "Fait" là
+    dạng của il, elle, không dùng để ra lệnh. Nghĩa: Em rửa bát giúp nhé.'
+- q: 'Đọc: "Léa apporte la musique et Tom prépare les desserts. Toi, apporte des verres !" Câu hỏi: "Qu''est-ce
+    que vous devez apporter ?"'
+  options:
+  - '[hình: chiếc loa]'
+  - '[hình: đĩa bánh ngọt]'
+  - '[hình: mấy chiếc cốc]'
+  answer: 2
+  why: 'Sau "Toi" là việc của bạn: mang cốc (des verres). Loa nghe nhạc là phần của Léa, bánh ngọt là phần của Tom,
+    hai động từ ấy đều có chủ ngữ riêng.'

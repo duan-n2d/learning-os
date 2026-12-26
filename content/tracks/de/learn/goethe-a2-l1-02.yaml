@@ -1,0 +1,204 @@
+id: goethe-a2-l1-02
+chapter: Goethe A2 · Lesen Teil 1 · Bài báo
+order: 2202
+title: Tiêu đề, đoạn đầu và đường đi qua bài báo
+level: intermediate
+minutes: 10
+summary: Dùng tiêu đề và đoạn mở đầu để biết bài kể về ai, việc gì, rồi dò các câu hỏi dọc theo bài.
+learn:
+- Tiêu đề cho chủ đề, chưa cho chi tiết
+- Đoạn đầu trả lời ai, ở đâu, làm gì, lúc nào
+- Cách báo Đức gọi một người mà không nhắc lại tên
+- Dò câu hỏi theo thứ tự của bài, và khi nào đừng tin thứ tự ấy
+diagram:
+  nodes:
+  - id: n1
+    label: đọc từ đâu
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: tiêu đề
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: bốn chữ W
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: đi dọc bài
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: thứ tự
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: đường đi
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Hai câu đầu đã trả lời bốn câu hỏi
+  tag: problem
+  body: |-
+    > **Nachts im Schwimmbad**
+    > Wenn andere Leute schlafen, beginnt für Torsten Rau der Arbeitstag. Der 44-Jährige putzt in Bremerhaven das Hallenbad.
+
+    Nghĩa: Ban đêm ở bể bơi. Khi người khác ngủ thì ngày làm việc của Torsten Rau bắt đầu. Người đàn ông 44 tuổi này dọn vệ sinh bể bơi trong nhà ở Bremerhaven.
+
+    Mới đọc phần mở đầu, bạn đã có người, nơi chốn, công việc và thời điểm. Ai bỏ qua phần này để lao vào câu hỏi 1 sẽ phải đọc lại từ đầu.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Tin chủ đề, chưa tin chi tiết
+  tag: idea
+  body: |-
+    Tiêu đề báo ngắn, thường không có động từ và thích chơi chữ. *Nachts im Schwimmbad* dễ làm bạn tưởng có người đi bơi đêm. Câu đầu tiên cho biết Torsten tới đó để làm việc.
+
+    Ba kiểu tiêu đề hay gặp ở bài kể về người:
+
+    - *Vom Büro in den Wald* (Từ văn phòng vào rừng): đổi nghề
+    - *Mit 70 noch einmal zur Schule* (70 tuổi lại đi học): làm việc khác với tuổi
+    - *Ein Dorf kocht zusammen* (Cả làng nấu ăn chung): hoạt động của một nhóm
+  key: Tiêu đề cho chủ đề. Đáp án phải lấy từ một câu trong bài.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Wer, Wo, Was, Wann ở đoạn đầu
+  tag: how
+  body: |-
+    Đọc đoạn đầu và tự trả lời thầm:
+
+    - **Wer?** (Ai?) Torsten Rau, 44 tuổi
+    - **Wo?** (Ở đâu?) bể bơi ở Bremerhaven
+    - **Was?** (Làm gì?) dọn vệ sinh
+    - **Wann?** (Lúc nào?) ban đêm
+
+    Chú ý *der 44-Jährige* (người đàn ông 44 tuổi). Báo Đức tránh lặp tên, nên gọi lại nhân vật bằng tuổi, nghề hoặc quê: *die Lehrerin* (cô giáo), *der Hamburger* (anh người Hamburg). Đó vẫn là một người, không phải người mới.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Câu 1 tìm xong thì đi tiếp, đừng quay lại
+  tag: how
+  body: |-
+    > Um 22 Uhr schließt das Bad, dann kommen Torsten und zwei Kolleginnen. Zuerst putzen sie die Duschen, danach den Boden. Am schönsten findet Torsten die Ruhe.
+
+    Nghĩa: 22 giờ bể bơi đóng cửa, khi đó Torsten và hai nữ đồng nghiệp tới. Họ dọn phòng tắm trước, sau đó tới sàn. Torsten thích nhất sự yên tĩnh.
+
+    > 1 Torsten arbeitet a allein. b mit zwei Frauen. c mit seiner Frau.
+    > 2 Torsten gefällt es, dass a es still ist. b er schwimmen kann. c er früh fertig ist.
+
+    Câu 1 nằm ở *zwei Kolleginnen*: **b**. Câu 2 nằm phía sau, ở *die Ruhe* (sự yên tĩnh): **a**.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Một cách dò, không phải luật
+  tag: tradeoff
+  body: |-
+    Dò theo thứ tự của bài trước: câu 1 ở phần đầu, câu 5 gần cuối. Không có gì bảo đảm đề luôn xếp như vậy, nên dùng thứ tự để dò nhanh, đừng dùng nó để đổi đáp án. Nếu bằng chứng rõ mà nằm sai thứ tự, vẫn giữ đáp án.
+
+    **Làm thử:** bạn đã thấy câu 2 ở đoạn hai và câu 4 ở đoạn bốn, còn câu 3 thì chưa. Tìm ở đâu trước? Từ sau chỗ của câu 2 tới trước chỗ của câu 4. Không có thì mới đọc rộng ra.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Bốn chặng của một bài báo
+  tag: recap
+  body: |-
+    1. Tiêu đề: đoán chủ đề trong vài giây.
+    2. Đoạn đầu: trả lời Wer, Wo, Was, Wann.
+    3. Năm câu hỏi: gạch ở mỗi câu một **từ neo** dễ nhìn thấy, như tên riêng, số, tên thành phố, thứ trong tuần.
+    4. Bài báo: dò từ neo của câu 1, đọc kỹ câu chứa nó và câu liền sau, trả lời, rồi đi tiếp xuống.
+
+    Từ neo dẫn bạn tới đúng chỗ. Đáp án thì vẫn phải đọc cả câu mới biết.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Một bài báo có tiêu đề „Vom Krankenhaus in die Backstube“ (Backstube: xưởng làm bánh). Nhiều khả năng nhất
+    bài kể về ai?'
+  options:
+  - Một bệnh nhân bị ốm vì ăn bánh
+  - Một y tá chuyển sang nghề làm bánh
+  - Một tiệm bánh nằm trong bệnh viện
+  answer: 1
+  why: Mẫu „Vom … in …“ (từ … vào …) nói về một sự chuyển đổi, thường là đổi nghề. Hai cách hiểu kia bỏ qua hướng
+    đi từ nơi này sang nơi khác.
+- q: 'Bài báo: „Ingrid Paulsen sitzt mit einem Freund in einem kleinen Boot vor der Insel Föhr. Die 62-Jährige fotografiert
+    Seehunde.“ „Die 62-Jährige“ là ai?'
+  options:
+  - Ingrid Paulsen
+  - Bạn của Ingrid
+  - Một người khách mới
+  answer: 0
+  why: Mạo từ „die“ chỉ một người nữ, và báo dùng tuổi để gọi lại Ingrid. „Ein Freund“ là nam nên sẽ phải viết „der
+    62-Jährige“. Bài không đưa thêm người khách nào.
+- q: 'Bài báo: „(1) Paula Stein aus Jena sammelt alte Landkarten. (2) Die erste hat sie auf einem Flohmarkt gefunden.
+    (3) Heute hängen 80 Karten in ihrer Wohnung.“ Đề hỏi: Woher hat Paula ihre erste Karte? Bằng chứng nằm ở đâu?'
+  options:
+  - Ở (1)
+  - Ở (2)
+  - Ở (3)
+  answer: 1
+  why: „Die erste“ (tấm đầu tiên) chính là „erste Karte“ trong đề, tìm được ở chợ đồ cũ. Phần (1) chỉ nêu sở thích
+    và thành phố, phần (3) nói số lượng hiện nay.
+- q: 'Bài báo: „Ein Chor ohne Noten. In Passau singen jeden Dienstag 40 Menschen zusammen. Noten lesen kann hier
+    fast niemand, und das ist kein Problem.“ Im Chor in Passau …'
+  options:
+  - singt man jeden Tag.
+  - singen nur Musiklehrer.
+  - kann man auch ohne Noten mitsingen.
+  answer: 2
+  why: Hầu như không ai đọc được nốt nhạc và điều đó không sao, vậy không biết nốt vẫn hát được. Họ hát mỗi thứ
+    Ba, không phải mỗi ngày, và giáo viên âm nhạc thì chắc chắn đọc được nốt.

@@ -1,0 +1,245 @@
+id: goethe-a2-l2-10
+chapter: Goethe A2 · Lesen Teil 2 · Bảng chỉ dẫn
+order: 2310
+title: 'Luyện bấm giờ: hai tấm bảng, mười câu'
+level: intermediate
+minutes: 15
+summary: Làm hai bộ đủ năm câu, một cửa hàng và một trường học buổi tối, rồi ghi lỗi theo cách giúp bạn không lặp
+  lại.
+learn:
+- Chia thời gian cho Teil 2 trong 30 phút của bài Lesen
+- Tự làm hai bộ mới rồi đối chiếu bằng chứng
+- Ghi lỗi bằng một dòng có ba mẩu
+diagram:
+  nodes:
+  - id: n1
+    label: năm phút
+    kind: queue
+    x: 12
+    y: 14
+  - id: n2
+    label: 'bộ 1: đề'
+    kind: client
+    x: 37
+    y: 14
+  - id: n3
+    label: 'bộ 1: giải'
+    kind: client
+    x: 63
+    y: 14
+  - id: n4
+    label: 'bộ 2: đề'
+    kind: client
+    x: 88
+    y: 14
+  - id: n5
+    label: 'bộ 2: giải'
+    kind: client
+    x: 80
+    y: 46
+  - id: n6
+    label: sổ lỗi
+    kind: storage
+    x: 50
+    y: 46
+  - id: n7
+    label: trước giờ thi
+    kind: cache
+    x: 20
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+  - id: e6
+    from: n6
+    to: n7
+steps:
+- title: Một bảng, năm câu, đồng hồ đang chạy
+  tag: problem
+  body: |-
+    Bốn phần đọc chia nhau 30 phút, trung bình 7 phút rưỡi một phần. Teil 2 ít chữ hơn một bài báo, nên hãy thử đặt mục tiêu **5 phút**:
+
+    - 30 giây: xem tên toà nhà, đếm số tầng
+    - 4 phút: năm câu, mỗi câu chưa tới 50 giây
+    - 30 giây: kiểm lại các câu đã chọn c
+
+    Lấy giấy ghi 1 đến 5, đặt đồng hồ, rồi sang bước sau làm bộ 1. Đừng mở bước giải trước khi hết giờ.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Cửa hàng Westend
+  tag: how
+  body: |-
+    > - **4. Stock:** Café, Friseur, Kundentoiletten
+    > - **3. Stock:** Möbel, Lampen, Bilder
+    > - **2. Stock:** Herrenbekleidung, Lederwaren
+    > - **1. Stock:** Babyartikel, Bücher, Musik
+    > - **Erdgeschoss:** Drogerie, Blumen, Information
+    > - **Untergeschoss:** Fahrräder, Werkzeug
+
+    > 1 Ihre Haare sind zu lang. Sie möchten sie schneiden lassen. a Erdgeschoss, b 4. Stock
+    > 2 Ihr Gürtel ist kaputt. Sie brauchen einen neuen. a 2. Stock, b 3. Stock
+    > 3 Sie möchten ein Bild aufhängen und haben keinen Hammer. a 1. Stock, b 3. Stock
+    > 4 Ihre Enkelin ist drei Monate alt. Sie braucht eine warme Mütze. a 1. Stock, b 2. Stock
+    > 5 Sie möchten wissen, ob das Kaufhaus am 24. Dezember geöffnet ist. a 1. Stock, b 4. Stock
+
+    Lựa chọn c của mọi câu: *anderer Stock*.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: b, a, c, a, c
+  tag: how
+  body: |-
+    1. Muốn cắt tóc: *Friseur*, 4. Stock, **b**. *Drogerie* chỉ bán dầu gội.
+    2. Thắt lưng hỏng, cần cái mới: *Lederwaren*, 2. Stock, **a**.
+    3. Muốn treo tranh mà không có búa: *Werkzeug* (dụng cụ), Untergeschoss, **c**. *Bilder* ở 3. Stock là mồi, vì tranh bạn có rồi.
+    4. Cháu gái ba tháng tuổi cần mũ ấm: *Babyartikel*, 1. Stock, **a**.
+    5. Hỏi giờ mở cửa ngày 24 tháng 12: *Information*, Erdgeschoss, **c**.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Trường học buổi tối
+  tag: how
+  body: |-
+    > **Volkshochschule**
+    > - **3. Stock:** Computerräume, Fotolabor
+    > - **2. Stock:** Sprachkurse, Prüfungsraum
+    > - **1. Stock:** Lehrküche, Nähzimmer
+    > - **Erdgeschoss:** Anmeldung und Beratung, Cafeteria
+    > - **Untergeschoss:** Turnhalle, Musikraum
+
+    > 1 Sie haben heute Ihre erste Yogastunde. a 1. Stock, b 2. Stock
+    > 2 Sie möchten italienisch kochen lernen. a 1. Stock, b 2. Stock
+    > 3 Sie schreiben heute Ihren Deutschtest für das Zertifikat. a Erdgeschoss, b 2. Stock
+    > 4 Sie wissen nicht, welcher Kurs für Sie richtig ist. a Erdgeschoss, b 3. Stock
+    > 5 Ihr Chor singt heute Abend zusammen. a 2. Stock, b 3. Stock
+
+    *Volkshochschule* là trung tâm học cho người lớn. Lựa chọn c vẫn là *anderer Stock*.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: c, a, b, a, c
+  tag: how
+  body: |-
+    1. Buổi yoga đầu tiên: *Turnhalle* (phòng thể dục), Untergeschoss, **c**.
+    2. Học nấu món Ý: *Lehrküche* (bếp dạy nấu ăn), 1. Stock, **a**. *Sprachkurse* là mồi, vì bạn học nấu chứ không học tiếng.
+    3. Thi tiếng Đức lấy chứng chỉ: *Prüfungsraum* (phòng thi), 2. Stock, **b**.
+    4. Không biết chọn khoá nào: *Beratung* (tư vấn), Erdgeschoss, **a**.
+    5. Tối nay dàn hợp xướng hát cùng nhau: *Musikraum*, Untergeschoss, **c**.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Ghi "sai câu 3" thì không học được gì
+  tag: tradeoff
+  body: |-
+    Với mỗi câu sai, viết một dòng ba mẩu:
+
+    > aufhängen, Hammer | Werkzeug, UG | mình dừng ở chữ Bild
+
+    Tức là: chữ quyết định trong câu, chữ đúng trên bảng, lý do mình lạc.
+
+    Sau ba bộ, nhìn riêng cột lý do. Hay dừng ở chữ trùng thì làm lại bài 4 và bài 5. Không biết tên nhóm thì quay về bài 3. Chọn c vì bí thì xem lại bài 8.
+  key: Cột "lý do mình lạc" cho biết nên ôn bài nào.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+- title: Thói quen cần giữ lại
+  tag: recap
+  body: |-
+    Đọc câu, gạch việc cần làm, đoán tên nhóm, quét cả bảng, rồi mới nhìn a, b, c. Với mỗi câu c, nói được tên tầng thứ ba.
+
+    Nếu bạn làm một bộ quá 5 phút, đừng vội tăng tốc độ đọc. Hãy xem câu nào ngốn nhiều thời gian nhất: thường đó là câu có một tên nhóm hàng bạn chưa thuộc. Thêm chữ đó vào sổ rồi làm lại bộ đề sau vài ngày.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  - n7
+  flow:
+  - e6
+  focus:
+  - n7
+check:
+- q: 'Bảng: „3. Stock: Betten, Schränke / 2. Stock: Lampen, Spiegel / 1. Stock: Kosmetik, Friseur / Erdgeschoss:
+    Werkzeug, Farben“. Việc: „Ihr neuer Schrank kommt morgen in Teilen. Sie haben keinen Schraubenzieher.“ Bạn chọn
+    gì?'
+  options:
+  - 2. Stock
+  - 3. Stock
+  - anderer Stock
+  answer: 2
+  why: Tủ mới giao rời từng phần nên bạn cần tua vít, thuộc Werkzeug ở Erdgeschoss. Schränke ở 3. Stock trùng chữ
+    nhưng tủ thì bạn đã mua rồi.
+- q: 'Bảng một trung tâm học: „3. Stock: Malraum, Fotolabor / 2. Stock: Computerräume / 1. Stock: Sprachkurse /
+    Erdgeschoss: Anmeldung, Cafeteria“. Việc: „Ihre Lehrerin heißt Frau Bianchi. Heute lernen Sie die ersten italienischen
+    Wörter.“ Bạn chọn gì?'
+  options:
+  - 1. Stock
+  - 2. Stock
+  - anderer Stock
+  answer: 0
+  why: Học những từ tiếng Ý đầu tiên là lớp ngoại ngữ, Sprachkurse ở 1. Stock. Câu nói buổi học diễn ra hôm nay
+    nên không cần tới quầy Anmeldung nữa, và không nhắc gì tới máy tính.
+- q: 'Bảng: „3. Stock: Bilder, Teppiche / 2. Stock: Koffer, Lederwaren / 1. Stock: Damenbekleidung, Bademode / Erdgeschoss:
+    Drogerie“. Việc: „Sie fahren in den Urlaub. Ihre alte Handtasche ist zu klein.“ Bạn chọn gì?'
+  options:
+  - 1. Stock
+  - 2. Stock
+  - anderer Stock
+  answer: 1
+  why: Bạn cần túi xách lớn hơn. Túi thuộc Lederwaren ở 2. Stock. Bademode ở 1. Stock hợp với chữ Urlaub nhưng câu
+    không cần đồ bơi. Tầng đúng đã được nêu nên không chọn tầng khác.
+- q: Dòng ghi lỗi nào có ích nhất cho lần luyện sau?
+  options:
+  - Bộ 2, câu 2 sai, lần sau đọc kỹ hơn
+  - Được 4 trên 5 câu, thiếu một câu
+  - kochen lernen, Lehrküche, mình dừng ở chữ italienisch
+  answer: 2
+  why: Dòng ghi đủ chữ quyết định, chữ trên bảng và lý do mình lạc cho biết phải tránh điều gì. "Đọc kỹ hơn" và
+    điểm số không nói bạn đã nhầm ở đâu.

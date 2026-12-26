@@ -1,0 +1,209 @@
+id: delf-a1-ce2-02
+chapter: DELF A1 · Đọc 2 · Tìm đường, tìm chỗ
+order: 1702
+title: 'Rez-de-chaussée, étage, mũi tên: đọc biển trong một toà nhà'
+level: beginner
+minutes: 10
+summary: Hiểu cách người Pháp đếm tầng, đọc bảng tầng và biển mũi tên, rồi nối nhu cầu của mình với đúng phòng.
+learn:
+- Đổi premier étage sang cách gọi tầng của mình
+- Đọc biển có mũi tên trái, phải, thẳng
+- Từ "muốn làm gì" suy ra "phải tới đâu"
+diagram:
+  nodes:
+  - id: n1
+    label: bảng tầng
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: cách đếm tầng
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: lên, xuống, cuối
+    kind: service
+    x: 84
+    y: 14
+  - id: n4
+    label: biển mũi tên
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: nhu cầu
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: ba bước dò
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Năm tầng của một trung tâm văn hoá
+  tag: problem
+  body: |-
+    > CENTRE CULTUREL DU CANAL
+    > 3e étage : salle de danse
+    > 2e étage : ateliers de peinture, bureau de la directrice
+    > 1er étage : bibliothèque
+    > Rez-de-chaussée : accueil, café, vestiaire
+    > Sous-sol : toilettes, salle de musique
+
+    Nghĩa: Trung tâm văn hoá Kênh Đào. Lầu 3: phòng khiêu vũ. Lầu 2: xưởng vẽ, phòng giám đốc. Lầu 1: thư viện. Tầng trệt: tiếp tân, quán cà phê, chỗ gửi áo. Tầng hầm: nhà vệ sinh, phòng nhạc.
+
+    Bảng được viết theo chiều toà nhà: dòng trên cùng là tầng cao nhất.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Premier étage nằm trên tầng trệt
+  tag: idea
+  body: |-
+    *Le rez-de-chaussée* (viết tắt *RDC*) là tầng ngang mặt đường. *Le premier étage* là tầng ngay **phía trên** nó. Cách đếm này giống miền Nam: tầng trệt, lầu một, lầu hai.
+
+    Nếu bạn quen gọi tầng ngang mặt đường là tầng 1 như ở miền Bắc, hãy cộng thêm một: *1er étage* là tầng 2, *2e étage* là tầng 3.
+
+    *Le sous-sol* là tầng hầm, nằm dưới đất. *Le dernier étage* là tầng trên cùng: ở trung tâm này là *le 3e étage*.
+  key: Rez-de-chaussée là số 0, premier étage mới là số 1.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Lời chỉ dẫn bên trong nhà
+  tag: idea
+  body: |-
+    - *Montez au premier étage.* (Lên lầu một.)
+    - *Descendez au sous-sol.* (Xuống tầng hầm.)
+    - *Prenez l'escalier, l'ascenseur.* (Đi thang bộ, thang máy.)
+    - *au fond du couloir* (cuối hành lang)
+    - *la deuxième porte à droite* (cửa thứ hai bên phải)
+    - *à l'étage au-dessus, au-dessous* (ở tầng trên, tầng dưới)
+
+    Ở hai cách nói cuối, bạn phải biết mình đang đứng ở tầng nào trước đã.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Ba hướng ở sảnh bệnh viện
+  tag: how
+  body: |-
+    > ← Radiologie
+    > ↑ Urgences
+    > → Laboratoire, salles 10 à 18
+    > Pharmacie : 1er étage, ascenseur B
+
+    Nghĩa: Bên trái: phòng chụp X-quang. Đi thẳng: cấp cứu. Bên phải: phòng xét nghiệm, các phòng 10 đến 18. Nhà thuốc: lầu một, thang máy B.
+
+    **Làm thử:** *Vous cherchez la salle 14. Où est-ce que vous allez ?* (Bạn tìm phòng 14. Bạn đi đâu?) Số 14 không in trên biển, nhưng nằm giữa 10 và 18, vậy đi *à droite*.
+
+    Mũi tên chỉ lên trên biển ở sảnh thường là *tout droit* (đi thẳng). Muốn nói lên lầu, biển ghi *étage*.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Câu hỏi nói việc, bảng ghi tên phòng
+  tag: tradeoff
+  body: |-
+    Câu hỏi ít khi lặp lại chữ trên bảng. Nó cho một nhu cầu:
+
+    - *laisser votre manteau* (gửi áo khoác) → *le vestiaire*
+    - *boire un thé* (uống trà) → *le café*
+    - *lire un journal* (đọc báo) → *la bibliothèque*
+    - *demander une information* (hỏi thông tin) → *l'accueil*
+    - *payer* (trả tiền) → *la caisse*
+
+    Ở trung tâm Canal, *Vous voulez apprendre à dessiner* (Bạn muốn học vẽ) dẫn tới *ateliers de peinture*, lầu hai. Không chữ nào trùng nhau.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Việc, phòng, tầng
+  tag: recap
+  body: |-
+    Khi có bảng tầng: gạch động từ trong câu hỏi, đoán loại phòng, rồi mới dò bảng để lấy tầng. Khi có biển mũi tên: tìm tên phòng hoặc khoảng số chứa nó, sau đó đọc hướng mũi tên.
+
+    Cuối cùng kiểm tra chữ *rez-de-chaussée*. Đây là chữ dài nhất trên bảng, và người học hay đọc lướt rồi hiểu nhầm thành lầu một.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Đọc: "Rez-de-chaussée : vêtements. Premier étage : meubles. Deuxième étage : jouets." Câu hỏi: "Vous cherchez
+    un cadeau pour un enfant de quatre ans : un petit train. Où est-ce que vous allez ?"'
+  options:
+  - au rez-de-chaussée
+  - au deuxième étage
+  - au premier étage
+  answer: 1
+  why: Tàu hoả nhỏ cho trẻ con là đồ chơi (jouets), ở lầu hai. Tầng trệt bán quần áo, lầu một bán đồ nội thất (meubles).
+- q: 'Đọc: "Le secrétariat est au premier étage. La salle d''examen est à l''étage au-dessus." Câu hỏi: "Où est
+    la salle d''examen ?"'
+  options:
+  - au rez-de-chaussée
+  - au premier étage
+  - au deuxième étage
+  answer: 2
+  why: '"À l''étage au-dessus" là ở tầng ngay trên. Trên lầu một là lầu hai. Lầu một là văn phòng (le secrétariat),
+    còn tầng trệt nằm phía dưới.'
+- q: 'Đọc biển ở ga: "← Guichets. ↑ Salle d''attente. → Toilettes." Câu hỏi: "Vous voulez acheter un billet. Où
+    est-ce que vous allez ?"'
+  options:
+  - à gauche
+  - tout droit
+  - à droite
+  answer: 0
+  why: Mua vé thì tới quầy bán vé (guichets), mũi tên chỉ sang trái. Đi thẳng là phòng chờ (salle d'attente), bên
+    phải là nhà vệ sinh.
+- q: Ở miền Bắc Việt Nam, tầng ngang mặt đường thường được gọi là tầng 1. Theo cách gọi đó, "le premier étage" là
+    tầng mấy?
+  options:
+  - tầng 1
+  - tầng 2
+  - tầng 3
+  answer: 1
+  why: Tầng ngang mặt đường là "le rez-de-chaussée". "Le premier étage" nằm ngay trên nó, nên là tầng 2. Tầng 3
+    là "le deuxième étage".

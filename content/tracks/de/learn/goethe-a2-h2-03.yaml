@@ -1,0 +1,206 @@
+id: goethe-a2-h2-03
+chapter: Goethe A2 · Hören Teil 2 · Một cuộc trò chuyện
+order: 2703
+title: 'Nhảy ngày: übermorgen, am Tag danach, am Wochenende'
+level: intermediate
+minutes: 11
+summary: Nhiều ngày trong hội thoại không được gọi tên. Tập đổi morgen, übermorgen, am Tag danach về đúng ô trên
+  đề.
+learn:
+- Tìm “hôm nay là thứ mấy” trong những câu đầu
+- Phân biệt chữ đếm từ hôm nay và chữ đếm từ ngày vừa nhắc
+- Ghi đúng ô khi hội thoại không đi theo thứ tự tuần
+- Không lẫn Dienstag với Donnerstag, Sonnabend với Sonntag
+diagram:
+  nodes:
+  - id: n1
+    label: ngày vắng tên
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: mốc hôm nay
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: mốc vừa nhắc
+    kind: service
+    x: 50
+    y: 7
+  - id: n4
+    label: nói ngược
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: tên dễ lẫn
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: trục ngày
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Hai ngày được hỏi, không ngày nào được gọi
+  tag: problem
+  body: |-
+    Ông Olaf kể về kỳ nghỉ của các cháu. Đề hỏi Donnerstag và Freitag.
+
+    > **Olaf:** Heute ist Mittwoch, die Enkel kommen am Abend an. Morgen gehen wir in den Zoo, und übermorgen bauen wir einen Drachen.
+
+    Nghĩa: Hôm nay thứ Tư, tối các cháu tới. Ngày mai ông cháu tôi đi sở thú, ngày kia làm diều.
+
+    Chữ *Donnerstag* và *Freitag* không xuất hiện. Ai ngồi chờ tên ngày sẽ bỏ lỡ cả hai câu. Bạn cần đổi ngay trong lúc nghe: morgen là thứ Năm, übermorgen là thứ Sáu.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Đếm từ heute
+  tag: idea
+  body: |-
+    Tìm mốc trong mấy câu đầu: *Heute ist Mittwoch* (Hôm nay thứ Tư) hoặc nói vòng như *Morgen ist schon Donnerstag* (Mai đã là thứ Năm rồi). Với hôm nay là thứ Tư:
+
+    - *gestern* (hôm qua): Dienstag
+    - *morgen* (ngày mai): Donnerstag
+    - *übermorgen* (ngày kia): Freitag
+    - *in drei Tagen* (ba ngày nữa): Samstag
+
+    Riêng *am Wochenende* (cuối tuần) có thể là thứ Bảy hoặc Chủ nhật, nên phải chờ thêm một chữ nữa.
+
+    *Morgen* còn một bẫy nhỏ: *am Morgen* là “vào buổi sáng”, không phải “ngày mai”.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Đếm từ ngày người nói vừa kể
+  tag: idea
+  body: |-
+    *Am Tag danach* và *einen Tag später* (hôm sau) đếm từ ngày **vừa được nhắc**, không đếm từ hôm nay. Ngược lại có *am Tag davor* và *einen Tag vorher* (hôm trước đó).
+
+    > Am Donnerstag spielt Leon Fußball. Am Tag davor müssen wir noch Schuhe kaufen.
+
+    Nghĩa: Thứ Năm Leon đá bóng. Hôm trước đó còn phải đi mua giày.
+
+    Mốc là thứ Năm, nên mua giày là thứ Tư. Nếu lấy hôm nay làm mốc, bạn sẽ ghi sai ô.
+  key: morgen đếm từ hôm nay, am Tag danach đếm từ ngày vừa nhắc.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Chủ nhật được kể trước thứ Bảy
+  tag: how
+  body: |-
+    > **Rita:** Und am Wochenende, Olaf?
+    > **Olaf:** Am Sonntag fahren die Kinder nach Hause, da packen wir nur die Koffer. Einen Tag vorher machen wir noch eine Radtour.
+
+    Nghĩa: Thế còn cuối tuần, Olaf? / Chủ nhật bọn trẻ về nhà, ông cháu chỉ xếp va li thôi. Trước đó một ngày còn đi chơi xe đạp.
+
+    Va li là Sonntag. *Einen Tag vorher* lùi lại một ngày, nên xe đạp là Samstag.
+
+    Nếu cứ ghi đáp án lần lượt từ trên xuống, bạn sẽ đặt va li vào ô thứ Bảy. Hãy tìm đúng ô rồi mới viết chữ cái.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Dienstag, Donnerstag, Sonnabend
+  tag: tradeoff
+  body: |-
+    - *Dienstag* (thứ Ba) và *Donnerstag* (thứ Năm) cùng đuôi *-tag*. Hãy nghe phần đầu: *Diens* một âm tiết, *Donners* hai âm tiết.
+    - *Sonnabend* là cách gọi khác của *Samstag* (thứ Bảy), hay gặp ở miền Bắc và miền Đông nước Đức. Nghe *Sonn-* rất dễ ghi thành Chủ nhật.
+
+    **Làm thử:** Hôm nay là thứ Ba. *Übermorgen koche ich für alle, und am Tag danach ruhe ich mich aus.* (Ngày kia tôi nấu cho cả nhà, hôm sau tôi nghỉ.) Nấu ăn thứ mấy, nghỉ thứ mấy?
+
+    Đáp án: nấu ăn là Donnerstag, nghỉ là Freitag.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Đặt bút vào ô rồi mới nghe việc
+  tag: recap
+  body: |-
+    Khi nhìn đề, ghi tắt tên ngày bằng tiếng Đức: Mo, Di, Mi, Do, Fr, Sa. Vừa biết hôm nay là thứ mấy, ghi chữ **H** cạnh ngày ấy.
+
+    Mỗi lần nghe một chữ chỉ ngày, làm theo thứ tự này: tìm mốc, đếm tới hoặc lùi, đặt đầu bút vào ô. Sau đó mới nghe xem người nói làm gì. Đầu bút nằm đúng ô thì dù hội thoại nhảy cóc, chữ cái vẫn vào đúng chỗ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: „Heute ist Montag, da arbeite ich lange. Übermorgen fahre ich nach Köln.“ Người nói đi Köln vào ngày nào?
+  options:
+  - Dienstag
+  - Mittwoch
+  - Donnerstag
+  answer: 1
+  why: 'Übermorgen là ngày kia, đếm hai ngày từ thứ Hai ra thứ Tư. Dienstag mới là morgen. Nghĩa: Hôm nay thứ Hai,
+    tôi làm việc đến muộn. Ngày kia tôi đi Köln.'
+- q: „Am Freitag haben wir Chorprobe. Am Tag davor bringe ich das Auto in die Werkstatt.“ Thứ Năm người nói làm
+    gì?
+  options:
+  - '[hình: hát trong dàn hợp xướng]'
+  - '[hình: rửa ô tô trên sân trước nhà]'
+  - '[hình: ô tô trong xưởng sửa chữa]'
+  answer: 2
+  why: „Am Tag davor“ là hôm trước thứ Sáu, tức thứ Năm, và việc là đưa xe đến xưởng. Tập hát là thứ Sáu. Rửa xe
+    không được nói tới.
+- q: „Am Sonntag schlafe ich lange. Am Sonnabend helfe ich auf dem Flohmarkt.“ Thứ Bảy người nói làm gì?
+  options:
+  - '[hình: bán đồ cũ ở chợ trời]'
+  - '[hình: ngủ trên giường]'
+  - '[hình: dọn tủ quần áo]'
+  answer: 0
+  why: Sonnabend chính là Samstag. „Ich helfe auf dem Flohmarkt“ là tôi phụ ở chợ trời. Ngủ nướng là Chủ nhật, dù
+    hai tên ngày cùng bắt đầu bằng „Sonn-“.
+- q: „Morgen ist schon Donnerstag, da muss ich nach Bonn. Heute pflanze ich noch Tomaten.“ Người nói trồng cà chua
+    vào ngày nào?
+  options:
+  - Mittwoch
+  - Donnerstag
+  - Freitag
+  answer: 0
+  why: Mai là thứ Năm thì hôm nay là thứ Tư, và „heute pflanze ich noch Tomaten“ là hôm nay còn trồng cà chua. Thứ
+    Năm là ngày đi Bonn.

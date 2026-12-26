@@ -1,0 +1,213 @@
+id: hsk2-w2-08
+chapter: HSK 2 · Viết 2 · Viết chữ còn thiếu theo pinyin
+order: 2708
+title: 'Soát chữ vừa viết: bốn câu hỏi trong mười giây'
+level: beginner
+minutes: 11
+summary: Viết xong chưa phải là xong câu. Bốn câu hỏi về phần, nét, chỗ nối và nghĩa giúp bắt những lỗi mà lúc viết
+  tay không nhận ra.
+learn:
+- Bốn câu hỏi soát theo thứ tự
+- Những chữ HSK 2 hay rơi chấm, rơi nét
+- Dùng số nét để kiểm và chỗ số nét không đủ
+- Đọc lại cả câu để bắt chữ đồng âm
+diagram:
+  nodes:
+  - id: n1
+    label: 喝 thành 渴
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: bốn câu hỏi
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: chỗ hay rơi
+    kind: service
+    x: 84
+    y: 14
+  - id: n4
+    label: chữa bài
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: số nét
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: soát từng câu
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Chữ đẹp, đủ nét, mà vẫn sai
+  tag: problem
+  body: |-
+    Một bạn làm câu này:
+
+    你要（hē）点儿什么？(Nǐ yào hē diǎnr shénme?) Bạn muốn uống chút gì?
+
+    Bạn ấy viết 渴, ngay ngắn, đủ 12 nét. Nhưng 渴 (kě) là khát. Chữ cần viết là 喝 (hē, uống), cũng 12 nét, chỉ khác bên trái: 口 chứ không phải 氵.
+
+    Đếm nét không phát hiện được lỗi này. Phải nhìn lại **từng phần** của chữ và đọc lại câu.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Từ phần lớn tới chi tiết nhỏ
+  tag: how
+  body: |-
+    Chỉ bút vào chữ vừa viết và hỏi:
+
+    1. **Đủ phần chưa, đúng phần chưa?** 喝 phải có 口 ở bên trái.
+    2. **Đủ nét chưa?** Đếm nhanh, hoặc chỉ đếm phần hay sai.
+    3. **Chỗ nhô, chỗ hở, chỗ móc đúng chưa?** 午 không nhô, 己 không khép.
+    4. **Đọc lại cả câu có thông không?** Đọc theo chữ mình đã viết, không theo pinyin in sẵn.
+
+    Câu 4 bắt được chữ đồng âm. Đọc theo pinyin thì chữ nào cũng nghe đúng.
+  key: Đọc lại câu bằng chữ mình viết, không bằng pinyin của đề.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Danh sách nhìn kỹ
+  tag: idea
+  body: |-
+    - 真 (zhēn, thật), 10 nét: trong khung có **ba** nét ngang, không phải hai.
+    - 冷 (lěng, lạnh), 7 nét: bên trái hai chấm, bên phải 令 có chấm cuối.
+    - 洗 (xǐ, rửa), 9 nét: bên trái ba chấm.
+    - 步 (bù, bước) trong 跑步 (pǎobù, chạy bộ), 7 nét: nửa dưới giống 少 nhưng **không** có chấm bên phải.
+    - 吃 (chī, ăn), 6 nét: bên phải là 乞 3 nét, không phải 气 4 nét.
+    - 鸟 (niǎo, chim), 5 nét: có chấm bên trong. Thiếu chấm thành 乌 (wū, con quạ).
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Tìm lỗi trong bài của người khác
+  tag: how
+  body: |-
+    **Làm thử:** mỗi câu dưới đây có một chữ Hán viết sai, còn pinyin thì đúng. Tìm và viết lại.
+
+    1. 我去东站接妈妈。(Wǒ qù chēzhàn jiē māma.) Tôi ra bến xe đón mẹ.
+    2. 今天大热了。(Jīntiān tài rè le.) Hôm nay nóng quá.
+    3. 我在学校问口等你。(Wǒ zài xuéxiào ménkǒu děng nǐ.) Tôi đợi bạn ở cổng trường.
+
+    **Đáp án:** câu 1, 东 (dōng, đông) phải là 车 (chē), 4 nét. Câu 2, 大 thiếu chấm, phải là 太 (tài). Câu 3, 问 thừa 口, phải là 门 (mén).
+
+    Chữa bài người khác dễ hơn chữa bài mình. Hãy để bài của bạn qua một ngày rồi chữa như bài của người lạ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Đếm đủ vẫn có thể sai
+  tag: tradeoff
+  body: |-
+    Đếm nét bắt được: quên chấm (大 thay 太), quên nét ngang (白 thay 百), thừa bộ phận.
+
+    Đếm nét **không** bắt được:
+
+    - 己 và 已, cùng 3 nét
+    - 在 và 再, cùng 6 nét
+    - 我 và 找, cùng 7 nét
+    - 喝 và 渴, cùng 12 nét
+
+    Vì vậy đừng dừng ở con số. Với những cặp cùng số nét, câu hỏi 1, 3 và 4 mới là câu bắt lỗi.
+
+    Nếu thời gian ít, chọn câu 1 và câu 4 trước: hai câu ấy tốn vài giây và bắt được lỗi làm sai cả chữ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Soát ngay sau mỗi chữ
+  tag: recap
+  body: |-
+    Soát ngay khi viết xong từng câu, đừng để dồn tới cuối. Lúc ấy bạn còn nhớ mình định viết chữ gì.
+
+    - Phần: đúng bộ, đủ hai nửa.
+    - Nét: đủ chấm, đủ nét ngang.
+    - Chỗ nối: nhô, hở, móc.
+    - Câu: đọc bằng chữ của mình.
+
+    Chữ gạch xóa hai ba lần khó đọc. Nếu đã biết sai, gạch một đường rõ ràng rồi viết lại cả chữ bên cạnh, không tô đè lên nét cũ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: Một bạn viết tay ba câu dưới đây. Câu nào có một chữ sai?
+  options:
+  - 请在等我一会儿。(Qǐng zài děng wǒ yíhuìr.)
+  - 我们坐出租车去。(Wǒmen zuò chūzūchē qù.)
+  - 他在家看书。(Tā zài jiā kàn shū.)
+  answer: 0
+  why: 'Câu sai muốn nói "Hãy đợi tôi thêm một lát", ý là thêm nữa, nên phải viết 再 (zài) chứ không phải 在. Hai
+    câu kia đúng: Chúng tôi đi bằng taxi; Anh ấy ở nhà đọc sách.'
+- q: Khi viết 真 (zhēn, thật), bên trong phần khung ở giữa có mấy nét ngang?
+  options:
+  - Một nét
+  - Hai nét
+  - Ba nét
+  answer: 2
+  why: '真 có 10 nét: 十 ở trên, khung có ba nét ngang bên trong, một nét ngang dài, rồi hai nét ở dưới. Viết hai
+    nét ngang trong khung thì chữ chỉ còn 9 nét.'
+- q: 'Câu: 天上有一只小（niǎo）。(Tiān shang yǒu yì zhī xiǎo niǎo.) Viết chữ nào vào chỗ pinyin?'
+  options:
+  - 乌
+  - 鸟
+  - 马
+  answer: 1
+  why: 'Câu nghĩa là: Trên trời có một con chim nhỏ. 鸟 (niǎo, chim) có một chấm bên trong, 5 nét. 乌 (wū, con quạ)
+    thiếu chấm ấy, 4 nét. 马 (mǎ, ngựa) có 3 nét và không bay trên trời.'
+- q: Bạn viết xong một chữ và đếm thấy đủ số nét. Lỗi nào vẫn có thể còn mà đếm nét không phát hiện được?
+  options:
+  - Viết 大 thay cho 太
+  - Viết 白 thay cho 百
+  - Viết 己 thay cho 已
+  answer: 2
+  why: 己 (jǐ) và 已 (yǐ) cùng 3 nét, chỉ khác chỗ hở và khép. 大 (dà) 3 nét, 太 (tài) 4 nét; 白 (bái) 5 nét, 百 (bǎi)
+    6 nét, nên hai lỗi kia lộ ra khi đếm.

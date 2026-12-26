@@ -1,0 +1,215 @@
+id: goethe-a2-h2-05
+chapter: Goethe A2 · Hören Teil 2 · Một cuộc trò chuyện
+order: 2705
+title: 'Ai làm việc đó: người trong đề hay người bên cạnh'
+level: intermediate
+minutes: 11
+summary: Trong một hội thoại có nhiều người cùng bận rộn. Tập giữ đúng một người và bỏ việc của những người còn
+  lại.
+learn:
+- Gạch tên người được hỏi ngay trên đề
+- Đọc chủ ngữ ich, wir, er, sie trong lúc nghe
+- Nhận ra lúc một việc đổi người làm
+diagram:
+  nodes:
+  - id: n1
+    label: một cái tên
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: ich, wir, er
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: er là ai
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: thợ tới nhà
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: đổi người
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: dấu ngoặc
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Câu hỏi chỉ hỏi Frau Arndt
+  tag: problem
+  body: |-
+    > Was macht Frau Arndt an welchem Tag?
+
+    Nghĩa: Bà Arndt làm gì vào ngày nào?
+
+    Nhà Arndt chuyển nhà, bà kể với đồng nghiệp là ông Busch:
+
+    > **Frau Arndt:** Am Montag packt mein Mann die Bücher ein, und ich hole die Schlüssel für die neue Wohnung.
+
+    Nghĩa: Thứ Hai chồng tôi đóng thùng sách, còn tôi đi lấy chìa khoá nhà mới.
+
+    Trong đề có thể có cả hình đóng thùng sách lẫn hình nhận chìa khoá. Cả hai việc đều xảy ra vào thứ Hai, nhưng đáp án là chìa khoá, vì đề hỏi Frau Arndt.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Chủ ngữ nào được tính
+  tag: idea
+  body: |-
+    Giả sử đề hỏi về Frau Arndt:
+
+    - bà nói *ich* (tôi): tính
+    - bà nói *wir* (chúng tôi): tính, vì có bà trong đó
+    - *mein Mann, mein Sohn, die Nachbarin* (chồng, con trai, chị hàng xóm): không tính
+    - ông Busch nói *ich*: không tính
+    - ông Busch hỏi *Und Sie?* (Còn bà?): chưa tính, chờ bà trả lời
+
+    Nếu đề hỏi về hai người, ví dụ *Was machen Nora und Till?* (Nora và Till làm gì?), thì việc phải là của cả hai.
+  key: 'Nghe ra động từ rồi, hỏi thêm: chủ ngữ là ai?'
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: 'Thứ Ba: hai việc, hai người'
+  tag: how
+  body: |-
+    > **Herr Busch:** Und Ihr Sohn? Hilft er auch?
+    > **Frau Arndt:** Ja, am Dienstag baut er die Betten auf. Ich nähe an dem Tag Vorhänge.
+
+    Nghĩa: Thế con trai bà? Cậu ấy có giúp không? / Có, thứ Ba nó lắp giường. Hôm đó tôi may rèm.
+
+    *Er* chỉ người con trai vừa được nhắc. *Ich* mở ra việc của bà: may rèm.
+
+    Ở đây việc của người khác đứng **trước**. Nhiều người ghi ngay hình lắp giường vì nó đi liền với *am Dienstag*, rồi không nghe nốt câu sau.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: 'Thứ Tư: có người đến làm'
+  tag: how
+  body: |-
+    > **Frau Arndt:** Am Mittwoch kommt der Elektriker und macht die Lampen. Ich koche in der Zeit Suppe für alle.
+
+    Nghĩa: Thứ Tư thợ điện đến lắp đèn. Trong lúc đó tôi nấu súp cho cả nhà.
+
+    Mẫu câu *… kommt und macht …* báo rằng người khác làm. Ngược lại, *helfen* (giúp) thường có nghĩa là cả hai cùng làm:
+
+    > Mein Bruder hilft mir beim Tragen.
+
+    Nghĩa: Anh tôi giúp tôi khiêng đồ. Như vậy Frau Arndt cũng khiêng, và hình khiêng đồ là đáp án của bà.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: 'Thứ Năm: việc của chồng thành việc của bà'
+  tag: tradeoff
+  body: |-
+    > **Frau Arndt:** Am Donnerstag wollte mein Mann den Keller aufräumen, aber sein Rücken tut weh. Also mache ich das, und er fährt zum Baumarkt.
+
+    Nghĩa: Thứ Năm chồng tôi định dọn tầng hầm, nhưng ông ấy đau lưng. Vậy là tôi làm việc đó, còn ông ấy lái xe đi cửa hàng vật liệu.
+
+    *Das* thay cho cả cụm *den Keller aufräumen*. Đáp án thứ Năm là dọn tầng hầm, dù lúc đầu đó là việc của chồng bà.
+
+    Chữ cần canh: *ich mache das* (tôi làm việc đó), *das übernehme ich* (việc đó tôi nhận), *das macht jetzt …* (việc đó giờ … làm).
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Ghi việc của người khác trong ngoặc
+  tag: recap
+  body: |-
+    Khi nghe một việc của người khác khớp với hình, ghi chữ cái đó trong ngoặc, ví dụ (e). Nếu sau đó có *also mache ich das*, bạn chỉ cần bỏ ngoặc.
+
+    **Làm thử:** *Am Freitag fährt mein Mann den Lkw, und die Nachbarin nimmt unsere Katze. Ich trage mit meinem Sohn die Kisten nach oben.* (Thứ Sáu chồng tôi lái xe tải, chị hàng xóm trông con mèo. Tôi với con trai khiêng thùng lên nhà.) Đáp án cho Frau Arndt?
+
+    Đáp án: hình khiêng thùng. Xe tải và con mèo nằm trong ngoặc.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Đề hỏi: Was macht Yusuf am Montag? „Yusuf: Am Montag feiert meine Schwester Abschied. Sie macht den Salat,
+    ich kümmere mich um die Musik.“'
+  options:
+  - '[hình: trộn sa lát]'
+  - '[hình: chọn nhạc bên chiếc loa]'
+  - '[hình: tặng hoa]'
+  answer: 1
+  why: '„Ich kümmere mich um die Musik“: tôi lo phần nhạc. Sa lát là việc của em gái (sie). Hoa hợp với tiệc chia
+    tay nhưng không ai nhắc.'
+- q: Đề hỏi về người đang nói. „Meine Kollegin zeigt am Dienstag den Gästen die Firma. Ich bestelle inzwischen das
+    Mittagessen.“ Người nói làm gì?
+  options:
+  - '[hình: gọi điện đặt đồ ăn]'
+  - '[hình: dẫn khách đi xem xưởng]'
+  - '[hình: ăn trưa cùng khách]'
+  answer: 0
+  why: '„Ich bestelle inzwischen das Mittagessen“: trong lúc đó tôi đặt bữa trưa. Dẫn khách là việc của cô đồng
+    nghiệp. Đặt đồ ăn khác với ngồi ăn.'
+- q: Đề hỏi về người đang nói. „Am Freitag wollte Theo die Getränke holen, aber er hat kein Auto. Jetzt mache ich
+    das.“ Người nói làm gì?
+  options:
+  - '[hình: sửa ô tô]'
+  - '[hình: rót nước mời khách ở bữa tiệc]'
+  - '[hình: chất thùng nước uống lên xe]'
+  answer: 2
+  why: '„Jetzt mache ich das“: giờ tôi làm việc đó, tức là đi lấy đồ uống thay Theo. Theo không có xe, không phải
+    xe bị hỏng. Rót nước không được nói tới.'
+- q: 'Đề hỏi: Was macht Frau Idris am Mittwoch? „Herr Lorenz: Mittwochs gehe ich zum Yoga. Kommen Sie mit? Frau
+    Idris: Da kann ich nicht, ich gebe einem Schüler Mathestunden.“'
+  options:
+  - '[hình: tập yoga]'
+  - '[hình: dạy toán cho một cậu bé]'
+  - '[hình: ngồi làm bài thi]'
+  answer: 1
+  why: '„Ich gebe einem Schüler Mathestunden“: tôi dạy toán cho một học sinh. Yoga là việc của ông Lorenz, bà Idris
+    từ chối bằng „da kann ich nicht“.'

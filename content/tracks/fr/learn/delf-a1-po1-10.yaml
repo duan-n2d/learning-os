@@ -1,0 +1,248 @@
+id: delf-a1-po1-10
+chapter: DELF A1 · Nói 1 · Trả lời về bản thân
+order: 2210
+title: 'Luyện bấm giờ: hai cuộc phỏng vấn, mỗi cuộc một phút'
+level: beginner
+minutes: 15
+summary: Làm hai đề phỏng vấn mới dưới đồng hồ, so với bài giải, rồi ghi lỗi của mình vào một bảng bốn cột.
+learn:
+- Chia một phút cho sáu câu hỏi
+- Tự làm hai đề với hai kiểu người trả lời
+- Chép lại lời mình nói để tìm lỗi
+- Giữ một bảng lỗi ngắn để luyện lại
+diagram:
+  nodes:
+  - id: n1
+    label: cách bấm giờ
+    kind: queue
+    x: 12
+    y: 14
+  - id: n2
+    label: đề 1
+    kind: client
+    x: 37
+    y: 14
+  - id: n3
+    label: giải đề 1
+    kind: client
+    x: 63
+    y: 14
+  - id: n4
+    label: đề 2
+    kind: client
+    x: 88
+    y: 14
+  - id: n5
+    label: giải đề 2
+    kind: client
+    x: 80
+    y: 46
+  - id: n6
+    label: chép lại lời mình
+    kind: storage
+    x: 50
+    y: 46
+  - id: n7
+    label: bảng lỗi
+    kind: cache
+    x: 20
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+  - id: e6
+    from: n6
+    to: n7
+steps:
+- title: Mười giây cho một câu hỏi
+  tag: problem
+  body: |-
+    Mỗi đề dưới đây có sáu câu. Một phút chia sáu là khoảng 10 giây cho mỗi câu, tính cả lúc giám khảo hỏi.
+
+    Cách làm:
+
+    1. Bật ghi âm và đồng hồ đếm ngược 60 giây.
+    2. Đọc to câu hỏi, trả lời ngay, không viết nháp.
+    3. Hết giờ thì dừng, dù chưa xong.
+
+    Trong 10 giây, bạn đủ chỗ cho một đến hai câu ngắn. Nếu mới tới câu 3 mà hết giờ, bạn đang ngập ngừng hoặc nói quá dài. Nghe lại sẽ biết là cái nào.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Sáu câu cho người đi làm
+  tag: how
+  body: |-
+    > 1. Bonjour ! Quel est votre nom, s'il vous plaît ?
+    > 2. Ça s'écrit comment ?
+    > 3. Vous avez quel âge ?
+    > 4. Quelle est votre profession ?
+    > 5. Vous êtes marié ?
+    > 6. Qu'est-ce que vous faites pendant les vacances ?
+
+    Nghĩa: 1. Chào anh! Xin cho biết tên anh? 2. Viết thế nào? 3. Anh bao nhiêu tuổi? 4. Nghề của anh là gì? 5. Anh có gia đình chưa? 6. Kỳ nghỉ anh làm gì?
+
+    **Làm thử:** bấm giờ, trả lời bằng thông tin của bạn, rồi mới xem bước sau.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Lời đáp của Phúc, tài xế taxi
+  tag: how
+  body: |-
+    > 1. Bonjour, madame. Je m'appelle Phúc Trịnh.
+    > 2. Mon nom, c'est Trịnh : T, R, I, N, H.
+    > 3. J'ai quarante-cinq ans.
+    > 4. Je suis chauffeur de taxi à Long Xuyên.
+    > 5. Oui, je suis marié. J'ai deux filles.
+    > 6. Je vais à la campagne, chez mes parents.
+
+    Nghĩa: Chào bà, tôi tên Phúc Trịnh. Họ tôi là Trịnh: T, R, I, N, H. Tôi 45 tuổi. Tôi lái taxi ở Long Xuyên. Vâng, tôi có gia đình, có hai con gái. Tôi về quê, ở nhà bố mẹ tôi.
+
+    Câu 3 và 4 ngắn, để dành thời gian cho câu 5 và 6. Chỗ hay sai: *je suis 45 ans*, *un chauffeur*, *chez mon parents*.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Sáu câu cho người đi học
+  tag: how
+  body: |-
+    > 1. Bonjour, comment allez-vous ?
+    > 2. Vous venez de quelle ville ?
+    > 3. Qu'est-ce que vous étudiez ?
+    > 4. Vous allez à l'université comment ?
+    > 5. Vous habitez avec qui ?
+    > 6. Vous aimez le sport ?
+
+    Nghĩa: 1. Chào em, em khoẻ không? 2. Em đến từ thành phố nào? 3. Em học ngành gì? 4. Em tới trường đại học bằng cách nào? 5. Em sống với ai? 6. Em thích thể thao không?
+
+    **Làm thử:** lần này đặt mục tiêu cho câu 6: trả lời đủ hai câu, câu sau nói thêm khi nào hoặc với ai.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Lời đáp của Nhi, sinh viên năm nhất
+  tag: how
+  body: |-
+    > 1. Très bien, merci. Et vous ?
+    > 2. Je viens de Thái Nguyên, dans le nord du Vietnam.
+    > 3. J'étudie l'informatique.
+    > 4. J'y vais en bus. C'est à vingt minutes.
+    > 5. J'habite avec mon oncle et ma tante.
+    > 6. Oui, je fais du karaté. J'ai un cours le mercredi soir.
+
+    Nghĩa: Em khoẻ, cảm ơn. Còn cô? Em từ Thái Nguyên, phía bắc Việt Nam. Em học tin học. Em đi xe buýt, mất hai mươi phút. Em sống với chú và cô. Có, em tập karate, có lớp vào tối thứ Tư.
+
+    Câu 4: *J'y vais en bus* là "em tới đó bằng xe buýt". Chưa quen *y* thì nói *Je prends le bus* (Em đi xe buýt), cũng đúng.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Tai nghe dễ dãi, mắt thì không
+  tag: tradeoff
+  body: |-
+    Nghe lại bản ghi và chép đúng từng chữ bạn đã nói, kể cả lỗi. Một bản chép có thể như sau:
+
+    > J'ai trente ans. Je suis un professeur. J'aime musique.
+
+    Ý muốn nói: Tôi 30 tuổi. Tôi là giáo viên. Tôi thích âm nhạc.
+
+    Khi nói, bạn thấy trôi chảy. Trên giấy hiện ra hai lỗi: thừa *un* trước tên nghề, thiếu *la* trước *musique*. Đừng sửa trong đầu rồi chép bản đã sửa, vì như vậy mất luôn thứ cần tìm.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+- title: Bốn cột, ba dòng mỗi tuần
+  tag: recap
+  body: |-
+    Kẻ bảng bốn cột: **đã nói**, **câu đúng**, **loại lỗi**, **câu mới**.
+
+    - *Je suis un professeur* | *Je suis professeur* | mạo từ | *Je suis coiffeuse* (Tôi là thợ làm tóc)
+    - *J'aime musique* | *J'aime la musique* | mạo từ | *J'aime la danse* (Tôi thích khiêu vũ)
+
+    Cột cuối bắt bạn dùng lại quy tắc với từ khác. Mỗi tuần chọn ba lỗi lặp nhiều nhất, làm lại hai đề trên và xem ba lỗi đó còn không.
+  key: Lỗi nào xuất hiện hai lần thì đáng một dòng trong bảng.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  - n7
+  flow:
+  - e6
+  focus:
+  - n7
+check:
+- q: '"Vous allez au travail comment ?" Câu nào đáp đúng ý?'
+  options:
+  - Je vais très bien, merci.
+  - Je prends le train.
+  - Je travaille dans une usine de meubles.
+  answer: 1
+  why: '"Vous allez au travail comment ?" hỏi phương tiện đi làm, nên đáp bằng tàu hoả. Câu thứ nhất dành cho "Comment
+    allez-vous ?". Câu cuối cho biết nơi làm việc.'
+- q: 'Bản ghi âm có câu: "J''ai une fille. Il a sept ans. Elle aime dessiner." Chỗ nào sai?'
+  options:
+  - J'ai une fille
+  - Elle aime dessiner
+  - Il a sept ans
+  answer: 2
+  why: 'Con gái (une fille) thì phải nói "Elle a sept ans". "J''ai une fille" và "Elle aime dessiner" đều đúng.
+    Nghĩa: Tôi có một con gái. Cháu 7 tuổi. Cháu thích vẽ.'
+- q: '"Qu''est-ce que vous faites pendant les vacances ?" Câu nào tốt nhất?'
+  options:
+  - Je vais à la mer avec mes cousins.
+  - Oui, j'aime bien les vacances.
+  - Les vacances sont en juillet et en août.
+  answer: 0
+  why: 'Câu hỏi về việc làm trong kỳ nghỉ, nên cần một hoạt động: đi biển với anh em họ. "Oui" không hợp với câu
+    mở bằng "qu''est-ce que". Câu cuối nói kỳ nghỉ rơi vào tháng nào.'
+- q: 'Một dòng trong bảng lỗi ghi: đã nói "J''habite en Huế", câu đúng "J''habite à Huế". Câu mới nào luyện đúng
+    quy tắc đó?'
+  options:
+  - J'habite dans une maison.
+  - J'habite à Hội An.
+  - J'habite au Vietnam.
+  answer: 1
+  why: Lỗi nằm ở giới từ trước tên thành phố, nên câu mới cũng cần "à" với một thành phố khác. "Dans" đi với kiểu
+    nhà, "au" đi với tên nước.
