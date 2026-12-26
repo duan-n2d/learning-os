@@ -1,0 +1,208 @@
+id: delf-a1-ce2-06
+chapter: DELF A1 · Đọc 2 · Tìm đường, tìm chỗ
+order: 1706
+title: 'La deuxième à gauche: đếm phố, đếm mét'
+level: beginner
+minutes: 11
+summary: Biết bắt đầu đếm phố từ đâu, đếm bên nào, dùng mốc như đèn đỏ và cây cầu, rồi cộng các quãng đường.
+learn:
+- Đếm đúng phố thứ hai, thứ ba ở một bên đường
+- Dùng jusqu'à, après, avant để đặt điểm bắt đầu
+- Hiểu à 200 mètres, à dix minutes à pied, tout près
+diagram:
+  nodes:
+  - id: n1
+    label: tin của Clara
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: số thứ tự
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: mốc trên đường
+    kind: service
+    x: 84
+    y: 14
+  - id: n4
+    label: đếm trên phố Monge
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: mét và phút
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: ba mảnh
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Phố thứ hai, nhưng tính từ đâu?
+  tag: problem
+  body: |-
+    > Salut Khoa,
+    > Pour venir à l'atelier, monte la rue Monge. Après le pont, prends la deuxième rue à gauche. L'atelier est à 100 mètres, juste avant le rond-point.
+    > Clara
+
+    Nghĩa: Chào Khoa, để tới xưởng, đi lên phố Monge. Sau cây cầu, rẽ vào phố thứ hai bên trái. Xưởng cách đó 100 mét, ngay trước vòng xoay.
+
+    Câu quyết định có ba mảnh: *après le pont* (bắt đầu đếm từ đâu), *deuxième* (đếm tới mấy), *à gauche* (đếm bên nào). Thiếu một mảnh là sang nhầm phố.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Premier có hai dạng, dernier cũng vậy
+  tag: idea
+  body: |-
+    - *le premier feu*, *la première rue* (thứ nhất)
+    - *deuxième* (thứ hai), *troisième* (thứ ba), *quatrième* (thứ tư)
+    - *le dernier arrêt*, *la dernière maison* (cuối cùng)
+    - *la prochaine rue* (phố kế tiếp)
+
+    *Rue* là giống cái nên đi với *première*, *dernière*. *Feu*, *carrefour*, *pont* là giống đực nên đi với *premier*, *dernier*.
+
+    Trong tin nhắn thân mật, chữ *rue* có thể bị bỏ: *Prends la deuxième à gauche* vẫn là phố thứ hai bên trái.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Tới đâu, sau đâu, trước đâu
+  tag: idea
+  body: |-
+    - *jusqu'au feu* (tới đèn đỏ), *jusqu'à la statue* (tới bức tượng)
+    - *au carrefour* (ở ngã tư), *au rond-point* (ở vòng xoay)
+    - *après l'église* (sau nhà thờ), *avant le tunnel* (trước đường hầm)
+    - *juste après* (ngay sau), *juste avant* (ngay trước)
+
+    *Au feu, tournez à droite* là rẽ **tại** đèn. *Après le feu, prenez la première rue à droite* là qua đèn rồi mới đếm phố. Hai câu cho hai bản đồ khác nhau, dù cùng có đèn và cùng rẽ phải.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Chỉ đếm bên trái, chỉ đếm sau cầu
+  tag: how
+  body: |-
+    Đi lên phố Monge, Khoa lần lượt gặp:
+
+    1. bên trái: *rue des Lys*
+    2. cây cầu
+    3. bên trái: *rue du Bac*
+    4. bên phải: *rue Neuve*
+    5. bên trái: *rue Verte*
+
+    *Après le pont* bỏ *rue des Lys*. *À gauche* bỏ *rue Neuve*. Còn lại *rue du Bac* là thứ nhất, *rue Verte* là thứ hai. Khoa rẽ vào *rue Verte*.
+
+    **Làm thử:** nếu Clara viết *la première rue à droite après le pont*, Khoa vào phố nào? Đáp án: *rue Neuve*.
+  key: Đếm từ mốc, và chỉ đếm những phố ở bên được nói tới.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: À 200 mètres không phải là con đường dài 200 mét
+  tag: tradeoff
+  body: |-
+    - *à 200 mètres de la gare*: cách ga 200 mét
+    - *à dix minutes à pied*: đi bộ mười phút
+    - *tout près*, *juste à côté* (rất gần), *loin* (xa)
+
+    > Marchez 300 mètres jusqu'au feu. Le stade est 200 mètres après.
+
+    Nghĩa: Đi bộ 300 mét tới đèn đỏ. Sân vận động ở 200 mét sau đó. Từ chỗ bạn tới sân là 300 + 200 = **500 mét**. Lựa chọn 200 và 300 đều in trong bài.
+
+    Đừng lẫn *à deux minutes* (cách hai phút) với *la deuxième* (thứ hai).
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Từ đâu, thứ mấy, bên nào
+  tag: recap
+  body: |-
+    Mỗi khi gặp số thứ tự, hỏi đủ ba câu: đếm **từ đâu**, tới **thứ mấy**, ở **bên nào**. Nếu bài không nêu mốc, bắt đầu đếm từ chỗ bạn vừa rẽ hoặc vừa ra.
+
+    Với khoảng cách, xem con số được tính từ điểm nào. Hai quãng nối nhau bằng *jusqu'à* rồi *après* thì cộng lại.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Bạn đi dọc một đại lộ. Bên trái có rue Haute. Bên phải lần lượt có rue du Moulin, rue Basse, rue des Prés.
+    Tin ghi: "Prends la troisième rue à droite." Bạn vào phố nào?'
+  options:
+  - rue Haute
+  - rue Basse
+  - rue des Prés
+  answer: 2
+  why: 'Chỉ đếm bên phải: rue du Moulin là thứ nhất, rue Basse thứ hai, rue des Prés thứ ba. Ai đếm cả rue Haute
+    ở bên trái sẽ dừng sớm ở rue Basse.'
+- q: 'Đọc: "Marchez 400 mètres jusqu''au tunnel. Le camping est 300 mètres après." Từ chỗ bạn tới khu cắm trại là
+    bao nhiêu mét?'
+  options:
+  - 300 mètres
+  - 700 mètres
+  - 400 mètres
+  answer: 1
+  why: 'Hai quãng nối nhau: 400 mét tới đường hầm, thêm 300 mét nữa, tổng cộng 700. Hai số kia có trong bài nhưng
+    mỗi số chỉ là một quãng.'
+- q: 'Đọc: "Tournez au deuxième feu, pas au premier." Câu hỏi: "Qu''est-ce que vous faites au premier feu ?"'
+  options:
+  - Vous continuez.
+  - Vous tournez.
+  - Vous prenez le bus.
+  answer: 0
+  why: '"Pas au premier" là không rẽ ở đèn thứ nhất, nên tại đó bạn đi tiếp. Chỗ rẽ là đèn thứ hai. Xe buýt không
+    được nhắc.'
+- q: 'Đọc: "Le port est loin : prenez un taxi. Le marché est tout près, à cinq minutes à pied." Câu hỏi: "Où est-ce
+    que vous allez à pied ?"'
+  options:
+  - au marché
+  - au port
+  - à l'aéroport
+  answer: 0
+  why: Chợ ở "tout près" (rất gần), đi bộ năm phút. Bến cảng thì xa (loin) nên bài khuyên đi taxi. Sân bay không
+    có trong bài.

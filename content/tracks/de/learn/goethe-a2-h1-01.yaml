@@ -1,0 +1,194 @@
+id: goethe-a2-h1-01
+chapter: Goethe A2 · Hören Teil 1 · Tin ngắn
+order: 2601
+title: 'Hören Teil 1 của Goethe A2: năm đoạn ngắn, mỗi đoạn hai lượt'
+level: intermediate
+minutes: 10
+summary: Biết Teil 1 cho nghe gì, hỏi gì, rồi đi trọn một câu mẫu từ lúc đọc đề đến lúc chọn.
+learn:
+- Năm đoạn nghe, năm câu hỏi, ba lựa chọn a, b, c
+- Việc cần làm ở lượt nghe thứ nhất và thứ hai
+- Một câu mẫu giải đủ các bước
+diagram:
+  nodes:
+  - id: n1
+    label: năm đoạn ngắn
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: câu dài hơn A1
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: đọc câu mẫu
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: nghe lời nhắn
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: hai lượt nghe
+    kind: client
+    x: 83
+    y: 48
+  - id: n6
+    label: đường đi tiếp
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Mỗi đoạn vài câu, một câu hỏi
+  tag: problem
+  body: |-
+    Phần Hören của Goethe A2 dài khoảng 30 phút, gồm 20 câu và 25 điểm. Teil 1 là **năm đoạn ngắn**: tin trên radio, lời nhắn thoại, thông báo ở nơi công cộng. Mỗi đoạn có **một câu hỏi** với ba lựa chọn a, b, c và được phát **hai lượt**.
+
+    Khó ở chỗ một đoạn vài câu có thể nhắc tới cả ba lựa chọn. Nghe thấy một từ in trong đề chưa có nghĩa đó là đáp án.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Một chữ nicht nằm giữa câu
+  tag: idea
+  body: |-
+    Ở trình độ A2, thông tin hay nằm trong câu dài, có *weil* (vì), *dass* (rằng), *wenn* (khi, nếu), thì Perfekt hoặc so sánh:
+
+    > Ich rufe an, weil der Kurs nicht im Rathaus stattfindet.
+
+    Nghĩa: Tôi gọi vì khoá học không diễn ra ở toà thị chính.
+
+    *Rathaus* nghe rất rõ, nhưng *nicht* loại nó đi. Ai chọn ngay khi nghe được tên địa điểm sẽ chọn sai. Nghe hết câu rồi mới đánh dấu.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Tìm chỗ ba lựa chọn khác nhau
+  tag: how
+  body: |-
+    > 1 Warum ruft Frau Seidel an?
+    > a Herr Pham kann die Lampe abholen.
+    > b Die Lampe kostet mehr.
+    > c Die Lampe ist noch nicht da.
+
+    Nghĩa: Vì sao bà Seidel gọi điện? a Anh Phạm có thể đến lấy đèn. b Đèn đắt hơn. c Đèn chưa có.
+
+    Gạch *warum*: cần lý do của cuộc gọi. Cả ba câu đều có *Lampe*, nên từ này không giúp chọn. Phần phân biệt là *abholen* (đến lấy), *kostet mehr* (đắt hơn), *nicht da* (chưa có).
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Tìm câu chứng minh
+  tag: how
+  body: |-
+    > Guten Tag, Herr Pham, hier ist Seidel vom Lampenhaus. Sie haben letzte Woche eine Tischlampe bestellt. Der Preis ist gleich geblieben, aber die Lampe ist leider noch nicht angekommen. Ich melde mich, wenn Sie sie abholen können.
+
+    Nghĩa: Chào anh Phạm, tôi là Seidel ở Lampenhaus. Tuần trước anh đặt một chiếc đèn bàn. Giá vẫn giữ nguyên, nhưng tiếc là đèn chưa về. Khi nào anh lấy được tôi sẽ báo.
+
+    *Noch nicht angekommen* (chưa về) chính là *noch nicht da*: đáp án **c**. *Gleich geblieben* loại b. Việc đến lấy là chuyện sau này, nên a cũng sai.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Lượt một chọn tạm, lượt hai kiểm
+  tag: how
+  body: |-
+    - **Trước khi nghe:** đọc câu hỏi và ba lựa chọn, gạch phần khác nhau.
+    - **Lượt một:** nắm ý chính, đánh dấu nhẹ lựa chọn có vẻ đúng.
+    - **Lượt hai:** tìm câu chứng minh cho nó và lý do loại hai lựa chọn kia.
+
+    Hết lượt hai thì chốt, kể cả khi chưa chắc. Cứ nghĩ tiếp về câu cũ, bạn sẽ mất thời gian đọc đề của câu sau.
+  key: Chưa chỉ ra được câu chứng minh thì mới là đoán, chưa phải là chọn.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Chín bài sau và phần luyện tai
+  tag: recap
+  body: |-
+    Bài 2 và 3 tập đọc đề và nhận ra loại tin. Bài 4 đến 8 đi vào thời tiết, tàu xe, lời nhắn đổi kế hoạch, chương trình radio, giá cả. Bài 9 giải trọn một bộ, bài 10 luyện bấm giờ.
+
+    Các bài này dùng bản chép lời. Đọc bản chép lời rèn cách phân tích chứ không rèn tai. Bạn cần nghe thêm đề mẫu chính thức có âm thanh trên trang web của Goethe-Institut, và chỉ xem lời sau khi đã nghe đủ hai lượt.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: Trong Teil 1, mỗi đoạn được phát mấy lượt và đi kèm mấy câu hỏi?
+  options:
+  - Một lượt, một câu hỏi
+  - Hai lượt, một câu hỏi
+  - Hai lượt, hai câu hỏi
+  answer: 1
+  why: Teil 1 có năm đoạn và năm câu hỏi, tức mỗi đoạn một câu. Mỗi đoạn được phát hai lượt, nên lượt hai dùng để
+    kiểm lại.
+- q: '„Liebe Gäste, unser Café im dritten Stock ist heute geschlossen, weil wir neue Möbel bekommen. Getränke gibt
+    es am Kiosk neben dem Eingang.“ Câu hỏi: Wo kann man heute etwas trinken?'
+  options:
+  - Im dritten Stock
+  - Am Kiosk
+  - Bei den neuen Möbeln
+  answer: 1
+  why: „Getränke gibt es am Kiosk“ (đồ uống có ở quầy kiosk). Quán trên lầu ba đóng cửa hôm nay, còn đồ nội thất
+    mới là lý do đóng cửa.
+- q: '„Hallo, hier ist Teresa. Ich habe den Zug verpasst, weil mein Bus so langsam war. Jetzt nehme ich das Auto
+    von meinem Bruder.“ Câu hỏi: Wie kommt Teresa?'
+  options:
+  - Mit dem Zug
+  - Mit dem Bus
+  - Mit dem Auto
+  answer: 2
+  why: „Jetzt nehme ich das Auto“ (giờ mình đi ô tô). Tàu thì Teresa đã lỡ, xe buýt là chuyện trước đó và là lý
+    do lỡ tàu.
+- q: Nghe lượt một, bạn chọn tạm một phương án. Lượt hai nên dùng để làm gì?
+  options:
+  - Tìm câu chứng minh và loại hai phương án kia
+  - Đọc trước câu hỏi của đoạn tiếp theo
+  - Dịch từng từ của đoạn nghe sang tiếng Việt
+  answer: 0
+  why: Lượt hai để kiểm lựa chọn tạm bằng một câu cụ thể trong bài. Đọc câu sau thì bỏ phí lượt nghe, còn dịch từng
+    từ thì không theo kịp lời nói.

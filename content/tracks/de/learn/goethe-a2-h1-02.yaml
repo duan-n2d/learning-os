@@ -1,0 +1,203 @@
+id: goethe-a2-h1-02
+chapter: Goethe A2 · Hören Teil 1 · Tin ngắn
+order: 2602
+title: 'Đọc đề trong khoảng lặng: mỗi lựa chọn còn một từ'
+level: intermediate
+minutes: 10
+summary: Biến ba lựa chọn dài thành ba từ khoá, để khi nghe chỉ còn chờ đúng một loại thông tin.
+learn:
+- Dùng từ hỏi để biết phải chờ gì
+- Bỏ phần giống nhau, giữ phần khác nhau
+- Gạch tên người mà đề hỏi
+- Nghĩ sẵn một cách nói khác cho mỗi lựa chọn
+diagram:
+  nodes:
+  - id: n1
+    label: ba câu dài
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: rút gọn
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: từ hỏi
+    kind: service
+    x: 84
+    y: 14
+  - id: n4
+    label: tên trong đề
+    kind: service
+    x: 84
+    y: 46
+  - id: n5
+    label: cách nói khác
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: bốn động tác
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Đọc từng chữ thì không kịp
+  tag: problem
+  body: |-
+    > Was soll Daniel machen?
+    > a Er soll den Schlüssel zur Nachbarin bringen.
+    > b Er soll den Schlüssel im Büro abholen.
+    > c Er soll den Schlüssel in den Briefkasten werfen.
+
+    Nghĩa: Daniel phải làm gì? a Mang chìa khoá sang cho bà hàng xóm. b Đến văn phòng lấy chìa khoá. c Bỏ chìa khoá vào hòm thư.
+
+    Bốn chữ *Er soll den Schlüssel* giống hệt nhau ở cả ba câu. Đọc lại chúng ba lần là phí thời gian.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Giữ lại đúng phần khác nhau
+  tag: how
+  body: |-
+    Đề trên còn lại: **Nachbarin** (hàng xóm), **Büro** (văn phòng), **Briefkasten** (hòm thư). Khi nghe, chỉ cần theo dõi chìa khoá đi về đâu.
+
+    > Daniel, wirf den Schlüssel bitte nicht in den Briefkasten. Gib ihn lieber Frau Kolb nebenan, sie ist bis sechs zu Hause.
+
+    Nghĩa: Daniel, đừng bỏ chìa khoá vào hòm thư nhé. Đưa cho bà Kolb nhà bên thì hơn, bà ấy ở nhà đến sáu giờ.
+
+    *Nebenan* (nhà bên) là hàng xóm: chọn **a**. *Briefkasten* có vang lên, nhưng đi với *nicht*.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Mỗi từ hỏi báo trước một kiểu câu
+  tag: idea
+  body: |-
+    - *Was soll … machen?* (phải làm gì): chờ câu mệnh lệnh, *bitte*, *Sie müssen*, *Kannst du …?*
+    - *Warum …?* (vì sao): chờ *weil*, *denn*, *deshalb*, hoặc một câu có *leider*
+    - *Was ist neu?* (có gì mới): chờ *jetzt*, *ab morgen*, *nicht mehr*
+    - *Bis wann …?* (đến khi nào): chờ *bis* và một mốc giờ
+
+    Nếu đề hỏi *warum* mà bạn chỉ ghi được giờ, tức là bạn chưa nghe tới câu trả lời.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Đổi người thì đổi đáp án
+  tag: idea
+  body: |-
+    > Carla, ich kaufe die Getränke. Kannst du den Salat machen? Der Kuchen ist schon fertig.
+
+    Nghĩa: Carla, mình mua đồ uống. Cậu làm món salad được không? Bánh thì xong rồi.
+
+    Đề hỏi *Was soll Carla machen?* (Carla phải làm gì?) thì đáp án là salad. Đề hỏi *Was kauft die Anruferin?* (Người gọi mua gì?) thì đáp án là đồ uống. Trong khoảng lặng, gạch tên hoặc vai của người được hỏi.
+  key: Gạch chủ ngữ của câu hỏi trước, gạch lựa chọn sau.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Đáp án có thể dùng từ bạn không nghe thấy
+  tag: tradeoff
+  body: |-
+    Lời nghe và lời in có thể cùng ý mà khác chữ. Nghĩ sẵn vài cặp:
+
+    - *Er ist krank* (anh ấy ốm): *Es geht ihm nicht gut*, *Er hat Fieber*
+    - *zu Fuß gehen* (đi bộ): *laufen*
+    - *Er hat keine Zeit* (không rảnh): *Er muss arbeiten*, *Er schafft es nicht*
+
+    **Làm thử:** đề in *Der Kurs ist kostenlos* (khoá học miễn phí). Bạn chờ câu nào? Chẳng hạn *Sie müssen nichts bezahlen* (bạn không phải trả gì).
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Làm theo một thứ tự cố định
+  tag: recap
+  body: |-
+    1. Đọc từ hỏi: cần lý do, việc phải làm hay mốc giờ?
+    2. Gạch tên người được hỏi.
+    3. Bỏ phần giống nhau, giữ một từ cho mỗi lựa chọn.
+    4. Nghĩ một cách nói khác cho từng từ đó.
+
+    Nếu khoảng lặng quá ngắn, ưu tiên động tác 1 và 3. Khi tập ở nhà, che đoạn nghe lại, làm bốn động tác với đề, rồi mới mở ra xem mình đoán đúng loại thông tin chưa.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Ba lựa chọn: „Sie soll am Empfang warten.“ / „Sie soll am Empfang bezahlen.“ / „Sie soll am Empfang ein Formular
+    holen.“ Khi nghe, bạn cần tập trung vào điều gì?'
+  options:
+  - Nơi cô ấy phải đến
+  - Người mà cô ấy sẽ gặp
+  - Việc cô ấy phải làm ở đó
+  answer: 2
+  why: 'Cả ba câu đều có „am Empfang“ (ở quầy lễ tân), nên nơi chốn không phân biệt được gì. Khác nhau ở động từ:
+    chờ, trả tiền, lấy tờ khai. Không câu nào nói tới người sẽ gặp.'
+- q: '„Hallo Bruno, hier ist Vera. Ich bringe am Samstag meine Kamera mit. Vergiss bitte deine Wanderschuhe nicht.
+    Regenjacken brauchen wir nicht.“ Câu hỏi: Was soll Bruno mitbringen?'
+  options:
+  - Seine Wanderschuhe
+  - Seine Kamera
+  - Seine Regenjacke
+  answer: 0
+  why: „Vergiss bitte deine Wanderschuhe nicht“ là lời nhắc Bruno mang giày leo núi. Máy ảnh do Vera mang, áo mưa
+    thì không cần.
+- q: 'Đề hỏi: „Warum kommt Herr Engel später?“ Câu nào trong lời nhắn trả lời đúng câu hỏi này?'
+  options:
+  - „Ich bin gegen halb elf im Büro.“
+  - „Ich muss noch zum Zahnarzt.“
+  - „Sagen Sie bitte Frau Roth Bescheid.“
+  answer: 1
+  why: '„Warum“ cần lý do: ông còn phải đi nha sĩ. „Gegen halb elf“ là giờ đến, „Sagen Sie Frau Roth Bescheid“ (nhờ
+    báo cho bà Roth) là một lời nhờ.'
+- q: 'Đề in: „Das Museum ist heute geschlossen.“ Câu nghe nào cùng ý?'
+  options:
+  - „Das Museum schließt heute eine Stunde früher.“
+  - „Das Museum ist heute nur für Schulklassen offen.“
+  - „Heute können Sie das Museum leider nicht besuchen.“
+  answer: 2
+  why: Không thể vào thăm hôm nay tức là đóng cửa. Đóng sớm một tiếng hay chỉ mở cho các lớp học thì bảo tàng vẫn
+    có lúc mở.

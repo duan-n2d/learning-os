@@ -1,0 +1,212 @@
+id: hsk2-w2-04
+chapter: HSK 2 · Viết 2 · Viết chữ còn thiếu theo pinyin
+order: 2704
+title: Nửa kia của từ hai chữ chỉ ra chữ cần viết
+level: beginner
+minutes: 11
+summary: Phần lớn chỗ trống nằm trong một từ hai chữ. Đọc chữ đứng cạnh, ghép thành từ quen, rồi viết nửa còn thiếu.
+learn:
+- Đọc chỗ trống cùng chữ đứng trước và đứng sau
+- Những chữ có mặt trong nhiều từ của HSK 2
+- Pinyin không có dấu thanh thì tìm chữ thế nào
+- 'Một chữ có hai cách đọc: 觉, 长, 便'
+diagram:
+  nodes:
+  - id: n1
+    label: shēng
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: chữ có nhiều bạn
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: ghép hai phía
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: âm nhẹ, hai âm
+    kind: storage
+    x: 84
+    y: 46
+  - id: n5
+    label: bốn câu
+    kind: client
+    x: 50
+    y: 46
+  - id: n6
+    label: học theo từ
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Chữ bên cạnh trả lời hộ
+  tag: problem
+  body: |-
+    Câu: 今天是我的（shēng）日。(Jīntiān shì wǒ de shēngrì.) Hôm nay là sinh nhật tôi.
+
+    shēng thanh 1 có thể là 生 (sinh) hay 声 (tiếng). Chưa cần dịch cả câu, chỉ nhìn chữ đứng sau: 日 (rì, ngày). Ghép lại:
+
+    - 生日 (shēngrì): sinh nhật, từ quen
+    - 声日: không có từ này
+
+    Viết **生**, 5 nét. Một chữ hàng xóm thường loại được mọi chữ đồng âm.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Học một chữ, viết được bốn từ
+  tag: idea
+  body: |-
+    - 机: 手机 (shǒujī, điện thoại), 飞机 (fēijī, máy bay), 机场 (jīchǎng, sân bay), 机票 (jīpiào, vé máy bay)
+    - 时: 时间 (shíjiān, thời gian), 时候 (shíhou, lúc), 小时 (xiǎoshí, tiếng đồng hồ)
+    - 店: 商店 (shāngdiàn, cửa hàng), 酒店 (jiǔdiàn, khách sạn), 药店 (yàodiàn, hiệu thuốc)
+    - 学: 学校 (xuéxiào, trường), 同学 (tóngxué, bạn học), 开学 (kāixué, khai giảng)
+
+    Học viết theo nhóm như vậy thì một chữ luyện một lần dùng được ở nhiều câu.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Thử bên phải, rồi thử bên trái
+  tag: how
+  body: |-
+    Câu: 我每天坐（dì）铁上班。(Wǒ měi tiān zuò dìtiě shàngbān.) Ngày nào tôi cũng đi làm bằng tàu điện ngầm.
+
+    1. Ứng viên đọc dì: 弟 (em trai), 第 (thứ), 地 (đất).
+    2. Ghép với chữ bên phải: 弟铁, 第铁 không có nghĩa, **地铁** (dìtiě) là tàu điện ngầm.
+    3. Viết 地, 6 nét: 土 bên trái, 也 bên phải.
+
+    Nếu bên phải không ra từ, ghép với chữ bên trái. Nếu cả hai bên đều không, chữ ấy đứng một mình, và bạn quay lại nghĩa của cả câu.
+  key: Thử ghép bên phải, rồi bên trái, sau đó mới dịch cả câu.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Khi pinyin không giống như bạn nhớ
+  tag: tradeoff
+  body: |-
+    Trong từ hai chữ, chữ thứ hai có khi đọc nhẹ và pinyin **không có dấu thanh**:
+
+    - 朋友 (péngyou, bạn): 友 đứng riêng đọc yǒu
+    - 衣服 (yīfu, quần áo): 服 đứng riêng đọc fú
+    - 东西 (dōngxi, đồ vật): 西 đứng riêng đọc xī
+
+    Có chữ đổi hẳn cách đọc theo từ:
+
+    - 觉: 觉得 (juéde, cảm thấy), 睡觉 (shuìjiào, ngủ)
+    - 长: 很长 (hěn cháng, rất dài), 长大 (zhǎngdà, lớn lên)
+    - 便: 便宜 (piányi, rẻ), 方便 (fāngbiàn, tiện)
+
+    Không tìm ra chữ theo âm thì tìm theo từ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Viết nửa còn thiếu
+  tag: how
+  body: |-
+    **Làm thử:**
+
+    1. 爷爷的（shēn）体很好。(Yéye de shēntǐ hěn hǎo.)
+    2. 因（wèi）下雨，我没去跑步。(Yīnwèi xià yǔ, wǒ méi qù pǎobù.)
+    3. 我不知（dào）他住哪儿。(Wǒ bù zhīdào tā zhù nǎr.)
+    4. 我和朋（you）去看电影。(Wǒ hé péngyou qù kàn diànyǐng.)
+
+    **Đáp án:** 1 là 身, 7 nét: Sức khỏe ông rất tốt. 2 là 为, 4 nét: Vì trời mưa nên tôi không đi chạy bộ. 3 là 道, 12 nét, không phải 到 (dào, tới): Tôi không biết anh ấy sống ở đâu. 4 là 友, 4 nét: Tôi đi xem phim với bạn.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Ghi vở theo từ, không theo chữ lẻ
+  tag: recap
+  body: |-
+    Khi thêm một chữ vào vở luyện viết, ghi cả từ hai chữ chứa nó, ví dụ 身体, 因为, 知道. Lúc ôn, che một chữ và viết lại chữ bị che theo pinyin. Đó đúng là việc đề yêu cầu.
+
+    Trong phòng thi, thứ tự là:
+
+    1. Ghép với chữ bên phải.
+    2. Ghép với chữ bên trái.
+    3. Không ra từ thì dịch cả câu.
+    4. Viết, rồi đọc lại từ vừa ghép.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Câu: 我已（jīng）吃过了。(Wǒ yǐjīng chīguo le.) Viết chữ nào vào chỗ pinyin?'
+  options:
+  - 京
+  - 睛
+  - 经
+  answer: 2
+  why: 'Câu nghĩa là: Tôi ăn rồi. Đứng sau 已, từ quen là 已经 (yǐjīng, đã), nên viết 经. 京 (jīng) có trong 北京 (Běijīng,
+    Bắc Kinh), 睛 (jīng) có trong 眼睛 (yǎnjing, mắt): cùng âm nhưng thuộc từ khác.'
+- q: 'Câu: 妈妈去商（diàn）买东西。(Māma qù shāngdiàn mǎi dōngxi.) Viết chữ nào vào chỗ pinyin?'
+  options:
+  - 店
+  - 电
+  - 点
+  answer: 0
+  why: 'Câu nghĩa là: Mẹ đi cửa hàng mua đồ. 商店 (shāngdiàn) là cửa hàng, viết 店. 电 (diàn, điện) đọc giống hệt nhưng
+    có trong 电影 (diànyǐng, phim). 点 (diǎn, giờ, điểm) mang thanh 3.'
+- q: 'Câu: 他每天十点睡（jiào）。(Tā měi tiān shí diǎn shuìjiào.) Viết chữ nào vào chỗ pinyin?'
+  options:
+  - 叫
+  - 觉
+  - 教
+  answer: 1
+  why: 'Câu nghĩa là: Ngày nào anh ấy cũng đi ngủ lúc mười giờ. Sau 睡 là 觉, 睡觉 (shuìjiào) là ngủ. 叫 (jiào, gọi)
+    và 教 (jiào, trong 教室, phòng học) cùng âm nhưng không ghép với 睡.'
+- q: 'Câu: 这个字是什么（yì）思？(Zhège zì shì shénme yìsi?) Viết chữ nào vào chỗ pinyin?'
+  options:
+  - 一
+  - 衣
+  - 意
+  answer: 2
+  why: 'Câu nghĩa là: Chữ này nghĩa là gì? Đứng trước 思, từ quen là 意思 (yìsi, ý nghĩa), nên viết 意. 一 (yī, một)
+    và 衣 (yī, áo) mang thanh 1, không ghép với 思.'

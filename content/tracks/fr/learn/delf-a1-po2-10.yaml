@@ -1,0 +1,230 @@
+id: delf-a1-po2-10
+chapter: DELF A1 · Nói 2 · Đặt câu hỏi từ thẻ
+order: 2310
+title: 'Luyện bấm giờ: hai bộ thẻ, mỗi bộ hai phút'
+level: beginner
+minutes: 15
+summary: Rút thẻ như thật, đặt mười hai câu hỏi trong bốn phút, so với bài giải rồi phân loại lỗi của mình.
+learn:
+- Chia giờ cho nháp và cho phần nói
+- Hai bộ thẻ mới, mỗi bộ một mục tiêu
+- 'Sổ lỗi ba mục: khuôn câu, chủ đề, xưng hô'
+diagram:
+  nodes:
+  - id: n1
+    label: bấm giờ
+    kind: queue
+    x: 12
+    y: 14
+  - id: n2
+    label: bộ 1
+    kind: client
+    x: 37
+    y: 14
+  - id: n3
+    label: giải bộ 1
+    kind: client
+    x: 63
+    y: 14
+  - id: n4
+    label: bộ 2
+    kind: client
+    x: 88
+    y: 14
+  - id: n5
+    label: giải bộ 2
+    kind: client
+    x: 80
+    y: 46
+  - id: n6
+    label: ba mục lỗi
+    kind: storage
+    x: 50
+    y: 46
+  - id: n7
+    label: rút lại
+    kind: cache
+    x: 20
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+  - id: e6
+    from: n6
+    to: n7
+steps:
+- title: Nháp ngắn, nói hai phút
+  tag: problem
+  body: |-
+    Kế hoạch cho mỗi bộ:
+
+    1. **Nháp, 3 phút.** Cạnh mỗi thẻ ghi một động từ và một từ để hỏi. Trong bài thi, 10 phút chuẩn bị còn phải chia cho phần 3, nên tập quen với 3 phút.
+    2. **Nói, 2 phút.** Bật ghi âm, đọc câu hỏi, chờ ba giây như đang nghe đáp, rồi sang thẻ sau.
+
+    Cắt sáu mảnh giấy, viết từ khoá, úp xuống và rút ngẫu nhiên. Thứ tự lạ buộc bạn nghĩ theo từng thẻ chứ không theo danh sách.
+  show:
+  - n1
+  focus:
+  - n1
+- title: 'Mục tiêu: ba từ để hỏi khác nhau'
+  tag: how
+  body: |-
+    > Logement ? / Téléphone ? / Dessert ?
+    > Amis ? / Matin ? / Pays ?
+
+    Nghĩa: Nhà ở? Điện thoại? Món tráng miệng? Bạn bè? Buổi sáng? Đất nước?
+
+    **Làm thử:** bấm giờ và làm hết bộ thẻ. Sau khi xong, đếm xem bạn đã dùng mấy từ để hỏi khác nhau: *où, quand, quel, combien, comment, avec qui, qu'est-ce que*. Dưới ba thì làm lại hai thẻ bất kỳ bằng từ hỏi mới, rồi mới xem lời giải.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Một cách hỏi cho mỗi thẻ
+  tag: how
+  body: |-
+    - *Vous habitez dans quel type de logement ?* (Ông ở kiểu nhà nào?)
+    - *Est-ce que vous téléphonez souvent à vos parents ?* (Ông có hay gọi điện cho bố mẹ không?)
+    - *Quel est votre dessert préféré ?* (Món tráng miệng ông thích nhất?)
+    - *Qu'est-ce que vous faites avec vos amis ?* (Ông làm gì với bạn bè?)
+    - *À quelle heure est-ce que vous vous levez le matin ?* (Buổi sáng ông dậy mấy giờ?)
+    - *Vous aimez voyager dans quel pays ?* (Ông thích du lịch ở nước nào?)
+
+    Với *Téléphone ?*, hỏi *Quel est votre numéro ?* (Số của ông là gì?) cũng đúng thẻ.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: 'Mục tiêu: phản ứng sau mỗi câu đáp'
+  tag: how
+  body: |-
+    > Études ? / Vêtements ? / Jardin ?
+    > Radio ? / Soir ? / Boisson ?
+
+    Nghĩa: Việc học? Quần áo? Vườn? Đài phát thanh? Buổi tối? Đồ uống?
+
+    Lần này nhờ một người đọc sáu câu đáp dưới đây sau từng câu hỏi của bạn. Tập một mình thì tự đọc rồi phản ứng.
+
+    > J'étudie le chinois. / Dans un petit magasin. / Oui, avec des roses. / Le matin, dans la cuisine. / Non, je suis trop fatigué. / L'eau.
+
+    Nghĩa: Tôi học tiếng Trung. Ở một tiệm nhỏ. Có, có hoa hồng. Buổi sáng, trong bếp. Không, tôi mệt quá. Nước lọc.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Câu hỏi khớp với sáu câu đáp
+  tag: how
+  body: |-
+    - *Qu'est-ce que vous étudiez ?* (Ông học gì?) Đáp lại: *C'est difficile !* (Khó nhỉ!)
+    - *Où est-ce que vous achetez vos vêtements ?* (Ông mua quần áo ở đâu?) Đáp lại: *D'accord.* (Vâng.)
+    - *Est-ce que vous avez un jardin ?* (Ông có vườn không?) Đáp lại: *C'est joli !* (Đẹp quá!)
+    - *Quand est-ce que vous écoutez la radio ?* (Ông nghe đài khi nào?) Đáp lại: *Moi aussi !* (Tôi cũng vậy!)
+    - *Est-ce que vous sortez le soir ?* (Buổi tối ông có đi chơi không?) Đáp lại: *Oh, je comprends.* (Ồ, tôi hiểu.)
+    - *Quelle est votre boisson préférée ?* (Ông thích đồ uống nào nhất?) Đáp lại: *Comme moi !* (Giống tôi!)
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Lỗi nào sửa trước
+  tag: tradeoff
+  body: |-
+    Nghe lại và xếp từng lỗi vào một mục:
+
+    - **Khuôn câu**: *Est-ce que avez-vous, combien des, quel* thiếu danh từ.
+    - **Chủ đề**: câu hỏi không còn giữ ý của tấm thẻ.
+    - **Xưng hô**: *ton, ta, tes* xen vào câu có *vous*.
+
+    Sửa **chủ đề** trước, vì câu lạc thẻ thì đúng ngữ pháp cũng không giúp được tấm thẻ đó. Rồi tới khuôn câu, vì một khuôn hỏng sẽ hỏng ở nhiều thẻ. Xưng hô sửa sau cùng, thường chỉ cần chậm lại một chút.
+  key: Câu lạc thẻ là lỗi phải sửa đầu tiên.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+- title: Mười hai thẻ, xáo mỗi ngày
+  tag: recap
+  body: |-
+    Giữ mười hai mảnh giấy của hai bộ, thêm vài thẻ bạn sợ nhất. Mỗi ngày rút sáu thẻ, làm trong hai phút, ghi **một** lỗi vào sổ kèm câu đã sửa.
+
+    Khi một thẻ ra câu hỏi đúng ba ngày liền, thay nó bằng thẻ mới. Khi viết câu sửa, viết cả câu có *vous* và dấu hỏi, đừng viết riêng chữ sai, để tay và tai cùng nhớ một khuôn trọn vẹn.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  - n7
+  flow:
+  - e6
+  focus:
+  - n7
+check:
+- q: Thẻ "Logement ?". Câu nào đúng chủ đề và đúng ngữ pháp?
+  options:
+  - Vous mangez où à midi ?
+  - Est-ce que habitez-vous un studio ?
+  - Vous habitez dans une maison ?
+  answer: 2
+  why: '"Logement" là nhà ở: Ông sống trong nhà riêng à? Câu thứ nhất hỏi chỗ ăn trưa. Câu thứ hai đúng chủ đề nhưng
+    trộn "est-ce que" với đảo ngữ.'
+- q: 'Thẻ "Radio ?". Giám khảo đáp: "Dans ma voiture." Bạn đã hỏi câu nào?'
+  options:
+  - Où est-ce que vous écoutez la radio ?
+  - Quand est-ce que vous écoutez la radio ?
+  - Pourquoi est-ce que vous écoutez la radio ?
+  answer: 0
+  why: '"Trong xe của tôi" là nơi chốn, trả lời cho "où". "Quand" chờ một thời điểm, "pourquoi" chờ một lý do có
+    "parce que".'
+- q: 'Trong sổ lỗi có câu: "Qu''est-ce que vous achetez pour tes amis ?" Lỗi thuộc loại nào?'
+  options:
+  - Khuôn câu hỏi
+  - Xưng hô
+  - Lạc chủ đề của thẻ "Amis ?"
+  answer: 1
+  why: '"Tes" đi với "tu", trong khi câu dùng "vous", nên phải là "vos amis". Khuôn "qu''est-ce que vous achetez"
+    đúng, và chủ đề bạn bè vẫn nghe rõ. Nghĩa: Ông mua gì cho bạn bè?'
+- q: Thẻ "Boisson ?". Câu nào sai khuôn?
+  options:
+  - Qu'est-ce que vous buvez à midi ?
+  - Combien des cafés vous buvez ?
+  - Quelle est votre boisson préférée ?
+  answer: 1
+  why: 'Sau "combien" phải là "de": "Combien de cafés est-ce que vous buvez ?" Hai câu kia đúng: Buổi trưa ông uống
+    gì? Ông thích đồ uống nào nhất?'

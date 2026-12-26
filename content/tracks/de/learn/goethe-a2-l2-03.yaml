@@ -1,0 +1,201 @@
+id: goethe-a2-l2-03
+chapter: Goethe A2 · Lesen Teil 2 · Bảng chỉ dẫn
+order: 2303
+title: 'Haushaltswaren, Schreibwaren, Kurzwaren: từ món đồ tới tên nhóm hàng'
+level: intermediate
+minutes: 11
+summary: Đề nói món đồ, bảng nói nhóm hàng. Học các nhóm hay có trên bảng để nối hai bên mà không cần thấy đúng
+  chữ.
+learn:
+- Sáu nhóm có đuôi -waren và món đồ bên trong
+- Elektrogeräte, Heimtextilien, Drogerie gồm những gì
+- Chọn đúng danh từ cần mua khi câu có hai danh từ
+diagram:
+  nodes:
+  - id: n1
+    label: món và nhóm
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: họ -waren
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: Kurzwaren
+    kind: storage
+    x: 50
+    y: 7
+  - id: n4
+    label: nhóm khác
+    kind: service
+    x: 83
+    y: 12
+  - id: n5
+    label: giải hai câu
+    kind: client
+    x: 83
+    y: 48
+  - id: n6
+    label: hỏi "thuộc nhóm?"
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Bạn cần cái chảo, bảng không ghi chảo
+  tag: problem
+  body: |-
+    > Sie brauchen eine neue Pfanne.
+    > **3. Stock:** Elektrogeräte, Haushaltswaren
+
+    Nghĩa: Bạn cần một cái chảo mới. 3. Stock: thiết bị điện, đồ gia dụng.
+
+    Dò chữ *Pfanne* thì không thấy đâu, và nhiều bạn vội chọn "anderer Stock". Nhưng chảo nằm sẵn trong nhóm *Haushaltswaren*. Không thấy đúng chữ chưa có nghĩa là không có hàng.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Sáu nhóm có đuôi "hàng hoá"
+  tag: idea
+  body: |-
+    - *Haushaltswaren*: đồ gia dụng, như Topf (nồi), Pfanne (chảo), Gläser (ly)
+    - *Schreibwaren*: văn phòng phẩm, như Hefte (vở), Stifte (bút)
+    - *Kurzwaren*: đồ may vá, như Knöpfe (cúc áo), Nadeln (kim)
+    - *Lederwaren*: đồ da, như Geldbörsen (ví), Gürtel (thắt lưng)
+    - *Spielwaren*: đồ chơi, như Puppen (búp bê)
+    - *Backwaren*: bánh, như Brot (bánh mì), Kuchen (bánh ngọt)
+
+    Phần đứng trước *-waren* cho biết loại hàng.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: '"Hàng ngắn" không phải quần đùi'
+  tag: tradeoff
+  body: |-
+    *Kurz* nghĩa là ngắn, nên *Kurzwaren* dễ bị đoán là quần áo ngắn. Thật ra đó là cúc, kim, chỉ, khoá kéo.
+
+    > An Ihrem Mantel fehlt ein Knopf.
+
+    Nghĩa: Áo măng tô của bạn thiếu một cái cúc. Câu có hai danh từ: *Mantel* gợi tầng quần áo, *Knopf* mới là thứ bạn cần mua. Vậy tới *Kurzwaren*.
+  key: Gạch món bạn sẽ cầm về nhà, bỏ qua danh từ chỉ dùng để kể chuyện.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Không có đuôi -waren vẫn là tên nhóm
+  tag: idea
+  body: |-
+    - *Elektrogeräte*: Staubsauger (máy hút bụi), Bügeleisen (bàn là), Wasserkocher (ấm đun nước)
+    - *Heimtextilien*: Bettwäsche (ga gối), Handtücher (khăn tắm), Gardinen (rèm)
+    - *Drogerie*: Seife (xà phòng), Shampoo (dầu gội), Zahnpasta (kem đánh răng)
+    - *Lebensmittel*: thực phẩm
+
+    Coi chừng *Drogerie*: đây là quầy hoá mỹ phẩm, không bán thuốc theo đơn. Thuốc theo đơn mua ở *Apotheke* (hiệu thuốc).
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Món đồ, nhóm hàng, tầng
+  tag: how
+  body: |-
+    > **Kaufhaus Brückner**
+    > - **3. Stock:** Elektrogeräte, Haushaltswaren
+    > - **2. Stock:** Heimtextilien, Kurzwaren
+    > - **1. Stock:** Damenmode, Herrenmode
+    > - **Erdgeschoss:** Schreibwaren, Lederwaren, Drogerie
+
+    **Câu 1:** *Ihr Bügeleisen ist kaputt. Sie brauchen ein neues.* (Bàn là hỏng, cần cái mới.) a 2. Stock, b 3. Stock, c anderer Stock. Bàn là thuộc Elektrogeräte: chọn **b**.
+
+    **Câu 2:** *Ihr Sohn kommt in die Schule und braucht Hefte.* (Con trai vào lớp một, cần vở.) a 1. Stock, b 3. Stock, c anderer Stock. Vở thuộc Schreibwaren, ở Erdgeschoss: chọn **c**.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Đoán tên nhóm trước khi quét bảng
+  tag: recap
+  body: |-
+    Trước khi nhìn bảng, tự nói tên nhóm: nồi thì gia dụng, vở thì văn phòng phẩm, cúc thì đồ may vá. Có tên nhóm trong đầu, mắt tìm nhanh hơn nhiều so với dò tên món.
+
+    **Làm thử:** *Sie suchen eine Geldbörse für Ihren Vater.* (Bạn tìm một cái ví cho bố.) Trên bảng Brückner, bạn tới đâu? Tới Lederwaren, Erdgeschoss. Chữ *Vater* không kéo bạn lên tầng đồ nam, vì ví có nhóm hàng riêng trên bảng.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: „Sie brauchen zwei große Kochtöpfe.“ Bạn tìm nhóm nào trên bảng?
+  options:
+  - Backwaren
+  - Haushaltswaren
+  - Elektrogeräte
+  answer: 1
+  why: Kochtöpfe là nồi, thuộc đồ gia dụng Haushaltswaren. Backwaren là bánh đã nướng sẵn. Nồi không chạy điện nên
+    không thuộc Elektrogeräte.
+- q: 'Bảng: „3. Stock: Damenmode, Herrenmode / 2. Stock: Kurzwaren, Heimtextilien / 1. Stock: Elektrogeräte, Lampen“.
+    Việc: „Der Reißverschluss an Ihrer Jacke ist kaputt. Sie möchten selbst einen neuen einnähen.“ Bạn chọn gì?'
+  options:
+  - 2. Stock
+  - 3. Stock
+  - anderer Stock
+  answer: 0
+  why: Khoá kéo (Reißverschluss) của áo khoác bị hỏng và bạn muốn tự khâu cái mới, nên cần Kurzwaren ở 2. Stock.
+    3. Stock bán cả cái áo, nhưng bạn không mua áo.
+- q: 'Bảng: „2. Stock: Schreibwaren, Bücher / 1. Stock: Spielwaren, Kindermode / Erdgeschoss: Drogerie, Süßwaren“.
+    Việc: „Sie haben keine Zahnpasta mehr.“ Bạn chọn gì?'
+  options:
+  - 1. Stock
+  - 2. Stock
+  - anderer Stock
+  answer: 2
+  why: Kem đánh răng thuộc Drogerie, ở Erdgeschoss, khác cả hai tầng được nêu. 1. Stock có đồ chơi và quần áo trẻ
+    em, 2. Stock có văn phòng phẩm và sách.
+- q: Món nào KHÔNG tìm được ở quầy Elektrogeräte?
+  options:
+  - Briefumschläge
+  - Staubsauger
+  - Wasserkocher
+  answer: 0
+  why: Briefumschläge là phong bì, thuộc Schreibwaren. Staubsauger (máy hút bụi) và Wasserkocher (ấm đun nước) đều
+    chạy điện.

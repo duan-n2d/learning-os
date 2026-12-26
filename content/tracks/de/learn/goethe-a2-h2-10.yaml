@@ -1,0 +1,247 @@
+id: goethe-a2-h2-10
+chapter: Goethe A2 · Hören Teil 2 · Một cuộc trò chuyện
+order: 2710
+title: 'Luyện bấm giờ: tuần trước đám cưới của Daniel'
+level: intermediate
+minutes: 15
+summary: Một đề mới đủ chín hình, đọc một lượt có bấm giờ, chấm bằng bằng chứng và ghi lỗi theo năm loại.
+learn:
+- Chia thời gian cho nhìn hình, đọc và soát
+- Làm trọn đề mà không quay lại dòng cũ
+- Chấm từng ngày bằng câu trích
+- Ghi lỗi theo nguyên nhân để biết ôn bài nào
+diagram:
+  nodes:
+  - id: n1
+    label: bốn phút
+    kind: queue
+    x: 12
+    y: 14
+  - id: n2
+    label: chín hình
+    kind: client
+    x: 37
+    y: 14
+  - id: n3
+    label: nửa đầu
+    kind: client
+    x: 63
+    y: 14
+  - id: n4
+    label: nửa sau
+    kind: client
+    x: 88
+    y: 14
+  - id: n5
+    label: đáp án
+    kind: client
+    x: 80
+    y: 46
+  - id: n6
+    label: a, b, i thừa
+    kind: storage
+    x: 50
+    y: 46
+  - id: n7
+    label: sổ lỗi năm loại
+    kind: cache
+    x: 20
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+  - id: e6
+    from: n6
+    to: n7
+steps:
+- title: Kế hoạch giờ cho một lượt luyện
+  tag: problem
+  body: |-
+    Đây là giờ tập ở nhà, không phải giờ chính thức của kỳ thi:
+
+    - **1 phút rưỡi**: gạch hình ví dụ, dán một chữ tiếng Đức cho mỗi hình
+    - **1 phút rưỡi**: đọc hội thoại một lượt, vừa đọc vừa ghi
+    - **1 phút**: gỡ ô còn dấu hỏi, kiểm chữ cái trùng
+
+    Kẻ sẵn năm ô Mo, Di, Mi, Do, Fr. Che phần lời giải. Khi đã đọc qua một dòng thì không quay lại, vì trong phòng thi bạn cũng chỉ nghe một lần.
+  show:
+  - n1
+  focus:
+  - n1
+- title: 'Đề: Daniel làm gì vào ngày nào?'
+  tag: how
+  body: |-
+    > Was macht Daniel an welchem Tag?
+    > Beispiel: Sonntag: **c**
+    > Montag, Dienstag, Mittwoch, Donnerstag, Freitag: ?
+
+    - a [hình: mặc thử bộ vest]
+    - b [hình: nếm bánh kem]
+    - c [hình: tập nhảy đôi]
+    - d [hình: cắt tóc ở tiệm]
+    - e [hình: viết tên lên thẻ nhỏ]
+    - f [hình: treo đèn trong phòng tiệc]
+    - g [hình: đón người ở sân bay]
+    - h [hình: nhận nhẫn cưới]
+    - i [hình: mua thùng nước uống]
+
+    Bấm giờ phần thứ nhất: 1 phút rưỡi cho tám hình còn lại.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Đọc một lượt, ghi ngay
+  tag: how
+  body: |-
+    > **Paula:** Daniel, am Samstag heiratest du! Bist du nervös?
+    > **Daniel:** Ein bisschen. Gestern, am Sonntag, haben Lea und ich noch einmal tanzen geübt.
+    > **Paula:** Und dein Anzug?
+    > **Daniel:** Der hängt schon lange im Schrank. Aber heute muss ich noch die Ringe abholen.
+    > **Paula:** Probiert ihr morgen die Torte?
+    > **Daniel:** Das hat Lea schon mit ihrer Mutter gemacht. Morgen schreibe ich die Karten mit den Namen. Sechzig Stück!
+
+    Đọc tiếp nửa sau ngay, chưa xem nghĩa.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Ba ngày còn lại
+  tag: how
+  body: |-
+    > **Paula:** Und wann kaufst du die Getränke?
+    > **Daniel:** Das wollte ich am Mittwoch machen, aber jetzt bringt das Restaurant alles mit. So habe ich Zeit für den Friseur.
+    > **Paula:** Sehr gut! Und deine Familie aus Kanada?
+    > **Daniel:** Die kommt am Freitag um sieben Uhr früh. Ich hole alle am Flughafen ab. Am Tag davor hänge ich mit meinem Bruder die Lampen im Saal auf.
+    > **Paula:** Dann bis Samstag!
+
+    Dừng đồng hồ. Dành một phút soát: có ô trống không, có chữ cái nào lặp lại không? Sau đó mới xem đáp án.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Năm ngày, năm câu trích
+  tag: how
+  body: |-
+    - **Mo h**: *heute muss ich noch die Ringe abholen* (hôm nay tôi còn phải đi lấy nhẫn). Hôm qua là Chủ nhật nên hôm nay là thứ Hai.
+    - **Di e**: *Morgen schreibe ich die Karten mit den Namen* (Mai tôi viết thẻ tên).
+    - **Mi d**: *So habe ich Zeit für den Friseur* (Thế là tôi có thời gian đi cắt tóc).
+    - **Do f**: *Am Tag davor hänge ich … die Lampen im Saal auf* (Hôm trước đó tôi treo đèn trong phòng tiệc). Mốc là thứ Sáu.
+    - **Fr g**: *Die kommt am Freitag … Ich hole alle am Flughafen ab* (Thứ Sáu gia đình tôi tới. Tôi ra sân bay đón mọi người).
+
+    Các câu của Paula: Thứ Bảy cậu cưới rồi, có hồi hộp không? / Bộ vest thì sao? / Mai hai người nếm bánh kem à? / Khi nào cậu mua đồ uống? / Còn gia đình cậu ở Canada?
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Ba hình thừa, ba lý do
+  tag: tradeoff
+  body: |-
+    - a: *Der hängt schon lange im Schrank* (Bộ vest treo trong tủ lâu rồi). Chuyện áo quần đã xong, không ngày nào còn thử.
+    - b: *Das hat Lea schon mit ihrer Mutter gemacht* (Lea đã làm việc đó với mẹ cô ấy rồi). Việc của người khác.
+    - i: *Das wollte ich am Mittwoch machen, aber jetzt bringt das Restaurant alles mit* (Tôi định thứ Tư làm, nhưng giờ nhà hàng mang tới hết). Kế hoạch bị bỏ.
+
+    Hình c thuộc về ví dụ. Còn lại h, e, d, f, g, mỗi hình đúng một ngày.
+  key: Hình thừa không có lý do thường là dấu hiệu một ngày bị điền sai.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+- title: Ghi nguyên nhân, không ghi “nghe nhầm”
+  tag: recap
+  body: |-
+    Với mỗi câu sai, ghi ngày, câu trích đúng và một trong năm nhãn:
+
+    - **Ngày**: đếm sai mốc (ôn bài 3)
+    - **Bỏ**: lấy kế hoạch đã huỷ (bài 4)
+    - **Người**: lấy việc của người khác (bài 5)
+    - **Động từ**: chỉ khớp đồ vật (bài 6)
+    - **Lỡ**: không nghe kịp (bài 8)
+
+    Sau ba đề, đếm nhãn nào nhiều nhất và ôn đúng bài đó. Ví dụ dòng ghi: `Do, chọn g, Ngày: am Tag davor lùi từ thứ Sáu`.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  - n7
+  flow:
+  - e6
+  focus:
+  - n7
+check:
+- q: Đề hỏi về người đang nói. „Am Montag räumt Ida die Garage auf, und ich mähe den Rasen.“ Bạn chọn hình dọn ga
+    ra cho thứ Hai. Ghi nhãn lỗi nào?
+  options:
+  - Ngày
+  - Người
+  - Lỡ
+  answer: 1
+  why: Ngày đúng là thứ Hai và bạn đã nghe được việc, nhưng dọn ga ra là việc của Ida. Người nói cắt cỏ (den Rasen
+    mähen). Vậy lỗi là lấy việc của người khác.
+- q: „Heute ist Dienstag, da habe ich Klavierstunde. Übermorgen verkaufe ich auf dem Schulfest Waffeln, und morgen
+    baue ich den Stand auf.“ Thứ Tư người nói làm gì?
+  options:
+  - '[hình: dựng quầy hàng]'
+  - '[hình: bán bánh quế]'
+  - '[hình: chơi đàn piano]'
+  answer: 0
+  why: 'Hôm nay thứ Ba, vậy „morgen“ là thứ Tư: „baue ich den Stand auf“ (dựng quầy). Bán bánh là thứ Năm, dù được
+    kể trước. Học đàn là hôm nay.'
+- q: „Am Freitag wollten wir zelten, aber ohne Auto geht das nicht. Jetzt machen wir eine Wanderung in der Nacht.“
+    Thứ Sáu họ làm gì?
+  options:
+  - '[hình: cắm trại bên bờ suối trong rừng]'
+  - '[hình: lái ô tô trong đêm]'
+  - '[hình: đi bộ ban đêm với đèn pin]'
+  answer: 2
+  why: „Jetzt machen wir eine Wanderung in der Nacht“ là giờ họ đi bộ đường dài ban đêm. Cắm trại bị bỏ vì không
+    có ô tô, nên cũng không ai lái xe.
+- q: „Bis Mittwoch war Frau Roth krank. Am Donnerstag hat sie wieder gearbeitet, aber nur am Telefon. Den Lkw habe
+    ich gefahren.“ Thứ Năm Frau Roth làm gì?
+  options:
+  - '[hình: nằm nghỉ trên giường]'
+  - '[hình: lái xe tải trên đường cao tốc]'
+  - '[hình: nói điện thoại ở bàn làm việc]'
+  answer: 2
+  why: '„Am Donnerstag … nur am Telefon“: thứ Năm bà ấy chỉ làm việc qua điện thoại. Nằm ốm là đến hết thứ Tư. Lái
+    xe tải là việc của người đang nói (ich).'

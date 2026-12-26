@@ -1,0 +1,202 @@
+id: goethe-a2-s2-08
+chapter: Goethe A2 · Schreiben Teil 2 · E-mail
+order: 3108
+title: 'Nối ba ý thành một lá thư: weil, dass, wenn, deshalb'
+level: intermediate
+minutes: 11
+summary: Biến ba câu rời thành một thư liền mạch, đặt đúng động từ sau weil, dass, wenn và đúng thứ tự khi câu phụ
+  đứng đầu.
+learn:
+- Động từ cuối vế sau weil, dass, wenn
+- Trật tự khi câu mở đầu bằng wenn
+- deshalb, außerdem kéo động từ lên ngay sau
+- Sắp xếp ba ý cho dễ đọc
+diagram:
+  nodes:
+  - id: n1
+    label: ba câu rời
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: weil, dass, wenn
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: wenn đứng đầu
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: deshalb
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: thư mẫu
+    kind: client
+    x: 50
+    y: 46
+  - id: n6
+    label: thứ tự ý
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Đủ ý mà đọc như danh sách
+  tag: problem
+  body: |-
+    > Meine Tochter hat Fieber. Sie kommt heute nicht. Haben Sie am Samstag Zeit?
+
+    Nghĩa: Con gái tôi bị sốt. Hôm nay cháu không đến. Thứ Bảy thầy có thời gian không?
+
+    Không câu nào sai. Nhưng người đọc phải tự đoán câu này liên quan gì tới câu kia: thứ Bảy để làm gì? Hai hoặc ba từ nối là đủ để thư thành một mạch. Từ nối cũng là chỗ động từ hay đứng sai, nên bài này học cả hai việc cùng lúc.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Ba từ, một luật
+  tag: how
+  body: |-
+    > Ich schreibe Ihnen, weil ich eine Frage **habe**.
+    > Ich hoffe, dass das für Sie **passt**.
+    > Bitte rufen Sie mich an, wenn Sie Zeit **haben**.
+
+    Nghĩa: Tôi viết cho ông/bà vì có một câu hỏi. Tôi hy vọng như vậy tiện cho ông/bà. Xin gọi cho tôi khi ông/bà có thời gian.
+
+    Trước *weil, dass, wenn* có dấu phẩy, động từ đã chia ra cuối vế. Có động từ khuyết thiếu thì nó đứng sau cùng: *…, dass sie morgen kommen **kann***.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Hai động từ kẹp dấu phẩy
+  tag: how
+  body: |-
+    > Wenn Sie **möchten**, **komme** ich am Dienstag.
+
+    Nghĩa: Nếu ông/bà muốn, thứ Ba tôi sẽ đến.
+
+    Cả vế *wenn* chiếm vị trí một của câu lớn, nên động từ chính phải đứng ngay sau dấu phẩy. Kết quả là hai động từ đứng cạnh nhau, ngăn bằng dấu phẩy.
+
+    **Làm thử:** ghép "Das Wetter ist gut." với "Wir essen im Garten." bằng *wenn*. Đáp: *Wenn das Wetter gut ist, essen wir im Garten.* (Nếu trời đẹp, chúng tôi ăn trong vườn.)
+  key: Vế wenn đứng đầu thì sau dấu phẩy là động từ, chưa phải chủ ngữ.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Từ nối đứng ở vị trí một
+  tag: how
+  body: |-
+    > Mein Bus fährt erst um neun. **Deshalb komme** ich etwas später.
+    > **Außerdem möchte** ich nach dem Preis fragen.
+
+    Nghĩa: Chín giờ xe buýt của tôi mới chạy. Vì vậy tôi đến muộn một chút. Ngoài ra tôi muốn hỏi về giá.
+
+    *Deshalb* (vì vậy) và *außerdem* (ngoài ra) chiếm vị trí một, động từ đứng thứ hai, chủ ngữ lùi xuống thứ ba. Tiếng Việt nói "vì vậy **tôi đến**", nên *Deshalb ich komme* là lỗi rất dễ mắc.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Báo nghỉ học đàn
+  tag: how
+  body: |-
+    > Sehr geehrter Herr Arnold,
+    > ich schreibe Ihnen, weil meine Tochter Linh Fieber hat. Deshalb kann sie heute nicht zum Klavierunterricht kommen. Wenn Sie am Samstag Zeit haben, kommt sie gern am Vormittag.
+    > Mit freundlichen Grüßen
+    > Tuan Hoang
+
+    Nghĩa: Kính gửi thầy Arnold, tôi viết thư vì con gái tôi, Linh, bị sốt. Vì vậy hôm nay cháu không đến học đàn được. Nếu thứ Bảy thầy có thời gian, cháu rất muốn đến vào buổi sáng. Trân trọng, Hoàng Tuấn.
+
+    Thư có 37 từ, mỗi câu đúng một từ nối.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Lý do cạnh sự việc, câu hỏi để cuối
+  tag: recap
+  body: |-
+    Đề liệt kê ba ý, còn thư nên xếp theo mạch dễ đọc:
+
+    1. sự việc và lý do đi sát nhau (*weil, deshalb*),
+    2. đề nghị hoặc điều kiện (*wenn*),
+    3. câu hỏi hoặc lời nhờ ở cuối, vì đó là chỗ người nhận phải trả lời.
+
+    Giữ mức **một từ nối cho một câu**. Khi phân vân về trật tự, viết hai câu ngắn với *Deshalb*: hai câu ngắn đúng tốt hơn một câu dài sai. Lúc soát, tìm từng chữ *weil, dass, wenn* rồi đưa mắt tới cuối vế, ở đó phải có động từ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Điền phần đúng: "Wenn Sie einverstanden sind, ___."'
+  options:
+  - ich komme um zehn Uhr
+  - um zehn Uhr ich komme
+  - komme ich um zehn Uhr
+  answer: 2
+  why: 'Vế wenn chiếm vị trí một nên động từ "komme" đứng ngay sau dấu phẩy. Nghĩa: Nếu ông/bà đồng ý, tôi đến lúc
+    mười giờ.'
+- q: 'Điền phần đúng: "Ich hoffe, dass ___."'
+  options:
+  - der Aufzug funktioniert bald wieder
+  - der Aufzug bald wieder funktioniert
+  - funktioniert der Aufzug bald wieder
+  answer: 1
+  why: 'Sau dass, động từ "funktioniert" đứng cuối vế. Nghĩa: Tôi hy vọng thang máy sớm hoạt động lại.'
+- q: '"Mein Auto ist kaputt. ___ komme ich mit dem Zug."'
+  options:
+  - Deshalb
+  - Weil
+  - Denn
+  answer: 0
+  why: 'Ngay sau chỗ trống là động từ "komme", nên cần từ chiếm vị trí một: deshalb. Sau "weil" động từ phải về
+    cuối, sau "denn" phải có chủ ngữ hoặc một thành phần khác rồi mới tới động từ.'
+- q: 'Bạn có ba mẩu: (1) hỏi ngày khác, (2) báo không đến được, (3) lý do. Thứ tự nào đọc mạch lạc nhất?'
+  options:
+  - 3, 1, 2
+  - 1, 3, 2
+  - 2, 3, 1
+  answer: 2
+  why: Báo việc trước, lý do đi sát ngay sau, câu hỏi để cuối cho người nhận trả lời. Hai thứ tự kia hỏi ngày khác
+    khi người đọc chưa biết bạn không đến được.

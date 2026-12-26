@@ -1,0 +1,208 @@
+id: goethe-a2-l3-08
+chapter: Goethe A2 · Lesen Teil 3 · E-mail
+order: 2408
+title: 'Đúng từ mà sai người, sai lúc: bóc phương án sai'
+level: intermediate
+minutes: 11
+summary: Kiểm từng phương án theo ba mẩu ai, làm gì, khi nào, rồi gọi tên lỗi thay vì chọn theo cảm giác.
+learn:
+- Bốn nhãn lỗi của phương án sai
+- Cắt một phương án thành ba mẩu để kiểm
+- Phân biệt điều thư nói với điều bạn suy ra
+diagram:
+  nodes:
+  - id: n1
+    label: chuyến tàu
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: bốn nhãn
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: câu 1
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: ba mẩu
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: tự suy ra
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: loại trước
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Phương án nào cũng có chữ quen
+  tag: problem
+  body: |-
+    > Hallo Merle,
+    > morgen früh um halb sieben fährt mein Zug nach Basel. Mein Kollege Igor hat gestern die Tickets gekauft. Er kommt aber erst am Abend nach, weil er am Vormittag zum Zahnarzt muss. Gießt du am Freitag bitte meine Blumen?
+    > Danke, Vera
+
+    Nghĩa: Chào Merle, sáu rưỡi sáng mai tàu của mình đi Basel. Hôm qua anh Igor đồng nghiệp đã mua vé. Nhưng tối anh ấy mới tới sau, vì buổi sáng phải đi nha sĩ. Thứ Sáu bạn tưới hoa giúp mình nhé? Cảm ơn, Vera.
+
+    > 1 Igor
+    > a hat morgen einen Termin. b fährt morgen früh ab. c hat Blumen gekauft.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Sai người, sai lúc, sai vật, không có
+  tag: idea
+  body: |-
+    Hầu hết phương án sai rơi vào một trong bốn nhãn:
+
+    - **Sai người:** việc có thật, nhưng của người khác.
+    - **Sai lúc:** việc có thật, nhưng vào ngày khác hoặc chưa xảy ra.
+    - **Sai vật:** đúng người, đúng động từ, nhưng khác món đồ hay nơi chốn.
+    - **Không có trong thư:** nghe hợp lý, nhưng bạn tự thêm vào.
+
+    Gọi được tên lỗi thì bạn loại phương án bằng bằng chứng. Nếu chỉ thấy "có vẻ sai", bạn chưa tìm đúng câu trong thư.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Gắn nhãn cho hai phương án
+  tag: how
+  body: |-
+    **b, sai người.** Chuyến tàu sáng sớm mai là *mein Zug*, tức tàu của Vera. Igor *kommt erst am Abend nach*.
+
+    **c, sai vật.** Igor có mua, nhưng mua *die Tickets*. Hoa là thứ Merle phải tưới.
+
+    **a, đúng.** *Zum Zahnarzt muss* (phải đi nha sĩ) được đề gọi chung là *einen Termin* (một cuộc hẹn). Mẩu thời gian cũng khớp: *am Vormittag* của ngày mai, ngày khởi hành.
+
+    Đáp án đúng là câu ít chữ quen nhất. *Termin* không hề có trong thư.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Cắt phương án ra để kiểm
+  tag: how
+  body: |-
+    Lấy phương án *Vera hat gestern Tickets gekauft* và cắt làm ba: ai, làm gì, khi nào.
+
+    - Ai: Vera. Thư nói Igor. **Hỏng.**
+    - Làm gì: mua vé. Khớp.
+    - Khi nào: hôm qua. Khớp.
+
+    Hai mẩu khớp chưa đủ, một mẩu hỏng là loại.
+
+    **Làm thử:** *Igor kauft morgen die Tickets.* (Mai Igor mua vé.) Mẩu nào hỏng? Người đúng, việc đúng, nhưng thư viết *hat gestern gekauft*. Hỏng mẩu "khi nào", vậy nhãn là sai lúc.
+  key: Ba mẩu phải cùng khớp. Một mẩu hỏng là đủ để loại.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Hợp lý ngoài đời, vắng mặt trong thư
+  tag: tradeoff
+  body: |-
+    > 2 Am Freitag soll Merle
+    > a zum Bahnhof kommen. b sich um die Pflanzen kümmern. c die Tür für Igor öffnen.
+
+    Nghĩa: Thứ Sáu Merle được nhờ ra ga, chăm cây, hay mở cửa cho Igor?
+
+    Ra ga tiễn bạn hay mở cửa cho người tới sau đều hợp lý, nhưng không có câu nào nói vậy. *Blumen gießen* (tưới hoa) thành *sich um die Pflanzen kümmern* (chăm cây): đáp án **b**.
+
+    Cũng vậy, *Igor hat Zahnschmerzen* (Igor đau răng) chỉ là phỏng đoán. Người ta đi nha sĩ cả khi không đau.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Tìm hai câu sai thay vì một câu đúng
+  tag: recap
+  body: |-
+    Khi phân vân, đổi cách làm: đừng tìm lý do để giữ, hãy tìm mẩu hỏng để loại. Hai phương án có mẩu hỏng rồi thì phương án còn lại là đáp án, kể cả khi nó dùng từ bạn chưa thấy trong thư.
+
+    Khi chữa bài, ghi nhãn cạnh từng phương án sai: **N** (người), **L** (lúc), **V** (vật), **K** (không có). Sau vài lá thư, đếm xem mình hay sập nhãn nào nhất.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'E-mail của Bjarne: „Meine Eltern fliegen am Montag nach Malta. Ich habe Prüfungen und lerne zu Hause.“ Bjarne
+    …'
+  options:
+  - fliegt nach Malta.
+  - bleibt zu Hause.
+  - hat schon alle Prüfungen gemacht.
+  answer: 1
+  why: Bjarne ở nhà ôn thi. Bay tới Malta là việc của bố mẹ (sai người). Các kỳ thi còn ở phía trước, vì anh đang
+    học cho chúng (sai lúc).
+- q: 'E-mail của Jette: „Letzten Winter war ich Ski fahren. Dieses Jahr fahre ich im Februar ans Meer.“ Phương án
+    „Jette fährt dieses Jahr Ski“ sai theo nhãn nào?'
+  options:
+  - Sai người
+  - Không có trong thư
+  - Sai lúc
+  answer: 2
+  why: Trượt tuyết là việc có thật và đúng là của Jette, nhưng vào mùa đông năm ngoái. Năm nay cô ra biển. Vậy mẩu
+    hỏng là thời gian.
+- q: 'E-mail: „Meine Tochter Enna hat den Schwimmwettbewerb gewonnen. Mein Sohn hat vorher viel mit ihr trainiert.“
+    Phương án „Der Sohn hat den Wettbewerb gewonnen“ sai theo nhãn nào?'
+  options:
+  - Sai người
+  - Sai lúc
+  - Không có trong thư
+  answer: 0
+  why: Việc thắng cuộc thi bơi có thật và đã xong, nhưng người thắng là Enna. Con trai chỉ tập cùng. Mẩu hỏng là
+    "ai".
+- q: 'E-mail của Ragna: „Der Yogakurs ist teuer, aber die Lehrerin ist toll. Deshalb gehe ich auch im Herbst wieder
+    hin.“ Ragna …'
+  options:
+  - findet den Kurs billig.
+  - ist die neue Yogalehrerin.
+  - will den Kurs weitermachen.
+  answer: 2
+  why: „Im Herbst wieder hingehen“ nghĩa là tiếp tục học, viết lại thành „weitermachen“. Khoá học đắt chứ không
+    rẻ, và cô giáo là một người khác, Ragna là học viên.

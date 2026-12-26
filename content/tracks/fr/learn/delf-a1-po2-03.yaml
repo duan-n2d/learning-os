@@ -1,0 +1,202 @@
+id: delf-a1-po2-03
+chapter: DELF A1 · Nói 2 · Đặt câu hỏi từ thẻ
+order: 2303
+title: 'Lên giọng, est-ce que, đảo ngữ: ba dạng cho cùng một câu'
+level: beginner
+minutes: 11
+summary: Một câu hỏi có ba cách dựng. Tập đổi qua lại giữa ba dạng, chọn một dạng làm gốc và tránh trộn hai dạng
+  vào nhau.
+learn:
+- Dựng ba dạng từ cùng một câu kể
+- Vị trí của từ để hỏi trong từng dạng
+- Lỗi trộn est-ce que với đảo ngữ
+- Chọn dạng gốc và khi nào đổi dạng
+diagram:
+  nodes:
+  - id: n1
+    label: thẻ Cinéma
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: dạng lên giọng
+    kind: client
+    x: 17
+    y: 12
+  - id: n3
+    label: dạng est-ce que
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: dạng đảo
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: trộn hai dạng
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: dạng gốc
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Ba câu, giám khảo đáp như nhau
+  tag: problem
+  body: |-
+    > Vous allez souvent au cinéma ?
+    > Est-ce que vous allez souvent au cinéma ?
+    > Allez-vous souvent au cinéma ?
+
+    Nghĩa của cả ba: Ông có hay đi xem phim không?
+
+    Cả ba đều đúng. Dạng đầu thân mật hơn, dạng cuối trang trọng hơn, dạng giữa dùng được ở mọi nơi. Khó khăn không nằm ở việc chọn dạng nào, mà ở chỗ nhiều người trộn hai dạng trong một câu.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Giữ nguyên câu kể, nâng tiếng cuối
+  tag: how
+  body: |-
+    Câu kể: *Vous allez souvent au cinéma.* (Ông hay đi xem phim.) Muốn hỏi, giữ nguyên trật tự và **nâng giọng ở âm tiết cuối**: ci-né-**ma** ?
+
+    Nếu giọng đi xuống, giám khảo nghe thành một lời khẳng định về mình. Người Việt quen giữ thanh cho từng tiếng nên hay quên nâng cả câu.
+
+    **Làm thử:** đọc *Vous aimez la montagne* hai lần, một lần kể, một lần hỏi. Ghi âm rồi nghe lại: chữ *-tagne* của lần hỏi phải cao hơn rõ rệt.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Thêm một cụm, không đổi gì khác
+  tag: how
+  body: |-
+    **Est-ce que** + câu kể giữ nguyên + dấu hỏi:
+
+    - *Est-ce que vous aimez la montagne ?* (Ông thích núi không?)
+    - *Est-ce qu'il y a un cinéma près d'ici ?* (Gần đây có rạp phim không?)
+
+    Trước nguyên âm, *que* rút thành *qu'*: *est-ce qu'il*, *est-ce qu'elle*.
+
+    Cả cụm đọc liền thành hai tiếng, gần như "es-cơ", nghe rõ âm "s" ở giữa. Vì đã có cụm báo hiệu, giám khảo biết ngay đây là câu hỏi, kể cả khi bạn nâng giọng chưa rõ.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Động từ lên trước vous
+  tag: how
+  body: |-
+    *Vous avez* thành **Avez-vous**, *vous aimez* thành **Aimez-vous**:
+
+    - *Aimez-vous les films d'action ?* (Ông thích phim hành động không?)
+    - *Êtes-vous marié ?* (Ông có gia đình chưa?)
+
+    Động từ và *vous* nối bằng gạch ngang khi viết, đọc liền khi nói. Vài câu đảo ngữ quen nên thuộc nguyên cụm: *Avez-vous… ? Aimez-vous… ? Quel âge avez-vous ?*
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Mỗi câu chỉ dùng một dấu hiệu
+  tag: tradeoff
+  body: |-
+    Các câu sai hay gặp:
+
+    - *Est-ce que allez-vous au cinéma ?* Vừa có *est-ce que* vừa đảo. Sửa: *Est-ce que vous allez au cinéma ?*
+    - *Où est-ce que habitez-vous ?* Sửa: *Où est-ce que vous habitez ?* (Ông sống ở đâu?)
+
+    Vị trí từ để hỏi theo từng dạng: *Vous habitez **où** ?*, ***Où** est-ce que vous habitez ?*, ***Où** habitez-vous ?*
+  key: Đã có est-ce que thì vous đứng trước động từ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Một dạng chắc tay, một dạng để đổi
+  tag: recap
+  body: |-
+    Chọn *est-ce que* làm dạng gốc: không phải đổi trật tự, dùng được với mọi động từ. Với sáu tấm thẻ, có thể chia:
+
+    1. Ba hoặc bốn thẻ dùng *est-ce que*.
+    2. Một hoặc hai thẻ lên giọng.
+    3. Một thẻ dùng cụm đảo đã thuộc, như *Aimez-vous…*
+
+    Ngữ pháp tính 4 điểm cho cả bài nói. Hai dạng đúng tốt hơn ba dạng mà có một dạng hỏng.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: Câu nào đúng hoàn toàn?
+  options:
+  - Est-ce que vous regardez des séries ?
+  - Est-ce que regardez-vous des séries ?
+  - Est-ce que vous regardez-vous des séries ?
+  answer: 0
+  why: 'Sau "est-ce que", trật tự giữ như câu kể: "vous regardez". Câu thứ hai trộn với đảo ngữ, câu thứ ba có hai
+    chữ "vous". Nghĩa: Ông có xem phim bộ không?'
+- q: Đổi "Vous avez une moto ?" sang dạng đảo ngữ.
+  options:
+  - Est-ce que vous avez une moto ?
+  - Avez-vous une moto ?
+  - Vous une moto avez ?
+  answer: 1
+  why: 'Dạng đảo đưa động từ lên trước "vous": "Avez-vous". Câu thứ nhất đúng nhưng là dạng "est-ce que". Câu thứ
+    ba không phải trật tự tiếng Pháp. Nghĩa: Ông có xe máy không?'
+- q: Bạn nói "Vous aimez la montagne" mà giọng đi xuống ở cuối. Giám khảo dễ hiểu thế nào?
+  options:
+  - Bạn đang hỏi ông ấy có thích núi không
+  - Bạn đang mời ông ấy đi leo núi
+  - Bạn đang khẳng định rằng ông ấy thích núi
+  answer: 2
+  why: Không có "est-ce que", không đảo, giọng lại đi xuống thì câu là lời kể. Muốn thành câu hỏi, nâng âm tiết
+    cuối. Lời mời cần một động từ như "vous voulez venir".
+- q: 'Điền: "___ il y a une piscine dans votre ville ?"'
+  options:
+  - Est-ce qu'
+  - Est-ce que
+  - Est-ce
+  answer: 0
+  why: 'Trước "il", "que" rút thành "qu''": "Est-ce qu''il y a". Bỏ hẳn "que" thì cụm không còn đúng. Nghĩa: Thành
+    phố của ông có bể bơi không?'

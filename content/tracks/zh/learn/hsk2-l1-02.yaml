@@ -1,0 +1,210 @@
+id: hsk2-l1-02
+chapter: HSK 2 · Nghe 1 · Nghe, chọn một trong ba tranh
+order: 1902
+title: 'Tám giây giữa hai câu: nhìn tranh sao cho kịp'
+level: beginner
+minutes: 10
+summary: Chia quãng nghỉ khoảng 8 giây thành hai việc, và đổi ba tranh thành một câu hỏi ngắn trước khi có tiếng.
+learn:
+- Hai giây chốt câu cũ, sáu giây nhìn tranh mới
+- Tìm điểm khác thay vì tả từng tranh
+- Năm câu hỏi ngắn bằng tiếng Trung để chờ sẵn
+- Buông một câu chưa chắc mà không mất câu sau
+diagram:
+  nodes:
+  - id: n1
+    label: câu cũ níu lại
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: tìm điểm khác
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: năm câu hỏi
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: khác hai chỗ
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: chốt rồi buông
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: 2 giây, 6 giây
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Một câu ngờ kéo theo một câu sai
+  tag: problem
+  body: |-
+    Câu 2 còn hai tranh, bạn cố nhớ lại lời vừa nghe. Đang nghĩ thì giọng đọc câu 3 đã vang lên, trong khi mắt bạn chưa chạm tới ba tranh mới. Thế là từ một câu ngờ thành hai câu hỏng.
+
+    Quãng nghỉ chỉ khoảng 8 giây. Một cách chia để tập:
+
+    - 2 giây: chốt câu cũ.
+    - 6 giây: nhìn ba tranh của câu mới.
+
+    Hai con số này là mốc tự luyện, không phải quy định của đề. Điều cần giữ là phần lớn quãng nghỉ thuộc về **câu sắp nghe**.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Đừng tả tranh, hãy hỏi chúng khác ở đâu
+  tag: idea
+  body: |-
+    Sáu giây không đủ để tả ba tranh, nhưng đủ để thấy chúng khác nhau chỗ nào.
+
+    - [tranh: người đàn ông ăn mì], [tranh: người đàn ông ăn cơm], [tranh: người đàn ông ăn sủi cảo]
+
+    Cùng một người, cùng việc ăn. Khác: **ăn món gì**. Vậy chỉ chờ tên món: 面条儿 (miàntiáor) mì, 米饭 (mǐfàn) cơm, 饺子 (jiǎozi) sủi cảo.
+
+    - [tranh: bé gái đọc sách ở nhà], [tranh: bé gái đọc sách ở lớp], [tranh: bé gái đọc sách trên tàu]
+
+    Khác: **ở đâu**. Lần này nghe được *kàn shū* (đọc sách) cũng chưa giúp gì.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Năm câu hỏi để chờ sẵn
+  tag: how
+  body: |-
+    Khi thấy điểm khác, đổi nó thành một câu hỏi rất ngắn:
+
+    - 谁？(Shéi?) Ai? Người trong tranh khác nhau.
+    - 做什么？(Zuò shénme?) Làm gì? Cùng người, khác việc.
+    - 在哪儿？(Zài nǎr?) Ở đâu? Cùng việc, khác nơi.
+    - 几个？(Jǐ gè?) Mấy cái? Cùng vật, khác số lượng.
+    - 怎么样？(Zěnmeyàng?) Thế nào? Khác vẻ mặt, thời tiết, màu sắc.
+
+    **Làm thử:** [tranh: một cốc cà phê], [tranh: hai cốc cà phê], [tranh: ba cốc cà phê]. Câu hỏi là 几杯？(Jǐ bēi?) Mấy cốc? Tai chờ sẵn *yì bēi*, *liǎng bēi* hoặc *sān bēi*.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Khi ba tranh lệch nhau ở hai chỗ
+  tag: how
+  body: |-
+    - A: [tranh: cậu bé đá bóng ngoài sân, trời nắng]
+    - B: [tranh: cậu bé đá bóng ngoài sân, trời mưa]
+    - C: [tranh: cậu bé xem đá bóng trên ti vi]
+
+    A và B khác nhau về **trời**, C khác về **việc**. Chuẩn bị hai câu hỏi: làm gì, trời thế nào.
+
+    Bạn nghe: 下雨了，他还在外面踢足球呢。(Xià yǔ le, tā hái zài wàimiàn tī zúqiú ne.) Mưa rồi mà cậu ấy vẫn đang đá bóng ngoài kia.
+
+    *Xià yǔ* (mưa) gạch A, *wàimiàn* (bên ngoài) gạch C. Chọn **B**. Hai câu hỏi, hai lần gạch.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Phân vân thì vẫn khoanh
+  tag: tradeoff
+  body: |-
+    Hết 2 giây mà còn phân vân, hãy khoanh tranh bạn nghiêng về, chấm một dấu nhỏ cạnh số câu, rồi nhìn đi chỗ khác.
+
+    Cuối phần nghe có 3 phút điền phiếu. Lúc ấy xem lại những câu có dấu chấm, nhưng chỉ đổi khi bạn nhớ ra **một tiếng cụ thể** chống lại tranh đã chọn. Đổi vì cảm giác thì không có gì chắc hơn lần chọn đầu.
+
+    Cũng đừng tô phiếu giữa hai câu. Khoanh trên đề nhanh hơn nhiều và không làm mắt rời khỏi tranh.
+  key: Một câu chưa chắc không đáng đổi lấy ba tranh của câu sau.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Tập riêng sáu giây nhìn tranh
+  tag: recap
+  body: |-
+    Kỹ năng này luyện được cả khi không có audio:
+
+    1. Mở đề mẫu, che hết, chỉ để hở một bộ ba tranh.
+    2. Đếm sáu giây rồi che lại.
+    3. Nói to điểm khác và câu hỏi, ví dụ "khác nơi, *zài nǎr*".
+
+    Nếu trong sáu giây bạn kể được cả màu tóc mà không nói được điểm khác, bạn đang tả tranh chứ chưa so tranh. Làm lại với bộ khác tới khi câu hỏi bật ra trước.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Ba tranh: [người phụ nữ mua cá], [người phụ nữ nấu cá], [người phụ nữ ăn cá]. Nên chờ sẵn câu hỏi nào?'
+  options:
+  - 谁？(Shéi?) Ai?
+  - 几条鱼？(Jǐ tiáo yú?) Mấy con cá?
+  - 做什么？(Zuò shénme?) Làm gì?
+  answer: 2
+  why: 'Người và cá đều giống nhau, chỉ việc làm khác: 买 (mǎi) mua, 做 (zuò) nấu, 吃 (chī) ăn. Hỏi "ai" hay "mấy con"
+    không tách được tranh nào.'
+- q: 'Ba tranh: [cốc cà phê cạnh máy tính], [cốc cà phê cạnh điện thoại], [cốc cà phê cạnh quyển sách]. Lời là 咖啡在电脑旁边。(Kāfēi
+    zài diànnǎo pángbiān.) Tiếng nào quyết định?'
+  options:
+  - diànnǎo
+  - kāfēi
+  - pángbiān
+  answer: 0
+  why: 'Câu nghĩa là: Cà phê ở cạnh máy tính. Tranh nào cũng có cà phê (kāfēi) và cũng là "bên cạnh" (pángbiān),
+    chỉ 电脑 (diànnǎo) máy tính là khác.'
+- q: Đang làm phần nghe chọn tranh, bạn chưa chắc câu 4 mà câu 5 sắp bắt đầu. Làm gì hợp lý nhất?
+  options:
+  - Nhớ lại toàn bộ lời của câu 4 cho tới khi chắc
+  - Khoanh tranh đang nghiêng về rồi nhìn ba tranh của câu 5
+  - Tô luôn câu 4 vào phiếu trả lời cho khỏi quên
+  answer: 1
+  why: Quãng nghỉ nên dành cho câu sắp nghe. Cố nhớ câu 4 hay tô phiếu lúc này đều khiến bạn nghe câu 5 khi chưa
+    nhìn tranh.
+- q: 'Bạn nghe: 今天下雪，等车的人很多。(Jīntiān xià xuě, děng chē de rén hěn duō.) Chọn tranh nào?'
+  options:
+  - '[tranh: bến xe đông người, trời nắng]'
+  - '[tranh: bến xe vắng, tuyết rơi]'
+  - '[tranh: bến xe đông người, tuyết rơi]'
+  answer: 2
+  why: 'Câu nghĩa là: Hôm nay tuyết rơi, người chờ xe rất đông. Ba tranh lệch nhau hai chỗ, nên cần cả 下雪 (xià xuě)
+    tuyết rơi lẫn 很多 (hěn duō) rất nhiều.'

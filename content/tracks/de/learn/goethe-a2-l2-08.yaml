@@ -1,0 +1,202 @@
+id: goethe-a2-l2-08
+chapter: Goethe A2 · Lesen Teil 2 · Bảng chỉ dẫn
+order: 2308
+title: Chọn "anderer Stock" khi có bằng chứng, không phải khi bí
+level: intermediate
+minutes: 11
+summary: Lựa chọn c đúng khi bạn chỉ được vào một dòng thứ ba trên bảng. Tập nêu bằng chứng đó và nhận ra những
+  lần c chỉ là cách bỏ cuộc.
+learn:
+- Bằng chứng của c gồm tên tầng và chữ trên bảng
+- Giải ba câu, trong đó có hai câu đúng là c
+- 'Tránh c giả: tưởng không có vì chưa nhận ra tên nhóm'
+diagram:
+  nodes:
+  - id: n1
+    label: hai kiểu chọn c
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: bằng chứng
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: giải ba câu
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: mồi ở a và b
+    kind: storage
+    x: 84
+    y: 46
+  - id: n5
+    label: c giả
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: hai lượt kiểm
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: '"Không thấy" khác với "thấy ở chỗ khác"'
+  tag: problem
+  body: |-
+    Hai bạn cùng chọn *anderer Stock*:
+
+    - An nghĩ: "Mình không thấy chữ này ở a và b, chắc là c."
+    - Bình nghĩ: "Món này nằm ở 4. Stock, mà a là 1. Stock, b là 3. Stock. Vậy là c."
+
+    An có thể gặp may, Bình thì biết chắc. An còn chưa loại được khả năng món đồ nằm ở tầng a dưới một cái tên mà An không nhận ra.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Một câu mẫu để tự kiểm tra
+  tag: idea
+  body: |-
+    Trước khi chọn c, hãy điền được câu này:
+
+    **"Món … nằm ở … , dưới chữ … ."**
+
+    Ví dụ: "Thức ăn cho mèo nằm ở Untergeschoss, dưới chữ Tiernahrung." Đủ ba chỗ trống thì c là đáp án có cơ sở. Thiếu tên tầng hoặc thiếu chữ trên bảng thì c mới chỉ là phỏng đoán, bạn cần quét lại.
+  key: Chọn c là chọn một tầng thứ ba có tên, không phải chọn "không biết".
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Quét sáu tầng, nêu bằng chứng
+  tag: how
+  body: |-
+    > **Kaufhaus Nordlicht**
+    > - **4. Stock:** Betten, Matratzen, Gardinen
+    > - **3. Stock:** Geschirr, Besteck, Kochtöpfe
+    > - **2. Stock:** Kinderwagen, Spielzeug
+    > - **1. Stock:** Damen- und Herrenbekleidung
+    > - **Erdgeschoss:** Uhren, Schmuck, Sonnenbrillen
+    > - **Untergeschoss:** Lebensmittel, Tiernahrung
+
+    1. *Ihre Katze hat Hunger.* (Mèo của bạn đói.) a 2. Stock, b 3. Stock. Tiernahrung (thức ăn cho thú nuôi), Untergeschoss: **c**.
+    2. *Im Schlafzimmer ist es nachts zu hell.* (Phòng ngủ ban đêm sáng quá.) a Erdgeschoss, b 1. Stock. Gardinen (rèm), 4. Stock: **c**.
+    3. *Gäste kommen, und Sie haben zu wenige Teller.* (Khách tới mà bạn thiếu đĩa.) a 3. Stock, b Untergeschoss. Geschirr (bát đĩa), 3. Stock: **a**.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Đúng câu chuyện nhưng không phải món cần
+  tag: tradeoff
+  body: |-
+    Trong câu 3, *Gäste* (khách) gợi *Lebensmittel* (thực phẩm) ở Untergeschoss. Trong câu 2, *zu hell* (quá sáng) gợi *Sonnenbrillen* (kính râm). Cả hai hợp câu chuyện, nhưng không giải quyết được việc.
+
+    Hãy thử với kết quả: đeo kính râm đi ngủ thì phòng vẫn sáng. Mua thêm đồ ăn thì vẫn thiếu đĩa. Tầng đúng là tầng mà bạn rời đi với rắc rối đã xong.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Có ở tầng a, nhưng mang tên khác
+  tag: tradeoff
+  body: |-
+    > Sie möchten Ihrer Freundin Ohrringe schenken.
+    > a Erdgeschoss, b 1. Stock, c anderer Stock
+
+    Nghĩa: Bạn muốn tặng bạn gái đôi khuyên tai. Trên bảng Nordlicht không có chữ *Ohrringe*. Nếu dừng ở đó, bạn sẽ chọn c. Nhưng khuyên tai là *Schmuck* (trang sức), ở Erdgeschoss. Đáp án là **a**.
+
+    **Làm thử:** *Sie brauchen neue Gabeln.* (Bạn cần nĩa mới.) a 1. Stock, b 3. Stock. Nĩa thuộc *Besteck* (dao, nĩa, thìa), 3. Stock, nên chọn **b**.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Loại a, loại b, rồi chỉ vào tầng thứ ba
+  tag: recap
+  body: |-
+    1. Tầng a và tầng b có nhóm nào chứa món này không?
+    2. Tầng nào khác chứa nó, dưới chữ gì?
+
+    Trả lời được cả hai thì chọn c. Nếu câu 2 bỏ trống, hãy đổi món đồ sang tên nhóm khác rồi quét lại.
+
+    Đừng đếm xem mình đã chọn c mấy lần để đoán câu còn lại. Mỗi câu tự có bằng chứng riêng của nó.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Bảng: „3. Stock: Sofas, Regale / 2. Stock: Geschirr, Gläser / 1. Stock: Sportschuhe, Bälle / Erdgeschoss:
+    Kerzen, Blumen“. Việc: „Sie möchten Kaffee trinken, aber Sie haben keine Tassen mehr.“ Bạn chọn gì?'
+  options:
+  - 1. Stock
+  - 2. Stock
+  - anderer Stock
+  answer: 1
+  why: Tách thuộc Geschirr (bát đĩa, tách) ở 2. Stock. Không thấy chữ Tassen mà chọn „anderer Stock“ là c giả. 1.
+    Stock chỉ có đồ thể thao.
+- q: 'Bảng: „4. Stock: Lampen, Spiegel / 3. Stock: Fernseher, Radios / 2. Stock: Damenmode / 1. Stock: Bücher, Schreibwaren“.
+    Việc: „Sie lesen abends gern im Bett, aber dort ist es zu dunkel.“ Bạn chọn gì?'
+  options:
+  - 1. Stock
+  - 3. Stock
+  - anderer Stock
+  answer: 2
+  why: 'Chỗ đọc quá tối thì cần đèn: Lampen ở 4. Stock. Bücher ở 1. Stock hợp với chữ „lesen“ nhưng thêm sách không
+    làm phòng sáng hơn. 3. Stock có ti vi và radio.'
+- q: Bạn chọn „anderer Stock“ cho câu „Sie suchen Gummistiefel“ (ủng cao su). Ghi chú nào là bằng chứng đủ?
+  options:
+  - Ở tầng a và b không có chữ Gummistiefel
+  - Từ đầu tới giờ chưa có câu nào chọn c
+  - Schuhe ở 4. Stock, còn a là 1. Stock, b là 2. Stock
+  answer: 2
+  why: 'Ghi chú đủ khi nêu tầng thứ ba và chữ trên bảng: ủng thuộc Schuhe ở 4. Stock. Không thấy đúng chữ có thể
+    do bỏ sót tên nhóm, còn số lần chọn c không liên quan tới câu này.'
+- q: 'Bảng: „2. Stock: Kinderbekleidung, Kuscheltiere / 1. Stock: Reiseführer, Tierbücher / Erdgeschoss: Lebensmittel,
+    Tiernahrung“. Việc: „Ihr Hund hat nichts mehr zu fressen.“ Bạn chọn gì?'
+  options:
+  - Erdgeschoss
+  - 1. Stock
+  - anderer Stock
+  answer: 0
+  why: 'Chó hết đồ ăn nên cần Tiernahrung ở Erdgeschoss. Tierbücher là sách về động vật, Kuscheltiere ở 2. Stock
+    là thú nhồi bông: có chữ Tier nhưng không ăn được.'

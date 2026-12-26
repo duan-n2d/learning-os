@@ -1,0 +1,210 @@
+id: goethe-a2-sp3-08
+chapter: Goethe A2 · Sprechen Teil 3 · Hẹn lịch chung
+order: 3408
+title: Khi bạn thi nói quá ít hoặc quá nhiều
+level: intermediate
+minutes: 11
+summary: 'Giữ cho cả hai cùng có lượt: gợi lời người ít nói bằng câu hỏi mở, xin lượt lịch sự với người nói mãi,
+  và luôn trả câu hỏi về.'
+learn:
+- Câu hỏi khiến bạn thi phải nói nhiều hơn "ja"
+- Ba câu xin lượt nói lịch sự
+- 'Một lượt nói gồm hai nửa: trả lời và hỏi lại'
+diagram:
+  nodes:
+  - id: n1
+    label: lệch lời
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: hai trang lịch
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: bạn thi nói ít
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: bạn thi nói nhiều
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: bản cân lời
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: hai nửa
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Một người nói hết phần của hai người
+  tag: problem
+  body: |-
+    > A: Um zwölf esse ich mit dem Team, um halb drei habe ich einen Kundentermin, um halb sieben spiele ich Volleyball. Fünf Uhr ist gut. Wir nehmen den Bus. Ich kaufe Blumen. Okay?
+    > B: Ja.
+
+    Nghĩa: Mười hai giờ mình ăn với nhóm, hai rưỡi mình có hẹn khách, sáu rưỡi mình chơi bóng chuyền. Năm giờ được đấy. Bọn mình đi xe buýt. Mình mua hoa. Nhé? Ừ.
+
+    A nói đúng, nhưng quyết định thay cho cả hai. B gần như chưa nói gì. Đây là nhiệm vụ chung, nên cả hai cần có lời.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Thứ Sáu, đi thăm bạn ốm
+  tag: idea
+  body: |-
+    > Sie möchten am Freitag zusammen eine Freundin im Krankenhaus besuchen.
+
+    Nghĩa: Thứ Sáu hai bạn muốn cùng vào bệnh viện thăm một người bạn.
+
+    **Kalender A** (12–20 Uhr)
+    - 12.00–13.00 Kantine mit dem Team (ăn căng tin với nhóm)
+    - 14.30–16.00 Kundentermin (hẹn khách)
+    - 18.30–20.00 Volleyball (bóng chuyền)
+
+    **Kalender B** (12–20 Uhr)
+    - 13.00–14.00 Koffer packen (xếp va li)
+    - 15.00–17.00 Handwerker in der Wohnung (thợ đến nhà sửa)
+    - 19.00–20.00 Abendessen mit Nachbarn (ăn tối với hàng xóm)
+
+    Khe chung: 14.00-14.30 và **17.00-18.30**.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Hỏi câu không trả lời bằng ja được
+  tag: how
+  body: |-
+    *Hast du um fünf Zeit?* chỉ gợi ra *Ja* hoặc *Nein*. Đổi sang:
+
+    - **Was machst du** am Nachmittag? (Buổi chiều bạn làm gì?)
+    - **Was passt dir besser**, zwei oder fünf? (Giờ nào tiện hơn, hai hay năm?)
+    - **Was möchtest du** mitbringen? (Bạn muốn mang gì?)
+
+    Hỏi xong thì chờ. Vài giây im lặng là bình thường, đừng tự trả lời hộ. Nếu bạn thi vẫn bí, thu hẹp câu hỏi: từ "buổi chiều làm gì" xuống "hai hay năm giờ".
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Xin lượt mà không gắt
+  tag: how
+  body: |-
+    - **Moment, darf ich kurz etwas sagen?** (Khoan, mình nói một chút được không?)
+    - **Entschuldigung, um drei geht es bei mir nicht.** (Xin lỗi, ba giờ mình không được.)
+    - **Gute Idee. Und ich kann …** (Ý hay đấy. Còn mình thì có thể…)
+
+    Câu thứ ba hiệu quả nhất: khen trước, rồi vào lượt mình.
+
+    **Làm thử:** bạn cầm lịch B, bạn thi nói liền ba câu và chọn 16.00, nhưng lúc đó thợ còn ở nhà bạn. Ví dụ: *Moment, um vier geht es bei mir leider nicht. Da ist der Handwerker hier. Wie ist es um fünf?*
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Cùng lịch, sáu lượt chia đều
+  tag: tradeoff
+  body: |-
+    > A: Ab vier bin ich frei. Und du?
+    > B: Bis fünf ist der Handwerker bei mir. Danach geht es.
+    > A: Dann um fünf? Oder brauchst du Zeit für den Weg?
+    > B: Ja, zwanzig Minuten. Passt es dir um halb sechs am Eingang?
+    > A: Ja, gut. Ich kaufe Blumen. Was bringst du mit?
+    > B: Ein Buch. Sie liest gern Krimis.
+
+    Nghĩa: Từ bốn giờ mình rảnh. Còn bạn? Đến năm giờ thợ còn ở nhà mình. Sau đó thì được. Vậy năm giờ nhé? Hay bạn cần thời gian đi đường? Có, hai mươi phút. Năm rưỡi ở cổng, bạn tiện không? Có, được. Mình mua hoa. Bạn mang gì? Một quyển sách. Cô ấy thích đọc truyện trinh thám.
+
+    Mỗi người ba lượt. Bốn trong sáu lượt có câu hỏi, và cả hai đều hỏi, nên không ai phải nói một mình.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Trả lời xong thì hỏi lại
+  tag: recap
+  body: |-
+    Mỗi lượt có hai nửa: phản ứng với điều vừa nghe, rồi trao lượt. Ba cách trao ngắn nhất: *Und du?* (Còn bạn?), *Und bei dir?* (Còn bên bạn?), *Was meinst du?* (Bạn nghĩ sao?).
+
+    Khi tập với bạn học, thu âm rồi đếm số lượt và số câu hỏi của từng người. Nếu một người hỏi hết còn người kia chỉ trả lời, đổi vai: người ít hỏi phải mở đầu.
+  key: Cứ hai lượt lời thì ít nhất một lượt có câu hỏi.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: Bạn thi chỉ trả lời "ja" và "nein". Câu hỏi nào khiến người đó phải nói thêm?
+  options:
+  - Ist fünf Uhr für dich gut?
+  - Hast du am Freitagnachmittag Zeit?
+  - Was machst du am Nachmittag?
+  answer: 2
+  why: Câu có "Was" cần một nội dung, không trả lời bằng "ja" hay "nein" được. Hai câu kia mở đầu bằng động từ nên
+    một chữ là đủ.
+- q: Bạn thi nói liên tục và bạn muốn có lượt. Câu nào lịch sự?
+  options:
+  - Moment, darf ich kurz etwas sagen?
+  - Stopp, jetzt rede ich!
+  - Du redest zu viel, jetzt bin endlich ich dran.
+  answer: 0
+  why: '"Darf ich kurz …?" xin phép và nói rõ chỉ cần một chút. "Stopp, jetzt rede ich!" (Dừng, giờ tới tôi nói!)
+    và "Du redest zu viel" (Bạn nói nhiều quá) đều trách người kia.'
+- q: 'Bạn thi nói: "Um drei geht es bei mir nicht." Câu nào vừa phản ứng vừa trao lượt?'
+  options:
+  - Ich kann um drei sehr gut.
+  - Schade. Und wie ist es um vier?
+  - Um drei gehe ich mit Freunden in die Stadt.
+  answer: 1
+  why: '"Schade" (tiếc quá) phản ứng với lời từ chối, câu hỏi sau đó trao lượt. Hai câu kia chỉ nói về mình và bỏ
+    qua điều bạn thi vừa nói.'
+- q: Bạn thi ít nói. Hai giờ còn được là 14.00 và 17.00. Câu nào để bạn thi chọn giữa hai giờ đó?
+  options:
+  - Was passt dir besser, zwei oder fünf?
+  - Um zwei treffen wir uns dann, okay?
+  - Ich komme dann um fünf zu dir.
+  answer: 0
+  why: '"Zwei oder fünf" đưa cả hai giờ và buộc phải chọn một. Hai câu còn lại quyết định thay bạn thi, mỗi câu
+    chỉ có một giờ.'

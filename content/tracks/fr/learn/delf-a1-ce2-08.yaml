@@ -1,0 +1,205 @@
+id: delf-a1-ce2-08
+chapter: DELF A1 · Đọc 2 · Tìm đường, tìm chỗ
+order: 1708
+title: 'Ba bản đồ: tìm chỗ chúng khác nhau'
+level: beginner
+minutes: 12
+summary: 'Quy trình cho câu 2 điểm: đổi lời chỉ đường thành chuỗi mũi tên, so ba bản đồ từng khúc, loại ở khúc sai
+  đầu tiên.'
+learn:
+- Viết lại một lộ trình bằng ba bốn mũi tên
+- So bản đồ theo từng khúc thay vì nhìn cả hình
+- Xử lý bản đồ có điểm xuất phát ở cạnh trên
+diagram:
+  nodes:
+  - id: n1
+    label: nhà của Étienne
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: chuỗi mũi tên
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: so ba hình
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: métro ở trên
+    kind: storage
+    x: 84
+    y: 46
+  - id: n5
+    label: năm kiểu khác
+    kind: service
+    x: 50
+    y: 46
+  - id: n6
+    label: hai lượt soát
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Ba hình giống nhau tới tám phần
+  tag: problem
+  body: |-
+    > Bonjour Loan,
+    > Sors du métro et va tout droit jusqu'au carrefour. Tourne à droite et passe devant la pharmacie. Prends la première rue à gauche. Ma maison est au bout de la rue, sur ta droite.
+    > Étienne
+
+    Nghĩa: Chào Loan, ra khỏi métro và đi thẳng tới ngã tư. Rẽ phải và đi qua trước hiệu thuốc. Vào phố thứ nhất bên trái. Nhà mình ở cuối phố, phía bên phải bạn.
+
+    Ba bản đồ của đề cùng có métro, ngã tư, hiệu thuốc. Nhìn cả hình thì cái nào cũng có vẻ đúng. Phải so từng khúc.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Bốn khúc của đường tới nhà Étienne
+  tag: how
+  body: |-
+    Chép lời chỉ đường thành các khúc ngắn, bỏ hết chữ thừa:
+
+    1. thẳng → ngã tư
+    2. **phải**, qua trước hiệu thuốc
+    3. **trái** ở phố thứ nhất
+    4. cuối phố, nhà bên **phải**
+
+    Mỗi khúc chỉ giữ một hướng và một mốc. Khúc cuối thường nói đích nằm bên nào đường, và người học hay bỏ sót nó vì tưởng đã tới nơi.
+
+    **Làm thử:** chuỗi của câu *Va jusqu'au feu, tourne à gauche, puis prends la deuxième à droite* là gì? Thẳng tới đèn, trái, phải ở phố thứ hai.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Loại ở khúc sai đầu tiên
+  tag: how
+  body: |-
+    Métro nằm ở cạnh dưới, Loan đi lên phía trên tờ giấy:
+
+    - [hình 1: lên tới ngã tư, sang phải qua hiệu thuốc, đi lên, nhà ở bên trái phố]
+    - [hình 2: lên tới ngã tư, sang phải qua hiệu thuốc, đi xuống, nhà ở bên phải phố]
+    - [hình 3: lên tới ngã tư, sang phải qua hiệu thuốc, đi lên, nhà ở bên phải phố]
+
+    Khúc 1 và 2 giống hệt nhau, bỏ qua. Khúc 3: đang đi sang phải mà rẽ trái thì phải đi **lên**, loại hình 2. Khúc 4: nhà ở bên phải, loại hình 1. Còn hình 3.
+  key: Chỗ ba hình giống nhau không giúp gì, hãy tới thẳng chỗ khác nhau.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Cùng lời chỉ đường, hình vẽ lộn ngược
+  tag: tradeoff
+  body: |-
+    Nếu bản đồ đặt métro ở cạnh **trên**, Loan đi xuống. Cùng một chuỗi thẳng, phải, trái sẽ thành:
+
+    - đi xuống tới ngã tư
+    - rẽ phải: sang **trái** tờ giấy
+    - rẽ trái: lại đi **xuống**
+
+    Nét kẻ nhìn ngược hẳn với hình lúc nãy nhưng vẫn là một con đường. Trước khi so, tìm điểm xuất phát (*départ*, *vous êtes ici*: bạn đang ở đây) và xoay tờ đề cho hướng đi đầu tiên chỉ lên trên.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Bản đồ sai thường sai ở đâu
+  tag: idea
+  body: |-
+    - rẽ ngược bên: trái thay cho phải
+    - rẽ sớm hoặc muộn một phố: *première* thay cho *deuxième*
+    - dừng sai chỗ: trước cầu thay vì sau cầu
+    - đích sai bên đường: *à droite* thay cho *à gauche*
+    - sai thứ tự hai góc rẽ: trái rồi phải thay vì phải rồi trái
+
+    Khi còn hai hình, hãy gọi tên kiểu khác giữa chúng, rồi quay lại bài tìm đúng **một** chữ quyết định. Nếu hai hình khác nhau ở số phố, tìm chữ có đuôi *-ième* hoặc *première*.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Đi lại bằng ngón tay
+  tag: recap
+  body: |-
+    Đọc bài, viết chuỗi mũi tên, tìm điểm xuất phát, xoay tờ đề, so từng khúc và gạch hình sai. Còn một hình thì đặt ngón tay lên điểm xuất phát, đọc lại từng câu tiếng Pháp và di ngón tay theo.
+
+    Câu này đáng 2 điểm trong tổng số 6, bằng hai câu chữ cộng lại, nên lượt soát thứ hai không phí thời gian.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Đọc: "Tourne à gauche au feu, traverse le pont et prends la première rue à droite." Bản đồ nào đúng?'
+  options:
+  - '[hình: rẽ trái ở đèn, qua cầu, rẽ trái ở phố thứ nhất]'
+  - '[hình: rẽ trái ở đèn, qua cầu, rẽ phải ở phố thứ nhất]'
+  - '[hình: rẽ trái ở đèn, rẽ phải ở phố thứ nhất trước cầu]'
+  answer: 1
+  why: 'Chuỗi đúng: trái ở đèn, qua cầu, phải ở phố thứ nhất. Hình đầu rẽ ngược bên ở khúc cuối. Hình thứ ba rẽ
+    phải khi chưa qua cầu.'
+- q: 'Bản đồ đặt nhà ga ở cạnh dưới, bạn đi lên phía trên tờ giấy. Tin ghi: "Continue tout droit, tourne à droite,
+    puis tourne à gauche." Nét kẻ nào đúng?'
+  options:
+  - lên, sang phải, lên
+  - lên, sang phải, xuống
+  - lên, sang trái, lên
+  answer: 0
+  why: Đang đi lên, rẽ phải là sang phải tờ giấy. Đang đi sang phải, rẽ trái là đi lên. Nét "sang phải, xuống" là
+    rẽ phải hai lần. Nét "sang trái, lên" là trái rồi phải.
+- q: 'Đọc: "Va jusqu''au bout de la rue. La maison bleue est à gauche, juste avant la rivière." Bản đồ nào đúng?'
+  options:
+  - '[hình: nhà ở bên trái phố, bên kia sông]'
+  - '[hình: nhà ở bên phải phố, trước khi tới sông]'
+  - '[hình: nhà ở bên trái phố, trước khi tới sông]'
+  answer: 2
+  why: 'Hai chữ quyết định: "à gauche" (bên trái) và "juste avant" (ngay trước). Hình đầu đặt nhà sau con sông,
+    hình giữa đặt nhà sai bên đường.'
+- q: 'Bản đồ đặt điểm xuất phát ở cạnh trên, bạn đi xuống phía dưới tờ giấy. Tin ghi: "Prends la première rue à
+    droite." Nét kẻ nào đúng?'
+  options:
+  - sang phải tờ giấy ở phố thứ nhất
+  - sang trái tờ giấy ở phố thứ hai
+  - sang trái tờ giấy ở phố thứ nhất
+  answer: 2
+  why: Khi đi xuống, tay phải của bạn ở phía trái tờ giấy, và "première" là phố đầu tiên bạn gặp. Nét sang phải
+    là rẽ trái. Nét ở phố thứ hai thì rẽ muộn một phố.

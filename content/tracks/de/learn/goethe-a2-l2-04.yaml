@@ -1,0 +1,210 @@
+id: goethe-a2-l2-04
+chapter: Goethe A2 · Lesen Teil 2 · Bảng chỉ dẫn
+order: 2304
+title: 'Từ ghép trên bảng: chữ cuối nói đó là món gì'
+level: intermediate
+minutes: 11
+summary: Taschenbuch là sách, Taschenlampe là đèn, không cái nào là túi. Đọc từ ghép từ cuối lên và hiểu dấu gạch
+  nối trong "Damen- und Herrenschuhe".
+learn:
+- Chữ cuối là món đồ, chữ đầu chỉ bổ nghĩa
+- Cắt từ dài thành từng mẩu quen
+- Đọc dấu gạch nối thay cho phần bị lược
+diagram:
+  nodes:
+  - id: n1
+    label: Taschenbuch
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: chữ cuối
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: cắt từng mẩu
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: gạch nối
+    kind: storage
+    x: 84
+    y: 46
+  - id: n5
+    label: giải hai câu
+    kind: client
+    x: 50
+    y: 46
+  - id: n6
+    label: cắt từ cuối
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Tìm túi mà ra quầy sách
+  tag: problem
+  body: |-
+    > Sie suchen eine Tasche für Ihren Laptop.
+    > - **2. Stock:** Taschenbücher, Zeitschriften
+    > - **1. Stock:** Rucksäcke, Aktentaschen
+
+    Nghĩa: Bạn tìm một cái túi đựng laptop. 2. Stock: sách bìa mềm khổ nhỏ, tạp chí. 1. Stock: ba lô, cặp đựng tài liệu.
+
+    Mắt bắt được *Taschen-* ở 2. Stock và muốn dừng ở đó. Nhưng *Taschenbuch* là một loại **sách**. Câu này phải chọn 1. Stock.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Tiếng Đức xếp ngược tiếng Việt
+  tag: idea
+  body: |-
+    Tiếng Việt nói "**sách** bỏ túi": món đồ đứng đầu. Tiếng Đức nói *Taschen**buch***: món đồ đứng cuối.
+
+    - *Kinder|bücher*: sách cho trẻ em
+    - *Bücher|regale*: kệ để sách
+    - *Hand|taschen*: túi xách tay
+    - *Taschen|lampen*: đèn pin
+    - *Sport|uhren*: đồng hồ thể thao
+    - *Uhren|armbänder*: dây đeo đồng hồ
+
+    Mạo từ cũng theo chữ cuối: *die Tasche*, *das Buch*, nên *das Taschenbuch*.
+  key: 'Đọc từ ghép từ cuối lên: chữ cuối trả lời "cái gì".'
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Từ dài gồm những từ bạn đã biết
+  tag: how
+  body: |-
+    Lấy *Geburtstagskarten* trên một tấm bảng:
+
+    1. Tìm chữ cuối: *Karten*, tức là thiệp.
+    2. Cắt phần còn lại: *Geburtstag*, sinh nhật.
+    3. Chữ *s* ở giữa chỉ để nối, không có nghĩa.
+
+    Kết quả: thiệp sinh nhật.
+
+    **Làm thử:** *Wintersportschuhe*. Chữ cuối *Schuhe* (giày), giữa là *Sport*, đầu là *Winter* (mùa đông). Đó là giày cho thể thao mùa đông, tìm ở quầy giày hoặc quầy thể thao, không phải quầy áo ấm.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: '"Damen-" bị lược mất phần đuôi'
+  tag: tradeoff
+  body: |-
+    Bảng hay gộp hai từ ghép có chung một đuôi:
+
+    > Damen- und Herrenschuhe
+    > Garten- und Balkonmöbel
+
+    Nghĩa: giày nữ và giày nam; bàn ghế sân vườn và ban công.
+
+    Dấu gạch sau *Damen* thay cho *schuhe*. Đọc thiếu nó, bạn sẽ tưởng tầng này có mọi đồ cho phụ nữ và lên tìm váy. Gặp dấu gạch, hãy lấy đuôi của từ đứng sau ghép ngược lại.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Chữ trùng không phải lúc nào cũng đúng
+  tag: how
+  body: |-
+    > **Haus für Wohnen und Freizeit**
+    > - **3. Stock:** Garten- und Balkonmöbel, Sonnenschirme
+    > - **2. Stock:** Bücherregale, Schreibtische
+    > - **1. Stock:** Kaffeetassen, Tischdecken, Kerzen
+    > - **Erdgeschoss:** Kinder- und Taschenbücher
+
+    **Câu 1:** *Ihre Bücher liegen auf dem Boden, Sie brauchen Platz dafür.* (Sách để dưới sàn, bạn cần chỗ để.) a Erdgeschoss, b 2. Stock, c anderer Stock. Cần kệ, không cần thêm sách: **b**.
+
+    **Câu 2:** *Sie möchten draußen sitzen und suchen zwei Stühle.* (Bạn muốn ngồi ngoài trời, tìm hai cái ghế.) a 1. Stock, b 2. Stock, c anderer Stock. *Balkonmöbel* ở 3. Stock: **c**.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Hỏi "cái gì", rồi mới hỏi "loại nào"
+  tag: recap
+  body: |-
+    Gặp từ dài trên bảng, làm hai việc: khoanh chữ cuối để biết món đồ, rồi đọc phần đầu để biết loại.
+
+    Một từ trên bảng trùng nửa chữ với câu hỏi mới chỉ là gợi ý. Nếu nửa trùng nằm ở **đầu** từ ghép, thường đó là món khác hẳn: *Tischdecken* là khăn trải bàn chứ không phải bàn, *Kaffeetassen* là tách chứ không phải cà phê.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: Trên bảng có chữ „Handtuchhalter“. Đó là món gì?
+  options:
+  - Khăn lau tay
+  - Giá treo khăn
+  - Găng tay
+  answer: 1
+  why: Chữ cuối là Halter (cái để giữ), phần đầu Handtuch là khăn, nên đây là giá treo khăn. Khăn lau tay chỉ là
+    Handtuch. Găng tay là Handschuhe.
+- q: 'Bảng: „2. Stock: Bettwäsche, Handtücher / 1. Stock: Wäscheständer, Waschmittel / Erdgeschoss: Damenwäsche,
+    Socken“. Việc: „Ihre Wäsche ist nass. Sie möchten sie in der Wohnung trocknen.“ Bạn chọn gì?'
+  options:
+  - Erdgeschoss
+  - 2. Stock
+  - anderer Stock
+  answer: 2
+  why: 'Đồ giặt còn ướt, bạn muốn phơi trong nhà nên cần Wäscheständer (giá phơi) ở 1. Stock. Damenwäsche là đồ
+    lót nữ, Bettwäsche là ga gối: cùng có chữ Wäsche nhưng là món khác.'
+- q: „Damen- und Herrenuhren“ nghĩa là gì?
+  options:
+  - Đồng hồ nữ và đồng hồ nam
+  - Quần áo nữ và đồng hồ nam
+  - Đồng hồ dùng chung cho nam và nữ
+  answer: 0
+  why: Dấu gạch sau Damen thay cho đuôi „uhren“, nên đủ hai từ là Damenuhren và Herrenuhren. Không có quần áo nào
+    ở đây, và „und“ nối hai loại đồng hồ chứ không gộp thành một.
+- q: 'Bảng: „2. Stock: Blumentöpfe, Gartenstühle / 1. Stock: Kochtöpfe, Backformen / Erdgeschoss: Kochbücher, Zeitungen“.
+    Việc: „Sie kochen Suppe für zehn Personen, aber Ihr Topf ist zu klein.“ Bạn chọn gì?'
+  options:
+  - 1. Stock
+  - 2. Stock
+  - anderer Stock
+  answer: 0
+  why: 'Bạn cần nồi nấu lớn hơn: Kochtöpfe ở 1. Stock. Blumentöpfe ở 2. Stock cũng tận cùng bằng „töpfe“ nhưng Blumen
+    cho biết đó là chậu hoa. Kochbücher là sách nấu ăn.'

@@ -1,0 +1,210 @@
+id: hsk1-r1-04
+chapter: HSK 1 · Đọc 1 · Ghép câu với tranh
+order: 1504
+title: '水果 không phải là nước: đọc trọn từ khi gặp đồ ăn'
+level: beginner
+minutes: 10
+summary: Nhiều chữ quen như 水, 牛, 鸡, 面 nằm trong tên một món khác. Đọc trọn từ, để ý 吃 hay 喝, rồi đếm đủ món nối
+  bằng 和.
+learn:
+- 水 khác 水果, 牛 khác 牛奶, 鸡 khác 鸡蛋
+- 吃 và 喝, 饿 và 渴, 好吃 và 好喝
+- Hai món nối bằng 和 thì tranh phải có đủ hai
+- Tìm nơi mua, nơi nấu, nơi ăn qua động từ
+diagram:
+  nodes:
+  - id: n1
+    label: 水 và 水果
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: bốn cặp dễ lẫn
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: 吃 hay 喝
+    kind: service
+    x: 84
+    y: 14
+  - id: n4
+    label: món + 和 + món
+    kind: storage
+    x: 84
+    y: 46
+  - id: n5
+    label: bánh bao ở bốn nơi
+    kind: client
+    x: 50
+    y: 46
+  - id: n6
+    label: ba lượt lọc
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Nhận ra một chữ rồi chọn sai
+  tag: problem
+  body: |-
+    Câu: 她在买水果。(Tā zài mǎi shuǐguǒ.) Cô ấy đang mua trái cây.
+
+    - [tranh: cô gái lấy một chai nước ở cửa hàng]
+    - [tranh: cô gái chọn chuối và táo ở cửa hàng]
+
+    Người mới học nhận ra 水 (shuǐ) nước, thấy chai nước là chọn. Nhưng 水 ở đây chỉ là nửa đầu của 水果 (shuǐguǒ) trái cây.
+
+    Tên đồ ăn cấp 1 có nhiều từ hai chữ mà một chữ đứng riêng lại là món khác. Phải đọc hết từ rồi mới nhìn tranh.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Chữ quen nằm trong từ khác
+  tag: idea
+  body: |-
+    - 水 (shuǐ) nước, 水果 (shuǐguǒ) trái cây
+    - 牛 (niú) bò, 牛奶 (niúnǎi) sữa
+    - 鸡 (jī) gà, 鸡蛋 (jīdàn) trứng gà
+    - 面包 (miànbāo) bánh mì, 面条 (miàntiáo) mì sợi
+
+    Pinyin trong bài này viết liền các chữ của cùng một từ, nên *niúnǎi* là một khối, không phải *niú* cộng một thứ gì đó.
+
+    Hai từ cuối nên học bằng hình: 面包 là ổ bánh, 面条 là những sợi mì trong bát.
+  key: 'Đọc hết từ rồi mới nhìn tranh: 水果, không phải 水.'
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Một động từ lọc nửa bàn ăn
+  tag: idea
+  body: |-
+    吃 (chī) ăn đi với 米饭 (mǐfàn) cơm, 包子 (bāozi) bánh bao, 鸡蛋. 喝 (hē) uống đi với 茶 (chá) trà, 水, 牛奶.
+
+    Cảm giác cũng chia hai:
+
+    - 我很饿。(Wǒ hěn è.) Tôi rất đói. Tranh có đồ ăn hoặc người ôm bụng.
+    - 我很渴。(Wǒ hěn kě.) Tôi rất khát. Tranh có nước, trời nóng.
+
+    Lời khen cũng vậy: 好吃 (hǎochī) ngon cho món ăn, 好喝 (hǎohē) ngon cho đồ uống. Câu 这个很好喝 (zhège hěn hǎohē) cái này ngon không gọi tên món, nhưng đủ để loại những tranh chỉ có món ăn.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Tranh phải có đủ, không được thiếu một
+  tag: tradeoff
+  body: |-
+    我买了牛奶和面包。(Wǒ mǎile niúnǎi hé miànbāo.) Tôi đã mua sữa và bánh mì.
+
+    - [tranh: túi đồ có hộp sữa và ổ bánh mì]
+    - [tranh: túi đồ có hộp sữa và quả trứng]
+
+    Đọc tới 牛奶 thì cả hai tranh vẫn đúng. Món đứng sau **和** (hé), nghĩa là "và", mới tách được chúng, nên đừng dừng ở món đầu tiên.
+
+    Ngược lại, nếu câu là 有茶，没有咖啡 (yǒu chá, méiyǒu kāfēi) có trà, không có cà phê, thì chỉ món thứ nhất được có mặt.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Động từ cho biết cảnh ở đâu
+  tag: how
+  body: |-
+    Cùng là 包子 (bāozi) bánh bao:
+
+    - 买包子 (mǎi bāozi) mua bánh bao: quầy hàng, tiền
+    - 做包子 (zuò bāozi) làm bánh bao: bếp, bột
+    - 吃包子 (chī bāozi) ăn bánh bao: bàn ăn, miệng
+    - 想吃包子 (xiǎng chī bāozi) muốn ăn bánh bao: người đang nhìn món ăn
+
+    **Làm thử:** 妈妈做的包子很大。(Māma zuò de bāozi hěn dà.) Bánh bao mẹ làm rất to. Chọn [tranh: mẹ bê đĩa bánh bao to từ bếp ra] hay [tranh: mẹ trả tiền ở quầy bánh bao]? Chọn tranh đầu, vì bánh do mẹ làm, không phải mua.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Lọc tranh đồ ăn theo thứ tự này
+  tag: recap
+  body: |-
+    1. Ăn hay uống: 吃, 喝, 饿, 渴, 好吃, 好喝.
+    2. Món gì: đọc trọn từ, nhớ bốn cặp dễ lẫn.
+    3. Mấy món: tìm 和 và 没有 (méiyǒu) không có.
+
+    Lượt một thường bỏ được một nửa số tranh có đồ ăn. Khi hai tranh vẫn còn, động từ 买, 做 hay 吃 sẽ cho biết cảnh ở quầy, ở bếp hay ở bàn.
+
+    Tối nay gọi tên bằng tiếng Trung ba thứ trên bàn ăn, mỗi thứ kèm 吃 hoặc 喝.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Câu: 我早上喝牛奶。(Wǒ zǎoshang hē niúnǎi.) Ghép với tranh nào?'
+  options:
+  - '[tranh: con bò đứng trên đồng cỏ buổi sáng]'
+  - '[tranh: cô gái ăn trứng, ngoài cửa sổ có nắng sớm]'
+  - '[tranh: cô gái uống một cốc sữa, ngoài cửa sổ có nắng sớm]'
+  answer: 2
+  why: 'Câu nghĩa là: Buổi sáng tôi uống sữa. 牛奶 là sữa, không phải 牛 (bò). Cảnh ăn trứng đúng buổi sáng nhưng sai
+    động từ và sai món.'
+- q: 'Câu: 桌子上有面包和水果。(Zhuōzi shang yǒu miànbāo hé shuǐguǒ.) Ghép với tranh nào?'
+  options:
+  - '[tranh: trên bàn có ổ bánh mì và cốc nước]'
+  - '[tranh: trên bàn có ổ bánh mì và đĩa táo]'
+  - '[tranh: trên bàn có bát mì và đĩa táo]'
+  answer: 1
+  why: 'Câu nghĩa là: Trên bàn có bánh mì và trái cây. Cốc nước là bẫy của chữ 水, bát mì là 面条 (miàntiáo) chứ không
+    phải 面包.'
+- q: 'Câu: 这个很好喝，你喝吧。(Zhège hěn hǎohē, nǐ hē ba.) Ghép với tranh nào?'
+  options:
+  - '[tranh: cô gái đưa cốc trà cho bạn]'
+  - '[tranh: cô gái đưa đĩa bánh bao cho bạn]'
+  - '[tranh: cô gái ngồi uống trà một mình]'
+  answer: 0
+  why: 'Câu nghĩa là: Cái này ngon lắm, bạn uống đi. 好喝 dùng cho đồ uống nên bỏ đĩa bánh bao, còn 你 (bạn) cần có
+    người thứ hai.'
+- q: 'Câu: 弟弟想吃米饭。(Dìdi xiǎng chī mǐfàn.) Ghép với tranh nào?'
+  options:
+  - '[tranh: cậu bé mồ hôi đầm đìa, uống nước]'
+  - '[tranh: cậu bé cầm bát không, nhìn nồi cơm]'
+  - '[tranh: cậu bé ngủ gật bên bát cơm]'
+  answer: 1
+  why: 'Câu nghĩa là: Em trai muốn ăn cơm. 吃 là ăn, còn cảnh uống nước phải có 喝 (hē). Cậu bé ngủ gật có cơm trước
+    mặt nhưng không có vẻ muốn ăn.'

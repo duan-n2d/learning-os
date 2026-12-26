@@ -1,0 +1,201 @@
+id: delf-a1-co5-02
+chapter: DELF A1 · Nghe 5 · Nhận ra đồ vật
+order: 1502
+title: 'Mười lăm giây đầu: đặt tên tiếng Pháp cho năm hình'
+level: beginner
+minutes: 10
+summary: Hình thì câm, tin nhắn thì có tiếng. Tập gọi tên từng hình và nhận ra cái tên đó khi chữ nhỏ đứng trước
+  nó thay đổi.
+learn:
+- Gọi tên năm hình trong mười lăm giây
+- Nhận ra danh từ sau un, le, mon, des, l'
+- Có cách xử lý khi không nhớ từ
+diagram:
+  nodes:
+  - id: n1
+    label: hình không có chữ
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: tên và mạo từ
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: nguyên âm đầu
+    kind: service
+    x: 84
+    y: 14
+  - id: n4
+    label: quên từ
+    kind: storage
+    x: 84
+    y: 46
+  - id: n5
+    label: dò tên
+    kind: client
+    x: 50
+    y: 46
+  - id: n6
+    label: thẻ hai mặt
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Ba giây cho một cái tên
+  tag: problem
+  body: |-
+    - 1 [hình: chùm chìa khoá]
+    - 2 [hình: cái ô]
+    - 3 [hình: kính râm]
+    - 4 [hình: ổ bánh mì dài]
+    - 5 [hình: máy ảnh]
+
+    Mười lăm giây chia năm hình là ba giây mỗi hình. Nếu bạn nghĩ "cái ô" bằng tiếng Việt rồi mới nghe, tai phải làm hai việc cùng lúc: bắt chữ *parapluie* và dịch nó. Nếu bạn đã nhẩm sẵn *un parapluie*, tai chỉ còn việc nhận ra.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Học luôn cả cụm
+  tag: idea
+  body: |-
+    Năm tên của năm hình: *des clés*, *un parapluie*, *des lunettes de soleil*, *une baguette*, *un appareil photo*.
+
+    Trong tin, chữ nhỏ đứng trước thường khác với chữ bạn nhẩm:
+
+    - *un parapluie*: *le parapluie*, *ton parapluie*, *ce parapluie*
+    - *une baguette*: *la baguette*, *deux baguettes*, *cette baguette*
+
+    Danh từ là phần **không đổi**. Đừng chờ nghe đúng chữ *un* hay *une*. Hãy chờ phần sau. Đa số danh từ nghe giống nhau ở số ít và số nhiều, vì *-s* cuối câm.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Danh từ dính vào chữ trước
+  tag: idea
+  body: |-
+    Danh từ bắt đầu bằng nguyên âm nối tiếng với chữ đứng trước, nên nghe như có thêm một phụ âm:
+
+    - *un appareil*: nghe như "nappareil"
+    - *l'appareil*: nghe như "lappareil"
+    - *les appareils*: nghe như "zappareil"
+
+    Tương tự với *un ordinateur* (máy tính), *une écharpe* (khăn quàng), *une assiette* (cái đĩa).
+
+    Khó nhất là quả trứng: *un œuf* đọc có âm *f* ở cuối, còn *des œufs* thì mất hẳn âm *f*, nghe gần như "đê zơ". Hãy nhẩm sẵn cả hai dạng khi thấy hình quả trứng.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Ba lối thoát khi bí
+  tag: tradeoff
+  body: |-
+    Không nhớ tên một hình thì đừng dừng lại ở đó:
+
+    1. Viết tiếng Việt cạnh hình, ví dụ "kéo".
+    2. Ghi chữ đầu nếu còn nhớ mang máng: "c…" cho *ciseaux*.
+    3. Chuyển sang hình tiếp theo.
+
+    Khi nghe, một chữ lạ có thể tự khớp với hình đó. Bạn từng gặp *ciseaux* thì nghe lại sẽ nhận ra, dù lúc nhìn hình bạn không tự nói được. Nhận ra dễ hơn nhớ ra.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Thử với năm hình ở đầu bài
+  tag: how
+  body: |-
+    > Salut Camille ! N'oublie pas ton parapluie, il pleut à Brest. Prends aussi l'appareil photo de Léo et les clés du garage.
+
+    Nghĩa: Chào Camille! Đừng quên ô nhé, Brest đang mưa. Mang cả máy ảnh của Léo và chìa khoá nhà để xe nữa.
+
+    **Làm thử:** đánh Oui hoặc Non cho năm hình. Đáp án: chìa khoá Oui (*les clés*), ô Oui (*ton parapluie*), kính râm Non, bánh mì Non, máy ảnh Oui (*l'appareil photo*). Cả ba tên đều đi với chữ nhỏ khác với chữ bạn đã nhẩm.
+  key: Nhẩm un parapluie, nhưng sẵn sàng nghe ton, le, ce parapluie.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Luyện ở nhà với đồ quanh mình
+  tag: recap
+  body: |-
+    Chọn năm đồ vật trước mặt, bấm 15 giây và nói tên kèm *un*, *une* hoặc *des*. Tra những từ bạn bí.
+
+    Sau đó đổi chữ đứng trước: *un verre, mon verre, les verres, ce verre* (cái ly). Với từ bắt đầu bằng nguyên âm, nói to cả ba dạng *un*, *l'*, *les* để quen chỗ nối âm. Mỗi ngày năm món là vừa đủ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: Hình là quả cam. Trong câu nào quả cam được gọi tên?
+  options:
+  - « J'aime beaucoup ton pull orange. »
+  - « Tu veux un jus de pomme ? »
+  - « Il reste deux oranges dans le panier. »
+  answer: 2
+  why: « Deux oranges » là hai quả cam. Trong « pull orange », chữ « orange » chỉ màu của chiếc áo len. « Jus de
+    pomme » là nước táo.
+- q: Trong 15 giây đầu, bạn không nhớ tên tiếng Pháp của hình thứ hai. Nên làm gì?
+  options:
+  - Dừng ở hình đó, cố nghĩ cho tới khi nhớ ra thì thôi
+  - Viết tên tiếng Việt cạnh hình rồi sang hình thứ ba
+  - Đánh Non cho hình đó ngay từ đầu
+  answer: 1
+  why: Ghi tạm tiếng Việt giúp bạn còn thời gian cho ba hình sau, và khi nghe bạn vẫn có thể nhận ra từ. Chưa nhớ
+    tên không có nghĩa là món đồ vắng mặt trong tin, nên đánh Non lúc này là đoán.
+- q: Nhãn nào hợp nhất cho hình một chiếc đồng hồ đeo tay?
+  options:
+  - une montre
+  - une heure
+  - une horloge
+  answer: 0
+  why: « Une montre » là đồng hồ đeo tay. « Une heure » là một giờ (thời gian), còn « une horloge » là đồng hồ lớn,
+    treo tường hoặc trên tháp.
+- q: « Il y a des œufs au frigo. » Vì sao tai khó nhận ra hình quả trứng trong câu này?
+  options:
+  - Vì « œufs » là từ chung cho mọi món ăn
+  - Vì số nhiều « œufs » mất âm f so với « un œuf »
+  - Vì trước « œufs » không có chữ nhỏ nào
+  answer: 1
+  why: '« Un œuf » đọc có f, « des œufs » không có f và nối với chữ « des ». Từ này chỉ có nghĩa là trứng, và trước
+    nó vẫn có « des ». Nghĩa: Có trứng trong tủ lạnh.'

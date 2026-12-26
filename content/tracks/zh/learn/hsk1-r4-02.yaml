@@ -1,0 +1,219 @@
+id: hsk1-r4-02
+chapter: HSK 1 · Đọc 4 · Đọc đoạn ngắn, trả lời câu ★
+order: 1802
+title: Đọc dòng ★ trước để biết tìm ai, tìm gì
+level: beginner
+minutes: 10
+summary: Một đoạn ba câu có tới bốn năm tin, dòng ★ chỉ hỏi một. Đọc dòng ★ trước thì chỉ phải tìm đúng tin ấy.
+learn:
+- Chữ hỏi trong dòng ★ cho biết loại tin cần tìm
+- Đuôi của câu bỏ lửng cho biết loại phương án
+- Đổi 我 trong đoạn thành tên người ở dòng ★
+- Khi dòng ★ chỉ có một cái tên, thử từng phương án
+diagram:
+  nodes:
+  - id: n1
+    label: đoạn có năm tin
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: chữ hỏi
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: đuôi bỏ lửng
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: 我 thành tên
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: chỉ có cái tên
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: ★ rồi mới đoạn
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Chỉ một tin được hỏi tới
+  tag: problem
+  body: |-
+    > 我家在学校后面。我每天七点半走路去学校，中午在学校吃饭，下午五点回家。(Wǒ jiā zài xuéxiào hòumiàn. Wǒ měi tiān qī diǎn bàn zǒulù qù xuéxiào, zhōngwǔ zài xuéxiào chī fàn, xiàwǔ wǔ diǎn huí jiā.)
+
+    Nghĩa: Nhà tôi ở sau trường. Mỗi ngày tôi đi bộ tới trường lúc bảy rưỡi, trưa ăn ở trường, năm giờ chiều về nhà.
+
+    Đoạn này có năm tin: nhà ở đâu, mấy giờ đi, đi bằng gì, trưa ăn ở đâu, mấy giờ về. Dòng ★ là:
+
+    > ★ 他中午在哪儿吃饭？(Tā zhōngwǔ zài nǎr chī fàn?) Buổi trưa anh ấy ăn ở đâu?
+
+    Biết trước câu hỏi, bạn chỉ cần tìm chữ 中午 (buổi trưa) và đọc phần ngay sau: 在学校, ở trường.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Mỗi chữ hỏi mở một loại tin
+  tag: how
+  body: |-
+    Vẫn đoạn trên, đổi dòng ★ thì đổi chỗ phải nhìn:
+
+    - ★ 他怎么去学校？(Tā zěnme qù xuéxiào?) Hỏi cách đi: 走路 (zǒulù) đi bộ.
+    - ★ 他几点回家？(Tā jǐ diǎn huí jiā?) Hỏi giờ: 下午五点 (xiàwǔ wǔ diǎn) năm giờ chiều.
+    - ★ 他家在哪儿？(Tā jiā zài nǎr?) Hỏi nơi: 学校后面 (xuéxiào hòumiàn) sau trường.
+
+    Ở câu thứ hai, trong đoạn có hai giờ. Chữ 回家 (về nhà) của dòng ★ cho biết lấy giờ nào; 七点半 (bảy rưỡi) đứng cạnh 去学校 (tới trường).
+
+    Vậy hãy giữ trong đầu **hai chữ**: chữ hỏi, và việc đi kèm nó.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Chữ cuối trước dấu hai chấm
+  tag: how
+  body: |-
+    Dòng ★ không có dấu hỏi thì nhìn chữ cuối cùng:
+
+    - 他现在在：(Tā xiànzài zài:) tìm nơi chốn, hoặc việc đang làm
+    - 他想：(Tā xiǎng:) tìm một việc muốn làm
+    - 他觉得：(Tā juéde:) tìm lời nhận xét
+    - 他有：(Tā yǒu:) tìm người hoặc vật
+
+    **Làm thử:** 小兰的包很大，里面有书和水，没有手机。(Xiǎolán de bāo hěn dà, lǐmiàn yǒu shū hé shuǐ, méiyǒu shǒujī.) ★ 包里有：(Bāo li yǒu:)
+
+    Nghĩa: Túi của Tiểu Lan rất to, bên trong có sách và nước, không có điện thoại. Đuôi là 有, vậy tìm vật: sách và nước. 手机 (điện thoại) đứng sau 没有 (không có) nên loại.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Đoạn nói "tôi", dòng ★ gọi tên
+  tag: how
+  body: |-
+    > 我是小杰。我和姐姐住在上海，爸爸妈妈住在河内。(Wǒ shì Xiǎojié. Wǒ hé jiějie zhù zài Shànghǎi, bàba māma zhù zài Hénèi.)
+    > ★ 小杰和谁住在一起？(Xiǎojié hé shéi zhù zài yìqǐ?)
+
+    Nghĩa: Tôi là Tiểu Kiệt. Tôi và chị sống ở Thượng Hải, bố mẹ sống ở Hà Nội. ★ Tiểu Kiệt sống cùng ai?
+
+    Tìm chữ 小杰 trong đoạn chỉ thấy câu đầu. Hãy đổi trước: 小杰 là 我, rồi tìm 我和 (tôi và). Đáp: 姐姐 (chị).
+
+    Khi đoạn không nêu tên, dòng ★ có thể dùng 他 (tā, anh ấy) hoặc 她 (tā, cô ấy) cho người nói. Cách làm vẫn vậy.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Dòng ★ không hỏi gì cụ thể
+  tag: tradeoff
+  body: |-
+    > 小方在商店工作。今天是星期天，他不上班，在家做饭。(Xiǎo Fāng zài shāngdiàn gōngzuò. Jīntiān shì xīngqītiān, tā bú shàngbān, zài jiā zuò fàn.)
+    > ★ 小方：(Xiǎo Fāng:)
+    > A 不会做饭 (bú huì zuò fàn) B 今天在家 (jīntiān zài jiā) C 星期天要上班 (xīngqītiān yào shàngbān)
+
+    Nghĩa: Tiểu Phương làm ở cửa hàng. Hôm nay Chủ nhật, anh ấy không đi làm, ở nhà nấu cơm.
+
+    Ở đây đọc dòng ★ trước chưa đủ. Coi mỗi phương án là một câu đúng hay sai: A "không biết nấu cơm" trái với đoạn, B "hôm nay ở nhà" đúng, C "Chủ nhật phải đi làm" trái với đoạn.
+  key: Dòng ★ chỉ có tên người thì thử đúng sai từng phương án.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Từ dòng ★ quay về đoạn
+  tag: recap
+  body: |-
+    Chép ba việc này lên đầu tờ nháp khi luyện:
+
+    1. Dòng ★ nói về **ai**, trong đoạn người ấy là 我, 他 hay một cái tên?
+    2. Dòng ★ cần **loại tin nào**: nơi, giờ, cách đi, việc, nhận xét?
+    3. Chữ nào của dòng ★ sẽ xuất hiện lại trong đoạn?
+
+    **Làm thử:** 这个星期六是我女儿的生日，我给她买了一个小桌子。(Zhège xīngqīliù shì wǒ nǚ'ér de shēngri, wǒ gěi tā mǎile yí gè xiǎo zhuōzi.) ★ 他女儿的生日是：(Tā nǚ'ér de shēngri shì:)
+
+    Đáp án: 这个星期六. Đoạn nói: Thứ Bảy này là sinh nhật con gái tôi, tôi mua cho cháu một cái bàn nhỏ. Dòng ★ hỏi ngày sinh nhật, không hỏi quà.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Đoạn: 星期五下午我和同学去看电影。电影院在火车站前面，我们坐出租车去。(Xīngqīwǔ xiàwǔ wǒ hé tóngxué qù kàn diànyǐng. Diànyǐngyuàn zài huǒchēzhàn
+    qiánmiàn, wǒmen zuò chūzūchē qù.) ★ 他们怎么去电影院？(Tāmen zěnme qù diànyǐngyuàn?)'
+  options:
+  - 坐火车 (zuò huǒchē)
+  - 走路 (zǒulù)
+  - 坐出租车 (zuò chūzūchē)
+  answer: 2
+  why: '怎么去 hỏi cách đi. Đoạn nói: chiều thứ Sáu tôi và bạn học đi xem phim, rạp ở trước ga tàu, chúng tôi đi taxi.
+    火车站 (ga tàu) chỉ cho biết rạp ở đâu; đi bộ thì đoạn không nhắc.'
+- q: 'Đoạn: 安娜住在学校。她的房间里有一个大桌子，没有电视。(Ānnà zhù zài xuéxiào. Tā de fángjiān li yǒu yí gè dà zhuōzi, méiyǒu diànshì.)
+    ★ 安娜的房间里有：(Ānnà de fángjiān li yǒu:)'
+  options:
+  - 桌子 (zhuōzi)
+  - 电视 (diànshì)
+  - 电脑 (diànnǎo)
+  answer: 0
+  why: 'Đoạn nói: Anna ở trong trường, phòng cô ấy có một cái bàn to, không có ti vi. Ti vi có mặt trong đoạn nhưng
+    đứng sau 没有 (không có); máy tính thì không được nhắc.'
+- q: 'Đoạn: 我叫大山。我有两个中国朋友，他们学英语，我学汉语。(Wǒ jiào Dàshān. Wǒ yǒu liǎng gè Zhōngguó péngyou, tāmen xué Yīngyǔ, wǒ xué
+    Hànyǔ.) ★ 大山学：(Dàshān xué:)'
+  options:
+  - 英语 (Yīngyǔ)
+  - 汉语 (Hànyǔ)
+  - 做中国菜 (zuò Zhōngguó cài)
+  answer: 1
+  why: 'Đoạn nói: Tôi tên Đại Sơn, tôi có hai người bạn Trung Quốc, họ học tiếng Anh, tôi học tiếng Trung. Đổi 大山
+    thành 我 thì thấy 我学汉语. Tiếng Anh là môn của hai người bạn; nấu món Trung không có trong đoạn.'
+- q: 'Đoạn: 小青昨天坐飞机回来了。她很累，今天不上班，在家睡觉。(Xiǎoqīng zuótiān zuò fēijī huílai le. Tā hěn lèi, jīntiān bú shàngbān, zài
+    jiā shuìjiào.) ★ 小青：(Xiǎoqīng:)'
+  options:
+  - 今天没去上班 (jīntiān méi qù shàngbān)
+  - 今天要坐飞机 (jīntiān yào zuò fēijī)
+  - 昨天没坐飞机 (zuótiān méi zuò fēijī)
+  answer: 0
+  why: 'Dòng ★ chỉ có tên nên thử từng phương án. Đoạn nói: hôm qua Tiểu Thanh bay về, cô ấy mệt, hôm nay không
+    đi làm, ở nhà ngủ. Chuyến bay là việc hôm qua và đã có 了, nên "hôm nay phải bay" và "hôm qua không bay" đều
+    trái với đoạn.'

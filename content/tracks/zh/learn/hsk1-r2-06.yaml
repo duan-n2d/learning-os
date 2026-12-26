@@ -1,0 +1,211 @@
+id: hsk1-r2-06
+chapter: HSK 1 · Đọc 2 · Ghép câu hỏi với câu đáp
+order: 1606
+title: 'Hai câu cùng hỏi 怎么样: tính từ chọn vật'
+level: beginner
+minutes: 10
+summary: Nhiều lời thoại trong một bộ có thể cùng chứa 怎么. Chữ sau 怎么 chia chúng thành nhóm, còn tính từ trong câu
+  đáp chỉ ra vật được nhận xét.
+learn:
+- 冷 đi với trời, 好吃 đi với món ăn, 高 đi với người
+- 怎么 + động từ hỏi cách làm, 怎么走 hỏi đường
+- 怎么不, 怎么没 hỏi lý do
+- Ghép ba câu 怎么 khi câu đáp không nhắc lại vật
+diagram:
+  nodes:
+  - id: n1
+    label: hai câu 怎么样
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: tính từ, vật
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: 怎么 + việc
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: 怎么不, 怎么没
+    kind: service
+    x: 84
+    y: 46
+  - id: n5
+    label: ba câu trộn
+    kind: client
+    x: 50
+    y: 46
+  - id: n6
+    label: chữ sau 怎么
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Từ hỏi giống hệt nhau, chọn bằng gì?
+  tag: problem
+  body: |-
+    Hai lời thoại:
+
+    - 上海的天气怎么样？(Shànghǎi de tiānqì zěnmeyàng?) Thời tiết Thượng Hải thế nào?
+    - 那个饭店怎么样？(Nàge fàndiàn zěnmeyàng?) Nhà hàng kia thế nào?
+
+    Hai câu đáp:
+
+    - 很热，天天下雨。(Hěn rè, tiāntiān xià yǔ.) Rất nóng, ngày nào cũng mưa.
+    - 很大，菜也很好吃。(Hěn dà, cài yě hěn hǎochī.) Rất rộng, món ăn cũng ngon.
+
+    Cả hai câu đáp đều mang nhãn "nhận xét", nên nhãn không giúp được. Nhìn vào **tính từ**: 热 (rè) nóng nói về trời, 好吃 (hǎochī) ngon nói về món ăn.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Mỗi tính từ có một nhóm vật quen
+  tag: idea
+  body: |-
+    - Trời: 冷 (lěng) lạnh, 热 (rè) nóng
+    - Món ăn: 好吃 (hǎochī) ngon; đồ uống: 好喝 (hǎohē) ngon
+    - Người: 高 (gāo) cao, 漂亮 (piàoliang) xinh đẹp
+    - Quần áo: 漂亮, 大 (dà) rộng, 小 (xiǎo) chật
+    - Phim, sách: 好看 (hǎokàn) hay
+    - Phòng, nhà: 大, 小
+
+    好看 dùng được cho cả phim lẫn quần áo, 大 dùng cho rất nhiều vật. Gặp hai chữ này thì đọc tiếp nửa sau. 很好看，我看了两次 (hěn hǎokàn, wǒ kànle liǎng cì) rất hay, tôi xem hai lần rồi, thì chỉ có thể là phim hoặc sách.
+  key: 'Đọc tính từ trong câu đáp và hỏi: chữ này tả được vật nào?'
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Đi bằng gì và đi đường nào
+  tag: how
+  body: |-
+    - 你怎么去上海？(Nǐ zěnme qù Shànghǎi?) Bạn đi Thượng Hải bằng gì? Đáp: 坐火车。(Zuò huǒchē.) Đi tàu.
+    - 去火车站怎么走？(Qù huǒchēzhàn zěnme zǒu?) Ra ga đi đường nào? Đáp: 你看，在前边。(Nǐ kàn, zài qiánbian.) Bạn nhìn kìa, ở phía trước.
+
+    怎么去 đòi phương tiện, 怎么走 đòi hướng đi. Cả hai lời thoại đều có thể nhắc tới 火车 hoặc 火车站, nên câu đáp "đi tàu" rất dễ bị ghép nhầm sang câu hỏi đường ra ga.
+
+    Kiểm: người hỏi đường ra ga sẽ không nhận được gì từ câu "đi tàu".
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Khi 怎么 nghĩa là "sao lại"
+  tag: idea
+  body: |-
+    Sau 怎么 mà có 不 (bù) hoặc 没 (méi), người nói thấy lạ và hỏi lý do:
+
+    - 你怎么不睡觉？(Nǐ zěnme bú shuìjiào?) Sao bạn không ngủ? Đáp: 我明天考试。(Wǒ míngtiān kǎoshì.) Mai tôi thi.
+    - 他怎么没来？(Tā zěnme méi lái?) Sao anh ấy không tới? Đáp: 他今天很忙。(Tā jīntiān hěn máng.) Hôm nay anh ấy bận.
+
+    Câu đáp là một lý do, thường không nhắc lại động từ. Đừng đi tìm phương tiện chỉ vì thấy 怎么 và 来 trong cùng một câu: 怎么来 hỏi đi bằng gì, 怎么没来 hỏi vì sao vắng.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Nhìn chữ sau 怎么, rồi nhìn câu đáp
+  tag: how
+  body: |-
+    **Làm thử:**
+
+    1. 你的新老师怎么样？(Nǐ de xīn lǎoshī zěnmeyàng?) Thầy mới của bạn thế nào?
+    2. 你怎么不看电视了？(Nǐ zěnme bú kàn diànshì le?) Sao bạn không xem ti vi nữa?
+    3. 这个菜怎么做？(Zhège cài zěnme zuò?) Món này nấu thế nào?
+
+    Câu đáp: 我想睡觉了 (wǒ xiǎng shuìjiào le) tôi buồn ngủ rồi; 我们问妈妈吧 (wǒmen wèn māma ba) mình hỏi mẹ đi; 很高，也很好看 (hěn gāo, yě hěn hǎokàn) rất cao, cũng đẹp trai.
+
+    Đáp án: 1 là "rất cao", 2 là "buồn ngủ", 3 là "hỏi mẹ". Câu 3 không nhận được cách nấu, chỉ nhận một gợi ý, và vẫn hợp vì người đáp cũng không biết.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Bốn ngả, bốn loại câu đáp
+  tag: recap
+  body: |-
+    - 怎么样: lời nhận xét. Hai câu cùng loại thì dùng tính từ để tách.
+    - 怎么 + 去, 来: phương tiện
+    - 怎么走: hướng, vị trí
+    - 怎么不, 怎么没: lý do
+
+    Khi đọc bảng câu đáp, khoanh sẵn mọi tính từ. Mỗi tính từ nối một nét tới vật nó tả được trong các lời thoại.
+
+    Tự luyện: hỏi 怎么样 về thời tiết hôm nay, bữa trưa và một bộ phim, rồi đáp mỗi câu bằng một tính từ khác nhau.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Lời thoại: 你看，这件衣服怎么样？(Nǐ kàn, zhè jiàn yīfu zěnmeyàng?) Chọn câu đáp nào?'
+  options:
+  - 很好吃，我还要。(Hěn hǎochī, wǒ hái yào.)
+  - 很冷，下雨了。(Hěn lěng, xià yǔ le.)
+  - 很漂亮，买吧。(Hěn piàoliang, mǎi ba.)
+  answer: 2
+  why: Câu hỏi là "Bạn xem, chiếc áo này thế nào?". Cả ba câu đáp đều là nhận xét, nhưng 好吃 tả món ăn, 冷 tả thời
+    tiết, chỉ 漂亮 (đẹp) tả áo.
+- q: 'Lời thoại: 你怎么没去学校？(Nǐ zěnme méi qù xuéxiào?) Chọn câu đáp nào?'
+  options:
+  - 今天星期天。(Jīntiān xīngqītiān.)
+  - 坐出租车去。(Zuò chūzūchē qù.)
+  - 学校很漂亮。(Xuéxiào hěn piàoliang.)
+  answer: 0
+  why: '怎么没 hỏi lý do: Sao bạn không tới trường? Đáp: Hôm nay Chủ nhật. "Đi taxi" trả lời 怎么去 (zěnme qù), "trường
+    rất đẹp" trả lời 怎么样 (zěnmeyàng).'
+- q: 'Lời thoại: 你们怎么去书店？(Nǐmen zěnme qù shūdiàn?) Chọn câu đáp nào?'
+  options:
+  - 在学校后边。(Zài xuéxiào hòubian.)
+  - 去买两本书。(Qù mǎi liǎng běn shū.)
+  - 坐我爸爸的车。(Zuò wǒ bàba de chē.)
+  answer: 2
+  why: '怎么去 hỏi đi bằng gì: Các bạn tới hiệu sách bằng gì? Đáp: Đi xe của bố tôi. "Ở sau trường học" chỉ chỗ, hợp
+    với câu hỏi đường 怎么走 (zěnme zǒu); "đi mua hai quyển sách" là mục đích.'
+- q: 'Lời thoại: 昨天的电影怎么样？(Zuótiān de diànyǐng zěnmeyàng?) Chọn câu đáp nào?'
+  options:
+  - 在电影院看的。(Zài diànyǐngyuàn kàn de.)
+  - 很好看，我很喜欢。(Hěn hǎokàn, wǒ hěn xǐhuan.)
+  - 和朋友去看的。(Hé péngyou qù kàn de.)
+  answer: 1
+  why: '怎么样 hỏi nhận xét về bộ phim hôm qua: Rất hay, tôi rất thích. "Xem ở rạp" và "đi xem với bạn" cùng chủ đề
+    phim nhưng trả lời ở đâu và với ai.'

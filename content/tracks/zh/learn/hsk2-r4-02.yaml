@@ -1,0 +1,212 @@
+id: hsk2-r4-02
+chapter: HSK 2 · Đọc 4 · Đọc đoạn ngắn, trả lời câu ★
+order: 2502
+title: 'Đọc ★ trước: biết mình đang tìm gì trong đoạn'
+level: beginner
+minutes: 10
+summary: Dòng ★ cho biết cần tìm người, nơi, giờ hay cả đoạn. Đọc nó trước thì mỗi câu trong đoạn có việc để làm
+  hoặc được bỏ qua.
+learn:
+- Ba kiểu ★ và cách đọc đoạn cho từng kiểu
+- Từ ★ hẹp đoán ra loại thông tin cần tìm
+- ★ rộng thì kiểm từng lựa chọn một
+- Chữ giới hạn như 现在, 以前 trong dòng ★
+diagram:
+  nodes:
+  - id: n1
+    label: đoạn nhiều tin
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: ba kiểu ★
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: ★ hẹp
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: ★ rộng
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: chữ giới hạn
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: ★ rồi mới đoạn
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Bốn tin trong đoạn, ★ chỉ hỏi một
+  tag: problem
+  body: |-
+    > 李雪是河内人，今年二十三岁。她去年九月来北京学习汉语，住在学校里。她的房间不大，但是很干净。(Lǐ Xuě shì Hénèi rén, jīnnián èrshísān suì. Tā qùnián jiǔ yuè lái Běijīng xuéxí Hànyǔ, zhù zài xuéxiào li. Tā de fángjiān bú dà, dànshì hěn gānjìng.)
+
+    Nghĩa: Lý Tuyết là người Hà Nội, năm nay hai mươi ba tuổi. Tháng chín năm ngoái cô ấy tới Bắc Kinh học tiếng Trung, ở trong trường. Phòng cô ấy không rộng nhưng rất sạch.
+
+    Quê, tuổi, lúc tới Bắc Kinh, phòng ở: nhớ hết thì mệt. Nếu ★ hỏi 她的房间怎么样？(Tā de fángjiān zěnmeyàng?) Phòng cô ấy thế nào? thì chỉ câu cuối là cần đọc kỹ.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Hỏi thẳng, bỏ dở hẹp, bỏ dở rộng
+  tag: idea
+  body: |-
+    - **Hỏi thẳng**, có từ hỏi: 她什么时候来北京的？(Tā shénme shíhou lái Běijīng de?) Cô ấy tới Bắc Kinh khi nào?
+    - **Bỏ dở, hẹp**: 她的房间：(Tā de fángjiān:) Phòng của cô ấy: chủ ngữ là một thứ cụ thể, chỉ xuất hiện ở một chỗ.
+    - **Bỏ dở, rộng**: 李雪：(Lǐ Xuě:) Lý Tuyết: chủ ngữ là nhân vật chính, câu nào trong đoạn cũng nói về cô.
+
+    Hai kiểu đầu cho phép bạn đọc lướt cả đoạn rồi dừng ở một câu. Kiểu thứ ba buộc bạn mang từng lựa chọn đi đối chiếu.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Đoán loại thông tin rồi mới đọc
+  tag: how
+  body: |-
+    Lấy ★ hỏi thẳng ở trên. 什么时候 (shénme shíhou, khi nào) cần một mốc thời gian. Đọc lướt đoạn, chỉ dừng ở mốc:
+
+    - 今年 (jīnnián, năm nay) đi với tuổi.
+    - 去年九月 (qùnián jiǔ yuè, tháng chín năm ngoái) đi với 来北京 (lái Běijīng, tới Bắc Kinh).
+
+    Mốc thứ hai đúng việc, chọn nó.
+
+    **Làm thử:** ★ 她住在哪儿？(Tā zhù zài nǎr?) Cô ấy ở đâu? Trong đoạn có Hà Nội, Bắc Kinh và trong trường. Chọn gì nếu ba lựa chọn là 河内 (Hénèi), 学校里 (xuéxiào li), 朋友家 (péngyou jiā)?
+
+    Chọn 学校里, vì nó đứng ngay sau 住在 (zhù zài, ở tại). Hà Nội là quê.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Mang từng lựa chọn về đoạn
+  tag: how
+  body: |-
+    > ★ 李雪：(Lǐ Xuě:)
+
+    - 是北京人 (shì Běijīng rén), là người Bắc Kinh
+    - 在学汉语 (zài xué Hànyǔ), đang học tiếng Trung
+    - 房间很大 (fángjiān hěn dà), phòng rất rộng
+
+    Với kiểu này, đọc ★ xong vẫn chưa biết câu nào quan trọng, nên làm ba phép thử:
+
+    1. Người Bắc Kinh? Đoạn: 河内人 (Hénèi rén, người Hà Nội). Sai.
+    2. Đang học tiếng Trung? Đoạn: 学习汉语 (xuéxí Hànyǔ). Đúng.
+    3. Phòng rất rộng? Đoạn: 不大 (bú dà, không rộng). Sai.
+
+    Thử đủ cả ba rồi mới chọn. Dừng ở lựa chọn đầu tiên nghe quen là cách sai nhanh nhất.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Một chữ 现在 đổi cả đáp án
+  tag: tradeoff
+  body: |-
+    > 小何以前喜欢喝咖啡，现在每天喝茶。(Xiǎo Hé yǐqián xǐhuan hē kāfēi, xiànzài měi tiān hē chá.) Tiểu Hà trước đây thích uống cà phê, bây giờ ngày nào cũng uống trà.
+    > ★ 小何现在喝什么？(Xiǎo Hé xiànzài hē shénme?) Bây giờ Tiểu Hà uống gì?
+
+    Cà phê và trà đều có trong đoạn. 现在 (xiànzài, bây giờ) trong ★ chọn trà. Nếu ★ dùng 以前 (yǐqián, trước đây), đáp án thành cà phê.
+
+    Những chữ hay giới hạn câu hỏi: 现在, 以前, 昨天 (zuótiān, hôm qua), 第一次 (dì-yī cì, lần đầu), 最 (zuì, nhất), 不 (bù, không). Hãy khoanh chúng trong ★ trước khi đọc đoạn.
+  key: 'Khoanh hai thứ trong ★: hỏi về ai hay cái gì, và chữ giới hạn.'
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Trình tự đọc cho mỗi câu
+  tag: recap
+  body: |-
+    1. Đọc ★. Khoanh chủ ngữ và chữ giới hạn.
+    2. Gọi tên kiểu ★: hỏi thẳng, hẹp hay rộng.
+    3. ★ hỏi thẳng hoặc hẹp: ghi loại thông tin cần (người, nơi, giờ, lý do), đọc lướt tới đúng chỗ.
+    4. ★ rộng: đọc ba lựa chọn, rồi đối chiếu từng cái với đoạn.
+    5. Chọn xong, đọc lại ★ một lần để chắc rằng mình trả lời đúng điều được hỏi.
+
+    Tự luyện: lấy một đoạn cũ, viết cho nó một ★ hẹp và một ★ rộng. Bạn sẽ thấy hai cách đọc khác nhau.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 我和姐姐都在医院工作。她是医生，我给病人做饭。(Wǒ hé jiějie dōu zài yīyuàn gōngzuò. Tā shì yīshēng, wǒ gěi bìngrén zuò fàn.) ★ 他姐姐做什么工作？(Tā
+    jiějie zuò shénme gōngzuò?)
+  options:
+  - 医生 (yīshēng)
+  - 做饭 (zuò fàn)
+  - 老师 (lǎoshī)
+  answer: 0
+  why: '★ hỏi về chị gái: "Cô ấy là bác sĩ". Nấu cơm cho người bệnh là việc của người kể, không phải của chị. Giáo
+    viên không có trong đoạn.'
+- q: 我们学校的图书馆上午人不多，下午人很多，晚上八点关门。(Wǒmen xuéxiào de túshūguǎn shàngwǔ rén bù duō, xiàwǔ rén hěn duō, wǎnshang bā diǎn
+    guānmén.) ★ 上午的图书馆：(Shàngwǔ de túshūguǎn:)
+  options:
+  - 人很多 (rén hěn duō)
+  - 不开门 (bù kāimén)
+  - 人很少 (rén hěn shǎo)
+  answer: 2
+  why: 'Chữ giới hạn là 上午 (shàngwǔ, buổi sáng): buổi sáng thư viện không đông, tức là ít người. Đông người là buổi
+    chiều. Đoạn nói sáng có người tới nên thư viện không thể đóng cửa.'
+- q: 王医生五十岁了，每天骑自行车去医院。他说骑车对身体好，也不用等车。(Wáng yīshēng wǔshí suì le, měi tiān qí zìxíngchē qù yīyuàn. Tā shuō qí chē
+    duì shēntǐ hǎo, yě bú yòng děng chē.) ★ 王医生：(Wáng yīshēng:)
+  options:
+  - 身体不好 (shēntǐ bù hǎo)
+  - 觉得骑车很好 (juéde qí chē hěn hǎo)
+  - 每天等公共汽车 (měi tiān děng gōnggòng qìchē)
+  answer: 1
+  why: ★ rộng nên thử từng lựa chọn. Bác sĩ Vương nói đi xe đạp tốt cho sức khoẻ và không phải đợi xe, vậy ông thấy
+    đi xe đạp tốt. Đoạn không nói ông yếu, và ông không đợi xe buýt.
+- q: ★ của một đoạn là 他什么时候去上海？(Tā shénme shíhou qù Shànghǎi?) Trước khi đọc đoạn, bạn nên chuẩn bị tìm gì?
+  options:
+  - Mọi con số có trong đoạn
+  - Ngày, giờ hoặc tháng đi cùng chữ 去上海
+  - Lý do anh ấy đi Thượng Hải
+  answer: 1
+  why: 'Câu hỏi nghĩa là: Anh ấy đi Thượng Hải khi nào? Cần một mốc thời gian gắn đúng với việc đi Thượng Hải. Số
+    khác có thể là tuổi, giá tiền; còn lý do là câu trả lời cho 为什么.'

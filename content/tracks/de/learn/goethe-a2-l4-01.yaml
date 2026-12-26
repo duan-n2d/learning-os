@@ -1,0 +1,198 @@
+id: goethe-a2-l4-01
+chapter: Goethe A2 · Lesen Teil 4 · Quảng cáo
+order: 2501
+title: Sáu quảng cáo, năm người, một chữ X
+level: intermediate
+minutes: 10
+summary: Biết Lesen Teil 4 cho gì, đếm được mấy quảng cáo dùng tới và mấy cái thừa, giải một bộ nhỏ có đủ ví dụ,
+  người khớp và người X.
+learn:
+- Đề có sáu quảng cáo a tới f, một ví dụ, năm người
+- Vì sao có một chữ X và một quảng cáo thừa
+- Giải trọn một bộ nhỏ ba quảng cáo
+diagram:
+  nodes:
+  - id: n1
+    label: 6 và 5
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: đếm trước
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: bộ nhỏ
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: hai người
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: cùng chủ đề
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: chín bài tới
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Không phải ai cũng tìm được thứ mình cần
+  tag: problem
+  body: |-
+    Lesen Teil 4 cho bạn sáu quảng cáo trên mạng, đánh chữ **a** tới **f**, và năm người đang tìm một thứ gì đó. Bạn ghép mỗi người với một quảng cáo. Có một người không quảng cáo nào hợp: bạn ghi **X** cho người đó.
+
+    Đề còn có một ví dụ làm sẵn. Quảng cáo dùng trong ví dụ không được chọn lại.
+
+    Đây là năm câu cuối trong 20 câu Lesen, cả bài 30 phút và 25 điểm.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Bốn cái dùng, một cái thừa
+  tag: idea
+  body: |-
+    - Sáu quảng cáo, trừ một cái của ví dụ, còn **năm**.
+    - Năm người, trừ một người X, còn **bốn** người có quảng cáo.
+    - Năm trừ bốn: **một** quảng cáo thừa, không ai chọn.
+
+    Vì vậy khi làm xong, tờ giấy của bạn phải có bốn chữ cái khác nhau và một chữ X. Nếu có hai chữ X, hoặc một chữ cái xuất hiện hai lần, thì chắc chắn có câu sai.
+  key: Bốn chữ cái khác nhau cộng một chữ X.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Ba quảng cáo dịch vụ
+  tag: how
+  body: |-
+    > **a Radwerkstatt Klee:** Wir reparieren Fahrräder. Montag bis Freitag von 8 bis 16 Uhr.
+    > **b Fahrradhilfe mobil:** Rad kaputt? Wir kommen zu Ihnen nach Hause, auch abends und am Wochenende.
+    > **c Blank und Sauber:** Wir putzen Fenster in Wohnungen und Büros. Ab 40 Euro.
+
+    Nghĩa: a sửa xe đạp, thứ Hai tới thứ Sáu, 8 tới 16 giờ. b xe hỏng thì thợ tới tận nhà, cả buổi tối và cuối tuần. c lau cửa sổ nhà ở và văn phòng, từ 40 euro.
+
+    **Ví dụ:** *Frau Adler braucht Hilfe mit den Fenstern in ihrem Büro.* (Cô Adler cần người lau cửa sổ văn phòng.) Đáp án c. Gạch c khỏi danh sách.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Một người khớp, một người X
+  tag: how
+  body: |-
+    > 1 Herr Demir arbeitet jeden Tag bis 18 Uhr. Sein Fahrrad ist kaputt, und er kann es nicht wegbringen.
+
+    Nghĩa: Anh Demir ngày nào cũng làm tới 18 giờ. Xe đạp hỏng và anh không mang đi được. Quảng cáo a đóng cửa lúc 16 giờ. b tới nhà buổi tối: chọn **b**.
+
+    > 2 Herr Thoma möchte für seinen Sohn ein gebrauchtes Fahrrad kaufen.
+
+    Nghĩa: Anh Thoma muốn mua cho con trai một chiếc xe đạp cũ. a và b đều nói về xe đạp, nhưng chỉ **sửa**, không bán. Người này là **X**.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Thấy chữ Fahrrad chưa đủ để ghép
+  tag: tradeoff
+  body: |-
+    Anh Thoma cho thấy cái bẫy chính của phần này. Người X vẫn có thể gặp quảng cáo cùng chủ đề với mình, chỉ là một điều kiện không đạt.
+
+    Với mỗi cặp, hãy hỏi: người này đọc quảng cáo xong có nhấc máy gọi không? Anh Thoma gọi tới tiệm sửa xe thì vẫn chưa có xe cho con.
+
+    **Làm thử:** *Eva braucht am Sonntag Hilfe: Ihr Rad hat ein Loch im Reifen.* (Chủ nhật Eva cần giúp: lốp xe bị thủng.) a hay b? Chọn b, vì a nghỉ cuối tuần.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Người trước, quảng cáo sau, X có lý do
+  tag: recap
+  body: |-
+    Trình tự: gạch quảng cáo của ví dụ, đọc từng người và gạch điều kiện, dò quảng cáo, cuối cùng đếm lại bốn chữ cái và một chữ X.
+
+    Các bài sau tập từng việc: gạch điều kiện, tách "phải" với "thích", từ rút gọn khi thuê nhà và mua đồ cũ, ngày giờ, giới hạn giá và tuổi, hai quảng cáo gần giống nhau, chứng minh X. Bài 9 và 10 là hai bộ đủ sáu quảng cáo.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: Bạn làm đúng cả năm người. Không tính quảng cáo của ví dụ, còn mấy quảng cáo không ai chọn?
+  options:
+  - '0'
+  - '1'
+  - '2'
+  answer: 1
+  why: Sáu quảng cáo trừ cái của ví dụ còn năm. Một người là X nên chỉ bốn quảng cáo được dùng, còn thừa đúng một
+    cái.
+- q: 'Quảng cáo: „Schlüsseldienst Alt: Tür zu? Wir kommen Tag und Nacht.“ và „Schreinerei Holm: Neue Türen aus Holz,
+    Montag bis Freitag.“ Người: „Es ist 23 Uhr. Sven steht vor seiner Wohnung, und sein Schlüssel liegt drinnen.“
+    Chọn gì?'
+  options:
+  - Schlüsseldienst Alt
+  - Schreinerei Holm
+  - X
+  answer: 0
+  why: Sven bị khoá ngoài cửa lúc 23 giờ nên cần thợ mở khoá, và thợ này tới cả ngày lẫn đêm. Schreinerei làm cửa
+    gỗ mới, chỉ làm việc ngày thường. Có quảng cáo khớp nên không phải X.
+- q: 'Quảng cáo: „Gartenservice Grün: Wir schneiden Bäume und Rasen.“ và „Blumen Iris: Schöne Sträuße für jedes
+    Fest.“ Người: „Herr Pohl fährt drei Wochen weg. Er sucht jemanden für die Pflanzen in seiner Wohnung.“ Chọn
+    gì?'
+  options:
+  - Gartenservice Grün
+  - Blumen Iris
+  - X
+  answer: 2
+  why: Ông Pohl cần người chăm cây trong nhà khi đi vắng. Gartenservice cắt cây và cỏ ngoài vườn, Blumen Iris bán
+    bó hoa. Cả hai cùng chủ đề cây cỏ nhưng không làm việc này.
+- q: Trong ví dụ, đáp án là quảng cáo d. Bạn làm gì với d?
+  options:
+  - Giữ lại, vì có thể thêm một người nữa hợp với d
+  - Gạch d khỏi danh sách trước khi đọc câu 1
+  - Dành d cho người không tìm được gì
+  answer: 1
+  why: Quảng cáo của ví dụ không được dùng lại, nên gạch ngay để khỏi phải đọc nhiều lần. Người không tìm được gì
+    thì ghi X, không ghi d.

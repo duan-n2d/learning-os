@@ -1,0 +1,208 @@
+id: hsk1-r1-02
+chapter: HSK 1 · Đọc 1 · Ghép câu với tranh
+order: 1502
+title: 看 phải có vật đi kèm, 睡觉 thì không
+level: beginner
+minutes: 10
+summary: 'Chia động từ cấp 1 thành hai nhóm: nhóm tự nó đã chọn được tranh và nhóm phải đọc thêm chữ đứng sau.'
+learn:
+- Động từ hẹp như 睡觉, 写, 唱歌 chỉ hợp với một cảnh
+- Động từ rộng như 看, 坐, 打, 开 cần đọc thêm vật đứng sau
+- 想, 会, 喜欢 không vẽ được, phải tìm việc ở phía sau
+- Dò mỗi câu bằng một việc và một vật
+diagram:
+  nodes:
+  - id: n1
+    label: ba người cùng 看
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: động từ hẹp
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: động từ rộng
+    kind: service
+    x: 84
+    y: 14
+  - id: n4
+    label: 想, 会, 喜欢
+    kind: storage
+    x: 84
+    y: 46
+  - id: n5
+    label: ba câu, ba tranh
+    kind: client
+    x: 50
+    y: 46
+  - id: n6
+    label: việc rồi vật
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Hiểu động từ mà vẫn chưa chọn được
+  tag: problem
+  body: |-
+    Trong bộ tranh có:
+
+    - [tranh: cô gái ngồi xem ti vi]
+    - [tranh: cô gái ngồi trong rạp chiếu phim]
+    - [tranh: cô gái ngồi đọc sách]
+
+    Câu: 她喜欢看书。(Tā xǐhuan kàn shū.) Cô ấy thích đọc sách.
+
+    Tiếng Việt có "xem" và "đọc", tiếng Trung dùng chung 看 (kàn). Dừng ở 看 thì cả ba tranh đều đúng. Chữ chọn tranh là 书 (shū) sách.
+
+    Nhưng nếu câu là 她在睡觉 (tā zài shuìjiào) cô ấy đang ngủ thì một động từ đã đủ. Biết động từ thuộc nhóm nào giúp bạn khỏi đọc thừa hoặc đọc thiếu.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Một chữ, một cảnh
+  tag: idea
+  body: |-
+    - 睡觉 (shuìjiào) ngủ: người nằm, mắt nhắm
+    - 写 (xiě) viết: tay cầm bút
+    - 唱歌 (chàng gē) hát: micro, miệng mở
+    - 洗 (xǐ) rửa, giặt: có nước chảy
+    - 跑 (pǎo) chạy: chân bước dài
+
+    Ví dụ: 弟弟在洗手。(Dìdi zài xǐ shǒu.) Em trai đang rửa tay. Nếu trong bộ chỉ có một cảnh dùng nước để rửa thì thấy 洗 là dò tranh được ngay, chữ 手 (shǒu) tay dùng để kiểm lại.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Đọc tới vật đứng sau rồi mới dò
+  tag: idea
+  body: |-
+    - 看 (kàn): 看电视 (kàn diànshì) xem ti vi, 看书 (kàn shū) đọc sách, 看医生 (kàn yīshēng) đi khám
+    - 坐 (zuò): 坐飞机 (zuò fēijī) đi máy bay, 坐在椅子上 (zuò zài yǐzi shang) ngồi trên ghế
+    - 打 (dǎ): 打电话 (dǎ diànhuà) gọi điện, 打球 (dǎ qiú) chơi bóng
+    - 开 (kāi): 开车 (kāichē) lái xe, 开门 (kāi mén) mở cửa
+
+    Với bốn chữ này, hãy khoanh cả cụm "việc + vật". 看医生 dễ sai nhất: người trong tranh là bệnh nhân ngồi trước bác sĩ, không phải ai đó đang ngắm bác sĩ.
+  key: Gặp 看, 坐, 打, 开 thì đọc cả vật đứng sau rồi mới nhìn tranh.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Ba chữ không hiện lên tranh
+  tag: tradeoff
+  body: |-
+    我想去北京。(Wǒ xiǎng qù Běijīng.) Tôi muốn đi Bắc Kinh.
+    他会开车。(Tā huì kāichē.) Anh ấy biết lái xe.
+    她喜欢唱歌。(Tā xǐhuan chàng gē.) Cô ấy thích hát.
+
+    想 (xiǎng) muốn, 会 (huì) biết, 喜欢 (xǐhuan) thích đều nằm trong đầu, hoạ sĩ không vẽ được. Tranh sẽ vẽ phần **đứng sau** chúng: vali hoặc bản đồ, người cầm lái, người cầm micro.
+
+    Vì vậy 他会开车 vẫn hợp với cảnh đang lái xe, dù câu không nói "đang".
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Làm thử với động từ rộng
+  tag: how
+  body: |-
+    - A [tranh: cậu bé kéo cánh cửa phòng]
+    - B [tranh: người phụ nữ cầm vô lăng ô tô]
+    - C [tranh: người phụ nữ ngồi bên cửa sổ máy bay]
+
+    **Làm thử:**
+
+    1. 李小姐坐飞机去上海。(Lǐ xiǎojiě zuò fēijī qù Shànghǎi.) Cô Lý đi máy bay tới Thượng Hải.
+    2. 他在开门。(Tā zài kāi mén.) Cậu ấy đang mở cửa.
+    3. 妈妈开车去商店。(Māma kāichē qù shāngdiàn.) Mẹ lái xe đi cửa hàng.
+
+    Đáp án: C, A, B. Câu 2 và 3 cùng có 开, chữ 门 (mén) cửa và 车 (chē) xe mới tách được. Cửa hàng ở câu 3 là nơi sắp tới, không có trong tranh.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Hỏi hai câu cho mỗi dòng đọc
+  tag: recap
+  body: |-
+    1. Động từ này hẹp hay rộng? Hẹp thì dò tranh luôn. Rộng thì đọc thêm vật đứng sau.
+    2. Phía trước nó có 想, 会, 喜欢 không? Có thì bỏ qua, lấy động từ đứng sau.
+
+    Tự luyện: nhìn quanh phòng, tìm ba việc dùng 看 và nói đủ cụm, chẳng hạn 看手机 (kàn shǒujī) xem điện thoại. Làm tương tự với 开 và 坐.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Câu: 哥哥在打电话。(Gēge zài dǎ diànhuà.) Ghép với tranh nào?'
+  options:
+  - '[tranh: chàng trai cầm bóng trên sân]'
+  - '[tranh: chàng trai gõ bàn phím máy tính]'
+  - '[tranh: chàng trai áp điện thoại vào tai]'
+  answer: 2
+  why: 'Câu nghĩa là: Anh trai đang gọi điện. 打 là động từ rộng: 打球 (dǎ qiú) là chơi bóng, 打字 (dǎ zì) là gõ chữ,
+    có 电话 (điện thoại) đứng sau mới là gọi điện.'
+- q: 'Câu: 王先生去看医生。(Wáng xiānsheng qù kàn yīshēng.) Ghép với tranh nào?'
+  options:
+  - '[tranh: người đàn ông ngồi cho bác sĩ khám]'
+  - '[tranh: người đàn ông xem ti vi, trên màn hình có bác sĩ]'
+  - '[tranh: người đàn ông mặc áo blouse trắng đọc sách]'
+  answer: 0
+  why: 'Câu nghĩa là: Ông Vương đi khám bệnh. 看医生 là một cụm trọn nghĩa. Tranh thứ hai hiểu 看 là xem, tranh thứ
+    ba biến ông Vương thành bác sĩ.'
+- q: Bộ tranh có một người ngủ, một người xem ti vi, một người đọc sách, một người ngồi xe buýt, một người ngồi
+    ghế đá. Câu nào ghép được khi mới đọc động từ?
+  options:
+  - 他坐在这儿。(Tā zuò zài zhèr.)
+  - 他睡觉了。(Tā shuìjiào le.)
+  - 他在看这个。(Tā zài kàn zhège.)
+  answer: 1
+  why: 睡觉 (ngủ) là động từ hẹp, chỉ khớp một tranh. 坐 (ngồi, đi xe) còn hai tranh, 看 (xem, đọc) cũng còn hai tranh.
+- q: 'Câu: 我会做中国菜。(Wǒ huì zuò Zhōngguó cài.) Ghép với tranh nào?'
+  options:
+  - '[tranh: người phụ nữ gắp đồ ăn trong nhà hàng]'
+  - '[tranh: người phụ nữ chọn rau ngoài chợ]'
+  - '[tranh: người phụ nữ đứng bên bếp, tay cầm chảo]'
+  answer: 2
+  why: 'Câu nghĩa là: Tôi biết nấu món Trung Quốc. Bỏ qua 会, lấy việc 做 (zuò) làm, nấu. 菜 (cài) vừa là món ăn vừa
+    là rau, nên hai tranh kia chỉ khớp chữ 菜.'

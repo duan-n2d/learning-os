@@ -1,0 +1,210 @@
+id: goethe-a2-h1-05
+chapter: Goethe A2 · Hören Teil 1 · Tin ngắn
+order: 2605
+title: 'Tin giao thông và loa ở ga: mọi khi thế nào, hôm nay ra sao'
+level: intermediate
+minutes: 11
+summary: Tách lịch thường ngày khỏi tình hình hôm nay, rồi tìm đúng việc hành khách phải làm.
+learn:
+- Từ báo "mọi khi" và từ báo "hôm nay"
+- Từ vựng về tắc đường, tàu trễ, xe thay thế
+- Nhận ra lời dặn dành cho nhóm khách nào
+diagram:
+  nodes:
+  - id: n1
+    label: hai đường ray
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: hai loại nhãn
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: từ trên đường
+    kind: service
+    x: 50
+    y: 7
+  - id: n4
+    label: tin tắc đường
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: hai nhóm khách
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: ba ô ghi
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Loa vang ở ray 4, tàu chạy ở ray khác
+  tag: problem
+  body: |-
+    > Achtung an Gleis 4. Der Regionalexpress nach Erfurt, Abfahrt 9.17 Uhr, fährt heute von Gleis 11 ab. Grund sind Bauarbeiten.
+
+    Nghĩa: Chú ý ray số 4. Tàu nhanh vùng đi Erfurt, khởi hành 9 giờ 17, hôm nay chạy từ ray 11. Lý do là công trình sửa chữa.
+
+    > Von welchem Gleis fährt der Zug heute?
+    > a Gleis 4. b Gleis 9. c Gleis 11.
+
+    Nghĩa: Hôm nay tàu chạy từ ray nào?
+
+    Ray 4 là nơi khách đang đứng, số 9 thuộc về giờ tàu. Từ *heute* đi với ray 11: chọn **c**.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Sonst và heute
+  tag: idea
+  body: |-
+    - **Mọi khi:** *normalerweise* (bình thường), *sonst* (mọi khi), *immer* (luôn)
+    - **Lúc này:** *heute* (hôm nay), *zurzeit* (hiện nay), *diese Woche* (tuần này), *ab sofort* (từ bây giờ), *bis Freitag* (đến thứ Sáu)
+
+    > Sonst hält die Linie 8 am Markt, zurzeit hält sie an der Post.
+
+    Nghĩa: Mọi khi tuyến 8 dừng ở chợ, hiện nay dừng ở bưu điện.
+
+    Hai nơi đều đúng, mỗi nơi thuộc một thời điểm. Đề có *heute* hoặc *diese Woche* thì bỏ thông tin mang nhãn *sonst*.
+  key: Ghi chữ M cho mọi khi, chữ H cho hôm nay, rồi chỉ chọn trong nhóm đề hỏi.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Chuyện gì xảy ra và làm gì thay
+  tag: idea
+  body: |-
+    - **Sự cố:** *der Stau* (tắc đường), *der Unfall* (tai nạn), *die Baustelle* (công trường), *gesperrt* (bị chặn), *die Verspätung* (sự trễ giờ)
+    - **Cách đi khác:** *die Umleitung* (đường vòng), *der Ersatzbus* (xe buýt thay thế), *umsteigen* (đổi tàu xe)
+
+    *Der Zug hat Verspätung* là tàu đến muộn, vẫn đi được. *Der Zug fällt aus* là tàu bị huỷ, phải tìm cách khác. Hai câu này dẫn tới hai đáp án khác nhau.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Tìm câu mệnh lệnh
+  tag: how
+  body: |-
+    > Auf der A7 zwischen Göttingen und Kassel gibt es nach einem Unfall acht Kilometer Stau. Nehmen Sie am besten die Landstraße. Auch die Züge nach Kassel haben heute große Verspätung.
+
+    Nghĩa: Trên cao tốc A7 giữa Göttingen và Kassel tắc tám cây số sau một vụ tai nạn. Tốt nhất là đi đường liên tỉnh. Các chuyến tàu đi Kassel hôm nay cũng trễ nhiều.
+
+    > Was sollen die Autofahrer tun?
+    > a Eine andere Straße nehmen. b Mit dem Zug fahren. c Auf die Polizei warten.
+
+    Nghĩa: Người lái xe nên làm gì? a Đi đường khác. b Đi tàu. c Chờ cảnh sát.
+
+    *Nehmen Sie die Landstraße* là **a**. Tàu cũng trễ, cảnh sát không được nhắc.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Lời dặn nào dành cho ai
+  tag: tradeoff
+  body: |-
+    > Dieser Zug endet heute in Fulda. Wenn Sie nach Würzburg wollen, nehmen Sie bitte den Ersatzbus vor dem Bahnhof. Reisende nach Frankfurt steigen in den Zug gegenüber.
+
+    Nghĩa: Hôm nay tàu này chỉ chạy đến Fulda. Quý khách đi Würzburg xin lên xe buýt thay thế trước ga. Khách đi Frankfurt lên chuyến tàu ở ray đối diện.
+
+    Cả xe buýt lẫn tàu đối diện đều là lời dặn thật. Đề hỏi khách đi Würzburg thì đáp án là xe buýt. Hãy gạch tên thành phố trong đề trước khi nghe.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Mọi khi, hôm nay, phải làm gì
+  tag: recap
+  body: |-
+    Kẻ ba ô cho mỗi tin. Ô thứ ba lấy từ câu mệnh lệnh: *nehmen Sie*, *steigen Sie … um*, *benutzen Sie*.
+
+    **Làm thử:**
+
+    > Die U3 fährt normalerweise alle fünf Minuten. Heute kommt sie nur alle zehn Minuten, weil ein Zug kaputt ist.
+
+    Nghĩa: Tàu U3 bình thường năm phút một chuyến. Hôm nay mười phút mới có một chuyến vì có một tàu hỏng.
+
+    Mọi khi: 5 phút. Hôm nay: 10 phút. Phải làm gì: không có lời dặn, chỉ cần chờ lâu hơn.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: '„Die S-Bahn zum Flughafen fällt aus. Bitte fahren Sie mit der Straßenbahn bis zur Universität und steigen
+    Sie dort in den Bus um.“ Câu hỏi: Womit fährt man zuerst?'
+  options:
+  - Mit dem Bus
+  - Mit der Straßenbahn
+  - Mit der S-Bahn
+  answer: 1
+  why: Trước hết đi xe điện đến trường đại học, tới đó mới đổi sang xe buýt. S-Bahn bị huỷ („fällt aus“).
+- q: '„Unser Schalter ist sonst bis 20 Uhr geöffnet, in dieser Woche schließt er schon um 17 Uhr.“ Câu hỏi: Bis
+    wann kann man diese Woche am Schalter Fahrkarten kaufen?'
+  options:
+  - Bis 17 Uhr
+  - Bis 20 Uhr
+  - Gar nicht
+  answer: 0
+  why: Đề hỏi „diese Woche“, tức là đến 17 giờ. 20 giờ đi với „sonst“ (mọi khi). Quầy đóng sớm hơn chứ không nghỉ
+    hẳn.
+- q: '„Die Baustelle auf der B27 ist seit gestern weg. Die Brücke am Hafen bleibt aber bis Montag gesperrt.“ Câu
+    hỏi: Was ist richtig?'
+  options:
+  - Auf der B27 gibt es noch eine Baustelle.
+  - Die Brücke ist seit gestern wieder offen.
+  - Über die Brücke kann man noch nicht fahren.
+  answer: 2
+  why: „Bleibt bis Montag gesperrt“ (còn bị chặn đến thứ Hai) nghĩa là chưa đi qua cầu được. Công trường trên B27
+    thì đã dọn từ hôm qua.
+- q: '„Der Zug aus Dresden kommt heute 25 Minuten später, weil eine Tür nicht richtig schließt.“ Câu hỏi: Warum
+    hat der Zug Verspätung?'
+  options:
+  - Es gab einen Unfall.
+  - Das Wetter ist schlecht.
+  - Eine Tür ist kaputt.
+  answer: 2
+  why: 'Lý do nằm sau „weil“: một cánh cửa không đóng được đúng cách, tức là hỏng. Tai nạn và thời tiết không được
+    nhắc tới.'

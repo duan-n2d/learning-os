@@ -1,0 +1,215 @@
+id: goethe-a2-l4-07
+chapter: Goethe A2 · Lesen Teil 4 · Quảng cáo
+order: 2507
+title: 'Hai quảng cáo cùng gần khớp: tìm chữ phân xử'
+level: intermediate
+minutes: 11
+summary: Khi hai quảng cáo cùng chủ đề và cùng hợp gần hết các ý, dùng bảng dấu để thấy chữ nào quyết định.
+learn:
+- Chấm từng điều kiện bằng V, K hoặc dấu hỏi
+- Vì sao một chữ K nặng hơn ba chữ V
+- Khi nào nên để trống và làm người khác trước
+diagram:
+  nodes:
+  - id: n1
+    label: hai ứng viên
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: bảng dấu
+    kind: client
+    x: 17
+    y: 12
+  - id: n3
+    label: chữ trùng nhiều
+    kind: storage
+    x: 50
+    y: 7
+  - id: n4
+    label: chữ phân xử
+    kind: service
+    x: 83
+    y: 12
+  - id: n5
+    label: để trống
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: V, K, ?
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Bà Lindt có hai chỗ dạy dùng máy tính bảng
+  tag: problem
+  body: |-
+    > Frau Lindt ist 74. Sie hat ein neues Tablet und möchte bei sich zu Hause lernen, wie man damit telefoniert.
+
+    > **Computerkurs 60 plus:** Tablet und Smartphone für Anfänger, kleine Gruppen im Kulturhaus.
+    > **Digitalhilfe mobil:** Wir kommen zu Ihnen und erklären Handy, Tablet und Apps.
+
+    Nghĩa: Bà Lindt 74 tuổi, có máy tính bảng mới, muốn học gọi điện bằng máy ngay tại nhà. Quảng cáo đầu: lớp cho người trên 60, nhóm nhỏ ở nhà văn hoá. Quảng cáo sau: chúng tôi tới nhà bạn và giải thích điện thoại, máy tính bảng, ứng dụng.
+  show:
+  - n1
+  focus:
+  - n1
+- title: V là khớp, K là ngược, ? là không nói
+  tag: how
+  body: |-
+    **Computerkurs 60 plus**
+    - Tablet: V
+    - người lớn tuổi: V
+    - tại nhà: **K** (*im Kulturhaus*)
+
+    **Digitalhilfe mobil**
+    - Tablet: V
+    - người lớn tuổi: ? (không nhắc tới)
+    - tại nhà: V (*Wir kommen zu Ihnen*)
+
+    Quảng cáo đầu có vẻ hợp hơn vì ghi rõ *60 plus*. Nhưng nó có một chữ K ở đúng điều kiện bà nêu ra. Chọn **Digitalhilfe mobil**.
+  key: Một chữ K loại quảng cáo, dấu hỏi thì không.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Đếm chữ giống nhau dễ chọn sai
+  tag: tradeoff
+  body: |-
+    > Ahmet braucht schnell Hilfe: Sein Laptop ist kaputt, und übermorgen hat er eine Präsentation.
+
+    > **PC-Doktor:** Ihr Laptop ist kaputt? Wir reparieren alle Modelle in ungefähr einer Woche.
+    > **Notebook-Express:** Reparatur in 24 Stunden.
+
+    Nghĩa: Ahmet cần giúp gấp, laptop hỏng, ngày kia anh phải thuyết trình. Tiệm đầu sửa mọi loại máy trong khoảng một tuần. Tiệm sau sửa trong 24 giờ.
+
+    Tiệm đầu lặp lại nguyên ba chữ *Laptop ist kaputt*. Tiệm sau dùng *Notebook* thay cho *Laptop*, không trùng chữ nào, nhưng kịp ngày. Chọn **Notebook-Express**.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Hai quảng cáo khác nhau ở điểm nào?
+  tag: idea
+  body: |-
+    Đừng đọc lại cả hai từ đầu. Hãy hỏi: chúng **khác nhau** ở đâu? Điểm khác thường nằm ở một trong các chỗ này:
+
+    - nơi chốn: *bei Ihnen zu Hause* hay *im Zentrum*
+    - tốc độ: *sofort, in 24 Stunden* hay *in einer Woche*
+    - tự làm hay nhờ làm: *Kurs, lernen* hay *wir machen das für Sie*
+    - cho ai: *Kinder, Erwachsene, Senioren*
+
+    Tìm ra điểm khác rồi quay lại người đó: họ có nói gì về điểm này không? Câu trả lời chính là chữ phân xử.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Bí ở một người thì làm người khác
+  tag: tradeoff
+  body: |-
+    Nếu hai quảng cáo vẫn ngang nhau, ghi cả hai chữ cái, ví dụ *2: c/e*, rồi đi tiếp. Khi một người khác chắc chắn lấy *e*, câu 2 tự còn *c*.
+
+    **Làm thử:** bạn đang có 1: a, 2: c/e, 3: X, 4: e, 5: b. Câu 2 là gì? Là **c**, vì *e* đã thuộc về câu 4 và mỗi quảng cáo chỉ dùng một lần.
+
+    Cách này chỉ đúng khi câu 4 chắc chắn. Nếu câu 4 cũng là phỏng đoán, hãy kiểm lại nó trước.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Từ "gần giống" tới một lựa chọn
+  tag: recap
+  body: |-
+    Trình tự khi còn hai ứng viên:
+
+    1. Viết hai, ba điều kiện của người đó.
+    2. Chấm V, K, ? cho từng quảng cáo.
+    3. Quảng cáo nào có K thì gạch.
+    4. Không cái nào có K thì tìm điểm khác nhau.
+    5. Vẫn bí thì để hai chữ cái, làm tiếp.
+
+    Nếu **cả hai** đều có K, đừng chọn cái ít K hơn. Rất có thể người này là X, và bài sau nói về điều đó.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Quảng cáo: „Fotodruck online: Ihre Bilder kommen in drei Tagen mit der Post.“, „Kopierladen Mitte: Wir drucken
+    Ihre Handyfotos in zehn Minuten, auch samstags.“, „Fotostudio Blick: Wir machen Passfotos, auch samstags.“ Người:
+    „Peter möchte am Samstag Bilder von seinem Handy drucken und gleich mitnehmen.“ Chọn gì?'
+  options:
+  - Fotodruck online
+  - Kopierladen Mitte
+  - Fotostudio Blick
+  answer: 1
+  why: 'Chữ phân xử là „gleich mitnehmen“ (lấy ngay): Kopierladen in trong mười phút, có làm thứ Bảy. Fotodruck
+    gửi bưu điện sau ba ngày. Fotostudio chụp ảnh thẻ mới, không in ảnh từ điện thoại.'
+- q: Người trong đề muốn học trực tiếp với giáo viên ở trường. Quảng cáo M khớp ba ý nhưng ghi „nur online“. Quảng
+    cáo N khớp hai ý và không nói gì về giá, còn người đó cũng không nhắc tới giá. Chọn gì?
+  options:
+  - M, vì khớp nhiều ý hơn
+  - X, vì không cái nào nói đủ
+  - N, vì không có ý nào ngược lại
+  answer: 2
+  why: „Nur online“ trái với học tại trường, tức là một chữ K, nên M bị loại dù khớp nhiều ý. N chỉ im lặng về giá,
+    mà người này không đặt điều kiện về giá.
+- q: 'Quảng cáo: „Webdesign Kranz: Wir bauen Ihre Internetseite, fertig in zwei Wochen.“ và „Meine erste Internetseite:
+    Wochenendkurs für Anfänger.“ Người: „Frau Osei braucht eine Internetseite für ihr Geschäft. Sie hat keine Zeit,
+    das selbst zu lernen.“ Chọn gì?'
+  options:
+  - Webdesign Kranz
+  - Meine erste Internetseite
+  - X
+  answer: 0
+  why: Điểm khác nhau là nhờ làm hay tự học. Cô Osei không có thời gian tự học, nên cần người làm trang web cho
+    mình. Khoá cuối tuần dạy cách tự làm.
+- q: 'Quảng cáo: „Programmieren am Abend: Kurs für Erwachsene.“, „Coding-Club: 11 bis 15 Jahre, mittwochs um 15.30
+    Uhr.“, „Spieleabend: neue Computerspiele testen, ab 12 Jahren.“ Người: „Luis ist 13 und möchte eigene Computerspiele
+    programmieren lernen.“ Chọn gì?'
+  options:
+  - Programmieren am Abend
+  - Coding-Club
+  - Spieleabend
+  answer: 1
+  why: 'Luis 13 tuổi và muốn học lập trình: Coding-Club nhận từ 11 tới 15 tuổi. Lớp buổi tối dành cho người lớn.
+    Spieleabend đúng tuổi, trùng chữ Computerspiele, nhưng chỉ để chơi thử.'

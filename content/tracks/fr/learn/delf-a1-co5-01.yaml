@@ -1,0 +1,189 @@
+id: delf-a1-co5-01
+chapter: DELF A1 · Nghe 5 · Nhận ra đồ vật
+order: 1501
+title: 'Nghe 5 của DELF A1: năm đồ vật, một tin nhắn, Oui hay Non'
+level: beginner
+minutes: 9
+summary: Biết bài nghe số 5 cho gì, câu hỏi thật sự là gì, rồi giải trọn một tin nhắn cỡ thật với năm hình.
+learn:
+- Nắm số hình, số điểm và các khoảng thời gian
+- Hiểu câu hỏi "có được gọi tên không"
+- Không đánh Oui cho thứ mình tự hình dung ra
+diagram:
+  nodes:
+  - id: n1
+    label: 1 tin, 5 hình
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: câu hỏi thật
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: tin nhắn mẫu
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: từng hình
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: phòng tắm
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: dò năm tên
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Bài cuối của phần nghe
+  tag: problem
+  body: |-
+    Phần nghe (*Compréhension de l'oral*) của DELF A1 dài khoảng 20 phút, có năm bài, tính trên 25 điểm. Bài thứ năm kiểm tra khả năng **nhận ra đồ vật**: bạn nghe một tin nhắn khoảng 50 đến 55 từ và nhìn năm hình. Với mỗi hình, bạn đánh dấu *Oui* (Có) hoặc *Non* (Không).
+
+    Mỗi hình 1 điểm, cả bài 5 điểm. Đây là định dạng mới. Trung tâm thi có thể vẫn dùng đề cũ, nên hãy hỏi trước.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Tên món đồ có vang lên không?
+  tag: idea
+  body: |-
+    Đề không hỏi người nói thích gì hay sẽ mua gì. Đề hỏi: món đồ trong hình **có được gọi tên trong tin** không?
+
+    Tin được phát hai lần. Bạn có 15 giây trước khi nghe, 15 giây giữa hai lần và 30 giây sau cùng. Trong 15 giây đầu, hãy gọi thầm tên tiếng Pháp của từng hình. Khi nghe, bạn chỉ dò năm cái tên đó, phần còn lại của tin không cần hiểu hết.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Mẹ dặn Lucas dọn phòng
+  tag: how
+  body: |-
+    Năm hình: 1 [hình: cái gối], 2 [hình: cái gương], 3 [hình: cái đèn], 4 [hình: cái khăn tắm], 5 [hình: bánh xà phòng].
+
+    > Bonjour Lucas, c'est maman. Tante Odile arrive ce soir et elle dort dans ta chambre. Range tes affaires, s'il te plaît ! Mets un oreiller et une couverture sur le lit. Il faut aussi une serviette propre dans la salle de bains. La petite lampe est dans le couloir. Merci, mon grand, à ce soir !
+
+    Nghĩa: Chào Lucas, mẹ đây. Tối nay dì Odile tới và ngủ ở phòng con. Con dọn đồ đi nhé! Đặt một cái gối và một cái chăn lên giường. Cũng cần một khăn sạch trong phòng tắm. Cái đèn nhỏ ở hành lang. Cảm ơn con trai, tối gặp nhé!
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Năm câu trả lời, năm lý do
+  tag: how
+  body: |-
+    - Hình 1: **Oui**, *un oreiller* (cái gối)
+    - Hình 2: **Non**, không có *miroir* (gương)
+    - Hình 3: **Oui**, *la petite lampe* (cái đèn nhỏ)
+    - Hình 4: **Oui**, *une serviette* (khăn)
+    - Hình 5: **Non**, không có *savon* (xà phòng)
+
+    Thứ tự trong tin là gối, khăn, đèn, khác với thứ tự hình. Tin còn gọi tên cái chăn (*une couverture*) và cái giường (*le lit*), nhưng không hình nào vẽ chúng nên bạn bỏ qua.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Nơi chốn không phải đồ vật
+  tag: tradeoff
+  body: |-
+    Hai hình Non đều là đồ của phòng tắm. Nghe *la salle de bains* (phòng tắm), đầu bạn tự vẽ ra gương và xà phòng. Tin thì chỉ nói tới cái khăn. Đáp án của đề mẫu chính thức cũng theo cách này: món chỉ đoán được từ tình huống là *Non*.
+
+    **Làm thử:** nghe *Je suis dans la cuisine* (Tôi ở trong bếp), hình là [hình: cái nồi]. Oui hay Non? Non, vì chỉ có tên căn phòng.
+  key: Chỉ tính cái tên nghe được, không tính thứ bạn hình dung ra.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Nhìn hình, gọi tên, rồi nghe
+  tag: recap
+  body: |-
+    Ba bước: gọi thầm tên từng hình, nghe và dò, cuối cùng đánh dấu đủ năm ô.
+
+    Ở đây bạn đọc tin nhắn. Đọc giúp tập phân tích nhưng không luyện tai, nên hãy nghe thêm băng của đề mẫu chính thức do France Éducation international công bố.
+
+    Các bài sau: đặt tên cho hình, từ vựng theo nhóm, từ nghe giống nhau, từ chung, câu phủ định, đại từ, cách nhớ qua hai lần nghe, giải mẫu và bấm giờ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: « Achète du pain et six œufs, s'il te plaît. On fait une omelette ce soir ! » Đồ vật nào được gọi tên?
+  options:
+  - '[hình: cái chảo]'
+  - '[hình: sáu quả trứng]'
+  - '[hình: chai dầu ăn]'
+  answer: 1
+  why: '« Six œufs » là sáu quả trứng. Muốn làm trứng rán thì cần chảo và dầu, nhưng tin không gọi tên hai thứ đó.
+    Nghĩa: Con mua bánh mì và sáu quả trứng nhé. Tối nay mình làm trứng rán!'
+- q: « Je suis à la bibliothèque et j'ai oublié mon stylo et ma calculatrice. » Đồ vật nào KHÔNG được gọi tên?
+  options:
+  - '[hình: cây bút bi]'
+  - '[hình: máy tính bỏ túi]'
+  - '[hình: quyển sách]'
+  answer: 2
+  why: Tin gọi tên « stylo » (bút) và « calculatrice » (máy tính bỏ túi). Thư viện có nhiều sách, nhưng chữ « livre
+    » không vang lên. Tên một nơi không thay cho tên đồ vật ở nơi đó.
+- q: 'Tin nói: « Il fait froid ici, j''ai besoin de mon bonnet. » Hình là đôi găng tay. Bạn đánh dấu thế nào?'
+  options:
+  - Non, vì tin chỉ gọi tên cái mũ len
+  - Oui, vì trời lạnh thì phải đeo găng tay
+  - Oui, vì găng tay và mũ len đều là đồ mùa đông
+  answer: 0
+  why: « Bonnet » là mũ len. Trời lạnh và đồ mùa đông là điều bạn suy ra, còn chữ « gants » (găng tay) không có
+    trong tin.
+- q: '« La chaise bleue est cassée, et il n''est pas encore dix heures. Je bois un café et je téléphone au magasin.
+    » Ba hình: cái ghế, đồng hồ treo tường, cái tách. Có mấy hình là Oui?'
+  options:
+  - '1'
+  - '2'
+  - '3'
+  answer: 0
+  why: 'Chỉ « la chaise » (cái ghế) được gọi tên. « Dix heures » là mười giờ, không phải cái đồng hồ. « Un café
+    » là cà phê, không phải cái tách. Nghĩa: Cái ghế xanh bị hỏng, mà chưa tới mười giờ. Tôi uống cà phê rồi gọi
+    cho cửa hàng.'

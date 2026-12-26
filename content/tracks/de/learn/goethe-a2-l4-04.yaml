@@ -1,0 +1,210 @@
+id: goethe-a2-l4-04
+chapter: Goethe A2 · Lesen Teil 4 · Quảng cáo
+order: 2504
+title: 'Thuê nhà và mua đồ cũ: warm, kalt, suche, biete'
+level: intermediate
+minutes: 11
+summary: 'Học nhóm từ rút gọn trong tin nhà đất và đồ cũ, và luôn hỏi ai là người đăng: người cần hay người có.'
+learn:
+- Giải nghĩa một tin cho thuê nhà viết tắt
+- 'Từ của tin đồ cũ: gebraucht, wie neu, zu verschenken'
+- Phân biệt suche với biete để không ghép hai người cùng cần
+diagram:
+  nodes:
+  - id: n1
+    label: tin viết tắt
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: từ thuê nhà
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: từ đồ cũ
+    kind: service
+    x: 84
+    y: 14
+  - id: n4
+    label: ai đăng tin?
+    kind: storage
+    x: 84
+    y: 46
+  - id: n5
+    label: giải một người
+    kind: client
+    x: 50
+    y: 46
+  - id: n6
+    label: hai câu hỏi
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Một dòng, bảy thông tin
+  tag: problem
+  body: |-
+    > 2 Zi., Kü., Bad, 54 m², 3. OG, 620 Euro warm, ab sofort
+
+    Đọc đầy đủ: *zwei Zimmer, Küche, Bad, 54 Quadratmeter, drittes Obergeschoss, 620 Euro Warmmiete, sofort frei*.
+
+    Nghĩa: hai phòng, bếp, phòng tắm, 54 mét vuông, lầu 3, 620 euro gồm phụ phí, vào ở ngay.
+
+    Tin rao ngoài đời hay viết kiểu này. Quảng cáo trong đề có thể viết đầy đủ hơn, nhưng nhóm từ này vẫn đáng học: một chữ như *warm* có thể quyết định đáp án.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Tiền, đồ đạc và điều cấm
+  tag: idea
+  body: |-
+    - *kalt*: tiền thuê chưa gồm phụ phí; *warm*: đã gồm phụ phí và sưởi
+    - *Nebenkosten*: phụ phí; *Kaution*: tiền đặt cọc
+    - *möbliert*: có sẵn đồ đạc; *leer*: trống
+    - *WG*: căn hộ ở chung, mỗi người một phòng
+    - *zu vermieten*: cho thuê
+    - *Haustiere erlaubt*: được nuôi thú; *keine Haustiere*: cấm thú
+    - *Nichtraucher*: người không hút thuốc
+
+    *2-Zimmer-Wohnung* là căn hộ có tổng cộng hai phòng, tính cả phòng khách, không tính bếp và phòng tắm.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Mới, cũ, bán, cho
+  tag: idea
+  body: |-
+    - *gebraucht*: đã qua sử dụng; *wie neu*: như mới
+    - *zu verkaufen*: để bán; *zu verschenken*: để cho, không lấy tiền
+    - *VB*: giá còn thương lượng
+    - *Selbstabholung*: người nhận tự tới lấy
+    - *Lieferung*: giao tận nơi
+    - *tausche*: tôi đổi
+
+    **Làm thử:** *Sofa, wie neu, 90 Euro VB, nur Selbstabholung.* Nghĩa là gì? Ghế sofa như mới, 90 euro và có thể mặc cả, bạn phải tự tới chở về. Người không có xe và cần giao hàng thì không hợp với tin này.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Hai người cùng tìm thì không giúp được nhau
+  tag: tradeoff
+  body: |-
+    > **A** Suche Kühlschrank, gern gebraucht, bis 80 Euro.
+    > **B** Kühlschrank, zwei Jahre alt, 80 Euro.
+
+    Nghĩa: A cần mua tủ lạnh, đồ cũ cũng được, tối đa 80 euro. B bán tủ lạnh dùng hai năm, 80 euro.
+
+    Nếu người trong đề muốn **mua** tủ lạnh, chọn B. Nếu người đó muốn **bán**, chọn A. Cả hai tin đều có chữ *Kühlschrank* và số 80, nên phải nhìn chữ *suche* (tôi tìm) hay *biete, verkaufe* (tôi có, tôi bán).
+  key: Người cần ghép với người có, không ghép hai người cùng cần.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Ba tin nhà, một gia đình có mèo
+  tag: how
+  body: |-
+    > Herr und Frau Tran haben einen Sohn und eine Katze. Sie suchen eine Wohnung mit drei Zimmern.
+
+    > **a** 3-Zimmer-Wohnung mit Garten, 890 Euro warm. Haustiere erlaubt.
+    > **b** Junge Familie sucht 3-Zimmer-Wohnung, gern mit Garten.
+    > **c** Drei Zimmer, Küche, Bad, ruhiges Haus. Bitte keine Tiere.
+
+    Nghĩa: Vợ chồng Trần có một con trai và một con mèo, tìm căn hộ ba phòng. a cho thuê ba phòng, được nuôi thú. b một gia đình trẻ cũng đi tìm nhà. c ba phòng, cấm thú.
+
+    c trượt vì con mèo, b là người cùng cần nhà. Chọn **a**.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Ai đăng, và có điều cấm nào?
+  tag: recap
+  body: |-
+    Với mỗi tin nhà đất hay đồ cũ, hỏi theo thứ tự:
+
+    1. Người đăng **có** hay **cần** món này? Tìm *suche, gesucht, biete, zu vermieten*.
+    2. Có chữ nào cấm hoặc giới hạn không? Tìm *keine, nur, ab, bis*.
+    3. Giá là *warm* hay *kalt*, để bán hay để cho?
+
+    Phần lớn chữ còn lại, như *schön, ruhig, sonnig* (đẹp, yên tĩnh, nhiều nắng), chỉ quan trọng khi người trong đề nhắc tới.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: „Zimmer in WG, 340 Euro kalt.“ Chữ „kalt“ ở đây cho biết điều gì?
+  options:
+  - Phòng không có lò sưởi
+  - Tiền thuê chưa gồm phụ phí
+  - Phòng chỉ cho thuê mùa đông
+  answer: 1
+  why: '„Kalt“ là Kaltmiete: tiền thuê chưa tính Nebenkosten. Nó không tả nhiệt độ của phòng, cũng không nói gì
+    về mùa. Nếu đã gồm phụ phí thì tin ghi „warm“.'
+- q: 'Tin: „Kinderrad, wie neu, 60 Euro.“, „Fahrräder mieten: 12 Euro pro Tag.“, „Suche altes Herrenrad, zahle sofort.“
+    Người: „Nils möchte sein Fahrrad verkaufen, weil er jetzt ein Auto hat.“ Chọn gì?'
+  options:
+  - Kinderrad, wie neu
+  - Fahrräder mieten
+  - Suche altes Herrenrad
+  answer: 2
+  why: Nils muốn bán nên cần gặp người mua, tức tin có chữ „Suche“. Tin đầu cũng là người bán, tin thứ hai cho thuê
+    xe theo ngày.
+- q: 'Tin: „Zimmer, 14 m², leer, ab 1. Oktober.“, „Möbliertes Zimmer ab 1. Oktober, 410 Euro warm.“, „Möbliertes
+    Zimmer, frei von Juni bis September.“ Người: „Emma sucht ab Oktober ein Zimmer. Sie hat keine Möbel und möchte
+    auch keine kaufen.“ Chọn gì?'
+  options:
+  - Zimmer, 14 m², leer
+  - Möbliertes Zimmer ab 1. Oktober
+  - Möbliertes Zimmer von Juni bis September
+  answer: 1
+  why: 'Hai điều kiện: từ tháng Mười và có sẵn đồ đạc (möbliert). Phòng đầu đúng ngày nhưng trống, phòng cuối có
+    đồ nhưng chỉ trống tới tháng Chín.'
+- q: „Schreibtisch zu verschenken, nur Selbstabholung.“ Tin này nghĩa là gì?
+  options:
+  - Bàn cho không, bạn phải tự tới lấy
+  - Bàn cho không, người đăng chở tới nhà bạn
+  - Bàn bán rẻ, bạn tự đề nghị giá
+  answer: 0
+  why: „Zu verschenken“ là cho, không lấy tiền. „Selbstabholung“ là tự tới lấy, ngược với Lieferung (giao tận nơi).
+    Giá thương lượng thì phải ghi VB.

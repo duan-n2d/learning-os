@@ -1,0 +1,205 @@
+id: hsk2-l1-01
+chapter: HSK 2 · Nghe 1 · Nghe, chọn một trong ba tranh
+order: 1901
+title: 'Nghe một câu, chọn một trong ba tranh: bản HSK 2'
+level: beginner
+minutes: 10
+summary: Biết phần Nghe 1 của HSK 2 có mấy câu, nghỉ bao lâu, lời nghe chở những gì, rồi giải trọn một câu chở hai
+  chi tiết.
+learn:
+- Năm câu mở đầu bài nghe, mỗi câu ba tranh
+- Vì sao một tranh sai vẫn có thể đúng một nửa
+- Dùng từng chi tiết để loại tranh, còn một tranh mới chọn
+- Đọc lời nghe luyện được gì và không luyện được gì
+diagram:
+  nodes:
+  - id: n1
+    label: 5 câu, 3 tranh
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: hai chi tiết
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: giải một câu
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: loại rồi mới chọn
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: đọc lời nghe
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: gạch tới còn một
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Năm câu nghe, tám giây giữa hai câu
+  tag: problem
+  body: |-
+    Bài nghe HSK 2 mở đầu bằng **5 câu** chọn tranh. Mỗi câu, bạn nghe một câu tiếng Trung rồi chọn một trong ba tranh A, B, C.
+
+    Giữa hai câu chỉ có khoảng **8 giây**. Trong chừng ấy, bạn vừa chốt câu cũ vừa phải nhìn ba tranh của câu mới.
+
+    Cả phần nghe có 25 câu, khoảng 17 phút, sau đó còn 3 phút để điền phiếu trả lời. Toàn bài HSK 2 có 60 câu, 300 điểm, đạt từ 180.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Một câu chở hai, ba chi tiết
+  tag: idea
+  body: |-
+    Ở HSK 1, bạn nghe 喝茶 (hē chá) uống trà là đủ chọn tranh. Lên HSK 2, câu có thể thành:
+
+    爸爸坐在椅子上喝茶。(Bàba zuò zài yǐzi shang hē chá.) Bố ngồi trên ghế uống trà.
+
+    Câu này cho biết **ai** (bố), **ở đâu** (trên ghế) và **làm gì** (uống trà). Tranh sai vì thế có thể đúng hai phần: bố ngồi trên ghế đọc báo, hoặc mẹ ngồi trên ghế uống trà.
+
+    Nghe được một từ quen rồi chọn ngay thì rất dễ mất điểm.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: 画画儿, nhưng ở đâu?
+  tag: how
+  body: |-
+    - A: [tranh: người phụ nữ ngồi vẽ trong quán cà phê]
+    - B: [tranh: người phụ nữ ngồi vẽ trong lớp học]
+    - C: [tranh: người phụ nữ ngồi đọc sách trong lớp học]
+
+    Bạn nghe: 王女士正在教室里画画儿。(Wáng nǚshì zhèngzài jiàoshì li huà huàr.) Cô Vương đang vẽ tranh trong lớp học.
+
+    Tới *jiàoshì* (lớp học), tranh A bị loại. Tới *huà huàr* (vẽ tranh), tranh C bị loại. Còn **B**.
+
+    Để ý: sau tiếng *jiàoshì* vẫn còn hai tranh. Ai khoanh lúc ấy thì có một nửa cơ hội sai.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Mỗi chi tiết gạch một tranh
+  tag: how
+  body: |-
+    Thay vì hỏi "tranh nào giống?", hãy hỏi "chi tiết này gạch được tranh nào?".
+
+    **Làm thử:** ba tranh là:
+
+    - A: [tranh: cậu bé đứng nhìn một quả táo to trên bàn]
+    - B: [tranh: cậu bé cầm một quả táo to]
+    - C: [tranh: cậu bé cầm một quả bóng to]
+
+    Bạn nghe: 弟弟拿着一个大苹果。(Dìdi názhe yí gè dà píngguǒ.) Em trai đang cầm một quả táo to.
+
+    *Názhe* (đang cầm) gạch A, *píngguǒ* (quả táo) gạch C. Chọn B.
+  key: Khi chỉ còn đúng một tranh chưa bị gạch thì mới khoanh.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Mười bài này luyện phân tích, chưa luyện tai
+  tag: tradeoff
+  body: |-
+    App không phát âm thanh và không có hình, nên lời nghe được viết ra kèm pinyin, tranh được tả bằng tiếng Việt. Đọc như vậy giúp bạn thấy tiếng nào loại tranh nào, nhưng **không làm tai quen với tốc độ thật**.
+
+    Phần tai, hãy luyện bằng audio của đề mẫu chính thức trên chinesetest.cn. Với câu trong bài, có thể nhờ người biết tiếng Trung đọc, còn bạn che chữ và chỉ nhìn phần tả tranh.
+  note: 'Pinyin ghi thanh đã biến điệu của 一 và 不 như khi nói: 一个 yí gè, 一杯 yì bēi, 不是 bú shì. Đứng riêng, hai chữ
+    này là yī và bù.'
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Ba bước cho mỗi câu
+  tag: recap
+  body: |-
+    1. Trong quãng nghỉ, xem ba tranh khác nhau ở đâu.
+    2. Trong lúc nghe, mỗi chi tiết gạch một tranh.
+    3. Còn một tranh thì khoanh, rồi nhìn sang câu sau.
+
+    Bảy bài tiếp theo tập từng việc: dùng 8 giây nghỉ, theo câu dài, nghe việc đang làm, nghe chuyện đi lại, tả người, tả cảnh và tách các âm gần nhau. Bài 9 giải mẫu một bộ năm câu, bài 10 cho bạn hai bộ mới để bấm giờ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Bạn nghe: 姐姐坐在床上听歌。(Jiějie zuò zài chuáng shang tīng gē.) Chọn tranh nào?'
+  options:
+  - '[tranh: cô gái nằm ngủ trên giường]'
+  - '[tranh: cô gái ngồi trên giường, đeo tai nghe]'
+  - '[tranh: cô gái đeo tai nghe đi trên phố]'
+  answer: 1
+  why: 'Câu nghĩa là: Chị ngồi trên giường nghe nhạc. 坐 (zuò) ngồi và 听歌 (tīng gē) nghe nhạc loại cảnh ngủ; 床上 (chuáng
+    shang) trên giường loại cảnh ngoài phố.'
+- q: 'Bạn nghe: 张先生在机场等朋友。(Zhāng xiānsheng zài jīchǎng děng péngyou.) Chọn tranh nào?'
+  options:
+  - '[tranh: người đàn ông đứng chờ ở cửa đón khách sân bay]'
+  - '[tranh: người đàn ông ngồi đọc báo trong khoang máy bay]'
+  - '[tranh: người đàn ông đứng chờ ở bến xe buýt]'
+  answer: 0
+  why: 'Câu nghĩa là: Ông Trương đợi bạn ở sân bay. 机场 (jīchǎng) sân bay loại bến xe, 等 (děng) đợi loại cảnh đã
+    ngồi trong máy bay.'
+- q: Đang nghe một câu chọn tranh, bạn bắt được một chi tiết và nó khớp với hai trong ba tranh. Nên làm gì?
+  options:
+  - Khoanh ngay tranh đứng trước trong hai tranh đó
+  - Bỏ câu này vì chưa nghe đủ
+  - Gạch tranh thứ ba và chờ chi tiết tiếp theo
+  answer: 2
+  why: Một chi tiết chỉ mới loại được một tranh. Phần còn lại của câu sẽ tách hai tranh kia; khoanh sớm hay bỏ câu
+    đều phí thông tin đã nghe.
+- q: Năm câu mở đầu bài nghe HSK 2 được ra theo dạng nào?
+  options:
+  - Mỗi câu chọn một trong sáu tranh, giữa hai câu nghỉ khoảng 8 giây
+  - Mỗi câu chọn một trong ba tranh, giữa hai câu nghỉ khoảng 8 giây
+  - Mỗi câu chọn một trong ba tranh, lời nghe in sẵn dưới tranh
+  answer: 1
+  why: Câu 1 đến 5 có ba tranh cho mỗi câu và khoảng 8 giây giữa hai câu. Bộ sáu tranh dùng chung thuộc phần ghép
+    hội thoại với tranh ngay sau đó. Đây là bài nghe nên lời không in trên đề.

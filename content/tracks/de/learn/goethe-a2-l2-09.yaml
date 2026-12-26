@@ -1,0 +1,247 @@
+id: goethe-a2-l2-09
+chapter: Goethe A2 · Lesen Teil 2 · Bảng chỉ dẫn
+order: 2309
+title: 'Giải mẫu một đề đủ: bảy tầng, năm câu'
+level: intermediate
+minutes: 12
+summary: Đi trọn một bộ đúng cỡ đề thi, câu nào cũng nêu chữ làm bằng chứng và lý do hai lựa chọn kia sai.
+learn:
+- Đọc bảng bảy dòng mà không dịch hết
+- Nêu bằng chứng cho từng câu
+- 'Gọi tên kiểu mồi: người, chuyện kể, chữ trùng'
+diagram:
+  nodes:
+  - id: n1
+    label: bảng bảy tầng
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: câu 1
+    kind: client
+    x: 17
+    y: 12
+  - id: n3
+    label: câu 2
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: câu 3 và 4
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: câu 5
+    kind: client
+    x: 83
+    y: 48
+  - id: n6
+    label: ba kiểu mồi
+    kind: service
+    x: 50
+    y: 53
+  - id: n7
+    label: c, b, a, c, a
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+  - id: e6
+    from: n1
+    to: n7
+steps:
+- title: Đề bài và câu ví dụ
+  tag: problem
+  body: |-
+    > **Kaufhaus Rosental**
+    > - **5. Stock:** Restaurant, Friseur, Kundentoiletten
+    > - **4. Stock:** Betten, Bettwäsche, Handtücher, Teppiche
+    > - **3. Stock:** Herrenbekleidung, Herrenschuhe, Koffer
+    > - **2. Stock:** Damenbekleidung, Damenschuhe, Änderungsschneiderei
+    > - **1. Stock:** Kinderbekleidung, Spielwaren, Sportartikel
+    > - **Erdgeschoss:** Drogerie, Schmuck, Schreibwaren, Kasse
+    > - **Untergeschoss:** Elektrogeräte, Haushaltswaren, Umtausch
+
+    **Ví dụ:** *Sie suchen ein Parfüm.* (Bạn tìm nước hoa.) a Erdgeschoss, b 1. Stock, c anderer Stock. Nước hoa thuộc *Drogerie*: **a**.
+
+    Đừng dịch bảng lúc này. Đọc câu 1 trước.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Máy pha cà phê, không phải cà phê
+  tag: how
+  body: |-
+    > Ihre Eltern trinken viel Kaffee. Sie möchten ihnen eine Maschine dafür schenken.
+    > a Erdgeschoss, b 5. Stock, c anderer Stock
+
+    Nghĩa: Bố mẹ bạn uống nhiều cà phê. Bạn muốn tặng họ một cái máy pha.
+
+    Gạch *Maschine*. Máy chạy điện, thuộc *Elektrogeräte*, ở Untergeschoss. Không trùng a, không trùng b: **c**.
+
+    Mồi ở b: *Restaurant* bán cà phê để uống. Đây là mồi kiểu chuyện kể: hợp chủ đề, sai món.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Con gái 22 tuổi có váy quá dài
+  tag: how
+  body: |-
+    > Ihre Tochter ist 22. Ihr neuer Rock ist zu lang. Jemand soll ihn kürzer machen.
+    > a 1. Stock, b 2. Stock, c anderer Stock
+
+    Nghĩa: Con gái bạn 22 tuổi. Chân váy mới của cô ấy dài quá. Cần ai đó cắt ngắn.
+
+    *Kürzer machen* là việc của *Änderungsschneiderei* (tiệm sửa quần áo), 2. Stock: **b**.
+
+    Mồi ở a: *Tochter* gợi *Kinderbekleidung*, nhưng 22 tuổi là người lớn. *Umtausch* cũng sai, vì cô ấy giữ chiếc váy.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Một câu có chữ sẵn, một câu phải đổi tên
+  tag: how
+  body: |-
+    > 3 Sie fahren morgen nach Wien, aber Ihr Koffer ist kaputt. Sie brauchen einen neuen.
+    > a 3. Stock, b 4. Stock, c anderer Stock
+
+    Nghĩa: Ngày mai bạn đi Vienna nhưng va li hỏng, cần cái mới. *Koffer* ghi ở 3. Stock: **a**. Chữ *kaputt* gợi việc sửa, nhưng câu nói rõ cần cái mới.
+
+    > 4 Ihr Sohn schreibt morgen einen Test und hat keinen Kugelschreiber.
+    > a 1. Stock, b 3. Stock, c anderer Stock
+
+    Nghĩa: Mai con trai bạn kiểm tra mà không có bút bi. Bút thuộc *Schreibwaren*, Erdgeschoss: **c**. Tầng trẻ em là mồi kiểu người.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Khăn đã mua, giờ muốn trả
+  tag: how
+  body: |-
+    > Sie haben hier ein Handtuch gekauft. Die Farbe passt nicht in Ihr Bad, und Sie möchten es zurückgeben.
+    > a Untergeschoss, b 4. Stock, c anderer Stock
+
+    Nghĩa: Bạn đã mua một cái khăn ở đây. Màu không hợp phòng tắm, bạn muốn trả lại.
+
+    Động từ *zurückgeben* dẫn tới *Umtausch*, Untergeschoss: **a**.
+
+    Mồi ở b: *Handtücher* có đúng chữ ở 4. Stock. Đó là mồi kiểu chữ trùng. Nếu chỉ dò danh từ, bạn mất câu này dù hiểu hết từ vựng.
+  key: Chữ trùng chỉ cho biết chủ đề, động từ cho biết việc cần làm.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Vì sao a và b trông có lý
+  tag: idea
+  body: |-
+    - **Chuyện kể:** nhà hàng cho người thích cà phê (câu 1).
+    - **Người:** tầng trẻ em vì có chữ *Tochter*, *Sohn* (câu 2, 4).
+    - **Chữ trùng:** quầy khăn cho người muốn trả khăn (câu 5).
+
+    **Làm thử:** *Ihr Mann spielt im Verein Fußball und braucht einen neuen Ball.* (Chồng bạn đá bóng ở câu lạc bộ, cần quả bóng mới.) a 1. Stock, b 3. Stock. *Sportartikel* ở 1. Stock: **a**. *Herrenbekleidung* ở 3. Stock là mồi kiểu người.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+- title: Đọc lại lời giải bằng một dòng
+  tag: recap
+  body: |-
+    1. Maschine, Elektrogeräte, UG: c
+    2. kürzer machen, Änderungsschneiderei, 2: b
+    3. Koffer, 3: a
+    4. Kugelschreiber, Schreibwaren, EG: c
+    5. zurückgeben, Umtausch, UG: a
+
+    Mỗi dòng có ba mẩu: chữ trong câu, chữ trên bảng, tầng. Khi tự luyện, hãy ghi đúng ba mẩu này. Dòng nào thiếu một mẩu là câu bạn đang đoán.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  - n7
+  flow:
+  - e6
+  focus:
+  - n7
+check:
+- q: 'Bảng: „3. Stock: Restaurant, Friseur / 2. Stock: Haushaltswaren, Elektrogeräte / 1. Stock: Lebensmittel, Backwaren“.
+    Việc: „Sie backen gern Kuchen und brauchen eine größere Backform.“ Bạn chọn gì?'
+  options:
+  - 1. Stock
+  - 2. Stock
+  - anderer Stock
+  answer: 1
+  why: Backform là khuôn nướng bánh, thuộc Haushaltswaren ở 2. Stock. Backwaren ở 1. Stock trùng chữ „Back“ nhưng
+    là bánh đã nướng sẵn, một mồi kiểu chữ trùng.
+- q: 'Bảng: „4. Stock: Umtausch, Kundenservice / 3. Stock: Elektrogeräte / 2. Stock: Kinderbekleidung, Spielwaren
+    / 1. Stock: Damenbekleidung“. Việc: „Sie haben Ihrem Enkel eine Jacke gekauft, aber er hat die gleiche schon.
+    Sie möchten Ihr Geld zurück.“ Bạn chọn gì?'
+  options:
+  - 1. Stock
+  - 2. Stock
+  - anderer Stock
+  answer: 2
+  why: Cháu trai đã có chiếc áo khoác giống vậy, bạn muốn lấy lại tiền, nên tới Umtausch ở 4. Stock. 2. Stock bán
+    quần áo trẻ em mới, 1. Stock bán đồ nữ.
+- q: 'Bảng: „2. Stock: Fahrräder, Sportartikel / 1. Stock: Herrenbekleidung, Kinderbekleidung / Erdgeschoss: Spielwaren,
+    Schreibwaren“. Việc: „Ihre Tochter ist acht und hat ein altes Rad. Jetzt braucht sie ein größeres.“ Bạn chọn
+    gì?'
+  options:
+  - 2. Stock
+  - Erdgeschoss
+  - anderer Stock
+  answer: 0
+  why: 'Bé cần xe đạp lớn hơn: Rad là cách nói ngắn của Fahrrad, có ở 2. Stock. Spielwaren ở Erdgeschoss là mồi
+    kiểu người, vì trẻ em gợi đồ chơi.'
+- q: „Ihre Uhr ist neu, aber sie gefällt Ihnen nicht. Sie möchten eine andere dafür bekommen.“ Bảng ghi Uhren ở
+    1. Stock, Umtausch ở 5. Stock. Chọn 1. Stock là mắc mồi kiểu nào?
+  options:
+  - 'Mồi kiểu người: nhầm người sẽ dùng món đồ'
+  - 'Mồi kiểu chữ trùng: thấy đúng chữ Uhr nên dừng lại'
+  - Không mắc mồi nào, 1. Stock là đúng
+  answer: 1
+  why: Bạn muốn đổi đồng hồ mới mua, nên tầng đúng là 5. Stock với Umtausch. Chữ Uhren ở 1. Stock trùng danh từ
+    nhưng là chỗ bán. Câu chỉ có một người là bạn, nên không có chuyện nhầm người.

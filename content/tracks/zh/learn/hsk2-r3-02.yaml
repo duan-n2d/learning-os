@@ -1,0 +1,211 @@
+id: hsk2-r3-02
+chapter: HSK 2 · Đọc 3 · Ghép hai câu liên quan
+order: 2402
+title: 'Câu chờ trả lời hay câu kể tiếp: chia hai loại trước'
+level: beginner
+minutes: 10
+summary: Đánh dấu câu hỏi ở cả hai nhóm, xem từ hỏi đòi loại thông tin nào, và biết câu kể thường kéo theo lời tả
+  thêm hay lời hỏi lại.
+learn:
+- Nhận ra câu hỏi, kể cả khi không có 吗
+- Mỗi từ hỏi đòi một loại thông tin riêng
+- Câu kể đi với lời tả thêm hoặc lời hỏi lại
+diagram:
+  nodes:
+  - id: n1
+    label: hai loại câu số
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: từ hỏi đòi gì
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: hỏi không có 吗
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: sau một câu kể
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: đúng chuyện, sai ý
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: dấu hỏi ở hai bên
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Một câu cần lời đáp, một câu cần lời nói tiếp
+  tag: problem
+  body: |-
+    > 1. 你怎么去图书馆？(Nǐ zěnme qù túshūguǎn?) Bạn tới thư viện bằng gì?
+    > 2. 这是我们的汉语老师。(Zhè shì wǒmen de Hànyǔ lǎoshī.) Đây là cô giáo tiếng Trung của chúng tôi.
+    > A 她姓高，是北京人。(Tā xìng Gāo, shì Běijīng rén.) Cô ấy họ Cao, người Bắc Kinh.
+    > B 走路去，很近。(Zǒulù qù, hěn jìn.) Đi bộ, gần lắm.
+
+    Câu 1 hỏi cách đi, chỉ B có cách đi. Câu 2 không hỏi gì; nó giới thiệu một người và A kể thêm về người ấy.
+
+    Phân được câu nào chờ **lời đáp**, câu nào chờ **lời nói tiếp**, bạn đã loại được nhiều câu chữ trước khi dịch kỹ.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Từ hỏi quyết định loại thông tin
+  tag: idea
+  body: |-
+    - 怎么去 (zěnme qù, đi bằng gì): cách đi, như 坐公共汽车 (zuò gōnggòng qìchē, đi xe buýt)
+    - 怎么样 (zěnmeyàng, thế nào): lời nhận xét, như 很好看 (hěn hǎokàn, rất đẹp)
+    - 怎么了 (zěnme le, sao thế): chuyện gì vừa xảy ra
+    - 几点 (jǐ diǎn, mấy giờ): thời điểm, như 两点 (liǎng diǎn, hai giờ)
+    - 多长时间 (duō cháng shíjiān, bao lâu): khoảng thời gian, như 两个小时 (liǎng gè xiǎoshí, hai tiếng)
+    - 还是 (háishi, hay là): một trong hai thứ vừa nêu
+
+    Ba dòng đầu cùng có 怎么 nên dễ lẫn nhất. Hãy đọc cả chữ đứng ngay sau nó.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Ba câu hỏi, ba câu đáp
+  tag: how
+  body: |-
+    **Làm thử:** ghép 1, 2, 3 với A, B, C.
+
+    1. 那个电影有没有意思？(Nàge diànyǐng yǒu méiyǒu yìsi?) Phim ấy có hay không?
+    2. 你要大杯还是小杯？(Nǐ yào dà bēi háishi xiǎo bēi?) Bạn lấy cốc to hay cốc nhỏ?
+    3. 你等了多长时间？(Nǐ děngle duō cháng shíjiān?) Bạn đã đợi bao lâu?
+
+    > A 小的就可以。(Xiǎo de jiù kěyǐ.) Cỡ nhỏ là được.
+    > B 不到十分钟。(Bú dào shí fēnzhōng.) Chưa tới mười phút.
+    > C 我看了一会儿就睡着了。(Wǒ kànle yíhuìr jiù shuìzháo le.) Tôi xem một lúc thì ngủ mất.
+
+    Đáp án: 1-C, 2-A, 3-B. C không nói thẳng là chán, nhưng xem mà ngủ thì phim không hay.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Tả thêm hoặc hỏi lại
+  tag: how
+  body: |-
+    Với câu kể, hãy đoán câu tiếp theo sẽ làm gì:
+
+    - **Tả thêm** vật vừa nêu. 我买了一个新手机。(Wǒ mǎile yí gè xīn shǒujī.) Tôi mua điện thoại mới. Tiếp theo: 白色的，很漂亮。(Báisè de, hěn piàoliang.) Màu trắng, rất đẹp.
+    - **Hỏi lại**. 我昨天去医院了。(Wǒ zuótiān qù yīyuàn le.) Hôm qua tôi tới bệnh viện. Tiếp theo: 你怎么了？(Nǐ zěnme le?) Bạn bị sao thế?
+
+    Ở cặp thứ hai, dấu hỏi nằm trong câu chữ. Câu chữ không phải lúc nào cũng là câu trả lời.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Cùng nói về giờ mà vẫn không khớp
+  tag: tradeoff
+  body: |-
+    > 你们几点下课？(Nǐmen jǐ diǎn xiàkè?) Các bạn mấy giờ tan học?
+
+    Có hai câu chữ cùng nói về giờ học:
+
+    - 我们上两个小时的课。(Wǒmen shàng liǎng gè xiǎoshí de kè.) Chúng tôi học hai tiếng.
+    - 十一点半。(Shíyī diǎn bàn.) Mười một giờ rưỡi.
+
+    Câu đầu có 课 (kè, tiết học) và có số, nhưng đó là một khoảng thời gian. 几点 hỏi thời điểm nên phải chọn câu sau.
+
+    Khi phân vân, che nhóm câu chữ lại, tự đáp câu hỏi bằng một từ của mình, rồi mở ra tìm từ cùng loại.
+  key: Câu đáp phải đưa đúng loại thông tin mà từ hỏi đòi.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Bốn việc làm ngay khi mở bộ câu
+  tag: recap
+  body: |-
+    1. Đánh dấu mọi câu có dấu hỏi, ở cả câu số lẫn câu chữ.
+    2. Câu số là câu hỏi: khoanh từ hỏi, ghi bên cạnh loại thông tin cần tìm (nơi, giờ, cách đi, nhận xét).
+    3. Câu số là câu kể: tìm câu chữ nói tiếp về đúng người, đúng vật ấy, hoặc câu chữ hỏi lại.
+    4. Ghép câu hỏi trước, vì từ hỏi loại được nhiều câu chữ nhất. Câu kể để sau, khi nhóm câu chữ đã vơi.
+
+    Tuần này, mỗi lần gặp một câu hỏi tiếng Trung, hãy nói ngay loại thông tin nó cần.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 你的新工作怎么样？(Nǐ de xīn gōngzuò zěnmeyàng?) Ghép với câu nào?
+  options:
+  - 我坐地铁去。(Wǒ zuò dìtiě qù.)
+  - 有点儿忙。(Yǒudiǎnr máng.)
+  - 在火车站旁边。(Zài huǒchēzhàn pángbiān.)
+  answer: 1
+  why: '怎么样 đòi lời nhận xét: "Công việc mới thế nào?", "Hơi bận". Đi tàu điện ngầm là câu đáp cho 怎么去, còn cạnh
+    ga tàu là câu đáp cho 在哪儿.'
+- q: 从你家到机场要多长时间？(Cóng nǐ jiā dào jīchǎng yào duō cháng shíjiān?) Ghép với câu nào?
+  options:
+  - 早上八点四十。(Zǎoshang bā diǎn sìshí.)
+  - 我们坐出租车去吧。(Wǒmen zuò chūzūchē qù ba.)
+  - 四十分钟。(Sìshí fēnzhōng.)
+  answer: 2
+  why: 'Câu hỏi nghĩa là: Từ nhà bạn tới sân bay mất bao lâu? Cần một khoảng thời gian, tức bốn mươi phút. Tám giờ
+    bốn mươi là thời điểm, còn đi taxi là cách đi.'
+- q: 我昨天没去上班。(Wǒ zuótiān méi qù shàngbān.) Ghép với câu nào?
+  options:
+  - 你怎么了？(Nǐ zěnme le?)
+  - 你怎么去？(Nǐ zěnme qù?)
+  - 你几点去？(Nǐ jǐ diǎn qù?)
+  answer: 0
+  why: Nghe "Hôm qua tôi không đi làm", người ta hỏi "Bạn bị sao thế?". 怎么去 hỏi cách đi, 几点去 hỏi giờ đi, mà hôm
+    qua người này không đi.
+- q: 你喝茶还是喝水？(Nǐ hē chá háishi hē shuǐ?) Ghép với câu nào?
+  options:
+  - 对，我喝了。(Duì, wǒ hē le.)
+  - 给我一杯水吧。(Gěi wǒ yì bēi shuǐ ba.)
+  - 这个杯子很贵。(Zhège bēizi hěn guì.)
+  answer: 1
+  why: '还是 bắt chọn một trong hai: "Bạn uống trà hay uống nước?", "Cho tôi cốc nước". 对 chỉ đáp được câu hỏi đúng
+    hay không, còn chiếc cốc đắt không cho biết người ấy uống gì.'

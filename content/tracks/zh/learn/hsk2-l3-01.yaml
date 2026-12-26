@@ -1,0 +1,203 @@
+id: hsk2-l3-01
+chapter: HSK 2 · Nghe 3 · Nghe hội thoại, trả lời câu hỏi
+order: 2101
+title: Nghe một đoạn thoại, trả lời một câu hỏi
+level: beginner
+minutes: 10
+summary: Biết phần Nghe 3 của HSK 2 có mấy câu, đọc mấy lần, in gì trên đề, rồi giải trọn một câu từ lúc đọc lựa
+  chọn tới lúc chốt.
+learn:
+- 'Câu 16 đến 25: mười đoạn thoại, mỗi đoạn một câu hỏi'
+- Đáp án có thể nằm ở lượt một, lượt hai, hoặc phải ghép cả hai
+- Mỗi câu được nghe hai lần, nghỉ khoảng 15 giây giữa hai câu
+- Đọc lời ghi thì tập được gì và chưa tập được gì
+diagram:
+  nodes:
+  - id: n1
+    label: câu 16 đến 25
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: không khoẻ
+    kind: client
+    x: 17
+    y: 12
+  - id: n3
+    label: ghép hai lượt
+    kind: service
+    x: 50
+    y: 7
+  - id: n4
+    label: hai lần nghe
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: lời ghi
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: lộ trình
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Hai người nói, một câu hỏi đến sau
+  tag: problem
+  body: |-
+    Phần cuối của bài nghe HSK 2 có **mười câu**, từ 16 đến 25. Mỗi câu gồm một đoạn thoại ngắn, rồi một câu hỏi về đoạn thoại ấy. Trên đề chỉ in ba lựa chọn, có pinyin.
+
+    Mỗi câu được đọc **hai lần**. Giữa hai câu có khoảng 15 giây.
+
+    Cả phần nghe HSK 2 có 25 câu trong khoảng 17 phút, sau đó có 3 phút riêng để điền phiếu. Toàn bài HSK 2 có 60 câu, 300 điểm, đạt từ 180.
+
+    Hết tranh để dựa vào: ở đây bạn phải hiểu ai nói gì.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Giải trọn một câu
+  tag: how
+  body: |-
+    Trên đề in:
+
+    - A: 学校 (xuéxiào) trường học
+    - B: 药店 (yàodiàn) hiệu thuốc
+    - C: 医院 (yīyuàn) bệnh viện
+
+    > **Nữ:** 你今天怎么没来上课？(Nǐ jīntiān zěnme méi lái shàngkè?) Sao hôm nay bạn không đến lớp?
+    > **Nam:** 我身体不舒服，要去医院看看。(Wǒ shēntǐ bù shūfu, yào qù yīyuàn kànkan.) Tôi không được khoẻ, phải đến bệnh viện khám xem sao.
+    > **Hỏi:** 男的要去哪儿？(Nán de yào qù nǎr?) Người nam phải đi đâu?
+
+    Nơi đứng sau 去 (qù) đi là bệnh viện: C. "Trường học" chỉ gợi ra từ câu hỏi về lớp học; "hiệu thuốc" hợp với người ốm nhưng không ai nhắc tới.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Lượt hai thường thiếu một nửa thông tin
+  tag: idea
+  body: |-
+    > **Nam:** 桌子上的手表是你的吗？(Zhuōzi shang de shǒubiǎo shì nǐ de ma?) Đồng hồ trên bàn là của bạn à?
+    > **Nữ:** 不是，是小李的。(Bú shì, shì Xiǎo Lǐ de.) Không, của Tiểu Lý.
+    > **Hỏi:** 手表是谁的？(Shǒubiǎo shì shéi de?) Đồng hồ của ai?
+
+    Lượt hai chỉ nói "của Tiểu Lý", không nói vật gì. Vật ấy nằm ở lượt một. Người nói chuyện với nhau hay bỏ những từ đã rõ, nên bỏ lỡ lượt một thì lượt hai thành vô nghĩa.
+
+    Lượt một cũng hay chứa một phỏng đoán bị bác đi. Ở đây "của bạn" vang lên trước, rồi bị 不是 (bú shì) "không phải" bác đi.
+  key: Lượt một thường cho biết đang nói về cái gì, lượt hai cho biết điều gì là thật.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Lần một lấy câu hỏi, lần hai kiểm
+  tag: how
+  body: |-
+    - **Lần một:** theo dõi ai nói gì, nghe câu hỏi, nghiêng về một lựa chọn.
+    - **Lần hai:** đã biết câu hỏi, nên chỉ canh đúng mảnh cần dùng.
+    - **15 giây nghỉ:** khoanh, rồi đọc ba lựa chọn của câu sau.
+
+    **Làm thử:** đề in 上午 (shàngwǔ) buổi sáng, 中午 (zhōngwǔ) buổi trưa, 晚上 (wǎnshang) buổi tối. Câu hỏi sẽ hỏi gì? Đáp: hỏi lúc nào, 什么时候 (shénme shíhou). Vậy khi nghe lần một, hãy canh các từ chỉ buổi và nhớ mỗi buổi đi với việc gì.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Đọc lời ghi chưa phải là luyện tai
+  tag: tradeoff
+  body: |-
+    App không phát âm thanh. Mười bài này viết đoạn thoại ra chữ để bạn tập **phân tích**: mảnh nào trả lời câu hỏi, lựa chọn nào là bẫy. Đọc như vậy không luyện được tai.
+
+    Muốn luyện tai, hãy mở audio của đề mẫu chính thức trên chinesetest.cn, làm đủ hai lần nghe rồi mới xem lời. Với các đoạn trong bài, có thể nhờ hai người đọc phân vai cho bạn.
+  note: 'Pinyin ở đây ghi 不 và 一 theo thanh đọc thật, nên cùng một chữ có thể mang dấu khác nhau: 不是 (bú shì) không
+    phải, 不来 (bù lái) không đến; 一个 (yí gè) một cái, 一天 (yì tiān) một ngày.'
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Bốn việc cho mỗi câu, bảy kỹ năng phía sau
+  tag: recap
+  body: |-
+    Mỗi câu: đọc ba lựa chọn, nghe lần một để lấy câu hỏi, nghe lần hai để kiểm, khoanh rồi nhìn sang câu sau.
+
+    Bài 2 tập kỹ hai lần nghe. Bài 3 tách lời nam và lời nữ. Bài 4 về kế hoạch bị đổi, bài 5 về nơi chốn và quan hệ không ai nói thẳng, bài 6 về khen chê. Bài 7 và 8 về so sánh, giá tiền và phép tính giờ. Bài 9 giải mẫu, bài 10 bấm giờ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Nam: 你想喝点儿什么？(Nǐ xiǎng hē diǎnr shénme?) Nữ: 给我一杯牛奶吧。(Gěi wǒ yì bēi niúnǎi ba.) Hỏi: 女的想喝什么？(Nǚ de xiǎng hē
+    shénme?)'
+  options:
+  - 咖啡 (kāfēi)
+  - 牛奶 (niúnǎi)
+  - 茶 (chá)
+  answer: 1
+  why: '"Bạn muốn uống gì?", "Cho tôi một cốc sữa." Người nữ xin sữa. Cà phê và trà cùng loại đồ uống nhưng không
+    ai nhắc tới.'
+- q: 'Nữ: 这个字怎么读？(Zhège zì zěnme dú?) Nam: 我也不认识，你去问问老师吧。(Wǒ yě bú rènshi, nǐ qù wènwen lǎoshī ba.) Hỏi: 男的让女的做什么？(Nán
+    de ràng nǚ de zuò shénme?)'
+  options:
+  - 写汉字 (xiě Hànzì)
+  - 回教室 (huí jiàoshì)
+  - 问老师 (wèn lǎoshī)
+  answer: 2
+  why: '"Chữ này đọc thế nào?", "Tôi cũng không biết, bạn đi hỏi thầy đi." Người nam bảo đi hỏi thầy. Viết chữ và
+    về lớp chỉ liên quan tới việc học, đoạn thoại không nói.'
+- q: 'Nữ: 你弟弟上大学了吗？(Nǐ dìdi shàng dàxué le ma?) Nam: 还没有，他明年上。(Hái méiyǒu, tā míngnián shàng.) Hỏi: 弟弟什么时候上大学？(Dìdi
+    shénme shíhou shàng dàxué?)'
+  options:
+  - 明年 (míngnián)
+  - 今年 (jīnnián)
+  - 去年 (qùnián)
+  answer: 0
+  why: '"Em trai bạn vào đại học chưa?", "Chưa, sang năm nó vào." Chưa vào nên không thể là năm ngoái; năm nay không
+    được nhắc.'
+- q: Trong câu 16 đến 25 của bài nghe HSK 2, phần nào được in sẵn trên đề?
+  options:
+  - Câu hỏi và ba lựa chọn
+  - Ba lựa chọn
+  - Đoạn thoại và câu hỏi
+  answer: 1
+  why: Đoạn thoại và câu hỏi chỉ được đọc lên, hai lần. Vì vậy phải dùng ba lựa chọn để đoán trước câu hỏi.

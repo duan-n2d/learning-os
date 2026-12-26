@@ -1,0 +1,211 @@
+id: goethe-a2-l2-05
+chapter: Goethe A2 · Lesen Teil 2 · Bảng chỉ dẫn
+order: 2305
+title: 'Umtausch, Fundbüro, Kundendienst: khi bạn không tới để mua'
+level: intermediate
+minutes: 11
+summary: 'Có câu chỉ kể một rắc rối: mất đồ, áo chật, quần dài quá. Học tên quầy dịch vụ và nhìn động từ để chọn
+  đúng quầy.'
+learn:
+- Tám quầy dịch vụ và câu chuyện dẫn tới từng quầy
+- Cùng một cái quần, ba động từ, ba tầng khác nhau
+- Không bị chữ Kasse trong Kassenbon dẫn đi lạc
+diagram:
+  nodes:
+  - id: n1
+    label: mất ô, mua ô?
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: tám quầy
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: động từ
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: Kassenbon
+    kind: storage
+    x: 83
+    y: 12
+  - id: n5
+    label: giải hai câu
+    kind: client
+    x: 83
+    y: 48
+  - id: n6
+    label: rắc rối gì?
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Danh từ đúng mà tầng vẫn sai
+  tag: problem
+  body: |-
+    > Sie haben gestern Ihren Regenschirm im Kaufhaus verloren.
+    > - **2. Stock:** Regenschirme, Hüte
+    > - **1. Stock:** Fundbüro, Information
+
+    Nghĩa: Hôm qua bạn đánh mất ô trong cửa hàng. 2. Stock: ô, mũ. 1. Stock: quầy giữ đồ thất lạc, thông tin.
+
+    Chữ *Regenschirm* có ngay ở 2. Stock, nhưng đó là chỗ bán ô mới. Bạn muốn lấy lại ô cũ, nên phải tới *Fundbüro*, 1. Stock.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Tên quầy và câu chuyện đi kèm
+  tag: idea
+  body: |-
+    - *Fundbüro*: bạn mất hoặc để quên đồ
+    - *Umtausch*: đồ đã mua nhưng không vừa, muốn đổi hoặc trả
+    - *Kundendienst*, *Kundenservice*: bạn có câu hỏi, khiếu nại, cần thẻ khách hàng
+    - *Reparaturannahme*: nhận đồ hỏng để sửa
+    - *Änderungsschneiderei*: sửa quần áo cho vừa người
+    - *Geschenkverpackung*: gói quà
+    - *Geldautomat*: máy rút tiền
+    - *Wickelraum*: phòng thay tã cho em bé
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Một cái quần, ba tầng
+  tag: how
+  body: |-
+    > Sie möchten eine Hose kaufen.
+    > Sie möchten eine Hose umtauschen.
+    > Jemand soll Ihre Hose kürzer machen.
+
+    Nghĩa: Bạn muốn mua một cái quần. Bạn muốn đổi một cái quần. Cần ai đó cắt ngắn quần của bạn.
+
+    Danh từ giống hệt nhau, động từ đưa bạn tới ba nơi: tầng quần áo, *Umtausch*, *Änderungsschneiderei*. Vì vậy ở loại câu này hãy gạch động từ trước, danh từ sau.
+  key: Câu có verloren, umtauschen, reparieren thì tìm quầy dịch vụ trước; chỉ tới quầy bán khi câu nói bạn cần
+    món mới.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Chữ Kasse nằm trong tờ hoá đơn
+  tag: tradeoff
+  body: |-
+    > Die Schuhe sind zu klein. Sie haben den Kassenbon noch und möchten Ihr Geld zurück.
+
+    Nghĩa: Đôi giày chật quá. Bạn còn giữ hoá đơn và muốn lấy lại tiền.
+
+    *Kassenbon* chứa *Kasse* (quầy thu ngân), còn *Schuhe* gợi tầng giày. Cả hai đều là mồi. Muốn trả hàng thì tới *Umtausch*. *Kasse* chỉ đúng khi bạn muốn **trả tiền**: *Sie möchten bezahlen.*
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Quét cả tầng có dịch vụ
+  tag: how
+  body: |-
+    > **Kaufhaus Seeblick**
+    > - **4. Stock:** Kundenservice, Änderungsschneiderei
+    > - **3. Stock:** Betten, Teppiche, Reparaturannahme
+    > - **2. Stock:** Herrenmode, Herrenschuhe
+    > - **1. Stock:** Damenmode, Damenschuhe, Wickelraum
+    > - **Erdgeschoss:** Umtausch, Kasse, Geldautomat
+
+    **Câu 1:** *Die Hose von Ihrem Anzug ist zu lang. Jemand soll sie ändern.* (Quần của bộ vest dài quá, cần người sửa.) a 2. Stock, b 4. Stock, c anderer Stock. Sửa đồ, không mua đồ: **b**.
+
+    **Câu 2:** *Ihre neuen Damenschuhe passen nicht. Sie möchten sie zurückgeben.* (Giày nữ mới không vừa, bạn muốn trả lại.) a 1. Stock, b 2. Stock, c anderer Stock. *Umtausch* ở Erdgeschoss: **c**.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Đổi câu chuyện thành tên quầy
+  tag: recap
+  body: |-
+    Câu không có *kaufen* (mua) hay *suchen* (tìm mua) thì hãy hỏi: chuyện gì đã xảy ra?
+
+    - mất đồ: Fundbüro
+    - không vừa: Umtausch, hoặc Änderungsschneiderei nếu muốn sửa
+    - hỏng: Reparaturannahme
+    - hết tiền mặt: Geldautomat
+
+    **Làm thử:** *Ihr Baby weint, seine Windel ist voll.* (Em bé khóc, tã đầy rồi.) Trên bảng Seeblick: Wickelraum, 1. Stock.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Bảng: „3. Stock: Restaurant, Toiletten / 2. Stock: Geldbörsen, Gürtel / 1. Stock: Fundbüro, Information“.
+    Việc: „Sie haben letzte Woche im Kaufhaus Ihre Geldbörse verloren.“ Bạn chọn gì?'
+  options:
+  - 2. Stock
+  - 3. Stock
+  - anderer Stock
+  answer: 2
+  why: Bạn mất ví tuần trước, nên tới Fundbüro ở 1. Stock. 2. Stock bán ví mới, 3. Stock là nhà hàng và nhà vệ sinh,
+    câu không nói ví rơi ở đó.
+- q: Câu nào dẫn bạn tới quầy Umtausch?
+  options:
+  - Der neue Pullover ist zu eng. Sie möchten ihn in Größe L.
+  - Es ist kalt. Sie suchen einen warmen Pullover aus Wolle.
+  - Ihr alter Pullover hat ein Loch. Jemand soll es zunähen.
+  answer: 0
+  why: Áo mới mua bị chật và bạn muốn cỡ L, tức là đổi hàng. Tìm áo ấm là đi mua, tới tầng quần áo. Áo cũ bị thủng
+    cần khâu thì tới Änderungsschneiderei.
+- q: 'Bảng: „2. Stock: Uhren, Schmuck / 1. Stock: Reparaturannahme, Schlüsseldienst / Erdgeschoss: Kasse, Information“.
+    Việc: „Ihre Uhr geht nicht mehr. Ein Techniker soll sie ansehen.“ Bạn chọn gì?'
+  options:
+  - Erdgeschoss
+  - 1. Stock
+  - anderer Stock
+  answer: 1
+  why: Đồng hồ chết, cần thợ xem, nên tới Reparaturannahme ở 1. Stock. Người chọn „anderer Stock“ đang nghĩ tới
+    2. Stock, nơi bán đồng hồ mới. Erdgeschoss chỉ có thu ngân và thông tin.
+- q: 'Bảng: „3. Stock: Kasse, Kundenkarte / 2. Stock: Geldautomat, Café / 1. Stock: Geldbörsen, Taschen“. Việc:
+    „Sie haben kein Bargeld mehr.“ Bạn chọn gì?'
+  options:
+  - 1. Stock
+  - 2. Stock
+  - anderer Stock
+  answer: 1
+  why: Hết tiền mặt (Bargeld) thì cần Geldautomat, máy rút tiền, ở 2. Stock. Geldbörsen có chữ Geld nhưng là ví.
+    Kasse ở 3. Stock là nơi bạn trả tiền, không phải nơi rút tiền.

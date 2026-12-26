@@ -1,0 +1,201 @@
+id: delf-a1-po2-02
+chapter: DELF A1 · Nói 2 · Đặt câu hỏi từ thẻ
+order: 2302
+title: Từ danh từ trên thẻ tới động từ trong câu hỏi
+level: beginner
+minutes: 10
+summary: Phần lớn thẻ ghi một danh từ. Tập tìm động từ đi cùng nó, chọn điều muốn biết, rồi ghép thành một câu hỏi.
+learn:
+- 'Ba bước: danh từ, động từ, điều muốn biết'
+- Các cặp danh từ và động từ cùng gốc
+- Giữ câu hỏi bám đúng tấm thẻ
+diagram:
+  nodes:
+  - id: n1
+    label: thẻ Café
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: ba bước
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: cặp cùng gốc
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: không cùng gốc
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: lạc khỏi thẻ
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: bảng của bạn
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Lên giọng ở một chữ là chưa hỏi gì
+  tag: problem
+  body: |-
+    > Bảo : Café ?
+    > Examinatrice : Euh… Vous voulez un café ?
+
+    Nghĩa: Cà phê? Ờ… Anh muốn uống cà phê à?
+
+    Bảo muốn hỏi giám khảo có uống cà phê không, nhưng một chữ *Café ?* nghe giống lời mời hoặc lời xin. Giám khảo phải đoán.
+
+    Phần còn thiếu là động từ. *Vous buvez du café le matin ?* (Buổi sáng bà có uống cà phê không?) thì không ai hiểu lầm được.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Danh từ, động từ, điều muốn biết
+  tag: idea
+  body: |-
+    1. Đọc **danh từ** và hiểu nghĩa: *voiture* là ô tô.
+    2. Tìm **động từ** hay đi cùng: *avoir une voiture* (có ô tô), *prendre la voiture* (đi ô tô).
+    3. Chọn **điều muốn biết**: có hay không, màu gì, đi đâu.
+
+    Ghép lại: *Vous prenez la voiture pour aller au travail ?* (Bà đi ô tô tới chỗ làm à?)
+
+    Nếu thẻ in sẵn một động từ, như *Chanter ?* (hát), thì bước 2 đã xong: *Vous chantez souvent ?* (Bà có hay hát không?)
+
+    Bước 3 làm câu hỏi giống người thật hơn. Bạn không cần tò mò về giám khảo, chỉ cần chọn một chi tiết đơn giản.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Danh từ này giấu sẵn động từ kia
+  tag: how
+  body: |-
+    - *lecture* (việc đọc): **lire**, *vous lisez*
+    - *cuisine* (nấu ăn): **cuisiner**, *vous cuisinez*
+    - *voyage* (chuyến đi): **voyager**, *vous voyagez*
+    - *danse* (khiêu vũ): **danser**, *vous dansez*
+    - *natation* (bơi lội): **nager**, *vous nagez*
+    - *travail* (công việc): **travailler**, *vous travaillez*
+
+    Coi chừng *lecture*: nó là việc đọc sách, không phải "bài giảng" như *lecture* trong tiếng Anh. Thẻ *Lecture ?* nên thành *Qu'est-ce que vous lisez ?* (Bà đọc gì?)
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Bốn động từ gánh các thẻ còn lại
+  tag: how
+  body: |-
+    - **avoir** (có) cho đồ vật, người: *Vous avez une moto ?* (Bà có xe máy không?)
+    - **aimer** (thích) cho sở thích, món ăn: *Vous aimez les fleurs ?* (Bà thích hoa không?)
+    - **faire** (làm) cho hoạt động: *Vous faites du ski ?* (Bà có trượt tuyết không?)
+    - **aller** (đi) cho nơi chốn: *Vous allez au théâtre ?* (Bà có đi xem kịch không?)
+
+    **Làm thử:** thẻ *Musée ?* (bảo tàng) hợp với động từ nào? Đáp: *aller*. *Vous allez souvent au musée ?* (Bà có hay đi bảo tàng không?)
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Câu đúng ngữ pháp mà không thuộc thẻ nào
+  tag: tradeoff
+  body: |-
+    Với thẻ *Voiture ?*, một thí sinh hỏi *Vous habitez loin ?* (Bà ở xa không?). Trong đầu bạn ấy có mối nối: ở xa thì phải đi ô tô. Nhưng giám khảo chỉ nghe được một câu hỏi về nhà ở.
+
+    Bạn không bắt buộc lặp lại đúng chữ trên thẻ, nhưng phải giữ ý của nó. Cách an toàn: để chính từ trên thẻ, hoặc động từ cùng gốc, **xuất hiện trong câu hỏi**. *Vous habitez loin ? Vous venez en voiture ?* (Bà ở xa không? Bà tới bằng ô tô à?) thì mối nối đã rõ.
+  key: An toàn nhất là để từ trên thẻ hoặc động từ cùng gốc nghe được trong câu hỏi.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Học danh từ kèm sẵn động từ
+  tag: recap
+  body: |-
+    Kẻ ba cột: danh từ, động từ với *vous*, câu hỏi. Mỗi ngày thêm ba dòng, ví dụ:
+
+    - *photo* (ảnh), *vous prenez*: *Vous prenez beaucoup de photos ?* (Bà chụp nhiều ảnh không?)
+    - *thé* (trà), *vous buvez*: *Vous buvez du thé ?* (Bà có uống trà không?)
+
+    Học theo cặp như vậy thì khi thấy tấm thẻ, động từ tới cùng lúc với danh từ. Dạng *vous* cần thuộc riêng: *vous buvez, vous lisez, vous faites, vous prenez*.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: Bạn rút thẻ "Lecture ?". Câu nào hợp nhất?
+  options:
+  - Vous avez cours à l'université ?
+  - Vous lisez des romans ?
+  - Vous parlez français et anglais ?
+  answer: 1
+  why: '"Lecture" là việc đọc, động từ cùng gốc là "lire" (vous lisez): Bà có đọc tiểu thuyết không? Hỏi về giờ
+    học ở đại học là nhầm với "lecture" của tiếng Anh. Câu cuối thuộc thẻ "Langues ?".'
+- q: Bạn rút thẻ "Danse ?". Lượt nói nào vừa đúng chủ đề vừa là câu hỏi cho giám khảo?
+  options:
+  - La danse, c'est bien !
+  - Vous écoutez quelle musique ?
+  - Vous dansez dans les fêtes ?
+  answer: 2
+  why: '"Danse" kéo theo "danser": Bà có khiêu vũ trong các buổi tiệc không? Lượt thứ nhất là lời khen (Khiêu vũ
+    hay đấy!). Lượt thứ hai hỏi về âm nhạc, không nhắc gì tới khiêu vũ.'
+- q: Động từ nào hợp nhất để đặt câu hỏi với thẻ "Parc ?" (công viên)?
+  options:
+  - 'aller : Vous allez au parc le dimanche ?'
+  - 'boire : Vous buvez le parc le dimanche ?'
+  - 'faire : Vous faites le parc le dimanche ?'
+  answer: 0
+  why: Công viên là nơi chốn nên đi với "aller" (đi tới). "Boire" (uống) cần một đồ uống. "Faire" (làm) hợp với
+    hoạt động như "faire du vélo", không đi với công viên theo nghĩa này.
+- q: Thẻ của bạn là "Bus ?". Câu hỏi nào làm giám khảo khó nhận ra tấm thẻ?
+  options:
+  - Vous prenez le bus tous les jours ?
+  - Vous arrivez à quelle heure le matin ?
+  - Il y a un bus près de chez vous ?
+  answer: 1
+  why: '"Buổi sáng bà tới lúc mấy giờ?" không nhắc xe buýt. Hai câu kia có chữ "bus": Ngày nào bà cũng đi xe buýt
+    à? Gần nhà bà có xe buýt không?'

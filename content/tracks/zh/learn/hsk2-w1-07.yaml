@@ -1,0 +1,212 @@
+id: hsk2-w1-07
+chapter: HSK 2 · Viết 1 · Chọn bộ phận còn thiếu của chữ
+order: 2607
+title: '日 hay 目, 亻 hay 彳: tách những mảnh gần giống nhau'
+level: beginner
+minutes: 11
+summary: Có những cặp mảnh chỉ hơn kém nhau một nét. Đếm nét để nhìn cho đúng, rồi gắn mỗi mảnh với vài chữ quen
+  để không chọn lẫn.
+learn:
+- Năm cặp mảnh hơn kém nhau đúng một nét
+- Mỗi mảnh đi với những chữ HSK 2 nào
+- '住 và 往, 准 và 谁: khác mảnh là khác chữ'
+- 'Các cặp dễ lẫn khác: 衤 礻, 扌 犭, 土 士'
+diagram:
+  nodes:
+  - id: n1
+    label: 住 hay 往
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: hơn một nét
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: mỗi mảnh vài chữ
+    kind: service
+    x: 50
+    y: 7
+  - id: n4
+    label: cặp phụ
+    kind: storage
+    x: 83
+    y: 12
+  - id: n5
+    label: bốn câu
+    kind: client
+    x: 83
+    y: 48
+  - id: n6
+    label: khoanh cặp
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Hai chữ khác nhau một nét phẩy
+  tag: problem
+  body: |-
+    - 她（□+主）在三楼。(Tā zhù zài sān lóu.) Cô ấy ở tầng ba.
+    - 你（□+主）前走，就到了。(Nǐ wǎng qián zǒu, jiù dào le.) Bạn đi thẳng về phía trước là tới.
+
+    Bên phải của cả hai chữ hiện nay đều viết như 主. Chỉ mảnh bên trái khác:
+
+    - 亻 (2 nét) → 住 (zhù, ở)
+    - 彳 (3 nét) → 往 (wǎng, về phía)
+
+    Trong sáu mảnh của đề có thể có cả 亻 và 彳. Nhìn lướt thì nghĩa đúng mà chọn vẫn nhầm.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Đếm nét năm cặp
+  tag: idea
+  body: |-
+    - 亻 2 nét, 彳 3 nét: 彳 có thêm một nét phẩy phía trên.
+    - 冫 2 nét, 氵 3 nét: thêm một chấm.
+    - 日 4 nét, 目 5 nét: trong khung 日 có một nét ngang, trong khung 目 có hai.
+    - 木 4 nét, 禾 5 nét: 禾 có thêm nét phẩy trên đỉnh.
+    - 讠 2 nét, 氵 3 nét: 讠 có một chấm và một nét gập liền, 氵 là ba nét rời.
+
+    Khi đề có cả hai mảnh của một cặp, hãy khoanh cả hai. Đó là chỗ phải nhìn kỹ.
+  key: Thấy hai mảnh gần giống trong sáu mảnh thì đếm nét trước khi chọn.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Gắn mảnh với chữ quen
+  tag: idea
+  body: |-
+    - 亻: 你 (nǐ, bạn), 位 (wèi, vị). 彳: 很 (hěn, rất), 得 (de), 往 (wǎng, về phía)
+    - 冫: 冷 (lěng, lạnh), 次 (cì, lần), 准 (zhǔn) trong 准备 (zhǔnbèi, chuẩn bị). 氵: 洗 (xǐ, rửa), 汉 (hàn), 没 (méi, không)
+    - 日: 晚 (wǎn, tối), 明 (míng, sáng). 目: 眼 (yǎn, mắt), 睡 (shuì, ngủ)
+    - 木: 校 (xiào), 楼 (lóu, tầng). 禾: 和 (hé, và), 租 (zū, thuê)
+
+    目 là con mắt, nên 睡 dễ nhớ: ngủ là nhắm mắt. 冷 mang bộ băng 冫, không mang bộ nước.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: 衤 礻, 扌 犭, 土 士
+  tag: tradeoff
+  body: |-
+    - 衤 là bộ áo: 裤 (kù, quần). 礻 ít hơn một chấm: 视 (shì) trong 电视 (diànshì, ti vi).
+    - 扌 là tay: 打 (dǎ, đánh). 犭 là con thú: 猫 (māo, mèo), 狗 (gǒu, chó).
+    - 土 (đất) có nét ngang **dưới** dài hơn: 块 (kuài, miếng, đồng), 场 (chǎng) trong 机场 (jīchǎng, sân bay). 士 có nét ngang **trên** dài hơn: 女士 (nǚshì, quý bà), phần đầu chữ 喜 (xǐ).
+
+    Quần áo thì có áo (衤), con vật thì có thú (犭). Nhớ theo nghĩa nhanh hơn là so từng nét.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Bộ đề cố ý đặt mảnh giống nhau
+  tag: how
+  body: |-
+    > 日 · 目 · 冫 · 氵
+
+    1. 已经十点了，孩子还没（□+垂）。(Yǐjīng shí diǎn le, háizi hái méi shuì.) Đã mười giờ rồi mà con vẫn chưa ngủ. Ngủ: 目 → 睡.
+    2. 今天比昨天（□+令）。(Jīntiān bǐ zuótiān lěng.) Hôm nay lạnh hơn hôm qua. Lạnh: 冫 → 冷.
+
+    **Làm thử:** còn 日 và 氵.
+
+    3. 请先（□+先）手，再吃饭。(Qǐng xiān xǐ shǒu, zài chī fàn.)
+    4. 我（□+免）上不喝咖啡。(Wǒ wǎnshang bù hē kāfēi.)
+
+    **Đáp án:** câu 3 là 氵 → 洗: Hãy rửa tay trước rồi ăn cơm. Câu 4 là 日 → 晚: Buổi tối tôi không uống cà phê.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Trước khi giải, dò cặp giống nhau
+  tag: recap
+  body: |-
+    Dành vài giây nhìn sáu mảnh và khoanh các cặp: 日 目, 亻 彳, 冫 氵, 木 禾, 衤 礻, 扌 犭.
+
+    Khi câu cần một mảnh trong cặp đã khoanh:
+
+    1. Nói tên bằng nghĩa: "mặt trời" hay "con mắt", "nước" hay "băng".
+    2. Đếm nét của mảnh định chọn.
+    3. Ghi chữ cái A đến F, rồi nhìn lại đề một lần nữa.
+
+    Lỗi ở dạng này thường do mắt lướt, không phải do thiếu từ vựng.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Chữ trong ngoặc thiếu bên trái, bên phải còn 且. Câu: 我坐出（□+且）车来的。(Wǒ zuò chūzūchē lái de.) Lắp mảnh nào?'
+  options:
+  - 禾 (lúa, 5 nét)
+  - 木 (cây, 4 nét)
+  - 女 (nữ, 3 nét)
+  answer: 0
+  why: 'Câu nghĩa là: Tôi đi taxi tới. 租 (zū, thuê) = 禾 + 且, có trong 出租车 (chūzūchē, taxi). 木 gần giống 禾 nhưng
+    thiếu nét phẩy trên đỉnh. 女 + 且 là 姐 (jiě, chị).'
+- q: 'Chữ trong ngoặc thiếu bên trái, bên phải còn 库. Câu: 奶奶给我买了一条（□+库）子。(Nǎinai gěi wǒ mǎile yì tiáo kùzi.) Lắp
+    mảnh nào?'
+  options:
+  - 礻 (4 nét, có trong 视)
+  - 衤 (bộ áo, 5 nét)
+  - 讠 (lời nói, 2 nét)
+  answer: 1
+  why: 'Câu nghĩa là: Bà mua cho tôi một cái quần. 裤 (kù, quần) = 衤 + 库. Quần thuộc nhóm quần áo nên lấy bộ áo 衤;
+    礻 ít hơn một chấm và không chỉ quần áo.'
+- q: 'Chữ trong ngoặc thiếu bên trái, bên phải còn 隹. Câu: 你们（□+隹）备好了吗？(Nǐmen zhǔnbèi hǎo le ma?) Lắp mảnh nào?'
+  options:
+  - 讠 (lời nói)
+  - 氵 (nước)
+  - 冫 (băng)
+  answer: 2
+  why: 'Câu nghĩa là: Các bạn chuẩn bị xong chưa? 准 (zhǔn) = 冫 + 隹, có trong 准备 (zhǔnbèi, chuẩn bị). 讠 + 隹 là 谁
+    (shéi, ai). 氵 nhiều hơn 冫 một chấm và cho ra chữ khác.'
+- q: 'Chữ trong ngoặc thiếu bên trái, bên phải còn 苗. Câu: 她家的（□+苗）喜欢睡觉。(Tā jiā de māo xǐhuan shuìjiào.) Lắp mảnh
+    nào?'
+  options:
+  - 扌 (tay)
+  - 犭 (thú)
+  - 目 (mắt)
+  answer: 1
+  why: 'Câu nghĩa là: Con mèo nhà cô ấy thích ngủ. 猫 (māo, mèo) = 犭 + 苗, bộ thú. 扌 trông gần giống 犭 nhưng chỉ việc
+    của tay. 目 hợp với "ngủ" chứ không hợp với chính chữ mèo.'

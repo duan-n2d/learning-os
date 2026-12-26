@@ -1,0 +1,207 @@
+id: goethe-a2-sp3-02
+chapter: Goethe A2 · Sprechen Teil 3 · Hẹn lịch chung
+order: 3402
+title: Từ mục lịch cụt đến câu nói trọn vẹn
+level: intermediate
+minutes: 11
+summary: Lịch chỉ ghi danh từ và giờ. Bài này tập thêm chủ ngữ, động từ haben, sein hoặc động từ chỉ việc, và chỉ
+  nói mục cần cho câu hỏi.
+learn:
+- Ba khung câu cho ba kiểu mục lịch
+- Đặt giờ lên đầu câu mà không sai động từ
+- Chọn mục cần nói thay vì đọc cả trang
+diagram:
+  nodes:
+  - id: n1
+    label: mục cụt
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: hai trang lịch
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: ba khung câu
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: giờ lên đầu
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: chọn một mục
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: khe của đề này
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Đọc y nguyên thì thành điện tín
+  tag: problem
+  body: |-
+    > B: Was machst du am Donnerstag?
+    > A: Acht Uhr Deutschkurs. Elf Uhr Zahnarzt. Dreizehn Uhr Arbeit.
+
+    Nghĩa: Thứ Năm bạn làm gì? Tám giờ lớp tiếng Đức. Mười một giờ nha sĩ. Mười ba giờ làm việc.
+
+    B vẫn đoán ra, nhưng câu của A không có *ich*, không có động từ, cũng không biết việc kéo dài đến mấy giờ. Trang lịch cố ý viết tắt. Phần của bạn là biến nó thành lời nói.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Thứ Năm của A và B
+  tag: idea
+  body: |-
+    > Sie möchten am Donnerstag zusammen Kaffee trinken und einen Ausflug planen.
+
+    Nghĩa: Thứ Năm hai bạn muốn cùng uống cà phê và lên kế hoạch một chuyến đi chơi.
+
+    **Kalender A** (8–18 Uhr)
+    - 8.00–10.00 Deutschkurs (lớp tiếng Đức)
+    - 11.00–11.45 Zahnarzt (nha sĩ)
+    - 13.00–15.30 Arbeit im Café (làm ở quán cà phê)
+    - 17.00–18.00 Einkauf mit Linh (đi mua đồ với Linh)
+
+    **Kalender B** (8–18 Uhr)
+    - 8.00–9.30 Besprechung (họp)
+    - 10.00–12.00 Computerkurs (lớp máy tính)
+    - 13.00–14.30 Präsentation (thuyết trình)
+    - 16.00–18.00 Besuch von Tante Rosa (cô Rosa đến chơi)
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: haben, sein hoặc một động từ riêng
+  tag: how
+  body: |-
+    - Lớp học, cuộc hẹn đi với **haben**: *Ich habe Deutschkurs. Ich habe einen Termin beim Zahnarzt.*
+    - Chỗ bạn có mặt đi với **sein**: *Ich bin beim Zahnarzt.* (Mình ở chỗ nha sĩ.)
+    - Danh từ chỉ việc thì đổi thành động từ: *Arbeit* thành *ich **arbeite** im Café*, *Einkauf* thành *ich **kaufe** mit Linh **ein***, *Besuch von Tante Rosa* thành *Tante Rosa **besucht** mich*.
+
+    Nơi của một người làm nghề dùng *beim* hoặc *bei der*: *beim Zahnarzt, beim Friseur, bei der Ärztin*. Nói *Ich habe Zahnarzt* thì người ta hiểu, nhưng nghe vẫn cụt.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Von … bis …, rồi tới động từ
+  tag: how
+  body: |-
+    > Von acht bis zehn **habe** ich Deutschkurs.
+    > Von eins bis halb vier **arbeite** ich im Café.
+    > Danach **bin** ich frei.
+
+    Nghĩa: Từ tám đến mười giờ mình có lớp tiếng Đức. Từ một giờ đến ba rưỡi mình làm ở quán cà phê. Sau đó mình rảnh.
+
+    Cả cụm *von acht bis zehn* tính là một vị trí, nên động từ theo ngay sau.
+
+    **Làm thử:** đọc mục *17.00–18.00 Einkauf mit Linh* thành câu. Kết quả: *Von fünf bis sechs kaufe ich mit Linh ein.*
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Hỏi mười hai giờ, đừng kể từ tám giờ
+  tag: tradeoff
+  body: |-
+    > B: Hast du um zwölf Zeit?
+    > Yếu: Von acht bis zehn habe ich Deutschkurs, um elf bin ich beim Zahnarzt, um eins arbeite ich.
+    > Tốt hơn: Ja, nach dem Zahnarzt bin ich frei. Aber nur bis eins, dann arbeite ich.
+
+    Nghĩa bản tốt hơn: Có, sau khi khám răng mình rảnh. Nhưng chỉ đến một giờ, rồi mình đi làm.
+
+    Bản yếu bắt B tự tìm câu trả lời. Bản tốt hơn trả lời *Ja* ngay, rồi nêu đúng hai mục kề khe trống: việc trước và việc sau.
+  key: Trả lời giờ được hỏi, kèm mục ngay trước hoặc ngay sau.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Kiểm lại bằng hai trang
+  tag: recap
+  body: |-
+    A rảnh 10.00-11.00, 11.45-13.00 và 15.30-17.00. B rảnh 9.30-10.00, 12.00-13.00 và 14.30-16.00. Hai khe chung là **12.00-13.00** và **15.30-16.00**. Uống cà phê và bàn chuyện đi chơi thì khe một tiếng hợp hơn khe nửa tiếng.
+
+    Để tập, lấy lịch thật của bạn ngày mai, đọc mỗi mục thành một câu có *von … bis …* hoặc *um …*. Mục nào không tìm ra động từ, thử *Ich habe …* hoặc *Ich bin bei …*.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: Mục lịch "14.00–15.00 Friseur". Câu nào đúng?
+  options:
+  - Um zwei bin ich beim Friseur.
+  - Um zwei bin ich der Friseur.
+  - Um zwei habe ich beim Friseur.
+  answer: 0
+  why: '"Beim Friseur" là ở tiệm cắt tóc, đi với "bin". "Ich bin der Friseur" nghĩa là mình là thợ cắt tóc. Với
+    "habe" phải có vật đi kèm: "einen Termin beim Friseur".'
+- q: '"Von neun bis elf ___ ich Klavierunterricht."'
+  options:
+  - bin
+  - habe
+  - gehe
+  answer: 1
+  why: 'Giờ học đi với "haben": mình có giờ học piano. "Bin" và "gehe" cần thêm giới từ, như "ich gehe zum Klavierunterricht".'
+- q: Mục lịch "16.00–17.00 Wohnung putzen". Câu nào đúng?
+  options:
+  - Von vier bis fünf ich putze die Wohnung.
+  - Von vier bis fünf putzen ich die Wohnung.
+  - Von vier bis fünf putze ich die Wohnung.
+  answer: 2
+  why: Cụm giờ chiếm vị trí một, động từ chia theo "ich" là "putze" đứng thứ hai. Câu đầu để "ich" chen trước, câu
+    giữa chưa chia động từ.
+- q: 'Lịch của bạn: 9.00–10.00 Bank, 14.30–16.00 Besprechung, 18.00 Kino. Bạn thi hỏi: "Kannst du um drei?" Trả
+    lời thế nào là đúng và gọn?'
+  options:
+  - Von neun bis zehn bin ich bei der Bank.
+  - Nein, bis vier habe ich eine Besprechung.
+  - Ja, um sechs gehe ich ins Kino.
+  answer: 1
+  why: Ba giờ chiều nằm trong cuộc họp 14.30-16.00, nên từ chối và nêu đúng mục đó. Mục ngân hàng không liên quan
+    tới ba giờ, còn "Ja" thì nhận lời vào giờ đang bận.

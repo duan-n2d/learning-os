@@ -1,0 +1,203 @@
+id: goethe-a2-l2-02
+chapter: Goethe A2 · Lesen Teil 2 · Bảng chỉ dẫn
+order: 2302
+title: 1. Stock là tầng mấy? Đánh số tầng kiểu Đức
+level: intermediate
+minutes: 10
+summary: Đối chiếu tên tầng của Đức với cách gọi miền Bắc và miền Nam, đọc được EG, OG, UG và không chọn lệch một
+  tầng.
+learn:
+- Vì sao "1. Stock" không phải tầng sát mặt đường
+- Năm tên tầng cùng chữ viết tắt
+- Chọn theo chữ in trên bảng, không cộng trừ trong đầu
+diagram:
+  nodes:
+  - id: n1
+    label: lệch một tầng
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: năm tên tầng
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: bảng in ngược
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: đừng quy đổi
+    kind: storage
+    x: 84
+    y: 46
+  - id: n5
+    label: tầng không số
+    kind: client
+    x: 50
+    y: 46
+  - id: n6
+    label: trệt, rồi tới 1
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Bước vào cửa, bạn chưa ở "tầng 1"
+  tag: problem
+  body: |-
+    Bạn vào một toà nhà ở Đức. Tầng ngang mặt đường tên là *Erdgeschoss* (tầng trệt) và không mang số. Leo hết một cầu thang mới tới *1. Stock*.
+
+    Người miền Bắc quen gọi tầng sát đất là tầng 1, nên bị lệch đúng một tầng: *1. Stock* là "tầng 2". Cách gọi miền Nam lại khớp sẵn: tầng trệt, lầu 1, lầu 2.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Từ dưới lên trên, kèm chữ viết tắt
+  tag: idea
+  body: |-
+    - *Untergeschoss* (UG): tầng hầm, dưới mặt đường
+    - *Erdgeschoss* (EG): tầng trệt
+    - *1. Stock*, còn gọi *1. Obergeschoss* (1. OG): lầu 1, hay tầng 2 kiểu miền Bắc
+    - *2. Stock* (2. OG): lầu 2, hay tầng 3 kiểu miền Bắc
+    - *Dachgeschoss* (DG): tầng áp mái
+
+    Dấu chấm sau số đọc là "thứ": *1. Stock* đọc *erster Stock*. Bạn đang ở đó thì nói *im ersten Stock*, đang đi lên thì nói *in den ersten Stock*. Từ *die Etage* cũng nghĩa là tầng.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Dòng đầu tiên là tầng cao nhất
+  tag: how
+  body: |-
+    > **Einkaufshaus Sonnenhof**
+    > - **Dachgeschoss:** Café, Dachterrasse
+    > - **2. Stock:** Fernseher, Kameras, Handys
+    > - **1. Stock:** Waschmaschinen, Kühlschränke
+    > - **Erdgeschoss:** Blumen, Zeitungen, Information
+    > - **Untergeschoss:** Supermarkt, Parkplätze
+
+    Nghĩa: Áp mái có quán cà phê, sân thượng. 2. Stock có ti vi, máy ảnh, điện thoại. 1. Stock có máy giặt, tủ lạnh. Tầng trệt có hoa, báo, quầy thông tin. Tầng hầm có siêu thị, chỗ đỗ xe.
+
+    Bảng xếp giống toà nhà thật: cao ở trên, thấp ở dưới. Dòng thứ nhất không phải tầng thứ nhất.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Bài thi so chữ với chữ
+  tag: tradeoff
+  body: |-
+    > Sie suchen einen neuen Kühlschrank.
+    > a 1. Stock, b 2. Stock, c anderer Stock
+
+    Nghĩa: Bạn tìm một tủ lạnh mới. Bảng ghi *Kühlschränke* ở **1. Stock**, vậy chọn **a**.
+
+    Lỗi hay gặp: nghĩ "1. Stock là tầng 2" rồi chọn b. Quy đổi như thế đúng ngoài đời nhưng thừa trong đề, vì a và b dùng cùng kiểu tên với bảng.
+  key: Bảng ghi "1. Stock" thì chọn "1. Stock", không cộng thêm một.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: EG và UG hay bị bỏ quên
+  tag: how
+  body: |-
+    > Sie brauchen Milch und Eier.
+    > a 1. Stock, b 2. Stock, c anderer Stock
+
+    Nghĩa: Bạn cần sữa và trứng. Hai món này ở *Supermarkt*, tức *Untergeschoss*. Tầng hầm cũng là một *Stock* khác, nên chọn **c**.
+
+    Mắt dễ dừng ở những dòng có số. Hãy quét cả dòng cuối bảng.
+
+    **Làm thử:** một bạn người Đức nói *Ich wohne im dritten Stock.* (Mình ở lầu ba.) Theo cách đếm miền Bắc là tầng mấy? Tầng 4: ba cầu thang tính từ mặt đất.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Ba điều cần nhớ về tên tầng
+  tag: recap
+  body: |-
+    - Tầng sát mặt đường là *Erdgeschoss*, bên trên nó mới là *1. Stock*.
+    - Bảng đọc từ trên xuống là từ tầng cao xuống tầng thấp.
+    - *Untergeschoss*, *Erdgeschoss*, *Dachgeschoss* đều có thể là "tầng khác" của câu c.
+
+    Khi chọn đáp án, chỉ so chữ in trên bảng với chữ in trong câu. Khi đi thật ngoài đời, hãy đếm cầu thang.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: Một toà nhà ở Đức có Erdgeschoss, 1. Stock và 2. Stock. Người miền Bắc sẽ gọi 2. Stock là tầng mấy?
+  options:
+  - Tầng 1
+  - Tầng 2
+  - Tầng 3
+  answer: 2
+  why: Miền Bắc đếm tầng sát đất là 1, nên 1. Stock thành tầng 2 và 2. Stock thành tầng 3. Chọn tầng 2 là quên tầng
+    trệt, còn tầng 1 chính là Erdgeschoss.
+- q: 'Bảng: „Dachgeschoss: Café / 2. Stock: Kinderwagen, Babykleidung / 1. Stock: Fahrräder, Helme / Erdgeschoss:
+    Kasse, Information“. Việc: „Ihre Tochter braucht einen Helm für ihr neues Fahrrad.“ Bạn chọn gì?'
+  options:
+  - 1. Stock
+  - 2. Stock
+  - anderer Stock
+  answer: 0
+  why: Con gái bạn cần mũ bảo hiểm để đi xe đạp mới. Helme ghi ở 1. Stock, cứ thế mà chọn. 2. Stock là kết quả của
+    việc cộng thêm một tầng, và ở đó chỉ có đồ cho em bé.
+- q: 'Bảng: „1. Stock: Gardinen, Teppiche / Erdgeschoss: Schmuck, Uhren / Untergeschoss: Werkzeug, Farben“. Việc:
+    „Sie möchten Ihre Küche gelb streichen.“ Bạn chọn gì?'
+  options:
+  - Erdgeschoss
+  - Untergeschoss
+  - anderer Stock
+  answer: 1
+  why: Bạn muốn sơn bếp màu vàng nên cần Farben (sơn), ở Untergeschoss (tầng hầm). Erdgeschoss bán trang sức và
+    đồng hồ. „Anderer Stock“ sẽ là 1. Stock, nơi chỉ có rèm và thảm.
+- q: Trên một tấm bảng viết tắt có dòng „1. OG“. Đó là chỗ nào?
+  options:
+  - Tầng ngang mặt đường
+  - Tầng ngay trên tầng trệt
+  - Tầng áp mái
+  answer: 1
+  why: OG là Obergeschoss, nên 1. OG chính là 1. Stock, nằm ngay trên Erdgeschoss. Tầng ngang mặt đường viết tắt
+    là EG, tầng áp mái là DG.

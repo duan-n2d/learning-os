@@ -1,0 +1,222 @@
+id: delf-a1-ce2-09
+chapter: DELF A1 · Đọc 2 · Tìm đường, tìm chỗ
+order: 1709
+title: 'Giải mẫu: đường tới cửa hàng của Ludivine'
+level: beginner
+minutes: 13
+summary: Một tin nhắn đúng cỡ đề thi, bốn câu chữ và một câu ba bản đồ. Giải từng câu, chỉ ra dòng chứng minh và
+  chỗ gài của lựa chọn sai.
+learn:
+- Đọc một tin chỉ đường cỡ 60 đến 70 từ
+- Phối hợp phương tiện, vị trí, số thứ tự, tầng nhà
+- Giải câu bản đồ bằng chuỗi mũi tên
+diagram:
+  nodes:
+  - id: n1
+    label: tin của Ludivine
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: nghĩa và chuỗi
+    kind: client
+    x: 17
+    y: 12
+  - id: n3
+    label: năm câu hỏi
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: câu 1 và 2
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: câu 3 và 4
+    kind: client
+    x: 83
+    y: 48
+  - id: n6
+    label: câu 5
+    kind: client
+    x: 50
+    y: 53
+  - id: n7
+    label: nơi lấy đáp án
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+  - id: e6
+    from: n1
+    to: n7
+steps:
+- title: Bài đọc 69 từ, tìm nơi đi và nơi đến
+  tag: problem
+  body: |-
+    > Bonjour Tú,
+    > Ma nouvelle boutique est ouverte, viens la voir ! Prends le tram 3 et descends à l'arrêt Arsenal. En face de l'arrêt, il y a une église. Prends la rue à droite de l'église et va tout droit. Au deuxième feu, tourne à gauche et traverse le pont. La boutique est juste après le pont, entre un coiffeur et un café. Mon bureau est au premier étage.
+    > Ludivine
+
+    Lượt một chỉ cần hai điểm: xuống tram ở *Arsenal*, đến *la boutique*. Mọi câu ở giữa là đường nối hai điểm đó.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Bốn khúc trên giấy nháp
+  tag: how
+  body: |-
+    Nghĩa: Chào Tú, cửa hàng mới của mình mở rồi, tới xem nhé! Đi tram số 3 và xuống ở trạm Arsenal. Đối diện trạm có một nhà thờ. Đi vào con phố bên phải nhà thờ và đi thẳng. Ở đèn đỏ thứ hai, rẽ trái và qua cầu. Cửa hàng ở ngay sau cầu, giữa một tiệm cắt tóc và một quán cà phê. Phòng làm việc của mình ở lầu một. Ludivine.
+
+    Chuỗi: phố bên phải nhà thờ → thẳng tới **đèn thứ hai** → **trái** → qua cầu → dừng ngay.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Tự làm trước khi xem lời giải
+  tag: how
+  body: |-
+    1. *Comment est-ce que vous allez à Arsenal ?* (Bạn tới Arsenal bằng gì?) à pied / en tram / en bus
+    2. *Qu'est-ce qu'il y a en face de l'arrêt ?* (Đối diện trạm có gì?) un café / un coiffeur / une église
+    3. *Où est la boutique ?* (Cửa hàng ở đâu?) à côté d'un café / en face de l'arrêt / avant le pont
+    4. *Où est le bureau de Ludivine ?* (Phòng làm việc ở đâu?) au rez-de-chaussée / au premier étage / au deuxième étage
+    5. Bản đồ nào đúng? Trạm tram ở cạnh dưới.
+
+    - [hình 1: lên tới đèn thứ nhất, sang trái, qua cầu, dừng]
+    - [hình 2: lên tới đèn thứ hai, sang phải, qua cầu, dừng]
+    - [hình 3: lên tới đèn thứ hai, sang trái, qua cầu, dừng]
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Phương tiện và chỗ đối diện
+  tag: how
+  body: |-
+    **Câu 1: en tram.** *Prends le tram 3*. Chữ *arrêt* dùng cho cả tram lẫn bus, nên nó không chứng minh là xe buýt. Đi bộ chỉ bắt đầu sau khi xuống tram.
+
+    **Câu 2: une église.** *En face de l'arrêt, il y a une église* gần như chép lại câu hỏi. Tiệm cắt tóc và quán cà phê có thật trong bài, nhưng chúng nằm cạnh cửa hàng, ở đầu bên kia của lộ trình.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Cạnh quán cà phê, lầu một
+  tag: how
+  body: |-
+    **Câu 3: à côté d'un café.** Bài viết *entre un coiffeur et un café*. Đứng giữa hai thứ thì đứng cạnh từng thứ, nên câu này đúng dù chữ khác. *Avant le pont* ngược với *juste après le pont*. Đối diện trạm tram là nhà thờ, còn cửa hàng cách đó hai ngọn đèn.
+
+    **Câu 4: au premier étage.** Lựa chọn *deuxième* mượn số từ *au deuxième feu*. Tầng trệt nghe hợp lý với một cửa hàng, nhưng câu hỏi hỏi phòng làm việc (*le bureau*).
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Hai góc quyết định, một hình còn lại
+  tag: how
+  body: |-
+    **Câu 5: hình 3.** Cả ba hình đều đi lên từ trạm tram, nên so từ ngọn đèn.
+
+    - Hình 1 rẽ ở đèn **thứ nhất**: trái với *au deuxième feu*.
+    - Hình 2 rẽ đúng đèn nhưng sang **phải**: trái với *tourne à gauche*.
+    - Hình 3 khớp cả hai.
+
+    Trạm tram ở cạnh dưới, bạn đi lên, nên bên trái của bạn cũng là bên trái tờ giấy. Câu có chữ *à droite* trong bài là *la rue à droite de l'église*: nó chỉ con phố nào, không phải góc rẽ ở đèn.
+  key: '"À droite de" cộng một danh từ chỉ vị trí, không phải lệnh rẽ.'
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+- title: Bốn câu chữ, bốn chỗ khác nhau
+  tag: recap
+  body: |-
+    Dòng chứng minh nằm rải từ đầu tới cuối: tram ở câu hai, nhà thờ ở câu ba, quán cà phê ở câu áp chót, lầu một ở câu cuối.
+
+    Số thứ tự xuất hiện hai lần, *deuxième feu* và *premier étage*. Đề gài bằng cách đổi chỗ hai số ấy. Khi chữa bài, viết mỗi số thứ tự cùng danh từ của nó, thành từng cặp.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  - n7
+  flow:
+  - e6
+  focus:
+  - n7
+check:
+- q: 'Đọc: "Prenez le bus 14 et descendez à l''arrêt Collège. L''auberge est derrière le collège, au bord d''un
+    lac." Câu hỏi: "Où est l''auberge ?"'
+  options:
+  - près d'un lac
+  - devant le collège
+  - dans le collège
+  answer: 0
+  why: '"Au bord d''un lac" là bên bờ hồ, tức là gần hồ. Nhà trọ ở sau (derrière) trường, nên "devant" ngược vị
+    trí, còn "dans" là ở bên trong.'
+- q: 'Đọc: "Au troisième feu, tourne à droite. Mon appartement est au premier étage, porte 2." Câu hỏi: "À quel
+    étage est l''appartement ?"'
+  options:
+  - au deuxième étage
+  - au troisième étage
+  - au premier étage
+  answer: 2
+  why: '"Premier" đi với "étage". "Troisième" đi với ngọn đèn (feu), còn 2 là số cửa căn hộ. Mỗi con số phải đọc
+    cùng danh từ của nó.'
+- q: 'Đọc: "Sors de la station et prends la rue à gauche du cinéma. Au premier carrefour, tourne à droite." Bản
+    đồ nào đúng?'
+  options:
+  - '[hình: phố bên phải rạp phim, rẽ phải ở ngã tư thứ nhất]'
+  - '[hình: phố bên trái rạp phim, rẽ phải ở ngã tư thứ nhất]'
+  - '[hình: phố bên trái rạp phim, rẽ trái ở ngã tư thứ nhất]'
+  answer: 1
+  why: '"La rue à gauche du cinéma" là con phố nằm bên trái rạp phim. Ở ngã tư thứ nhất thì rẽ phải. Hình đầu sai
+    con phố, hình cuối sai hướng rẽ.'
+- q: 'Đọc: "Passe devant le garage et traverse l''avenue. La crèche est entre une librairie et un jardin." Câu hỏi:
+    "Qu''est-ce qu''il y a à côté de la crèche ?"'
+  options:
+  - une librairie
+  - un garage
+  - une école
+  answer: 0
+  why: Nhà trẻ nằm giữa hiệu sách và khu vườn, nên cạnh nó có hiệu sách. Xưởng xe ở bên kia đại lộ, bạn đi qua trước
+    đó. Trường học không có trong bài.
