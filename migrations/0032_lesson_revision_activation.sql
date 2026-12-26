@@ -49,11 +49,15 @@ CREATE TRIGGER archived_learn_progress_update BEFORE UPDATE ON learn_progress
 CREATE TRIGGER archived_learn_progress_delete BEFORE DELETE ON learn_progress
  WHEN EXISTS(SELECT 1 FROM lesson_revision_activation WHERE old_id IN(OLD.lesson_id))
  BEGIN SELECT RAISE(ABORT,'archived lesson is read-only'); END;
+-- SQLite REPLACE can bypass implicit DELETE triggers with recursive_triggers OFF.
+-- Defend the existing archived attempt's globally unique integer PK as well.
 CREATE TRIGGER archived_practice_attempts_insert BEFORE INSERT ON practice_attempts
  WHEN EXISTS(SELECT 1 FROM lesson_revision_activation WHERE old_id IN(NEW.lesson_id))
+ OR EXISTS(SELECT 1 FROM practice_attempts p JOIN lesson_revision_activation a ON a.old_id=p.lesson_id WHERE p.id=NEW.id)
  BEGIN SELECT RAISE(ABORT,'archived lesson is read-only'); END;
 CREATE TRIGGER archived_practice_attempts_update BEFORE UPDATE ON practice_attempts
  WHEN EXISTS(SELECT 1 FROM lesson_revision_activation WHERE old_id IN(OLD.lesson_id,NEW.lesson_id))
+ OR EXISTS(SELECT 1 FROM practice_attempts p JOIN lesson_revision_activation a ON a.old_id=p.lesson_id WHERE p.id=NEW.id)
  BEGIN SELECT RAISE(ABORT,'archived lesson is read-only'); END;
 CREATE TRIGGER archived_practice_attempts_delete BEFORE DELETE ON practice_attempts
  WHEN EXISTS(SELECT 1 FROM lesson_revision_activation WHERE old_id IN(OLD.lesson_id))

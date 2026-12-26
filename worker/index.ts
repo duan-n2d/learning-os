@@ -124,9 +124,9 @@ async function trackSummaries(env: Env): Promise<TrackSummary[]> {
        (SELECT count(*) FROM cards c JOIN decks d ON d.id = c.deck_id LEFT JOIN card_state cs ON cs.card_id = c.id
           WHERE d.track_id = t.id AND c.suspended = 0 AND ${activeCardIdentityPredicate} AND cs.card_id IS NULL) AS new_available,
        (SELECT count(*) FROM questions q WHERE q.track_id = t.id AND q.active = 1) AS questions,
-       (SELECT count(*) FROM learn_lessons ll WHERE ll.track_id = t.id) AS learn_total,
+       (SELECT count(*) FROM learn_lessons ll WHERE ll.track_id = t.id AND NOT EXISTS (SELECT 1 FROM lesson_revision_activation a WHERE a.old_id = ll.id)) AS learn_total,
        (SELECT count(*) FROM track_plans tp WHERE tp.track_id = t.id) AS has_plan,
-       (SELECT count(*) FROM learn_lessons ll JOIN learn_progress lp ON lp.lesson_id = ll.id WHERE ll.track_id = t.id AND lp.done = 1) AS learn_done,
+       (SELECT count(*) FROM learn_lessons ll JOIN learn_progress lp ON lp.lesson_id = ll.id WHERE ll.track_id = t.id AND lp.done = 1 AND NOT EXISTS (SELECT 1 FROM lesson_revision_activation a WHERE a.old_id = ll.id)) AS learn_done,
        (SELECT count(*) FROM lessons l WHERE l.track_id = t.id) AS lessons_total,
        (SELECT count(*) FROM lessons l JOIN lesson_progress lp ON lp.lesson_id = l.id
           WHERE l.track_id = t.id AND lp.status = 'mastered') AS lessons_mastered,
