@@ -23,7 +23,8 @@ imports. Versioned archive/active identity tables do not yet exist; their backup
 and restore need a separate compatibility decision before activation. This
 patch covers the lesson/card history fixture and does not claim full backup
 completeness (e.g. track plans and AI audit logs are not exported by the current
-table list). Derived search/index state and policy-gated knowledge need their own
+table list). Export also reads tables in independent sequential queries, not a snapshot: concurrent study can produce an inconsistent backup. Quiesce all writers or use a separately verified staged snapshot before export, then verify exact row/ID and history manifests and foreign keys before approving a cutover.
+Derived search/index state and policy-gated knowledge need their own
 restore checks. No production restore or source data is needed.
 
 Run `npm ci` then `node tests/restore-history.test.mjs` on Node 24.
