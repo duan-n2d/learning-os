@@ -64,12 +64,20 @@ try {
   const oldCard=db.prepare('SELECT * FROM cards WHERE id=?').get(old)
   const payload=db.prepare('SELECT json_array(front,back,reading,han_viet,example,tags,position,extra) p FROM cards WHERE id=?').get(old).p
   const replacementPayload=JSON.stringify(['Edited synthetic prompt','Materially different answer',null,null,'fresh example','[]',0,null])
-  const activate=db.prepare('INSERT INTO card_revision_activation VALUES(?,?,?,?,?,?)')
-  const activation=[old,replacement,deck,payload,replacementPayload,123]
+  const activate=db.prepare('INSERT INTO card_revision_activation VALUES(?,?,?,?,?,?,?)')
+  const activation=[old,replacement,deck,'fixture-cards',payload,replacementPayload,123]
   const assertOldQueue=async()=>{for(const w of [base,revised])assert.deepEqual((await w.buildQueue(env,opts)).cards.map(c=>c.id),[old]);assert.deepEqual(snapshot(),dueHistory)}
   await assertOldQueue()
-  assert.throws(()=>activate.run(old,replacement,'wrong-deck',payload,replacementPayload,123),/invalid card revision/)
-  assert.throws(()=>activate.run(old,replacement,deck,'[]',replacementPayload,123),/invalid card revision/)
+  // Before activation, owner changes are not frozen; activation still refuses stale ownership.
+  assert.throws(()=>activate.run(old,replacement,deck,'wrong-track',payload,replacementPayload,123),/invalid card revision/)
+  db.prepare("UPDATE decks SET source='user' WHERE id=?").run(deck)
+  assert.throws(()=>activate.run(...activation),/invalid card revision/)
+  db.prepare("UPDATE decks SET source='seed' WHERE id=?").run(deck)
+  db.prepare("UPDATE tracks SET source='user' WHERE id=?").run('fixture-cards')
+  assert.throws(()=>activate.run(...activation),/invalid card revision/)
+  db.prepare("UPDATE tracks SET source='seed' WHERE id=?").run('fixture-cards')
+  assert.throws(()=>activate.run(old,replacement,'wrong-deck','fixture-cards',payload,replacementPayload,123),/invalid card revision/)
+  assert.throws(()=>activate.run(old,replacement,deck,'fixture-cards','[]',replacementPayload,123),/invalid card revision/)
   db.prepare('INSERT INTO cards(id,deck_id,front,back,source,suspended,created_at) VALUES(?,?,?,?,?,?,?)').run(replacement,deck,'collision','collision','user',1,123)
   assert.throws(()=>activate.run(...activation),/invalid card revision/)
   db.prepare('DELETE FROM cards WHERE id=?').run(replacement)
@@ -81,13 +89,28 @@ try {
   await assertOldQueue()
   console.log('PASS wrong deck, wrong predecessor payload, collision and interrupted activation preserve queue/history')
   activate.run(...activation)
+  db.prepare("UPDATE decks SET name='Renamed deck',description='Changed display metadata' WHERE id=?").run(deck)
+  db.prepare("UPDATE tracks SET name='Renamed track',description='Changed display metadata' WHERE id=?").run('fixture-cards')
+  db.prepare("INSERT INTO tracks(id,kind,name,source,created_at) VALUES('other-track','language','Other','seed',0)").run()
+  for(const [sql,args] of [
+    ["UPDATE decks SET source='user' WHERE id=?",[deck]],
+    ["UPDATE decks SET track_id='other-track' WHERE id=?",[deck]],
+    ["UPDATE tracks SET source='user' WHERE id=?",['fixture-cards']],
+    ['INSERT OR REPLACE INTO decks SELECT * FROM decks WHERE id=?',[deck]],
+    ['INSERT OR REPLACE INTO tracks SELECT * FROM tracks WHERE id=?',['fixture-cards']]
+  ])assert.throws(()=>db.prepare(sql).run(...args),/immutable card revision|FOREIGN KEY/)
+  assert.equal(db.prepare('SELECT source,track_id,name FROM decks WHERE id=?').get(deck).source,'seed')
+  assert.equal(db.prepare('SELECT track_id FROM decks WHERE id=?').get(deck).track_id,'fixture-cards')
+  assert.equal(db.prepare('SELECT name FROM decks WHERE id=?').get(deck).name,'Renamed deck')
+  assert.equal(db.prepare('SELECT name FROM tracks WHERE id=?').get('fixture-cards').name,'Renamed track')
+  assert.equal(db.prepare('SELECT source FROM tracks WHERE id=?').get('fixture-cards').source,'seed')
   const afterActivate=db.prepare('SELECT total_changes() n').get().n
   activate.run(...activation)
   assert.equal(db.prepare('SELECT total_changes() n').get().n,afterActivate)
-  assert.throws(()=>activate.run(old,replacement,deck,payload,replacementPayload,456),/invalid card revision/)
+  assert.throws(()=>activate.run(old,replacement,deck,'fixture-cards',payload,replacementPayload,456),/invalid card revision/)
   assert.deepEqual(snapshot(),dueHistory)
   for(const runtime of [base,revised]){const q=await runtime.buildQueue(env,opts);assert.equal(q.cards.length,1);assert.equal(q.cards[0].id,replacement);assert.equal(q.cards[0].front,'Edited synthetic prompt');assert.equal(q.cards[0].back,'Materially different answer');assert.equal(q.cards[0].state,null)}
-  console.log('PASS atomic activation, exact retry zero writes and independent replacement queue in both workers')
+  console.log('PASS atomic activation, immutable parent ownership with editable display metadata, exact retry zero writes and independent replacement queue in both workers')
   await assert.rejects(revised.reviewCard(env,old,3,100), {status:409})
   await assert.rejects(base.reviewCard(env,old,3,100), /immutable card revision history/)
   await assert.rejects(base.resetCard(env,old), /immutable card revision history/)
