@@ -583,34 +583,39 @@ app.get('/export', async (c) => {
 
 app.post('/import', async (c) => {
   const b = await validateRestoreBackup(c.env.DB, TABLES, await readRestoreBackup(c.req.raw))
-  // Prototype: only restore into an isolated, migrated, unseeded staging database.
-  // Never replace parent rows: SQLite REPLACE deletes the conflicting parent first.
-  // This read-only preflight is not a distributed lock; concurrent writes must be disabled.
-  for (const t of [...TABLES, 'track_plans', 'ai_log', 'lesson_step_documents']) {
+  // Bounded prototype for a fresh, offline staging database, never in-place.
+  const protectedTables = [...TABLES, 'track_plans', 'ai_log', 'lesson_step_documents']
+  const policyRequired = c.env.KNOWLEDGE_CONTENT_POLICY !== 'off'
+  const lists = TABLES.map(t => ({
+    t,
+    list: policyRequired && t === 'knowledge_safety' ? [] :
+      (b.tables[t] ?? []).filter(r => t !== 'settings' || !String(r.key).startsWith('ai_key_')),
+  }))
+  const rows = lists.reduce((n, x) => n + x.list.length, 0)
+  // Conservative one-batch envelope; large imports need a separate offline path.
+  // At most 41 schema reads, 44 emptiness reads, and one atomic batch per request.
+  if (rows > 500) throw new HttpError(413, 'Backup exceeds atomic staging row limit.')
+  for (const t of protectedTables) {
     if (await c.env.DB.prepare(`SELECT 1 FROM ${t} LIMIT 1`).first()) {
       throw new HttpError(409, 'Restore requires an empty staging database; no rows were imported.')
     }
   }
   const warnings = b.version === 1 ? ['Legacy backups may omit practice attempts; missing history cannot be recovered.'] : []
-  // Backup JSON is caller supplied: imported audit rows cannot authorize content.
-  // Imported source/chunk changes must be reviewed again under the current policy.
-  const policyRequired = c.env.KNOWLEDGE_CONTENT_POLICY !== 'off'
-  if (policyRequired && ['knowledge_sources', 'knowledge_revisions', 'knowledge_chunks', 'knowledge_safety'].some((t) => (b.tables?.[t]?.length ?? 0) > 0)) await c.env.DB.prepare('DELETE FROM knowledge_safety').run()
-  let rows = 0
-  for (const t of TABLES) {
-    if (policyRequired && t === 'knowledge_safety') continue
-    const list = (b.tables[t] ?? []).filter((r) => t !== 'settings' || !String(r.key).startsWith('ai_key_'))
-    for (let i = 0; i < list.length; i += 50) {
-      const stmts = list.slice(i, i + 50).map((r) => {
-        const cols = Object.keys(r)
-        return c.env.DB.prepare(`INSERT INTO ${t} (${cols.join(',')}) VALUES (${cols.map((_, j) => `?${j + 1}`).join(',')})`).bind(
-          ...cols.map((k) => r[k] as string | number | null),
-        )
-      })
-      if (stmts.length) await c.env.DB.batch(stmts)
-      rows += stmts.length
+  // Recheck emptiness inside the write transaction. settings.value is NOT NULL,
+  // so any prior writer makes the first statement fail, rolling back the batch.
+  // On an empty store the statement inserts nothing. No permanent guard row.
+  const occupied = protectedTables.map(t => `EXISTS(SELECT 1 FROM ${t})`).join(' OR ')
+  const stmts = [c.env.DB.prepare(`INSERT INTO settings(key,value) SELECT '__restore_guard__',NULL WHERE ${occupied}`)]
+  for (const {t,list} of lists) {
+    for (const r of list) {
+      const cols = Object.keys(r)
+      stmts.push(c.env.DB.prepare(`INSERT INTO ${t} (${cols.join(',')}) VALUES (${cols.map((_, j) => `?${j + 1}`).join(',')})`).bind(
+        ...cols.map(k => r[k] as string | number | null),
+      ))
     }
   }
+  // One D1 batch is a transaction; FK/UNIQUE/CHECK failures roll back all writes.
+  await c.env.DB.batch(stmts)
   return c.json({ rows, warnings })
 })
 

@@ -10,16 +10,20 @@ This draft changes export to version 2 including `practice_attempts` (after thei
 lesson parents), and rejects populated restore targets before writing. It uses
 plain INSERT, not REPLACE. Version 1 remains recoverable only in an empty staging
 database and returns a warning: missing attempts cannot be reconstructed.
-Version 2 requires every listed table array and every destination column, including nullable fields; unknown tables/columns, non-object rows, missing required values, invalid scalar types and duplicate primary keys are rejected in a read-only preflight. Version 1 may omit tables or newer nullable/defaulted columns. A version-omitted payload is rejected before writing rather than guessed to be a complete backup. Input is bounded to 16 MiB UTF-8 and 50,000 rows; larger backups need a separately designed staged import path. The schema check uses PRAGMA table_info and is verified in local SQLite, not against remote D1.
+Version 2 requires every listed table array and every destination column, including nullable fields; unknown tables/columns, non-object rows, missing required values, invalid scalar types and duplicate primary keys are rejected in a read-only preflight. Version 1 may omit tables or newer nullable/defaulted columns. A version-omitted payload is rejected before writing rather than guessed to be a complete backup. Input is bounded to 16 MiB UTF-8 and 50,000 parsed rows. Actual imported rows are conservatively capped at 500 for this prototype; larger backups are refused before any mutation and require a separate offline staging path. The schema check uses PRAGMA table_info and is verified against local SQLite and local D1, not remote D1.
 The intended workflow is migrate an isolated inactive target, restore and verify
 exact histories, then separately approve a cutover. It is not an in-place merge.
 
-**Not release-ready:** the read-only preflight is not a distributed write lock;
-the staging target must have no other writers. Restore still uses multiple D1
-batches and can be partial on relational violations (foreign keys, non-primary UNIQUE constraints, CHECK constraints), interruption or quota; structural preflight is not an atomic relational validator. Discard the
-staging database rather than retry into populated state. Do not revert to the
-old Worker on a populated protected store: it still accepts old replacement
-imports. Versioned archive/active identity tables do not yet exist; their backup
+**Not release-ready:** the target must remain isolated from all other writers and
+never be promoted automatically. The bounded path uses one D1 batch, with an
+in-transaction occupancy guard before all INSERTs; it has at most 41 schema
+reads, 44 emptiness probes and one batch call. Local D1 tests verify rollback
+on an invalid foreign key, exact v2 roundtrip, 500-row success, over-limit
+refusal before writes, and competing disjoint imports. This does not establish
+remote D1 CPU/size/quota headroom, nor snapshot consistency or production
+cutover safety. Do not revert to the old Worker on a populated protected store:
+it still accepts old replacement imports.
+Versioned archive/active identity tables do not yet exist; their backup
 and restore need a separate compatibility decision before activation. This
 patch covers the lesson/card history fixture and does not claim full backup
 completeness (e.g. track plans and AI audit logs are not exported by the current
@@ -30,3 +34,5 @@ restore checks. No production restore or source data is needed.
 Run `npm ci` then `node tests/restore-history.test.mjs` on Node 24.
 The baseline reproduction was run before implementing the guard using
 `node tests/restore-history.test.mjs --baseline` against the original Worker.
+
+Run node tests/restore-local-d1.test.mjs with locked Node 24 dependencies for the actual local Miniflare/workerd D1 regression. Each database is synthetic and in-memory, with no remote bindings, and disposed on exit.
