@@ -63,7 +63,7 @@ steps:
   - title: Covering index, khỏi chạm bảng
     tag: how
     body: |
-      Nếu index chứa đủ mọi cột mà truy vấn cần (cả trong SELECT lẫn WHERE) thì database trả kết quả ngay từ index, không phải nhảy sang bảng. Đây là index-only scan. PostgreSQL cho thêm cột phụ bằng `INCLUDE`.
+      Nếu index chứa đủ mọi cột mà truy vấn cần (cả trong SELECT lẫn WHERE) thì engine có thể phục vụ kết quả từ index; đây là index-only scan. PostgreSQL cho thêm cột phụ bằng `INCLUDE`. Đủ cột chỉ làm scan này có thể thực hiện: PostgreSQL vẫn cần kiểm tra MVCC visibility. Nếu visibility map chưa đánh dấu page là all-visible, nó phải thăm heap; hãy xem `EXPLAIN (ANALYZE, BUFFERS)` thay vì hứa không có heap fetch.
     flow: [e2, e5]
     focus: [idx, res]
   - title: Selectivity quyết định có đáng dùng không
@@ -93,4 +93,4 @@ check:
   - q: Covering index giúp gì?
     options: ["Giảm dung lượng index", "Trả kết quả từ index mà không phải đọc bảng", "Tự động thêm cột mới", "Làm ghi nhanh hơn"]
     answer: 1
-    why: Mọi cột cần dùng đã nằm trong index nên bỏ qua bước nhảy sang bảng.
+    why: Index chứa đủ cột để index-only scan có thể dùng. PostgreSQL có thể vẫn đọc heap khi visibility map chưa đánh dấu page all-visible; kiểm `EXPLAIN (ANALYZE, BUFFERS)` để xác nhận.
