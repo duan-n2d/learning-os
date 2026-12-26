@@ -65,6 +65,7 @@ if(process.argv.includes('--baseline')){
   assert.equal((await malformed.request('import',{...old,version:2})).status,400)
   assert.equal(counts(malformed.db),malformedBefore)
   const invalid = [
+    ['missing version', b=>delete b.version, 400],
     ['missing table', b=>delete b.tables.learn_progress, 400],
     ['non-array', b=>b.tables.cards={}, 400],
     ['null row', b=>b.tables.cards=[null], 400],
@@ -88,7 +89,7 @@ if(process.argv.includes('--baseline')){
     assert.equal(counts(target.db),before,label+' no writes')
     target.db.close()
   }
-  console.log('PASS 14 adversarial preflight cases refused before first write')
+  console.log('PASS 15 adversarial preflight cases refused before first write')
   const oldFresh=fixture()
   const oldResult=await oldFresh.request('import',old)
   assert.equal(oldResult.status,200)

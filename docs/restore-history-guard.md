@@ -10,7 +10,7 @@ This draft changes export to version 2 including `practice_attempts` (after thei
 lesson parents), and rejects populated restore targets before writing. It uses
 plain INSERT, not REPLACE. Version 1 remains recoverable only in an empty staging
 database and returns a warning: missing attempts cannot be reconstructed.
-Version 2 requires every listed table array and every destination column, including nullable fields; unknown tables/columns, non-object rows, missing required values, invalid scalar types and duplicate primary keys are rejected in a read-only preflight. Version 1 may omit tables or newer nullable/defaulted columns. Input is bounded to 16 MiB UTF-8 and 50,000 rows; larger backups need a separately designed staged import path. The schema check uses PRAGMA table_info and is verified in local SQLite, not against remote D1.
+Version 2 requires every listed table array and every destination column, including nullable fields; unknown tables/columns, non-object rows, missing required values, invalid scalar types and duplicate primary keys are rejected in a read-only preflight. Version 1 may omit tables or newer nullable/defaulted columns. A version-omitted payload is rejected before writing rather than guessed to be a complete backup. Input is bounded to 16 MiB UTF-8 and 50,000 rows; larger backups need a separately designed staged import path. The schema check uses PRAGMA table_info and is verified in local SQLite, not against remote D1.
 The intended workflow is migrate an isolated inactive target, restore and verify
 exact histories, then separately approve a cutover. It is not an in-place merge.
 
