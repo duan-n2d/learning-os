@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router'
 import { Row } from './Page'
 import { renderMarkdown } from '../lib/markdown'
 import { getToken } from '../lib/api'
+import { speechLang } from '../lib/speech'
+import { readAloud, stopReading } from '../lib/read-aloud'
 
 /** Loading line: the margin line is already there; the body says what is being fetched. */
 export function Loading({ children }: { children: ReactNode }) {
@@ -111,12 +113,9 @@ export function HanBoxes({ text, size = 'lg' }: { text: string; size?: 'lg' | 's
 }
 
 /** Speak text with the browser's TTS. Returns false when unavailable. */
+const cardSpeechOwner = Symbol('card-speech')
 export function speak(text: string, lang: string | null) {
-  if (!('speechSynthesis' in window)) return false
-  const u = new SpeechSynthesisUtterance(text)
-  if (lang) u.lang = lang
-  u.rate = 0.9
-  window.speechSynthesis.cancel()
-  window.speechSynthesis.speak(u)
-  return true
+  const language = speechLang(lang)
+  if (!language) { stopReading(cardSpeechOwner); return false }
+  return readAloud(cardSpeechOwner, [{ text, lang: language }]).started
 }

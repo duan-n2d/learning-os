@@ -245,7 +245,7 @@ export function ReviewScreen() {
                     type="button"
                     className="btn btn--quiet"
                     onClick={() => {
-                      if (!speak(card.front, card.lang)) setTtsMissing(true)
+                      setTtsMissing(!speak(card.front, card.lang))
                     }}
                   >
                     Đọc to
@@ -255,7 +255,7 @@ export function ReviewScreen() {
                   {explain?.id === card.id && explain.busy ? 'Đang hỏi AI…' : card.lang ? 'Hỏi AI về từ này' : 'Hỏi AI về thẻ này'}
                 </button>
               </div>
-              {ttsMissing && <p className="small muted">Trình duyệt này không có giọng đọc. Thử Chrome hoặc Edge.</p>}
+              {ttsMissing && <p className="small muted">Chưa có giọng đọc cục bộ cho ngôn ngữ này. Hãy cài giọng trên thiết bị.</p>}
               {explain?.id === card.id && explain.text && (
                 <div className="fcard__ai">
                   <Markdown text={explain.text} />

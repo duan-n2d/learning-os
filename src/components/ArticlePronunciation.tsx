@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { speak } from './bits'
+import { readAloud, stopReading } from '../lib/read-aloud'
+import { speechLang, speechSegments } from '../lib/speech'
 
 type Example = { text: string; ipa?: string; note: string }
 
@@ -49,19 +50,33 @@ export function ArticlePronunciation({ articleId, trackId, selection }: { articl
   const recorder = useRef<MediaRecorder | null>(null)
   const stream = useRef<MediaStream | null>(null)
   const url = useRef('')
+  const owner = useRef(Symbol('article-pronunciation')).current
   const mounted = useRef(true)
-  useEffect(() => () => {
+  useEffect(() => () => stopReading(owner), [articleId, owner])
+  useEffect(() => {
+    mounted.current = true
+    return () => {
     mounted.current = false
     recorder.current?.stop()
     stream.current?.getTracks().forEach((track) => track.stop())
     if (url.current) URL.revokeObjectURL(url.current)
+    }
   }, [])
   const lang = languages[trackId]
   if (!lang) return null
   const samples = examples[articleId] ?? []
 
+  function playSegments(segments: ReturnType<typeof speechSegments>) {
+    setError(readAloud(owner, segments, (e) => { if (e && mounted.current) setError(e) }).note)
+  }
+
   function play(text: string) {
-    setError(speak(text, lang) ? '' : 'Trình duyệt này không hỗ trợ đọc văn bản. Hãy thử trình duyệt có Speech Synthesis.')
+    const language = speechLang(lang)
+    if (language) playSegments([{ text, lang: language }])
+  }
+
+  function playSelection() {
+    playSegments(speechSegments([{ text: selection }], speechLang(trackId)))
   }
 
   async function startRecording() {
@@ -110,7 +125,7 @@ export function ArticlePronunciation({ articleId, trackId, selection }: { articl
       )}
       <div className="article-pronunciation__selection">
         <span className="small">{selection ? `Đã chọn: ${selection}` : 'Bôi đen một từ hoặc cụm từ trong bài để nghe thêm.'}</span>
-        <button type="button" className="btn" disabled={!selection} onClick={() => play(selection)}>Nghe đoạn đã chọn</button>
+        <button type="button" className="btn" disabled={!selection} onClick={playSelection}>Nghe đoạn đã chọn</button>
       </div>
       <div className="article-pronunciation__selection">
         <span className="small">Tự ghi âm, nghe lại và so với mẫu. Bản ghi chỉ ở thiết bị này, không được tải lên hay chấm điểm.</span>

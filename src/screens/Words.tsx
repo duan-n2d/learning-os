@@ -111,17 +111,21 @@ function Extra({ x }: { x: WordExtra }) {
 }
 
 function SpeakBtn({ text, lang, label = 'Nghe' }: { text: string; lang: string; label?: string }) {
+  const [missing, setMissing] = useState(false)
   return (
+    <>
     <button
       type="button"
       className="btn btn--quiet word__speak"
       aria-label={`${label}: ${text}`}
       onClick={() => {
-        speak(text, lang)
+        setMissing(!speak(text, lang))
       }}
     >
       {label}
     </button>
+    {missing && <span className="small muted" role="status">Chưa có giọng đọc cục bộ.</span>}
+    </>
   )
 }
 

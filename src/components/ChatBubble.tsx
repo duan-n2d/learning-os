@@ -3,17 +3,11 @@ import { Link, useLocation } from 'react-router'
 import type { ChatMessage, ChatSaveResult, ChatThread, ChatThreadFull, TrackSummary } from '../../shared/types'
 import { api, errMsg } from '../lib/api'
 import { Markdown } from './bits'
-import { studyChatRoute } from '../lib/chat-launcher'
+import { routeTrack, studyChatRoute } from '../lib/chat-launcher'
 import { CurrentLessonChat } from '../lib/lesson-chat'
 import { lessonStepHref, supportsLessonChat } from '../../shared/lesson-chat'
 
 const KEY = 'chat-thread'
-
-/** The track the current page belongs to, so a new conversation starts with the right context. */
-function routeTrack(path: string): string | null {
-  const m = path.match(/^\/(?:tracks|learn|library)\/([a-z0-9-]+)/)
-  return m && m[1] !== 'questions' ? m[1] : null
-}
 
 interface Saving {
   msg: ChatMessage
@@ -332,7 +326,7 @@ export function ChatBubble({ page = false, initiallyOpen = false }: { page?: boo
         </button>
       )}
       {open && (
-        <section className={'chat' + (page ? ' chat--page' : '')} role="dialog" aria-label="Hỏi AI">
+        <section className={'chat' + (page ? ' chat--page' : '')} role="dialog" aria-label="Hỏi AI" data-track={activeLessonStep ? undefined : thread?.track_id ?? undefined}>
           <header className="chat__head">
             <strong>{view === 'history' ? 'Lịch sử' : thread?.title ?? 'Hỏi AI'}</strong>
             <span className="chat__tools">
