@@ -1,3 +1,4 @@
+import { readRestoreBackup, validateRestoreBackup } from './restore-backup'
 import { assertCardNotRetired, activeCardIdentityPredicate } from './card-identity'
 import { assessmentApi } from './assessment'
 import { Hono } from 'hono'
@@ -581,10 +582,7 @@ app.get('/export', async (c) => {
 })
 
 app.post('/import', async (c) => {
-  const b = await body<{ version?: number; tables?: Record<string, Record<string, unknown>[]> }>(c)
-  if (!b.tables) throw new HttpError(400, 'File không đúng định dạng xuất của learning-os (thiếu "tables").')
-  if (b.version !== 1 && b.version !== 2) throw new HttpError(400, 'Unsupported backup version.')
-  if (b.version === 2 && !Array.isArray(b.tables.practice_attempts)) throw new HttpError(400, 'Version 2 backup is missing practice_attempts.')
+  const b = await validateRestoreBackup(c.env.DB, TABLES, await readRestoreBackup(c.req.raw))
   // Prototype: only restore into an isolated, migrated, unseeded staging database.
   // Never replace parent rows: SQLite REPLACE deletes the conflicting parent first.
   // This read-only preflight is not a distributed lock; concurrent writes must be disabled.
@@ -604,7 +602,7 @@ app.post('/import', async (c) => {
     const list = (b.tables[t] ?? []).filter((r) => t !== 'settings' || !String(r.key).startsWith('ai_key_'))
     for (let i = 0; i < list.length; i += 50) {
       const stmts = list.slice(i, i + 50).map((r) => {
-        const cols = Object.keys(r).filter((k) => /^[a-z_]+$/.test(k))
+        const cols = Object.keys(r)
         return c.env.DB.prepare(`INSERT INTO ${t} (${cols.join(',')}) VALUES (${cols.map((_, j) => `?${j + 1}`).join(',')})`).bind(
           ...cols.map((k) => r[k] as string | number | null),
         )

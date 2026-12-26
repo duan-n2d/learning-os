@@ -64,6 +64,31 @@ if(process.argv.includes('--baseline')){
   const malformedBefore=counts(malformed.db)
   assert.equal((await malformed.request('import',{...old,version:2})).status,400)
   assert.equal(counts(malformed.db),malformedBefore)
+  const invalid = [
+    ['missing table', b=>delete b.tables.learn_progress, 400],
+    ['non-array', b=>b.tables.cards={}, 400],
+    ['null row', b=>b.tables.cards=[null], 400],
+    ['array row', b=>b.tables.cards=[[]], 400],
+    ['unknown table', b=>b.tables.unknown=[], 400],
+    ['unknown column', b=>b.tables.cards[0].unknown_column_fixture='x', 400],
+    ['missing nullable column', b=>delete b.tables.cards[0].example, 400],
+    ['missing primary key', b=>delete b.tables.cards[0].id, 400],
+    ['null primary key', b=>b.tables.cards[0].id=null, 400],
+    ['false numeric type', b=>b.tables.card_state[0].reps='1', 400],
+    ['nested value', b=>b.tables.cards[0].back={}, 400],
+    ['duplicate primary key', b=>b.tables.cards.push(b.tables.cards[0]), 400],
+    ['too many rows', b=>b.tables.notes=Array(50001).fill({}), 413],
+    ['too many bytes', b=>b.tables.cards[0].back='x'.repeat(16*1024*1024), 413],
+  ]
+  for(const [label,mutate,status] of invalid){
+    const target=fixture(), payload=structuredClone(backup)
+    mutate(payload)
+    const before=counts(target.db)
+    assert.equal((await target.request('import',payload)).status,status,label)
+    assert.equal(counts(target.db),before,label+' no writes')
+    target.db.close()
+  }
+  console.log('PASS 14 adversarial preflight cases refused before first write')
   const oldFresh=fixture()
   const oldResult=await oldFresh.request('import',old)
   assert.equal(oldResult.status,200)
