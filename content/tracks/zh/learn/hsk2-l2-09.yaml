@@ -1,0 +1,256 @@
+id: hsk2-l2-09
+chapter: HSK 2 · Nghe 2 · Nghe hội thoại, ghép tranh
+order: 2009
+title: 'Giải mẫu câu 6 đến 10: sáu tranh, đoạn mẫu và năm đoạn'
+level: beginner
+minutes: 14
+summary: 'Làm trọn một bộ A-F đúng cỡ đề thi: gạch tranh của đoạn mẫu, ghi nhãn, tách một cặp gần giống nhau và
+  giải từng câu có bằng chứng.'
+learn:
+- Thứ tự làm việc cho cả một bộ
+- Tách hai cảnh gọi điện trong cùng trời mưa
+- Với mỗi câu, nói được vì sao tranh gần nhất bị loại
+- Kiểm cả bộ khi đã ghép xong
+diagram:
+  nodes:
+  - id: n1
+    label: sáu tranh
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: nhãn và cặp
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: câu 6
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: câu 7 và 10
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: câu 8 và 9
+    kind: client
+    x: 83
+    y: 48
+  - id: n6
+    label: kiểm cả bộ
+    kind: storage
+    x: 50
+    y: 53
+  - id: n7
+    label: thứ tự làm
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+  - id: e6
+    from: n1
+    to: n7
+steps:
+- title: Bộ tranh và đoạn mẫu
+  tag: problem
+  body: |-
+    - A [tranh: người đàn ông thử áo đỏ, người bán cầm áo đen]
+    - B [tranh: người phụ nữ gọi điện trên phố, trời mưa]
+    - C [tranh: cô gái đưa hoa cho thầy giáo]
+    - D [tranh: người đàn ông ngồi trên giường bệnh, tay băng trắng]
+    - E [tranh: người phụ nữ gọi điện ở nhà, ngoài cửa sổ trời mưa]
+    - F [tranh: hai người chạy bộ]
+
+    Đoạn mẫu:
+
+    > **Nữ:** 你跑得太快了！(Nǐ pǎo de tài kuài le!) Anh chạy nhanh quá!
+    > **Nam:** 好，我慢一点儿。(Hǎo, wǒ màn yìdiǎnr.) Được, anh chậm lại một chút.
+
+    *Pǎo* (chạy) là **F**. Gạch F. Còn năm tranh cho năm câu.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Đánh dấu trước khi có câu 6
+  tag: idea
+  body: |-
+    Ghi nhãn cho năm tranh còn lại:
+
+    - A: 买衣服 (mǎi yīfu) mua quần áo
+    - C: 送花 (sòng huā) tặng hoa
+    - D: 手 (shǒu) tay, 医院 (yīyuàn) bệnh viện
+    - B và E: 打电话 (dǎ diànhuà) gọi điện, 下雨 (xià yǔ) mưa
+
+    B và E trùng nhãn nên là một **cặp**. Nối chúng lại và ghi chỗ khác: 路上 (lù shang) trên đường, 家里 (jiā li) trong nhà. Từ giờ, nghe *wèi* (a lô) hay *yǔ* (mưa) thì chưa chọn, phải chờ nơi chốn.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Hai chiếc áo, một người thử
+  tag: how
+  body: |-
+    > **Nam:** 这件红色的有点儿小。(Zhè jiàn hóngsè de yǒudiǎnr xiǎo.) Cái màu đỏ này hơi chật.
+    > **Nữ:** 您看看黑色的，大一点儿。(Nín kànkan hēisè de, dà yìdiǎnr.) Anh xem cái màu đen này, rộng hơn một chút.
+
+    - 件 (jiàn) là lượng từ của áo.
+    - *Nín kànkan* (mời anh xem) là lời người bán hàng.
+    - Hai màu khớp với hai chiếc áo trong tranh.
+
+    Chọn **A**. Tranh C cũng có hai người và một món đồ trên tay, nhưng tặng hoa thì không ai chê chật.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Tách cặp B và E
+  tag: how
+  body: |-
+    Câu 7:
+
+    > **Nữ:** 喂，下大雨了，你什么时候回来？(Wèi, xià dàyǔ le, nǐ shénme shíhou huílái?) A lô, mưa to rồi, khi nào anh về?
+    > **Nam:** 我还在公司，你在家吃吧，别等我。(Wǒ hái zài gōngsī, nǐ zài jiā chī ba, bié děng wǒ.) Anh còn ở công ty, em ở nhà ăn đi, đừng đợi anh.
+
+    Lần một ghi "B/E". Lần hai: *nǐ zài jiā* (em ở nhà) cho **E**.
+
+    Câu 10:
+
+    > **Nam:** 你在哪儿？我到饭馆了。(Nǐ zài nǎr? Wǒ dào fànguǎn le.) Em ở đâu? Anh tới quán rồi.
+    > **Nữ:** 我在路上，雨太大了。(Wǒ zài lù shang, yǔ tài dà le.) Em đang trên đường, mưa to quá.
+
+    *Lù shang* (trên đường) cho **B**.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Bó hoa không tên, cái tay đã đỡ đau
+  tag: how
+  body: |-
+    Câu 8:
+
+    > **Nữ:** 王老师，这是送给您的。(Wáng lǎoshī, zhè shì sòng gěi nín de.) Thầy Vương, cái này em tặng thầy.
+    > **Nam:** 谢谢，真漂亮！(Xièxie, zhēn piàoliang!) Cảm ơn em, đẹp quá!
+
+    Hoa không được gọi tên, nhưng *lǎoshī* và *sòng gěi* đủ cho **C**.
+
+    Câu 9:
+
+    > **Nữ:** 你的手还疼吗？(Nǐ de shǒu hái téng ma?) Tay anh còn đau không?
+    > **Nam:** 好多了，医生说明天能回家。(Hǎo duō le, yīshēng shuō míngtiān néng huí jiā.) Đỡ nhiều rồi, bác sĩ bảo mai về nhà được.
+
+    *Shǒu* và *yīshēng* cho **D**. *Huí jiā* (về nhà) là chuyện ngày mai, đừng kéo sang tranh E.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Năm chữ cái, mỗi chữ một lần
+  tag: tradeoff
+  body: |-
+    Đáp án: 6-A, 7-E, 8-C, 9-D, 10-B, cùng F của đoạn mẫu. Đủ sáu tranh, không trùng.
+
+    Đủ và không trùng chưa có nghĩa là đúng: nếu bạn đổi chỗ câu 7 và câu 10, bộ vẫn đẹp như thường. Vì vậy phép kiểm thứ hai mới quan trọng: với **cặp** B và E, mỗi câu có tiếng nơi chốn riêng chưa? Câu 7 có *zài jiā*, câu 10 có *lù shang*. Có đủ thì yên tâm.
+  key: Không trùng chữ cái là điều kiện cần, bằng chứng riêng cho từng câu mới là đủ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+- title: Từ lúc thấy tranh tới lúc sang bộ sau
+  tag: recap
+  body: |-
+    1. Gạch tranh của đoạn mẫu.
+    2. Ghi nhãn, nối cặp, viết chỗ khác nhau.
+    3. Lần một: ghi chữ cái hoặc ghi cả cặp.
+    4. Lần hai: tìm tiếng thứ hai, rồi gạch tranh.
+    5. Sau câu 10: soát trùng chữ cái, soát cặp, rồi sang bộ mới.
+
+    Khi chữa bài, viết cạnh mỗi câu hai tiếng làm chứng. Trong bộ này, câu khó nhất để viết đủ hai tiếng là câu 8, vì món quà không được gọi tên.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  - n7
+  flow:
+  - e6
+  focus:
+  - n7
+check:
+- q: 'Hai tranh: [người phụ nữ gọi điện ở nhà, ngoài trời mưa] và [người phụ nữ gọi điện trên phố, trời mưa]. "Nam:
+    喂，雨很大，你别出去了。(Wèi, yǔ hěn dà, nǐ bié chūqù le.) Nữ: 好，我在家等你。(Hǎo, wǒ zài jiā děng nǐ.)" Cụm nào quyết định chọn
+    tranh ở nhà?'
+  options:
+  - wǒ zài jiā
+  - yǔ hěn dà
+  - wèi
+  answer: 0
+  why: '"A lô, mưa to lắm, em đừng ra ngoài nữa", "Vâng, em ở nhà đợi anh". Mưa và cuộc gọi có ở cả hai tranh; chỉ
+    我在家 (wǒ zài jiā) em ở nhà nói về nơi chốn của người phụ nữ.'
+- q: '"Nam: 您看这条黑色的裤子怎么样？(Nín kàn zhè tiáo hēisè de kùzi zěnmeyàng?) Nữ: 有点儿大，有小的吗？(Yǒudiǎnr dà, yǒu xiǎo de ma?)"
+    Tranh nào khớp?'
+  options:
+  - '[tranh: người phụ nữ giặt quần đen ở nhà]'
+  - '[tranh: người phụ nữ thử quần đen trong cửa hàng]'
+  - '[tranh: người phụ nữ tặng quần đen cho người đàn ông]'
+  answer: 1
+  why: '"Chị xem chiếc quần đen này thế nào ạ?", "Hơi rộng, có chiếc nhỏ hơn không?". 您 (nín) và lời mời xem là
+    của người bán; 有小的吗 (yǒu xiǎo de ma) là câu khách hỏi cỡ, nên người phụ nữ không phải người tặng và cũng không
+    đang giặt đồ.'
+- q: '"Nữ: 这是给我的吗？(Zhè shì gěi wǒ de ma?) Nam: 对，生日快乐！(Duì, shēngrì kuàilè!)" Tranh nào khớp?'
+  options:
+  - '[tranh: người nữ chọn quà ở cửa hàng]'
+  - '[tranh: người nữ đưa quà cho người nam]'
+  - '[tranh: người nam đưa quà cho người nữ]'
+  answer: 2
+  why: '"Cái này cho em à?", "Đúng rồi, chúc mừng sinh nhật!". Người nữ nói 给我 (gěi wǒ) cho tôi nên cô ấy nhận,
+    người nam là người đưa.'
+- q: Trong một bộ A-F, đoạn mẫu là F, bạn đã ghi 6-A, 7-E, 8-C, 9-D. Lời của câu 10 lại không hợp với tranh B còn
+    lại. Điều đó cho biết gì?
+  options:
+  - Có câu trước đã ghép sai, cần xem lại
+  - Câu 10 được dùng lại tranh F
+  - Tranh B là tranh thừa của bộ này
+  answer: 0
+  why: Đoạn mẫu lấy F nên năm tranh còn lại phải khớp vừa đủ năm câu. Tranh cuối không hợp nghĩa là một câu nào
+    đó đã lấy nhầm tranh của câu 10.

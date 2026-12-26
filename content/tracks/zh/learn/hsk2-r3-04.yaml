@@ -1,0 +1,210 @@
+id: hsk2-r3-04
+chapter: HSK 2 · Đọc 3 · Ghép hai câu liên quan
+order: 2404
+title: 'Vì sao thế, rồi sao nữa: nối nguyên nhân với kết quả'
+level: beginner
+minutes: 11
+summary: Nhiều cặp nhân quả không có chữ "vì" nào. Dùng hai câu hỏi ngắn để tìm chiều, rồi tận dụng 因为, 所以, 但是 khi
+  chúng có mặt.
+learn:
+- Hai câu hỏi thử cho một cặp nhân quả
+- Câu mở bằng 所以 hay 但是 luôn cần câu đứng trước
+- Phân biệt kết quả thuận với điều trái dự đoán
+diagram:
+  nodes:
+  - id: n1
+    label: không có chữ vì
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: hai câu hỏi thử
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: ba biển báo
+    kind: service
+    x: 84
+    y: 14
+  - id: n4
+    label: lật ý sau 但是
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: nối được mà ngược
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: thử cả hai chiều
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Hai cặp nhân quả, một cặp không có biển báo
+  tag: problem
+  body: |-
+    > 1. 我上课的时候很想睡觉。(Wǒ shàngkè de shíhou hěn xiǎng shuìjiào.) Trong giờ học tôi rất buồn ngủ.
+    > 2. 路上车太多了。(Lùshang chē tài duō le.) Trên đường đông xe quá.
+    > A 所以我来晚了。(Suǒyǐ wǒ lái wǎn le.) Nên tôi tới muộn.
+    > B 昨天晚上两点才睡。(Zuótiān wǎnshang liǎng diǎn cái shuì.) Đêm qua hai giờ mới ngủ.
+
+    Câu 2 là nguyên nhân, A là kết quả, có 所以 (suǒyǐ, nên) báo trước. Câu 1 là kết quả, B là nguyên nhân, mà không chữ nào báo.
+
+    Vậy câu số có thể đứng ở đầu nào của quan hệ nhân quả cũng được.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Hỏi "vì sao" rồi hỏi "rồi sao"
+  tag: how
+  body: |-
+    Với một câu kể, hỏi thầm hai câu:
+
+    - **Vì sao?** 小雨这几天没来学校。(Xiǎoyǔ zhè jǐ tiān méi lái xuéxiào.) Mấy hôm nay Tiểu Vũ không tới trường. Câu đáp: 他病了，在家休息。(Tā bìng le, zài jiā xiūxi.) Cậu ấy ốm, đang nghỉ ở nhà.
+    - **Rồi sao?** 外面下大雪了。(Wàimiàn xià dàxuě le.) Ngoài trời tuyết rơi to. Câu đáp: 今天没有公共汽车。(Jīntiān méiyǒu gōnggòng qìchē.) Hôm nay không có xe buýt.
+
+    Tìm được ứng viên, đọc thầm cả cặp bằng tiếng Việt với "vì… nên…". Trơn tru thì giữ, gượng thì tìm câu khác.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: 因为, 所以, 但是 nói gì về câu bên cạnh
+  tag: idea
+  body: |-
+    - 因为 (yīnwèi, vì): mở ra nguyên nhân. Nó là lời đáp tự nhiên cho 为什么 (wèi shénme, vì sao).
+    - 所以 (suǒyǐ, nên) ở đầu câu: câu đứng trước phải nêu nguyên nhân.
+    - 但是 (dànshì, nhưng) ở đầu câu: câu đứng trước làm người nghe đoán ngược lại.
+
+    Khi bị hỏi 为什么, người ta đưa nguyên nhân, nên câu mở bằng 所以 không phải là lời đáp.
+
+    Gặp 虽然 (suīrán, tuy) trong một câu số, hãy tìm câu chữ có 但是, vì hai chữ này thường đi đôi.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Câu trước nói điều ngược lại
+  tag: how
+  body: |-
+    > 我很喜欢游泳。(Wǒ hěn xǐhuan yóuyǒng.) Tôi rất thích bơi.
+    > 但是这个星期没时间去。(Dànshì zhège xīngqī méi shíjiān qù.) Nhưng tuần này không có thời gian đi.
+
+    Cách tìm: lấy ý sau 但是, lật ngược lại, rồi tìm câu mang ý đó. "Không đi được" lật lại là "muốn đi".
+
+    **Làm thử:** 但是房间很大。(Dànshì fángjiān hěn dà.) Nhưng phòng rất rộng. Câu trước là câu nào?
+
+    - 这个宾馆离地铁站有点儿远。(Zhège bīnguǎn lí dìtiězhàn yǒudiǎnr yuǎn.) Khách sạn này hơi xa ga tàu điện ngầm.
+    - 这个宾馆很不错。(Zhège bīnguǎn hěn búcuò.) Khách sạn này rất tốt.
+
+    Chọn câu đầu: xa là điểm trừ, rộng là điểm cộng. Khen rồi khen tiếp thì không cần 但是.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Cùng nói về bữa sáng, chỉ một câu xuôi
+  tag: tradeoff
+  body: |-
+    > 妹妹没吃早饭。(Mèimei méi chī zǎofàn.) Em gái không ăn sáng.
+
+    Hai câu chữ cùng chủ đề:
+
+    - 她现在很饿。(Tā xiànzài hěn è.) Giờ em ấy rất đói.
+    - 她吃了两碗面条。(Tā chīle liǎng wǎn miàntiáo.) Em ấy ăn hai bát mì.
+
+    Đọc nối bằng "nên": "không ăn sáng nên giờ rất đói" xuôi. Ghép với câu sau thì vừa nói không ăn, vừa nói ăn hai bát, trừ khi có thêm chữ cho biết đó là bữa khác.
+
+    Cùng chủ đề chỉ đưa bạn tới gần. Chiều nhân quả mới quyết định.
+  key: Đọc thầm "vì… nên…" hoặc "tuy… nhưng…" qua cặp vừa ghép, câu nào trơn thì giữ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Biển báo trước, câu hỏi thử sau
+  tag: recap
+  body: |-
+    1. Khoanh 因为, 所以, 但是, 虽然 trong cả hai nhóm câu.
+    2. Câu mở bằng 所以: tìm nguyên nhân. Câu mở bằng 但是: tìm ý ngược lại. Câu mở bằng 因为: tìm 为什么 hoặc một kết quả.
+    3. Không có biển báo: hỏi "vì sao?" và "rồi sao?" với câu số.
+    4. Đọc cả cặp bằng tiếng Việt để kiểm chiều.
+
+    Tự luyện: viết một câu về hôm nay của bạn, rồi viết thêm một câu nguyên nhân và một câu kết quả cho nó. Che chữ nối đi, xem người khác có đoán được chiều không.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: Câu 所以我们坐出租车回家了。(Suǒyǐ wǒmen zuò chūzūchē huí jiā le.) đi sau câu nào?
+  options:
+  - 出租车比公共汽车贵。(Chūzūchē bǐ gōnggòng qìchē guì.)
+  - 我们家有四个人。(Wǒmen jiā yǒu sì gè rén.)
+  - 那时候已经没有地铁了。(Nà shíhou yǐjīng méiyǒu dìtiě le.)
+  answer: 2
+  why: 'Câu đã cho nghĩa là: Nên chúng tôi đi taxi về nhà. Nguyên nhân hợp lý là lúc đó hết tàu điện ngầm. Taxi
+    đắt hơn xe buýt lại là lý do để không đi taxi, còn nhà có bốn người không giải thích gì.'
+- q: 你为什么不吃羊肉？(Nǐ wèi shénme bù chī yángròu?) Ghép với câu nào?
+  options:
+  - 所以我不喜欢吃。(Suǒyǐ wǒ bù xǐhuan chī.)
+  - 因为我觉得不好吃。(Yīnwèi wǒ juéde bù hǎochī.)
+  - 羊肉是昨天买的。(Yángròu shì zuótiān mǎi de.)
+  answer: 1
+  why: '"Sao bạn không ăn thịt cừu?" cần nguyên nhân, và 因为 mở ra nguyên nhân: vì tôi thấy không ngon. Câu mở bằng
+    所以 là kết quả, còn thịt mua hôm qua không phải lý do được nêu.'
+- q: 她学汉语才三个月。(Tā xué Hànyǔ cái sān gè yuè.) Ghép với câu nào?
+  options:
+  - 但是说得很好。(Dànshì shuō de hěn hǎo.)
+  - 因为她没学过汉语。(Yīnwèi tā méi xuéguo Hànyǔ.)
+  - 所以她去年就学完了。(Suǒyǐ tā qùnián jiù xuéwán le.)
+  answer: 0
+  why: 'Mới học ba tháng thì ta đoán là nói chưa tốt; 但是 đưa ra điều trái dự đoán: nhưng nói rất tốt. "Chưa từng
+    học" mâu thuẫn với đã học ba tháng, "năm ngoái đã học xong" cũng vậy.'
+- q: 弟弟今天非常高兴。(Dìdi jīntiān fēicháng gāoxìng.) Vì sao? Ghép với câu nào?
+  options:
+  - 他的铅笔不见了。(Tā de qiānbǐ bú jiàn le.)
+  - 爸爸送他一个新足球。(Bàba sòng tā yí gè xīn zúqiú.)
+  - 他每天七点半去学校。(Tā měi tiān qī diǎn bàn qù xuéxiào.)
+  answer: 1
+  why: Em trai hôm nay rất vui vì bố tặng một quả bóng đá mới. Mất bút chì là chuyện buồn; bảy rưỡi đi học là việc
+    ngày nào cũng làm nên không giải thích được niềm vui riêng của hôm nay.

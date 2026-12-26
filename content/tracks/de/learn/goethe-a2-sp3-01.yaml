@@ -1,0 +1,200 @@
+id: goethe-a2-sp3-01
+chapter: Goethe A2 · Sprechen Teil 3 · Hẹn lịch chung
+order: 3401
+title: 'Hai trang lịch, một giờ hẹn chung: Sprechen Teil 3'
+level: intermediate
+minutes: 10
+summary: Xem Teil 3 giao việc gì cho hai người thi, tìm khe trống chung giữa hai trang lịch và đọc một hội thoại
+  ngắn đi tới giờ hẹn.
+learn:
+- Việc phải làm, thời lượng và số điểm
+- Tìm khe trống chung bằng cách so hai trang lịch
+- Một hội thoại bốn lượt, giải từng lượt
+- Lỗi nhận lời vào giờ mình đang bận
+diagram:
+  nodes:
+  - id: n1
+    label: việc phải làm
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: hai trang lịch
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: khe trống chung
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: hội thoại
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: nhận lời vội
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: bốn việc
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Cùng một ngày, hai lịch khác nhau
+  tag: problem
+  body: |-
+    Teil 3 dài khoảng **5 phút**, tối đa **8 điểm**, và bạn nói với người thi cùng. Mỗi người có một trang lịch của **cùng một ngày**, nhưng việc ghi trên đó khác nhau. Hai bạn phải tìm một giờ để cùng làm một việc.
+
+    Bạn chỉ biết lịch của mình. Muốn biết bạn thi rảnh lúc nào, bạn phải hỏi. Trong app, bài học in cả hai trang để bạn tự kiểm tra. Khi tập với người khác, mỗi người chỉ nhìn một trang.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Đề và lịch của ngày thứ Bảy
+  tag: idea
+  body: |-
+    > Sie möchten am Samstag zusammen ein Geschenk für Tinas Baby kaufen. Finden Sie einen Termin.
+
+    Nghĩa: Thứ Bảy hai bạn muốn cùng mua quà cho em bé của Tina. Hãy tìm một giờ hẹn.
+
+    **Kalender A** (9–18 Uhr)
+    - 9.00–11.00 Wohnung putzen (dọn nhà)
+    - 12.00–13.30 Mittagessen mit Oma (ăn trưa với bà)
+    - 16.00–18.00 Fußball (đá bóng)
+
+    **Kalender B** (9–18 Uhr)
+    - 10.00–12.30 Schwimmkurs (lớp bơi)
+    - 13.30–14.30 Auto waschen (rửa xe)
+    - 17.00–18.00 Babysitten (trông trẻ)
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Viết giờ rảnh của từng người
+  tag: how
+  body: |-
+    - A rảnh: 11.00-12.00 và 13.30-16.00
+    - B rảnh: 9.00-10.00, 12.30-13.30 và 14.30-17.00
+
+    Đặt hai dòng cạnh nhau: 11.00-12.00 thì B đang bơi, 12.30-13.30 thì A đang ăn trưa. Chỉ còn **14.30-16.00** là cả hai cùng rảnh, dài một tiếng rưỡi.
+
+    **Làm thử:** lúc 13.45 ai rảnh? A rảnh (bữa trưa xong lúc 13.30), B bận rửa xe đến 14.30. Vậy 13.45 chưa được.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Bốn lượt là tới giờ hẹn
+  tag: how
+  body: |-
+    > A: Wollen wir um elf Uhr einkaufen gehen?
+    > B: Da kann ich leider nicht, ich habe bis halb eins Schwimmkurs. Passt es dir um halb drei?
+    > A: Ja, bis vier habe ich Zeit.
+    > B: Super, dann treffen wir uns um halb drei vor dem Kaufhaus.
+
+    Nghĩa: Mười một giờ mình đi mua nhé? Giờ đó mình không được rồi, mình có lớp bơi đến mười hai rưỡi. Hai rưỡi bạn tiện không? Được, mình rảnh đến bốn giờ. Tuyệt, vậy hai rưỡi gặp nhau trước cửa hàng bách hoá.
+
+    Các lượt lần lượt là: đề nghị, từ chối kèm lý do và giờ mới, đồng ý, chốt giờ và chỗ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: '"Ja, okay" vào giờ đang bận'
+  tag: tradeoff
+  body: |-
+    > B: Passt es dir um halb eins?
+    > A: Ja, okay.
+
+    Nghĩa: Mười hai rưỡi bạn tiện không? Ừ, được. Nhưng lịch A ghi ăn trưa với bà từ 12.00 đến 13.30. Hội thoại nghe trôi chảy, còn giờ hẹn thì sai.
+
+    Lỗi ngược lại là đọc cả trang lịch cho bạn thi nghe rồi chờ người ta tìm giờ. Nhiệm vụ là của cả hai: mỗi lần nghe một giờ, nhìn đúng dòng đó trên lịch rồi mới trả lời.
+  key: Nhìn lịch trước, nói "Ja" sau.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Đề nghị, từ chối, tìm giờ, chốt
+  tag: recap
+  body: |-
+    Teil 3 là một vòng lặp: đề nghị giờ, bạn thi trả lời, đổi giờ, cho đến khi cả hai cùng được. Sau đó thống nhất chỗ gặp và nhắc lại lần cuối.
+
+    Các bài sau đi vào từng mẩu: đọc lịch thành câu, nói giờ, đề nghị, từ chối và đưa giờ khác, tính thời lượng và đường đi, chỗ gặp và câu chốt, giữ cho hai người cùng nói. Bài 9 giải một đề đầy đủ, bài 10 bấm giờ hai đề.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Lịch A: 9.00–11.00 Wohnung putzen, 12.00–13.30 Mittagessen mit Oma. Lịch B: 10.00–12.30 Schwimmkurs, 13.30–14.30
+    Auto waschen. Lúc 10.30 ai bận?'
+  options:
+  - Chỉ người A
+  - Chỉ người B
+  - Cả hai người
+  answer: 2
+  why: 10.30 nằm trong giờ dọn nhà của A (9.00-11.00) và cũng nằm trong lớp bơi của B (10.00-12.30).
+- q: Trong Teil 3, bạn chủ yếu nói với ai?
+  options:
+  - Với giám khảo
+  - Với người thi cùng
+  - Nói một mình
+  answer: 1
+  why: Hai người thi có hai trang lịch khác nhau và phải tự hẹn với nhau. Nói một mình rồi trả lời giám khảo là
+    việc của Teil 2.
+- q: A rảnh 10.00-12.00 và 15.00-17.00. B rảnh 11.00-13.00 và 17.00-19.00. Khe trống chung là khi nào?
+  options:
+  - 11.00-12.00
+  - 12.00-13.00
+  - 15.00-17.00
+  answer: 0
+  why: 11.00-12.00 nằm trong giờ rảnh của cả hai. Từ 12.00 A đã bận, còn 15.00-17.00 thì B bận.
+- q: '"Da kann ich leider nicht, ich habe Klavierunterricht." Người nói đang làm gì?'
+  options:
+  - Đồng ý với giờ vừa được đề nghị
+  - Đề nghị một giờ khác
+  - Từ chối và nêu lý do
+  answer: 2
+  why: '"Leider nicht" là từ chối, "Klavierunterricht" (giờ học piano) là lý do. Chưa có giờ mới nào được đưa ra.'

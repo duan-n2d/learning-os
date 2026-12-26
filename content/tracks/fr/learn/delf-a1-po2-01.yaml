@@ -1,0 +1,201 @@
+id: delf-a1-po2-01
+chapter: DELF A1 · Nói 2 · Đặt câu hỏi từ thẻ
+order: 2301
+title: 'Nói 2 của DELF A1: sáu tấm thẻ, sáu câu hỏi cho giám khảo'
+level: beginner
+minutes: 9
+summary: Ở phần nói 2, bạn là người đặt câu hỏi. Xem luật chơi, hai thẻ giải mẫu và ba kiểu lượt nói chưa được tính
+  là câu hỏi.
+learn:
+- Phần nói 2 cho gì, đòi gì, dài bao lâu
+- Biến hai tấm thẻ thành hai câu hỏi trọn vẹn
+- Ba kiểu lượt nói chưa phải là câu hỏi
+diagram:
+  nodes:
+  - id: n1
+    label: đổi vai
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: tấm thẻ
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: hai thẻ mẫu
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: thêm động từ
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: chưa phải câu hỏi
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: hai phút, sáu thẻ
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Lần này bạn hỏi, giám khảo trả lời
+  tag: problem
+  body: |-
+    Phần nói 2 (*Échange d'informations*, trao đổi thông tin) dài khoảng hai phút và tính 4 điểm. Bạn rút **6 tấm thẻ**, mỗi thẻ in một từ khoá, rồi hỏi giám khảo một câu cho mỗi thẻ.
+
+    Bạn rút thẻ trước, rồi mới có thời gian chuẩn bị: 10 phút, dùng chung với phần 3.
+
+    Trung tâm thi có thể còn dùng đề theo định dạng cũ, nên hãy hỏi trước mình sẽ thi định dạng nào.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Một chữ và một dấu hỏi
+  tag: idea
+  body: |-
+    Trên thẻ chỉ có chừng này:
+
+    > Adresse ?
+    > Sport ?
+
+    Nghĩa: Địa chỉ? Thể thao?
+
+    Tấm thẻ cho **chủ đề**, chưa cho câu hỏi. Bạn phải tự thêm phần còn lại: hỏi ai, dùng động từ nào, muốn biết điều gì. Người được hỏi là giám khảo, một người lớn bạn mới gặp, nên câu hỏi dùng *vous* (ông, bà, anh, chị).
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Ngân rút được Enfants và Chocolat
+  tag: how
+  body: |-
+    > Ngân : Est-ce que vous avez des enfants ?
+    > Examinateur : Oui, j'ai un fils de dix ans.
+    > Ngân : D'accord, merci. Et vous aimez le chocolat ?
+    > Examinateur : Oui, surtout le chocolat noir !
+
+    Nghĩa: Ông có con không ạ? Có, tôi có một con trai 10 tuổi. Vâng, cảm ơn ông. Thế ông có thích sô cô la không? Có, nhất là sô cô la đen!
+
+    Hai tấm thẻ, hai câu hỏi, mỗi câu có một động từ. Giữa hai thẻ, Ngân nói *D'accord, merci* để báo là đã nghe câu trả lời.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Danh từ trên thẻ cần một việc để làm
+  tag: how
+  body: |-
+    Ngân tìm động từ hợp với từng danh từ:
+
+    - *Enfants* (con cái) đi với *avoir* (có): *vous avez des enfants*
+    - *Chocolat* (sô cô la) đi với *aimer* (thích): *vous aimez le chocolat*
+
+    Hai động từ *avoir* và *aimer* cứu được rất nhiều thẻ.
+
+    **Làm thử:** với thẻ *Vélo ?* (xe đạp), đặt một câu bằng *avoir*. Đáp: *Est-ce que vous avez un vélo ?* (Ông có xe đạp không?)
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Ba lượt nói làm giám khảo khó đáp
+  tag: tradeoff
+  body: |-
+    Với thẻ *Enfants ?*:
+
+    - *Enfants ?* Chỉ đọc lại tấm thẻ. Giám khảo không biết bạn muốn hỏi gì.
+    - *J'ai deux enfants.* (Tôi có hai con.) Đây là lời kể về mình, thuộc phần 1.
+    - *Vous aimez la mer ?* (Ông thích biển không?) Câu hỏi đúng ngữ pháp nhưng không dính tới thẻ.
+
+    Một lượt nói đạt khi có đủ ba thứ: *vous*, một động từ, và chủ đề của tấm thẻ.
+  key: Thẻ cho chủ đề, bạn thêm vous và động từ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Bạn sẽ luyện gì trong chín bài sau
+  tag: recap
+  body: |-
+    Hai phút chia cho sáu thẻ là khoảng 20 giây một thẻ, tính cả lời đáp của giám khảo. Mỗi thẻ chỉ cần một câu hỏi rõ và một lời đáp ngắn.
+
+    Các bài sau đi qua: từ danh từ tới động từ, ba dạng câu hỏi, từ để hỏi, *est-ce que* và *qu'est-ce que*, *quel* và *combien de*, những thẻ trừu tượng, cách giữ *vous* và phản ứng với câu trả lời. Sau đó là một bộ thẻ giải mẫu và một buổi bấm giờ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: Ở phần nói 2, ai là người đặt câu hỏi?
+  options:
+  - Giám khảo hỏi, bạn trả lời về bản thân
+  - Bạn và một thí sinh khác hỏi lẫn nhau
+  - Bạn hỏi giám khảo dựa trên các tấm thẻ
+  answer: 2
+  why: 'Phần 2 đổi vai: mỗi thẻ là một câu hỏi bạn đặt cho giám khảo. Giám khảo hỏi về bản thân bạn là phần 1. Người
+    trả lời là giám khảo, không phải một thí sinh khác.'
+- q: Bạn rút thẻ "Vélo ?". Lượt nói nào đạt?
+  options:
+  - Vous avez un vélo ?
+  - Vélo, s'il vous plaît ?
+  - J'ai un vélo rouge, il est très beau.
+  answer: 0
+  why: Câu đúng có "vous", động từ "avez" và chủ đề xe đạp. Lượt thứ hai chỉ đọc lại thẻ. Lượt thứ ba kể về xe của
+    mình, không hỏi giám khảo.
+- q: Hai phút cho sáu tấm thẻ thì mỗi thẻ được khoảng bao lâu?
+  options:
+  - 10 giây
+  - 20 giây
+  - 40 giây
+  answer: 1
+  why: Hai phút là 120 giây, chia sáu bằng 20 giây, tính cả câu trả lời của giám khảo. Vì vậy câu hỏi nên ngắn và
+    rõ.
+- q: Bạn rút thẻ "Chocolat ?". Câu nào là câu hỏi trọn vẹn và đúng chủ đề?
+  options:
+  - Vous avez quel âge, monsieur ?
+  - Moi, j'adore le chocolat au lait.
+  - Vous mangez souvent du chocolat ?
+  answer: 2
+  why: Câu đúng hỏi giám khảo có hay ăn sô cô la không. Câu thứ nhất hỏi tuổi, sai chủ đề. Câu thứ hai nói sở thích
+    của bạn, không phải câu hỏi.

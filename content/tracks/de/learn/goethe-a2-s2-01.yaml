@@ -1,0 +1,194 @@
+id: goethe-a2-s2-01
+chapter: Goethe A2 · Schreiben Teil 2 · E-mail
+order: 3101
+title: 'Đề e-mail Goethe A2: ba ý, 30 đến 40 từ, xưng Sie'
+level: intermediate
+minutes: 10
+summary: Biết Schreiben Teil 2 yêu cầu gì, chấm điểm ra sao, khác SMS ở đâu, và xem một e-mail mẫu trả lời đủ ba
+  ý.
+learn:
+- 'Ba thứ cần lấy ra từ đề: người nhận, chuyện đã xảy ra, ba ý'
+- Cách chia 10 điểm của bài e-mail
+- Bốn chỗ phải đổi khi chuyển từ SMS sang e-mail
+- Cách đếm từ và chỗ dành cho phần thân thư
+diagram:
+  nodes:
+  - id: n1
+    label: bài thứ hai
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: đọc đề
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: thư mẫu
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: SMS và e-mail
+    kind: service
+    x: 83
+    y: 12
+  - id: n5
+    label: đếm từ
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: khung thư
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Viết cho người bạn không gọi bằng du
+  tag: problem
+  body: |-
+    Phần Schreiben dài 30 phút cho hai bài. Bài thứ hai là một e-mail **30-40 từ** gửi cho cô giáo, sếp, chủ nhà hoặc một văn phòng, tức là người bạn gọi bằng **Sie**. Đề cho một tình huống và **ba ý** phải trả lời.
+
+    Bài này chiếm 10 trong 20 điểm thô của phần viết: 5 điểm cho nhiệm vụ, 5 điểm cho ngôn ngữ. Viết dưới 15 từ thì cả bài được 0 điểm, nên đừng để nó tới mấy phút cuối.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Người nhận, chuyện gì, ba ý
+  tag: idea
+  body: |-
+    > Sie waren gestern in der Stadtbibliothek und haben dort Ihre Brille vergessen. Schreiben Sie Frau Albers, der Leiterin, eine E-Mail.
+    > – Schreiben Sie, was passiert ist.
+    > – Beschreiben Sie die Brille.
+    > – Fragen Sie, wann Sie die Brille abholen können.
+
+    Nghĩa: Hôm qua bạn ở thư viện thành phố và để quên kính. Viết e-mail cho bà Albers, người phụ trách: chuyện gì đã xảy ra, chiếc kính trông thế nào, khi nào đến lấy được.
+
+    Người nhận là *Frau* cộng họ, nên cả thư dùng Sie.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Ba câu cho ba ý, thêm khung chào
+  tag: how
+  body: |-
+    > Sehr geehrte Frau Albers,
+    > ich war gestern in der Bibliothek und habe dort meine Brille vergessen. Sie ist rot und liegt vielleicht noch im Lesesaal. Wann kann ich die Brille bei Ihnen abholen?
+    > Mit freundlichen Grüßen
+    > Thu Ha Nguyen
+
+    Nghĩa: Kính gửi bà Albers, hôm qua tôi ở thư viện và để quên kính ở đó. Kính màu đỏ, có lẽ vẫn còn trong phòng đọc. Khi nào tôi có thể đến chỗ bà lấy kính? Trân trọng, Nguyễn Thu Hà.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Cùng một việc, hai giọng
+  tag: idea
+  body: |-
+    Nhắn cho cậu bạn Jonas: *Hallo Jonas, meine Brille liegt noch bei dir. Wann bist du da?* (Chào Jonas, kính của mình vẫn ở chỗ cậu. Khi nào cậu có nhà?)
+
+    Viết cho bà Albers thì đổi bốn chỗ:
+    - *Hallo* thành **Sehr geehrte Frau …**
+    - *du, dir* thành **Sie, Ihnen**
+    - *Liebe Grüße* thành **Mit freundlichen Grüßen**
+    - tên gọi thành **tên và họ**
+  key: Đề ghi Frau hoặc Herr cộng họ thì cả thư dùng Sie.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: 39 từ nằm ở đâu
+  tag: tradeoff
+  body: |-
+    Đếm thư mẫu: lời chào 4 từ, câu một 12, câu hai 9, câu hỏi 8, lời kết 3, tên 3. Tổng cộng **39 từ**.
+
+    Khung chào và ký tên đã tốn khoảng 10 từ, nên ba ý chỉ còn 20-30 từ. Nếu kể thêm bạn đọc sách gì ở thư viện, thư sẽ quá dài mà vẫn không thêm được ý nào đề cần.
+
+    **Làm thử:** đếm câu "Wann ist das Büro am Freitag offen?" (Thứ Sáu văn phòng mở cửa khi nào?). Câu này có 7 từ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Chào, ba ý, lời kết, họ tên
+  tag: recap
+  body: |-
+    Khung của mọi e-mail Teil 2: **Sehr geehrte … + ba ý + Mit freundlichen Grüßen + tên và họ**. Viết xong, đặt ngón tay lên từng gạch đầu dòng của đề và tìm câu trả lời tương ứng trong thư.
+
+    Bảy bài tiếp theo đi vào từng phần: lời chào và lời kết, Sie với Ihnen, trả lời lời mời, câu nhờ lịch sự, câu hỏi thông tin, xin nghỉ và đăng ký, nối câu. Hai bài cuối là sửa một thư nhiều lỗi và luyện theo đồng hồ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Đề là chiếc kính để quên ở thư viện. Bài làm: "Sehr geehrte Frau Albers, ich habe gestern bei Ihnen meine
+    Brille vergessen. Wann kann ich sie abholen? Mit freundlichen Grüßen Son Le". Bài này thiếu ý nào?'
+  options:
+  - Chuyện đã xảy ra
+  - Câu hỏi khi nào đến lấy
+  - Mô tả chiếc kính
+  answer: 2
+  why: '"Ich habe … meine Brille vergessen" kể chuyện đã xảy ra, "Wann kann ich sie abholen?" hỏi giờ lấy. Không
+    có từ nào nói kính màu gì hay trông thế nào.'
+- q: Bạn viết cho chủ nhà, Herr Kolbe. Câu nào đúng giọng?
+  options:
+  - Können Sie morgen kommen?
+  - Kannst du morgen kommen?
+  - Kann er morgen kommen?
+  answer: 0
+  why: Người nhận là Herr cộng họ nên dùng Sie. "Du" dành cho bạn bè, còn "er" lại hỏi về một người thứ ba.
+- q: Một e-mail chỉ có 13 từ, ngữ pháp không sai chỗ nào. Bài được bao nhiêu điểm?
+  options:
+  - 5 điểm, vì phần ngôn ngữ đúng hết
+  - 0 điểm, vì dưới 15 từ
+  - 10 điểm, vì không có lỗi
+  answer: 1
+  why: Quy định của Teil 2 là dưới 15 từ thì cả bài 0 điểm, dù viết đúng. Điểm ngôn ngữ cũng mất theo.
+- q: Câu "Ich möchte meine Tasche heute Nachmittag abholen." có bao nhiêu từ?
+  options:
+  - '6'
+  - '7'
+  - '8'
+  answer: 1
+  why: 'Ich, möchte, meine, Tasche, heute, Nachmittag, abholen: bảy từ. Nghĩa: Tôi muốn đến lấy túi của mình chiều
+    nay.'

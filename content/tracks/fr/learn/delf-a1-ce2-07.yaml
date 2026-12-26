@@ -1,0 +1,209 @@
+id: delf-a1-ce2-07
+chapter: DELF A1 · Đọc 2 · Tìm đường, tìm chỗ
+order: 1707
+title: 'Métro: hướng nào, đổi ở đâu, xuống trạm nào'
+level: beginner
+minutes: 11
+summary: 'Lộ trình tàu điện có bốn mảnh: tuyến, hướng, trạm đổi, trạm xuống. Tập dò trên sơ đồ tuyến và đếm trạm
+  cho đúng.'
+learn:
+- Hiểu ligne, direction, changer, descendre
+- Phân biệt trạm cuối tuyến với trạm mình xuống
+- Đếm số trạm và xử lý thông báo đóng trạm
+diagram:
+  nodes:
+  - id: n1
+    label: tới buổi hoà nhạc
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: bốn mảnh
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: sơ đồ hai tuyến
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: câu hỏi thường gặp
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: trạm đóng cửa
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: bốn ô
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Ba cái tên, chỉ một chỗ xuống
+  tag: problem
+  body: |-
+    > Salut Long,
+    > On se retrouve à la salle de concert. À la gare, prends la ligne 2, direction Beaulieu. Change à République. Prends la ligne 5, direction Les Docks, et descends à la troisième station. Prends la sortie 4.
+    > Awa
+
+    Nghĩa: Chào Long, mình gặp nhau ở phòng hoà nhạc nhé. Ở ga, đi tuyến 2, hướng Beaulieu. Đổi tàu ở République. Đi tuyến 5, hướng Les Docks, và xuống ở trạm thứ ba. Ra bằng lối số 4.
+
+    Long **không** tới Beaulieu, cũng không tới Les Docks. Trạm phải xuống không có tên trong tin.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Từ vựng của một lộ trình
+  tag: idea
+  body: |-
+    - *la ligne 2*: tuyến số 2
+    - *direction Beaulieu*: hướng về Beaulieu, tức trạm cuối của tuyến
+    - *changer à…*, *une correspondance*: đổi tàu ở…, chỗ đổi tuyến
+    - *descendre à…*: xuống ở…
+    - *la station* (trạm métro), *l'arrêt* (trạm bus, tram)
+    - *la sortie 4*: lối ra số 4
+
+    *Descendre* ở đây là xuống tàu, không phải đi xuống dốc hay xuống lầu. Câu *Vous descendez à la troisième station* không nói gì về cầu thang.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Dò bằng ngón tay từng trạm
+  tag: how
+  body: |-
+    > Ligne 2 : Gare, Opéra, République, Moulin, Beaulieu
+    > Ligne 5 : Université, République, Verdun, Jardin, Stade, Les Docks
+
+    Nghĩa: Tuyến 2 và tuyến 5, liệt kê theo thứ tự trạm.
+
+    1. Lên tuyến 2 ở *Gare*, đi về phía *Beaulieu*, qua *Opéra*, xuống ở *République*.
+    2. Trên tuyến 5, từ *République* đi về phía *Les Docks*.
+    3. Đếm: *Verdun* là một, *Jardin* là hai, *Stade* là ba.
+
+    Long xuống ở **Stade**. Trạm nơi bạn đang đứng không được tính, trạm kế tiếp mới là số một.
+  key: Bắt đầu đếm từ trạm kế tiếp, không đếm trạm đang đứng.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Hướng, chỗ đổi, chỗ xuống
+  tag: how
+  body: |-
+    1. *Où est-ce que Long change de ligne ?* (Long đổi tuyến ở đâu?) à la gare / à République / à Beaulieu
+    2. *Quelle est la bonne direction sur la ligne 5 ?* (Trên tuyến 5, hướng nào đúng?) Université / Beaulieu / Les Docks
+
+    Câu 1: *Change à République*. Đó cũng là trạm duy nhất có mặt trên cả hai tuyến.
+
+    Câu 2: *direction Les Docks*. *Université* là đầu bên kia của tuyến, đi hướng đó là ngược đường.
+
+    **Làm thử:** Từ *Gare* tới *République* là mấy trạm? Hai: *Opéra*, *République*.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Thông báo sửa đường đổi trạm xuống
+  tag: tradeoff
+  body: |-
+    > Travaux : la station Stade est fermée. Descendez à Jardin et prenez le bus 18, arrêt Stade.
+
+    Nghĩa: Đang sửa chữa: trạm Stade đóng cửa. Xuống ở Jardin rồi đi xe buýt 18, trạm Stade.
+
+    Bây giờ *Où est-ce que vous descendez du métro ?* (Bạn xuống métro ở đâu?) có đáp án là *Jardin*. Stade vẫn là nơi cần tới, nhưng tới bằng xe buýt.
+
+    Cẩn thận với các chữ *travaux* (sửa chữa), *fermé* (đóng), *direction* (hướng): cả ba thường đi kèm một tên trạm không phải chỗ bạn xuống.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Điền rồi mới trả lời
+  tag: recap
+  body: |-
+    Vẽ bốn ô cho mỗi chuyến: tuyến, hướng, đổi, xuống. Tin của Awa cho: **2, Beaulieu, République** và **5, Les Docks, trạm thứ ba**.
+
+    Tên đứng sau *direction* chỉ vào ô hướng. Tên đứng sau *changer* vào ô đổi. Tên hoặc số thứ tự đứng sau *descendre* vào ô xuống. Câu hỏi hỏi ô nào thì đọc ô đó, đừng tìm cái tên nổi bật nhất.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Đọc: "Prenez la ligne 8, direction Bellevue, et descendez à Pasteur." Câu hỏi: "Où est-ce que vous descendez
+    ?"'
+  options:
+  - à Pasteur
+  - à Bellevue
+  - à la huitième station
+  answer: 0
+  why: '"Descendez à Pasteur" cho đáp án thẳng. Bellevue đứng sau "direction" nên là trạm cuối, chỉ cho biết hướng
+    tàu. Số 8 là số tuyến, không phải số trạm.'
+- q: 'Tuyến 4 có các trạm theo thứ tự: Mairie, Halles, Tanneurs, Lycée, Vallon. Bạn lên tàu ở Mairie. Tin ghi: "Descends
+    à la troisième station." Bạn xuống ở đâu?'
+  options:
+  - à Tanneurs
+  - à Vallon
+  - à Lycée
+  answer: 2
+  why: 'Không tính trạm Mairie nơi bạn lên: Halles là một, Tanneurs là hai, Lycée là ba. Chọn Tanneurs là đã tính
+    nhầm cả Mairie. Vallon là trạm thứ tư.'
+- q: 'Đọc: "Prends le tram 1 jusqu''à Castel, puis le bus 30 jusqu''à la plage." Câu hỏi: "Où est-ce que vous prenez
+    le bus ?"'
+  options:
+  - à la plage
+  - à Castel
+  - à la gare
+  answer: 1
+  why: Bạn đi tram tới Castel rồi mới lên xe buýt 30, vậy chỗ lên xe buýt là Castel. Bãi biển là nơi xe buýt đưa
+    bạn tới. Nhà ga không có trong tin.
+- q: 'Đọc: "Travaux : la station Verrerie est fermée. Pour aller au théâtre, descendez à Orangerie." Câu hỏi: "Vous
+    allez au théâtre. À quelle station est-ce que vous descendez ?"'
+  options:
+  - à Verrerie
+  - à Orangerie
+  - à la station Théâtre
+  answer: 1
+  why: Verrerie đóng cửa (fermée) vì sửa chữa, nên bảng bảo xuống ở Orangerie. "Théâtre" là nơi bạn muốn tới, bài
+    không nói có trạm nào mang tên đó.

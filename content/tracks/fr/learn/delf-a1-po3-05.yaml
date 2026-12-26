@@ -1,0 +1,212 @@
+id: delf-a1-po3-05
+chapter: DELF A1 · Nói 3 · Đóng vai người mua
+order: 2405
+title: 'Ở chợ: un kilo de, une botte de, un peu plus'
+level: beginner
+minutes: 11
+summary: Nói số lượng cho đúng khi mua rau, trái cây, phô mai, và chỉnh nhiều hơn hoặc ít hơn khi người bán cân
+  xong.
+learn:
+- Số lượng cộng de, không có mạo từ
+- 'Từ chỉ phần: une botte, une tranche, un morceau'
+- Hiểu giá theo cân, theo cái, theo bó
+- Câu xin thêm, xin bớt
+diagram:
+  nodes:
+  - id: n1
+    label: bao nhiêu carottes
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: số lượng + de
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: bó, lát, miếng
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: giá theo ký
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: thêm hay bớt
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: giỏ đi chợ
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Nói món mà không nói lượng
+  tag: problem
+  body: |-
+    > Thuỷ : Bonjour, je voudrais des carottes.
+    > Marchand : Oui, combien ?
+    > Thuỷ : Euh… deux.
+    > Marchand : Deux carottes ou deux kilos ?
+
+    Nghĩa: Chào ông, tôi muốn mua cà rốt. Vâng, bao nhiêu? Ờ… hai. Hai củ hay hai ký?
+
+    *Des carottes* là "cà rốt", chưa có lượng. Với món bán theo cân, người bán cần con số kèm đơn vị. Nói đủ ngay từ đầu: *Je voudrais un kilo de carottes, s'il vous plaît.*
+  show:
+  - n1
+  focus:
+  - n1
+- title: Bỏ les, des sau đơn vị
+  tag: idea
+  body: |-
+    - *un kilo **de** tomates* (một ký cà chua)
+    - *cinq cents grammes **de** champignons* (500 gam nấm)
+    - *un litre **de** lait* (một lít sữa)
+    - *une douzaine **d'**œufs* (mười hai quả trứng)
+
+    Sau đơn vị chỉ có **de**, trước nguyên âm là **d'**. *Un kilo des tomates* là lỗi rất hay gặp, vì bạn đã quen nói *des tomates*.
+
+    Số đếm trực tiếp thì không có *de*: *trois citrons* (ba quả chanh), *six œufs* (sáu quả trứng).
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Đơn vị theo từng món
+  tag: how
+  body: |-
+    - *une botte de radis* (một bó củ cải đỏ)
+    - *une salade* (một cây xà lách), đếm thẳng
+    - *une tranche de jambon* (một lát giăm bông)
+    - *un morceau de fromage* (một miếng phô mai)
+    - *un sachet d'olives* (một gói ô liu)
+    - *une barquette de fraises* (một hộp dâu)
+
+    Không nhớ đơn vị thì nói số và chỉ tay: *Un comme ça, s'il vous plaît.* (Một cái như vậy ạ.)
+
+    **Làm thử:** xin bốn lát giăm bông. Đáp: *Quatre tranches de jambon, s'il vous plaît.*
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Le kilo, la pièce, la botte
+  tag: how
+  body: |-
+    > Thuỷ : Les abricots, c'est combien ?
+    > Marchand : 3,20 € le kilo.
+    > Thuỷ : Alors deux kilos, s'il vous plaît. Et les concombres ?
+    > Marchand : 1,10 € la pièce.
+    > Thuỷ : J'en prends un.
+    > Marchand : Ça fait 7,50 €.
+
+    Nghĩa: Mơ bao nhiêu? 3,20 € một ký. Vậy cho tôi hai ký. Còn dưa leo? 1,10 € một quả. Tôi lấy một. Tổng 7,50 €.
+
+    *Le kilo* là "mỗi ký", *la pièce* là "mỗi quả". Kiểm: 2 × 3,20 = 6,40, thêm 1,10 là 7,50.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Un peu plus, un peu moins
+  tag: tradeoff
+  body: |-
+    > Marchand : Comme ça ?
+    > Thuỷ : Un peu moins, s'il vous plaît.
+
+    Nghĩa: Chừng này nhé? Ít hơn một chút ạ.
+
+    - *un peu plus* (thêm một chút), *un peu moins* (bớt một chút)
+    - *C'est bien comme ça.* (Vậy là được.)
+    - *C'est trop.* (Nhiều quá.)
+
+    Coi chừng *plus*: trong *un peu plus* nghe có âm "s" ở cuối. Còn *Il n'y a plus de cerises* (Hết anh đào rồi) thì chữ "s" câm và nghĩa là **không còn**.
+  key: 'Lượng + de + món: un kilo de, une botte de, une tranche de.'
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Ba món, ba đơn vị
+  tag: recap
+  body: |-
+    Khi chuẩn bị đề ở chợ, đừng nháp tên món một mình. Ghi cả cụm: *1 kg pommes, 1 botte persil, 200 g fromage* (1 ký táo, 1 bó mùi tây, 200 gam phô mai).
+
+    Khi nói, thứ tự cho mỗi món: hỏi giá, nói lượng, gật *c'est bien comme ça* hoặc xin chỉnh. Ba món đi hết ba bước thì đã có một cuộc nói chuyện đầy đủ, chỉ còn trả tiền.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: Câu nào đúng?
+  options:
+  - Je voudrais un kilo de poires.
+  - Je voudrais un kilo des poires.
+  - Je voudrais un kilo poires.
+  answer: 0
+  why: 'Sau đơn vị đo chỉ dùng "de". "Des" thừa mạo từ, còn bỏ hẳn "de" thì hai danh từ dính vào nhau. Nghĩa: Tôi
+    muốn mua một ký lê.'
+- q: 'Người bán nói: "Les melons, 2,50 € la pièce." Bạn mua ba quả thì trả bao nhiêu?'
+  options:
+  - 2,50 €
+  - 5,50 €
+  - 7,50 €
+  answer: 2
+  why: '"La pièce" là mỗi quả, nên 3 × 2,50 = 7,50. Trả 2,50 € là hiểu thành giá cho cả ba quả. Ra 5,50 € là cộng
+    3 vào 2,50.'
+- q: Người bán cân nho và hỏi "Comme ça ?". Bạn thấy ít quá. Nói câu nào?
+  options:
+  - C'est trop, monsieur.
+  - Un peu plus, s'il vous plaît.
+  - C'est bien comme ça, merci.
+  answer: 1
+  why: Muốn thêm thì nói "un peu plus". "C'est trop" là nhiều quá, ngược ý. "C'est bien comme ça" nghĩa là đã vừa
+    đủ.
+- q: 'Cần sửa chỗ nào: "Je prends une tranche de jambon, six d''œufs et un litre de lait." ?'
+  options:
+  - six d'œufs
+  - une tranche de jambon
+  - un litre de lait
+  answer: 0
+  why: 'Đếm trực tiếp bằng số thì không có "de": "six œufs". Chỉ khi có đơn vị mới dùng "de", như "une tranche de"
+    hay "un litre de". Nếu nói "une douzaine d''œufs" thì đúng.'

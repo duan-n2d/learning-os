@@ -1,0 +1,198 @@
+id: goethe-a2-h1-03
+chapter: Goethe A2 · Hören Teil 1 · Tin ngắn
+order: 2603
+title: Câu chào đầu tiên cho biết đang nghe loại tin nào
+level: intermediate
+minutes: 10
+summary: Nhận ra cửa hàng, nhà ga, radio, lời nhắn cá nhân hay máy trả lời tự động qua lời chào, rồi chờ đúng loại
+  thông tin.
+learn:
+- Lời chào riêng của từng loại tin
+- Mỗi loại tin thường đưa ra điều gì
+- Không để tên địa điểm làm hiểu nhầm loại tin
+diagram:
+  nodes:
+  - id: n1
+    label: lời chào
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: năm kiểu mở đầu
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: máy trả lời
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: loa hướng dẫn
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: tên nơi gây nhầm
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: chờ gì
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Chưa biết ở đâu, nhưng đã biết nhiều điều
+  tag: problem
+  body: |-
+    > Liebe Besucherinnen und Besucher, in zwanzig Minuten schließen wir.
+
+    Nghĩa: Kính thưa quý khách tham quan, hai mươi phút nữa chúng tôi đóng cửa.
+
+    Chỉ một câu, bạn đã biết: đây là loa ở nơi công cộng, người nghe là khách tham quan, và sắp có lời yêu cầu, ví dụ ra quầy hoặc lấy đồ gửi. Bạn có thể chờ sẵn một câu với *bitte*. Người bỏ qua lời chào phải đoán lại từ đầu.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Gọi người nghe bằng gì
+  tag: idea
+  body: |-
+    - *Liebe Kundinnen und Kunden* (quý khách hàng): cửa hàng, siêu thị
+    - *Sehr geehrte Fahrgäste* (quý hành khách): tàu, xe, nhà ga
+    - *Liebe Hörerinnen und Hörer* (quý thính giả): radio
+    - *Hallo …, hier ist …* (chào …, … đây): lời nhắn của người quen
+    - *Sie sind verbunden mit …* (quý khách đang gọi tới …): máy trả lời tự động
+
+    Người quen xưng tên và dùng *du*. Công ty hoặc phòng khám dùng *Sie* và nói tên nơi làm việc.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Nghe ngày nghỉ và câu có wenn
+  tag: how
+  body: |-
+    > Guten Tag, Sie sind verbunden mit der Praxis Dr. Albrecht. Wir sind bis zum 14. August im Urlaub. Wenn Sie dringend Hilfe brauchen, gehen Sie bitte zu Frau Dr. Sommer in der Gartenstraße. Rezepte bekommen Sie bei uns wieder ab dem 17. August.
+
+    Nghĩa: Quý khách đang gọi tới phòng khám bác sĩ Albrecht. Chúng tôi nghỉ đến 14 tháng 8. Nếu cần giúp gấp, xin đến bác sĩ Sommer ở phố Gartenstraße. Từ 17 tháng 8 chúng tôi lại kê đơn.
+
+    Đề hỏi *Was macht man, wenn man schnell einen Arzt braucht?* (Cần bác sĩ gấp thì làm gì?): đến bác sĩ Sommer. Câu trả lời nằm ngay trong câu mở bằng *Wenn*.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Nghe nơi gặp và việc cần làm
+  tag: how
+  body: |-
+    > Liebe Gäste, unsere Führung durch den Schlossgarten beginnt gleich. Wir treffen uns an der großen Treppe, nicht an der Kasse. Wenn Sie noch keine Karte haben, bezahlen Sie einfach bei unserer Mitarbeiterin.
+
+    Nghĩa: Quý khách thân mến, tour thăm vườn lâu đài sắp bắt đầu. Ta gặp nhau ở cầu thang lớn, không phải ở quầy vé. Ai chưa có vé thì trả tiền cho nhân viên của chúng tôi.
+
+    **Làm thử:** *Wo beginnt die Führung?* (Tour bắt đầu ở đâu?) Ở cầu thang lớn. *Kasse* đi với *nicht*, chỉ để loại.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Nghe Flughafen chưa phải là loa sân bay
+  tag: tradeoff
+  body: |-
+    > Hallo Ines, hier ist Oskar. Ich bin gerade am Flughafen und warte auf meine Tante. Ihr Flugzeug hat Verspätung. Kannst du bitte unseren Hund füttern?
+
+    Nghĩa: Chào Ines, Oskar đây. Mình đang ở sân bay chờ dì. Máy bay của dì bị trễ. Cậu cho con chó nhà mình ăn giúp được không?
+
+    *Flughafen*, *Flugzeug*, *Verspätung* nghe như loa sân bay. Nhưng *Hallo Ines, hier ist Oskar* cho biết đây là lời nhắn riêng, nên hãy chờ một lời nhờ: cho chó ăn.
+  key: Loại tin nằm ở lời chào, không nằm ở tên địa điểm.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Mỗi loại tin một danh sách ngắn
+  tag: recap
+  body: |-
+    - Cửa hàng: hàng giảm giá, quầy, giờ đóng cửa
+    - Ga, tàu: đường ray, giờ mới, cách đi khác
+    - Radio: thời tiết, giao thông, chương trình sắp tới
+    - Lời nhắn riêng: lý do gọi, lời nhờ, kế hoạch mới
+    - Máy trả lời: ngày giờ mở cửa, nơi khác để liên hệ
+
+    Khi tập, đọc riêng câu đầu của một đoạn, đoán loại tin và nói ra hai điều bạn đang chờ. Sau đó mới đọc tiếp để so.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: „Und jetzt, liebe Hörerinnen und Hörer, noch ein Blick auf die Straßen in unserer Region.“ Bạn sắp nghe gì?
+  options:
+  - Tin giao thông trên radio
+  - Thông báo trên xe buýt
+  - Lời nhắn của một tài xế
+  answer: 0
+  why: „Liebe Hörerinnen und Hörer“ là lời chào thính giả radio, „ein Blick auf die Straßen“ (nhìn qua tình hình
+    đường sá) báo tin giao thông. Trên xe buýt sẽ là „Fahrgäste“, lời nhắn riêng sẽ có tên người.
+- q: '„Hallo Greta, hier ist Papa. Im Supermarkt gibt es keine Erdbeeren mehr. Soll ich Kirschen kaufen? Ruf mich
+    bitte kurz an.“ Câu hỏi: Was soll Greta tun?'
+  options:
+  - Kirschen kaufen
+  - In den Supermarkt gehen
+  - Ihren Vater anrufen
+  answer: 2
+  why: 'Lời nhờ ở cuối: „Ruf mich bitte kurz an“ (gọi cho bố một chút). Mua anh đào là việc người bố sẽ làm nếu
+    Greta đồng ý, và chính ông đang ở siêu thị.'
+- q: „Guten Tag, Sie sind verbunden mit der Stadtbücherei. Unsere Öffnungszeiten sind …“ Đây là loại tin nào?
+  options:
+  - Lời nhắn riêng của một người quen
+  - Máy trả lời tự động của thư viện
+  - Loa thông báo bên trong thư viện
+  answer: 1
+  why: „Sie sind verbunden mit …“ chỉ dùng khi ai đó gọi điện tới. Người quen sẽ nói „hier ist …“, còn loa trong
+    thư viện chào khách đang có mặt.
+- q: '„Liebe Badegäste, das Schwimmbad schließt in einer halben Stunde. Die Sauna bleibt bis 22 Uhr geöffnet.“ Câu
+    hỏi: Was ist richtig?'
+  options:
+  - Das Schwimmbad ist bis 22 Uhr offen.
+  - Man kann danach noch in die Sauna gehen.
+  - Die Sauna schließt in einer halben Stunde.
+  answer: 1
+  why: Bể bơi đóng sau nửa tiếng, phòng xông hơi mở đến 22 giờ, nên sau khi bể bơi đóng vẫn vào xông hơi được. Hai
+    câu kia đổi chỗ giờ của hai nơi.

@@ -1,0 +1,238 @@
+id: hsk2-w1-10
+chapter: HSK 2 · Viết 1 · Chọn bộ phận còn thiếu của chữ
+order: 2610
+title: Bấm giờ hai bộ, mỗi bộ bốn phút
+level: beginner
+minutes: 14
+summary: Hai bộ mới đúng cỡ câu 51 tới 55, có mốc thời gian, lời giải và cách ghi sổ lỗi theo ba loại để biết nên
+  ôn gì.
+learn:
+- Chia bốn phút cho năm câu
+- Hai bộ đủ năm câu, có cặp 快 và 块 cùng âm
+- Đọc lời giải để tìm nguyên nhân, không chỉ đếm câu đúng
+- 'Sổ lỗi ba loại: sai chỗ, sai từ, chưa thuộc chữ'
+diagram:
+  nodes:
+  - id: n1
+    label: bốn phút
+    kind: queue
+    x: 12
+    y: 14
+  - id: n2
+    label: bộ 1
+    kind: client
+    x: 37
+    y: 14
+  - id: n3
+    label: giải bộ 1
+    kind: client
+    x: 63
+    y: 14
+  - id: n4
+    label: bộ 2
+    kind: client
+    x: 88
+    y: 14
+  - id: n5
+    label: giải bộ 2
+    kind: client
+    x: 80
+    y: 46
+  - id: n6
+    label: sổ lỗi
+    kind: storage
+    x: 50
+    y: 46
+  - id: n7
+    label: hai bộ
+    kind: cache
+    x: 20
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+  - id: e6
+    from: n6
+    to: n7
+steps:
+- title: Kế hoạch trước khi bấm giờ
+  tag: problem
+  body: |-
+    Đặt đồng hồ **4 phút** cho mỗi bộ:
+
+    - 30 giây: gạch mảnh của câu mẫu, khoanh những mảnh gần giống nhau.
+    - 1 phút: lướt năm câu, ghi ứng viên.
+    - 2 phút: chốt, câu chắc trước.
+    - 30 giây: đọc lại cả năm câu.
+
+    Hết giờ thì dừng, đánh dấu câu đang dở. Phần viết có 10 phút cho 10 câu, nên bốn phút ở đây để lại sáu phút cho năm câu viết tay.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Năm câu, bấm giờ
+  tag: how
+  body: |-
+    > A 扌 · B 口 · C 日
+    > D 饣 · E 宀 · F 亻
+
+    Câu mẫu: （□+尔）好！(Nǐ hǎo!) Dùng F: 你.
+
+    - 51. 昨天下午我在（□/豕）看电视。(Zuótiān xiàwǔ wǒ zài jiā kàn diànshì.)
+    - 52. 今天（□/生）期几？(Jīntiān xīngqī jǐ?)
+    - 53. 我们去饭（□+官）吃饭吧。(Wǒmen qù fànguǎn chī fàn ba.)
+    - 54. 时间不多了，（□+丁）车去吧。(Shíjiān bù duō le, dǎchē qù ba.)
+    - 55. 你（□+丩）什么名字？(Nǐ jiào shénme míngzi?)
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Hai câu thiếu trên, ba câu thiếu trái
+  tag: how
+  body: |-
+    - **51 E:** 宀 + 豕 → 家 (jiā, nhà). Chiều qua tôi ở nhà xem ti vi.
+    - **52 C:** 日 + 生 → 星 (xīng), 星期几 là thứ mấy. Hôm nay thứ mấy? Hai câu này thiếu phía trên; 口 cũng nằm trên được nhưng 口 với 生 không ra chữ.
+    - **53 D:** 饣 + 官 → 馆 (guǎn), 饭馆 là quán ăn. Mình đi quán ăn đi.
+    - **54 A:** 扌 + 丁 → 打 (dǎ), 打车 là gọi taxi. Không còn nhiều thời gian, gọi taxi đi thôi. 口 + 丁 là 叮 (dīng), không hợp.
+    - **55 B:** 口 + 丩 → 叫 (jiào, tên là, gọi). Bạn tên là gì?
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Năm câu khó hơn, bấm giờ
+  tag: how
+  body: |-
+    > A 土 · B 忄 · C 女
+    > D 氵 · E 门 · F 木
+
+    Câu mẫu: 这个怎么（□+羊）？(Zhège zěnmeyàng?) Dùng F: 样.
+
+    - 51. 他跑得真（□+夬）！(Tā pǎo de zhēn kuài!)
+    - 52. 这（□+夬）手表多少钱？(Zhè kuài shǒubiǎo duōshao qián?)
+    - 53. 星期六你有时（□[日]）吗？(Xīngqīliù nǐ yǒu shíjiān ma?)
+    - 54. 我（□+未）妹今年上大学。(Wǒ mèimei jīnnián shàng dàxué.)
+    - 55. 弟弟每天下午去（□+斿）泳。(Dìdi měi tiān xiàwǔ qù yóuyǒng.)
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: 快 và 块 cùng đọc kuài
+  tag: how
+  body: |-
+    - **51 B:** 忄 + 夬 → 快 (kuài, nhanh). Anh ấy chạy nhanh thật! Sau 真 cần tính từ.
+    - **52 A:** 土 + 夬 → 块 (kuài), từ đếm đồng hồ đeo tay. Chiếc đồng hồ này bao nhiêu tiền? Sau 这, trước danh từ cần từ đếm.
+    - **53 E:** 门 ôm 日 → 间 (jiān), 时间 là thời gian. Thứ bảy bạn có thời gian không?
+    - **54 C:** 女 + 未 → 妹 (mèi, em gái). Em gái tôi năm nay vào đại học.
+    - **55 D:** 氵 + 斿 → 游 (yóu), 游泳 là bơi. Chiều nào em trai tôi cũng đi bơi.
+
+    Đổi chéo 51 và 52 vẫn khớp pinyin. Chỉ **vai của chữ trong câu** tách được.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Mỗi câu sai một dòng
+  tag: tradeoff
+  body: |-
+    Ghi bốn cột: câu, mảnh đã chọn, chữ đúng, loại lỗi.
+
+    - **Sai chỗ:** mảnh không đứng được ở vị trí ấy. Ôn lại bài 2.
+    - **Sai từ:** ra chữ thật nhưng không hợp câu, như 块 thay cho 快. Ôn lại bài 6 và bài 8.
+    - **Chưa thuộc chữ:** đoán ra từ mà không nhớ mặt chữ. Chép chữ ấy vào danh sách học.
+
+    **Làm thử:** ở câu 55 bộ 2 bạn chọn 忄. Lỗi loại nào? 忄 đứng đúng bên trái, bạn cũng đoán được từ "bơi", nhưng không nhớ 游 có 氵. Đó là loại ba.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+- title: Bao giờ thì chuyển sang phần viết tay
+  tag: recap
+  body: |-
+    Làm lại hai bộ này sau ba ngày. Nếu lần hai xong trong bốn phút và nói được lý do cho cả năm câu, bạn có thể dồn thời gian cho câu 56 tới 60.
+
+    Nếu vẫn sai, nhìn cột loại lỗi: loại nào nhiều nhất thì ôn loại ấy. Làm thêm bộ mới khi chưa biết mình sai vì đâu thì lỗi cũ sẽ lặp lại.
+
+    Muốn tập với chữ in khuyết thật, hãy làm đề mẫu chính thức của HSK.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  - n7
+  flow:
+  - e6
+  focus:
+  - n7
+check:
+- q: 'Chữ trong ngoặc thiếu bên trái, bên phải còn 十. Câu: 你想买（□+十）么？(Nǐ xiǎng mǎi shénme?) Lắp mảnh nào?'
+  options:
+  - 讠 (lời nói)
+  - 口 (miệng)
+  - 亻 (người)
+  answer: 2
+  why: 'Câu nghĩa là: Bạn muốn mua gì? 什 (shén) = 亻 + 十, trong 什么 (shénme, cái gì). 讠 + 十 là 计 (jì, tính), 口 + 十
+    là 叶 (yè, lá), cả hai không đi với 么.'
+- q: 'Chữ trong ngoặc thiếu phía dưới, phía trên còn 父. Câu: 我（父/□）爸是医生。(Wǒ bàba shì yīshēng.) Lắp mảnh nào?'
+  options:
+  - 巴 (bā)
+  - 斤 (jīn)
+  - 多 (duō)
+  answer: 0
+  why: 'Câu nghĩa là: Bố tôi là bác sĩ. 爸 (bà) = 父 + 巴, phần 巴 gợi âm. 父 + 多 là 爹 (diē), cũng là cha nhưng không
+    ghép với 爸. 父 + 斤 là 斧 (fǔ, cái rìu).'
+- q: 'Chữ trong ngoặc thiếu bên trái, bên phải còn 各. Câu: 我在回家的（□+各）上。(Wǒ zài huí jiā de lùshang.) Lắp mảnh nào?'
+  options:
+  - 木 (cây, gỗ)
+  - 足 (chân)
+  - 纟 (tơ)
+  answer: 1
+  why: 'Câu nghĩa là: Tôi đang trên đường về nhà. 路 (lù, đường) = 足 + 各, 路上 là trên đường. 木 + 各 là 格 (gé), 纟 +
+    各 là 络 (luò), đều là chữ thật nhưng không đi với 上 theo nghĩa này.'
+- q: 'Câu: 他走得很（□+夬）。(Tā zǒu de hěn kuài.) Chữ khuyết thiếu bên trái. Bạn chọn 土, ra chữ 块 (kuài). Lỗi này thuộc
+    loại nào?'
+  options:
+  - 'Sai chỗ: 土 không đứng được bên trái'
+  - 'Không có lỗi: 块 đọc đúng là kuài'
+  - 'Sai từ: 块 là chữ thật nhưng không hợp câu'
+  answer: 2
+  why: 'Câu nghĩa là: Anh ấy đi rất nhanh, nên cần 快 (kuài, nhanh) = 忄 + 夬. 土 đứng bên trái được và âm cũng khớp,
+    nhưng 块 là từ đếm, không đứng sau 很.'

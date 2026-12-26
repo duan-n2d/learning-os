@@ -1,0 +1,205 @@
+id: delf-a1-po3-08
+chapter: DELF A1 · Nói 3 · Đóng vai người mua
+order: 2408
+title: 'Khi người bán nói không: hết chỗ, hết hàng, đổi phương án'
+level: beginner
+minutes: 12
+summary: Nhận ra các cách nói "không có" ở quầy vé, rồi hỏi phương án khác thay vì đứng im hoặc bỏ về.
+learn:
+- 'Bốn câu báo tin xấu: complet, il n''y a plus de, désolé, fermé'
+- 'Ba kiểu đổi phương án: giờ khác, loại khác, ngày khác'
+- 'Từ vựng mua vé: aller simple, aller-retour, tarif réduit'
+diagram:
+  nodes:
+  - id: n1
+    label: complet
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: bốn tin xấu
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: đổi phương án
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: ở quầy vé
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: bỏ về hay ở lại
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: luôn có B
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Kế hoạch trong nháp vừa hỏng
+  tag: problem
+  body: |-
+    > Quyên : Bonjour, je voudrais un billet pour Dijon, demain à 8 h 10.
+    > Employé : Désolé, madame, le train de 8 h 10 est complet.
+    > Quyên : …
+
+    Nghĩa: Chào ông, tôi muốn một vé đi Dijon, ngày mai lúc 8 giờ 10. Rất tiếc, chuyến 8 giờ 10 đã hết chỗ.
+
+    Nháp của Quyên chỉ có chuyến 8 giờ 10. Khi người bán nói *complet* (đầy, hết chỗ), cô im lặng. Tin xấu này thật ra là chỗ để bạn nói thêm một, hai câu.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Nghe ra chữ "không có"
+  tag: idea
+  body: |-
+    - *C'est complet.* (Hết chỗ.) Tàu, phòng, buổi diễn.
+    - *Il n'y a plus de places.* (Không còn chỗ.)
+    - *Je n'ai plus de café.* (Tôi hết cà phê.)
+    - *Désolé, le guichet est fermé.* (Rất tiếc, quầy đã đóng.)
+
+    Cụm **ne … plus** nghĩa là "không còn". Danh từ phía sau đi với *de*, như *pas de*. Chữ *désolé* (rất tiếc) đứng đầu câu là dấu hiệu sớm nhất: nghe thấy nó thì chuẩn bị đổi phương án.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Giờ khác, loại khác, ngày khác
+  tag: how
+  body: |-
+    > Quyên : Ah, d'accord. Et après, il y a un train à quelle heure ?
+    > Employé : À 10 h 25. Il y a encore des places.
+    > Quyên : C'est bien. Un aller simple, s'il vous plaît. C'est combien ?
+    > Employé : Trente-quatre euros.
+    > Quyên : Voilà quarante euros.
+    > Employé : Et six euros. Bon voyage !
+
+    Nghĩa: À, vâng. Sau đó có chuyến lúc mấy giờ? 10 giờ 25, vẫn còn chỗ. Được đấy. Cho tôi vé một chiều, bao nhiêu? 34 euro. Đây 40 euro. Thối lại 6 euro. Chúc chị đi đường vui vẻ!
+
+    *Encore* (vẫn còn) là chữ ngược với *plus*.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Những câu hỏi cho một chuyến đi
+  tag: how
+  body: |-
+    - *un aller simple* (vé một chiều), *un aller-retour* (vé khứ hồi)
+    - *Le train part à quelle heure ?* (Tàu chạy lúc mấy giờ?)
+    - *Il arrive à quelle heure ?* (Tàu tới lúc mấy giờ?)
+    - *C'est direct ?* (Đi thẳng không?)
+    - *Il y a un tarif réduit pour les étudiants ?* (Có giá giảm cho sinh viên không?)
+
+    **Làm thử:** xin hai vé khứ hồi đi Lyon ngày thứ Sáu. Đáp: *Je voudrais deux allers-retours pour Lyon, vendredi, s'il vous plaît.*
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Tant pis kết thúc sớm quá
+  tag: tradeoff
+  body: |-
+    *Tant pis* (Đành vậy) là câu đúng, nhưng nói xong thì cuộc nói chuyện hết và bạn chưa mua gì. Đề yêu cầu mua và trả tiền, nên hãy giữ câu đó lại và hỏi một trong ba câu:
+
+    - *Vous avez autre chose ?* (Ông có thứ khác không?)
+    - *Et pour dimanche ?* (Còn Chủ nhật thì sao?)
+    - *C'est possible plus tard ?* (Muộn hơn có được không?)
+
+    Đừng lặp lại y nguyên yêu cầu đầu tiên. Người bán đã nói không, hỏi lại sẽ nghe câu cũ.
+  key: Désolé… thì đáp D'accord, rồi hỏi giờ khác, loại khác, ngày khác.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Ghi sẵn phương án thứ hai
+  tag: recap
+  body: |-
+    Trong nháp, cạnh món chính luôn có một món dự phòng:
+
+    - vé 8 h 10, **hoặc** chuyến kế tiếp
+    - áo màu xanh, **hoặc** màu xám
+    - phòng cho thứ Bảy, **hoặc** Chủ nhật
+
+    Tập với một người bạn: người đó phải nói *Désolé* ít nhất một lần. Mục tiêu là trong ba giây bạn nói được *D'accord. Et…?* (Vâng. Thế còn…?) rồi mua phương án B.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Nhân viên nói: "Désolé, le bus de 14 h est complet." Câu nào đáp tốt nhất?'
+  options:
+  - D'accord. Et le bus suivant part à quelle heure ?
+  - Je voudrais un billet pour le bus de 14 h, s'il vous plaît.
+  - Merci beaucoup, c'est parfait. Voilà dix euros.
+  answer: 0
+  why: Chuyến 14 giờ hết chỗ, nên hỏi chuyến kế tiếp chạy lúc mấy giờ. Câu thứ hai xin lại đúng chuyến đã hết. Câu
+    thứ ba cảm ơn và trả tiền như thể đã có vé.
+- q: '"Il n''y a plus de places à 20 h, mais il y a encore des places à 22 h." Câu nào đúng?'
+  options:
+  - Suất 20 giờ còn chỗ
+  - Cả hai suất đều hết chỗ
+  - Suất 22 giờ còn chỗ
+  answer: 2
+  why: '"Ne … plus de" là không còn, nên suất 20 giờ đã hết. "Encore des places" là vẫn còn chỗ, dành cho suất 22
+    giờ.'
+- q: Bạn đi Nantes thứ Bảy và quay về thứ Hai. Xin loại vé nào?
+  options:
+  - un aller simple pour Nantes
+  - un aller-retour pour Nantes
+  - deux allers simples pour Nantes
+  answer: 1
+  why: Đi rồi về là vé khứ hồi, "un aller-retour". "Un aller simple" chỉ có chiều đi. Hai vé một chiều đều tới Nantes
+    thì không có chiều về.
+- q: 'Người bán nói: "Je n''ai plus de croissants." Câu nào giúp cuộc mua bán đi tiếp?'
+  options:
+  - D'accord. Vous avez autre chose pour le petit déjeuner ?
+  - Tant pis, au revoir.
+  - Je voudrais trois croissants, alors.
+  answer: 0
+  why: Hết bánh sừng bò thì hỏi món khác cho bữa sáng. "Tant pis, au revoir" kết thúc khi chưa mua gì. Câu cuối
+    vẫn xin món đã hết.

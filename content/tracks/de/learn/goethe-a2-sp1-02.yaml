@@ -1,0 +1,205 @@
+id: goethe-a2-sp1-02
+chapter: Goethe A2 · Sprechen Teil 1 · Hỏi và đáp
+order: 3202
+title: 'Từ một từ khoá tới câu hỏi: câu hỏi W và câu hỏi có/không'
+level: intermediate
+minutes: 10
+summary: Biến mọi từ trên thẻ thành câu hỏi đúng bằng hai kiểu, rồi chọn kiểu hợp với thẻ và với bạn thi.
+learn:
+- Ba bước từ từ khoá tới câu hỏi W
+- Câu hỏi có/không với động từ đứng đầu
+- Phân biệt wo, woher, wohin
+- Khi nào nên hỏi có/không trước
+diagram:
+  nodes:
+  - id: n1
+    label: từ trần
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: câu hỏi W
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: có hay không
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: chọn kiểu nào
+    kind: service
+    x: 84
+    y: 46
+  - id: n5
+    label: ba chữ wo
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: hai câu một thẻ
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: '"Dein Urlaub?" chưa phải câu hỏi'
+  tag: problem
+  body: |-
+    > [Thẻ: *Urlaub?*]
+    > Bản yếu: Dein Urlaub?
+    > Bản tốt hơn: Wohin fährst du gern im Urlaub?
+
+    Nghĩa: Kỳ nghỉ của bạn? / Bạn thích đi đâu trong kỳ nghỉ?
+
+    Câu yếu chỉ thêm *dein* và lên giọng. Bạn thi có thể đoán ý, nhưng không biết bạn muốn hỏi nơi đến, thời gian hay người đi cùng. Một câu hỏi thật cần **động từ**, và động từ phải đứng đúng chỗ.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Từ hỏi, động từ, người
+  tag: how
+  body: |-
+    1. Chọn từ hỏi: *Wo, Woher, Wohin, Wann, Was, Wie, Welche*.
+    2. Đặt động từ ngay sau đó.
+    3. Rồi mới tới *du* hoặc *Sie*.
+
+    - *Herkunft?* (quê quán): **Woher kommst** du?
+    - *Alter?* (tuổi): **Wie alt bist** du?
+    - *Frühstück?* (bữa sáng): **Was isst** du zum Frühstück?
+    - *Musik?*: **Welche Musik hörst** du gern?
+
+    *Welche* đi cùng danh từ, và cả cụm *Welche Musik* tính là một vị trí.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Động từ lên đầu câu
+  tag: how
+  body: |-
+    - *Auto?*: **Hast** du ein Auto? (Bạn có ô tô không?)
+    - *Instrument?* (nhạc cụ): **Spielst** du ein Instrument?
+    - *Kaffee?*: **Trinkst** du gern Kaffee? (Bạn có thích uống cà phê không?)
+
+    Tiếng Việt đặt "có … không" quanh động từ. Tiếng Đức không có chữ nào cho "có … không", chỉ đảo động từ lên đầu.
+
+    **Làm thử:** hỏi có/không cho thẻ *Garten?* (vườn). Đáp: *Hast du einen Garten?*
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Thẻ có thể nhận câu "không"
+  tag: idea
+  body: |-
+    Với những thứ ai cũng có như tuổi, quê, bữa sáng, hỏi bằng từ W. Bạn thi buộc phải đưa thông tin.
+
+    Với những thứ có người không có, như *Haustier* (thú nuôi), *Kinder*, *Auto*, hỏi có/không trước:
+
+    > Hast du ein Haustier?
+    > Ja, eine Katze. Sie heißt Mimi.
+
+    Nghĩa: Bạn có nuôi thú không? Có, một con mèo. Nó tên là Mimi.
+
+    Hỏi ngay *Wie heißt dein Hund?* (Chó của bạn tên gì?) mà bạn thi không nuôi chó thì cả hai cùng lúng túng.
+  key: Ai cũng có thì hỏi W, chưa chắc có thì hỏi có/không.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Đứng yên, đi tới, đến từ
+  tag: tradeoff
+  body: |-
+    - **Wo** wohnst du? (Bạn sống **ở** đâu?)
+    - **Wohin** fährst du am Wochenende? (Cuối tuần bạn đi **tới** đâu?)
+    - **Woher** kommst du? (Bạn **từ** đâu tới?)
+
+    Tiếng Việt dùng một chữ "đâu" cho cả ba, nên câu *Wo kommst du?* rất hay bật ra. Mẹo: động từ *kommen* khi hỏi quê đi với *woher*, *fahren* và *gehen* đi với *wohin*, *wohnen* và *arbeiten* đi với *wo*.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Tập cho tới khi không phải nghĩ
+  tag: recap
+  body: |-
+    **Làm thử:** viết cả hai kiểu câu hỏi cho ba thẻ, rồi so.
+
+    - *Sport?*: Welchen Sport machst du? / Machst du gern Sport?
+    - *Fernsehen?* (xem ti vi): Was siehst du gern im Fernsehen? / Siehst du oft fern?
+    - *Arbeitszeit?* (giờ làm): Wann beginnt deine Arbeit? / Arbeitest du auch am Wochenende?
+
+    Có sẵn hai câu thì khi quên một từ, bạn còn câu kia để dùng.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: Bạn cầm thẻ "Urlaub?". Câu hỏi nào đúng hoàn toàn?
+  options:
+  - Wo fliegst du im Urlaub?
+  - Wohin du fliegst im Urlaub?
+  - Wohin fliegst du im Urlaub?
+  answer: 2
+  why: '"Fliegen" (bay) có hướng tới nên dùng wohin, và động từ đứng ngay sau từ hỏi. Câu với "Wo" sai từ hỏi, câu
+    "Wohin du fliegst" sai vị trí động từ.'
+- q: Câu hỏi có/không nào đúng cho thẻ "Fahrrad?"?
+  options:
+  - Du ein Fahrrad hast?
+  - Hast du ein Fahrrad?
+  - Was hast du ein Fahrrad?
+  answer: 1
+  why: Câu hỏi có/không bắt đầu bằng động từ. "Du ein Fahrrad hast" để động từ ở cuối, câu còn lại thừa từ hỏi "was".
+- q: 'Bạn muốn hỏi quê của bạn thi. Từ nào điền đúng: "___ kommst du?"'
+  options:
+  - Woher
+  - Wo
+  - Wohin
+  answer: 0
+  why: Hỏi nơi xuất thân dùng woher. "Wo" hỏi vị trí đứng yên, "wohin" hỏi hướng đi tới.
+- q: Thẻ "Kinder?". Bạn chưa biết gì về bạn thi. Nên mở đầu bằng câu nào?
+  options:
+  - Wie alt ist deine Tochter?
+  - In welche Schule geht dein Sohn?
+  - Hast du Kinder?
+  answer: 2
+  why: Hai câu kia mặc định bạn thi đã có con. Hỏi có/không trước thì trả lời thế nào cũng tiếp tục được.

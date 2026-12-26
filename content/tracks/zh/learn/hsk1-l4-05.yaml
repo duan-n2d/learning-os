@@ -1,0 +1,203 @@
+id: hsk1-l4-05
+chapter: HSK 1 · Nghe 4 · Nghe một câu, trả lời câu hỏi
+order: 1405
+title: 'Con số và giá tiền: nghe đơn vị rồi mới chọn số'
+level: beginner
+minutes: 11
+summary: Một câu kể có thể chứa cả số lượng lẫn giá. Tiếng đứng ngay sau con số cho biết số nào đang được hỏi.
+learn:
+- 块 và 元 là tiền; 个, 本, 件 là số lượng; 岁 là tuổi
+- Phân biệt 十四 và 四十 bằng vị trí của tiếng shí
+- 一百零五 là 105, còn 一百五 là 150
+diagram:
+  nodes:
+  - id: n1
+    label: 80 và 2
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: số + đơn vị
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: shí ở đâu
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: 105 hay 150
+    kind: storage
+    x: 83
+    y: 12
+  - id: n5
+    label: một quả ba tệ
+    kind: client
+    x: 83
+    y: 48
+  - id: n6
+    label: số nào, đếm gì
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Hai con số trong một câu
+  tag: problem
+  body: |-
+    Đề in:
+
+    - A: 二十块 (èrshí kuài) 20 tệ
+    - B: 八十块 (bāshí kuài) 80 tệ
+    - C: 八十二块 (bāshí'èr kuài) 82 tệ
+
+    > **Kể:** 这个书包八十块，我买了两个。(Zhège shūbāo bāshí kuài, wǒ mǎile liǎng gè.) Cái cặp này 80 tệ, tôi mua hai cái.
+    > **Hỏi:** 这个书包多少钱？(Zhège shūbāo duōshao qián?) Cái cặp này bao nhiêu tiền?
+
+    Chọn B. Số tám mươi đi với *kuài* là giá; số hai đi với *gè* là số cặp đã mua. Lựa chọn C dán hai số vào nhau, dành cho người nghe được số mà không nghe đơn vị.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Cất con số cùng với tiếng đứng sau nó
+  tag: idea
+  body: |-
+    - 块 (kuài) và 元 (yuán) tệ: tiền. Câu hỏi có 多少钱 (duōshao qián).
+    - 个 (gè), 本 (běn), 件 (jiàn), 杯 (bēi): cái, quyển, chiếc, cốc. Câu hỏi có 几 (jǐ) hoặc 多少 (duōshao).
+    - 岁 (suì): tuổi. Câu hỏi có 几岁 (jǐ suì) hoặc 多大 (duō dà).
+    - 口 (kǒu): số người trong nhà.
+
+    Đừng nhớ "tám mươi, hai". Hãy nhớ "tám mươi tệ, hai cái". Câu hỏi thường nhắc lại đơn vị, hoặc có chữ 钱 (qián) tiền hay 多大, nên cứ khớp câu hỏi với đơn vị.
+  key: Một con số không có đơn vị thì chưa dùng được để chọn.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Mười bốn hay bốn mươi
+  tag: how
+  body: |-
+    - 十四 (shísì) 14: tiếng *shí* đứng **trước**, mười cộng bốn.
+    - 四十 (sìshí) 40: tiếng *shí* đứng **sau**, bốn lần mười.
+    - 四十四 (sìshísì) 44: *shí* ở giữa.
+
+    Tiếng Việt cũng thế: "mười bốn" và "bốn mươi". Riêng cặp này khó hơn vì hai âm *s* và *sh* nghe na ná nhau. Hãy bám vào thanh: *sì* đi xuống, *shí* đi lên.
+
+    **Làm thử:** 我们班有十六个学生。(Wǒmen bān yǒu shíliù gè xuésheng.) Lớp chúng tôi có … học sinh. Mười sáu hay sáu mươi? Tiếng *shí* đứng trước nên là 16. Sáu mươi phải là 六十 (liùshí).
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Tiếng líng đổi hẳn giá tiền
+  tag: tradeoff
+  body: |-
+    - 一百二十块 (yìbǎi èrshí kuài) 120 tệ
+    - 一百零五块 (yìbǎi líng wǔ kuài) 105 tệ: *líng* là "lẻ"
+    - 一百五 (yìbǎi wǔ) 150: cách nói gọn, giống "trăm rưỡi" của tiếng Việt
+
+    Người Việt nghe *yìbǎi wǔ* dễ hiểu thành "một trăm lẻ năm". Không có *líng* thì số cuối là hàng chục.
+
+    Số hai cũng có hai cách nói: 两 (liǎng) trước đơn vị, như 两块 (liǎng kuài) hai tệ; 二 (èr) trong số ghép, như 十二 (shí'èr) mười hai. Nghe *liǎng* thì tìm số 2.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Hai cách nói giá của một món
+  tag: how
+  body: |-
+    > **Kể:** 苹果三块钱一个，我想买六个。(Píngguǒ sān kuài qián yí gè, wǒ xiǎng mǎi liù gè.) Táo ba tệ một quả, tôi muốn mua sáu quả.
+
+    Giá có thể nói trước, như 三块钱一个 (sān kuài qián yí gè), hoặc nói sau, như 一个三块钱 (yí gè sān kuài qián). Cả hai đều là ba tệ một quả.
+
+    - Hỏi 苹果多少钱一个？(Píngguǒ duōshao qián yí gè?) Táo bao nhiêu một quả? Đáp: ba tệ.
+    - Hỏi 她想买几个苹果？(Tā xiǎng mǎi jǐ gè píngguǒ?) Cô ấy muốn mua mấy quả táo? Đáp: sáu quả.
+
+    Hai câu hỏi đều nhắc 苹果 và 个, chỗ tách chúng là 多少钱 và 几. Nghe kỹ đúng chỗ đó.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Hai câu tự hỏi khi thấy ba con số
+  tag: recap
+  body: |-
+    Ba lựa chọn là số thì trước khi nghe, đọc thầm cả ba bằng tiếng Trung và xem đơn vị in kèm. Khi nghe:
+
+    1. Số này đếm gì: tiền, đồ vật, tuổi hay người?
+    2. *shí* đứng trước hay sau, có *líng* hay không?
+
+    Tập mỗi ngày: viết ra năm giá tiền, trong đó có ít nhất một số hàng trăm, rồi đọc to bằng tiếng Trung.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Kể: 牛奶五块，面包九块，我买面包。(Niúnǎi wǔ kuài, miànbāo jiǔ kuài, wǒ mǎi miànbāo.) Hỏi: 面包多少钱？(Miànbāo duōshao qián?)'
+  options:
+  - 五块 (wǔ kuài)
+  - 九块 (jiǔ kuài)
+  - 十四块 (shísì kuài)
+  answer: 1
+  why: '"Sữa 5 tệ, bánh mì 9 tệ, tôi mua bánh mì." Giá đứng ngay sau tên món. 5 tệ là giá sữa, 14 tệ là tổng hai
+    món, câu hỏi không hỏi tổng.'
+- q: 'Kể: 这件衣服一百二十块，很好看。(Zhè jiàn yīfu yìbǎi èrshí kuài, hěn hǎokàn.) Hỏi: 这件衣服多少钱？(Zhè jiàn yīfu duōshao qián?)'
+  options:
+  - 一百零二块 (yìbǎi líng èr kuài)
+  - 二百一十块 (èrbǎi yīshí kuài)
+  - 一百二十块 (yìbǎi èrshí kuài)
+  answer: 2
+  why: '"Chiếc áo này 120 tệ, rất đẹp." 102 phải có tiếng líng, còn 210 là hai trăm đứng trước.'
+- q: 'Kể: 我家有五口人，我有两个妹妹。(Wǒ jiā yǒu wǔ kǒu rén, wǒ yǒu liǎng gè mèimei.) Hỏi: 他有几个妹妹？(Tā yǒu jǐ gè mèimei?)'
+  options:
+  - 两个 (liǎng gè)
+  - 三个 (sān gè)
+  - 五个 (wǔ gè)
+  answer: 0
+  why: '"Nhà tôi có năm người, tôi có hai em gái." Số hai đi với 妹妹. Số năm đi với 口, là số người cả nhà; số ba
+    không được nhắc.'
+- q: 'Bạn nghe được: 四十个 (sìshí gè). Trên đề in 14, 40 và 44. Dựa vào đâu để chọn 40?'
+  options:
+  - Shí đứng trước, sì đứng sau
+  - Sì hai lần, shí ở giữa
+  - Sì một lần, shí đứng sau
+  answer: 2
+  why: Sìshí là bốn lần mười. Shí đứng trước sì là 14 (shísì); sì hai lần, shí ở giữa là 44 (sìshísì).

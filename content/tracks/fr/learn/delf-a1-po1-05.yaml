@@ -1,0 +1,206 @@
+id: delf-a1-po1-05
+chapter: DELF A1 · Nói 1 · Trả lời về bản thân
+order: 2205
+title: 'Gia đình và nhà ở: kể ai sống cùng bạn, ở nơi thế nào'
+level: beginner
+minutes: 11
+summary: Đổi anh, chị, em sang tiếng Pháp, chọn mon, ma, mes, nói không có ai hoặc cái gì, rồi tả căn nhà trong
+  hai câu.
+learn:
+- 'Anh chị em trong tiếng Pháp: grand, petit, frère, sœur'
+- Mon, ma, mes và son, sa, ses
+- 'Nói không có: je n''ai pas de'
+- Tả nhà ở bằng dans, avec, près de
+diagram:
+  nodes:
+  - id: n1
+    label: anh hay em
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: mon, ma, mes
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: tả một người
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: không có
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: căn nhà
+    kind: client
+    x: 83
+    y: 48
+  - id: n6
+    label: người và nhà
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Tiếng Pháp chỉ có frère và sœur
+  tag: problem
+  body: |-
+    > Examinateur : Vous avez des frères et sœurs ?
+    > Tuấn : Oui, j'ai une grande sœur et un petit frère. Ma sœur est mariée. Mon frère est encore au lycée.
+
+    Nghĩa: Anh có anh chị em không? Có, tôi có một chị gái và một em trai. Chị tôi đã lập gia đình. Em tôi còn học cấp ba.
+
+    *Frère* là anh hoặc em trai, *sœur* là chị hoặc em gái. Muốn rõ hơn hay kém tuổi, thêm *grand, grande* (lớn) hoặc *petit, petite* (nhỏ) phía trước.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Chọn theo người được nhắc tới
+  tag: idea
+  body: |-
+    - *mon* + giống đực: *mon père* (bố tôi), *mon mari* (chồng tôi)
+    - *ma* + giống cái: *ma mère* (mẹ tôi), *ma femme* (vợ tôi)
+    - *mes* + số nhiều: *mes parents* (bố mẹ tôi)
+
+    Trước nguyên âm, giống cái cũng dùng *mon*: *mon amie* (cô bạn của tôi).
+
+    *Son, sa, ses* (của anh ấy, của cô ấy) theo cùng quy tắc: *sa femme* là "vợ anh ấy", vì *femme* giống cái. Giới của **người sở hữu** không ảnh hưởng.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Ba câu cho một người thân
+  tag: how
+  body: |-
+    Khung ba câu: tên, tuổi, việc làm.
+
+    > Mon père s'appelle Dũng. Il a cinquante-huit ans. Il est chauffeur de bus.
+
+    Nghĩa: Bố tôi tên Dũng. Bố 58 tuổi. Bố lái xe buýt.
+
+    Đổi *je* thành *il* hoặc *elle* thì động từ đổi theo: *j'ai* thành *il a*, *je suis* thành *elle est*.
+
+    **Làm thử:** kể về mẹ, 55 tuổi, giáo viên. Đáp: *Ma mère a cinquante-cinq ans. Elle est professeure.* (Mẹ tôi 55 tuổi. Mẹ là giáo viên.)
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Pas de, bất kể một hay nhiều
+  tag: how
+  body: |-
+    - *Je n'ai pas de frère.* (Tôi không có anh em trai.)
+    - *Je n'ai pas d'enfant.* (Tôi chưa có con.)
+    - *Je suis fils unique.* (Tôi là con trai một.) Nữ nói *fille unique*.
+    - *Je suis célibataire.* (Tôi còn độc thân.)
+
+    Sau *ne … pas*, các chữ *un, une, des* đổi thành **de**, trước nguyên âm là **d'** (riêng với *être* thì giữ nguyên). Nói *je n'ai pas des enfants* là lỗi rất hay gặp.
+
+    Trả lời "không" vẫn kéo dài được: *Je n'ai pas d'enfant, mais j'ai deux neveux.* (Tôi chưa có con, nhưng có hai cháu trai.)
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Dans, avec, près de
+  tag: how
+  body: |-
+    > Examinateur : Et vous habitez dans une maison ?
+    > Tuấn : Non, j'habite dans un appartement avec mes parents, près du port. Il y a trois chambres. C'est petit mais calme.
+
+    Nghĩa: Anh ở nhà riêng à? Không, tôi ở căn hộ với bố mẹ, gần cảng. Có ba phòng ngủ. Nhỏ nhưng yên tĩnh.
+
+    Ba giới từ cho ba mẩu tin: *dans* (trong) kiểu nhà, *avec* (với) người ở cùng, *près de* (gần) vị trí. *Près de + le* thành *près du*. Thuê một phòng: *J'habite dans un studio.* (Tôi ở căn hộ một phòng.)
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Soát một câu về gia đình
+  tag: recap
+  body: |-
+    Khi nói về người thân, dừng nửa giây trước danh từ và hỏi: giống đực, giống cái hay số nhiều? Rồi mới chọn *mon, ma, mes*.
+
+    Chuẩn bị sẵn ba câu ở nhà:
+
+    1. Nhà bạn có những ai: *J'ai…* hoặc *Je n'ai pas de…*
+    2. Kể một người: tên, tuổi, việc làm.
+    3. Bạn ở đâu, với ai: *J'habite dans … avec …*
+  key: Có thì un, une, des. Không có thì de.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Giám khảo hỏi: "Vous avez des enfants ?" Bạn chưa có con. Câu nào đúng?'
+  options:
+  - Non, je n'ai pas des enfants.
+  - Non, je ne suis pas un enfant.
+  - Non, je n'ai pas d'enfant.
+  answer: 2
+  why: Sau "ne … pas", "des" đổi thành "de", và "de" thành "d'" trước nguyên âm. "Je ne suis pas un enfant" đúng
+    ngữ pháp, vì "être" vẫn giữ "un", nhưng nghĩa là "tôi không phải trẻ con", lạc hẳn ý.
+- q: 'Điền: "___ amie Hoa habite avec ___ parents." (Cô bạn Hoa của tôi sống với bố mẹ cô ấy.)'
+  options:
+  - Mon … ses
+  - Ma … ses
+  - Mon … sa
+  answer: 0
+  why: '"Amie" là giống cái nhưng bắt đầu bằng nguyên âm nên dùng "mon". "Parents" là số nhiều nên dùng "ses". "Sa"
+    chỉ đi với một danh từ giống cái số ít.'
+- q: 'Bạn ở căn hộ. Giám khảo hỏi: "Vous habitez dans une maison ?" Câu nào đáp đúng?'
+  options:
+  - Oui, j'habite avec ma famille.
+  - Non, j'habite dans un appartement.
+  - Non, je n'aime pas ma maison.
+  answer: 1
+  why: Câu hỏi muốn biết kiểu nhà. "Oui" là sai sự thật, và "avec ma famille" cho biết người ở cùng. Câu cuối nói
+    không thích nhà, không trả lời đang ở đâu.
+- q: 'Cần sửa chỗ nào: "Mon sœur s''appelle Lan, elle a dix-huit ans, elle est étudiante." ?'
+  options:
+  - s'appelle Lan
+  - elle a dix-huit ans
+  - Mon sœur
+  answer: 2
+  why: '"Sœur" là giống cái, bắt đầu bằng phụ âm, nên phải là "ma sœur". Tuổi đã dùng "elle a", còn "étudiante"
+    đã mang đuôi giống cái. Nghĩa: Em gái tôi tên Lan, 18 tuổi, là sinh viên.'

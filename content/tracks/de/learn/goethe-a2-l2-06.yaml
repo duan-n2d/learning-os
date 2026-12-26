@@ -1,0 +1,202 @@
+id: goethe-a2-l2-06
+chapter: Goethe A2 · Lesen Teil 2 · Bảng chỉ dẫn
+order: 2306
+title: 'Quà tặng, quần áo, đồ thể thao: hỏi xem ai sẽ dùng'
+level: intermediate
+minutes: 11
+summary: Người đi mua là bạn, người dùng có thể là chồng, cháu gái hay đồng nghiệp. Tìm đúng người dùng và mục đích
+  dùng để chọn đúng tầng.
+learn:
+- Tìm người dùng qua ihm, ihr, für và tuổi
+- Tên quần áo nam, nữ, trẻ em hay xuất hiện
+- Chọn tầng khi đồ thể thao hay sở thích khiến hai tầng đều có vẻ đúng
+diagram:
+  nodes:
+  - id: n1
+    label: mua cho ai?
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: tủ quần áo
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: tuổi quyết định
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: sở thích là mồi
+    kind: storage
+    x: 84
+    y: 46
+  - id: n5
+    label: giải hai câu
+    kind: client
+    x: 50
+    y: 46
+  - id: n6
+    label: món, người, dịp
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Bạn là nữ mà phải lên tầng đồ nam
+  tag: problem
+  body: |-
+    > Ihr Mann hat Geburtstag. Sie möchten ihm ein Hemd schenken.
+
+    Nghĩa: Chồng bạn có sinh nhật. Bạn muốn tặng anh ấy một chiếc áo sơ mi.
+
+    Câu có hai người: *Sie* là người đi mua, *ihm* (cho anh ấy) là người mặc. Bảng xếp quần áo theo người mặc, nên bạn tới *Herrenbekleidung* (quần áo nam). Người mua là nam hay nữ không ảnh hưởng gì.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Mỗi món gắn sẵn với một quầy
+  tag: idea
+  body: |-
+    - *Damenmode, Damenbekleidung* (đồ nữ): Kleid (váy liền), Rock (chân váy), Bluse (áo sơ mi nữ)
+    - *Herrenmode, Herrenbekleidung* (đồ nam): Anzug (bộ vest), Krawatte (cà vạt), Hemd (áo sơ mi)
+    - *Kindermode, Babybekleidung*: đồ trẻ em, đồ em bé
+    - *Bademode* (đồ bơi): Badeanzug, Badehose
+    - *Wäsche und Strümpfe*: đồ lót và tất
+
+    Bốn chữ *-mode, -bekleidung, -kleidung, -sachen* ở đây đều nghĩa là quần áo.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Tochter chưa chắc đã là trẻ con
+  tag: how
+  body: |-
+    > Ihre Tochter ist 25 und braucht ein Kleid für eine Hochzeit.
+    > Ihre Tochter ist fünf und braucht ein Kleid für den Sommer.
+
+    Nghĩa: Con gái bạn 25 tuổi, cần váy đi đám cưới. Con gái bạn 5 tuổi, cần váy mùa hè.
+
+    Cùng *Tochter*, cùng *Kleid*, nhưng câu đầu tới tầng đồ nữ, câu sau tới tầng trẻ em. Thấy con số tuổi thì gạch ngay.
+
+    Thêm ba từ hay gặp: *Enkelin* (cháu gái của ông bà), *Nichte* (cháu gái của cô chú), *Neffe* (cháu trai của cô chú).
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Tặng sách cho người mê nấu ăn
+  tag: tradeoff
+  body: |-
+    > Ihr Kollege kocht gern. Sie möchten ihm ein Buch darüber schenken.
+
+    Nghĩa: Đồng nghiệp của bạn thích nấu ăn. Bạn muốn tặng anh ấy một cuốn sách về việc đó.
+
+    Câu có ba từ kéo về ba quầy: *kocht* (đồ bếp), *schenken* (quà lưu niệm), *Buch* (sách). Thứ bạn cầm ra khỏi cửa hàng là một cuốn sách, nên chỉ *Bücher* đúng. Sở thích và lý do tặng chỉ là câu chuyện.
+  key: 'Hỏi hai câu theo thứ tự: món gì, rồi cho ai dùng.'
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Từ hẹp hơn thắng từ rộng
+  tag: how
+  body: |-
+    > **Modehaus Falkenberg**
+    > - **3. Stock:** Sportbekleidung, Laufschuhe, Zelte
+    > - **2. Stock:** Herrenbekleidung, Kinderbekleidung
+    > - **1. Stock:** Damenbekleidung, Damenschuhe, Bademode
+    > - **Erdgeschoss:** Geschenkartikel, Schmuck, Bücher
+
+    **Câu 1:** *Ihre Schwester bekommt von Ihnen neue Schuhe zum Joggen.* (Bạn tặng chị gái giày để chạy bộ.) a Erdgeschoss, b 1. Stock, c anderer Stock. *Laufschuhe* hẹp và đúng hơn *Damenschuhe*, ở 3. Stock: **c**.
+
+    **Câu 2:** *Ihr Neffe ist sechs und braucht eine Winterjacke.* (Cháu trai sáu tuổi cần áo khoác đông.) a 1. Stock, b 2. Stock, c anderer Stock. Đồ trẻ em: **b**.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Ba chỗ cần gạch trong một câu quà tặng
+  tag: recap
+  body: |-
+    Gạch món đồ, khoanh người dùng, bỏ qua dịp tặng. Nếu bảng có quầy hẹp cho đúng mục đích (chạy bộ, đi bơi), quầy đó được ưu tiên hơn quầy chung.
+
+    **Làm thử:** *Sie fahren mit Ihrer Frau ans Meer. Sie hat keinen Badeanzug.* (Bạn đi biển với vợ, vợ bạn không có áo tắm.) Trên bảng Falkenberg: *Bademode*, 1. Stock. Không cần xét *Damenbekleidung*, dù ở đây hai quầy cùng một tầng.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Bảng: „3. Stock: Kinderbekleidung, Spielzeug / 2. Stock: Damenbekleidung / 1. Stock: Herrenbekleidung“. Việc:
+    „Ihre Mutter wird 60. Ihr Bruder und Sie möchten ihr eine Bluse kaufen.“ Bạn chọn gì?'
+  options:
+  - 1. Stock
+  - 2. Stock
+  - anderer Stock
+  answer: 1
+  why: Chữ „ihr“ viết thường chỉ mẹ, người sẽ mặc chiếc áo sơ mi nữ, nên tới Damenbekleidung ở 2. Stock. Anh trai
+    chỉ cùng đi mua, vì vậy không tới tầng đồ nam. Tầng đúng đã được nêu nên không chọn tầng khác.
+- q: 'Bảng: „3. Stock: Babybekleidung, Kindermode / 2. Stock: Damenmode, Brautkleider / 1. Stock: Herrenmode, Hüte“.
+    Việc: „Ihr Sohn ist 30 und sucht einen Anzug für seine Hochzeit.“ Bạn chọn gì?'
+  options:
+  - 2. Stock
+  - 3. Stock
+  - anderer Stock
+  answer: 2
+  why: Con trai 30 tuổi cần bộ vest, thuộc Herrenmode ở 1. Stock. Brautkleider ở 2. Stock hợp chuyện đám cưới nhưng
+    là váy cô dâu. Kindermode chỉ dành cho trẻ em.
+- q: 'Bảng: „2. Stock: Sportgeräte, Sportbekleidung / 1. Stock: Damenmode / Erdgeschoss: Bücher, Landkarten“. Việc:
+    „Ihre Freundin spielt gern Tennis. Sie möchten ihr ein Buch über berühmte Spieler schenken.“ Bạn chọn gì?'
+  options:
+  - Erdgeschoss
+  - 2. Stock
+  - anderer Stock
+  answer: 0
+  why: Món quà là sách về các tay vợt nổi tiếng, nên tới Bücher ở Erdgeschoss. Tennis chỉ là sở thích, kéo mắt bạn
+    tới Sportgeräte ở 2. Stock.
+- q: „Ihre Nichte kauft mit Ihrem Mann ein Kleid für Ihre Schwiegermutter.“ Vì sao phải tới tầng Damenbekleidung?
+  options:
+  - Vì cháu gái là người đi mua
+  - Vì chồng bạn trả tiền
+  - Vì mẹ chồng là người sẽ mặc
+  answer: 2
+  why: '„Für Ihre Schwiegermutter“ chỉ người nhận: một phụ nữ trưởng thành. Người đi mua là cháu gái và chồng bạn,
+    nhưng họ không quyết định tầng; câu cũng không nói ai trả tiền.'

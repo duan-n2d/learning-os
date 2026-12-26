@@ -1,0 +1,207 @@
+id: hsk1-l4-03
+chapter: HSK 1 · Nghe 4 · Nghe một câu, trả lời câu hỏi
+order: 1403
+title: Một câu kể, năm câu hỏi khác nhau
+level: beginner
+minutes: 10
+summary: Cùng một câu kể có thể bị hỏi về lúc nào, với ai, bằng gì, ở đâu, làm gì. Cắt câu theo đúng thứ tự tiếng
+  Trung thì hỏi mảnh nào bạn cũng có sẵn.
+learn:
+- 'Thứ tự quen thuộc: lúc nào, ai, bằng gì, ở đâu, làm gì'
+- Từ hỏi đứng đúng chỗ của câu trả lời
+- Phân biệt 和谁, 看谁 và 谁 ở đầu câu
+diagram:
+  nodes:
+  - id: n1
+    label: thăm ông
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: thứ tự mảnh
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: chỗ của từ hỏi
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: ba chỗ của 谁
+    kind: storage
+    x: 83
+    y: 12
+  - id: n5
+    label: tự cắt câu
+    kind: client
+    x: 83
+    y: 48
+  - id: n6
+    label: năm ngăn
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Một câu, năm mảnh thông tin
+  tag: problem
+  body: |-
+    > 星期天上午，我和哥哥坐火车去北京看爷爷。(Xīngqītiān shàngwǔ, wǒ hé gēge zuò huǒchē qù Běijīng kàn yéye.) Sáng Chủ nhật, tôi và anh trai đi tàu hoả tới Bắc Kinh thăm ông.
+
+    Chưa nghe câu hỏi, bạn chưa biết mảnh nào cần. Người ta có thể hỏi đi lúc nào, đi với ai, đi bằng gì, đi đâu, đi thăm ai.
+
+    Nếu chỉ giữ lại "Bắc Kinh" vì nghe rõ nhất, bạn mới trả lời được một trong năm câu. Cách chắc hơn là cắt câu thành mảnh ngay khi nghe.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Giờ và phương tiện đứng trước việc làm
+  tag: idea
+  body: |-
+    Câu kể tiếng Trung thường xếp theo thứ tự này:
+
+    1. Lúc nào: 星期天上午 (xīngqītiān shàngwǔ) sáng Chủ nhật
+    2. Ai, với ai: 我和哥哥 (wǒ hé gēge) tôi và anh trai
+    3. Bằng gì: 坐火车 (zuò huǒchē) đi tàu hoả
+    4. Tới đâu: 去北京 (qù Běijīng) tới Bắc Kinh
+    5. Làm gì: 看爷爷 (kàn yéye) thăm ông
+
+    Tiếng Việt hay để phương tiện và giờ xuống cuối: "tôi đi Bắc Kinh bằng tàu hoả vào sáng Chủ nhật". Ai chờ giờ ở cuối câu tiếng Trung thì đã lỡ mất nó, vì nó đứng đầu câu hoặc ngay sau người làm việc ấy.
+  key: Thời gian thường nằm ở mấy tiếng đầu của câu kể, nên phải sẵn sàng từ tiếng đầu.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Từ hỏi ngồi vào chỗ của câu trả lời
+  tag: how
+  body: |-
+    So từng cặp:
+
+    - 他去北京。(Tā qù Běijīng.) Anh ấy đi Bắc Kinh. / 他去哪儿？(Tā qù nǎr?) Anh ấy đi đâu?
+    - 他和哥哥去。(Tā hé gēge qù.) Anh ấy đi với anh trai. / 他和谁去？(Tā hé shéi qù?) Anh ấy đi với ai?
+    - 他坐火车去。(Tā zuò huǒchē qù.) Anh ấy đi bằng tàu hoả. / 他怎么去？(Tā zěnme qù?) Anh ấy đi bằng gì?
+
+    Câu hỏi giữ nguyên trật tự, chỉ thay mảnh cần tìm bằng từ hỏi. Vì thế, nghe từ hỏi đứng sau tiếng nào thì lấy mảnh đứng sau đúng tiếng ấy trong câu kể: 去 với 去, 和 với 和.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Ai đi, đi với ai, đi thăm ai
+  tag: tradeoff
+  body: |-
+    Vẫn câu kể ấy, đề in: 爷爷 (yéye) ông, 哥哥 (gēge) anh trai, 爸爸 (bàba) bố.
+
+    - 他和谁去北京？(Tā hé shéi qù Běijīng?) Anh ấy đi Bắc Kinh với ai? Đáp: anh trai, đứng sau 和.
+    - 他去北京看谁？(Tā qù Běijīng kàn shéi?) Anh ấy đi Bắc Kinh thăm ai? Đáp: ông, đứng sau 看.
+
+    Cả "ông" lẫn "anh trai" đều có trong câu kể, nên nhớ được từ chưa đủ. Tiếng đứng ngay trước 谁 mới phân xử. Còn khi 谁 ở đầu câu, như 谁去北京？(Shéi qù Běijīng?) ai đi Bắc Kinh, thì hỏi người làm việc đó.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Thử với một câu mới
+  tag: how
+  body: |-
+    > 中午我女儿在图书馆学汉语。(Zhōngwǔ wǒ nǚ'ér zài túshūguǎn xué Hànyǔ.) Buổi trưa con gái tôi học tiếng Trung ở thư viện.
+
+    **Làm thử:** trả lời bốn câu hỏi trước khi đọc đáp án.
+
+    1. 谁学汉语？(Shéi xué Hànyǔ?) Ai học tiếng Trung?
+    2. 她在哪儿学？(Tā zài nǎr xué?) Cô bé học ở đâu?
+    3. 她学什么？(Tā xué shénme?) Cô bé học gì?
+    4. 她什么时候学？(Tā shénme shíhou xué?) Cô bé học lúc nào?
+
+    Đáp án: con gái người kể; ở thư viện; tiếng Trung; buổi trưa. Câu này không có phương tiện, nên nếu bị hỏi 怎么去 (zěnme qù) đi bằng gì thì bạn biết mình đã nghe nhầm câu hỏi.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Nghe tới đâu, xếp vào ngăn tới đó
+  tag: recap
+  body: |-
+    Tưởng tượng năm ngăn: **lúc nào, ai, bằng gì, ở đâu, làm gì**. Câu kể ngắn có thể chỉ đầy ba ngăn.
+
+    - Khi nghe câu kể: xếp mảnh, chưa chọn.
+    - Khi nghe câu hỏi: bắt từ hỏi và tiếng đứng ngay trước nó.
+    - Mở đúng ngăn, tìm lựa chọn khớp.
+
+    Mỗi ngày viết một câu kể về việc của bạn đủ năm ngăn, rồi tự đặt năm câu hỏi bằng 什么时候, 谁, 怎么, 哪儿, 什么.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Kể: 明天下午我和朋友开车去上海看同学。(Míngtiān xiàwǔ wǒ hé péngyou kāichē qù Shànghǎi kàn tóngxué.) Hỏi: 他们怎么去上海？(Tāmen zěnme
+    qù Shànghǎi?)'
+  options:
+  - 开车 (kāichē)
+  - 坐火车 (zuò huǒchē)
+  - 坐飞机 (zuò fēijī)
+  answer: 0
+  why: '"Chiều mai tôi và bạn lái xe đi Thượng Hải thăm bạn học." 怎么去 hỏi cách đi, mảnh đứng trước 去 là lái xe.
+    Tàu hoả và máy bay không được nhắc tới.'
+- q: 'Kể: 晚上我和姐姐去医院看妈妈。(Wǎnshang wǒ hé jiějie qù yīyuàn kàn māma.) Hỏi: 他和谁去医院？(Tā hé shéi qù yīyuàn?)'
+  options:
+  - 妈妈 (māma)
+  - 医生 (yīshēng)
+  - 姐姐 (jiějie)
+  answer: 2
+  why: '"Buổi tối tôi và chị đến bệnh viện thăm mẹ." Sau 和 là chị. Mẹ đứng sau 看, là người được thăm; bác sĩ chỉ
+    là từ gợi ra từ bệnh viện.'
+- q: 'Kể: 小明下午在学校看电影。(Xiǎomíng xiàwǔ zài xuéxiào kàn diànyǐng.) Hỏi: 小明在学校做什么？(Xiǎomíng zài xuéxiào zuò shénme?)'
+  options:
+  - 上课 (shàngkè)
+  - 看电影 (kàn diànyǐng)
+  - 看书 (kàn shū)
+  answer: 1
+  why: '"Buổi chiều Tiểu Minh xem phim ở trường." 做什么 hỏi việc làm, mảnh cuối câu là xem phim. Lên lớp và đọc sách
+    hợp với trường học nhưng câu kể không nói.'
+- q: 'Kể: 星期五晚上我们去饭店吃饭。(Xīngqīwǔ wǎnshang wǒmen qù fàndiàn chī fàn.) Đáp án đúng là "tối thứ Sáu". Câu hỏi đã nghe
+    là câu nào?'
+  options:
+  - 他们去哪儿吃饭？(Tāmen qù nǎr chī fàn?)
+  - 他们去饭店做什么？(Tāmen qù fàndiàn zuò shénme?)
+  - 他们什么时候去饭店？(Tāmen shénme shíhou qù fàndiàn?)
+  answer: 2
+  why: Tối thứ Sáu là mảnh thời gian, trả lời câu hỏi "khi nào". Hỏi 哪儿 thì đáp quán ăn, hỏi 做什么 thì đáp ăn cơm.

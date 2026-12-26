@@ -1,0 +1,213 @@
+id: goethe-a2-h4-03
+chapter: Goethe A2 · Hören Teil 4 · Phỏng vấn
+order: 2903
+title: Gạch một từ có thể làm cả nhận định sai
+level: intermediate
+minutes: 11
+summary: 'Tìm trong mỗi nhận định đúng chỗ dễ lệch với lời khách: ai, ở đâu, khi nào, có hay không, và phần thứ
+  hai sau chữ und.'
+learn:
+- Phân biệt từ chủ đề với từ quyết định
+- Kiểm từng chỗ thay vì nghe chung chung
+- Nhận định nửa đúng vẫn là Nein
+- Phủ định không có chữ nicht
+diagram:
+  nodes:
+  - id: n1
+    label: sai ở một chữ
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: từ quyết định
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: kiểm từng chỗ
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: nửa đúng
+    kind: storage
+    x: 83
+    y: 12
+  - id: n5
+    label: phủ định ẩn
+    kind: service
+    x: 83
+    y: 48
+  - id: n6
+    label: cách gạch
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Ba phần đúng, phần thứ tư lệch
+  tag: problem
+  body: |-
+    > **Moderator:** Frau Dietz, Sie backen Brot für das ganze Dorf?
+    > **Frau Dietz:** Ja, jeden Donnerstag, zusammen mit meiner Schwester.
+
+    Nghĩa: Bà Dietz, bà nướng bánh mì cho cả làng à? / Vâng, thứ Năm nào cũng vậy, cùng với chị gái tôi.
+
+    > Frau Dietz backt jeden Donnerstag allein Brot.
+
+    Nghĩa: Thứ Năm nào bà Dietz cũng một mình nướng bánh mì.
+
+    Đúng người, đúng việc, đúng ngày. Nhưng *allein* (một mình) trái với *zusammen mit meiner Schwester* (cùng với chị gái): **Nein**.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Danh từ chủ đề ít khi giúp chọn
+  tag: idea
+  body: |-
+    Bà Dietz chắc chắn sẽ nói về *Brot*, nên gạch *Brot* là vô ích. Gạch những chữ có thể bị thay bằng chữ khác:
+
+    - **ai:** *allein* (một mình), *mit Kollegen* (với đồng nghiệp), *seine Mutter* (mẹ anh ấy)
+    - **ở đâu:** *zu Hause* (ở nhà), *im Ausland* (ở nước ngoài)
+    - **khi nào:** *am Wochenende* (cuối tuần), *im Sommer* (mùa hè)
+    - **bằng gì:** *mit der Hand* (bằng tay), *mit dem Rad* (bằng xe đạp)
+
+    Thử thay chữ đó bằng một chữ khác. Nếu câu vẫn hợp lý, đó là chỗ phải nghe kỹ.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Ba dấu tích cho một nhận định
+  tag: how
+  body: |-
+    > Herr Kunz fährt **im Sommer** **mit seinen Kindern** **nach Dänemark**.
+
+    Nghĩa: Mùa hè ông Kunz đi Đan Mạch với các con.
+
+    > **Herr Kunz:** Dänemark ist unser Lieblingsland. Im Sommer ist es uns dort zu voll, deshalb fahren die Kinder und ich immer im Mai.
+
+    Nghĩa: Đan Mạch là đất nước gia đình tôi thích nhất. Mùa hè ở đó đông quá, nên các con và tôi luôn đi vào tháng Năm.
+
+    Đan Mạch: khớp. Với các con: khớp. Mùa hè: lệch, họ đi tháng Năm. Kết quả: **Nein**. *Im Sommer* có vang lên, nhưng để giải thích vì sao không đi.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Hai vế nối bằng und phải đúng cả hai
+  tag: tradeoff
+  body: |-
+    > Sie hat in Wien Musik studiert **und** arbeitet jetzt als Lehrerin.
+
+    Nghĩa: Cô ấy đã học nhạc ở Wien và giờ làm giáo viên.
+
+    > Musik habe ich in Wien studiert, das stimmt. Heute verkaufe ich Klaviere.
+
+    Nghĩa: Tôi học nhạc ở Wien, đúng vậy. Giờ tôi bán đàn piano.
+
+    Vế đầu khớp, vế sau lệch: **Nein**. Nghe đúng vế đầu, người ta dễ đánh Ja ngay rồi ngừng nghe. Hãy gạch một vạch dọc trước *und* và chấm riêng hai vế.
+  key: Một nửa đúng không cho nửa điểm Ja, cả câu là Nein.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Không có chữ nicht mà vẫn là không
+  tag: idea
+  body: |-
+    - *ohne* (không có): *Wir kochen **ohne** Fleisch.* (Chúng tôi nấu không có thịt.)
+    - *niemand* (không ai): ***Niemand** wollte das Haus kaufen.* (Không ai muốn mua căn nhà.)
+    - *un-*: ***un**bequem* (không thoải mái), ***un**freundlich* (không thân thiện)
+    - *zu* + tính từ: *Das war mir **zu** teuer.* (Đắt quá đối với tôi.) Thường là đã không mua.
+
+    **Làm thử:** Khách: *Ich bin ohne Plan losgefahren.* (Tôi lên đường mà không có kế hoạch.) Nhận định *Er hat die Reise genau geplant* (Anh ấy lên kế hoạch kỹ cho chuyến đi) là Nein.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Một câu, tối đa ba chỗ gạch
+  tag: recap
+  body: |-
+    1. Bỏ qua tên khách và chủ đề.
+    2. Gạch chữ chỉ người đi cùng, nơi, lúc, cách làm.
+    3. Có *und* thì chia đôi câu.
+    4. Khi nghe, tích từng chỗ. Gặp một chỗ lệch thì ghi Nein.
+
+    Gạch cả câu cũng bằng không gạch gì. Khi chữa bài, nhìn lại: chữ làm câu sai có nằm trong những chỗ bạn đã gạch không? Nếu không, ghi chữ đó vào danh sách ở bước hai.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Nhận định: „Anton repariert am Wochenende alte Radios.“ Anton nói: „Ich repariere alte Radios, aber nur unter
+    der Woche. Am Wochenende gehe ich angeln.“ Chỗ nào làm nhận định sai?'
+  options:
+  - „repariert“
+  - „alte Radios“
+  - „am Wochenende“
+  answer: 2
+  why: Anton có sửa radio cũ, nhưng vào ngày thường („unter der Woche“). Cuối tuần anh đi câu cá, nên chỗ lệch là
+    thời điểm.
+- q: 'Khách: „Wir haben das Haus ohne Architekten gebaut. Mein Schwager hat uns geholfen.“ Nhận định nào là Ja?'
+  options:
+  - Jemand aus der Familie hat geholfen.
+  - Ein Architekt hat geholfen.
+  - Die Familie hat das Haus gekauft.
+  answer: 0
+  why: „Mein Schwager“ (anh em rể, anh em vợ hoặc anh em chồng) là người trong gia đình. „Ohne Architekten“ là không
+    có kiến trúc sư. Nhà do họ tự xây, không phải mua.
+- q: 'Nhận định: „Die Gruppe singt auf Deutsch und auf Polnisch.“ Khách: „Unsere Lieder sind alle auf Deutsch, aber
+    zwei Sängerinnen kommen aus Polen.“ Chọn gì và vì sao?'
+  options:
+  - Ja, vì có hai ca sĩ đến từ Ba Lan
+  - Nein, vì mọi bài hát đều bằng tiếng Đức
+  - Nein, vì nhóm không có ai người Ba Lan
+  answer: 1
+  why: 'Vế „auf Polnisch“ sai: „alle auf Deutsch“. Hai ca sĩ người Ba Lan là có thật, nhưng nói về quê quán, không
+    nói về ngôn ngữ bài hát.'
+- q: 'Khách: „Die Nachbarn sind nett, nur die Wohnung ist unpraktisch.“ Nhận định nào là Nein?'
+  options:
+  - Er mag seine Nachbarn.
+  - An der Wohnung gefällt ihm etwas nicht.
+  - Er findet die Wohnung praktisch.
+  answer: 2
+  why: '„Unpraktisch“ là bất tiện, trái với „praktisch“. Hai câu kia khớp: hàng xóm dễ mến, và có điều anh không
+    thích ở căn hộ.'

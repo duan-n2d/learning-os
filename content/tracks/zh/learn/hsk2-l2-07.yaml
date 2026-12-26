@@ -1,0 +1,206 @@
+id: hsk2-l2-07
+chapter: HSK 2 · Nghe 2 · Nghe hội thoại, ghép tranh
+order: 2007
+title: 'Cuộc gọi có hai đầu dây: tranh vẽ đầu nào'
+level: beginner
+minutes: 11
+summary: Nhận ra một cuộc gọi, tìm nơi thật của từng người sau 我在, và đoán tranh đang vẽ người gọi hay người nghe.
+learn:
+- Dấu hiệu cho biết hai người không ở cùng chỗ
+- Nơi trong câu hỏi và nơi trong câu đáp
+- Khi tranh chỉ vẽ một người cầm máy
+- Có chữ điện thoại chưa chắc đang gọi
+diagram:
+  nodes:
+  - id: n1
+    label: hai đầu dây
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: 喂 và 我在
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: một người cầm máy
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: nghe máy hộ
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: nói về điện thoại
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: gọi, ở đâu, vẽ ai
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Câu hỏi nêu một nơi, sự thật là nơi khác
+  tag: problem
+  body: |-
+    > **Nữ:** 喂，你到公司了吗？(Wèi, nǐ dào gōngsī le ma?) A lô, anh tới công ty chưa?
+    > **Nam:** 还没有，我还在出租车上。(Hái méiyǒu, wǒ hái zài chūzūchē shang.) Chưa, anh vẫn còn trên taxi.
+
+    - [tranh: người đàn ông nghe điện thoại ở văn phòng]
+    - [tranh: người đàn ông nghe điện thoại trong taxi]
+
+    *Gōngsī* (công ty) chỉ là nơi cô gái đoán. Nơi thật nằm sau *wǒ zài*: trên taxi. Chọn tranh thứ hai.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Hai mốc của mọi cuộc gọi
+  tag: idea
+  body: |-
+    **Mốc mở đầu:** 喂 (wèi) a lô; trên điện thoại nhiều người đọc lên giọng thành *wéi*. Có khi không có tiếng này, nhưng ai đó hỏi 你在哪儿？(Nǐ zài nǎr?) Bạn đang ở đâu? thì hai người cũng không đứng cạnh nhau.
+
+    **Mốc nơi chốn:** 我在 (wǒ zài) tôi đang ở, và các câu cùng nhóm:
+
+    - 我在路上。(Wǒ zài lù shang.) Tôi đang trên đường.
+    - 我到楼下了。(Wǒ dào lóu xià le.) Tôi tới dưới nhà rồi.
+    - 我快到了。(Wǒ kuài dào le.) Tôi sắp tới rồi.
+
+    Câu cuối nghĩa là **chưa tới**: tranh vẫn là cảnh trên đường.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Giữ hai khả năng rồi nhìn bộ tranh
+  tag: how
+  body: |-
+    > **Nam:** 喂，我在楼下，你下来吧。(Wèi, wǒ zài lóu xià, nǐ xiàlái ba.) A lô, anh ở dưới nhà, em xuống đi.
+    > **Nữ:** 好，我在穿衣服呢。(Hǎo, wǒ zài chuān yīfu ne.) Vâng, em đang mặc áo.
+
+    Đoạn này vẽ được hai cảnh:
+
+    - người nam đứng dưới toà nhà, cầm điện thoại
+    - người nữ vừa nghe điện thoại vừa mặc áo
+
+    Trong bộ chỉ có một trong hai. Vì vậy, ghi nhanh cả hai: nam, dưới nhà; nữ, mặc áo. Sau đó mới dò tranh. Nếu chỉ nhớ lời của một người, bạn có thể không tìm thấy tranh nào khớp.
+  key: Mỗi cuộc gọi cho hai nơi, tranh thường chỉ dùng một.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Người được hỏi không cầm máy
+  tag: how
+  body: |-
+    > **Nam:** 喂，你好，李老师在吗？(Wèi, nǐ hǎo, Lǐ lǎoshī zài ma?) A lô, chào chị, cô Lý có đó không ạ?
+    > **Nữ:** 她去上课了，您下午再打吧。(Tā qù shàngkè le, nín xiàwǔ zài dǎ ba.) Cô ấy đi dạy rồi, chiều anh gọi lại nhé.
+
+    Có tên cô Lý, có việc lên lớp, nhưng người nghe máy là một đồng nghiệp.
+
+    **Làm thử:** chọn [tranh: cô giáo đang giảng bài] hay [tranh: người phụ nữ nghe điện thoại bàn trong văn phòng]? Tranh thứ hai. Cuộc gọi đang diễn ra ở văn phòng, còn lớp học chỉ là nơi được kể tới.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Có 手机 mà không ai đang gọi
+  tag: tradeoff
+  body: |-
+    > **Nữ:** 你的手机呢？我给你打了三次电话。(Nǐ de shǒujī ne? Wǒ gěi nǐ dǎle sān cì diànhuà.) Điện thoại anh đâu? Em gọi ba lần rồi.
+    > **Nam:** 对不起，在书包里，我没听见。(Duìbuqǐ, zài shūbāo li, wǒ méi tīngjiàn.) Xin lỗi, nó ở trong cặp, anh không nghe thấy.
+
+    *Shǒujī* và *diànhuà* đều có, nhưng ba cuộc gọi đã qua. 了 (le) cho biết việc đã xảy ra. Bây giờ hai người đang **đứng trước mặt nhau**.
+
+    Tranh hợp là hai người nói chuyện, không ai áp điện thoại vào tai.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Ba câu hỏi theo thứ tự
+  tag: recap
+  body: |-
+    1. Có đang gọi không? Tìm *wèi* hoặc *nǐ zài nǎr*.
+    2. Mỗi người ở đâu? Lấy nơi sau *wǒ zài*, bỏ nơi trong câu hỏi.
+    3. Bộ tranh vẽ người nào? Dò cả hai nơi vừa ghi.
+
+    Tập với chính tin nhắn trong ngày: khi ai hỏi bạn đang ở đâu, nghĩ thầm câu trả lời bằng tiếng Trung, bắt đầu bằng *wǒ zài*. Vài hôm sau, tai bạn sẽ tự dừng lại ở hai tiếng này.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: '"Nam: 喂，你在家吗？(Wèi, nǐ zài jiā ma?) Nữ: 我在超市呢，你想吃什么？(Wǒ zài chāoshì ne, nǐ xiǎng chī shénme?)" Tranh nào khớp?'
+  options:
+  - '[tranh: người phụ nữ nghe điện thoại trong bếp]'
+  - '[tranh: người phụ nữ nghe điện thoại bên kệ rau]'
+  - '[tranh: người phụ nữ ăn cơm cùng chồng ở nhà]'
+  answer: 1
+  why: '"A lô, em ở nhà à?", "Em đang ở siêu thị, anh muốn ăn gì?". Nhà là nơi trong câu hỏi; nơi thật đứng sau
+    我在 (wǒ zài) là siêu thị. Bữa cơm thì chưa có.'
+- q: '"Nữ: 喂，爸爸，我的飞机九点到。(Wèi, bàba, wǒ de fēijī jiǔ diǎn dào.) Nam: 好，我已经在机场了。(Hǎo, wǒ yǐjīng zài jīchǎng le.)"
+    Người bố đang ở đâu?'
+  options:
+  - Ở sân bay
+  - Trên máy bay
+  - Ở nhà
+  answer: 0
+  why: '"A lô bố ơi, chuyến bay của con chín giờ tới", "Ừ, bố ở sân bay rồi". Người đi máy bay là con gái; bố nói
+    我已经在机场了 (wǒ yǐjīng zài jīchǎng le) bố đã ở sân bay, nên không còn ở nhà.'
+- q: '"Nam: 喂，小美在吗？(Wèi, Xiǎoměi zài ma?) Nữ: 她在洗衣服，我去叫她。(Tā zài xǐ yīfu, wǒ qù jiào tā.)" Người đang nghe điện
+    thoại là ai?'
+  options:
+  - Tiểu Mỹ, vừa giặt đồ vừa nghe máy
+  - Người bạn vừa tới nhà Tiểu Mỹ chơi cùng người nam
+  - Một người khác đang ở cùng chỗ với Tiểu Mỹ
+  answer: 2
+  why: '"A lô, Tiểu Mỹ có đó không?", "Nó đang giặt quần áo, để tôi đi gọi". Người nghe nhắc tới Tiểu Mỹ bằng 她
+    (tā) cô ấy nên không phải Tiểu Mỹ. Người nam đang gọi từ nơi khác tới, không có mặt ở đó.'
+- q: '"Nữ: 你还在看手机？(Nǐ hái zài kàn shǒujī?) Nam: 我在找那家饭馆的电话。(Wǒ zài zhǎo nà jiā fànguǎn de diànhuà.)" Tranh nào khớp?'
+  options:
+  - '[tranh: người nam gọi điện, người nữ ở nhà hàng nghe máy]'
+  - '[tranh: người nam nhìn màn hình điện thoại, người nữ đứng cạnh]'
+  - '[tranh: người nam chọn điện thoại mới, người nữ là người bán]'
+  answer: 1
+  why: '"Anh vẫn xem điện thoại à?", "Anh đang tìm số của quán ăn kia". Cô ấy nhìn thấy anh nên hai người ở cạnh
+    nhau; số điện thoại còn đang tìm nên chưa gọi.'

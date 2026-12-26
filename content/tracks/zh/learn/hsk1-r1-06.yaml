@@ -1,0 +1,205 @@
+id: hsk1-r1-06
+chapter: HSK 1 · Đọc 1 · Ghép câu với tranh
+order: 1506
+title: 'Đồng hồ, tờ lịch, bầu trời: ba chỗ tìm thời gian'
+level: beginner
+minutes: 10
+summary: Câu có giờ thì nhìn đồng hồ, có ngày thì nhìn lịch, có nóng lạnh mưa nắng thì nhìn trời và quần áo. Cẩn
+  thận với thứ và tháng.
+learn:
+- Đọc 点, 分, 半 rồi so với kim đồng hồ
+- 五月六号 là ngày 6 tháng 5, 星期三 là thứ Tư
+- Nhận 下雨, 冷, 热 qua ô, khăn, quạt
+- Câu có cả hôm qua lẫn hôm nay thì tranh vẽ hôm nào
+diagram:
+  nodes:
+  - id: n1
+    label: lệch nửa giờ
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: kim đồng hồ
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: tờ lịch
+    kind: storage
+    x: 84
+    y: 14
+  - id: n4
+    label: trời và quần áo
+    kind: service
+    x: 84
+    y: 46
+  - id: n5
+    label: hai ngày một câu
+    kind: client
+    x: 50
+    y: 46
+  - id: n6
+    label: ba chỗ nhìn
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Hai tranh chỉ khác cây kim dài
+  tag: problem
+  body: |-
+    - [tranh: cậu bé ăn sáng, đồng hồ chỉ 7 giờ]
+    - [tranh: cậu bé ăn sáng, đồng hồ chỉ 7 giờ 30]
+
+    Câu: 他七点半吃早饭。(Tā qī diǎn bàn chī zǎofàn.) Cậu ấy ăn sáng lúc bảy giờ rưỡi.
+
+    Cậu bé, bữa sáng, số 7 đều có ở cả hai tranh. Chữ tách được chúng là 半 (bàn) rưỡi, đứng ngay sau 点 (diǎn) giờ.
+
+    Khi hai tranh giống hệt nhau trừ chiếc đồng hồ, câu của bạn gần như chắc chắn có giờ. Tìm con số trước, đọc phần còn lại sau.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Số trước 点 là giờ, số sau là phút
+  tag: idea
+  body: |-
+    - 八点 (bā diǎn) 8 giờ
+    - 八点二十分 (bā diǎn èrshí fēn) 8 giờ 20
+    - 四点零五分 (sì diǎn líng wǔ fēn) 4 giờ 5 phút
+    - 五点零四分 (wǔ diǎn líng sì fēn) 5 giờ 4 phút
+
+    Phút dưới mười thường có thêm 零 (líng) không ở trước. Hai dòng cuối dùng cùng hai con số, chỉ đổi chỗ. Đọc chậm từng khối: số + 点, rồi số + 分 (fēn) phút.
+
+    Đồng hồ không cho biết sáng hay tối. Câu có 早上 (zǎoshang) buổi sáng, 中午 (zhōngwǔ) buổi trưa hay 晚上 (wǎnshang) buổi tối thì nhìn thêm cửa sổ: nắng sớm, nắng gắt hay trăng sao.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Thứ lệch một số, ngày tháng đảo chỗ
+  tag: tradeoff
+  body: |-
+    Người Việt hay vấp hai điểm này.
+
+    **Thứ:** 星期一 (xīngqīyī) là thứ Hai, 星期二 (xīngqī'èr) là thứ Ba, 星期三 (xīngqīsān) là thứ Tư. Lấy số trong tiếng Trung cộng thêm một. Chủ nhật là 星期天 (xīngqītiān), không có số.
+
+    **Ngày:** tiếng Trung nói tháng trước, ngày sau. 五月六号 (wǔyuè liù hào) là ngày **6 tháng 5**. Viết 5/6 theo thói quen Việt Nam thì thành ngày 5 tháng 6, sai cả ngày lẫn tháng.
+  key: Số trước 月 là tháng, số trước 号 là ngày; 星期 cộng một ra thứ.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Thời tiết hiện lên người trong tranh
+  tag: idea
+  body: |-
+    - 下雨 (xià yǔ) mưa: ô, áo mưa, đường ướt
+    - 冷 (lěng) lạnh: khăn, găng tay, áo dày
+    - 热 (rè) nóng: quạt, mồ hôi, áo ngắn tay
+    - 天气很好 (tiānqì hěn hǎo) thời tiết đẹp: trời xanh, người đi dạo
+
+    Tranh có thể không vẽ trời. Một người quàng khăn ngồi co ro trong phòng vẫn khớp với 今天很冷。(Jīntiān hěn lěng.) Hôm nay rất lạnh.
+
+    Ngược lại, tranh có nắng chưa chắc là nóng. Có người lau mồ hôi thì mới chắc.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Tranh vẽ hôm nay hay hôm qua?
+  tag: how
+  body: |-
+    昨天很热，今天很冷。(Zuótiān hěn rè, jīntiān hěn lěng.) Hôm qua rất nóng, hôm nay rất lạnh.
+
+    Câu có hai thời tiết, tranh thường chỉ vẽ một. Người nói đang đứng ở **hôm nay**, nên lấy vế có 今天 (jīntiān): tìm khăn và áo dày.
+
+    **Làm thử:** 星期五晚上八点十分，他们在看电影。(Xīngqīwǔ wǎnshang bā diǎn shí fēn, tāmen zài kàn diànyǐng.) Tranh đúng phải có ngày thứ mấy, mấy giờ, và cảnh gì?
+
+    Đáp: thứ Sáu, trời tối, 8 giờ 10, hai người trở lên đang xem phim. Trong bốn chi tiết, cảnh xem phim dễ thấy nhất nên dùng nó để dò, ba chi tiết kia để kiểm.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Chữ thời gian đưa mắt đi đâu
+  tag: recap
+  body: |-
+    - 点, 分, 半: nhìn đồng hồ
+    - 月, 号, 星期: nhìn tờ lịch, nhớ đổi thứ và đảo ngày tháng
+    - 冷, 热, 下雨: nhìn quần áo, đồ cầm tay, rồi mới nhìn trời
+    - 昨天 và 今天 cùng có mặt: lấy vế 今天
+
+    Mỗi sáng tuần này, nói một câu gồm thứ, ngày, giờ và thời tiết trước khi mở điện thoại xem lịch để kiểm lại. Thứ nói sai thì đọc lại phép cộng một.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Câu: 今天是十月三号。(Jīntiān shì shíyuè sān hào.) Ghép với tranh nào?'
+  options:
+  - '[tranh: tờ lịch ghi ngày 3 tháng 10]'
+  - '[tranh: tờ lịch ghi ngày 10 tháng 3]'
+  - '[tranh: tờ lịch ghi ngày 13 tháng 10]'
+  answer: 0
+  why: 'Câu nghĩa là: Hôm nay là ngày 3 tháng 10. Số trước 月 là tháng, số trước 号 là ngày. Ngày 10 tháng 3 phải
+    viết 三月十号 (sānyuè shí hào).'
+- q: 'Câu: 妹妹晚上九点睡觉。(Mèimei wǎnshang jiǔ diǎn shuìjiào.) Ghép với tranh nào?'
+  options:
+  - '[tranh: bé gái ngủ, cửa sổ đầy nắng, đồng hồ chỉ 9 giờ]'
+  - '[tranh: bé gái xem ti vi, cửa sổ có trăng, đồng hồ chỉ 9 giờ]'
+  - '[tranh: bé gái nằm trên giường, cửa sổ có trăng, đồng hồ chỉ 9 giờ]'
+  answer: 2
+  why: 'Câu nghĩa là: Em gái đi ngủ lúc chín giờ tối. Đồng hồ giống nhau ở cả ba tranh, nên phải dùng 晚上 (tối) và
+    睡觉 (ngủ).'
+- q: 'Câu: 今天星期二。(Jīntiān xīngqī''èr.) Ghép với tranh nào?'
+  options:
+  - '[tranh: tờ lịch khoanh tròn ngày thứ Hai]'
+  - '[tranh: tờ lịch khoanh tròn ngày thứ Ba]'
+  - '[tranh: tờ lịch khoanh tròn ngày thứ Tư]'
+  answer: 1
+  why: '星期二 là thứ Ba: số trong tiếng Trung là hai, cộng một thành ba. Thứ Hai là 星期一 (xīngqīyī), thứ Tư là 星期三
+    (xīngqīsān).'
+- q: 'Câu: 昨天下雨，今天天气很好。(Zuótiān xià yǔ, jīntiān tiānqì hěn hǎo.) Ghép với tranh nào?'
+  options:
+  - '[tranh: cô gái đi dạo dưới trời xanh]'
+  - '[tranh: cô gái che ô dưới mưa]'
+  - '[tranh: cô gái quàng khăn dưới trời tuyết]'
+  answer: 0
+  why: 'Câu nghĩa là: Hôm qua mưa, hôm nay thời tiết đẹp. Tranh khớp với vế 今天 (hôm nay). Mưa là chuyện hôm qua,
+    còn tuyết thì câu không nhắc.'

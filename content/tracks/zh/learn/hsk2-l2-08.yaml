@@ -1,0 +1,208 @@
+id: hsk2-l2-08
+chapter: HSK 2 · Nghe 2 · Nghe hội thoại, ghép tranh
+order: 2008
+title: 'Hai tranh giống nhau: để dành cho lần nghe thứ hai'
+level: beginner
+minutes: 12
+summary: Đánh dấu cặp tranh gần giống nhau trước khi nghe, dùng lần hai để tách cặp, và ghép theo thứ tự chắc trước
+  ngờ sau qua cả hai bộ.
+learn:
+- Tìm cặp và ghi chỗ khác nhau bằng hai từ trái nghĩa
+- Lần một nhận ra cặp, lần hai chờ một tiếng
+- Dùng tranh đã có chủ để giải câu còn ngờ
+- Chuyển từ câu 10 sang câu 11 mà không lẫn hai bộ
+diagram:
+  nodes:
+  - id: n1
+    label: một cặp trong bộ
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: ghi chỗ khác
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: chia việc hai lần
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: chắc trước ngờ sau
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: từ câu 10 sang 11
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: cặp, tiếng, thứ tự
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Nghe đúng hết mà vẫn phân vân
+  tag: problem
+  body: |-
+    - C: [tranh: hai vợ chồng dắt chó đi dạo, mặt trời vừa mọc]
+    - D: [tranh: hai vợ chồng dắt chó đi dạo, trên trời có trăng]
+
+    > **Nam:** 小狗今天真高兴。(Xiǎogǒu jīntiān zhēn gāoxìng.) Chó con hôm nay vui thật.
+    > **Nữ:** 天黑了，我们回家吧。(Tiān hēi le, wǒmen huí jiā ba.) Trời tối rồi, mình về nhà thôi.
+
+    *Xiǎogǒu* (chó con) đưa bạn tới C và D cùng lúc. Chỉ *tiān hēi* (trời tối) mới chọn được **D**. Ai không biết trước hai tranh này là một cặp sẽ chọn C hoặc D theo may rủi.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Mỗi cặp ghi hai từ đối nhau
+  tag: idea
+  body: |-
+    Trong lúc xem tranh, nối hai tranh giống nhau bằng một gạch, rồi viết ở giữa hai từ đối nhau:
+
+    - 早上 (zǎoshang) buổi sáng, 晚上 (wǎnshang) buổi tối
+    - 进 (jìn) vào, 出 (chū) ra
+    - 开 (kāi) mở, 关 (guān) đóng
+    - 一个人 (yí gè rén) một người, 两个人 (liǎng gè rén) hai người
+
+    Từ thật trong lời thoại có thể khác, như *tiān hēi* thay cho *wǎnshang*. Điều bạn cần là biết trước mình đang chờ **chuyện sáng hay tối**, không phải chuyện con chó.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Lần một ghi cả cặp, lần hai chờ một tiếng
+  tag: how
+  body: |-
+    - A: [tranh: cậu bé cầm bài thi, cười tươi]
+    - B: [tranh: cậu bé cầm bài thi, mặt buồn]
+
+    > **Nữ:** 今天考得怎么样？(Jīntiān kǎo de zěnmeyàng?) Hôm nay thi thế nào?
+    > **Nam:** 题太多，我没做完。(Tí tài duō, wǒ méi zuòwán.) Nhiều câu quá, con không làm hết.
+
+    Lần một: nghe chuyện thi, ghi "A/B". Đừng ép mình chọn ngay.
+
+    Lần hai: chỉ chờ tiếng cho biết kết quả tốt hay không. *Méi zuòwán* (không làm hết) nghiêng hẳn về **B**. Không ai nói chữ buồn, nhưng cũng không có gì để cười.
+  key: Ghi "A/B" sau lần một là một bước tiến, không phải bỏ dở.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Để câu dễ giải giúp câu khó
+  tag: how
+  body: |-
+    Giả sử câu 7 bạn ghi "C/D". Tới câu 9, lời thoại có 早上好 (zǎoshang hǎo) chào buổi sáng và chuyện dắt chó: đó chắc chắn là C. Vậy câu 7 phải là D.
+
+    **Làm thử:** trong bộ A-E, bạn có 11-B, 12-E, 13-B/D, 14-A, 15-C. Câu 13 là gì? B đã có câu 11 dùng, nên câu 13 là D.
+
+    Cách này dựa trên việc câu kia đã đúng. Nếu câu 11 cũng chỉ là đoán, bạn đang xây một phỏng đoán lên một phỏng đoán khác. Khi đó hãy nghe lại bằng chứng của từng câu trong lần hai.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Bộ mới, chữ cái cũ
+  tag: tradeoff
+  body: |-
+    Hết câu 10, đề chuyển sang bộ tranh khác, nhưng chữ cái lại bắt đầu từ A. Hai điều dễ lẫn:
+
+    - Tranh A của câu 6-10 đã gạch, tranh A của câu 11-15 thì **chưa ai dùng**.
+    - Câu 8 và câu 13 có thể cùng đáp án C mà không sai, vì thuộc hai bộ.
+
+    Trong 12 giây giữa câu 10 và 11, chốt nhanh cặp còn treo của bộ cũ, rồi dồn mắt sang bộ mới để tìm cặp giống nhau. Bộ sau không có tranh nào bị đoạn mẫu lấy đi, nên cả năm tranh đều phải nhìn.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Ba vạch bút trên đề
+  tag: recap
+  body: |-
+    Một bộ đã xem kỹ thường có ba loại dấu:
+
+    1. **Gạch nối** giữa hai tranh giống nhau, ở giữa là hai từ đối nhau.
+    2. **Ghi tạm** dạng "C/D" cạnh số câu sau lần nghe một.
+    3. **Gạch bỏ** tranh đã chắc sau lần nghe hai.
+
+    Khi tập ở nhà, giữ lại tờ đề đã đánh dấu. Nhìn vào nó bạn sẽ biết mình sai vì không thấy cặp, hay thấy rồi mà không bắt được tiếng tách cặp.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Hai người ở bến xe. "Nữ: 你也坐三路车吗？(Nǐ yě zuò sān lù chē ma?) Nam: 对，车来了，一起上吧。(Duì, chē lái le, yìqǐ shàng ba.)"
+    Tranh nào khớp?'
+  options:
+  - '[tranh: một người đứng chờ ở bến, xe chưa tới]'
+  - '[tranh: hai người ngồi cạnh nhau trên xe buýt]'
+  - '[tranh: hai người đứng ở bến, xe đang tới]'
+  answer: 2
+  why: '"Anh cũng đi xe số 3 à?", "Vâng, xe tới rồi, cùng lên thôi". 一起 (yìqǐ) cùng nhau cho biết có hai người,
+    车来了 (chē lái le) xe tới rồi cho biết họ chưa ngồi trên xe.'
+- q: 'Sau lần nghe một, bạn phân vân giữa hai tranh: [cô gái bước vào lớp học] và [cô gái bước ra khỏi lớp học].
+    Ở lần hai nên chờ cặp tiếng nào?'
+  options:
+  - 进 (jìn) hoặc 出 (chū)
+  - 大 (dà) hoặc 小 (xiǎo)
+  - 早 (zǎo) hoặc 晚 (wǎn)
+  answer: 0
+  why: Hai tranh cùng cô gái, cùng lớp học, chỉ khác bước vào, 进 (jìn), hay bước ra, 出 (chū). To hay nhỏ, 大 (dà)
+    hoặc 小 (xiǎo), và sớm hay muộn, 早 (zǎo) hoặc 晚 (wǎn), đều không phải chỗ khác nhau của cặp này.
+- q: Trong một bộ có năm tranh A-E cho năm câu, bạn đã chắc 11-C, 13-E, 14-D, 15-B. Câu 12 đang ghi tạm "A/D". Chọn
+    tranh nào?
+  options:
+  - D
+  - A
+  - C
+  answer: 1
+  why: Mỗi tranh chỉ dùng cho một câu trong bộ. D đã thuộc về câu 14, C đã thuộc về câu 11, nên câu 12 lấy tranh
+    A.
+- q: '"Nữ: 你买到那本书了吗？(Nǐ mǎidào nà běn shū le ma?) Nam: 买到了，我们走吧。(Mǎidào le, wǒmen zǒu ba.)" Tranh nào khớp?'
+  options:
+  - '[tranh: người nam đi vào hiệu sách, tay không]'
+  - '[tranh: người nam ngồi đọc sách trên ghế ở nhà]'
+  - '[tranh: người nam rời hiệu sách, tay cầm sách]'
+  answer: 2
+  why: '"Anh mua được quyển sách kia chưa?", "Mua được rồi, mình đi thôi". 买到了 (mǎidào le) mua được rồi loại cảnh
+    tay không đi vào; họ đang chuẩn bị rời đi nên chưa phải ở nhà.'

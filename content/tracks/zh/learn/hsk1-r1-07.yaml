@@ -1,0 +1,208 @@
+id: hsk1-r1-07
+chapter: HSK 1 · Đọc 1 · Ghép câu với tranh
+order: 1507
+title: '桌子上 đọc từ phải sang trái: trên bàn'
+level: beginner
+minutes: 10
+summary: Tiếng Trung đặt vật làm mốc trước, chữ chỉ hướng sau, ngược với tiếng Việt. Thêm cách đọc ba kiểu câu có
+  在.
+learn:
+- Đảo 桌子上, 椅子下边, 学校后边 thành tiếng Việt cho nhanh
+- 'Ba kiểu 在: ở đâu, đang làm gì, làm gì ở đâu'
+- Vật trước 在 là vật cần tìm, vật sau 在 là mốc
+- Nhận ra tranh đúng vật nhưng đảo vị trí
+diagram:
+  nodes:
+  - id: n1
+    label: dịch từng chữ
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: mốc rồi hướng
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: ba kiểu 在
+    kind: service
+    x: 50
+    y: 7
+  - id: n4
+    label: tìm gì, mốc gì
+    kind: storage
+    x: 83
+    y: 12
+  - id: n5
+    label: ba mẩu
+    kind: client
+    x: 83
+    y: 48
+  - id: n6
+    label: mốc trước
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: '"Cốc ở máy tính trước" là gì?'
+  tag: problem
+  body: |-
+    Câu: 杯子在电脑前边。(Bēizi zài diànnǎo qiánbian.)
+
+    Dịch từng chữ theo thứ tự thì được "cốc, ở, máy tính, trước". Nhiều người dừng ở đó và lưỡng lự giữa hai tranh:
+
+    - [tranh: cốc đặt phía trước máy tính]
+    - [tranh: máy tính đặt phía trước, cốc nằm khuất phía sau]
+
+    Câu nghĩa là: Cốc ở **trước máy tính**. Chữ chỉ hướng 前边 (qiánbian) phía trước đứng sau vật làm mốc 电脑 (diànnǎo) máy tính. Đảo hai mẩu đó lại là ra tiếng Việt.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Đọc hướng trước, đọc mốc sau
+  tag: idea
+  body: |-
+    - 桌子上 (zhuōzi shang): trên | bàn
+    - 椅子下边 (yǐzi xiàbian): dưới | ghế
+    - 房间里 (fángjiān li): trong | phòng
+    - 学校后边 (xuéxiào hòubian): sau | trường
+    - 商店旁边 (shāngdiàn pángbiān): cạnh | cửa hàng
+
+    Bạn cũng sẽ gặp 前面 (qiánmiàn), 后面 (hòumiàn), 下面 (xiàmiàn). Nghĩa giống hệt 前边, 后边, 下边.
+
+    Khi đọc câu, tìm chữ chỉ hướng trước: 上, 下边, 里, 前边, 后边, 旁边. Rồi lùi mắt sang trái một từ để lấy mốc. Làm vậy bạn có ngay cụm "trên bàn" mà không phải dịch lần hai.
+  key: Tìm chữ chỉ hướng, lùi sang trái một từ là thấy mốc.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Ở đâu, đang làm gì, làm gì ở đâu
+  tag: idea
+  body: |-
+    - 奶奶在医院。(Nǎinai zài yīyuàn.) Bà ở bệnh viện. Sau 在 là **nơi**.
+    - 奶奶在看书。(Nǎinai zài kàn shū.) Bà đang đọc sách. Sau 在 là **việc**.
+    - 奶奶在医院看书。(Nǎinai zài yīyuàn kàn shū.) Bà đọc sách ở bệnh viện. Sau 在 là nơi, **rồi tới việc**.
+
+    Kiểu đầu chỉ cần tranh có đúng chỗ. Kiểu thứ hai chỉ cần đúng việc. Kiểu thứ ba đòi cả hai, và đây là chỗ tranh sai hay đánh lừa: đúng bệnh viện nhưng bà đang ngủ, hoặc đúng là đọc sách nhưng ở nhà.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Đảo hai vật là thành câu khác
+  tag: tradeoff
+  body: |-
+    小猫在小狗后边。(Xiǎomāo zài xiǎogǒu hòubian.) Mèo con ở sau chó con.
+
+    - [tranh: chó con đi trước, mèo con theo sau]
+    - [tranh: mèo con đi trước, chó con theo sau]
+
+    Vật đứng **trước** 在 là vật cần tìm: mèo. Vật đứng **sau** 在 là mốc: chó. Vậy đặt mắt lên con chó trước, rồi nhìn ra phía sau nó để thấy con mèo. Tranh đầu đúng.
+
+    Nếu bạn đọc lướt và chỉ nhớ "mèo, chó, sau", hai tranh sẽ ngang nhau.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Tách câu dài thành ai, chỗ nào, việc gì
+  tag: how
+  body: |-
+    **Làm thử:** 她在商店前边打电话。(Tā zài shāngdiàn qiánbian dǎ diànhuà.)
+
+    - [tranh: cô gái gọi điện bên trong cửa hàng]
+    - [tranh: cô gái gọi điện trước cửa hàng]
+    - [tranh: cô gái đợi xe trước cửa hàng]
+
+    Tách ra: 她 (cô ấy), 商店前边 (trước cửa hàng), 打电话 (gọi điện). Câu nghĩa là: Cô ấy gọi điện trước cửa hàng.
+
+    Tranh đầu sai chỗ, tranh cuối sai việc, tranh giữa đúng cả ba mẩu. Tranh sai thường chỉ lệch một mẩu, nên phải kiểm đủ ba.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Bốn bước với câu có nơi chốn
+  tag: recap
+  body: |-
+    1. Tìm 在, xem sau nó là nơi hay việc.
+    2. Tìm chữ chỉ hướng, lùi sang trái để lấy mốc.
+    3. Đặt mắt lên mốc trong tranh, nhìn theo hướng.
+    4. Còn việc ở cuối câu thì kiểm nốt.
+
+    Lấy một chiếc cốc và một quyển sách, đặt cốc ở ba chỗ khác nhau quanh quyển sách. Mỗi lần nói một câu 杯子在书… (bēizi zài shū…) rồi thêm chữ chỉ hướng cho đúng.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Câu: 小猫在杯子里。(Xiǎomāo zài bēizi li.) Ghép với tranh nào?'
+  options:
+  - '[tranh: mèo con nằm cạnh một cái cốc]'
+  - '[tranh: mèo con ngồi sau một cái cốc]'
+  - '[tranh: mèo con chui trong một cái cốc to]'
+  answer: 2
+  why: 'Câu nghĩa là: Mèo con ở trong cốc. 里 là trong, mốc là 杯子. Nằm cạnh thì dùng 旁边 (pángbiān), ngồi sau thì
+    dùng 后边 (hòubian).'
+- q: 'Câu: 我家在学校后边。(Wǒ jiā zài xuéxiào hòubian.) Ghép với tranh nào?'
+  options:
+  - '[tranh: phía trước là trường học, phía sau trường có ngôi nhà]'
+  - '[tranh: phía trước là ngôi nhà, phía sau nhà có trường học]'
+  - '[tranh: trường học và ngôi nhà đứng cạnh nhau bên đường]'
+  answer: 0
+  why: 'Câu nghĩa là: Nhà tôi ở sau trường học. Mốc là 学校, vật cần tìm là 我家. Tranh thứ hai đảo hai toà nhà, tranh
+    thứ ba phải nói 旁边 (pángbiān) cạnh.'
+- q: 'Câu: 他在车上睡觉。(Tā zài chē shang shuìjiào.) Ghép với tranh nào?'
+  options:
+  - '[tranh: người đàn ông ngủ trên giường]'
+  - '[tranh: người đàn ông ngủ trên ghế xe buýt]'
+  - '[tranh: người đàn ông đọc báo trên ghế xe buýt]'
+  answer: 1
+  why: 'Câu nghĩa là: Anh ấy ngủ trên xe. Sau 在 có nơi rồi có việc, nên phải đúng cả hai. Giường sai nơi, đọc báo
+    sai việc.'
+- q: 'Câu nào tả đúng [tranh: quyển sách nằm dưới ghế, trên ghế có chiếc túi]?'
+  options:
+  - 椅子在书下边。(Yǐzi zài shū xiàbian.)
+  - 包在椅子下边。(Bāo zài yǐzi xiàbian.)
+  - 书在椅子下边。(Shū zài yǐzi xiàbian.)
+  answer: 2
+  why: 'Câu đúng nghĩa là: Sách ở dưới ghế. Câu đầu nói ghế ở dưới sách, tức là đảo mốc. Câu thứ hai nói túi ở dưới
+    ghế, trong khi túi nằm trên ghế.'

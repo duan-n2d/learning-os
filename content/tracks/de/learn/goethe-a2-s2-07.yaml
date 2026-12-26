@@ -1,0 +1,199 @@
+id: goethe-a2-s2-07
+chapter: Goethe A2 · Schreiben Teil 2 · E-mail
+order: 3107
+title: 'Xin nghỉ làm và đăng ký khoá học: ngày tháng phải khớp'
+level: intermediate
+minutes: 11
+summary: Học khung câu xin nghỉ một ngày, xin về sớm và đăng ký khoá học, kèm giới từ thời gian đúng cho từng loại
+  mốc.
+learn:
+- 'Ba cách xin nghỉ: một ngày, vài ngày, vài giờ'
+- sich anmelden für và vị trí của mich
+- am, im, um, ab, vom … bis zum
+diagram:
+  nodes:
+  - id: n1
+    label: thiếu ngày
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: xin nghỉ
+    kind: client
+    x: 17
+    y: 12
+  - id: n3
+    label: đăng ký
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: mốc thời gian
+    kind: service
+    x: 83
+    y: 12
+  - id: n5
+    label: thư mẫu
+    kind: client
+    x: 83
+    y: 48
+  - id: n6
+    label: ngày, lý do, ai
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Sếp cần một ngày cụ thể
+  tag: problem
+  body: |-
+    > Ich möchte bald frei haben. Ist das okay?
+
+    Nghĩa: Tôi muốn sắp tới được nghỉ. Thế có ổn không?
+
+    Người quản lý đọc xong phải hỏi lại: ngày nào, nghỉ bao lâu, vì sao? Thư đăng ký khoá học cũng vậy, thiếu tên khoá và ngày thì văn phòng không ghi tên bạn vào đâu được. Với hai loại thư này, nội dung chính nằm ở **mốc thời gian**.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Một ngày, vài ngày, vài giờ
+  tag: how
+  body: |-
+    - **Ich möchte am Donnerstag freinehmen.** (Tôi muốn nghỉ thứ Năm.)
+    - **Kann ich vom 3. bis zum 7. Juni Urlaub nehmen?** (Tôi nghỉ phép từ 3 đến 7 tháng 6 được không?)
+    - **Könnte ich heute zwei Stunden früher gehen?** (Hôm nay tôi về sớm hai tiếng được không ạ?)
+
+    Lý do ngắn, có thật trong đời đi làm: *Ich habe einen Termin beim Amt.* (Tôi có hẹn ở cơ quan hành chính.) *In der Schule ist Elternabend.* (Ở trường có họp phụ huynh.)
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Đừng để rơi chữ mich
+  tag: how
+  body: |-
+    > Ich möchte **mich** für den Schwimmkurs am Dienstag **anmelden**.
+    > Ich möchte **meine Tochter** für den Malkurs **anmelden**.
+
+    Nghĩa: Tôi muốn đăng ký lớp bơi hôm thứ Ba. Tôi muốn đăng ký cho con gái lớp vẽ.
+
+    *Anmelden* luôn cần biết đăng ký cho ai: cho mình thì *mich*, cho con thì *meine Tochter*. Khoá học đi với *für* + Akkusativ. Câu nối tiếp tiện dùng: *Gibt es noch freie Plätze?* (Còn chỗ trống không?)
+
+    **Làm thử:** đăng ký cho mình khoá máy tính (der Computerkurs). Đáp: *Ich möchte mich für den Computerkurs anmelden.*
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Mỗi loại một giới từ
+  tag: idea
+  body: |-
+    - **am** + thứ hoặc ngày: *am Freitag, am 22. August*
+    - **im** + tháng, mùa: *im Oktober, im Winter*
+    - **um** + giờ: *um 18 Uhr*
+    - **ab** + điểm bắt đầu: *ab September* (từ tháng 9 trở đi)
+    - **vom … bis zum** + hai ngày: *vom 3. bis zum 7. Juni*
+
+    Dấu chấm sau số ngày là bắt buộc: *am 22.* đọc là *am zweiundzwanzigsten*. Tháng viết hoa và không có chữ "tháng" đứng trước như tiếng Việt.
+  key: am cho ngày, im cho tháng, um cho giờ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Xin nghỉ để chuyển nhà
+  tag: how
+  body: |-
+    > Sehr geehrte Frau Sommer,
+    > am 14. Mai ziehe ich um. Könnte ich an diesem Tag bitte freinehmen? Meine Kollegin Eva kann für mich arbeiten, und am 15. Mai bin ich wieder im Büro.
+    > Mit freundlichen Grüßen
+    > Quang Huy Ngo
+
+    Nghĩa: Kính gửi bà Sommer, ngày 14 tháng 5 tôi chuyển nhà. Hôm đó tôi xin nghỉ được không ạ? Đồng nghiệp Eva có thể làm thay tôi, và ngày 15 tháng 5 tôi có mặt lại ở văn phòng. Trân trọng, Ngô Quang Huy.
+
+    Thư có 39 từ. Người đọc biết ngày nào, vì sao, ai làm thay.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Kiểm ba thông tin trước khi nộp
+  tag: recap
+  body: |-
+    Thư xin nghỉ: **ngày nào, vì sao, công việc ai lo**. Thư đăng ký: **khoá nào, từ khi nào, cho ai**.
+
+    Lỗi hay gặp:
+    - *Ich möchte anmelden für den Kurs* thiếu *mich* và sai chỗ động từ.
+    - *in 14. Mai* phải là *am 14. Mai*.
+    - *Ich will frei!* nghe như đòi hỏi. Dùng *Ich möchte freinehmen* hoặc *Könnte ich … freinehmen?*
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Điền từ: "Ich möchte ___ für den Tanzkurs anmelden."'
+  options:
+  - mir
+  - mich
+  - sich
+  answer: 1
+  why: '"Sich anmelden" với chủ ngữ "ich" dùng Akkusativ: mich. "Mir" là Dativ, "sich" đi với er, sie hoặc Sie.'
+- q: 'Điền từ: "Ich brauche ___ 22. August einen Tag frei."'
+  options:
+  - im
+  - um
+  - am
+  answer: 2
+  why: Trước một ngày cụ thể dùng "am". "Im August" chỉ dùng khi nói cả tháng, "um" dành cho giờ.
+- q: 'Điền từ: "Kann ich ___ 10. bis zum 14. März Urlaub nehmen?"'
+  options:
+  - vom
+  - am
+  - seit
+  answer: 0
+  why: '"Bis zum" báo hiệu một khoảng có hai đầu, nên đầu kia là "vom". "Am" chỉ một ngày, còn "seit" nói về việc
+    đã bắt đầu trong quá khứ.'
+- q: 'Điền hai từ: "Der Kurs beginnt ___ Oktober, immer montags ___ 18 Uhr."'
+  options:
+  - am, um
+  - im, um
+  - im, am
+  answer: 1
+  why: 'Tháng đi với "im", giờ đi với "um". "Am" dành cho thứ hoặc ngày. Nghĩa: Khoá học bắt đầu vào tháng 10, luôn
+    vào thứ Hai lúc 18 giờ.'

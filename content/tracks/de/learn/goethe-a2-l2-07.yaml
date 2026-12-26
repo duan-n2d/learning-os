@@ -1,0 +1,217 @@
+id: goethe-a2-l2-07
+chapter: Goethe A2 · Lesen Teil 2 · Bảng chỉ dẫn
+order: 2307
+title: 'Thư viện, phòng khám, toà thị chính: những tấm bảng không bán gì'
+level: intermediate
+minutes: 11
+summary: Bảng thông tin không chỉ có ở cửa hàng. Ba tấm bảng mới, với từ vựng riêng và cách đi từ tình huống tới
+  tên phòng.
+learn:
+- 'Bảng thư viện: Anmeldung, Rückgabe, Lesesaal'
+- 'Bảng phòng khám: từ chỗ đau tới tên bác sĩ'
+- 'Bảng toà thị chính: chuyển nhà, kết hôn, giấy tờ'
+diagram:
+  nodes:
+  - id: n1
+    label: khác toà nhà
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: thư viện
+    kind: client
+    x: 17
+    y: 12
+  - id: n3
+    label: phòng khám
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: toà thị chính
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: Anmeldung
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: việc và phòng
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Vẫn câu hỏi cũ, từ vựng khác hẳn
+  tag: problem
+  body: |-
+    Cửa hàng bách hoá là ví dụ quen nhất của phần này, nhưng một tấm bảng thông tin có thể treo ở nhiều nơi. Nếu chỉ học tên hàng hoá, bạn sẽ lúng túng khi gặp:
+
+    > Sie möchten Ihre Bücher zurückbringen.
+    > Sie möchten Ihre neue Adresse melden.
+
+    Nghĩa: Bạn muốn mang trả sách. Bạn muốn khai báo địa chỉ mới.
+
+    Cách làm không đổi: gạch việc cần làm, đoán tên phòng, quét bảng. Phần phải học thêm là tên phòng.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Mượn, trả, ngồi học
+  tag: how
+  body: |-
+    > **Stadtbibliothek**
+    > - **3. Stock:** Lesesaal, Gruppenräume
+    > - **2. Stock:** Romane, Fremdsprachen, Hörbücher
+    > - **1. Stock:** Kinder- und Jugendbücher, Spiele
+    > - **Erdgeschoss:** Anmeldung, Rückgabe, Garderobe
+
+    Nghĩa: 3. Stock có phòng đọc, phòng học nhóm. 2. Stock có tiểu thuyết, ngoại ngữ, sách nói. 1. Stock có sách thiếu nhi, trò chơi. Tầng trệt có quầy đăng ký thẻ, chỗ trả sách, chỗ gửi áo.
+
+    *Zurückbringen* (mang trả) dẫn tới *Rückgabe*. Muốn học và nói chuyện với hai người bạn thì tới *Gruppenräume*, vì *Lesesaal* là nơi giữ yên lặng.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Từ chỗ đau tới tên bác sĩ
+  tag: how
+  body: |-
+    > **Ärztehaus am Park**
+    > - **3. Stock:** Augenarzt, Hautarzt
+    > - **2. Stock:** Kinderarzt, Zahnarzt
+    > - **1. Stock:** Hausarzt, Labor
+    > - **Erdgeschoss:** Empfang, Apotheke
+
+    Nghĩa: 3. Stock: bác sĩ mắt, da liễu. 2. Stock: bác sĩ nhi, nha sĩ. 1. Stock: bác sĩ gia đình, phòng xét nghiệm. Tầng trệt: quầy tiếp đón, hiệu thuốc.
+
+    > Sie können die Zeitung nicht mehr gut lesen.
+    > Sie haben ein Rezept und brauchen Ihre Tabletten.
+
+    Nghĩa: Bạn không còn đọc báo rõ nữa. Bạn có đơn thuốc và cần lấy thuốc. Câu đầu tới *Augenarzt*, 3. Stock. Câu sau tới *Apotheke*, Erdgeschoss.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Chuyển nhà, kết hôn, gia hạn visa
+  tag: how
+  body: |-
+    > **Rathaus**
+    > - **2. Stock:** Standesamt, Büro der Bürgermeisterin
+    > - **1. Stock:** Ausländerbehörde, Sozialamt
+    > - **Erdgeschoss:** Bürgerbüro, Information
+
+    - *Standesamt*: đăng ký kết hôn, giấy khai sinh
+    - *Ausländerbehörde*: visa, giấy phép cư trú
+    - *Bürgerbüro*: đăng ký chỗ ở, hộ chiếu, căn cước
+
+    **Làm thử:** *Sie sind umgezogen und möchten Ihre neue Adresse melden.* (Bạn đã chuyển nhà và muốn khai báo địa chỉ mới.) a 1. Stock, b 2. Stock, c anderer Stock. Bürgerbüro ở Erdgeschoss, chọn **c**.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Một chữ, mỗi toà nhà một việc
+  tag: tradeoff
+  body: |-
+    *Anmeldung* là "đăng ký", nhưng đăng ký cái gì thì tuỳ nơi:
+
+    - thư viện: làm thẻ đọc sách
+    - phòng khám: báo tên khi vừa tới
+    - toà thị chính: khai báo chỗ ở
+    - trường học: ghi tên vào khoá học
+
+    Vì vậy hãy nhìn tên toà nhà ở đầu bảng trước khi hiểu chữ này. Tương tự, *Station* trong bệnh viện là khoa điều trị, còn ở bến xe buýt là trạm dừng.
+  key: Đọc tên toà nhà trước, nó quyết định nghĩa của cả bảng.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Động từ chỉ đường tới tên phòng
+  tag: recap
+  body: |-
+    - *ausleihen* (mượn), *zurückgeben* (trả): thư viện
+    - *wehtun* (đau), *untersuchen* (khám): phòng khám
+    - *umziehen* (chuyển nhà), *heiraten* (kết hôn), *verlängern* (gia hạn): toà thị chính
+
+    Học mỗi động từ kèm một tên phòng, như *heiraten* đi với *Standesamt*. Khi gặp toà nhà lạ, bạn vẫn đoán được, vì tên phòng thường ghép từ những chữ quen: *Augen* (mắt) cộng *Arzt* (bác sĩ).
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Bảng của một toà nhà phòng khám: „3. Stock: Zahnarzt, Labor / 2. Stock: Hautarzt, Augenarzt / 1. Stock: Kinderarzt“.
+    Việc: „Sie haben seit drei Tagen rote Flecken am Arm.“ Bạn chọn gì?'
+  options:
+  - 1. Stock
+  - 2. Stock
+  - anderer Stock
+  answer: 1
+  why: Vết đỏ trên cánh tay là chuyện của da, nên tới Hautarzt ở 2. Stock. Câu nói về bạn, một người lớn, nên không
+    tới Kinderarzt. Zahnarzt là nha sĩ.
+- q: 'Bảng của toà thị chính: „3. Stock: Standesamt / 2. Stock: Sozialamt, Wohnungsamt / 1. Stock: Ausländerbehörde“.
+    Việc: „Sie möchten im Sommer heiraten und haben Fragen zum Termin.“ Bạn chọn gì?'
+  options:
+  - 1. Stock
+  - 2. Stock
+  - anderer Stock
+  answer: 2
+  why: Kết hôn thuộc Standesamt ở 3. Stock, khác hai tầng được nêu. Ausländerbehörde lo visa và giấy phép cư trú,
+    Sozialamt lo trợ cấp, Wohnungsamt lo nhà ở.
+- q: 'Bảng thư viện: „3. Stock: Lesesaal, Zeitungen / 2. Stock: Hörbücher, Musik-CDs / 1. Stock: Romane, Comics“.
+    Việc: „Sie fahren lange Auto und möchten dabei eine Geschichte hören.“ Bạn chọn gì?'
+  options:
+  - 2. Stock
+  - 3. Stock
+  - anderer Stock
+  answer: 0
+  why: Bạn muốn nghe truyện khi lái xe nên cần Hörbücher (sách nói) ở 2. Stock. Romane ở 1. Stock cũng là truyện
+    nhưng phải đọc bằng mắt. Lesesaal là phòng ngồi đọc.
+- q: „Sie sind neu in der Stadt und möchten Ihre Wohnung anmelden.“ Bạn tới đâu?
+  options:
+  - Bürgerbüro im Rathaus
+  - Anmeldung in der Stadtbibliothek
+  - Empfang im Ärztehaus
+  answer: 0
+  why: Khai báo chỗ ở làm ở Bürgerbüro của toà thị chính. Anmeldung trong thư viện là làm thẻ mượn sách, dù trùng
+    chữ với „anmelden“. Empfang ở phòng khám là nơi báo tên để gặp bác sĩ.

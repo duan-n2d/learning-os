@@ -1,0 +1,205 @@
+id: goethe-a2-l4-03
+chapter: Goethe A2 · Lesen Teil 4 · Quảng cáo
+order: 2503
+title: '"Muss" và "am liebsten": điều kiện để loại, mong muốn để chọn'
+level: intermediate
+minutes: 11
+summary: Có ý bắt buộc, có ý chỉ là thích hơn. Dùng ý bắt buộc để loại quảng cáo trước, rồi dùng mong muốn để chọn
+  giữa những cái còn lại.
+learn:
+- Từ báo hiệu bắt buộc và từ báo hiệu mong muốn
+- Loại trước, chọn sau, trên ba tin tuyển người
+- Khi quảng cáo không nhắc tới mong muốn
+diagram:
+  nodes:
+  - id: n1
+    label: hai loại ý
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: từ báo hiệu
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: loại rồi chọn
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: cấm ngầm
+    kind: storage
+    x: 83
+    y: 12
+  - id: n5
+    label: quảng cáo im lặng
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: hai lượt
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Anh Duc tìm việc làm thêm
+  tag: problem
+  body: |-
+    > Duc sucht einen Nebenjob. Er kann nur am Wochenende arbeiten. Am liebsten möchte er mit Menschen zu tun haben.
+
+    Nghĩa: Duc tìm việc làm thêm. Anh chỉ làm được cuối tuần. Anh thích nhất là việc được tiếp xúc với mọi người.
+
+    *Kann nur* là bắt buộc: việc vào thứ Hai thì anh không làm được. *Am liebsten* là mong muốn: việc ít gặp người vẫn làm được, chỉ là kém vui hơn. Nếu coi hai ý ngang nhau, bạn dễ chọn một việc vui mà sai ngày.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Nghe giọng của câu để biết cứng hay mềm
+  tag: idea
+  body: |-
+    **Bắt buộc:**
+    - *muss, braucht* (phải, cần)
+    - *kann nur, kann nicht* (chỉ có thể, không thể)
+    - *höchstens* (nhiều nhất), *auf keinen Fall* (nhất định không)
+
+    **Mong muốn:**
+    - *am liebsten, lieber, gern* (thích nhất, thích hơn, thích)
+    - *vielleicht* (có lẽ), *es wäre schön* (được thì tốt)
+
+    Riêng **thứ đang tìm** luôn bắt buộc, dù đi với *möchte*. *Er möchte als Koch arbeiten* (anh ấy muốn làm đầu bếp) thì việc lái xe không hợp.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Ba tin tuyển người, hai lượt
+  tag: how
+  body: |-
+    > **Bäckerei Ott:** Verkäufer gesucht, samstags und sonntags von 6 bis 12 Uhr.
+    > **Lager Nord:** Pakete packen, nur samstags und sonntags, 15 Euro pro Stunde.
+    > **Café Luna:** Wir suchen freundliche Kellner für Montag bis Donnerstag.
+
+    Nghĩa: Tiệm bánh tìm người bán hàng, sáng thứ Bảy, Chủ nhật. Kho hàng cần người đóng gói, chỉ cuối tuần, 15 euro một giờ. Quán cà phê tìm bồi bàn, thứ Hai tới thứ Năm.
+
+    **Lượt 1, bắt buộc:** cuối tuần. Loại Café Luna.
+    **Lượt 2, mong muốn:** gặp mọi người. Bán bánh hợp hơn đóng gói. Chọn **Bäckerei Ott**.
+  key: Lượt một chỉ hỏi "có làm được không", lượt hai mới hỏi "có thích không".
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Điều kiện không có chữ muss
+  tag: tradeoff
+  body: |-
+    Có câu nghe như kể chuyện nhưng loại được quảng cáo:
+
+    - *Sie hat keinen Führerschein.* (Cô không có bằng lái.) Loại mọi việc phải lái xe.
+    - *Ihre Kinder kommen um 13 Uhr aus der Schule.* (Các con cô tan học lúc 13 giờ.) Loại việc buổi chiều.
+    - *Er hat Angst vor Hunden.* (Anh sợ chó.) Loại việc dắt chó đi dạo.
+
+    Hãy tự nối thêm chữ *deshalb* (vì vậy): "không có bằng lái, vì vậy không lái xe". Nối được thì đó là điều kiện, không phải thông tin nền.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Không nhắc tới khác với nói ngược lại
+  tag: tradeoff
+  body: |-
+    Giả sử một người *arbeitet gern im Team* (thích làm theo nhóm), còn tin tuyển người không nói gì về nhóm. Đừng loại nó. Quảng cáo ngắn nên không kể hết.
+
+    Nếu tin viết *Sie arbeiten allein* (bạn làm một mình) thì khác: nó nói **ngược** với mong muốn. Lúc này hãy xem còn quảng cáo nào hợp hơn không trước khi quyết định.
+
+    Với điều kiện bắt buộc thì chỉ cần nói ngược một lần là loại ngay.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Loại bằng "phải", chọn bằng "thích"
+  tag: recap
+  body: |-
+    **Làm thử:** *Selma muss um 15 Uhr zu Hause sein. Sie arbeitet lieber draußen.* (Selma phải có mặt ở nhà lúc 15 giờ. Cô thích làm ngoài trời hơn.) Hai tin: *Gärtnerei, 13 bis 18 Uhr* và *Büro, 8 bis 12 Uhr*.
+
+    Lượt một loại vườn ươm, vì 18 giờ mới xong. Chỉ còn văn phòng, tuy không ở ngoài trời. Trong đề thật, gặp tình huống như vậy hãy dò thêm những quảng cáo khác xem có việc buổi sáng ngoài trời không, rồi mới chốt.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: Câu nào là điều kiện bắt buộc?
+  options:
+  - Am liebsten arbeitet sie draußen.
+  - Sie würde gern im Team arbeiten.
+  - Sie kann nur bis 14 Uhr arbeiten.
+  answer: 2
+  why: '„Kann nur“ đặt một giới hạn cứng: sau 14 giờ là không được. „Am liebsten“ (thích nhất là) và „würde gern“
+    (muốn được) chỉ nói điều cô ấy thích.'
+- q: 'Tin: „Schulbus: Fahrer gesucht, morgens von 6 bis 8 Uhr.“, „Kindergarten: Hilfe in der Küche, 8 bis 12 Uhr.“,
+    „Spielclub: Betreuer für Kinder, 14 bis 17 Uhr.“ Người: „Frau Yilmaz sucht Arbeit am Vormittag. Sie hat keinen
+    Führerschein. Sie mag Kinder.“ Chọn gì?'
+  options:
+  - Schulbus
+  - Kindergarten
+  - Spielclub
+  answer: 1
+  why: 'Bắt buộc: buổi sáng và không lái xe. Schulbus cần tài xế, Spielclub làm buổi chiều. Kindergarten đúng giờ,
+    không cần bằng lái, lại ở gần trẻ em như cô thích.'
+- q: 'Tin: „Supermarkt: Regale füllen, im August.“, „Eisstand im Park: Eis verkaufen, nur im Juni.“, „Gemüsehof:
+    Arbeit auf dem Feld, 1. bis 31. August.“ Người: „Ben kann nur im August arbeiten. Er ist gern draußen.“ Chọn
+    gì?'
+  options:
+  - Supermarkt
+  - Eisstand im Park
+  - Gemüsehof
+  answer: 2
+  why: 'Lượt một, tháng Tám: loại Eisstand vì chỉ có tháng Sáu. Lượt hai, thích ngoài trời: việc ngoài đồng hợp
+    hơn việc xếp hàng hoá lên kệ trong siêu thị.'
+- q: Một tin tuyển người đạt mọi điều kiện bắt buộc của Jan. Jan „arbeitet gern mit Musik“, còn tin không nói gì
+    về nhạc. Bạn làm gì?
+  options:
+  - Giữ tin này, vì nó không nói ngược lại mong muốn
+  - Loại tin này, vì thiếu một ý trong lời tả Jan
+  - Ghi X cho Jan, vì không tin nào nhắc tới nhạc
+  answer: 0
+  why: Nhạc là mong muốn, và quảng cáo im lặng chứ không cấm. Loại hoặc ghi X chỉ hợp lý khi một điều kiện bắt buộc
+    bị nói ngược.

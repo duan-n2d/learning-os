@@ -1,0 +1,212 @@
+id: hsk1-r4-05
+chapter: HSK 1 · Đọc 4 · Đọc đoạn ngắn, trả lời câu ★
+order: 1805
+title: 'Ba con số trong một đoạn: số nào trả lời dòng ★'
+level: beginner
+minutes: 11
+summary: Gắn mỗi con số với người hoặc vật của nó, rồi mới cộng, nhân hay so tuổi khi dòng ★ cần.
+learn:
+- Ghi chủ của từng con số trong đoạn
+- Loại phương án trùng số nhưng khác đơn vị
+- Đếm số con trong nhà, tính tiền mua vài món
+- 都 sai khi có một người khác biệt
+diagram:
+  nodes:
+  - id: n1
+    label: bốn, tám, ba
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: đơn vị lọc trước
+    kind: client
+    x: 17
+    y: 12
+  - id: n3
+    label: tuổi và số con
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: tính tiền
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: chín người và 都
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: số có chủ
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Số nào cũng có trong đoạn
+  tag: problem
+  body: |-
+    > 小玉家有四口人。小玉今年八岁，弟弟三岁。(Xiǎoyù jiā yǒu sì kǒu rén. Xiǎoyù jīnnián bā suì, dìdi sān suì.)
+    > ★ 弟弟多大？(Dìdi duō dà?)
+    > A 三岁 (sān suì) B 四岁 (sì suì) C 八岁 (bā suì)
+
+    Nghĩa: Nhà Tiểu Ngọc có bốn người. Tiểu Ngọc năm nay tám tuổi, em trai ba tuổi. ★ Em trai mấy tuổi?
+
+    Cả ba số 3, 4, 8 đều xuất hiện. Ghi chủ của chúng: 4 là số người, 8 là tuổi chị, 3 là tuổi em. Chọn A.
+
+    Phương án B ghép số người với chữ 岁 (suì, tuổi). Con số có thật, nhưng đoạn không nói ai bốn tuổi.
+  show:
+  - n1
+  focus:
+  - n1
+- title: 十二 của ngày, của giờ, của tuổi
+  tag: how
+  body: |-
+    > 今天是三月十二号，是我儿子的生日，他六岁了。(Jīntiān shì sānyuè shí'èr hào, shì wǒ érzi de shēngri, tā liù suì le.)
+    > ★ 他儿子的生日是：(Tā érzi de shēngri shì:)
+    > A 十二点 (shí'èr diǎn) B 三月十二号 (sānyuè shí'èr hào) C 六岁 (liù suì)
+
+    Nghĩa: Hôm nay là 12 tháng 3, sinh nhật con trai tôi, cháu sáu tuổi rồi.
+
+    Hỏi ngày sinh thì đáp án phải có 月 (yuè, tháng) và 号 (hào, ngày). A là mười hai giờ, C là sáu tuổi. Hai phương án ấy bị loại nhờ đơn vị, chưa cần đọc lại đoạn. Chọn B.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Đếm cả người đang nói
+  tag: how
+  body: |-
+    大 (dà) khi nói về người là **nhiều tuổi hơn**: 我二十二岁，小文十九岁。(Wǒ èrshí'èr suì, Xiǎowén shíjiǔ suì.) ★ 谁大？(Shéi dà?) Ai lớn tuổi hơn? Người nói.
+
+    > 我有一个姐姐和两个弟弟。(Wǒ yǒu yí gè jiějie hé liǎng gè dìdi.) Tôi có một chị gái và hai em trai.
+    > ★ 他家有几个孩子？(Tā jiā yǒu jǐ gè háizi?) Nhà anh ấy có mấy người con?
+
+    Một chị, hai em là ba. Người nói cũng là con trong nhà, nên đáp án là 四个 (sì gè) bốn. Phương án 三个 (sān gè) ba dành cho ai quên đếm 我 (wǒ, tôi).
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Giá một cái hay giá tất cả
+  tag: how
+  body: |-
+    > 一个面包五块钱，我买了三个。(Yí gè miànbāo wǔ kuài qián, wǒ mǎile sān gè.) Một cái bánh mì năm tệ, tôi mua ba cái.
+    > ★ 三个面包多少钱？(Sān gè miànbāo duōshao qián?) Ba cái bánh mì bao nhiêu tiền?
+
+    5 nhân 3 là 15: 十五块 (shíwǔ kuài). Phương án 五块 (wǔ kuài) là giá một cái.
+
+    Đọc kỹ dòng ★ xem có số lượng không. Nếu dòng ★ là 一个面包多少钱？(yí gè miànbāo duōshao qián?) thì đáp án lại là 五块 và không phải tính gì.
+
+    Viết phép tính ra nháp, đừng nhẩm: số to trong tiếng Trung dễ đọc nhầm 十五 (15) với 五十 (wǔshí, 50).
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Một người khác là 都 sai
+  tag: tradeoff
+  body: |-
+    > 我们学校有十个汉语老师，九个是中国人，一个是越南人。(Wǒmen xuéxiào yǒu shí gè Hànyǔ lǎoshī, jiǔ gè shì Zhōngguórén, yí gè shì Yuènánrén.)
+    > ★ 学校的汉语老师：(Xuéxiào de Hànyǔ lǎoshī:)
+    > A 都是中国人 (dōu shì Zhōngguórén) B 有九个 (yǒu jiǔ gè) C 有一个越南人 (yǒu yí gè Yuènánrén)
+
+    Nghĩa: Trường tôi có mười giáo viên tiếng Trung, chín người Trung Quốc, một người Việt Nam.
+
+    A sai vì 都 (dōu, đều) đòi cả mười người. B sai vì chín chỉ là số người Trung Quốc. Chọn C.
+  key: 都 nghĩa là tất cả. Tìm được một người khác là đủ để loại.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Làm thử với giờ và số lượng
+  tag: recap
+  body: |-
+    > 我每天六点半起床，跑步二十分钟，七点吃两个鸡蛋。(Wǒ měi tiān liù diǎn bàn qǐchuáng, pǎobù èrshí fēnzhōng, qī diǎn chī liǎng gè jīdàn.)
+
+    Nghĩa: Mỗi ngày tôi dậy lúc 6:30, chạy bộ 20 phút, bảy giờ ăn hai quả trứng.
+
+    **Làm thử:** ★ 他几点吃早饭？(Tā jǐ diǎn chī zǎofàn?) Còn 六点半, 七点, 两点 (liǎng diǎn).
+
+    **Đáp án:** 七点. 6:30 là giờ dậy; số hai trong đoạn đếm trứng, không phải giờ.
+
+    Quy trình: ghi chủ từng số, loại phương án sai đơn vị, rồi xem dòng ★ hỏi một số có sẵn hay phải tính.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Đoạn: 这个杯子八块钱，那个杯子十块钱。我买了那个。(Zhège bēizi bā kuài qián, nàge bēizi shí kuài qián. Wǒ mǎile nàge.) ★ 他的杯子多少钱？(Tā
+    de bēizi duōshao qián?)'
+  options:
+  - 八块 (bā kuài)
+  - 十八块 (shíbā kuài)
+  - 十块 (shí kuài)
+  answer: 2
+  why: Người nói mua 那个, cái kia, giá mười tệ. Tám tệ là giá của cái này, 这个. Mười tám là cộng cả hai cái, nhưng
+    chỉ có một cái được mua.
+- q: 'Đoạn: 小天有两个哥哥，没有姐姐，也没有弟弟妹妹。(Xiǎotiān yǒu liǎng gè gēge, méiyǒu jiějie, yě méiyǒu dìdi mèimei.) ★ 小天的妈妈有几个孩子？(Xiǎotiān
+    de māma yǒu jǐ gè háizi?)'
+  options:
+  - 三个 (sān gè)
+  - 两个 (liǎng gè)
+  - 四个 (sì gè)
+  answer: 0
+  why: Hai anh trai cộng với chính Tiểu Thiên là ba người con. Hai là quên đếm Tiểu Thiên. Đoạn đã nói không có
+    chị và không có em nên không thể là bốn.
+- q: 'Đoạn: 我女儿今年十岁。她上午七点半去学校，中午十二点回家吃饭。(Wǒ nǚ''ér jīnnián shí suì. Tā shàngwǔ qī diǎn bàn qù xuéxiào, zhōngwǔ shí''èr
+    diǎn huí jiā chī fàn.) ★ 他女儿几点回家？(Tā nǚ''ér jǐ diǎn huí jiā?)'
+  options:
+  - 七点半 (qī diǎn bàn)
+  - 十二点 (shí'èr diǎn)
+  - 十点 (shí diǎn)
+  answer: 1
+  why: 回家 (về nhà) đứng cạnh mười hai giờ trưa. Bảy rưỡi là giờ tới trường. Số mười trong đoạn là tuổi của bé, không
+    phải giờ.
+- q: 'Đoạn: 一个苹果两块钱。我买了六个，弟弟吃了一个。(Yí gè píngguǒ liǎng kuài qián. Wǒ mǎile liù gè, dìdi chīle yí gè.) ★ 六个苹果多少钱？(Liù
+    gè píngguǒ duōshao qián?)'
+  options:
+  - 十二块 (shí'èr kuài)
+  - 十块 (shí kuài)
+  - 六块 (liù kuài)
+  answer: 0
+  why: 'Sáu quả, mỗi quả hai tệ: 6 nhân 2 là 12. Mười tệ là trừ đi quả em trai ăn, nhưng quả ấy vẫn phải trả tiền.
+    Sáu là số quả táo, không phải số tiền.'

@@ -1,0 +1,201 @@
+id: goethe-a2-h3-01
+chapter: Goethe A2 · Hören Teil 3 · Hội thoại ngắn
+order: 2801
+title: 'Đề Hören 3: năm hội thoại ngắn, mỗi câu ba hình'
+level: intermediate
+minutes: 10
+summary: Biết cấu trúc của phần nghe, giải trọn một câu mẫu và thấy vì sao cả ba hình đều có thể vang lên trong
+  lời thoại.
+learn:
+- Đề gồm năm hội thoại rời, mỗi hội thoại một câu hỏi và ba hình
+- Đọc câu hỏi và đặt tên ba hình trước khi nghe
+- Loại từng hình bằng lời thoại
+- Dùng transcript đúng cách khi app không có âm thanh
+diagram:
+  nodes:
+  - id: n1
+    label: năm mẩu chuyện
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: ba hình
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: đọc trước
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: loại từng hình
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: đọc khác nghe
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: lộ trình
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Mỗi hội thoại là một chuyện mới
+  tag: problem
+  body: |-
+    Bạn nghe **năm** hội thoại ngắn, không liên quan tới nhau. Mỗi hội thoại có một câu hỏi và ba hình a, b, c. Mỗi hội thoại chỉ phát **một lần**.
+
+    Khác với Teil 2, ở đây không có danh sách hình dùng chung. Xong một câu thì nhân vật, nơi chốn và chủ đề đều đổi. Lỡ một câu không kéo theo câu sau, miễn là bạn buông nó ra kịp.
+
+    Năm câu này thuộc 20 câu của Hören. Cả phần Hören dài khoảng 30 phút, được 25 điểm.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Ba câu trả lời cho cùng một câu hỏi
+  tag: idea
+  body: |-
+    Ba hình thường cùng loại: ba món đồ, ba nơi, ba chiếc đồng hồ. Người nói có thể nhắc tới cả ba, nhưng chỉ một hình trả lời đúng câu hỏi.
+
+    Hai hình kia thường bị loại vì một trong các lý do sau:
+
+    - bị từ chối: *lieber nicht* (thôi, đừng)
+    - đã có rồi: *haben wir schon* (chúng tôi có rồi)
+    - của người khác, hoặc của lúc khác
+
+    Vì vậy, nghe thấy tên một món đồ chưa phải lúc để đánh dấu.
+  key: Câu hỏi là “hình nào trả lời câu này”, không phải “hình nào được nhắc”.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: 'Câu mẫu: ba món đồ cho buổi dã ngoại'
+  tag: how
+  body: |-
+    > Was bringt Herr Falk zum Picknick mit?
+    > a [hình: tấm chăn trải cỏ]
+    > b [hình: tô sa lát]
+    > c [hình: chiếc loa nhỏ]
+
+    Nghĩa: Ông Falk mang gì tới buổi dã ngoại?
+
+    Trước khi nghe, gạch *Herr Falk* và *bringt … mit* (mang theo). Đặt tên ba hình: *die Decke* (chăn), *der Salat* (sa lát), *der Lautsprecher* (loa) hoặc *Musik* (nhạc). Bây giờ bạn biết mình chờ ba chữ nào, và chờ chúng từ miệng ai.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: 'Câu mẫu: nghe và gạch'
+  tag: how
+  body: |-
+    > **Frau Adler:** Können Sie für Sonntag einen Salat machen, Herr Falk?
+    > **Herr Falk:** Kochen kann ich leider gar nicht. Soll ich eine Decke mitbringen?
+    > **Frau Adler:** Decken haben wir genug. Aber Musik wäre schön.
+    > **Herr Falk:** Kein Problem. Ich habe einen kleinen Lautsprecher, den nehme ich mit.
+
+    Nghĩa: Ông làm món sa lát cho Chủ nhật được không? / Tiếc là tôi không biết nấu nướng gì. Tôi mang chăn nhé? / Chăn thì đủ rồi. Nhưng có nhạc thì hay. / Được thôi. Tôi có cái loa nhỏ, tôi sẽ mang theo.
+
+    Sa lát: không biết làm. Chăn: đã đủ. Loa: *den nehme ich mit*. Đáp án **c**.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Chữ cho bạn thời gian, âm thanh thì không
+  tag: tradeoff
+  body: |-
+    App này không có âm thanh. Lời thoại bằng chữ giúp bạn thấy câu nào loại hình nào, nhưng không luyện tai. Hãy nghe thêm audio đề mẫu trên trang của Goethe-Institut để quen tốc độ.
+
+    Khi luyện bằng chữ, đọc câu hỏi và ba hình trước, rồi đọc lời thoại **một lượt** và chọn ngay. Chọn xong mới được quay lại tìm câu làm bằng chứng. Nếu đọc lời thoại trước rồi mới nhìn câu hỏi, bạn đang tập một việc khác hẳn với việc trong phòng thi.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Câu hỏi, ba hình, câu chốt
+  tag: recap
+  body: |-
+    Mỗi câu đi qua ba bước: gạch từ quyết định trong câu hỏi, đặt tên ba hình, nghe tới câu chốt.
+
+    Các bài sau: từ để hỏi (bài 2), đồ vật, quần áo và giá tiền (bài 3), phòng, vị trí và đường đi (bài 4), giờ giấc (bài 5), thời tiết và phương tiện (bài 6), món ăn và chỗ đau (bài 7), quyết định cuối với *nicht, kein, lieber, doch* (bài 8). Bài 9 giải mẫu đủ năm hội thoại, bài 10 bấm giờ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: Mỗi hội thoại trong phần này được phát mấy lần?
+  options:
+  - Một lần
+  - Hai lần
+  - Ba lần
+  answer: 0
+  why: Năm hội thoại ngắn đều chỉ phát một lần. Vì vậy câu hỏi và ba hình phải được đọc xong trước khi lời thoại
+    bắt đầu.
+- q: 'Câu hỏi: Was schenkt Mira ihrem Bruder? „Mira: Ein Buch? Er liest ja nie. Und Kopfhörer hat er schon. Ich
+    nehme die Karten für das Konzert.“'
+  options:
+  - '[hình: cuốn sách]'
+  - '[hình: tai nghe]'
+  - '[hình: hai tấm vé hoà nhạc]'
+  answer: 2
+  why: '„Ich nehme die Karten“ là câu chốt. Sách bị loại vì em trai không bao giờ đọc, tai nghe vì em đã có rồi.
+    Câu hỏi nghĩa là: Mira tặng em trai cái gì?'
+- q: 'Câu hỏi: Was hat die Frau vergessen? „Mann: Hast du den Pass und das Ticket? Frau: Ja, beides ist in der Tasche.
+    Oh nein, mein Handy liegt noch in der Küche!“'
+  options:
+  - '[hình: hộ chiếu]'
+  - '[hình: điện thoại]'
+  - '[hình: vé máy bay]'
+  answer: 1
+  why: 'Điện thoại còn nằm trong bếp nên là thứ bị quên. Hộ chiếu và vé đều ở trong túi (beides ist in der Tasche).
+    Câu hỏi nghĩa là: Người phụ nữ quên cái gì?'
+- q: Vì sao chưa nên đánh dấu ngay khi nghe thấy tên của một hình?
+  options:
+  - Vì cả ba hình đều có thể được nhắc tới
+  - Vì hình đúng luôn được nhắc sau cùng
+  - Vì tên của hình đúng không bao giờ được nói ra
+  answer: 0
+  why: Hai hình sai cũng có thể vang lên rồi bị loại. Hình đúng có thể được nhắc ở bất cứ chỗ nào, và như chiếc
+    loa trong câu mẫu, tên nó có thể được nói rất rõ.

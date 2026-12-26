@@ -1,0 +1,208 @@
+id: delf-a1-co4-02
+chapter: DELF A1 · Nghe 4 · Nhận ra tình huống
+order: 1402
+title: 'Sáu tranh, sáu nhãn: tả tranh thành chữ trước khi nghe'
+level: beginner
+minutes: 10
+summary: Dùng 30 giây đầu để biến mỗi tranh thành một nhãn ngắn gồm nơi, đồ vật và việc đang làm, rồi đoán vài từ
+  tiếng Pháp sẽ nghe.
+learn:
+- Viết nhãn ba mảnh cho một tranh trong khoảng năm giây
+- Đoán trước hai, ba từ tiếng Pháp cho mỗi tranh
+- Bỏ qua những chi tiết không ai nói ra
+diagram:
+  nodes:
+  - id: n1
+    label: nhìn mà quên
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: nhãn ba mảnh
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: từ chờ nghe
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: thử hai nhãn
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: chi tiết im lặng
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: danh sách dò
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Ba mươi giây cho sáu cảnh
+  tag: problem
+  body: |-
+    - A [hình: thợ cắt tóc cho một người đàn ông ngồi trước gương]
+    - B [hình: hai đứa trẻ đội mũ bơi, đứng cạnh bể bơi]
+    - C [hình: một phụ nữ chọn hoa trong tiệm]
+    - D [hình: thợ máy mở nắp một chiếc ô tô]
+    - E [hình: ba người đợi ở bến xe buýt]
+    - F [hình: hai người thái rau trong bếp]
+
+    Ba mươi giây chia cho sáu tranh là năm giây mỗi tranh. Nếu chỉ ngắm, tới tranh F bạn đã quên tranh A. Nếu viết một chữ cạnh mỗi tranh, bạn có một danh sách để dò khi nghe.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Nơi, đồ vật, việc
+  tag: idea
+  body: |-
+    Một nhãn đầy đủ có ba mảnh:
+
+    - **nơi** (*le lieu*): *coiffeur* (tiệm cắt tóc)
+    - **đồ vật** (*l'objet*): *cheveux* (tóc)
+    - **việc** (*l'action*): *couper* (cắt)
+
+    Khi sáu tranh khác hẳn nhau, một mảnh là đủ. Khi hai tranh cùng nơi, ghi thêm việc. Chưa nhớ ra chữ tiếng Pháp trong hai giây thì viết tiếng Việt: "cắt tóc", "bể bơi", "sửa xe". Nhãn chỉ để bạn đọc.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Mỗi tranh kéo theo vài từ
+  tag: how
+  body: |-
+    - A: *court* (ngắn), *les cheveux* (tóc)
+    - B: *nager* (bơi), *l'eau* (nước)
+    - C: *un bouquet* (bó hoa), *offrir* (tặng)
+    - D: *en panne* (hỏng máy), *réparer* (sửa)
+    - E: *attendre* (đợi), *en retard* (trễ)
+    - F: *une recette* (công thức), *la casserole* (cái nồi)
+
+    Riêng *couper* dùng được cho cả A (cắt tóc) lẫn F (thái rau). Thấy một từ hợp với hai tranh, hãy ghi thêm danh từ đi cùng nó: *couper les cheveux*, *couper les légumes*.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Cùng chữ couper, hai tranh
+  tag: how
+  body: |-
+    > **Femme :** Alors, monsieur, on coupe comment ?
+    > **Homme :** Court derrière, mais pas trop court devant, s'il vous plaît.
+
+    > **Femme :** Tu coupes les carottes ? Moi, je fais la sauce.
+    > **Homme :** D'accord. Où est le grand couteau ?
+
+    Nghĩa: 1. Nào, anh muốn cắt kiểu gì? / Ngắn phía sau, nhưng phía trước đừng ngắn quá ạ. 2. Anh thái cà rốt nhé? Em làm nước xốt. / Được. Con dao to đâu?
+
+    Đoạn đầu không có chữ *cheveux*, nhưng *court derrière* (ngắn phía sau) chỉ hợp với tranh A. Đoạn sau có *carottes*, *sauce*: tranh F.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Đừng ghi thứ không ai nhắc
+  tag: tradeoff
+  body: |-
+    Màu tường, kiểu tóc, hoa văn trên áo đều có trong tranh nhưng nhân vật hiếm khi có lý do để nói ra. Hãy ghi thứ mà cuộc nói chuyện xoay quanh.
+
+    **Làm thử:** [hình: một cô gái mặc váy đỏ gõ cửa nhà hàng xóm, tay cầm đĩa bánh] Bạn ghi gì? Đáp án gợi ý: "cửa nhà, bánh, mời". Chiếc váy đỏ có thể bỏ qua. Người ta sẽ nói *J'ai fait un gâteau* (Tôi vừa làm bánh), không nói về màu váy của mình.
+  key: Ghi thứ người trong tranh sẽ nói tới, bỏ thứ chỉ để ngắm.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Từ tranh sang chữ, từ chữ sang tai
+  tag: recap
+  body: |-
+    Trình tự 30 giây:
+
+    1. Lướt sáu tranh, mỗi tranh viết một nhãn.
+    2. Hai nhãn trùng nhau thì thêm việc đang làm.
+    3. Còn thời gian thì nhẩm tiếng Pháp cho hai tranh bạn thấy khó nhất.
+
+    Khi luyện ở nhà, hãy lấy sáu bức ảnh bất kỳ trong điện thoại, đặt đồng hồ 30 giây và viết sáu nhãn. Sau đó mới tra từ còn thiếu.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: « – Elle ne marche plus et elle fait du bruit. – Laissez-moi les clés, je regarde ça ce soir. » Chọn tranh
+    nào?
+  options:
+  - '[hình: thợ máy nhận chìa khoá xe, cạnh một chiếc ô tô]'
+  - '[hình: lễ tân khách sạn đưa chìa khoá phòng cho một vị khách]'
+  - '[hình: hai hành khách đợi xe buýt]'
+  answer: 0
+  why: '« Elle » là chiếc xe (la voiture) hỏng và kêu to, thợ xin chìa khoá để xem. Ở khách sạn, khách nhận chìa
+    khoá chứ không để lại vì máy hỏng. Nghĩa: Nó không chạy nữa và kêu to lắm. / Để chìa khoá lại cho tôi, tối nay
+    tôi xem.'
+- q: 'Tranh của bạn là [hình: hai đứa trẻ đứng cạnh bể bơi]. Câu nào hợp với tranh này nhất?'
+  options:
+  - « Il a dix minutes de retard, on attend encore. »
+  - « Elles sentent bon, ces roses ! »
+  - « Elle est trop froide, je ne veux pas nager ! »
+  answer: 2
+  why: « Nager » là bơi, « elle » là nước (l'eau) lạnh quá. Câu có « retard » hợp với bến xe, câu có « roses » hợp
+    với tiệm hoa.
+- q: 'Bạn có năm giây cho tranh [hình: ông cụ đeo kính ngồi ở công viên, cho chim ăn bánh mì]. Nhãn nào giúp bạn
+    nhiều nhất khi nghe?'
+  options:
+  - '"ông cụ, đeo kính, tóc bạc"'
+  - '"công viên, chim, cho ăn"'
+  - '"ghế gỗ, cây xanh, trời đẹp"'
+  answer: 1
+  why: Nhãn tốt có nơi, đồ vật hoặc con vật, và việc đang làm. Kính, tóc bạc và ghế gỗ là chi tiết để ngắm, người
+    trong tranh khó có lý do nhắc tới.
+- q: « – C'est pour ma mère, elle a soixante ans demain. – Je vous fais un bouquet de roses ou de tulipes ? » Chọn
+    tranh nào?
+  options:
+  - '[hình: một phụ nữ lớn tuổi thổi nến trên bánh]'
+  - '[hình: một phụ nữ tưới hoa trong vườn]'
+  - '[hình: người bán hoa nói chuyện với khách]'
+  answer: 2
+  why: « Je vous fais un bouquet » (Tôi bó cho chị một bó) là lời người bán hoa. Sinh nhật là ngày mai (demain),
+    nên chưa phải cảnh thổi nến. Không ai tưới hoa.

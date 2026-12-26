@@ -1,0 +1,206 @@
+id: hsk2-r3-06
+chapter: HSK 2 · Đọc 3 · Ghép hai câu liên quan
+order: 2406
+title: 'Việc nào trước, việc nào sau: ghép theo trình tự'
+level: beginner
+minutes: 11
+summary: Hai câu của một cặp phải khớp về thời gian. Đọc 就要…了, 已经…了, 先, 然后 để biết việc chưa tới, đã xong hay còn
+  bước tiếp.
+learn:
+- 'Ba mốc: chưa xảy ra, đang diễn ra, đã xong'
+- 先 và 然后 báo có bước sau, bước trước
+- Loại câu lệch ngày hoặc lệch mốc
+diagram:
+  nodes:
+  - id: n1
+    label: tàu sắp chạy
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: ba mốc
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: 先 rồi 然后
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: khớp ngày
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: 还在 hay 已经
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: vẽ trục ngắn
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Cùng một chuyến tàu, hai câu nói tiếp khác nhau
+  tag: problem
+  body: |-
+    > 1. 火车十分钟以后就要开了。(Huǒchē shí fēnzhōng yǐhòu jiù yào kāi le.) Mười phút nữa tàu chạy.
+    > 2. 火车已经开了。(Huǒchē yǐjīng kāi le.) Tàu chạy mất rồi.
+    > A 我们快点儿上车吧。(Wǒmen kuài diǎnr shàng chē ba.) Mình lên tàu nhanh đi.
+    > B 没关系，我们坐下午的吧。(Méi guānxi, wǒmen zuò xiàwǔ de ba.) Không sao, mình đi chuyến chiều vậy.
+
+    Hai câu số cùng nói về tàu và cùng có 开 (kāi, chạy). Điểm khác là mốc thời gian: 就要…了 nghĩa là chưa chạy, nên còn giục được (1-A). 已经…了 nghĩa là đã chạy, nên chỉ còn tính chuyến sau (2-B).
+  show:
+  - n1
+  focus:
+  - n1
+- title: Chữ nào cho biết việc ở mốc nào
+  tag: idea
+  body: |-
+    - **Chưa xảy ra**: 就要…了 (jiù yào … le, sắp), 想 (xiǎng, muốn), 明天 (míngtiān, ngày mai)
+    - **Đang diễn ra**: 正在 (zhèngzài, đang), 正在…呢 (zhèngzài … ne, đang)
+    - **Đã xong**: 已经…了 (yǐjīng … le, đã), 昨天 (zuótiān, hôm qua), động từ + 完了 (wán le, xong rồi)
+
+    Sau một việc chưa xảy ra, người ta hay giục, dặn hoặc bàn kế hoạch. Sau một việc đã xong, người ta hay nhận xét, kể kết quả hoặc nói bước tiếp theo.
+
+    Xác định mốc của câu số trước, rồi mới xem câu chữ nào nói tiếp được ở mốc ấy.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Một chữ báo còn bước sau, một chữ báo đã có bước trước
+  tag: how
+  body: |-
+    > 我先去买菜。(Wǒ xiān qù mǎi cài.) Tôi đi mua thức ăn trước.
+    > 然后回家给你们做饭。(Ránhòu huí jiā gěi nǐmen zuò fàn.) Rồi về nhà nấu cơm cho mọi người.
+
+    先 (xiān, trước) báo còn việc tiếp theo. 然后 (ránhòu, sau đó), 再 (zài, rồi mới) và 以后 (yǐhòu, sau khi) báo đã có việc đứng trước.
+
+    **Làm thử:** 洗完以后就可以吃了。(Xǐwán yǐhòu jiù kěyǐ chī le.) Rửa xong là ăn được. Câu trước là câu nào?
+
+    - 这些水果还没洗呢。(Zhèxiē shuǐguǒ hái méi xǐ ne.) Chỗ hoa quả này chưa rửa đâu.
+    - 水果店八点开门。(Shuǐguǒdiàn bā diǎn kāimén.) Cửa hàng hoa quả tám giờ mở cửa.
+
+    Chọn câu đầu: chưa rửa, rồi rửa xong, rồi ăn.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Rủ đi ngày mai thì chưa thể kể lại
+  tag: how
+  body: |-
+    > 我们明天去爬山吧。(Wǒmen míngtiān qù páshān ba.) Ngày mai mình đi leo núi đi.
+
+    - 我们是坐车上去的。(Wǒmen shì zuò chē shàngqù de.) Chúng tôi đi xe lên.
+    - 好，几点走？(Hǎo, jǐ diǎn zǒu?) Được, mấy giờ đi?
+
+    Khung 是…的 (shì … de) kể lại cách làm của một việc **đã xong**, nên câu đầu lệch với 明天. Câu sau hỏi giờ đi, đúng với một việc sắp làm.
+
+    Một cặp có thể chỉ có một câu mang chữ chỉ thời gian. Khi đó, hãy kiểm xem câu kia có 了, 过 hay 是…的 không, vì những chữ ấy thường nói chuyện đã qua.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Hai câu đáp cùng nói về làm xong
+  tag: tradeoff
+  body: |-
+    > 你怎么还在写？(Nǐ zěnme hái zài xiě?) Sao bạn vẫn còn viết?
+
+    - 我已经写完了。(Wǒ yǐjīng xiěwán le.) Tôi viết xong rồi.
+    - 还有两个题没做。(Hái yǒu liǎng gè tí méi zuò.) Còn hai câu chưa làm.
+
+    Cả hai đều nói về việc viết bài. Nhưng 还在 (hái zài, vẫn đang) cho biết việc chưa xong, nên câu nói "xong rồi" bị loại. Chọn câu "còn hai câu chưa làm": nó vừa đúng mốc, vừa giải thích vì sao vẫn viết.
+  key: 'Hai câu của một cặp phải ở cùng một dòng thời gian: chưa, đang hay đã.'
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Đặt cặp câu lên một trục thời gian
+  tag: recap
+  body: |-
+    1. Khoanh chữ chỉ ngày giờ và các chữ 了, 过, 已经, 就要, 还没, 先, 然后.
+    2. Ghi "chưa", "đang" hoặc "xong" cạnh mỗi câu.
+    3. Câu số có 先: tìm câu có 再 hoặc 然后. Câu chữ có 然后 hoặc 以后: tìm việc xảy ra trước nó.
+    4. Loại ngay cặp lệch ngày, như hôm qua với ngày mai.
+
+    Tự luyện: kể ba việc bạn làm sáng nay bằng ba câu có 先, 再, 然后, cắt rời từng câu rồi xếp lại theo thứ tự.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 我们先去吃饭吧。(Wǒmen xiān qù chīfàn ba.) Ghép với câu nào?
+  options:
+  - 好，吃完再去看电影。(Hǎo, chīwán zài qù kàn diànyǐng.)
+  - 我昨天吃得很好。(Wǒ zuótiān chī de hěn hǎo.)
+  - 他们已经吃完了。(Tāmen yǐjīng chīwán le.)
+  answer: 0
+  why: '先 báo còn một việc phía sau: "Mình đi ăn trước đi", "Được, ăn xong rồi đi xem phim". Câu có 昨天 kể chuyện
+    hôm qua, còn "họ ăn xong rồi" nói về nhóm người khác, không đáp lời rủ.'
+- q: 她明天就要回国了。(Tā míngtiān jiù yào huí guó le.) Ghép với câu nào?
+  options:
+  - 她是去年回国的。(Tā shì qùnián huí guó de.)
+  - 她回国以后给我打过电话。(Tā huí guó yǐhòu gěi wǒ dǎguo diànhuà.)
+  - 我今天晚上请她吃饭。(Wǒ jīntiān wǎnshang qǐng tā chīfàn.)
+  answer: 2
+  why: '"Ngày mai cô ấy về nước" là việc chưa xảy ra, nên tối nay mời cô ấy ăn cơm là hợp. Hai câu kia nói cô ấy
+    đã về nước, một câu từ năm ngoái, một câu có 过.'
+- q: Câu 然后坐地铁去公司。(Ránhòu zuò dìtiě qù gōngsī.) đi sau câu nào?
+  options:
+  - 我早上先送孩子去学校。(Wǒ zǎoshang xiān sòng háizi qù xuéxiào.)
+  - 我的公司有两百个人。(Wǒ de gōngsī yǒu liǎngbǎi gè rén.)
+  - 我昨天在公司吃的午饭。(Wǒ zuótiān zài gōngsī chī de wǔfàn.)
+  answer: 0
+  why: '然后 cần một việc đứng ngay trước: "Buổi sáng tôi đưa con tới trường trước, sau đó đi tàu điện ngầm tới công
+    ty". Hai câu kia lặp chữ 公司 nhưng không phải một bước trên đường đi làm.'
+- q: 面条做好了吗？(Miàntiáo zuòhǎo le ma?) Ghép với câu nào?
+  options:
+  - 五分钟以前吃的。(Wǔ fēnzhōng yǐqián chī de.)
+  - 快了，再等五分钟。(Kuài le, zài děng wǔ fēnzhōng.)
+  - 昨天的面条很好吃。(Zuótiān de miàntiáo hěn hǎochī.)
+  answer: 1
+  why: 'Người hỏi đang đợi: "Mì nấu xong chưa?", "Sắp rồi, đợi thêm năm phút". Câu "ăn năm phút trước" cũng có năm
+    phút nhưng nói việc ăn đã xong, còn mì hôm qua là chuyện khác.'

@@ -1,0 +1,213 @@
+id: goethe-a2-h4-02
+chapter: Goethe A2 · Hören Teil 4 · Phỏng vấn
+order: 2902
+title: Từ năm nhận định đoán trước cuộc phỏng vấn
+level: intermediate
+minutes: 10
+summary: Đổi mỗi nhận định thành một câu hỏi ngắn, rồi dùng câu hỏi của người dẫn để biết đang nghe đến câu nào.
+learn:
+- Đọc năm nhận định như tóm tắt một câu chuyện
+- Đổi nhận định thành câu hỏi ngắn tiếng Việt
+- Nghĩ sẵn một câu làm nó Ja, một câu làm nó Nein
+- Đoán để chờ, không đoán để chọn
+diagram:
+  nodes:
+  - id: n1
+    label: đề kể trước
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: câu hỏi ngắn
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: câu hỏi mốc
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: hai khả năng
+    kind: service
+    x: 84
+    y: 46
+  - id: n5
+    label: đoán để chờ
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: ba cột nháp
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Năm câu in sẵn đã là một câu chuyện
+  tag: problem
+  body: |-
+    > 1 Ulrike Maas ist auf der Insel geboren.
+    > 2 Das Hotel hat mehr als zwanzig Zimmer.
+    > 3 Im Winter ist das Hotel geschlossen.
+    > 4 Ihr Mann kocht für die Gäste.
+    > 5 Sie möchte das Hotel bald verkaufen.
+
+    Nghĩa: 1 Ulrike Maas sinh ra trên đảo. 2 Khách sạn có hơn hai mươi phòng. 3 Mùa đông khách sạn đóng cửa. 4 Chồng bà nấu ăn cho khách. 5 Bà muốn sớm bán khách sạn.
+
+    Chưa nghe gì, bạn đã biết: một phụ nữ, một khách sạn trên đảo, người chồng và một dự định.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Đổi câu khẳng định thành câu hỏi
+  tag: how
+  body: |-
+    Viết cạnh mỗi nhận định một câu hỏi vài chữ:
+
+    1. Sinh ở đâu?
+    2. Bao nhiêu phòng?
+    3. Mùa đông mở không?
+    4. Ai nấu?
+    5. Có bán không?
+
+    Câu khẳng định dễ làm bạn tin là thật. Câu hỏi thì buộc bạn chờ câu trả lời. Nghe *Köchin* (nữ đầu bếp) hay *Küche* (bếp), bạn biết ngay phải trả lời câu "Ai nấu?".
+
+    **Làm thử:** *Er lernt die Sprache im Internet.* (Anh ấy học thứ tiếng đó trên mạng.) Câu hỏi ngắn: học bằng cách nào?
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Người dẫn báo đang tới câu nào
+  tag: how
+  body: |-
+    > Frau Maas, kommen Sie von der Insel?
+    > Und was machen Sie, wenn es kalt wird?
+    > Wie sehen Ihre Pläne aus?
+
+    Nghĩa: Bà Maas, bà là người đảo này à? / Thế khi trời lạnh thì bà làm gì? / Dự định của bà ra sao?
+
+    Ba câu này ứng với nhận định 1, 3 và 5. Lỡ mất câu 2 thì đừng cố nhớ lại. Nghe người dẫn hỏi gì tiếp rồi vào đúng câu đó, câu 2 để lượt sau.
+  key: Người dẫn đổi câu hỏi là lúc bạn chuyển sang nhận định khác.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Một câu làm nó Ja, một câu làm nó Nein
+  tag: idea
+  body: |-
+    Với nhận định 3 (mùa đông đóng cửa):
+
+    - Ja: *Von November bis März haben wir keine Gäste.* (Từ tháng Mười một đến tháng Ba chúng tôi không đón khách.)
+    - Nein: *Im Winter kommen sogar viele Familien.* (Mùa đông thậm chí nhiều gia đình đến.)
+
+    Với nhận định 4 (chồng nấu):
+
+    - Ja: *In der Küche steht mein Mann.* (Trong bếp là chồng tôi.)
+    - Nein: *Wir haben einen Koch aus dem Dorf.* (Chúng tôi có một đầu bếp người trong làng.)
+
+    Nghĩ sẵn cả hai phía thì khi nghe không bị bất ngờ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Bà chủ có thể trả lời khác điều bạn đoán
+  tag: tradeoff
+  body: |-
+    > **Frau Maas:** Geboren bin ich in Hannover. Ich bin vor zwölf Jahren hierher gezogen, weil mein Mann hier Arbeit am Hafen hatte. Kochen ist meine Aufgabe, denn das macht mir Spaß.
+
+    Nghĩa: Tôi sinh ở Hannover. Mười hai năm trước tôi chuyển đến đây vì chồng tôi có việc ở cảng. Nấu ăn là phần của tôi, vì tôi thích.
+
+    Câu 1: Nein, bà sinh ở Hannover. Câu 4: Nein, chính bà nấu, còn chồng làm ở cảng. Ai đoán "chủ khách sạn trên đảo thì chắc là dân đảo" và chọn trước sẽ sai câu 1.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Số câu, câu hỏi, từ chờ
+  tag: recap
+  body: |-
+    Trên giấy nháp, kẻ ba cột:
+
+    - 2 | bao nhiêu phòng? | *Zimmer*, một con số
+    - 3 | mùa đông mở không? | *Winter*, *offen*, *zu*
+    - 5 | có bán không? | *verkaufen*, *behalten* (giữ lại), *Pläne*
+
+    Tập ở nhà với bất kỳ năm nhận định nào: làm ba cột trước, rồi đọc bài phỏng vấn đúng một lần và điền Ja, Nein hoặc dấu hỏi. Dấu hỏi là việc của lượt hai.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Nhận định: „Peter Krause macht seine Fotos nur am Morgen.“ Câu hỏi ngắn nào đúng nhất để chờ khi nghe?'
+  options:
+  - Ông chụp ảnh lúc nào?
+  - Ông chụp ảnh gì?
+  - Ông bán ảnh ở đâu?
+  answer: 0
+  why: Phần cần kiểm là „nur am Morgen“ (chỉ vào buổi sáng), tức là thời điểm. Nhận định không nói gì về chủ đề
+    ảnh hay chuyện bán ảnh.
+- q: 'Người dẫn hỏi: „Und wie sind Sie auf diese Idee gekommen?“ Nhận định nào sắp được trả lời?'
+  options:
+  - „Sie arbeitet auch am Sonntag.“
+  - „Die Kunden kommen aus ganz Europa.“
+  - „Die Idee hatte ihre Schwester.“
+  answer: 2
+  why: 'Câu hỏi nghĩa là: ý tưởng đó đến với bà thế nào? Nó dẫn tới nhận định về người nghĩ ra ý tưởng, không phải
+    về ngày làm việc hay khách hàng.'
+- q: 'Nhận định: „Der Kurs ist für Anfänger zu schwer.“ Câu nào của khách làm nhận định này thành Nein?'
+  options:
+  - „Viele Anfänger hören nach zwei Stunden auf.“
+  - „Man kann auch ohne Erfahrung mitmachen.“
+  - „Der nächste Kurs beginnt im März.“
+  answer: 1
+  why: Không có kinh nghiệm vẫn tham gia được nghĩa là không quá khó cho người mới. Nhiều người mới bỏ giữa chừng
+    thì nghiêng về Ja, còn ngày bắt đầu không liên quan.
+- q: 'Moderatorin: „Haben Sie Hilfe im Geschäft?“ Frau Stein: „Im Moment arbeite ich allein, aber ab Herbst kommt
+    mein Neffe dazu.“ Nhận định nào là Ja?'
+  options:
+  - Frau Stein hat zurzeit keine Hilfe.
+  - Ihr Neffe arbeitet schon im Geschäft.
+  - Frau Stein möchte immer allein arbeiten.
+  answer: 0
+  why: „Im Moment arbeite ich allein“ (hiện giờ tôi làm một mình) khớp với „zurzeit keine Hilfe“. Người cháu đến
+    mùa thu mới vào làm, nên bà cũng không định làm một mình mãi.

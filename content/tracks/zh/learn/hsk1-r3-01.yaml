@@ -1,0 +1,205 @@
+id: hsk1-r3-01
+chapter: HSK 1 · Đọc 3 · Chọn từ điền chỗ trống
+order: 1701
+title: Sáu từ cho sẵn, năm câu thiếu một từ
+level: beginner
+minutes: 9
+summary: Biết câu 31-35 của HSK 1 cho gì và hỏi gì, làm trọn một bộ thu nhỏ, hiểu vì sao phải gạch từ của câu mẫu
+  trước.
+learn:
+- Câu 31-35 gồm những gì và nên dành mấy phút
+- Làm trọn một bộ nhỏ gồm bốn từ, một câu mẫu, ba câu tự làm
+- Vì sao từ của câu mẫu phải gạch đi đầu tiên
+diagram:
+  nodes:
+  - id: n1
+    label: câu 31-35
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: bộ thu nhỏ
+    kind: client
+    x: 17
+    y: 12
+  - id: n3
+    label: lời giải
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: gạch từ câu mẫu
+    kind: storage
+    x: 83
+    y: 12
+  - id: n5
+    label: câu 35 hai dòng
+    kind: client
+    x: 83
+    y: 48
+  - id: n6
+    label: năm phút
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Sáu từ ở trên, năm câu hở một chỗ ở dưới
+  tag: problem
+  body: |-
+    Phần đọc HSK 1 có 20 câu trong 20 phút. Câu 31 đến 35 là dạng điền từ: phía trên in sáu từ đánh chữ A đến F, phía dưới là năm câu, mỗi câu thiếu một từ.
+
+    Trước năm câu ấy có một câu mẫu đã điền sẵn. Câu mẫu dùng một từ, nên còn **đúng năm từ cho năm câu**, mỗi từ một chỗ.
+
+    Chữ Hán trong đề đều có pinyin in phía trên. Trong app, pinyin nằm trong ngoặc và chỗ trống viết là ……
+  show:
+  - n1
+  focus:
+  - n1
+- title: Bốn từ, một câu mẫu, ba câu tự làm
+  tag: how
+  body: |-
+    > A 喝 (hē, uống)
+    > B 老师 (lǎoshī, giáo viên)
+    > C 冷 (lěng, lạnh)
+    > D 再见 (zàijiàn, tạm biệt)
+
+    Câu mẫu: 她是我的汉语……。(Tā shì wǒ de Hànyǔ …….) Đã điền B: Cô ấy là giáo viên tiếng Trung của tôi.
+
+    1. 北京一月很……。(Běijīng yīyuè hěn …….)
+    2. 我想……一杯水。(Wǒ xiǎng …… yì bēi shuǐ.)
+    3. A：小雨，我回家了。B：好，……！(A: Xiǎoyǔ, wǒ huí jiā le. B: Hǎo, ……!)
+
+    Hãy ghi ba chữ cái ra giấy rồi mới đọc tiếp.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Mỗi câu có một chỗ để bám
+  tag: how
+  body: |-
+    **Câu 1 điền C:** Bắc Kinh tháng một rất lạnh. Ngay trước chỗ trống là 很 (hěn, rất), nên cần một từ tả.
+
+    **Câu 2 điền A:** Tôi muốn uống một cốc nước. Ngay sau chỗ trống là 一杯水 (yì bēi shuǐ, một cốc nước), nên cần một việc làm với nước.
+
+    **Câu 3 điền D:** Tiểu Vũ, tớ về nhà đây. Ừ, tạm biệt! Dòng trên báo sắp về, dòng dưới là lời chào.
+
+    Không câu nào phải thử cả bốn từ. Bạn nhìn chữ có sẵn trong câu rồi đi tìm từ hợp với nó.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Quên gạch thì một câu có hai đáp án
+  tag: tradeoff
+  body: |-
+    Giả sử sáu từ có cả 老师 (lǎoshī, giáo viên) và 学生 (xuésheng, học sinh), và một câu là:
+
+    他是我们学校的……。(Tā shì wǒmen xuéxiào de …….) Anh ấy là … của trường chúng tôi.
+
+    Cả hai từ đều vừa. Nhưng nếu câu mẫu đã dùng 老师 thì chỉ còn 学生, và câu này xong ngay.
+
+    Vì vậy việc đầu tiên là nhìn câu mẫu, tìm chữ cái đã dùng và gạch từ ấy ở bảng trên.
+  key: Gạch từ của câu mẫu trước, rồi mới đọc câu 31.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Câu cuối là lời của hai người
+  tag: how
+  body: |-
+    Câu 35 là một hội thoại hai dòng. Chỉ đọc dòng có chỗ trống thì thường chưa đủ.
+
+    **Làm thử:** còn hai từ 是 (shì, phải) và 不是 (bú shì, không phải).
+
+    A：这是你的手机吗？(A: Zhè shì nǐ de shǒujī ma?)
+    B：……，我的在这儿。(B: ……, wǒ de zài zhèr.)
+
+    Dòng A hỏi: Đây là điện thoại của bạn à? Dòng B nói tiếp: của tôi ở đây. Vậy cái được hỏi là của người khác, điền 不是.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Nhịp làm và đường đi của mười bài
+  tag: recap
+  body: |-
+    20 câu trong 20 phút là trung bình một phút một câu, nên gói câu 31-35 trong khoảng năm phút. Câu nào nghĩ quá một phút thì đánh dấu, làm câu khác, quay lại khi còn ít từ hơn.
+
+    Các bài sau: chia từ vào giỏ, ghép động từ với vật, đơn vị sau con số, từ tả sau 很, thời gian và nơi chốn, bốn chữ 想, 会, 能, 要 (xiǎng, huì, néng, yào), rồi câu 35. Hai bài cuối là giải mẫu và bấm giờ.
+
+    Cả bài HSK 1 có 40 câu, tổng 200 điểm, đạt từ 120.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: Bộ đề có sáu từ A đến F, câu mẫu đã dùng từ D. Khi bắt đầu câu 31, bạn chọn trong mấy từ?
+  options:
+  - Sáu từ, từ nào cũng dùng lại được
+  - Năm từ, mỗi từ cho một câu
+  - Bốn từ, vì câu 35 có từ riêng
+  answer: 1
+  why: Câu mẫu lấy một từ, còn năm từ cho năm câu 31-35. Từ D đã dùng thì gạch đi. Câu 35 là hội thoại nhưng vẫn
+    lấy từ trong cùng bảng ấy.
+- q: 'Câu: 我……一个中国朋友。(Wǒ …… yí gè Zhōngguó péngyou.) Điền từ nào?'
+  options:
+  - 很 (hěn)
+  - 岁 (suì)
+  - 有 (yǒu)
+  answer: 2
+  why: 'Câu nghĩa là: Tôi có một người bạn Trung Quốc. 很 (rất) không đứng ngay trước 一个中国朋友 (một người bạn Trung
+    Quốc), còn 岁 (tuổi) phải đứng sau con số.'
+- q: 'Câu: A：请坐，请喝茶。B：……！(A: Qǐng zuò, qǐng hē chá. B: ……!) Điền từ nào?'
+  options:
+  - 谢谢 (xièxie)
+  - 对不起 (duìbuqǐ)
+  - 再见 (zàijiàn)
+  answer: 0
+  why: Người A mời ngồi và mời uống trà, nên người B cảm ơn. 对不起 là xin lỗi, 再见 là tạm biệt, đều không hợp lúc vừa
+    được mời.
+- q: Bạn đã nghĩ câu 33 hơn một phút và vẫn phân vân giữa hai từ. Nên làm gì?
+  options:
+  - Điền cả hai từ rồi sang phần tiếp theo
+  - Bỏ hẳn câu này để dành giờ cho phần sau
+  - Đánh dấu, làm câu 34 và 35, rồi quay lại
+  answer: 2
+  why: Mỗi từ chỉ điền một chỗ. Làm xong hai câu kia, rất có thể một trong hai từ đã được dùng và câu 33 tự lộ ra.

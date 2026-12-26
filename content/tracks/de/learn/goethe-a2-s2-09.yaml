@@ -1,0 +1,227 @@
+id: goethe-a2-s2-09
+chapter: Goethe A2 · Schreiben Teil 2 · E-mail
+order: 3109
+title: 'Giải mẫu: sửa một e-mail tám lỗi thành bài đủ ý'
+level: intermediate
+minutes: 12
+summary: Đọc một đề trọn vẹn và bài làm của Thanh, kiểm ba ý, rồi sửa tám lỗi theo thứ tự khung thư, người nhận,
+  động từ.
+learn:
+- Kiểm nội dung trước, ngữ pháp sau
+- Tám lỗi người Việt hay mắc trong e-mail xưng Sie
+- Bản sửa cuối cùng và cách tự soát bốn lượt
+diagram:
+  nodes:
+  - id: n1
+    label: đề bài
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: bài của Thanh
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: khung thư
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: người nhận
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: động từ
+    kind: client
+    x: 83
+    y: 48
+  - id: n6
+    label: bản đã sửa
+    kind: service
+    x: 50
+    y: 53
+  - id: n7
+    label: soát bốn lượt
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+  - id: e6
+    from: n1
+    to: n7
+steps:
+- title: Một tình huống, ba ý
+  tag: problem
+  body: |-
+    > Sie machen einen Yogakurs bei Frau Kessler. Nächste Woche können Sie nicht kommen. Schreiben Sie Frau Kessler eine E-Mail.
+    > – Schreiben Sie, warum Sie nicht kommen.
+    > – Fragen Sie nach einem anderen Termin.
+    > – Bitten Sie um Übungen für zu Hause.
+
+    Nghĩa: Bạn học yoga ở lớp bà Kessler. Tuần sau bạn không đến được. Hãy viết lý do, hỏi một buổi khác, xin bài tập để làm ở nhà.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Ba ý đều có mặt
+  tag: idea
+  body: |-
+    > Sehr geehrter Frau Kessler,
+    > Ich schreibe dir, weil ich bin nächste Woche in Berlin. Ich kann nicht kommen zum Yogakurs. Gibt es ein andere Termin? Könnten Sie bitte schicken mir Übungen für zu Hause?
+    > Mit freundliche Grüße
+    > Thanh Do
+
+    Lý do: *in Berlin*. Buổi khác: *Termin?*. Bài tập: *Übungen für zu Hause*. Nội dung đủ, nên chỉ còn việc sửa ngôn ngữ.
+
+    **Làm thử:** tìm tám lỗi trước khi sang bước sau. Bài có 39 từ, độ dài đã ổn.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Ba lỗi ở dòng đầu và cuối
+  tag: how
+  body: |-
+    1. *Sehr **geehrter** Frau* thành **geehrte Frau**: người nhận là nữ.
+    2. *, **I**ch schreibe* thành **ich**: sau dấu phẩy của lời chào viết thường.
+    3. *Mit freundlich**e** Grüß**e*** thành **Mit freundlichen Grüßen**: sau *mit* là Dativ số nhiều.
+
+    Ba lỗi này nằm ở phần học thuộc được, nên sửa trước tiên và lần sau không mắc nữa.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: dir lạc giọng, Termin sai đuôi
+  tag: how
+  body: |-
+    4. *Ich schreibe **dir*** thành **Ihnen**: dưới đó Thanh viết *Könnten **Sie***, nên một thư đang có hai giọng. *Schreiben* + người nhận là Dativ.
+    5. *Gibt es ein andere Termin?* thành **einen anderen Termin**: sau *es gibt* là Akkusativ, và *der Termin* là giống đực.
+
+    So sánh ba giống sau *Gibt es*:
+    - *einen anderen Termin* (giống đực)
+    - *eine andere Gruppe* (giống cái, nhóm khác)
+    - *ein anderes Datum* (giống trung, ngày khác)
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Ba động từ đứng quá sớm
+  tag: how
+  body: |-
+    6. *weil ich **bin** nächste Woche in Berlin* thành **weil ich nächste Woche in Berlin bin**.
+    7. *Ich kann nicht **kommen** zum Yogakurs* thành **Ich kann nicht zum Yogakurs kommen**.
+    8. *Könnten Sie bitte **schicken** mir Übungen* thành **Könnten Sie mir bitte Übungen … schicken**.
+
+    Cả ba có chung một gốc: tiếng Việt nói động từ trước rồi mới tới phần còn lại. Tiếng Đức giữ động từ lại tới cuối khi có *weil*, *kann* hoặc *könnten*.
+  key: Thấy weil, kann, könnten thì tìm động từ ở cuối câu.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Vẫn 39 từ, đọc một lần là hiểu
+  tag: idea
+  body: |-
+    > Sehr geehrte Frau Kessler,
+    > ich schreibe Ihnen, weil ich nächste Woche in Berlin bin. Ich kann nicht zum Yogakurs kommen. Gibt es einen anderen Termin? Könnten Sie mir bitte Übungen für zu Hause schicken?
+    > Mit freundlichen Grüßen
+    > Thanh Do
+
+    Nghĩa: Kính gửi bà Kessler, tôi viết thư vì tuần sau tôi ở Berlin. Tôi không đến lớp yoga được. Có buổi nào khác không? Bà gửi giúp tôi bài tập để làm ở nhà được không ạ? Trân trọng, Đỗ Thanh.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+- title: Mỗi lượt chỉ nhìn một thứ
+  tag: recap
+  body: |-
+    1. **Ba ý**: chỉ được câu trả lời cho từng gạch đầu dòng.
+    2. **Khung**: geehrte hay geehrter, chữ thường sau dấu phẩy, hai đuôi *-en* ở lời kết.
+    3. **Người nhận**: còn sót *du, dir, dein* không, Sie và Ihnen đã viết hoa chưa.
+    4. **Động từ**: vị trí hai trong câu chính, cuối câu sau *weil, dass, wenn* và sau *kann, könnten, möchte*.
+
+    Thiếu một ý thì sửa ngữ pháp bao nhiêu cũng không bù được, nên lượt một luôn đứng đầu.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  - n7
+  flow:
+  - e6
+  focus:
+  - n7
+check:
+- q: '"Ich schreibe Ihnen, weil ich ___." Phần nào điền đúng?'
+  options:
+  - morgen keine Zeit habe
+  - habe morgen keine Zeit
+  - morgen habe keine Zeit
+  answer: 0
+  why: 'Sau weil, động từ đã chia "habe" đứng cuối vế. Nghĩa: Tôi viết cho ông/bà vì mai tôi không có thời gian.'
+- q: 'Câu nào không có lỗi? (der Platz: chỗ)'
+  options:
+  - Gibt es ein freier Platz?
+  - Gibt es einem freien Platz?
+  - Gibt es einen freien Platz?
+  answer: 2
+  why: '"Es gibt" đi với Akkusativ, giống đực là "einen freien Platz". "Ein freier" là Nominativ, "einem freien"
+    là Dativ.'
+- q: Trong thư gửi Frau Kessler, câu nào lạc giọng?
+  options:
+  - Haben Sie am Montag Zeit?
+  - Kann ich dein Buch leihen?
+  - Ich rufe Sie morgen an.
+  answer: 1
+  why: 'Cả thư dùng Sie, nên phải là "Ihr Buch". Hai câu còn lại đều dùng Sie viết hoa. Nghĩa câu lạc giọng: Mình
+    mượn sách của cậu được không?'
+- q: 'Điền phần đúng: "Können Sie mir ___?"'
+  options:
+  - schicken noch einmal die Rechnung
+  - noch einmal schicken die Rechnung
+  - die Rechnung noch einmal schicken
+  answer: 2
+  why: 'Có "können" thì động từ nguyên mẫu "schicken" đứng cuối câu. Nghĩa: Ông/bà gửi lại hoá đơn cho tôi một lần
+    nữa được không?'

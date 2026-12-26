@@ -1,0 +1,197 @@
+id: goethe-a2-l1-09
+chapter: Goethe A2 · Lesen Teil 1 · Bài báo
+order: 2209
+title: 'Giải mẫu một bài báo đủ năm câu: người ghi thời tiết'
+level: intermediate
+minutes: 12
+summary: Đi trọn một bài báo cỡ đề thi, từng câu một, với bằng chứng trích nguyên văn và lý do loại mỗi phương án
+  sai.
+learn:
+- Đọc năm câu hỏi trước và gạch từ neo
+- Tìm bằng chứng theo từng đoạn
+- Gọi tên lỗi của từng phương án sai
+diagram:
+  nodes:
+  - id: n1
+    label: năm câu hỏi
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: đoạn 1 và 2
+    kind: client
+    x: 17
+    y: 12
+  - id: n3
+    label: đoạn 3 và 4
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: câu 1 và 2
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: câu 3, 4, 5
+    kind: client
+    x: 83
+    y: 48
+  - id: n6
+    label: tên lỗi
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Đọc đề trước, gạch từ neo
+  tag: problem
+  body: |-
+    Tiêu đề: *Das Wetter aus dem Garten* (Thời tiết từ khu vườn).
+
+    > 1 Holger interessiert sich für a Blumen. b das Wetter. c Reisen.
+    > 2 Holger ist von Beruf a Elektriker. b Rentner. c Moderator.
+    > 3 Das Radio a bezahlt Holger. b sucht einen Moderator. c benutzt Holgers Zahlen.
+    > 4 Die Leute rufen an, weil sie a ein Fest planen. b Holger einladen wollen. c einen Elektriker brauchen.
+    > 5 Im letzten Sommer a hat Holger einen Kurs gegeben. b war Holger im Ausland. c hat Holger seiner Nachbarin geholfen.
+
+    Từ neo: *Beruf*, *Radio*, *rufen an* (gọi điện), *im letzten Sommer* (hè vừa rồi).
+  show:
+  - n1
+  focus:
+  - n1
+- title: Ông Holger làm gì mỗi sáng
+  tag: how
+  body: |-
+    > Jeden Morgen um sieben geht Holger Bachmann in seinen Garten in Bad Elster. Er schaut nicht nach den Blumen, sondern nach dem Thermometer. Seit 1998 schreibt er das Wetter auf: Temperatur, Regen und Wind. Das dauert nur zehn Minuten.
+    > Am Anfang war ein Geschenk: ein Thermometer von seinem Bruder. „Heute ist das mein wichtigstes Hobby“, sagt der 59-Jährige. Von Beruf ist er Elektriker, und er arbeitet noch vier Tage pro Woche.
+
+    Nghĩa: Bảy giờ mỗi sáng, Holger Bachmann ra vườn ở Bad Elster. Ông không xem hoa mà xem nhiệt kế. Từ 1998 ông ghi lại nhiệt độ, mưa, gió, chỉ mất mười phút. Mọi thứ bắt đầu từ chiếc nhiệt kế anh em trai tặng. Nay đó là sở thích quan trọng nhất của ông. Ông 59 tuổi, làm thợ điện, vẫn đi làm bốn ngày mỗi tuần.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Đài phát thanh, điện thoại, kỳ nghỉ
+  tag: how
+  body: |-
+    > Im Stadtradio hört man seine Zahlen jeden Morgen. Geld bekommt Holger dafür nicht, aber viele Anrufe. Die Leute planen eine Hochzeit oder ein Gartenfest und fragen: „Regnet es am Samstag?“ Holger lacht: „Ich kenne nur das Wetter von gestern und heute.“
+    > In den Urlaub fährt er selten, denn jemand muss die Zahlen aufschreiben. Letzten Sommer war er eine Woche in Dänemark. In dieser Zeit hat ihm seine Nachbarin geholfen. Nächstes Jahr möchte er in der Grundschule einen Wetterkurs für Kinder geben.
+
+    Nghĩa: Sáng nào đài thành phố cũng đọc số liệu của ông. Ông không được trả tiền, nhưng nhiều người gọi tới hỏi trời có mưa không, vì họ sắp làm đám cưới hay tiệc vườn. Ông ít đi nghỉ vì phải có người ghi số. Hè rồi ông ở Đan Mạch một tuần, bà hàng xóm giúp ông. Sang năm ông muốn dạy trẻ em một lớp về thời tiết ở trường tiểu học.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: nicht … sondern, rồi chữ noch
+  tag: how
+  body: |-
+    **Câu 1: b.** *Er schaut nicht nach den Blumen, sondern nach dem Thermometer.* Hoa là vế bị bác bỏ. *Reisen* (du lịch) cũng không phải: *In den Urlaub fährt er selten.*
+
+    **Câu 2: a.** *Von Beruf ist er Elektriker.* Người về hưu bị loại bởi *er arbeitet noch* (ông vẫn đi làm). *Moderator* (người dẫn chương trình) là bẫy cho ai chỉ nhớ chữ *Radio*.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Tiền, điện thoại, và ai giúp ai
+  tag: how
+  body: |-
+    **Câu 3: c.** *Im Stadtradio hört man seine Zahlen.* *Geld bekommt Holger dafür nicht* loại a. Không có chỗ nào nói đài tìm người.
+
+    **Câu 4: a.** Đám cưới và tiệc vườn gọi chung là *ein Fest*. Họ hỏi thời tiết, không mời ông, cũng không hỏi về điện.
+
+    **Câu 5: b.** *Dänemark* là nước ngoài. Lớp học là chuyện *nächstes Jahr*, sai thời gian. Phương án c đổi vai: người giúp là bà hàng xóm.
+  key: Trước khi khoanh, chỉ tay vào đúng câu trong bài làm bằng chứng.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Mười phương án sai, bốn kiểu
+  tag: recap
+  body: |-
+    - **Bị bài bác bỏ:** hoa, du lịch (câu 1), về hưu (câu 2), tiền từ đài (câu 3)
+    - **Sai thời gian:** lớp học (câu 5)
+    - **Đổi vai:** ai giúp ai (câu 5)
+    - **Tự suy ra:** dẫn chương trình (câu 2), đài tìm người (câu 3), mời ông, gọi thợ điện (câu 4)
+
+    **Làm thử:** che phần giải, làm lại câu 3 và nói thành lời vì sao a sai. Câu cần nhớ: *Geld bekommt Holger dafür nicht.*
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Bài báo: „Cornelia Faust aus Plauen baut Häuser aus Papier. Ihr größtes Haus ist zwei Meter hoch und steht
+    im Stadtmuseum. Bei ihr zu Hause ist kein Platz dafür.“ Das größte Papierhaus …'
+  options:
+  - steht in Cornelias Wohnung.
+  - können Museumsbesucher sehen.
+  - hat Cornelia verkauft.
+  answer: 1
+  why: Ngôi nhà giấy lớn nhất đặt trong bảo tàng thành phố, nên khách bảo tàng xem được. „Zu Hause ist kein Platz“
+    loại căn hộ của chị, còn chuyện bán thì bài không nói.
+- q: 'Bài báo: „Für ihre ersten Häuser hat Cornelia Faust alte Zeitungen benutzt. Heute kauft sie Papier aus Japan.“
+    Am Anfang hat Cornelia …'
+  options:
+  - mit Zeitungspapier gearbeitet.
+  - in Japan gelebt.
+  - teures Papier gekauft.
+  answer: 0
+  why: „Für ihre ersten Häuser“ là lúc ban đầu, khi chị dùng báo cũ. Giấy Nhật là chuyện hiện nay, và chị mua giấy
+    từ Nhật chứ bài không nói chị sống ở đó.
+- q: 'Bài báo: „Cornelias Sohn hilft manchmal beim Schneiden. Meistens spielt er aber lieber Fußball.“ Der Sohn
+    …'
+  options:
+  - hilft seiner Mutter nie.
+  - schneidet am liebsten Papier.
+  - findet Fußball interessanter.
+  answer: 2
+  why: „Lieber“ cho biết cậu thích đá bóng hơn. „Manchmal“ (thỉnh thoảng) khác „nie“ (không bao giờ), nên cậu vẫn
+    có giúp mẹ cắt giấy.
+- q: 'Bài báo: „Im Sommer zieht Cornelia Faust nach Chemnitz. Ab Oktober gibt sie dort einen Papierkurs für Erwachsene.“
+    Im Oktober …'
+  options:
+  - lernt Cornelia in einem Kurs.
+  - wohnt Cornelia noch in Plauen.
+  - unterrichtet Cornelia Erwachsene.
+  answer: 2
+  why: „Einen Kurs geben“ là dạy một khoá học, khác với „einen Kurs besuchen“ là đi học. Mùa hè chị đã chuyển tới
+    Chemnitz, nên tháng Mười chị không còn ở Plauen.

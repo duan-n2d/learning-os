@@ -1,0 +1,206 @@
+id: delf-a1-po1-02
+chapter: DELF A1 · Nói 1 · Trả lời về bản thân
+order: 2202
+title: 'Một ý hỏi, ba cách nói: nghe ra câu hỏi và xin nhắc lại'
+level: beginner
+minutes: 10
+summary: Cùng một câu hỏi có thể tới dưới ba hình dạng. Tập bắt từ quyết định, tách các cặp dễ lẫn, và xin nhắc
+  lại cho lịch sự.
+learn:
+- Nhận ra ba dạng của cùng một câu hỏi
+- Từ để hỏi nào đòi mẩu tin nào
+- Tách những câu hỏi nghe na ná nhau
+- Các câu xin nhắc lại, xin nói chậm
+diagram:
+  nodes:
+  - id: n1
+    label: ba dạng
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: từ để hỏi
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: có hay không
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: cặp dễ lẫn
+    kind: storage
+    x: 84
+    y: 46
+  - id: n5
+    label: xin nhắc lại
+    kind: client
+    x: 50
+    y: 46
+  - id: n6
+    label: nghe hết câu
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Ba câu khác nhau, một câu trả lời
+  tag: problem
+  body: |-
+    > Vous travaillez où ?
+    > Où est-ce que vous travaillez ?
+    > Où travaillez-vous ?
+
+    Nghĩa của cả ba: Bạn làm việc ở đâu?
+
+    Nếu chỉ quen một dạng, bạn dễ tưởng hai dạng kia là câu hỏi mới. Thật ra chữ mang nghĩa vẫn là *où* (ở đâu) và *travaillez* (làm việc). Cụm *est-ce que* chỉ báo hiệu đây là câu hỏi, không có nghĩa riêng.
+
+    Trả lời chung cho cả ba: *Je travaille dans un supermarché.* (Tôi làm ở siêu thị.)
+  show:
+  - n1
+  focus:
+  - n1
+- title: Mỗi từ đòi một loại thông tin
+  tag: idea
+  body: |-
+    - *où* (ở đâu): nơi chốn
+    - *quand, à quelle heure* (khi nào, mấy giờ): thời gian
+    - *qui, avec qui* (ai, với ai): người
+    - *combien* (bao nhiêu): con số
+    - *comment* (thế nào): tên, cách đi lại
+    - *quel, quelle* (nào, gì): tuổi, quốc tịch, địa chỉ
+    - *qu'est-ce que* (cái gì): việc làm, đồ vật
+
+    **Làm thử:** *Vous venez au cours comment ?* (Bạn tới lớp bằng cách nào?) Mẩu tin cần đưa là phương tiện: *Je viens à moto.* (Tôi đi xe máy.)
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Không nghe thấy từ để hỏi thì sao
+  tag: how
+  body: |-
+    Khi không có từ để hỏi, đó thường là câu hỏi có hoặc không:
+
+    - *Vous êtes marié ?* (Bạn có gia đình chưa?)
+    - *Est-ce que vous avez une voiture ?* (Bạn có ô tô không?)
+    - *Parlez-vous anglais ?* (Bạn nói tiếng Anh không?)
+
+    Mở đầu bằng *oui* hoặc *non*, rồi thêm một câu: *Non, je ne suis pas marié. J'habite avec deux amis.* (Chưa, tôi chưa có gia đình. Tôi sống với hai người bạn.)
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Khác nhau đúng một mẩu
+  tag: tradeoff
+  body: |-
+    - *Comment allez-vous ?* (Bạn khoẻ không?) và *Comment vous appelez-vous ?* (Bạn tên gì?)
+    - *Vous venez d'où ?* (Bạn từ đâu tới?) và *Vous allez où ?* (Bạn đi đâu?)
+    - *Qu'est-ce que vous faites dans la vie ?* (Bạn làm nghề gì?) và *Qu'est-ce que vous faites le soir ?* (Buổi tối bạn làm gì?)
+
+    Người vội sẽ trả lời ngay khi nghe *Comment…* hoặc *Qu'est-ce que vous faites…* Hãy chờ tới chữ cuối cùng của câu.
+  key: Chữ quyết định thường nằm ở cuối câu hỏi.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Nói gì khi chưa nghe kịp
+  tag: how
+  body: |-
+    > Examinateur : Quels sont vos loisirs ?
+    > Thảo : Pardon ? Vous pouvez répéter, s'il vous plaît ?
+    > Examinateur : Qu'est-ce que vous aimez faire, le week-end ?
+    > Thảo : Ah, d'accord ! J'aime nager.
+
+    Nghĩa: Sở thích của bạn là gì? Xin lỗi? Ông nhắc lại được không ạ? Cuối tuần bạn thích làm gì? À, vâng! Tôi thích bơi.
+
+    Hai câu nữa nên thuộc: *Plus lentement, s'il vous plaît.* (Xin nói chậm hơn ạ.) *Je ne comprends pas le mot "loisirs".* (Tôi không hiểu từ "loisirs".)
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Ba bước trong một giây
+  tag: recap
+  body: |-
+    1. Có từ để hỏi không? Có thì biết ngay loại thông tin, không có thì thường trả lời *oui* hoặc *non*.
+    2. Động từ nào? *Habitez, travaillez, aimez* cho biết chủ đề.
+    3. Chữ cuối là gì? *Dans la vie* hay *le soir* đổi hẳn ý câu hỏi.
+
+    Thiếu một trong ba mẩu thì hỏi lại ngay. Im lặng hoặc gật đầu *oui, oui* làm cuộc nói chuyện dừng, còn *Pardon ?* giúp nó đi tiếp.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: Câu nào hỏi cùng một ý với "Où est-ce que vous étudiez ?"
+  options:
+  - Qu'est-ce que vous étudiez ?
+  - Quand est-ce que vous étudiez ?
+  - Vous étudiez où ?
+  answer: 2
+  why: Cả hai câu đều hỏi nơi học, vì cùng có "où" và "étudiez". "Qu'est-ce que" hỏi học môn gì, "quand" hỏi học
+    lúc nào.
+- q: 'Giám khảo mở đầu: "Comment allez-vous ?" Câu nào đáp đúng?'
+  options:
+  - Très bien, merci. Et vous ?
+  - Je m'appelle Thảo, monsieur.
+  - Je vais au bureau à vélo.
+  answer: 0
+  why: '"Comment allez-vous ?" là hỏi thăm sức khoẻ. Trả lời tên là nhầm với "Comment vous appelez-vous ?". Câu
+    cuối nói cách đi làm, hợp với "Comment allez-vous au bureau ?".'
+- q: '"Est-ce que vous avez un animal à la maison ?" Câu nào đáp hợp nhất?'
+  options:
+  - Je suis à la maison le soir.
+  - Oui, j'ai un petit chat noir.
+  - J'habite dans une maison blanche.
+  answer: 1
+  why: Đây là câu hỏi có hoặc không về vật nuôi (un animal). Hai câu còn lại chỉ bắt chữ "maison" rồi nói sang giờ
+    ở nhà và màu căn nhà.
+- q: Bạn chưa nghe kịp câu hỏi. Câu nào nên nói với giám khảo?
+  options:
+  - Oui, oui, madame, c'est très bien.
+  - Quoi ? Qu'est-ce que tu dis ?
+  - Pardon ? Vous pouvez répéter ?
+  answer: 2
+  why: '"Pardon ? Vous pouvez répéter ?" (Xin lỗi, bà nhắc lại được không?) vừa rõ vừa lịch sự. "Quoi ?" và "tu"
+    là cách nói với người thân. Gật "oui, oui" là trả lời bừa một câu chưa hiểu.'

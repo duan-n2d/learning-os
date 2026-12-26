@@ -1,0 +1,198 @@
+id: delf-a1-co5-08
+chapter: DELF A1 · Nghe 5 · Nhận ra đồ vật
+order: 1508
+title: Giữ năm câu trả lời qua hai lần nghe
+level: beginner
+minutes: 11
+summary: Tên đồ vật tới không theo thứ tự hình. Tập ghi ba ký hiệu, chia việc cho hai lần nghe và chốt những ô còn
+  trống.
+learn:
+- Dò năm hình cùng lúc thay vì từng hình một
+- Ghi dấu cộng, dấu hỏi và để trống có chủ đích
+- Dùng 15 giây giữa và 30 giây cuối cho đúng việc
+diagram:
+  nodes:
+  - id: n1
+    label: thứ tự đảo lộn
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: ba ký hiệu
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: lần nghe đầu
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: 15 giây giữa
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: 30 giây cuối
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: giữ bằng ngón tay
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Chờ hình 1 rồi lỡ hình 5
+  tag: problem
+  body: |-
+    Hình: 1 đồng hồ treo tường, 2 ghế sofa, 3 máy hút bụi, 4 cái tách, 5 đàn guitar.
+
+    Nhiều người nghe theo thứ tự hình: chờ *horloge* (đồng hồ treo tường), rồi mới nghĩ tới hình 2. Trong tin sắp đọc, cây đàn tới đầu tiên, đồng hồ tới sau cùng. Ai mải chờ hình 1 sẽ để lỡ đàn guitar.
+
+    Hãy coi năm hình là một **danh sách mở**: tên nào tới thì đánh dấu tên đó, ở bất cứ vị trí nào.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Cộng, hỏi, trống
+  tag: idea
+  body: |-
+    - **+** : nghe rõ tên của món đồ
+    - **?** : nghe thấy gì đó giống, chưa chắc
+    - **để trống**: chưa nghe thấy
+
+    Sau lần nghe đầu, ô trống **chưa phải** là Non. Nó chỉ có nghĩa là "chưa thấy". Nếu bạn đánh Non ngay, lần nghe thứ hai bạn sẽ thôi chú ý tới món đó.
+
+    Đừng viết cả từ. Một dấu cộng chỉ là hai nét bút. Viết cả chữ *aspirateur* (máy hút bụi) thì bạn lỡ luôn câu tiếp theo.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Tin nhắn về hội chợ đồ cũ
+  tag: how
+  body: |-
+    > Bonjour Nadia, c'est Paul. Dimanche, je vends mes vieux objets à la brocante. J'ai déjà une guitare et des livres. Tu as encore ton aspirateur ? Et la petite horloge de ta grand-mère ? Apporte-les samedi soir, on va préparer la table ensemble. Après, je t'offre un café et une crêpe. Merci, bisous !
+
+    Nghĩa: Chào Nadia, Paul đây. Chủ nhật mình bán đồ cũ ở hội chợ. Mình có đàn guitar và sách rồi. Bạn còn cái máy hút bụi không? Còn cái đồng hồ nhỏ của bà bạn? Tối thứ Bảy mang tới nhé, mình cùng dọn bàn bán hàng. Xong mình mời cà phê với bánh crêpe. Cảm ơn, thân!
+
+    Giả sử lần đầu bạn ghi: 5 **+**, 3 **?**, còn 1, 2, 4 để trống.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Giao việc cho lần nghe hai
+  tag: how
+  body: |-
+    Nhìn lại phiếu và nhẩm đúng những tên chưa có dấu cộng:
+
+    - 1: *une horloge*
+    - 2: *un canapé*
+    - 3: *un aspirateur*, nghe lại để chắc
+    - 4: *une tasse*
+
+    Hình 5 đã xong, không nghe lại nữa. Từ năm việc còn bốn việc, và mỗi việc là một cái tên cụ thể.
+
+    Lần hai, bạn nghe thấy *ton aspirateur* và *la petite horloge*. Hai ô 3 và 1 thành dấu cộng.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Trống sau hai lần thì là Non
+  tag: tradeoff
+  body: |-
+    Ô 2 và ô 4 vẫn trống. Ghế sofa không có tên trong tin: **Non**. Cái tách cũng vậy: *un café* là đồ uống, không phải *une tasse*. Kết quả: Oui, Non, Oui, Non, Oui.
+
+    Đề không cho biết trước có bao nhiêu Oui. Đừng đổi một dấu cộng thành Non để hai bên "cân nhau".
+  key: Dấu cộng giữ nguyên, ô trống sau hai lần nghe thành Non.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Mẹo cho trí nhớ ngắn
+  tag: recap
+  body: |-
+    Nếu đánh dấu làm bạn mất tập trung, hãy dùng bàn tay trái: mỗi ngón là một hình, nghe thấy tên nào thì gập ngón đó. Hết tin mới chép lên giấy.
+
+    **Làm thử:** nhờ ai đó đọc *le coussin, un vase, la clé, une bougie* (gối tựa, lọ hoa, chìa khoá, cây nến) khi bạn đang giữ danh sách hình: 1 cây nến, 2 cái nồi, 3 cái gối tựa. Gập ngón nào? Ngón 1 và ngón 3.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Sau lần nghe đầu, phiếu của bạn ghi: hình 1 dấu cộng, hình 2 trống, hình 3 dấu hỏi, hình 4 dấu cộng, hình
+    5 trống. Lần hai nên chú ý vào đâu?'
+  options:
+  - Hình 2, 3 và 5
+  - Hình 1 và 4
+  - Cả năm hình theo thứ tự
+  answer: 0
+  why: Hình 1 và 4 đã nghe rõ, nghe lại không thêm gì. Hai ô trống và một dấu hỏi mới cần lần nghe thứ hai. Nghe
+    cả năm theo thứ tự thì bạn lại chờ hình 1 trong khi tên khác đang trôi qua.
+- q: '« Allô Rachid ? J''ai trouvé un tapis, une lampe et des rideaux pour le salon. » Hình 1: rèm cửa. Hình 2:
+    kệ sách. Hình 3: tấm thảm. Dãy nào đúng?'
+  options:
+  - Oui, Oui, Non
+  - Oui, Non, Oui
+  - Non, Non, Oui
+  answer: 1
+  why: « Rideaux » là rèm, tới cuối cùng trong tin nhưng là hình 1. « Tapis » là thảm, tới đầu tiên nhưng là hình
+    3. Kệ sách (« étagère ») không có. Cái đèn được gọi tên nhưng không có hình.
+- q: Đã nghe xong lần hai. Bạn có ba dấu cộng, và hai ô vẫn trống vì không nghe thấy tên. Trong 30 giây cuối nên
+    làm gì?
+  options:
+  - Bỏ trống hai ô đó cho an toàn
+  - Đánh Oui cho một ô để đỡ lệch
+  - Đánh Non cho cả hai ô đó
+  answer: 2
+  why: Hai lần nghe đều không thấy tên thì câu trả lời hợp lý nhất là Non. Ô bỏ trống không có câu trả lời nên không
+    thể có điểm, và đề không hề hứa số Oui, Non phải cân.
+- q: « Dans le garage, il y a une échelle, un marteau et un vieux seau. » Hình nào phải đánh Non?
+  options:
+  - '[hình: cái thang]'
+  - '[hình: cái búa]'
+  - '[hình: cái kéo]'
+  answer: 2
+  why: « Une échelle » là thang, « un marteau » là búa. « Un seau » là cái xô, nghe gần giống nửa sau của « ciseaux
+    » (kéo) nhưng là từ khác. Nếu nháp chỉ ghi chữ "s", bạn rất dễ chọn nhầm.

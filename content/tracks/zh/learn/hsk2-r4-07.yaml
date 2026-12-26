@@ -1,0 +1,214 @@
+id: hsk2-r4-07
+chapter: HSK 2 · Đọc 4 · Đọc đoạn ngắn, trả lời câu ★
+order: 2507
+title: 'Tuổi, giờ, tiền: những đoạn phải làm một phép tính nhỏ'
+level: beginner
+minutes: 11
+summary: Có đoạn không in sẵn đáp án mà cho hai con số và một quan hệ. Nhận ra phép cộng hay trừ, và đừng dừng giữa
+  đường.
+learn:
+- Chữ nào báo cộng, chữ nào báo trừ
+- Tính ngược giờ xuất phát
+- 半个小时 khác 一个半小时
+- Vì sao con số in sẵn có thể là mồi
+diagram:
+  nodes:
+  - id: n1
+    label: tuổi hai anh em
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: ba phép tính
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: tính ngược giờ
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: nửa tiếng, rưỡi
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: dừng giữa đường
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: số có chủ nhân
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Đáp án không có sẵn trong đoạn
+  tag: problem
+  body: |-
+    > 我儿子今年八岁，女儿比他小三岁。再过两年，女儿也要上学了。(Wǒ érzi jīnnián bā suì, nǚ'ér bǐ tā xiǎo sān suì. Zài guò liǎng nián, nǚ'ér yě yào shàngxué le.)
+    > ★ 女儿今年几岁？(Nǚ'ér jīnnián jǐ suì?)
+
+    - 五岁 (wǔ suì), năm tuổi
+    - 七岁 (qī suì), bảy tuổi
+    - 八岁 (bā suì), tám tuổi
+
+    Nghĩa: Con trai tôi năm nay tám tuổi, con gái kém nó ba tuổi. Hai năm nữa con gái cũng đi học.
+
+    8 − 3 = 5. Tám là tuổi con trai, bảy là tuổi con gái sau hai năm nữa. ★ có 今年 (jīnnián, năm nay) nên chọn năm tuổi.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Chữ báo cộng, trừ hay lấy hiệu
+  tag: idea
+  body: |-
+    - **So hai người**: 比 A 大三岁 (bǐ A dà sān suì, hơn A ba tuổi) thì cộng, 比 A 小三岁 (bǐ A xiǎo sān suì, kém A ba tuổi) thì trừ.
+    - **Dời thời gian**: 三年以前 (sān nián yǐqián, ba năm trước) lùi lại, 三年以后 (sān nián yǐhòu, ba năm sau) và 再过三年 (zài guò sān nián, ba năm nữa) tiến lên.
+    - **Đo khoảng**: 从 A 到 B (cóng A dào B, từ A tới B) thì lấy B trừ A.
+
+    Viết phép tính ra lề, đừng nhẩm trong đầu. Mỗi con số ghi kèm chủ nhân: con trai 8, chênh 3.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Từ giờ bay lùi về giờ rời nhà
+  tag: how
+  body: |-
+    > 从我家到机场要五十分钟。我坐下午三点的飞机，想早两个小时到机场。(Cóng wǒ jiā dào jīchǎng yào wǔshí fēnzhōng. Wǒ zuò xiàwǔ sān diǎn de fēijī, xiǎng zǎo liǎng gè xiǎoshí dào jīchǎng.) Từ nhà tôi tới sân bay mất năm mươi phút. Tôi đi chuyến ba giờ chiều, muốn tới sân bay sớm hai tiếng.
+    > ★ 他应该几点从家走？(Tā yīnggāi jǐ diǎn cóng jiā zǒu?) Anh ấy nên rời nhà lúc mấy giờ?
+
+    Lùi từng bước:
+
+    1. Có mặt ở sân bay: 15:00 lùi hai tiếng là 13:00.
+    2. Rời nhà: 13:00 lùi năm mươi phút là 12:10.
+
+    Đáp án 十二点十分 (shí'èr diǎn shí fēn). Nếu trong lựa chọn có một giờ chiều, đó là kết quả của bước một.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Đọc đúng 半 và 差
+  tag: how
+  body: |-
+    - 半个小时 (bàn gè xiǎoshí): ba mươi phút
+    - 一个半小时 (yí gè bàn xiǎoshí): chín mươi phút
+    - 两点半 (liǎng diǎn bàn): hai giờ rưỡi, là một thời điểm
+    - 差十分八点 (chà shí fēn bā diǎn): tám giờ kém mười, tức 7:50
+
+    **Làm thử:** 电影晚上七点四十开始，要看一个半小时。(Diànyǐng wǎnshang qī diǎn sìshí kāishǐ, yào kàn yí gè bàn xiǎoshí.) Phim bắt đầu lúc bảy giờ bốn mươi tối, dài một tiếng rưỡi. Mấy giờ xem xong?
+
+    7:40 thêm một tiếng là 8:40, thêm ba mươi phút là 9:10. Đáp án 九点十分 (jiǔ diǎn shí fēn).
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Kết quả của bước một nằm trong lựa chọn
+  tag: tradeoff
+  body: |-
+    > 苹果四块钱一斤，我买了三斤，给了他二十块。(Píngguǒ sì kuài qián yì jīn, wǒ mǎile sān jīn, gěile tā èrshí kuài.) Táo bốn tệ một cân Trung Quốc, tôi mua ba cân, đưa ông ấy hai mươi tệ.
+    > ★ 他应该给我多少钱？(Tā yīnggāi gěi wǒ duōshao qián?) Ông ấy phải đưa lại tôi bao nhiêu?
+
+    - 八块 (bā kuài)
+    - 十二块 (shí'èr kuài)
+    - 二十块 (èrshí kuài)
+
+    4 × 3 = 12 là tiền táo. 20 − 12 = 8 là tiền thối, đúng điều ★ hỏi. Mười hai là kết quả giữa đường, hai mươi là số in sẵn.
+  key: 'Tính xong, đọc lại ★ và hỏi: con số này là của ai, của việc gì?'
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Ghi phép tính ra lề
+  tag: recap
+  body: |-
+    1. Đọc ★ trước: hỏi tuổi ai, giờ nào, tiền gì.
+    2. Ghi các con số trong đoạn, mỗi số kèm chủ nhân.
+    3. Tìm chữ báo phép tính: 比…大/小, 以前, 以后, 早, 晚, 便宜, 贵.
+    4. Tính từng bước ra giấy.
+    5. Xem kết quả có trả lời đúng ★ không, hay mới là bước giữa.
+
+    Con số có sẵn trong đoạn vẫn có thể là đáp án, khi ★ hỏi đúng số ấy. Chỉ loại nó khi bạn đã chỉ ra được nó thuộc về ai khác.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 现在是十点二十，我们已经等了半个小时了。(Xiànzài shì shí diǎn èrshí, wǒmen yǐjīng děngle bàn gè xiǎoshí le.) ★ 他们几点开始等的？(Tāmen
+    jǐ diǎn kāishǐ děng de?)
+  options:
+  - 九点五十 (jiǔ diǎn wǔshí)
+  - 十点二十 (shí diǎn èrshí)
+  - 十点五十 (shí diǎn wǔshí)
+  answer: 0
+  why: 'Bây giờ 10:20, đã đợi ba mươi phút, nên lùi lại: 9:50. Mười giờ hai mươi là bây giờ. Mười giờ năm mươi là
+    cộng nhầm thay vì trừ.'
+- q: 黄先生三十五岁的时候来河内工作，在这儿住了十二年了。(Huáng xiānsheng sānshíwǔ suì de shíhou lái Hénèi gōngzuò, zài zhèr zhùle shí'èr
+    nián le.) ★ 黄先生今年多大？(Huáng xiānsheng jīnnián duō dà?)
+  options:
+  - 三十五岁 (sānshíwǔ suì)
+  - 四十七岁 (sìshíqī suì)
+  - 二十三岁 (èrshísān suì)
+  answer: 1
+  why: 'Ông tới Hà Nội năm ba mươi lăm tuổi và ở được mười hai năm tính tới nay: 35 + 12 = 47. Ba mươi lăm là tuổi
+    khi mới tới, hai mươi ba là lấy 35 trừ 12.'
+- q: 电影票六十块一张，学生票便宜二十块。小杨是学生，他爸爸不是。(Diànyǐngpiào liùshí kuài yì zhāng, xuésheng piào piányi èrshí kuài. Xiǎo Yáng
+    shì xuésheng, tā bàba bú shì.) ★ 他和爸爸看电影，票一共多少钱？(Tā hé bàba kàn diànyǐng, piào yígòng duōshao qián?)
+  options:
+  - 八十块 (bāshí kuài)
+  - 一百二十块 (yìbǎi èrshí kuài)
+  - 一百块 (yìbǎi kuài)
+  answer: 2
+  why: 'Bố mua vé thường 60 tệ. Tiểu Dương mua vé học sinh: 60 − 20 = 40 tệ. Tổng là 100 tệ. Một trăm hai mươi là
+    hai vé thường, tám mươi là hai vé học sinh.'
+- q: 今天是五月十七号，星期四。小高的生日是五月二十号。(Jīntiān shì wǔ yuè shíqī hào, xīngqīsì. Xiǎo Gāo de shēngrì shì wǔ yuè èrshí hào.)
+    ★ 小高的生日是星期几？(Xiǎo Gāo de shēngrì shì xīngqī jǐ?)
+  options:
+  - 星期六 (xīngqīliù)
+  - 星期天 (xīngqītiān)
+  - 星期四 (xīngqīsì)
+  answer: 1
+  why: 'Từ ngày 17 tới ngày 20 là ba ngày. Từ thứ năm tính thêm ba ngày: thứ sáu, thứ bảy, chủ nhật. Thứ bảy là
+    đếm thiếu một ngày, thứ năm là hôm nay.'

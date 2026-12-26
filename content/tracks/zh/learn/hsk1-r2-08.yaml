@@ -1,0 +1,207 @@
+id: hsk1-r2-08
+chapter: HSK 1 · Đọc 2 · Ghép câu hỏi với câu đáp
+order: 1608
+title: 'Không có chữ chung: nối câu đáp bằng nghĩa'
+level: beginner
+minutes: 11
+summary: Câu đáp đúng có thể không nhắc lại chữ nào của lời thoại. Nối bằng cặp nghĩa, bằng chữ thay thế, và tìm
+  chủ thật cho câu có chữ trùng.
+learn:
+- Các cặp nghĩa như uống và khát, bệnh viện và ốm, mua và đắt
+- 她, 它, 那儿 thay cho danh từ trong lời thoại
+- Lời kể được đáp bằng một phản ứng hợp lý
+- Câu có chữ trùng có thể là đáp án của lời thoại khác
+diagram:
+  nodes:
+  - id: n1
+    label: uống và khát
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: cặp nghĩa
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: chữ thay thế
+    kind: service
+    x: 84
+    y: 14
+  - id: n4
+    label: lời kể
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: chữ trùng có chủ
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: ba loại dây nối
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Câu đúng trông như lạc đề
+  tag: problem
+  body: |-
+    Lời thoại: 你想喝水吗？(Nǐ xiǎng hē shuǐ ma?) Bạn muốn uống nước không?
+
+    - 水果很好吃。(Shuǐguǒ hěn hǎochī.) Trái cây rất ngon.
+    - 谢谢，我不渴。(Xièxie, wǒ bù kě.) Cảm ơn, tôi không khát.
+
+    Câu trên có chữ 水, câu dưới không có chữ nào của lời thoại. Nhưng "không khát" chính là lý do không uống, nên câu dưới mới đáp được.
+
+    Người nói chuyện thật ít khi nhắc lại nguyên lời người kia. Vì vậy trong bảng, câu đúng nhiều khi chỉ nối với lời thoại bằng **nghĩa**.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Việc này gợi ra tình trạng kia
+  tag: idea
+  body: |-
+    - 吃 (chī) ăn và 饿 (è) đói
+    - 喝 (hē) uống và 渴 (kě) khát
+    - 买 (mǎi) mua và 贵 (guì) đắt, 钱 (qián) tiền
+    - 去医院 (qù yīyuàn) đi bệnh viện và 生病 (shēngbìng) ốm
+    - 睡觉 (shuìjiào) ngủ và 累 (lèi) mệt
+    - 考试 (kǎoshì) thi và 学习 (xuéxí) học
+
+    Ví dụ: 这个包你买吗？(Zhège bāo nǐ mǎi ma?) Bạn mua cái túi này không? Đáp: 太贵了。(Tài guì le.) Đắt quá.
+
+    Khi một lời thoại không tìm được câu đáp nào có chữ chung, hãy lấy động từ của nó và hỏi: vì sao người ta làm hoặc không làm việc này?
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Danh từ biến mất, còn lại 她, 它, 那儿
+  tag: idea
+  body: |-
+    - 你认识王小姐吗？(Nǐ rènshi Wáng xiǎojiě ma?) Bạn quen cô Vương không? Đáp: 她是我同学。(Tā shì wǒ tóngxué.) Cô ấy là bạn học của tôi.
+    - 你喜欢北京吗？(Nǐ xǐhuan Běijīng ma?) Bạn thích Bắc Kinh không? Đáp: 那儿太冷了。(Nàr tài lěng le.) Ở đó lạnh quá.
+    - 小狗吃什么了？(Xiǎogǒu chī shénme le?) Chó con ăn gì rồi? Đáp: 它吃了一个包子。(Tā chīle yí gè bāozi.) Nó ăn một cái bánh bao.
+
+    Khoanh 她, 他, 它, 那儿 trong bảng câu đáp, rồi tìm lời thoại có một phụ nữ, một người đàn ông, một con vật, một nơi. Mỗi chữ thay thế phải có người hoặc vật đứng sau lưng nó.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Không có câu hỏi thì tìm phản ứng
+  tag: how
+  body: |-
+    - 我没有钱了。(Wǒ méiyǒu qián le.) Tôi hết tiền rồi. Đáp: 我有，给你。(Wǒ yǒu, gěi nǐ.) Tôi có, cho bạn này.
+    - 我明天去中国。(Wǒ míngtiān qù Zhōngguó.) Mai tôi đi Trung Quốc. Đáp: 太好了！你去几天？(Tài hǎo le! Nǐ qù jǐ tiān?) Hay quá! Bạn đi mấy ngày?
+    - 外边下雨了。(Wàibian xià yǔ le.) Ngoài trời mưa rồi. Đáp: 那我们在家吧。(Nà wǒmen zài jiā ba.) Vậy mình ở nhà đi.
+
+    Phản ứng có ba kiểu: giúp một tay, hỏi thêm, đổi kế hoạch. Câu đáp có thể chính là một câu hỏi, nên thấy dấu hỏi trong bảng thì đừng bỏ qua nó.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Trả câu trùng chữ về đúng lời thoại của nó
+  tag: tradeoff
+  body: |-
+    Ba lời thoại:
+
+    1. 你喜欢这个手机吗？(Nǐ xǐhuan zhège shǒujī ma?) Bạn thích chiếc điện thoại này không?
+    2. 你的手机呢？(Nǐ de shǒujī ne?) Điện thoại của bạn đâu?
+    3. 那是什么？(Nà shì shénme?) Kia là cái gì?
+
+    **Làm thử:** ghép với 我的新手机 (wǒ de xīn shǒujī) điện thoại mới của tôi; 在车里 (zài chē li) ở trong xe; 太大了，我想要小的 (tài dà le, wǒ xiǎng yào xiǎo de) to quá, tôi muốn cái nhỏ.
+
+    Câu đáp có 手机 lại thuộc về câu 3, lời thoại **duy nhất không có** 手机. Câu 1 lấy "to quá", câu 2 lấy "ở trong xe".
+  key: Chữ trùng không phải bằng chứng. Hỏi xem câu đáp ấy trả lời cho câu hỏi nào.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Khi không có chữ nào giống nhau
+  tag: recap
+  body: |-
+    1. **Cặp nghĩa**: uống và khát, mua và đắt, bệnh viện và ốm.
+    2. **Chữ thay thế**: 她, 他, 它, 那儿 đứng cho ai, cho nơi nào?
+    3. **Phản ứng**: giúp, hỏi thêm, đổi kế hoạch.
+
+    Còn câu có chữ trùng thì tìm chủ thật của nó trước khi loại.
+
+    Tự luyện: viết câu đáp cho 你想吃面条吗？(Nǐ xiǎng chī miàntiáo ma?) Bạn muốn ăn mì không? mà không dùng lại chữ nào của câu hỏi.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Lời thoại: 你想吃面包吗？(Nǐ xiǎng chī miànbāo ma?) Chọn câu đáp nào?'
+  options:
+  - 面包在桌子上。(Miànbāo zài zhuōzi shang.)
+  - 她在买面包。(Tā zài mǎi miànbāo.)
+  - 谢谢，我有包子了。(Xièxie, wǒ yǒu bāozi le.)
+  answer: 2
+  why: 'Hỏi có muốn ăn bánh mì không, đáp "Cảm ơn, tôi có bánh bao rồi": đã có món khác nên không cần bánh mì. Hai
+    câu kia nhắc bánh mì nhưng trả lời bánh ở đâu và cô ấy đang làm gì.'
+- q: 'Lời thoại: 今天太热了！(Jīntiān tài rè le!) Chọn câu đáp nào?'
+  options:
+  - 今天是六号。(Jīntiān shì liù hào.)
+  - 喝杯水吧。(Hē bēi shuǐ ba.)
+  - 今天的菜很好吃。(Jīntiān de cài hěn hǎochī.)
+  answer: 1
+  why: 'Lời than "Hôm nay nóng quá!" được đáp bằng một gợi ý: Uống cốc nước đi. Hai câu kia trùng 今天 nhưng một câu
+    báo ngày, một câu khen món ăn, đều không phải phản ứng với cái nóng.'
+- q: 'Lời thoại: 你认识那个人吗？(Nǐ rènshi nàge rén ma?) Chọn câu đáp nào?'
+  options:
+  - 她是我们老师。(Tā shì wǒmen lǎoshī.)
+  - 那儿有很多人。(Nàr yǒu hěn duō rén.)
+  - 我认识这个字。(Wǒ rènshi zhège zì.)
+  answer: 0
+  why: Hỏi có quen người kia không, đáp "Cô ấy là cô giáo của chúng tôi", tức là có quen. "Ở đó đông người" trùng
+    人, "tôi biết chữ này" trùng 认识, cả hai không nói gì về người đang được hỏi.
+- q: 'Lời thoại: 我女儿生病了。(Wǒ nǚ''ér shēngbìng le.) Chọn câu đáp nào?'
+  options:
+  - 你女儿真漂亮。(Nǐ nǚ'ér zhēn piàoliang.)
+  - 去医院了吗？(Qù yīyuàn le ma?)
+  - 我没有女儿。(Wǒ méiyǒu nǚ'ér.)
+  answer: 1
+  why: Con gái người ta ốm thì phản ứng hợp lý là hỏi "Đi bệnh viện chưa?". Khen xinh hay nói mình không có con
+    gái đều trùng chữ 女儿 mà lạc chuyện.

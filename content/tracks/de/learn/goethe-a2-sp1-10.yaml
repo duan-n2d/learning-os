@@ -1,0 +1,248 @@
+id: goethe-a2-sp1-10
+chapter: Goethe A2 · Sprechen Teil 1 · Hỏi và đáp
+order: 3210
+title: 'Luyện bấm giờ: hai bộ thẻ, mỗi bộ ba phút'
+level: intermediate
+minutes: 15
+summary: Làm hai bộ thẻ mới theo đồng hồ, một bộ xưng du và một bộ xưng Sie, rồi ghi lỗi để lần sau tập đúng chỗ.
+learn:
+- Nhịp khoảng 20 giây cho một lượt hỏi đáp
+- Hai bộ thẻ mới có câu gợi ý để so
+- Ba khung cứu khi bí câu hỏi
+- Sổ lỗi cho phần nói
+diagram:
+  nodes:
+  - id: n1
+    label: ba phút
+    kind: queue
+    x: 12
+    y: 14
+  - id: n2
+    label: bộ thẻ 1
+    kind: client
+    x: 37
+    y: 14
+  - id: n3
+    label: gợi ý 1
+    kind: client
+    x: 63
+    y: 14
+  - id: n4
+    label: bộ thẻ 2
+    kind: client
+    x: 88
+    y: 14
+  - id: n5
+    label: gợi ý 2
+    kind: client
+    x: 80
+    y: 46
+  - id: n6
+    label: bí câu hỏi
+    kind: storage
+    x: 50
+    y: 46
+  - id: n7
+    label: sổ lỗi
+    kind: cache
+    x: 20
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+  - id: e6
+    from: n6
+    to: n7
+steps:
+- title: Tám lượt, mỗi lượt khoảng 20 giây
+  tag: problem
+  body: |-
+    Teil 1 dài khoảng 3 phút, tức 180 giây cho **tám lượt** hỏi đáp của hai người. Chia ra, mỗi lượt có hơn 20 giây một chút: một câu hỏi, hai câu trả lời, một phản ứng.
+
+    Cách tập một mình: đặt đồng hồ 3 phút, bật ghi âm. Nói to bốn câu hỏi của bạn, sau đó đọc từng câu của bạn thi và trả lời ngay. Nếu có bạn học cùng, mỗi người giữ bốn thẻ và đổi vai.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Xưng du
+  tag: how
+  body: |-
+    **Bạn hỏi:** *Alter? Filme? Arbeitsweg? Deutschkurs?* (tuổi, phim, đường đi làm, khoá tiếng Đức)
+
+    **Bạn thi hỏi bạn:**
+
+    > Woher kommst du?
+    > Was trinkst du zum Frühstück?
+    > Hast du ein Haustier?
+    > Wann gehst du ins Bett?
+
+    Nghĩa: Bạn từ đâu tới? Bữa sáng bạn uống gì? Bạn có nuôi thú không? Mấy giờ bạn đi ngủ?
+
+    Bấm giờ, nói hết tám lượt rồi mới đọc gợi ý. Bí thẻ nào thì bỏ qua sau 10 giây và đánh dấu lại.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: So từng câu với bản ghi âm
+  tag: how
+  body: |-
+    > Wie alt bist du? / Welche Filme siehst du gern?
+    > Wie lang ist dein Arbeitsweg? / Machst du einen Deutschkurs?
+
+    Nghĩa: Bạn bao nhiêu tuổi? / Thích xem phim gì? / Đường đi làm dài bao nhiêu? / Có học khoá tiếng Đức không?
+
+    > Ich komme aus Can Tho. Das liegt im Süden von Vietnam.
+    > Meistens Tee. Kaffee mag ich nicht.
+    > Nein, leider nicht. Aber ich mag Hunde.
+    > Gegen elf. Am Wochenende später.
+
+    Nghĩa: Mình từ Cần Thơ, ở miền Nam Việt Nam. Thường là trà, mình không thích cà phê. Tiếc là không, nhưng mình thích chó. Khoảng 11 giờ, cuối tuần muộn hơn.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Xưng Sie
+  tag: how
+  body: |-
+    **Bạn hỏi:** *Reisen? Einkaufen? Jahreszeit? Freunde?* (du lịch, mua sắm, mùa trong năm, bạn bè)
+
+    **Bạn thi hỏi bạn:**
+
+    > Seit wann lernen Sie Deutsch?
+    > Welche Musik hören Sie gern?
+    > Kochen Sie oft?
+    > Wie ist Ihre Wohnung?
+
+    Nghĩa: Ông/bà học tiếng Đức từ khi nào? Thích nghe nhạc gì? Có hay nấu ăn không? Căn hộ thế nào?
+
+    Lần này chèn thêm ít nhất hai phản ứng ngắn như *Ach so!*
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Ihren Freunden, không phải deinen
+  tag: how
+  body: |-
+    > Reisen Sie gern? / Wo kaufen Sie meistens ein?
+    > Welche Jahreszeit mögen Sie? / Was machen Sie gern mit Ihren Freunden?
+
+    Nghĩa: Ông/bà có thích du lịch không? / Thường mua sắm ở đâu? / Thích mùa nào? / Thích làm gì với bạn bè?
+
+    > Seit acht Monaten. Ich lerne jeden Abend eine Stunde.
+    > Popmusik. Ich singe immer mit.
+    > Ja, fast jeden Tag. Am Sonntag kocht mein Mann.
+    > Sie ist klein, aber ruhig.
+
+    Nghĩa: Từ tám tháng nay, mỗi tối tôi học một tiếng. Nhạc pop, tôi luôn hát theo. Có, gần như mỗi ngày, Chủ nhật thì chồng tôi nấu. Nhà nhỏ nhưng yên tĩnh.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Ba khung cứu gần như mọi thẻ
+  tag: tradeoff
+  body: |-
+    - **Hast du …?** *Hast du einen Computer?*
+    - **Magst du …?** *Magst du den Winter?* (Bạn có thích mùa đông không?)
+    - **Was ist dein/deine Lieblings…?** *Was ist deine Lieblingsfarbe?* (Màu bạn thích nhất là gì?)
+
+    Khung thứ ba cần đúng giống của danh từ: *dein Lieblingsfilm* (der Film), *deine Lieblingsfarbe* (die Farbe), *dein Lieblingsbuch* (das Buch).
+
+    Khung cứu cho câu đúng nhưng đơn giản. Dùng cho một thẻ bí, đừng dùng cho cả bốn.
+  key: Quá năm giây chưa ra câu thì dùng khung có sẵn.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+- title: Bốn cột cho phần nói
+  tag: recap
+  body: |-
+    Nghe lại bản ghi âm và ghi mỗi lỗi vào một cột:
+
+    - **Câu hỏi**: sai từ hỏi, sai chỗ động từ
+    - **Xưng hô**: lẫn du với Sie
+    - **Trả lời**: cụt, hoặc lệch câu hỏi
+    - **Âm**: nuốt âm cuối, sai trọng âm
+
+    Cột nào dài nhất thì quay lại đúng bài dạy phần đó. Ba ngày sau làm lại cùng hai bộ thẻ, không xem gợi ý, và so số lỗi. Sau đó tự viết tám thẻ mới từ thói quen trong ngày của bạn.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  - n7
+  flow:
+  - e6
+  focus:
+  - n7
+check:
+- q: Bạn bí ở thẻ "Farbe?" (die Farbe). Khung cứu nào viết đúng?
+  options:
+  - Was ist deine Lieblingsfarbe?
+  - Was ist dein Lieblingsfarbe?
+  - Was deine Lieblingsfarbe ist?
+  answer: 0
+  why: '"Farbe" là giống cái nên deine. "Was deine Lieblingsfarbe ist" để động từ ở cuối, sai trật tự câu hỏi trực
+    tiếp.'
+- q: '"Seit wann haben Sie Ihren Führerschein?" Câu nào trả lời đúng? (der Führerschein: bằng lái)'
+  options:
+  - Im Auto, in meiner Tasche.
+  - Ja, ich fahre gern Auto.
+  - Seit fünf Jahren. Ich fahre aber selten.
+  answer: 2
+  why: '"Seit wann" hỏi từ khi nào, nên đáp bằng "seit". Câu có "Tasche" trả lời cho "wo", câu có "Ja" dành cho
+    câu hỏi có/không.'
+- q: Bạn hỏi "Haben Sie ein Auto?", bạn thi đáp "Nein." Câu nào nối tiếp hợp lý?
+  options:
+  - Ach so. Ich auch nicht.
+  - Welche Farbe hat es?
+  - Wohin fahren Sie damit?
+  answer: 0
+  why: Bạn thi không có ô tô, nên hỏi màu xe hay đi đâu bằng xe đều vô nghĩa. "Ich auch nicht" phản ứng đúng với
+    câu phủ định.
+- q: Tám lượt hỏi đáp trong khoảng 3 phút, mỗi lượt được chừng bao lâu?
+  options:
+  - 5 giây
+  - 20 giây
+  - 45 giây
+  answer: 1
+  why: 3 phút là 180 giây, chia cho 8 được hơn 22 giây. Với 45 giây mỗi lượt, tám lượt sẽ mất 6 phút.
