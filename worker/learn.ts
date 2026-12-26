@@ -29,6 +29,13 @@ const COLS = `l.id, l.track_id, t.name AS track_name, l.slug, l.chapter, l.posit
   p.step, p.done, p.quiz_score`
 const FROM = `FROM learn_lessons l JOIN tracks t ON t.id = l.track_id LEFT JOIN learn_progress p ON p.lesson_id = l.id`
 
+// The digest binds progress to the exact ordered curriculum emitted by GET.
+async function lessonRevision(l: { steps: number; data?: string }): Promise<string> {
+  const bytes = new TextEncoder().encode(JSON.stringify([l.steps, l.data ?? '']))
+  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b => b.toString(16).padStart(2, '0')).join('')
+}
+const staleLesson = () => new HttpError(409, 'Lesson content changed. Reload before saving progress.')
+
 const toSummary = (r: Row): LearnSummary => ({
   id: r.id,
   track_id: r.track_id,
@@ -73,6 +80,7 @@ learnApi.get('/learn/:track/:slug', async (c) => {
   const d = parseJson<Record<string, unknown>>(r.data, {})
   const out: LearnLesson = {
     ...toSummary(r),
+    revision: await lessonRevision(r),
     learn: (d.learn as string[]) ?? [],
     diagram: (d.diagram as LearnLesson['diagram']) ?? null,
     stepList: (d.steps as LearnLesson['stepList']) ?? [],
@@ -114,7 +122,7 @@ learnApi.post('/learn/:track/:slug/attempts', async (c) => {
 /** Remember where the learner is, the ticked "you will learn" items, the quiz score, and whether the lesson is finished. */
 learnApi.put('/learn/:track/:slug/progress', async (c) => {
   const id = `${c.req.param('track')}/${c.req.param('slug')}`
-  const l = await c.env.DB.prepare('SELECT steps FROM learn_lessons WHERE id = ?1').bind(id).first<{ steps: number }>()
+  const l = await c.env.DB.prepare('SELECT steps, data FROM learn_lessons WHERE id = ?1').bind(id).first<{ steps: number; data: string }>()
   if (!l) throw new HttpError(404, 'Không tìm thấy bài học này.')
   let b: Record<string, unknown> = {}
   try {
@@ -122,12 +130,16 @@ learnApi.put('/learn/:track/:slug/progress', async (c) => {
   } catch {
     throw new HttpError(400, 'Dữ liệu gửi lên không phải JSON hợp lệ.')
   }
+  // Allow legacy clients only while curricular identities remain immutable.
+  // Activation of changed content requires a version-aware rollback floor.
+  if (b.revision !== undefined && b.revision !== await lessonRevision(l)) throw staleLesson()
   const step = clampInt(b.step, 0, Math.max(0, l.steps - 1), 0)
   const done = b.done === true ? 1 : b.done === false ? 0 : null
   const checked = Array.isArray(b.checked) ? JSON.stringify(b.checked.filter((n): n is number => Number.isInteger(n)).slice(0, 12)) : null
   const quiz = b.quiz_score == null ? null : clampInt(b.quiz_score, 0, 100, 0)
-  await c.env.DB.prepare(
-    `INSERT INTO learn_progress (lesson_id, step, done, checked, quiz_score, updated_at) VALUES (?1, ?2, coalesce(?3, 0), coalesce(?4, '[]'), ?5, ?6)
+  const result = await c.env.DB.prepare(
+    `INSERT INTO learn_progress (lesson_id, step, done, checked, quiz_score, updated_at) SELECT ?1, ?2, coalesce(?3, 0), coalesce(?4, '[]'), ?5, ?6
+     FROM learn_lessons WHERE id = ?1 AND data = ?7 AND steps = ?8
      ON CONFLICT(lesson_id) DO UPDATE SET step = max(learn_progress.step, excluded.step),
        done = coalesce(?3, learn_progress.done), checked = coalesce(?4, learn_progress.checked),
        quiz_score = coalesce(?5, learn_progress.quiz_score), updated_at = excluded.updated_at
@@ -135,7 +147,12 @@ learnApi.put('/learn/:track/:slug/progress', async (c) => {
        OR learn_progress.checked IS NOT coalesce(?4, learn_progress.checked)
        OR learn_progress.quiz_score IS NOT coalesce(?5, learn_progress.quiz_score)`,
   )
-    .bind(id, step, done, checked, quiz, Date.now())
+    .bind(id, step, done, checked, quiz, Date.now(), l.data, l.steps)
     .run()
+  if (result.meta.changes === 0) {
+    // Zero writes can be a genuine replay or a concurrent content change.
+    const current = await c.env.DB.prepare('SELECT steps, data FROM learn_lessons WHERE id = ?1').bind(id).first<{ steps: number; data: string }>()
+    if (!current || current.data !== l.data || current.steps !== l.steps) throw staleLesson()
+  }
   return c.json({ ok: true })
 })
