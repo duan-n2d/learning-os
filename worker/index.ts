@@ -568,7 +568,7 @@ app.put('/settings', async (c) => {
   return c.json(await getSettings(c.env))
 })
 
-const TABLES = ['tracks', 'decks', 'cards', 'card_state', 'review_log', 'questions', 'exams', 'exam_answers', 'chapters', 'lessons', 'lesson_progress', 'focus_sessions', 'notes', 'weekly_reflections', 'goals', 'imports', 'articles', 'article_progress', 'learn_lessons', 'learn_progress', 'chat_threads', 'chat_messages', 'chat_rate_limits', 'chat_feedback', 'settings', 'concepts', 'concept_edges', 'content_concepts', 'concept_name_keys', 'knowledge_sources', 'knowledge_revisions', 'knowledge_chunks', 'brain_runs', 'knowledge_import_jobs', 'knowledge_vector_jobs', 'knowledge_vector_ids', 'knowledge_link_proposals', 'knowledge_concept_links', 'knowledge_concept_edges', 'knowledge_safety'] as const
+const TABLES = ['tracks', 'decks', 'cards', 'card_state', 'review_log', 'questions', 'exams', 'exam_answers', 'chapters', 'lessons', 'lesson_progress', 'focus_sessions', 'notes', 'weekly_reflections', 'goals', 'imports', 'articles', 'article_progress', 'learn_lessons', 'learn_progress', 'practice_attempts', 'chat_threads', 'chat_messages', 'chat_rate_limits', 'chat_feedback', 'settings', 'concepts', 'concept_edges', 'content_concepts', 'concept_name_keys', 'knowledge_sources', 'knowledge_revisions', 'knowledge_chunks', 'brain_runs', 'knowledge_import_jobs', 'knowledge_vector_jobs', 'knowledge_vector_ids', 'knowledge_link_proposals', 'knowledge_concept_links', 'knowledge_concept_edges', 'knowledge_safety'] as const
 
 app.get('/export', async (c) => {
   const out: Record<string, unknown[]> = {}
@@ -577,12 +577,23 @@ app.get('/export', async (c) => {
     const where = t === 'settings' ? " WHERE key NOT LIKE 'ai_key_%'" : ''
     out[t] = (await c.env.DB.prepare(`SELECT * FROM ${t}${where}`).all()).results
   }
-  return c.json({ version: 1, exported_at: new Date().toISOString(), tables: out })
+  return c.json({ version: 2, exported_at: new Date().toISOString(), tables: out })
 })
 
 app.post('/import', async (c) => {
-  const b = await body<{ tables?: Record<string, Record<string, unknown>[]> }>(c)
+  const b = await body<{ version?: number; tables?: Record<string, Record<string, unknown>[]> }>(c)
   if (!b.tables) throw new HttpError(400, 'File không đúng định dạng xuất của learning-os (thiếu "tables").')
+  if (b.version !== 1 && b.version !== 2) throw new HttpError(400, 'Unsupported backup version.')
+  if (b.version === 2 && !Array.isArray(b.tables.practice_attempts)) throw new HttpError(400, 'Version 2 backup is missing practice_attempts.')
+  // Prototype: only restore into an isolated, migrated, unseeded staging database.
+  // Never replace parent rows: SQLite REPLACE deletes the conflicting parent first.
+  // This read-only preflight is not a distributed lock; concurrent writes must be disabled.
+  for (const t of [...TABLES, 'track_plans', 'ai_log', 'lesson_step_documents']) {
+    if (await c.env.DB.prepare(`SELECT 1 FROM ${t} LIMIT 1`).first()) {
+      throw new HttpError(409, 'Restore requires an empty staging database; no rows were imported.')
+    }
+  }
+  const warnings = b.version === 1 ? ['Legacy backups may omit practice attempts; missing history cannot be recovered.'] : []
   // Backup JSON is caller supplied: imported audit rows cannot authorize content.
   // Imported source/chunk changes must be reviewed again under the current policy.
   const policyRequired = c.env.KNOWLEDGE_CONTENT_POLICY !== 'off'
@@ -594,7 +605,7 @@ app.post('/import', async (c) => {
     for (let i = 0; i < list.length; i += 50) {
       const stmts = list.slice(i, i + 50).map((r) => {
         const cols = Object.keys(r).filter((k) => /^[a-z_]+$/.test(k))
-        return c.env.DB.prepare(`INSERT OR REPLACE INTO ${t} (${cols.join(',')}) VALUES (${cols.map((_, j) => `?${j + 1}`).join(',')})`).bind(
+        return c.env.DB.prepare(`INSERT INTO ${t} (${cols.join(',')}) VALUES (${cols.map((_, j) => `?${j + 1}`).join(',')})`).bind(
           ...cols.map((k) => r[k] as string | number | null),
         )
       })
@@ -602,7 +613,7 @@ app.post('/import', async (c) => {
       rows += stmts.length
     }
   }
-  return c.json({ rows })
+  return c.json({ rows, warnings })
 })
 
 export { app }
