@@ -1,7 +1,9 @@
 import {Miniflare,convertV4MiniflareOptions} from 'miniflare';
 import {build} from 'esbuild';
 import {execFileSync} from 'node:child_process';
-import {readFileSync} from 'node:fs';
+import {readFileSync,unlinkSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {randomUUID} from 'node:crypto';
 import {resolve} from 'node:path';
 import {parse} from 'yaml';
 import assert from 'node:assert/strict';
@@ -14,7 +16,7 @@ for(const app of [current,old]) app.onError((e,c)=>c.json({error:e.message},e.st
 export default {async fetch(req,env,ctx){const u=new URL(req.url); if(u.pathname==='/api/tracks')return full.fetch(req,env,ctx); const rollback=u.pathname.startsWith('/old/');u.pathname=u.pathname.replace(/^\\/(old|new)/,'');return (rollback?old:current).fetch(new Request(u,req),env,ctx)}};
 `;
 const packed=await build({stdin:{contents:wrapper,resolveDir:process.cwd(),loader:'ts'},plugins:[{name:'exact-old-worker',setup(b){b.onResolve({filter:/^qa-old-learn$/},()=>({path:'old',namespace:'fixture'}));b.onLoad({filter:/.*/,namespace:'fixture'},()=>({contents:execFileSync('git',['show',old+':worker/learn.ts'],{encoding:'utf8'}),loader:'ts',resolveDir:resolve('worker')}))}}],bundle:true,format:'esm',platform:'browser',write:false});
-const mf=new Miniflare(convertV4MiniflareOptions({workers:[{name:'qa',modules:true,script:packed.outputFiles[0].text,compatibilityDate:'2026-11-01',compatibilityFlags:['nodejs_compat'],d1Databases:{DB:'synthetic-local-lesson-identity'},bindings:{APP_TOKEN:'synthetic-test-token'}}]}));
+const mf=new Miniflare(convertV4MiniflareOptions({workers:[{name:'qa',modules:true,script:packed.outputFiles[0].text,compatibilityDate:'2026-11-01',compatibilityFlags:['nodejs_compat'],d1Databases:{DB:'synthetic-local-lesson-identity',EMPTY:'synthetic-local-no-ledger'},bindings:{APP_TOKEN:'synthetic-test-token'}}]}));
 try{
 const db=await mf.getD1Database('DB');
 const migrations=JSON.parse(execFileSync('python',['-B','-c',`
@@ -34,6 +36,28 @@ const run=(sql,...args)=>db.prepare(sql).bind(...args).run();
 const first=(sql,...args)=>db.prepare(sql).bind(...args).first();
 const all=async(sql,...args)=>(await db.prepare(sql).bind(...args).all()).results;
 async function request(path,method='GET',body){const res=await mf.dispatchFetch('http://local.test'+path,{method,headers:{'content-type':'application/json',authorization:'Bearer synthetic-test-token'},...(body?{body:JSON.stringify(body)}:{})});return {status:res.status,body:await res.json()};}
+// The actual emitted sql (not a reimplemented fixture guard) must begin with admission.
+const emitted=[];
+const emptyDb=await mf.getD1Database('EMPTY');
+for(const scoped of [false,true]){
+ const out=resolve(tmpdir(),`learning-os-seed-${randomUUID()}.sql`);
+ try {
+  execFileSync(process.execPath,['scripts/seed.mjs','--emit-sql',out,...(scoped?['--lesson-chat-only']:[])],{encoding:'utf8'});
+  const sql=readFileSync(out,'utf8');
+  const guard=sql.split('\n')[0];
+  assert.match(guard,/^SELECT .*revision_seed_admission;$/);
+  assert.equal((await first(guard)).revision_seed_admission,1);
+  assert.equal((await first(guard)).revision_seed_admission,1);
+  await assert.rejects(()=>emptyDb.prepare(guard).first(),/no such table/i);
+  assert.match(sql.slice(guard.length),/INSERT INTO learn_lessons/);
+  if(!scoped)assert.match(sql,/DELETE FROM learn_lessons/);
+  emitted.push(guard);
+ } finally { try{unlinkSync(out)}catch(e){if(e.code!=='ENOENT')throw e} }
+}
+// This isolated schema marker exercises the conservative card-ledger presence fence.
+await run('CREATE TABLE card_revision_activation (fixture INTEGER)');
+for(const guard of emitted)await assert.rejects(()=>first(guard),/integer overflow/i);
+await run('DROP TABLE card_revision_activation');
 const f='content/tracks/zh/learn/hsk2-r1-01.yaml';
 const A=parse(execFileSync('git',['show','65fdbf6:'+f],{encoding:'utf8'})),B=parse(readFileSync(f,'utf8'));
 function data(L){const nodes=L.diagram?.nodes??[],edges=L.diagram?.edges??[];return JSON.stringify({learn:(L.learn??[]).map(String),diagram:nodes.length?{nodes,edges}:null,steps:L.steps.map(st=>({title:String(st.title),tag:st.tag??null,body:String(st.body),key:st.key??null,note:st.note??null,show:st.show??null,flow:st.flow??[],focus:st.focus??[]})),check:L.check.map(c=>({q:String(c.q),options:c.options.map(String),answer:c.answer,why:c.why??''}))});}
@@ -70,6 +94,13 @@ assert.deepEqual(raced.map(r=>r.status),['fulfilled','fulfilled']);
 assert.equal((await first('SELECT count(*) n FROM lesson_revision_activation')).n,1);
 assert.equal((await run(activate,...args)).meta.changes,0);
 assert.equal(await history(),snapshot);
+const protectedRows=async()=>JSON.stringify([await all('SELECT * FROM learn_lessons ORDER BY id'),await all('SELECT * FROM lesson_revision_activation'),await all('SELECT * FROM learn_progress'),await all('SELECT * FROM practice_attempts'),await all('SELECT * FROM lesson_step_documents ORDER BY lesson_id,step_index')]);
+const protectedBefore=await protectedRows();
+for(const guard of emitted){
+ await assert.rejects(()=>first(guard),/integer overflow/i);
+ assert.equal(await protectedRows(),protectedBefore);
+}
+console.log('Actual full/scoped seed admission PASS: empty receipt ledger admits; activated receipt rejects before mutation.');
 const current=(await request('/new'+next)).body;
 assert.equal(current.quiz_score,null);assert.equal(current.step,0);
 assert.equal((await summary()).learn_total,1);

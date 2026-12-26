@@ -287,6 +287,9 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
       if (!Number.isInteger(c.answer) || c.answer < 0 || c.answer >= c.options.length) err(where, 'answer must be a valid option index')
     })
     const id = `${t.id}/${slug}`
+    if (learnKept.includes(id)) { err(file, `duplicate step lesson identity: ${id}`); continue }
+    // Versioned lesson IDs are reserved for explicit activation receipts, not ordinary seed rows.
+    if (/-v[0-9]+$/.test(slug)) { err(file, `reserved revision identity: ${id}`); continue }
     learnKept.push(id)
     const data = {
       learn: Array.isArray(L.learn) ? L.learn.map(String) : [],
@@ -519,8 +522,12 @@ if (errors.length) {
 }
 if (mode === 'check') process.exit(0)
 if (lessonChatOnly && !lessonChatSql.length) throw Error('No supported exam step lessons in the seed')
-const statements = lessonChatOnly ? lessonChatSql : sql
-if (lessonChatOnly) console.log('Scope: ' + statements.length + ' Goethe, IELTS, DELF and HSK step lessons.')
+// Conservative draft admission: a legacy publisher must stop before its first mutation
+// if any lesson receipt exists, or the separate card ledger has been installed.
+// A missing lesson ledger also fails closed (SQL lookup error).
+const revisionAdmission = "SELECT CASE WHEN EXISTS(SELECT 1 FROM lesson_revision_activation) OR EXISTS(SELECT 1 FROM sqlite_schema WHERE name='card_revision_activation') THEN abs(-9223372036854775808) ELSE 1 END AS revision_seed_admission;"
+const statements = [revisionAdmission, ...(lessonChatOnly ? lessonChatSql : sql)]
+if (lessonChatOnly) console.log('Scope: ' + lessonChatSql.length + ' Goethe, IELTS, DELF and HSK step lessons.')
 if (mode === 'emit') { writeFileSync(process.argv[emitAt + 1], statements.join('\n') + '\n'); console.log('SQL generated only; no database was contacted.'); process.exit(0) }
 
 const out = join(ROOT, '.seed.sql')
