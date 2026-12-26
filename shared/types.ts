@@ -466,6 +466,7 @@ export interface LearnSummary {
   quiz_score: number | null
 }
 export interface LearnLesson extends LearnSummary {
+  revision?: string
   learn: string[]
   diagram: { nodes: LearnNode[]; edges: LearnEdge[] } | null
   stepList: LearnStep[]

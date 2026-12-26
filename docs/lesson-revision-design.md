@@ -15,3 +15,42 @@ The seed generator updates `learn_lessons.data` under the track/slug ID. The pro
 ## Local diagnostic
 
 From the isolated checkout, generate an offline SQL seed; run tests/lesson-version-design.py with its path. It proves the current failure, then demonstrates independent revision IDs maintain the old bookmark payload, raw progress row and attempts, accept new progress, and replay with zero writes/FK errors. Finally it reproduces deletion/cascade under old seed pruning, which is the unresolved release blocker. No remote seed, production rows, or user data were used. Actual browser resume and Worker GET/PUT integration must pass before a release implementation.
+
+## Draft progress write precondition (not safe for curriculum activation)
+The new GET response contains a SHA-256 revision digest over the exact
+ordered data and step count. Updated clients return it on checklist, step
+and completion mutations. The SQL write itself is conditional on the loaded
+data and step count, so a seed between the read and write cannot silently
+accept stale progress. A conflict gives HTTP 409 and a reload button.
+An unchanged/replayed write remains successful and does not rewrite
+progress. A client from before this change may omit the digest; this is
+deliberate temporary compatibility for unchanged curriculum only.
+
+**Do not publish any same-slug semantic revision with this prototype.**
+A fresh GET of a same-slug changed lesson still joins old progress; the
+new endpoint does not migrate or archive it. Old tabs without a digest
+and old Workers may still submit to the changed ID. Practice attempts
+are not revision-bound. Old full seed can still prune newly versioned
+IDs. This is not a protected-revision schema or a release. Retain both
+distinct versioned slugs and old payloads, then establish a durable
+seed/restore guard and a minimum version-aware runtime rollback floor
+before activation. Older backup imports must be refused before writes
+or demonstrated non-destructive. A rollback must not invoke older seed
+or restore paths. No production rows are involved in this draft.
+
+Run the actual bundled route diagnostic against an in-memory SQLite D1
+adapter: node tests/lesson-revision-precondition.mjs.
+It verifies same revision, legacy unchanged writes, zero-write replay,
+stale checklist/quiz/finish, activation between read and conditional
+write, old bookmark, distinct-ID progress and FK integrity. It explicitly
+asserts the unresolved same-slug stale read. The historical SQL extractor
+in tests/lesson-version-design.py targets the previous VALUES query on
+3afa8b1, so run that on the pinned baseline, not on this prototype.
+
+Build, then run python tests/lesson-revision-browser.py (Playwright and
+installed Chromium). This actual React browser harness intercepts every
+network request and uses mocked synthetic API responses. It verifies the
+wire revision from an unchanged old tab, conflict on a stale quiz and
+checklist, reload, and new revision write. The independent Worker route
+diagnostic tests the real handler, not the browser mock. The browser is
+not connected to a live Worker or D1.
