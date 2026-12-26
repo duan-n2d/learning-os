@@ -34,6 +34,10 @@ async function lessonRevision(l: { steps: number; data?: string }): Promise<stri
   const bytes = new TextEncoder().encode(JSON.stringify([l.steps, l.data ?? '']))
   return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b => b.toString(16).padStart(2, '0')).join('')
 }
+const activeOnly = 'NOT EXISTS (SELECT 1 FROM lesson_revision_activation a WHERE a.old_id = l.id)'
+async function assertWritable(db: Env['DB'], id: string) {
+  if (await db.prepare('SELECT 1 FROM lesson_revision_activation WHERE old_id = ?1').bind(id).first()) throw new HttpError(409, 'Lesson archived. Open the current lesson.')
+}
 const staleLesson = () => new HttpError(409, 'Lesson content changed. Reload before saving progress.')
 
 const toSummary = (r: Row): LearnSummary => ({
@@ -56,7 +60,7 @@ const toSummary = (r: Row): LearnSummary => ({
 
 learnApi.get('/learn', async (c) => {
   const track = c.req.query('track') || null
-  const rows = await c.env.DB.prepare(`SELECT ${COLS} ${FROM} ${track ? 'WHERE l.track_id = ?1' : ''} ORDER BY t.created_at, l.track_id, l.position, l.title`)
+  const rows = await c.env.DB.prepare(`SELECT ${COLS} ${FROM} ${track ? 'WHERE l.track_id = ?1 AND ' : 'WHERE '}${activeOnly} ORDER BY t.created_at, l.track_id, l.position, l.title`)
     .bind(...(track ? [track] : []))
     .all<Row>()
   return c.json(rows.results.map(toSummary))
@@ -74,7 +78,7 @@ learnApi.get('/learn/:track/:slug', async (c) => {
   const r = await c.env.DB.prepare(`SELECT ${COLS}, p.checked, l.data ${FROM} WHERE l.id = ?1`).bind(id).first<Row>()
   if (!r) throw new HttpError(404, 'Không tìm thấy bài học này.')
   const siblings = (
-    await c.env.DB.prepare('SELECT id, title FROM learn_lessons WHERE track_id = ?1 ORDER BY position, title').bind(r.track_id).all<{ id: string; title: string }>()
+    await c.env.DB.prepare('SELECT l.id, l.title FROM learn_lessons l WHERE track_id = ?1 AND NOT EXISTS(SELECT 1 FROM lesson_revision_activation a WHERE a.old_id=l.id) ORDER BY position, title').bind(r.track_id).all<{ id: string; title: string }>()
   ).results
   const i = siblings.findIndex((s) => s.id === id)
   const d = parseJson<Record<string, unknown>>(r.data, {})
@@ -103,11 +107,13 @@ learnApi.get('/learn/:track/:slug/attempts', async (c) => {
 
 learnApi.post('/learn/:track/:slug/attempts', async (c) => {
   const id = `${c.req.param('track')}/${c.req.param('slug')}`
-  const exists = await c.env.DB.prepare('SELECT 1 FROM learn_lessons WHERE id = ?1').bind(id).first()
+  const exists = await c.env.DB.prepare('SELECT steps, data FROM learn_lessons WHERE id = ?1').bind(id).first<{steps:number;data:string}>()
   if (!exists) throw new HttpError(404, 'Không tìm thấy bài học này.')
+  await assertWritable(c.env.DB, id)
   let b: Record<string, unknown>
   try { b = await c.req.json() as Record<string, unknown> }
   catch { throw new HttpError(400, 'Dữ liệu gửi lên không phải JSON hợp lệ.') }
+  if (b.revision !== undefined && b.revision !== await lessonRevision(exists)) throw staleLesson()
   const response = typeof b.response === 'string' ? b.response.trim() : ''
   const reflection = typeof b.reflection === 'string' ? b.reflection.trim() : ''
   if (!response || response.length > 8000 || reflection.length > 2000) throw new HttpError(400, 'Bài làm cần có nội dung và không vượt giới hạn ký tự.')
@@ -115,7 +121,7 @@ learnApi.post('/learn/:track/:slug/attempts', async (c) => {
   if (!Array.isArray(scores) || scores.length !== 4 || scores.some((score) => !Number.isInteger(score) || score < 0 || score > 2)) throw new HttpError(400, 'Hãy tự đánh giá đủ bốn tiêu chí, mỗi tiêu chí từ 0 đến 2.')
   const rubric = ['en', 'fr', 'de', 'zh'].includes(c.req.param('track')) ? 'language-v1' : 'technical-v1'
   const now = Date.now()
-  const result = await c.env.DB.prepare('INSERT INTO practice_attempts (lesson_id, response, reflection, self_scores, rubric_version, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)').bind(id, response, reflection, JSON.stringify(scores), rubric, now).run()
+  const result = await c.env.DB.prepare('INSERT INTO practice_attempts (lesson_id, response, reflection, self_scores, rubric_version, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)').bind(id, response, reflection, JSON.stringify(scores), rubric, now).run().catch(async error => { await assertWritable(c.env.DB,id); throw error })
   return c.json({ id: result.meta.last_row_id, response, reflection, self_scores: scores, rubric_version: rubric, created_at: now }, 201)
 })
 
@@ -124,6 +130,7 @@ learnApi.put('/learn/:track/:slug/progress', async (c) => {
   const id = `${c.req.param('track')}/${c.req.param('slug')}`
   const l = await c.env.DB.prepare('SELECT steps, data FROM learn_lessons WHERE id = ?1').bind(id).first<{ steps: number; data: string }>()
   if (!l) throw new HttpError(404, 'Không tìm thấy bài học này.')
+  await assertWritable(c.env.DB, id)
   let b: Record<string, unknown> = {}
   try {
     b = (await c.req.json()) as Record<string, unknown>
@@ -148,7 +155,7 @@ learnApi.put('/learn/:track/:slug/progress', async (c) => {
        OR learn_progress.quiz_score IS NOT coalesce(?5, learn_progress.quiz_score)`,
   )
     .bind(id, step, done, checked, quiz, Date.now(), l.data, l.steps)
-    .run()
+    .run().catch(async error => { await assertWritable(c.env.DB,id); throw error })
   if (result.meta.changes === 0) {
     // Zero writes can be a genuine replay or a concurrent content change.
     const current = await c.env.DB.prepare('SELECT steps, data FROM learn_lessons WHERE id = ?1').bind(id).first<{ steps: number; data: string }>()
