@@ -21,6 +21,16 @@ function byChapter(list: LearnSummary[]) {
   return [...m.entries()]
 }
 
+// A course with this many step lessons opens only the chapter to continue with, so its chapter list fits on screen.
+const LONG_COURSE = 60
+
+function openChapters(chapters: [string, LearnSummary[]][], total: number) {
+  if (total <= LONG_COURSE) return new Set(chapters.map(([name]) => name))
+  const active = chapters.filter(([, items]) => items.some((l) => l.started && !l.done))
+  const next = chapters.find(([, items]) => items.some((l) => !l.done))
+  return new Set((active.length ? active : next ? [next] : []).map(([name]) => name))
+}
+
 function progressText(l: LearnSummary) {
   if (l.done && l.quiz_score != null && l.quiz_score < 70) return `Đã học · cần luyện thêm (quiz ${l.quiz_score}%)`
   if (l.done) return l.quiz_score == null ? 'Đã học · chưa kiểm tra' : `Đã học · quiz ${l.quiz_score}%`
@@ -175,11 +185,14 @@ export function LearnScreen() {
             </form>
           )}
           {query ? <LessonSearchResults key={`${track}:${query}`} query={query} track={searchTrack} />
-          : (track ? [[tracks.find((t) => t.id === track)?.name ?? track, shown] as const] : tracks.map((t) => [t.name, shown.filter((l) => l.track_id === t.id)] as const)).map(([name, list]) => (
+          : (track ? [[tracks.find((t) => t.id === track)?.name ?? track, shown] as const] : tracks.map((t) => [t.name, shown.filter((l) => l.track_id === t.id)] as const)).map(([name, list]) => {
+            const chapters = byChapter(list)
+            const open = openChapters(chapters, list.length)
+            return (
             <section key={name} className="lib-cat">
               {!track && <h2 className="lib-cat__title">{name}</h2>}
-              {byChapter(list).map(([chapter, items]) => (
-                <details className="tree" key={chapter} open>
+              {chapters.map(([chapter, items]) => (
+                <details className="tree" key={chapter} open={open.has(chapter)}>
                   <summary>
                     <span>{chapter}</span>
                     <span className="small muted">
@@ -208,7 +221,8 @@ export function LearnScreen() {
                 </details>
               ))}
             </section>
-          ))}
+            )
+          })}
         </>
       )}
     </Page>
