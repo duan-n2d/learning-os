@@ -30,8 +30,8 @@ jobs:
       - run: npm run validate
       - run: npm run typecheck
       - run: npm run test:brain
-      - name: Verify session-bound requests and cache
-        run: node --experimental-strip-types --test tests/request-cache.test.mjs tests/api-cache.test.mjs
+      - name: Verify session-bound requests, cache and on-device read-aloud
+        run: node --experimental-strip-types --test tests/request-cache.test.mjs tests/api-cache.test.mjs tests/speech.test.mjs tests/speech-lifecycle.test.mjs
       - name: Verify unchanged seed does not rewrite core content
         run: |
           node scripts/seed.mjs --emit-sql "$RUNNER_TEMP/seed-replay.sql"

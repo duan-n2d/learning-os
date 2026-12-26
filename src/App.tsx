@@ -1,11 +1,13 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { Route, Routes } from 'react-router'
+import { Route, Routes, useLocation } from 'react-router'
 import type { Settings } from '../shared/types'
 import { api, getToken, setToken, setUnauthorizedHandler } from './lib/api'
 import { applyTheme } from './lib/theme'
 import { Login } from './screens/Login'
 import { Palette } from './components/Palette'
 import { LazyChatBubble } from './components/LazyChatBubble'
+import { stopAllReading } from './lib/read-aloud'
+import { SelectionBar } from './components/SelectionBar'
 import { D1UsageNotice } from './components/D1UsageNotice'
 import { CurrentLessonChat } from './lib/lesson-chat'
 import type { LessonChatCitation } from '../shared/lesson-chat'
@@ -40,6 +42,8 @@ const SettingsScreen = lazy(() => import('./screens/Settings').then((m) => ({ de
 const NotFound = lazy(() => import('./screens/NotFound').then((m) => ({ default: m.NotFound })))
 
 export function App() {
+  const { pathname, search } = useLocation()
+  useEffect(() => () => stopAllReading(), [pathname, search])
   const [token, setTok] = useState<string | null>(() => getToken())
   const [loginError, setLoginError] = useState<string | null>(null)
   const [lessonChatStep, setLessonChatStep] = useState<LessonChatCitation | null>(null)
@@ -61,6 +65,8 @@ export function App() {
       })
   }, [token])
 
+  useEffect(() => { if (!token) stopAllReading() }, [token])
+
   if (!token) {
     return (
       <Login
@@ -78,6 +84,7 @@ export function App() {
     <CurrentLessonChat.Provider value={{ step: lessonChatStep, setStep: setLessonChatStep }}>
       <Palette />
       <LazyChatBubble />
+      <SelectionBar />
       <D1UsageNotice compact />
     <Suspense fallback={<p role="status">Đang tải…</p>}>
     <Routes>

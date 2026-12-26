@@ -2524,3 +2524,11 @@ body:has(.knowledge-workspace) .chat:not(.chat--page) {
 .practice-rubric legend { padding: 0 var(--s2); font-weight: 700; }
 .practice-rubric .field { margin-top: var(--s3); }
 .practice-rubric .select { max-width: 100%; }
+
+/* Copy / read-aloud bar beside highlighted text. Above the chat panel (95), below the command palette (100). */
+.selbar { position: fixed; z-index: 96; max-width: min(340px, calc(100vw - 16px)); padding: 2px; border: 1.5px solid var(--ink); border-radius: var(--r-control); background: var(--surface); box-shadow: 0 3px 0 var(--ink); }
+.selbar__row { display: flex; }
+.selbar__row .btn { white-space: nowrap; }
+.selbar__row .btn + .btn { border-left-color: var(--border); border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.selbar__note:empty { display: none; }
+.selbar__note { padding: 0 var(--s2) var(--s1); }
