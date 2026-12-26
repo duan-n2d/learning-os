@@ -1,0 +1,218 @@
+id: goethe-a2-h4-05
+chapter: Goethe A2 · Hören Teil 4 · Phỏng vấn
+order: 2905
+title: 'Immer, meistens, selten, nur, kein: từ nhỏ đổi Ja thành Nein'
+level: intermediate
+minutes: 11
+summary: Đặt các từ chỉ tần suất và số lượng lên một thang, để thấy nhận định nói quá hay nói đúng lời khách.
+learn:
+- Thang tần suất từ immer đến nie
+- Thang số lượng từ alle đến kein
+- Phạm vi của chữ nur
+- Mốc số với über, höchstens, ungefähr
+diagram:
+  nodes:
+  - id: n1
+    label: immer hay không
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: thang tần suất
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: thang số lượng
+    kind: service
+    x: 50
+    y: 7
+  - id: n4
+    label: phạm vi của nur
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: lớp làm gốm
+    kind: client
+    x: 83
+    y: 48
+  - id: n6
+    label: khoanh từ nhỏ
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Khách nói "thường", đề nói "luôn"
+  tag: problem
+  body: |-
+    > **Moderator:** Herr Brinkmann, Sie arbeiten nachts im Hotel. Ist es da ruhig?
+    > **Herr Brinkmann:** Meistens ja. Aber am Wochenende kommen manche Gäste erst um drei Uhr zurück.
+
+    Nghĩa: Ông Brinkmann, ông làm ca đêm ở khách sạn. Lúc đó có yên tĩnh không? / Thường là có. Nhưng cuối tuần có những khách đến ba giờ mới về.
+
+    > Nachts ist es im Hotel immer ruhig.
+
+    Nghĩa: Ban đêm khách sạn luôn yên tĩnh.
+
+    Khách nói *meistens* (thường), đề in *immer* (luôn). Cuối tuần là ngoại lệ, nên chọn **Nein**.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Xếp từ luôn luôn đến không bao giờ
+  tag: idea
+  body: |-
+    *immer* (luôn), *fast immer* (gần như luôn), *meistens* (thường), *oft* (hay), *manchmal* (đôi khi), *selten* (hiếm khi), *fast nie* (hầu như không), *nie* (không bao giờ)
+
+    Các cặp đứng cùng bậc:
+
+    - *jeden Tag* và *täglich* (hằng ngày)
+    - *ab und zu* và *manchmal* (thỉnh thoảng)
+    - *normalerweise* và *meistens* (thông thường)
+
+    Lệch hẳn bậc là lệch ý. *Selten* chưa phải là *nie*: người hiếm khi nấu ăn vẫn có lúc nấu.
+  key: Khách kể một ngoại lệ thì "immer" và "nie" đều sai.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Từ tất cả đến không ai
+  tag: idea
+  body: |-
+    *alle* (tất cả), *fast alle* (gần hết), *die meisten* (phần lớn), *viele* (nhiều), *einige* (một vài), *wenige* (ít), *kein, niemand* (không cái nào, không ai)
+
+    Với con số:
+
+    - *über hundert*, *mehr als hundert*: trên một trăm
+    - *höchstens hundert*: nhiều nhất một trăm
+    - *ungefähr hundert*: khoảng một trăm
+    - *die Hälfte*: một nửa
+
+    **Làm thử:** Khách: *Die Hälfte der Bilder ist schon verkauft.* (Một nửa số tranh đã bán.) Nhận định *Alle Bilder sind verkauft* là Nein, còn *Einige Bilder sind noch da* (vẫn còn vài bức) là Ja.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Chữ "chỉ" gắn với từ đứng sau
+  tag: how
+  body: |-
+    > Nur am Sonntag koche ich Suppe.
+    > Am Sonntag koche ich nur Suppe.
+
+    Nghĩa: Tôi chỉ nấu súp vào Chủ nhật. / Chủ nhật tôi chỉ nấu súp thôi.
+
+    Câu đầu giới hạn **ngày**: các ngày khác không có súp. Câu sau giới hạn **món**: Chủ nhật không nấu gì khác, còn ngày thường thì chưa biết.
+
+    Khi nghe *nur*, chờ ngay từ đứng sau nó và tự hỏi: vậy cái gì bị loại? Nhận định có *auch* (cũng) thường đụng với chữ *nur* của khách, ví dụ *Sie kocht auch am Montag Suppe* đụng với câu đầu.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Hai nhận định, hai từ nhỏ
+  tag: how
+  body: |-
+    > **Moderatorin:** Frau Yilmaz, wer kommt in Ihre Töpferkurse?
+    > **Frau Yilmaz:** Die meisten sind Frauen über fünfzig, aber es kommen auch einige junge Männer. Kinder nehme ich nicht, weil der Ofen sehr heiß wird.
+
+    Nghĩa: Bà Yilmaz, ai đến các lớp làm gốm của bà? / Phần lớn là phụ nữ trên năm mươi, nhưng cũng có vài nam thanh niên. Tôi không nhận trẻ em vì lò rất nóng.
+
+    > 1 In die Kurse kommen nur Frauen.
+    > 2 Für Kinder gibt es keinen Kurs.
+
+    Nghĩa: 1 Chỉ có phụ nữ đến lớp. 2 Không có lớp cho trẻ em.
+
+    Câu 1 **Nein** vì *auch einige junge Männer*. Câu 2 **Ja** vì *Kinder nehme ich nicht*.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Khoanh trước, so bậc sau
+  tag: recap
+  body: |-
+    Trước khi nghe, khoanh mọi từ chỉ mức độ trong năm nhận định: *immer, nie, nur, alle, kein, mehr als*. Bên cạnh ghi điều làm nó sai:
+
+    - *immer*: một ngoại lệ
+    - *nur*: một cái nữa
+    - *alle*: một người không
+    - *kein*: một cái có
+
+    Khi nghe, chỉ cần bắt được một điều như vậy là đủ để chọn Nein. Nếu khách dùng từ cùng bậc, chẳng hạn *täglich* cho *jeden Tag*, chọn Ja.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Khách: „Im Büro bin ich selten, vielleicht zweimal im Monat.“ Nhận định nào là Ja?'
+  options:
+  - Er ist nie im Büro.
+  - Er ist jede Woche im Büro.
+  - Er ist nicht oft im Büro.
+  answer: 2
+  why: „Selten“ (hiếm khi) cùng ý với „nicht oft“. Hai lần một tháng vẫn là có đến, nên „nie“ sai, và cũng chưa
+    đủ mỗi tuần một lần.
+- q: 'Khách: „Fast alle Schüler kommen mit dem Fahrrad, nur zwei kommen mit dem Bus.“ Nhận định nào là Nein?'
+  options:
+  - Alle Schüler kommen mit dem Fahrrad.
+  - Die meisten Schüler kommen mit dem Fahrrad.
+  - Zwei Schüler nehmen den Bus.
+  answer: 0
+  why: Hai em đi xe buýt là ngoại lệ, nên „alle“ sai. „Fast alle“ (gần hết) khớp với „die meisten“, và số em đi
+    buýt đúng là hai.
+- q: 'Khách nói: „Ich esse nur am Wochenende Fleisch.“ Câu này có nghĩa gì?'
+  options:
+  - Cuối tuần khách chỉ ăn thịt, không ăn món khác.
+  - Từ thứ Hai đến thứ Sáu khách không ăn thịt.
+  - Khách không ăn thịt vào cuối tuần.
+  answer: 1
+  why: '„Nur“ đứng trước „am Wochenende“ nên giới hạn thời gian: ngày thường không ăn thịt. Muốn giới hạn món ăn,
+    câu phải là „Am Wochenende esse ich nur Fleisch“.'
+- q: 'Khách: „Für die ganze Reise haben wir weniger als tausend Euro gebraucht.“ Nhận định nào là Ja?'
+  options:
+  - Die Reise hat über tausend Euro gekostet.
+  - Die Reise hat genau tausend Euro gekostet.
+  - Tausend Euro waren genug für die Reise.
+  answer: 2
+  why: Tiêu chưa đến một nghìn thì một nghìn euro là đủ. „Über“ là trên một nghìn, „genau“ là đúng một nghìn, cả
+    hai đều trái với „weniger als“.

@@ -1,0 +1,233 @@
+id: hsk2-l1-10
+chapter: HSK 2 · Nghe 1 · Nghe, chọn một trong ba tranh
+order: 1910
+title: 'Luyện bấm giờ: hai bộ năm câu, mỗi lần nghỉ tám giây'
+level: beginner
+minutes: 15
+summary: Làm hai bộ mới theo nhịp nghỉ 8 giây, chấm bằng tiếng quyết định, rồi ghi lỗi theo bốn tên gọi để biết
+  ôn phần nào.
+learn:
+- Tự dựng nhịp nghe khi app không có tiếng
+- 'Bộ một: năm câu, năm chủ đề'
+- 'Bộ hai: tranh sai gần với tranh đúng hơn'
+- Sổ lỗi bốn tên, mỗi tên một cách sửa
+diagram:
+  nodes:
+  - id: n1
+    label: dựng nhịp thi
+    kind: queue
+    x: 12
+    y: 14
+  - id: n2
+    label: bộ một
+    kind: client
+    x: 37
+    y: 14
+  - id: n3
+    label: chấm bộ một
+    kind: client
+    x: 63
+    y: 14
+  - id: n4
+    label: bộ hai
+    kind: client
+    x: 88
+    y: 14
+  - id: n5
+    label: chấm bộ hai
+    kind: client
+    x: 80
+    y: 46
+  - id: n6
+    label: bốn tên lỗi
+    kind: storage
+    x: 50
+    y: 46
+  - id: n7
+    label: bộ kế tiếp
+    kind: cache
+    x: 20
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+  - id: e6
+    from: n6
+    to: n7
+steps:
+- title: Tự tạo nhịp 8 giây
+  tag: problem
+  body: |-
+    Nhờ một người đọc, hoặc tự ghi âm: đọc một câu, im 8 giây, đọc câu tiếp theo, rồi nghe lại vào hôm sau.
+
+    - Xem ba tranh trước mỗi câu, nghe xong là khoanh.
+    - Không quay lại câu cũ, không tra từ.
+
+    Lời của hai bộ dưới đây chỉ có chữ Hán và pinyin. Nghĩa tiếng Việt nằm ở bước chấm, để bạn không vô tình đọc trước.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Năm chủ đề khác nhau
+  tag: how
+  body: |-
+    1. A [tranh: bố dạy con bơi], B [tranh: con bơi, bố trên bờ], C [tranh: bố bơi, con trên bờ]
+    2. A [tranh: nghe nhạc ở nhà], B [tranh: đọc sách trên tàu điện ngầm], C [tranh: nghe nhạc trên tàu điện ngầm]
+    3. A [tranh: phố nắng, đông người], B [tranh: phố mưa to, đông người], C [tranh: phố mưa to, vắng người]
+    4. A [tranh: một vé, hai táo], B [tranh: hai vé, một táo], C [tranh: hai vé, một cốc nước]
+    5. A [tranh: cô gái chạy bộ], B [tranh: cô gái ôm đầu], C [tranh: cô gái đi khám]
+
+    > 1. 弟弟不会游泳，爸爸在水里教他。(Dìdi bú huì yóuyǒng, bàba zài shuǐ li jiāo tā.)
+    > 2. 她坐地铁的时候经常听歌。(Tā zuò dìtiě de shíhou jīngcháng tīng gē.)
+    > 3. 今天雨很大，路上的人都走得很快。(Jīntiān yǔ hěn dà, lù shang de rén dōu zǒu de hěn kuài.)
+    > 4. 桌子上有两张票和一个苹果。(Zhuōzi shang yǒu liǎng zhāng piào hé yí gè píngguǒ.)
+    > 5. 她的头不疼了，今天去跑步了。(Tā de tóu bù téng le, jīntiān qù pǎobù le.)
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: A, C, B, B, A
+  tag: how
+  body: |-
+    1. **A**. Em trai không biết bơi, bố dạy em ở dưới nước. *Jiāo* (dạy) gạch hai cảnh còn lại.
+    2. **C**. Khi đi tàu điện ngầm cô ấy hay nghe nhạc. Cần cả *dìtiě* lẫn *tīng gē*.
+    3. **B**. Hôm nay mưa to, người trên phố đều đi rất nhanh. *Yǔ* (mưa) gạch A, *dōu* (đều) gạch C vì phải có nhiều người.
+    4. **B**. Trên bàn có hai tấm vé và một quả táo. *Liǎng zhāng* dính với *piào*.
+    5. **A**. Đầu cô ấy hết đau rồi, hôm nay đã đi chạy bộ. *Bù téng le* là không đau nữa.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Tranh sai gần hơn
+  tag: how
+  body: |-
+    1. A [tranh: quần trắng, áo đen], B [tranh: quần đen, áo trắng], C [tranh: túi đen, áo trắng]
+    2. A [tranh: ăn sáng trên giường], B [tranh: ăn sáng trên thuyền], C [tranh: ngủ trên giường]
+    3. A [tranh: ngồi trong taxi], B [tranh: bước xuống taxi], C [tranh: taxi vừa tới trước mặt]
+    4. A [tranh: mẹ nấu mì], B [tranh: cả nhà ăn mì ở quán], C [tranh: cả nhà ăn cơm ở quán]
+    5. A [tranh: cô và trò cùng vẽ], B [tranh: cô vẽ, trò xem], C [tranh: trò vẽ, cô xem]
+
+    > 1. 我买了一条黑裤子，还买了一件白衣服。(Wǒ mǎile yì tiáo hēi kùzi, hái mǎile yí jiàn bái yīfu.)
+    > 2. 他坐在床上吃早饭。(Tā zuò zài chuáng shang chī zǎofàn.)
+    > 3. 出租车来了，我们上车吧。(Chūzūchē lái le, wǒmen shàng chē ba.)
+    > 4. 妈妈没做饭，我们在外面吃面条儿。(Māma méi zuò fàn, wǒmen zài wàimiàn chī miàntiáor.)
+    > 5. 小白在画画儿，老师站在后面看着。(Xiǎo Bái zài huà huàr, lǎoshī zhàn zài hòumiàn kànzhe.)
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: B, A, C, B, C
+  tag: how
+  body: |-
+    1. **B**. Tôi mua một chiếc quần đen, còn mua một chiếc áo trắng. A đảo cặp màu, C sai món vì không có quần.
+    2. **A**. Anh ấy ngồi trên giường ăn sáng. *Chuáng* đuôi -ng là giường, không phải thuyền.
+    3. **C**. Taxi tới rồi, mình lên xe thôi. *Ba* là lời rủ, nên họ chưa lên.
+    4. **B**. Mẹ không nấu cơm, nhà tôi ăn mì ở ngoài. *Méi zuò fàn* gạch A, *miàntiáor* (mì) gạch C.
+    5. **C**. Tiểu Bạch đang vẽ, cô giáo đứng phía sau xem. Mỗi người một việc, đừng đổi vai.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Gọi tên lỗi rồi mới ôn
+  tag: tradeoff
+  body: |-
+    - **Lỡ tranh**: tiếng vang lên mà chưa xem xong ba tranh. Tập tìm điểm khác trong sáu giây.
+    - **Nửa câu**: bắt được một mảnh, mảnh kia thiếu hoặc gắn nhầm chỗ. Tập ghi tiếng chọn và tiếng gạch.
+    - **Nhầm âm**: nghe thuyền ra giường. Thêm cặp đó vào bảng âm gần nhau.
+    - **Thiếu từ**: tiếng nghe rõ mà không biết nghĩa. Ghi từ kèm pinyin và một câu ngắn.
+
+    Mỗi câu sai chỉ ghi **một** tên, là nguyên nhân đến trước. Lỡ tranh rồi mới nghe nửa câu thì ghi "lỡ tranh".
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+- title: Dùng sổ lỗi cho lần sau
+  tag: recap
+  body: |-
+    Sau hai bộ, đếm từng tên lỗi. Tên nào có từ hai lần trở lên thì tuần này chỉ ôn đúng mục ấy.
+
+    Sau đó mở audio của đề mẫu chính thức, làm phần này một mạch, không dừng giữa chừng. Audio mới cho biết tai bạn tới đâu; hai bộ trong bài chỉ kiểm được cách phân tích.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  - n7
+  flow:
+  - e6
+  focus:
+  - n7
+check:
+- q: 'Bạn nghe: 同学们坐在教室里看电影。(Tóngxuémen zuò zài jiàoshì li kàn diànyǐng.) Chọn tranh nào?'
+  options:
+  - '[tranh: nhóm học sinh ngồi trong rạp chiếu phim]'
+  - '[tranh: nhóm học sinh chép bài trong lớp]'
+  - '[tranh: nhóm học sinh xem phim trong lớp]'
+  answer: 2
+  why: 'Câu nghĩa là: Các bạn học sinh ngồi trong lớp xem phim. 教室 (jiàoshì) phòng học loại rạp phim, 看电影 (kàn diànyǐng)
+    xem phim loại cảnh chép bài.'
+- q: 'Bạn nghe: 车还没来，大家都站着等。(Chē hái méi lái, dàjiā dōu zhànzhe děng.) Chọn tranh nào?'
+  options:
+  - '[tranh: nhiều người đứng ở bến, đường chưa có xe]'
+  - '[tranh: nhiều người đứng bên trong một chiếc xe buýt]'
+  - '[tranh: nhiều người ngồi ở bến, xe buýt vừa tới]'
+  answer: 0
+  why: 'Câu nghĩa là: Xe chưa tới, mọi người đều đứng đợi. 还没来 (hái méi lái) chưa tới loại hai cảnh đã có xe; 站着
+    (zhànzhe) đứng cũng loại cảnh ngồi.'
+- q: Lời là 一杯水、三个鸡蛋。(Yì bēi shuǐ, sān gè jīdàn.) Bạn chọn tranh ba cốc nước, một quả trứng, vì chỉ nhớ là có số
+    một và số ba. Nguyên nhân của lỗi này là gì?
+  options:
+  - Chưa kịp xem tranh trước khi có tiếng
+  - Không biết nghĩa của từ cốc và từ trứng
+  - Nghe được số nhưng gắn nhầm vào vật
+  answer: 2
+  why: 'Lời nghĩa là: một cốc nước, ba quả trứng. Bạn nghe đủ hai con số và nhớ đúng hai món, nhưng gắn số ba vào
+    nước. Cách sửa là nhớ cả cụm số, lượng từ và vật.'
+- q: 'Bạn nghe: 她没买花，买了一张画。(Tā méi mǎi huā, mǎile yì zhāng huà.) Chọn tranh nào?'
+  options:
+  - '[tranh: cô gái ôm một bó hoa]'
+  - '[tranh: cô gái cầm một bức tranh]'
+  - '[tranh: cô gái ôm hoa, tay cầm bức tranh]'
+  answer: 1
+  why: 'Câu nghĩa là: Cô ấy không mua hoa, cô ấy mua một bức tranh. 花 (huā) hoa đứng sau 没 (méi) nên loại; 画 (huà)
+    giọng rơi và đi với 张 (zhāng) là bức tranh.'

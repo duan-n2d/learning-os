@@ -1,0 +1,199 @@
+id: delf-a1-co4-05
+chapter: DELF A1 · Nghe 4 · Nhận ra tình huống
+order: 1405
+title: 'Tu hay vous: nghe ra ai đang nói với ai'
+level: beginner
+minutes: 10
+summary: Hai tranh có thể cùng một nơi nhưng khác người. Tập dùng tu, vous, maman, monsieur và tên riêng để chọn
+  đúng cặp người.
+learn:
+- Suy ra quan hệ từ tu, vous, ton, votre
+- Nghe tiếng gọi như papi, docteur, les enfants
+- Nhận ra vous dùng cho nhiều người
+diagram:
+  nodes:
+  - id: n1
+    label: hai cặp người
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: tu và vous
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: tiếng gọi
+    kind: service
+    x: 50
+    y: 7
+  - id: n4
+    label: xưng hô lệch
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: vous số nhiều
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: cùng nơi
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Cùng văn phòng, khác quan hệ
+  tag: problem
+  body: |-
+    - A [hình: hai đồng nghiệp trẻ cười nói cạnh máy pha cà phê]
+    - B [hình: một nhân viên đứng trước bàn của giám đốc]
+
+    > **Femme :** Bonjour, monsieur Lenoir. Vous avez cinq minutes ?
+    > **Homme :** Oui, Claire. Asseyez-vous.
+
+    Nghĩa: Chào ông Lenoir. Ông có rảnh năm phút không ạ? / Có, Claire. Cô ngồi đi.
+
+    Cô gái gọi *monsieur* kèm họ, ông gọi cô bằng tên riêng, cả hai dùng *vous*. Đó là tranh B. Hai đồng nghiệp trẻ thân nhau sẽ nói *Salut Karim, tu prends un café ?* (Chào Karim, uống cà phê không?).
+  show:
+  - n1
+  focus:
+  - n1
+- title: Một chữ nói lên khoảng cách
+  tag: idea
+  body: |-
+    - *tu, ton, ta, tes, toi*: bạn bè, người nhà, trẻ em
+    - *vous, votre, vos*: người lạ, khách hàng, cấp trên, người lớn tuổi không thân
+
+    Động từ mệnh lệnh cũng đổi theo: *Regarde !* và *Assieds-toi !* đi với *tu*. *Regardez !* và *Asseyez-vous !* đi với *vous*.
+
+    Khi nghe, bạn không cần bắt được mọi chữ *tu*. Khi người nghe chỉ có một, đuôi *-ez* ở động từ hoặc chữ *votre* cho biết hai người giữ khoảng cách.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Tên gọi mở đầu câu
+  tag: idea
+  body: |-
+    - trong nhà: *maman*, *papa*, *mamie* (bà), *papi* (ông), *chéri*, *chérie*
+    - nơi công cộng: *monsieur*, *madame*, *docteur* (bác sĩ), *jeune homme* (cậu thanh niên)
+    - nói với cả nhóm: *les enfants*, *les garçons*, *tout le monde* (mọi người)
+
+    Tiếng gọi hay đứng ở đầu hoặc cuối câu, ngay cạnh lời chào. Nếu bạn mất phần giữa, một chữ *mamie* vẫn đủ để loại mọi tranh không có người bà.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Một bên tu, một bên vous
+  tag: how
+  body: |-
+    > **Homme :** Tu es perdue ? Où est ta maman ?
+    > **Enfant :** Je ne sais pas, monsieur. Vous pouvez m'aider ?
+
+    Nghĩa: Cháu bị lạc à? Mẹ cháu đâu? / Cháu không biết ạ. Chú giúp cháu được không?
+
+    Người đàn ông dùng *tu* vì nói với trẻ em. Đứa bé dùng *vous* và *monsieur* vì ông là người lạ. Vậy tranh đúng là [hình: bé gái khóc, nói chuyện với nhân viên bảo vệ], không phải [hình: hai bố con đi siêu thị]. Hai bố con thì cả hai bên đều dùng *tu*.
+  key: Hãy nghe cách xưng hô của cả hai người, đừng dừng ở người nói đầu tiên.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Vous chưa chắc là người lạ
+  tag: tradeoff
+  body: |-
+    > « Vous êtes prêts, les garçons ? Papa attend dans la voiture ! »
+
+    Nghĩa: Các con xong chưa? Bố đợi trong xe rồi!
+
+    Đây là mẹ nói với hai con trai. *Vous* ở đây nghĩa là "các con", vì người nghe không phải một người. Dấu hiệu nằm ở *les garçons*. Chữ *prêts* (sẵn sàng) viết có *-s* số nhiều, nhưng đọc giống hệt *prêt* nên tai không nghe ra.
+
+    **Làm thử:** *Vous voulez encore du gâteau, papi et mamie ?* (Ông bà ăn thêm bánh không ạ?) Người nói là ai? Một đứa cháu nói với ông bà, *vous* chỉ hai người.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Khi nào cần dùng tới xưng hô
+  tag: recap
+  body: |-
+    Nhìn sáu tranh, tìm những tranh **cùng nơi** nhưng khác tuổi hoặc khác quan hệ. Ghi cạnh chúng chữ *tu* hoặc *vous* mà bạn chờ nghe. Ví dụ: hai mẹ con ghi *tu*, cô giáo với phụ huynh ghi *vous*.
+
+    Khi nghe, kiểm ba chỗ: tiếng gọi, *tu* hay *vous*, và đuôi động từ. Trong băng thật, giọng trẻ em, giọng nam và giọng nữ còn giúp bạn thêm một lần nữa.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: « – Mamie, tu me lis une histoire ? – D'accord, mon chéri, choisis un livre. » Chọn tranh nào?
+  options:
+  - '[hình: cô giáo đọc truyện cho cả lớp]'
+  - '[hình: hai bà cháu trên ghế sofa]'
+  - '[hình: thủ thư đưa sách cho một cậu bé]'
+  answer: 1
+  why: « Mamie » là bà, « mon chéri » là cách gọi yêu, và cậu bé dùng « tu ». Không đứa trẻ nào gọi cô giáo hay
+    thủ thư là « mamie ».
+- q: « – Excusez-moi madame, votre sac est ouvert. – Oh, merci, jeune homme ! » Chọn tranh nào?
+  options:
+  - '[hình: con trai đưa túi cho mẹ trong nhà]'
+  - '[hình: một phụ nữ mua túi, người bán đứng sau quầy tính tiền]'
+  - '[hình: một thanh niên nói chuyện với một phụ nữ lạ trên phố]'
+  answer: 2
+  why: « Votre sac » và « jeune homme » cho thấy hai người không quen nhau. Con trai sẽ nói « maman, ton sac ».
+    Trong cửa hàng, chiếc túi chưa phải là « votre sac » của khách.
+- q: 'Cô giáo nói: « Asseyez-vous, les enfants, et prenez un crayon. » Vì sao cô dùng vous?'
+  options:
+  - Vì cô nói với nhiều người cùng lúc
+  - Vì cô nói với một người lạ
+  - Vì cô nói với cấp trên của mình
+  answer: 0
+  why: « Les enfants » là các em, tức là nhiều người, nên phải dùng « vous ». Nếu nói riêng với một em, cô sẽ nói
+    « assieds-toi » và « prends ».
+- q: « – Salut, cette place est libre ? – Oui, assieds-toi ! Moi, c'est Inès. Tu es nouveau ? » Chọn tranh nào?
+  options:
+  - '[hình: nhân viên soát vé nói chuyện với một ông cụ trên tàu]'
+  - '[hình: hai sinh viên cạnh nhau trong giảng đường]'
+  - '[hình: bồi bàn kéo ghế cho một khách nam]'
+  answer: 1
+  why: '« Salut », « assieds-toi » và « tu » là cách nói của hai người trẻ ngang hàng. Nhân viên soát vé và bồi
+    bàn đều dùng « vous » với khách. Nghĩa: Chào, chỗ này trống không? / Trống, ngồi đi! Mình là Inès. Bạn mới tới
+    à?'

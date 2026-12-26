@@ -7,13 +7,13 @@ Báo cáo kiểm kê từ nội dung trong Git. Các tỷ lệ dưới đây **k
 | AI Engineer · Ứng dụng LLM bằng Python (`ai-eng`) | 90/90 | 90/90 | 90/90 | 351/351 | 351/351 | 30 | 52 |
 | Data engineering nền tảng (`data-eng`) | 47/47 | 47/47 | 47/47 | 280/280 | 280/280 | 8 | 65 |
 | Databricks Data Engineer Associate (`databricks-de`) | 19/19 | 19/19 | 19/19 | 131/131 | 0/131 | 5 | 12 |
-| Tiếng Đức A1–A2 (Goethe A2) (`de`) | 29/29 | 29/29 | 28/29 | 333/333 | 3/333 | 54 | 47 |
+| Tiếng Đức A1–A2 (Goethe A2) (`de`) | 29/29 | 29/29 | 28/29 | 333/333 | 3/333 | 174 | 47 |
 | Microsoft DP-600 Fabric Analytics Engineer (`dp600`) | 29/29 | 29/29 | 26/29 | 148/148 | 0/148 | 8 | 22 |
 | IELTS 7.0+ (`en`) | 54/54 | 54/54 | 53/54 | 295/295 | 3/295 | 162 | 51 |
-| Tiếng Pháp A1–B2 (`fr`) | 73/73 | 73/73 | 73/73 | 271/271 | 3/271 | 86 | 61 |
+| Tiếng Pháp A1–B2 (`fr`) | 73/73 | 73/73 | 73/73 | 271/271 | 3/271 | 156 | 61 |
 | Kafka cho Data Engineer (`kafka`) | 11/11 | 11/11 | 11/11 | 12/12 | 12/12 | 2 | 2 |
 | System Design (`sysdesign`) | 31/31 | 31/31 | 31/31 | 106/106 | 0/106 | 30 | 0 |
-| Tiếng Trung HSK 1–2 (`zh`) | 33/33 | 33/33 | 33/33 | 101/101 | 4/101 | 62 | 16 |
+| Tiếng Trung HSK 1–2 (`zh`) | 33/33 | 33/33 | 33/33 | 101/101 | 4/101 | 182 | 16 |
 
 ## Việc cần kiểm tra theo track
 

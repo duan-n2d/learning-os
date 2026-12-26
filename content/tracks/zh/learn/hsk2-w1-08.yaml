@@ -1,0 +1,217 @@
+id: hsk2-w1-08
+chapter: HSK 2 · Viết 1 · Chọn bộ phận còn thiếu của chữ
+order: 2608
+title: 'Hai câu giành một mảnh: giải câu chắc trước'
+level: beginner
+minutes: 12
+summary: Một mảnh có khi lắp được vào hai ba chữ trong cùng bộ đề. Ghi ứng viên cho từng câu, chốt câu chỉ có một
+  ứng viên, rồi để phép loại giải nốt phần còn lại.
+learn:
+- Ghi ứng viên thay vì làm lần lượt từ trên xuống
+- Dùng câu chắc để quyết định câu chưa chắc
+- Mảnh cuối không vừa thì tìm lỗi ở đâu
+- Vì sao đổi chéo hai mảnh có khi không có dấu hiệu báo
+diagram:
+  nodes:
+  - id: n1
+    label: bộ năm câu
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: ghi ứng viên
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: giải theo chuỗi
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: hết mảnh vừa khít
+    kind: storage
+    x: 84
+    y: 46
+  - id: n5
+    label: ba câu cuối
+    kind: client
+    x: 50
+    y: 46
+  - id: n6
+    label: sáu bước ngắn
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Câu đầu đã có hai đáp án
+  tag: problem
+  body: |-
+    > 女 · 亻 · 讠 · 口 · 氵
+
+    1. （□+也）是我们班的同学。(Tā shì wǒmen bān de tóngxué.)
+    2. 这（□+牛）衣服太大了。(Zhè jiàn yīfu tài dà le.)
+    3. 妈妈不（□+上）我玩儿手机。(Māma bú ràng wǒ wánr shǒujī.)
+    4. 我想（□+曷）一杯热牛奶。(Wǒ xiǎng hē yì bēi rè niúnǎi.)
+    5. 你会写（□+又）字吗？(Nǐ huì xiě Hànzì ma?)
+
+    Câu 1 là "Anh ấy (hoặc cô ấy) là bạn cùng lớp chúng tôi". 他 và 她 đều đúng, mà 亻 và 女 đều có trong đề. Đoán ngay ở câu này là may rủi.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Mỗi câu một dòng ngắn
+  tag: how
+  body: |-
+    Đọc lướt năm câu, ghi những mảnh đáng thử:
+
+    - Câu 1: 亻 → 他 (tā), 女 → 她 (tā)
+    - Câu 2: 亻 → 件 (jiàn)
+    - Câu 3: 讠 → 让 (ràng)
+    - Câu 4: 口 → 喝 (hē), 氵 → 渴 (kě)
+    - Câu 5: 氵 → 汉 (hàn), 口 → 叹 (tàn)
+
+    Câu 2 và câu 3 chỉ có **một ứng viên**. Đó là hai câu làm trước. Trên giấy, bạn chỉ cần ghi chữ cái cạnh số câu, không cần viết cả chữ Hán.
+  key: Câu có một ứng viên làm trước, câu có hai ứng viên để sau.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Câu chắc trả lời hộ câu chưa chắc
+  tag: how
+  body: |-
+    1. Câu 2: 亻 → 件 (jiàn), từ đếm quần áo. Cái áo này to quá. Gạch 亻.
+    2. Câu 1: mất 亻, chỉ còn 女 → 她 (tā). Người bạn cùng lớp là nữ.
+    3. Câu 3: 讠 → 让 (ràng, cho phép). Mẹ không cho tôi nghịch điện thoại.
+    4. Câu 4: sau 想 (xiǎng, muốn) cần động từ, vậy là 喝 (hē, uống), không phải 渴 (kě, khát). Gạch 口.
+    5. Câu 5: còn 氵 → 汉 (hàn), 汉字 là chữ Hán. Bạn biết viết chữ Hán không?
+
+    Câu 1 đứng đầu đề nhưng được giải nhờ câu 2.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Đổi chéo mà không ai báo
+  tag: tradeoff
+  body: |-
+    Mảnh cuối không vào được câu cuối là tín hiệu tốt: có một câu trước đó sai. Hãy tìm câu đã dùng mảnh mà câu cuối cần.
+
+    Nhưng có lúc sai mà mọi thứ vẫn vừa. Còn 日 và 目 cho hai câu:
+
+    - 明天是（□+青）天。(Míngtiān shì qíngtiān.) Ngày mai trời nắng.
+    - 爷爷的眼（□+青）不太好。(Yéye de yǎnjing bú tài hǎo.) Mắt ông không tốt lắm.
+
+    Đổi chéo hai mảnh vẫn ra hai chữ thật là 晴 (qíng) và 睛 (jīng), và không thừa mảnh nào. Chỉ nghĩa câu và pinyin mới bắt được lỗi này.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Tự tìm câu chắc
+  tag: how
+  body: |-
+    > 女 · 亻 · 日
+
+    1. （□+也）姓王，是新来的老师。(Tā xìng Wáng, shì xīn lái de lǎoshī.)
+    2. 电影几点开（□+台）？(Diànyǐng jǐ diǎn kāishǐ?)
+    3. （□+月）天见！(Míngtiān jiàn!)
+
+    **Làm thử:** ghi ứng viên, rồi viết ra thứ tự giải của bạn.
+
+    **Đáp án:** câu 2 chỉ nhận 女 → 始: Phim mấy giờ bắt đầu? Câu 3 chỉ nhận 日 → 明: Mai gặp nhé! Còn 亻 cho câu 1 → 他: Anh ấy họ Vương, là thầy giáo mới tới. Thứ tự 2, 3, 1 hoặc 3, 2, 1 đều được.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Quy trình cho cả năm câu
+  tag: recap
+  body: |-
+    1. Gạch mảnh của câu mẫu.
+    2. Lướt năm câu, ghi ứng viên.
+    3. Chốt câu có một ứng viên, gạch mảnh vừa dùng.
+    4. Nhìn lại câu có hai ứng viên: thường chỉ còn một.
+    5. Mảnh cuối lắp vào không ra từ hợp câu: xem lại câu đã dùng mảnh mà câu này cần.
+    6. Đọc lại cả năm câu một lượt để bắt lỗi đổi chéo.
+
+    Cả quy trình vẫn nằm trong mốc bốn phút, vì bước 2 chỉ là vài chữ cái.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Còn ba mảnh 亻, 女, 讠 cho ba câu, mỗi mảnh dùng một lần. Câu 1: （□+也）是谁？(Tā shì shéi?) Câu 2: 我是小雨的（□+且）姐。(Wǒ
+    shì Xiǎoyǔ de jiějie.) Câu 3: 上（□+果）了。(Shàngkè le.) Câu 1 lắp mảnh nào?'
+  options:
+  - 女 (nữ)
+  - 亻 (người)
+  - 讠 (lời nói)
+  answer: 1
+  why: 'Câu 2 bắt buộc là 姐 (jiě, chị) = 女 + 且, câu 3 bắt buộc là 课 (kè, tiết học) = 讠 + 果. Còn 亻 cho câu 1: 他是谁？(Tā
+    shì shéi?) nghĩa là Anh ấy là ai? Nếu dùng 女 ở câu 1 thì câu 2 không còn mảnh.'
+- q: 'Bạn ghi ứng viên cho ba câu cuối như sau. Câu 53: 口 hoặc 氵. Câu 54: 氵. Câu 55: 亻 hoặc 口. Mỗi mảnh dùng một
+    lần. Kết quả nào đúng?'
+  options:
+  - 53 là 口, 54 là 氵, 55 là 亻
+  - 53 là 氵, 54 là 口, 55 là 亻
+  - 53 là 口, 54 là 亻, 55 là 氵
+  answer: 0
+  why: Câu 54 chỉ có 氵 nên chốt trước. Câu 53 mất 氵, còn 口. Câu 55 mất 口, còn 亻. Hai kết quả kia gán cho câu 54
+    một mảnh không có trong ứng viên của nó.
+- q: 'Bạn chỉ còn mảnh 木 cho câu cuối, chữ khuyết thiếu bên trái, bên phải còn 曼: 他说得太（□+曼）了。(Tā shuō de tài màn
+    le.) Nên làm gì?'
+  options:
+  - Ghi 木, vì chỉ còn mảnh ấy
+  - Bỏ trống câu này và nộp bài
+  - Tìm câu đã dùng 忄 và xét lại câu ấy
+  answer: 2
+  why: 'Câu nghĩa là: Anh ấy nói chậm quá. Chữ cần là 慢 (màn, chậm) = 忄 + 曼. 忄 đã bị dùng ở câu khác, nên lỗi nằm
+    ở câu ấy. Sửa được chỗ đó là đúng thêm hai câu.'
+- q: 'Còn hai mảnh 木 và 土. Chữ khuyết thiếu bên trái, bên phải còn 不. Câu: 我的电脑（□+不）了。(Wǒ de diànnǎo huài le.) Lắp
+    mảnh nào?'
+  options:
+  - 木, vì 木 + 不 là 杯
+  - 土, vì 土 + 不 là 坏
+  - Mảnh nào cũng được, vì cả hai đều ra chữ thật
+  answer: 1
+  why: 'Câu nghĩa là: Máy tính của tôi hỏng rồi. 坏 (huài, hỏng) đứng được trước 了. 杯 (bēi, cốc) là từ chỉ đồ vật,
+    không hợp chỗ này. Hai mảnh đều ra chữ thật nhưng chỉ một chữ hợp câu.'

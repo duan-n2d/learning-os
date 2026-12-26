@@ -1,0 +1,213 @@
+id: hsk2-l2-03
+chapter: HSK 2 · Nghe 2 · Nghe hội thoại, ghép tranh
+order: 2003
+title: Lượt hai nói vòng, lượt hai sửa lời
+level: beginner
+minutes: 11
+summary: Nghe lượt hai khi người đáp đưa lý do thay cho lời từ chối, hoặc sửa lời người kia bằng 不是…是…, để không
+  ghép theo lượt một.
+learn:
+- Một lý do ngay sau lời rủ thường là lời từ chối
+- 'Khung 不是…是…: bỏ phần nào, giữ phần nào'
+- Lời sửa không có chữ 不
+- Khi nào lượt một được giữ nguyên
+diagram:
+  nodes:
+  - id: n1
+    label: không ai nói không
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: lý do là từ chối
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: 不是…是…
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: sửa không có 不
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: khi nào giữ
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: nhận, lý do, sửa
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Từ chối mà không có chữ "không"
+  tag: problem
+  body: |-
+    > **Nam:** 一起去打篮球吧！(Yìqǐ qù dǎ lánqiú ba!) Cùng đi chơi bóng rổ đi!
+    > **Nữ:** 我的工作还没做完呢。(Wǒ de gōngzuò hái méi zuòwán ne.) Việc của em còn chưa xong.
+
+    Trong bộ có hai tranh:
+
+    - [tranh: hai người trên sân bóng rổ]
+    - [tranh: cô gái ngồi trước chồng giấy, chàng trai ôm bóng đứng cạnh]
+
+    Cô gái không nói "em không đi", chỉ nêu việc còn dở. Trận bóng rổ vì thế không diễn ra. Chọn tranh thứ hai.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Lời rủ cộng một lý do
+  tag: idea
+  body: |-
+    Lượt một có 吧 (ba) hoặc 好吗 (hǎo ma) là lời rủ. Lượt hai mở đầu bằng một hoàn cảnh thì gần như là từ chối:
+
+    - 太远了。(Tài yuǎn le.) Xa quá.
+    - 外面下雨呢。(Wàimiàn xià yǔ ne.) Ngoài kia đang mưa.
+    - 我还有课。(Wǒ hái yǒu kè.) Tôi còn giờ học.
+
+    Tranh hợp nhất thường vẽ cái đang có thật, tức là **lý do**: trời mưa, lớp học, bàn làm việc. Việc được rủ chỉ mới nằm trong lời nói.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Gạch thứ sau 不是, lấy thứ sau 是
+  tag: how
+  body: |-
+    > **Nam:** 你在学开车？(Nǐ zài xué kāichē?) Em đang học lái xe à?
+    > **Nữ:** 不是我，是我哥哥在学。(Bú shì wǒ, shì wǒ gēge zài xué.) Không phải em, anh trai em học.
+
+    Người cầm vô lăng trong tranh là một chàng trai.
+
+    Đôi khi thứ tự đảo lại:
+
+    我要的是茶，不是咖啡。(Wǒ yào de shì chá, bú shì kāfēi.) Tôi gọi trà, không phải cà phê.
+
+    Ở đây *kāfēi* là tiếng cuối cùng, dễ đọng lại trong tai, nhưng nó đứng sau *bú shì* nên bị gạch. Đừng chọn theo tiếng nghe sau cùng.
+  key: Vị trí trước sau không quan trọng, chỉ xem thứ nào đứng ngay sau 不是.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Tình hình đã khác điều người kia nghĩ
+  tag: how
+  body: |-
+    > **Nữ:** 你还在睡觉？(Nǐ hái zài shuìjiào?) Con vẫn đang ngủ à?
+    > **Nam:** 我早就起床了，在做早饭呢。(Wǒ zǎo jiù qǐchuáng le, zài zuò zǎofàn ne.) Con dậy lâu rồi, đang làm bữa sáng.
+
+    Không có 不, không có 没, nhưng *shuìjiào* (ngủ) đã bị sửa thành *zuò zǎofàn* (làm bữa sáng).
+
+    **Làm thử:** 你在看电视吗？(Nǐ zài kàn diànshì ma?) Anh đang xem ti vi à? Đáp: 电视早就关了，我在看书。(Diànshì zǎo jiù guān le, wǒ zài kàn shū.) Ti vi tắt lâu rồi, anh đang đọc sách. Chọn cảnh đọc sách, ti vi tắt.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Đừng gạch lượt một theo thói quen
+  tag: tradeoff
+  body: |-
+    Có những lượt hai nhận lời, và khi đó việc ở lượt một được giữ nguyên:
+
+    > **Nam:** 外面的花开了，去看看吧。(Wàimiàn de huā kāi le, qù kànkan ba.) Hoa ngoài kia nở rồi, ra xem đi.
+    > **Nữ:** 好啊，等我穿鞋。(Hǎo a, děng wǒ chuān xié.) Được đấy, đợi em đi giày.
+
+    *Hǎo a* là đồng ý. Tranh hợp là hai người chuẩn bị ra vườn hoa.
+
+    Tiếng nhận lời hay gặp: 好啊 (hǎo a) được đấy, 走吧 (zǒu ba) đi thôi, 没问题 (méi wèntí) không vấn đề gì.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Xếp lượt hai vào một trong ba loại
+  tag: recap
+  body: |-
+    Nghe xong lượt hai, gọi tên nó:
+
+    - **Nhận lời**: *hǎo a*, *zǒu ba*. Giữ việc ở lượt một.
+    - **Nêu lý do**: mưa, xa, bận, còn việc. Bỏ việc được rủ, tìm tranh có lý do.
+    - **Sửa lời**: *bú shì, shì* hoặc *zǎo jiù* (từ lâu đã). Bỏ thứ cũ, lấy thứ mới.
+
+    Tập với lời thoại bất kỳ: che lượt một, chỉ đọc lượt hai và đoán nó thuộc loại nào. Đoán được loại thì lần nghe thứ hai của bạn sẽ rất nhẹ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: '"Nữ: 我们坐公交车去吧。(Wǒmen zuò gōngjiāochē qù ba.) Nam: 你看，车上人太多了。(Nǐ kàn, chē shang rén tài duō le.)" Tranh nào
+    khớp?'
+  options:
+  - '[tranh: hai người đứng ở bến, nhìn chiếc xe buýt chật kín]'
+  - '[tranh: hai người ngồi thoải mái trên chiếc xe buýt vắng]'
+  - '[tranh: hai người đứng ở bến, đường không có chiếc xe nào]'
+  answer: 0
+  why: '"Mình đi xe buýt đi", "Em xem, trên xe đông quá". Anh ấy nêu lý do để từ chối, và lý do ấy là chiếc xe đông
+    người đang ở trước mặt.'
+- q: '"Nam: 你买的是肉吗？(Nǐ mǎi de shì ròu ma?) Nữ: 不是肉，是鱼。(Bú shì ròu, shì yú.)" Tranh nào khớp?'
+  options:
+  - '[tranh: người phụ nữ xách một túi thịt]'
+  - '[tranh: người phụ nữ xách một con cá]'
+  - '[tranh: người phụ nữ xách cả thịt và cá]'
+  answer: 1
+  why: '"Em mua thịt à?", "Không phải thịt, là cá". Thứ đứng sau 不是 (bú shì) bị gạch, nên cả hai tranh có thịt,
+    肉 (ròu), đều sai; 鱼 (yú) là cá.'
+- q: '"Nữ: 您要的是红茶吗？(Nín yào de shì hóngchá ma?) Nam: 我要的是牛奶，不是茶。(Wǒ yào de shì niúnǎi, bú shì chá.)" Người phục
+    vụ cần mang ra món gì?'
+  options:
+  - Hồng trà
+  - Trà sữa
+  - Sữa
+  answer: 2
+  why: '"Anh gọi hồng trà phải không ạ?", "Tôi gọi sữa, không phải trà". 茶 (chá) trà là tiếng nghe sau cùng nhưng
+    đứng sau 不是 (bú shì), nên loại hồng trà và mọi món có trà.'
+- q: '"Nam: 明天一起去游泳，好吗？(Míngtiān yìqǐ qù yóuyǒng, hǎo ma?) Nữ: 医生让我多休息。(Yīshēng ràng wǒ duō xiūxi.)" Người nữ trả
+    lời thế nào?'
+  options:
+  - Từ chối, vì lý do sức khoẻ
+  - Nhận lời, và rủ thêm bác sĩ
+  - Nhận lời, nhưng xin đi muộn hơn
+  answer: 0
+  why: '"Mai cùng đi bơi nhé?", "Bác sĩ dặn em nghỉ ngơi nhiều". Cô ấy không nói tiếng từ chối nào, chỉ nêu lý do;
+    cũng không nhắc tới việc đi muộn hay đi cùng bác sĩ.'

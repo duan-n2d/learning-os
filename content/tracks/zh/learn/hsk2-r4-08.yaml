@@ -1,0 +1,217 @@
+id: hsk2-r4-08
+chapter: HSK 2 · Đọc 4 · Đọc đoạn ngắn, trả lời câu ★
+order: 2508
+title: Ai nói, ai nghĩ, và điều đoạn không hề nói
+level: beginner
+minutes: 11
+summary: Gắn mỗi ý kiến với đúng người, tách ý kiến khỏi sự việc, và loại những lựa chọn đúng ngoài đời mà đoạn
+  không viết.
+learn:
+- 说, 觉得, 告诉 cho biết ý kiến của ai
+- Lập bảng người và ý khi đoạn có ba người
+- 可能 và 听说 chưa phải là chuyện đã xảy ra
+- Loại lựa chọn hợp lý nhưng không có bằng chứng
+diagram:
+  nodes:
+  - id: n1
+    label: hai người, hai ý
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: chữ dẫn ý kiến
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: ba người, ba ý
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: tin chưa chắc
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: đúng ngoài đời
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: người, ý, chữ
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Ý kiến của người này nằm trong lựa chọn về người kia
+  tag: problem
+  body: |-
+    > 大卫说住在学校里不好，因为房间太小。安娜不这么想，她觉得上课不用坐车，很好。(Dàwèi shuō zhù zài xuéxiào li bù hǎo, yīnwèi fángjiān tài xiǎo. Ānnà bú zhème xiǎng, tā juéde shàngkè bú yòng zuò chē, hěn hǎo.)
+    > ★ 安娜觉得住在学校里：(Ānnà juéde zhù zài xuéxiào li:)
+
+    - 房间太小 (fángjiān tài xiǎo), phòng quá nhỏ
+    - 很贵 (hěn guì), rất đắt
+    - 很好 (hěn hǎo), rất tốt
+
+    Nghĩa: David nói ở trong trường không tốt vì phòng quá nhỏ. Anna không nghĩ thế, cô thấy đi học không phải đi xe, rất tốt.
+
+    "Phòng quá nhỏ" có thật trong đoạn, nhưng là lời David. ★ hỏi Anna, vậy chọn "rất tốt".
+  show:
+  - n1
+  focus:
+  - n1
+- title: Người đứng trước 说, 觉得 là chủ của ý
+  tag: idea
+  body: |-
+    - 说 (shuō, nói), 告诉 (gàosu, bảo cho biết)
+    - 觉得 (juéde, thấy là), 想 (xiǎng, nghĩ, muốn)
+    - 听说 (tīngshuō, nghe nói): tin nghe từ người khác
+
+    Người đứng ngay **trước** các chữ này là chủ của ý. Gặp 他 (tā, anh ấy) hoặc 她 (tā, cô ấy), quay lại tìm tên gần nhất cùng nam hoặc cùng nữ.
+
+    Với 告诉, người đứng sau là người nghe: 妈妈告诉我 (māma gàosu wǒ) là mẹ nói cho tôi biết. Ý phía sau là của mẹ, chưa chắc là của tôi.
+
+    不这么想 (bú zhème xiǎng, không nghĩ thế) báo rằng ý tiếp theo sẽ trái với ý vừa nêu.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Lập bảng trước khi nhìn lựa chọn
+  tag: how
+  body: |-
+    > 我们要去旅游。爸爸想坐火车，他说可以看看外面。妈妈觉得坐飞机快。我都可以。(Wǒmen yào qù lǚyóu. Bàba xiǎng zuò huǒchē, tā shuō kěyǐ kànkan wàimiàn. Māma juéde zuò fēijī kuài. Wǒ dōu kěyǐ.)
+
+    Nghĩa: Nhà tôi sắp đi du lịch. Bố muốn đi tàu hoả, bố nói có thể ngắm bên ngoài. Mẹ thấy đi máy bay nhanh. Tôi thế nào cũng được.
+
+    - Bố: tàu hoả, ngắm cảnh
+    - Mẹ: máy bay, nhanh
+    - Tôi: thế nào cũng được
+
+    **Làm thử:** ★ 谁想坐火车？(Shéi xiǎng zuò huǒchē?) Ai muốn đi tàu hoả? Bố. Không chọn "tôi", vì "thế nào cũng được" không phải là muốn riêng tàu hoả.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: 可能 và 听说 không khẳng định
+  tag: how
+  body: |-
+    > 听说小文要去上海工作，但是她还没告诉我。(Tīngshuō Xiǎowén yào qù Shànghǎi gōngzuò, dànshì tā hái méi gàosu wǒ.) Nghe nói Tiểu Văn sắp đi Thượng Hải làm việc, nhưng cô ấy chưa nói với tôi.
+    > ★ 小文：(Xiǎowén:)
+
+    - 已经去上海了 (yǐjīng qù Shànghǎi le), đã đi Thượng Hải rồi
+    - 可能要去上海 (kěnéng yào qù Shànghǎi), có thể sắp đi Thượng Hải
+    - 告诉我她要走 (gàosu wǒ tā yào zǒu), bảo tôi là cô ấy sắp đi
+
+    Tin nghe được thì chỉ là "có thể": lựa chọn thứ hai. Lựa chọn đầu biến tin đồn thành việc đã xong, lựa chọn cuối trái với 还没告诉我 (hái méi gàosu wǒ, chưa nói với tôi).
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Nghe hợp lý nhưng đoạn không viết
+  tag: tradeoff
+  body: |-
+    > 小云每天听一个小时中文歌。她说，听歌学汉语不累。(Xiǎoyún měi tiān tīng yí gè xiǎoshí Zhōngwén gē. Tā shuō, tīng gē xué Hànyǔ bú lèi.) Tiểu Vân mỗi ngày nghe nhạc tiếng Trung một tiếng. Cô nói học tiếng Trung bằng cách nghe nhạc không mệt.
+
+    - 小云汉语很好 (Xiǎoyún Hànyǔ hěn hǎo), Tiểu Vân giỏi tiếng Trung
+    - 小云觉得汉字难 (Xiǎoyún juéde Hànzì nán), Tiểu Vân thấy chữ Hán khó
+    - 小云喜欢听歌学习 (Xiǎoyún xǐhuan tīng gē xuéxí), Tiểu Vân thích học bằng cách nghe nhạc
+
+    Nghe nhiều thì có lẽ giỏi, và nhiều người thấy chữ Hán khó. Nhưng đoạn không viết hai điều ấy. Lựa chọn cuối dựa được vào hai câu: ngày nào cũng nghe, và thấy không mệt.
+  key: Không chỉ được tay vào chữ nào trong đoạn thì loại, dù câu ấy đúng ngoài đời.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Ba phép kiểm cho mỗi lựa chọn
+  tag: recap
+  body: |-
+    1. **Người**: ý này là của ai? Tìm tên đứng trước 说 hoặc 觉得.
+    2. **Mức chắc**: đoạn nói việc đã xảy ra, hay chỉ là 可能, 听说, 想?
+    3. **Bằng chứng**: chỉ tay vào chữ trong đoạn. Không có chữ nào thì loại.
+
+    Khi hai lựa chọn cùng có vẻ đúng, xem cái nào gắn sai người, cái nào chỉ được vào chữ trong đoạn.
+
+    Tự luyện: hỏi ba người quen về cùng một món ăn, viết ba câu tiếng Trung với 说 hoặc 觉得, rồi che tên và thử nhớ ai nói câu nào.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 儿子想要一只小狗。妈妈说小狗很可爱，但是家里太小了。爸爸说等儿子大一点儿再买。(Érzi xiǎng yào yì zhī xiǎogǒu. Māma shuō xiǎogǒu hěn kě'ài, dànshì
+    jiā li tài xiǎo le. Bàba shuō děng érzi dà yìdiǎnr zài mǎi.) ★ 妈妈觉得：(Māma juéde:)
+  options:
+  - 儿子太小了 (érzi tài xiǎo le)
+  - 小狗不好看 (xiǎogǒu bù hǎokàn)
+  - 家里太小了 (jiā li tài xiǎo le)
+  answer: 2
+  why: Mẹ khen chó con đáng yêu nhưng nói nhà quá nhỏ. Ý "đợi con lớn hơn chút nữa" là của bố, nên "con trai còn
+    nhỏ" gắn nhầm người. Mẹ thấy chó đáng yêu, không phải xấu.
+- q: 老师告诉我们，每天早上都要读书。小光听了老师的话，每天读十分钟。(Lǎoshī gàosu wǒmen, měi tiān zǎoshang dōu yào dú shū. Xiǎoguāng tīngle lǎoshī
+    de huà, měi tiān dú shí fēnzhōng.) ★ 小光：(Xiǎoguāng:)
+  options:
+  - 每天都读书 (měi tiān dōu dú shū)
+  - 考试考得很好 (kǎoshì kǎo de hěn hǎo)
+  - 觉得读书很累 (juéde dú shū hěn lèi)
+  answer: 0
+  why: Đoạn viết rõ Tiểu Quang ngày nào cũng đọc mười phút. Đọc đều thì có thể thi tốt, nhưng đoạn không nhắc tới
+    bài thi. Đoạn cũng không nói cậu ấy thấy mệt.
+- q: 我觉得黑色的大衣很好看，妹妹说蓝色的好。我听了她的，买了蓝色的。(Wǒ juéde hēisè de dàyī hěn hǎokàn, mèimei shuō lánsè de hǎo. Wǒ tīngle tā
+    de, mǎile lánsè de.) ★ 谁觉得黑色的好看？(Shéi juéde hēisè de hǎokàn?)
+  options:
+  - 妹妹 (mèimei)
+  - 说话的人 (shuōhuà de rén)
+  - 妈妈 (māma)
+  answer: 1
+  why: '我觉得黑色的…很好看: người thấy áo đen đẹp chính là người kể. Em gái thích áo xanh, và cuối cùng người kể nghe theo
+    em. Mẹ không có trong đoạn.'
+- q: Một đoạn chỉ kể rằng ông Lưu thích uống trà. Có lựa chọn viết 喝水对身体好 (hē shuǐ duì shēntǐ hǎo), uống nước tốt
+    cho sức khoẻ. Nên làm gì?
+  options:
+  - Loại, vì đoạn không nói điều này
+  - Chọn, vì điều này đúng ngoài đời
+  - Chọn, vì cả đoạn lẫn lựa chọn đều nói về uống
+  answer: 0
+  why: Đề hỏi theo đoạn, nên lựa chọn phải dựa được vào chữ trong đoạn. Đoạn nói ông Lưu thích trà, không nói uống
+    nước tốt hay không. Cùng nói về chuyện uống chưa phải là bằng chứng.

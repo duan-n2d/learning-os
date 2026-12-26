@@ -1,0 +1,211 @@
+id: goethe-a2-h2-07
+chapter: Goethe A2 · Hören Teil 2 · Một cuộc trò chuyện
+order: 2707
+title: 'Một ngày hai việc: việc nào có hình?'
+level: intermediate
+minutes: 11
+summary: Người nói hay kể hai việc cho cùng một ngày, còn bạn chỉ được chọn một hình. Tập so với danh sách hình
+  để biết giữ việc nào.
+learn:
+- Nhận ra zuerst, danach, außerdem, nach der Uni
+- Ba cách loại một trong hai việc
+- Dùng luật “mỗi hình một lần” để suy ra ngày còn lại
+- Tách câu chỉ thời gian khỏi việc chính
+diagram:
+  nodes:
+  - id: n1
+    label: hai việc, một ô
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: chữ nối
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: ba cách loại
+    kind: service
+    x: 50
+    y: 7
+  - id: n4
+    label: suy ra từ ngày kia
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: khung thời gian
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: giữ ô mở
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Pia vừa học vừa làm
+  tag: problem
+  body: |-
+    > a [hình: bưng khay trong quán cà phê]
+    > b [hình: chạy bộ trong công viên]
+    > c [hình: bế em bé]
+    > d [hình: hai người học với sách tiếng nước ngoài]
+
+    > **Pia:** Am Dienstag bin ich zuerst in der Uni, und dann arbeite ich im Café.
+
+    Nghĩa: Thứ Ba đầu tiên mình ở trường, sau đó mình làm ở quán cà phê.
+
+    Cả hai việc đều có thật và đều của Pia. Nhưng không hình nào vẽ giảng đường, nên đáp án là **a**. Danh sách hình quyết định việc nào được hỏi.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Nghe thấy zuerst thì chờ việc thứ hai
+  tag: idea
+  body: |-
+    Những chữ báo rằng một ngày có hơn một việc:
+
+    - *zuerst … dann* (đầu tiên … sau đó)
+    - *danach* (sau đó), *vorher* (trước đó)
+    - *am Vormittag … am Abend* (buổi sáng … buổi tối)
+    - *außerdem* (ngoài ra)
+    - *und abends noch* (và tối còn)
+
+    Nghe một trong các chữ này, bạn chưa được dừng ở việc đầu. Đừng chuyển sang ô kế tiếp cho tới khi người nói gọi ngày mới.
+  key: Ngày chỉ khép lại khi người nói sang ngày khác.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Hai việc thì bỏ việc nào
+  tag: idea
+  body: |-
+    1. **Việc không có hình**: bỏ. Đây là trường hợp dễ nhất, chỉ cần liếc lại danh sách.
+    2. **Việc có hình nhưng đã thuộc ngày khác**: bỏ, vì mỗi hình dùng một lần.
+    3. **Việc có hình nhưng bị huỷ hoặc của người khác**: bỏ, như bạn đã tập ở bài 4 và bài 5.
+
+    Nếu cả hai việc vẫn còn hình sau ba bước, ghi cả hai chữ cái vào ô, ví dụ *b/c*. Một ngày khác trong hội thoại sẽ lấy đi một trong hai.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Thứ Tư và thứ Năm cùng có chạy bộ
+  tag: how
+  body: |-
+    > **Pia:** Am Mittwoch habe ich den ganzen Tag Uni. Nur ganz früh gehe ich im Park joggen.
+    > **Noah:** Und am Donnerstag?
+    > **Pia:** Da jogge ich auch, und danach passe ich auf das Baby von meiner Cousine auf.
+
+    Nghĩa: Thứ Tư mình học cả ngày. Chỉ sáng sớm mình chạy bộ trong công viên. / Còn thứ Năm? / Hôm đó mình cũng chạy, rồi trông em bé cho chị họ.
+
+    Thứ Tư chỉ có một việc có hình: chạy bộ, tức **b**. Hình b đã dùng, nên thứ Năm phải là **c**. Nếu đặt b vào thứ Năm, thứ Tư sẽ không còn hình nào.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Nach der Uni không phải là một việc để chọn
+  tag: tradeoff
+  body: |-
+    Có những hoạt động được nhắc tới chỉ để nói **khi nào**:
+
+    > Am Freitag kaufe ich nach der Uni für meinen Opa ein.
+
+    Nghĩa: Thứ Sáu, sau giờ học, mình đi mua đồ cho ông.
+
+    *Nach der Uni* chỉ là mốc giờ. Việc chính nằm ở động từ chia: *kaufe … ein*. Các cụm cùng kiểu: *vor der Arbeit* (trước giờ làm), *nach dem Training* (sau buổi tập), *in der Mittagspause* (trong giờ nghỉ trưa).
+
+    Nếu trong đề có hình tập thể thao và bạn nghe *nach dem Training*, hãy nghe tiếp phần sau rồi mới ghi.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Ghi cả hai rồi loại dần
+  tag: recap
+  body: |-
+    **Làm thử:** *Am Samstag bringe ich zuerst die alten Flaschen weg, und dann lerne ich mit Noah Spanisch.* (Thứ Bảy đầu tiên mình đem vỏ chai cũ đi bỏ, rồi mình học tiếng Tây Ban Nha với Noah.) Hình nào trong bốn hình ở bước đầu?
+
+    Đáp án: d. Vỏ chai không có hình.
+
+    Khi gặp ngày hai việc: chờ đủ hai việc, so với danh sách hình, gạch việc không có hình hoặc đã dùng. Còn phân vân thì ghi cả hai chữ cái và để ngày khác giải giúp.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: „Am Montag war ich erst im Büro, und danach habe ich mit Kollegen Volleyball gespielt.“ Trong chín hình không
+    có hình văn phòng. Thứ Hai chọn hình nào?
+  options:
+  - '[hình: chơi bóng chuyền]'
+  - '[hình: chơi bóng đá]'
+  - '[hình: ăn trưa với đồng nghiệp]'
+  answer: 0
+  why: Việc ở văn phòng không có hình nên còn lại „Volleyball gespielt“ (chơi bóng chuyền). Bóng đá sai môn. Đồng
+    nghiệp có mặt khi chơi bóng, không phải trong bữa trưa.
+- q: „Am Dienstag habe ich nur Flöte geübt. Am Mittwoch habe ich wieder geübt und dann mein Zimmer umgeräumt.“ Thứ
+    Tư chọn hình nào?
+  options:
+  - '[hình: thổi sáo]'
+  - '[hình: nghe hoà nhạc]'
+  - '[hình: kê lại đồ đạc trong phòng]'
+  answer: 2
+  why: Thứ Ba chỉ có một việc nên hình thổi sáo thuộc về thứ Ba. Thứ Tư còn lại „mein Zimmer umgeräumt“ (kê lại
+    phòng). Không ai đi nghe hoà nhạc.
+- q: „Am Donnerstag repariere ich nach dem Frühstück den alten Stuhl.“ Thứ Năm chọn hình nào?
+  options:
+  - '[hình: ngồi ăn sáng]'
+  - '[hình: sửa chiếc ghế gỗ]'
+  - '[hình: ngồi đọc báo trên ghế]'
+  answer: 1
+  why: Động từ chính là „repariere“ (sửa). „Nach dem Frühstück“ (sau bữa sáng) chỉ nói khi nào. Đọc báo không được
+    nhắc.
+- q: „Am Freitag habe ich bis drei Unterricht, und abends gehe ich noch angeln.“ Trong chín hình không có hình lớp
+    học. Thứ Sáu chọn hình nào?
+  options:
+  - '[hình: ăn cá ở nhà hàng]'
+  - '[hình: chèo thuyền trên sông]'
+  - '[hình: ngồi câu cá bên hồ]'
+  answer: 2
+  why: „Angeln“ là câu cá. Lớp học không có hình nên bị loại. Ăn cá và chèo thuyền gần chủ đề nước và cá nhưng người
+    nói không kể.

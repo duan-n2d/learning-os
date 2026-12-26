@@ -1,0 +1,242 @@
+id: delf-a1-po3-10
+chapter: DELF A1 · Nói 3 · Đóng vai người mua
+order: 2410
+title: 'Luyện bấm giờ: gọi món ở quán cà phê, mua vé bảo tàng'
+level: beginner
+minutes: 15
+summary: Chọn đề, chuẩn bị bảy phút, nói hai phút. Làm cả hai đề, so với bài giải và chấm theo bốn việc.
+learn:
+- Theo một lịch 9 phút cho mỗi đề
+- Hai đề mới với bảng giá để tự tính
+- 'Ghi lỗi theo bốn việc: hỏi, chọn, mua, trả tiền'
+diagram:
+  nodes:
+  - id: n1
+    label: lịch 9 phút
+    kind: queue
+    x: 12
+    y: 14
+  - id: n2
+    label: đề quán cà phê
+    kind: client
+    x: 37
+    y: 14
+  - id: n3
+    label: giải quán cà phê
+    kind: client
+    x: 63
+    y: 14
+  - id: n4
+    label: đề bảo tàng
+    kind: client
+    x: 88
+    y: 14
+  - id: n5
+    label: giải bảo tàng
+    kind: client
+    x: 80
+    y: 46
+  - id: n6
+    label: chấm theo việc
+    kind: storage
+    x: 50
+    y: 46
+  - id: n7
+    label: sổ lỗi
+    kind: cache
+    x: 20
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+  - id: e6
+    from: n6
+    to: n7
+steps:
+- title: Bảy phút nháp, hai phút nói
+  tag: problem
+  body: |-
+    1. **1 phút**: gọi tên các hình của hai đề, chọn một.
+    2. **2 phút**: gạch việc phải làm trong đoạn tả.
+    3. **3 phút**: nháp từ khoá và câu người bán có thể hỏi.
+    4. **1 phút**: nhẩm câu đầu và câu trả tiền.
+    5. **2 phút**: nói, có ghi âm.
+
+    Nếu có bạn học cùng, người đó đóng người bán và dùng bảng giá. Tập một mình thì đọc cả hai vai, đổi giọng. Giá cạnh hình là để người bán dùng, khi nói bạn vẫn phải hỏi giá. Làm xong đề thứ nhất thì nghỉ rồi làm đề còn lại.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Gọi món cho hai người lúc chờ xe
+  tag: how
+  body: |-
+    > Au café
+    > Vous attendez votre car avec un ami. Vous commandez à manger et à boire pour deux personnes. Vous demandez les prix et vous payez.
+
+    Nghĩa: Ở quán cà phê. Bạn chờ xe khách với một người bạn. Bạn gọi đồ ăn, đồ uống cho hai người, hỏi giá và trả tiền.
+
+    [hình: bánh mì gà] 6,50 € [hình: croque-monsieur] 7,50 € [hình: ly cà phê] 2,20 € [hình: nước cam] 3,80 €
+
+    **Làm thử:** bấm giờ và nói, rồi tự tính tổng của bạn.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Lộc gọi bốn món
+  tag: how
+  body: |-
+    > Lộc : Bonjour ! Qu'est-ce que vous avez à manger, s'il vous plaît ?
+    > Serveuse : Des sandwichs au poulet à 6,50 € et des croque-monsieur.
+    > Lộc : Un croque-monsieur, c'est combien ?
+    > Serveuse : 7,50 €.
+    > Lộc : Alors un sandwich, un croque-monsieur et deux cafés. Ça fait combien ?
+    > Serveuse : 18,40 €.
+    > Lộc : Voilà vingt euros.
+    > Serveuse : Merci, et 1,60 € pour vous.
+
+    Nghĩa: Chào chị! Chị có gì ăn không? Bánh mì gà 6,50 € và croque-monsieur. Một croque-monsieur bao nhiêu? 7,50 €. Vậy một bánh mì, một croque-monsieur và hai cà phê. Tất cả bao nhiêu? 18,40 €. Đây 20 euro. Thối 1,60 €.
+
+    Kiểm: 6,50 + 7,50 + 2 × 2,20 = 18,40.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Vé cho cả nhà
+  tag: how
+  body: |-
+    > Au guichet du musée
+    > Vous visitez un musée avec votre femme ou votre mari et votre fils de sept ans. Vous demandez les horaires et les prix. Vous achetez les billets.
+
+    Nghĩa: Ở quầy vé bảo tàng. Bạn đi bảo tàng với vợ hoặc chồng và con trai bảy tuổi. Bạn hỏi giờ giấc, giá vé, rồi mua vé.
+
+    [hình: vé người lớn] 9 € [hình: vé trẻ em] miễn phí [hình: tai nghe thuyết minh] 3 €
+
+    **Làm thử:** bấm giờ lần nữa. Đề có chữ *horaires*, nên cần một câu hỏi về giờ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Thư mua hai vé và một tai nghe
+  tag: how
+  body: |-
+    > Thư : Bonjour, monsieur. Le musée ferme à quelle heure ?
+    > Employé : À 18 h, madame.
+    > Thư : Et l'entrée, c'est combien ?
+    > Employé : Neuf euros. C'est gratuit pour les enfants.
+    > Thư : Super, mon fils a sept ans. Je voudrais deux billets et un audioguide, s'il vous plaît.
+    > Employé : Alors, ça fait vingt et un euros.
+    > Thư : Voilà un billet de vingt euros et une pièce d'un euro.
+
+    Nghĩa: Chào ông. Bảo tàng đóng cửa mấy giờ? 18 giờ. Còn vé vào cửa bao nhiêu? 9 euro, trẻ em miễn phí. Hay quá, con trai tôi bảy tuổi. Cho tôi hai vé và một tai nghe thuyết minh. Tất cả 21 euro. Đây tờ 20 và đồng 1 euro.
+
+    Kiểm: 2 × 9 + 3 = 21.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Đếm việc trước, đếm lỗi sau
+  tag: tradeoff
+  body: |-
+    Nghe lại bản ghi và chấm bốn ô có hoặc không:
+
+    - **Hỏi**: ít nhất hai câu hỏi, có một câu về giá
+    - **Chọn**: nói rõ món bằng *je prends* hoặc *je voudrais*
+    - **Mua**: đủ chi tiết của đề, như hai người, bảy tuổi
+    - **Trả tiền**: hỏi tổng, nói số tiền đưa
+
+    Ô nào trống thì sửa ô đó trước, kể cả khi bạn cũng có lỗi ngữ pháp. Sau đó mới tìm lỗi câu chữ, thường là thiếu *de* sau số lượng, sai *ce, cette*, hoặc quên lời chào.
+  key: Đủ bốn việc trước, câu đẹp sau.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+- title: Một dòng cho mỗi lần tập
+  tag: recap
+  body: |-
+    Mỗi lần tập ghi một dòng gồm bốn phần: ngày, đề, ô còn trống, câu sửa. Ví dụ: *đề quán cà phê, thiếu hỏi tổng, Ça fait combien ?*
+
+    Sau năm dòng, đọc dọc cột "ô còn trống". Cùng một ô lặp lại nghĩa là bạn cần luyện riêng việc đó, chẳng hạn mười lần câu trả tiền với mười mức giá khác nhau. Đổi giá trong hai đề trên là có đề mới để làm.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  - n7
+  flow:
+  - e6
+  focus:
+  - n7
+check:
+- q: Ở quán cà phê, nước cam giá 3,80 € một ly, bánh mì gà giá 6,50 €. Hai ly nước cam và một bánh mì gà hết bao
+    nhiêu?
+  options:
+  - 10,30 €
+  - 14,10 €
+  - 16,80 €
+  answer: 1
+  why: 2 × 3,80 = 7,60, cộng 6,50 là 14,10. Ra 10,30 là chỉ tính một ly nước cam. Ra 16,80 là tính hai bánh mì và
+    một nước cam.
+- q: Đề bảo tàng yêu cầu hỏi "les horaires". Câu nào làm đúng việc đó?
+  options:
+  - Le musée ouvre à quelle heure le dimanche ?
+  - Le billet adulte coûte combien, s'il vous plaît ?
+  - Le musée est loin de la gare ?
+  answer: 0
+  why: '"Les horaires" là giờ giấc: Chủ nhật bảo tàng mở cửa mấy giờ? Câu thứ hai hỏi giá vé, câu thứ ba hỏi khoảng
+    cách tới nhà ga.'
+- q: 'Người bán hỏi: "Et avec ça ?" Bạn đã chọn đủ món. Đáp câu nào?'
+  options:
+  - Oui, avec ça, merci.
+  - Ça va bien, merci. Et vous ?
+  - C'est tout, merci. Ça fait combien ?
+  answer: 2
+  why: '"Et avec ça ?" nghĩa là "Gì nữa không?". Đủ rồi thì nói "c''est tout" và hỏi tổng tiền. Câu thứ nhất hiểu
+    sai "avec", câu thứ hai đáp như khi được hỏi thăm sức khoẻ.'
+- q: Trong bản ghi âm, bạn hỏi giá hai món, chọn một món, chào và ra về. Ô nào còn trống?
+  options:
+  - trả tiền
+  - hỏi
+  - chọn
+  answer: 0
+  why: Bạn đã hỏi hai giá và đã chọn, nhưng không hỏi tổng, không nói số tiền đưa. Lần tập sau, thêm "Ça fait combien
+    ?" và "Voilà … euros".

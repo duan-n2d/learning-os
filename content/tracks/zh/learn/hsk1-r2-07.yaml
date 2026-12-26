@@ -1,0 +1,212 @@
+id: hsk1-r2-07
+chapter: HSK 1 · Đọc 2 · Ghép câu hỏi với câu đáp
+order: 1607
+title: 'Đã qua hay sắp tới: hai câu 什么时候 cùng một bộ'
+level: beginner
+minutes: 10
+summary: Khi hai lời thoại cùng hỏi thời gian, tìm dấu hiệu đã qua hay sắp tới. Khi cùng một phía, cho 几点 nhận giờ
+  trước.
+learn:
+- 了, 的, 去年, 昨天 chỉ về phía đã qua
+- 要, 想, 明年, 下个月 chỉ về phía sắp tới
+- 几点 chỉ nhận giờ, 什么时候 nhận rộng hơn
+- 两点 khác 两天, 几号 khác 几天
+diagram:
+  nodes:
+  - id: n1
+    label: cùng tháng Tám
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: hai phía
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: 几点 trước
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: 两点 hay 两天
+    kind: storage
+    x: 83
+    y: 12
+  - id: n5
+    label: sáng hay tối
+    kind: client
+    x: 83
+    y: 48
+  - id: n6
+    label: mũi tên
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Khác nhau đúng một chữ
+  tag: problem
+  body: |-
+    Hai lời thoại:
+
+    - 你什么时候来的中国？(Nǐ shénme shíhou lái de Zhōngguó?) Bạn tới Trung Quốc khi nào vậy?
+    - 你什么时候去中国？(Nǐ shénme shíhou qù Zhōngguó?) Khi nào bạn đi Trung Quốc?
+
+    Hai câu đáp:
+
+    - 明年八月。(Míngnián bāyuè.) Tháng Tám sang năm.
+    - 去年八月。(Qùnián bāyuè.) Tháng Tám năm ngoái.
+
+    Từ hỏi giống nhau, câu đáp cũng cùng tháng. Chữ 的 (de) sau 来 cho biết người kia **đã tới rồi**, nên câu đầu lấy 去年 (qùnián) năm ngoái. Câu sau chưa có gì xảy ra, lấy 明年 (míngnián) sang năm.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Chữ chỉ việc đã qua, chữ chỉ việc sắp tới
+  tag: idea
+  body: |-
+    **Đã qua:** 了 (le), động từ + 的 (de), 昨天 (zuótiān) hôm qua, 去年, 上个月 (shàng gè yuè) tháng trước.
+
+    **Sắp tới:** 要 (yào) sẽ, muốn, 想 (xiǎng) muốn, 明天 (míngtiān) ngày mai, 明年, 下个月 (xià gè yuè) tháng sau.
+
+    Chữ 上 (shàng) trên đi với tháng trước, 下 (xià) dưới đi với tháng sau. Hình dung các tháng viết thành một cột: tháng cũ nằm phía trên, tháng mới nằm phía dưới.
+
+    Đánh dấu mũi tên trái cho câu đã qua, mũi tên phải cho câu sắp tới, ở cả lời thoại lẫn câu đáp. Hai mũi tên phải cùng chiều. Riêng 了 cuối câu chưa đủ để kết luận: 我回家了 (wǒ huí jiā le) có thể là "tôi về đây", người nói mới sắp đi.
+  key: 'Lời thoại và câu đáp phải cùng phía: đã qua với đã qua, sắp tới với sắp tới.'
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Câu hỏi hẹp được chọn trước
+  tag: how
+  body: |-
+    几点 (jǐ diǎn) mấy giờ chỉ nhận **giờ**. 什么时候 (shénme shíhou) khi nào nhận được giờ, thứ, ngày, tháng, năm, và cả một sự việc làm mốc:
+
+    - 下课后。(Xiàkè hòu.) Sau khi tan học.
+    - 妈妈回来的时候。(Māma huílái de shíhou.) Lúc mẹ về.
+
+    **Làm thử:** hai lời thoại 火车几点到？(Huǒchē jǐ diǎn dào?) Mấy giờ tàu tới? và 你什么时候学习？(Nǐ shénme shíhou xuéxí?) Bạn học lúc nào? Hai câu đáp: 晚上八点 (wǎnshang bā diǎn) tám giờ tối, 吃晚饭后 (chī wǎnfàn hòu) sau khi ăn tối.
+
+    Tám giờ tối hợp với cả hai, nhưng 几点 không nhận được "sau khi ăn tối". Vậy tàu lấy tám giờ, việc học lấy câu còn lại.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Lúc nào và mấy ngày
+  tag: tradeoff
+  body: |-
+    - 你们几号去？(Nǐmen jǐ hào qù?) Các bạn đi ngày mấy? Đáp: 二号。(Èr hào.) Ngày 2.
+    - 你们去几天？(Nǐmen qù jǐ tiān?) Các bạn đi mấy ngày? Đáp: 两天。(Liǎng tiān.) Hai ngày.
+    - 你们几点去？(Nǐmen jǐ diǎn qù?) Các bạn đi lúc mấy giờ? Đáp: 两点。(Liǎng diǎn.) Hai giờ.
+
+    Ba câu cùng bốn chữ 你们, 几, 去, cùng con số hai, và khác nhau ở chữ sau 几. Vị trí cũng khác: thời điểm đứng **trước** động từ (几号去), độ dài đứng **sau** động từ (去几天).
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Buổi trong ngày cũng phải hợp
+  tag: how
+  body: |-
+    Hai lời thoại cùng đòi giờ:
+
+    - 你早上几点起床？(Nǐ zǎoshang jǐ diǎn qǐchuáng?) Buổi sáng bạn dậy lúc mấy giờ?
+    - 你昨天几点睡觉的？(Nǐ zuótiān jǐ diǎn shuìjiào de?) Hôm qua bạn ngủ lúc mấy giờ?
+
+    Hai câu đáp:
+
+    - 十一点，我看电视了。(Shíyī diǎn, wǒ kàn diànshì le.) Mười một giờ, tôi xem ti vi.
+    - 六点，我七点上班。(Liù diǎn, wǒ qī diǎn shàngbān.) Sáu giờ, bảy giờ tôi đi làm.
+
+    Bảy giờ đi làm thì sáu giờ là giờ dậy. Câu 十一点 có 了 và nói về việc xem ti vi trước lúc ngủ, nên thuộc về câu hỏi hôm qua. Nửa sau của câu đáp thường kể việc liền trước hoặc liền sau.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Bốn bước với câu hỏi thời gian
+  tag: recap
+  body: |-
+    1. Vẽ mũi tên đã qua hoặc sắp tới cho từng lời thoại và câu đáp.
+    2. Cho 几点 chọn trước, 什么时候 chọn sau.
+    3. Phân biệt điểm (两点, 二号) với độ dài (两天).
+    4. Còn hai câu thì xét buổi sáng, buổi tối và nửa sau.
+
+    Viết ba mốc của chính bạn: một việc hôm qua, một việc thường ngày, một việc tháng sau. Đặt cho mỗi mốc một câu hỏi 什么时候 hoặc 几点 và kiểm mũi tên.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Lời thoại: 你昨天几点回家的？(Nǐ zuótiān jǐ diǎn huí jiā de?) Chọn câu đáp nào?'
+  options:
+  - 明天七点。(Míngtiān qī diǎn.)
+  - 晚上七点。(Wǎnshang qī diǎn.)
+  - 上个月七号。(Shàng gè yuè qī hào.)
+  answer: 1
+  why: 'Câu hỏi là "Hôm qua bạn về nhà lúc mấy giờ?". 几点 đòi giờ, 昨天 cho biết đã qua: bảy giờ tối. 明天 trái phía,
+    còn "ngày 7 tháng trước" là ngày, không phải giờ.'
+- q: 'Lời thoại: 你们什么时候去北京？(Nǐmen shénme shíhou qù Běijīng?) Chọn câu đáp nào?'
+  options:
+  - 下个月五号。(Xià gè yuè wǔ hào.)
+  - 去年五月。(Qùnián wǔyuè.)
+  - 去五天。(Qù wǔ tiān.)
+  answer: 0
+  why: 'Câu hỏi về chuyến đi sắp tới: Khi nào các bạn đi Bắc Kinh? Đáp: Ngày 5 tháng sau. 去年 (năm ngoái) là đã qua,
+    五天 (năm ngày) là độ dài.'
+- q: 'Còn hai lời thoại: 你们几点看电影？(Nǐmen jǐ diǎn kàn diànyǐng?) và 我们什么时候吃饭？(Wǒmen shénme shíhou chī fàn?) Còn hai
+    câu đáp: 六点半。(Liù diǎn bàn.) và 爸爸回家后。(Bàba huí jiā hòu.) Ghép thế nào?'
+  options:
+  - Ghép kiểu nào cũng được, vì cả hai đều hỏi thời gian
+  - Xem phim lấy "sau khi bố về", bữa ăn lấy "sáu rưỡi"
+  - Xem phim lấy "sáu rưỡi", bữa ăn lấy "sau khi bố về"
+  answer: 2
+  why: 几点 chỉ nhận giờ nên câu "các bạn xem phim lúc mấy giờ" phải lấy 六点半. 什么时候 nhận được cả sự việc làm mốc, nên
+    "khi nào mình ăn cơm" lấy câu còn lại.
+- q: 'Lời thoại: 你女儿什么时候来中国？(Nǐ nǚ''ér shénme shíhou lái Zhōngguó?) Chọn câu đáp nào?'
+  options:
+  - 十二月一号。(Shí'èryuè yī hào.)
+  - 十二岁了。(Shí'èr suì le.)
+  - 十二个朋友。(Shí'èr gè péngyou.)
+  answer: 0
+  why: 'Hỏi khi nào con gái bạn tới Trung Quốc thì đáp bằng ngày tháng: ngày 1 tháng 12. "Mười hai tuổi" trả lời
+    câu hỏi mấy tuổi, "mười hai người bạn" chỉ trùng con số.'

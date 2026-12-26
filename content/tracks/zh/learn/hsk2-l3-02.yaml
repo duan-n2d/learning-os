@@ -1,0 +1,210 @@
+id: hsk2-l3-02
+chapter: HSK 2 · Nghe 3 · Nghe hội thoại, trả lời câu hỏi
+order: 2102
+title: Trước, giữa và sau hai lần nghe
+level: beginner
+minutes: 11
+summary: Đọc ba lựa chọn để biết chờ gì, dùng lần nghe một để lấy câu hỏi, dùng lần nghe hai để kiểm đúng một mảnh.
+learn:
+- Tìm tiếng tách ba lựa chọn trước khi có tiếng
+- Lần một giữ hai mảnh, chưa vội chọn
+- Lần hai làm ba việc khác nhau tuỳ bạn chắc tới đâu
+- Khi nào được đổi đáp án
+diagram:
+  nodes:
+  - id: n1
+    label: quên mang gì
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: trước khi nghe
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: lần một
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: lần hai
+    kind: service
+    x: 84
+    y: 46
+  - id: n5
+    label: đổi đáp án
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: bốn mốc
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Vừa nghe vừa đọc pinyin thì mất cả hai
+  tag: problem
+  body: |-
+    Trên đề in:
+
+    - A: 忘带钱了 (wàng dài qián le) quên mang tiền
+    - B: 忘带票了 (wàng dài piào le) quên mang vé
+    - C: 忘带手机了 (wàng dài shǒujī le) quên mang điện thoại
+
+    Nếu tới lúc đoạn thoại chạy bạn mới bắt đầu đọc ba dòng này, mắt và tai sẽ giành nhau. Đọc trước thì chỉ mất vài giây và bạn biết ngay: có người quên mang một thứ, và chỉ cần nghe ra **thứ đó là gì**.
+
+    Lựa chọn dài hơn một từ như thế thì việc đọc trước càng đáng làm.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Ba điều đọc được từ lựa chọn
+  tag: how
+  body: |-
+    1. **Loại:** nơi, giờ, việc, tình trạng hay ý kiến?
+    2. **Tiếng tách:** ba lựa chọn khác nhau ở chữ nào? Ở trên là tiếng sau 带 (dài) mang.
+    3. **Về ai:** có 他, 她, 他们 hay không ghi?
+
+    > **Nữ:** 火车快开了，你怎么不上车？(Huǒchē kuài kāi le, nǐ zěnme bú shàng chē?) Tàu sắp chạy rồi, sao bạn không lên?
+    > **Nam:** 我的票忘在家里了。(Wǒ de piào wàng zài jiā li le.) Vé của tôi để quên ở nhà rồi.
+    > **Hỏi:** 男的怎么了？(Nán de zěnme le?) Người nam bị sao?
+
+    Đáp án B. Lời nói là "để quên ở nhà", lựa chọn ghi "quên mang": khác chữ, cùng nghĩa. Tiếng tách *piào* vẫn đủ để chọn.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Giữ hai mảnh cho tới khi có câu hỏi
+  tag: how
+  body: |-
+    > **Nữ:** 你汉语说得真好，学了几年了？(Nǐ Hànyǔ shuō de zhēn hǎo, xuéle jǐ nián le?) Bạn nói tiếng Trung hay thật, học mấy năm rồi?
+    > **Nam:** 两年了，我每天学一个小时。(Liǎng nián le, wǒ měi tiān xué yí gè xiǎoshí.) Hai năm rồi, mỗi ngày tôi học một tiếng.
+
+    Đề in 一年 (yì nián), 两年 (liǎng nián), 一个小时 (yí gè xiǎoshí). Khoanh "hai năm" ngay khi nghe thấy là quá sớm, vì câu hỏi là:
+
+    > **Hỏi:** 男的每天学多长时间？(Nán de měi tiān xué duō cháng shíjiān?) Mỗi ngày người nam học bao lâu?
+
+    Đáp án là một tiếng. Trong lần một, chỉ cần chấm nhẹ cạnh những lựa chọn đã nghe thấy.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Lần hai bạn đã biết câu hỏi
+  tag: idea
+  body: |-
+    Tuỳ lần một xong bạn chắc tới đâu, lần hai làm việc khác nhau:
+
+    - **Đã chọn được:** nghe xem có từ nào chống lại không, nhất là 不 (bù) không, 没 (méi) chưa, 但是 (dànshì) nhưng.
+    - **Còn hai lựa chọn:** chỉ canh tiếng tách hai lựa chọn đó.
+    - **Chưa có gì:** canh mảnh đứng cạnh từ khoá của câu hỏi. Hỏi "mỗi ngày" thì chờ 每天 (měi tiān).
+
+    **Làm thử:** câu hỏi là 女的现在常做什么？(Nǚ de xiànzài cháng zuò shénme?) Bây giờ người nữ hay làm gì? Lần một bạn nghe được cả "chạy bộ" lẫn "bơi". Lần hai canh gì? Đáp: việc đứng sau 现在 (xiànzài) bây giờ.
+  key: Lần hai không nghe lại tất cả, chỉ canh đúng mảnh câu hỏi cần.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Chỉ đổi khi có một từ làm chứng
+  tag: tradeoff
+  body: |-
+    Sau lần hai, người ta dễ đổi đáp án vì thấy lo chứ không vì nghe ra điều gì mới. Đặt một điều kiện: muốn đổi thì phải nói được **từ nào** vừa nghe ra ở lần hai chống lại lựa chọn cũ.
+
+    > **Nam:** 你喜欢跑步吗？(Nǐ xǐhuan pǎobù ma?) Bạn thích chạy bộ không?
+    > **Nữ:** 以前喜欢，现在我常去游泳。(Yǐqián xǐhuan, xiànzài wǒ cháng qù yóuyǒng.) Trước đây thích, bây giờ tôi hay đi bơi.
+
+    Hỏi bây giờ cô ấy hay làm gì, lần một bạn chọn "chạy bộ". Lần hai nghe ra 以前 (yǐqián) trước đây. Đó là một từ làm chứng, nên đổi sang bơi.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Một câu, bốn mốc thời gian
+  tag: recap
+  body: |-
+    1. **15 giây nghỉ:** đọc ba lựa chọn, gạch chân tiếng tách.
+    2. **Lần một:** chấm cạnh lựa chọn nghe thấy, chờ câu hỏi.
+    3. **Lần hai:** canh đúng một mảnh.
+    4. **Hết lần hai:** khoanh, chuyển mắt sang câu sau.
+
+    Khi làm đề mẫu, thử dừng audio sau lần một và ghi đáp án tạm. So với đáp án sau lần hai, bạn sẽ biết mình đổi đúng nhiều hơn hay đổi sai nhiều hơn.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Trên đề in: 头疼 (tóu téng), 眼睛疼 (yǎnjing téng), 手疼 (shǒu téng). Khi nghe, cần canh tiếng nào nhất?'
+  options:
+  - Tiếng đứng ngay trước téng
+  - Tiếng téng ở cuối câu
+  - Tiếng chỉ giờ ở đầu câu
+  answer: 0
+  why: Cả ba lựa chọn đều có téng (đau), nên tiếng ấy không giúp chọn. Tách ba lựa chọn là đầu, mắt hay bàn tay,
+    đứng ngay trước nó. Không lựa chọn nào nói về giờ.
+- q: 'Nữ: 你来中国几年了？(Nǐ lái Zhōngguó jǐ nián le?) Nam: 三年了，在北京住了一年，在上海住了两年。(Sān nián le, zài Běijīng zhùle yì nián,
+    zài Shànghǎi zhùle liǎng nián.) Hỏi: 男的在上海住了几年？(Nán de zài Shànghǎi zhùle jǐ nián?)'
+  options:
+  - 一年 (yì nián)
+  - 三年 (sān nián)
+  - 两年 (liǎng nián)
+  answer: 2
+  why: '"Bạn đến Trung Quốc mấy năm rồi?", "Ba năm, ở Bắc Kinh một năm, ở Thượng Hải hai năm." Hỏi Thượng Hải nên
+    lấy hai năm. Một năm là Bắc Kinh, ba năm là tổng.'
+- q: Câu hỏi là 女的几点下班？(Nǚ de jǐ diǎn xiàbān?) Sau lần nghe một, bạn còn phân vân giữa 六点 (liù diǎn) và 六点半 (liù
+    diǎn bàn). Lần hai nên nghe gì?
+  options:
+  - Nghe lại cả đoạn từ đầu như lần một
+  - Sau liù diǎn có tiếng bàn hay không
+  - Người nữ làm việc ở đâu, với ai
+  answer: 1
+  why: Hai lựa chọn chỉ khác nhau ở tiếng bàn (rưỡi), nên canh đúng chỗ ấy. Nơi làm việc không giúp trả lời câu
+    hỏi về giờ.
+- q: 'Nam: 你怎么还不睡觉？(Nǐ zěnme hái bú shuìjiào?) Nữ: 明天有考试，我再看一会儿书。(Míngtiān yǒu kǎoshì, wǒ zài kàn yíhuìr shū.) Hỏi:
+    女的为什么还不睡？(Nǚ de wèi shénme hái bú shuì?)'
+  options:
+  - 她要考试 (tā yào kǎoshì)
+  - 她在看电视 (tā zài kàn diànshì)
+  - 她生病了 (tā shēngbìng le)
+  answer: 0
+  why: '"Sao em còn chưa ngủ?", "Mai có bài thi, em đọc sách thêm một lát." Lý do là sắp thi. 看 ở đây là đọc sách,
+    không phải xem ti vi; bị ốm thì không ai nói.'

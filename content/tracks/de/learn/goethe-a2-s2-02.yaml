@@ -1,0 +1,200 @@
+id: goethe-a2-s2-02
+chapter: Goethe A2 · Schreiben Teil 2 · E-mail
+order: 3102
+title: 'Lời chào và lời kết: Sehr geehrte, Mit freundlichen Grüßen'
+level: intermediate
+minutes: 10
+summary: Viết đúng dòng đầu và dòng cuối của e-mail cho mọi kiểu người nhận, kể cả khi đề không cho tên.
+learn:
+- geehrte hay geehrter, và khi không biết tên người nhận
+- Lấy đúng họ từ câu lệnh của đề
+- Dấu phẩy, chữ thường và chữ hoa quanh lời chào
+- Hai đuôi -en trong lời kết
+diagram:
+  nodes:
+  - id: n1
+    label: đầu và cuối thư
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: geehrte, geehrter
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: họ trong đề
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: dấu và chữ hoa
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: lời kết
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: học thuộc
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Hai dòng lộ ngay lỗi
+  tag: problem
+  body: |-
+    > Hallo Frau Monika,
+    > …
+    > Tschüss, Duc
+
+    Nghĩa: Chào chị Monika, … Tạm biệt, Đức.
+
+    Đây là giọng nhắn tin. Trong tiếng Đức, *Frau* đi với **họ**, và *Tschüss* là lời chào khi nói, không dùng để kết một e-mail xưng Sie. Hai dòng này lặp lại gần như nguyên vẹn ở mọi e-mail, nên học thuộc một lần là dùng được cho mọi đề. Các bài ở đây đếm cả hai dòng này vào 30-40 từ.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Đuôi đổi theo người nhận
+  tag: idea
+  body: |-
+    - Nữ: **Sehr geehrte Frau Seidel,**
+    - Nam: **Sehr geehrter Herr Seidel,**
+    - Không biết tên: **Sehr geehrte Damen und Herren,** (Kính gửi quý ông bà)
+    - Có học vị: **Sehr geehrte Frau Dr. Kramer,**
+
+    Chỉ có nam mới thêm *-r*. Mẹo nhớ: *geehrte**r** Her**r*** cùng kết thúc bằng r.
+
+    Với cô giáo hay hàng xóm đã quen, có thể viết *Liebe Frau Seidel* hoặc *Lieber Herr Seidel* mà vẫn xưng Sie. Khi phân vân, chọn *Sehr geehrte*.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Đề ghi Herrn, thư ghi Herr
+  tag: how
+  body: |-
+    > Schreiben Sie Herrn Dieter Seidel eine E-Mail.
+
+    Nghĩa: Hãy viết e-mail cho ông Dieter Seidel.
+
+    *Herrn* có *-n* vì ở đây là Dativ, "cho ông" (Akkusativ cũng có *-n*). Trong lời chào, bạn bỏ *-n* và bỏ cả tên riêng: **Sehr geehrter Herr Seidel,**. Người Đức viết tên trước, họ sau, nên họ là từ cuối cùng.
+
+    **Làm thử:** đề ghi "Schreiben Sie an Herrn Dr. Jan Pohl." Lời chào là *Sehr geehrter Herr Dr. Pohl,*.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Phẩy, xuống dòng, chữ thường
+  tag: how
+  body: |-
+    > Sehr geehrter Herr Seidel,
+    > leider funktioniert das Licht im Keller seit Montag nicht mehr. Abends ist es dort dunkel. Wann können Sie kommen und das Licht reparieren? Ich bin ab 17 Uhr zu Hause.
+    > Mit freundlichen Grüßen
+    > Duc Pham
+
+    Nghĩa: Kính gửi ông Seidel, tiếc là đèn dưới tầng hầm hỏng từ thứ Hai. Buổi tối ở đó rất tối. Khi nào ông đến sửa đèn được? Tôi có nhà từ 17 giờ. Trân trọng, Phạm Đức.
+
+    Sau dấu phẩy, chữ *leider* viết thường. Sau lời kết không có dấu phẩy hay dấu chấm.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Hai đuôi -en đi cùng nhau
+  tag: tradeoff
+  body: |-
+    **Mit freundlich*en* Grüß*en***: *mit* đòi Dativ, và Dativ số nhiều có *-en* ở cả tính từ lẫn danh từ này. Hai dạng sai hay gặp là *Mit freundliche Grüße* và *Mit freundlichen Grüße*.
+
+    *Viele Grüße* không có *mit* nên không thêm *-n*. Lời này nhẹ hơn, đi được với *Liebe Frau Seidel*. *Liebe Grüße* để dành cho bạn bè, còn *Tschüss* không dùng trong thư này.
+  key: 'Có mit thì có -en: Mit freundlichen Grüßen.'
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Ba người nhận, một lời kết
+  tag: recap
+  body: |-
+    Chép tay ba lần, mỗi lần đổi người nhận:
+
+    - nữ, tên trong đề là Frau Inge Baum: *Sehr geehrte Frau Baum,*
+    - nam, tên trong đề là Herrn Baum: *Sehr geehrter Herr Baum,*
+    - văn phòng, không có tên: *Sehr geehrte Damen und Herren,*
+
+    Kết bằng *Mit freundlichen Grüßen*, xuống dòng, rồi tên trước họ sau: *Duc Pham*. Chữ ß trong *Grüßen* không phải chữ B, và chữ ü luôn có hai chấm.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Điền từ: "Sehr ___ Herr Pohl,"'
+  options:
+  - geehrte
+  - geehrter
+  - geehrten
+  answer: 1
+  why: 'Người nhận là nam nên có đuôi -r: geehrter Herr. "Geehrte" dành cho Frau hoặc Damen und Herren, còn "geehrten"
+    không dùng trong lời chào.'
+- q: 'Đề ghi: "Schreiben Sie Ihrer Kursleiterin, Frau Birgit Hahn, eine E-Mail." Lời chào nào đúng?'
+  options:
+  - Sehr geehrte Frau Hahn,
+  - Sehr geehrte Frau Birgit,
+  - Sehr geehrter Frau Hahn,
+  answer: 0
+  why: 'Frau đi với họ, và họ đứng cuối: Hahn. "Frau Birgit" dùng tên riêng nên sai; "geehrter" là đuôi cho nam.'
+- q: Lời kết nào viết đúng?
+  options:
+  - Mit freundliche Grüßen
+  - Mit freundlichen Grüße
+  - Mit freundlichen Grüßen
+  answer: 2
+  why: Sau "mit" là Dativ số nhiều, nên cả tính từ và danh từ đều có -en. Mỗi câu còn lại thiếu một chữ n.
+- q: Bạn viết cho văn phòng một trường nhạc, đề không cho tên ai. Bạn mở thư thế nào?
+  options:
+  - Sehr geehrte Damen und Herren,
+  - Sehr geehrte Frau Musikschule,
+  - Hallo liebe Freunde,
+  answer: 0
+  why: Không biết tên thì dùng "Damen und Herren". "Frau" phải đi với họ của một người thật, còn "liebe Freunde"
+    là chào bạn bè.

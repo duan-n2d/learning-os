@@ -1,0 +1,205 @@
+id: delf-a1-co4-03
+chapter: DELF A1 · Nghe 4 · Nhận ra tình huống
+order: 1403
+title: 'Quầy thịt, hiệu thuốc, nhà hàng: đoán nơi mua bán khi không ai gọi tên'
+level: beginner
+minutes: 11
+summary: Người nói hiếm khi nêu tên cửa hàng. Tập đoán nơi bằng món hàng, đơn vị đo và câu quen miệng của người
+  bán.
+learn:
+- Nối nhóm hàng với từng loại cửa hàng
+- Dùng un kilo, une tranche, une paire để đoán nơi
+- Tách nhà hàng khỏi cửa hàng bán cùng món
+diagram:
+  nodes:
+  - id: n1
+    label: toux, sirop
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: quầy và hàng
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: số đi kèm
+    kind: service
+    x: 50
+    y: 7
+  - id: n4
+    label: ở nhà hàng
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: cùng con gà
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: ba mẩu bằng chứng
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Không ai nói tên cửa hàng
+  tag: problem
+  body: |-
+    > **Homme :** Bonjour. Vous avez quelque chose contre la toux ?
+    > **Femme :** Oui, ce sirop. Une cuillère le matin et une le soir.
+
+    Nghĩa: Chào cô. Cô có thứ gì trị ho không? / Có, chai si rô này. Sáng một thìa, tối một thìa.
+
+    Không có chữ *pharmacie* (hiệu thuốc) nào trong lời thoại. Bạn biết đó là hiệu thuốc nhờ *la toux* (cơn ho) và *ce sirop*. Khi gặp đoạn như thế, bạn phải tự suy ra: từ món hàng tới nơi bán.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Mỗi nơi một nhóm từ
+  tag: idea
+  body: |-
+    - *la boucherie* (hàng thịt): *du bœuf* (thịt bò), *des saucisses* (xúc xích), *du jambon* (giăm bông)
+    - *le marché* (chợ): *des tomates*, *des pêches* (đào), *une salade*
+    - *la pharmacie* (hiệu thuốc): *un médicament* (thuốc), *des pansements* (băng dán)
+    - *la librairie* (hiệu sách): *un roman* (tiểu thuyết), *une BD* (truyện tranh)
+    - *le magasin de vêtements* (cửa hàng quần áo): *une jupe* (chân váy), *la cabine* (buồng thử)
+
+    Học theo cặp nơi và hàng. Khi nghe món hàng, nơi bán tự hiện ra.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Đơn vị đo cũng chỉ nơi
+  tag: idea
+  body: |-
+    - *un kilo de* (một cân): chợ, hàng thịt
+    - *une tranche de* (một lát): giăm bông, phô mai
+    - *une paire de* (một đôi): giày, tất
+    - *une carafe d'eau* (một bình nước): nhà hàng
+    - *la taille* (cỡ quần áo), *la pointure* (cỡ giày)
+
+    Người bán ở quầy hay hỏi *Et avec ceci ?* (Còn gì nữa không ạ?) sau mỗi món. Câu này cho biết khách đang mua lẻ từng thứ, không ngồi ăn.
+
+    **Làm thử:** *Je fais du 39. Vous les avez en noir ?* (Tôi đi cỡ 39. Có màu đen không?) Đó là cửa hàng nào? Cửa hàng giày.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Người phục vụ đi theo thứ tự bữa ăn
+  tag: how
+  body: |-
+    > **Femme :** Vous avez choisi, monsieur ?
+    > **Homme :** Oui, le poisson avec du riz et une carafe d'eau, s'il vous plaît.
+    > **Femme :** Très bien. Et comme dessert ?
+
+    Nghĩa: Anh chọn món chưa ạ? / Rồi, cho tôi cá với cơm và một bình nước. / Vâng. Còn món tráng miệng ạ?
+
+    Chữ *poisson* (cá) có thể kéo bạn về tranh hàng cá. Nhưng cá **với cơm**, bình nước và tráng miệng là một bữa ăn. Các từ khác của nhà hàng: *la carte* (thực đơn), *l'addition* (hoá đơn), *une table pour deux* (bàn hai người).
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Một món, hai nơi
+  tag: tradeoff
+  body: |-
+    > « Un poulet pour quatre personnes, s'il vous plaît. – Je le coupe en morceaux ? »
+    > « Le poulet, c'est avec des frites ou des légumes ? »
+
+    Nghĩa: "Cho một con gà cho bốn người ăn. / Tôi chặt miếng nhé?" và "Món gà ăn kèm khoai chiên hay rau ạ?"
+
+    Câu đầu ở hàng thịt: mua cả con, người bán chặt giúp. Câu sau ở nhà hàng: món đã nấu, có đồ ăn kèm.
+  key: Món ăn chưa cho biết nơi. Số lượng, động từ và món đi kèm mới cho biết.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Hàng, số lượng, câu quen miệng
+  tag: recap
+  body: |-
+    Khi hai người mua bán với nhau, hãy tìm ba mẩu theo thứ tự:
+
+    1. Hàng gì? (*sirop*, *saucisses*, *jupe*)
+    2. Tính bằng gì? (*un kilo*, *une tranche*, *une paire*)
+    3. Người bán nói câu nào? (*Et avec ceci ?*, *Vous avez choisi ?*)
+
+    Chỉ cần hai mẩu cùng chỉ một nơi là đủ để ghép. Nếu chỉ có tên món ăn, hãy để dấu hỏi và chờ lần nghe thứ hai.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: « – Quatre tranches de jambon, s'il vous plaît. – Voilà. Et avec ceci ? » Chọn tranh nào?
+  options:
+  - '[hình: bồi bàn đặt đĩa thức ăn xuống bàn]'
+  - '[hình: người bán đứng sau quầy thịt]'
+  - '[hình: một người đàn ông làm bánh mì kẹp trong bếp]'
+  answer: 1
+  why: « Et avec ceci ? » (Còn gì nữa không ạ?) là câu của người bán ở quầy, và « quatre tranches » (bốn lát) là
+    mua lẻ. Bồi bàn không bán theo lát, còn ở bếp nhà mình thì không ai hỏi câu đó.
+- q: « – Je peux l'essayer en 40 ? – Bien sûr, les cabines sont au fond. » Chọn tranh nào?
+  options:
+  - '[hình: một phụ nữ cầm chiếc váy trong cửa hàng quần áo]'
+  - '[hình: một phụ nữ ngồi thử giày, nhiều hộp giày quanh ghế]'
+  - '[hình: một phụ nữ mua thuốc ở quầy]'
+  answer: 0
+  why: '« Les cabines » là buồng thử đồ, chỉ có ở cửa hàng quần áo. Số 40 dễ làm bạn nghĩ tới giày, nhưng thử giày
+    thì không cần buồng, và giày sẽ là « les essayer ». Nghĩa: Tôi thử cỡ 40 được không? / Vâng, buồng thử ở cuối
+    cửa hàng.'
+- q: « – L'addition, s'il vous plaît. – Tout de suite, monsieur. Vous payez par carte ? » Chọn tranh nào?
+  options:
+  - '[hình: khách trả tiền cho người bán rau ngoài chợ]'
+  - '[hình: khách xếp hàng ở quầy tính tiền siêu thị]'
+  - '[hình: khách ngồi ở bàn, đĩa đã trống, bồi bàn đứng cạnh]'
+  answer: 2
+  why: « L'addition » là hoá đơn của quán ăn. Trả tiền bằng thẻ thì nơi nào cũng có, nên chữ « carte » không phân
+    biệt được ba tranh.
+- q: « – Elles sont bonnes, vos pêches ? – Goûtez, madame ! Trois euros le kilo. » Chọn tranh nào?
+  options:
+  - '[hình: một phụ nữ ăn bánh đào trong tiệm bánh]'
+  - '[hình: người bán và khách bên sạp trái cây]'
+  - '[hình: một phụ nữ hái đào trên cây trong vườn]'
+  answer: 1
+  why: '« Trois euros le kilo » là giá theo cân, « goûtez » là mời nếm thử: cảnh ở chợ. Hái đào trong vườn thì không
+    có giá, còn bánh đào không bán theo cân. Nghĩa: Đào của anh có ngon không? / Chị nếm đi! Ba euro một cân.'

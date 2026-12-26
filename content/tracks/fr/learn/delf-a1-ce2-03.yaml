@@ -1,0 +1,211 @@
+id: delf-a1-ce2-03
+chapter: DELF A1 · Đọc 2 · Tìm đường, tìm chỗ
+order: 1703
+title: 'Voie, quai, porte: tìm đúng chỗ trên bảng ga và sân bay'
+level: beginner
+minutes: 10
+summary: Trên bảng ga và sân bay có rất nhiều số. Tập biết số nào chỉ chỗ đứng, số nào là tên chuyến, và đọc dòng
+  thông báo đổi chỗ.
+learn:
+- Phân biệt voie, quai, voiture, place
+- 'Đọc bảng sân bay: comptoir, porte, terminal, tapis'
+- Dùng dòng "changement" thay cho dòng cũ
+diagram:
+  nodes:
+  - id: n1
+    label: toàn là số
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: chữ ở nhà ga
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: vé và bảng
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: chữ ở sân bay
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: hai điểm đến
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: số nào, của gì
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Bốn dòng, bảy con số
+  tag: problem
+  body: |-
+    > DÉPARTS
+    > Angers, train 3508 : voie 2
+    > Quimper, train 8715 : voie 5
+    > Angers, car 12 : gare routière
+    > Attention, changement de voie : le train 8715 part voie 7.
+
+    Nghĩa: Giờ đi. Angers, tàu 3508: đường ray số 2. Quimper, tàu 8715: đường ray số 5. Angers, xe khách số 12: bến xe khách. Chú ý, đổi đường ray: tàu 8715 đi từ đường ray số 7.
+
+    Trong số đó, chỉ vài con số trả lời câu hỏi "đứng ở đâu". Số còn lại là tên của tàu và xe.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Mỗi con số có một danh từ đi trước
+  tag: idea
+  body: |-
+    - *la voie 2*: đường ray số 2, nơi tàu đỗ
+    - *le quai*: sân ga, chỗ bạn đứng chờ
+    - *la voiture 14*: toa số 14 (không phải ô tô)
+    - *la place 62*: ghế số 62 (không phải quảng trường)
+    - *le guichet*: quầy bán vé
+    - *la consigne*: chỗ gửi hành lý
+    - *la gare routière*: bến xe khách, chỗ của *le car*
+
+    *Voiture* và *place* là hai chữ bạn đã biết với nghĩa khác. Trên vé tàu, chúng chỉ toa và ghế.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Ghép tờ vé với tấm bảng
+  tag: how
+  body: |-
+    > Billet : Quimper, train 8715, voiture 14, place 62
+
+    Nghĩa: Vé: Quimper, tàu 8715, toa 14, ghế 62.
+
+    *Sur quelle voie est votre train ?* (Tàu của bạn ở đường ray nào?) Lấy số tàu trên vé, dò trên bảng: 8715 ở *voie 5*. Chưa xong: dòng cuối nói tàu này đổi sang *voie 7*. Đáp án là 7.
+
+    **Làm thử:** *Vous allez à Angers en car. Où est-ce que vous attendez ?* (Bạn đi Angers bằng xe khách. Bạn chờ ở đâu?) Đáp án: *à la gare routière*. Đường ray số 2 dành cho người đi Angers bằng tàu.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: 'Quầy, cửa, băng chuyền: ba chỗ, ba việc'
+  tag: how
+  body: |-
+    > Vol 2214, Lisbonne
+    > Enregistrement : terminal 2, comptoirs 21 à 25
+    > Embarquement : porte B12
+
+    Nghĩa: Chuyến bay 2214, Lisbon. Làm thủ tục: nhà ga số 2, quầy 21 đến 25. Lên máy bay: cửa B12.
+
+    - *l'enregistrement*: làm thủ tục, gửi hành lý, ở *le comptoir* (quầy)
+    - *l'embarquement*: lên máy bay, ở *la porte* (cửa)
+    - *les arrivées*: khu đến, nơi lấy va li ở *le tapis* (băng chuyền)
+
+    Muốn gửi va li thì tới quầy 21 đến 25. Muốn lên máy bay thì tới cửa B12.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Số gần giống và dòng đã cũ
+  tag: tradeoff
+  body: |-
+    Bảng ga đặt bẫy theo hai cách:
+
+    - **Trùng tên thành phố:** Angers có hai dòng, một tàu, một xe khách. Câu hỏi sẽ có thêm chữ *en train* hoặc *en car*.
+    - **Dòng cũ vẫn in:** *voie 5* còn trên bảng dù đã đổi. Các chữ báo hiệu: *changement* (thay đổi), *nouveau quai* (sân ga mới), *annulé*, *supprimé* (bị huỷ).
+
+    Hai chuyến có số gần giống như 2214 và 2241 cũng dễ lẫn, nên hãy so đủ bốn chữ số.
+  key: Thông báo đổi chỗ thay thế con số trong bảng.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Đọc danh từ trước con số
+  tag: recap
+  body: |-
+    Với mỗi bảng, làm ba việc: tìm dòng của điểm đến, kiểm tra phương tiện hoặc số chuyến, rồi đọc danh từ đứng trước con số bạn định chọn. *Voie*, *quai*, *porte*, *comptoir* là chỗ. *Train*, *vol*, *car* là tên chuyến.
+
+    Trước khi khoanh, nhìn xuống cuối bảng xem có dòng *Attention* hay *changement* nào nhắc tới chuyến của bạn không.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Vé của bạn: "Dijon, train 6240, voiture 5, place 78". Bảng ở ga: "Dijon, train 6240 : voie 3". Câu hỏi: "Sur
+    quelle voie est votre train ?"'
+  options:
+  - voie 3
+  - voie 5
+  - voie 78
+  answer: 0
+  why: Bảng ghi tàu 6240 ở "voie 3". Số 5 là số toa (voiture), số 78 là số ghế (place), cả hai chỉ dùng khi bạn
+    đã lên tàu.
+- q: 'Đọc: "Le car pour Annecy part devant la gare, arrêt numéro 6. N''allez pas sur les quais !" Câu hỏi: "Où est-ce
+    que vous attendez le car ?"'
+  options:
+  - sur le quai 6
+  - devant la gare
+  - dans le hall de la gare
+  answer: 1
+  why: Xe khách đi từ trước cửa ga, trạm số 6. Số 6 là số trạm (arrêt), không phải sân ga, và bảng còn dặn đừng
+    vào sân ga. Sảnh ga (le hall) không được nhắc.
+- q: 'Đọc bảng sân bay: "Vol 518, Genève : porte D4. Vol 581, Porto : porte D14. Changement : vol 518, porte D9."
+    Câu hỏi: "Vous allez à Genève. Quelle est votre porte ?"'
+  options:
+  - la porte D4
+  - la porte D14
+  - la porte D9
+  answer: 2
+  why: Genève là chuyến 518, và dòng "Changement" đổi chuyến này sang cửa D9. D4 là thông tin cũ. D14 thuộc chuyến
+    581 đi Porto, số chuyến gần giống.
+- q: 'Đọc: "Enregistrement : comptoirs 30 à 36. Embarquement : portes A1 à A9. Arrivées, bagages : tapis 2." Câu
+    hỏi: "Vous arrivez de Montréal et vous cherchez votre valise. Où est-ce que vous allez ?"'
+  options:
+  - au tapis 2
+  - aux comptoirs 30 à 36
+  - aux portes A1 à A9
+  answer: 0
+  why: Người vừa đến lấy va li ở băng chuyền (le tapis) số 2. Quầy 30 đến 36 là nơi gửi hành lý trước khi bay, các
+    cửa A là nơi lên máy bay.

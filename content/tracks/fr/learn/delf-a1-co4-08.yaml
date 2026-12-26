@@ -1,0 +1,207 @@
+id: delf-a1-co4-08
+chapter: DELF A1 · Nghe 4 · Nhận ra tình huống
+order: 1408
+title: 'Hai tranh thừa và mười lăm giây: cách ghép để không sai dây chuyền'
+level: beginner
+minutes: 11
+summary: Ghép nhầm một tranh có thể làm hỏng cả đoạn sau. Tập ghi chắc hay ngờ, bỏ qua đúng lúc và dùng tranh còn
+  lại ở lần nghe thứ hai.
+learn:
+- Nhận ra tranh thừa được gài bằng một từ có thật
+- Ghi dấu chắc và dấu ngờ trong mười lăm giây
+- Loại trừ bằng danh sách tranh còn lại
+diagram:
+  nodes:
+  - id: n1
+    label: sai dây chuyền
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: thừa gần, thừa xa
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: mười lăm giây
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: tranh còn lại
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: nghe để loại
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: ô trống cuối cùng
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Một tranh sai kéo theo tranh thứ hai
+  tag: problem
+  body: |-
+    Bạn ghép vội đoạn 2 vào tranh C. Tới đoạn 4, bạn nghe rõ một cảnh giống hệt tranh C, nhưng tranh đó "đã có chủ". Bạn bèn chọn đại một tranh khác cho đoạn 4.
+
+    Kết quả là sai cả đoạn 2 lẫn đoạn 4, mất 4 điểm, dù bạn hiểu đoạn 4. Lỗi không nằm ở tai mà ở cách ghi: bạn đã coi một phỏng đoán là điều chắc chắn. Bài này sửa đúng chỗ đó.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Tranh thừa cũng có mặt trong lời thoại
+  tag: idea
+  body: |-
+    > **Femme :** On prend le métro pour aller au concert ?
+    > **Homme :** Non, il fait beau. On y va à pied !
+
+    - [hình: hai người trên tàu điện ngầm]
+    - [hình: hai người nghe ban nhạc]
+    - [hình: hai người đi bộ trên phố có nắng]
+
+    Nghĩa: Mình đi tàu điện ngầm tới buổi hoà nhạc nhé? / Không, trời đẹp mà. Mình đi bộ!
+
+    Tranh đúng là tranh thứ ba. Hai tranh kia là **thừa gần**: từ của chúng (*métro*, *concert*) có vang lên, nhưng tàu bị từ chối, còn hoà nhạc là việc sắp tới. **Thừa xa** là tranh không ai nhắc tới một chữ nào.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Ba ký hiệu là đủ
+  tag: how
+  body: |-
+    Sau mỗi đoạn, làm đúng ba việc:
+
+    1. Ghi chữ cái của tranh ngay lập tức.
+    2. Thêm dấu **!** nếu bạn chỉ ra được từ làm bằng chứng, dấu **?** nếu chỉ thấy hợp hợp.
+    3. Phân vân thì ghi cả hai chữ cái, ví dụ "A/F ?".
+
+    Hết 15 giây, chuyển sang đoạn mới dù chưa xong. Nghĩ tiếp về đoạn cũ trong lúc đoạn mới đang phát thì bạn mất cả hai.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Lập danh sách trước lần nghe hai
+  tag: how
+  body: |-
+    > Đoạn 1 : D !
+    > Đoạn 2 : A/F ?
+    > Đoạn 3 : B !
+    > Đoạn 4 : chưa có
+
+    Tranh D và B đã chắc, vậy còn A, C, E, F. Đoạn 2 chỉ cần một câu trả lời: A hay F. Đoạn 4 thì xem C và E trước, rồi mới tới tranh mà đoạn 2 không dùng.
+
+    Từ sáu tranh, bạn đã thu còn hai hoặc ba cho mỗi đoạn chưa xong. Lần nghe thứ hai, hãy nghe để **chọn giữa các tranh đó**, đừng nghe lại từ đầu như chưa biết gì.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Tìm lý do bỏ một tranh
+  tag: tradeoff
+  body: |-
+    Đoạn 4 ở trên là:
+
+    > **Homme :** Allô, Sophie ? Je suis devant chez toi, mais tu n'ouvres pas.
+    > **Femme :** Oh, la sonnette est cassée ! J'arrive.
+
+    Nghĩa: A lô, Sophie? Anh đang ở trước nhà em mà em không mở cửa. / Ôi, chuông hỏng rồi! Em ra ngay.
+
+    **Làm thử:** tranh C là [hình: một người đàn ông gọi điện trước cửa nhà], tranh E là [hình: một người đàn ông gọi điện ở bàn làm việc]. Chọn C. Lý do loại E: *devant chez toi* (trước nhà em).
+  key: Loại một tranh cũng cần bằng chứng, giống như khi chọn.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Đừng nộp bài còn đoạn chưa ghép
+  tag: recap
+  body: |-
+    Một đoạn để trống chắc chắn không có điểm. Trước khi nộp, hãy kiểm:
+
+    - bốn đoạn đều có một chữ cái
+    - không chữ cái nào dùng hai lần
+    - còn đúng hai tranh trống
+
+    Nếu hai đoạn cùng đòi một tranh, giữ tranh đó cho đoạn có dấu **!** và tìm cho đoạn kia trong số tranh còn lại.
+
+    Chữ cái chỉ là ghi nháp. Đề mẫu chính thức yêu cầu viết **số của hội thoại** dưới tranh: "đoạn 2 là F" thì ghi số 2 dưới tranh F.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: « – On va à la plage ? – Avec cette pluie ? Non, on reste ici et on joue aux cartes ! » Chọn tranh nào?
+  options:
+  - '[hình: hai người nằm trên bãi biển]'
+  - '[hình: hai người che ô đi trên phố]'
+  - '[hình: hai người chơi bài trong nhà]'
+  answer: 2
+  why: Biển bị từ chối, còn mưa là lý do ở lại. Việc họ làm là « on reste ici et on joue aux cartes » (ở lại đây
+    chơi bài). Hai tranh kia là tranh thừa gần, vì « plage » và « pluie » có vang lên.
+- q: Bạn chắc chắn đoạn 1 là tranh B. Với đoạn 2, bạn phân vân giữa B và F. Cách xử lý nào hợp lý nhất?
+  options:
+  - Ghép đoạn 2 với F, rồi kiểm lại ở lần nghe thứ hai
+  - Ghép cả đoạn 1 lẫn đoạn 2 với B cho an toàn
+  - Bỏ trống đoạn 2, vì bạn chưa chắc chắn hoàn toàn về nó
+  answer: 0
+  why: Mỗi tranh chỉ ứng với một hội thoại, nên B đã chắc thì đoạn 2 còn F. Dùng B hai lần thì ít nhất một đoạn
+    sai. Bỏ trống thì chắc chắn không có điểm.
+- q: Đoạn 3 vừa phát xong. Bạn đã rõ đoạn 3 nhưng vẫn còn ngờ đoạn 2. Trong mười lăm giây này nên làm gì?
+  options:
+  - Nghĩ tiếp về đoạn 2 cho tới khi thật chắc
+  - Ghi đoạn 3 trước, để nguyên dấu hỏi ở đoạn 2
+  - Đổi đoạn 2 sang một tranh thừa bất kỳ
+  answer: 1
+  why: Khoảng nghỉ sau đoạn 3 là để ghi đoạn 3 khi còn nhớ rõ. Dấu hỏi ở đoạn 2 dành cho lần nghe thứ hai. Đổi bừa
+    sang tranh khác là không có bằng chứng.
+- q: « – Il n'y a plus de lait ! – Alors, prends ton thé sans lait. » Chọn tranh nào?
+  options:
+  - '[hình: một người lấy hộp sữa trên kệ siêu thị]'
+  - '[hình: một người cầm hộp sữa rỗng]'
+  - '[hình: một con mèo uống sữa trong bát]'
+  answer: 1
+  why: « Il n'y a plus de lait » là hết sữa rồi, và người kia khuyên uống trà không sữa. Họ không đi mua, và không
+    ai nói tới con mèo. Chữ « lait » vang lên nhưng chưa đủ để chọn hai tranh kia.

@@ -1,0 +1,197 @@
+id: delf-a1-co4-06
+chapter: DELF A1 · Nghe 4 · Nhận ra tình huống
+order: 1406
+title: 'Hỏi đường, xin lỗi, phàn nàn, chúc mừng: người nói muốn gì?'
+level: beginner
+minutes: 11
+summary: Có hội thoại không cho biết nơi nào cả. Tập nhận ra ý định của người nói qua câu mở đầu và nhất là qua
+  câu đáp.
+learn:
+- Nối mỗi ý định với vài câu cố định
+- Phân biệt ba cách dùng của excusez-moi
+- Dùng câu đáp để đoán ngược câu đầu
+diagram:
+  nodes:
+  - id: n1
+    label: nơi không rõ
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: hỏi và nhờ
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: vui và bực
+    kind: service
+    x: 84
+    y: 14
+  - id: n4
+    label: excusez-moi
+    kind: storage
+    x: 84
+    y: 46
+  - id: n5
+    label: câu đáp
+    kind: client
+    x: 50
+    y: 46
+  - id: n6
+    label: động từ ý định
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Không có từ nào chỉ nơi
+  tag: problem
+  body: |-
+    > **Homme :** Oh, pardon ! Je suis vraiment désolé !
+    > **Femme :** Ce n'est pas grave, c'est seulement de l'eau.
+
+    Nghĩa: Ôi, xin lỗi! Tôi thật sự xin lỗi! / Không sao đâu, chỉ là nước thôi mà.
+
+    Quán cà phê, văn phòng hay nhà riêng? Lời thoại không cho biết. Nhưng việc xảy ra thì rõ: anh ta làm đổ nước và xin lỗi. Tranh đúng là [hình: cốc nước đổ trên bàn, người đàn ông giơ tay xin lỗi], dù cảnh nền là gì.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Bốn ý định cần được giúp
+  tag: idea
+  body: |-
+    - mua: *Je voudrais…* (Tôi muốn…), *C'est combien ?* (Bao nhiêu tiền?)
+    - hỏi đường: *Je cherche…* (Tôi tìm…), *Pour aller à… ?* (Đi tới… thế nào?)
+    - đặt chỗ: *Je voudrais réserver…* (Tôi muốn đặt…)
+    - nhờ giúp: *Vous pouvez m'aider ?* (Anh giúp tôi được không?)
+
+    *Je voudrais* mở đầu cho cả mua lẫn đặt chỗ, nên hãy nghe động từ theo sau. *Je voudrais réserver une table* chưa phải là đang ngồi ăn: tranh thường là một người gọi điện thoại.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Bốn ý định nói ra cảm xúc
+  tag: idea
+  body: |-
+    - xin lỗi: *Pardon*, *Je suis désolé* (Tôi rất tiếc)
+    - phàn nàn: *Il y a un problème* (Có vấn đề rồi), *Ce n'est pas normal* (Thế này không được)
+    - chúc mừng: *Félicitations !*, *Bravo !*, *Bon anniversaire !*
+    - cảm ơn: *C'est très gentil* (Anh tốt quá), *Merci pour tout*
+
+    Trong tranh, phàn nàn là khuôn mặt nhăn và ngón tay chỉ vào món đồ. Chúc mừng là cái bắt tay, cái ôm hoặc bó hoa. Hãy ghi ý định thành một chữ cạnh tranh: "xin lỗi", "chê", "mừng".
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Một câu mở đầu, ba ý định
+  tag: tradeoff
+  body: |-
+    > « Excusez-moi, la mairie, c'est loin ? »
+    > « Excusez-moi, il y a une erreur : nous avons pris deux thés, pas trois. »
+    > « Oh, excusez-moi ! Je vous ai fait mal ? »
+
+    Nghĩa: "Xin lỗi, toà thị chính có xa không?" "Xin lỗi, có nhầm lẫn: chúng tôi gọi hai trà, không phải ba." "Ôi, xin lỗi! Tôi có làm chị đau không?"
+
+    Câu đầu hỏi đường, câu hai phàn nàn về hoá đơn, chỉ câu ba mới thật sự xin lỗi.
+  key: Excusez-moi thường chỉ để gọi người ta chú ý. Ý định nằm ở câu ngay sau.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Đi ngược từ câu trả lời
+  tag: how
+  body: |-
+    - *Ce n'est pas grave* (Không sao): người kia vừa xin lỗi
+    - *Je vous en prie* hoặc *De rien* (Không có gì): vừa cảm ơn
+    - *C'est tout droit* (Đi thẳng): vừa hỏi đường
+    - *Voilà, ça fait huit euros* (Đây, tám euro): vừa mua
+
+    **Làm thử:** bạn lỡ câu đầu, chỉ nghe được câu đáp: *Merci ! Seize sur vingt, je suis très content !* (Cảm ơn! Mười sáu trên hai mươi, mình vui lắm!) Người kia đã nói gì? Một lời chúc mừng, kiểu *Bravo pour ton examen !* (Chúc mừng bạn thi tốt!).
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Đặt cho mỗi tranh một động từ
+  tag: recap
+  body: |-
+    Ngoài nơi và người, hãy đặt cho tranh một động từ ý định: mua, hỏi đường, đặt chỗ, nhờ, xin lỗi, phàn nàn, chúc mừng, cảm ơn.
+
+    Khi nghe, câu đầu cho bạn giả thuyết, câu đáp xác nhận. Câu đầu là *Excusez-moi* mà câu đáp là *à gauche, après le pont* (rẽ trái, qua cầu) thì đó là hỏi đường. Hai câu không khớp với nhau thì để dấu hỏi và nghe lại.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: « – Félicitations, Hugo ! C'est une fille ou un garçon ? – Une fille ! Elle s'appelle Rose. » Chọn tranh nào?
+  options:
+  - '[hình: một người đàn ông khoe ảnh em bé, bạn bè bắt tay anh]'
+  - '[hình: một người đàn ông đẩy xích đu cho bé gái ở công viên]'
+  - '[hình: bác sĩ khám cho một bé gái, bố đứng cạnh]'
+  answer: 0
+  why: « Félicitations » là chúc mừng, ở đây là mừng em bé mới sinh. Ở công viên hay phòng khám không ai hỏi « une
+    fille ou un garçon ? » vì đã thấy đứa bé.
+- q: « – Monsieur, cette radio est neuve et elle ne marche pas ! – Je suis désolé. Vous avez le ticket ? » Chọn
+    tranh nào?
+  options:
+  - '[hình: một phụ nữ nghe radio trong bếp]'
+  - '[hình: một phụ nữ vui vẻ chọn radio trên kệ]'
+  - '[hình: một phụ nữ cau mày trả radio]'
+  answer: 2
+  why: 'Chị phàn nàn: máy mới mà không chạy. Người bán xin lỗi và hỏi hoá đơn (« le ticket »). Người đang chọn hàng
+    chưa có hoá đơn, còn ở nhà thì không có người bán.'
+- q: « – Pardon, je cherche le stade. – Suivez cette rue, c'est juste après le pont. » Chọn tranh nào?
+  options:
+  - '[hình: hai người ngồi xem bóng đá trong sân vận động]'
+  - '[hình: một người cầm bản đồ nói với người qua đường]'
+  - '[hình: hai người va vào nhau trên vỉa hè, một người xin lỗi]'
+  answer: 1
+  why: « Je cherche… » và « suivez cette rue » (đi theo phố này) là hỏi đường và chỉ đường. « Pardon » ở đây để
+    gọi người khác, không phải xin lỗi vì va chạm. Sân vận động là nơi họ sắp tới.
+- q: 'Bạn chỉ nghe rõ câu đáp: « Je vous en prie, madame. » Câu nào có thể đứng ngay trước nó?'
+  options:
+  - « Merci pour votre aide, monsieur. »
+  - « Cette assiette est sale, monsieur. »
+  - « Vous avez l'heure, monsieur ? »
+  answer: 0
+  why: « Je vous en prie » (Không có gì) đáp lại lời cảm ơn. Bị chê đĩa bẩn thì phải xin lỗi, được hỏi giờ thì phải
+    nói giờ.

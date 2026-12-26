@@ -1,0 +1,207 @@
+id: delf-a1-po1-03
+chapter: DELF A1 · Nói 1 · Trả lời về bản thân
+order: 2203
+title: Đánh vần tên Việt, đọc số điện thoại cho người Pháp chép được
+level: beginner
+minutes: 11
+summary: Phân biệt họ và tên, đọc từng chữ cái theo tiếng Pháp, rồi nói số điện thoại theo từng cặp hai chữ số.
+learn:
+- Phân biệt nom de famille và prénom
+- Tên gọi các chữ cái hay bị đọc sai
+- Đọc số điện thoại theo cặp, kể cả từ 70 đến 99
+diagram:
+  nodes:
+  - id: n1
+    label: tên khó chép
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: họ và tên
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: chữ cái
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: dấu tiếng Việt
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: số theo cặp
+    kind: client
+    x: 83
+    y: 48
+  - id: n6
+    label: thuộc như bài hát
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Người nghe chưa từng gặp tên bạn
+  tag: problem
+  body: |-
+    > Examinateur : Vous vous appelez comment ?
+    > Khánh : Je m'appelle Bùi Quốc Khánh.
+    > Examinateur : Vous pouvez épeler votre nom de famille, s'il vous plaît ?
+    > Khánh : Oui. Bùi : B, U, I.
+
+    Nghĩa: Anh tên gì? Tôi tên Bùi Quốc Khánh. Anh đánh vần họ của anh được không? Vâng. Bùi: B, U, I.
+
+    Động từ cần nghe ra là *épeler* (đánh vần). Cũng có thể gặp câu *Comment ça s'écrit ?* (Viết thế nào?). Cả hai đều chờ bạn đọc từng chữ cái.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Nom là họ, prénom là tên
+  tag: idea
+  body: |-
+    Tiếng Việt nói họ trước, nên câu hỏi về *nom* và *prénom* dễ làm bạn đảo ngược.
+
+    - *le nom de famille*, nói gọn *le nom* (họ): Bùi
+    - *le prénom* (tên gọi): Khánh
+
+    Nói rõ hai phần thì người nghe không phải đoán: *Mon nom de famille, c'est Bùi. Mon prénom, c'est Khánh.* (Họ của tôi là Bùi. Tên của tôi là Khánh.)
+
+    **Làm thử:** Đặng Ngọc Yến trả lời thế nào khi nghe *Votre prénom ?* Đáp: *Yến.*
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Coi chừng cách đọc tiếng Anh
+  tag: how
+  body: |-
+    Nhiều chữ cái tiếng Pháp nghe khá giống tên chữ cái tiếng Việt: B, P, T, V cũng kết thúc bằng âm "ê". Những chữ dễ trượt:
+
+    - **E** gần như "ơ", **I** đọc "i", **A** đọc "a"
+    - **D** đọc như tên chữ Đ ("đê"), không phải "dê"
+    - **G** gần như "giê", **J** gần như "gi", âm đầu là âm *j* trong *bonjour*
+    - **H** là *ache*: "a" rồi khép bằng âm *ch* của *chat* (con mèo)
+    - **Y** là *i grec*, **W** là *double vé*
+    - **U** chu môi như "u" nhưng lưỡi đặt như "i"
+
+    Hai chữ giống nhau đứng liền thì nói *deux*: *deux L* (hai chữ L).
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Đọc chữ trần, bỏ dấu thanh
+  tag: how
+  body: |-
+    Tiếng Pháp không có tên gọi cho dấu hỏi, dấu nặng hay chữ Ơ, Ư. Khi đánh vần, chỉ đọc chữ cái trần: *Phước* thành P, H, U, O, C.
+
+    Nếu muốn kỹ hơn, dấu mũ có tên là *accent circonflexe*: Ê là *E accent circonflexe*.
+
+    Đọc chậm, nghỉ sau mỗi hai hoặc ba chữ. Với *Nguyễn*: **N, G**, nghỉ, **U, Y**, nghỉ, **E, N**. Nói liền một hơi thì người chép dễ lẫn hai chữ N với G.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Mười chữ số, năm cặp
+  tag: how
+  body: |-
+    Người Pháp đọc số điện thoại theo từng cặp:
+
+    > 06 39 98 41 72
+    > zéro six, trente-neuf, quatre-vingt-dix-huit, quarante et un, soixante-douze
+
+    Nghĩa: không sáu, ba chín, chín tám, bốn mốt, bảy hai.
+
+    Từ 70 trở lên là phép cộng: 72 là *soixante-douze* (60 + 12), 83 là *quatre-vingt-trois* (4 × 20 + 3), 98 là *quatre-vingt-dix-huit* (80 + 18). Số di động Việt Nam cũng có mười chữ số, nên chia được thành năm cặp.
+  key: Nghe soixante hay quatre-vingt thì chờ hết cụm mới biết là 6 hay 7, 8 hay 9.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Ba thứ nên đọc trơn trước ngày thi
+  tag: recap
+  body: |-
+    1. Họ của bạn, từng chữ cái.
+    2. Tên của bạn, từng chữ cái.
+    3. Số điện thoại của bạn, năm cặp số.
+
+    Viết ra giấy, đọc to mười lần, rồi đọc cho một người khác chép. Họ chép đúng mà không cần hỏi lại là đạt.
+
+    Nếu bí ở một cặp số khó, đọc rời từng chữ số vẫn hiểu được: 74 thành *sept, quatre* (bảy, bốn).
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Bạn tên Đặng Ngọc Yến. Giám khảo hỏi: "Vous pouvez épeler votre prénom ?" Bạn đọc những chữ nào?'
+  options:
+  - Y, E, N
+  - D, A, N, G
+  - N, G, O, C
+  answer: 0
+  why: '"Prénom" là tên gọi, tức là Yến. D, A, N, G là họ (nom de famille). Ngọc là tên đệm, không phải phần được
+    hỏi.'
+- q: 'Bạn nghe: "gé, i, a, enne, gé". Người đó tên gì?'
+  options:
+  - Gian
+  - Giang
+  - Jang
+  answer: 1
+  why: 'Chữ cuối đọc là "gé" nên tên kết thúc bằng G: Giang. Thiếu chữ đó thì thành Gian. Chữ J đọc là "ji", không
+    phải "gé".'
+- q: Số nào được đọc là "zéro six, trente-neuf, quatre-vingt-dix-huit, soixante-quinze, quatre-vingt-trois" ?
+  options:
+  - 06 39 98 65 83
+  - 06 39 98 75 93
+  - 06 39 98 75 83
+  answer: 2
+  why: '"Soixante-quinze" là 60 + 15 = 75, còn 65 là "soixante-cinq". "Quatre-vingt-trois" là 80 + 3 = 83, còn 93
+    là "quatre-vingt-treize".'
+- q: 'Bạn nói: "Mon nom de famille, c''est Lưu." Giám khảo hỏi: "Comment ça s''écrit ?" Bạn đáp thế nào?'
+  options:
+  - L, U, U.
+  - Oui, c'est ça, Lưu.
+  - Très bien, merci.
+  answer: 0
+  why: '"Comment ça s''écrit ?" (Viết thế nào?) chờ bạn đọc từng chữ cái, bỏ dấu của chữ Ư. Nhắc lại họ không giúp
+    người nghe chép. "Très bien, merci" là câu đáp khi được hỏi thăm sức khoẻ.'

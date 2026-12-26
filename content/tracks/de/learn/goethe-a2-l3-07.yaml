@@ -1,0 +1,209 @@
+id: goethe-a2-l3-07
+chapter: Goethe A2 · Lesen Teil 3 · E-mail
+order: 2407
+title: 'mir, dir, ihm, ihr: ai đưa gì cho ai'
+level: intermediate
+minutes: 11
+summary: Đọc đúng người cho và người nhận trong e-mail, kể cả khi người nhận đứng đầu câu.
+learn:
+- Bảng đại từ Dativ đọc theo cặp
+- 'Nhóm động từ có người nhận: geben, schenken, leihen'
+- Người đứng đầu câu chưa chắc là người làm
+- Lật geben thành bekommen, gehören thành sein Auto
+diagram:
+  nodes:
+  - id: n1
+    label: khoá nấu ăn
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: bảng Dativ
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: hai nhóm
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: đứng đầu câu
+    kind: storage
+    x: 83
+    y: 12
+  - id: n5
+    label: lật câu
+    kind: client
+    x: 83
+    y: 48
+  - id: n6
+    label: mũi tên
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Quà đi từ ai tới ai
+  tag: problem
+  body: |-
+    > Liebe Janne,
+    > stell dir vor, Knut hat mir einen Kochkurs geschenkt! Bald kann ich dir ein richtiges Menü kochen. Meiner Mutter habe ich auch schon in der Küche geholfen, und sie hat mir ihr altes Kochbuch gegeben.
+    > Deine Swea
+
+    Nghĩa: Janne thân mến, bạn tưởng tượng xem, Knut tặng mình một khoá học nấu ăn! Sắp tới mình có thể nấu cho bạn một bữa đàng hoàng. Mình cũng đã phụ mẹ trong bếp, và mẹ cho mình cuốn sách nấu ăn cũ của mẹ. Swea.
+
+    > Swea hat
+    > a Knut einen Kurs geschenkt. b ein Kochbuch bekommen. c Janne ein Menü gekocht.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Tám chữ trả lời câu hỏi cho ai
+  tag: idea
+  body: |-
+    - *ich* thành **mir**, *du* thành **dir**
+    - *er* thành **ihm**, *sie* (cô ấy) thành **ihr**
+    - *wir* thành **uns**, *ihr* thành **euch**
+    - *sie* (họ) thành **ihnen**, *Sie* thành **Ihnen**
+
+    Danh từ đổi mạo từ: *der Bruder* thành *dem Bruder*, *die Mutter* thành *der Mutter*, *die Kinder* thành *den Kindern*.
+
+    Để ý *der Mutter*: ở đây *der* không báo giống đực. Nó báo rằng mẹ là người nhận: *Ich gebe **der Mutter** das Buch.* (Mình đưa sách cho mẹ.)
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Động từ nào kéo theo người nhận
+  tag: how
+  body: |-
+    **Có người nhận và có đồ vật:** *geben* (đưa), *schenken* (tặng), *schicken* (gửi), *zeigen* (cho xem), *leihen* (cho mượn), *bringen* (mang tới), *erzählen* (kể).
+
+    > Er leiht **mir** sein Auto. (Anh ấy cho mình mượn ô tô.)
+
+    **Chỉ có người nhận:** *helfen* (giúp), *danken* (cảm ơn), *antworten* (trả lời), *gratulieren* (chúc mừng).
+
+    > Ich helfe **ihm**. (Mình giúp anh ấy.)
+
+    Với nhóm một, ghi mũi tên bên lề: Knut → Swea, khoá học. Mẹ → Swea, sách.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Người đầu câu chưa chắc là người làm
+  tag: tradeoff
+  body: |-
+    > **Meiner Mutter** habe ich in der Küche geholfen.
+
+    Nghĩa: Mình đã phụ mẹ trong bếp. Tiếng Việt quen đặt người làm ở đầu câu, nên đọc lướt dễ hiểu thành "mẹ giúp mình".
+
+    Hai dấu hiệu để sửa lại: *meiner* là Dativ, vậy mẹ là người nhận. Động từ *habe* chia theo *ich*, vậy người làm là *ich*.
+
+    **Làm thử:** *Dem Nachbarn hat Swea den Schlüssel gegeben.* Ai đang giữ chìa khoá? Người hàng xóm, vì *dem* báo người nhận.
+  key: Tìm người làm bằng đuôi động từ, đừng tìm bằng vị trí đầu câu.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Từ geben sang bekommen
+  tag: how
+  body: |-
+    Đề có thể kể lại cùng một việc từ phía người nhận:
+
+    - *Die Mutter gibt Swea ein Buch.* thành *Swea bekommt ein Buch.* (Swea được một cuốn sách.)
+    - *Das Bild gefällt ihm.* thành *Er mag das Bild.* (Anh ấy thích bức tranh.)
+    - *Das Auto gehört ihr.* thành *Es ist ihr Auto.* (Đó là xe của cô ấy.)
+
+    Trong thư của Swea, mẹ là người đưa sách, Swea là người nhận. Đáp án **b**. Phương án a lật ngược mũi tên của khoá học. Phương án c lấy một việc sắp tới (*Bald kann ich …*) làm việc đã xong.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Vẽ một mũi tên cho mỗi món đồ
+  tag: recap
+  body: |-
+    Mỗi khi thấy *geben, schenken, leihen, schicken*, ghi: người cho → người nhận, món đồ. Ba giây cho một mũi tên.
+
+    Khi đọc phương án, vẽ mũi tên của nó rồi so chiều. Phương án sai thường giữ nguyên hai cái tên và món đồ, chỉ quay đầu mũi tên.
+
+    Riêng *leihen* cần cẩn thận: *Ich leihe dir das Zelt* là mình cho bạn mượn. *Ich leihe mir das Zelt von dir* là mình mượn của bạn.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'E-mail của Piet: „Meinem Bruder habe ich für den Urlaub mein Zelt geliehen. Er kommt erst am Sonntag zurück.“
+    Wer hat das Zelt jetzt?'
+  options:
+  - Piet.
+  - Piets Vater.
+  - Piets Bruder.
+  answer: 2
+  why: „Meinem Bruder“ là Dativ, vậy anh trai là người nhận; „habe ich“ cho biết Piet là người cho mượn. Người anh
+    Chủ nhật mới về nên lều còn ở chỗ anh. Bố không được nhắc tới.
+- q: 'E-mail của Ronja: „Der Pullover von Tante Edda gefällt mir leider gar nicht. Ich ziehe ihn nur an, wenn sie
+    uns besucht.“ Ronja …'
+  options:
+  - mag den Pullover nicht.
+  - hat Edda einen Pullover geschenkt.
+  - trägt den Pullover jeden Tag.
+  answer: 0
+  why: „Gefällt mir gar nicht“ nghĩa là Ronja không thích chút nào. Chiếc áo là của dì Edda tặng, chiều ngược lại
+    là sai. „Nur, wenn sie uns besucht“ là chỉ mặc khi dì tới chơi.
+- q: 'E-mail: „Lutz hat uns für den Umzug sein Auto gegeben. Als Dankeschön haben wir ihm Blumen gebracht.“ Lutz
+    hat …'
+  options:
+  - ein Auto bekommen.
+  - Blumen bekommen.
+  - beim Umzug Blumen verkauft.
+  answer: 1
+  why: „Ihm“ là Lutz, người nhận hoa. Với chiếc ô tô thì Lutz là người cho mượn, còn „uns“ mới là người nhận. Không
+    ai bán hoa trong thư.
+- q: 'E-mail: „Gestern hatte mein Opa Geburtstag. Natürlich habe ich ___ gratuliert.“ Điền từ nào?'
+  options:
+  - ihn
+  - ihr
+  - ihm
+  answer: 2
+  why: '„Gratulieren“ đi với Dativ, và ông là nam nên dùng „ihm“. „Ihn“ là Akkusativ, còn „ihr“ dành cho một người
+    nữ. Nghĩa: Hôm qua là sinh nhật ông mình. Dĩ nhiên mình đã chúc mừng ông.'

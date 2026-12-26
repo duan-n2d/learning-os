@@ -1,0 +1,198 @@
+id: hsk1-r1-08
+chapter: HSK 1 · Đọc 1 · Ghép câu với tranh
+order: 1508
+title: 'Lời nói ngắn và một cử chỉ: 请坐, 再见, 喂'
+level: beginner
+minutes: 10
+summary: 'Câu chỉ có hai ba chữ thì không có vật nào để dò. Hãy tìm cử chỉ của người đang nói câu đó: chỉ ghế, vẫy
+  tay, cầm điện thoại.'
+learn:
+- Ghép mỗi câu xã giao với một cử chỉ
+- Phân biệt người đưa và người nhận qua 请 và 谢谢
+- Người được gọi tên ở đầu câu là người nghe
+- Vẫy tay lúc đến hay lúc đi
+diagram:
+  nodes:
+  - id: n1
+    label: chỉ có hai chữ
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: đưa và nhận
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: đến và đi
+    kind: service
+    x: 84
+    y: 14
+  - id: n4
+    label: ba dấu hiệu rõ
+    kind: service
+    x: 84
+    y: 46
+  - id: n5
+    label: tên gọi đầu câu
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: tay, chân, tên
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Không người, không vật, không nơi chốn
+  tag: problem
+  body: |-
+    Câu: 请坐！(Qǐng zuò!) Mời ngồi!
+
+    Bảy bài trước dạy bạn dò bằng việc, người, món ăn, con số, vị trí. Câu này chỉ có một việc là "ngồi", mà trong tranh đúng có thể **chưa ai ngồi** cả:
+
+    [tranh: chủ nhà đưa tay về phía chiếc ghế trống, khách đứng ở cửa]
+
+    Người nói câu này là người mời, và khách sắp ngồi. Với câu ngắn như vậy, đừng tìm cảnh khớp với chữ. Hãy tìm **cử chỉ** của người sẽ nói câu đó.
+  show:
+  - n1
+  focus:
+  - n1
+- title: 请 ở phía người mời, 谢谢 ở phía người nhận
+  tag: idea
+  body: |-
+    - 请喝茶。(Qǐng hē chá.) Mời uống trà. Người nói đang đưa chén trà ra.
+    - 谢谢！(Xièxie!) Cảm ơn! Người nói vừa nhận một thứ, hoặc vừa được giúp.
+    - 不客气。(Bú kèqi.) Không có gì. Người nói vừa cho hoặc vừa giúp người khác.
+
+    Tranh chỉ có một người thì khó ghép với ba câu này, vì câu nào cũng cần người ở phía bên kia.
+
+    Câu có 请 (qǐng) mời thì nhìn bàn tay đang đưa ra. Câu có 谢谢 thì nhìn bàn tay đang nhận.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Cùng vẫy tay, nhìn chân để biết
+  tag: idea
+  body: |-
+    - 你好！(Nǐ hǎo!) Chào bạn! Hai người đi lại gần nhau hoặc bắt tay.
+    - 请进！(Qǐng jìn!) Mời vào! Cửa đang mở, khách đứng ngoài.
+    - 再见！(Zàijiàn!) Tạm biệt! Một trong hai người đang rời đi: vali, cửa xe, quay lưng.
+    - 明天见！(Míngtiān jiàn!) Mai gặp! Thường là tan học, tan làm.
+
+    Bàn tay vẫy có cả lúc gặp lẫn lúc chia tay. Muốn chắc thì nhìn hướng bước chân và đồ mang theo: người xách cặp ra khỏi cổng trường đang nói lời tạm biệt.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Điện thoại, đồ đổ, ngón tay chỉ
+  tag: idea
+  body: |-
+    - 喂 (wèi) a lô: người áp điện thoại vào tai
+    - 对不起 (duìbuqǐ) xin lỗi: cốc nước đổ, va phải ai đó, đến muộn
+    - 多少钱 (duōshao qián) bao nhiêu tiền: ngón tay chỉ món hàng, người bán đứng gần
+
+    **Làm thử:** ba tranh [cậu bé làm rơi sách của bạn], [bà cụ nghe điện thoại], [người đàn ông chỉ vào quả dưa]. Câu: 喂，你在哪儿？(Wèi, nǐ zài nǎr?) A lô, con đang ở đâu? Chọn bà cụ nghe điện thoại, vì chỉ có 喂 là lời mở đầu cuộc gọi.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Người được gọi không phải người nói
+  tag: tradeoff
+  body: |-
+    张老师，再见！(Zhāng lǎoshī, zàijiàn!) Tạm biệt thầy Trương ạ!
+
+    Thấy 老师 (lǎoshī) thầy giáo, bạn dễ tìm tranh thầy giáo đang nói. Nhưng tên gọi đứng đầu câu là **người nghe**. Người nói là học sinh, và trong tranh phải có cả hai: thầy giáo và học sinh vẫy tay.
+
+    Tương tự, 妈妈，我饿了。(Māma, wǒ è le.) Mẹ ơi, con đói rồi. Câu này của đứa con. 我 là đứa bé, không phải mẹ. Tranh đúng là bé ôm bụng nhìn mẹ, không phải mẹ ôm bụng.
+  key: Tên gọi trước dấu phẩy là người nghe, 我 mới là người nói.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Ba câu hỏi cho câu nói ngắn
+  tag: recap
+  body: |-
+    1. Tay đang làm gì: đưa, nhận, vẫy, chỉ, cầm điện thoại?
+    2. Chân đang đi tới hay đi ra?
+    3. Đầu câu có gọi ai không? Người đó là người nghe.
+
+    Câu càng ngắn càng nên để lại sau, khi vài tranh đã bị gạch. Hôm nay khi nói cảm ơn, xin lỗi, tạm biệt bằng tiếng Việt, nói thầm luôn câu tiếng Trung và để ý tay mình lúc đó đang làm gì.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Câu: 对不起，我来晚了。(Duìbuqǐ, wǒ lái wǎn le.) Ghép với tranh nào?'
+  options:
+  - '[tranh: cậu học sinh đứng ở cửa lớp, cả lớp đang ngồi học]'
+  - '[tranh: cậu học sinh khoác cặp ra khỏi lớp, vẫy tay chào các bạn]'
+  - '[tranh: cậu học sinh ngồi trong lớp, giơ tay phát biểu]'
+  answer: 0
+  why: 'Câu nghĩa là: Em xin lỗi, em đến muộn. Người nói vừa tới khi lớp đã học. Ra về thì nói 再见 (zàijiàn), còn
+    cậu ngồi trong lớp thì đã tới từ trước.'
+- q: 'Câu: 喂，张先生在吗？(Wèi, Zhāng xiānsheng zài ma?) Ghép với tranh nào?'
+  options:
+  - '[tranh: cô gái gõ cửa một văn phòng]'
+  - '[tranh: cô gái bắt tay một người đàn ông]'
+  - '[tranh: cô gái áp điện thoại vào tai]'
+  answer: 2
+  why: 'Câu nghĩa là: A lô, ông Trương có đó không ạ? 喂 mở đầu cuộc gọi. Người gõ cửa cũng có thể hỏi 张先生在吗 (Zhāng
+    xiānsheng zài ma), nhưng không nói 喂.'
+- q: 'Câu: 谢谢你，我很喜欢！(Xièxie nǐ, wǒ hěn xǐhuan!) Ghép với tranh nào?'
+  options:
+  - '[tranh: cô gái ôm chú gấu bông vừa nhận, bạn đứng cạnh cười]'
+  - '[tranh: cô gái đưa hộp quà cho bạn]'
+  - '[tranh: cô gái đi một mình, đang chọn gấu bông trong cửa hàng]'
+  answer: 0
+  why: 'Câu nghĩa là: Cảm ơn bạn, mình thích lắm! Người nói là người nhận quà. Cô gái ở tranh thứ hai là người cho,
+    còn ở cửa hàng thì không có ai để cảm ơn.'
+- q: 'Câu: 妈妈，那个多少钱？(Māma, nàge duōshao qián?) Ghép với tranh nào?'
+  options:
+  - '[tranh: người mẹ chỉ vào chiếc mũ, hỏi người bán]'
+  - '[tranh: bé gái kéo tay mẹ, chỉ vào chiếc mũ trong cửa hàng]'
+  - '[tranh: bé gái đội mũ mới, đi cạnh mẹ về nhà]'
+  answer: 1
+  why: 'Câu nghĩa là: Mẹ ơi, cái kia bao nhiêu tiền? 妈妈 đứng trước dấu phẩy nên mẹ là người nghe, bé gái là người
+    nói. Ở tranh cuối, mũ đã mua rồi nên không còn hỏi giá.'

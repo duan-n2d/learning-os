@@ -1,0 +1,252 @@
+id: goethe-a2-sp3-09
+chapter: Goethe A2 · Sprechen Teil 3 · Hẹn lịch chung
+order: 3409
+title: 'Giải mẫu: hẹn đi xem triển lãm, từng lượt một'
+level: intermediate
+minutes: 12
+summary: 'Một đề đầy đủ với hai trang lịch năm và bốn mục: tìm khe chung, đi qua chín lượt lời và so với một bản
+  yếu.'
+learn:
+- Lập bảng giờ rảnh của hai người
+- Vì sao từng giờ bị loại
+- Chín lượt lời từ đề nghị tới câu chốt
+- Một bản yếu và ba chỗ cần sửa
+diagram:
+  nodes:
+  - id: n1
+    label: đề và lịch
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: bảng giờ rảnh
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: lượt 1 đến 3
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: lượt 4 đến 6
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: lượt 7 đến 9
+    kind: client
+    x: 83
+    y: 48
+  - id: n6
+    label: bản yếu
+    kind: storage
+    x: 50
+    y: 53
+  - id: n7
+    label: thứ tự làm
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+  - id: e6
+    from: n1
+    to: n7
+steps:
+- title: Thứ Bảy, triển lãm ở bảo tàng
+  tag: problem
+  body: |-
+    > Sie möchten am Samstag zusammen eine Ausstellung im Stadtmuseum besuchen. Finden Sie einen Termin.
+
+    Nghĩa: Thứ Bảy hai bạn muốn cùng xem triển lãm ở bảo tàng thành phố.
+
+    **Kalender A** (8–20 Uhr)
+    - 8.30–9.30 Schwimmen (bơi)
+    - 10.00–11.30 Wohnung für Lea ansehen (xem nhà giúp Lea)
+    - 13.00–14.00 Mittagessen mit Papa (ăn trưa với bố)
+    - 15.00–15.45 Auto aus der Werkstatt holen (lấy xe ở xưởng)
+    - 18.30–20.00 Geburtstagsfeier von Nils (tiệc sinh nhật Nils)
+
+    **Kalender B** (8–20 Uhr)
+    - 8.00–10.00 Arbeit in der Bäckerei (làm ở tiệm bánh)
+    - 11.00–12.30 Nachhilfe geben (dạy kèm)
+    - 14.00–15.30 Handballspiel (trận bóng ném)
+    - 18.00–19.00 Babysitten (trông trẻ)
+  show:
+  - n1
+  focus:
+  - n1
+- title: Hai khe chung, một khe dùng được
+  tag: idea
+  body: |-
+    - A rảnh: 8.00-8.30, 9.30-10.00, 11.30-13.00, 14.00-15.00, 15.45-18.30
+    - B rảnh: 10.00-11.00, 12.30-14.00, 15.30-18.00, 19.00-20.00
+
+    Khe chung: **12.30-13.00** và **15.45-18.00**. Khe đầu chỉ nửa tiếng, không đủ xem triển lãm. Khe sau dài hai tiếng mười lăm phút.
+
+    Trong phòng thi bạn không thấy lịch của bạn thi, nên phải lần ra khe chung qua từng câu hỏi.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Đề nghị, từ chối, thu hẹp
+  tag: how
+  body: |-
+    > A: Wollen wir am Samstag zusammen ins Museum gehen? Passt es dir um halb zwölf?
+    > B: Da kann ich leider nicht, ich gebe bis halb eins Nachhilfe. Hast du danach Zeit?
+    > A: Ja, aber nur bis eins. Dann esse ich mit meinem Vater. Eine halbe Stunde ist zu kurz fürs Museum.
+
+    Nghĩa: Thứ Bảy mình cùng đi bảo tàng nhé? Mười một rưỡi bạn tiện không? Giờ đó mình không được, mình dạy kèm đến mười hai rưỡi. Sau đó bạn rảnh không? Có, nhưng chỉ đến một giờ. Rồi mình ăn với bố. Nửa tiếng thì quá ngắn cho bảo tàng.
+
+    Lượt ba loại khe 12.30-13.00 vì quá ngắn.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Sang buổi chiều, tính thêm đường đi
+  tag: how
+  body: |-
+    > B: Stimmt. Um zwei habe ich ein Handballspiel. Wie ist es um halb vier?
+    > A: Um drei hole ich mein Auto aus der Werkstatt. Ich bin erst um Viertel vor vier fertig. Dann brauche ich noch eine Viertelstunde bis zum Museum.
+    > B: Also um vier? Ich habe bis sechs Zeit, dann muss ich babysitten.
+
+    Nghĩa: Đúng rồi. Hai giờ mình có trận bóng ném. Ba rưỡi thì sao? Ba giờ mình đi lấy xe ở xưởng. Bốn giờ kém mười lăm mình mới xong. Rồi mình cần thêm mười lăm phút để tới bảo tàng. Vậy bốn giờ nhé? Mình rảnh đến sáu giờ, sau đó phải trông trẻ.
+
+    15.45 + 15 phút = 16.00: B rút ra giờ hẹn từ phép tính của A.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Đồng ý, chỗ gặp, câu chốt
+  tag: how
+  body: |-
+    > A: Ja, um vier passt es mir gut. Wo treffen wir uns?
+    > B: Am Eingang. Ich kaufe die Karten online, okay?
+    > A: Super, dann bezahle ich den Kaffee. Also, am Samstag um vier am Eingang vom Museum.
+
+    Nghĩa: Được, bốn giờ tiện cho mình. Mình gặp nhau ở đâu? Ở cổng vào. Mình mua vé trên mạng nhé? Tuyệt, vậy mình trả tiền cà phê. Vậy thứ Bảy bốn giờ ở cổng bảo tàng.
+
+    **Làm thử:** B đáp lại câu chốt thế nào? Ví dụ: *Ja, genau. Bis Samstag!* (Đúng rồi. Hẹn thứ Bảy!)
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Có giờ hẹn mà vẫn hỏng
+  tag: tradeoff
+  body: |-
+    > A: Um halb zwölf?
+    > B: Nein.
+    > A: Um halb vier?
+    > B: Ja. Handball ist fertig.
+    > A: Okay.
+
+    Nghĩa: Mười một rưỡi? Không. Ba rưỡi? Được. Bóng ném xong rồi. Ừ.
+
+    Ba chỗ cần sửa:
+
+    1. **Giờ sai**: 15.30 A còn đang lấy xe đến 15.45. A tự đề nghị giờ mình bận.
+    2. **Từ chối cụt**: B không nêu lý do, không đưa giờ khác.
+    3. **Thiếu phần cuối**: không có chỗ gặp, không có câu chốt.
+  key: Giờ hẹn phải trống trên cả hai lịch, kể cả lịch của chính bạn.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+- title: Từ đề nghị đến câu chốt
+  tag: recap
+  body: |-
+    1. Nêu việc và một giờ trong khe rảnh của mình.
+    2. Nghe, nhìn lịch, trả lời kèm lý do.
+    3. Đưa giờ khác hoặc hỏi *Hast du danach Zeit?*
+    4. Kiểm thời lượng và đường đi.
+    5. Hỏi chỗ gặp, chia việc.
+    6. Chốt bằng *Also, …*
+
+    Tập lại đề này với vai ngược: bạn cầm lịch B và mở lời trước.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  - n7
+  flow:
+  - e6
+  focus:
+  - n7
+check:
+- q: 'Lịch A: 13.00–14.00 Mittagessen mit Papa, 15.00–15.45 Auto aus der Werkstatt holen. Lịch B: 14.00–15.30 Handballspiel,
+    18.00–19.00 Babysitten. Vì sao hai bạn không hẹn được lúc 15.30?'
+  options:
+  - B còn đang chơi trận bóng ném
+  - A còn đang lấy xe ở xưởng
+  - A còn đang ăn trưa với bố
+  answer: 1
+  why: A lấy xe từ 15.00 đến 15.45. Trận bóng của B xong đúng 15.30, còn bữa trưa của A xong từ 14.00.
+- q: 'Lịch A: 10.00–11.30 Wohnung für Lea ansehen, 13.00–14.00 Mittagessen mit Papa. Lịch B: 11.00–12.30 Nachhilfe
+    geben, 14.00–15.30 Handballspiel. Lúc 12.45 ai rảnh?'
+  options:
+  - Chỉ người A
+  - Chỉ người B
+  - Cả hai người
+  answer: 2
+  why: A rảnh từ 11.30 đến 13.00, B dạy kèm xong lúc 12.30 và rảnh đến 14.00. Trong bài giải, khe 12.30-13.00 bị
+    bỏ vì quá ngắn, không phải vì có người bận.
+- q: 'Lịch A: 15.00–15.45 Auto aus der Werkstatt holen, 18.30–20.00 Geburtstagsfeier. Lịch B: 14.00–15.30 Handballspiel,
+    18.00–19.00 Babysitten. Hai bạn gặp nhau lúc 16.30 thì có nhiều nhất bao lâu trước khi một người phải đi?'
+  options:
+  - 90 phút
+  - 60 phút
+  - 120 phút
+  answer: 0
+  why: B trông trẻ từ 18.00, sớm hơn việc tiếp theo của A, nên từ 16.30 còn một tiếng rưỡi. 120 phút là tính đến
+    18.30, chỉ đúng với lịch A. 60 phút là đến 17.30, lúc đó cả hai vẫn rảnh.
+- q: A nói mục "18.30–20.00 Geburtstagsfeier von Nils" thành câu nào cho đúng?
+  options:
+  - Um halb sieben ich gehe zu Nils.
+  - Um halb acht gehe ich zur Feier von Nils.
+  - Um halb sieben gehe ich zur Feier von Nils.
+  answer: 2
+  why: 18.30 là "halb sieben", và động từ "gehe" đứng ngay sau mốc giờ. Câu đầu sai trật tự từ, câu có "halb acht"
+    lệch thành 19.30.

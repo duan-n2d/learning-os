@@ -1,0 +1,208 @@
+id: delf-a1-po3-04
+chapter: DELF A1 · Nói 3 · Đóng vai người mua
+order: 2404
+title: Hỏi giá, nghe giá, đưa tiền giấy và tiền xu
+level: beginner
+minutes: 11
+summary: Ba câu hỏi giá, cách nghe một giá có xu, và những gì cần nói khi đưa tiền rồi nhận tiền thối.
+learn:
+- C'est combien khác ça fait combien ở chỗ nào
+- 'Nghe giá có phần lẻ: trois euros cinquante'
+- 'Nói khi đưa tiền: un billet de, une pièce de'
+- Kiểm tra tiền thối bằng một phép trừ
+diagram:
+  nodes:
+  - id: n1
+    label: đưa tiền im lặng
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: ba câu hỏi giá
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: nghe giá
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: ở quầy báo
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: giấy hay xu
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: ba câu khi trả
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Nghe được sáu, đưa thiếu tiền
+  tag: problem
+  body: |-
+    > Marchande : Ça fait six euros quatre-vingt-dix.
+    > Hưng : [đưa tờ 5 euro, không nói gì]
+    > Marchande : Euh… six euros quatre-vingt-dix, monsieur.
+
+    Nghĩa: Của anh hết 6 euro 90. Ờ… 6 euro 90 ạ.
+
+    Hưng nghe được chữ *six* nhưng đưa thiếu tiền, và không nói câu nào. Đề có tiền giả là để bạn **nói** trong lúc trả. Cảnh trả tiền cần hai kỹ năng: nghe đúng con số và có sẵn vài câu ngắn.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Một món hay cả giỏ
+  tag: idea
+  body: |-
+    - *C'est combien ?* (Bao nhiêu?) Chỉ vào một món.
+    - *Ça coûte combien ?* (Cái này giá bao nhiêu?) Cũng hỏi một món.
+    - *Ça fait combien ?* (Tất cả hết bao nhiêu?) Hỏi **tổng** khi đã chọn xong.
+
+    Muốn nói rõ món nào: *Le magazine, c'est combien ?* (Tờ tạp chí bao nhiêu?) *Les timbres coûtent combien ?* (Tem giá bao nhiêu?)
+
+    Nhiều món thì động từ đổi theo: *ils coûtent*, đọc giống hệt *il coûte*.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Chữ euros nằm ở giữa
+  tag: how
+  body: |-
+    Giá có xu được viết *4,50 €* và đọc *quatre euros cinquante*. Phần sau chữ *euros* là xu, không cần nói *centimes*.
+
+    - *0,80 €*: *quatre-vingts centimes*
+    - *2,40 €*: *deux euros quarante*
+    - *6,90 €*: *six euros quatre-vingt-dix*
+
+    Không nghe kịp thì hỏi lại kèm con số đã nghe: *Pardon, six euros combien ?* (Xin lỗi, 6 euro bao nhiêu?)
+
+    **Làm thử:** *douze euros soixante-quinze* viết thế nào? Đáp: 12,75 €.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Hưng mua tạp chí và bưu thiếp
+  tag: how
+  body: |-
+    > Hưng : Je prends ce magazine et trois cartes postales. Ça fait combien ?
+    > Marchande : Le magazine, 4,50 €. Les cartes, 80 centimes la carte. Ça fait 6,90 €.
+    > Hưng : Voilà un billet de dix euros.
+    > Marchande : Merci. Voici 3,10 €.
+    > Hưng : Merci, madame.
+
+    Nghĩa: Tôi lấy tờ tạp chí này và ba bưu thiếp. Tất cả bao nhiêu? Tạp chí 4,50 €. Bưu thiếp 80 xu một tấm. Tổng 6,90 €. Đây tờ 10 euro. Cảm ơn, thối lại 3,10 €. Cảm ơn bà.
+
+    Kiểm: 3 × 0,80 = 2,40. 4,50 + 2,40 = 6,90. 10 − 6,90 = 3,10.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Billet, pièce, monnaie
+  tag: tradeoff
+  body: |-
+    - *un billet de vingt euros* (tờ 20 euro)
+    - *une pièce de deux euros* (đồng xu 2 euro)
+    - *la monnaie* (tiền lẻ, tiền thừa trả lại), **không** phải "tiền" nói chung
+    - *l'argent* (tiền)
+
+    Chỉ có tờ lớn thì xin lỗi trước: *Je n'ai pas de monnaie, je suis désolé.* (Tôi không có tiền lẻ, xin lỗi.)
+
+    Người bán có thể hỏi *Vous payez comment ?* (Anh trả bằng gì?) Đáp *en espèces* (tiền mặt), vì trên bàn chỉ có tiền giấy và xu.
+  key: 'Đưa tiền thì nói: Voilà un billet de…, voilà une pièce de…'
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Cảnh trả tiền trọn vẹn
+  tag: recap
+  body: |-
+    1. *Ça fait combien, s'il vous plaît ?*
+    2. *Voilà vingt euros.* (Đây 20 euro.)
+    3. Nhận tiền thối, trừ nhanh trong đầu, rồi *Merci*.
+
+    Nếu người bán thối nhầm, có một câu lịch sự: *Excusez-moi, je crois qu'il y a une erreur.* (Xin lỗi, hình như có nhầm lẫn.)
+
+    Tập bằng hoá đơn thật trong nhà: đổi con số sang euro, đọc to, rồi nói câu đưa tiền.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: Bạn đã chọn một tờ báo và hai con tem. Muốn biết tổng cộng hết bao nhiêu, hỏi câu nào?
+  options:
+  - Vous payez comment ?
+  - Ça fait combien ?
+  - Vous avez la monnaie ?
+  answer: 1
+  why: '"Ça fait combien ?" hỏi tổng số tiền. "Vous payez comment ?" là câu người bán hỏi cách trả. "Vous avez la
+    monnaie ?" hỏi có tiền lẻ hay tiền thối không.'
+- q: 'Người bán nói: "Onze euros soixante." Bạn đưa tờ 20 euro. Tiền thối đúng là bao nhiêu?'
+  options:
+  - 8,40 €
+  - 9,40 €
+  - 8,60 €
+  answer: 0
+  why: 20 trừ 11,60 bằng 8,40. Ra 9,40 là quên nhớ khi trừ phần xu. Ra 8,60 là chép lại số xu của giá thay vì trừ.
+- q: Bạn đưa hai đồng xu 2 euro. Câu nào đúng?
+  options:
+  - Voilà deux billets de deux euros.
+  - Voilà deux monnaies de deux euros.
+  - Voilà deux pièces de deux euros.
+  answer: 2
+  why: Đồng xu là "une pièce". "Billet" là tiền giấy, và không có tờ 2 euro. "La monnaie" là tiền lẻ nói chung,
+    không đếm từng đồng.
+- q: 'Bạn nghe: "Quinze euros quatre-vingts." Giá là bao nhiêu?'
+  options:
+  - 15,24 €
+  - 15,80 €
+  - 5,80 €
+  answer: 1
+  why: '"Quatre-vingts" là 80, đứng sau "euros" nên là 80 xu. Hiểu thành 4 và 20 là tách sai số 80. "Quinze" là
+    15, còn 5 là "cinq".'

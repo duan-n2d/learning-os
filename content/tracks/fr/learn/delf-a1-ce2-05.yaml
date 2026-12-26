@@ -1,0 +1,210 @@
+id: delf-a1-ce2-05
+chapter: DELF A1 · Đọc 2 · Tìm đường, tìm chỗ
+order: 1705
+title: Rẽ trái là trái của người đang đi
+level: beginner
+minutes: 11
+summary: Bốn động từ chỉ đường, cặp dễ lẫn droit và droite, và cách xoay tờ giấy để không rẽ nhầm khi bản đồ đi
+  xuống.
+learn:
+- Hiểu prendre, tourner, continuer, traverser
+- Phân biệt tout droit với à droite
+- Đổi trái, phải khi đi xuống hoặc đi ngang tờ giấy
+diagram:
+  nodes:
+  - id: n1
+    label: tới sân băng
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: bốn động từ
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: droit, droite
+    kind: service
+    x: 50
+    y: 7
+  - id: n4
+    label: xoay tờ giấy
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: bên trái có gì
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: chỉ vẽ góc rẽ
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Năm lời dặn, hai lần đổi hướng
+  tag: problem
+  body: |-
+    > Sortez du parking et tournez à gauche. Continuez tout droit jusqu'à l'école. Traversez la place, puis prenez la rue à droite. La patinoire est au bout de cette rue.
+
+    Nghĩa: Ra khỏi bãi đỗ xe và rẽ trái. Đi thẳng tới trường học. Băng qua quảng trường, rồi vào con phố bên phải. Sân băng ở cuối phố này.
+
+    Có năm việc phải làm nhưng bạn chỉ đổi hướng hai lần: trái, rồi phải. *Continuez* và *traversez* giữ nguyên hướng. Trên bản đồ, chỉ hai góc rẽ này tạo nên hình dạng của nét kẻ.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Rẽ, đi vào, đi tiếp, băng qua
+  tag: idea
+  body: |-
+    - *tourner à gauche* (rẽ trái): *tourne, tournez*
+    - *prendre la rue Victor* (đi vào phố Victor): *prends, prenez*
+    - *continuer*, *aller tout droit* (đi tiếp, đi thẳng): *continue, va, allez*
+    - *traverser la place, le pont* (băng qua quảng trường, qua cầu): *traverse, traversez*
+
+    Thêm vài động từ phụ: *sortir de* (ra khỏi), *passer devant* (đi ngang qua trước), *monter la rue* (đi ngược lên phố), *descendre la rue* (đi xuôi xuống phố).
+
+    *Prendre* cũng dùng cho xe: *prends le bus* (đi xe buýt).
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Thêm một chữ e là đổi hướng
+  tag: idea
+  body: |-
+    - *tout droit*: thẳng
+    - *à droite*: bên phải
+
+    Trong phòng thi, hãy nhìn hai điểm: có chữ *tout* đứng trước không, và có chữ *e* ở cuối không. *Tout droit* không bao giờ là rẽ.
+
+    Một câu có thể chứa cả hai:
+
+    > Allez tout droit, puis tournez à droite.
+
+    Nghĩa: Đi thẳng, rồi rẽ phải.
+
+    **Làm thử:** *Tournez à droite, puis continuez tout droit.* Mũi tên nào vẽ trước? Mũi tên rẽ phải, sau đó mới tới đoạn thẳng.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Đi xuống thì trái thành phải
+  tag: how
+  body: |-
+    *À gauche* là bên trái của **người đi**, không phải của tờ giấy. Hướng đi quyết định:
+
+    - đang đi lên: rẽ trái là sang trái tờ giấy
+    - đang đi xuống: rẽ trái là sang **phải** tờ giấy
+    - đang đi sang phải: rẽ trái là đi **lên**
+    - đang đi sang trái: rẽ trái là đi **xuống**
+
+    Rẽ phải thì ngược lại trong từng trường hợp. Không cần học thuộc: hãy xoay tờ đề sao cho hướng đang đi luôn chỉ lên trên. Khi đó trái, phải trên giấy trùng với tay của bạn.
+  key: Xoay tờ đề theo hướng đi rồi mới rẽ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Có chỗ chỉ nhìn, không rẽ
+  tag: tradeoff
+  body: |-
+    > La pharmacie est à gauche. Passe devant et continue.
+
+    Nghĩa: Hiệu thuốc ở bên trái. Đi ngang qua rồi đi tiếp.
+
+    Có *à gauche* nhưng không rẽ: câu dùng *est*, chỉ nói hiệu thuốc nằm bên nào. Bạn chỉ đổi hướng khi *à gauche* đi với *tourner*, *prendre* hoặc *aller*:
+
+    - *Tourne à gauche.* (Rẽ trái.)
+    - *Prends la rue à gauche.* (Vào phố bên trái.)
+
+    Bản đồ sai có thể vẽ một góc rẽ đúng tại chỗ hiệu thuốc.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Hai mũi tên thay cho năm lời dặn
+  tag: recap
+  body: |-
+    Đọc lời chỉ đường, bỏ qua mọi động từ giữ nguyên hướng và chỉ ghi các góc rẽ theo thứ tự. Đường tới sân băng còn lại: **trái, phải**. Bản đồ nào không có đúng chuỗi ấy thì loại.
+
+    Sau đó mới dùng các chi tiết khác (*jusqu'à l'école*, *la place*) để biết mỗi góc rẽ nằm **ở đâu**. Bài sau sẽ tập phần này với số thứ tự và khoảng cách.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Đọc: "Allez tout droit et traversez le parc." Ở công viên, bạn làm gì?'
+  options:
+  - Đi vòng quanh công viên
+  - Đi xuyên qua công viên
+  - Dừng lại trước cổng công viên
+  answer: 1
+  why: '"Traverser" là đi từ bên này sang bên kia, nên bạn đi xuyên qua công viên. Đi vòng quanh là "faire le tour
+    du parc", còn dừng lại là "s''arrêter".'
+- q: 'Trên bản đồ, bạn đang đi từ trên xuống dưới tờ giấy. Tin nhắn ghi: "Tourne à gauche." Nét kẻ phải đi về phía
+    nào của tờ giấy?'
+  options:
+  - sang phải
+  - sang trái
+  - lên trên
+  answer: 0
+  why: Khi đi xuống, tay trái của bạn ở phía phải tờ giấy. Xoay ngược tờ giấy lại sẽ thấy ngay. Đi lên trên là quay
+    đầu, không phải rẽ.
+- q: 'Đọc: "Passe devant la banque. La crêperie est à droite, mais ne tourne pas : continue jusqu''au kiosque. Je
+    t''attends là." Câu hỏi: "Où est le rendez-vous ?"'
+  options:
+  - devant la banque
+  - à la crêperie
+  - au kiosque
+  answer: 2
+  why: '"Je t''attends là" (mình đợi bạn ở đó) đứng ngay sau quầy báo (le kiosque). Ngân hàng là nơi đi ngang qua.
+    Quán bánh ở bên phải nhưng tin dặn đừng rẽ.'
+- q: 'Đọc: "Continuez tout droit, puis prenez la rue à droite." Bản đồ nào đúng?'
+  options:
+  - '[hình: rẽ phải ngay, rồi rẽ phải lần nữa]'
+  - '[hình: đi thẳng một đoạn, rồi rẽ phải]'
+  - '[hình: đi thẳng một đoạn, rồi rẽ trái]'
+  answer: 1
+  why: '"Tout droit" là đi thẳng, không phải rẽ phải, nên chỉ có một góc rẽ. Góc ấy là "à droite" (bên phải), vì
+    vậy hình rẽ trái cũng sai.'

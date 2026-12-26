@@ -1,0 +1,209 @@
+id: goethe-a2-h1-04
+chapter: Goethe A2 · Hören Teil 1 · Tin ngắn
+order: 2604
+title: 'Bản tin thời tiết: ghép đúng vùng với đúng lúc'
+level: intermediate
+minutes: 10
+summary: Tách một bản tin thành các ô vùng và thời điểm, vì lựa chọn sai thường cũng là thời tiết có thật, chỉ khác
+  nơi hoặc khác ngày.
+learn:
+- Từ vựng thời tiết theo nhóm nắng, mưa, lạnh
+- Phân biệt wird (sẽ thành) và bleibt (vẫn thế)
+- Ghi vùng và thời điểm thành hai cột
+- Nghe lời khuyên đi kèm dự báo
+diagram:
+  nodes:
+  - id: n1
+    label: ba vùng một tin
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: từ thời tiết
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: wird và bleibt
+    kind: service
+    x: 84
+    y: 14
+  - id: n4
+    label: hai cột
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: lời khuyên
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: hai câu hỏi
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Lựa chọn nào cũng có trong bài
+  tag: problem
+  body: |-
+    > Morgen bleibt es im Norden bewölkt, aber trocken. Im Süden scheint am Vormittag die Sonne, am Nachmittag gibt es Gewitter. Im Westen regnet es den ganzen Tag.
+
+    Nghĩa: Ngày mai miền Bắc vẫn nhiều mây nhưng khô ráo. Miền Nam buổi sáng nắng, buổi chiều có dông. Miền Tây mưa cả ngày.
+
+    > Wie wird das Wetter morgen im Süden?
+    > a Es regnet den ganzen Tag. b Erst Sonne, dann Gewitter. c Bewölkt, aber trocken.
+
+    Nghĩa: Ngày mai miền Nam thời tiết thế nào? a Mưa cả ngày. b Nắng trước, dông sau. c Nhiều mây nhưng khô.
+
+    Cả ba đều đúng với một vùng nào đó. Đề hỏi *im Süden*: chọn **b**.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Nhóm từ theo cảm giác
+  tag: idea
+  body: |-
+    - **Đẹp:** *sonnig* (nắng), *trocken* (khô ráo), *mild* (ấm dịu)
+    - **Ướt:** *der Regen* (mưa), *der Schauer* (mưa rào), *das Gewitter* (dông)
+    - **Lạnh, khó đi:** *der Schnee* (tuyết), *der Nebel* (sương mù), *glatt* (trơn trượt)
+    - **Trời:** *bewölkt* (nhiều mây), *windig* (có gió)
+
+    Lời in trong đề có thể gọn hơn lời nghe. *Am Nachmittag kommen Schauer* (chiều có mưa rào) có thể in thành *Es regnet* (trời mưa).
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Thay đổi hay giữ nguyên
+  tag: idea
+  body: |-
+    > Heute sind es 12 Grad. Morgen wird es wärmer, und am Freitag bleibt es so.
+
+    Nghĩa: Hôm nay 12 độ. Ngày mai ấm hơn, và thứ Sáu vẫn thế.
+
+    *Wird* báo thay đổi, *bleibt* báo giữ nguyên. Vậy thứ Sáu ấm hơn hôm nay, dù câu không nói thẳng.
+
+    So sánh cũng đổi hướng câu: *kälter als gestern* (lạnh hơn hôm qua), *nicht so kalt wie gestern* (không lạnh bằng hôm qua). Hai câu này trái nhau.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Ghi vùng bên trái, thời điểm bên phải
+  tag: how
+  body: |-
+    > Heute war es an der Küste stürmisch, morgen wird es dort ruhiger. In den Bergen fällt morgen Schnee. Am Sonntag scheint dann überall die Sonne.
+
+    Nghĩa: Hôm nay vùng biển có gió bão, ngày mai ở đó lặng hơn. Trên núi ngày mai có tuyết. Đến Chủ nhật thì đâu cũng nắng.
+
+    Ghi: biển, hôm nay, bão / biển, mai, lặng / núi, mai, tuyết / mọi nơi, Chủ nhật, nắng.
+
+    **Làm thử:** *Wie ist das Wetter morgen in den Bergen?* (Ngày mai trên núi thời tiết ra sao?) Đáp: có tuyết. Nắng là Chủ nhật, gió bão là vùng biển hôm nay.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Đề hỏi nên làm gì, không hỏi trời thế nào
+  tag: tradeoff
+  body: |-
+    > Am Samstag bleibt es bis zum Mittag trocken. Wenn Sie draußen grillen möchten, fangen Sie also früh an, denn am Nachmittag kommen starke Schauer.
+
+    Nghĩa: Thứ Bảy trời khô ráo đến trưa. Nếu muốn nướng thịt ngoài trời thì bắt đầu sớm nhé, vì buổi chiều có mưa rào to.
+
+    Đề có thể hỏi *Was empfiehlt der Sprecher?* (Phát thanh viên khuyên gì?). Đáp án là nướng sớm, không phải "ở trong nhà". Mưa có thật, nhưng chỉ là lý do của lời khuyên.
+  key: 'Câu có "wenn Sie …" thường dẫn tới lời khuyên: nghe kỹ động từ mệnh lệnh ngay sau đó.'
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Ở đâu và khi nào
+  tag: recap
+  body: |-
+    Trước khi nghe, gạch trong đề hai chữ: vùng và thời điểm. Nếu đề chỉ có một, ví dụ *am Wochenende*, thì chỉ theo dõi thời điểm.
+
+    **Làm thử:**
+
+    > Heute regnet es im Osten und im Westen, morgen nur noch im Westen.
+
+    Nghĩa: Hôm nay mưa ở miền Đông và miền Tây, ngày mai chỉ còn mưa ở miền Tây.
+
+    Ngày mai miền Đông có mưa không? Không: *nur noch im Westen* giới hạn mưa ở miền Tây.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: '„Am Freitag ist es neblig, am Samstag kommt die Sonne heraus, und am Sonntag wird es wieder grau und nass.“
+    Câu hỏi: Wann macht man am besten ein Picknick?'
+  options:
+  - Am Freitag
+  - Am Samstag
+  - Am Sonntag
+  answer: 1
+  why: Thứ Bảy có nắng („kommt die Sonne heraus“). Thứ Sáu có sương mù, Chủ nhật lại xám và ướt.
+- q: '„Morgen ist es mit 24 Grad so warm wie heute. Am Donnerstag wird es dann mit 17 Grad deutlich kühler.“ Câu
+    hỏi: Wie warm ist es heute?'
+  options:
+  - 7 Grad
+  - 17 Grad
+  - 24 Grad
+  answer: 2
+  why: „So warm wie heute“ (ấm như hôm nay) cho biết hôm nay cũng 24 độ. 17 độ là thứ Năm, còn 7 chỉ là chênh lệch
+    giữa hai số.
+- q: '„In München schneit es, in Stuttgart regnet es, und in Freiburg ist es trocken, aber sehr kalt.“ Câu hỏi:
+    Wie ist das Wetter in Freiburg?'
+  options:
+  - Kalt, aber ohne Regen
+  - Kalt und mit Schnee
+  - Nass, aber nicht so kalt
+  answer: 0
+  why: „Trocken“ (khô ráo) nghĩa là không mưa, không tuyết, nên „ohne Regen“ khớp. Tuyết là ở München, mưa là ở
+    Stuttgart.
+- q: 'Phát thanh viên nói: „An der Küste bleibt es windig.“ Câu này cho biết gì?'
+  options:
+  - Gió ở vùng biển sắp ngừng.
+  - Ở vùng biển đến giờ mới bắt đầu có gió.
+  - Ở vùng biển đang có gió và sẽ còn gió.
+  answer: 2
+  why: „Bleibt“ nghĩa là vẫn như trước. Nếu gió sắp có, câu sẽ là „es wird windig“. Nếu gió ngừng, sẽ có từ như
+    „ruhiger“ (lặng hơn).

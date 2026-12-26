@@ -1,0 +1,205 @@
+id: goethe-a2-l4-05
+chapter: Goethe A2 · Lesen Teil 4 · Quảng cáo
+order: 2505
+title: 'Lịch của người, lịch của quảng cáo: ab, bis, außer, montags'
+level: intermediate
+minutes: 11
+summary: So giờ rảnh của một người với giờ ghi trong quảng cáo, đọc đúng các từ như täglich außer, montags, nach
+  Vereinbarung.
+learn:
+- Đổi giờ làm việc thành khoảng rảnh
+- Phân biệt montags với am Montag, ab với bis
+- Kiểm cả giờ bắt đầu lẫn giờ kết thúc
+diagram:
+  nodes:
+  - id: n1
+    label: giờ làm, giờ rảnh
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: từ chỉ lịch
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: montags
+    kind: storage
+    x: 50
+    y: 7
+  - id: n4
+    label: ab và bis
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: giải hai người
+    kind: client
+    x: 83
+    y: 48
+  - id: n6
+    label: vẽ trục giờ
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Đề cho giờ bận, bạn phải tự tính giờ rảnh
+  tag: problem
+  body: |-
+    > Frau Sommer arbeitet von Montag bis Freitag von 8 bis 17 Uhr. Sie möchte etwas für ihren Rücken tun.
+
+    Nghĩa: Cô Sommer làm từ thứ Hai tới thứ Sáu, 8 tới 17 giờ. Cô muốn tập cho lưng đỡ đau.
+
+    Đề không viết "cô ấy rảnh buổi tối". Bạn phải đổi: rảnh từ sau 17 giờ các ngày trong tuần, và cả thứ Bảy, Chủ nhật. Ghi ngoài lề *Rücken + nach 17 Uhr / Wochenende* rồi mới đọc quảng cáo.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Ngày nào, buổi nào, trừ ngày nào
+  tag: idea
+  body: |-
+    - *täglich*: mỗi ngày; *täglich außer sonntags*: mỗi ngày trừ Chủ nhật
+    - *unter der Woche*: trong tuần, thứ Hai tới thứ Sáu
+    - *vormittags, nachmittags, abends*: các buổi sáng, chiều, tối
+    - *Ruhetag*: ngày nghỉ của quán
+    - *rund um die Uhr*: suốt ngày đêm
+    - *nach Vereinbarung*: hẹn giờ riêng với nhau
+
+    *Nach Vereinbarung* hợp với người có lịch thay đổi, vì giờ giấc do hai bên tự hẹn.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Có chữ s và không có chữ s
+  tag: tradeoff
+  body: |-
+    > **Yoga montags um 19 Uhr**
+    > **Yoga am Montag um 19 Uhr, kostenlose Probestunde**
+
+    Nghĩa: Yoga các thứ Hai, 19 giờ. Yoga thứ Hai này, 19 giờ, một buổi học thử miễn phí.
+
+    *Montags* là thứ Hai **hằng tuần**, viết thường, có *s*. *Am Montag* thường là **một** thứ Hai cụ thể. Người tìm khoá học đều đặn hợp với dòng đầu, người chỉ muốn thử một lần hợp với dòng sau.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Khoá học phải nằm trọn trong giờ rảnh
+  tag: how
+  body: |-
+    *Ab 18 Uhr* là từ 18 giờ trở đi. *Bis 18 Uhr* là tới 18 giờ thì hết. Nhầm hai chữ này là đảo ngược cả lịch.
+
+    Kiểm hai đầu của khoảng thời gian:
+
+    - **Giờ bắt đầu:** người đó đã rảnh chưa? Tan làm lúc 17 giờ thì lớp 16.30 bị loại.
+    - **Giờ kết thúc:** còn kịp việc sau đó không?
+
+    **Làm thử:** *Gabi nimmt jeden Freitag um 20 Uhr den Zug.* (Thứ Sáu nào Gabi cũng lên tàu lúc 20 giờ.) Lớp cầu lông *freitags von 19 bis 21 Uhr* có hợp không? Không, vì lớp tan sau giờ tàu chạy.
+  key: Đúng ngày thôi chưa đủ, kiểm cả giờ đầu và giờ cuối.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Ba lớp thể thao
+  tag: how
+  body: |-
+    > **Aqua-Fit:** montags und mittwochs, 16.30 bis 17.15 Uhr. Gut für den Rücken!
+    > **Starker Rücken:** dienstags von 18 bis 19 Uhr in der Turnhalle.
+    > **Lauftreff:** täglich außer sonntags um 7 Uhr am Stadttor.
+
+    Nghĩa: Thể dục dưới nước, 16.30, tốt cho lưng. Lưng khoẻ, thứ Ba 18 giờ, ở nhà thể dục. Nhóm chạy bộ, 7 giờ mỗi ngày trừ Chủ nhật.
+
+    **Frau Sommer:** Aqua-Fit tốt cho lưng nhưng bắt đầu trước 17 giờ. Chọn **Starker Rücken**.
+
+    **Timo** *arbeitet abends im Restaurant und möchte morgens Sport machen.* (làm tối ở nhà hàng, muốn tập buổi sáng.) Chọn **Lauftreff**.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Giờ rảnh trước, giờ quảng cáo sau
+  tag: recap
+  body: |-
+    Khi một người có giờ làm việc, vẽ một vạch ngắn ngoài lề: đoạn bận tô đậm, đoạn rảnh để trống. Quảng cáo hợp khi cả giờ đầu và giờ cuối rơi vào đoạn trống.
+
+    Ba chữ nhỏ cần nhìn kỹ: *außer* (trừ) lấy đi một ngày, *nur* (chỉ) giữ lại một ngày, *ab* hoặc *bis* cho biết khoảng giờ mở về phía nào.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: „Das Studio ist täglich außer dienstags geöffnet.“ Ai không tới được?
+  options:
+  - Ida, die immer sonntags trainiert
+  - Paula, die nur freitags Zeit hat
+  - Rolf, der nur am Dienstag frei hat
+  answer: 2
+  why: Phòng tập mở mỗi ngày trừ thứ Ba. Rolf chỉ rảnh thứ Ba, đúng ngày nghỉ. Chủ nhật của Ida và thứ Sáu của Paula
+    đều mở cửa.
+- q: 'Lớp: „Boxen: donnerstags um 18 Uhr“, „Klettern: freitags um 19 Uhr“, „Yoga: montags um 17.30 Uhr“. Người:
+    „Omar arbeitet unter der Woche bis 18 Uhr. Dann braucht er noch 30 Minuten bis zur Sporthalle.“ Omar tới kịp
+    lớp nào?'
+  options:
+  - Boxen
+  - Klettern
+  - Yoga
+  answer: 1
+  why: Tan làm 18 giờ, đi 30 phút, Omar có mặt lúc 18.30. Chỉ lớp leo núi lúc 19 giờ bắt đầu sau đó. Boxen và Yoga
+    đã bắt đầu trước khi anh tới.
+- q: 'Quảng cáo: „Pilates am Montag: nur eine Probestunde, 5 Euro.“ và „Pilates für alle: jeden Mittwoch um 19 Uhr.“
+    Người: „Rosa sucht einen Pilates-Kurs, der jede Woche am Montag ist.“ Chọn gì?'
+  options:
+  - Pilates am Montag
+  - Pilates für alle
+  - X
+  answer: 2
+  why: Rosa cần thứ Hai và cần hằng tuần. Quảng cáo đầu đúng thứ nhưng chỉ có một buổi thử, quảng cáo sau có hằng
+    tuần nhưng vào thứ Tư. Mỗi cái trượt một điều kiện.
+- q: 'Quảng cáo: „Personal Training: Termine nach Vereinbarung.“ và „Fitness mit Trainer: dienstags und donnerstags
+    um 18 Uhr.“ Người: „Dilek arbeitet jede Woche zu anderen Zeiten. Sie möchte mit einem Trainer üben.“ Chọn gì?'
+  options:
+  - Personal Training
+  - Fitness mit Trainer
+  - X
+  answer: 0
+  why: 'Lịch của Dilek đổi mỗi tuần nên cô cần giờ hẹn linh hoạt: „nach Vereinbarung“. Lớp kia cũng có huấn luyện
+    viên nhưng cố định thứ Ba, thứ Năm lúc 18 giờ.'

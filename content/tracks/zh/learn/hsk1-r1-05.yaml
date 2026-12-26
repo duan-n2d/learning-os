@@ -1,0 +1,203 @@
+id: hsk1-r1-05
+chapter: HSK 1 · Đọc 1 · Ghép câu với tranh
+order: 1505
+title: 'Con số nằm ở đâu trong tranh: nến, bảng giá, số phòng'
+level: beginner
+minutes: 10
+summary: Cùng một số 5 có thể là năm cây nến, năm tệ hay năm giờ. Chữ đứng sau số chỉ cho bạn chỗ cần nhìn trong
+  tranh.
+learn:
+- 岁, 块, 点, 号 chỉ tới bốn chỗ khác nhau trong tranh
+- Phân biệt 十五 và 五十 bằng vị trí của 十
+- 个, 本, 杯 cho biết phải đếm vật nào
+- Đếm người trong nhà có tính cả người nói
+diagram:
+  nodes:
+  - id: n1
+    label: số 5 ở đâu
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: 十 ở trước hay sau
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: đếm đúng vật
+    kind: service
+    x: 50
+    y: 7
+  - id: n4
+    label: 两 và 二
+    kind: service
+    x: 83
+    y: 12
+  - id: n5
+    label: nhà mấy người
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: số + chữ sau
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Bốn câu có 五, bốn chỗ phải nhìn
+  tag: problem
+  body: |-
+    - 她五岁了。(Tā wǔ suì le.) Em ấy năm tuổi rồi.
+    - 五块钱。(Wǔ kuài qián.) Năm tệ.
+    - 现在五点。(Xiànzài wǔ diǎn.) Bây giờ năm giờ.
+    - 我住五号房间。(Wǒ zhù wǔ hào fángjiān.) Tôi ở phòng số 5.
+
+    Chữ 五 (wǔ) năm giống nhau cả bốn câu, nên thấy số là chưa đủ. Chữ **ngay sau số** đưa mắt bạn tới đúng chỗ: 岁 (suì) tuổi là nến trên bánh sinh nhật, 块 (kuài) tệ là bảng giá, 点 (diǎn) giờ là đồng hồ, 号 (hào) số là biển trên cửa.
+  key: Đọc số xong, đọc tiếp chữ ngay sau rồi mới nhìn tranh.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Mười lăm và năm mươi
+  tag: idea
+  body: |-
+    - 十五 (shíwǔ): 十 đứng trước, 10 cộng 5 là 15
+    - 五十 (wǔshí): 十 đứng sau, 5 nhân 10 là 50
+    - 五十二 (wǔshí'èr): 50 cộng 2 là 52
+
+    Cả hai số đầu dùng đúng hai chữ ấy, chỉ đổi chỗ, và bảng giá trong tranh có thể đổi theo.
+
+    **Làm thử:** 这个包三十块。(Zhège bāo sānshí kuài.) Cái túi này ba mươi tệ. Bảng giá ghi 13 hay 30? 十 đứng sau 三 (sān) ba, nên là 30.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: 个, 本, 杯 đứng giữa số và vật
+  tag: idea
+  body: |-
+    - 四本书 (sì běn shū) bốn quyển sách
+    - 三杯茶 (sān bēi chá) ba cốc trà
+    - 六个学生 (liù gè xuésheng) sáu học sinh
+
+    Khi câu có hai con số, chữ đơn vị giữ cho bạn khỏi gán nhầm. 桌子上有四本书和一杯茶。(Zhuōzi shang yǒu sì běn shū hé yì bēi chá.) Trên bàn có bốn quyển sách và một cốc trà.
+
+    Tranh sai hay đảo số: một quyển sách, bốn cốc trà. Bám từng khối "số + đơn vị + vật", kiểm xong khối này mới sang khối kia.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Hai chữ cùng nghĩa hai, dùng khác chỗ
+  tag: idea
+  body: |-
+    两 (liǎng) để **đếm**: 两个人 (liǎng gè rén) hai người, 两本书 (liǎng běn shū) hai quyển sách, 两点 (liǎng diǎn) hai giờ.
+
+    二 (èr) để **gọi số**: 二号 (èr hào) số 2, 二月 (èryuè) tháng Hai. Nó cũng nằm trong các số lớn hơn mười, dù là để đếm: 十二个人 (shí'èr gè rén) mười hai người.
+
+    Đọc hiểu thì hai chữ này giúp bạn đoán trước: thấy 两 là đi đếm vật, nhìn đồng hồ hoặc bảng giá, thấy 二 đứng một mình là đi tìm số 2 ghi trên cửa, trên lịch.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Người nói cũng phải được đếm
+  tag: tradeoff
+  body: |-
+    我家有四口人。(Wǒ jiā yǒu sì kǒu rén.) Nhà tôi có bốn người. Bốn người đã gồm cả "tôi".
+
+    我有两个姐姐。(Wǒ yǒu liǎng gè jiějie.) Tôi có hai chị gái. Hai người chưa gồm "tôi", nên ảnh chụp chung ba chị em có **ba** người.
+
+    Hai trường hợp không có số mà vẫn phải đếm:
+
+    - 房间里没有人。(Fángjiān li méiyǒu rén.) Trong phòng không có ai: phòng trống.
+    - 商店里人很多。(Shāngdiàn li rén hěn duō.) Trong cửa hàng đông người.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Bốn chỗ nhìn, một lần đếm
+  tag: recap
+  body: |-
+    Khi câu có số, làm theo thứ tự:
+
+    1. Đọc trọn số, để ý vị trí của 十.
+    2. Đọc chữ sau số: 岁, 块, 点, 号 thì tìm chỗ ghi số; 个, 本, 杯, 口 thì đếm.
+    3. Có 我 thì hỏi: người nói đã nằm trong số đó chưa?
+
+    Tập nhanh: đọc to bằng tiếng Trung giá của ba món trên hoá đơn gần nhất, rồi số nhà của bạn.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Câu: 这本书四十块。(Zhè běn shū sìshí kuài.) Ghép với tranh nào?'
+  options:
+  - '[tranh: quyển sách, bảng giá ghi 14]'
+  - '[tranh: quyển sách, bảng giá ghi 40]'
+  - '[tranh: bốn quyển sách, bảng giá ghi 10]'
+  answer: 1
+  why: 'Câu nghĩa là: Quyển sách này bốn mươi tệ. 十 đứng sau 四 nên là 40, còn 14 là 十四 (shísì). 这本书 chỉ một quyển,
+    bốn quyển là 四本书 (sì běn shū).'
+- q: 'Câu: 我儿子今天六岁了。(Wǒ érzi jīntiān liù suì le.) Ghép với tranh nào?'
+  options:
+  - '[tranh: sáu cậu bé chơi trong sân]'
+  - '[tranh: cậu bé ngồi ăn, đồng hồ chỉ sáu giờ]'
+  - '[tranh: cậu bé thổi bánh sinh nhật cắm sáu cây nến]'
+  answer: 2
+  why: 'Câu nghĩa là: Con trai tôi hôm nay sáu tuổi. 岁 là tuổi nên tìm nến. Sáu cậu bé là 六个 (liù gè), sáu giờ là
+    六点 (liù diǎn).'
+- q: 'Câu: 我有两个弟弟。(Wǒ yǒu liǎng gè dìdi.) Người nói có mặt trong ảnh. Ghép với ảnh nào?'
+  options:
+  - '[tranh: một thanh niên đứng giữa hai cậu bé]'
+  - '[tranh: một thanh niên đứng cạnh một cậu bé]'
+  - '[tranh: một cậu bé đứng giữa hai thanh niên]'
+  answer: 0
+  why: 'Câu nghĩa là: Tôi có hai em trai. Hai em cộng người nói là ba, và người nói phải lớn nhất. Ảnh cuối là 我有两个哥哥
+    (wǒ yǒu liǎng gè gēge), tôi có hai anh trai.'
+- q: 'Câu: 老师住二号房间。(Lǎoshī zhù èr hào fángjiān.) Nên tìm gì trong các tranh?'
+  options:
+  - Hai người đứng trong một căn phòng
+  - Số 2 ghi trên cửa phòng
+  - Hai căn phòng nằm cạnh nhau
+  answer: 1
+  why: 'Câu nghĩa là: Thầy giáo ở phòng số 2. 二号 là số 2 dùng để gọi tên phòng. Hai người phải là 两个人 (liǎng gè
+    rén), hai căn phòng là 两个房间 (liǎng gè fángjiān).'

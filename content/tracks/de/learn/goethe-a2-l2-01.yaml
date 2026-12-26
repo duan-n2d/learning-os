@@ -1,0 +1,199 @@
+id: goethe-a2-l2-01
+chapter: Goethe A2 · Lesen Teil 2 · Bảng chỉ dẫn
+order: 2301
+title: 'Bảng chỉ dẫn các tầng: năm việc cần làm, mỗi việc một tầng'
+level: intermediate
+minutes: 9
+summary: Biết phần đọc thứ hai của Goethe A2 cho gì và hỏi gì, giải trọn một bộ nhỏ, hiểu lựa chọn "anderer Stock"
+  nghĩa là gì.
+learn:
+- Đề có một bảng chỉ dẫn, năm câu, mỗi câu ba lựa chọn
+- Đọc việc cần làm trước, quét bảng sau
+- Giải một bộ nhỏ trên bảng bốn tầng
+diagram:
+  nodes:
+  - id: n1
+    label: 5 câu, 1 bảng
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: a, b và c
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: bảng bốn tầng
+    kind: client
+    x: 50
+    y: 7
+  - id: n4
+    label: giải hai câu
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: việc trước
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: chín bài tới
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Bạn có việc, toà nhà có nhiều tầng
+  tag: problem
+  body: |-
+    Lesen Teil 2 cho bạn một bảng thông tin, chẳng hạn tấm bảng cạnh thang máy của một cửa hàng bách hoá: mỗi tầng một dòng, kể tên hàng hoá hoặc dịch vụ. Kèm theo là năm câu, mỗi câu nêu một việc bạn muốn làm. Bạn chọn tầng phải đến.
+
+    Cả bài Lesen có 20 câu trong 30 phút, 25 điểm. Năm câu này là một phần tư số câu, và bạn không cần dịch hết bảng để làm chúng.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Hai lựa chọn có số tầng, lựa chọn thứ ba thì không
+  tag: idea
+  body: |-
+    > Sie brauchen neue Handtücher.
+    > a 1. Stock
+    > b 3. Stock
+    > c anderer Stock
+
+    Nghĩa: Bạn cần khăn tắm mới. a: 1. Stock, b: 3. Stock, c: tầng khác.
+
+    Lựa chọn c không có nghĩa là "toà nhà không bán". Nó nghĩa là: có bán, ở một tầng ghi trên bảng, nhưng tầng đó không phải a cũng không phải b.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Một bảng nhỏ để tập quét mắt
+  tag: how
+  body: |-
+    > **Kaufhaus am Markt**
+    > - **3. Stock:** Möbel, Lampen, Teppiche, Restaurant
+    > - **2. Stock:** Herrenbekleidung, Sportartikel, Koffer
+    > - **1. Stock:** Damenbekleidung, Kinderbekleidung, Spielzeug
+    > - **Erdgeschoss:** Bettwäsche, Handtücher, Parfüm, Zeitschriften
+
+    Nghĩa: 3. Stock có đồ gỗ, đèn, thảm, nhà hàng. 2. Stock có quần áo nam, đồ thể thao, va li. 1. Stock có quần áo nữ, quần áo trẻ em, đồ chơi. Tầng trệt có ga gối, khăn tắm, nước hoa, tạp chí.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Tìm món đồ, rồi mới nhìn a, b, c
+  tag: how
+  body: |-
+    **Câu 1**, khăn tắm: *Handtücher* nằm ở *Erdgeschoss* (tầng trệt). Tầng này không có trong a và b, nên chọn **c**.
+
+    **Câu 2:**
+    > Ihr Bruder fliegt nach Vietnam und braucht eine große Reisetasche.
+    > a 2. Stock, b 3. Stock, c anderer Stock
+
+    Nghĩa: Anh trai bạn bay về Việt Nam và cần một túi du lịch lớn. Bảng không có chữ *Reisetasche*, nhưng *Koffer* (va li) cùng loại hàng, ở 2. Stock. Chọn **a**.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Đọc bảng trước thì từ nào cũng quan trọng
+  tag: tradeoff
+  body: |-
+    Bảng trên có 14 từ. Đọc nó đầu tiên, bạn phải nhớ cả 14. Đọc câu hỏi trước, bạn chỉ dò một nhóm hàng.
+
+    1. Gạch món đồ hoặc việc cần làm.
+    2. Quét **cả bảng**, không chỉ hai tầng a và b.
+    3. So tầng tìm được với a, b. Không trùng thì chọn c.
+
+    **Làm thử:** *Sie möchten etwas essen.* (Bạn muốn ăn gì đó.) Dò thấy *Restaurant*, 3. Stock.
+  key: Tìm tầng trên bảng trước, nhìn a, b, c sau.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Từ món đồ tới tên tầng
+  tag: recap
+  body: |-
+    Mỗi câu là một đường đi ngắn: việc cần làm, nhóm hàng, tầng, rồi a, b hoặc c.
+
+    Các bài sau tập từng đoạn của đường đi đó: cách Đức đánh số tầng, tên nhóm hàng, từ ghép, quầy dịch vụ, đồ cho ai dùng, bảng của thư viện hay phòng khám, và cách chọn c có bằng chứng. Bài 9 giải trọn một đề, bài 10 bấm giờ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Bảng: „2. Stock: Bücher, Musik, Computer / 1. Stock: Schuhe, Taschen / Erdgeschoss: Obst, Brot, Getränke“.
+    Việc: „Sie möchten Äpfel kaufen.“ Bạn chọn gì?'
+  options:
+  - 1. Stock
+  - 2. Stock
+  - anderer Stock
+  answer: 2
+  why: Táo thuộc nhóm Obst (trái cây), ở Erdgeschoss, tức một tầng khác hai tầng được nêu. 1. Stock chỉ có giày
+    và túi, 2. Stock có sách, nhạc, máy tính.
+- q: Trong đề, „anderer Stock“ nghĩa là gì?
+  options:
+  - Toà nhà không có món bạn cần
+  - Bảng không cho đủ thông tin để trả lời
+  - Món bạn cần ở một tầng khác trên bảng
+  answer: 2
+  why: '„Anderer Stock“ là "tầng khác": món đồ vẫn có trong toà nhà, chỉ là không ở hai tầng vừa nêu. Nó không phải
+    ô dành cho lúc không có hàng hay không đủ thông tin.'
+- q: 'Bảng: „3. Stock: Möbel, Lampen / 2. Stock: Herrenbekleidung, Sportartikel / 1. Stock: Damenbekleidung, Spielzeug“.
+    Việc: „Ihre Nichte wird vier. Sie suchen eine Puppe.“ Bạn chọn gì?'
+  options:
+  - 1. Stock
+  - 3. Stock
+  - anderer Stock
+  answer: 0
+  why: Cháu gái bạn sắp lên bốn, bạn tìm một con búp bê. Puppe là đồ chơi, Spielzeug ở 1. Stock. 3. Stock chỉ có
+    đồ gỗ và đèn, còn „anderer Stock“ sai vì tầng đúng đã được nêu.
+- q: Bạn vừa mở đề Teil 2. Việc nào nên làm đầu tiên?
+  options:
+  - Dịch lần lượt từng dòng trên bảng
+  - Đọc câu đầu và gạch món đồ cần tìm
+  - So xem tầng a hay tầng b nhiều hàng hơn
+  answer: 1
+  why: Biết mình tìm gì thì chỉ cần quét một nhóm hàng. Dịch cả bảng tốn thời gian cho nhiều từ không được hỏi,
+    còn số lượng hàng của một tầng không nói gì về món bạn cần.

@@ -1,0 +1,213 @@
+id: hsk1-l4-02
+chapter: HSK 1 · Nghe 4 · Nghe một câu, trả lời câu hỏi
+order: 1402
+title: Đọc ba lựa chọn để đoán câu hỏi
+level: beginner
+minutes: 10
+summary: Ba lựa chọn in sẵn thường cùng một loại. Nhận ra loại ấy trước khi có tiếng, bạn gần như biết câu hỏi và
+  biết phải chờ nghe ở chỗ nào.
+learn:
+- Năm loại lựa chọn và từ hỏi đi với từng loại
+- Tiếng đứng trước đáp án trong câu kể
+- Tìm tiếng làm ba lựa chọn khác nhau
+- Vì sao đoán loại câu hỏi mà không đoán đáp án
+diagram:
+  nodes:
+  - id: n1
+    label: cơm, mì, bánh
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: năm loại
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: tiếng đứng trước
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: cùng chữ 看
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: cùng ba người
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: loại, tiếng, chờ
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Câu hỏi không in, nhưng đề đã để lộ
+  tag: problem
+  body: |-
+    Câu hỏi chỉ được đọc lên. Trên đề bạn chỉ thấy:
+
+    - A: 米饭 (mǐfàn) cơm
+    - B: 面条 (miàntiáo) mì
+    - C: 包子 (bāozi) bánh bao
+
+    Không ai hỏi "mấy giờ" với ba lựa chọn này. Câu hỏi gần như chắc chắn là ăn gì hoặc mua gì: 他吃什么？(Tā chī shénme?) hay 他买什么？(Tā mǎi shénme?)
+
+    Vậy là trước khi có tiếng, bạn đã bỏ được giờ giấc, nơi chốn và con số ra khỏi danh sách phải nghe.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Mỗi loại lựa chọn kéo theo một từ hỏi
+  tag: idea
+  body: |-
+    - Ba nơi, như 饭店 (fàndiàn) quán ăn: hỏi 哪儿 (nǎr) ở đâu.
+    - Ba thời điểm, như 明天 (míngtiān) ngày mai: hỏi 什么时候 (shénme shíhou) khi nào, hoặc 几点 (jǐ diǎn) mấy giờ.
+    - Ba người, như 老师 (lǎoshī) giáo viên: hỏi 谁 (shéi) ai.
+    - Ba việc, như 做饭 (zuò fàn) nấu cơm: hỏi 做什么 (zuò shénme) làm gì.
+    - Ba số kèm đơn vị, như 五个 (wǔ gè) năm cái: hỏi 几 (jǐ) mấy, hoặc 多少 (duōshao) bao nhiêu.
+
+    Đọc ba lựa chọn, nói thầm từ hỏi tương ứng. Việc này chỉ mất vài giây.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Biết loại rồi thì biết chờ sau tiếng nào
+  tag: how
+  body: |-
+    - Nơi: chờ sau 在 (zài) ở, 去 (qù) đi, 来 (lái) đến, 回 (huí) về.
+    - Đồ ăn: chờ sau 吃 (chī) ăn, 买 (mǎi) mua, 要 (yào) muốn lấy.
+    - Người: chờ ở đầu câu, hoặc sau 和 (hé) với.
+    - Việc: chờ sau 想 (xiǎng) muốn, 喜欢 (xǐhuan) thích.
+
+    Quay lại câu cơm, mì, bánh bao:
+
+    > **Kể:** 早上我吃包子，喝牛奶。(Zǎoshang wǒ chī bāozi, hē niúnǎi.) Buổi sáng tôi ăn bánh bao, uống sữa.
+    > **Hỏi:** 他早上吃什么？(Tā zǎoshang chī shénme?) Buổi sáng anh ấy ăn gì?
+
+    Tiếng ngay sau 吃 là 包子. Chọn C.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Ba lựa chọn giống nhau ở đầu
+  tag: how
+  body: |-
+    - A: 看书 (kàn shū) đọc sách
+    - B: 看电影 (kàn diànyǐng) xem phim
+    - C: 看电视 (kàn diànshì) xem ti vi
+
+    Nghe *kàn* thì chưa chọn được gì. Nghe *kàn diàn* mới bỏ được A. Chỉ tiếng cuối, *yǐng* hay *shì*, tách B khỏi C.
+
+    **Làm thử:** 晚上我不出去，在家看电视。(Wǎnshang wǒ bù chūqù, zài jiā kàn diànshì.) Tối nay tôi không ra ngoài, ở nhà xem ti vi. Hỏi 她晚上做什么？(Tā wǎnshang zuò shénme?) Buổi tối cô ấy làm gì? Đáp: C, vì tiếng cuối là *shì*.
+
+    Trước khi nghe, gạch chân đúng tiếng khác nhau ấy.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Đoán loại, đừng đoán đáp án
+  tag: tradeoff
+  body: |-
+    Đề in 妈妈 (māma) mẹ, 姐姐 (jiějie) chị, 奶奶 (nǎinai) bà. Bạn đoán câu hỏi có 谁 (shéi) ai, và đúng. Nhưng câu kể là:
+
+    > 姐姐在给奶奶打电话。(Jiějie zài gěi nǎinai dǎ diànhuà.) Chị đang gọi điện cho bà.
+
+    - 谁在打电话？(Shéi zài dǎ diànhuà?) Ai đang gọi điện? Đáp: chị.
+    - 姐姐给谁打电话？(Jiějie gěi shéi dǎ diànhuà?) Chị gọi cho ai? Đáp: bà.
+
+    Nghe *jiějie* mà khoanh ngay thì sai ở câu hỏi thứ hai. Phải nghe hết câu hỏi rồi mới khoanh.
+  key: Lựa chọn cho biết loại câu hỏi; chỉ câu hỏi mới cho biết đáp án.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Ba bước trước khi có tiếng
+  tag: recap
+  body: |-
+    1. **Loại:** ba lựa chọn là nơi, lúc, người, việc hay số?
+    2. **Tiếng khác nhau:** gạch chân chỗ tách ba lựa chọn.
+    3. **Chỗ chờ:** đáp án sẽ đứng sau tiếng nào?
+
+    Tập nhanh: lấy một đề mẫu, che lời ghi, chỉ đọc ba lựa chọn của câu 16 đến 20 và viết ra câu hỏi bạn đoán. Sau đó đối chiếu với câu hỏi thật. Đúng loại là đạt, không cần đúng từng chữ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Trên đề in: 坐飞机 (zuò fēijī), 坐火车 (zuò huǒchē), 开车 (kāichē). Câu hỏi nào dễ gặp nhất?'
+  options:
+  - 他几点去？(Tā jǐ diǎn qù?)
+  - 他和谁去？(Tā hé shéi qù?)
+  - 他怎么去？(Tā zěnme qù?)
+  answer: 2
+  why: Ba lựa chọn là đi máy bay, đi tàu hoả, lái xe, tức là cách đi, nên từ hỏi là 怎么 (bằng cách nào). 几点 cần giờ,
+    和谁 cần người.
+- q: 'Trên đề in: 中国人 (Zhōngguó rén), 中国菜 (Zhōngguó cài), 中国茶 (Zhōngguó chá). Bạn vừa nghe được tiếng Zhōngguó.
+    Đã chọn được chưa?'
+  options:
+  - Chưa, phải nghe tiếng đứng ngay sau nó
+  - Rồi, vì lựa chọn nào cũng có tiếng ấy
+  - Chưa, phải nghe giờ giấc ở đầu câu
+  answer: 0
+  why: Tiếng chung không tách được ba lựa chọn. Rén (người), cài (món ăn), chá (trà) đứng sau mới tách được. Không
+    lựa chọn nào nói về giờ.
+- q: 'Kể: 十点了，我想回房间睡觉。(Shí diǎn le, wǒ xiǎng huí fángjiān shuìjiào.) Hỏi: 他想做什么？(Tā xiǎng zuò shénme?)'
+  options:
+  - 上课 (shàngkè)
+  - 睡觉 (shuìjiào)
+  - 吃饭 (chī fàn)
+  answer: 1
+  why: '"Mười giờ rồi, tôi muốn về phòng ngủ." Ba lựa chọn là việc làm, việc được nhắc sau 想 là về phòng ngủ. Lên
+    lớp và ăn cơm không có trong câu kể.'
+- q: 'Kể: 妹妹在和妈妈说话。(Mèimei zài hé māma shuōhuà.) Hỏi: 妹妹在和谁说话？(Mèimei zài hé shéi shuōhuà?)'
+  options:
+  - 妈妈 (māma)
+  - 妹妹 (mèimei)
+  - 爸爸 (bàba)
+  answer: 0
+  why: '"Em gái đang nói chuyện với mẹ." Hỏi "với ai", nên lấy người sau 和. Em gái là người đang nói, có trong câu
+    kể nhưng trả lời câu hỏi khác.'

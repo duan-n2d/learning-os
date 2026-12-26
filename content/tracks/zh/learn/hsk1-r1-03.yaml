@@ -1,0 +1,206 @@
+id: hsk1-r1-03
+chapter: HSK 1 · Đọc 1 · Ghép câu với tranh
+order: 1503
+title: Bộ 女 cho biết trong tranh có ai
+level: beginner
+minutes: 10
+summary: Pinyin của 他, 她, 它 giống hệt nhau, nên phải nhìn chữ Hán. Dùng bộ 女 và số người để chọn đúng tranh gia
+  đình.
+learn:
+- Phân biệt 他, 她, 它 bằng mắt
+- Đọc giới và lứa tuổi từ chữ gọi người thân
+- Đếm số người mà câu đòi hỏi, kể cả người nói
+- Quan hệ không vẽ được, nghề thì có
+diagram:
+  nodes:
+  - id: n1
+    label: tā, tā, tā
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: ba chữ tā
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: bộ 女 trong nhà
+    kind: service
+    x: 50
+    y: 7
+  - id: n4
+    label: đếm người
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: quan hệ, nghề
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: ai, mấy người
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Dòng pinyin giấu mất một thông tin
+  tag: problem
+  body: |-
+    Hai tranh còn lại của bạn:
+
+    - [tranh: cô giáo đứng cạnh một bé trai]
+    - [tranh: cô giáo đứng cạnh một bé gái]
+
+    Câu: 她是王老师的学生。(Tā shì Wáng lǎoshī de xuésheng.) Em ấy là học sinh của cô Vương.
+
+    Nếu chỉ đọc dòng pinyin, *Tā* có thể là em trai, em gái hay một con vật. Người giỏi pinyin dễ lướt theo dòng ấy và chọn mò. Chữ Hán bên dưới thì nói rõ: 她 có bộ 女 (nǚ) nữ ở bên trái, vậy là bé gái.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Nhìn nửa bên trái của chữ
+  tag: idea
+  body: |-
+    - 他 (tā) anh ấy, ông ấy: bên trái là 亻, bộ người
+    - 她 (tā) cô ấy, bà ấy: bên trái là 女
+    - 它 (tā) nó: con vật hoặc đồ vật
+
+    Thêm 们 thì thành số nhiều: 她们 (tāmen) các cô ấy, toàn nữ; 他们 (tāmen) họ, toàn nam hoặc có cả nam lẫn nữ.
+
+    Trong đời thường, bạn nghe *tā* rồi đoán theo ngữ cảnh. Trong bài đọc bạn không cần đoán, chỉ cần nhìn nửa trái của chữ.
+  key: Gặp tā thì rời mắt khỏi pinyin, nhìn xuống chữ Hán.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Chữ gọi người thân đã ghi sẵn giới
+  tag: idea
+  body: |-
+    Có bộ 女: 妈妈 (māma) mẹ, 姐姐 (jiějie) chị, 妹妹 (mèimei) em gái, 奶奶 (nǎinai) bà nội, 女儿 (nǚ'ér) con gái.
+
+    Không có: 爸爸 (bàba) bố, 哥哥 (gēge) anh, 弟弟 (dìdi) em trai, 爷爷 (yéye) ông nội, 儿子 (érzi) con trai.
+
+    Các chữ này cũng cho biết lứa tuổi. 我女儿 (wǒ nǚ'ér) con gái tôi cho biết người nói là bố hoặc mẹ. Nếu người nói có mặt trong tranh, đó phải là một người lớn.
+
+    Ngoại lệ: 好 (hǎo) tốt cũng có 女 nhưng không chỉ người.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: 和 cộng thêm người, 我 cũng là một người
+  tag: how
+  body: |-
+    这是我和我女朋友。(Zhè shì wǒ hé wǒ nǚpéngyou.) Đây là tôi và bạn gái tôi. Câu đòi hai người, một nam một nữ.
+
+    这是我爸爸。(Zhè shì wǒ bàba.) Đây là bố tôi. Tranh có thể chỉ có một mình ông bố, vì người nói đang chỉ vào ảnh.
+
+    Vậy 我 đứng trong 我和… thì phải có mặt. 我 đứng trong 我爸爸 (bố tôi), 我朋友 (bạn tôi) chỉ cho biết quan hệ, người nói có mặt hay không đều được.
+
+    **Làm thử:** 他和他儿子在商店。(Tā hé tā érzi zài shāngdiàn.) Trong tranh có mấy người, nam hay nữ? Hai người, đều là nam: anh ấy và con trai.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Bạn không nhìn thấy chữ "chị" trên một bức tranh
+  tag: tradeoff
+  body: |-
+    我姐姐是老师。(Wǒ jiějie shì lǎoshī.) Chị tôi là giáo viên.
+
+    Tranh không thể vẽ "chị của tôi", chỉ vẽ được một phụ nữ. Thứ nhìn ra được là **nghề**: bảng, phấn, lớp học. Trong câu dạng "người thân + 是 + nghề", hãy dò bằng nghề:
+
+    - 老师 (lǎoshī) giáo viên: bảng, bục giảng
+    - 医生 (yīshēng) bác sĩ: áo blouse trắng
+    - 学生 (xuésheng) học sinh: cặp, vở
+
+    Chữ 姐姐 để kiểm lại: đúng là nữ, và còn trẻ.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Ba câu hỏi trước khi chọn tranh có người
+  tag: recap
+  body: |-
+    1. Nam, nữ hay con vật? Nhìn 亻, 女, 它.
+    2. Mấy người? Tìm 和 (hé) và chữ 们 (men).
+    3. Có nghề không? Có thì dò bằng nghề, còn quan hệ chỉ để kiểm.
+
+    Mở album gia đình trong điện thoại, chọn ba ảnh và nói một câu cho mỗi ảnh theo mẫu 这是我… (zhè shì wǒ…) hoặc 这是我和… (zhè shì wǒ hé…). Đếm lại số người trong ảnh xem có khớp câu vừa nói không.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Câu: 她的儿子很高。(Tā de érzi hěn gāo.) Ghép với tranh nào?'
+  options:
+  - '[tranh: người mẹ đứng cạnh cậu con trai cao hơn mình]'
+  - '[tranh: người bố đứng cạnh cậu con trai cao hơn mình]'
+  - '[tranh: người mẹ đứng cạnh cô con gái cao hơn mình]'
+  answer: 0
+  why: 'Câu nghĩa là: Con trai của cô ấy rất cao. 她 có bộ 女 nên người kia là mẹ, 儿子 là con trai. Mỗi tranh sai chỉ
+    lệch một người.'
+- q: 'Câu: 我很爱它，它也爱我。(Wǒ hěn ài tā, tā yě ài wǒ.) Ghép với tranh nào?'
+  options:
+  - '[tranh: cô gái ôm mẹ]'
+  - '[tranh: cô gái ôm con mèo]'
+  - '[tranh: cô gái nắm tay bạn trai]'
+  answer: 1
+  why: 'Câu nghĩa là: Tôi rất yêu nó, nó cũng yêu tôi. 它 dùng cho con vật. Nếu là mẹ thì viết 她, là bạn trai thì
+    viết 他, dù pinyin đều là tā.'
+- q: 'Câu: 这是我和我的同学。(Zhè shì wǒ hé wǒ de tóngxué.) Ghép với tấm ảnh nào?'
+  options:
+  - '[tranh: ảnh một học sinh đứng một mình]'
+  - '[tranh: ảnh một học sinh đứng giữa bố và mẹ]'
+  - '[tranh: ảnh hai học sinh cùng lớp khoác vai nhau]'
+  answer: 2
+  why: 'Câu nghĩa là: Đây là tôi và bạn học của tôi. 我和… đòi cả người nói có mặt, 同学 (tóngxué) là bạn học. Ảnh một
+    mình thiếu người, ảnh với bố mẹ sai quan hệ.'
+- q: 'Câu: 我妹妹是医生。(Wǒ mèimei shì yīshēng.) Nên dò tranh bằng chữ nào trước?'
+  options:
+  - 妹妹 (mèimei), vì chữ này đứng gần đầu câu
+  - 医生 (yīshēng), vì áo blouse trắng nhìn thấy được
+  - 我 (wǒ), vì người nói phải có mặt trong tranh
+  answer: 1
+  why: 'Câu nghĩa là: Em gái tôi là bác sĩ. Nghề vẽ được, quan hệ "em gái tôi" thì không. 我 trong 我妹妹 chỉ nói quan
+    hệ, người nói không nhất thiết có trong tranh.'

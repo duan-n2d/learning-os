@@ -1,0 +1,208 @@
+id: hsk1-r2-05
+chapter: HSK 1 · Đọc 2 · Ghép câu hỏi với câu đáp
+order: 1605
+title: 'Bốn câu đáp đều có số: nhìn chữ đứng sau'
+level: beginner
+minutes: 11
+summary: Bảng câu đáp có thể có nhiều dòng chứa cùng một con số. Phân chúng bằng chữ đứng sau số, rồi bằng nửa sau
+  của câu.
+learn:
+- Tách ngày, phòng, tiền, người bằng chữ đứng sau số
+- 号 vừa là ngày vừa là số phòng
+- Hai câu đáp cùng đơn vị 个 thì đọc nửa sau
+- Câu hỏi 几 vẫn có thể được đáp mà không có số
+diagram:
+  nodes:
+  - id: n1
+    label: toàn số bảy
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: bốn câu hỏi
+    kind: client
+    x: 17
+    y: 12
+  - id: n3
+    label: 号 hai nghĩa
+    kind: storage
+    x: 50
+    y: 7
+  - id: n4
+    label: cùng đơn vị 个
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: đáp không có số
+    kind: service
+    x: 83
+    y: 48
+  - id: n6
+    label: sau số là gì
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Bảng câu đáp như bị in lặp
+  tag: problem
+  body: |-
+    - A 七月七号。(Qīyuè qī hào.) Ngày 7 tháng 7.
+    - B 七百块。(Qībǎi kuài.) Bảy trăm tệ.
+    - C 七个，他们在外边。(Qī gè, tāmen zài wàibian.) Bảy người, họ ở ngoài kia.
+    - D 七号房间。(Qī hào fángjiān.) Phòng số 7.
+
+    Con số không tách được dòng nào. Hãy gạch chân chữ đứng ngay sau số và dán nhãn: 月, 号 là **ngày**; 块 (kuài) tệ là **tiền**; 个 (gè) là **người hoặc vật**; 号房间 là **phòng**.
+
+    Bốn nhãn này đủ để gọi về bốn câu hỏi ở bước sau.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Chữ sau 几 và 多少 gọi đúng dòng
+  tag: how
+  body: |-
+    1. 你的生日是几月几号？(Nǐ de shēngrì shì jǐ yuè jǐ hào?) Sinh nhật bạn là ngày mấy tháng mấy? **A**
+    2. 来了几个学生？(Láile jǐ gè xuésheng?) Mấy học sinh đã tới? **C**
+    3. 你住几号房间？(Nǐ zhù jǐ hào fángjiān?) Bạn ở phòng số mấy? **D**
+    4. 这个电视多少钱？(Zhège diànshì duōshao qián?) Chiếc ti vi này bao nhiêu tiền? **B**
+
+    Hỏi 几月几号 thì đáp có 月 và 号, hỏi 几个 thì đáp có 个. Riêng 多少钱 (duōshao qián) bao nhiêu tiền thì đáp bằng 块, vì 钱 là tiền còn 块 mới là đơn vị.
+  key: Chữ sau 几 trong câu hỏi thường lặp lại sau con số trong câu đáp.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Ngày 15 hay phòng số 15?
+  tag: tradeoff
+  body: |-
+    - 今天几号？(Jīntiān jǐ hào?) Hôm nay ngày mấy?
+    - 你住几号？(Nǐ zhù jǐ hào?) Bạn ở phòng số mấy?
+
+    Cả hai cùng đáp được bằng 十五号 (shíwǔ hào). Đề muốn tách chúng thì phải cho thêm nửa sau:
+
+    - 十五号，星期二。(Shíwǔ hào, xīngqī'èr.) Ngày 15, thứ Ba.
+    - 十五号，在三楼。(Shíwǔ hào, zài sān lóu.) Số 15, ở tầng ba.
+
+    Thứ trong tuần kéo về ngày, tầng nhà kéo về phòng. Nếu trong bảng chỉ có một câu 号, xem lời thoại nào có 住 (zhù) ở.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Đếm con, đếm bánh, đếm thầy cô
+  tag: how
+  body: |-
+    - 你有几个孩子？(Nǐ yǒu jǐ gè háizi?) Bạn có mấy người con?
+    - 你吃几个包子？(Nǐ chī jǐ gè bāozi?) Bạn ăn mấy cái bánh bao?
+    - 你们学校有多少个老师？(Nǐmen xuéxiào yǒu duōshao gè lǎoshī?) Trường bạn có bao nhiêu giáo viên?
+
+    **Làm thử:** ghép với
+
+    - 两个，我不太饿。(Liǎng gè, wǒ bú tài è.) Hai cái, tôi không đói lắm.
+    - 两百个。(Liǎngbǎi gè.) Hai trăm người.
+    - 两个，都很小。(Liǎng gè, dōu hěn xiǎo.) Hai đứa, đều còn nhỏ.
+
+    "Không đói" thuộc về bánh bao. Hai trăm quá lớn cho số con, nên thuộc về trường. "Còn nhỏ" thuộc về con cái. Độ lớn của số cũng là bằng chứng.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Hỏi mấy, đáp bằng danh sách hoặc "không có"
+  tag: idea
+  body: |-
+    你家有几口人？(Nǐ jiā yǒu jǐ kǒu rén?) Nhà bạn có mấy người?
+
+    Câu đáp có thể là 爸爸、妈妈和我。(Bàba, māma hé wǒ.) Bố, mẹ và tôi. Người đáp kể tên ra, bạn tự đếm được ba.
+
+    Ngược lại, có số trong câu không có nghĩa là câu hỏi số: 你三点在哪儿？(Nǐ sān diǎn zài nǎr?) Ba giờ bạn ở đâu? Từ hỏi là 哪儿 (nǎr), nên đáp bằng nơi. Dòng 三点半 (sān diǎn bàn) ba giờ rưỡi trong bảng chỉ trùng số.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Ba lần lọc cho nhóm câu có số
+  tag: recap
+  body: |-
+    1. **Chữ sau số**: 月, 号, 块, 个, 岁, 口, 年. Khớp với chữ sau 几 hoặc 多少.
+    2. **Nửa sau câu đáp**: tầng, thứ, đói, còn nhỏ. Nó nói về cái gì?
+    3. **Độ lớn**: hai con, hai trăm giáo viên.
+
+    Không dòng nào có số hợp lý thì tìm câu kể tên người, hoặc câu 没有 (méiyǒu) không có, câu 我不知道 (wǒ bù zhīdào) tôi không biết.
+
+    Tự luyện: lấy số 3, viết năm câu đáp khác nhau có 三, mỗi câu đi với một câu hỏi khác.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Lời thoại: 你在北京住了几年？(Nǐ zài Běijīng zhùle jǐ nián?) Chọn câu đáp nào?'
+  options:
+  - 三年。(Sān nián.)
+  - 三月。(Sānyuè.)
+  - 三岁。(Sān suì.)
+  answer: 0
+  why: Câu hỏi là "Bạn sống ở Bắc Kinh mấy năm?". Sau 几 là 年 (năm), nên đáp "ba năm". 三月 là tháng Ba, 三岁 là ba tuổi.
+- q: 'Lời thoại: 你家有几个房间？(Nǐ jiā yǒu jǐ gè fángjiān?) Chọn câu đáp nào?'
+  options:
+  - 五号，星期二。(Wǔ hào, xīngqī'èr.)
+  - 五个，都很大。(Wǔ gè, dōu hěn dà.)
+  - 五口，都在家。(Wǔ kǒu, dōu zài jiā.)
+  answer: 1
+  why: 'Hỏi 几个 thì đáp bằng 个: Năm phòng, đều rất to. "Ngày 5, thứ Ba" trả lời 几号 (jǐ hào); 五口 là năm người trong
+    nhà, trả lời 几口人 (jǐ kǒu rén).'
+- q: 'Lời thoại: 你有几个弟弟？(Nǐ yǒu jǐ gè dìdi?) Chọn câu đáp nào?'
+  options:
+  - 我弟弟八岁。(Wǒ dìdi bā suì.)
+  - 我没有弟弟。(Wǒ méiyǒu dìdi.)
+  - 我弟弟八点上学。(Wǒ dìdi bā diǎn shàngxué.)
+  answer: 1
+  why: Câu hỏi là "Bạn có mấy em trai?". Đáp "Tôi không có em trai" là hợp dù không có con số. Hai câu kia có số
+    tám nhưng là tuổi và giờ đi học.
+- q: 'Lời thoại: 你晚上七点在做什么？(Nǐ wǎnshang qī diǎn zài zuò shénme?) Chọn câu đáp nào?'
+  options:
+  - 七点半。(Qī diǎn bàn.)
+  - 七个人。(Qī gè rén.)
+  - 在看书。(Zài kàn shū.)
+  answer: 2
+  why: 'Câu hỏi có sẵn số bảy, nhưng từ hỏi là 什么 đi với 做: Bảy giờ tối bạn đang làm gì? Đáp: Đang đọc sách. Bảy
+    giờ rưỡi và bảy người chỉ trùng con số.'

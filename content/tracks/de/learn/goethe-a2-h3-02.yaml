@@ -1,0 +1,219 @@
+id: goethe-a2-h3-02
+chapter: Goethe A2 · Hören Teil 3 · Hội thoại ngắn
+order: 2802
+title: 'Từ để hỏi quyết định: một hội thoại, bốn đáp án khác nhau'
+level: intermediate
+minutes: 11
+summary: Cùng một lời thoại, đổi câu hỏi là đổi đáp án. Tập gạch đúng chữ trong câu hỏi để biết mình phải chờ thông
+  tin nào.
+learn:
+- Phân biệt wo, wohin, womit, wen, wem
+- Đọc thì của động từ trong câu hỏi
+- Để ý zuerst, noch, am liebsten trong câu hỏi
+- Đoán loại hình từ câu hỏi
+diagram:
+  nodes:
+  - id: n1
+    label: bốn chi tiết
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: đổi câu hỏi
+    kind: client
+    x: 50
+    y: 14
+  - id: n3
+    label: bảng từ hỏi
+    kind: service
+    x: 84
+    y: 14
+  - id: n4
+    label: thì của động từ
+    kind: service
+    x: 84
+    y: 46
+  - id: n5
+    label: chữ nhỏ
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: gạch ba chỗ
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Chi tiết nào cũng đúng
+  tag: problem
+  body: |-
+    > **Ulla:** Wie war dein Ausflug, Bernd?
+    > **Bernd:** Schön! Am Samstag war ich mit dem Rad am Rhein. Aber dann war ein Reifen kaputt, und ich bin mit dem Zug nach Hause gefahren.
+    > **Ulla:** Und nächstes Wochenende?
+    > **Bernd:** Da besuche ich meine Eltern in den Bergen.
+
+    Nghĩa: Chuyến đi chơi của anh thế nào? / Hay lắm! Thứ Bảy tôi đạp xe bên sông Rhein. Nhưng rồi một cái lốp bị hỏng, và tôi đi tàu về nhà. / Còn cuối tuần tới? / Tôi về thăm bố mẹ ở vùng núi.
+
+    Xe đạp, tàu, sông, núi: tất cả đều có thật. Chỉ câu hỏi mới cho biết hình nào đúng.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Bốn câu hỏi cho cùng lời thoại
+  tag: how
+  body: |-
+    **Làm thử:** trả lời từng câu trước khi nhìn sang bên phải.
+
+    - *Wo war Bernd am Samstag?* (Thứ Bảy Bernd ở đâu?) → bên sông Rhein
+    - *Was war kaputt?* (Cái gì bị hỏng?) → lốp xe
+    - *Womit ist Bernd nach Hause gefahren?* (Bernd về nhà bằng gì?) → tàu hoả
+    - *Wohin fährt Bernd am nächsten Wochenende?* (Cuối tuần tới Bernd đi đâu?) → lên núi
+
+    Với câu thứ ba, ba hình có thể là xe đạp, tàu hoả và ô tô. Xe đạp có trong chuyện, nhưng là lúc đi, không phải lúc về.
+  key: Đọc câu hỏi trước, vì lời thoại không cho biết bạn đang bị hỏi gì.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Mỗi từ hỏi chờ một loại hình
+  tag: idea
+  body: |-
+    - *Wo?* (ở đâu): nơi đang ở
+    - *Wohin?* (đi đâu): nơi sẽ tới
+    - *Womit?* (bằng gì): phương tiện hoặc dụng cụ
+    - *Wen?* (ai, sau *treffen, abholen, besuchen*): người được gặp, được đón
+    - *Wem?* (cho ai, sau *helfen, schenken, geben*): người nhận
+    - *Welche Jacke?* (chiếc áo khoác nào): ba hình cùng món, khác chi tiết
+
+    *Wo* và *wohin* dễ lẫn nhất. *Ich bin noch im Büro, ich fahre gleich zum Markt* (Tôi còn ở văn phòng, lát nữa tôi ra chợ): *wo* là văn phòng, *wohin* là chợ.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: hat gekauft khác will kaufen
+  tag: idea
+  body: |-
+    > Gestern habe ich einen Rucksack gekauft. Jetzt brauche ich noch eine Regenjacke. Schuhe habe ich ja schon lange.
+
+    Nghĩa: Hôm qua tôi mua một cái ba lô. Giờ tôi còn cần áo mưa. Giày thì tôi có từ lâu rồi.
+
+    - *Was hat die Frau gekauft?* (đã mua gì) → ba lô
+    - *Was braucht sie noch?* (còn cần gì) → áo mưa
+
+    Trong câu hỏi, gạch cả động từ. *Hat … gekauft* chờ một việc đã xong. *Will, möchte, muss, braucht* chờ một việc còn ở phía trước.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: zuerst, noch, am liebsten
+  tag: tradeoff
+  body: |-
+    Một chữ ngắn trong câu hỏi có thể loại hai hình cùng lúc:
+
+    - *zuerst* (trước tiên): lấy việc đầu
+    - *noch* (còn): lấy thứ đang thiếu
+    - *am liebsten* (thích nhất): lấy thứ đứng đầu, không lấy thứ “cũng được”
+
+    **Làm thử:** *Wohin geht der Mann zuerst?* (Người đàn ông đi đâu trước?)
+
+    > Ich muss in die Apotheke, aber vorher brauche ich Geld von der Bank. Und am Ende trinke ich einen Kaffee.
+
+    Nghĩa: Tôi phải tới hiệu thuốc, nhưng trước đó tôi cần rút tiền ở ngân hàng. Cuối cùng tôi uống cà phê.
+
+    Đáp án: ngân hàng. *Vorher* (trước đó) đảo thứ tự kể.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Từ hỏi, người, động từ
+  tag: recap
+  body: |-
+    Với mỗi câu hỏi, gạch ba chỗ trong vài giây:
+
+    1. **Từ hỏi**: *was, wo, wohin, womit, wen, wem, wann*.
+    2. **Người**: hỏi về *der Mann, die Frau* hay một cái tên.
+    3. **Động từ và chữ nhỏ**: đã xong hay sắp làm, có *zuerst* hay *noch* không.
+
+    Sau đó tự nói thầm câu hỏi bằng tiếng Việt, ví dụ “anh ấy về bằng gì”. Bạn sẽ nghe lời thoại với đúng một câu hỏi trong đầu.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Câu hỏi: Wen holt die Frau ab? „Frau: Den Hund bringe ich zu meiner Nachbarin, und dann hole ich Fabian vom
+    Kindergarten ab.“'
+  options:
+  - '[hình: một cậu bé trước nhà trẻ]'
+  - '[hình: một con chó]'
+  - '[hình: một bà hàng xóm]'
+  answer: 0
+  why: '„Wen holt … ab?“ hỏi người được đón: Fabian ở nhà trẻ. Con chó được mang đi gửi (bringe), bà hàng xóm là
+    người nhận chó.'
+- q: 'Câu hỏi: Wo war die Familie letztes Jahr im Urlaub? „Mann: Letztes Jahr waren wir in einem Hotel. Diesmal
+    möchten wir auf den Campingplatz. Ein Ferienhaus ist uns zu teuer.“'
+  options:
+  - '[hình: lều ở khu cắm trại]'
+  - '[hình: ngôi nhà nghỉ bên hồ]'
+  - '[hình: toà nhà khách sạn]'
+  answer: 2
+  why: „Letztes Jahr“ (năm ngoái) gắn với „in einem Hotel“. Khu cắm trại là dự định lần này (diesmal). Nhà nghỉ
+    bị loại vì quá đắt.
+- q: 'Câu hỏi: Was hat der Mann geliehen? „Mann: Das Regal habe ich selbst gebaut. Das Holz war noch im Keller,
+    nur einen Hammer musste ich leihen.“'
+  options:
+  - '[hình: những tấm gỗ]'
+  - '[hình: chiếc búa]'
+  - '[hình: chiếc kệ sách]'
+  answer: 1
+  why: '„Einen Hammer musste ich leihen“: tôi phải mượn một cái búa. Gỗ có sẵn dưới tầng hầm, còn kệ là thứ anh
+    ấy tự đóng.'
+- q: 'Câu hỏi: Was machen die Gäste zuerst? „Frau: Nach dem Essen schauen wir uns die Fotos an. Und vielleicht spielen
+    wir am Ende noch Karten.“'
+  options:
+  - '[hình: xem ảnh]'
+  - '[hình: chơi bài]'
+  - '[hình: ngồi ăn quanh bàn]'
+  answer: 2
+  why: „Nach dem Essen“ (sau bữa ăn) mới xem ảnh, nên ăn là việc đầu tiên dù không nằm ở động từ chính. Chơi bài
+    là cuối cùng (am Ende) và chưa chắc.

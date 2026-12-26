@@ -1,0 +1,205 @@
+id: hsk2-l2-04
+chapter: HSK 2 · Nghe 2 · Nghe hội thoại, ghép tranh
+order: 2004
+title: Đoán nơi chốn qua câu nói của người làm ở đó
+level: beginner
+minutes: 11
+summary: Nhận ra khách sạn, hiệu thuốc, ga tàu, quán ăn qua những câu người ở đó hay nói, và tách hai nơi có chung
+  một từ.
+learn:
+- Câu quen thuộc của khách sạn, hiệu thuốc, quán ăn, cửa hàng quần áo
+- Tách hai nơi cùng có vé hoặc cùng có thuốc
+- Ăn ở nhà hay ăn ở quán
+- Nơi được nhắc tới chưa chắc là nơi đang đứng
+diagram:
+  nodes:
+  - id: n1
+    label: phòng nào
+    kind: queue
+    x: 16
+    y: 14
+  - id: n2
+    label: câu nghề
+    kind: service
+    x: 50
+    y: 14
+  - id: n3
+    label: chung một từ
+    kind: client
+    x: 84
+    y: 14
+  - id: n4
+    label: nhà hay quán
+    kind: client
+    x: 84
+    y: 46
+  - id: n5
+    label: nơi được nhắc
+    kind: storage
+    x: 50
+    y: 46
+  - id: n6
+    label: hai bằng chứng
+    kind: cache
+    x: 16
+    y: 46
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n2
+    to: n3
+  - id: e3
+    from: n3
+    to: n4
+  - id: e4
+    from: n4
+    to: n5
+  - id: e5
+    from: n5
+    to: n6
+steps:
+- title: Có phòng, nhưng không phải ở nhà
+  tag: problem
+  body: |-
+    > **Nữ:** 您好，请问您住几天？(Nín hǎo, qǐngwèn nín zhù jǐ tiān?) Xin chào, anh ở mấy ngày ạ?
+    > **Nam:** 两天，我要一个大房间。(Liǎng tiān, wǒ yào yí gè dà fángjiān.) Hai ngày, cho tôi một phòng lớn.
+
+    Trong bộ có [tranh: quầy lễ tân khách sạn] và [tranh: hai vợ chồng dọn phòng ở nhà].
+
+    Không ai nói 酒店 (jiǔdiàn) khách sạn. *Fángjiān* (phòng) hợp với cả hai tranh. Tiếng tách chúng là *zhù jǐ tiān* (ở mấy ngày): ở nhà mình thì chẳng ai hỏi thế.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Mỗi nơi có một câu quen thuộc
+  tag: idea
+  body: |-
+    - Quán ăn: 请问几位？(Qǐngwèn jǐ wèi?) Xin hỏi mình đi mấy người ạ?
+    - Cửa hàng quần áo: 您穿多大的？(Nín chuān duō dà de?) Anh mặc cỡ nào?
+    - Hiệu thuốc: 这个药饭后吃。(Zhège yào fàn hòu chī.) Thuốc này uống sau khi ăn.
+    - Sân bay: 请给我看看您的机票。(Qǐng gěi wǒ kànkan nín de jīpiào.) Cho tôi xem vé máy bay của anh.
+
+    您 (nín) cách gọi lịch sự và 请 (qǐng) mời, xin thường báo rằng một bên đang phục vụ. Gặp hai chữ này, bỏ bớt các tranh trong gia đình.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Cùng có vé, cùng có thuốc
+  tag: how
+  body: |-
+    **Vé:** rạp phim, ga tàu, sân bay đều có 票 (piào). Hãy chờ động từ.
+
+    > **Nam:** 去上海的车在哪儿上？(Qù Shànghǎi de chē zài nǎr shàng?) Tàu đi Thượng Hải lên ở đâu ạ?
+    > **Nữ:** 二楼，十分钟后开。(Èr lóu, shí fēnzhōng hòu kāi.) Tầng hai, mười phút nữa chạy.
+
+    *Chē* và *kāi* (chạy) là chuyện tàu xe, không phải máy bay hay phim.
+
+    **Thuốc:** câu dặn cách uống có thể nghe ở cả bệnh viện lẫn hiệu thuốc. 哪儿不舒服？(Nǎr bù shūfu?) Khó chịu ở đâu? là lời người khám bệnh. 一共多少钱？(Yígòng duōshao qián?) Tổng cộng bao nhiêu tiền? là lời ở quầy.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Cùng bàn ăn, khác người bưng món
+  tag: how
+  body: |-
+    > **Nữ:** 菜做好了，快去洗手！(Cài zuòhǎo le, kuài qù xǐ shǒu!) Cơm xong rồi, mau đi rửa tay!
+    > **Nam:** 好，今天有鱼吗？(Hǎo, jīntiān yǒu yú ma?) Vâng, hôm nay có cá không ạ?
+
+    Người nấu giục người ăn đi rửa tay, không có *nín*, không có tiền: đây là bữa cơm ở **nhà**.
+
+    **Làm thử:** 服务员，再来两个菜。(Fúwùyuán, zài lái liǎng gè cài.) Em ơi, cho thêm hai món. Nhà hay quán? Quán, vì có 服务员 (fúwùyuán) người phục vụ. 再来 (zài lái) ở đây là gọi thêm, không phải "lại tới".
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Đang hỏi đường thì chưa tới nơi
+  tag: tradeoff
+  body: |-
+    > **Nam:** 请问，去医院怎么走？(Qǐngwèn, qù yīyuàn zěnme zǒu?) Cho hỏi đi bệnh viện đường nào?
+    > **Nữ:** 往前走，在书店旁边。(Wǎng qián zǒu, zài shūdiàn pángbiān.) Đi thẳng, ở cạnh hiệu sách.
+
+    Đoạn này có tên hai nơi: bệnh viện và hiệu sách. Hai người lại đang đứng ở nơi thứ ba, là **ngoài phố**.
+
+    Trong câu hỏi đường, nơi đứng sau 去 (qù) đi tới là nơi chưa tới. Nơi đang đứng thường không được gọi tên, vì cả hai người đều thấy nó rồi.
+  key: Tên nơi chốn nghe rõ nhất lại hay là nơi họ chưa tới.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Mỗi nơi phải có hai tiếng làm chứng
+  tag: recap
+  body: |-
+    Trước khi ghép một đoạn với một nơi, tìm đủ hai bằng chứng:
+
+    1. Một **câu quen thuộc** hoặc một động từ của nơi đó.
+    2. Một dấu hiệu về **quan hệ**: có *nín, qǐng* hay là người nhà.
+
+    Chỉ có một từ chung như phòng, vé, thuốc thì ghi dấu hỏi và để dành cho lần nghe thứ hai.
+
+    Tập thêm: khi vào cửa hàng, thử nghĩ xem người bán vừa nói câu nào, và câu ấy tiếng Trung nói ra sao.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: '"Nữ: 请问几位？(Qǐngwèn jǐ wèi?) Nam: 三个人，外面有桌子吗？(Sān gè rén, wàimiàn yǒu zhuōzi ma?)" Tranh nào khớp?'
+  options:
+  - '[tranh: ba người chọn bàn ghế ở cửa hàng nội thất]'
+  - '[tranh: ba người đứng ở cửa một quán ăn]'
+  - '[tranh: ba người ngồi ăn cơm ở nhà]'
+  answer: 1
+  why: '"Xin hỏi mình đi mấy người ạ?", "Ba người, bên ngoài có bàn không?". 几位 (jǐ wèi) là câu đón khách của quán
+    ăn; hỏi bàn ở đây là hỏi chỗ ngồi, không phải mua bàn.'
+- q: '"Nam: 这个药怎么吃？(Zhège yào zěnme chī?) Nữ: 一天两次，四十五块钱。(Yì tiān liǎng cì, sìshíwǔ kuài qián.)" Tranh nào khớp?'
+  options:
+  - '[tranh: bác sĩ khám cho bệnh nhân nằm trên giường]'
+  - '[tranh: người mẹ đưa thuốc cho con trai ở nhà]'
+  - '[tranh: người bán thuốc đứng sau quầy, trước mặt là khách]'
+  answer: 2
+  why: '"Thuốc này uống thế nào?", "Ngày hai lần, bốn mươi lăm tệ". Có dặn uống thuốc và có tính tiền nên là quầy
+    bán thuốc.'
+- q: '"Nữ: 请问，去火车站坐几路车？(Qǐngwèn, qù huǒchēzhàn zuò jǐ lù chē?) Nam: 坐八路，就在前面上车。(Zuò bā lù, jiù zài qiánmiàn shàng
+    chē.)" Tranh nào khớp?'
+  options:
+  - '[tranh: hai người nói chuyện trên vỉa hè]'
+  - '[tranh: hai người xem bảng giờ trong ga tàu]'
+  - '[tranh: hai người ngồi cạnh nhau trong toa tàu]'
+  answer: 0
+  why: '"Cho hỏi ra ga tàu đi xe số mấy?", "Đi xe số 8, lên ngay phía trước". Ga tàu đứng sau 去 (qù) đi tới nên
+    là nơi chưa tới; họ còn đang ở ngoài đường.'
+- q: '"Nữ: 我的房间没有热水。(Wǒ de fángjiān méiyǒu rèshuǐ.) Nam: 对不起，请问您住几号房间？(Duìbuqǐ, qǐngwèn nín zhù jǐ hào fángjiān?)"
+    Tranh nào khớp?'
+  options:
+  - '[tranh: vợ chồng đứng trong phòng tắm ở nhà]'
+  - '[tranh: người phụ nữ đứng ở quầy lễ tân khách sạn]'
+  - '[tranh: người phụ nữ gọi nước nóng trong quán trà]'
+  answer: 1
+  why: '"Phòng tôi không có nước nóng", "Xin lỗi, chị ở phòng số mấy ạ?". Hỏi số phòng và dùng 您 (nín) là lời của
+    nhân viên khách sạn, không phải người nhà.'

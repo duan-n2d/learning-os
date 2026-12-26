@@ -1,0 +1,219 @@
+id: goethe-a2-h3-05
+chapter: Goethe A2 · Hören Teil 3 · Hội thoại ngắn
+order: 2805
+title: 'Giờ giấc: halb acht là 7:30, không phải 8:30'
+level: intermediate
+minutes: 11
+summary: Ba chiếc đồng hồ cách nhau vài phút hoặc đúng một tiếng. Tập đổi halb, Viertel, fünf vor halb và cộng trừ
+  khoảng thời gian.
+learn:
+- Đổi halb và Viertel ra số ngay khi nghe
+- Nhận cùng một giờ nói theo hai cách
+- Cộng thêm hoặc lùi lại một khoảng thời gian
+- Gắn mỗi giờ với đúng sự việc
+diagram:
+  nodes:
+  - id: n1
+    label: ba đồng hồ
+    kind: queue
+    x: 50
+    y: 30
+  - id: n2
+    label: halb, Viertel
+    kind: service
+    x: 17
+    y: 12
+  - id: n3
+    label: hai cách nói
+    kind: service
+    x: 50
+    y: 7
+  - id: n4
+    label: cộng thêm phút
+    kind: client
+    x: 83
+    y: 12
+  - id: n5
+    label: giờ của việc gì
+    kind: storage
+    x: 83
+    y: 48
+  - id: n6
+    label: ghi số ngay
+    kind: cache
+    x: 17
+    y: 48
+  edges:
+  - id: e1
+    from: n1
+    to: n2
+  - id: e2
+    from: n1
+    to: n3
+  - id: e3
+    from: n1
+    to: n4
+  - id: e4
+    from: n1
+    to: n5
+  - id: e5
+    from: n1
+    to: n6
+steps:
+- title: Hẹn gặp lúc mấy giờ?
+  tag: problem
+  body: |-
+    > Wann treffen sich Nils und Frida?
+    > a [hình: đồng hồ 7:30]
+    > b [hình: đồng hồ 8:00]
+    > c [hình: đồng hồ 8:30]
+
+    > **Nils:** Das Handballspiel fängt um acht an. Treffen wir uns um halb acht am Eingang?
+    > **Frida:** Gut, halb acht.
+
+    Nghĩa: Trận bóng ném bắt đầu lúc tám giờ. Mình gặp nhau lúc bảy rưỡi ở lối vào nhé? / Được, bảy rưỡi.
+
+    Người Việt nghe *halb acht* dễ nghĩ “tám rưỡi” và chọn c. Đáp án là **a**. Giờ 8:00 là giờ trận đấu bắt đầu.
+  show:
+  - n1
+  focus:
+  - n1
+- title: Halb tính lùi về giờ trước
+  tag: idea
+  body: |-
+    *Halb acht* là “nửa đường tới tám giờ”, tức 7:30. Lấy số nghe được trừ đi 30 phút.
+
+    - *halb eins*: 12:30
+    - *Viertel nach drei*: 3:15
+    - *Viertel vor drei*: 2:45
+    - *fünf vor halb neun*: 8:25
+    - *fünf nach halb neun*: 8:35
+
+    Hai dòng cuối có hai bước: tìm *halb neun* là 8:30, rồi lùi hoặc cộng năm phút.
+
+    **Làm thử:** *zehn nach halb sechs* là mấy giờ? *Halb sechs* là 5:30, thêm mười phút là 5:40.
+  key: Nghe halb thì ghi giờ nhỏ hơn một đơn vị, kèm :30.
+  show:
+  - n1
+  - n2
+  flow:
+  - e1
+  focus:
+  - n2
+- title: Neunzehn Uhr dreißig cũng là halb acht
+  tag: idea
+  body: |-
+    Loa thông báo, lịch và giờ hẹn chính thức hay dùng 24 giờ: *neunzehn Uhr dreißig* (19:30). Trong trò chuyện, người ta nói *halb acht*, thường kèm buổi: *halb acht abends*.
+
+    > **Mann:** Auf der Karte steht neunzehn Uhr dreißig.
+    > **Frau:** Genau, um halb acht.
+
+    Nghĩa: Trên vé ghi 19 giờ 30. / Đúng, bảy rưỡi.
+
+    Hai người nói cùng một giờ. Đừng tưởng người phụ nữ vừa đổi giờ hẹn. Khi ba hình là đồng hồ số như 19:30, bạn cộng 12 cho giờ buổi chiều và tối.
+  show:
+  - n1
+  - n2
+  - n3
+  flow:
+  - e2
+  focus:
+  - n3
+- title: Nhà Pohl ăn tối lúc mấy giờ?
+  tag: how
+  body: |-
+    > **Frau Pohl:** Mein Kurs geht bis Viertel nach sechs, und dann brauche ich noch zwanzig Minuten nach Hause.
+    > **Herr Pohl:** Also essen wir um sieben?
+    > **Frau Pohl:** Lieber um Viertel vor sieben, ich habe dann bestimmt Hunger.
+    > **Herr Pohl:** Gut.
+
+    Nghĩa: Lớp của em kéo dài tới sáu giờ mười lăm, rồi em cần hai mươi phút để về nhà. / Vậy bảy giờ mình ăn? / Bảy giờ kém mười lăm thì hơn, lúc đó chắc em đói rồi. / Được.
+
+    Đáp án **18:45**. Lớp tan 18:15, về tới nhà 18:35, nên 18:45 là vừa. Giờ 19:00 chỉ là đề nghị bị sửa.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  flow:
+  - e3
+  focus:
+  - n4
+- title: Một lời thoại, ba mốc giờ
+  tag: tradeoff
+  body: |-
+    > **Assistentin:** Die Praxis macht um neun auf, aber der Arzt kommt heute erst um halb zehn. Ihr Termin ist um Viertel vor zehn, Herr Lutz.
+
+    Nghĩa: Phòng khám mở cửa lúc chín giờ, nhưng hôm nay chín rưỡi bác sĩ mới tới. Lịch hẹn của ông là mười giờ kém mười lăm.
+
+    - *Wann macht die Praxis auf?* (Mấy giờ phòng khám mở?) → 9:00
+    - *Wann kommt der Arzt?* (Mấy giờ bác sĩ tới?) → 9:30
+    - *Wann hat Herr Lutz einen Termin?* (Mấy giờ ông Lutz có hẹn?) → 9:45
+
+    Khi ghi giờ, thêm một chữ cho sự việc: *9:00 auf*, *9:30 Arzt*, *9:45 Termin*.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  flow:
+  - e4
+  focus:
+  - n5
+- title: Đổi xong mới nghe tiếp
+  tag: recap
+  body: |-
+    Ba việc khi ba hình là đồng hồ:
+
+    1. Trước khi nghe, đọc thầm ba giờ bằng tiếng Đức, ví dụ 7:30 là *halb acht*. Nhờ vậy bạn nhận ra chữ thay vì phải đổi số.
+    2. Khi nghe, viết giờ bằng chữ số kèm một chữ cho sự việc.
+    3. Nghe tới các chữ *früher* (sớm hơn), *später* (muộn hơn), *erst um* (mãi tới) thì sửa lại số.
+
+    *Um* là đúng lúc, *ab* là từ lúc đó trở đi, *bis* là đến lúc đó.
+  show:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+  - n6
+  flow:
+  - e5
+  focus:
+  - n6
+check:
+- q: 'Câu hỏi: Wann klingelt der Wecker? „Frau: Der Bus fährt um sieben. Ich stelle den Wecker auf fünf vor halb
+    sieben.“'
+  options:
+  - '6:25'
+  - '6:35'
+  - '7:00'
+  answer: 0
+  why: „Halb sieben“ là 6:30, „fünf vor“ lùi năm phút thành 6:25. 6:35 là „fünf nach halb sieben“. 7:00 là giờ xe
+    buýt chạy.
+- q: 'Câu hỏi: Wann kommt der Fahrlehrer? „Frau: Um halb vier ist meine Fahrstunde, richtig? Mann: Ja, aber ich
+    stehe im Stau. Ich komme eine Viertelstunde später.“'
+  options:
+  - '15:15'
+  - '15:30'
+  - '15:45'
+  answer: 2
+  why: „Halb vier“ là 15:30, cộng „eine Viertelstunde später“ (muộn hơn mười lăm phút) là 15:45. 15:30 là giờ hẹn
+    cũ. 15:15 thì phải là „früher“.
+- q: 'Câu hỏi: Bis wann ist die Bäckerei am Samstag offen? „Mann: Am Samstag haben wir von sieben bis halb eins
+    geöffnet.“'
+  options:
+  - '11:30'
+  - '12:30'
+  - '13:30'
+  answer: 1
+  why: „Halb eins“ là nửa đường tới một giờ, tức 12:30. 13:30 là „halb zwei“, 11:30 là „halb zwölf“.
+- q: 'Câu hỏi: Wann beginnt das Theaterstück? „Frau: Die Türen öffnen um sieben, und um Viertel nach sieben geht
+    es los. Die Pause ist um acht.“'
+  options:
+  - '19:00'
+  - '19:15'
+  - '20:00'
+  answer: 1
+  why: „Um Viertel nach sieben geht es los“ là bắt đầu lúc 19:15. 19:00 là giờ mở cửa, 20:00 là giờ nghỉ giữa vở.
