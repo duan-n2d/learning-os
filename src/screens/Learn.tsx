@@ -7,7 +7,7 @@ import { PracticeEvidence } from '../components/PracticeEvidence'
 import { Card, Page, PageHeader } from '../components/Page'
 import { Diagram, visibleAt } from '../components/Diagram'
 import { Failure, Loading, Markdown } from '../components/bits'
-import { api, errMsg } from '../lib/api'
+import { api, ApiError, errMsg } from '../lib/api'
 import { useApi, useTitle } from '../lib/hooks'
 import { ContentConnections } from '../components/LearningLinks'
 
@@ -232,6 +232,7 @@ export function LessonScreen() {
   const [replay, setReplay] = useState(0)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
+  const [revisionConflict, setRevisionConflict] = useState(false)
   const [saveErr, setSaveErr] = useState<string | null>(null)
 
   useEffect(() => {
@@ -241,7 +242,8 @@ export function LessonScreen() {
     setPicked({})
     setSaved(false)
     setSaveErr(null)
-  }, [lesson?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+    setRevisionConflict(false)
+  }, [lesson?.id, lesson?.revision]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const n = lesson?.stepList.length ?? 0
   const hasQuiz = (lesson?.check.length ?? 0) > 0
@@ -265,11 +267,15 @@ export function LessonScreen() {
 
   const save = useCallback(
     (body: Record<string, unknown>) => {
-      api(`/learn/${id}/progress`, { method: 'PUT', body }).catch(() => {
-        /* progress is a convenience; the lesson keeps working */
+      if (!lesson || revisionConflict) return
+      api(`/learn/${id}/progress`, { method: 'PUT', body: { ...body, revision: lesson.revision } }).catch((e) => {
+        if (e instanceof ApiError && e.status === 409) {
+          setRevisionConflict(true)
+          setSaveErr(errMsg(e))
+        }
       })
     },
-    [id],
+    [id, lesson, revisionConflict],
   )
 
   const go = useCallback(
@@ -283,24 +289,25 @@ export function LessonScreen() {
   )
 
   const finish = useCallback(async () => {
-    if (!lesson || saving) return
+    if (!lesson || saving || revisionConflict) return
     const allAnswered = hasQuiz && Object.keys(picked).length === lesson.check.length
     const score = allAnswered ? Math.round((lesson.check.filter((c, i) => picked[i] === c.answer).length / lesson.check.length) * 100) : null
     setSaving(true)
     setSaved(false)
     setSaveErr(null)
     try {
-      await api(`/learn/${id}/progress`, { method: 'PUT', body: { step: Math.max(0, n - 1), done: true, quiz_score: score } })
+      await api(`/learn/${id}/progress`, { method: 'PUT', body: { step: Math.max(0, n - 1), done: true, quiz_score: score, revision: lesson.revision } })
       // Update the screen from what we just saved instead of re-fetching, which could race with the write.
       setData((l) => (l ? { ...l, done: true, started: true, step: Math.max(0, n - 1), quiz_score: score ?? l.quiz_score } : l))
       setSaved(true)
       reloadAll()
     } catch (e) {
+      if (e instanceof ApiError && e.status === 409) setRevisionConflict(true)
       setSaveErr(errMsg(e))
     } finally {
       setSaving(false)
     }
-  }, [hasQuiz, id, lesson, n, picked, reloadAll, saving, setData])
+  }, [hasQuiz, id, lesson, n, picked, reloadAll, saving, setData, revisionConflict])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -414,14 +421,14 @@ export function LessonScreen() {
               {step + 1 < n ? `Tiếp: ${lesson.stepList[step + 1].title}` : 'Kiểm tra nhanh'}
             </button>
           ) : (
-            <button type="button" className="btn btn--primary" onClick={() => void finish()} disabled={saving || (hasQuiz && score == null)}>
+            <button type="button" className="btn btn--primary" onClick={() => void finish()} disabled={revisionConflict || saving || (hasQuiz && score == null)}>
               {saving ? 'Đang lưu…' : saved ? 'Đã lưu ✓' : lesson.done ? 'Lưu lại' : 'Hoàn thành bài'}
             </button>
           )}
         </div>
         {saveErr && (
           <p className="red ui" role="alert">
-            Chưa lưu được: {saveErr} Bấm lại để thử lần nữa.
+            Chưa lưu được: {saveErr} {revisionConflict ? <button type="button" className="btn" onClick={reload}>Tải lại bài học</button> : "Bấm lại để thử lần nữa."}
           </p>
         )}
         {quizStage && hasQuiz && score == null && <p className="small muted">Trả lời hết các câu để lưu kết quả kiểm tra nhanh.</p>}
