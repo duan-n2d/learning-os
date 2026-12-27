@@ -60,6 +60,7 @@ class D1 {
     let bindings = []
     const params = () => Object.fromEntries(bindings.map((v, i) => [`?${i + 1}`, v]))
     return {
+      read: /^SELECT\b/i.test(sql),
       bind(...args) { bindings = args; return this },
       async all() { return { results: db.prepare(sql).all(params()) } },
       async first() { return db.prepare(sql).get(params()) ?? null },
@@ -68,7 +69,7 @@ class D1 {
   }
   async batch(statements) {
     this.db.exec('BEGIN')
-    try { const out = []; for (const s of statements) out.push(await s.run()); this.db.exec('COMMIT'); return out }
+    try { const out = []; for (const s of statements) out.push(await (s.read ? s.all() : s.run())); this.db.exec('COMMIT'); return out }
     catch (e) { this.db.exec('ROLLBACK'); throw e }
   }
 }
