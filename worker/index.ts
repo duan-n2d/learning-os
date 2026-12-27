@@ -572,12 +572,13 @@ app.put('/settings', async (c) => {
 const TABLES = ['tracks', 'decks', 'cards', 'card_state', 'review_log', 'questions', 'exams', 'exam_answers', 'chapters', 'lessons', 'lesson_progress', 'focus_sessions', 'notes', 'weekly_reflections', 'goals', 'imports', 'articles', 'article_progress', 'learn_lessons', 'learn_progress', 'practice_attempts', 'chat_threads', 'chat_messages', 'chat_rate_limits', 'chat_feedback', 'settings', 'concepts', 'concept_edges', 'content_concepts', 'concept_name_keys', 'knowledge_sources', 'knowledge_revisions', 'knowledge_chunks', 'brain_runs', 'knowledge_import_jobs', 'knowledge_vector_jobs', 'knowledge_vector_ids', 'knowledge_link_proposals', 'knowledge_concept_links', 'knowledge_concept_edges', 'knowledge_safety'] as const
 
 app.get('/export', async (c) => {
-  const out: Record<string, unknown[]> = {}
-  for (const t of TABLES) {
-    // Encrypted AI keys never leave the database, so backups stay key-free.
+  // Read all exported tables in one D1 batch, rather than crossing commits.
+  // Encrypted AI keys never leave the database, so backups stay key-free.
+  const results = await c.env.DB.batch(TABLES.map(t => {
     const where = t === 'settings' ? " WHERE key NOT LIKE 'ai_key_%'" : ''
-    out[t] = (await c.env.DB.prepare(`SELECT * FROM ${t}${where}`).all()).results
-  }
+    return c.env.DB.prepare(`SELECT * FROM ${t}${where}`)
+  }))
+  const out: Record<string, unknown[]> = Object.fromEntries(TABLES.map((t, i) => [t, results[i].results]))
   return c.json({ version: 2, exported_at: new Date().toISOString(), tables: out })
 })
 

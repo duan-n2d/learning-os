@@ -27,7 +27,7 @@ Versioned archive/active identity tables do not yet exist; their backup
 and restore need a separate compatibility decision before activation. This
 patch covers the lesson/card history fixture and does not claim full backup
 completeness (e.g. track plans and AI audit logs are not exported by the current
-table list). Export also reads tables in independent sequential queries, not a snapshot: concurrent study can produce an inconsistent backup. Quiesce all writers or use a separately verified staged snapshot before export, then verify exact row/ID and history manifests and foreign keys before approving a cutover.
+table list). Export now reads all 41 listed tables in a single D1 batch, retaining key filtering. The local Miniflare regression interposes a synthetic successor lesson, progress, and attempt after the lesson read: the original sequential route yields a dangling successor attempt, whereas the transactional route exports the pre-write state. The fixture has 757 lessons; the database has 758 after the interposition. This checks local behavior, not remote capacity or the integrated revision-ledger restore protocol. Quiesce all writers or use a separately verified staged snapshot until remote response size/time and full lineage coverage are verified; verify exact row/ID and history manifests and foreign keys before approving a cutover.
 Derived search/index state and policy-gated knowledge need their own
 restore checks. No production restore or source data is needed.
 

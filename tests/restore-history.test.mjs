@@ -16,9 +16,9 @@ function fixture() {
   for (const f of readdirSync(new URL('migrations/',root)).filter(x=>x.endsWith('.sql')).sort()) db.exec(readFileSync(new URL('migrations/'+f,root),'utf8'))
   function statement(sql,args) {
     const bindings = () => {const found=[...new Set([...sql.matchAll(/\?([0-9]+)/g)].map(m=>m[1]))];return found.length?[Object.fromEntries(found.map(n=>['?'+n,args[Number(n)-1]]))]:args}
-    return { async first(){return db.prepare(sql).get(...bindings())??null}, async all(){return {results:db.prepare(sql).all(...bindings())}}, async run(){return {meta:db.prepare(sql).run(...bindings())}} }
+    return { read: /^SELECT\b/i.test(sql), async first(){return db.prepare(sql).get(...bindings())??null}, async all(){return {results:db.prepare(sql).all(...bindings())}}, async run(){return {meta:db.prepare(sql).run(...bindings())}} }
   }
-  const DB = {prepare(sql){return {bind(...args){return statement(sql,args)},...statement(sql,[])}}, async batch(stmts){db.exec('BEGIN');try{const r=[];for(const s of stmts)r.push(await s.run());db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}}}
+  const DB = {prepare(sql){return {bind(...args){return statement(sql,args)},...statement(sql,[])}}, async batch(stmts){db.exec('BEGIN');try{const r=[];for(const s of stmts)r.push(await (s.read ? s.all() : s.run()));db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}}}
   const request = async (path,body) => app.fetch(new Request('https://fixture.invalid/api/'+path,{method:body?'POST':'GET',headers:{authorization:'Bearer synthetic-test','content-type':'application/json'},body:body?JSON.stringify(body):undefined}),{DB, APP_TOKEN:'synthetic-test',KNOWLEDGE_CONTENT_POLICY:'off'})
   return {db,request}
 }
