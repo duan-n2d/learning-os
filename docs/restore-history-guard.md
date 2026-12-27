@@ -36,3 +36,23 @@ The baseline reproduction was run before implementing the guard using
 `node tests/restore-history.test.mjs --baseline` against the original Worker.
 
 Run node tests/restore-local-d1.test.mjs with locked Node 24 dependencies for the actual local Miniflare/workerd D1 regression. Each database is synthetic and in-memory, with no remote bindings, and disposed on exit.
+
+## Semantic index boundary (local staging prototype)
+
+D1 JSON is not a Vectorize snapshot. A restored database must not inherit
+external vector IDs, indexing jobs (including leases or visible revisions),
+or prior semantic cloud consent (both enabled and applied settings).
+The inline staging importer discards these derived entries after the unchanged
+500-row admission check; it reports the actual inserted row count and an explicit
+warning. Authored sources, revisions, and chunks remain. The existing content
+review gate controls lexical retrieval; an unreviewed restored source is not
+silently trusted under required policy.
+
+A synthetic test exercises authenticated export/import using the actual Hono
+handlers, SQLite migrations, and a fake empty Vectorize binding. It creates a
+ready source and a queued source through the existing API, verifies clean
+target status, no job dispatch or embedding/query calls, and allowed lexical
+fallback only under the applicable content policy. No real index is touched.
+Production staging must use an independently isolated vector index/namespace,
+verify content review and obtain fresh explicit opt-in before any rebuild.
+No cutover or remote recovery is authorized or demonstrated by this test.

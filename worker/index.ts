@@ -602,13 +602,26 @@ app.post('/import', async (c) => {
     }
   }
   const warnings = b.version === 1 ? ['Legacy backups may omit practice attempts; missing history cannot be recovered.'] : []
+  // Vectorize is external to D1. A fresh staging restore must not inherit
+  // consent, ready revisions, leases or vector IDs from another index.
+  // Keep the original admission count above; skipping derived rows cannot
+  // turn an oversized backup into an admissible inline restore.
+  const isSemanticDerived = (t: typeof TABLES[number], r: Record<string, unknown>) =>
+    t === 'knowledge_vector_jobs' || t === 'knowledge_vector_ids' ||
+    (t === 'settings' && (r.key === 'knowledge_semantic_enabled' || r.key === 'knowledge_semantic_applied'))
+  if (lists.some(({t,list}) => list.some(r => isSemanticDerived(t,r)))) {
+    warnings.push('External semantic index and cloud consent were not restored; review content and explicitly opt in before rebuilding in an isolated index.')
+  }
   // Recheck emptiness inside the write transaction. settings.value is NOT NULL,
   // so any prior writer makes the first statement fail, rolling back the batch.
   // On an empty store the statement inserts nothing. No permanent guard row.
   const occupied = protectedTables.map(t => `EXISTS(SELECT 1 FROM ${t})`).join(' OR ')
   const stmts = [c.env.DB.prepare(`INSERT INTO settings(key,value) SELECT '__restore_guard__',NULL WHERE ${occupied}`)]
+  let importedRows = 0
   for (const {t,list} of lists) {
     for (const r of list) {
+      if (isSemanticDerived(t,r)) continue
+      importedRows++
       const cols = Object.keys(r)
       stmts.push(c.env.DB.prepare(`INSERT INTO ${t} (${cols.join(',')}) VALUES (${cols.map((_, j) => `?${j + 1}`).join(',')})`).bind(
         ...cols.map(k => r[k] as string | number | null),
@@ -617,7 +630,7 @@ app.post('/import', async (c) => {
   }
   // One D1 batch is a transaction; FK/UNIQUE/CHECK failures roll back all writes.
   await c.env.DB.batch(stmts)
-  return c.json({ rows, warnings })
+  return c.json({ rows: importedRows, warnings })
 })
 
 export { app }
