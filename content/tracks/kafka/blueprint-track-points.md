@@ -1,0 +1,40 @@
+# Kafka for Data Engineers - six-stage blueprint and track points
+
+Status: six checkpoint lessons and six domain banks have been added from this blueprint. Existing lesson/card/question IDs remain stable; 60 question IDs are additive. Each checkpoint selects only from its matching domain bank. Current source is 25 cards, 72 questions, 2 library articles, 2 learn diagrams, and 17 guide lessons.
+
+## Track shape
+
+| Stage | Learner capability: observable outcomes | Entry condition | Existing content retained / ordering | Added checkpoint | Study minutes | Hands-on minutes | Checkpoint |
+|---|---|---|---|---|---:|---:|---|
+| 1. Kafka log and consumer model | Explain topic/partition/log/offset; select a key and identify ordering limits; distinguish retention from compaction; predict group assignment for a given partition count | Can use a terminal and read a small JSON record; knows basic tables/keys | `kafka-architecture` then `kafka-retention-compaction`; keep all 25 cards as review | `fundamentals-checkpoint` | 70 | 120 | 10 fundamentals questions / 10 min; pass 8/10 |
+| 2. CDC ingestion | Distinguish snapshot from WAL changes; trace connector/task/topic/sink boundaries; preserve source identity and delete semantics; reconcile source and sink counts | Stage 1 project output: partitioned order-event fixture and key contract | `kafka-connect-debezium` then `kafka-sinks-lake`; reuse the Stage 1 event/key contract | `ingestion-checkpoint` | 70 | 150 | 10 ingestion questions / 10 min; pass 8/10 |
+| 3. Schema and data contracts | Explain writer/reader schema roles; test backward/forward/full compatibility; handle defaults, nulls, deletes, and invalid records; version an event contract | Stage 2 topic/event envelope and replayable fixture | `kafka-schema-registry` then `kafka-schema-evolution`; use the Stage 2 topic as the schema subject | `contracts-checkpoint` | 70 | 120 | 10 contracts questions / 10 min; pass 8/10 |
+| 4. Stateful stream processing | Separate event time from processing time; choose a window and lateness policy; explain state/checkpoint/recovery; compare ksqlDB/Flink/Spark by workload | Stage 3 schema and a deterministic event-time fixture | `kafka-stream-processing`; reuse the versioned Stage 3 events | `processing-checkpoint` | 65 | 180 | 10 processing questions / 10 min; pass 8/10 |
+| 5. Delivery and recovery | Distinguish Kafka transaction scope from external side effects; design retry/DLQ/idempotent sink boundaries; replay a bounded offset range; test ordering and duplicate handling | Stage 4 aggregate output plus sink key/version contract | `kafka-delivery-semantics` and `kafka-lakehouse`; reuse the Stage 4 output | `reliability-checkpoint` | 70 | 150 | 10 reliability questions / 10 min; pass 8/10 |
+| 6. Operate and present a pipeline | Define lag/throughput/error/SLO signals; diagnose skew and assignment limits; document security/retention/cost tradeoffs; demonstrate a source-to-sink recovery and communicate evidence | Stage 5 recovery report and stable project artifacts | `kafka-local-cloud` then `kafka-cdc-portfolio`; assemble the prior project outputs | `operations-checkpoint` | 70 | 240 | 10 operations questions / 10 min; pass 8/10 |
+
+**Estimated total:** 395 minutes (6 h 35 min) guided study, separate from 960 minutes (16 h) hands-on work. These are planning estimates, not observed learner completion times. Current path's 11 existing lessons sum to 275 study minutes; the six proposed 20-minute checkpoints bring it to 395.
+
+## Chaining projects and acceptance
+
+1. **Stage 1 - partitioned order log.** Input: 24 JSON order events over four keys, including a duplicate and one update. Output: key/partition/offset map and a consumer-group assignment table. Pass: all 24 input records are accounted for; per-key order is correct within its partition; the learner identifies that cross-partition order is undefined and predicts 2 active consumers for 2 partitions plus one idle consumer.
+2. **Stage 2 - CDC to lake files.** Reuse Stage 1 keys/events; add a PostgreSQL snapshot plus insert/update/delete changes. Output: connector configuration, topic envelope sample, sink files, and reconciliation report. Pass: source and sink agree on 24 initial rows plus every subsequent change; delete/tombstone is represented; restart does not lose an acknowledged change; the report distinguishes duplicate delivery from duplicate business state.
+3. **Stage 3 - versioned contract.** Reuse Stage 2 topic payloads; add a field with a default, a nullable field, and an incompatible type change. Output: writer/reader schemas and compatibility matrix. Pass: at least 5 compatibility cases have expected outcomes; old events resolve under the new reader where designed; invalid data is quarantined with source metadata; no business-unit change is mislabeled as schema compatible.
+4. **Stage 4 - event-time aggregate.** Reuse Stage 3 typed events; add late and duplicate records. Output: 5-minute order totals with a declared lateness policy and checkpoint path. Pass: deterministic fixture reconciles to expected totals; late-event result matches the declared policy; restart from checkpoint does not silently change the output contract.
+5. **Stage 5 - safe recovery.** Reuse Stage 4 sink and window output; inject crash before/after sink effect and before offset commit. Output: failure matrix, replay range, DLQ record, and idempotency evidence. Pass: each injected failure has a predicted restart result; no acknowledged business update is lost; duplicate delivery does not create duplicate business state; external side effects are explicitly outside Kafka's transaction boundary.
+6. **Stage 6 - portfolio and operations review.** Reuse the same end-to-end pipeline and all prior artifacts. Output: architecture diagram, runnable instructions, dashboard/SLO sheet, security/retention/cost note, recovery report, and demo evidence. Pass: source-to-sink reconciliation matches; lag/throughput/error signals have units and thresholds; one recovery run is demonstrated; all limitations and unverified managed-service behavior are disclosed.
+
+Every checkpoint uses a 10-question domain test, an 8/10 internal pass mark, and a short retry map to the existing chapter lessons. Failed learners retake only missed objectives after reviewing the related lesson; the score is a practice gate, not an external certification result.
+
+## Content mapping and additions
+
+- Existing retained: 1 deck / 25 cards; 2 library articles; 2 learn diagrams / 10 steps / 3 checks; 11 path lessons. Existing IDs remain stable.
+- Path chapters already use six distinct domains: fundamentals, ingestion, contracts, processing, reliability, operations. Six domain files now provide 10 questions each; target per domain is 4 easy, 4 medium, 2 hard, with varied single-answer positions. The 12 existing broad questions and their IDs remain.
+- Six <chapter>-checkpoint path lessons (20 minutes each) now end the six chapters. Each names the existing review deck, question domain, threshold, missed-lesson remediations, project input/output, and measurable acceptance conditions.
+- No new library or learn item is required for the first implementation pass; use the two current libraries and two learn diagrams as supporting resources. Add source-backed material only if detailed review finds a distinct missing concept.
+
+## Decisions and limits
+
+- A 10-question per-stage bank supports the checkpoint but is not a large adaptive exam pool. Grow it only after the six-domain pilot passes semantic duplicate review.
+- The single-node KRaft and Avro tests are valid bounded exercises. They do not validate multi-broker HA, Registry policy, Connect/Debezium, Flink, a cloud object store, or an end-to-end CDC deployment. Stage 6 must label managed-service items as unverified until a real environment is tested.
+- Keep source and question IDs stable. Any future stem change/archive requires explicit old-to-new decision and must preserve learner history; do not seed or deploy as part of this plan.

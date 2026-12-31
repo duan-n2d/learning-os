@@ -1,0 +1,63 @@
+domain: contracts
+concepts: [data/kafka, data/data-quality]
+questions:
+  - type: single
+    difficulty: 1
+    stem: "Avro field cần nhận null. Khai báo nào thể hiện khả năng này?"
+    options: ["Union gồm null và kiểu dữ liệu", "Comment optional", "Giá trị mặc định 0", "Tên field có dấu hỏi"]
+    answer: 0
+    explanation: "Nullable là một phần của schema type; comment hoặc quy ước tên không làm decoder chấp nhận null."
+  - type: single
+    difficulty: 1
+    stem: "Hai topic dùng cùng record name nhưng cần compatibility policy độc lập. Điều gì cần kiểm?"
+    options: ["Màu UI topic", "Subject naming strategy và ánh xạ record sang subject", "Số consumer online", "Tên file sink"]
+    answer: 1
+    explanation: "Compatibility áp dụng theo subject/policy; không suy scope chỉ từ tên record."
+  - type: single
+    difficulty: 1
+    stem: "Schema ID trong wire format chủ yếu giúp consumer làm gì?"
+    options: ["Tìm group có quyền", "Suy business key", "Lấy writer schema để deserialize payload", "Commit offset"]
+    answer: 2
+    explanation: "Schema ID nhận diện writer schema; nó không thay key, authorization hay offset protocol."
+  - type: single
+    difficulty: 1
+    stem: "Decimal tiền giữ kiểu integer nhưng amount đổi từ cents sang dollars. Vì sao vẫn cần contract review?"
+    options: ["Kafka so currency bằng partition", "Registry luôn kiểm toán học", "Integer không serialize được", "Schema không tự kiểm ý nghĩa đơn vị"]
+    answer: 3
+    explanation: "Kiểu cấu trúc có thể tương thích trong khi đơn vị nghiệp vụ đổi và làm sai toàn bộ số liệu."
+  - type: single
+    difficulty: 2
+    stem: "Một subject dùng policy override. Policy nào quyết định kết quả đăng ký schema mới?"
+    options: ["Consumer tự chọn khi đọc", "Policy effective của subject hoặc global default theo cấu hình", "Tên broker đầu tiên", "Offset cuối topic"]
+    answer: 1
+    explanation: "Kiểm subject override và global default; không mặc định mọi subject dùng cùng policy."
+  - type: single
+    difficulty: 2
+    stem: "Team muốn bảo đảm schema tương thích với mọi phiên bản lịch sử, không chỉ phiên bản ngay trước. Cần kiểm gì?"
+    options: ["Consumer lag", "Partition reassignment", "Transitive compatibility", "Sink rotation"]
+    answer: 2
+    explanation: "Transitive policy xét các phiên bản lịch sử theo cấu hình; kiểm bản ngay trước không chứng minh dữ liệu cũ đọc được."
+  - type: single
+    difficulty: 2
+    stem: "Avro field đổi tên nhưng giữ type. Điều gì cần kiểm?"
+    options: ["Partition tự đổi tên", "Offset tự reset", "Broker sửa payload cũ", "Reader/writer name resolution và alias nếu được hỗ trợ"]
+    answer: 3
+    explanation: "Field name ảnh hưởng reader/writer resolution; alias có thể hỗ trợ migration nhưng phải kiểm theo schema thực."
+  - type: single
+    difficulty: 2
+    stem: "Schema Registry chấp nhận kiểu long cho amount. Vì sao vẫn cần review nghiệp vụ?"
+    options: ["Registry không biết cents đổi thành dollars", "Registry luôn kiểm accounting", "Kafka suy currency từ tên field", "Compatibility xác minh downstream"]
+    answer: 0
+    explanation: "Compatibility kiểm cấu trúc, không xác nhận business meaning hoặc đơn vị."
+  - type: multi
+    difficulty: 3
+    stem: "Record không deserialize sau deploy. Metadata nào nên lưu trong quarantine?"
+    options: ["Topic/partition/offset và source identity", "Schema ID hoặc writer schema reference", "Lỗi/payload đã redacted secret và PII", "Credential đầy đủ của producer"]
+    answer: [0, 1, 2]
+    explanation: "Source position/schema hỗ trợ tái hiện; quarantine phải theo quyền và PII policy, không chứa credential."
+  - type: single
+    difficulty: 3
+    stem: "Field status đổi mã 1/2 thành ACTIVE/CLOSED nhưng vẫn giữ string type. Cần làm gì trước rollout?"
+    options: ["Chỉ tăng schema ID", "Đổi retention", "Version contract và migration consumer theo business meaning", "Đổi group name để schema tự hợp nhất"]
+    answer: 2
+    explanation: "Schema-compatible không có nghĩa vocabulary tương đương. Cần versioning, mapping và kiểm thử consumer cũ-mới."

@@ -1,0 +1,63 @@
+domain: reliability
+concepts: [data/kafka, data/idempotency, data/exactly-once]
+questions:
+  - type: single
+    difficulty: 1
+    stem: "Một partition liên tục gặp poison record không thể deserialize. Hành động nào tránh retry vô hạn mà vẫn giữ khả năng điều tra?"
+    options: ["Phân loại lỗi rồi quarantine/DLQ theo policy", "Commit mọi offset đã poll", "Xóa topic", "Bỏ payload im lặng"]
+    answer: 0
+    explanation: "Dùng policy dừng, retry giới hạn hoặc quarantine; không commit vượt record chưa xử lý an toàn."
+  - type: single
+    difficulty: 1
+    stem: "Offset 41 hoàn tất trước offset 40 trong cùng partition. Tiến độ an toàn cao nhất lúc này là gì?"
+    options: ["Commit 42", "Chưa commit qua 40 cho tới khi 40 hoàn tất", "Commit số partition", "Commit max offset của mọi partition"]
+    answer: 1
+    explanation: "Committed position cần là prefix liên tục đã xử lý; max completed offset có thể bỏ qua gap."
+  - type: single
+    difficulty: 1
+    stem: "API payment nhận cùng request retry nhiều lần. Cơ chế nào giúp deduplicate một business operation?"
+    options: ["Consumer thread ID", "Timestamp mới mỗi retry", "Stable idempotency key", "Poll count"]
+    answer: 2
+    explanation: "Key phải ổn định qua retries của cùng operation; tạo key mới mỗi lần làm dedup mất tác dụng."
+  - type: single
+    difficulty: 1
+    stem: "DLQ ghi thành công nhưng consumer crash trước commit offset nguồn. Kết quả nào cần dự liệu?"
+    options: ["Kafka rollback cả hai transaction", "Offset chắc chắn đã commit", "DLQ tự dedup business key", "Record có thể được ghi lại vào DLQ khi replay"]
+    answer: 3
+    explanation: "DLQ sink và source offset thường không cùng transaction; cần correlation/idempotency và reconciliation."
+  - type: single
+    difficulty: 2
+    stem: "Producer idempotence giúp xử lý loại duplicate nào?"
+    options: ["Hai business command riêng", "Một số duplicate do protocol retry trong producer session", "Duplicate tại API ngoài Kafka", "Out-of-order sink async"]
+    answer: 1
+    explanation: "Idempotent producer có protocol scope nhất định; nó không nhận biết hai lời gọi ứng dụng là cùng nghiệp vụ."
+  - type: single
+    difficulty: 2
+    stem: "Partition bị revoke khi worker async còn xử lý. Consumer nên làm gì?"
+    options: ["Commit max offset đã poll", "Giữ partition sau khi reassigned", "Ngừng nhận việc mới và flush/commit phần hoàn tất an toàn theo policy", "Xóa state"]
+    answer: 2
+    explanation: "Rebalance đổi ownership; cần phối hợp in-flight work để tránh mất dữ liệu hoặc xử lý lặp không kiểm soát."
+  - type: single
+    difficulty: 2
+    stem: "CDC update version 12 đã lưu; sau đó replay version 9. Quy tắc nào ngăn state cũ ghi đè?"
+    options: ["Luôn áp record đến sau", "Dùng ingest time làm key", "Bỏ version", "Chỉ áp dụng source version mới hơn"]
+    answer: 3
+    explanation: "Arrival order có thể khác source order; so version/position nguồn trước khi cập nhật."
+  - type: single
+    difficulty: 2
+    stem: "Consumer đọc Kafka và chỉ ghi output về Kafka. Cách nào có thể gộp output với tiến độ input trong một transaction Kafka?"
+    options: ["Gửi offsets đã xử lý vào producer transaction rồi commit; downstream dùng read_committed", "Commit input trước khi publish output", "Chỉ bật producer idempotence mà không commit offsets", "Dùng cùng tên consumer group cho sink"]
+    answer: 0
+    explanation: "Kafka consume-transform-produce có thể đưa output và input offsets vào transaction Kafka; consumer downstream cần isolation phù hợp. Cơ chế này không bao phủ sink ngoài Kafka."
+  - type: multi
+    difficulty: 3
+    stem: "Worker pool hoàn tất không theo thứ tự. Cơ chế nào giữ offset commit an toàn?"
+    options: ["Theo dõi completion từng partition", "Chỉ commit contiguous completed range", "Backpressure khi in-flight quá giới hạn", "Commit max offset dù có gap"]
+    answer: [0, 1, 2]
+    explanation: "Commit cần phản ánh prefix an toàn; gap không được vượt qua chỉ vì offset lớn hơn đã xong."
+  - type: single
+    difficulty: 3
+    stem: "Delete CDC đã xóa row và sink bỏ luôn version. Event create cũ bị replay. Rủi ro nào xảy ra?"
+    options: ["Kafka tự chặn mọi stale event", "Offset mới xóa row lần nữa", "Entity có thể sống lại; cần tombstone/version watermark", "Consumer group đổi version"]
+    answer: 2
+    explanation: "Giữ dấu xóa/version đủ lâu để so sánh stale event; bỏ toàn bộ dấu vết có thể hồi sinh entity."

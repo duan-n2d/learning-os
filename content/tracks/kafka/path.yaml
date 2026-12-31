@@ -27,6 +27,26 @@ chapters:
           - title: Apache Kafka, Topic configuration
             url: https://kafka.apache.org/41/configuration/topic-configs/
         domain: fundamentals
+
+      - id: fundamentals-checkpoint
+        title: "Mốc 1: Kafka log và consumer"
+        minutes: 20
+        guide: |
+          Tôi làm được: giải thích topic, partition, offset và phạm vi ordering.
+          Tôi làm được: chọn key theo entity và nhận ra khi partition count có thể đổi mapping.
+          Tôi làm được: dự đoán partition assignment cho consumer group.
+          Tôi làm được: phân biệt retention với compaction và giới hạn replay.
+          Tôi làm được: kiểm một fixture record bằng key, partition và offset.
+          Tôi làm được: mô tả giới hạn bài lab local và không suy HA từ một broker.
+
+          Mini-project: input 24 JSON order events, bốn key, có duplicate và update. Output là bảng key/partition/offset và sơ đồ assignment. Nghiệm thu: đủ 24 record được giải trình; ordering từng key đúng trong partition; nêu rõ thứ tự giữa partition không được bảo đảm; dự đoán đúng 2 active consumer khi có 2 partition.
+
+          Checkpoint: domain fundamentals, 10 câu/10 phút, đạt 8/10. Chưa đạt: ôn kafka-architecture hoặc kafka-retention-compaction theo objective sai. Tự chấm thêm: đủ 4 tiêu chí project thì đạt; nếu không, ghi lại input, quan sát, expected và actual.
+        resources:
+          - title: Kafka roadmap for Data Engineers
+            url: /library/kafka/kafka-roadmap-for-data-engineers
+        deck: kafka-data-engineering-foundations
+        domain: fundamentals
   - id: ingestion
     title: Chặng 2 Data ingestion và integration
     lessons:
@@ -54,6 +74,26 @@ chapters:
           - title: DuckDB, Querying Parquet files
             url: https://duckdb.org/docs/stable/data/parquet/overview
         domain: ingestion
+
+      - id: ingestion-checkpoint
+        title: "Mốc 2: CDC ingestion"
+        minutes: 20
+        guide: |
+          Tôi làm được: tách snapshot ban đầu khỏi change event đọc từ log.
+          Tôi làm được: vẽ source connector, topic, task và sink boundary.
+          Tôi làm được: giải thích WAL/slot retention và rủi ro khi connector lag.
+          Tôi làm được: biểu diễn update/delete bằng envelope phù hợp.
+          Tôi làm được: reconcile source và sink theo business key và source position.
+          Tôi làm được: xác định đâu là delivery duplicate và đâu là state duplicate.
+
+          Mini-project: dùng key/event contract của Mốc 1; thêm snapshot PostgreSQL và insert/update/delete. Output là cấu hình connector, sample envelope, file sink và reconciliation. Nghiệm thu: source/sink khớp sau mọi change; delete không bị biến mất; restart không bỏ change đã xác nhận; report tách duplicate delivery khỏi duplicate business state.
+
+          Checkpoint: domain ingestion, 10 câu/10 phút, đạt 8/10. Chưa đạt: ôn kafka-connect-debezium hoặc kafka-sinks-lake theo objective sai. Tự chấm thêm: kiểm đủ 4 điều kiện nghiệm thu project.
+        resources:
+          - title: Kafka roadmap for Data Engineers
+            url: /library/kafka/kafka-roadmap-for-data-engineers
+        deck: kafka-data-engineering-foundations
+        domain: ingestion
   - id: contracts
     title: Chặng 3 Schema management và data contracts
     lessons:
@@ -79,6 +119,26 @@ chapters:
           - title: Confluent, Schema evolution and compatibility
             url: https://docs.confluent.io/platform/current/schema-registry/fundamentals/schema-evolution.html
         domain: contracts
+
+      - id: contracts-checkpoint
+        title: "Mốc 3: schema và data contract"
+        minutes: 20
+        guide: |
+          Tôi làm được: xác định writer schema và reader schema của lần đọc.
+          Tôi làm được: kiểm default ở reader mà không nhầm với quyền writer bỏ field.
+          Tôi làm được: phân biệt nullable field với field có default.
+          Tôi làm được: kiểm compatibility theo subject và policy đang dùng.
+          Tôi làm được: chặn thay đổi kiểu hoặc đơn vị làm đổi nghĩa nghiệp vụ.
+          Tôi làm được: route record lỗi kèm nguồn và schema identity để điều tra.
+
+          Mini-project: dùng topic và envelope Mốc 2; thử thêm default, nullable field và thay đổi kiểu. Output là writer/reader schemas cùng compatibility matrix. Nghiệm thu: ít nhất 5 ca có expected/actual; event cũ đọc được đúng trường hợp đã chọn; event không hợp lệ được quarantine có metadata; không gọi đổi đơn vị tiền là schema-compatible.
+
+          Checkpoint: domain contracts, 10 câu/10 phút, đạt 8/10. Chưa đạt: ôn kafka-schema-registry hoặc kafka-schema-evolution theo objective sai. Tự chấm thêm: ma trận có ít nhất 5 ca và 4 tiêu chí project đạt.
+        resources:
+          - title: Kafka roadmap for Data Engineers
+            url: /library/kafka/kafka-roadmap-for-data-engineers
+        deck: kafka-data-engineering-foundations
+        domain: contracts
   - id: processing
     title: Chặng 4 Stream processing
     lessons:
@@ -95,6 +155,26 @@ chapters:
             url: https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html
           - title: Confluent, ksqlDB documentation
             url: https://docs.confluent.io/platform/current/ksqldb/index.html
+        domain: processing
+
+      - id: processing-checkpoint
+        title: "Mốc 4: stateful stream processing"
+        minutes: 20
+        guide: |
+          Tôi làm được: phân biệt event time và processing time.
+          Tôi làm được: giải thích watermark là giả định tiến độ, không phải chứng nhận đủ event.
+          Tôi làm được: chọn window, allowed lateness và hành vi output có chủ đích.
+          Tôi làm được: nêu state và checkpoint phục vụ khôi phục nào.
+          Tôi làm được: kiểm aggregate bằng fixture có event trễ và duplicate.
+          Tôi làm được: chọn engine theo workload mà không coi framework là tương đương.
+
+          Mini-project: dùng schema typed ở Mốc 3; thêm event trễ/duplicate và tổng theo cửa sổ 5 phút. Output là policy, checkpoint path và expected totals. Nghiệm thu: fixture khớp total; kết quả event trễ khớp policy; restart không âm thầm đổi output contract.
+
+          Checkpoint: domain processing, 10 câu/10 phút, đạt 8/10. Chưa đạt: ôn kafka-stream-processing và chạy lại fixture theo event time. Tự chấm thêm: đối chiếu từng window, late event và restart.
+        resources:
+          - title: Kafka roadmap for Data Engineers
+            url: /library/kafka/kafka-roadmap-for-data-engineers
+        deck: kafka-data-engineering-foundations
         domain: processing
   - id: reliability
     title: Chặng 5 Reliability và data engineering patterns
@@ -123,6 +203,26 @@ chapters:
           - title: Apache Hudi documentation
             url: https://hudi.apache.org/docs/overview/
         domain: reliability
+
+      - id: reliability-checkpoint
+        title: "Mốc 5: delivery và recovery"
+        minutes: 20
+        guide: |
+          Tôi làm được: phân định Kafka transaction với side effect bên ngoài.
+          Tôi làm được: chọn retry, DLQ hoặc dừng theo loại lỗi.
+          Tôi làm được: tạo sink idempotency key và source version có thể đối soát.
+          Tôi làm được: chọn replay range có giới hạn và đánh giá stale update/delete resurrection.
+          Tôi làm được: dự đoán kết quả crash trước/sau sink effect và offset commit.
+          Tôi làm được: chứng minh duplicate delivery không tạo duplicate business state.
+
+          Mini-project: dùng aggregate/sink Mốc 4; inject crash quanh sink effect và commit. Output là failure matrix, replay range, DLQ record và idempotency evidence. Nghiệm thu: dự đoán đúng từng restart; không mất acknowledged update; sink không tạo business duplicate; ghi rõ side effect ngoài Kafka transaction.
+
+          Checkpoint: domain reliability, 10 câu/10 phút, đạt 8/10. Chưa đạt: ôn kafka-delivery-semantics hoặc kafka-lakehouse theo failure mode sai. Tự chấm thêm: đủ 4 tiêu chí nghiệm thu project.
+        resources:
+          - title: Kafka delivery semantics
+            url: /library/kafka/kafka-delivery-semantics
+        deck: kafka-data-engineering-foundations
+        domain: reliability
   - id: operations
     title: Chặng 6 Vận hành và portfolio
     lessons:
@@ -149,4 +249,24 @@ chapters:
             url: https://developer.confluent.io/
           - title: Debezium tutorials
             url: https://debezium.io/documentation/reference/stable/tutorial.html
+        domain: operations
+
+      - id: operations-checkpoint
+        title: "Mốc 6: vận hành và portfolio"
+        minutes: 20
+        guide: |
+          Tôi làm được: định nghĩa lag, throughput, error rate và SLO có đơn vị.
+          Tôi làm được: chẩn đoán skew và giới hạn partition trước khi tăng consumer.
+          Tôi làm được: mô tả quyền, retention, DLQ và giới hạn dữ liệu nhạy cảm.
+          Tôi làm được: chạy lại recovery flow và đối soát source-to-sink.
+          Tôi làm được: phân biệt bằng chứng local với kiểm chứng managed service.
+          Tôi làm được: trình bày quyết định, tradeoff và giới hạn của portfolio.
+
+          Mini-project: tái dùng cùng pipeline và artifacts Mốc 1-5. Output là sơ đồ, runbook, dashboard/SLO sheet, security/retention/cost note và demo evidence. Nghiệm thu: source/sink reconciliation khớp; mọi metric có đơn vị/ngưỡng; có một recovery run; giới hạn và managed behavior chưa kiểm được được ghi rõ.
+
+          Checkpoint: domain operations, 10 câu/10 phút, đạt 8/10. Chưa đạt: ôn kafka-local-cloud hoặc kafka-cdc-portfolio theo objective sai. Tự chấm thêm: kiểm artifacts và bốn tiêu chí nghiệm thu project.
+        resources:
+          - title: Kafka roadmap for Data Engineers
+            url: /library/kafka/kafka-roadmap-for-data-engineers
+        deck: kafka-data-engineering-foundations
         domain: operations

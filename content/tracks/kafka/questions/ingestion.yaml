@@ -1,0 +1,63 @@
+domain: ingestion
+concepts: [data/kafka, data/cdc]
+questions:
+  - type: single
+    difficulty: 1
+    stem: "PostgreSQL connector cần đọc WAL. Điều kiện nguồn nào cần kiểm?"
+    options: ["Logical replication, slot/publication và quyền phù hợp", "Chỉ bật auto-commit", "Một topic cho mỗi row", "Tắt primary key"]
+    answer: 0
+    explanation: "Log-based capture cần replication, slot/publication, quyền và replica identity phù hợp; tên topic không thay các điều kiện này."
+  - type: single
+    difficulty: 1
+    stem: "Vì sao lần khởi tạo Debezium có thể tạo tải đọc đáng kể trên bảng?"
+    options: ["WAL chỉ tồn tại khi không có bảng", "Snapshot mode có thể quét dữ liệu", "Kafka SELECT mỗi row theo consumer", "Connector bỏ qua database"]
+    answer: 1
+    explanation: "Snapshot có thể đọc bảng để tạo baseline rồi tiếp nối log changes; chọn mode và cửa sổ theo tải nguồn."
+  - type: single
+    difficulty: 1
+    stem: "Replication slot lag tăng lâu. Rủi ro PostgreSQL nào cần đánh giá sớm?"
+    options: ["Kafka xóa primary key", "Offset đổi thành schema ID", "WAL chưa giải phóng có thể làm tăng disk usage", "Slot tự chuyển sang snapshot"]
+    answer: 2
+    explanation: "Slot giữ vị trí cần đọc tiếp; WAL giữ lại có thể làm đầy disk. Theo dõi lag và WAL retained."
+  - type: single
+    difficulty: 1
+    stem: "CDC phát delete nhưng sink muốn phản ánh việc xóa. Thông tin nào phải được giữ?"
+    options: ["Thời điểm consumer poll", "Tên file cuối ngày", "Offset topic khác", "Delete operation, key và tombstone semantics nếu dùng"]
+    answer: 3
+    explanation: "Nếu bỏ dấu xóa theo key, dữ liệu cũ có thể sống lại ở bảng đích."
+  - type: single
+    difficulty: 2
+    stem: "Trong Kafka Connect, worker và task khác nhau thế nào?"
+    options: ["Mỗi task luôn là broker", "Worker là runtime; task là đơn vị công việc được phân bổ", "Task luôn bằng tổng partition mọi topic", "Worker quyết định business key"]
+    answer: 1
+    explanation: "Connector tạo task theo khả năng chia công việc; worker là tiến trình chạy Connect."
+  - type: single
+    difficulty: 2
+    stem: "Sink ghi file xong nhưng mất kết nối trước offset acknowledgment. Retry có thể gây gì?"
+    options: ["Kafka rollback file object store", "Offset chắc chắn đã commit trước sink", "Ghi lặp nếu sink thiếu commit/idempotency phù hợp", "Broker gom mọi record thành một file"]
+    answer: 2
+    explanation: "Sink effect và Kafka offset không mặc nhiên cùng transaction; kiểm commit protocol và downstream dedup."
+  - type: single
+    difficulty: 2
+    stem: "File sink đang có file tạm. Bằng chứng nào cần trước khi downstream đọc file?"
+    options: ["Chỉ cần file xuất hiện", "Lag một partition bằng 0", "Có schema subject", "Connector commit/rotation protocol báo file hoàn tất"]
+    answer: 3
+    explanation: "File tạm chưa chứng minh dữ liệu đã commit/công bố. Kiểm semantics của connector và object store."
+  - type: single
+    difficulty: 2
+    stem: "CDC update cũ bị replay sau update mới. So sánh nào giúp ngăn stale overwrite?"
+    options: ["Source position/version đáng tin cậy", "Tên file alphabet", "Dashboard refresh time", "Consumer member ID"]
+    answer: 0
+    explanation: "Business key xác định entity; source version/position giúp từ chối update cũ. Ingest timestamp có thể trùng hoặc lệch."
+  - type: multi
+    difficulty: 3
+    stem: "Snapshot rồi chuyển sang WAL changes. Kiểm tra nào giúp tránh gap ở handoff?"
+    options: ["Xác nhận snapshot/log handoff mode và source position", "Reconcile key/count ở biên handoff", "Theo dõi slot/WAL retention khi snapshot chạy", "Giả định publish time chứng minh không gap"]
+    answer: [0, 1, 2]
+    explanation: "Cần semantics handoff, reconciliation và đủ WAL retention; publish time không tự chứng minh không có khoảng trống."
+  - type: single
+    difficulty: 3
+    stem: "Row count khớp nhưng amount sai sau replay. Đối soát nào hữu ích nhất?"
+    options: ["Tổng row count đơn lẻ", "Tên consumer group", "Business key, source version, operation và checksum field nghiệp vụ", "Partition count"]
+    answer: 2
+    explanation: "Count có thể khớp dù nội dung sai. So theo key/version/operation và checksum để tìm stale hoặc duplicate apply."
