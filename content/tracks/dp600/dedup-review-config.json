@@ -1,0 +1,36 @@
+{
+  "scope": "Manual candidate-cluster review;not exhaustive semantic deduplication or applied changes",
+  "card_clusters": [
+    {"key":"query-insights","keep":["dp600-warehouse-tsql",22],"archive":["dp600-performance-monitoring",16],"reason":"Cùng nhận diện ba Query Insights views và mục đích query history; đổi front không tạo nhiệm vụ mới."},
+    {"key":"impact-analysis","keep":["dp600-security-governance",20],"archive":["dp600-lifecycle-devops",23],"reason":"Cùng xác định downstream impact trước đổi schema và liên hệ owner, không có case khác."},
+    {"key":"date-table","keep":["dp600-dax",16],"archive":["dp600-semantic-model-design",27],"reason":"Cùng checklist date liên tục/unique/marked cho time intelligence. Keeper vẫn cần classic/calendar clarification; không nhận back hiện tại đã đúng mọi overload."},
+    {"key":"files-tables","keep":["dp600-lakehouse-delta",24],"archive":["dp600-onelake-workspaces",25],"reason":"Cùng phân biệt Files landing và Tables/Delta dùng để query. Đảo thứ tự hai từ không tạo kỹ năng mới."},
+    {"key":"sql-rls","keep":["dp600-security-governance",12],"archive":["dp600-warehouse-tsql",15],"reason":"Cùng SECURITY POLICY/TVF cho Warehouse. Back Warehouse còn lỗi FILTER/BLOCK/Region-UPN; không giữ lỗi đó như kiến thức riêng."},
+    {"key":"model-column-ols","keep":["dp600-security-governance",10],"archive":["dp600-security-governance",11],"reason":"OLS trên cột đã thuộc thẻ OLS. Phần đối chiếu SQL có thể link thẻ Warehouse CLS, không cần một thẻ chỉ trả OLS nữa."},
+    {"key":"user-aggregation","keep":["dp600-semantic-model-design",25],"archive":["dp600-performance-monitoring",25],"reason":"Cùng high-level query dùng Import aggregate, detail xuống DirectQuery; thẻ performance không có test hit/miss mới."},
+    {"key":"vorder","keep":["dp600-lakehouse-delta",11],"archive":["dp600-performance-monitoring",8],"reason":"Cùng layout/encoding cho đọc cột; thêm claim RAM chưa kiểm không là kiến thức mới. Keeper cần điều kiện workload thay cam kết luôn nhanh."},
+    {"key":"vacuum-retention","keep":["dp600-lakehouse-delta",9],"archive":["dp600-performance-monitoring",9],"reason":"Mốc168 giờ và history loss đã cùng nằm trong thẻ Delta. Keeper cần sửa câu không snapshot nào tham chiếu trước nghiệm thu."},
+    {"key":"kql-availability","keep":["dp600-rti-kql",5],"archive":["dp600-onelake-workspaces",26],"reason":"Cùng một ý KQL storage cần opt-in OneLake availability để có Delta representation; hỏi ngược tên item không thêm thao tác kiểm chứng."},
+    {"key":"realtime-hub","keep":["dp600-onelake-workspaces",18],"archive":["dp600-rti-kql",25],"reason":"Cùng hub khám phá eventstreams/Azure/Fabric events. Cần cập nhật scope quyền và tránh lặp danh sách trong deck khác."}
+  ],
+  "question_clusters": [
+    {"key":"impact","keep":["maintain-1",9],"replace":["maintain-2",3],"resolution":"Đã có proposal security/lifecycle: broad ReadAll không bị role hẹp phủ định; giữ proposal đó."},
+    {"key":"not-enforced","keep":["prepare-2",4],"replace":["prepare-2",24],"resolution":"Đã có proposal foundation/ingestion: tính fan-out join19→31, không điền FOREIGN KEY nữa."},
+    {"key":"compaction","keep":["prepare-2",15],"replace":["prepare-2",23],"resolution":"Proposal dedup: kiểm dữ liệu total78 bảo toàn sau compaction thay điền OPTIMIZE."},
+    {"key":"inactive-relationship","keep":["semantic-1",6],"replace":["semantic-1",30],"resolution":"Đã có proposal modeling/context: shipping theo order grain bằng7, không điền USERELATIONSHIP nữa."},
+    {"key":"selectedmeasure","keep":["semantic-1",17],"replace":["semantic-1",31],"resolution":"Proposal dedup: BLANK strict comparison, không điền keyword đã có sẵn trong Q17."},
+    {"key":"certified","keep":["maintain-1",6],"replace":["maintain-2",18],"resolution":"Proposal dedup: tính tập dữ liệu có quyền qua user-region mapping, không đảo Certified/certifier."},
+    {"key":"bpa-labs","keep":["maintain-1",16],"replace":["maintain-2",9],"resolution":"Proposal dedup: inventory metadata relationships bằng Python, loại yêu cầu BPA khỏi stem."},
+    {"key":"rls-fixed-identity","keep":["semantic-1",28],"replace":["maintain-1",19],"resolution":"Supersede proposal cũ M1Q19 bằng model-RLS role union; giữ Q28 về fixed identity/no raw access."},
+    {"key":"onelake-variants","keep":["semantic-1",4],"replace":["semantic-2",7],"resolution":"Supersede explanation-only S2Q7 bằng cross-table publication, không hỏi lại nhiều nguồn/no fallback."},
+    {"key":"date-prerequisites","keep":["semantic-1",9],"replace":["semantic-1",14],"resolution":"Supersede classic-date clarification Q14 bằng scalar VAR context; Q9 giữ mục tiêu chẩn đoán date table."}
+  ],
+  "related_but_distinct": [
+    {"refs":[["prepare-2",5],["prepare-3",20]],"kind":"question","reason":"Hai unsupported features khác nhau: trigger khác materialized aggregate view. Cần giữ distractors/supported surface theo ngày; không chỉ đổi tên bảng."},
+    {"refs":[["semantic-1",15],["semantic-1",16],["semantic-2",2]],"kind":"question","reason":"Ba quyết định khác: áp logic cho nhiều measure, chọn field trên visual, giữ numeric type khi đổi format."},
+    {"refs":[["maintain-1",4],["maintain-1",5]],"kind":"question","reason":"Chọn security mechanism OLS khác chọn authoring tool/endpoint permissions. Q5 còn claim UI cần kiểm, không gọi cặp này duplicate-free vô điều kiện."},
+    {"refs":[["dp600-lakehouse-delta",11],["dp600-lakehouse-delta",12]],"kind":"card","reason":"Layout/trade-off khác interoperability với external Parquet reader. Khi sửa keeper11 cần tránh chép nguyên đáp án card12 như một câu độc lập."},
+    {"refs":[["dp600-lifecycle-devops",16],["dp600-performance-monitoring",10],["dp600-performance-monitoring",15]],"kind":"card","reason":"Tool capability khác đọc FE/SE plan và đọc column-size report. Cần case/ví dụ riêng để không chỉ lặp danh sách feature DAX Studio."},
+    {"refs":[["dp600-security-governance",10],["dp600-security-governance",23],["dp600-warehouse-tsql",14]],"kind":"card","reason":"Model OLS khác so sánh mask/deny và định nghĩa SQL mask. Chỉ giữ nếu phần sửa/ví dụ thực thi thể hiện rõ ba nhiệm vụ, không ba back gần đồng nghĩa."}
+  ]
+}
