@@ -20,7 +20,7 @@
     "deploy:full": "npm run db:migrate:remote && npm run seed:remote && wrangler deploy",
     "test:performance": "node --experimental-strip-types --test tests/request-cache.test.mjs tests/api-cache.test.mjs && python tests/sql-performance.py",
     "test:brain": "node --test tests/second-brain.test.mjs",
-    "test:roadmap": "node --test tests/export-dylxn.test.mjs tests/data-ai-roadmap.test.mjs",
+    "test:roadmap": "node --test tests/export-dylxn.test.mjs tests/data-ai-roadmap.test.mjs tests/roadmap-operator.test.mjs",
     "content:audit:rust": "cargo run --release --locked --manifest-path tools/content-audit/Cargo.toml --"
   },
   "dependencies": {

@@ -1,10 +1,10 @@
 # Data & AI Roadmap local release rehearsal
 
-Run `npm run test:roadmap` from the repository root with Node 24, Git, tar and the locked dev dependencies. Use `npm ci --offline --ignore-scripts --no-audit --no-fund` with a populated cache for offline setup. The local Git object store must include `92890f9d011b9b167ae2488fa610cd47e0e2b569` and the [exporter's reviewed revision](dylxn-export.md). The dedicated PR and manual CI job runs these two tests with full checkout history and read-only repository permissions.
+Run `npm run test:roadmap` from the repository root with Node 24, Git, tar and the locked dev dependencies. Use `npm ci --offline --ignore-scripts --no-audit --no-fund` with a populated cache for offline setup. The local Git object store must include `92890f9d011b9b167ae2488fa610cd47e0e2b569`, `7a18cd048e9722c7311e5f22e26744586d6bcc2b` and the [exporter's reviewed revision](dylxn-export.md). The dedicated PR and manual CI job runs this proof, the exporter and the separate [operator gate regression](data-ai-roadmap-operator.md) with full checkout history and read-only repository permissions.
 
 ## Admission for this one install
 
-Review the exact source and row inventories in [local-release.json](../scripts/data-ai-roadmap/local-release.json) against the approved merge. The only publishing entry point is `sandbox.publish({ revision, reviewedSha256 })` on an `openSandbox()` instance. Its backing database is disposable, local Miniflare/Workerd D1. The test provisions the predecessor, supplies the explicit pair below and disposes the sandbox. No remote target, Worker route, production migration, path-change trigger or publish workflow is provided.
+Review the exact source and row inventories in [local-release.json](../scripts/data-ai-roadmap/local-release.json) against the approved merge. The original rehearsal entry point is `sandbox.publish({ revision, reviewedSha256 })` on an `openSandbox()` instance. Its backing database is disposable, local Miniflare/Workerd D1. The test provisions the predecessor, supplies the explicit pair below and disposes the sandbox. This rehearsal has no remote target, Worker route, production migration, path-change trigger or publish workflow.
 
 | Input | Pinned value |
 | --- | --- |

@@ -1,38 +1,6 @@
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare'
 import { admit, readCandidate } from './release.mjs'
-
-// Reserve the namespace as well as the FK owner. A primary key can already
-// belong to another track. content_concepts has no FK to the content itself.
-const scopes = {
-  tracks: "id = 'data-ai-roadmap'",
-  chapters: "track_id = 'data-ai-roadmap' OR id GLOB 'data-ai-roadmap--*'",
-  lessons: "track_id = 'data-ai-roadmap' OR id GLOB 'data-ai-roadmap--*'",
-  articles: "track_id = 'data-ai-roadmap' OR id GLOB 'data-ai-roadmap/*'",
-  content_concepts: `(content_type = 'lesson' AND content_id GLOB 'data-ai-roadmap--*')
-    OR (content_type = 'article' AND content_id GLOB 'data-ai-roadmap/*')`,
-  roadmap_local_receipt: "track_id = 'data-ai-roadmap'",
-}
-
-// One bound JSON array per table. EXCEPT compares the entire projection
-// (including nulls, JSON text and timestamps). Unique keys + counts rule out extras.
-function projection(table, records) {
-  const columns = Object.keys(records[0])
-  const fields = columns.map(name => `value ->> '$.${name}'`)
-  const expected = `SELECT ${fields} FROM json_each(?)`
-  const actual = `FROM ${table} WHERE ${scopes[table]}`
-  const count = `(SELECT count(*) ${actual})`
-  const matches = `${count} = ${records.length} AND NOT EXISTS (
-    ${expected} EXCEPT SELECT ${columns} ${actual}
-  )`
-  return {
-    table, empty: `${count} = 0`, matches, data: JSON.stringify(records),
-    insert: `INSERT INTO ${table} (${columns}) ${expected}`,
-  }
-}
-
-// SQLite RAISE is trigger-only. CASE is lazy and malformed JSON aborts the
-// statement (and thus the D1 batch) if a guard no longer holds.
-const guard = condition => `SELECT CASE WHEN (${condition}) THEN 1 ELSE json('conflict') END AS ok`
+import { guard, projection } from './guards.mjs'
 
 async function publish(db, approval, candidate) {
   const { rows, concepts, receipt } = admit(approval, candidate)
@@ -81,8 +49,7 @@ async function publish(db, approval, candidate) {
 }
 
 // No external DB parameter, persistence option, route, Wrangler config or env.
-// Provision the bookkeeping table in the disposable sandbox only.
-export async function openSandbox() {
+export async function openDisposable() {
   const mf = new Miniflare(convertV4MiniflareOptions({
     host: '127.0.0.1', cf: false, enableDevRegistry: false, telemetry: { enabled: false },
     name: 'roadmap-local', compatibilityDate: '2026-01-01', d1Databases: ['DB'],
@@ -90,6 +57,17 @@ export async function openSandbox() {
   }))
   try {
     const db = await mf.getD1Database('DB')
+    return { db, dispose: () => mf.dispose() }
+  } catch (error) {
+    await mf.dispose()
+    throw error
+  }
+}
+
+// Provision the bookkeeping table in the disposable sandbox only.
+export async function openSandbox() {
+  const { db, dispose } = await openDisposable()
+  try {
     await db.prepare(`CREATE TABLE roadmap_local_receipt (
       track_id TEXT PRIMARY KEY, version INTEGER NOT NULL, revision TEXT NOT NULL,
       manifest_sha256 TEXT NOT NULL, source_sha256 TEXT NOT NULL
@@ -97,10 +75,10 @@ export async function openSandbox() {
     return {
       db,
       publish: (approval, candidate = readCandidate()) => publish(db, approval, candidate),
-      dispose: () => mf.dispose(),
+      dispose,
     }
   } catch (error) {
-    await mf.dispose()
+    await dispose()
     throw error
   }
 }

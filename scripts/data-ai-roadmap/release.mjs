@@ -4,22 +4,21 @@ import { join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { parse } from 'yaml'
 
-const root = join(import.meta.dirname, '../..')
 const track = 'data-ai-roadmap'
 const base = 'content/tracks/' + track
 const pin = '51d7f47963fcba7cf04457dc52827febfe01ff18e72b02e5e9261f6427d61efe'
 // Disposable fixture signer. No operator credentials or private key in this project.
-const publicKey = `-----BEGIN PUBLIC KEY-----
+export const localPublicKey = `-----BEGIN PUBLIC KEY-----
 MCowBQYDK2VwAyEACD9+Sq4Ho1VzoQbYyApdxjjuOauIMperASupeS52SZ4=
 -----END PUBLIC KEY-----`
-const sha = bytes => createHash('sha256').update(bytes).digest('hex')
+export const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 const hash = object => sha(JSON.stringify(object))
 
 // Only open named regular files from the pinned inventory. Refuse surprises in
 // the track directory, including a new curriculum type the compiler ignores.
-export function readCandidate() {
+export function readInventory() {
+  const root = join(import.meta.dirname, '../..')
   const manifest = readFileSync(join(import.meta.dirname, 'local-release.json'))
-  const signature = readFileSync(join(import.meta.dirname, 'local-release.sig'), 'utf8').trim()
   if (sha(manifest) !== pin) throw Error('Unapproved manifest')
   const paths = Object.keys(JSON.parse(manifest).sources)
   const files = new Map()
@@ -38,7 +37,12 @@ export function readCandidate() {
       if (path !== base + '/library' && !files.has(path)) throw Error('Unexpected source: ' + path)
     }
   }
-  return { manifest, signature, files }
+  return { manifest, files }
+}
+
+export function readCandidate() {
+  const signature = readFileSync(join(import.meta.dirname, 'local-release.sig'), 'utf8').trim()
+  return { ...readInventory(), signature }
 }
 
 // Deliberately closed projection of this one release. All SQL identifiers
@@ -106,13 +110,22 @@ function checkRows(table, rows, expected) {
 
 export function admit(approval, { manifest, signature, files }) {
   if (approval?.reviewedSha256 !== pin || sha(manifest) !== pin) throw Error('Unapproved manifest')
+  checkSignature(manifest, signature, localPublicKey)
+  return compileInventory(approval.revision, { manifest, files })
+}
+
+export function checkSignature(manifest, signature, publicKey) {
   const signed = Buffer.from(signature ?? '', 'base64')
   if (signed.length !== 64 || signed.toString('base64') !== signature ||
       !verify(null, manifest, publicKey, signed)) {
-    throw Error('Missing or invalid local signature')
+    throw Error('Missing or invalid signature')
   }
+}
+
+export function compileInventory(revision, { manifest, files }) {
+  if (sha(manifest) !== pin) throw Error('Unapproved inventory')
   const release = JSON.parse(manifest)
-  if (approval.revision !== release.revision || release.scope !== 'local-only/data-ai-roadmap' ||
+  if (revision !== release.revision || release.scope !== 'local-only/data-ai-roadmap' ||
       release.version !== 1 || release.action !== 'install') throw Error('Stale or invalid release')
   const sources = Object.fromEntries([...files].map(([path, bytes]) => [path, sha(bytes)]))
   if (hash(sources) !== release.source_sha256 || !isDeepStrictEqual(sources, release.sources)) {
