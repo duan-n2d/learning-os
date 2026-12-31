@@ -1,0 +1,224 @@
+id: llm-serving-gpu
+chapter: 11 Thiết kế hệ thống AI
+order: 61
+title: LLM inference, GPU scheduling, batching và quantization
+level: advanced
+minutes: 16
+summary: Thiết kế model serving theo token, giới hạn KV cache, latency đến token đầu và throughput thay vì chỉ đếm
+  số request.
+learn:
+- Prefill, decode và KV cache
+- Continuous batching, GPU memory
+- Quantization và model parallelism
+- Capacity và admission control
+concepts:
+- ai/llmops
+- ai/llm-observability
+diagram:
+  nodes:
+  - id: cli
+    label: Client stream
+    kind: client
+    x: 10
+    y: 30
+  - id: gw
+    label: Inference queue
+    kind: queue
+    x: 35
+    y: 30
+  - id: sch
+    label: GPU scheduler
+    kind: service
+    x: 60
+    y: 30
+  - id: pre
+    label: Prefill
+    kind: service
+    x: 85
+    y: 12
+  - id: dec
+    label: Decode
+    kind: service
+    x: 85
+    y: 30
+  - id: kv
+    label: KV cache
+    kind: cache
+    x: 85
+    y: 48
+  - id: obs
+    label: Token metrics
+    kind: generic
+    x: 35
+    y: 48
+  edges:
+  - id: cg
+    from: cli
+    to: gw
+    label: token budget
+  - id: gs
+    from: gw
+    to: sch
+    label: admit
+  - id: sp
+    from: sch
+    to: pre
+    label: prompt
+  - id: pd
+    from: pre
+    to: dec
+    label: first token
+  - id: pk
+    from: pre
+    to: kv
+    label: K/V
+  - id: dk
+    from: dec
+    to: kv
+    label: append K/V
+  - id: dc
+    from: dec
+    to: cli
+    label: stream tokens
+  - id: go
+    from: gw
+    to: obs
+    label: queue wait
+  - id: do
+    from: dec
+    to: obs
+    label: token rate
+steps:
+- title: QPS không đủ
+  tag: problem
+  body: 'Hai request lần lượt có prompt 200 và 20.000 token, output 100 và 1.000 token: không thể coi chúng bằng
+    tải. Đặt SLO time-to-first-token (TTFT), thời gian giữa token và thời gian hoàn thành, đo theo prompt/output
+    bucket.'
+  show:
+  - cli
+  - gw
+  flow:
+  - cg
+  focus:
+  - gw
+- title: Admission và scheduler
+  tag: how
+  body: Gateway giới hạn context, max output, số request/chủ thể và deadline; hàng đợi hữu hạn. GPU scheduler chọn
+    replica còn ngân sách token/KV cache thay vì round-robin mù.
+  show:
+  - cli
+  - gw
+  - sch
+  flow:
+  - gs
+  focus:
+  - sch
+- title: Prefill
+  tag: how
+  body: Prefill xử lý toàn bộ prompt song song theo attention của model rồi sinh trạng thái để decode token đầu.
+    Prompt dài làm tăng compute và TTFT; hệ thống có thể chunk prefill để giảm chặn các request decode.
+  show:
+  - cli
+  - gw
+  - sch
+  - pre
+  flow:
+  - sp
+  focus:
+  - pre
+- title: Decode và KV cache
+  tag: how
+  body: Decode tự hồi quy từng token; cache K/V từ token trước giúp không tính lại mọi thứ. KV cache tăng theo token
+    đang giữ, layer và số KV heads, có thể hết GPU RAM trước compute; hủy request cần thu hồi cache.
+  show:
+  - cli
+  - gw
+  - sch
+  - pre
+  - dec
+  - kv
+  flow:
+  - pd
+  - pk
+  - dk
+  focus:
+  - dec
+  - kv
+- title: Continuous batching
+  tag: how
+  body: Tại các iteration, đưa request mới vào và bỏ request đã kết thúc, dùng chung forward pass khi runtime hỗ
+    trợ. Batch lớn tăng throughput nhưng có thể kéo dài TTFT và inter-token latency nếu thiếu scheduler công bằng.
+  show:
+  - cli
+  - gw
+  - sch
+  - pre
+  - dec
+  - kv
+  flow:
+  - gs
+  - dk
+  focus:
+  - sch
+  - dec
+- title: Quantization và parallelism
+  tag: tradeoff
+  body: Giảm precision của weight (ví dụ 8 hoặc 4 bit) giúp giảm RAM và có thể tăng throughput; chất lượng, kernel
+    và phần cứng quyết định kết quả. Model quá lớn có thể chia tensor/pipeline qua GPU nhưng giao tiếp tốn thời
+    gian; không coi quantization là nén KV cache mặc định.
+  show:
+  - cli
+  - gw
+  - sch
+  - pre
+  - dec
+  - kv
+  flow:
+  - sp
+  - dc
+  focus:
+  - pre
+  - kv
+- title: Capacity và SLO
+  tag: recap
+  body: Nếu tải yêu cầu 6.000 output token/s và replica benchmark đạt 900 token/s ở workload tương tự, cần ít nhất
+    7 replica ở lý thuyết, cộng headroom/prompt load và HA. Scale theo queue wait, token throughput, TTFT, GPU memory;
+    overload thì reject sớm hoặc giới hạn token.
+  show:
+  - cli
+  - gw
+  - sch
+  - pre
+  - dec
+  - kv
+  - obs
+  flow:
+  - go
+  - do
+  focus:
+  - obs
+check:
+- q: 100 request prompt dài đột ngột làm TTFT tăng. Metric nào giúp phân tích tốt nhất?
+  options:
+  - Số tài khoản
+  - Màu UI
+  - Số worker cron
+  - Queue wait và prompt token theo bucket
+  answer: 3
+  why: Độ dài prompt và thời gian chờ trực tiếp ảnh hưởng TTFT.
+- q: Tại sao continuous batching có thể cải thiện throughput?
+  options:
+  - Bỏ qua mọi attention
+  - Thêm request mới và bỏ request hoàn thành giữa các iteration
+  - Giảm số layer model
+  - Bắt mọi output dài như nhau
+  answer: 1
+  why: Không cần chờ cả batch tĩnh hoàn thành mới dùng lại tài nguyên.
+- q: Quantize weight từ 16 xuống 4 bit có bảo đảm tốc độ gấp 4?
+  options:
+  - Không, cần benchmark kernel, memory bandwidth và chất lượng
+  - Có luôn luôn
+  - Có nếu tăng max context
+  - Không vì tăng weight
+  answer: 0
+  why: Hiệu quả hiệu năng không tỷ lệ tuyến tính với số bit.

@@ -1,0 +1,228 @@
+id: modular-monolith-microservices
+chapter: 06 Kiến trúc phần mềm
+order: 35
+title: Monolith, modular monolith và microservices
+level: intermediate
+minutes: 15
+summary: Chọn ranh giới deploy và dữ liệu dựa vào độ phức tạp, quy mô nhóm và yêu cầu độc lập thay vì chạy
+  theo microservices.
+learn:
+- Phân biệt module và service deploy độc lập
+- Xác định bounded context và quyền sở hữu dữ liệu
+- Đánh giá chi phí giao tiếp qua mạng
+- Tách service theo nhu cầu và đo kết quả
+diagram:
+  nodes:
+  - id: u
+    label: Client
+    kind: client
+    x: 8
+    y: 30
+  - id: mono
+    label: Monolith
+    kind: server
+    x: 30
+    y: 12
+  - id: shared
+    label: Shared DB
+    kind: db
+    x: 62
+    y: 12
+  - id: gateway
+    label: Gateway
+    kind: lb
+    x: 30
+    y: 49
+  - id: order
+    label: Order service
+    kind: service
+    x: 55
+    y: 34
+  - id: pay
+    label: Payment service
+    kind: service
+    x: 55
+    y: 55
+  - id: od
+    label: Order DB
+    kind: db
+    x: 88
+    y: 34
+  - id: pd
+    label: Payment DB
+    kind: db
+    x: 88
+    y: 55
+  edges:
+  - id: e1
+    from: u
+    to: mono
+    label: HTTP
+  - id: e2
+    from: mono
+    to: shared
+    label: SQL
+  - id: e3
+    from: u
+    to: gateway
+    label: HTTP
+  - id: e4
+    from: gateway
+    to: order
+    label: route
+  - id: e5
+    from: order
+    to: pay
+    label: RPC/event
+  - id: e6
+    from: order
+    to: od
+    label: owned data
+  - id: e7
+    from: pay
+    to: pd
+    label: owned data
+steps:
+- title: Một deploy dễ bắt đầu
+  tag: problem
+  body: Một cửa hàng nhỏ có module catalog, order và payment trong cùng tiến trình và một database. Cách này
+    dễ debug, test tích hợp và dùng transaction cục bộ. Monolith không đồng nghĩa với code rối.
+  key: Ưu tiên đơn giản nếu chưa có yêu cầu tách deploy.
+  show:
+  - u
+  - mono
+  - shared
+  flow:
+  - e1
+  - e2
+  focus:
+  - mono
+- title: Tách module trước khi tách máy
+  tag: idea
+  body: Trong modular monolith, mỗi module có API nội bộ và sở hữu bảng của mình theo quy ước hoặc schema.
+    Module order gọi hợp đồng payment thay vì query trực tiếp bảng payment. Cần kiểm tra dependency để ngăn
+    vòng phụ thuộc.
+  key: Module là ranh giới code; service là ranh giới deploy.
+  show:
+  - u
+  - mono
+  - shared
+  flow:
+  - e2
+  focus:
+  - shared
+- title: Khi nào nên tách service
+  tag: how
+  body: Giả sử payment có yêu cầu kiểm toán riêng, chịu tải khác và do nhóm riêng vận hành. Có thể đặt gateway
+    định tuyến request sang order service và tách payment theo bounded context với API ổn định. Không tách
+    chỉ vì số dòng code vượt ngưỡng tùy ý.
+  key: Tách dựa vào yêu cầu độc lập và dữ liệu, không phải số dòng.
+  show:
+  - u
+  - gateway
+  - order
+  - pay
+  flow:
+  - e3
+  - e4
+  focus:
+  - order
+- title: Sở hữu dữ liệu
+  tag: how
+  body: Mỗi service quyết định schema và phiên bản API của dữ liệu do nó sở hữu. Order lưu ID giao dịch, không
+    truy cập bảng payment để lấy trạng thái. Hai service có thể cùng dùng hạ tầng DB vật lý nhưng không được
+    phụ thuộc schema nội bộ nhau.
+  key: Data ownership giúp deploy và thay đổi độc lập.
+  show:
+  - gateway
+  - order
+  - pay
+  - od
+  - pd
+  flow:
+  - e6
+  - e7
+  focus:
+  - od
+  - pd
+- title: Cái giá của giao tiếp qua mạng
+  tag: tradeoff
+  body: Một lệnh gọi local nay thành RPC hoặc event; timeout, retry và message lặp phải được xử lý. Transaction
+    ACID giữa hai bảng nay có thể đòi Saga/outbox hoặc một giao thức commit phân tán. Tracing và hợp đồng schema
+    cũng cần đầu tư.
+  key: 'Không có microservices miễn phí: thêm failure mode và vận hành.'
+  show:
+  - order
+  - pay
+  - od
+  - pd
+  flow:
+  - e5
+  focus:
+  - order
+  - pay
+- title: Tách dần và đo đạc
+  tag: how
+  body: Giữ gateway ổn định và chuyển từng chức năng qua service mới, kiểm tra parity và fallback trước khi
+    đổi traffic. Đo deployment lead time, latency p95, error rate, chi phí vận hành và blast radius. Nếu mục
+    tiêu không đạt, xem xét phục hồi cách tổ chức đơn giản hơn.
+  key: Migration phải có tiêu chí thành công và đường quay lại.
+  show:
+  - u
+  - gateway
+  - order
+  - pay
+  - od
+  - pd
+  flow:
+  - e3
+  - e4
+  - e6
+  - e7
+  focus:
+  - gateway
+- title: Quyết định kiến trúc
+  tag: recap
+  body: Một nhóm nhỏ thường hưởng lợi từ modular monolith; nhiều nhóm với tải và chu kỳ phát hành khác nhau
+    có thể cần microservices. Ghi ADR gồm constraint, lựa chọn, lý do từ chối phương án khác và tín hiệu xem
+    xét lại. Kiến trúc tiến hóa theo bằng chứng.
+  key: Chọn ranh giới nhỏ nhất đáp ứng yêu cầu hiện tại.
+  show:
+  - u
+  - mono
+  - shared
+  - gateway
+  - order
+  - pay
+  - od
+  - pd
+  flow: []
+  focus:
+  - mono
+  - order
+  - pay
+check:
+- q: Nhóm 4 người làm MVP, các bảng cần transaction cùng lúc. Lựa chọn mặc định hợp lý nhất?
+  options:
+  - Chia mỗi bảng một service
+  - Modular monolith với module rõ
+  - Serverless bắt buộc
+  - Chia service theo mỗi endpoint
+  answer: 1
+  why: Modular monolith giữ transaction và vận hành đơn giản, vẫn tạo ranh giới để phát triển sau.
+- q: Payment cần deploy độc lập. Điều gì phá vỡ tính độc lập rõ nhất?
+  options:
+  - Gateway thống nhất
+  - Payment publish event có version
+  - Order join trực tiếp bảng payment
+  - Payment có dashboard riêng
+  answer: 2
+  why: Join trực tiếp schema nội bộ buộc hai service phối hợp khi thay schema.
+- q: Dấu hiệu nào ủng hộ tách service?
+  options:
+  - Có hơn 10 file
+  - Tên module dài
+  - Mọi chức năng cùng transaction
+  - Nhóm ownership riêng, tải khác và deploy độc lập có giá trị đo được
+  answer: 3
+  why: Đây là nhu cầu thực tế, không phải dấu hiệu tùy tiện.

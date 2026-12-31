@@ -1,0 +1,225 @@
+id: threat-modeling-security
+chapter: 08 Bảo mật
+order: 47
+title: Threat modeling, multi-tenancy và an toàn API
+level: advanced
+minutes: 14
+summary: 'Đưa security review vào thiết kế: xác định trust boundary, authorization từng đối tượng, misuse case
+  và kiểm soát theo rủi ro.'
+learn:
+- Tài sản, data flow và trust boundary
+- Object-level authorization và tenant isolation
+- Input validation, injection, CSRF/XSS và SSRF ở mức nguyên tắc
+- Audit, testing và defense in depth
+diagram:
+  nodes:
+  - id: u
+    label: Untrusted client
+    kind: client
+    x: 8
+    y: 30
+  - id: edge
+    label: Edge / WAF
+    kind: lb
+    x: 30
+    y: 30
+  - id: api
+    label: Tenant API
+    kind: service
+    x: 55
+    y: 30
+  - id: db
+    label: Tenant data
+    kind: db
+    x: 88
+    y: 12
+  - id: acl
+    label: Authorization
+    kind: generic
+    x: 88
+    y: 30
+  - id: out
+    label: Outbound policy
+    kind: generic
+    x: 88
+    y: 48
+  - id: audit
+    label: Audit log
+    kind: storage
+    x: 55
+    y: 55
+  edges:
+  - id: a
+    from: u
+    to: edge
+    label: request
+  - id: b
+    from: edge
+    to: api
+    label: validated
+  - id: c
+    from: api
+    to: acl
+    label: object check
+  - id: d
+    from: api
+    to: db
+    label: scoped query
+  - id: e
+    from: api
+    to: out
+    label: egress
+  - id: f
+    from: api
+    to: audit
+    label: security event
+steps:
+- title: Bắt đầu từ tài sản và luồng dữ liệu
+  tag: problem
+  body: Xác định dữ liệu cá nhân, secret, quyền admin, giao dịch và availability cần bảo vệ. Vẽ data flow,
+    trust boundary giữa internet, application, database và hệ thống bên ngoài; đặt câu hỏi ai có thể đọc, ghi,
+    giả mạo hay làm mất khả năng phục vụ. Ưu tiên rủi ro theo tác động và khả năng xảy ra.
+  key: Threat modeling bắt đầu từ thiết kế và giả định tin cậy.
+  show:
+  - u
+  - edge
+  - api
+  - db
+  flow:
+  - a
+  - b
+  focus:
+  - u
+  - db
+- title: Xác thực request không đáng tin
+  tag: idea
+  body: Edge giới hạn kích thước và tốc độ, API validate schema, kiểu, range, content-type và authn. Parameterized
+    queries bảo vệ cấu trúc SQL thay vì ghép chuỗi; output encoding theo ngữ cảnh và cookie/CSRF controls phù
+    hợp bảo vệ browser. WAF bổ trợ nhưng không thay sửa lỗi logic.
+  key: Validate ở trust boundary; không mặc định client hợp lệ.
+  show:
+  - u
+  - edge
+  - api
+  - db
+  flow:
+  - a
+  - b
+  - d
+  focus:
+  - edge
+  - api
+- title: Kiểm tra quyền từng đối tượng
+  tag: how
+  body: Người dùng hợp lệ gửi order ID của người khác không có nghĩa họ được đọc order đó. API kiểm tra ownership/tenant/action
+    trên mỗi lần đọc, ghi và export; truy vấn DB luôn scope tenant theo identity đã xác thực, không tin tenant_id
+    caller tự gửi. Test negative case qua API và cả background job.
+  key: Authn đúng không đồng nghĩa authz đúng.
+  show:
+  - u
+  - edge
+  - api
+  - acl
+  - db
+  flow:
+  - b
+  - c
+  - d
+  focus:
+  - acl
+  - db
+- title: Cách ly multi-tenant
+  tag: how
+  body: Có thể dùng bảng chung với tenant key/row policy, schema riêng hoặc database riêng. Shared table tiết
+    kiệm vận hành nhưng tăng rủi ro query thiếu filter; DB riêng tăng isolation nhưng tốn provisioning, migration
+    và chi phí. Tenant quota và encryption policy giảm lan truyền khi một tenant quá tải.
+  key: Isolation phải được enforce, không chỉ mô tả trong sơ đồ.
+  show:
+  - api
+  - db
+  - acl
+  flow:
+  - c
+  - d
+  focus:
+  - db
+- title: Kiểm soát outbound
+  tag: how
+  body: Nếu ứng dụng fetch URL do user cung cấp, chỉ cho phép đích và protocol nghiệp vụ cần, kiểm tra redirect/DNS
+    và chặn truy cập vùng nội bộ bằng chính sách egress. Không gửi credential nội bộ sang đích từ user. Giới
+    hạn payload, thời gian chờ và loại dữ liệu được chuyển.
+  key: Trust boundary cũng tồn tại ở kết nối đi ra.
+  show:
+  - u
+  - edge
+  - api
+  - out
+  flow:
+  - a
+  - b
+  - e
+  focus:
+  - out
+- title: Audit và security testing
+  tag: how
+  body: Ghi audit log ai làm gì với đối tượng nào, khi nào, kết quả và correlation ID, nhưng không ghi secret
+    hoặc toàn bộ dữ liệu nhạy cảm. Alert trên truy cập bất thường và thay đổi quyền; kiểm tra dependency, negative
+    authorization, fuzz input và quy trình xử lý lỗ hổng. Audit có retention và quyền truy cập giới hạn.
+  key: Security control cần bằng chứng kiểm thử và phát hiện.
+  show:
+  - api
+  - acl
+  - db
+  - out
+  - audit
+  flow:
+  - c
+  - d
+  - e
+  - f
+  focus:
+  - audit
+- title: Ưu tiên và xác minh
+  tag: recap
+  body: Ghi attack surface, rủi ro, mitigation, residual risk và owner trong design review; đưa test vào CI
+    và review lại khi đổi dữ liệu hoặc trust boundary. Threat model không thay pentest, và pentest không thay
+    kiến trúc least privilege.
+  key: Security phải dựa vào rủi ro cụ thể và được kiểm chứng.
+  show:
+  - u
+  - edge
+  - api
+  - db
+  - acl
+  - out
+  - audit
+  flow: []
+  focus:
+  - acl
+  - out
+  - audit
+check:
+- q: User đăng nhập hợp lệ và request ID của đơn hàng tenant khác. API cần gì?
+  options:
+  - Kiểm tra token chữ ký là đủ
+  - Kiểm tra quyền theo tenant, resource và action ở backend
+  - Chỉ ẩn ID trên UI
+  - Chỉ dùng HTTPS
+  answer: 1
+  why: Đây là vấn đề object-level authorization, UI và authn không đủ.
+- q: Ứng dụng cần nhận URL ngoài do người dùng cung cấp. Kiểm soát đúng nhất?
+  options:
+  - Chỉ giới hạn chiều dài
+  - Cho phép mọi URL HTTP, kể cả nội bộ
+  - Đọc URL và kiểm soát protocol, đích, redirect cùng chính sách egress
+  - Log credential để debug
+  answer: 2
+  why: Outbound cũng vượt trust boundary; kiểm soát đích và network giúp giảm SSRF.
+- q: Audit log sự kiện bảo mật nên lưu gì?
+  options:
+  - Identity, action, resource, kết quả và correlation ID; không lưu secret
+  - Toàn bộ password đã nhập
+  - Chỉ status 200
+  - Mọi dữ liệu khách hàng không retention
+  answer: 0
+  why: Audit cần truy vết, không biến log thành kho secret.

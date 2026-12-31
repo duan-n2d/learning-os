@@ -1,0 +1,53 @@
+domain: distributed
+questions:
+- type: single
+  difficulty: 3
+  stem: Cụm Raft 5 node bị chia 3/2. Giả sử phía 3 có thể bầu leader hợp lệ. Phía nào có thể commit ghi mới?
+  options:
+  - Cả hai, vì đều có replica
+  - Chỉ phía 2
+  - Không phía nào dù mạng nội bộ ổn
+  - Phía 3 có quorum; phía 2 không thể commit
+  answer: 3
+  explanation: Raft cần majority, 3/5 đủ; minority không có quyền commit ngay cả khi leader cũ còn sống.
+- type: single
+  difficulty: 3
+  stem: Lock hết lease do worker A bị pause lâu, B lấy lock mới rồi ghi. A tỉnh lại và định ghi. Phải làm gì?
+  options:
+  - Storage từ chối fencing token cũ hơn token đã thấy
+  - Gia hạn lease của A sau khi ghi
+  - Tin rằng timeout đủ bảo đảm
+  - Đổi tên lock
+  answer: 0
+  explanation: Fencing token tăng đơn điệu và được tài nguyên kiểm tra ngăn stale owner gây side effect; TTL tự nó không bảo vệ.
+- type: single
+  difficulty: 3
+  stem: Hai event từ hai host có wall clock lệch nhau và timestamp đảo thứ tự. Cần biết quan hệ nhân quả. Cách phù hợp?
+  options:
+  - Sort timestamp rồi coi chính xác
+  - Dùng causal metadata như Lamport/vector clock tùy yêu cầu
+  - Dùng timezone UTC là đủ
+  - Tăng tần số cron
+  answer: 1
+  explanation: UTC không sửa clock skew. Logical clock biểu diễn thứ tự nhân quả; vector clock còn nhận biết một số event concurrent.
+- type: single
+  difficulty: 3
+  stem: Hệ thanh toán giữ chỗ ở nhiều dịch vụ; một bước thất bại và thao tác trước đã commit. Saga cần gì?
+  options:
+  - Rollback ACID xuyên mọi database tự có
+  - Chạy lại mọi bước không idempotent
+  - Compensation theo nghiệp vụ, theo dõi trạng thái và retry idempotent
+  - Xoá log sự kiện
+  answer: 2
+  explanation: Saga là chuỗi transaction cục bộ và hành động bù, không cung cấp rollback nguyên tử toàn hệ; cần trạng thái và kiểm soát
+    trùng.
+- type: single
+  difficulty: 3
+  stem: R=2, W=2, N=3; có concurrent writes và sloppy quorum. Kết luận đúng?
+  options:
+  - Linearizable chắc chắn
+  - Không cần version
+  - Tất cả read luôn trả giá trị mới nhất
+  - Quorum số học không tự chứng minh linearizability
+  answer: 3
+  explanation: Công thức overlap giả định cùng replica set; concurrent writes, version selection và sloppy quorum cần thêm protocol.

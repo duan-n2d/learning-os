@@ -1,0 +1,238 @@
+id: disaster-recovery
+chapter: 07 Độ tin cậy
+order: 42
+title: Backup, disaster recovery, RPO và RTO
+level: advanced
+minutes: 15
+summary: Lập kế hoạch khôi phục dữ liệu và dịch vụ khi mất region, dữ liệu hỏng hoặc deploy lỗi, dựa vào RPO/RTO
+  đo được.
+learn:
+- RPO khác RTO
+- Replication không thay backup
+- Cold, warm và active-active recovery
+- Restore drill, consistency và failback
+diagram:
+  nodes:
+  - id: u
+    label: Client
+    kind: client
+    x: 8
+    y: 30
+  - id: p
+    label: Primary region
+    kind: cloud
+    x: 28
+    y: 14
+  - id: db
+    label: Primary DB
+    kind: db
+    x: 56
+    y: 14
+  - id: w
+    label: Recovery region
+    kind: cloud
+    x: 28
+    y: 46
+  - id: rep
+    label: Replica DB
+    kind: db
+    x: 56
+    y: 46
+  - id: bk
+    label: Immutable backup
+    kind: storage
+    x: 88
+    y: 12
+  - id: rst
+    label: Restore test
+    kind: service
+    x: 88
+    y: 46
+  edges:
+  - id: a
+    from: u
+    to: p
+    label: traffic
+  - id: b
+    from: p
+    to: db
+    label: write
+  - id: c
+    from: db
+    to: rep
+    label: async copy
+  - id: d
+    from: db
+    to: bk
+    label: PITR log
+  - id: e
+    from: u
+    to: w
+    label: failover
+  - id: f
+    from: w
+    to: rep
+    label: read/write
+  - id: g
+    from: bk
+    to: rst
+    label: restore
+  - id: h
+    from: rst
+    to: rep
+    label: verify
+steps:
+- title: Sự cố không chỉ là server chết
+  tag: problem
+  body: Failover instance trong cùng region xử lý lỗi máy đơn lẻ. Region outage, cấu hình xóa nhầm hoặc ransomware
+    có thể ảnh hưởng cả replica. DR định nghĩa cách phục hồi dịch vụ và dữ liệu khỏi các tình huống này.
+  key: HA giảm gián đoạn nhỏ; DR phục hồi sau thảm họa rộng.
+  show:
+  - u
+  - p
+  - db
+  flow:
+  - a
+  - b
+  focus:
+  - p
+  - db
+- title: RPO và RTO
+  tag: idea
+  body: Recovery Point Objective (RPO) là mức mất dữ liệu theo thời gian tối đa có thể chấp nhận; Recovery
+    Time Objective (RTO) là thời gian tối đa mục tiêu để khôi phục hoạt động. Ví dụ RPO 5 phút/RTO 30 phút
+    nghĩa là có thể mất tối đa khoảng 5 phút thay đổi, cần service hoạt động lại trong 30 phút. Đo thực tế
+    để xác nhận, không chỉ đặt mục tiêu.
+  key: RPO là dữ liệu, RTO là thời gian phục hồi.
+  show:
+  - u
+  - p
+  - db
+  - w
+  - rep
+  flow:
+  - a
+  - b
+  - c
+  focus:
+  - rep
+- title: Replication và backup khác nhau
+  tag: how
+  body: Async replication giúp phục hồi nhanh nhưng lag tạo khoảng mất dữ liệu; một lệnh DELETE nhầm thường
+    cũng được replicate. Backup bất biến có version và point-in-time recovery cho phép quay về mốc trước lỗi.
+    Giữ backup tách tài khoản/quyền và kiểm tra retention phù hợp.
+  key: Replica đồng bộ cả thao tác sai; backup giữ lịch sử riêng.
+  show:
+  - p
+  - db
+  - rep
+  - bk
+  flow:
+  - c
+  - d
+  focus:
+  - db
+  - bk
+- title: Chiến lược dự phòng
+  tag: how
+  body: Cold standby dựng hạ tầng khi lỗi (rẻ nhưng RTO dài); warm standby chạy một phần tài nguyên và replica;
+    active-active phục vụ nhiều vùng nhưng cần xử lý write conflict, routing và consistency. Chọn theo yêu
+    cầu nghiệp vụ, khả năng vận hành và chi phí.
+  key: RPO/RTO càng chặt, chi phí và độ phức tạp thường càng cao.
+  show:
+  - u
+  - p
+  - db
+  - w
+  - rep
+  flow:
+  - a
+  - b
+  - c
+  - e
+  - f
+  focus:
+  - p
+  - w
+- title: Failover có kiểm soát
+  tag: how
+  body: Xác định primary mất thật hay partition mạng; fence writer cũ trước khi promote replica để tránh split
+    brain. Kiểm tra replication position, consistency, secrets và routing; sau đó chuyển traffic và chạy smoke
+    test. Failback cần đồng bộ dữ liệu mới, không route ngược mù quáng.
+  key: Không được có hai writer vi phạm ownership bất ngờ.
+  show:
+  - u
+  - p
+  - db
+  - w
+  - rep
+  flow:
+  - c
+  - e
+  - f
+  focus:
+  - w
+  - rep
+- title: Restore drill
+  tag: how
+  body: Thực hành restore backup + replay log vào môi trường cô lập, đo thời gian và mốc dữ liệu cuối có thể
+    phục hồi. Verify checksum, row counts, transaction invariants và khả năng đọc/ghi ứng dụng. Khi phục hồi
+    dữ liệu hỏng, xác định recovery point trước thời điểm corruption và xử lý thay đổi hợp lệ sau đó.
+  key: Backup chưa restore thành công chỉ là giả thuyết DR.
+  show:
+  - db
+  - bk
+  - rst
+  - rep
+  flow:
+  - d
+  - g
+  - h
+  focus:
+  - rst
+- title: Runbook và trách nhiệm
+  tag: recap
+  body: Runbook ghi owner, điều kiện declare disaster, tiêu chí failover/failback, hướng dẫn DNS/traffic, database,
+    queue, secrets, hướng báo sự cố và xác nhận RPO/RTO. Diễn tập định kỳ và sau thay đổi lớn; cập nhật chi
+    phí downtime và retention.
+  key: Khôi phục đáng tin phải có quy trình đo và luyện tập.
+  show:
+  - u
+  - p
+  - db
+  - w
+  - rep
+  - bk
+  - rst
+  flow:
+  - e
+  - f
+  - g
+  focus:
+  - w
+  - rst
+check:
+- q: RPO 5 phút, RTO 30 phút. Ý nghĩa đúng?
+  options:
+  - Mất tối đa 30 phút dữ liệu
+  - Mục tiêu mất không quá 5 phút thay đổi, khôi phục dịch vụ trong 30 phút
+  - Backup chạy 30 phút một lần
+  - Request timeout 5 phút
+  answer: 1
+  why: RPO đo cửa sổ mất dữ liệu; RTO đo thời gian phục hồi.
+- q: Lệnh DELETE nhầm được replicate cả primary và replica. Cần gì?
+  options:
+  - Thêm replica cùng dữ liệu hiện tại
+  - Tăng cache TTL
+  - Backup/PITR về trước thao tác sai và kiểm chứng restore
+  - Restart LB
+  answer: 2
+  why: Replication không bảo vệ khỏi logical corruption; cần lịch sử phục hồi độc lập.
+- q: Promote replica khi primary có thể vẫn ghi do network partition. Rủi ro chính?
+  options:
+  - Split brain; cần fencing writer trước khi chuyển
+  - Tăng CDN hit rate
+  - Giảm số query
+  - Thêm BFF
+  answer: 0
+  why: Hai writer có thể tạo trạng thái xung đột nếu không có cơ chế loại bỏ writer cũ.

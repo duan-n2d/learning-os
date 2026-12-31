@@ -1,0 +1,256 @@
+id: workflow-orchestration-choreography
+chapter: 05 Giao tiếp
+order: 34
+title: Workflow orchestration và choreography
+level: advanced
+minutes: 14
+summary: Điều phối quy trình nhiều service hoặc job với trạng thái bền vững, dependency, retry, compensation
+  và khả năng khôi phục.
+learn:
+- Orchestrator với state machine/DAG
+- Choreography bằng domain event
+- Durable workflow và idempotent task
+- Chọn workflow engine theo failure mode
+diagram:
+  nodes:
+  - id: u
+    label: Order received
+    kind: client
+    x: 8
+    y: 30
+  - id: or
+    label: Orchestrator
+    kind: service
+    x: 30
+    y: 12
+  - id: st
+    label: Workflow state
+    kind: db
+    x: 55
+    y: 12
+  - id: p
+    label: Reserve stock
+    kind: service
+    x: 55
+    y: 32
+  - id: c
+    label: Charge
+    kind: service
+    x: 82
+    y: 22
+  - id: s
+    label: Ship
+    kind: service
+    x: 82
+    y: 48
+  - id: b
+    label: Event bus
+    kind: queue
+    x: 30
+    y: 48
+  - id: dl
+    label: Manual review
+    kind: generic
+    x: 8
+    y: 52
+  edges:
+  - id: a
+    from: u
+    to: or
+    label: start
+  - id: b
+    from: or
+    to: st
+    label: state
+  - id: c
+    from: or
+    to: p
+    label: reserve
+  - id: d
+    from: or
+    to: c
+    label: charge
+  - id: e
+    from: or
+    to: s
+    label: ship
+  - id: f
+    from: u
+    to: b
+    label: order event
+  - id: g
+    from: b
+    to: p
+    label: consume
+  - id: h
+    from: p
+    to: b
+    label: stock event
+  - id: i
+    from: b
+    to: c
+    label: consume
+  - id: j
+    from: b
+    to: s
+    label: consume
+  - id: k
+    from: or
+    to: dl
+    label: escalate
+steps:
+- title: Quy trình kéo dài qua nhiều lỗi
+  tag: problem
+  body: Order cần giữ kho, thanh toán và giao hàng. Các bước có thể mất vài giây đến vài ngày; không giữ một
+    HTTP request hoặc lock DB trong toàn bộ thời gian. Cần biết workflow đang chờ gì và khôi phục được sau
+    restart.
+  key: Quy trình dài cần state bền vững và deadline.
+  show:
+  - u
+  - p
+  - c
+  - s
+  flow: []
+  focus:
+  - p
+  - c
+  - s
+- title: Orchestration
+  tag: idea
+  body: Orchestrator nhận yêu cầu, gọi reserve stock rồi charge rồi ship theo state machine. Trạng thái như
+    Pending, Reserved, Paid được persist; chỉ chạy bước kế tiếp khi điều kiện đúng. Một DAG phù hợp cho các
+    job có dependency rõ, state machine phù hợp cho quy trình tương tác/nhánh.
+  key: Một thành phần hiểu tiến trình toàn workflow.
+  show:
+  - u
+  - or
+  - st
+  - p
+  - c
+  - s
+  flow:
+  - a
+  - b
+  - c
+  - d
+  - e
+  focus:
+  - or
+  - st
+- title: Retry bền vững và thời gian chờ
+  tag: how
+  body: Workflow engine lưu step ID, attempt, kết quả và thời gian retry. Nếu worker chết sau khi charge thành
+    công nhưng trước checkpoint, retry phải truyền idempotency key hoặc query trạng thái payment. Scheduled
+    retry tránh giữ thread ngủ hoặc tiến trình sống nhiều ngày.
+  key: Durable orchestration vẫn cần idempotent task.
+  show:
+  - or
+  - st
+  - c
+  flow:
+  - b
+  - d
+  focus:
+  - c
+- title: Lỗi và đường compensation
+  tag: how
+  body: Nếu không charge được trong deadline, hủy reservation bằng bước compensating có thể retry. Nếu payment
+    đã thành công nhưng ship không thể thực hiện, refund hoặc chuyển manual review theo nghiệp vụ, không giả
+    định mọi tác vụ đảo ngược được. Workflow ghi cả lỗi và action để audit.
+  key: Compensation là hành động nghiệp vụ, không phải rollback ACID.
+  show:
+  - or
+  - st
+  - p
+  - c
+  - s
+  - dl
+  flow:
+  - b
+  - c
+  - k
+  focus:
+  - dl
+- title: Choreography
+  tag: idea
+  body: Thay orchestration trung tâm, OrderPlaced lên event bus, inventory xử lý rồi phát StockReserved, payment
+    tiếp nhận và phát PaymentSucceeded, shipping nhận event phù hợp. Mỗi service biết sự kiện vào/ra của mình,
+    không cần biết toàn bộ quy trình. Tracing bằng correlation ID giúp theo dõi xuyên service.
+  key: Event choreography tách coupling trực tiếp về thời gian.
+  show:
+  - u
+  - b
+  - p
+  - c
+  - s
+  flow:
+  - f
+  - g
+  - h
+  - i
+  - j
+  focus:
+  - b
+- title: Đánh đổi
+  tag: tradeoff
+  body: Choreography phù hợp với nhiều phản ứng độc lập; quy trình dài có timeout toàn cục, nhiều nhánh và
+    compensation dễ khó theo dõi vì rule rải khắp consumer. Orchestrator tăng coupling với workflow và tự cần
+    HA, nhưng cho điểm quan sát và điều khiển rõ. Có thể dùng orchestration cho order và choreography cho analytics/notification.
+  key: Chọn theo mức độ phối hợp, không phải xu hướng.
+  show:
+  - u
+  - or
+  - st
+  - p
+  - c
+  - s
+  - b
+  - dl
+  flow: []
+  focus:
+  - or
+  - b
+- title: Kiểm chứng workflow
+  tag: recap
+  body: Mô phỏng crash sau từng side effect và restart, event trùng/đến muộn, timeout và manual intervention.
+    Với data DAG, kiểm tra partition dependency, rerun/backfill và output idempotency. Đặt metric time-in-state,
+    failed task, retry count, dead-letter.
+  key: Workflow đúng là workflow khôi phục được từ mọi điểm dừng.
+  show:
+  - or
+  - st
+  - p
+  - c
+  - s
+  - dl
+  flow:
+  - b
+  - k
+  focus:
+  - st
+  - dl
+check:
+- q: Workflow đã trừ tiền nhưng worker chết trước checkpoint. Nên retry như thế nào?
+  options:
+  - Charge mới với ID khác
+  - Bỏ qua payment luôn
+  - Dùng idempotency key của step hoặc truy vấn trạng thái giao dịch
+  - Bắt người dùng trả lần nữa
+  answer: 2
+  why: Khôi phục step với định danh bền vững để không tạo giao dịch thứ hai.
+- q: Nhiều service phản ứng độc lập với OrderPlaced để gửi email và analytics. Chọn gì?
+  options:
+  - Choreography qua event bus
+  - Transaction phân tán cho tất cả
+  - Một lock DB dài
+  - BFF
+  answer: 0
+  why: Các phản ứng độc lập phù hợp pub/sub không cần quy trình trung tâm.
+- q: Quy trình dài có nhiều nhánh, deadline và compensation. Pattern dễ theo dõi hơn?
+  options:
+  - CDN
+  - Client polling không persist
+  - Choreography bắt buộc
+  - Durable orchestration với state machine
+  answer: 3
+  why: Orchestrator lưu tiến trình, điều phối deadline/nhánh và compensation rõ.

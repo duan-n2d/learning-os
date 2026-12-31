@@ -1,0 +1,215 @@
+id: storage-interfaces-formats
+chapter: 10 Thiết kế hệ thống dữ liệu
+order: 53
+title: Object, block, file storage và định dạng dữ liệu
+level: intermediate
+minutes: 15
+summary: Chọn giao diện lưu trữ và định dạng theo kiểu truy cập, độ trễ, giới hạn cập nhật và chi phí đọc.
+learn:
+- Phân biệt object, block, file storage
+- Chọn row hay column format
+- Tính read amplification và chi phí request
+- Thiết kế commit và lifecycle
+concepts:
+- data/object-storage
+- data/storage-formats
+- data/parquet
+diagram:
+  nodes:
+  - id: app
+    label: Ứng dụng
+    kind: client
+    x: 10
+    y: 30
+  - id: block
+    label: Block volume
+    kind: storage
+    x: 35
+    y: 12
+  - id: file
+    label: File system
+    kind: storage
+    x: 35
+    y: 30
+  - id: obj
+    label: Object store
+    kind: storage
+    x: 35
+    y: 48
+  - id: row
+    label: Avro / JSON
+    kind: generic
+    x: 65
+    y: 12
+  - id: col
+    label: Parquet / ORC
+    kind: generic
+    x: 65
+    y: 30
+  - id: table
+    label: Table metadata
+    kind: db
+    x: 65
+    y: 48
+  - id: job
+    label: Query engine
+    kind: service
+    x: 90
+    y: 30
+  edges:
+  - id: ab
+    from: app
+    to: block
+    label: I/O block
+  - id: af
+    from: app
+    to: file
+    label: path
+  - id: ao
+    from: app
+    to: obj
+    label: GET / PUT
+  - id: or
+    from: obj
+    to: row
+    label: records
+  - id: oc
+    from: obj
+    to: col
+    label: column chunks
+  - id: ot
+    from: obj
+    to: table
+    label: manifest
+  - id: q
+    from: col
+    to: job
+    label: prune
+  - id: tq
+    from: table
+    to: job
+    label: snapshot
+steps:
+- title: Ba giao diện khác nhau
+  tag: problem
+  body: 'Database cần ghi page nhỏ ngẫu nhiên, dịch vụ cần thư mục chia sẻ, analytics quét file lớn: cùng một chữ
+    lưu trữ nhưng yêu cầu trái nhau. Đừng gọi mọi hệ lưu trữ là một ổ đĩa.'
+  show:
+  - app
+  focus:
+  - app
+- title: Block storage
+  tag: how
+  body: Volume đưa ra các block cho OS hoặc database tự quản lý layout, thường phù hợp I/O ngẫu nhiên độ trễ thấp.
+    Khi thiết kế HA cần biết volume có gắn được cho nhiều máy và có replication liên vùng hay không.
+  show:
+  - app
+  - block
+  flow:
+  - ab
+  focus:
+  - block
+- title: File storage
+  tag: how
+  body: File system cung cấp path, thư mục và thao tác file như rename; file chia sẻ phải kiểm tra locking, consistency
+    và giới hạn metadata. Chọn khi ứng dụng cần filesystem semantics, không giả định một mount luôn có hiệu năng
+    đĩa local.
+  show:
+  - app
+  - block
+  - file
+  flow:
+  - af
+  focus:
+  - file
+- title: Object storage
+  tag: how
+  body: Lưu object theo key; cập nhật thường thay cả object, không ghi page ngẫu nhiên như block. Tách compute khỏi
+    storage giúp lakehouse scale độc lập, nhưng hàng triệu object nhỏ làm tăng request và metadata.
+  show:
+  - app
+  - block
+  - file
+  - obj
+  flow:
+  - ao
+  focus:
+  - obj
+- title: Row và column format
+  tag: how
+  body: Avro là row-oriented và có schema; JSON dễ trao đổi nhưng verbose; Parquet/ORC lưu theo cột nên query chỉ
+    đọc vài cột và skip row group phù hợp. Ví dụ quét 3/60 cột không đồng nghĩa chỉ trả 5% byte nếu encoding và
+    phân bố cột khác nhau.
+  show:
+  - app
+  - block
+  - file
+  - obj
+  - row
+  - col
+  flow:
+  - or
+  - oc
+  focus:
+  - row
+  - col
+- title: Commit không phải đổi tên file
+  tag: how
+  body: Nhiều writer cùng sinh file cần table metadata version/snapshot để xuất bản một tập file nhất quán. Đừng
+    lấy listing object làm transaction commit; xem thêm [kiến trúc lakehouse](/learn/data-eng/medallion-lakehouse).
+  show:
+  - app
+  - block
+  - file
+  - obj
+  - row
+  - col
+  - table
+  flow:
+  - ot
+  focus:
+  - table
+- title: Đọc và vận hành
+  tag: tradeoff
+  body: Query engine dùng snapshot đúng phiên bản, partition pruning và column pruning; benchmark cả bytes đọc lẫn
+    số GET, độ trễ và phí egress. Compaction giảm small files, lifecycle giảm chi phí cold data nhưng phải giữ snapshot
+    đang được tham chiếu.
+  show:
+  - app
+  - block
+  - file
+  - obj
+  - row
+  - col
+  - table
+  - job
+  flow:
+  - q
+  - tq
+  focus:
+  - job
+check:
+- q: Workload ghi ngẫu nhiên page 8 KiB cần độ trễ thấp, giao diện ưu tiên là gì?
+  options:
+  - Object PUT cả file
+  - Block volume
+  - CSV trên HTTP
+  - CDN cache
+  answer: 1
+  why: Block cho phép engine quản lý page và I/O ngẫu nhiên; vẫn phải kiểm tra durability.
+- q: Query chỉ lấy 3/60 cột trên tập TB, lựa chọn giảm bytes đọc hợp lý?
+  options:
+  - Parquet hoặc ORC với column pruning
+  - JSON lồng sâu
+  - Avro bắt buộc
+  - ZIP từng hàng
+  answer: 0
+  why: Column format có thể tránh đọc cột không cần; mức tiết kiệm còn phụ thuộc layout.
+- q: Hai job ghi file đồng thời vào một bảng, điều gì xác định snapshot hợp lệ?
+  options:
+  - Timestamp tên file mới nhất
+  - Toàn bộ file đang được list
+  - Một transaction metadata đã commit
+  - Số object lớn nhất
+  answer: 2
+  why: Snapshot metadata chỉ trỏ tới tập file đã commit và đảm bảo reader không đọc bản dở.

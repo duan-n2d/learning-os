@@ -1,0 +1,43 @@
+domain: software
+questions:
+- type: single
+  difficulty: 3
+  stem: Một team 4 người sửa cùng một workflow hằng ngày; ranh giới domain còn biến động. Architecture khởi đầu nào phù hợp?
+  options:
+  - Modular monolith với boundary và kiểm thử rõ
+  - Tách ngay 20 microservice
+  - Mỗi bảng một microservice
+  - Copy logic giữa services
+  answer: 0
+  explanation: Ranh giới module có thể thay đổi với chi phí thấp, tránh vận hành phân tán khi team nhỏ. Chỉ tách khi có lý do đo được.
+- type: single
+  difficulty: 3
+  stem: Domain service bị phụ thuộc trực tiếp SDK cloud khiến unit test gọi mạng. Hexagonal architecture sửa gì?
+  options:
+  - Thêm UI framework
+  - Đặt port/interface do domain sở hữu, adapter SDK ở ngoài
+  - Tách DB thành nhiều instance
+  - Đổi tên SDK
+  answer: 1
+  explanation: Dependency inversion giữ domain độc lập hạ tầng, fake adapter trong test; microservice không tự giải quyết phụ thuộc.
+- type: single
+  difficulty: 3
+  stem: Read model CQRS bị lag 3 giây sau khi ghi. UI cần read-your-writes khi xác nhận đơn. Giải pháp?
+  options:
+  - Cam kết projection luôn mới
+  - Bỏ command model
+  - Trả kết quả command/version hoặc đọc nguồn authoritative cho xác nhận, báo trạng thái eventual
+  - Xóa projection
+  answer: 2
+  explanation: Read model bất đồng bộ có thể lag; dùng authoritative state cho nghiệp vụ cần nhất quán, không giả vờ projection đồng
+    bộ.
+- type: single
+  difficulty: 3
+  stem: Publish event sau commit DB có crash window. Thiết kế nào tránh mất sự kiện trong đoạn này?
+  options:
+  - Gửi event trước rồi tin DB commit
+  - Retry cả transaction không có ID
+  - Dùng chart dashboard
+  - Transactional outbox cùng transaction, relay idempotent
+  answer: 3
+  explanation: Outbox ghi business state và event cùng transaction; relay có thể gửi trùng nên consumer vẫn dedup.

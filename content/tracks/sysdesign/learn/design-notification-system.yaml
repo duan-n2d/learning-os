@@ -1,0 +1,227 @@
+id: design-notification-system
+chapter: 12 Hệ thống hoàn chỉnh
+order: 68
+title: Thiết kế hệ thống notification đa kênh
+level: advanced
+minutes: 14
+summary: Thiết kế gửi email/push/SMS với fan-out, preference, queue có quota, trạng thái giao và chống gửi trùng.
+learn:
+- Ước lượng fan-out
+- Preferences và template version
+- Retry, DLQ và provider quota
+- Idempotency và delivery status
+concepts:
+- data/idempotency
+diagram:
+  nodes:
+  - id: src
+    label: Order/SaaS event
+    kind: service
+    x: 10
+    y: 12
+  - id: bus
+    label: Event queue
+    kind: queue
+    x: 35
+    y: 12
+  - id: plan
+    label: Dispatcher
+    kind: service
+    x: 60
+    y: 12
+  - id: pref
+    label: Preferences
+    kind: db
+    x: 60
+    y: 30
+  - id: q
+    label: Channel queues
+    kind: queue
+    x: 35
+    y: 48
+  - id: worker
+    label: Send workers
+    kind: service
+    x: 60
+    y: 48
+  - id: prov
+    label: Email/SMS/Push
+    kind: cloud
+    x: 85
+    y: 48
+  - id: status
+    label: Delivery store
+    kind: db
+    x: 85
+    y: 12
+  edges:
+  - id: sb
+    from: src
+    to: bus
+    label: committed event
+  - id: bp
+    from: bus
+    to: plan
+    label: consume
+  - id: pp
+    from: plan
+    to: pref
+    label: lookup
+  - id: pq
+    from: plan
+    to: q
+    label: channel jobs
+  - id: qw
+    from: q
+    to: worker
+    label: tasks
+  - id: wp
+    from: worker
+    to: prov
+    label: send
+  - id: ws
+    from: worker
+    to: status
+    label: attempt status
+  - id: ps
+    from: prov
+    to: status
+    label: webhook
+steps:
+- title: Yêu cầu và fan-out
+  tag: problem
+  body: 5.000 sự kiện/phút, trung bình 3 người nhận và 2 kênh tạo 30.000 send jobs/phút (~500/s); peak chiến dịch
+    có thể cao hơn. Phân biệt thông báo giao dịch cần kịp thời với marketing và ưu tiên tài nguyên.
+  show:
+  - src
+  - bus
+  flow:
+  - sb
+  focus:
+  - bus
+- title: Sự kiện bền vững
+  tag: how
+  body: Producer ghi business transaction và outbox cùng commit hoặc dùng CDC để tránh đơn thành công nhưng event
+    bị mất. Dispatcher đọc at-least-once, fan-out theo event_id + recipient + channel để tạo job id ổn định.
+  show:
+  - src
+  - bus
+  - plan
+  flow:
+  - bp
+  focus:
+  - plan
+- title: Preference và template
+  tag: how
+  body: Kiểm opt-in/opt-out, múi giờ, loại thông báo và quiet hours; policy phân biệt thông báo cần thiết và marketing.
+    Ghi template_version và locale; kiểm lại quyền nhận lúc gửi nếu preference có thể đổi.
+  show:
+  - src
+  - bus
+  - plan
+  - pref
+  flow:
+  - pp
+  focus:
+  - pref
+- title: Queue theo kênh
+  tag: how
+  body: Tách email/SMS/push để provider chậm không làm cả hệ thống kẹt; worker có concurrency và quota riêng, ưu
+    tiên transactional. Nếu SMS giới hạn 100/s thì throughput phải được điều tiết dù queue nhận 500/s.
+  show:
+  - src
+  - bus
+  - plan
+  - pref
+  - q
+  - worker
+  flow:
+  - pq
+  - qw
+  focus:
+  - q
+  - worker
+- title: Gửi và retry
+  tag: how
+  body: Gửi kèm idempotency key nếu provider hỗ trợ; timeout là trạng thái chưa rõ, dò status hoặc reconcile thay
+    vì gửi ngay bản khác. Lỗi retryable backoff + jitter; permanent invalid address và retry exhausted đưa DLQ có
+    metadata an toàn.
+  show:
+  - src
+  - bus
+  - plan
+  - pref
+  - q
+  - worker
+  - prov
+  - status
+  flow:
+  - wp
+  - ws
+  focus:
+  - worker
+  - prov
+- title: Delivery không phải acceptance
+  tag: tradeoff
+  body: Provider trả 202 chỉ nghĩa accepted, không chắc người dùng nhận hoặc đọc. Webhook xác thực chữ ký và dedup
+    event cập nhật status monotonic (accepted/delivered/bounced) theo provider semantics; không downgrade bởi webhook
+    đến muộn.
+  show:
+  - src
+  - bus
+  - plan
+  - pref
+  - q
+  - worker
+  - prov
+  - status
+  flow:
+  - ps
+  focus:
+  - status
+- title: Kiểm chứng
+  tag: recap
+  body: Đo end-to-end deadline, backlog age, provider error và duplication theo channel; thử provider timeout sau
+    khi gửi thực tế và thay preference khi job đang chờ. Thiết kế đảm bảo nghiệp vụ có cơ chế dedup/reconciliation,
+    không hứa exactly-once ở external provider không hỗ trợ.
+  show:
+  - src
+  - bus
+  - plan
+  - pref
+  - q
+  - worker
+  - prov
+  - status
+  flow:
+  - qw
+  - ws
+  - ps
+  focus:
+  - q
+  - status
+check:
+- q: Một event được xử lý lại, dùng khóa nào để tránh tạo job trùng?
+  options:
+  - Random UUID mỗi lần
+  - Provider timestamp
+  - event_id + recipient + channel
+  - Email subject
+  answer: 2
+  why: Khóa logic giống nhau trên retry giúp tìm job cũ.
+- q: Provider trả 202, status nên hiểu là gì?
+  options:
+  - Accepted, chưa chứng minh delivered
+  - Đã đọc
+  - Đã click
+  - Đã bounce
+  answer: 0
+  why: Acceptance chỉ xác nhận provider nhận yêu cầu.
+- q: SMS provider chậm, email vẫn cần chạy. Kiến trúc nào tốt?
+  options:
+  - Một queue chung FIFO duy nhất và cùng worker
+  - Retry mọi message
+  - Tăng spam quota
+  - Queue/worker và quota tách theo channel
+  answer: 3
+  why: Isolation tránh lỗi một kênh lan sang kênh khác.

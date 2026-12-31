@@ -1,0 +1,106 @@
+id: replication-advanced
+chapter: 04 Hệ phân tán
+order: 24
+title: Multi-leader và leaderless replication
+level: advanced
+minutes: 15
+summary: Phân tích replication đa leader và không leader, read/write quorum, conflict resolution và hậu quả của stale reads.
+learn:
+  - Multi-leader cho ghi nhiều vùng và conflict resolution
+  - Leaderless, replication factor, read/write quorum
+  - Read repair, hinted handoff và anti-entropy
+  - Chọn consistency theo invariant và workload
+diagram:
+  nodes:
+    - {id: ca, label: Client A, kind: client, x: 8, y: 12}
+    - {id: cb, label: Client B, kind: client, x: 8, y: 48}
+    - {id: a, label: Replica A, kind: db, x: 36, y: 12}
+    - {id: b, label: Replica B, kind: db, x: 36, y: 48}
+    - {id: c, label: Replica C, kind: db, x: 64, y: 30}
+    - {id: merge, label: Conflict resolver, kind: service, x: 88, y: 12}
+    - {id: repair, label: Anti-entropy, kind: service, x: 88, y: 48}
+  edges:
+    - {id: wa, from: ca, to: a, label: write}
+    - {id: wb, from: cb, to: b, label: write}
+    - {id: ab, from: a, to: b, label: replicate}
+    - {id: ba, from: b, to: a, label: replicate}
+    - {id: wc, from: ca, to: c, label: write/read}
+    - {id: br, from: b, to: ca, label: read response}
+    - {id: cm, from: c, to: merge, label: versions}
+    - {id: am, from: a, to: merge, label: versions}
+    - {id: bm, from: b, to: merge, label: versions}
+    - {id: r1, from: repair, to: a, label: sync}
+    - {id: r2, from: repair, to: b, label: sync}
+    - {id: r3, from: repair, to: c, label: sync}
+steps:
+  - title: Single leader ở xa
+    tag: problem
+    body: |
+      Single leader ở một vùng giúp thứ tự write rõ nhưng client vùng xa chịu RTT lớn. Khi mất kết nối vùng, muốn tiếp tục write ở vùng còn truy cập được có thể đòi mô hình khác. Đặt yêu cầu conflict, consistency và failover trước khi thêm leader.
+    show: [ca, cb, a, b]
+    focus: [a]
+    flow: [wa, ab]
+  - title: 'Multi-leader: ghi gần người dùng'
+    tag: idea
+    body: |
+      Mỗi region có leader riêng nhận write rồi replicate bất đồng bộ sang leader khác. Người dùng A và B có thể ghi nhanh tại vùng mình; khi đường liên vùng đứt, cả hai vẫn có thể nhận write theo policy. Đổi lại cùng một key có thể bị cập nhật song song.
+    show: [ca, cb, a, b]
+    focus: [a, b]
+    flow: [wa, wb, ab, ba]
+  - title: Conflict resolution theo nghiệp vụ
+    tag: how
+    body: |
+      Hai người đổi địa chỉ cùng lúc dẫn đến sibling values; last-write-wins đơn giản nhưng có thể bỏ mất update, đặc biệt clock skew. Version vector/causal metadata giúp nhận biết concurrent updates; merge theo domain hoặc yêu cầu user chọn. CRDT phù hợp với dữ liệu có phép merge hội tụ, không tự đảm bảo invariant như tồn kho không âm.
+    show: [ca, cb, a, b, merge]
+    focus: [merge]
+    flow: [am, bm]
+  - title: Leaderless và quorum
+    tag: how
+    body: |
+      Client/coordinator gửi write tới nhiều replica, chờ W xác nhận; read hỏi R replica rồi chọn/merge version. Với N=3, W=2 và R=2, hai tập trong đúng bộ replica N giao nhau, miễn các operation dùng đúng bộ replica. Không cần leader cố định cho mỗi key để kết thúc request, nhưng cần policy version/conflict và replica membership.
+    show: [ca, cb, a, b, c]
+    focus: [c, a]
+    flow: [wa, wc, br]
+  - title: Quorum giao nhau chưa đủ linearizability
+    tag: tradeoff
+    body: |
+      R + W > N chỉ cho biết giao nhau giữa read/write quorum có điều kiện, không tự bảo đảm đọc mới nhất nếu concurrent writes, write thất bại một phần, selection theo clock sai hoặc sloppy quorum dùng node ngoài replica set. Nếu nghiệp vụ đòi linearizable read/write, chọn giao thức và cấu hình có bảo đảm rõ, không suy từ công thức đơn lẻ.
+    show: [ca, cb, a, b, c, merge]
+    focus: [merge, c]
+    flow: [wc, br, am, bm, cm]
+    key: Tính giao nhau của tập node không thay thế giao thức thứ tự/commit.
+  - title: Read repair và hinted handoff
+    tag: how
+    body: |
+      Khi read phát hiện replica cũ, hệ có thể cập nhật lại bản cũ bằng phiên bản được chọn (read repair). Một node nhận ghi tạm thay replica offline trong sloppy quorum có thể gửi lại hint khi replica trở lại. Đây là cơ chế recovery/hội tụ, không bảo đảm mọi read ngay lập tức mạnh.
+    show: [ca, cb, a, b, c, repair]
+    focus: [repair, b]
+    flow: [br, r2, r3]
+  - title: Anti-entropy và hội tụ
+    tag: how
+    body: |
+      Nếu key hiếm khi đọc, read repair không đủ; anti-entropy định kỳ so sánh summary như Merkle tree rồi trao đổi phần dữ liệu khác nhau. Cần cả tombstone/retention policy để replica offline lâu không làm sống lại dữ liệu đã xóa. Đo repair lag và số conflict chờ xử lý.
+    show: [ca, cb, a, b, c, merge, repair]
+    focus: [repair]
+    flow: [r1, r2, r3]
+  - title: Chọn theo invariants
+    tag: recap
+    body: |
+      Dùng multi-leader cho ghi nhiều vùng khi có chiến lược conflict chấp nhận được, leaderless khi muốn phân tán write/read quorum theo mô hình store. Giữ giao dịch tài chính hoặc uniqueness cứng ở một boundary đủ nhất quán; dùng eventual consistency cho trạng thái có thể reconcile. Tìm hiểu thêm [CAP và PACELC](/learn/sysdesign/cap-consistency).
+    show: [ca, cb, a, b, c, merge, repair]
+    focus: [a, b, c, merge]
+    flow: [wa, wb, r1, r2, r3]
+    key: Availability, latency và merge semantics phải là quyết định nghiệp vụ.
+check:
+  - q: Hai region đều sửa cùng profile trong partition. Điều gì phải có khi dùng multi-leader?
+    options: [Một quy tắc xử lý conflict theo phiên bản hoặc nghiệp vụ, Tắt replication mãi mãi, Giả định timestamp luôn đúng thứ tự, Chỉ thêm cache]
+    answer: 0
+    why: Ghi độc lập có thể xung đột; merge/resolve cần xác định để hội tụ mà không bỏ update trái hợp đồng.
+  - q: N=3, R=2, W=2 và cả hai quorum dùng đúng N replica cố định. Công thức đảm bảo trực tiếp điều gì?
+    options: [Luôn linearizable kể cả mọi concurrent failure, Tập read và write giao nhau ít nhất một replica, Không cần version metadata, Read không bao giờ timeout]
+    answer: 1
+    why: Overlap là tính chất tập hợp; consistency mạnh còn phụ thuộc protocol, version selection, concurrency và failure.
+  - q: Dữ liệu ít được đọc bị phân kỳ trên một replica sau outage. Cơ chế nào phát hiện/sửa dù không có user read?
+    options: [HTTP keep-alive, Rate limiter, Chỉ read repair, Anti-entropy định kỳ]
+    answer: 3
+    why: Anti-entropy so sánh và đồng bộ replica chủ động; read repair cần read chạm dữ liệu đó.

@@ -1,0 +1,101 @@
+id: consensus-raft
+chapter: 04 Hệ phân tán
+order: 25
+title: Consensus, quorum, leader election và Raft
+level: advanced
+minutes: 16
+summary: Giải thích cách đa số node nhất trí về log đã commit, chọn leader mới, và vì sao Paxos/Raft cần thiết khi node hoặc mạng lỗi.
+learn:
+  - Consensus là agreement, không phải replication đơn thuần
+  - Majority quorum, term, election và điều kiện liveness
+  - Raft append log, commit index và recovery
+  - Paxos cùng giải bài toán nhất trí; phân biệt với 2PC
+diagram:
+  nodes:
+    - {id: client, label: Client, kind: client, x: 8, y: 30}
+    - {id: a, label: 'Node A, term 4', kind: db, x: 33, y: 10}
+    - {id: b, label: 'Node B, term 4', kind: db, x: 33, y: 50}
+    - {id: c, label: 'Node C, term 4', kind: db, x: 62, y: 30}
+    - {id: log, label: Committed prefix, kind: storage, x: 87, y: 12}
+    - {id: elect, label: Election term 5, kind: service, x: 87, y: 48}
+  edges:
+    - {id: a1, from: client, to: a, label: command}
+    - {id: ab, from: a, to: b, label: append/ack}
+    - {id: ac, from: a, to: c, label: append/ack}
+    - {id: bc, from: b, to: c, label: request vote}
+    - {id: bl, from: b, to: log, label: apply committed}
+    - {id: al, from: a, to: log, label: commit}
+    - {id: be, from: b, to: elect, label: candidate}
+    - {id: ce, from: c, to: elect, label: vote}
+steps:
+  - title: Hai máy còn sống không có nghĩa đã nhất trí
+    tag: problem
+    body: |
+      Nếu hai replica nhận lệnh đổi cấu hình khác nhau trong partition và đều tự tuyên bố thành công, app không biết trạng thái nào là thật. Consensus cho phép node nhất trí về một giá trị hoặc chuỗi lệnh, chống hai lịch sử commit khác nhau trong mô hình lỗi crash/ mạng bất định.
+    show: [client, a, b]
+    focus: [a, b]
+    flow: [a1]
+  - title: Majority quorum giao nhau
+    tag: idea
+    body: |
+      Với N=3 node, mọi quorum 2 node đều giao nhau ít nhất một node. N=5 cần 3, chịu mất 2 node nếu phần còn lại liên lạc được. Majority là cơ sở chống hai quyết định độc lập, nhưng chính quy tắc protocol mới bảo đảm node không bỏ phiếu xung đột.
+    show: [client, a, b, c]
+    focus: [b, c]
+    flow: [ab, ac]
+    key: Quorum giao nhau + quy tắc vote/log mới đảm bảo safety.
+  - title: Leader nhận lệnh và append log
+    tag: how
+    body: |
+      Trong Raft, leader của term hiện tại append command có index và term của nó rồi gửi AppendEntries. Follower đối chiếu previous index/term; từ chối khi prefix không khớp để leader điều chỉnh. Chỉ append vào một node chưa phải commit.
+    show: [client, a, b, c]
+    focus: [a]
+    flow: [a1, ab, ac]
+  - title: Commit theo đa số
+    tag: how
+    body: |
+      Khi entry của term hiện tại đã có trên majority, leader có thể tiến commit index theo quy tắc Raft, kéo các entry đứng trước cùng commit. Các node áp dụng prefix committed theo thứ tự vào state machine. Leader trả kết quả sau khi trạng thái đã áp dụng theo contract của dịch vụ.
+    show: [client, a, b, c, log]
+    focus: [log]
+    flow: [a1, ab, al]
+  - title: 'Leader chết: election theo term'
+    tag: how
+    body: |
+      Follower không thấy heartbeat trong election timeout thì trở thành candidate, tăng term, xin vote; mỗi node bỏ tối đa một phiếu mỗi term, chỉ vote cho candidate có log đủ cập nhật theo kiểm tra Raft. Node B nhận đa số và trở thành leader term 5. Term là epoch logic, không phải đồng hồ thật.
+    show: [client, b, c, log, elect]
+    focus: [elect, b]
+    flow: [be, bc, ce]
+  - title: Khôi phục prefix, cô lập leader cũ
+    tag: how
+    body: |
+      Leader mới tiếp tục từ log đúng điều kiện election, đồng bộ lại follower và ghi đè suffix chưa commit xung đột; prefix đã commit không bị mất. Node thấy term lớn hơn phải hạ vai trò. Với network partition, thiểu số không xác nhận commit mới, tránh hai leader commit song song.
+    show: [a, b, c, log, elect]
+    focus: [b, log]
+    flow: [bc, bl]
+  - title: Raft và Paxos khác giao thức, cùng mục tiêu
+    tag: tradeoff
+    body: |
+      Paxos dùng ballot/proposal và quorum để chọn giá trị an toàn; Multi-Paxos tái sử dụng leader để thống nhất chuỗi lệnh. Raft chia bài toán thành election, replication, safety dễ hiểu hơn; cả hai cần majority và giả định lỗi không Byzantine. 2PC lại điều phối commit nhiều resource, không thay consensus cho một replicated log.
+    show: [a, b, c, log, elect]
+    focus: [b, c, elect]
+    flow: [be, ce, bl]
+  - title: Giới hạn của consensus
+    tag: recap
+    body: |
+      Consensus đánh đổi thêm RTT và write I/O để lấy safety; trong partition không có majority, vẫn bảo vệ dữ liệu commit nhưng không bảo đảm tiến triển. Đo commit latency, leader changes và replication lag; dùng cụm 3/5 node trong failure domain độc lập, không tự xây protocol khi chỉ cần một coordination store đáng tin.
+    show: [client, a, b, c, log, elect]
+    focus: [a, b, c]
+    flow: [a1, ab, ac]
+    key: Safety vẫn phải giữ khi mạng lỗi; liveness cần phần mạng đáp ứng được giả định.
+check:
+  - q: Cluster Raft 5 node chia thành nhóm 2 và nhóm 3. Nhóm nào có khả năng bầu leader/commit mới nếu đáp ứng điều kiện log?
+    options: [Cả hai độc lập, Chỉ nhóm 3, Chỉ nhóm 2, Không nhóm nào trong mọi trường hợp]
+    answer: 1
+    why: Majority của 5 là 3; nhóm 2 không đủ quorum. Nhóm 3 cần kết nối và đáp ứng protocol để tiến triển.
+  - q: Leader đã append một command chỉ trên chính nó rồi crash trước khi gửi follower. Điều gì hợp lý?
+    options: [Entry riêng đó có thể mất/ghi đè vì chưa commit, Command chắc chắn đã durable trên mọi node, Mọi node phải dừng vĩnh viễn, Follower tự coi entry đó là commit]
+    answer: 0
+    why: Entry chưa được quorum xác nhận theo quy tắc Raft nên không được coi là phần lịch sử committed.
+  - q: Tính chất nào Raft ưu tiên vẫn giữ khi không còn majority liên lạc?
+    options: [Luôn chấp nhận mọi write ở mọi node, Độ trễ đọc luôn dưới 1 ms, 'Safety, có thể tạm mất tiến triển', Không cần state bền]
+    answer: 2
+    why: Commit cần đa số; khi thiếu đa số, hệ không được phá safety chỉ để tiếp tục nhận write.

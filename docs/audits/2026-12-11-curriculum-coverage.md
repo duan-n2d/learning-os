@@ -12,7 +12,7 @@ Báo cáo kiểm kê từ nội dung trong Git. Các tỷ lệ dưới đây **k
 | IELTS 7.0+ (`en`) | 54/54 | 54/54 | 53/54 | 295/295 | 3/295 | 162 | 51 |
 | Tiếng Pháp A1–B2 (`fr`) | 73/73 | 73/73 | 73/73 | 271/271 | 3/271 | 156 | 61 |
 | Kafka cho Data Engineer (`kafka`) | 11/11 | 11/11 | 11/11 | 12/12 | 12/12 | 2 | 2 |
-| System Design (`sysdesign`) | 31/31 | 31/31 | 31/31 | 106/106 | 0/106 | 30 | 0 |
+| System Design (`sysdesign`) | 81/81 | 81/81 | 81/81 | 147/147 | 9/147 | 80 | 0 |
 | Tiếng Trung HSK 1–2 (`zh`) | 33/33 | 33/33 | 33/33 | 101/101 | 4/101 | 182 | 16 |
 
 ## Việc cần kiểm tra theo track
@@ -70,9 +70,9 @@ Bậc bài đọc ghi nhận: beginner, intermediate; 25 thẻ, 12 câu khách q
 
 ### System Design (`sysdesign`)
 
-Bậc bài đọc ghi nhận: chưa ghi; 211 thẻ, 106 câu khách quan, 0 câu viết.
+Bậc bài đọc ghi nhận: chưa ghi; 275 thẻ, 147 câu khách quan, 0 câu viết.
 
-- 106 câu chưa gắn concept; ưu tiên các câu hay sai và nội dung cốt lõi.
+- 138 câu chưa gắn concept; ưu tiên các câu hay sai và nội dung cốt lõi.
 
 ### Tiếng Trung HSK 1–2 (`zh`)
 

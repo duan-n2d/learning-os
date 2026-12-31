@@ -1,0 +1,196 @@
+id: sd-distributed-production
+name: Distributed systems & production design
+description: Ôn các quyết định về correctness, độ tin cậy, kiến trúc và vận hành.
+cards:
+- front: Functional vs non-functional requirement
+  back: Functional mô tả việc hệ thống làm; non-functional đặt điều kiện đo được như latency, availability, cost.
+  example: 'Ví dụ: checkout tạo đơn, p95 dưới 300 ms ở tải đã nêu.'
+  tags:
+  - system-design
+  - distributed-production
+- front: Architecture Decision Record (ADR)
+  back: Ghi bối cảnh, quyết định, lựa chọn thay thế, lý do và hệ quả; có thể thay đổi bằng ADR mới.
+  example: Ghi lý do chọn batch thay streaming khi báo cáo chỉ cập nhật mỗi ngày.
+  tags:
+  - system-design
+  - distributed-production
+- front: HLD vs LLD
+  back: HLD mô tả boundary, data flow và scalability; LLD mô tả interface, model, invariant và chi tiết thực thi.
+  example: HLD có order service; LLD có state machine đơn hàng.
+  tags:
+  - system-design
+  - distributed-production
+- front: Process vs thread
+  back: Process có không gian địa chỉ riêng; thread chia sẻ bộ nhớ của process, cần đồng bộ truy cập shared state.
+  example: Worker riêng cách ly lỗi tốt hơn thread, nhưng có IPC overhead.
+  tags:
+  - system-design
+  - distributed-production
+- front: Concurrency vs parallelism
+  back: Concurrency là nhiều việc tiến triển xen kẽ; parallelism thực thi đồng thời trên tài nguyên độc lập.
+  example: Async I/O giúp nhiều request chờ mạng; CPU-bound cần core/process.
+  tags:
+  - system-design
+  - distributed-production
+- front: Race condition
+  back: Kết quả phụ thuộc thứ tự interleaving, có thể phá invariant nếu cập nhật shared state không nguyên tử.
+  example: Hai thread cùng đọc tồn kho 1 rồi trừ, bán quá số lượng.
+  tags:
+  - system-design
+  - distributed-production
+- front: Deadlock và thứ tự lock
+  back: Nhiều owner giữ tài nguyên và chờ vòng tròn; lock ordering, timeout và retry giúp phá chu trình.
+  example: Mọi transaction luôn lấy lock account có ID nhỏ trước.
+  tags:
+  - system-design
+  - distributed-production
+- front: Connection pooling
+  back: Tái sử dụng kết nối để giảm handshake; pool có kích thước giới hạn và thời gian chờ.
+  example: Pool DB 20 connection bảo vệ DB khỏi 1.000 connection đột biến.
+  tags:
+  - system-design
+  - distributed-production
+- front: TCP head-of-line blocking
+  back: Byte stream TCP phải giao theo thứ tự, một segment mất có thể làm stream phía sau chờ.
+  example: HTTP/2 multiplex nhiều stream nhưng vẫn chia sẻ TCP connection.
+  tags:
+  - system-design
+  - distributed-production
+- front: HTTP/3 và QUIC
+  back: QUIC trên UDP cung cấp stream độc lập, giảm head-of-line giữa stream; vẫn chịu congestion control.
+  example: Mất packet của stream A không nhất thiết block stream B.
+  tags:
+  - system-design
+  - distributed-production
+- front: Queue priority và starvation
+  back: Heap lấy job ưu tiên nhanh, nhưng scheduler phải có policy công bằng để job thấp không chờ vô hạn.
+  example: Aging tăng priority theo thời gian chờ.
+  tags:
+  - system-design
+  - distributed-production
+- front: Cardinality estimation
+  back: Optimizer ước lượng số dòng; sai thống kê khiến chọn join/index không phù hợp.
+  example: So estimated rows với actual rows trong EXPLAIN ANALYZE.
+  tags:
+  - system-design
+  - distributed-production
+- front: Consensus vs replication
+  back: Replication tạo nhiều bản sao; consensus thống nhất thứ tự quyết định dù một số node lỗi theo mô hình giả định.
+  example: Log Raft xác nhận entry trên majority trước khi commit.
+  tags:
+  - system-design
+  - distributed-production
+- front: Raft term
+  back: Term tăng khi bầu cử, giúp xác định leader cũ; leader phải tôn trọng term mới hơn.
+  example: Follower nhận AppendEntries term cũ thì từ chối.
+  tags:
+  - system-design
+  - distributed-production
+- front: Raft majority
+  back: Cụm 2f+1 voter chịu được f voter không hoạt động, nếu các voter còn lại giao tiếp được.
+  example: 5 voter cần 3 để tiến triển, không phải 2.
+  tags:
+  - system-design
+  - distributed-production
+- front: Lamport clock
+  back: Nếu A xảy ra trước B theo nhân quả thì L(A) < L(B); chiều ngược lại không luôn đúng.
+  example: Hai event độc lập vẫn có thể có Lamport timestamp khác nhau.
+  tags:
+  - system-design
+  - distributed-production
+- front: Vector clock
+  back: Vector logical counter có thể biểu diễn quan hệ happens-before và nhận biết concurrent events trong mô hình phù hợp.
+  example: '[2,1] và [1,2] là hai vector không so sánh được.'
+  tags:
+  - system-design
+  - distributed-production
+- front: Lease vs fencing token
+  back: Lease giới hạn thời gian sở hữu; fencing token tăng đơn điệu được tài nguyên kiểm tra để chặn owner cũ.
+  example: Token 9 bị storage từ chối sau khi đã chấp nhận token 10.
+  tags:
+  - system-design
+  - distributed-production
+- front: Compensation trong Saga
+  back: Thao tác nghiệp vụ bù cho local transaction đã commit; không phải rollback ACID xuyên service.
+  example: Hủy giữ chỗ khi payment thất bại; refund có quy tắc riêng.
+  tags:
+  - system-design
+  - distributed-production
+- front: Outbox crash window
+  back: Ghi business row và outbox cùng transaction; relay publish có thể lặp nên consumer dedup.
+  example: Order được commit nhưng process chết trước publish vẫn phục hồi event.
+  tags:
+  - system-design
+  - distributed-production
+- front: CQRS
+  back: Tách mô hình ghi và đọc khi access pattern khác nhau; không bắt buộc dùng Event Sourcing.
+  example: Command xác nhận đơn, projection BI cập nhật bất đồng bộ.
+  tags:
+  - system-design
+  - distributed-production
+- front: Event Sourcing
+  back: Chuỗi event immutable là nguồn sự thật; rebuild state bằng replay, cần versioning và snapshot khi phù hợp.
+  example: Replay OrderCreated và OrderCancelled để dựng trạng thái.
+  tags:
+  - system-design
+  - distributed-production
+- front: Modular monolith
+  back: Một deployable với module có boundary rõ, tránh chi phí distributed khi chưa cần tách.
+  example: Order và inventory dùng interface nội bộ, không cùng truy cập tùy tiện bảng nhau.
+  tags:
+  - system-design
+  - distributed-production
+- front: DDD bounded context
+  back: Phạm vi mà một mô hình nghiệp vụ và từ vựng có nghĩa nhất quán.
+  example: Customer trong CRM khác customer trong billing.
+  tags:
+  - system-design
+  - distributed-production
+- front: Ports & adapters
+  back: Domain gọi abstraction do domain định nghĩa; infra implementation là adapter.
+  example: Fake PaymentPort trong unit test không cần gọi provider.
+  tags:
+  - system-design
+  - distributed-production
+- front: API gateway vs BFF
+  back: Gateway cung cấp policy/routing chung; BFF điều chỉnh API cho loại client cụ thể.
+  example: Mobile BFF gộp response nhỏ hơn web.
+  tags:
+  - system-design
+  - distributed-production
+- front: Load shedding
+  back: Từ chối hoặc giảm chất lượng công việc khi quá tải để bảo vệ phần cốt lõi.
+  example: Trả 503 cho đề xuất phụ trong khi checkout vẫn chạy.
+  tags:
+  - system-design
+  - distributed-production
+- front: Burn rate của error budget
+  back: Tốc độ tiêu hao error budget so với mức cho phép; dùng alert theo nhiều cửa sổ.
+  example: Burn rate tăng nhanh là lý do cần phản ứng trước khi hết budget.
+  tags:
+  - system-design
+  - distributed-production
+- front: Disaster recovery drill
+  back: Diễn tập restore/failover thực tế và đo RPO/RTO thay vì tin backup tồn tại.
+  example: Restore snapshot trong môi trường cô lập rồi so checksum và latency.
+  tags:
+  - system-design
+  - distributed-production
+- front: Infrastructure as Code (IaC)
+  back: Khai báo hạ tầng có version, plan/review và apply có kiểm soát.
+  example: Terraform plan chứng minh thay đổi network trước khi apply.
+  tags:
+  - system-design
+  - distributed-production
+- front: GitOps reconciliation
+  back: Controller đồng bộ desired state trong Git và cluster, phát hiện drift.
+  example: Thay Deployment qua commit, controller reconcile.
+  tags:
+  - system-design
+  - distributed-production
+- front: Unit economics của hệ thống
+  back: Đo chi phí trên đơn vị hữu ích, có chất lượng và SLO; không chỉ tổng hóa đơn.
+  example: Cost per successful job hoặc cost per 1.000 request đạt SLO.
+  tags:
+  - system-design
+  - distributed-production

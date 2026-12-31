@@ -1,0 +1,242 @@
+id: finops-cost-optimization
+chapter: 09 Cloud và triển khai
+order: 52
+title: 'FinOps: unit economics và tối ưu chi phí hệ thống'
+level: intermediate
+minutes: 14
+summary: Thiết kế chi phí theo đơn vị nghiệp vụ và tải thay đổi; tối ưu compute, storage, network mà vẫn đáp
+  ứng SLO và chính sách dữ liệu.
+learn:
+- Ước lượng chi phí compute, storage và network
+- Unit economics và cost allocation
+- Rightsizing, autoscale, retention, tiering
+- Đánh đổi managed/serverless, cache và sự phức tạp vận hành
+diagram:
+  nodes:
+  - id: u
+    label: User / jobs
+    kind: client
+    x: 8
+    y: 30
+  - id: api
+    label: Compute
+    kind: service
+    x: 31
+    y: 14
+  - id: obj
+    label: Object storage
+    kind: storage
+    x: 58
+    y: 14
+  - id: net
+    label: Data transfer
+    kind: cloud
+    x: 83
+    y: 14
+  - id: cache
+    label: Cache
+    kind: cache
+    x: 58
+    y: 45
+  - id: bill
+    label: Cost report
+    kind: generic
+    x: 83
+    y: 45
+  - id: bud
+    label: Budget / alerts
+    kind: generic
+    x: 31
+    y: 45
+  edges:
+  - id: a
+    from: u
+    to: api
+    label: requests
+  - id: b
+    from: api
+    to: obj
+    label: read/write
+  - id: c
+    from: obj
+    to: net
+    label: egress
+  - id: d
+    from: api
+    to: cache
+    label: hit/miss
+  - id: e
+    from: api
+    to: bill
+    label: compute cost
+  - id: f
+    from: obj
+    to: bill
+    label: storage cost
+  - id: g
+    from: net
+    to: bill
+    label: network cost
+  - id: h
+    from: bill
+    to: bud
+    label: budget
+steps:
+- title: Chi phí là non-functional requirement
+  tag: problem
+  body: Trước khi chọn cloud, ước lượng số request, thời gian compute, byte lưu trữ và truy vấn, byte truyền
+    giữa vùng/ra internet, backup và overhead quản lý. Đặt ngân sách và giới hạn tăng trưởng, kèm p95/SLO.
+    Giá nhà cung cấp thay đổi theo vùng, nên dùng biểu giá thực tế và ghi giả định, không dùng giá ví dụ làm
+    báo giá.
+  key: Chi phí theo tải và cách dùng tài nguyên, không chỉ số VM.
+  show:
+  - u
+  - api
+  - obj
+  - net
+  flow:
+  - a
+  - b
+  - c
+  focus:
+  - api
+  - obj
+  - net
+- title: Unit economics và allocation
+  tag: idea
+  body: 'Ví dụ minh họa: chi phí tháng 600 USD với 3 triệu request thành công tương đương 0,20 USD/1.000 successful
+    requests; nếu số request giảm, unit cost có thể tăng dù bill thấp hơn. Với data platform dùng cost/TB processed,
+    pipeline run hoặc active tenant. Tag và phân bổ shared costs theo mức dùng/tiêu chí rõ.'
+  key: Đo chi phí trên một đơn vị giá trị, không chỉ tổng hóa đơn.
+  show:
+  - u
+  - api
+  - obj
+  - net
+  - bill
+  flow:
+  - e
+  - f
+  - g
+  focus:
+  - bill
+- title: 'Compute: quyền chọn theo workload'
+  tag: how
+  body: Đo utilization và saturation để rightsizing CPU/RAM, autoscale theo SLO, tắt dev resource ngoài giờ
+    nếu phù hợp. Serverless hợp workload bursty và có thể scale-to-zero theo nền tảng; workload ổn định có
+    thể hưởng reserved capacity hoặc VM/container. So sánh startup latency, giới hạn runtime, vận hành và chi
+    phí công việc chạy lại.
+  key: Chọn cách tính phí và vận hành theo hình dạng tải.
+  show:
+  - u
+  - api
+  - bill
+  - bud
+  flow:
+  - a
+  - e
+  - h
+  focus:
+  - api
+- title: Storage và retention
+  tag: how
+  body: Object storage cần tính dung lượng theo version, replication và backup, số request và retrieval; loại
+    storage lạnh có thể rẻ dung lượng nhưng tốn đọc/restore. Compression và file cột giảm bytes scan ở analytics;
+    áp lifecycle theo retention đã được phê duyệt và kiểm tra restore. Không xóa dữ liệu cần thiết chỉ để giảm
+    bill.
+  key: Tối ưu vòng đời dữ liệu và scan, giữ yêu cầu khôi phục.
+  show:
+  - api
+  - obj
+  - bill
+  flow:
+  - b
+  - f
+  focus:
+  - obj
+- title: Network và cache
+  tag: how
+  body: Cache response phù hợp giảm truy vấn DB hoặc byte origin; nhưng cache có chi phí, invalidation và memory.
+    Egress internet, NAT, cross-AZ và cross-region có thể chiếm phần lớn bill trong workload dữ liệu; co-locate
+    compute với data và dùng private endpoint khi hữu ích. Không hy sinh DR và security chỉ để tránh transfer
+    fee.
+  key: Giảm data movement có thể tốt cho latency lẫn chi phí.
+  show:
+  - api
+  - obj
+  - net
+  - cache
+  - bill
+  flow:
+  - b
+  - c
+  - d
+  - g
+  focus:
+  - net
+  - cache
+- title: Managed service và tổng chi phí sở hữu
+  tag: tradeoff
+  body: Tự host có thể rẻ phần compute nhưng phải tính upgrade, on-call, backup, security, incident và thời
+    gian kỹ sư. Managed/serverless đổi một phần sự kiểm soát lấy giảm vận hành, đôi khi tăng giá trên từng
+    đơn vị, vendor lock-in và giới hạn. So sánh total cost of ownership với SLO đo được.
+  key: So sánh TCO, không chỉ giá instance.
+  show:
+  - api
+  - obj
+  - cache
+  - bill
+  - bud
+  flow:
+  - e
+  - f
+  - h
+  focus:
+  - api
+  - bill
+- title: Guardrails tài chính
+  tag: recap
+  body: Thiết lập budget alert, anomaly detection và quota tài nguyên có owner; cost alert không tự dừng mọi
+    service quan trọng. Đo thay đổi unit cost trước/sau tối ưu bằng cùng workload, vẫn kiểm tra SLO và data
+    retention. Định kỳ review tài nguyên rỗi, overprovision, query scan và egress pattern.
+  key: Tối ưu chi phí là vòng lặp đo giá trị, SLO và ngân sách.
+  show:
+  - u
+  - api
+  - obj
+  - net
+  - cache
+  - bill
+  - bud
+  flow:
+  - e
+  - f
+  - g
+  - h
+  focus:
+  - bud
+check:
+- q: Chi phí tháng 600 USD với 3 triệu request thành công. Cost/1.000 successful requests?
+  options:
+  - 2 USD
+  - 0,20 USD
+  - 0,02 USD
+  - 200 USD
+  answer: 1
+  why: 600/(3.000.000/1.000) = 0,20 USD.
+- q: Storage lạnh luôn rẻ hơn cho mọi workload?
+  options:
+  - Có, không có giá truy xuất
+  - Có nếu dữ liệu nhạy cảm
+  - Không, cần tính retrieval, request, thời gian restore và retention
+  - Có nếu file nhỏ
+  answer: 2
+  why: Chi phí dung lượng thấp không đồng nghĩa TCO thấp khi đọc thường xuyên.
+- q: Tối ưu nào đánh giá đúng nhất?
+  options:
+  - Chỉ giảm CPU cost dù p99 vượt SLO
+  - Tắt backup để giảm bill
+  - Chỉ dùng một metric tổng hóa đơn
+  - Đo unit economics, SLO, retention và tổng chi phí trước/sau
+  answer: 3
+  why: Chi phí phải gắn giá trị, đúng chức năng và yêu cầu độ tin cậy/bảo mật.

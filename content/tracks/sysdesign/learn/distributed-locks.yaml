@@ -1,0 +1,92 @@
+id: distributed-locks
+chapter: 04 Hệ phân tán
+order: 27
+title: Distributed lock, lease và fencing token
+level: advanced
+minutes: 15
+summary: Thiết kế khóa nhiều process chống stale owner bằng lease và fencing token, hiểu khi nào dùng optimistic concurrency hoặc transaction thay thế.
+learn:
+  - Mutex cục bộ và distributed coordination khác nhau
+  - Atomic acquisition, lease expiry và ownership token
+  - Stale owner do pause/partition và fencing token tăng đơn điệu
+  - Dùng transaction/CAS/idempotency để tránh lock khi phù hợp
+diagram:
+  nodes:
+    - {id: a, label: Worker A, kind: service, x: 8, y: 12}
+    - {id: b, label: Worker B, kind: service, x: 8, y: 48}
+    - {id: lock, label: Lock service, kind: db, x: 38, y: 30}
+    - {id: token, label: Fencing token, kind: generic, x: 64, y: 12}
+    - {id: res, label: Shared resource, kind: storage, x: 88, y: 30}
+  edges:
+    - {id: a1, from: a, to: lock, label: acquire}
+    - {id: b1, from: b, to: lock, label: acquire}
+    - {id: t, from: lock, to: token, label: monotonic id}
+    - {id: a2, from: a, to: res, label: write token=41}
+    - {id: b2, from: b, to: res, label: write token=42}
+    - {id: f, from: token, to: res, label: verify}
+    - {id: rel, from: a, to: lock, label: owner check}
+steps:
+  - title: Hai worker xử lý cùng một tài nguyên
+    tag: problem
+    body: |
+      A và B ở hai process cùng chạy job tính bảng tổng hợp. Mutex trong từng process chỉ bảo vệ thread của process đó; cả hai vẫn có thể overwrite kết quả. Trước tiên hỏi có thực sự cần mutual exclusion hay có thể ghi idempotent/commit theo version.
+    show: [a, b, res]
+    focus: [res]
+    flow: [a2, b2]
+  - title: Acquire phải atomic
+    tag: idea
+    body: |
+      Một coordination store hỗ trợ compare-and-set (CAS) hoặc transaction để chỉ tạo khóa khi chưa có owner hợp lệ. A nhận owner ID duy nhất, B bị từ chối hoặc phải chờ với deadline. Cặp get rồi set riêng lẻ có race nên không phải acquire atomic.
+    show: [a, b, lock]
+    focus: [lock]
+    flow: [a1, b1]
+  - title: Lease tránh giữ khóa vĩnh viễn
+    tag: how
+    body: |
+      A nhận khóa có lease thời hạn, gia hạn nếu còn owner và store chấp nhận. A crash hoặc mất liên lạc thì lease hết và B có thể acquire. Release phải kiểm tra owner ID một cách atomic; xóa khóa chỉ theo key có thể xóa khóa mới của B.
+    show: [a, b, lock]
+    focus: [a, lock]
+    flow: [a1, rel]
+  - title: Stale owner là lỗi khó nhất
+    tag: problem
+    body: |
+      A bị pause do GC hoặc partition lâu hơn lease. Store cấp khóa mới cho B, B ghi xong; A tỉnh lại vẫn tưởng đang giữ lock và ghi đè. Chỉ tăng TTL hoặc kiểm tra thời gian phía client không loại tình huống stale owner vì pause có thể xảy ra ngay sau kiểm tra.
+    show: [a, b, lock, res]
+    focus: [a, b, res]
+    flow: [b1, b2, a2]
+  - title: Fencing token tăng đơn điệu
+    tag: how
+    body: |
+      Mỗi acquire thành công nhận token tăng theo store nhất quán: A=41, B=42. Shared resource lưu token cao nhất chấp nhận, kiểm tra token và thực hiện update trong cùng thao tác atomic. Khi A gửi 41 sau khi resource đã chấp nhận 42, resource từ chối write cũ.
+    show: [a, b, lock, token, res]
+    focus: [token, res]
+    flow: [t, f, a2, b2]
+    key: Fencing token chỉ hữu ích khi tài nguyên đích thực sự kiểm tra nó.
+  - title: Lock không phải giải pháp mặc định
+    tag: tradeoff
+    body: |
+      Nếu tất cả update nằm trong một DB, transaction hoặc conditional UPDATE WHERE version=old_version đơn giản hơn; thất bại thì đọc lại và retry. Với event xử lý nhiều lần, idempotency key hoặc unique constraint có thể đủ. Nếu resource ngoài không hỗ trợ fencing/CAS, đừng hứa loại stale write chỉ nhờ lease.
+    show: [a, b, lock, token, res]
+    focus: [res]
+    flow: [a2, b2]
+  - title: Thiết kế đường lỗi và quan sát
+    tag: recap
+    body: |
+      Dùng coordination service đáng tin, không tự ghép lock dựa trên nhiều lệnh không atomic. Giới hạn thời gian chờ, backoff có jitter, owner-specific release, token tăng bền qua failover; kiểm thử pause, clock skew, partition và duplicate request. Ghi rõ hợp đồng cuối cùng: tránh concurrent owner hợp lệ hay ngăn stale side effect.
+    show: [a, b, lock, token, res]
+    focus: [lock, token]
+    flow: [b1, t, f]
+    key: Điều cần bảo vệ là invariant ở resource, không phải chỉ một key trong lock service.
+check:
+  - q: A bị pause quá TTL, B acquire và ghi xong. Cơ chế nào khiến A không ghi đè bằng lệnh cũ?
+    options: [Đặt TTL tùy ý rất dài, A tự kiểm tra đồng hồ local trước khi gửi write, Fencing token tăng đơn điệu được resource kiểm tra atomic khi ghi, Xóa lock ngay khi có lỗi mạng]
+    answer: 2
+    why: Resource biết B đã dùng token cao hơn và từ chối token cũ. TTL hoặc kiểm tra local chỉ tạo cửa sổ race.
+  - q: Worker A release khóa theo key sau khi lease của A hết và B đã acquire. Để tránh xóa khóa của B cần gì?
+    options: [Atomic compare-and-delete theo owner ID, Cache key 10 phút, Xóa hai lần, B phải chờ vô hạn]
+    answer: 0
+    why: Release cần xác minh đúng ownership hiện tại và xóa atomically.
+  - q: Hai worker cập nhật cùng một row trong một relational DB có cột version. Cơ chế nào thường đơn giản nhất?
+    options: [Tạo service khóa riêng dù không cần, Dùng sleep để tránh va chạm, Không cần kiểm soát concurrency, Conditional UPDATE kiểm tra version hoặc DB transaction phù hợp]
+    answer: 3
+    why: Một resource DB có sẵn transaction/optimistic concurrency; không cần lock service ngoài khi những cơ chế này bảo vệ invariant đủ tốt.

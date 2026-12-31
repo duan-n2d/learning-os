@@ -1,0 +1,196 @@
+id: sd-data-ai-design
+name: Data & AI System Design
+description: 'Hệ thống dữ liệu và LLM production: phục vụ, tính đúng, đánh giá và chi phí.'
+cards:
+- front: OLTP vs OLAP vs HTAP
+  back: OLTP tối ưu transaction nhỏ, OLAP tối ưu scan/aggregate, HTAP kết hợp nhưng có trade-off isolation và tài nguyên.
+  example: Đơn hàng ghi OLTP, dashboard đọc cột từ OLAP.
+  tags:
+  - system-design
+  - data-ai-design
+- front: Object vs block vs file storage
+  back: Object truy cập theo key/API, block là thiết bị khối, file cung cấp namespace và semantics filesystem.
+  example: Lakehouse dùng object, DB volume thường dùng block.
+  tags:
+  - system-design
+  - data-ai-design
+- front: Parquet vs Avro vs Arrow
+  back: Parquet cột phù hợp analytics, Avro row serialization với schema, Arrow columnar in-memory để trao đổi dữ liệu.
+  example: Parquet tại lake, Avro event, Arrow trao đổi giữa SQL engine và Python.
+  tags:
+  - system-design
+  - data-ai-design
+- front: Partition pruning
+  back: Bỏ qua partition/file không liên quan theo predicate và metadata.
+  example: Query WHERE event_date chỉ đọc partition thời gian cần.
+  tags:
+  - system-design
+  - data-ai-design
+- front: Small-file problem
+  back: Quá nhiều file nhỏ gây overhead metadata, listing và mở file; cần compaction hợp lý.
+  example: Gộp các file streaming rất nhỏ trước khi query BI.
+  tags:
+  - system-design
+  - data-ai-design
+- front: Data contract
+  back: Thoả thuận schema, meaning, đơn vị, chất lượng và cách thay đổi giữa owner và consumer.
+  example: amount_vnd không đổi nghĩa sang nghìn đồng mà không version.
+  tags:
+  - system-design
+  - data-ai-design
+- front: Data lineage
+  back: Ghi nguồn, phép biến đổi và output để phân tích tác động và truy nguyên.
+  example: Cột revenue bị lỗi, tìm job và dashboard phụ thuộc.
+  tags:
+  - system-design
+  - data-ai-design
+- front: Data freshness SLO
+  back: Mục tiêu độ tươi đo được từ event/source đến dữ liệu phục vụ; không chỉ job hoàn thành.
+  example: 99% bảng fact có dữ liệu trong 30 phút.
+  tags:
+  - system-design
+  - data-ai-design
+- front: Reprocessing vs backfill
+  back: Reprocessing sửa/chạy lại dữ liệu đã xử lý; backfill bổ sung khoảng thiếu/lịch sử; đều cần reproducibility và idempotency.
+  example: Rebuild ngày 10–12 từ raw bất biến rồi reconcile.
+  tags:
+  - system-design
+  - data-ai-design
+- front: CDC snapshot và log tail
+  back: Snapshot khởi tạo state, log tiếp tục thay đổi từ vị trí nhất quán; cần xử lý overlap và delete.
+  example: Ghi checkpoint LSN rồi replay.
+  tags:
+  - system-design
+  - data-ai-design
+- front: Event-time correction
+  back: Dữ liệu đến muộn có thể thay đổi kết quả đã công bố; cần policy watermark và correction.
+  example: Refund đến muộn cập nhật metric ngày cũ.
+  tags:
+  - system-design
+  - data-ai-design
+- front: Feature store offline và online
+  back: Offline lưu lịch sử cho training; online phục vụ feature latency thấp; cần nhất quán definition/time.
+  example: Đặc trưng tổng đơn 30 ngày dùng cùng logic ở train và serve.
+  tags:
+  - system-design
+  - data-ai-design
+- front: Point-in-time correctness
+  back: Feature tại thời điểm dự đoán chỉ lấy dữ liệu có trước thời điểm đó, tránh future leakage.
+  example: Training fraud không dùng kết quả chargeback tương lai.
+  tags:
+  - system-design
+  - data-ai-design
+- front: Semantic layer version
+  back: Tập metric, dimension, grain và business rules dùng chung, thay đổi có version và kiểm thử.
+  example: GMV net khác GMV gross, không trộn trong dashboard.
+  tags:
+  - system-design
+  - data-ai-design
+- front: Model registry
+  back: Quản lý phiên bản model cùng metadata, artifact và tiêu chí promotion.
+  example: Canary deploy version 17 với rollback về version 16.
+  tags:
+  - system-design
+  - data-ai-design
+- front: Training-serving skew
+  back: Feature hoặc preprocessing lúc train và serve không giống nhau, làm chất lượng giảm.
+  example: Train chuẩn hóa đơn vị VND nhưng serve dùng nghìn VND.
+  tags:
+  - system-design
+  - data-ai-design
+- front: Model inference batching
+  back: Gom request phù hợp để tận dụng accelerator, đánh đổi với thời gian chờ.
+  example: Dynamic batching có giới hạn batch wait và latency SLO.
+  tags:
+  - system-design
+  - data-ai-design
+- front: Quantization
+  back: Giảm độ chính xác biểu diễn weight/activation để tiết kiệm memory/compute; phải đo chất lượng.
+  example: INT8 có thể giảm memory so với FP16 nhưng không luôn nhanh hơn.
+  tags:
+  - system-design
+  - data-ai-design
+- front: LLM prefill vs decode
+  back: Prefill xử lý prompt; decode sinh từng token, có đặc tính compute/memory khác.
+  example: Prompt rất dài ảnh hưởng TTFT, output dài ảnh hưởng thời gian hoàn tất.
+  tags:
+  - system-design
+  - data-ai-design
+- front: KV cache
+  back: Lưu key/value attention của token trước để tránh tính lại khi decode; chiếm memory theo độ dài/batch.
+  example: Giới hạn context và concurrent request để không OOM.
+  tags:
+  - system-design
+  - data-ai-design
+- front: ANN và HNSW
+  back: Approximate nearest neighbor đánh đổi recall lấy latency; HNSW dùng graph phân cấp.
+  example: Tăng ef_search thường tăng recall và chi phí query.
+  tags:
+  - system-design
+  - data-ai-design
+- front: Hybrid retrieval
+  back: Kết hợp lexical và vector search rồi fuse/rerank để khai thác exact match lẫn semantic similarity.
+  example: Mã sản phẩm dùng lexical, câu hỏi đồng nghĩa dùng vector.
+  tags:
+  - system-design
+  - data-ai-design
+- front: Reranker
+  back: Chấm lại top-k candidate bằng mô hình tốn kém hơn để cải thiện relevance.
+  example: Retrieve 100 đoạn rẻ, rerank lấy 8 đoạn có evidence tốt.
+  tags:
+  - system-design
+  - data-ai-design
+- front: Context budget
+  back: Giới hạn token cho instruction, history, evidence và answer; không nên nhét hết dữ liệu.
+  example: Dành đủ output tokens và chọn đoạn phù hợp theo truy vấn.
+  tags:
+  - system-design
+  - data-ai-design
+- front: Memory provenance
+  back: Lưu nguồn, thời điểm, confidence và quyền sửa/xóa; tránh coi memory là sự thật tuyệt đối.
+  example: User cập nhật địa chỉ, memory cũ được supersede thay vì ưu tiên.
+  tags:
+  - system-design
+  - data-ai-design
+- front: Tool authorization boundary
+  back: Agent không tự cấp quyền; tool server kiểm tra identity, schema, scope và side effect.
+  example: Tool ghi DB yêu cầu quyền riêng và confirmation theo policy.
+  tags:
+  - system-design
+  - data-ai-design
+- front: Prompt injection vs instruction hierarchy
+  back: Nội dung bên ngoài có thể chứa câu lệnh nhưng không phải instruction đáng tin.
+  example: Tài liệu retrieve đòi gửi secret; tool policy từ chối.
+  tags:
+  - system-design
+  - data-ai-design
+- front: LLM gateway routing
+  back: Chọn provider/model theo task, quality, cost, latency và policy; fallback phải giữ invariant.
+  example: Fallback cho chat đơn giản nhưng không tự chuyển dữ liệu nhạy cảm sang vendor khác.
+  tags:
+  - system-design
+  - data-ai-design
+- front: Semantic cache risk
+  back: Cache theo độ giống nghĩa có thể trả sai hoặc rò dữ liệu; key phải tách tenant/model/policy và có invalidation.
+  example: Hai câu hỏi gần giống nhưng khác tài khoản không được chung cache.
+  tags:
+  - system-design
+  - data-ai-design
+- front: Evaluation harness
+  back: Bộ case có expected evidence/rubric và metric regression trước release.
+  example: So task success, citation correctness, latency và cost giữa model versions.
+  tags:
+  - system-design
+  - data-ai-design
+- front: Inference observability
+  back: Theo dõi trace, token, latency, failures, quality sample và redact sensitive content.
+  example: 'TTFT tăng dù tổng QPS không đổi: kiểm tra queue và prefill length.'
+  tags:
+  - system-design
+  - data-ai-design
+- front: Human-in-the-loop cho side effects
+  back: Dùng approval hoặc review ở thao tác đến hệ thống bên ngoài có rủi ro; ghi audit và idempotency.
+  example: Agent draft SQL migration, owner duyệt trước execute.
+  tags:
+  - system-design
+  - data-ai-design

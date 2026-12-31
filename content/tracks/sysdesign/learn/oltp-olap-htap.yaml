@@ -1,0 +1,209 @@
+id: oltp-olap-htap
+chapter: 10 Thiết kế hệ thống dữ liệu
+order: 54
+title: OLTP, OLAP, HTAP và tách tải phân tích
+level: advanced
+minutes: 14
+summary: Thiết kế ranh giới transaction và analytics, đồng bộ thay đổi và đo freshness thay vì chỉ chọn database
+  theo nhãn.
+learn:
+- Nhận diện workload giao dịch và phân tích
+- Tách compute và storage
+- Đánh đổi CDC lag với freshness
+- Chọn HTAP khi cần
+concepts:
+- data/cdc
+- data/lakehouse
+- data/semantic-layer
+diagram:
+  nodes:
+  - id: app
+    label: Checkout
+    kind: client
+    x: 10
+    y: 12
+  - id: db
+    label: OLTP
+    kind: db
+    x: 35
+    y: 12
+  - id: log
+    label: CDC log
+    kind: queue
+    x: 60
+    y: 12
+  - id: batch
+    label: Transform
+    kind: service
+    x: 60
+    y: 30
+  - id: olap
+    label: OLAP
+    kind: db
+    x: 85
+    y: 30
+  - id: dash
+    label: BI dashboard
+    kind: client
+    x: 85
+    y: 48
+  - id: htap
+    label: HTAP store
+    kind: db
+    x: 35
+    y: 48
+  edges:
+  - id: ad
+    from: app
+    to: db
+    label: transactions
+  - id: dl
+    from: db
+    to: log
+    label: commits
+  - id: lb
+    from: log
+    to: batch
+    label: changes
+  - id: bo
+    from: batch
+    to: olap
+    label: publish
+  - id: od
+    from: olap
+    to: dash
+    label: aggregates
+  - id: ah
+    from: app
+    to: htap
+    label: transaction
+  - id: hd
+    from: htap
+    to: dash
+    label: analytics
+steps:
+- title: Hai SLA khác nhau
+  tag: problem
+  body: Shop xử lý 2.000 đơn/phút, checkout p99 dưới 200 ms; tài chính cần báo cáo ngày quét 10 TB. Một query group
+    by lớn trên primary có thể chiếm CPU/I/O, làm checkout vi phạm SLO.
+  show:
+  - app
+  - db
+  flow:
+  - ad
+  focus:
+  - db
+- title: OLTP
+  tag: how
+  body: Giao dịch ngắn theo key, index chọn đúng dòng, transaction giữ tồn kho và đơn hàng nhất quán. Thiết kế schema
+    theo invariants và đường ghi, không theo hình bảng dashboard.
+  show:
+  - app
+  - db
+  flow:
+  - ad
+  focus:
+  - app
+- title: Đưa thay đổi ra ngoài
+  tag: how
+  body: Transaction log trở thành nguồn CDC, lưu offset bền vững và tombstone delete; consumer dedup/replay khi
+    lỗi. Đo commit-to-ingest lag thay vì chỉ nhìn queue có bao nhiêu message.
+  show:
+  - app
+  - db
+  - log
+  flow:
+  - dl
+  focus:
+  - log
+- title: OLAP
+  tag: how
+  body: Transform xây grain, dimension và fact từ log; warehouse/lakehouse dùng columnar scan, partition pruning
+    và nhiều compute cho query lớn. Tách quyền ghi pipeline khỏi quyền đọc dashboard.
+  show:
+  - app
+  - db
+  - log
+  - batch
+  - olap
+  flow:
+  - lb
+  - bo
+  focus:
+  - olap
+- title: Serving freshness
+  tag: tradeoff
+  body: 'Giả sử ingest trễ 10 giây, transform chạy mỗi 5 phút, query 2 giây: dashboard có thể chậm hơn DB vài phút
+    chứ không phải realtime. Hiển thị as-of, đặt freshness SLO và cảnh báo khi publish chậm.'
+  show:
+  - app
+  - db
+  - log
+  - batch
+  - olap
+  - dash
+  flow:
+  - od
+  focus:
+  - dash
+- title: HTAP
+  tag: idea
+  body: HTAP cung cấp giao dịch và truy vấn phân tích gần dữ liệu mới trong một hệ thống, thường dùng nhiều layout
+    hoặc replica chuyên biệt. Đo resource isolation, thời gian cập nhật bản phân tích và ảnh hưởng query đến write
+    p99; HTAP không tự động xóa mọi lag.
+  show:
+  - app
+  - db
+  - log
+  - batch
+  - olap
+  - dash
+  - htap
+  flow:
+  - ah
+  - hd
+  focus:
+  - htap
+- title: Chọn và đo
+  tag: recap
+  body: Nếu báo cáo ngày đủ thì tách OLTP và OLAP giảm blast radius; chỉ cân nhắc HTAP khi phân tích độ tươi thấp
+    tạo giá trị rõ ràng. Benchmark cùng tải ghi và đọc, tránh so một query lab với lưu lượng production.
+  show:
+  - app
+  - db
+  - log
+  - batch
+  - olap
+  - dash
+  - htap
+  flow:
+  - bo
+  - od
+  focus:
+  - db
+  - olap
+check:
+- q: Report tháng làm checkout chậm vì cùng primary. Biện pháp hệ thống nào bền vững?
+  options:
+  - Tăng timeout cho khách
+  - Bỏ index
+  - Chỉ tăng cache TTL
+  - Tách workload analytical bằng CDC và OLAP
+  answer: 3
+  why: Tách tài nguyên đọc nặng khỏi đường transaction; cần theo dõi freshness.
+- q: Tín hiệu phù hợp với SLA dashboard dưới 5 phút?
+  options:
+  - Khoảng cách commit nguồn đến bản dữ liệu publish
+  - Số dòng bảng
+  - Số CPU của app
+  - Băng thông CDN
+  answer: 0
+  why: Đo độ trễ đầu cuối mới phản ánh dữ liệu người dùng thực sự thấy.
+- q: HTAP có chắc không ảnh hưởng p99 giao dịch?
+  options:
+  - Có, mọi HTAP đều dùng GPU
+  - Không, phải thử isolation và cập nhật dưới tải
+  - Có, vì không có WAL
+  - Có, vì OLAP chưa đọc
+  answer: 1
+  why: Kết quả phụ thuộc kiến trúc và tranh chấp tài nguyên.

@@ -1,0 +1,254 @@
+id: bulkhead-load-shedding
+chapter: 07 Độ tin cậy
+order: 41
+title: Bulkhead, load shedding và graceful degradation
+level: advanced
+minutes: 14
+summary: Cô lập tài nguyên, ưu tiên request quan trọng và từ chối tải sớm để lỗi của một dependency không lan
+  ra toàn hệ thống.
+learn:
+- Bulkhead và giới hạn concurrency
+- Load shedding khác rate limiting
+- Priority, deadline và admission control
+- Graceful degradation và bảo vệ dữ liệu
+diagram:
+  nodes:
+  - id: u
+    label: Clients
+    kind: client
+    x: 8
+    y: 28
+  - id: gate
+    label: Admission
+    kind: lb
+    x: 28
+    y: 28
+  - id: core
+    label: Checkout pool
+    kind: service
+    x: 53
+    y: 12
+  - id: rec
+    label: Recommend pool
+    kind: service
+    x: 53
+    y: 48
+  - id: pay
+    label: Payment
+    kind: service
+    x: 83
+    y: 12
+  - id: ml
+    label: Reco engine
+    kind: service
+    x: 83
+    y: 48
+  - id: rej
+    label: 429 / 503
+    kind: generic
+    x: 28
+    y: 54
+  - id: cache
+    label: Cached result
+    kind: cache
+    x: 83
+    y: 30
+  edges:
+  - id: a
+    from: u
+    to: gate
+    label: request
+  - id: b
+    from: gate
+    to: core
+    label: critical
+  - id: c
+    from: gate
+    to: rec
+    label: optional
+  - id: d
+    from: core
+    to: pay
+    label: charge
+  - id: e
+    from: rec
+    to: ml
+    label: infer
+  - id: f
+    from: gate
+    to: rej
+    label: reject
+  - id: g
+    from: rec
+    to: cache
+    label: fallback
+steps:
+- title: Một pool dùng cho mọi thứ
+  tag: problem
+  body: Checkout và gợi ý sản phẩm dùng chung worker/thread/connection pool; khi recommender chậm 10 giây,
+    request tích tụ và chiếm toàn bộ worker. Checkout mất khả năng xử lý dù payment còn khỏe. Timeout giảm
+    thời gian chờ nhưng không đủ nếu arrival rate lớn.
+  key: Dependency chậm có thể làm cạn tài nguyên ứng dụng khác.
+  show:
+  - u
+  - gate
+  - core
+  - rec
+  - pay
+  - ml
+  flow:
+  - a
+  - b
+  - c
+  - d
+  - e
+  focus:
+  - rec
+  - ml
+- title: Bulkhead chia vùng lỗi
+  tag: idea
+  body: Tách pool, semaphore hoặc quota CPU/concurrency của checkout và recommendation, đặt queue riêng và
+    deadline. Trong kịch bản recommender chậm, nó chỉ giữ slot của pool mình; checkout vẫn còn capacity. Chia
+    pool quá cứng có thể để tài nguyên rỗi ở nhóm này trong khi nhóm kia thiếu.
+  key: Cô lập blast radius bằng giới hạn tài nguyên.
+  show:
+  - u
+  - gate
+  - core
+  - rec
+  - pay
+  - ml
+  flow:
+  - b
+  - c
+  - d
+  - e
+  focus:
+  - core
+  - rec
+- title: Admission control
+  tag: how
+  body: Đo in-flight request, queue time, CPU và latency; đặt max concurrency và queue hữu hạn trước worker.
+    Nếu deadline còn 50 ms mà queue dự kiến 500 ms, từ chối sớm thay vì xử lý vô ích. Rate limiting theo client
+    kiểm soát fairness, admission control theo sức khỏe hệ thống bảo vệ capacity.
+  key: Queue vô hạn chỉ biến overload thành latency và OOM.
+  show:
+  - u
+  - gate
+  - core
+  - rec
+  - rej
+  flow:
+  - a
+  - b
+  - c
+  - f
+  focus:
+  - gate
+- title: Load shedding khi quá tải
+  tag: how
+  body: Khi saturation vượt ngưỡng, giảm/từ chối tác vụ không quan trọng trước, ví dụ recommendation refresh.
+    HTTP 503 thường biểu thị tạm thời không phục vụ; 429 khi vượt quota/rate, Retry-After khi có thời gian
+    phù hợp. Client dùng backoff+jitter và retry budget, không retry vô hạn.
+  key: Từ chối sớm một phần để duy trì dịch vụ cốt lõi.
+  show:
+  - u
+  - gate
+  - core
+  - rec
+  - rej
+  - pay
+  flow:
+  - a
+  - b
+  - d
+  - f
+  focus:
+  - rej
+- title: Suy giảm chức năng có chủ đích
+  tag: how
+  body: Nếu recommender timeout, trang sản phẩm dùng cache có dấu tuổi dữ liệu hoặc bỏ vùng gợi ý. Không dùng
+    stale fallback cho tính tiền, quyền truy cập hay giao dịch yêu cầu tính đúng. Fallback cũng cần quota để
+    tránh chuyển nghẽn sang cache/DB.
+  key: Graceful degradation giữ giá trị chính, không hy sinh correctness.
+  show:
+  - gate
+  - rec
+  - ml
+  - cache
+  - core
+  - pay
+  flow:
+  - c
+  - g
+  - d
+  focus:
+  - cache
+- title: Kiểm tra overload và phục hồi
+  tag: tradeoff
+  body: Load test dependency chậm và traffic tăng dần; xác nhận checkout vẫn đạt SLO, optional request bị shed
+    đúng và queue không tăng vô hạn. Dùng hysteresis khi mở lại admission để tránh dao động; kiểm tra người
+    dùng nào bị ảnh hưởng và fairness.
+  key: Đo cả khả năng phục hồi sau overload.
+  show:
+  - u
+  - gate
+  - core
+  - rec
+  - pay
+  - ml
+  - rej
+  - cache
+  flow:
+  - a
+  - b
+  - f
+  - g
+  focus:
+  - gate
+  - core
+- title: Checklist thiết kế
+  tag: recap
+  body: Phân lớp traffic, xác định tài nguyên chia sẻ, giới hạn mỗi pool, đặt deadline chung và lựa chọn fallback
+    theo nghiệp vụ. Nếu mọi request đều quan trọng, thêm capacity/giảm tải ở nguyên nhân thay vì mặc định bỏ
+    request. Ghi rõ tiêu chí và hành vi trả lỗi để client xử lý.
+  key: Tính bền vững đến từ budget có giới hạn.
+  show:
+  - u
+  - gate
+  - core
+  - rec
+  - pay
+  - ml
+  - rej
+  - cache
+  flow: []
+  focus:
+  - core
+  - rec
+  - rej
+check:
+- q: Recommender treo làm hết thread, checkout cũng lỗi. Pattern trực tiếp nhất?
+  options:
+  - Consistent hashing
+  - CDN
+  - Bulkhead tách pool + concurrency limit
+  - Event Sourcing
+  answer: 2
+  why: Cô lập pool giữ tài nguyên cho checkout khi recommender treo.
+- q: Hệ thống không còn capacity, queue time vượt deadline. Làm gì?
+  options:
+  - Admission control từ chối sớm
+  - Queue vô hạn
+  - Thêm retry tại mọi tầng
+  - Giữ tất cả socket đến khi rảnh
+  answer: 0
+  why: Từ chối sớm bảo vệ tail latency và tài nguyên, thay vì xếp hàng vô ích.
+- q: Khi recommender lỗi, fallback nào ít rủi ro nhất?
+  options:
+  - Dùng giá tiền stale không kiểm tra
+  - Dùng quyền truy cập cũ
+  - Cache auth token vô hạn
+  - Bỏ gợi ý hoặc hiển thị gợi ý cache có TTL
+  answer: 3
+  why: Gợi ý là optional và stale có thể chấp nhận; giá và authorization có invariant khác.

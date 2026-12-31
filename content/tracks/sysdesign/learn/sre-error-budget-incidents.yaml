@@ -1,0 +1,241 @@
+id: sre-error-budget-incidents
+chapter: 07 Độ tin cậy
+order: 44
+title: 'SRE: SLI, error budget, load test và incident response'
+level: advanced
+minutes: 16
+summary: Chuyển yêu cầu độ tin cậy thành chỉ số đo được, chính sách phát hành, kiểm thử khả năng chịu lỗi và
+  quy trình xử lý sự cố.
+learn:
+- SLI, SLO, SLA và error budget
+- Burn rate và alert theo triệu chứng
+- Load, stress và chaos test có kiểm soát
+- Incident response, postmortem và cải tiến
+diagram:
+  nodes:
+  - id: u
+    label: Traffic
+    kind: client
+    x: 8
+    y: 15
+  - id: svc
+    label: Production API
+    kind: service
+    x: 31
+    y: 15
+  - id: m
+    label: SLI metrics
+    kind: generic
+    x: 55
+    y: 15
+  - id: slo
+    label: SLO + budget
+    kind: generic
+    x: 84
+    y: 15
+  - id: alert
+    label: Alert / on-call
+    kind: generic
+    x: 84
+    y: 43
+  - id: test
+    label: Load / fault test
+    kind: generic
+    x: 8
+    y: 48
+  - id: roll
+    label: Release gate
+    kind: service
+    x: 31
+    y: 48
+  - id: run
+    label: Runbook
+    kind: storage
+    x: 55
+    y: 48
+  edges:
+  - id: a
+    from: u
+    to: svc
+    label: request
+  - id: b
+    from: svc
+    to: m
+    label: good/total
+  - id: c
+    from: m
+    to: slo
+    label: window
+  - id: d
+    from: slo
+    to: alert
+    label: burn rate
+  - id: e
+    from: test
+    to: svc
+    label: controlled load
+  - id: f
+    from: slo
+    to: roll
+    label: policy
+  - id: g
+    from: alert
+    to: run
+    label: triage
+  - id: h
+    from: run
+    to: svc
+    label: mitigate
+  - id: i
+    from: roll
+    to: svc
+    label: deploy
+steps:
+- title: Chỉ số hướng đến người dùng
+  tag: problem
+  body: CPU thấp không đảm bảo checkout thành công; người dùng quan tâm request đúng, nhanh và không mất dữ
+    liệu. Chọn SLI theo trải nghiệm (ví dụ tỉ lệ request checkout hợp lệ có kết quả thành công trong 300 ms),
+    định nghĩa tử số, mẫu số, loại lỗi và cửa sổ. Không loại lỗi bất tiện khỏi mẫu số tùy ý.
+  key: SLI là phép đo; hạ tầng metric giúp giải thích nguyên nhân.
+  show:
+  - u
+  - svc
+  - m
+  flow:
+  - a
+  - b
+  focus:
+  - m
+- title: SLI, SLO và SLA
+  tag: idea
+  body: SLO là mức mục tiêu cho SLI trong cửa sổ, ví dụ 99,9% good events trong 30 ngày. SLA là cam kết đối
+    ngoại có điều khoản và hậu quả riêng; không tự đồng nhất SLA với SLO. Với SLO latency, tính tỉ lệ request
+    dưới ngưỡng thay vì lấy trung bình latency.
+  key: Mục tiêu phải có đơn vị, phạm vi, threshold và window.
+  show:
+  - u
+  - svc
+  - m
+  - slo
+  flow:
+  - a
+  - b
+  - c
+  focus:
+  - slo
+- title: Error budget có số cụ thể
+  tag: how
+  body: SLO 99,9% với đúng 1 triệu request trong cửa sổ cho phép 1.000 bad events; nếu đã có 400 thì còn 600.
+    Với SLO theo thời gian 99,9% trên 30 ngày (đo đầy đủ), tương đương 43,2 phút unavailable. Không đổi qua
+    phút khi SLO thực đo theo request.
+  key: Error budget = (1 - SLO) × số event/đơn vị hợp lệ.
+  show:
+  - svc
+  - m
+  - slo
+  flow:
+  - b
+  - c
+  focus:
+  - m
+  - slo
+- title: Burn rate và release policy
+  tag: how
+  body: Nếu SLO 99,9%, bad-event rate 1% là burn rate 10× mức cho phép; alert nhiều cửa sổ để phát hiện lỗi
+    nhanh nhưng không đánh thức vì spike vô nghĩa. Chính sách có thể giảm release có rủi ro khi budget cạn,
+    ưu tiên repair và thử nghiệm nhỏ; security fix có quy trình riêng.
+  key: Alert theo tốc độ tiêu budget và tác động người dùng.
+  show:
+  - m
+  - slo
+  - alert
+  - roll
+  flow:
+  - c
+  - d
+  - f
+  focus:
+  - alert
+  - roll
+- title: Kiểm thử tải và khả năng chịu lỗi
+  tag: how
+  body: Load test xác minh SLO ở tải mong đợi; stress test tìm điểm gãy; soak test phát hiện leak kéo dài.
+    Chaos engineering đặt giả thuyết (mất một replica vẫn đạt SLO), có blast radius nhỏ, giám sát, ngưỡng dừng
+    và rollback, ưu tiên staging/canary. Không tạo lỗi ngẫu nhiên trên production khi chưa có quyền và guardrail.
+  key: Experiment phải có giả thuyết, phạm vi an toàn và đo kết quả.
+  show:
+  - test
+  - svc
+  - m
+  - slo
+  flow:
+  - e
+  - b
+  - c
+  focus:
+  - test
+- title: Ứng phó sự cố
+  tag: how
+  body: On-call xác nhận impact, incident commander phân công điều tra và giao tiếp, lấy timeline/metrics/traces,
+    giảm tác động trước bằng rollback, shed load hoặc failover theo runbook. Sau đó kiểm tra recovery từ SLI,
+    không coi restart thành công là đã xử lý. Ghi rõ owner, quyết định, thời điểm cập nhật và bàn giao.
+  key: Mitigate trước, tìm root cause và sửa bền vững sau.
+  show:
+  - alert
+  - run
+  - svc
+  - m
+  flow:
+  - g
+  - h
+  - b
+  focus:
+  - run
+- title: Postmortem và vòng phản hồi
+  tag: recap
+  body: 'Viết postmortem không đổ lỗi: impact, timeline, contributing factors, vì sao guardrail không giữ được
+    và action có owner/deadline. Kiểm chứng action qua test mới và theo dõi recurring incident, error budget
+    lẫn chi phí. Chấp nhận SLO thực tế thay vì mục tiêu 100% tốn kém không có giá trị rõ.'
+  key: SRE biến lỗi thành cải tiến định lượng, không chỉ dashboard.
+  show:
+  - u
+  - svc
+  - m
+  - slo
+  - alert
+  - test
+  - roll
+  - run
+  flow:
+  - d
+  - f
+  - g
+  - i
+  focus:
+  - slo
+  - run
+check:
+- q: SLO 99,9% với 1.000.000 request hợp lệ. Có thể có tối đa bao nhiêu bad event trong cửa sổ?
+  options:
+  - '100'
+  - '10.000'
+  - '1.000'
+  - '1'
+  answer: 2
+  why: 0,001 × 1.000.000 = 1.000 bad event.
+- q: SLO 99,9%, error rate 1%. Burn rate xấp xỉ bao nhiêu?
+  options:
+  - 10×
+  - 1×
+  - 0,1×
+  - 1000×
+  answer: 0
+  why: Mức lỗi cho phép 0,1%, nên 1%/0,1% = 10.
+- q: Chaos experiment nào phù hợp?
+  options:
+  - Tắt ngẫu nhiên toàn bộ production không warning
+  - Thử mất một replica trong phạm vi được duyệt, có SLI và abort/rollback
+  - Chỉ chờ incident thật
+  - Tạo lỗi mà không đo tác động
+  answer: 1
+  why: Chaos có giả thuyết, phạm vi và ngưỡng dừng; không phải phá hệ thống tùy ý.

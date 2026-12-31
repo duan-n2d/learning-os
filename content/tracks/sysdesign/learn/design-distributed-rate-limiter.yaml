@@ -1,0 +1,226 @@
+id: design-distributed-rate-limiter
+chapter: 12 Hệ thống hoàn chỉnh
+order: 66
+title: Thiết kế distributed rate limiter
+level: advanced
+minutes: 14
+summary: Áp dụng giới hạn theo tenant trên nhiều gateway, làm rõ atomic update, hot key và chính sách khi kho quota
+  lỗi.
+learn:
+- Chọn key và quota theo yêu cầu
+- Atomic token bucket và TTL
+- Giới hạn local/global
+- Chọn fail-open hoặc fail-closed
+concepts:
+- data/idempotency
+diagram:
+  nodes:
+  - id: cli
+    label: Client
+    kind: client
+    x: 10
+    y: 30
+  - id: gw1
+    label: Gateway A
+    kind: server
+    x: 35
+    y: 12
+  - id: gw2
+    label: Gateway B
+    kind: server
+    x: 35
+    y: 48
+  - id: quota
+    label: Quota shard
+    kind: cache
+    x: 60
+    y: 30
+  - id: cfg
+    label: Quota policy
+    kind: db
+    x: 60
+    y: 12
+  - id: api
+    label: Backend API
+    kind: service
+    x: 85
+    y: 30
+  - id: mon
+    label: Limit metrics
+    kind: generic
+    x: 85
+    y: 48
+  edges:
+  - id: a
+    from: cli
+    to: gw1
+    label: request
+  - id: b
+    from: cli
+    to: gw2
+    label: request
+  - id: aq
+    from: gw1
+    to: quota
+    label: take token
+  - id: bq
+    from: gw2
+    to: quota
+    label: take token
+  - id: cq
+    from: cfg
+    to: quota
+    label: rate + burst
+  - id: aa
+    from: gw1
+    to: api
+    label: allow
+  - id: ba
+    from: gw2
+    to: api
+    label: allow
+  - id: qm
+    from: quota
+    to: mon
+    label: reject + errors
+steps:
+- title: Yêu cầu và tải
+  tag: problem
+  body: API công cộng 50.000 peak QPS; mỗi tenant 100 request/s và burst 200. Gateway có nhiều replica; giới hạn
+    theo IP có thể phạt người cùng NAT, nên định danh qua credential đã xác thực, thêm IP limiter chống abuse phù
+    hợp.
+  show:
+  - cli
+  - gw1
+  - gw2
+  flow:
+  - a
+  - b
+  focus:
+  - gw1
+  - gw2
+- title: Bucket cục bộ không đủ
+  tag: how
+  body: Hai gateway giữ riêng 100 token/s có thể cho cùng tenant 200 request/s khi client phân tán traffic. Với
+    quota toàn tenant cần shared authority hoặc cấp trước quota có giới hạn tổng.
+  show:
+  - cli
+  - gw1
+  - gw2
+  - quota
+  flow:
+  - aq
+  - bq
+  focus:
+  - quota
+- title: Token bucket atomic
+  tag: how
+  body: 'State theo (tenant, route): tokens, last_refill; trong một thao tác atomic tính refill theo thời gian chuẩn
+    tại shard, cap burst và trừ 1 nếu đủ. State idle dùng TTL dài đủ để bucket refill, tránh reset sớm làm vượt
+    quota.'
+  show:
+  - cli
+  - gw1
+  - gw2
+  - quota
+  - cfg
+  flow:
+  - cq
+  - aq
+  focus:
+  - quota
+  - cfg
+- title: Luồng allow/reject
+  tag: how
+  body: Gateway gửi request đã có identity tới shard; allow chuyển backend, thiếu token trả 429 kèm Retry-After
+    nếu xác định được. Không triển khai read-then-write rời vì hai gateway có thể tiêu cùng token.
+  show:
+  - cli
+  - gw1
+  - gw2
+  - quota
+  - cfg
+  - api
+  flow:
+  - aa
+  - ba
+  focus:
+  - api
+- title: Hot key và phân vùng
+  tag: tradeoff
+  body: Hash theo tenant phân tải nhiều key, một tenant khổng lồ vẫn nóng một shard. Cấp quota chunk nhỏ cho gateway
+    hoặc phân quota theo region làm giảm round-trip, đổi lại quota xấp xỉ và token chưa dùng có thể lãng phí.
+  show:
+  - cli
+  - gw1
+  - gw2
+  - quota
+  - cfg
+  - api
+  flow:
+  - aq
+  - bq
+  focus:
+  - gw1
+  - gw2
+  - quota
+- title: Khi store lỗi
+  tag: tradeoff
+  body: Endpoint đọc ít rủi ro có thể dùng local limiter chặt hơn trong thời gian ngắn hoặc fail-open theo policy;
+    endpoint đắt tiền/nhạy cảm có thể fail-closed. Deadline ngắn tránh kéo backend vào lỗi, đo lỗi quota store riêng.
+  show:
+  - cli
+  - gw1
+  - gw2
+  - quota
+  - cfg
+  - api
+  - mon
+  flow:
+  - qm
+  focus:
+  - mon
+- title: Kiểm chứng
+  tag: recap
+  body: Load test cùng tenant qua nhiều gateway; tổng số allow trong thời gian t không vượt burst + rate × t với
+    bucket toàn cục chuẩn. Test failover, clock skew, retry và config revision; so p99 limiter so với latency budget.
+  show:
+  - cli
+  - gw1
+  - gw2
+  - quota
+  - cfg
+  - api
+  - mon
+  flow:
+  - aq
+  - bq
+  - qm
+  focus:
+  - quota
+  - api
+check:
+- q: Mỗi gateway có quota 100/s độc lập; 3 gateway có thể cho cùng tenant bao nhiêu request/s ổn định?
+  options:
+  - '100'
+  - '300'
+  - '33'
+  - '0'
+  answer: 1
+  why: Giới hạn cục bộ cộng lại nếu không chia quota.
+- q: Hai gateway cùng thấy token = 1. Cơ chế chống dùng hai lần?
+  options:
+  - Atomic refill/consume tại shard
+  - Ghi log sau
+  - Tăng TTL
+  - Round robin
+  answer: 0
+  why: Atomic update serialize quyết định cho cùng bucket.
+- q: Quota store mất kết nối, đường xử lý phù hợp là gì?
+  options:
+  - Luôn fail-open mọi endpoint
+  - Luôn block toàn hệ thống
+  - Chọn theo rủi ro, dùng local limit/degraded mode và deadline khi phù hợp
+  - Retry vô hạn
+  answer: 2
+  why: Policy cân availability, chi phí và abuse.

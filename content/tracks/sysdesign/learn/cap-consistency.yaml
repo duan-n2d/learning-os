@@ -1,6 +1,6 @@
 id: cap-consistency
-chapter: "03 Dữ liệu và lưu trữ"
-order: 17
+chapter: 04 Hệ phân tán
+order: 23
 title: CAP, PACELC và mô hình nhất quán
 level: advanced
 minutes: 13
@@ -80,7 +80,7 @@ steps:
   - title: Quorum, núm vặn giữa hai bên
     tag: tradeoff
     body: |
-      Với N bản sao, ghi chờ W bản xác nhận và đọc hỏi R bản. Nếu R + W > N thì tập đọc luôn giao với tập ghi nên đọc thấy ghi mới nhất (trong điều kiện bình thường). Tăng W hoặc R thì nhất quán hơn nhưng chậm và kém sẵn sàng hơn; giảm thì ngược lại.
+      Với N bản sao, ghi chờ W bản xác nhận và đọc hỏi R bản. Nếu cùng một tập N replica và R + W > N, tập đọc luôn giao với tập ghi đã được xác nhận. Điều đó chưa tự bảo đảm linearizability: vẫn cần protocol chọn version, xử lý concurrent writes và quorum phù hợp; sloppy quorum có thể phá giả định giao nhau. Chờ nhiều replica hơn thường tốn độ trễ và giảm khả năng đáp ứng khi replica lỗi.
     key: R + W > N để đọc giao với ghi.
     show: [c1, a, b, c2, cp, ap]
     focus: [a, b]
@@ -94,9 +94,9 @@ check:
     answer: 0
     why: "Else (không partition): chờ nhiều replica xác nhận cho nhất quán cao hơn nhưng độ trễ lớn hơn."
   - q: N = 3, W = 2, R = 2. Điều gì đúng?
-    options: ["R + W > N nên đọc giao với ghi và thấy giá trị mới nhất trong điều kiện bình thường", "Chắc chắn đọc cũ", "Ghi không cần xác nhận", "Hệ chịu được mất cả 3 node"]
+    options: ["R + W > N nên tập đọc giao với tập replica đã xác nhận ghi, nếu dùng cùng tập N replica", "Chắc chắn đọc cũ", "Ghi không cần xác nhận", "Hệ chịu được mất cả 3 node"]
     answer: 0
-    why: 2 + 2 = 4 > 3 nên tập node đọc và tập node ghi luôn có ít nhất một node chung.
+    why: 2 + 2 = 4 > 3 nên hai tập replica giao nhau nếu cùng tập N; cần thêm protocol để bảo đảm linearizability.
   - q: Eventual consistency nghĩa là gì?
     options: ["Dữ liệu có thể sai vĩnh viễn", "Nếu ngừng ghi, các replica sẽ hội tụ về cùng giá trị, nhưng trước đó đọc có thể cũ", "Mọi đọc đều thấy ghi mới nhất", "Ghi bị chặn đến khi mọi node đồng bộ"]
     answer: 1

@@ -1,0 +1,105 @@
+id: design-distributed-database
+chapter: 12 Hệ thống hoàn chỉnh
+order: 75
+title: Thiết kế distributed key-value database
+level: advanced
+minutes: 18
+summary: Thiết kế một distributed KV database chịu lỗi theo shard, đi từ SLA và ước lượng đến replication, routing, rebalancing và kiểm thử invariant.
+learn:
+  - Chốt API, consistency, durability và capacity cho KV store
+  - Routing theo key, shard directory và Raft per-shard
+  - Đường ghi/đọc, timeout retry và giới hạn cross-shard
+  - Rebalance an toàn, failover và kiểm thử lỗi
+diagram:
+  nodes:
+    - {id: app, label: KV client, kind: client, x: 8, y: 30}
+    - {id: router, label: Router, kind: lb, x: 29, y: 30}
+    - {id: meta, label: Shard directory, kind: service, x: 29, y: 8}
+    - {id: s1, label: Shard A leader, kind: db, x: 52, y: 10}
+    - {id: s2, label: Shard B leader, kind: db, x: 52, y: 50}
+    - {id: r1, label: Replica A2, kind: db, x: 76, y: 7}
+    - {id: r2, label: Replica A3, kind: db, x: 76, y: 24}
+    - {id: move, label: New shard group, kind: db, x: 76, y: 49}
+    - {id: obs, label: Fault checks, kind: generic, x: 95, y: 31}
+  edges:
+    - {id: a, from: app, to: router, label: GET/PUT/CAS}
+    - {id: b, from: router, to: meta, label: map + epoch}
+    - {id: c, from: router, to: s1, label: hash range A}
+    - {id: d, from: router, to: s2, label: hash range B}
+    - {id: e, from: s1, to: r1, label: append + ack}
+    - {id: f, from: s1, to: r2, label: append + ack}
+    - {id: g, from: s2, to: move, label: snapshot + log}
+    - {id: h, from: meta, to: move, label: new epoch}
+    - {id: i, from: r1, to: obs, label: check prefix}
+    - {id: j, from: move, to: obs, label: check owner}
+steps:
+  - title: Yêu cầu và phạm vi
+    tag: problem
+    body: |
+      Thiết kế KV store cho trạng thái phiên: GET(key), PUT(key,value) và CAS(key,expectedVersion,value). Giả định 20.000 write/s, 60.000 read/s tại peak, 5 tỷ key-value trung bình 1 KB (~5 TB dữ liệu logic), write đã ack không mất khi hỏng một node, read/ CAS nhất quán mạnh theo key. Không hỗ trợ SQL, join hoặc transaction nhiều key trong v1.
+    show: [app]
+    focus: [app]
+  - title: Sizing từ benchmark thay vì chọn số shard theo cảm tính
+    tag: idea
+    body: |
+      Ba replica mỗi key tương đương ~15 TB trước index, WAL, snapshot và compaction. Nếu benchmark một shard group ở workload này cho 2.000 write/s + 6.000 read/s ở SLO mục tiêu, chọn ít nhất 20 group để chạy khoảng 50% mức đo tại peak, rồi kiểm tra giới hạn disk/network ở 20 group. Tính thêm headroom cho recovery và skew.
+    show: [app, router, meta]
+    focus: [router, meta]
+    flow: [a, b]
+    key: 'Sizing theo các bottleneck đồng thời: bytes/s, IOPS, CPU, RAM, network và p99.'
+  - title: Sharding và routing
+    tag: how
+    body: |
+      Hash key vào virtual partition, directory ánh xạ partition tới replica group và epoch. Router cache directory, gửi theo key; stale route nhận redirect hoặc refresh có giới hạn retry. Tách virtual partition khỏi số node giúp chuyển ownership từng phần, nhưng hot key không thể chia tùy tiện vì CAS và ordering theo key.
+    show: [app, router, meta, s1, s2]
+    focus: [s1, s2]
+    flow: [a, b, c, d]
+  - title: Đường ghi trong một replica group
+    tag: how
+    body: |
+      Leader A kiểm tra fencing/epoch, append lệnh PUT/CAS vào replicated log Raft, commit theo đa số và apply state machine. State machine chỉ cập nhật CAS nếu version còn khớp; node ack sau khi apply và đáp ứng durability contract. Gắn operation ID với kết quả trong thời hạn retry đã công bố để client timeout không vô tình thực hiện twice.
+    show: [app, router, meta, s1, s2, r1, r2]
+    focus: [s1, r1, r2]
+    flow: [c, e, f]
+  - title: Đường đọc và consistency
+    tag: how
+    body: |
+      GET linearizable đi tới leader đã xác minh leadership bằng cơ chế ReadIndex/quorum hợp lệ, chờ apply tới read index; không chỉ tin leader cache trên máy client. Read từ follower có thể nhanh hơn hoặc tải đều nếu có API stale-read riêng với giới hạn staleness rõ. Trong partition không đủ majority, write và strong read có thể phải từ chối.
+    show: [app, router, meta, s1, s2, r1, r2]
+    focus: [router, s1]
+    flow: [a, c, e]
+  - title: Rebalance khi tăng dung lượng
+    tag: how
+    body: |
+      Chuyển partition từ group B sang group mới: copy snapshot ở revision xác định rồi catch up log tiếp sau snapshot. Tại cutover, fence group cũ theo epoch, bảo toàn mọi write đã ack, xác nhận group mới đã catch up và công bố ownership mới bằng control plane nhất quán; stale writer bị từ chối. Không cho hai group cùng nhận write hợp lệ trong khoảng chuyển.
+    show: [app, router, meta, s1, s2, r1, r2, move]
+    focus: [meta, move]
+    flow: [g, h]
+  - title: Failure injection và invariant
+    tag: how
+    body: |
+      Chặn mạng giữa leader và majority, crash leader sau commit trước reply, restart từ log, phục hồi stale route khi rebalance. Kiểm tra một key không có hai CAS thành công với cùng expectedVersion; write đã ack vẫn đọc được theo thứ tự logic khi một node crash; retry cùng operation ID không tạo hiệu ứng thêm. Thử disk full, snapshot restore và hot partition, không chỉ happy path.
+    show: [app, router, meta, s1, s2, r1, r2, move, obs]
+    focus: [obs, r1, move]
+    flow: [e, i, j]
+  - title: Đánh đổi và mốc nghiệm thu
+    tag: recap
+    body: |
+      Theo dõi p99, commit latency, leader changes, bytes/partition, disk/compaction, replica lag; chạy benchmark peak kèm mất một node và rebalance. Nếu hot key vi phạm SLO, điều chỉnh API, lưu dữ liệu theo entity nhỏ hơn khi invariant cho phép; shard thêm không giải hot key tự động. Từ KV v1, chỉ thêm range scans hoặc cross-key transaction khi có nhu cầu và protocol thích hợp.
+    show: [app, router, meta, s1, s2, r1, r2, move, obs]
+    focus: [router, s1, s2, obs]
+    flow: [b, c, d, i, j]
+    key: Một KV store chịu lỗi phải có contract cụ thể và chứng minh qua failure test, không chỉ ba replica trên sơ đồ.
+check:
+  - q: PUT bị timeout sau khi leader đã commit nhưng trước khi trả reply. Client nên làm gì với CAS retry?
+    options: [Tạo operation ID mới cho mỗi lần retry, 'Retry cùng operation ID trong cửa sổ dedup, hoặc tra kết quả của operation theo hợp đồng', Gửi trực tiếp follower rồi coi thành công, Xóa key rồi thực hiện lại]
+    answer: 1
+    why: Kết quả timeout là không chắc; giữ idempotency identity để tránh side effect kép và cho phép khôi phục kết quả.
+  - q: Để đảm bảo một key không có hai writer hợp lệ lúc chuyển shard, điều kiện nào quan trọng nhất?
+    options: [Copy snapshot xong là đủ, Router cache directory vĩnh viễn, Tạm nhận write tại cả hai group rồi dùng giờ local, 'Fence ownership cũ, catch up committed changes và cutover directory theo epoch nhất quán']
+    answer: 3
+    why: Catch-up giữ dữ liệu, còn fencing và ownership transition ngăn stale writer/split ownership.
+  - q: Cluster có 20 shard group; một key duy nhất chiếm 40% traffic và CAS phải tuyến tính theo key. Điều gì hợp lý?
+    options: [Thêm shard không tự chia tải của key đơn; cần xử lý hot key theo semantics và đo lại, Đổi hash thành modulo khác chắc chắn chữa, Cho mọi leader tùy ý commit cùng key, Chuyển mọi GET thành read stale dù contract cấm]
+    answer: 0
+    why: Sharding phân phối key; một key có ordering/invariant chặt vẫn là một điểm serialization.

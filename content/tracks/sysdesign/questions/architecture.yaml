@@ -131,3 +131,45 @@ questions:
     stem: "Kỹ thuật cho phép đưa code lên production nhưng chỉ bật tính năng cho một nhóm người dùng, tắt được mà không deploy lại, gọi là feature ___."
     answer: [flag, flags, toggle]
     explanation: "Feature flag (feature toggle) tách deploy khỏi release."
+
+  - type: single
+    difficulty: 3
+    stem: Hệ gửi thông báo theo lịch có thể retry sau khi provider trả timeout không rõ đã gửi hay chưa. Giữ tính đúng thế nào?
+    options:
+    - Retry liên tục ngay
+    - Lưu delivery attempt, idempotency key/provider dedupe nếu có, reconcile trạng thái
+    - Bỏ retry mọi trường hợp
+    - Ghi đè mọi event thành thành công
+    answer: 1
+    explanation: Timeout không chứng minh thất bại; theo dõi trạng thái, dedup/reconcile giảm thông báo trùng mà vẫn cho phép retry.
+  - type: single
+    difficulty: 3
+    stem: Job scheduler đặt một job chạy tối đa mỗi phút, worker chết sau khi lấy job. Thiết kế nào hợp lý?
+    options:
+    - Giữ job duy nhất trong RAM worker
+    - Không cho job chạy lại
+    - Durable queue/lease + ack, retry idempotent và fencing nếu cần
+    - Chạy cron ở mọi replica không điều phối
+    answer: 2
+    explanation: Job durable và lease giúp phục hồi, còn dedup/idempotency bảo vệ side effects khi worker chạy lại.
+  - type: single
+    difficulty: 3
+    stem: Dịch vụ upload file rất lớn; API server chịu bandwidth và hết memory. Thiết kế phù hợp?
+    options:
+    - Đọc toàn bộ file vào RAM
+    - Chia file bằng JSON base64
+    - Thêm nhiều API server rồi giữ cách cũ
+    - Presigned upload thẳng object store, verify size/checksum và workflow hậu xử lý
+    answer: 3
+    explanation: Control plane cấp quyền upload còn data plane đi trực tiếp object store. Cần validation, quota và security.
+  - type: single
+    difficulty: 3
+    stem: Tìm kiếm văn bản cần index nhanh, nhưng nguồn sự thật là DB. Cơ chế đồng bộ nào chịu lỗi?
+    options:
+    - CDC/outbox + consumer idempotent, replay và đo index lag
+    - Ghi search index rồi xóa DB
+    - Đọc dữ liệu từ user request không xác thực
+    - Không xử lý update/delete
+    answer: 0
+    explanation: Search index là projection có thể rebuild; log thay đổi và idempotent update hỗ trợ replay, không coi chỉ mục là nguồn
+      sự thật.

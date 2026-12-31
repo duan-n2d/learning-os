@@ -1,0 +1,226 @@
+id: ml-system-lifecycle
+chapter: 11 Thiết kế hệ thống AI
+order: 60
+title: Training, model registry và inference pipeline
+level: advanced
+minutes: 14
+summary: Thiết kế vòng đời model tái lập, triển khai có gate, giám sát drift và rollback mà không buộc huấn luyện
+  lại mỗi request.
+learn:
+- Phân biệt batch training và online inference
+- Version dữ liệu, feature, model
+- Deploy shadow/canary
+- Feedback, quality và drift
+concepts:
+- ai/evaluation
+- ai/llmops
+- ai/data-leakage
+diagram:
+  nodes:
+  - id: data
+    label: Data snapshot
+    kind: storage
+    x: 10
+    y: 12
+  - id: train
+    label: Training job
+    kind: service
+    x: 35
+    y: 12
+  - id: eval
+    label: Evaluation gate
+    kind: service
+    x: 60
+    y: 12
+  - id: reg
+    label: Model registry
+    kind: db
+    x: 85
+    y: 12
+  - id: online
+    label: Inference API
+    kind: server
+    x: 85
+    y: 48
+  - id: feat
+    label: Feature store
+    kind: db
+    x: 35
+    y: 48
+  - id: mon
+    label: Monitor
+    kind: generic
+    x: 60
+    y: 48
+  - id: fb
+    label: Feedback log
+    kind: queue
+    x: 10
+    y: 48
+  edges:
+  - id: dt
+    from: data
+    to: train
+    label: frozen dataset
+  - id: te
+    from: train
+    to: eval
+    label: candidate
+  - id: er
+    from: eval
+    to: reg
+    label: approved version
+  - id: ro
+    from: reg
+    to: online
+    label: deploy
+  - id: fo
+    from: feat
+    to: online
+    label: features
+  - id: om
+    from: online
+    to: mon
+    label: latency + quality
+  - id: mf
+    from: mon
+    to: fb
+    label: labels/events
+  - id: fd
+    from: fb
+    to: data
+    label: curate
+steps:
+- title: Hai pipeline khác nhịp
+  tag: problem
+  body: Model dự báo churn có thể train hằng tuần trên GPU/CPU, nhưng API cần dự đoán p99 dưới 80 ms. Tách đường
+    train khỏi đường serving để job train không giành tài nguyên của traffic.
+  show:
+  - data
+  - train
+  - online
+  flow:
+  - dt
+  focus:
+  - train
+  - online
+- title: Tái lập training
+  tag: how
+  body: Pin dataset snapshot, split theo thời gian hoặc entity để tránh rò rỉ, feature version, code và hyperparameters;
+    ghi metrics và artifact hash. Thử lại cùng input để đo độ ổn định, không hứa bit-for-bit khi toán GPU không
+    xác định.
+  show:
+  - data
+  - train
+  flow:
+  - dt
+  focus:
+  - train
+- title: Gate đánh giá
+  tag: how
+  body: Dùng holdout chưa từng tối ưu trực tiếp, đo metric nghiệp vụ và các nhóm quan trọng; so baseline và kiểm
+    latency/budget dự kiến. Candidate thất bại không được tự động thay production; xem [baseline evaluation](/learn/ai-eng/baseline-evaluation-loop).
+  show:
+  - data
+  - train
+  - eval
+  flow:
+  - te
+  focus:
+  - eval
+- title: Registry và rollout
+  tag: how
+  body: Registry lưu immutable artifact cùng yêu cầu feature/schema, model lineage, owner. Shadow so dự đoán nhưng
+    không trả kết quả candidate cho người dùng; canary chuyển một tỷ lệ traffic thật có điều kiện rollback.
+  show:
+  - data
+  - train
+  - eval
+  - reg
+  - online
+  flow:
+  - er
+  - ro
+  focus:
+  - reg
+  - online
+- title: Online inference
+  tag: how
+  body: API lookup feature point-in-time hiện tại và kiểm freshness; cache chỉ khi an toàn theo feature/model version.
+    Có fallback quy tắc hoặc last-known model nếu failure policy cho phép.
+  show:
+  - data
+  - train
+  - eval
+  - reg
+  - online
+  - feat
+  flow:
+  - fo
+  focus:
+  - online
+  - feat
+- title: Observability và feedback
+  tag: tradeoff
+  body: Theo dõi p95/p99, error rate, chi phí mỗi dự đoán, input drift và model quality khi label đến muộn. Drift
+    là tín hiệu điều tra, không tự động chứng minh chất lượng suy giảm; log tối thiểu và không lưu PII không cần
+    thiết.
+  show:
+  - data
+  - train
+  - eval
+  - reg
+  - online
+  - feat
+  - mon
+  - fb
+  flow:
+  - om
+  - mf
+  focus:
+  - mon
+- title: Đóng vòng có kiểm soát
+  tag: recap
+  body: Curate feedback, loại dữ liệu lỗi và thiên lệch selection; train lại tạo candidate mới qua cùng gate. Có
+    thể rollback model version mà không rollback toàn app nếu schema tương thích; giữ bản model ổn định và test
+    rollback.
+  show:
+  - data
+  - train
+  - eval
+  - reg
+  - online
+  - feat
+  - mon
+  - fb
+  flow:
+  - fd
+  - ro
+  focus:
+  - reg
+  - fb
+check:
+- q: Điều gì đảm bảo tái lập một candidate tốt nhất?
+  options:
+  - Chỉ seed random
+  - Chỉ tên model
+  - Pin dataset/code/feature/hyperparameter và artifact
+  - Chỉ GPU loại mới
+  answer: 2
+  why: Cần xác định hợp đồng đầu vào và version toàn pipeline.
+- q: Shadow deployment khác canary ở đâu?
+  options:
+  - Shadow không dùng model mới để quyết định phản hồi thật
+  - Canary luôn không traffic
+  - Shadow không ghi metrics
+  - Canary bắt buộc train lại
+  answer: 0
+  why: Shadow nhận bản sao traffic để so sánh; canary trả đáp ứng mới tới một phần traffic.
+- q: Input drift tăng nhưng label chưa có. Kết luận nào đúng?
+  options:
+  - Chắc chắn model sai
+  - Xóa registry
+  - Bỏ monitoring
+  - Đây là tín hiệu cần điều tra, chưa chứng minh quality giảm
+  answer: 3
+  why: Cần đo chất lượng bằng label hoặc proxy đã kiểm chứng.

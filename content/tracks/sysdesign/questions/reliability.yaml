@@ -83,3 +83,24 @@ questions:
     options: ["p99 luôn thấp hơn trung bình", "Trung bình che giấu đuôi chậm mà một phần người dùng thật sự gặp", "Trung bình không tính được", "p99 rẻ hơn để lưu"]
     answer: 1
     explanation: "Đuôi chậm ảnh hưởng người dùng và khuếch đại khi một request gọi nhiều service; trung bình không thấy điều đó."
+
+  - type: single
+    difficulty: 3
+    stem: Trong sự cố downstream chậm, pool connection của toàn bộ service cạn. Pattern giảm phạm vi ảnh hưởng?
+    options:
+    - Tăng timeout cho mọi endpoint
+    - Pool riêng và giới hạn concurrency theo dependency, kèm timeout
+    - Retry ở mọi tầng
+    - Khởi động thêm worker vô hạn
+    answer: 1
+    explanation: Bulkhead cách ly resource pool để dependency lỗi không chiếm hết tài nguyên. Retry nhiều tầng làm lỗi lan rộng.
+  - type: single
+    difficulty: 3
+    stem: SLO 99,9% availability theo 30 ngày; burn rate tức thời tăng cao. SRE nên ưu tiên?
+    options:
+    - Tăng số chữ số trong dashboard
+    - Bỏ quan sát đêm
+    - Cảnh báo theo burn rate, hạn chế release rủi ro và xử lý nguyên nhân
+    - Tắt SLO để không vi phạm
+    answer: 2
+    explanation: Error budget phản ánh tốc độ tiêu hao dung sai; giảm thay đổi rủi ro và sửa reliability thay vì che lỗi.

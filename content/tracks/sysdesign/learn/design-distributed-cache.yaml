@@ -1,0 +1,226 @@
+id: design-distributed-cache
+chapter: 12 Hệ thống hoàn chỉnh
+order: 67
+title: Thiết kế distributed cache cho catalog
+level: advanced
+minutes: 14
+summary: Thiết kế distributed cache chịu hot key, miss storm, mất node và stale data cho workload đọc nhiều.
+learn:
+- Ước lượng memory và hit rate
+- Consistent hashing và replication
+- Single-flight, TTL jitter
+- Invalidation/version và degradation
+concepts:
+- data/idempotency
+diagram:
+  nodes:
+  - id: cli
+    label: Catalog client
+    kind: client
+    x: 10
+    y: 30
+  - id: app
+    label: App / L1 cache
+    kind: server
+    x: 35
+    y: 30
+  - id: c1
+    label: Cache shard A
+    kind: cache
+    x: 60
+    y: 12
+  - id: c2
+    label: Cache shard B
+    kind: cache
+    x: 60
+    y: 30
+  - id: c3
+    label: Replica/extra
+    kind: cache
+    x: 60
+    y: 48
+  - id: db
+    label: Catalog DB
+    kind: db
+    x: 85
+    y: 30
+  - id: bus
+    label: Invalidation
+    kind: queue
+    x: 85
+    y: 48
+  edges:
+  - id: ca
+    from: cli
+    to: app
+    label: GET product
+  - id: a1
+    from: app
+    to: c1
+    label: key lookup
+  - id: a2
+    from: app
+    to: c2
+    label: key lookup
+  - id: rr
+    from: c1
+    to: c3
+    label: replication
+  - id: ad
+    from: app
+    to: db
+    label: miss read
+  - id: dbus
+    from: db
+    to: bus
+    label: commit event
+  - id: bc
+    from: bus
+    to: c1
+    label: invalidate
+  - id: bd
+    from: bus
+    to: c2
+    label: invalidate
+steps:
+- title: Yêu cầu và dung lượng
+  tag: problem
+  body: Catalog 10 triệu SKU, mỗi value trung bình 2 KiB; chỉ payload đã khoảng 20,48 GB thập phân. Cache 10% key
+    nóng cần khoảng 2,05 GB trước overhead, replication và headroom; đo hit rate thay vì cố cache hết.
+  show:
+  - cli
+  - app
+  - db
+  flow:
+  - ca
+  - ad
+  focus:
+  - db
+- title: Lookup phân vùng
+  tag: how
+  body: Client cache dùng consistent hash theo product_id và virtual nodes để phân phối key; node thêm/bớt ít remap
+    hơn modulo N. Cần health check và config version nhất quán giữa app để tránh miss ngẫu nhiên.
+  show:
+  - cli
+  - app
+  - c1
+  - c2
+  - db
+  flow:
+  - a1
+  - a2
+  focus:
+  - c1
+  - c2
+- title: Mất node
+  tag: tradeoff
+  body: Cache có thể bỏ mất dữ liệu vì database là source of truth, nhưng remap hàng loạt gây miss storm. Replica
+    hoặc rebuild dần giúp giảm spike; chọn TTL, prewarm và giới hạn origin QPS theo năng lực DB.
+  show:
+  - cli
+  - app
+  - c1
+  - c2
+  - c3
+  - db
+  flow:
+  - rr
+  focus:
+  - c3
+- title: Hot key
+  tag: how
+  body: Một SKU sale nhận 30.000 read/s dồn một shard; local L1 TTL ngắn, replica read hoặc precompute response
+    có thể giảm hot shard. L1 cache thêm độ cũ và footprint trên mỗi app; cân SLA giá/tồn kho.
+  show:
+  - cli
+  - app
+  - c1
+  - c2
+  - c3
+  - db
+  flow:
+  - a1
+  - ca
+  focus:
+  - app
+  - c1
+- title: Cache miss cùng lúc
+  tag: how
+  body: Single-flight hoặc lock ngắn để một request fill key, request khác chờ có deadline; TTL jitter tránh nhiều
+    key hết hạn đồng thời. Với dữ liệu cho phép stale, stale-while-revalidate giảm tải; không dùng lock vô hạn khi
+    owner chết.
+  show:
+  - cli
+  - app
+  - c1
+  - c2
+  - c3
+  - db
+  flow:
+  - ad
+  focus:
+  - app
+  - db
+- title: Invalidation sau commit
+  tag: how
+  body: DB commit giá mới rồi outbox/CDC phát invalidation theo key + version; consumer dedup và tránh ghi đè version
+    mới bằng response cũ. TTL là backstop, không phải cam kết strong consistency; checkout phải xác nhận giá authoritative.
+  show:
+  - cli
+  - app
+  - c1
+  - c2
+  - c3
+  - db
+  - bus
+  flow:
+  - dbus
+  - bc
+  - bd
+  focus:
+  - bus
+- title: Kiểm chứng
+  tag: recap
+  body: Theo dõi hit ratio từng shard, evictions, origin QPS, p99 và stale age; fault test mất một node, hot SKU
+    và event invalidation chậm. Nếu DB chịu 2.000 read/s nhưng peak cache miss 10.000/s, phải load shed hoặc serve
+    stale theo policy.
+  show:
+  - cli
+  - app
+  - c1
+  - c2
+  - c3
+  - db
+  - bus
+  flow:
+  - a1
+  - ad
+  - rr
+  focus:
+  - db
+  - c1
+check:
+- q: Cache mất 1 shard gây nhiều miss, điều gì cần bảo vệ ngay?
+  options:
+  - Front-end CSS
+  - Origin DB QPS bằng single-flight, throttling và gradual warmup
+  - Thêm TTL = 0
+  - Ép các request retry cùng lúc
+  answer: 1
+  why: Mục tiêu là tránh biến cache failure thành database failure.
+- q: DB đã commit giá mới, app cũ đang đọc giá cũ rồi cache lại. Cơ chế giảm lỗi?
+  options:
+  - Version-aware fill và invalidation từ commit
+  - Chỉ kéo dài TTL
+  - Consistent hashing tự bảo đảm mới nhất
+  - Cache key random
+  answer: 0
+  why: Kiểm version tránh late response ghi đè mới hơn.
+- q: Cache hit rate cao nhưng checkout cần giá chính xác. Nguồn kiểm cuối cùng?
+  options:
+  - L1
+  - Cache shard ngẫu nhiên
+  - Nguồn authoritative với quy tắc giao dịch
+  - CDN
+  answer: 2
+  why: Cache không tự đảm bảo giá giao dịch vẫn hợp lệ.

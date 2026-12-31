@@ -1,0 +1,198 @@
+id: serverless-edge-computing
+chapter: 09 Cloud và triển khai
+order: 51
+title: Serverless, FaaS và edge computing
+level: intermediate
+minutes: 14
+summary: Chọn nơi chạy compute theo độ trễ, tải, giới hạn thời gian, state, chi phí và khả năng vận hành.
+learn:
+- Phân biệt serverless, container service và edge compute
+- Cold start, concurrency và giới hạn thực thi
+- State bên ngoài, idempotency và event trigger
+- Tính chi phí theo tải và SLO
+diagram:
+  nodes:
+  - id: user
+    label: Client
+    kind: client
+    x: 8
+    y: 30
+  - id: edge
+    label: Edge worker
+    kind: cloud
+    x: 30
+    y: 12
+  - id: faas
+    label: Regional FaaS
+    kind: service
+    x: 55
+    y: 12
+  - id: container
+    label: Container service
+    kind: server
+    x: 55
+    y: 46
+  - id: db
+    label: Durable state
+    kind: db
+    x: 85
+    y: 12
+  - id: queue
+    label: Event queue
+    kind: queue
+    x: 85
+    y: 46
+  edges:
+  - id: ue
+    from: user
+    to: edge
+    label: request
+  - id: ef
+    from: edge
+    to: faas
+    label: API call
+  - id: ec
+    from: edge
+    to: container
+    label: API call
+  - id: fd
+    from: faas
+    to: db
+    label: state
+  - id: cd
+    from: container
+    to: db
+    label: state
+  - id: fq
+    from: faas
+    to: queue
+    label: enqueue
+  - id: qc
+    from: queue
+    to: container
+    label: job
+steps:
+- title: Lựa chọn runtime theo workload
+  tag: problem
+  body: Một API có traffic thấp, đột biến theo mùa; một job ETL chạy dài. Không cần cùng runtime cho cả hai. Phân loại
+    theo duration, concurrency, CPU/memory, networking, state và SLO.
+  show:
+  - user
+  flow: []
+  focus:
+  - user
+- title: Xử lý gần người dùng
+  tag: idea
+  body: Edge compute hữu ích cho routing, cache, authorization hoặc response nhỏ gần client. Nếu mỗi request phải gọi
+    DB ở vùng xa, latency vẫn gồm RTT tới vùng đó; edge không tự di chuyển state chính.
+  show:
+  - user
+  - edge
+  flow:
+  - ue
+  focus:
+  - edge
+- title: FaaS trong vùng
+  tag: how
+  body: Function nhận request hoặc event và runtime quản lý lifecycle/scale. Có cold start, timeout và quota concurrency
+    phụ thuộc nền tảng. Đo p95/p99, tránh mở kết nối DB không giới hạn khi function scale nhanh.
+  show:
+  - user
+  - edge
+  - faas
+  flow:
+  - ef
+  focus:
+  - faas
+- title: State bền vững ở ngoài
+  tag: how
+  body: Execution environment có thể tái sử dụng nhưng không được coi RAM/local disk là nguồn sự thật. Ghi state vào DB/object
+    store, đặt transaction/idempotency key cho event có thể giao lại.
+  show:
+  - user
+  - edge
+  - faas
+  - db
+  flow:
+  - fd
+  focus:
+  - db
+- title: Job dài dùng queue
+  tag: how
+  body: Request nên trả job ID thay vì chờ ETL lâu. Đẩy message vào queue bền, worker/container xử lý và checkpoint. Nếu
+    nền tảng FaaS đủ duration vẫn có thể dùng; lựa chọn theo giới hạn và đo đạc.
+  show:
+  - user
+  - edge
+  - faas
+  - db
+  - queue
+  - container
+  flow:
+  - fq
+  - qc
+  focus:
+  - queue
+  - container
+- title: Container service cho tải ổn định
+  tag: tradeoff
+  body: Container service có thể giữ pool kết nối, process chạy dài và kiểm soát resource. Đổi lại phải quản lý autoscale,
+    rollout và baseline cost. So sánh cost trên request hữu ích khi tải thật, không chỉ đơn giá CPU.
+  show:
+  - user
+  - edge
+  - faas
+  - db
+  - queue
+  - container
+  flow:
+  - ec
+  - cd
+  focus:
+  - container
+- title: Chọn một kiến trúc lai
+  tag: recap
+  body: Edge cho cache/routing, function cho API ngắn có tải biến động, container/queue cho job dài. Đặt timeout và quota,
+    đo cold start, DB saturation, backlog, cost/request; kiểm thử dependency lỗi trước release.
+  show:
+  - user
+  - edge
+  - faas
+  - db
+  - queue
+  - container
+  flow:
+  - ue
+  - ef
+  - fd
+  - fq
+  - qc
+  focus:
+  - edge
+  - faas
+  - container
+check:
+- q: API chạy gần người dùng nhưng DB ở vùng xa, điều gì vẫn ảnh hưởng p99?
+  options:
+  - RTT đến DB và query latency
+  - Edge làm DB không cần mạng
+  - Không còn cold start hoặc quota
+  - Chỉ kích thước HTML
+  answer: 0
+  why: Edge không loại bỏ đường đi tới state ở xa.
+- q: Job mất 30 phút, platform function timeout 5 phút. Thiết kế nào hợp lý?
+  options:
+  - Tăng retry function vô hạn
+  - Queue bền và worker phù hợp duration, checkpoint
+  - Giữ job trong RAM request
+  - Tắt timeout client
+  answer: 1
+  why: Tách vòng đời HTTP khỏi job dài và dùng runtime có giới hạn phù hợp.
+- q: FaaS scale nhanh làm DB quá nhiều connections. Cần gì?
+  options:
+  - Không cần giới hạn
+  - Mở mỗi request 100 kết nối
+  - Bounded concurrency, pooling/proxy và backpressure
+  - Chỉ tăng TTL cache
+  answer: 2
+  why: Compute scale độc lập không đảm bảo DB đủ capacity.

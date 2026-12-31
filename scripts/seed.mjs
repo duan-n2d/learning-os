@@ -16,6 +16,13 @@ const CONCEPTS = join(ROOT, 'content', 'concepts')
 const emitAt = process.argv.indexOf('--emit-sql')
 const lessonChatOnly = process.argv.includes('--lesson-chat-only')
 const lessonChatSql = []
+// Additive curriculum release: full source validation, but no global pruning,
+// retirements, or other-track writes when publishing the System Design track.
+const sysdesignOnly = process.argv.includes('--sysdesign-only')
+if (sysdesignOnly && lessonChatOnly) throw Error('Choose exactly one scoped seed mode')
+let currentTrack = null, sysdesignRange = null
+const sysdesignConcepts = new Set(), conceptUpserts = new Map()
+
 if (emitAt >= 0 && (!process.argv[emitAt + 1] || process.argv[emitAt + 1].startsWith('--'))) throw Error('--emit-sql requires an output path')
 const mode = emitAt >= 0 ? 'emit' : process.argv.includes('--remote') ? 'remote' : process.argv.includes('--local') ? 'local' : 'check'
 
@@ -59,6 +66,7 @@ const retainedQuestionLinks = questionRetirements.length
 
 const relations = { content_concepts: new Map(), concept_edges: new Map() }
 function seedRelation(table, values) {
+  if (table === 'content_concepts' && currentTrack === 'sysdesign') sysdesignConcepts.add(values[2])
   const cols = table === 'content_concepts' ? ['content_type','content_id','concept_id','role'] : ['from_id','to_id','type','position']
   const key = JSON.stringify(values.slice(0, 3)), existing = relations[table].get(key)
   if (existing) { if (JSON.stringify(existing) !== JSON.stringify(values)) throw Error(`Conflicting seed relation: ${table} ${key}`); return }
@@ -135,6 +143,7 @@ for (const [id, doc] of conceptDocs) {
     `INSERT INTO concepts (id, title, kind, summary, aliases, source, created_at) VALUES (${q(id)}, ${q(String(doc.title ?? id))}, ${q(String(doc.kind ?? 'concept'))}, ${q(String(doc.summary ?? ''))}, ${q(JSON.stringify(Array.isArray(doc.aliases) ? doc.aliases.map(String) : []))}, 'seed', ${now + nConcepts})
      ON CONFLICT(id) DO UPDATE SET title = excluded.title, kind = excluded.kind, summary = excluded.summary, aliases = excluded.aliases WHERE concepts.source = 'seed' AND (concepts.title IS NOT excluded.title OR concepts.kind IS NOT excluded.kind OR concepts.summary IS NOT excluded.summary OR concepts.aliases IS NOT excluded.aliases);`,
   )
+  conceptUpserts.set(id, sql.at(-1))
   nConcepts++
 }
 for (const [id, doc] of conceptDocs) {
@@ -154,6 +163,8 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
   if (!t?.id || !/^[a-z0-9-]+$/.test(t.id)) err(trackFile, 'id must be a-z0-9-')
   if (!['language', 'tech', 'cert'].includes(t?.kind)) err(trackFile, 'kind must be language | tech | cert')
   if (!t?.name) err(trackFile, 'missing name')
+  currentTrack = t?.id
+  const trackSqlStart = sql.length
   const domainIds = new Set((t?.exam?.domains ?? []).map((d) => d.id))
   const exam = t?.exam
     ? {
@@ -460,6 +471,8 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
       nQuestions++
     })
   }
+  if (currentTrack === 'sysdesign') sysdesignRange = [trackSqlStart, sql.length]
+  currentTrack = null
 }
 
 for (const row of identities.overrides) if (!seenIdentityKeys.has(JSON.stringify([row.deck_id, row.front.trim()]))) err(identityFile, `Pinned card missing from source: ${row.front}`)
@@ -519,7 +532,14 @@ if (errors.length) {
 }
 if (mode === 'check') process.exit(0)
 if (lessonChatOnly && !lessonChatSql.length) throw Error('No supported exam step lessons in the seed')
-const statements = lessonChatOnly ? lessonChatSql : sql
+if (sysdesignOnly && !sysdesignRange) throw Error('System Design track is missing')
+const statements = sysdesignOnly
+  ? [
+      ...[...sysdesignConcepts].sort().map(id => conceptUpserts.get(id)),
+      ...sql.slice(...sysdesignRange).filter(statement => statement.startsWith('INSERT INTO ')),
+    ]
+  : lessonChatOnly ? lessonChatSql : sql
+if (sysdesignOnly) console.log('Scope: ' + statements.length + ' additive System Design upserts (including referenced concepts; no deletion or retirement).')
 if (lessonChatOnly) console.log('Scope: ' + statements.length + ' Goethe, IELTS, DELF and HSK step lessons.')
 if (mode === 'emit') { writeFileSync(process.argv[emitAt + 1], statements.join('\n') + '\n'); console.log('SQL generated only; no database was contacted.'); process.exit(0) }
 

@@ -1,0 +1,235 @@
+id: design-realtime-analytics
+chapter: 12 Hệ thống hoàn chỉnh
+order: 78
+title: Thiết kế dashboard analytics gần realtime
+level: advanced
+minutes: 16
+summary: Thiết kế doanh thu theo cửa sổ event time với cập nhật đến muộn, stateful aggregation, replay an toàn và
+  freshness hiển thị.
+learn:
+- Ước lượng ingest, burst và freshness
+- Event time, tumbling window và watermark
+- Checkpoint, late correction và upsert
+- Serving store và SLO dashboard
+concepts:
+- data/streaming
+- data/kafka
+- data/exactly-once
+- data/idempotency
+diagram:
+  nodes:
+  - id: src
+    label: App events
+    kind: service
+    x: 10
+    y: 12
+  - id: log
+    label: Partitioned log
+    kind: queue
+    x: 35
+    y: 12
+  - id: proc
+    label: Stream processor
+    kind: service
+    x: 60
+    y: 12
+  - id: state
+    label: Window state
+    kind: storage
+    x: 85
+    y: 12
+  - id: serve
+    label: Serving OLAP
+    kind: db
+    x: 85
+    y: 48
+  - id: api
+    label: Analytics API
+    kind: service
+    x: 60
+    y: 48
+  - id: dash
+    label: Dashboard
+    kind: client
+    x: 35
+    y: 48
+  - id: late
+    label: Late/backfill
+    kind: queue
+    x: 10
+    y: 48
+  edges:
+  - id: sl
+    from: src
+    to: log
+    label: event_id + ts
+  - id: lp
+    from: log
+    to: proc
+    label: partition read
+  - id: ps
+    from: proc
+    to: state
+    label: state / offsets
+  - id: pv
+    from: proc
+    to: serve
+    label: window upsert
+  - id: va
+    from: serve
+    to: api
+    label: aggregate query
+  - id: ad
+    from: api
+    to: dash
+    label: as-of result
+  - id: pl
+    from: proc
+    to: late
+    label: late side output
+  - id: ll
+    from: late
+    to: log
+    label: controlled replay
+steps:
+- title: Yêu cầu và tải
+  tag: problem
+  body: Cần doanh thu theo từng phút, dashboard freshness dưới 10 giây cho sự kiện bình thường; peak 30.000 events/s
+    × 400 B ≈ 12 MB/s payload. Con số chưa bao gồm replication/overhead; lateness correction có SLO riêng vì event
+    có thể đến sau nhiều phút.
+  show:
+  - src
+  - log
+  flow:
+  - sl
+  focus:
+  - log
+- title: Event identity và partition
+  tag: how
+  body: Mỗi order event có event_id, event_time, ingest_time, amount theo contract và nguồn/version; log partition
+    theo order_id để giữ thứ tự per-order. Refund/correction cập nhật metric theo nghiệp vụ; dedup theo ID và thời
+    hạn state phù hợp, không coi Kafka offsets là business ID.
+  show:
+  - src
+  - log
+  - proc
+  flow:
+  - lp
+  focus:
+  - proc
+- title: Stateful tumbling window
+  tag: how
+  body: 'Theo event_time: 10:00:01 và 10:00:59 cùng window [10:00,10:01); 10:01:00 vào window kế. Repartition theo
+    grouping key như (tenant, cửa hàng), cộng delta hợp lệ vào state; metric global cần merge partial states và
+    chú ý hot tenant.'
+  show:
+  - src
+  - log
+  - proc
+  - state
+  flow:
+  - ps
+  focus:
+  - state
+- title: Watermark và late arrival
+  tag: tradeoff
+  body: Giả sử watermark 10:01:00 cho biết engine có thể đóng window trước đó theo policy; lateness cho phép 2 phút
+    giữ state để correction. Event lúc 10:00:30 tới sau watermark vẫn có thể cập nhật khi trong allowed lateness;
+    quá hạn đi late side output để đối soát/backfill. Watermark là ước lượng tiến độ chứ không cam kết không còn
+    event.
+  show:
+  - src
+  - log
+  - proc
+  - state
+  - late
+  flow:
+  - pl
+  focus:
+  - late
+  - state
+- title: Checkpoint và publication
+  tag: how
+  body: Checkpoint state + offsets nhất quán trong engine; sink upsert theo (tenant, window_start, dimension) với
+    revision/transaction hỗ trợ, tránh append các lần cập nhật vào tổng. Crash và replay phải không tăng doanh thu
+    hai lần; dedup giữ đủ lâu và backfill theo lịch sử snapshot.
+  show:
+  - src
+  - log
+  - proc
+  - state
+  - late
+  - serve
+  flow:
+  - pv
+  - ps
+  focus:
+  - serve
+  - state
+- title: Serving và as-of
+  tag: how
+  body: Serving OLAP/API query aggregate nhỏ theo time range, trả value + as_of/snapshot + final/provisional theo
+    window policy. Cache rất ngắn và key gồm tenant/version/filter, không giấu freshness khi pipeline chậm; điều
+    chỉnh late data nên cập nhật dashboard thay vì coi số cũ bất biến.
+  show:
+  - src
+  - log
+  - proc
+  - state
+  - late
+  - serve
+  - api
+  - dash
+  flow:
+  - va
+  - ad
+  focus:
+  - api
+  - dash
+- title: Kiểm chứng lỗi và reconciliation
+  tag: recap
+  body: Test duplicate, refund, đảo thứ tự, event muộn 30 giây và 5 phút, idle partition và worker crash; so tổng
+    realtime với batch authoritative cùng grain và source snapshot. Đo commit-to-visible p95, consumer lag, watermark
+    delay, late rate, revision mismatch và backpressure; xem [batch vs stream](/learn/sysdesign/batch-stream).
+  show:
+  - src
+  - log
+  - proc
+  - state
+  - late
+  - serve
+  - api
+  - dash
+  flow:
+  - ll
+  - pv
+  - ad
+  focus:
+  - late
+  - serve
+  - dash
+check:
+- q: Event time 10:00:59 thuộc tumbling window 1 phút nào?
+  options:
+  - '[10:00, 10:01)'
+  - '[10:01, 10:02)'
+  - Luôn theo ingest time
+  - Mọi window
+  answer: 0
+  why: Tumbling window dùng khoảng nửa mở theo event time đã chọn.
+- q: Watermark qua 10:01, event lúc 10:00:45 đến và được allowed lateness 2 phút. Hành vi hợp lý?
+  options:
+  - Luôn bỏ
+  - Cho cập nhật window còn được giữ theo policy, publish revision mới
+  - Tạo order mới
+  - Ghi sang phút ingest bất kể metric
+  answer: 1
+  why: Allowed lateness có thể giữ window state để hiệu chỉnh, không phải mọi event sau watermark đều bỏ.
+- q: Dashboard latency 100 ms nhưng event mới nhất ở cách hiện tại 3 phút. Chỉ số nào đang vi phạm SLO 10 giây?
+  options:
+  - Query throughput
+  - CPU utilization
+  - Freshness commit-to-visible
+  - TLS RTT
+  answer: 2
+  why: Latency query không nói dữ liệu mới đến đâu; freshness đo đầu cuối.

@@ -10,6 +10,10 @@ on:
         description: 'Explicit full content seed (writes D1; review curriculum and quota first)'
         type: boolean
         default: false
+      seed_sysdesign:
+        description: 'Publish only the additive System Design curriculum'
+        type: boolean
+        default: false
       seed_lesson_chat:
         description: 'Publish only Goethe, IELTS, DELF and HSK step lessons'
         type: boolean
@@ -36,6 +40,8 @@ jobs:
         run: |
           node scripts/seed.mjs --emit-sql "$RUNNER_TEMP/seed-replay.sql"
           python3 tests/seed-write-budget.py "$RUNNER_TEMP/seed-replay.sql"
+          node scripts/seed.mjs --emit-sql "$RUNNER_TEMP/sysdesign-seed.sql" --sysdesign-only
+          python3 tests/sysdesign-seed-scope.py "$RUNNER_TEMP/seed-replay.sql" "$RUNNER_TEMP/sysdesign-seed.sql"
       - run: python3 tests/question-retirement.py
       - run: npm run build
 
@@ -60,6 +66,8 @@ jobs:
           fi
       - if: steps.gate.outputs.run == 'true'
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - if: steps.gate.outputs.run == 'true'
         uses: actions/setup-node@v4
         with:
@@ -76,5 +84,25 @@ jobs:
           node scripts/seed.mjs --emit-sql "$RUNNER_TEMP/lesson-chat-seed.sql" --lesson-chat-only
           npx wrangler d1 execute learning_os --remote --file "$RUNNER_TEMP/lesson-chat-seed.sql" --yes > "$RUNNER_TEMP/lesson-chat-seed.log" 2>&1 || { tail -n 20 "$RUNNER_TEMP/lesson-chat-seed.log"; exit 1; }
           tail -n 12 "$RUNNER_TEMP/lesson-chat-seed.log"
+      - name: Detect an explicit System Design content release
+        if: steps.gate.outputs.run == 'true' && !inputs.seed_content
+        id: sysdesign-release
+        env:
+          PUSH_BEFORE: ${{ github.event.before }}
+          MANUAL_SEED: ${{ inputs.seed_sysdesign }}
+        run: |
+          if [ "$MANUAL_SEED" = true ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_EVENT_NAME" = push ] && git cat-file -e "$PUSH_BEFORE^{commit}" 2>/dev/null && ! git diff --quiet "$PUSH_BEFORE" "$GITHUB_SHA" -- content/tracks/sysdesign/release.json; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Publish scoped System Design curriculum
+        if: steps.gate.outputs.run == 'true' && steps.sysdesign-release.outputs.run == 'true'
+        run: |
+          node scripts/seed.mjs --emit-sql "$RUNNER_TEMP/sysdesign-seed.sql" --sysdesign-only
+          npx wrangler d1 execute learning_os --remote --file "$RUNNER_TEMP/sysdesign-seed.sql" --yes > "$RUNNER_TEMP/sysdesign-seed.log" 2>&1 || { tail -n 20 "$RUNNER_TEMP/sysdesign-seed.log"; exit 1; }
+          tail -n 12 "$RUNNER_TEMP/sysdesign-seed.log"
       - if: steps.gate.outputs.run == 'true'
         run: npx wrangler deploy
