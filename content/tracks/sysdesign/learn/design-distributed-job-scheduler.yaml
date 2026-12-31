@@ -1,0 +1,248 @@
+id: design-distributed-job-scheduler
+chapter: 12 Hệ thống hoàn chỉnh
+order: 74
+title: Thiết kế distributed job scheduler
+level: advanced
+minutes: 15
+summary: Thiết kế scheduler có durable job state, lease, fencing, retry và recovery khi scheduler hoặc worker chết.
+learn:
+- Tách schedule và execution state
+- Lease và fencing token
+- Retry, timeout và idempotency
+- Fairness, monitoring và recovery
+concepts:
+- data/orchestration
+- data/idempotency
+diagram:
+  nodes:
+  - id: cli
+    label: Job API
+    kind: client
+    x: 10
+    y: 12
+  - id: db
+    label: Job state / DAG
+    kind: db
+    x: 35
+    y: 12
+  - id: sched
+    label: Scheduler
+    kind: service
+    x: 60
+    y: 12
+  - id: queue
+    label: Ready queue
+    kind: queue
+    x: 85
+    y: 12
+  - id: w1
+    label: Worker A
+    kind: server
+    x: 60
+    y: 48
+  - id: w2
+    label: Worker B
+    kind: server
+    x: 85
+    y: 48
+  - id: sink
+    label: Target store
+    kind: storage
+    x: 35
+    y: 48
+  - id: mon
+    label: Run metrics
+    kind: generic
+    x: 10
+    y: 48
+  edges:
+  - id: cd
+    from: cli
+    to: db
+    label: schedule + key
+  - id: ds
+    from: db
+    to: sched
+    label: due / deps
+  - id: sq
+    from: sched
+    to: queue
+    label: ready
+  - id: q1
+    from: queue
+    to: w1
+    label: claim
+  - id: q2
+    from: queue
+    to: w2
+    label: claim
+  - id: w1d
+    from: w1
+    to: db
+    label: heartbeat/commit
+  - id: w2d
+    from: w2
+    to: db
+    label: renew/commit
+  - id: ws
+    from: w1
+    to: sink
+    label: write result
+  - id: w2s
+    from: w2
+    to: sink
+    label: fenced write
+  - id: dm
+    from: db
+    to: mon
+    label: attempt age
+steps:
+- title: Yêu cầu
+  tag: problem
+  body: 10.000 định kỳ mỗi giờ và 500 job tay; một job mất 10 giây tới 30 phút, dependency và retry có giới hạn.
+    Phân biệt job definition, scheduled occurrence và attempt; (job_id, scheduled_time) phải định danh occurrence
+    duy nhất.
+  show:
+  - cli
+  - db
+  flow:
+  - cd
+  focus:
+  - db
+- title: Tìm job đến hạn
+  tag: how
+  body: Scheduler quét index next_run_at và dependency đã SUCCESS; ghi READY + outbox/queue idempotently, nhiều
+    scheduler cạnh tranh bằng conditional update hoặc leader election. Chỉ enqueue nếu state vẫn đúng version.
+  show:
+  - cli
+  - db
+  - sched
+  - queue
+  flow:
+  - ds
+  - sq
+  focus:
+  - sched
+- title: Worker claim
+  tag: how
+  body: Worker nhận ready message, conditional claim sang RUNNING, ghi lease expiry và attempt/fencing token tăng;
+    heartbeat gia hạn trong deadline. Queue delivery không tự đảm bảo worker độc quyền khi message redelivery hoặc
+    partition mạng.
+  show:
+  - cli
+  - db
+  - sched
+  - queue
+  - w1
+  flow:
+  - q1
+  - w1d
+  focus:
+  - w1
+- title: Worker chết
+  tag: how
+  body: Lease hết hạn, scheduler cho retry có backoff và attempt mới; worker cũ có thể chỉ bị mất mạng rồi quay
+    lại. Fence token ở sink hoặc conditional commit từ state ngăn attempt cũ ghi đè kết quả mới; lease đơn thuần
+    không đủ.
+  show:
+  - cli
+  - db
+  - sched
+  - queue
+  - w1
+  - w2
+  - sink
+  flow:
+  - q2
+  - w2d
+  - ws
+  - w2s
+  focus:
+  - w1
+  - w2
+  - sink
+- title: Ranh giới side effect
+  tag: tradeoff
+  body: Target phải hỗ trợ idempotency theo occurrence_id hoặc fencing/transaction phù hợp; nếu chỉ gọi API ngoài
+    không hỗ trợ, đối soát và cảnh báo trạng thái chưa rõ. Không hứa exactly-once execution; hướng tới effect đúng
+    một lần khi sink có cơ chế.
+  show:
+  - cli
+  - db
+  - sched
+  - queue
+  - w1
+  - w2
+  - sink
+  flow:
+  - ws
+  - w2s
+  - w2d
+  focus:
+  - sink
+  - db
+- title: Fairness và timeout
+  tag: how
+  body: Tách queue theo priority/tenant hoặc dùng weighted fairness, giới hạn concurrency và CPU/RAM. Job quá deadline
+    chuyển trạng thái terminal hoặc yêu cầu can thiệp; cancel phải phối hợp worker và sink, không coi gửi tín hiệu
+    là đã dừng.
+  show:
+  - cli
+  - db
+  - sched
+  - queue
+  - w1
+  - w2
+  - sink
+  - mon
+  flow:
+  - dm
+  focus:
+  - queue
+  - mon
+- title: Kiểm chứng
+  tag: recap
+  body: Test duplicate enqueue, scheduler failover, worker partition/lease timeout và crash giữa write output với
+    status commit. Đo schedule delay, p99 runtime theo class, stuck attempt age; replay từ Job state có audit, không
+    chỉ tin message queue còn gì.
+  show:
+  - cli
+  - db
+  - sched
+  - queue
+  - w1
+  - w2
+  - sink
+  - mon
+  flow:
+  - ds
+  - dm
+  - w2d
+  focus:
+  - sched
+  - db
+check:
+- q: Lease hết hạn nhưng worker A sống lại sau khi B claim. Để A không ghi đè B cần gì?
+  options:
+  - TTL dài vô hạn
+  - Fencing token hoặc conditional sink/commit theo attempt version
+  - Bỏ heartbeat
+  - Queue FIFO
+  answer: 1
+  why: Lease không loại bỏ worker cũ; sink phải từ chối token cũ.
+- q: Job hằng giờ được scheduler enqueue hai lần. Khóa nào dedup tốt nhất?
+  options:
+  - Tên worker
+  - UUID mỗi message
+  - job_id và scheduled occurrence
+  - Thời gian nhận queue
+  answer: 2
+  why: Cả hai enqueue cùng occurrence phải có cùng identity.
+- q: Worker crash sau khi gửi email nhưng trước khi commit SUCCESS. Có thể bảo đảm gì nếu provider không dedup?
+  options:
+  - Exactly-once tuyệt đối
+  - Không mất mạng
+  - Không cần reconcile
+  - Không thể hứa đúng một lần; cần đối soát trạng thái và policy retry
+  answer: 3
+  why: External side effect không atomic với local job state.

@@ -108,3 +108,26 @@ questions:
     options: ["Bật origin shield (tiered cache)", "Tăng TLS version", "Dùng HTTP/1.0", "Tắt CDN"]
     answer: 0
     explanation: Shield gom miss từ nhiều edge nên origin chỉ phải trả file khoảng một lần.
+
+  - type: single
+    difficulty: 2
+    stem: HPA dựa CPU vẫn không scale dù request xếp hàng vì service chờ downstream. Metric bổ sung nào hợp lý?
+    options:
+    - Tổng log đã ghi từ trước
+    - Dung lượng source code
+    - Số health check thành công
+    - Queue depth/age hoặc concurrency, cùng downstream saturation
+    answer: 3
+    explanation: CPU thấp không đồng nghĩa dư capacity khi nghẽn I/O; đo thời gian chờ, backlog và giới hạn downstream để tránh khuếch
+      đại tải.
+  - type: single
+    difficulty: 2
+    stem: Một hot key khiến cache cluster báo CPU trung bình 30% nhưng một shard bão hòa. Nên làm gì trước?
+    options:
+    - Đo tải theo shard và theo key rồi xem xét local cache/coalescing
+    - Thêm shard ngẫu nhiên và coi đã xong
+    - Tăng TTL toàn bộ vô hạn
+    - Chuyển mọi dữ liệu sang SQL
+    answer: 0
+    explanation: Trung bình che khuất hotspot. Phân tán key hoặc giảm tần suất truy cập có thể hiệu quả hơn thêm shard không nhận hot
+      key.

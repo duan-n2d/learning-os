@@ -1,0 +1,42 @@
+domain: delivery
+questions:
+- type: single
+  difficulty: 2
+  stem: Kubernetes pod liên tục OOM trong giờ cao điểm; restart càng nhiều. Bước phù hợp?
+  options:
+  - Đo memory working set, leak và requests/limits trước khi chỉnh resources
+  - Bỏ liveness probe để che lỗi
+  - Chỉ thêm CPU
+  - Đẩy image mới bừa
+  answer: 0
+  explanation: Resource tuning cần đo mức dùng, phân biệt leak và demand; restart chỉ là triệu chứng.
+- type: single
+  difficulty: 2
+  stem: Canary có error rate tăng vượt SLO, nhưng deployment toàn bộ chưa xong. Cần gì?
+  options:
+  - Tiếp tục vì deploy đúng lịch
+  - Ngừng rollout, chuyển traffic về bản ổn định và điều tra
+  - Scale canary đến 100%
+  - Xóa metric
+  answer: 1
+  explanation: Canary cần guardrail và tự động rollback/stop khi vi phạm. Không mở rộng blast radius.
+- type: single
+  difficulty: 2
+  stem: Private service cần gọi API Internet; không cần nhận inbound công khai. Mạng phù hợp?
+  options:
+  - Public IP trên tất cả DB
+  - Mở inbound mọi port
+  - Private subnet với NAT/egress được giới hạn, không mở inbound
+  - Chỉ gắn DNS public
+  answer: 2
+  explanation: NAT/egress cho outbound khi cần, không tự mở inbound; firewall và IAM vẫn quan trọng.
+- type: single
+  difficulty: 2
+  stem: Chi phí compute tăng 2x, throughput không đổi; cần tối ưu trước khi đổi vendor. Bắt đầu từ đâu?
+  options:
+  - Tăng mọi quota
+  - Cache tất cả không kiểm tra
+  - Tắt monitoring
+  - Cost per successful request/job, phân loại tài nguyên nhàn rỗi và bottleneck
+  answer: 3
+  explanation: Unit economics kết hợp chi phí với kết quả hữu ích; tối ưu theo workload và SLO thay vì chỉ giảm hóa đơn.

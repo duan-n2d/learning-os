@@ -1,0 +1,50 @@
+domain: data-platform
+questions:
+- type: single
+  difficulty: 3
+  stem: Dữ liệu sự kiện đến muộn 2 giờ, dashboard tính doanh thu hằng ngày. Cách xử lý?
+  options:
+  - Định nghĩa độ trễ chấp nhận, watermark, correction/recompute và idempotent sink
+  - Bỏ toàn bộ late events
+  - Tin rằng event time bằng ingestion time
+  - Chỉ tăng số worker
+  answer: 0
+  explanation: Late data cần policy rõ, cập nhật có kiểm soát và khả năng backfill; tăng worker không sửa semantics.
+  concepts:
+  - data/streaming
+- type: single
+  difficulty: 3
+  stem: Schema nguồn đổi trường tiền tệ từ đơn vị VND sang nghìn VND, kiểu dữ liệu không đổi. Test type pass. Cần gì?
+  options:
+  - Không cần sửa vì schema giống
+  - Data contract về semantics/unit, kiểm tra distribution và version migration
+  - Đổi file Parquet thành CSV
+  - Chỉ chạy full refresh
+  answer: 1
+  explanation: Contract không chỉ là kiểu dữ liệu; thay đổi meaning/unit có thể gây sai metric nghiêm trọng.
+  concepts:
+  - data/data-quality
+- type: single
+  difficulty: 3
+  stem: BI và API báo số doanh thu khác nhau do mỗi bên tự định nghĩa refund. Giải pháp hệ thống?
+  options:
+  - Thêm dashboard thứ ba
+  - Chọn số lớn hơn
+  - Semantic layer có metric version, grain và quy tắc refund chung
+  - Đổi tên cột
+  answer: 2
+  explanation: Shared metric definitions và versioning làm logic nhất quán, tránh tự triển khai nhiều nơi.
+  concepts:
+  - data/semantic-layer
+- type: single
+  difficulty: 3
+  stem: Data lake query chậm vì hàng triệu file nhỏ, partition quá nhỏ. Giải pháp?
+  options:
+  - Quét full table mỗi lần
+  - Chuyển JSON tất cả
+  - Tạo thêm một partition mỗi bản ghi
+  - Compaction và partition strategy theo access pattern, theo dõi file size
+  answer: 3
+  explanation: File metadata và object-store request overhead khiến nhiều file nhỏ đắt. Tối ưu file size/partition theo workload.
+  concepts:
+  - data/lakehouse

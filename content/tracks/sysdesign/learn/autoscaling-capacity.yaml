@@ -1,0 +1,252 @@
+id: autoscaling-capacity
+chapter: 02 Scaling
+order: 14
+title: Autoscaling, saturation và capacity planning
+level: intermediate
+minutes: 14
+summary: Tính capacity theo bottleneck, chọn tín hiệu scaling phù hợp và tránh phản ứng quá chậm hoặc dao động
+  khi tải tăng.
+learn:
+- Tải, concurrency, utilization và saturation
+- Dùng queue lag và metric cụ thể để scale
+- Headroom, cooldown, startup lag
+- Kiểm tra giới hạn DB và downstream
+diagram:
+  nodes:
+  - id: u
+    label: Clients
+    kind: client
+    x: 8
+    y: 28
+  - id: lb
+    label: Load balancer
+    kind: lb
+    x: 28
+    y: 28
+  - id: w1
+    label: Worker 1
+    kind: server
+    x: 50
+    y: 12
+  - id: w2
+    label: Worker 2
+    kind: server
+    x: 50
+    y: 45
+  - id: db
+    label: Database
+    kind: db
+    x: 88
+    y: 28
+  - id: m
+    label: Metrics
+    kind: generic
+    x: 68
+    y: 12
+  - id: auto
+    label: Autoscaler
+    kind: service
+    x: 68
+    y: 55
+  - id: q
+    label: Queue
+    kind: queue
+    x: 28
+    y: 55
+  edges:
+  - id: a
+    from: u
+    to: lb
+    label: QPS
+  - id: b
+    from: lb
+    to: w1
+    label: route
+  - id: c
+    from: lb
+    to: w2
+    label: route
+  - id: d
+    from: w1
+    to: db
+    label: SQL
+  - id: e
+    from: w2
+    to: db
+    label: SQL
+  - id: f
+    from: w1
+    to: m
+    label: util/latency
+  - id: g
+    from: m
+    to: auto
+    label: metric
+  - id: h
+    from: auto
+    to: w2
+    label: add capacity
+  - id: i
+    from: u
+    to: q
+    label: jobs
+  - id: j
+    from: q
+    to: w2
+    label: consume
+steps:
+- title: Đo capacity thay vì đoán số máy
+  tag: problem
+  body: 'Load test một instance: đáp ứng 120 req/s tại p95 mục tiêu và chưa vượt error budget. Peak 500 req/s
+    cần tối thiểu ceil(500/120)=5 instance với điều kiện test tương đương; thêm headroom cho lỗi, spike và
+    phân bố không đều. Capacity phụ thuộc workload và downstream, không chỉ CPU.'
+  key: Capacity là throughput bền vững tại SLO, không phải throughput tối đa.
+  show:
+  - u
+  - lb
+  - w1
+  - db
+  flow:
+  - a
+  - b
+  - d
+  focus:
+  - w1
+- title: Saturation và concurrency
+  tag: idea
+  body: Khi arrival rate gần service capacity, queue và tail latency có thể tăng rất nhanh trước khi CPU báo
+    100%. Theo Little’s Law, hệ ổn định có trung bình L=λW; 500 req/s × 0,2 s = 100 request đang trong hệ thống.
+    Kiểm tra thread pool, connection pool, RAM và disk I/O ngoài CPU.
+  key: Saturation là tài nguyên hết headroom, không chỉ CPU cao.
+  show:
+  - u
+  - lb
+  - w1
+  - db
+  - m
+  flow:
+  - a
+  - b
+  - f
+  focus:
+  - m
+- title: Scale dựa vào tín hiệu
+  tag: how
+  body: API CPU-bound có thể scale theo CPU hoặc request per instance; worker async phù hợp với queue lag,
+    tuổi message và processing rate. Đặt min/max replica, target ổn định và dùng nhiều metric để không scale
+    chỉ vì spike ngắn. Metrics phải có độ trễ đủ thấp.
+  key: Chọn tín hiệu gắn với bottleneck và SLO.
+  show:
+  - u
+  - lb
+  - w1
+  - m
+  - auto
+  - w2
+  flow:
+  - f
+  - g
+  - h
+  focus:
+  - auto
+- title: Startup lag và cooldown
+  tag: how
+  body: Khi autoscaler thêm worker, instance cần khởi động, warm cache và health check trước khi nhận traffic.
+    Nếu startup 90 giây mà spike chỉ 30 giây, scale phản ứng không cứu kịp; dùng headroom hoặc scheduled scaling.
+    Scale-down ổn định và draining tránh terminate request đang xử lý.
+  key: Scaling không tức thời; min capacity hấp thụ burst.
+  show:
+  - lb
+  - w1
+  - w2
+  - m
+  - auto
+  flow:
+  - c
+  - g
+  - h
+  focus:
+  - w2
+- title: Queue worker cần catch-up
+  tag: how
+  body: 'Producer 200 job/s, backlog 6000, cần dọn trong 60 giây: consumer capacity tối thiểu 300 job/s (200+100)
+    chưa tính variance. Một worker 50 job/s cần ít nhất 6 worker trong điều kiện tương đương. Theo dõi age
+    của job thay vì chỉ queue depth.'
+  key: Tốc độ dọn backlog = throughput consumer - arrival rate.
+  show:
+  - u
+  - q
+  - w2
+  - auto
+  - m
+  flow:
+  - i
+  - j
+  - h
+  focus:
+  - q
+  - w2
+- title: Nút cổ chai downstream
+  tag: tradeoff
+  body: Thêm worker tăng kết nối và truy vấn DB; nếu DB chỉ chịu 400 req/s thì autoscaling API không giúp xử
+    lý 500 thao tác DB/s. Giới hạn pool toàn cụm, tối ưu query, giảm request DB bằng cache hoặc shed load.
+    Test nhiều service cùng lúc để tránh scale một điểm làm nghẽn điểm khác.
+  key: Scale whole system, không tối ưu riêng từng node.
+  show:
+  - lb
+  - w1
+  - w2
+  - db
+  flow:
+  - b
+  - c
+  - d
+  - e
+  focus:
+  - db
+- title: Vận hành và đánh giá
+  tag: recap
+  body: Đặt dashboard p95/p99, error rate, saturation, replica count, queue lag và chi phí. So sánh peak thực
+    với load model, diễn tập mất một instance, xác nhận rollout vẫn đủ capacity. Thử tăng và giảm tải để kiểm
+    tra oscillation, không chỉ test max load.
+  key: Autoscaling là vòng phản hồi có độ trễ cần thử nghiệm.
+  show:
+  - u
+  - lb
+  - w1
+  - w2
+  - db
+  - m
+  - auto
+  - q
+  flow:
+  - f
+  - g
+  focus:
+  - m
+  - auto
+check:
+- q: Tải 500 req/s, mỗi replica bền vững 120 req/s, chưa tính headroom. Ít nhất bao nhiêu?
+  options:
+  - '4'
+  - '6'
+  - '5'
+  - '120'
+  answer: 2
+  why: ceil(500/120)=5; khi vận hành cần thêm headroom cho lỗi và burst.
+- q: Queue nhận 200 job/s, backlog 6000, muốn hết trong 60s. Tốc độ consumer tối thiểu?
+  options:
+  - 300 job/s
+  - 100 job/s
+  - 200 job/s
+  - 6000 job/s
+  answer: 0
+  why: Phải tiêu thụ tải mới 200 và backlog 100 job/s.
+- q: API thêm replica nhưng DB saturated, p99 xấu. Làm gì hợp lý nhất?
+  options:
+  - Scale API vô hạn
+  - Tắt metric
+  - Tăng retry
+  - Xử lý bottleneck DB và giới hạn load downstream
+  answer: 3
+  why: Thêm replica không tăng capacity của DB và có thể làm nghẽn nặng hơn.

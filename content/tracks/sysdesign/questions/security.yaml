@@ -1,0 +1,42 @@
+domain: security
+questions:
+- type: single
+  difficulty: 2
+  stem: Một request có JWT hợp lệ cho user A nhưng truy cập /orders/B. Cần kiểm tra gì?
+  options:
+  - Authorization theo object/tenant trên server mỗi lần truy cập
+  - Chỉ chữ ký JWT
+  - Chỉ ẩn nút frontend
+  - Chỉ HTTPS
+  answer: 0
+  explanation: JWT xác thực danh tính; không chứng minh quyền trên order B. Bắt buộc kiểm tra quyền object/tenant.
+- type: single
+  difficulty: 2
+  stem: API key bị nghi lộ; đã lưu trên secret manager. Hành động nào phù hợp?
+  options:
+  - Thay tên biến môi trường
+  - Thu hồi/rotate, kiểm tra audit và quyền tối thiểu
+  - Chỉ mã hóa log cũ
+  - Mở public tạm thời
+  answer: 1
+  explanation: Secret manager không vô hiệu hóa key đã lộ. Rotate/revoke và rà audit giảm blast radius.
+- type: single
+  difficulty: 2
+  stem: mTLS giữa các service đã bật. Rủi ro nào vẫn cần xử lý?
+  options:
+  - Không cần xác thực TLS nữa
+  - Không cần audit
+  - Service có identity hợp lệ nhưng gọi tài nguyên không được phép
+  - Network partition không thể xảy ra
+  answer: 2
+  explanation: mTLS xác thực peer và bảo mật đường truyền, còn authorization theo identity và chính sách vẫn cần.
+- type: single
+  difficulty: 2
+  stem: Multi-tenant SaaS chia sẻ data store. Cách bảo vệ cô lập tenant?
+  options:
+  - Chỉ lọc tenant ở frontend
+  - Dùng cùng token admin cho tenant
+  - Tin rằng UUID không đoán được
+  - Xác thực tenant từ identity và ràng buộc truy vấn/RLS, test truy cập chéo
+  answer: 3
+  explanation: Kiểm soát quyền server/database là ranh giới thực; ID khó đoán không thay thế authorization.

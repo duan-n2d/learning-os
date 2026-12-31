@@ -144,7 +144,7 @@ cards:
     back: "Nếu ngừng ghi, mọi replica sẽ hội tụ về cùng giá trị, nhưng tạm thời đọc có thể cũ hoặc khác nhau giữa các replica. Đổi lấy độ trễ thấp và sẵn sàng cao."
     tags: [consistency]
   - front: Quorum R + W > N
-    back: "Với N bản sao, ghi chờ W xác nhận và đọc hỏi R bản. Khi R + W > N, tập đọc giao với tập ghi nên đọc thấy giá trị mới nhất trong điều kiện bình thường. Chỉnh R, W để đổi nhất quán lấy độ trễ."
+    back: "Với N bản sao, ghi chờ W xác nhận và đọc hỏi R bản. Khi R + W > N trên cùng tập N replica, tập đọc giao với tập đã xác nhận ghi. Cần thêm protocol chọn version và xử lý concurrent write để bảo đảm tính nhất quán; giao nhau không tự bảo đảm linearizability."
     tags: [consistency, quorum]
   - front: Read repair và anti-entropy
     back: "Cách hệ eventual consistent hội tụ: read repair sửa replica cũ khi phát hiện lệch lúc đọc; anti-entropy là tiến trình nền so sánh (thường bằng Merkle tree) và đồng bộ các replica."

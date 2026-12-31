@@ -1,0 +1,103 @@
+id: distributed-transactions
+chapter: 04 Hệ phân tán
+order: 28
+title: 'Distributed transaction: 2PC, Saga và bù trừ'
+level: advanced
+minutes: 16
+summary: So sánh atomic commit giữa nhiều resource bằng 2PC với Saga có compensation, và thiết kế state cho lỗi giữa các service.
+learn:
+  - Vì sao local ACID không phủ nhiều service
+  - 2PC prepare/commit, coordinator và trạng thái in-doubt
+  - Saga orchestration/choreography và compensation
+  - Transactional outbox, idempotency và reconciliation
+diagram:
+  nodes:
+    - {id: client, label: Checkout, kind: client, x: 8, y: 30}
+    - {id: co, label: Coordinator, kind: service, x: 32, y: 30}
+    - {id: order, label: Order DB, kind: db, x: 58, y: 8}
+    - {id: pay, label: Payment DB, kind: db, x: 58, y: 30}
+    - {id: inv, label: Inventory DB, kind: db, x: 58, y: 52}
+    - {id: events, label: Outbox / log, kind: queue, x: 87, y: 8}
+    - {id: comp, label: Compensation, kind: service, x: 87, y: 48}
+  edges:
+    - {id: a, from: client, to: co, label: checkout}
+    - {id: op, from: co, to: order, label: prepare/commit}
+    - {id: pp, from: co, to: pay, label: prepare/commit}
+    - {id: ip, from: co, to: inv, label: prepare/commit}
+    - {id: oe, from: order, to: events, label: outbox}
+    - {id: ep, from: events, to: pay, label: consume}
+    - {id: ei, from: events, to: inv, label: consume}
+    - {id: ic, from: inv, to: comp, label: failure}
+    - {id: cp, from: comp, to: pay, label: refund/void}
+    - {id: coo, from: comp, to: order, label: cancel}
+steps:
+  - title: Local ACID có giới hạn boundary
+    tag: problem
+    body: |
+      Đặt hàng cần giữ tồn kho, tạo order và ghi nhận thanh toán. Ba service sở hữu ba transaction độc lập: order commit thành công nhưng inventory thất bại vẫn tạo trạng thái nghiệp vụ dở. Không thể tự coi ba local commits là một transaction atomic.
+    show: [client, co, order, pay, inv]
+    focus: [co]
+    flow: [a, op, pp, ip]
+  - title: 2PC giai đoạn prepare
+    tag: idea
+    body: |
+      Transaction coordinator yêu cầu mọi resource participant prepare. Participant kiểm tra và ghi durable trạng thái sẵn sàng commit theo protocol, giữ lock/tài nguyên cần thiết và vote YES nếu có thể; NO khiến coordinator chọn abort. Prepare thành công chưa có nghĩa transaction nghiệp vụ đã commit.
+    show: [client, co, order, pay, inv]
+    focus: [order, pay, inv]
+    flow: [op, pp, ip]
+  - title: 2PC decision và commit
+    tag: how
+    body: |
+      Nếu tất cả vote YES, coordinator lưu durable quyết định COMMIT rồi gửi decision; ngược lại lưu ABORT. Participant nhận và thực hiện đúng quyết định, recovery/retry dựa vào log. Giữ coordinator và participant phục hồi quyết định nhất quán; không tùy tiện tự abort một transaction đã prepared nếu có thể coordinator đã commit.
+    show: [client, co, order, pay, inv]
+    focus: [co]
+    flow: [op, pp, ip]
+  - title: In-doubt transaction và blocking
+    tag: tradeoff
+    body: |
+      Coordinator hỏng sau khi participant vote YES nhưng trước khi participant biết decision, participant có thể phải chờ phục hồi, giữ lock lâu. 2PC giúp atomic agreement nhưng không tự cung cấp isolation xuyên mọi resource, và không chống mọi failure kiểu consensus. Phù hợp khi resource đều hỗ trợ prepare/commit, thời gian ngắn, kiểm soát chặt.
+    show: [client, co, order, pay, inv]
+    focus: [pay, co]
+    flow: [pp]
+  - title: 'Saga: chuỗi transaction địa phương'
+    tag: idea
+    body: |
+      Saga cho từng bước commit cục bộ: create order PENDING → reserve inventory → authorize payment → CONFIRMED. Orchestrator lưu state chuyển bước và deadline; choreography dùng event để participant tự phản ứng. Trong lúc xử lý dở, user có thể thấy trạng thái PENDING: Saga không phải isolation/atomicity ACID toàn cục.
+    show: [client, co, order, events, pay, inv]
+    focus: [events]
+    flow: [op, oe, ei, ep]
+  - title: Compensation bù nghiệp vụ, không quay thời gian
+    tag: how
+    body: |
+      Nếu tồn kho fail sau payment authorization, gửi lệnh void hoặc refund theo trạng thái thực, rồi cancel order. Compensation cũng có thể lỗi, phải retry idempotent, alert và chuyển manual reconciliation khi cần. Email gửi rồi không thể unsend, nên tách bước irreversible tới sau quyết định nếu có thể.
+    show: [client, co, order, events, pay, inv, comp]
+    focus: [comp]
+    flow: [ic, cp, coo]
+  - title: Outbox và duplicate
+    tag: how
+    body: |
+      Trong local transaction của Order DB, ghi order cùng outbox event. Relay publish từ outbox đến broker; crash sau publish trước khi đánh dấu có thể phát lại, consumer cần inbox/idempotency key và unique constraint. Không ghi trạng thái DB rồi gửi event ở hai thao tác tùy ý vì crash giữa hai bước có thể mất event.
+    show: [client, co, order, events, pay, inv, comp]
+    focus: [order, events]
+    flow: [oe, ep, ei]
+  - title: Chọn protocol theo invariant
+    tag: recap
+    body: |
+      2PC khi bắt buộc atomic commit giữa participant hợp tác và chấp nhận blocking; Saga khi workflow liên service dài, compensation rõ và chấp nhận trạng thái trung gian. Giữ invariant cứng ngay trong boundary có thể transaction được, log saga state, chạy reconciliation và mô phỏng crash ở mọi ranh giới commit.
+    show: [client, co, order, events, pay, inv, comp]
+    focus: [co, comp]
+    flow: [a, op, ic, cp]
+    key: Nếu invariant không được bù trừ hợp lệ, thay đổi service boundary hoặc giao thức thay vì gắn nhãn Saga.
+check:
+  - q: Trong 2PC, participant vote YES và giữ lock, coordinator mất điện trước khi participant biết decision. Participant nên làm gì?
+    options: [Tự commit vì đã YES, Reset DB, Giữ trạng thái prepared và phục hồi/tra cứu quyết định theo protocol, Tự abort ngay trong mọi tình huống]
+    answer: 2
+    why: Participant có thể in-doubt vì coordinator có thể đã ghi commit; tự quyết có thể phá atomicity.
+  - q: Một Saga đã giữ tồn kho nhưng thanh toán thất bại. Giải pháp hợp lý nhất?
+    options: [Giải phóng tồn kho bằng compensation idempotent và cập nhật trạng thái order, Xóa toàn bộ lịch sử, Giả định local transaction tồn kho rollback tự động, Gửi tiếp hàng rồi bỏ qua thanh toán]
+    answer: 0
+    why: Bước tồn kho đã commit thì cần transaction mới bù lại; trạng thái và retry phải được quản lý.
+  - q: Outbox pattern giải quyết cửa sổ lỗi nào?
+    options: [Timeout trong DNS, Replica chưa tạo được index, Mã hóa dữ liệu trên đĩa, Commit DB thành công nhưng app chết trước khi phát event]
+    answer: 3
+    why: Event ghi trong cùng transaction với dữ liệu, relay có thể retry; việc delivery trùng vẫn cần idempotency.

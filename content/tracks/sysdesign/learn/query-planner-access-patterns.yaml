@@ -1,0 +1,102 @@
+id: query-planner-access-patterns
+chapter: 03 Dữ liệu và lưu trữ
+order: 18
+title: Query planner, execution plan và tối ưu truy vấn
+level: intermediate
+minutes: 16
+summary: Đọc EXPLAIN theo access pattern OLTP, hiểu cost/cardinality, join, covering index và kiểm tra tối ưu dựa trên số liệu thật.
+learn:
+  - Parser/optimizer, statistics, cardinality và execution operators
+  - Index scan vs sequential scan, composite và covering index
+  - Nested-loop, hash join và merge join
+  - EXPLAIN ANALYZE, query workload và an toàn khi thay đổi index
+diagram:
+  nodes:
+    - {id: api, label: OLTP request, kind: client, x: 8, y: 30}
+    - {id: sql, label: SQL parser, kind: service, x: 30, y: 30}
+    - {id: stats, label: Statistics, kind: storage, x: 54, y: 6}
+    - {id: plan, label: Cost optimizer, kind: service, x: 54, y: 30}
+    - {id: idx, label: Index scan, kind: db, x: 78, y: 6}
+    - {id: seq, label: Seq scan, kind: db, x: 78, y: 30}
+    - {id: join, label: Join / Sort, kind: generic, x: 54, y: 54}
+    - {id: out, label: Result + metrics, kind: generic, x: 87, y: 54}
+  edges:
+    - {id: a, from: api, to: sql, label: SELECT}
+    - {id: b, from: sql, to: plan, label: logical plan}
+    - {id: c, from: stats, to: plan, label: cardinality}
+    - {id: d, from: plan, to: idx, label: index plan}
+    - {id: e, from: plan, to: seq, label: scan plan}
+    - {id: f, from: idx, to: join, label: matched rows}
+    - {id: g, from: seq, to: join, label: filtered rows}
+    - {id: h, from: join, to: out, label: execute}
+steps:
+  - title: SQL mô tả kết quả, không phải cách đọc
+    tag: problem
+    body: |
+      Ví dụ API liệt kê 20 đơn gần đây của một customer: SELECT ... WHERE customer_id = ? ORDER BY created_at DESC LIMIT 20. SQL khai báo cần gì; optimizer chọn đọc toàn bảng, index hay kết hợp phép join/sort. Một truy vấn nhanh ở DB thử nghiệm có thể chậm khi data tăng hoặc customer có hàng triệu đơn.
+    show: [api, sql]
+    focus: [sql]
+    flow: [a]
+  - title: Optimizer dựa vào cost và statistics
+    tag: how
+    body: |
+      Parser tạo biểu diễn logic; optimizer chọn physical plan và ước lượng chi phí CPU/I/O/cardinality từ statistics, điều kiện lọc và index sẵn có. Statistics cũ hoặc dữ liệu skew/correlation làm estimate sai, kéo theo join order và memory estimate sai. Cost là đơn vị nội bộ, không đồng nhất số milliseconds.
+    show: [api, sql, plan, stats]
+    focus: [stats, plan]
+    flow: [a, b, c]
+  - title: Sequential scan hay index scan
+    tag: tradeoff
+    body: |
+      Index hữu ích khi lọc ít row hoặc trả kết quả đúng thứ tự mà không sort nặng. Nếu cần phần lớn bảng, sequential scan có thể rẻ hơn vì I/O tuần tự, còn index scan có lookup từng row; optimizer còn cân nhắc page cache. Thấy Seq Scan không tự động là lỗi.
+    show: [api, sql, plan, stats, idx, seq]
+    focus: [idx, seq]
+    flow: [c, d, e]
+  - title: Composite index khớp access pattern
+    tag: how
+    body: |
+      Với query trên, index `(customer_id, created_at DESC)` thường phù hợp vì lọc equality theo cột đầu và duyệt thứ tự theo cột kế. Cột thêm vào để cover projection có thể giảm table fetch, dù engine/visibility còn quyết định index-only thật sự. Cân nhắc NULL, order, predicate selectivity và các query khác, tránh thêm index cho từng cột theo phản xạ.
+    show: [api, sql, plan, stats, idx, seq]
+    focus: [idx]
+    flow: [d]
+  - title: Join, sort và memory
+    tag: how
+    body: |
+      Nested-loop thường hữu ích khi outer nhỏ và inner có index phù hợp; hash join xây hash từ một đầu và probe đầu kia, có thể spill nếu thiếu memory. Merge join dùng thứ tự hai đầu hoặc phải sort trước. Không có thuật toán join tốt nhất cho mọi query; cardinality và memory quyết định.
+    show: [api, sql, plan, stats, idx, seq, join]
+    focus: [join]
+    flow: [f, g]
+  - title: Đọc EXPLAIN ANALYZE đúng cách
+    tag: how
+    body: |
+      So estimated rows với actual rows, loops, thời gian, sort spill và buffer reads theo khả năng từng DB. Ví dụ estimate 50 nhưng actual 200.000 ở inner nested-loop là tín hiệu cần xem statistics/predicate. EXPLAIN ANALYZE thực thi câu lệnh thật: cẩn thận DML, query lớn và production load; dùng EXPLAIN thường hoặc môi trường test trước.
+    show: [api, sql, plan, stats, idx, seq, join, out]
+    focus: [out]
+    flow: [h]
+  - title: Tối ưu truy vấn cùng workload
+    tag: tradeoff
+    body: |
+      Với OLTP ưu tiên truy vấn nhỏ, transaction ngắn, pagination theo cursor/keyset và pool hữu hạn; tránh N+1 bằng query/batch phù hợp. Index phụ tăng write amplification, dung lượng và có thể lock khi tạo tùy DB. Đo read/write p95, CPU, storage, lock wait trên dữ liệu đại diện và kiểm tra regression query khác.
+    show: [api, sql, plan, stats, idx, seq, join, out]
+    focus: [api, idx, out]
+    flow: [a, b, d, h]
+  - title: Chốt bằng bằng chứng
+    tag: recap
+    body: |
+      Lưu plan trước/sau, benchmark cold/warm, tải đồng thời và dữ liệu skew; thử thay index hoặc query, không mặc định hint optimizer. Ví dụ query 20 đơn giảm từ scan hàng nghìn row đến duyệt đúng range, nhưng vẫn phải đo write latency. Nếu production đổi schema/index, dùng rollout và rollback plan theo engine.
+    show: [api, sql, plan, stats, idx, seq, join, out]
+    focus: [plan, out]
+    flow: [b, c, d, f, h]
+    key: Đo access pattern và execution thực tế; tối ưu một query không được làm hỏng workload.
+check:
+  - q: API thường WHERE customer_id=? ORDER BY created_at DESC LIMIT 20. Index nào trực tiếp phù hợp hơn với điều kiện và thứ tự?
+    options: [Index chỉ created_at trong mọi trường hợp, 'Index composite (customer_id, created_at DESC)', Index chỉ status vốn không lọc, Bất kỳ hash index nào]
+    answer: 1
+    why: Equality theo customer_id rồi range/order created_at giúp duyệt nhóm đơn đúng thứ tự; vẫn phải đo plan thật.
+  - q: Query lấy gần toàn bộ bảng. Optimizer chọn sequential scan. Kết luận nào hợp lý?
+    options: [Có thể tối ưu hơn index scan; cần đo chi phí và số dòng, Mọi sequential scan là lỗi, Tạo index cho tất cả cột, Bắt optimizer dùng nested loop]
+    answer: 0
+    why: Đọc tuần tự phần lớn bảng có thể rẻ hơn nhiều random table lookup.
+  - q: EXPLAIN ANALYZE trên câu UPDATE ở production có rủi ro gì?
+    options: [Chỉ parse SQL nên không có rủi ro, Nó làm mất hết index, 'Nó chạy câu lệnh thật, có thể cập nhật dữ liệu/giữ khóa/tăng tải', Nó chỉ đo độ trễ mạng]
+    answer: 2
+    why: Khác EXPLAIN thông thường, ANALYZE thực thi. Phải dùng môi trường an toàn và hiểu semantics rollback của engine.

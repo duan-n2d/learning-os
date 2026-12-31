@@ -1,0 +1,212 @@
+id: data-architecture-modeling
+chapter: 10 Thiết kế hệ thống dữ liệu
+order: 55
+title: Warehouse, Lakehouse, Data Mesh và mô hình dữ liệu
+level: advanced
+minutes: 14
+summary: Chọn kiến trúc dữ liệu và cách mô hình hóa theo consumer, governance, lịch sử và quy mô đội ngũ.
+learn:
+- Warehouse, lake, lakehouse và table formats
+- Star, snowflake và Data Vault
+- Data Mesh khác Data Fabric
+- Cân bằng ownership, interoperability và chi phí
+concepts:
+- data/lakehouse
+- data/star-schema
+- data/scd-type-2
+- data/semantic-layer
+diagram:
+  nodes:
+  - id: source
+    label: Source domains
+    kind: service
+    x: 8
+    y: 30
+  - id: raw
+    label: Lake/raw
+    kind: storage
+    x: 30
+    y: 12
+  - id: warehouse
+    label: Warehouse
+    kind: db
+    x: 55
+    y: 12
+  - id: lakehouse
+    label: Lakehouse
+    kind: storage
+    x: 55
+    y: 48
+  - id: model
+    label: Business model
+    kind: db
+    x: 82
+    y: 12
+  - id: catalog
+    label: Catalog & policy
+    kind: service
+    x: 82
+    y: 48
+  edges:
+  - id: sr
+    from: source
+    to: raw
+    label: ingest
+  - id: rw
+    from: raw
+    to: warehouse
+    label: ELT
+  - id: rl
+    from: raw
+    to: lakehouse
+    label: table commits
+  - id: wm
+    from: warehouse
+    to: model
+    label: SQL model
+  - id: lm
+    from: lakehouse
+    to: model
+    label: serving
+  - id: cm
+    from: catalog
+    to: model
+    label: contracts
+  - id: cr
+    from: catalog
+    to: raw
+    label: lineage
+  - id: sc
+    from: source
+    to: catalog
+    label: domain owner
+steps:
+- title: Yêu cầu định hình platform
+  tag: problem
+  body: Xác định người dùng BI, ML hoặc API, tần suất refresh, nguồn sự thật, khả năng replay và quy mô tổ chức. Dữ liệu
+    tập trung về platform không đồng nghĩa mọi trách nhiệm nằm ở một team.
+  show:
+  - source
+  flow: []
+  focus:
+  - source
+- title: Data lake và warehouse
+  tag: how
+  body: Lake giữ file/raw linh hoạt, cần metadata và quản trị để không thành data swamp. Warehouse phục vụ SQL phân tích
+    với quản lý storage/compute và mô hình rõ; chọn theo workload, skill và chi phí.
+  show:
+  - source
+  - raw
+  - warehouse
+  flow:
+  - sr
+  - rw
+  focus:
+  - raw
+  - warehouse
+- title: Lakehouse và table format
+  tag: how
+  body: Lakehouse kết hợp object storage với metadata/table format như Iceberg, Delta hoặc Hudi để hỗ trợ snapshot và
+    commit nhất quán theo khả năng engine. Cần quản lý compaction, catalog và tương thích reader/writer.
+  show:
+  - source
+  - raw
+  - warehouse
+  - lakehouse
+  flow:
+  - rl
+  focus:
+  - lakehouse
+- title: Star và snowflake
+  tag: how
+  body: Star schema có fact grain rõ, dimension tương đối phẳng để query dễ; snowflake chuẩn hóa dimension để giảm lặp,
+    đổi lại nhiều join. Xác định keys, SCD, metric và lịch sử theo nhu cầu phân tích.
+  show:
+  - source
+  - raw
+  - warehouse
+  - lakehouse
+  - model
+  flow:
+  - wm
+  focus:
+  - model
+- title: Data Vault cho tích hợp lịch sử
+  tag: tradeoff
+  body: Hub giữ business key, Link giữ quan hệ, Satellite chứa thuộc tính/lịch sử. Data Vault hợp môi trường nhiều nguồn
+    và yêu cầu audit lịch sử, nhưng không nhất thiết là serving model tốt; cung cấp data mart star cho BI nếu cần.
+  show:
+  - source
+  - raw
+  - warehouse
+  - lakehouse
+  - model
+  flow:
+  - lm
+  focus:
+  - warehouse
+  - model
+- title: Mesh và Fabric
+  tag: how
+  body: Data Mesh nhấn mạnh domain ownership, data as a product, self-serve platform và federated governance. Data Fabric
+    nhấn mạnh khả năng kết nối/khai thác metadata và tích hợp trên môi trường phân tán; hai khái niệm không phải chọn
+    format file.
+  show:
+  - source
+  - raw
+  - warehouse
+  - lakehouse
+  - model
+  - catalog
+  flow:
+  - sc
+  - cm
+  focus:
+  - source
+  - catalog
+- title: Thiết kế theo mức trưởng thành
+  tag: recap
+  body: Team nhỏ có thể bắt đầu warehouse/lakehouse với contract, dbt model và catalog nhẹ. Khi domain ownership thật
+    sự cần phân quyền, đưa product contract, owner và SLO vào platform chung; đo freshness, quality, cost và consumer
+    adoption.
+  show:
+  - source
+  - raw
+  - warehouse
+  - lakehouse
+  - model
+  - catalog
+  flow:
+  - sr
+  - rl
+  - lm
+  - cr
+  - cm
+  focus:
+  - catalog
+  - model
+check:
+- q: BI cần tổng doanh thu theo ngày và khách hàng. Quyết định quan trọng trước tạo fact table?
+  options:
+  - Tên vendor
+  - Grain, business key và quy tắc metric
+  - Số lượng dashboard
+  - Màu biểu đồ
+  answer: 1
+  why: Grain quyết định cách join, aggregate và tránh double-count.
+- q: Data Mesh chủ yếu giải quyết vấn đề gì?
+  options:
+  - Chỉ định dạng file
+  - Chỉ nén dữ liệu
+  - Ownership/domain data product và governance
+  - Thay SQL bằng vector search
+  answer: 2
+  why: Data Mesh là mô hình tổ chức và kiến trúc, không phải công nghệ lưu trữ riêng.
+- q: Data Vault giữ lịch sử nhiều nguồn, BI cần join dễ và ít phức tạp. Nên làm gì?
+  options:
+  - Bắt BI đọc mọi hub/link/satellite trực tiếp
+  - Bỏ mọi lịch sử
+  - Đổi toàn bộ thành JSON
+  - Dựng serving mart dimensional từ Vault
+  answer: 3
+  why: Tách mô hình tích hợp/audit khỏi access pattern BI.

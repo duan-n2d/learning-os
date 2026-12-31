@@ -1,0 +1,221 @@
+id: design-file-storage-service
+chapter: 12 Hệ thống hoàn chỉnh
+order: 69
+title: Thiết kế dịch vụ upload, file storage và chia sẻ
+level: advanced
+minutes: 15
+summary: Thiết kế upload file dung lượng lớn, metadata riêng, signed URL, multipart và lifecycle với quyền truy
+  cập.
+learn:
+- Tách metadata và byte storage
+- Multipart và resumable upload
+- Checksum/quarantine và ACL
+- Version, sharing, lifecycle
+concepts:
+- data/object-storage
+- data/pii-protection
+diagram:
+  nodes:
+  - id: cli
+    label: Client
+    kind: client
+    x: 10
+    y: 30
+  - id: api
+    label: Metadata API
+    kind: service
+    x: 35
+    y: 12
+  - id: meta
+    label: File metadata
+    kind: db
+    x: 60
+    y: 12
+  - id: obj
+    label: Object store
+    kind: storage
+    x: 60
+    y: 30
+  - id: scan
+    label: Scan worker
+    kind: service
+    x: 60
+    y: 48
+  - id: cdn
+    label: Download edge
+    kind: cdn
+    x: 85
+    y: 30
+  - id: life
+    label: Lifecycle job
+    kind: service
+    x: 85
+    y: 48
+  edges:
+  - id: ca
+    from: cli
+    to: api
+    label: init upload
+  - id: am
+    from: api
+    to: meta
+    label: pending version
+  - id: co
+    from: cli
+    to: obj
+    label: multipart PUT
+  - id: os
+    from: obj
+    to: scan
+    label: scan event
+  - id: sm
+    from: scan
+    to: meta
+    label: clean/reject
+  - id: od
+    from: obj
+    to: cdn
+    label: authorized GET
+  - id: dc
+    from: cdn
+    to: cli
+    label: delivery
+  - id: lo
+    from: life
+    to: obj
+    label: cleanup
+  - id: lm
+    from: life
+    to: meta
+    label: reconcile
+steps:
+- title: Yêu cầu và ước lượng
+  tag: problem
+  body: 100.000 upload/ngày, trung bình 20 MB tạo khoảng 2 TB/ngày chưa gồm version và replication. API metadata
+    chỉ vài KB/request, không cần gateway chịu toàn bộ byte; phân SLA upload, download, durability và quota riêng.
+  show:
+  - cli
+  - api
+  flow:
+  - ca
+  focus:
+  - api
+- title: Tạo upload session
+  tag: how
+  body: Metadata API xác thực owner, size/type/quota; ghi record PENDING với object key không đoán được, upload_id,
+    expiry và version. Cấp signed URL hạn ngắn, scope đúng method/key; không cấp credential object store toàn quyền.
+  show:
+  - cli
+  - api
+  - meta
+  flow:
+  - am
+  focus:
+  - meta
+- title: Direct multipart
+  tag: how
+  body: Client chia file lớn thành part, retry từng part và ghi checksum/part list; complete upload khi tất cả part
+    hợp lệ. Byte đi thẳng tới object store, API điều phối session; cleanup multipart bỏ dở theo policy.
+  show:
+  - cli
+  - api
+  - meta
+  - obj
+  flow:
+  - co
+  focus:
+  - obj
+- title: Kiểm tra trước publish
+  tag: how
+  body: Sự kiện hoàn thành vào scan worker; kiểm size/hash, loại file và policy malware, tránh tin content-type
+    từ client. Chỉ record CLEAN + metadata commit mới được đọc; thất bại giữ quarantine theo retention và không
+    share.
+  show:
+  - cli
+  - api
+  - meta
+  - obj
+  - scan
+  flow:
+  - os
+  - sm
+  focus:
+  - scan
+- title: Chia sẻ và tải
+  tag: how
+  body: Download API kiểm ACL mỗi yêu cầu cấp link; URL ngắn hạn chia sẻ tối thiểu scope, CDN không cache nhầm private
+    object giữa user. Revoke access cần giới hạn TTL hoặc purge/authorization tại edge theo mức nhạy cảm.
+  show:
+  - cli
+  - api
+  - meta
+  - obj
+  - scan
+  - cdn
+  flow:
+  - od
+  - dc
+  focus:
+  - cdn
+- title: Version, delete và cleanup
+  tag: tradeoff
+  body: Tách logical file_id và immutable object version; delete metadata mark tombstone, xóa vật lý sau retention/reference
+    check. Lifecycle worker reconcile PENDING hết hạn/orphan object và không xóa object đang trỏ bởi file live;
+    tôn trọng legal hold và quyền xóa dữ liệu.
+  show:
+  - cli
+  - api
+  - meta
+  - obj
+  - scan
+  - cdn
+  - life
+  flow:
+  - lo
+  - lm
+  focus:
+  - life
+- title: Kiểm chứng
+  tag: recap
+  body: Test upload gián đoạn, complete lặp, scan worker crash và download sau revoke; metadata không được báo READY
+    khi object chưa tồn tại/clean. Đo byte throughput, time-to-ready, orphan bytes, khả năng phục hồi và phí egress.
+  show:
+  - cli
+  - api
+  - meta
+  - obj
+  - scan
+  - cdn
+  - life
+  flow:
+  - co
+  - sm
+  - dc
+  focus:
+  - meta
+  - obj
+check:
+- q: Vì sao upload 2 GB không nên đi qua metadata server nếu có direct upload?
+  options:
+  - Không thể xác thực
+  - Giảm byte throughput và memory áp lực tại API
+  - Để bỏ quota
+  - Để browser có credential admin
+  answer: 1
+  why: Control plane và data plane tách biệt.
+- q: Người dùng vừa complete multipart nhưng scan chưa xong. Trạng thái đúng?
+  options:
+  - CLEAN mặc định
+  - PUBLIC
+  - PENDING/SCANNING, chưa cấp download
+  - DELETE luôn
+  answer: 2
+  why: Chỉ publish khi kiểm tra và ghi metadata thành công.
+- q: Signed URL private được chia sẻ nhầm, thiết kế giảm thời gian lộ?
+  options:
+  - TTL ngắn, scope chính xác và revoke/policy phù hợp
+  - TTL 1 năm
+  - Dùng object key chung
+  - Không cần ACL
+  answer: 0
+  why: Signed URL là bearer capability; kiểm quyền và expiration hạn chế phạm vi.

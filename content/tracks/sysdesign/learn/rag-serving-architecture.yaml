@@ -1,0 +1,227 @@
+id: rag-serving-architecture
+chapter: 11 Thiết kế hệ thống AI
+order: 62
+title: 'RAG production: retrieval, ACL, reranker và index freshness'
+level: advanced
+minutes: 15
+summary: Thiết kế RAG với latency budget, phiên bản embedding/index, quyền truy cập và đo chất lượng retrieval riêng
+  với generation.
+learn:
+- Xây ingest/index tách serving
+- ANN HNSW và hybrid retrieval
+- Rerank có latency budget
+- ACL, provenance, freshness
+concepts:
+- ai/rag
+- ai/vector-search
+- ai/embeddings
+- ai/evaluation
+- ai/prompt-injection
+diagram:
+  nodes:
+  - id: doc
+    label: Docs & ACL
+    kind: storage
+    x: 10
+    y: 12
+  - id: ing
+    label: Chunk + embed
+    kind: service
+    x: 35
+    y: 12
+  - id: idx
+    label: Versioned index
+    kind: db
+    x: 60
+    y: 12
+  - id: ask
+    label: User query
+    kind: client
+    x: 10
+    y: 48
+  - id: ret
+    label: Hybrid retrieval
+    kind: service
+    x: 35
+    y: 48
+  - id: rank
+    label: Reranker
+    kind: service
+    x: 60
+    y: 48
+  - id: gen
+    label: LLM + citation
+    kind: server
+    x: 85
+    y: 48
+  - id: obs
+    label: Quality metrics
+    kind: generic
+    x: 85
+    y: 12
+  edges:
+  - id: di
+    from: doc
+    to: ing
+    label: diff + metadata
+  - id: ii
+    from: ing
+    to: idx
+    label: vector + text
+  - id: ar
+    from: ask
+    to: ret
+    label: query + scope
+  - id: ir
+    from: idx
+    to: ret
+    label: candidates
+  - id: rr
+    from: ret
+    to: rank
+    label: top 50
+  - id: rg
+    from: rank
+    to: gen
+    label: top 5 evidence
+  - id: go
+    from: gen
+    to: obs
+    label: groundedness
+  - id: io
+    from: idx
+    to: obs
+    label: publish lag
+steps:
+- title: SLO và quality trước
+  tag: problem
+  body: Trợ lý chính sách 100 QPS, p95 dưới 2 giây, tài liệu cập nhật trong 5 phút, không đọc khác tenant. Phân
+    ngân sách ví dụ retrieval 120 ms, rerank 180 ms, tổng LLM và overhead tùy benchmark; quyền truy cập là ràng
+    buộc cứng.
+  show:
+  - doc
+  - ask
+  focus:
+  - doc
+  - ask
+- title: Ingestion/version
+  tag: how
+  body: Chunk theo cấu trúc section, giữ document_id, version, offset, ACL và embedding model version; cập nhật/xóa
+    bằng versioned index publication. Re-embed khi đổi model, giữ index cũ dùng rollback và tránh so vector khác
+    không gian.
+  show:
+  - doc
+  - ing
+  - idx
+  - ask
+  flow:
+  - di
+  - ii
+  focus:
+  - idx
+- title: Hybrid retrieval
+  tag: how
+  body: Dense vector ANN như HNSW tìm gần ngữ nghĩa; lexical BM25 mạnh khi tìm mã đơn/thuật ngữ chính xác. Kết hợp
+    rank qua reciprocal rank fusion hoặc calibrated scoring; tune ef_search/top-k đo recall/latency.
+  show:
+  - doc
+  - ing
+  - idx
+  - ask
+  - ret
+  flow:
+  - ar
+  - ir
+  focus:
+  - ret
+- title: Bảo mật ở retrieval
+  tag: how
+  body: Lọc scope/tenant ở retrieval, hoặc tách namespace; kiểm quyền lại khi nạp nội dung vì ACL có thể đổi. Không
+    gửi candidate không được phép vào reranker hoặc LLM; xử lý revoke/delete và đo propagation lag.
+  show:
+  - doc
+  - ing
+  - idx
+  - ask
+  - ret
+  flow:
+  - ir
+  focus:
+  - idx
+  - ask
+- title: Reranking
+  tag: how
+  body: Lấy top 50 candidate đã được cấp quyền rồi dùng reranker chính xác hơn chọn top 5 đoạn; giá trị k chỉ ví
+    dụ. Tăng k có thể nâng recall nhưng làm tăng latency và context; đánh giá recall@k, MRR hoặc nDCG trên query
+    gán nhãn.
+  show:
+  - doc
+  - ing
+  - idx
+  - ask
+  - ret
+  - rank
+  flow:
+  - rr
+  focus:
+  - rank
+- title: Generation có evidence
+  tag: how
+  body: LLM nhận đoạn được chọn, nguồn/version và chỉ dẫn phân biệt tài liệu với lệnh; đoạn tài liệu không có quyền
+    ra lệnh tool. Ground answer vào citation, từ chối hoặc xin làm rõ nếu thiếu bằng chứng, kiểm metadata nguồn
+    trước trả.
+  show:
+  - doc
+  - ing
+  - idx
+  - ask
+  - ret
+  - rank
+  - gen
+  flow:
+  - rg
+  focus:
+  - gen
+- title: Theo dõi và release
+  tag: recap
+  body: Tách metrics retrieval (recall, freshness, ACL deny) khỏi generation (groundedness, answer quality, token
+    cost). So candidate index bằng shadow traffic không làm lộ dữ liệu, test revoke và đổi embedding; xem [RAG evaluation](/learn/ai-eng/rag-evaluation).
+  show:
+  - doc
+  - ing
+  - idx
+  - ask
+  - ret
+  - rank
+  - gen
+  - obs
+  flow:
+  - go
+  - io
+  focus:
+  - obs
+check:
+- q: Đổi embedding model, có nên trộn vector của hai model trong cùng phép similarity không?
+  options:
+  - Không, xây index versioned tương thích rồi chuyển traffic
+  - Có, chỉ cùng số chiều là đủ
+  - Có nếu thêm CDN
+  - Có nếu query dài
+  answer: 0
+  why: Số chiều bằng nhau không đảm bảo cùng không gian vector/score.
+- q: Tài liệu không có quyền đọc của user nên bị loại khi nào?
+  options:
+  - Sau khi hiển thị citation
+  - Sau khi LLM trả lời
+  - Trước khi candidate đi vào reranker/LLM và kiểm lại lúc nạp
+  - Chỉ lúc ingest
+  answer: 2
+  why: Không tiết lộ nội dung trái quyền qua các bước trung gian.
+- q: Recall retrieval tốt nhưng câu trả lời tự bịa. Nhóm nào điều tra trước?
+  options:
+  - Sharding index
+  - Generation groundedness và prompt/evidence sử dụng
+  - Số chunk toàn văn
+  - Tăng TTL
+  answer: 1
+  why: Metric riêng giúp định vị lỗi ở khâu sử dụng evidence.

@@ -1,6 +1,6 @@
 id: sql-nosql
-chapter: "03 Dữ liệu và lưu trữ"
-order: 11
+chapter: 03 Dữ liệu và lưu trữ
+order: 15
 title: SQL hay NoSQL
 level: beginner
 minutes: 10
@@ -48,7 +48,7 @@ steps:
   - title: Key-value, nhanh và đơn giản
     tag: how
     body: |
-      Chỉ có get, put, delete theo key; value là blob mà database không hiểu. Vì mô hình hẹp nên rất nhanh và dễ scale, phù hợp session, cache, giỏ hàng. Không truy vấn được theo nội dung value.
+      Mô hình key-value cơ bản tối ưu get/put/delete theo key; một số sản phẩm hỗ trợ secondary index hay cấu trúc dữ liệu mở rộng. Phù hợp session, cache, giỏ hàng khi access pattern đã rõ; không mặc định có join hoặc query ad-hoc phong phú.
     show: [app, sql, doc, kv]
     flow: [e3]
     focus: [kv]
@@ -70,7 +70,7 @@ steps:
   - title: Tóm tắt
     tag: recap
     body: |
-      Relational mạnh ở quan hệ, truy vấn linh hoạt và transaction. Document hợp dữ liệu dạng aggregate; key-value hợp truy cập theo key; wide-column hợp ghi lượng lớn. Nhiều hệ thống thật dùng nhiều loại cùng lúc (polyglot persistence).
+      Relational mạnh ở quan hệ, truy vấn linh hoạt và transaction. Document hợp dữ liệu dạng aggregate; key-value hợp truy cập theo key; wide-column hợp ghi lượng lớn. Nhiều hệ thống dùng nhiều loại (polyglot persistence): graph DB cho traversal quan hệ nhiều bước, search index cho full-text ranking, vector index cho similarity. Các index phục vụ tìm kiếm thường là projection có thể dựng lại; hãy giữ nguồn dữ liệu authoritative và đo lag/chi phí.
     focus: [app]
 check:
   - q: Hệ thống đặt hàng cần liên kết khách, đơn, sản phẩm và đảm bảo trừ kho và tạo đơn cùng thành công hoặc cùng thất bại. Lựa chọn hợp lý nhất?

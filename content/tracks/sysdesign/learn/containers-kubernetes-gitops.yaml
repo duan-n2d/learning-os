@@ -1,0 +1,249 @@
+id: containers-kubernetes-gitops
+chapter: 09 Cloud và triển khai
+order: 49
+title: Docker, Kubernetes, IaC và GitOps
+level: intermediate
+minutes: 16
+summary: Đưa workload từ artifact lặp lại được vào cụm quản lý bằng khai báo, probes, limits, IaC và revision
+  có thể rollback.
+learn:
+- Container image, registry và runtime
+- Pod, Deployment, Service, readiness/liveness
+- Resource request/limit và scheduling
+- Terraform/Pulumi, GitOps và reconciliation
+diagram:
+  nodes:
+  - id: git
+    label: Git desired state
+    kind: storage
+    x: 8
+    y: 14
+  - id: ci
+    label: CI build/test
+    kind: service
+    x: 30
+    y: 14
+  - id: reg
+    label: Image registry
+    kind: storage
+    x: 54
+    y: 14
+  - id: ctl
+    label: K8s controller
+    kind: service
+    x: 30
+    y: 42
+  - id: p1
+    label: Pod A
+    kind: server
+    x: 55
+    y: 42
+  - id: p2
+    label: Pod B
+    kind: server
+    x: 80
+    y: 42
+  - id: svc
+    label: Service
+    kind: lb
+    x: 80
+    y: 14
+  - id: iac
+    label: IaC / cloud
+    kind: cloud
+    x: 8
+    y: 52
+  edges:
+  - id: a
+    from: git
+    to: ci
+    label: commit
+  - id: b
+    from: ci
+    to: reg
+    label: image digest
+  - id: c
+    from: git
+    to: ctl
+    label: desired state
+  - id: d
+    from: ctl
+    to: p1
+    label: reconcile
+  - id: e
+    from: ctl
+    to: p2
+    label: reconcile
+  - id: f
+    from: reg
+    to: p1
+    label: pull
+  - id: g
+    from: svc
+    to: p1
+    label: endpoint
+  - id: h
+    from: svc
+    to: p2
+    label: endpoint
+  - id: i
+    from: iac
+    to: ctl
+    label: cluster setup
+steps:
+- title: Artifact có thể lặp lại
+  tag: problem
+  body: Deploy bằng SSH và cài package thủ công làm các máy lệch version, khó tái hiện và rollback. Build container
+    image gồm ứng dụng và dependency; CI test, scan rồi push image theo digest bất biến vào registry. Container
+    dùng kernel host, không phải VM cách ly như nhau trong mọi threat model.
+  key: Ship một artifact đã kiểm thử, không dựng lại lúc deploy.
+  show:
+  - git
+  - ci
+  - reg
+  flow:
+  - a
+  - b
+  focus:
+  - reg
+- title: Kubernetes khai báo desired state
+  tag: idea
+  body: Deployment khai báo phiên bản image, replica và strategy; controller so sánh trạng thái thực với mong
+    muốn và tạo/thay Pod. Scheduler đặt Pod lên node theo nguồn lực và ràng buộc; container runtime khởi chạy
+    image. Không lưu state bền vững chỉ trong filesystem tạm của Pod.
+  key: Controller liên tục reconcile, Pod có thể bị thay thế.
+  show:
+  - git
+  - ci
+  - reg
+  - ctl
+  - p1
+  - p2
+  flow:
+  - c
+  - d
+  - e
+  - f
+  focus:
+  - ctl
+- title: Service và health probes
+  tag: how
+  body: Service cung cấp tên/địa chỉ ổn định tới endpoint đủ readiness; Pod IP thay đổi không làm client đổi
+    config. Readiness quyết định nhận traffic, liveness phát hiện tiến trình cần restart, startup probe cho
+    workload khởi động lâu. Liveness không nên restart toàn fleet chỉ vì dependency DB tạm chậm.
+  key: Readiness không đồng nghĩa liveness.
+  show:
+  - ctl
+  - p1
+  - p2
+  - svc
+  flow:
+  - d
+  - e
+  - g
+  - h
+  focus:
+  - svc
+  - p1
+- title: Resource và scheduling
+  tag: how
+  body: CPU/memory requests dùng để scheduler tính capacity, limits đặt giới hạn runtime (CPU có thể throttled,
+    memory vượt limit có thể OOM). Đo p99, CPU, memory working set và startup để chọn giá trị. Anti-affinity
+    hoặc topology spread giúp tránh tập trung replica cùng failure domain.
+  key: Resource config là một phần của SLO, không chỉ quota.
+  show:
+  - ctl
+  - p1
+  - p2
+  flow:
+  - d
+  - e
+  focus:
+  - p1
+  - p2
+- title: Infrastructure as Code
+  tag: how
+  body: Terraform/Pulumi mô tả VPC, cluster, database và policy có version; plan xem diff trước apply, quản
+    lý state và lock an toàn. Review drift và quyền thực thi; tránh secret trong IaC state không bảo vệ. Tách
+    lifecycle hạ tầng dài khỏi revision ứng dụng thường xuyên.
+  key: IaC giúp tái lập hạ tầng, nhưng plan/apply vẫn cần kiểm soát.
+  show:
+  - git
+  - iac
+  - ctl
+  flow:
+  - i
+  focus:
+  - iac
+- title: GitOps
+  tag: how
+  body: Commit manifest cập nhật image digest hoặc cấu hình; controller GitOps reconcile trạng thái cluster
+    từ repo được cấp quyền. Pull request là lịch sử ý định, drift được phát hiện; emergency change phải được
+    ghi lại để không bị reconcile ghi đè bất ngờ. Rollback manifest không tự rollback migration schema bất
+    tương thích.
+  key: GitOps là desired state có kiểm soát, không phải mọi lệnh CI SSH.
+  show:
+  - git
+  - ci
+  - reg
+  - ctl
+  - p1
+  - p2
+  - svc
+  - iac
+  flow:
+  - a
+  - b
+  - c
+  - d
+  - e
+  focus:
+  - git
+  - ctl
+- title: Chọn mức vận hành
+  tag: tradeoff
+  body: Một service nhỏ có thể dùng VM, container platform quản lý hoặc serverless thay Kubernetes. Kubernetes
+    có giá trị khi cần orchestration nhiều workload, policy rollout và scheduling, đổi lại thêm control plane,
+    networking, upgrade, security và on-call. Thử rollout image mới, probe lỗi và rollback trong môi trường
+    test.
+  key: Không chọn Kubernetes nếu giá trị nhỏ hơn độ phức tạp.
+  show:
+  - git
+  - ci
+  - reg
+  - ctl
+  - p1
+  - p2
+  - svc
+  - iac
+  flow:
+  - g
+  - h
+  focus:
+  - svc
+  - iac
+check:
+- q: Pod đã chạy nhưng chưa sẵn sàng nhận request vì warm-up. Probe nào điều khiển routing?
+  options:
+  - Readiness
+  - Liveness
+  - CPU limit
+  - IaC plan
+  answer: 0
+  why: Readiness quyết định endpoint sẵn sàng; startup probe có thể trì hoãn probe trong quá trình warm-up.
+- q: Tại sao pin image digest thay tag latest?
+  options:
+  - Để container không dùng RAM
+  - Để có DB transaction
+  - Để deploy cùng artifact bất biến đã test
+  - Để bỏ registry
+  answer: 2
+  why: Digest xác định nội dung image; tag mutable có thể thay đổi.
+- q: Rollback manifest GitOps sau migration phá tương thích schema. Khẳng định nào đúng?
+  options:
+  - Luôn khôi phục toàn bộ DB
+  - Có thể lỗi; cần migration tương thích/backfill/rollback plan riêng
+  - GitOps tự quay thời gian DB
+  - Chỉ cần restart Pod
+  answer: 1
+  why: Desired state ứng dụng không tự khôi phục dữ liệu hoặc schema.

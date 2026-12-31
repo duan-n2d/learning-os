@@ -1,0 +1,103 @@
+id: design-message-broker
+chapter: 12 Hệ thống hoàn chỉnh
+order: 76
+title: Thiết kế distributed message broker và event log
+level: advanced
+minutes: 18
+summary: Thiết kế broker kiểu durable partitioned log, tính throughput/retention, quy định producer ack và consumer offset rồi kiểm chứng duplicate/failover.
+learn:
+  - Sizing throughput, retention và replication của event log
+  - Partition key, offset, append log và batch producer
+  - Ack/commit với quorum, retry và deduplication
+  - Consumer group, offset checkpoint, replay và kiểm thử lỗi
+diagram:
+  nodes:
+    - {id: prod, label: Producers, kind: client, x: 8, y: 16}
+    - {id: route, label: Topic metadata, kind: service, x: 29, y: 16}
+    - {id: part, label: Partition P0, kind: queue, x: 53, y: 10}
+    - {id: rep, label: Replica P0, kind: storage, x: 76, y: 10}
+    - {id: part2, label: Partition P1, kind: queue, x: 53, y: 39}
+    - {id: group, label: Consumer group, kind: service, x: 76, y: 40}
+    - {id: sink, label: External sink, kind: db, x: 95, y: 40}
+    - {id: replay, label: Offset store, kind: storage, x: 76, y: 58}
+  edges:
+    - {id: a, from: prod, to: route, label: topic/partition}
+    - {id: b, from: prod, to: part, label: batched append}
+    - {id: c, from: prod, to: part2, label: batched append}
+    - {id: d, from: part, to: rep, label: replicate + ack}
+    - {id: e, from: part, to: group, label: committed read}
+    - {id: f, from: part2, to: group, label: committed read}
+    - {id: g, from: group, to: sink, label: side effect}
+    - {id: h, from: group, to: replay, label: checkpoint}
+    - {id: i, from: replay, to: group, label: resume offset}
+steps:
+  - title: Yêu cầu và tính chất giao nhận
+    tag: problem
+    body: |
+      Thiết kế event log cho telemetry và order events: 100.000 event/s ở peak, payload trung bình 1 KB, giữ dữ liệu 24 giờ, order theo entity ID, replay cho nhiều consumer group độc lập. Contract producer ack chỉ sau durable replicated commit; consumer xử lý at-least-once mặc định. Không hứa exactly-once với side effect ngoài broker khi chưa có cơ chế transaction/idempotency.
+    show: [prod]
+    focus: [prod]
+  - title: Ước lượng bytes và partition
+    tag: idea
+    body: |
+      Peak ingress ~100 MB/s; nếu giữ tốc độ này cả ngày thì ~8,64 TB payload/24h trước overhead và compression. Replication factor 3 tiêu tốn ~25,92 TB raw replica payload và xấp xỉ 200 MB/s replication traffic nội bộ ở peak, chưa tính consumer/recovery. Nếu benchmark cho một partition đạt 10 MB/s ở giới hạn SLO, 20 partition với mục tiêu ≤5 MB/s mỗi partition là điểm bắt đầu; kiểm tra skew và số broker thực tế.
+    show: [prod, route]
+    focus: [route]
+    flow: [a]
+    key: Capacity dựa trên retention thực, full peak là giả định dự phòng, không phải số đo production.
+  - title: Partition key và append-only log
+    tag: how
+    body: |
+      Producer hash order_id vào partition, gửi batch đã nén tùy payload. Mỗi partition có leader gán offset tăng đơn điệu và ghi segment append-only, index thưa để seek theo offset. Offset chỉ có nghĩa trong partition; cùng key giữ thứ tự append khi routing ổn định, tăng partition có thể đổi mapping nên cần kế hoạch chuyển key nếu order xuyên cutover là bắt buộc.
+    show: [prod, route, part, part2]
+    focus: [part, part2]
+    flow: [a, b, c]
+  - title: Replicate, commit và chọn leader mới
+    tag: how
+    body: |
+      Mỗi partition group có leader và hai follower. Leader append batch, replica lưu bền; với majority commit (2/3) và consensus election phù hợp, chỉ ack offset đã commit. Consumer đọc tối đa tới committed watermark. Nếu leader chết, leader mới phải bảo toàn prefix committed và giới hạn/ghi đè suffix chưa commit theo protocol, không promote node tùy ý có log cũ.
+    show: [prod, route, part, rep, part2]
+    focus: [part, rep]
+    flow: [b, d]
+  - title: Producer retry mà không lặp log entry
+    tag: how
+    body: |
+      Khi ack bị mất, producer retry cùng batch trong cùng producer epoch với sequence number theo partition. Broker giữ dedup state bền/replicated trong cửa sổ công bố, nhận ra batch đã commit và trả offset cũ; fencing producer epoch cũ khi thay phiên. Không dựa chỉ vào timestamp hoặc payload hash vì hai event hợp lệ có thể giống hệt nhau.
+    show: [prod, route, part, rep, part2]
+    focus: [prod, part]
+    flow: [a, b, d]
+  - title: Consumer group, partition assignment và checkpoint
+    tag: how
+    body: |
+      Trong một group, mỗi partition do tối đa một consumer đang được gán xử lý theo assignment epoch; nhiều group có cursor riêng. Consumer đọc từ offset đã checkpoint; sau khi xử lý sink thành công, checkpoint offset kế tiếp. Rebalance phải revoke assignment cũ và quản lý in-flight work; mất consumer có thể khiến batch cuối được đọc lại.
+    show: [prod, route, part, rep, part2, group, replay]
+    focus: [group, replay]
+    flow: [e, f, h, i]
+  - title: Exactly-once phụ thuộc boundary
+    tag: tradeoff
+    body: |
+      Nếu consumer ghi sink thành công rồi crash trước checkpoint, lần restart đọc lại cùng event; commit offset trước ghi sink lại có thể mất dữ liệu. Sink cần dedup bằng event ID/unique constraint trong cùng transaction với nghiệp vụ, hoặc theo transaction protocol thực sự bao trùm state và offset. Worker cũ sau rebalance cũng phải bị fence hoặc side effect được dedup.
+    show: [prod, route, part, rep, part2, group, sink, replay]
+    focus: [group, sink, replay]
+    flow: [e, g, h, i]
+  - title: Retention, backpressure và failure tests
+    tag: recap
+    body: |
+      Xóa segment khi đạt retention policy, không giữ vô hạn chỉ vì group lag; consumer chậm vượt retention cần bootstrap lại. Đặt quotas, giới hạn in-flight producer, backpressure, theo dõi ingress, committed lag, disk, replica health, consumer lag và under-replicated partition. Test crash trước/sau commit, lost ack, broker partition, hot key, rebalance và sink crash; kiểm tra mọi acked record còn đọc được sau hỏng một replica, offset không bỏ event, duplicate không tạo side effect sai.
+    show: [prod, route, part, rep, part2, group, sink, replay]
+    focus: [part, rep, group, sink]
+    flow: [b, d, e, g, h, i]
+    key: At-least-once + idempotent sink là mặc định thực tế; bảo đảm mạnh hơn phải chứng minh qua transaction và failure test.
+check:
+  - q: Ở 100.000 event/s và 1 KB/event duy trì đủ 24h, RF=3 thì payload replica xấp xỉ bao nhiêu trước overhead?
+    options: [864 GB, '8,64 TB đã gồm replica', '25,92 TB', '259,2 GB']
+    answer: 2
+    why: 100 MB/s × 86.400 s ≈ 8,64 TB logic; ba replica ≈ 25,92 TB theo đơn vị thập phân.
+  - q: Consumer ghi sink thành công nhưng crash trước checkpoint. Hành vi mong đợi và cách bảo vệ là gì?
+    options: [Broker bỏ event vĩnh viễn, Event có thể replay; sink dedup theo event ID trong cùng transaction với side effect, Commit offset trước side effect là giải pháp không mất event, Retry cùng event luôn tạo bản ghi mới]
+    answer: 1
+    why: At-least-once có thể lặp khi crash trước checkpoint; idempotency ở sink ngăn duplicate effect.
+  - q: Producer gửi các sự kiện cùng order_id vào P0, tăng số partition làm order_id route sang P1. Điều gì phải kiểm tra?
+    options: [Thứ tự global sẽ tự giữ nhờ timestamp, Offset hai partition so sánh trực tiếp được, Không có thay đổi vì hash luôn ổn định khi N tăng, Cần chiến lược cutover/partition migration nếu contract giữ order liên tục theo key]
+    answer: 3
+    why: Offset được sắp thứ tự cục bộ; đổi partition mapping có thể làm hai log chứa event cùng entity mà không có thứ tự chung.

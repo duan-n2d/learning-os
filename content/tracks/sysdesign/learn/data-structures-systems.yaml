@@ -1,0 +1,101 @@
+id: data-structures-systems
+chapter: 01 Nền tảng
+order: 6
+title: Cấu trúc dữ liệu, độ phức tạp và access pattern
+level: intermediate
+minutes: 14
+summary: Chọn hash table, tree, heap, trie hoặc graph theo thao tác nóng, locality và chi phí bộ nhớ thay vì chỉ nhìn Big O.
+learn:
+  - Big O, amortized cost, cache locality và memory overhead
+  - Hash table vs ordered tree cho lookup và range
+  - Heap cho top-K, trie cho prefix và graph cho traversal
+  - Dùng benchmark thực tế để kiểm tra giả định
+diagram:
+  nodes:
+    - {id: work, label: Workload, kind: user, x: 8, y: 30}
+    - {id: hash, label: Hash table, kind: generic, x: 34, y: 8}
+    - {id: tree, label: Ordered tree, kind: generic, x: 34, y: 30}
+    - {id: heap, label: Heap / Top-K, kind: generic, x: 34, y: 52}
+    - {id: trie, label: Trie, kind: generic, x: 63, y: 8}
+    - {id: graph, label: Graph, kind: generic, x: 63, y: 30}
+    - {id: bench, label: Benchmark, kind: server, x: 82, y: 52}
+  edges:
+    - {id: a, from: work, to: hash, label: point lookup}
+    - {id: b, from: work, to: tree, label: range}
+    - {id: c, from: work, to: heap, label: top-K}
+    - {id: d, from: hash, to: trie, label: 'prefix?'}
+    - {id: e, from: tree, to: graph, label: 'neighbors?'}
+    - {id: f, from: hash, to: bench, label: measure}
+    - {id: g, from: heap, to: bench, label: measure}
+    - {id: h, from: graph, to: bench, label: measure}
+    - {id: i, from: trie, to: bench, label: measure}
+steps:
+  - title: Bắt đầu bằng workload
+    tag: problem
+    body: |
+      Một thiết kế search cần biết thao tác nào chiếm nhiều nhất: tra theo ID, query range, tìm top-K, prefix hay quan hệ nhiều bước. Big O mô tả tốc độ tăng theo input, không cho biết số ms tuyệt đối. Đo distribution, kích thước dữ liệu và tỉ lệ read/write thực tế.
+    show: [work]
+    focus: [work]
+  - title: 'Hash table: point lookup'
+    tag: how
+    body: |
+      Hash table thường có get/put trung bình O(1) khi hàm hash và load factor phù hợp; collision và resize vẫn tốn thời gian. Lookup order không có sẵn nên range query có thể phải quét O(N). Chi phí key/value, bucket trống và pointer cũng tác động đến RAM.
+    show: [work, hash]
+    focus: [hash]
+    flow: [a]
+  - title: 'Ordered tree: range query'
+    tag: how
+    body: |
+      Balanced search tree cho lookup, insert O(log N) và range query O(log N+K) với K kết quả khi duyệt được theo thứ tự. B-tree dùng page nhiều key để giảm I/O cho dữ liệu trên đĩa. Chọn tree khi cần query theo thời gian hoặc sắp xếp thường xuyên.
+    show: [work, hash, tree]
+    focus: [tree]
+    flow: [b]
+  - title: 'Heap: hàng đợi ưu tiên và top-K'
+    tag: how
+    body: |
+      Binary heap xem phần tử ưu tiên cao nhất O(1), thêm/lấy ra O(log N). Muốn lấy 100 giao dịch lớn nhất trong 1 triệu giao dịch, dùng min-heap K=100 trong một lượt O(N log K), bộ nhớ O(K), thay vì sort toàn bộ nếu không cần thứ tự hết.
+    show: [work, hash, tree, heap]
+    focus: [heap]
+    flow: [c]
+  - title: 'Trie: tìm theo tiền tố'
+    tag: how
+    body: |
+      Trie duyệt theo ký tự hoặc token; lookup prefix dài L thường tốn O(L) bước trước khi duyệt subtree. Dùng trong autocomplete hoặc route matching. Nếu thuật toán giữ nhiều node thưa, memory cost cao; radix tree nén chuỗi cạnh hoặc sorted index cũng là lựa chọn.
+    show: [work, hash, tree, heap, trie]
+    focus: [trie]
+    flow: [d]
+  - title: 'Graph: quan hệ và traversal'
+    tag: how
+    body: |
+      Adjacency list lưu O(V+E) cho graph V đỉnh, E cạnh; BFS/DFS thường duyệt O(V+E) cho phần graph được thăm. Truy vấn bạn của bạn chỉ cần subgraph liên quan, nhưng node cực nhiều hàng xóm tạo fan-out lớn. Giới hạn độ sâu, số kết quả và dự toán skew.
+    show: [work, hash, tree, heap, trie, graph]
+    focus: [graph]
+    flow: [e]
+  - title: Big O chưa đủ khi lên production
+    tag: tradeoff
+    body: |
+      Array liên tục có cache locality tốt; hash map nhiều pointer đôi khi thua binary search trên mảng nhỏ. Resize có amortized O(1) trung bình nhưng một lần vẫn tốn O(N). Dùng benchmark với data distribution đại diện, p99, peak memory và cold/warm cache.
+    show: [work, hash, tree, heap, trie, graph, bench]
+    focus: [bench]
+    flow: [f, g, h, i]
+  - title: Một hệ có thể dùng nhiều index
+    tag: recap
+    body: |
+      Ứng dụng dùng hash map để tra ID và heap cho công việc ưu tiên; database dùng ordered index cho range. Mỗi cấu trúc phụ khiến update phức tạp và tốn bộ nhớ, cần đồng bộ hoặc tái tạo khi lỗi. Chỉ duy trì index cho access pattern đáng giá.
+    show: [work, hash, tree, heap, trie, graph, bench]
+    focus: [hash, heap]
+    flow: [a, c, f, g]
+    key: Chọn cấu trúc cho thao tác nóng rồi kiểm chứng với độ lớn dữ liệu thật.
+check:
+  - q: Bạn cần lấy 100 khoản thanh toán lớn nhất từ stream 1 triệu bản ghi và chỉ giữ ít dữ liệu. Cách phù hợp nhất?
+    options: [Min-heap giới hạn 100 phần tử, Sort đủ 1 triệu phần tử trong RAM, Hash tất cả key rồi đọc bất kỳ 100, BFS qua graph không liên quan]
+    answer: 0
+    why: Heap kích thước K giữ top-K với O(K) bộ nhớ và O(N log K) thời gian.
+  - q: Tra theo khoảng created_at và cần kết quả theo thứ tự. Cấu trúc nào trực tiếp hỗ trợ tốt nhất?
+    options: [Hash table không có thứ tự, Stack, Queue FIFO, Ordered tree/index]
+    answer: 3
+    why: Tree giữ thứ tự, tìm vị trí đầu theo O(log N) và duyệt được range.
+  - q: Hash table có put trung bình O(1). Có thể khẳng định điều gì?
+    options: [Mọi lần put đều tốn đúng 1 ms, Không khẳng định p99 thấp; resize/collision có thể đắt, Hash table không dùng RAM, Hash table tự hỗ trợ range query]
+    answer: 1
+    why: Big O trung bình/amortized không phải cận thời gian thực tế của từng request.

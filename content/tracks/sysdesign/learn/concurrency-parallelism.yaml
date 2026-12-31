@@ -1,0 +1,104 @@
+id: concurrency-parallelism
+chapter: 01 Nền tảng
+order: 5
+title: Concurrency, parallelism và async I/O
+level: intermediate
+minutes: 15
+summary: Thiết kế xử lý đồng thời bằng thread pool, event loop, locks và bounded queue; tránh race, deadlock và nghẽn tài nguyên.
+learn:
+  - Concurrency khác parallelism và CPU-bound khác I/O-bound
+  - Race condition và critical section
+  - Mutex, semaphore, deadlock và lock ordering
+  - Thread pool, event loop, cancellation và backpressure
+diagram:
+  nodes:
+    - {id: tasks, label: Tasks, kind: queue, x: 8, y: 30}
+    - {id: pool, label: Thread pool, kind: service, x: 30, y: 12}
+    - {id: loop, label: Event loop, kind: service, x: 30, y: 48}
+    - {id: w1, label: Worker A, kind: server, x: 52, y: 8}
+    - {id: w2, label: Worker B, kind: server, x: 52, y: 30}
+    - {id: io, label: Remote I/O, kind: cloud, x: 52, y: 52}
+    - {id: state, label: Shared state, kind: storage, x: 80, y: 18}
+    - {id: lock, label: Mutex / permits, kind: generic, x: 80, y: 48}
+  edges:
+    - {id: a, from: tasks, to: pool, label: submit}
+    - {id: b, from: pool, to: w1, label: run}
+    - {id: c, from: pool, to: w2, label: run}
+    - {id: d, from: tasks, to: loop, label: await}
+    - {id: e, from: loop, to: io, label: nonblocking}
+    - {id: f, from: w1, to: state, label: read/write}
+    - {id: g, from: w2, to: state, label: read/write}
+    - {id: h, from: w1, to: lock, label: acquire}
+    - {id: i, from: w2, to: lock, label: acquire}
+steps:
+  - title: Hai tác vụ cùng tồn tại
+    tag: problem
+    body: |
+      Concurrency là nhiều công việc có trạng thái đang diễn ra, có thể xen kẽ trên một core. Parallelism là thực thi đồng thời trên nhiều core. Một server có hàng nghìn request I/O đang chờ không nhất thiết đang dùng hàng nghìn core.
+    show: [tasks, pool, w1]
+    focus: [tasks]
+    flow: [a, b]
+  - title: Thread pool cho công việc CPU
+    tag: idea
+    body: |
+      Thread pool dùng lại worker để tránh tạo thread không giới hạn. Với tác vụ CPU-bound, bắt đầu bằng số worker gần số core được cấp rồi đo throughput và contention; không đẩy hàng đợi vô hạn. Với Python CPython truyền thống, CPU-bound Python code có thể cần process hoặc extension giải phóng GIL.
+    show: [tasks, pool, w1, w2]
+    focus: [pool, w1, w2]
+    flow: [a, b, c]
+  - title: Async I/O và event loop
+    tag: how
+    body: |
+      Thay vì block một thread khi gọi mạng, coroutine await I/O để event loop chạy tác vụ khác. CPU-bound operation chạy lâu trên event loop vẫn chặn mọi coroutine, nên tách sang worker thích hợp. Async không đồng nghĩa với parallelism và không làm remote service nhanh hơn.
+    show: [tasks, loop, io]
+    focus: [loop, io]
+    flow: [d, e]
+  - title: 'Race condition: lost update'
+    tag: problem
+    body: |
+      A và B cùng đọc counter=7, mỗi bên tính +1 rồi ghi 8; kết quả đúng lẽ ra là 9. Một phép toán read-modify-write không tự động atomic vì dùng chung biến. Reproduce bằng test đồng thời hoặc race detector.
+    show: [tasks, pool, w1, w2, state]
+    focus: [state]
+    flow: [f, g]
+  - title: Critical section, mutex và atomic
+    tag: how
+    body: |
+      Mutex đảm bảo một tác vụ vào vùng tới hạn tại một thời điểm, còn atomic increment phù hợp khi chỉ cần cập nhật một counter. Giữ lock ngắn và đừng đưa network call không cần thiết vào bên trong. Với dữ liệu ở nhiều máy, mutex cục bộ không bảo vệ các process khác.
+    show: [tasks, pool, w1, w2, state, lock]
+    focus: [lock]
+    flow: [h, i, f]
+    key: Bảo vệ toàn bộ invariant, không chỉ một lệnh write.
+  - title: Semaphore và bounded concurrency
+    tag: how
+    body: |
+      Semaphore với 20 permit cho phép tối đa 20 tác vụ dùng connection pool downstream, không chỉ một tác vụ như mutex. Đặt deadline khi chờ permit và bounded queue phía trước; nếu quá tải, từ chối có kiểm soát thay vì tạo thêm hàng nghìn worker.
+    show: [tasks, pool, w1, w2, state, lock]
+    focus: [tasks, lock]
+    flow: [a, h, i]
+  - title: Deadlock và lock ordering
+    tag: tradeoff
+    body: |
+      A giữ lock X rồi chờ Y, B giữ Y rồi chờ X: cả hai không tiến triển được. Quy ước mọi task lấy lock X trước Y, giữ scope nhỏ hoặc dùng giao thức timeout/retry an toàn. Timeout không tự sửa invariant đã cập nhật dở; cần rollback hoặc cleanup đúng cách.
+    show: [tasks, pool, w1, w2, state, lock]
+    focus: [w1, w2]
+    flow: [h, i]
+  - title: Cancellation, cleanup và thiết kế
+    tag: recap
+    body: |
+      Khi request timeout hoặc client hủy, truyền deadline/cancellation xuống công việc liên quan nếu phù hợp và giải phóng permit/connection trong finally. Chọn event loop, thread hoặc process theo profile; giới hạn in-flight tasks và đo queue wait, CPU, memory trước khi tăng concurrency.
+    show: [tasks, pool, w1, w2, loop, io, state, lock]
+    focus: [pool, loop]
+    flow: [a, b, c, d, e]
+    key: Concurrency là ngân sách tài nguyên, không phải nút tăng tốc miễn phí.
+check:
+  - q: Ứng dụng gọi API bên ngoài bị nghẽn, mỗi task giữ một connection. Giải pháp nào giúp giới hạn đồng thời ở 20?
+    options: [Một boolean chung không đồng bộ, Semaphore 20 permit và queue hữu hạn, Tạo thread cho toàn bộ request đến, Tắt timeout]
+    answer: 1
+    why: Semaphore giới hạn số task sử dụng tài nguyên; queue hữu hạn và deadline ngăn tích tụ vô hạn.
+  - q: Hai tác vụ lần lượt lấy X→Y và Y→X. Cách giảm deadlock trực tiếp nhất?
+    options: [Cả hai lấy lock theo cùng thứ tự cố định, Giữ cả lock trong network call, Thêm một lock tùy ý, Đổi thứ tự ngẫu nhiên mỗi lần]
+    answer: 0
+    why: Một thứ tự lấy lock nhất quán loại bỏ vòng chờ trong ví dụ.
+  - q: Vì sao thêm async không tự tăng tốc một hàm tính toán CPU-bound dài?
+    options: [Async luôn ghi dữ liệu ra đĩa, Async chỉ dùng trong microservice, 'Event loop sẽ bị chiếm nếu hàm không yield, nên cần worker phù hợp', Async tắt tất cả thread]
+    answer: 2
+    why: Concurrency của I/O nhờ yield; công việc CPU nặng vẫn cần thời gian core hoặc cơ chế song song riêng.

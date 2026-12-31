@@ -84,3 +84,36 @@ questions:
     options: ["Một database đọc mọi request có thể quá tải; đặt cache RAM cho dữ liệu nóng", "Phải shard ngay vì 20 GB là quá lớn", "Dùng HDD cho nhanh", "Không cần làm gì"]
     answer: 0
     explanation: 20 GB dữ liệu nóng nằm gọn trong RAM của vài node cache, và 50.000 QPS là mức khó cho một database nếu mọi request đều query. Sharding chưa cần thiết.
+
+  - type: single
+    difficulty: 2
+    stem: Một yêu cầu “phản hồi thật nhanh” cần chuyển thành gì trước khi vẽ kiến trúc?
+    options:
+    - SLO p95 và tải dự kiến có thể đo
+    - Chọn Redis ngay
+    - Chọn 5 microservice
+    - Cam kết mọi request dưới 1 ms bất kể mạng
+    answer: 0
+    explanation: SLO có tải và ngưỡng định lượng mới kiểm thử được; chọn cache trước khi có bằng chứng có thể làm hệ thống phức tạp vô
+      ích.
+  - type: single
+    difficulty: 2
+    stem: Worker CPU-bound dùng 100% một core, thêm nhiều coroutine không cải thiện QPS. Bước phù hợp?
+    options:
+    - Tăng timeout
+    - Đánh giá parallelism nhiều core/process và profile CPU
+    - Thêm task async vô hạn
+    - Tắt giới hạn connection
+    answer: 1
+    explanation: Async giúp chồng lấp I/O, không tạo thêm CPU. Profile để biết đoạn CPU-bound rồi đo lợi ích parallelism.
+  - type: single
+    difficulty: 2
+    stem: Hàng đợi ưu tiên nhận job liên tục, job ưu tiên thấp không bao giờ chạy. Cần xử lý gì?
+    options:
+    - Đổi sang hash map
+    - Chỉ chạy job mới
+    - Áp dụng aging/quota hoặc scheduler công bằng
+    - Thêm một index SQL
+    answer: 2
+    explanation: Aging hoặc quota điều chỉnh độ ưu tiên để tránh starvation; cấu trúc heap chỉ hỗ trợ lấy phần tử ưu tiên, không tự bảo
+      đảm công bằng.

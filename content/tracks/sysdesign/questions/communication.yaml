@@ -84,3 +84,25 @@ questions:
     options: ["Không có độ trễ thấp", "Phải duy trì cùng logic ở hai hệ thống batch và stream", "Không dùng được Kafka", "Không tính lại được dữ liệu"]
     answer: 1
     explanation: "Hai codebase dễ lệch kết quả và tốn công. Kappa dùng một đường stream và tính lại bằng replay log."
+
+  - type: single
+    difficulty: 3
+    stem: Consumer đã ghi DB rồi mất kết nối trước khi ack. Producer gửi sự kiện lại. Cơ chế nào bảo vệ side effect?
+    options:
+    - Tăng kích thước payload
+    - Thay DLQ bằng log
+    - Tin rằng broker không giao trùng
+    - Idempotency key/dedup cùng transaction với side effect
+    answer: 3
+    explanation: Ack có thể mất dù commit thành công; dedupe nguyên tử với side effect xử lý được lần giao lại, DLQ không ngăn trùng.
+  - type: single
+    difficulty: 3
+    stem: Client version cũ vẫn đọc sự kiện sau khi triển khai producer mới. Thay đổi schema nào an toàn hơn?
+    options:
+    - Thêm trường tùy chọn có default, kiểm tra tương thích; triển khai theo thứ tự
+    - Đổi nghĩa field đang dùng mà không đổi version
+    - Xoá field bắt buộc ngay
+    - Đổi JSON thành binary không thông báo
+    answer: 0
+    explanation: Consumer cũ phải đọc được dữ liệu mới (forward/backward compatibility theo hướng đã định). Thêm field tùy chọn với default
+      thường dễ tương thích hơn.

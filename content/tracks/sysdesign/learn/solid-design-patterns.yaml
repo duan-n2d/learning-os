@@ -1,0 +1,233 @@
+id: solid-design-patterns
+chapter: 06 Kiến trúc phần mềm
+order: 37
+title: 'Low-level design: SOLID, Strategy, Factory và Adapter'
+level: intermediate
+minutes: 15
+summary: Thiết kế thành phần dễ mở rộng và test bằng interface có mục đích, áp dụng design pattern để giải
+  vấn đề cụ thể.
+learn:
+- SOLID và đánh đổi
+- Strategy, Factory, Adapter, Observer và Decorator
+- Phân biệt composition và inheritance
+- Nhận biết overengineering
+diagram:
+  nodes:
+  - id: u
+    label: Use case
+    kind: service
+    x: 8
+    y: 30
+  - id: strategy
+    label: Pricing port
+    kind: generic
+    x: 31
+    y: 12
+  - id: vip
+    label: VIP strategy
+    kind: generic
+    x: 60
+    y: 12
+  - id: normal
+    label: Base strategy
+    kind: generic
+    x: 88
+    y: 12
+  - id: factory
+    label: Factory
+    kind: generic
+    x: 31
+    y: 48
+  - id: payment
+    label: Payment port
+    kind: generic
+    x: 60
+    y: 48
+  - id: adapter
+    label: Vendor adapter
+    kind: service
+    x: 88
+    y: 48
+  - id: audit
+    label: Audit / metrics
+    kind: generic
+    x: 60
+    y: 30
+  edges:
+  - id: a
+    from: u
+    to: strategy
+    label: calculate
+  - id: b
+    from: vip
+    to: strategy
+    label: implements
+  - id: c
+    from: normal
+    to: strategy
+    label: implements
+  - id: d
+    from: factory
+    to: vip
+    label: select
+  - id: e
+    from: factory
+    to: normal
+    label: select
+  - id: f
+    from: u
+    to: payment
+    label: charge
+  - id: g
+    from: adapter
+    to: payment
+    label: implements
+  - id: h
+    from: audit
+    to: payment
+    label: wrap
+steps:
+- title: Một thay đổi kéo theo nhiều chỗ
+  tag: problem
+  body: Code checkout có nhánh if theo loại khách, gọi API cổng thanh toán và đồng thời ghi log. Thêm chính
+    sách giá mới dễ làm hỏng nhánh cũ; đổi nhà cung cấp đụng vào business rule. Vấn đề là coupling, không phải
+    thiếu class.
+  key: 'Tách lý do thay đổi: giá, thanh toán và telemetry.'
+  show:
+  - u
+  - strategy
+  - payment
+  flow: []
+  focus:
+  - u
+- title: Strategy cho hành vi biến đổi
+  tag: idea
+  body: Tách thuật toán tính giá thành Pricing port với Base và VIP Strategy. Use case chọn strategy qua cấu
+    hình hoặc dependency injection và test từng rule. Cùng một hợp đồng phải giữ ngữ nghĩa đầu vào/đầu ra,
+    tránh subtype phá kỳ vọng (Liskov).
+  key: Composition giúp mở rộng hành vi không cần chỉnh vòng if lớn.
+  show:
+  - u
+  - strategy
+  - vip
+  - normal
+  flow:
+  - a
+  - b
+  - c
+  focus:
+  - strategy
+- title: Factory kiểm soát cách dựng
+  tag: how
+  body: Factory chọn Strategy từ cấu hình đã kiểm tra và tạo object cần thiết; khi chỉ có hai hàm đơn giản,
+    map từ key tới function có thể đủ. Không để Factory chứa chính sách giá thực sự. Giữ user input không được
+    biến thành tên class tùy ý.
+  key: Factory giải việc khởi tạo, không phải nghiệp vụ.
+  show:
+  - u
+  - strategy
+  - vip
+  - normal
+  - factory
+  flow:
+  - d
+  - e
+  focus:
+  - factory
+- title: Adapter đổi nhà cung cấp
+  tag: how
+  body: 'Payment port chỉ biểu diễn charge/refund cần thiết. Adapter dịch yêu cầu, lỗi và response của vendor
+    sang contract ổn định, kiểm soát semantics idempotency. Đây là Dependency Inversion và Interface Segregation:
+    client không phải phụ thuộc API không dùng.'
+  key: Interface phản ánh nhu cầu caller, không copy vendor API.
+  show:
+  - u
+  - payment
+  - adapter
+  flow:
+  - f
+  - g
+  focus:
+  - adapter
+- title: Decorator và Observer
+  tag: how
+  body: Decorator bọc Payment port để thêm metrics hoặc audit mà không sửa adapter; không ghi secret trong
+    log. Observer phát sự kiện cho analytics khi đơn thành công, nhưng xử lý async bền vững cần outbox/queue
+    chứ callback trong RAM không đủ.
+  key: Pattern cần đúng guarantee của bài toán.
+  show:
+  - u
+  - payment
+  - adapter
+  - audit
+  flow:
+  - h
+  - f
+  focus:
+  - audit
+- title: SOLID không phải checklist cứng
+  tag: tradeoff
+  body: SRP tách lý do thay đổi; OCP mở rộng qua contract ổn định; LSP giữ đúng ngữ nghĩa; ISP chỉ expose API
+    cần thiết; DIP lõi phụ thuộc abstraction. Đổi lại quá nhiều lớp làm khó đọc, khó trace và tăng thời gian
+    sửa. KISS, DRY và YAGNI giữ cân bằng.
+  key: Không tạo abstraction chỉ vì tên pattern trông chuyên nghiệp.
+  show:
+  - u
+  - strategy
+  - vip
+  - normal
+  - factory
+  - payment
+  - audit
+  - adapter
+  flow: []
+  focus:
+  - factory
+  - payment
+- title: Bài tập LLD
+  tag: recap
+  body: Vẽ interface, sequence checkout thành công và đường lỗi khi vendor timeout. Viết unit test base/vip
+    và integration test adapter, kiểm tra contract lỗi. Hãy giải thích nếu đổi vendor, những file nào thay
+    đổi và vì sao.
+  key: Thiết kế được kiểm chứng bằng khả năng thay đổi và test.
+  show:
+  - u
+  - strategy
+  - vip
+  - normal
+  - factory
+  - payment
+  - audit
+  - adapter
+  flow:
+  - a
+  - f
+  - g
+  focus:
+  - u
+check:
+- q: Thêm loại chính sách giá mới mà không sửa thuật toán cũ. Pattern trực tiếp nhất?
+  options:
+  - Decorator
+  - Factory bắt buộc
+  - Strategy
+  - Observer
+  answer: 2
+  why: Strategy gói các thuật toán thay thế có cùng contract.
+- q: Muốn thay Stripe giả định bằng một vendor khác mà giữ nguyên use case. Pattern nào phù hợp?
+  options:
+  - Adapter triển khai Payment port
+  - Singleton
+  - Observer
+  - Thêm một switch ở mọi handler
+  answer: 0
+  why: Adapter dịch contract vendor và giữ use case phụ thuộc abstraction.
+- q: Hai implementation cùng interface nhưng cái thứ hai ném lỗi với input hợp lệ mà cái đầu chấp nhận. Vấn
+    đề gì?
+  options:
+  - SRP
+  - DRY
+  - YAGNI
+  - Vi phạm Liskov substitution trong contract
+  answer: 3
+  why: Thay implementation không được phá kỳ vọng của caller theo contract.

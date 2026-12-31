@@ -1,0 +1,250 @@
+id: outbox-cqrs-event-sourcing
+chapter: 05 Giao tiếp
+order: 33
+title: Transactional Outbox, CQRS và Event Sourcing
+level: advanced
+minutes: 16
+summary: Phân biệt ba pattern event-driven và xử lý publish đáng tin cậy, read model bất đồng bộ, cùng chi
+  phí replay.
+learn:
+- Lỗi dual-write và transactional outbox
+- Command Query Responsibility Segregation
+- Event store và projection
+- Deduplication, ordering, replay và schema evolution
+diagram:
+  nodes:
+  - id: cmd
+    label: Command
+    kind: client
+    x: 8
+    y: 16
+  - id: svc
+    label: Write service
+    kind: service
+    x: 30
+    y: 16
+  - id: db
+    label: DB + outbox
+    kind: db
+    x: 54
+    y: 12
+  - id: relay
+    label: Outbox relay
+    kind: service
+    x: 77
+    y: 12
+  - id: broker
+    label: Event log
+    kind: queue
+    x: 92
+    y: 32
+  - id: proj
+    label: Projector
+    kind: service
+    x: 70
+    y: 45
+  - id: read
+    label: Read model
+    kind: db
+    x: 43
+    y: 45
+  - id: q
+    label: Query
+    kind: client
+    x: 8
+    y: 45
+  edges:
+  - id: a
+    from: cmd
+    to: svc
+    label: place order
+  - id: b
+    from: svc
+    to: db
+    label: 1 TX
+  - id: c
+    from: db
+    to: relay
+    label: poll/CDC
+  - id: d
+    from: relay
+    to: broker
+    label: publish
+  - id: e
+    from: broker
+    to: proj
+    label: consume
+  - id: f
+    from: proj
+    to: read
+    label: upsert
+  - id: g
+    from: q
+    to: read
+    label: read
+  - id: h
+    from: svc
+    to: broker
+    label: append event
+steps:
+- title: Dual-write không nguyên tử
+  tag: problem
+  body: Order service cập nhật DB rồi publish OrderPlaced; nếu commit xong nhưng process chết trước publish,
+    downstream không bao giờ biết. Publish trước commit thì event có thể mô tả order chưa tồn tại. Retry riêng
+    từng bên không làm hai hệ thống thành một transaction.
+  key: Dual-write tạo cửa sổ lỗi giữa commit và publish.
+  show:
+  - cmd
+  - svc
+  - db
+  - broker
+  flow:
+  - a
+  focus:
+  - svc
+  - db
+- title: Transactional Outbox
+  tag: idea
+  body: Trong cùng transaction local, ghi order và một bản outbox có event_id, loại sự kiện, aggregate_id và
+    payload có version. Rollback thì cả hai mất, commit thì cả hai bền vững. Relay đọc hàng đã commit qua polling
+    hoặc CDC rồi publish vào log.
+  key: Ghi state và ý định publish nguyên tử trong một DB.
+  show:
+  - cmd
+  - svc
+  - db
+  - relay
+  - broker
+  flow:
+  - a
+  - b
+  - c
+  - d
+  focus:
+  - db
+  - relay
+- title: Relay có thể publish trùng
+  tag: how
+  body: Nếu relay chết sau publish nhưng trước lưu trạng thái đã gửi, retry sẽ đưa cùng event_id lên broker.
+    Consumer dùng idempotent upsert hoặc inbox ghi event_id và side effect local trong một transaction; side
+    effect bên ngoài cần idempotency riêng. Duy trì thứ tự theo aggregate nếu nghiệp vụ cần.
+  key: Outbox hỗ trợ at-least-once, không tự đảm bảo exactly-once end-to-end.
+  show:
+  - db
+  - relay
+  - broker
+  - proj
+  - read
+  flow:
+  - c
+  - d
+  - e
+  - f
+  focus:
+  - relay
+  - proj
+- title: 'CQRS: tách đường ghi và đọc'
+  tag: how
+  body: Command thay đổi state, còn query đọc read model được tối ưu riêng cho màn hình. Projector đọc event
+    và upsert read model; lúc event lag, đọc có thể cũ hơn dữ liệu vừa ghi. Nếu cần read-your-writes, dùng
+    write response, read-primary hoặc đợi version.
+  key: CQRS có thể dùng chung DB hoặc read store riêng.
+  show:
+  - cmd
+  - svc
+  - db
+  - relay
+  - broker
+  - proj
+  - read
+  - q
+  flow:
+  - b
+  - e
+  - f
+  - g
+  focus:
+  - read
+  - q
+- title: Event Sourcing là quyết định khác
+  tag: how
+  body: Trong Event Sourcing, event domain bất biến là nguồn sự thật, không phải bản ghi order hiện tại. Khôi
+    phục aggregate bằng cách fold các event theo version; snapshot là tối ưu có thể tạo lại. Event store phải
+    kiểm soát ghi đồng thời theo expected aggregate version. Không nhầm broker retention ngắn với event store
+    bền vững.
+  key: Event Sourcing thay đổi cách lưu state, không chỉ thêm event log.
+  show:
+  - cmd
+  - svc
+  - broker
+  - proj
+  - read
+  flow:
+  - a
+  - h
+  - e
+  - f
+  focus:
+  - broker
+- title: Replay và schema evolution
+  tag: tradeoff
+  body: Khi cần tạo read model mới, replay event theo version và checkpoint. Projector phải chịu event cũ,
+    tránh phát side effect như gửi email lần nữa trong replay. Event bất biến khiến việc sửa lỗi, retention
+    và xóa dữ liệu nhạy cảm khó hơn.
+  key: Thiết kế replay an toàn và version schema ngay từ đầu.
+  show:
+  - broker
+  - proj
+  - read
+  - q
+  flow:
+  - e
+  - f
+  - g
+  focus:
+  - proj
+- title: Chọn pattern theo nhu cầu
+  tag: recap
+  body: Một CRUD đơn giản thường không cần CQRS hay Event Sourcing. Outbox đủ nếu chỉ cần đồng bộ state với
+    sự kiện đáng tin cậy; CQRS khi read/write khác nhau rõ rệt; Event Sourcing khi lịch sử nghiệp vụ và phục
+    hồi state từ event có giá trị đủ lớn. Các pattern có thể kết hợp nhưng độc lập.
+  key: Đừng áp cả ba pattern chỉ vì hệ thống dùng event.
+  show:
+  - cmd
+  - svc
+  - db
+  - relay
+  - broker
+  - proj
+  - read
+  - q
+  flow: []
+  focus:
+  - db
+  - broker
+  - read
+check:
+- q: Order commit thành công nhưng server chết trước khi Kafka nhận event. Pattern nào xử lý đúng?
+  options:
+  - CQRS bắt buộc
+  - Transactional Outbox cùng transaction order
+  - Thêm CDN
+  - Thêm một lệnh publish trước commit
+  answer: 1
+  why: Outbox ghi ý định publish trong cùng transaction rồi relay phát lại.
+- q: Consumer đã áp event nhưng chết trước khi ack. Cách giảm side effect trùng?
+  options:
+  - Xóa event ngay
+  - Tăng số partition
+  - Idempotent xử lý theo event_id và transaction local
+  - Tắt retry
+  answer: 2
+  why: Broker có thể giao lại; xử lý idempotent chống nhân đôi state.
+- q: Event Sourcing khác CQRS ở đâu?
+  options:
+  - Event Sourcing lưu event là nguồn state; CQRS là tách trách nhiệm đọc/ghi
+  - Hai khái niệm giống nhau
+  - CQRS luôn cần event store
+  - Event Sourcing bắt buộc cho mọi CRUD
+  answer: 0
+  why: Hai lựa chọn độc lập; read/write model không yêu cầu event sourcing.

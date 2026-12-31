@@ -1,0 +1,102 @@
+id: design-methodology
+chapter: 01 Nền tảng
+order: 1
+title: 'Quy trình thiết kế hệ thống: requirements, HLD và LLD'
+level: beginner
+minutes: 15
+summary: Từ yêu cầu mơ hồ đến kiến trúc có thể phản biện, tài liệu quyết định và kế hoạch kiểm chứng.
+learn:
+  - Phân biệt functional requirements, quality attributes và constraints
+  - Đổi yêu cầu phi chức năng thành chỉ tiêu đo được
+  - Thiết kế HLD, API/data model rồi LLD theo access pattern
+  - Viết ADR, kiểm chứng bottleneck và bảo vệ trade-off
+diagram:
+  nodes:
+    - {id: user, label: Stakeholder, kind: user, x: 8, y: 30}
+    - {id: req, label: Requirements, kind: generic, x: 30, y: 12}
+    - {id: estimate, label: Capacity / SLO, kind: generic, x: 30, y: 48}
+    - {id: hld, label: HLD, kind: service, x: 53, y: 12}
+    - {id: lld, label: LLD + contracts, kind: service, x: 53, y: 48}
+    - {id: test, label: Verify, kind: server, x: 76, y: 12}
+    - {id: adr, label: ADR / risks, kind: storage, x: 76, y: 48}
+  edges:
+    - {id: a, from: user, to: req, label: làm rõ}
+    - {id: b, from: req, to: estimate, label: định lượng}
+    - {id: c, from: req, to: hld, label: phạm vi}
+    - {id: d, from: estimate, to: hld, label: giới hạn}
+    - {id: e, from: hld, to: lld, label: chi tiết}
+    - {id: f, from: lld, to: test, label: test}
+    - {id: g, from: test, to: adr, label: bằng chứng}
+    - {id: h, from: adr, to: hld, label: điều chỉnh}
+steps:
+  - title: Hỏi trước khi vẽ kiến trúc
+    tag: problem
+    body: |
+      Stakeholder nói cần hệ thống tải ảnh cho 1 triệu người. Hỏi họ cần upload, download, chia sẻ, tìm kiếm hay chỉnh sửa ảnh; xác định người dùng, phạm vi và cả những việc không làm trong v1. Chưa cần chọn database hay Kubernetes.
+    show: [user, req]
+    focus: [req]
+    flow: [a]
+  - title: Biến chất lượng thành số đo
+    tag: idea
+    body: |
+      Yêu cầu chức năng là hành vi, còn quality attributes gồm availability, latency, durability, privacy và maintainability. Ví dụ 99,9% request đọc thành công trong 30 ngày và p95 dưới 200 ms; nêu rõ cửa sổ đo, mẫu số, điều kiện tải, vùng địa lý.
+    show: [user, req, estimate]
+    focus: [estimate]
+    flow: [a, b]
+    key: SLO cần có tín hiệu đo, ngưỡng và khoảng thời gian.
+  - title: Ước lượng và ràng buộc
+    tag: how
+    body: |
+      Với 100.000 người hoạt động/ngày, 2 lần upload/người, ảnh trung bình 2 MB: 200.000 ảnh/ngày, khoảng 400 GB/ngày trước replication. Giả định 10 lần peak, khoảng 23 upload/s; tính thêm tải đọc, retention, chi phí và giới hạn upload. Yêu cầu pháp lý hoặc ngân sách cũng có thể loại một phương án.
+    show: [user, req, estimate, hld]
+    focus: [estimate, hld]
+    flow: [b, d]
+  - title: High-level design (HLD)
+    tag: how
+    body: |
+      Vẽ các boundary và luồng chính: API xác thực người dùng, object storage giữ bytes, database lưu metadata; worker bất đồng bộ tạo thumbnail. Xác định đồng bộ/bất đồng bộ, network boundary, nguồn sự thật và các phụ thuộc có thể hỏng.
+    show: [user, req, estimate, hld]
+    focus: [hld]
+    flow: [c, d]
+  - title: Low-level design (LLD)
+    tag: how
+    body: |
+      Định nghĩa contract: POST /uploads tạo upload_id, PUT một object có TTL; bảng images có owner_id, state, object_key. Vẽ state machine pending → ready/failed và sequence khi worker retry. Tách interface, lớp/hàm và kiểm tra invariant, thay vì chỉ vẽ box cấp service.
+    show: [user, req, estimate, hld, lld]
+    focus: [lld]
+    flow: [e]
+  - title: Thử nghiệm điểm yếu
+    tag: how
+    body: |
+      Chạy load test theo peak, theo dõi p95/p99, dung lượng pool và queue lag; mô phỏng object store chậm hoặc worker chết giữa chừng. Kiểm tra retry idempotent, lỗi trả về, quan sát và khôi phục; không giả định thêm máy sẽ giải được mọi bottleneck.
+    show: [user, req, estimate, hld, lld, test]
+    focus: [test]
+    flow: [f]
+  - title: Decision record (ADR)
+    tag: tradeoff
+    body: |
+      Ghi bối cảnh, phương án đã cân nhắc, quyết định, lý do và hệ quả: giữ ảnh trong object store thay vì DB blob do tải dung lượng lớn; đổi lại cần đồng bộ metadata với object. Nêu giả định, chỉ số cần theo dõi và điều kiện xem xét lại.
+    show: [user, req, estimate, hld, lld, test, adr]
+    focus: [adr]
+    flow: [g]
+  - title: Lặp lại và phản biện thiết kế
+    tag: recap
+    body: |
+      Nếu đo cho thấy burst upload vượt giới hạn xử lý thumbnail, chỉnh HLD bằng queue rồi cập nhật LLD và SLO. Một hồ sơ tốt gồm yêu cầu, ước lượng, API/data model, sơ đồ, failure modes, trade-offs, ADR và kế hoạch validation.
+    show: [user, req, estimate, hld, lld, test, adr]
+    focus: [hld, adr]
+    flow: [h]
+    key: Thiết kế là vòng lặp kiểm chứng, không phải danh sách công nghệ.
+check:
+  - q: Yêu cầu nào rõ nhất để nghiệm thu latency?
+    options: [Hệ thống phải nhanh, Dùng cache Redis, p95 request đọc ≤ 200 ms ở tải 500 RPS trong bài test 30 phút, Server CPU cao cấp]
+    answer: 2
+    why: Phương án này xác định percentile, tải và khoảng thời gian đo; công nghệ cụ thể không phải yêu cầu latency.
+  - q: Đâu là quyết định thuộc LLD?
+    options: [Mở thêm một region, Quy định state machine và idempotency key cho một upload, Chọn mô hình active-passive, Ước lượng lưu trữ năm]
+    answer: 1
+    why: LLD đi vào hành vi, interface, trạng thái và sự tương tác chi tiết của component.
+  - q: ADR nên ghi gì để lần sau dễ thay đổi quyết định?
+    options: [Chỉ tên framework, Mỗi người chịu trách nhiệm một service, Chỉ sơ đồ cuối cùng, 'Bối cảnh, phương án, trade-off và điều kiện xem xét lại']
+    answer: 3
+    why: Tên công nghệ không giải thích được vì sao phương án phù hợp hoặc khi nào cần sửa.

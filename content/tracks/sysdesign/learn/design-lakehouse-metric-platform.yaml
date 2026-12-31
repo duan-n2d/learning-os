@@ -1,0 +1,244 @@
+id: design-lakehouse-metric-platform
+chapter: 12 Hệ thống hoàn chỉnh
+order: 79
+title: Thiết kế lakehouse và semantic metrics engine
+level: advanced
+minutes: 16
+summary: Thiết kế một nền tảng analytics 10 TB/ngày với open-table snapshot, compaction, workload isolation và serving
+  metric có version.
+learn:
+- Ước lượng lưu trữ và freshness
+- Table metadata và concurrent writers
+- Query engine, compaction và isolation
+- Metric layer, cost và data SLO
+concepts:
+- data/lakehouse
+- data/iceberg
+- data/delta-lake
+- data/parquet
+- data/semantic-layer
+diagram:
+  nodes:
+  - id: source
+    label: CDC + events
+    kind: queue
+    x: 10
+    y: 12
+  - id: writer
+    label: Ingest writer
+    kind: service
+    x: 35
+    y: 12
+  - id: store
+    label: Object data
+    kind: storage
+    x: 60
+    y: 12
+  - id: meta
+    label: Table catalog
+    kind: db
+    x: 85
+    y: 12
+  - id: compact
+    label: Compaction
+    kind: service
+    x: 35
+    y: 48
+  - id: query
+    label: Query compute
+    kind: service
+    x: 60
+    y: 48
+  - id: metric
+    label: Metrics engine
+    kind: service
+    x: 85
+    y: 48
+  - id: bi
+    label: BI + API
+    kind: client
+    x: 85
+    y: 30
+  edges:
+  - id: sw
+    from: source
+    to: writer
+    label: events
+  - id: ws
+    from: writer
+    to: store
+    label: data files
+  - id: wm
+    from: writer
+    to: meta
+    label: snapshot commit
+  - id: cs
+    from: compact
+    to: store
+    label: rewrite files
+  - id: cm
+    from: compact
+    to: meta
+    label: new snapshot
+  - id: mq
+    from: meta
+    to: query
+    label: plan
+  - id: sq
+    from: store
+    to: query
+    label: column read
+  - id: qm
+    from: query
+    to: metric
+    label: query result
+  - id: mb
+    from: metric
+    to: bi
+    label: metrics
+steps:
+- title: Yêu cầu và capacity
+  tag: problem
+  body: Nguồn sinh 10 TB raw/ngày, cần dashboard < 5 phút, retention 90 ngày = 900 TB raw trước compression/replica/snapshot.
+    Giả định mỗi file 256 MiB thì khoảng 37.000 file/ngày ở raw volume; cần benchmark scan, ingest throughput, metadata
+    overhead.
+  show:
+  - source
+  - writer
+  flow:
+  - sw
+  focus:
+  - source
+- title: Commit table metadata
+  tag: how
+  body: Writer gom micro-batch, ghi Parquet trên object store, commit metadata snapshot Iceberg/Delta theo cơ chế
+    table format. Nếu metadata commit conflict, xử lý theo isolation/retry phù hợp; orphan files cần thu gom an
+    toàn, không liệt kê tất cả object làm snapshot.
+  show:
+  - source
+  - writer
+  - store
+  - meta
+  flow:
+  - ws
+  - wm
+  focus:
+  - meta
+- title: Partition và compaction
+  tag: how
+  body: Chọn partition theo event_date hoặc transform phù hợp query; tránh partition high-cardinality từng user.
+    Compaction rewrite small files sang file lớn, commit snapshot mới; retention phải bảo vệ reader và khả năng
+    rollback đang dùng snapshot cũ.
+  show:
+  - source
+  - writer
+  - store
+  - meta
+  - compact
+  flow:
+  - cs
+  - cm
+  focus:
+  - compact
+- title: Compute query tách writer
+  tag: how
+  body: Query engine đọc metadata snapshot để prune file/column và scan song song; pool riêng cho BI, ad hoc, compaction
+    và ingest. Resource isolation, queue limit và query cost cap tránh dashboard bị job quét lịch sử nuốt CPU.
+  show:
+  - source
+  - writer
+  - store
+  - meta
+  - compact
+  - query
+  flow:
+  - mq
+  - sq
+  focus:
+  - query
+- title: Metrics engine
+  tag: how
+  body: Khai báo net_sales ở grain order item, join dimensions có cardinality, filter refund theo version. Metrics
+    API phân giải query thành SQL trên snapshot phù hợp, áp RLS/tenant, cache key gồm metric version + data snapshot
+    + quyền.
+  show:
+  - source
+  - writer
+  - store
+  - meta
+  - compact
+  - query
+  - metric
+  - bi
+  flow:
+  - qm
+  - mb
+  focus:
+  - metric
+- title: Freshness và recovery
+  tag: tradeoff
+  body: Nếu ingest commit lag 150s + transform 60s + serving cache 120s, freshness tệ nhất theo budget vượt 5 phút;
+    giảm cache TTL có thể tăng query cost. Theo dõi source offset, table snapshot age, compaction backlog; backfill
+    vào staging và đối soát rồi switch.
+  show:
+  - source
+  - writer
+  - store
+  - meta
+  - compact
+  - query
+  - metric
+  - bi
+  flow:
+  - sw
+  - wm
+  - mb
+  focus:
+  - writer
+  - bi
+- title: Kiểm chứng
+  tag: recap
+  body: Test concurrent writers, object upload chưa commit, reader đang mở snapshot trong lúc compact, metric schema
+    đổi và tenant revoke. Đo TB scanned, cost/TB, query p95, freshness, data correctness; mở rộng bài [data pipeline
+    end-to-end](/learn/sysdesign/design-data-pipeline).
+  show:
+  - source
+  - writer
+  - store
+  - meta
+  - compact
+  - query
+  - metric
+  - bi
+  flow:
+  - wm
+  - cm
+  - mq
+  focus:
+  - meta
+  - query
+check:
+- q: File mới đã upload, writer crash trước metadata commit. Reader snapshot nên thấy gì?
+  options:
+  - Không thấy file chưa được tham chiếu trong snapshot đã commit
+  - Luôn thấy file mới
+  - Phải cộng cả orphan files
+  - Xóa table
+  answer: 0
+  why: Commit metadata định nghĩa tập file có hiệu lực.
+- q: Freshness budget 150s + 60s + 120s, có đáp ứng giới hạn 300s theo worst-case cộng không?
+  options:
+  - Có, 280s
+  - Không, tổng 330s
+  - Có, vì cache không tính
+  - Không, tổng 480s
+  answer: 1
+  why: 150+60+120=330; cần phân budget end-to-end.
+- q: BI và compaction tranh compute, thiết kế nào giảm blast radius?
+  options:
+  - Tắt metadata
+  - Mọi query unlimited
+  - Chia pool/queue với resource limit và priority
+  - Dùng một worker FIFO
+  answer: 2
+  why: Tách hoặc quản lý tài nguyên giữ SLO workload quan trọng.

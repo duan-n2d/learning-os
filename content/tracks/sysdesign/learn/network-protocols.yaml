@@ -1,0 +1,100 @@
+id: network-protocols
+chapter: 01 Nền tảng
+order: 3
+title: 'Networking nâng cao: TCP, UDP, HTTP và realtime'
+level: intermediate
+minutes: 15
+summary: Chọn transport và application protocol dựa trên độ tin cậy, độ trễ, số kết nối, streaming và hành vi khi nghẽn mạng.
+learn:
+  - TCP byte stream, flow control và congestion control
+  - UDP, QUIC và HTTP/1.1, HTTP/2, HTTP/3
+  - Reverse proxy, TLS/mTLS và connection pooling
+  - Polling, SSE và WebSocket theo yêu cầu realtime
+diagram:
+  nodes:
+    - {id: client, label: Client, kind: client, x: 8, y: 30}
+    - {id: tcp, label: TCP, kind: generic, x: 30, y: 10}
+    - {id: udp, label: UDP / QUIC, kind: generic, x: 30, y: 50}
+    - {id: proxy, label: Reverse proxy, kind: lb, x: 55, y: 30}
+    - {id: srv, label: HTTP service, kind: server, x: 82, y: 12}
+    - {id: push, label: Realtime channel, kind: service, x: 82, y: 48}
+  edges:
+    - {id: a, from: client, to: tcp, label: byte stream}
+    - {id: b, from: client, to: udp, label: datagrams}
+    - {id: c, from: tcp, to: proxy, label: TLS/HTTP}
+    - {id: d, from: udp, to: proxy, label: QUIC/HTTP3}
+    - {id: e, from: proxy, to: srv, label: HTTP/gRPC}
+    - {id: f, from: proxy, to: push, label: stream}
+    - {id: g, from: push, to: client, label: events}
+    - {id: h, from: client, to: push, label: messages}
+steps:
+  - title: TCP là luồng bytes, không phải message
+    tag: problem
+    body: |
+      Sau bài [request lifecycle](/learn/sysdesign/request-lifecycle), đào sâu transport: TCP cung cấp byte stream có thứ tự và truyền lại phần thất lạc, không giữ ranh giới message. Application tự framing như HTTP content length hoặc độ dài message. Connection hỏng vẫn có thể khiến hai bên không biết request đã được xử lý hay chưa.
+    show: [client, tcp]
+    focus: [tcp]
+    flow: [a]
+  - title: Flow control khác congestion control
+    tag: how
+    body: |
+      Flow control tránh làm tràn buffer phía nhận bằng receive window; congestion control điều chỉnh tốc độ gửi theo khả năng mạng. RTT lớn, packet loss và queueing có thể kéo dài transfer. Đo retransmission, RTT và độ đầy buffer khi network latency bất thường.
+    show: [client, tcp, proxy]
+    focus: [tcp, proxy]
+    flow: [a, c]
+  - title: UDP datagram và QUIC
+    tag: idea
+    body: |
+      UDP truyền datagram, bản thân không đảm bảo giao tới, thứ tự hay retransmit. QUIC xây dựng secure reliable streams trên UDP với kiểm soát nghẽn; nó không phải UDP thô. Chọn UDP thô khi ứng dụng tự xử lý loss và timing, ví dụ một số media packet realtime.
+    show: [client, tcp, udp, proxy]
+    focus: [udp]
+    flow: [b, d]
+  - title: HTTP/1.1, 2 và 3
+    tag: how
+    body: |
+      HTTP/1.1 thường cần nhiều connection để chạy request song song; HTTP/2 multiplex nhiều stream trên một TCP connection, nhưng TCP loss có thể chặn các stream. HTTP/3 multiplex trên QUIC, giúp một stream mất gói không bắt stream khác chờ retransmit dữ liệu của nó; vẫn chia sẻ congestion control.
+    show: [client, tcp, udp, proxy, srv]
+    focus: [srv]
+    flow: [c, d, e]
+  - title: Proxy, TLS và pool
+    tag: how
+    body: |
+      Reverse proxy nhận kết nối client, định tuyến theo host/path và có thể terminate TLS. Với yêu cầu end-to-end encryption, mã hóa thêm chặng proxy→service; mTLS xác thực cả hai đầu bằng chứng chỉ. Giữ connection pool hữu hạn để tái sử dụng handshake và chống vượt file descriptor hoặc giới hạn downstream.
+    show: [client, tcp, udp, proxy, srv]
+    focus: [proxy, srv]
+    flow: [a, c, e]
+  - title: Polling và Server-Sent Events
+    tag: tradeoff
+    body: |
+      Polling dễ cache và scale nhưng đọc thừa khi không có thay đổi; long polling giữ request tới khi có sự kiện hoặc timeout. SSE cho server gửi text/event-stream một chiều qua HTTP; client gửi lệnh bằng request riêng và nên dùng cursor/event id để resume sau reconnect.
+    show: [client, proxy, srv, push]
+    focus: [push]
+    flow: [f, g]
+  - title: WebSocket và giao tiếp hai chiều
+    tag: how
+    body: |
+      WebSocket duy trì kênh hai chiều, phù hợp chat hoặc collaborative editing cần nhiều message nhỏ hai hướng. Quản lý heartbeat, connection state, giới hạn in-flight messages, reconnect và replay khi cần; WebSocket không tự bảo đảm delivery qua lần mất kết nối.
+    show: [client, proxy, srv, push]
+    focus: [client, push]
+    flow: [f, g, h]
+  - title: Protocol phù hợp phải đi cùng SLO
+    tag: recap
+    body: |
+      Chọn HTTP/gRPC cho RPC hoặc CRUD, SSE cho feed sự kiện một chiều, WebSocket cho cập nhật hai chiều; đo số connection, traffic và p99. Đặt timeout ở từng chặng, kiểm tra proxy idle timeout và cơ chế disconnect; không đổi sang protocol mới chỉ vì benchmark lý tưởng.
+    show: [client, tcp, udp, proxy, srv, push]
+    focus: [proxy]
+    flow: [a, b, e, f]
+    key: Transport đảm bảo các tính chất khác với hợp đồng nghiệp vụ.
+check:
+  - q: TCP nhận chuỗi bytes từ hai lần send(). Receiver sẽ luôn thấy hai lần recv() tương ứng?
+    options: [Có vì TCP giữ ranh giới message, Có nếu dùng HTTPS, 'Không, ứng dụng cần tự framing', Chỉ khi bật keep-alive]
+    answer: 2
+    why: TCP là byte stream; một message có thể được chia hoặc nhiều message gộp trong một recv.
+  - q: Dashboard chỉ cần server đẩy sự kiện một chiều; browser gửi thao tác qua REST. Cơ chế nào thường đơn giản nhất?
+    options: [SSE, TCP raw socket từ browser, WebSocket bắt buộc, UDP broadcast]
+    answer: 0
+    why: SSE hỗ trợ server push một chiều trên HTTP; WebSocket hữu ích nếu cần giao tiếp hai chiều thường xuyên.
+  - q: HTTP/3 khác HTTP/2 ở điểm nào khi packet loss?
+    options: [HTTP/3 không cần congestion control, HTTP/2 không dùng TCP, HTTP/3 luôn nhanh hơn mọi mạng, 'QUIC cho các stream tiến triển độc lập hơn, nhưng cùng chia sẻ kiểm soát nghẽn']
+    answer: 3
+    why: QUIC giảm cross-stream head-of-line blocking do dữ liệu mất, không xóa bỏ bottleneck hoặc congestion.

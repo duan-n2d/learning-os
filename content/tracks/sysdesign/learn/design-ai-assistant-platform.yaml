@@ -1,0 +1,271 @@
+id: design-ai-assistant-platform
+chapter: 12 Hệ thống hoàn chỉnh
+order: 80
+title: Thiết kế nền tảng trợ lý AI đa tenant
+level: advanced
+minutes: 17
+summary: Thiết kế trợ lý hội thoại có streaming, retrieval, memory, model gateway và tool execution an toàn ở quy
+  mô nhiều tenant.
+learn:
+- Ước lượng token load và SLO
+- Tách conversation, retrieval và model serving
+- Agent actions có ranh giới quyền
+- Reliability, eval, cost và privacy
+concepts:
+- ai/agents
+- ai/rag
+- ai/llmops
+- ai/llm-observability
+- ai/evaluation
+- ai/mcp
+- ai/prompt-injection
+diagram:
+  nodes:
+  - id: cli
+    label: Chat client
+    kind: client
+    x: 10
+    y: 30
+  - id: api
+    label: API gateway
+    kind: lb
+    x: 35
+    y: 30
+  - id: state
+    label: Session + memory
+    kind: db
+    x: 35
+    y: 12
+  - id: ctx
+    label: Context builder
+    kind: service
+    x: 60
+    y: 12
+  - id: ret
+    label: Retrieval/ACL
+    kind: db
+    x: 85
+    y: 12
+  - id: run
+    label: Agent runtime
+    kind: service
+    x: 60
+    y: 30
+  - id: model
+    label: Model pool
+    kind: server
+    x: 85
+    y: 30
+  - id: tool
+    label: Tool policy/API
+    kind: service
+    x: 85
+    y: 48
+  - id: eval
+    label: Eval + trace
+    kind: generic
+    x: 35
+    y: 48
+  edges:
+  - id: ca
+    from: cli
+    to: api
+    label: chat stream
+  - id: ar
+    from: api
+    to: run
+    label: quota + identity
+  - id: as
+    from: api
+    to: state
+    label: ordered events
+  - id: sc
+    from: state
+    to: ctx
+    label: recent/memory
+  - id: rc
+    from: ret
+    to: ctx
+    label: authorized docs
+  - id: cr
+    from: ctx
+    to: run
+    label: bounded context
+  - id: rm
+    from: run
+    to: model
+    label: token request
+  - id: rt
+    from: run
+    to: tool
+    label: authorized action
+  - id: re
+    from: run
+    to: eval
+    label: redacted traces
+  - id: mr
+    from: model
+    to: run
+    label: token stream
+  - id: ra
+    from: run
+    to: api
+    label: response stream
+  - id: ac
+    from: api
+    to: cli
+    label: SSE
+steps:
+- title: Requirements và napkin math
+  tag: problem
+  body: Giả định 20.000 DAU × 10 lượt/ngày = 200.000 requests/day (~2,3/s trung bình); peak 30/s, output 400 token
+    trung bình → 12.000 output token/s lúc peak, chưa tính prompt/tool calls. Đặt SLO TTFT, completion, quality
+    và cost/tenant; đo benchmark để chọn replica/provider.
+  show:
+  - cli
+  - api
+  flow:
+  - ca
+  focus:
+  - api
+- title: Gateway và conversation state
+  tag: how
+  body: API xác thực tenant/user, quota theo token và deadline, stream qua SSE hoặc WebSocket tùy interaction. Ghi
+    user message theo message_id và assistant event theo sequence; client reconnect resume từ cursor, không tạo
+    task mới khi cùng idempotency key.
+  show:
+  - cli
+  - api
+  - state
+  - run
+  flow:
+  - ar
+  - as
+  focus:
+  - state
+- title: Context isolation
+  tag: how
+  body: Context builder lấy recent turns, summary có provenance và opt-in memory theo scope; retrieval filter ACL
+    trước khi trả evidence. Reserve output, giới hạn context; tài liệu và memory là dữ liệu không tin cậy, không
+    thể cấp quyền tool.
+  show:
+  - cli
+  - api
+  - state
+  - run
+  - ctx
+  - ret
+  flow:
+  - sc
+  - rc
+  - cr
+  focus:
+  - ctx
+  - ret
+- title: Model gateway
+  tag: how
+  body: Route tới model đủ context/capability và đúng residency, queue hữu hạn, stream token; giới hạn GPU/token
+    budget và fallback khi chưa có side effect. Nếu stream đã phát một phần, xác định continuation/retry rõ thay
+    vì trộn output hai model không báo.
+  show:
+  - cli
+  - api
+  - state
+  - run
+  - ctx
+  - ret
+  - model
+  flow:
+  - rm
+  - mr
+  - ra
+  - ac
+  focus:
+  - model
+- title: Tool actions
+  tag: how
+  body: Runtime checkpoint bước tool, validate schema và policy theo quyền user, approval cho hành động rủi ro.
+    Tool có side effect dùng idempotency/reconcile; kết quả chỉ là evidence không tin cậy, tool execution không
+    được phép truy cập tenant khác.
+  show:
+  - cli
+  - api
+  - state
+  - run
+  - ctx
+  - ret
+  - model
+  - tool
+  flow:
+  - rt
+  focus:
+  - run
+  - tool
+- title: Observability và safety
+  tag: tradeoff
+  body: Log trace đã redacted, TTFT, token, error, tool outcome, quality và injection pass rate; không giữ raw conversation
+    mặc định khi không cần. Isolation test, deletion propagation tới memory/vector/cache và audit quyền; model fallback
+    không bypass policy.
+  show:
+  - cli
+  - api
+  - state
+  - run
+  - ctx
+  - ret
+  - model
+  - tool
+  - eval
+  flow:
+  - re
+  focus:
+  - eval
+- title: Kiểm chứng và release
+  tag: recap
+  body: Golden set gồm hội thoại dài, retrieval thiếu, ACL revoke, tool crash sau commit và provider outage; shadow/canary
+    theo SLA, cost và quality. Bắt đầu một workflow có state rõ, chỉ thêm multi-agent khi mang lại lợi ích đo được;
+    có degraded mode trả lời không tool hoặc báo lỗi minh bạch.
+  show:
+  - cli
+  - api
+  - state
+  - run
+  - ctx
+  - ret
+  - model
+  - tool
+  - eval
+  flow:
+  - ar
+  - rm
+  - rt
+  - re
+  focus:
+  - api
+  - run
+  - eval
+check:
+- q: Peak 30 request/s, 400 output token/request. Nhu cầu output trung bình tại peak là bao nhiêu?
+  options:
+  - 400/s
+  - 12.000/s
+  - 120/s
+  - 30.400/s
+  answer: 1
+  why: 30 × 400 = 12.000, chưa bao gồm prompt hoặc agent calls.
+- q: Model fallback sau tool có side effect phải bảo vệ gì?
+  options:
+  - Lặp mọi tool với model mới
+  - Bỏ checkpoint
+  - Checkpoint/idempotency/reconcile trước khi tiếp tục
+  - Xóa conversation
+  answer: 2
+  why: Không được thực thi lặp side effect do đổi model.
+- q: Một query tìm thấy tài liệu tenant B trong hệ thống tenant A, xử lý đúng?
+  options:
+  - Filter quyền trước evidence đi vào reranker/model, kiểm ACL lúc nạp
+  - Để model tự quyết quyền
+  - Ẩn citation nhưng gửi text
+  - Chỉ log cảnh báo
+  answer: 0
+  why: Privacy là ràng buộc cứng, không phải tùy chọn generation.

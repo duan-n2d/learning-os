@@ -1,0 +1,245 @@
+id: vpc-cloud-networking
+chapter: 09 Cloud và triển khai
+order: 48
+title: 'Cloud networking: VPC, subnet, DNS, NAT và private endpoint'
+level: intermediate
+minutes: 15
+summary: Thiết kế ingress, private services và egress theo trust boundary, availability zone và chi phí truyền
+  mạng.
+learn:
+- Region, availability zone và VPC
+- Public/private subnet, route table, security group
+- NAT, ingress và private endpoint
+- Trade-off availability, latency và data transfer
+diagram:
+  nodes:
+  - id: u
+    label: Internet
+    kind: cloud
+    x: 8
+    y: 14
+  - id: lb
+    label: Public LB
+    kind: lb
+    x: 30
+    y: 14
+  - id: az1
+    label: App AZ A
+    kind: service
+    x: 55
+    y: 14
+  - id: az2
+    label: App AZ B
+    kind: service
+    x: 55
+    y: 45
+  - id: db
+    label: Private DB
+    kind: db
+    x: 85
+    y: 28
+  - id: nat
+    label: NAT egress
+    kind: service
+    x: 30
+    y: 45
+  - id: ext
+    label: External API
+    kind: cloud
+    x: 8
+    y: 45
+  - id: obj
+    label: Object storage
+    kind: storage
+    x: 85
+    y: 55
+  edges:
+  - id: a
+    from: u
+    to: lb
+    label: HTTPS
+  - id: b
+    from: lb
+    to: az1
+    label: route
+  - id: c
+    from: lb
+    to: az2
+    label: route
+  - id: d
+    from: az1
+    to: db
+    label: SQL
+  - id: e
+    from: az2
+    to: db
+    label: SQL
+  - id: f
+    from: az2
+    to: nat
+    label: egress
+  - id: g
+    from: nat
+    to: ext
+    label: HTTPS
+  - id: h
+    from: az2
+    to: obj
+    label: private path
+steps:
+- title: Phân vùng hạ tầng cloud
+  tag: problem
+  body: Region là vùng địa lý; availability zone là miền lỗi hạ tầng tương đối tách biệt trong region. VPC
+    là mạng logic với dải IP, subnet, route và chính sách truy cập. Chọn dải địa chỉ còn dư cho scaling và
+    kết nối private, tránh CIDR overlap.
+  key: Thiết kế network cũng là capacity planning và fault isolation.
+  show:
+  - u
+  - lb
+  - az1
+  - az2
+  flow: []
+  focus:
+  - az1
+  - az2
+- title: Ingress qua public endpoint
+  tag: how
+  body: Public load balancer nhận HTTPS qua route tới internet, kiểm tra health và phân traffic tới app trong
+    private subnet. App không cần IP public chỉ vì người dùng truy cập ứng dụng. DNS hostname trỏ tới endpoint
+    ổn định, certificate và route được quản lý có version.
+  key: Public giao tiếp với gateway, private chạy workload.
+  show:
+  - u
+  - lb
+  - az1
+  - az2
+  flow:
+  - a
+  - b
+  - c
+  focus:
+  - lb
+- title: Private database và policy
+  tag: how
+  body: DB nằm trong subnet không có route inbound trực tiếp từ internet; policy stateful/security group chỉ
+    cho app identity/network phù hợp truy cập đúng cổng. Route quyết định đường đi, firewall quyết định lưu
+    lượng nào được phép; hai cơ chế khác nhau. DB còn cần TLS, authn và authorization.
+  key: Không mở cổng DB ra internet để tiện debug.
+  show:
+  - lb
+  - az1
+  - az2
+  - db
+  flow:
+  - b
+  - c
+  - d
+  - e
+  focus:
+  - db
+- title: NAT egress
+  tag: how
+  body: App subnet private vẫn có thể gọi API bên ngoài qua NAT (dịch địa chỉ nguồn cho kết nối đi ra). NAT
+    không tự cung cấp inbound public vào app; policy egress, DNS và TLS vẫn cần kiểm soát. Tính chi phí mỗi
+    GB, số kết nối/port và failure mode khi dùng một NAT chung.
+  key: Private workload có thể outbound mà không nhận inbound trực tiếp.
+  show:
+  - az2
+  - nat
+  - ext
+  flow:
+  - f
+  - g
+  focus:
+  - nat
+- title: Private endpoint
+  tag: how
+  body: Khi gọi object storage hoặc dịch vụ quản lý hỗ trợ private endpoint, traffic đi qua đường private theo
+    khả năng nhà cung cấp thay cho internet/NAT. Điều này giảm surface và có thể giảm phí NAT, nhưng endpoint,
+    DNS và policy riêng cũng có chi phí. So sánh giá, vùng và giới hạn cụ thể khi triển khai.
+  key: Private link là lựa chọn routing và access, không luôn miễn phí.
+  show:
+  - az2
+  - obj
+  - nat
+  - ext
+  flow:
+  - h
+  focus:
+  - obj
+- title: Multi-AZ và lỗi mạng
+  tag: tradeoff
+  body: Phân app và endpoint cần HA qua nhiều AZ; nếu một AZ mất, LB loại target lỗi và còn đủ capacity ở AZ
+    kia. Tránh dependency duy nhất như NAT chỉ một AZ cho toàn fleet khi cần chịu lỗi; cân nhắc giá cross-AZ
+    network và replication. Region failure cần DR riêng.
+  key: Multi-AZ không tự xử lý mọi regional failure.
+  show:
+  - u
+  - lb
+  - az1
+  - az2
+  - db
+  - nat
+  flow:
+  - a
+  - b
+  - c
+  - d
+  - e
+  - f
+  focus:
+  - az1
+  - az2
+- title: Kiểm định kiến trúc
+  tag: recap
+  body: Vẽ CIDR, route, security group, DNS, ingress và egress theo đường đi thực tế. Test database không truy
+    cập công khai, app gọi đúng endpoint, mất một AZ vẫn đạt SLO và không phụ thuộc một đường NAT ngoài ý muốn.
+    Đặt flow log, budget và owner hạ tầng.
+  key: Đường đi nào cũng cần mục đích, quyền truy cập và chi phí.
+  show:
+  - u
+  - lb
+  - az1
+  - az2
+  - db
+  - nat
+  - ext
+  - obj
+  flow:
+  - a
+  - b
+  - c
+  - d
+  - e
+  - f
+  - g
+  - h
+  focus:
+  - lb
+  - nat
+  - db
+check:
+- q: App chạy trong private subnet vẫn cần gọi API internet. Giải pháp phổ biến?
+  options:
+  - Mở public DB
+  - NAT egress có policy và route phù hợp
+  - Đặt từng app IP public bắt buộc
+  - Tắt TLS
+  answer: 1
+  why: NAT cho phép kết nối outbound dịch địa chỉ nguồn; không cần mở inbound trực tiếp.
+- q: Route table và security group khác nhau?
+  options:
+  - Giống hệt nhau
+  - Route mã hóa dữ liệu
+  - Firewall chọn AZ thay route
+  - Route chọn đường đi, security policy quyết định lưu lượng cho phép
+  answer: 3
+  why: Routing và policy filtering giải các vấn đề khác nhau.
+- q: Multi-AZ chịu lỗi một AZ nhưng toàn app private dùng một NAT tại AZ đó. Điểm yếu?
+  options:
+  - NAT có thể trở thành dependency chung khi AZ lỗi
+  - DB tự động public
+  - DNS không còn cần
+  - Không có ảnh hưởng nào
+  answer: 0
+  why: Thiết kế phải xét cả đường egress và các dependency dùng chung.

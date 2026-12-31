@@ -1,0 +1,245 @@
+id: design-ecommerce-checkout
+chapter: 12 Hệ thống hoàn chỉnh
+order: 73
+title: Thiết kế checkout, tồn kho và thanh toán
+level: advanced
+minutes: 16
+summary: Thiết kế checkout với reservation có hạn, trạng thái đơn hàng, idempotent payment và bù trừ khi dependency
+  lỗi.
+learn:
+- Chọn invariants đặt hàng và tồn kho
+- Tách inventory reservation khỏi thanh toán
+- Saga và idempotency
+- Reconcile và kiểm thử lỗi
+concepts:
+- data/idempotency
+diagram:
+  nodes:
+  - id: cli
+    label: Checkout client
+    kind: client
+    x: 10
+    y: 30
+  - id: ord
+    label: Order service
+    kind: service
+    x: 35
+    y: 30
+  - id: odb
+    label: Order state
+    kind: db
+    x: 35
+    y: 12
+  - id: inv
+    label: Inventory API
+    kind: service
+    x: 60
+    y: 12
+  - id: stock
+    label: Inventory DB
+    kind: db
+    x: 85
+    y: 12
+  - id: pay
+    label: Payment adapter
+    kind: service
+    x: 60
+    y: 48
+  - id: provider
+    label: Payment provider
+    kind: cloud
+    x: 85
+    y: 48
+  - id: event
+    label: Outbox + events
+    kind: queue
+    x: 85
+    y: 30
+  edges:
+  - id: co
+    from: cli
+    to: ord
+    label: checkout key
+  - id: od
+    from: ord
+    to: odb
+    label: pending order
+  - id: oi
+    from: ord
+    to: inv
+    label: reserve
+  - id: is
+    from: inv
+    to: stock
+    label: atomic decrement
+  - id: op
+    from: ord
+    to: pay
+    label: authorize/capture
+  - id: pp
+    from: pay
+    to: provider
+    label: idempotency
+  - id: oe
+    from: ord
+    to: event
+    label: committed state
+  - id: po
+    from: pay
+    to: ord
+    label: verified status
+  - id: io
+    from: inv
+    to: ord
+    label: reservation result
+steps:
+- title: Invariants và tải
+  tag: problem
+  body: 'Flash sale còn 100 sản phẩm, 10.000 checkout cùng lúc: không được xác nhận hơn tồn khả dụng, không thu
+    tiền hai lần. Giỏ hàng chỉ là ý định; order state mới là nguồn sự thật, deadline và hành vi partial failure
+    phải rõ.'
+  show:
+  - cli
+  - ord
+  - odb
+  flow:
+  - co
+  - od
+  focus:
+  - odb
+- title: Order idempotency
+  tag: how
+  body: POST checkout mang idempotency key theo user/request fingerprint; transaction tạo PENDING nếu chưa có, unique
+    constraint ngăn hai đơn logic cho retry. Nếu key lặp nhưng payload khác, trả conflict thay vì ghi đè.
+  show:
+  - cli
+  - ord
+  - odb
+  flow:
+  - od
+  focus:
+  - cli
+  - ord
+- title: Reserve tồn kho
+  tag: how
+  body: Inventory ghi reservation_id, expires_at và tăng reserved/giảm available atomically nếu đủ; không read rồi
+    trừ rời rạc. Với nhiều SKU, transaction trong cùng shard hoặc reservation từng phần có bù trừ; không giữ DB
+    lock xuyên lời gọi payment.
+  show:
+  - cli
+  - ord
+  - odb
+  - inv
+  - stock
+  flow:
+  - oi
+  - is
+  - io
+  focus:
+  - stock
+- title: Thanh toán ngoài DB
+  tag: how
+  body: Payment adapter dùng provider idempotency key ổn định, lưu payment attempt và verify callback. Timeout chỉ
+    nói chưa nhận câu trả lời, không khẳng định thất bại; query provider và reconcile trước retry capture.
+  show:
+  - cli
+  - ord
+  - odb
+  - inv
+  - stock
+  - pay
+  - provider
+  flow:
+  - op
+  - pp
+  focus:
+  - pay
+  - provider
+- title: Saga trạng thái
+  tag: how
+  body: Khi payment xác nhận, Inventory atomically chuyển reservation ACTIVE→CONFIRMED nếu còn hiệu lực; sau đó
+    Order commit CONFIRMED và ghi outbox cùng giao dịch local. Nếu không đủ hàng, hủy; nếu thanh toán có nhưng reservation
+    hết hạn, void/refund theo contract; compensation cũng có retry/idempotency.
+  show:
+  - cli
+  - ord
+  - odb
+  - inv
+  - stock
+  - pay
+  - provider
+  - event
+  flow:
+  - po
+  - oe
+  focus:
+  - ord
+  - event
+- title: Race khi hết hạn
+  tag: tradeoff
+  body: Release reservation cần điều kiện trạng thái và version (chỉ ACTIVE→EXPIRED một lần); Inventory phải chuyển
+    ACTIVE→CONFIRMED atomically với điều kiện trên reservation token và thời hạn, để release không thắng race sau
+    lúc check. Saga chưa phải atomic toàn hệ thống, nên lưu pending/compensating rõ và reconcile khi stuck.
+  show:
+  - cli
+  - ord
+  - odb
+  - inv
+  - stock
+  - pay
+  - provider
+  - event
+  flow:
+  - io
+  - is
+  - po
+  focus:
+  - inv
+  - pay
+- title: Kiểm chứng
+  tag: recap
+  body: Fault test hai checkout cùng SKU cuối, timeout sau capture, callback đảo thứ tự, crash sau commit trước
+    publish. Theo dõi pending age, oversell invariant, duplicate charge, refund backlog; bảo vệ inventory/payment
+    bằng rate limit và queue phù hợp.
+  show:
+  - cli
+  - ord
+  - odb
+  - inv
+  - stock
+  - pay
+  - provider
+  - event
+  flow:
+  - od
+  - pp
+  - oe
+  focus:
+  - odb
+  - stock
+  - provider
+check:
+- q: Hai khách mua SKU cuối cùng. Cơ chế nào giữ tồn kho không âm?
+  options:
+  - Read stock rồi cập nhật sau
+  - Conditional atomic reservation/transaction kiểm available
+  - Cache TTL 1 giờ
+  - Tăng số replica đọc
+  answer: 1
+  why: Reservation cần thao tác kiểm và trừ nguyên tử.
+- q: Timeout khi capture payment, bước tiếp theo an toàn?
+  options:
+  - Dò provider và dùng idempotency key/reconcile trước retry
+  - Capture bằng ID mới ngay
+  - Mark failed vĩnh viễn
+  - Xóa order
+  answer: 0
+  why: Provider có thể đã thực hiện charge dù response timeout.
+- q: Payment đã thành công nhưng reservation không thể confirm, Saga làm gì?
+  options:
+  - Giữ order confirm dù hết hàng
+  - Chỉ tăng timeout
+  - Vào trạng thái bù trừ/void/refund theo chính sách, reconcile
+  - Xóa log
+  answer: 2
+  why: Saga dùng compensation có thể retry, không giả định rollback xuyên provider.

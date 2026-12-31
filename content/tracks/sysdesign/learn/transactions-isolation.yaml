@@ -1,6 +1,6 @@
 id: transactions-isolation
-chapter: "03 Dữ liệu và lưu trữ"
-order: 18
+chapter: 03 Dữ liệu và lưu trữ
+order: 19
 title: Transaction và isolation level
 level: advanced
 minutes: 14
@@ -69,7 +69,7 @@ steps:
   - title: MVCC, đọc không chặn ghi
     tag: how
     body: |
-      Nhiều database (PostgreSQL, Oracle, InnoDB) giữ nhiều phiên bản của mỗi dòng. Mỗi transaction đọc theo một snapshot nhất quán, nên người đọc không chặn người ghi và ngược lại. Chỉ ghi vào cùng một dòng mới xung đột.
+      Nhiều database (PostgreSQL, Oracle, InnoDB) giữ nhiều phiên bản của mỗi dòng. Các lệnh đọc thường dùng snapshot nhất quán theo mức isolation (theo statement hoặc transaction), giúp đọc thường không chặn ghi và ngược lại. Tuy vậy, unique constraint, explicit lock, DDL và xung đột serialization vẫn có thể chặn hoặc khiến transaction retry, kể cả khi hai writer sửa các dòng khác nhau.
     show: [t1, db, log, t2, mvcc]
     flow: [e2, e4]
     focus: [mvcc]

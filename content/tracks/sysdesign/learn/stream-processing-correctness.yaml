@@ -1,0 +1,204 @@
+id: stream-processing-correctness
+chapter: 10 Thiết kế hệ thống dữ liệu
+order: 57
+title: 'Stream processing correctness: offset, checkpoint và sink'
+level: advanced
+minutes: 14
+summary: Thiết kế xử lý stream có checkpoint, replay, partition ordering và idempotent sink; hiểu phạm vi exactly-once.
+learn:
+- Partition và consumer group
+- State, offset, checkpoint và recovery
+- At-least-once và exactly-once theo phạm vi
+- Schema evolution và late events
+concepts:
+- data/streaming
+- data/exactly-once
+- data/idempotency
+- data/kafka
+diagram:
+  nodes:
+  - id: src
+    label: Event producer
+    kind: service
+    x: 8
+    y: 30
+  - id: log
+    label: Partition log
+    kind: queue
+    x: 30
+    y: 30
+  - id: job
+    label: Stream worker
+    kind: service
+    x: 55
+    y: 12
+  - id: state
+    label: Checkpoint
+    kind: storage
+    x: 55
+    y: 48
+  - id: sink
+    label: Serving sink
+    kind: db
+    x: 85
+    y: 12
+  - id: bad
+    label: DLQ / correction
+    kind: queue
+    x: 85
+    y: 48
+  edges:
+  - id: sl
+    from: src
+    to: log
+    label: key + event ID
+  - id: lj
+    from: log
+    to: job
+    label: ordered per part
+  - id: js
+    from: job
+    to: state
+    label: state + offset
+  - id: sj
+    from: state
+    to: job
+    label: restore
+  - id: jt
+    from: job
+    to: sink
+    label: commit result
+  - id: jb
+    from: job
+    to: bad
+    label: late / invalid
+  - id: bl
+    from: bad
+    to: log
+    label: replay
+steps:
+- title: Sự kiện là dữ liệu có thể replay
+  tag: problem
+  body: Order log nhận event với event ID, source version và event time. Khi consumer crash, broker có thể redeliver.
+    Không giả định mỗi message chỉ xuất hiện một lần hoặc thứ tự toàn cục.
+  show:
+  - src
+  - log
+  flow:
+  - sl
+  focus:
+  - log
+- title: Partition là đơn vị ordering
+  tag: how
+  body: Chọn key phù hợp, ví dụ order_id, để sự kiện cùng key vào một partition. Nhiều partition tăng parallelism nhưng
+    không đảm bảo thứ tự giữa partition; repartition phải quản lý tính đúng của state keyed.
+  show:
+  - src
+  - log
+  - job
+  flow:
+  - lj
+  focus:
+  - job
+- title: Checkpoint để phục hồi state
+  tag: how
+  body: Stateful aggregation lưu operator state và vị trí đọc đã nhất quán theo cơ chế engine. Khi worker chết, restore
+    checkpoint và đọc lại từ offset đã lưu; checkpoint quá thưa làm replay lâu, quá dày tăng overhead.
+  show:
+  - src
+  - log
+  - job
+  - state
+  flow:
+  - js
+  focus:
+  - state
+- title: Crash giữa ghi và ack
+  tag: how
+  body: Nếu ghi sink thành công rồi crash trước commit offset/checkpoint, replay có thể ghi lần nữa. Sử dụng transactional
+    sink hỗ trợ commit phối hợp hoặc idempotent upsert/event ID version để xử lý trùng.
+  show:
+  - src
+  - log
+  - job
+  - state
+  - sink
+  flow:
+  - jt
+  focus:
+  - sink
+- title: Exactly-once có ranh giới
+  tag: tradeoff
+  body: Engine có thể đảm bảo state nội bộ exactly-once, nhưng email, API external hay sink không transaction vẫn có side
+    effect trùng. Mô tả guarantee end-to-end theo từng source, processor và sink, cùng điều kiện recovery.
+  show:
+  - src
+  - log
+  - job
+  - state
+  - sink
+  flow:
+  - sj
+  - jt
+  focus:
+  - job
+  - sink
+- title: Schema và late event
+  tag: how
+  body: Schema tương thích và contract giúp consumer đọc version mới; event đến muộn cần cửa sổ allowed lateness hoặc
+    correction. Cách ly poison event, ghi reason và replay có kiểm soát, không tự đưa mọi lỗi vào DLQ rồi quên.
+  show:
+  - src
+  - log
+  - job
+  - state
+  - sink
+  - bad
+  flow:
+  - jb
+  focus:
+  - bad
+- title: Chứng minh qua failure tests
+  tag: recap
+  body: Kill worker sau ghi sink trước checkpoint; restore và xác nhận metric không nhân đôi. Test event đảo thứ tự, poison
+    event, rebalance và replay; đo consumer lag, checkpoint age và output freshness SLO.
+  show:
+  - src
+  - log
+  - job
+  - state
+  - sink
+  - bad
+  flow:
+  - sj
+  - lj
+  - jt
+  - bl
+  focus:
+  - state
+  - sink
+check:
+- q: Consumer ghi kết quả xong crash trước commit offset. Điều nào đúng?
+  options:
+  - Broker chắc chắn xóa event
+  - Có thể replay; cần transaction/idem ở sink
+  - Chỉ cần tăng partition
+  - Không thể chạy lại
+  answer: 1
+  why: At-least-once redelivery yêu cầu xử lý side effect trùng.
+- q: Thứ tự sự kiện được đảm bảo ở mức nào với một partition log thông thường?
+  options:
+  - Mọi producer trên toàn cluster
+  - Mọi database
+  - Trong partition theo log position
+  - Theo wall clock toàn thế giới
+  answer: 2
+  why: Partition cung cấp log order, không phải thứ tự toàn cục.
+- q: Engine bảo đảm exactly-once state, gửi email qua API không idempotent. Có bảo đảm email chỉ gửi một lần?
+  options:
+  - Có tự động
+  - Chỉ khi email dài hơn 1 KB
+  - Có nếu event time tăng
+  - Không, cần guarantee phía sink/side effect
+  answer: 3
+  why: Tính đúng bên trong engine không tự mở rộng ra hệ thống ngoài.

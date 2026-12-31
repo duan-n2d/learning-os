@@ -1,0 +1,230 @@
+id: data-quality-recovery-governance
+chapter: 10 Thiết kế hệ thống dữ liệu
+order: 58
+title: Data contract, backfill và governance
+level: advanced
+minutes: 16
+summary: Thiết kế pipeline có hợp đồng dữ liệu, vùng cách ly, replay có kiểm soát, lineage và kiểm chứng trước khi
+  publish.
+learn:
+- Xác lập contract và version
+- Chặn dữ liệu lỗi tại quality gate
+- Replay/backfill idempotent
+- Theo dõi lineage và SLO
+concepts:
+- data/data-quality
+- data/idempotency
+- data/orchestration
+- data/pii-protection
+diagram:
+  nodes:
+  - id: src
+    label: Nguồn v1/v2
+    kind: db
+    x: 10
+    y: 12
+  - id: raw
+    label: Raw immutable
+    kind: storage
+    x: 35
+    y: 12
+  - id: gate
+    label: Quality gate
+    kind: service
+    x: 60
+    y: 12
+  - id: bad
+    label: Quarantine
+    kind: storage
+    x: 85
+    y: 12
+  - id: stage
+    label: Staging
+    kind: storage
+    x: 60
+    y: 30
+  - id: pub
+    label: Published
+    kind: db
+    x: 85
+    y: 30
+  - id: orch
+    label: Orchestrator
+    kind: service
+    x: 35
+    y: 48
+  - id: cat
+    label: Catalog lineage
+    kind: generic
+    x: 85
+    y: 48
+  edges:
+  - id: sr
+    from: src
+    to: raw
+    label: events
+  - id: rg
+    from: raw
+    to: gate
+    label: validate
+  - id: gb
+    from: gate
+    to: bad
+    label: reject
+  - id: gs
+    from: gate
+    to: stage
+    label: accept
+  - id: sp
+    from: stage
+    to: pub
+    label: atomic switch
+  - id: or
+    from: orch
+    to: raw
+    label: replay
+  - id: os
+    from: orch
+    to: stage
+    label: run version
+  - id: pc
+    from: pub
+    to: cat
+    label: version lineage
+  - id: sc
+    from: src
+    to: cat
+    label: contract
+steps:
+- title: Contract trước pipeline
+  tag: problem
+  body: Nguồn đổi amount từ integer cents thành chuỗi currency; parser vẫn chạy nhưng tổng tiền sai. Contract phải
+    định nghĩa grain, key, kiểu, đơn vị, null, chủ sở hữu và chính sách tương thích khi phát hành version.
+  show:
+  - src
+  focus:
+  - src
+- title: Raw và replay
+  tag: how
+  body: Giữ đầu vào đã nhận, version schema, source offset và metadata ingest; hạn chế PII và áp dụng retention/xóa
+    theo yêu cầu, không mặc định giữ vĩnh viễn. Từ raw có thể dựng lại sau khi điều chỉnh logic mà không tải DB
+    nguồn.
+  show:
+  - src
+  - raw
+  flow:
+  - sr
+  focus:
+  - raw
+- title: Quality gate có nhánh thất bại
+  tag: how
+  body: Kiểm uniqueness, null, referential integrity, freshness và đối soát count/sum theo grain. Quarantine lỗi
+    kèm lý do, không log payload nhạy cảm, cảnh báo owner; chỉ publish phần hợp lệ nếu contract cho phép.
+  show:
+  - src
+  - raw
+  - gate
+  - bad
+  flow:
+  - rg
+  - gb
+  focus:
+  - gate
+  - bad
+- title: Publish nhất quán
+  tag: how
+  body: Ghi staging theo run_id và kiểm tổng; commit manifest/snapshot hoặc swap partition atomically nếu engine
+    hỗ trợ. Đừng cho dashboard đọc partition nửa cũ nửa mới.
+  show:
+  - src
+  - raw
+  - gate
+  - bad
+  - stage
+  - pub
+  flow:
+  - gs
+  - sp
+  focus:
+  - stage
+  - pub
+- title: Backfill có giới hạn
+  tag: how
+  body: Orchestrator chạy DAG với khoảng ngày, code version và input snapshot; ghi đè partition mục tiêu hoặc MERGE
+    khóa ổn định, chống trùng khi retry. Backfill sang vùng staging riêng rồi đối chiếu bản live trước khi chuyển.
+  show:
+  - src
+  - raw
+  - gate
+  - bad
+  - stage
+  - pub
+  - orch
+  flow:
+  - or
+  - os
+  focus:
+  - orch
+- title: Lineage và catalog
+  tag: how
+  body: Đăng ký dataset, owner, schema, classification và dependency/lineage; downstream biết bản transform nào
+    ảnh hưởng metric và có thể xem impacted tables. Dùng RBAC/column policy, audit và deletion lineage để dữ liệu
+    bị thu hồi không xuất hiện lại sau replay.
+  show:
+  - src
+  - raw
+  - gate
+  - bad
+  - stage
+  - pub
+  - orch
+  - cat
+  flow:
+  - pc
+  - sc
+  focus:
+  - cat
+- title: Sẵn sàng vận hành
+  tag: recap
+  body: 'Đặt freshness SLO, tỷ lệ reject, thời gian khôi phục, cảnh báo theo owner; fault test crash giữa commit
+    và checkpoint. Bài lab liên quan: [ranh giới commit](/learn/data-eng/b1-commit-boundary), [quality gate publish](/learn/data-eng/b3-quality-gate-publish).'
+  show:
+  - src
+  - raw
+  - gate
+  - bad
+  - stage
+  - pub
+  - orch
+  - cat
+  flow:
+  - sp
+  - pc
+  focus:
+  - pub
+  - cat
+check:
+- q: Backfill 10 ngày, job mới chỉ tạo staging đủ 7 ngày rồi crash. Dashboard nên đọc bản nào?
+  options:
+  - Bản staging 7 ngày cộng 3 ngày cũ bất kể consistency
+  - Snapshot published ổn định trước khi backfill
+  - Xóa mọi partition
+  - Luôn chọn file timestamp mới nhất
+  answer: 1
+  why: Giữ snapshot live đến khi staging hoàn tất, đối soát và commit; không xuất bản dữ liệu nửa cũ nửa mới.
+- q: Schema v2 bỏ cột bắt buộc mà consumer chưa đổi. Làm gì?
+  options:
+  - Tự điền 0
+  - Publish vì parse được
+  - Xử lý như breaking change, version và migration/gate
+  - Bỏ consumer
+  answer: 2
+  why: Schema parse được chưa đủ, cần cam kết nghĩa dữ liệu và chuyển đổi tương thích.
+- q: Dataset sai đã dùng bởi 12 dashboard, công cụ nào tìm phạm vi tác động?
+  options:
+  - Lineage có version và owner
+  - CPU metric
+  - TCP keepalive
+  - Bloom filter
+  answer: 0
+  why: Lineage truy vết upstream/downstream để chọn phạm vi rollback và thông báo.

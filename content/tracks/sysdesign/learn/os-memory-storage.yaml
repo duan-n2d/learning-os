@@ -1,0 +1,101 @@
+id: os-memory-storage
+chapter: 01 Nền tảng
+order: 4
+title: Hệ điều hành, bộ nhớ và I/O
+level: intermediate
+minutes: 14
+summary: Hiểu CPU, process, thread, virtual memory, cache và đường đi từ ứng dụng đến đĩa để tìm đúng giới hạn tài nguyên.
+learn:
+  - Process, thread, scheduler và system call
+  - Stack, heap, virtual memory và page fault
+  - CPU cache, RAM, page cache, disk và độ bền
+  - Phân biệt CPU-bound, memory-bound và I/O-bound
+diagram:
+  nodes:
+    - {id: app, label: Process, kind: service, x: 8, y: 30}
+    - {id: thread, label: Thread, kind: generic, x: 29, y: 12}
+    - {id: cpu, label: CPU / L1-L3, kind: server, x: 53, y: 12}
+    - {id: heap, label: Virtual memory, kind: generic, x: 29, y: 48}
+    - {id: ram, label: RAM / page cache, kind: cache, x: 53, y: 48}
+    - {id: disk, label: SSD / disk, kind: storage, x: 82, y: 48}
+    - {id: kernel, label: OS kernel, kind: service, x: 82, y: 12}
+  edges:
+    - {id: a, from: app, to: thread, label: schedule}
+    - {id: b, from: thread, to: cpu, label: execute}
+    - {id: c, from: app, to: heap, label: allocate}
+    - {id: d, from: heap, to: ram, label: map pages}
+    - {id: e, from: thread, to: kernel, label: syscall}
+    - {id: f, from: kernel, to: ram, label: read/write}
+    - {id: g, from: ram, to: disk, label: flush/read}
+    - {id: h, from: cpu, to: ram, label: cache miss}
+steps:
+  - title: Process và thread
+    tag: problem
+    body: |
+      Process sở hữu không gian địa chỉ ảo và tài nguyên như file descriptor; các thread trong process chia sẻ nhiều tài nguyên nhưng có stack và trạng thái thực thi riêng. Một service có thể chạy nhiều process hoặc nhiều thread tùy cách cô lập và mô hình thực thi.
+    show: [app, thread]
+    focus: [thread]
+    flow: [a]
+  - title: Scheduler và CPU
+    tag: how
+    body: |
+      OS scheduler chọn thread có thể chạy để đưa lên core CPU. Context switch lưu và khôi phục trạng thái; quá nhiều thread runnable làm tăng overhead. Nhiều core cho phép chạy song song thật sự, nhưng workload bị khóa hoặc chủ yếu một thread không tự scale theo số core.
+    show: [app, thread, cpu]
+    focus: [cpu]
+    flow: [a, b]
+  - title: Stack, heap và cấp phát
+    tag: how
+    body: |
+      Stack chứa frame lời gọi và thường có lifetime tự động; heap chứa dữ liệu được cấp phát động theo runtime. Tăng số object sống hoặc giữ tham chiếu lâu có thể làm heap phình; runtime có GC còn phải dành CPU và thời gian để thu hồi bộ nhớ. Phân tích allocation profile trước khi chỉ tăng RAM.
+    show: [app, thread, cpu, heap]
+    focus: [heap]
+    flow: [c]
+  - title: Virtual memory và page fault
+    tag: how
+    body: |
+      CPU dùng địa chỉ ảo, hệ điều hành ánh xạ page sang RAM với page table; TLB giúp cache ánh xạ đó. Page fault có thể xảy ra khi cần nạp hoặc cấp phát page, không phải lúc nào cũng chạm đĩa. Thiếu RAM dẫn đến eviction, swap hoặc OOM tùy chính sách, có thể làm latency đột biến.
+    show: [app, thread, cpu, heap, ram]
+    focus: [ram]
+    flow: [d]
+  - title: CPU cache không phải application cache
+    tag: how
+    body: |
+      CPU ưu tiên dữ liệu gần (L1/L2/L3) trước RAM. Cache miss làm CPU phải chờ dữ liệu; truy cập tuần tự, dữ liệu bố trí liên tục và batch phù hợp có thể cải thiện locality. Đo IPC, cache miss và memory bandwidth khi thêm core vẫn không tăng throughput.
+    show: [app, thread, cpu, heap, ram]
+    focus: [cpu, ram]
+    flow: [h]
+  - title: System call và page cache
+    tag: how
+    body: |
+      Ứng dụng gọi hệ điều hành qua syscall như read/write. Nhiều lần read nhỏ có thể gây overhead; buffer và batching giảm số lần gọi. Khi dữ liệu file đã nằm trong page cache, read có thể không cần đĩa; kiểm tra cold và warm cache riêng.
+    show: [app, thread, cpu, heap, ram, kernel]
+    focus: [kernel, ram]
+    flow: [e, f]
+  - title: Disk I/O và durability
+    tag: tradeoff
+    body: |
+      write có thể trả về khi dữ liệu mới vào buffer/page cache, chưa bền khi máy mất điện. Database dùng WAL và cơ chế flush đồng bộ như fsync theo hợp đồng durability; chi phí phụ thuộc thiết bị và cấu hình. Đọc ngẫu nhiên và ghi đồng bộ thường nhạy với IOPS, còn đọc tuần tự lớn nhạy với bandwidth.
+    show: [app, thread, cpu, heap, ram, kernel, disk]
+    focus: [disk]
+    flow: [g]
+  - title: Tìm đúng bottleneck
+    tag: recap
+    body: |
+      CPU cao cùng run queue dài gợi ý CPU-bound; thời gian chờ I/O và disk queue lớn gợi ý I/O-bound; GC thường xuyên hay memory pressure gợi ý memory-bound. Vẫn cần đo thực tế, ví dụ Flame graph, profiling, hệ thống metrics và thử nghiệm nhỏ trước khi đề xuất scale.
+    show: [app, thread, cpu, heap, ram, kernel, disk]
+    focus: [cpu, disk]
+    flow: [b, h, e, f, g]
+    key: Không tối ưu một resource chỉ vì nó xuất hiện trong sơ đồ.
+check:
+  - q: Service chậm khi dữ liệu mới nhưng lần đọc sau rất nhanh dù không có Redis. Khả năng nào hợp lý?
+    options: [Disk luôn nhanh hơn RAM, File page cache của OS giữ dữ liệu đã đọc, Mọi request chắc chắn chạy song song, Virtual memory tự nén API]
+    answer: 1
+    why: Page cache có thể phục vụ lần đọc sau từ RAM; cần kiểm tra thay vì kết luận chỉ từ hiện tượng.
+  - q: Khi write() trả OK, điều gì chắc chắn đúng?
+    options: [Dữ liệu luôn đã bền khi mất điện, Cả ba replica đã xác nhận, Không thể có page fault nữa, Cần xem semantics và cơ chế flush trước khi kết luận durability]
+    answer: 3
+    why: write có thể chỉ đưa bytes vào buffer/page cache; durability đòi hỏi hợp đồng flush phù hợp.
+  - q: Workload tính toán một thread chạy hết một core, không có lock hay I/O. Thêm core mà không đổi thiết kế có tác dụng gì?
+    options: [Không tự động tăng tốc đoạn tính toán tuần tự, Tự chia mỗi phép tính thành nhiều thread, Tự tăng bộ nhớ cache vô hạn, Đảm bảo p99 giảm đúng một nửa]
+    answer: 0
+    why: Chỉ khi có phần công việc song song hoặc request độc lập được đưa ra nhiều core mới tận dụng thêm core.

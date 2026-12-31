@@ -1,0 +1,228 @@
+id: ddd-hexagonal-architecture
+chapter: 06 Kiến trúc phần mềm
+order: 36
+title: DDD, layered, clean và hexagonal architecture
+level: intermediate
+minutes: 16
+summary: Giữ business rule độc lập framework, mô hình domain và ranh giới adapter để thay database hoặc interface
+  không làm hỏng logic.
+learn:
+- Bounded context, aggregate và invariant
+- Layered, Clean và Hexagonal Architecture
+- Ports và adapters, dependency inversion
+- Khi nào kiến trúc nhiều lớp gây overengineering
+diagram:
+  nodes:
+  - id: req
+    label: HTTP handler
+    kind: client
+    x: 8
+    y: 12
+  - id: use
+    label: Use case
+    kind: service
+    x: 35
+    y: 12
+  - id: dom
+    label: Domain / Order
+    kind: generic
+    x: 60
+    y: 12
+  - id: port
+    label: Repository port
+    kind: generic
+    x: 35
+    y: 42
+  - id: ad
+    label: SQL adapter
+    kind: service
+    x: 60
+    y: 42
+  - id: db
+    label: Database
+    kind: db
+    x: 88
+    y: 42
+  - id: test
+    label: Fake adapter
+    kind: generic
+    x: 8
+    y: 42
+  - id: ship
+    label: Shipping domain
+    kind: service
+    x: 88
+    y: 12
+  edges:
+  - id: a
+    from: req
+    to: use
+    label: command
+  - id: b
+    from: use
+    to: dom
+    label: rule
+  - id: c
+    from: use
+    to: port
+    label: save
+  - id: d
+    from: ad
+    to: port
+    label: implements
+  - id: e
+    from: ad
+    to: db
+    label: SQL
+  - id: f
+    from: test
+    to: port
+    label: implements
+  - id: g
+    from: dom
+    to: ship
+    label: event
+steps:
+- title: Logic gắn cứng vào hạ tầng
+  tag: problem
+  body: Khi HTTP handler vừa parse request, kiểm tra stock, tính tổng tiền và viết SQL, thay schema/chuyển
+    API làm nhiều test hỏng. Business rule dễ bị lặp ở các entry point. Layered architecture phân trách nhiệm
+    nhưng chưa tự động đảm bảo hướng phụ thuộc.
+  key: Không trộn business rule với I/O.
+  show:
+  - req
+  - use
+  - db
+  flow: []
+  focus:
+  - req
+  - db
+- title: Mô hình hóa theo DDD
+  tag: idea
+  body: Bounded context Order định nghĩa từ ngữ và luật riêng; Shipping có thể hiểu trạng thái giao hàng khác.
+    Aggregate Order giữ invariant như tổng tiền và số lượng hợp lệ trong một ranh giới nhất quán. Không cần
+    áp DDD chiến thuật vào CRUD đơn giản.
+  key: Mô hình theo nghiệp vụ, không chỉ theo bảng.
+  show:
+  - req
+  - use
+  - dom
+  - ship
+  flow:
+  - b
+  focus:
+  - dom
+  - ship
+- title: Tách use case
+  tag: how
+  body: HTTP handler chuyển request thành command, use case điều phối domain và transaction, không chứa mã
+    giao tiếp HTTP. Domain chỉ quyết định hành vi hợp lệ của Order. Layered hướng vào domain giúp rule được
+    tái sử dụng từ CLI hoặc queue consumer.
+  key: Ứng dụng điều phối, domain quyết định nghiệp vụ.
+  show:
+  - req
+  - use
+  - dom
+  flow:
+  - a
+  - b
+  focus:
+  - use
+  - dom
+- title: Port và adapter
+  tag: how
+  body: Use case cần lưu order nhưng chỉ gọi Repository port, không gọi trực tiếp thư viện SQL. SQL adapter
+    thực hiện interface do lõi định nghĩa và được đưa vào lúc khởi tạo. Hexagonal và Clean cùng hướng dependency
+    của code về phía lõi, không phải yêu cầu cấu trúc thư mục cố định.
+  key: Port định nghĩa nhu cầu, adapter thực hiện chi tiết.
+  show:
+  - req
+  - use
+  - dom
+  - port
+  - ad
+  - db
+  flow:
+  - c
+  - d
+  - e
+  focus:
+  - port
+  - ad
+- title: Thử nghiệm không cần database
+  tag: how
+  body: Inject fake repository để kiểm tra quy tắc không cho đặt số lượng âm và tổng tiền không sai. Fake không
+    chứng minh đúng isolation, transaction hoặc query SQL; những điều đó cần integration test với storage thực.
+  key: Tách unit test business rule khỏi integration test.
+  show:
+  - use
+  - dom
+  - port
+  - test
+  flow:
+  - b
+  - c
+  - f
+  focus:
+  - test
+- title: Ranh giới giữa context
+  tag: how
+  body: Order phát OrderPlaced dựa vào trạng thái đã commit; Shipping tiếp nhận qua hợp đồng public, chuyển
+    sang từ vựng riêng nếu cần. Không chia sẻ trực tiếp domain entity mutable giữa hai context. Nếu invariant
+    cần transaction cục bộ xuyên phần này, xem lại ranh giới.
+  key: Context là ranh giới ý nghĩa và ownership.
+  show:
+  - use
+  - dom
+  - ship
+  - port
+  - ad
+  - db
+  flow:
+  - g
+  focus:
+  - ship
+- title: Giới hạn độ phức tạp
+  tag: tradeoff
+  body: Một dịch vụ chỉ đọc bảng và trả JSON có thể dùng handler, service, repository gọn nhẹ. Khi rule thay
+    đổi nhiều và có nhiều nguồn vào, dùng domain và port để giảm coupling; tránh tạo interface chỉ để bao một
+    hàm không có nhu cầu thay thế. Ghi quyết định và kiểm chứng bằng test.
+  key: Mỗi abstraction phải trả nợ bằng lợi ích cụ thể.
+  show:
+  - req
+  - use
+  - dom
+  - port
+  - ad
+  - db
+  - test
+  - ship
+  flow: []
+  focus:
+  - use
+  - port
+check:
+- q: Use case chứa câu SQL phụ thuộc thư viện cụ thể. Muốn thay adapter mà giữ nguyên nghiệp vụ, nên làm gì?
+  options:
+  - Thêm interface repository do lõi định nghĩa và inject adapter
+  - Đổi tên thư mục domain
+  - Bỏ mọi test
+  - Thêm HTTP gateway
+  answer: 0
+  why: Đảo hướng phụ thuộc giữ use case độc lập hạ tầng; đổi tên thư mục không giải coupling.
+- q: Order và Shipping cùng dùng từ status nhưng ý nghĩa khác nhau. Giải pháp DDD hợp lý?
+  options:
+  - Bắt buộc dùng một enum toàn công ty
+  - Cho mọi module query cùng bảng
+  - Tách bounded context và ánh xạ hợp đồng rõ
+  - Loại bỏ trạng thái
+  answer: 2
+  why: Bounded context giới hạn ý nghĩa của model; hợp đồng ánh xạ tránh phụ thuộc ngầm.
+- q: Fake repository chạy tốt. Kết luận nào đúng?
+  options:
+  - Đã chứng minh query SQL nhanh
+  - Đã kiểm tra isolation level
+  - Không cần integration test
+  - Kiểm tra được rule lõi; adapter còn cần test tích hợp
+  answer: 3
+  why: Fake không mô phỏng đúng mọi semantics của storage.

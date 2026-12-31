@@ -1,0 +1,102 @@
+id: distributed-time-order
+chapter: 04 Hệ phân tán
+order: 26
+title: Đồng hồ phân tán, causality và ordering
+level: advanced
+minutes: 15
+summary: Xử lý clock skew, logical clock và quan hệ nhân quả để tránh phụ thuộc sai vào timestamp giữa nhiều máy.
+learn:
+  - Wall clock, monotonic clock và drift/skew
+  - Happens-before, Lamport clock và vector clock
+  - Khi nào cần per-key order, total order hoặc causal order
+  - Trade-off khi dùng timestamp và sequencer
+diagram:
+  nodes:
+    - {id: a, label: Service A, kind: service, x: 10, y: 12}
+    - {id: b, label: Service B, kind: service, x: 10, y: 48}
+    - {id: ntp, label: Time source, kind: cloud, x: 38, y: 6}
+    - {id: m, label: Logical clock, kind: generic, x: 38, y: 30}
+    - {id: v, label: Vector clock, kind: generic, x: 38, y: 54}
+    - {id: seq, label: Sequencer/log, kind: queue, x: 65, y: 30}
+    - {id: out, label: Consumer, kind: client, x: 88, y: 30}
+  edges:
+    - {id: na, from: ntp, to: a, label: sync}
+    - {id: nb, from: ntp, to: b, label: sync}
+    - {id: ab, from: a, to: b, label: message}
+    - {id: am, from: a, to: m, label: tick}
+    - {id: bm, from: b, to: m, label: max + 1}
+    - {id: av, from: a, to: v, label: merge}
+    - {id: bv, from: b, to: v, label: merge}
+    - {id: as, from: a, to: seq, label: append}
+    - {id: bs, from: b, to: seq, label: append}
+    - {id: so, from: seq, to: out, label: offset order}
+steps:
+  - title: Hai đồng hồ không chạy hoàn toàn giống nhau
+    tag: problem
+    body: |
+      A ghi sự kiện lúc 10:00:02 theo đồng hồ của A; B thấy 10:00:01 dù xử lý sau A. Clock drift do tốc độ đồng hồ khác, skew là chênh lệch tại một thời điểm. Wall clock dùng cho lịch và timestamp hiển thị, không tự tạo thứ tự nhân quả.
+    show: [a, b]
+    focus: [a, b]
+  - title: Time synchronization và monotonic time
+    tag: idea
+    body: |
+      NTP giảm sai số nhưng không bảo đảm mọi đồng hồ bằng nhau; wall clock có thể được chỉnh tiến/lùi. Đo duration hoặc timeout trong một process bằng monotonic clock để tránh wall clock nhảy. Không so trực tiếp giá trị monotonic giữa hai máy vì mốc gốc không chung.
+    show: [a, b, ntp]
+    focus: [ntp]
+    flow: [na, nb]
+  - title: Happens-before
+    tag: how
+    body: |
+      Trong mỗi process, sự kiện trước theo trình tự cục bộ xảy ra trước; gửi message xảy ra trước nhận message, và quan hệ này có tính bắc cầu. Nếu A tạo đơn rồi gửi message cho B tạo hóa đơn, tạo đơn phải đứng trước hóa đơn, bất kể timestamp thật. Hai sự kiện không có đường nhân quả có thể concurrent.
+    show: [a, b, ntp]
+    focus: [a, b]
+    flow: [ab]
+  - title: Lamport clock
+    tag: how
+    body: |
+      A tăng logical counter khi có event và gửi kèm counter. B nhận value t thì cập nhật local=max(local,t)+1. Nếu a happens-before b thì L(a)<L(b), nhưng chiều ngược không đúng; tie-break theo node id tạo total ordering quy ước chứ không chứng minh causality.
+    show: [a, b, ntp, m]
+    focus: [m]
+    flow: [am, ab, bm]
+  - title: Vector clock phát hiện concurrent
+    tag: how
+    body: |
+      Mỗi node giữ vector counter theo node, tăng thành phần của mình với event; khi nhận thì merge max theo từng thành phần và cập nhật local counter. Ví dụ (2,0) và (1,3) không vector nào ≤ vector kia trên mọi thành phần, nên concurrent. Vector có overhead lớn khi membership rộng hoặc thay đổi liên tục.
+    show: [a, b, ntp, m, v]
+    focus: [v]
+    flow: [av, bv]
+  - title: Log/Sequencer để thực thi order
+    tag: how
+    body: |
+      Nếu cần thứ tự toàn phần cho cùng một partition, một leader/sequencer gán offset, consumer đọc theo offset. Ordering của một partition không tạo global order giữa nhiều partition; dùng partition key là entity ID để giữ đơn hàng liên quan cùng một dòng log. Sequencer toàn cục có thể là bottleneck và cần failover an toàn.
+    show: [a, b, ntp, m, v, seq, out]
+    focus: [seq, out]
+    flow: [as, bs, so]
+  - title: Chọn mô hình thứ tự
+    tag: tradeoff
+    body: |
+      Per-key order đủ cho state từng đơn hàng; causal order hữu ích khi reply phải đứng sau message gốc; total order cần khi tất cả replica phải áp dụng cùng chuỗi lệnh. Đừng dùng last-write-wins dựa clock tùy ý cho số dư hay nghiệp vụ có invariant vì có thể vô tình mất update.
+    show: [a, b, ntp, m, v, seq, out]
+    focus: [v, seq]
+    flow: [ab, as, bs]
+  - title: Thời gian sự kiện khác thời gian xử lý
+    tag: recap
+    body: |
+      Trong streaming, event time là thời gian nghiệp vụ, processing time là khi hệ xử lý; watermark biểu thị tiến độ theo giả định độ trễ chứ không chứng minh mọi event cũ đã đến. Ghi rõ thứ tự cần giữ, late-event policy và cách phục hồi; xem lại [Batch vs stream](/learn/sysdesign/batch-stream).
+    show: [a, b, ntp, m, v, seq, out]
+    focus: [out]
+    flow: [so]
+    key: Timestamp chỉ cung cấp thông tin thời gian dưới một hợp đồng sai số, không thay causality.
+check:
+  - q: A gửi event có timestamp 10:00:03, B nhận lúc đồng hồ B là 10:00:01. Kết luận nào chắc chắn?
+    options: [B nhận trước A gửi, Đồng hồ B luôn nhanh hơn A, A gửi happens-before B nhận dù timestamp ngược, Hệ không thể lưu được event]
+    answer: 2
+    why: Quan hệ gửi-nhận là nhân quả, còn clock skew có thể làm wall-clock timestamp đảo thứ tự.
+  - q: Hai vector clock (2,0) và (1,3) biểu thị gì?
+    options: [Sự kiện thứ nhất luôn xảy ra trước, 'Hai vector không so sánh được, sự kiện concurrent', Sự kiện thứ hai chắc chắn xảy ra trước, Hai node mất kết nối vĩnh viễn]
+    answer: 1
+    why: Mỗi vector lớn hơn vector kia ở một thành phần, nên không suy ra happens-before.
+  - q: Đo deadline 5 giây trên cùng một process nên dùng gì?
+    options: [Monotonic clock, Offset Kafka, Vector clock, So wall-clock với máy khác]
+    answer: 0
+    why: Monotonic clock phù hợp đo duration vì không bị wall-clock adjustment thông thường.

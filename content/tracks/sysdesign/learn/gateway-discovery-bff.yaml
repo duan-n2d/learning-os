@@ -1,0 +1,239 @@
+id: gateway-discovery-bff
+chapter: 05 Giao tiếp
+order: 30
+title: API Gateway, service discovery và BFF
+level: intermediate
+minutes: 14
+summary: Tổ chức entry point và khám phá service để routing, client-specific aggregation và bảo mật không phụ
+  thuộc địa chỉ IP cố định.
+learn:
+- Gateway L7 và trách nhiệm phù hợp
+- Client-side hoặc server-side discovery
+- Backend for Frontend
+- Rủi ro coupling và single point of failure
+diagram:
+  nodes:
+  - id: web
+    label: Web client
+    kind: client
+    x: 8
+    y: 12
+  - id: mobile
+    label: Mobile client
+    kind: client
+    x: 8
+    y: 46
+  - id: gw
+    label: API gateway
+    kind: lb
+    x: 31
+    y: 29
+  - id: bff
+    label: Mobile BFF
+    kind: service
+    x: 51
+    y: 46
+  - id: ord
+    label: Order service
+    kind: service
+    x: 73
+    y: 12
+  - id: prod
+    label: Product service
+    kind: service
+    x: 73
+    y: 46
+  - id: reg
+    label: Registry / DNS
+    kind: generic
+    x: 51
+    y: 12
+  - id: auth
+    label: Identity
+    kind: service
+    x: 31
+    y: 8
+  edges:
+  - id: a
+    from: web
+    to: gw
+    label: HTTPS
+  - id: b
+    from: mobile
+    to: gw
+    label: HTTPS
+  - id: c
+    from: gw
+    to: auth
+    label: authn
+  - id: d
+    from: gw
+    to: ord
+    label: route
+  - id: e
+    from: gw
+    to: bff
+    label: mobile route
+  - id: f
+    from: bff
+    to: ord
+    label: read
+  - id: g
+    from: bff
+    to: prod
+    label: read
+  - id: h
+    from: gw
+    to: reg
+    label: discover
+steps:
+- title: Client biết địa chỉ từng service
+  tag: problem
+  body: Nếu browser/mobile lưu IP và gọi trực tiếp mỗi service, rollout và scaling làm config client lỗi thời.
+    Client còn phải xử lý auth, nhiều request, phiên bản API và địa chỉ không public.
+  key: Giữ API public ổn định độc lập địa chỉ instance.
+  show:
+  - web
+  - mobile
+  - ord
+  - prod
+  flow: []
+  focus:
+  - web
+  - mobile
+- title: Gateway đặt tại biên
+  tag: idea
+  body: Gateway nhận HTTPS và route theo path/host tới service phù hợp, xử lý quota, authentication và request
+    ID thống nhất. Authorization theo resource vẫn do service sở hữu thực thi; không thể chỉ tin header do
+    client gửi. Gateway không nên chứa toàn bộ business logic.
+  key: Gateway chuẩn hóa cross-cutting concern, không thay domain.
+  show:
+  - web
+  - mobile
+  - gw
+  - auth
+  - ord
+  flow:
+  - a
+  - b
+  - c
+  - d
+  focus:
+  - gw
+- title: Service discovery
+  tag: how
+  body: Instance thay đổi do autoscale hoặc rollout; registry hoặc DNS cung cấp danh sách endpoint khỏe mạnh.
+    Client-side discovery chọn endpoint trong client, server-side dùng gateway/load balancer. Cache endpoint
+    có TTL hữu hạn và kiểm tra lỗi stale record.
+  key: Định danh logic thay địa chỉ instance cứng.
+  show:
+  - gw
+  - reg
+  - ord
+  flow:
+  - h
+  - d
+  focus:
+  - reg
+- title: BFF cho từng client
+  tag: how
+  body: Mobile cần ít trường và một round trip; BFF gom đơn hàng với thông tin sản phẩm. Web có nhu cầu khác
+    vẫn gọi API qua gateway. BFF xử lý composition và shaping; rule tính giá vẫn ở domain.
+  key: BFF tối ưu giao tiếp theo trải nghiệm từng client.
+  show:
+  - web
+  - mobile
+  - gw
+  - bff
+  - ord
+  - prod
+  flow:
+  - a
+  - b
+  - e
+  - f
+  - g
+  focus:
+  - bff
+- title: Độ trễ fan-out
+  tag: tradeoff
+  body: Nếu BFF gọi hai backend song song, latency gần bằng nhánh chậm nhất cộng overhead, nhưng xác suất ít
+    nhất một nhánh lỗi tăng. Đặt deadline chung, budget mỗi call và quy định dữ liệu nào có thể thiếu; không
+    phải lúc nào trả partial đều đúng.
+  key: Aggregation giảm round trip phía client nhưng thêm dependency.
+  show:
+  - gw
+  - bff
+  - ord
+  - prod
+  flow:
+  - f
+  - g
+  focus:
+  - ord
+  - prod
+- title: Gateway cũng phải chịu lỗi
+  tag: how
+  body: Chạy nhiều gateway với health checks, cấu hình có version, rollout an toàn và metrics theo route. Backend
+    xác thực danh tính service, không tự động tin request nội bộ. Nếu service registry tạm lỗi, caching an
+    toàn có giới hạn tránh làm tất cả route ngừng cùng lúc.
+  key: Đừng tạo một gateway singleton.
+  show:
+  - web
+  - mobile
+  - gw
+  - reg
+  - auth
+  - ord
+  - prod
+  flow:
+  - a
+  - b
+  - h
+  - c
+  focus:
+  - gw
+  - reg
+- title: Chọn giải pháp
+  tag: recap
+  body: Hệ thống single service có thể chỉ cần reverse proxy và không nên tạo BFF sớm. Khi API public tăng
+    và nhiều client khác nhau, thêm gateway/BFF theo nhu cầu. Đánh giá round trip, coupling và blast radius.
+  key: Mỗi tầng biên có nhiệm vụ và failure budget rõ.
+  show:
+  - web
+  - mobile
+  - gw
+  - bff
+  - ord
+  - prod
+  - reg
+  - auth
+  flow: []
+  focus:
+  - gw
+  - bff
+check:
+- q: Pod thay IP mỗi khi deploy. Client nên gọi bằng gì?
+  options:
+  - IP ghi cứng trong mobile
+  - Service discovery/DNS ổn định
+  - Tên bảng DB
+  - Public IP của mỗi pod
+  answer: 1
+  why: Discovery cập nhật endpoint hiện hữu theo tên logic.
+- q: Điều nào không nên chuyển hết vào API Gateway?
+  options:
+  - Route /orders
+  - Request tracing ID
+  - Luật nghiệp vụ hoàn tiền
+  - Throttling theo client
+  answer: 2
+  why: Luật hoàn tiền thuộc domain service và không nên bị nhân đôi tại gateway.
+- q: Mobile cần kết hợp 2 API nhưng web không cần. Kiến trúc phù hợp?
+  options:
+  - BFF cho mobile với deadline và xử lý lỗi
+  - Gộp tất cả service vào một DB
+  - Cho mobile gọi thẳng DB
+  - Bắt buộc web dùng cùng payload
+  answer: 0
+  why: BFF tối ưu payload và lần gọi riêng theo nhu cầu client.

@@ -1,0 +1,243 @@
+id: design-search-engine
+chapter: 12 Hệ thống hoàn chỉnh
+order: 70
+title: Thiết kế search engine cho sản phẩm
+level: advanced
+minutes: 15
+summary: Thiết kế quá trình indexing, inverted index, query fan-out, ranking và cập nhật dữ liệu tìm kiếm trong
+  giới hạn độ trễ.
+learn:
+- Inverted index và text normalization
+- Shard fan-out và top-k merge
+- CDC cập nhật index
+- Ranking, freshness và fallback
+concepts:
+- data/cdc
+diagram:
+  nodes:
+  - id: db
+    label: Product DB
+    kind: db
+    x: 10
+    y: 12
+  - id: cdc
+    label: Change log
+    kind: queue
+    x: 35
+    y: 12
+  - id: idx
+    label: Indexer
+    kind: service
+    x: 60
+    y: 12
+  - id: sh1
+    label: Index shard A
+    kind: db
+    x: 85
+    y: 12
+  - id: sh2
+    label: Index shard B
+    kind: db
+    x: 85
+    y: 48
+  - id: query
+    label: Search client
+    kind: client
+    x: 10
+    y: 48
+  - id: coord
+    label: Query router
+    kind: service
+    x: 35
+    y: 48
+  - id: rank
+    label: Merge/rank
+    kind: service
+    x: 60
+    y: 48
+  edges:
+  - id: dc
+    from: db
+    to: cdc
+    label: commit changes
+  - id: ci
+    from: cdc
+    to: idx
+    label: ordered updates
+  - id: i1
+    from: idx
+    to: sh1
+    label: upsert
+  - id: i2
+    from: idx
+    to: sh2
+    label: upsert
+  - id: qc
+    from: query
+    to: coord
+    label: query
+  - id: c1
+    from: coord
+    to: sh1
+    label: local top k
+  - id: c2
+    from: coord
+    to: sh2
+    label: local top k
+  - id: r1
+    from: sh1
+    to: rank
+    label: candidates
+  - id: r2
+    from: sh2
+    to: rank
+    label: candidates
+  - id: rq
+    from: rank
+    to: query
+    label: results
+steps:
+- title: Yêu cầu
+  tag: problem
+  body: 5 triệu SKU và 3.000 peak search QPS, p95 dưới 200 ms, index cập nhật trong 1 phút. LIKE toàn bảng gây scan/lock
+    tài nguyên OLTP, không đáp ứng ranking và typo tốt; tách search serving.
+  show:
+  - db
+  - query
+  focus:
+  - db
+  - query
+- title: Index từ nguồn
+  tag: how
+  body: CDC đọc commit log; indexer normalize/tokenize text tiếng Việt phù hợp, cập nhật postings term → document
+    IDs và fields như category/price. Dedupe theo product_id + version, xử lý tombstone xóa.
+  show:
+  - db
+  - cdc
+  - idx
+  - sh1
+  flow:
+  - dc
+  - ci
+  - i1
+  focus:
+  - idx
+  - sh1
+- title: Sharding và replication
+  tag: how
+  body: Shard theo document_id để mỗi shard có một tập sản phẩm, replica phục vụ đọc và failover. Query thường fan-out
+    tới nhiều shard; nhiều shard hơn tăng parallelism nhưng làm p95 phụ thuộc tail và merge.
+  show:
+  - db
+  - cdc
+  - idx
+  - sh1
+  - sh2
+  flow:
+  - i1
+  - i2
+  focus:
+  - sh1
+  - sh2
+- title: Query router
+  tag: how
+  body: Parse query, lọc tenant/visibility/category, đặt deadline rồi gửi query tới shard. Inverted index lấy ứng
+    viên theo term và BM25 hoặc ranking phù hợp; shard trả local top-k thay vì tất cả match.
+  show:
+  - db
+  - cdc
+  - idx
+  - sh1
+  - sh2
+  - query
+  - coord
+  flow:
+  - qc
+  - c1
+  - c2
+  focus:
+  - coord
+- title: Merge và rerank
+  tag: tradeoff
+  body: Coordinator merge top-k và có thể rerank theo relevance, popularity, freshness; local score cần comparable
+    (thống kê term giữa shard). Over-fetch nếu rerank khác scoring local; cap candidate set để giữ latency.
+  show:
+  - db
+  - cdc
+  - idx
+  - sh1
+  - sh2
+  - query
+  - coord
+  - rank
+  flow:
+  - r1
+  - r2
+  - rq
+  focus:
+  - rank
+- title: Freshness và rebuild
+  tag: how
+  body: Đo source commit tới index visible; khi reindex tạo generation mới, replay log từ watermark và chuyển alias
+    atomically sau catchup. Giá/tồn kho hiển thị có thể stale, xác thực authoritative ở checkout.
+  show:
+  - db
+  - cdc
+  - idx
+  - sh1
+  - sh2
+  - query
+  - coord
+  - rank
+  flow:
+  - dc
+  - ci
+  - i2
+  focus:
+  - idx
+  - db
+- title: Kiểm chứng
+  tag: recap
+  body: Test query phổ biến, hiếm, typo, shard timeout; deadline có thể trả partial result với nhãn hoặc lỗi tùy
+    yêu cầu. Đo relevance nDCG/CTR có kiểm bias, p95 theo fan-out, index lag và tỷ lệ query không kết quả.
+  show:
+  - db
+  - cdc
+  - idx
+  - sh1
+  - sh2
+  - query
+  - coord
+  - rank
+  flow:
+  - c1
+  - r1
+  - rq
+  focus:
+  - coord
+  - rank
+check:
+- q: Inverted index ánh xạ gì?
+  options:
+  - Document → CPU
+  - Term → danh sách document/postings
+  - Ảnh → cache TTL
+  - Socket → tenant
+  answer: 1
+  why: Postings giúp tìm tài liệu chứa term mà không quét toàn bộ.
+- q: Một shard timeout, response trả thiếu kết quả nên làm gì?
+  options:
+  - Luôn gọi là đầy đủ
+  - Retry vô hạn
+  - Xử lý theo deadline và policy, đánh dấu partial nếu trả thiếu
+  - Xóa shard
+  answer: 2
+  why: Không đánh đổi SLO và correctness mà không thông báo.
+- q: Đổi analyzer/tokenizer toàn bộ index, rollout nào an toàn hơn?
+  options:
+  - Index generation mới + catchup CDC + atomic alias switch
+  - Xóa index cũ trước
+  - Index hai phiên bản vào cùng field ngẫu nhiên
+  - Dừng ghi DB nguồn một tháng
+  answer: 0
+  why: Build và catchup song song rồi chuyển giúp giảm downtime và rollback.

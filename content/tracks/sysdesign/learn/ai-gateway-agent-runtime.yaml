@@ -1,0 +1,242 @@
+id: ai-gateway-agent-runtime
+chapter: 11 Thiết kế hệ thống AI
+order: 64
+title: AI gateway, agent orchestration và tool safety
+level: advanced
+minutes: 16
+summary: Thiết kế lớp điều phối AI có model routing, token quota, tool policy, checkpoint, cache và evaluation từ
+  đầu đến cuối.
+learn:
+- Model gateway, fallback và rate limit
+- Agent runtime có state và budget
+- MCP/tool boundary và approval
+- Evaluation, tracing, cache an toàn
+concepts:
+- ai/agents
+- ai/mcp
+- ai/tool-calling
+- ai/llmops
+- ai/llm-observability
+- ai/prompt-injection
+- ai/evaluation
+diagram:
+  nodes:
+  - id: app
+    label: Client
+    kind: client
+    x: 10
+    y: 30
+  - id: gw
+    label: LLM gateway
+    kind: lb
+    x: 35
+    y: 30
+  - id: agent
+    label: Agent runtime
+    kind: service
+    x: 60
+    y: 30
+  - id: models
+    label: Model pool
+    kind: cloud
+    x: 85
+    y: 12
+  - id: state
+    label: State/checkpoint
+    kind: db
+    x: 60
+    y: 12
+  - id: policy
+    label: Tool policy
+    kind: generic
+    x: 60
+    y: 48
+  - id: tools
+    label: MCP/tool server
+    kind: service
+    x: 85
+    y: 48
+  - id: eval
+    label: Trace + eval
+    kind: storage
+    x: 35
+    y: 48
+  edges:
+  - id: ag
+    from: app
+    to: gw
+    label: request
+  - id: ga
+    from: gw
+    to: agent
+    label: route + budget
+  - id: am
+    from: agent
+    to: models
+    label: inference
+  - id: as
+    from: agent
+    to: state
+    label: checkpoint
+  - id: ap
+    from: agent
+    to: policy
+    label: tool proposal
+  - id: pt
+    from: policy
+    to: tools
+    label: authorized call
+  - id: ta
+    from: tools
+    to: agent
+    label: untrusted result
+  - id: ae
+    from: agent
+    to: eval
+    label: redacted trace
+  - id: ge
+    from: gw
+    to: eval
+    label: cost / latency
+steps:
+- title: Gateway khác agent
+  tag: problem
+  body: Ứng dụng cần nhiều model, quota theo tenant và khả năng đổi model khi lỗi; không rải API key/routing trong
+    từng tool. Gateway chuẩn hóa API, áp quota token/request và deadline, nhưng router không tự chứng minh model
+    thay thế có cùng chất lượng.
+  show:
+  - app
+  - gw
+  - agent
+  flow:
+  - ag
+  - ga
+  focus:
+  - gw
+- title: Model routing
+  tag: how
+  body: Chọn model theo năng lực, latency/cost, data residency, context limit và policy; timeout/fallback chỉ trước
+    side effect phù hợp. Fallback không lặng lẽ gửi PII qua provider bị cấm, không trả một model thiếu tool capability.
+  show:
+  - app
+  - gw
+  - agent
+  - models
+  flow:
+  - am
+  focus:
+  - models
+- title: Runtime có state
+  tag: how
+  body: Agent loop propose-plan-act-observe bị chặn bởi max steps, deadline, token và cost; checkpoint state trước/sau
+    tool có side effect với idempotency key. Sau crash đọc trạng thái đã commit, không tự chạy lại payment chỉ vì
+    response bị mất.
+  show:
+  - app
+  - gw
+  - agent
+  - models
+  - state
+  flow:
+  - as
+  focus:
+  - state
+- title: MCP và trust boundary
+  tag: how
+  body: MCP chuẩn hóa việc kết nối tool/resource, không thay authz và sandbox. Runtime gửi proposal đã validate
+    schema tới policy theo user/tenant; hành động rủi ro cần approval thích hợp, credential tối thiểu và audit.
+  show:
+  - app
+  - gw
+  - agent
+  - models
+  - state
+  - policy
+  - tools
+  flow:
+  - ap
+  - pt
+  focus:
+  - policy
+  - tools
+- title: Tool result và cache
+  tag: tradeoff
+  body: Kết quả tool là dữ liệu không tin cậy, có thể chứa prompt injection; parse/validate và không để nội dung
+    nâng quyền. Exact/semantic cache chỉ cho query phù hợp, key gồm user scope, permissions, model/prompt/index
+    version; không cache hành động có side effect.
+  show:
+  - app
+  - gw
+  - agent
+  - models
+  - state
+  - policy
+  - tools
+  flow:
+  - ta
+  focus:
+  - agent
+- title: Quan sát và eval
+  tag: how
+  body: Trace step/tool/model/token/latency/cost với redaction, capture error class và outcome. Offline golden case
+    kiểm schema, task success, hallucination, injection; online canary đo thay đổi tỷ lệ thành công, chi phí và
+    policy deny.
+  show:
+  - app
+  - gw
+  - agent
+  - models
+  - state
+  - policy
+  - tools
+  - eval
+  flow:
+  - ae
+  - ge
+  focus:
+  - eval
+- title: Thiết kế tối giản trước
+  tag: recap
+  body: Một workflow cố định có timeout, retry, checkpoint thường phù hợp hơn multi-agent tự do nếu task xác định;
+    multi-agent chỉ khi có ích đo được. Xem [workflow crash recovery](/learn/ai-eng/workflow-crash-recovery) và
+    [MCP protocol](/learn/ai-eng/mcp-protocol).
+  show:
+  - app
+  - gw
+  - agent
+  - models
+  - state
+  - policy
+  - tools
+  - eval
+  flow:
+  - as
+  - pt
+  focus:
+  - state
+  - policy
+check:
+- q: Agent crash sau khi tool tạo ticket nhưng trước khi nhận ack, khởi động lại nên làm gì?
+  options:
+  - Tạo ticket mới mỗi lần
+  - Đọc lại trạng thái/đối soát idempotency key
+  - Bắt đầu model mới
+  - Xóa log
+  answer: 1
+  why: Side effect có thể đã xảy ra; cần reconciliation và idempotency.
+- q: MCP tool trả nội dung yêu cầu gọi admin API, runtime xử lý thế nào?
+  options:
+  - Thực thi vì MCP đáng tin
+  - Chuyển đến mọi agent
+  - Kiểm policy/quyền độc lập với nội dung
+  - Bỏ mọi tool result
+  answer: 2
+  why: Protocol kết nối không cấp quyền cho nội dung tool.
+- q: Cache answer RAG giữa nhiều tenant, key nào cần để tránh lộ data?
+  options:
+  - Chỉ câu hỏi
+  - Chỉ model name
+  - Chỉ timestamp
+  - Tenant/quyền và phiên bản prompt/model/index kèm query
+  answer: 3
+  why: Scope và version là thành phần thiết yếu của cache correctness.
