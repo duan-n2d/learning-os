@@ -1,14 +1,15 @@
 import { createPublicKey } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
 import { guard, noOtherCurriculum, projection } from './guards.mjs'
-import { bounded, migrations, published, schema } from './predecessor.mjs'
+import { bounded, maxBytes, migrations, published, schema } from './predecessor.mjs'
 import { checkSignature, compileInventory, localPublicKey, sha } from './release.mjs'
 
-const pin = 'c30ed373b347ef010e40928b568dd58842b110569bc63609f94437ef35a8d3ee'
+const pin = '272cbd0c3baf34b01e572d45ff93433936b8567f4f37fa94a66c9ef55247263e'
 const fingerprint = key => sha(key.export({ type: 'spki', format: 'der' }))
 
-// Trusted host configuration, never fields in a release request. A D1 binding
-// cannot discover its account or UUID. Its custodian must attest both out of band.
+// Production HOLD. This module cannot authenticate its host or actual binding,
+// validate a backup or reserve account quota. The trusted runner and independent
+// authorities are absent. Only the disposable tests supply these inputs here.
 export function createPublisher({ DB, target, reviewerSha256 }) {
   const attested = structuredClone(target)
   return async function publish(
@@ -52,6 +53,40 @@ function requireHeadroom(h) {
       !between(h.accountFreeBytes, 16_000_000, 5_000_000_000)) throw Error('Missing or stale Free headroom')
 }
 
+const unconfirmed = () => { throw Error('Unconfirmed D1 response, reconcile on primary') }
+const counter = n => Number.isSafeInteger(n) && n >= 0
+const bit = n => n === 0 || n === 1
+
+// Validate every statement, including SQL guards and the receipt INSERT.
+// A successful batch can already have committed when its response is lost
+// or damaged. Never infer a zero, a vacant scope or a replay from missing data.
+function evidence(result, kind = 'guard', size) {
+  const changes = kind === 'insert' ? size : 0
+  const { success, results, meta } = result ?? {}
+  if (success !== true || Array.isArray(result) || 'error' in result ||
+      meta?.served_by_primary !== true || Array.isArray(meta) ||
+      meta.total_attempts !== 1 || meta.changed_db !== (changes > 0) ||
+      !counter(meta.rows_read) || !counter(meta.rows_written) || meta.changes !== changes ||
+      (changes ? meta.rows_written < changes : meta.rows_written !== 0) ||
+      !Array.isArray(results) || results.length !== (changes ? 0 : 1)) unconfirmed()
+  if (changes) return
+
+  const row = results[0]
+  if (!row || typeof row !== 'object' || Array.isArray(row)) unconfirmed()
+  const fields = Object.keys(row)
+  if (kind === 'value') {
+    if (fields.length !== 1 || fields[0] !== 'value' || typeof row.value !== 'string' ||
+        !row.value.length || Buffer.byteLength(row.value) > maxBytes) unconfirmed()
+  } else if (kind === 'state') {
+    const { n, vacant, ok } = row
+    if (!isDeepStrictEqual(fields.sort(), ['n', 'ok', 'vacant']) ||
+        !counter(n) || !bit(vacant) || !bit(ok) || (vacant === 1) !== (n === 0) ||
+        (ok === 1 && (vacant === 1 || n !== size))) unconfirmed()
+  } else if (fields.length !== 1 || fields[0] !== 'ok' ||
+      (kind === 'flag' ? !bit(row.ok) : row.ok !== 1)) unconfirmed()
+  return row
+}
+
 async function execute(db, release, action, headroom, rows, concepts, receipt) {
   const usage = { statements: 0, rowsRead: 0, rowsWritten: 0, changes: 0 }
   const targets = Object.entries({ ...rows, roadmap_release_receipt: [receipt] })
@@ -68,47 +103,47 @@ async function execute(db, release, action, headroom, rows, concepts, receipt) {
     usage.statements += queries.length
     if (usage.statements > 45) throw Error('D1 statement budget exceeded')
     const result = await db.batch(queries.map(([sql, value]) => {
-      if (Buffer.byteLength(sql) > 90_000 || (value !== undefined && Buffer.byteLength(value) > 900_000)) {
+      if (Buffer.byteLength(sql) > 90_000 || (value !== undefined && Buffer.byteLength(value) > maxBytes)) {
         throw Error('Oversized D1 statement')
       }
       const statement = db.prepare(sql)
       return value === undefined ? statement : statement.bind(value)
     }))
-    if (result.length !== queries.length) throw Error('Incomplete D1 response')
-    return result.map(({ success, results, meta }, i) => {
-      if (success !== true || meta.served_by_primary !== true ||
-          (queries[i][0].startsWith('SELECT') && results.length !== 1) ||
-          ![meta.rows_read, meta.rows_written, meta.changes].every(n => Number.isSafeInteger(n) && n >= 0)) {
-        throw Error('Unconfirmed D1 response')
-      }
+    if (!Array.isArray(result) || result.length !== queries.length) unconfirmed()
+    // Iterate the request so a hole in a sparse response cannot skip validation.
+    return queries.map(([, , kind, size], i) => {
+      const row = evidence(result[i], kind, size)
+      const { meta } = result[i]
       usage.rowsRead += meta.rows_read
       usage.rowsWritten += meta.rows_written
       usage.changes += meta.changes
-      return results[0]
+      return row
     })
   }
 
   // Authenticate the schema before addressing application objects. Repeat
   // first in each snapshot so a new trigger or substituted view aborts it.
-  const [ddl] = await batch([[`SELECT (${schema}) AS value`]])
+  const fingerprintQuery = sql => [`SELECT (${sql}) AS value`, undefined, 'value']
+  const [ddl] = await batch([fingerprintQuery(schema)])
   if (sha(ddl.value) !== release.schema_sha256) throw Error('Schema mismatch')
   const schemaCheck = [guard(safeSchema), ddl.value]
   const [, , ledger, catalog, other, shared, ...state] = await batch([
     schemaCheck, [guard(bounded)],
-    [`SELECT (${migrations}) AS value`],
-    [`SELECT (${published}) AS value`],
-    [`SELECT ${noOtherCurriculum} AS ok`],
-    [`SELECT ${dependencies} AS ok`, metadata],
-    ...targets.map(t => [`SELECT ${t.empty} AS vacant, ${t.matches} AS ok`, t.data]),
+    fingerprintQuery(migrations), fingerprintQuery(published),
+    [`SELECT ${noOtherCurriculum} AS ok`, undefined, 'flag'],
+    [`SELECT ${dependencies} AS ok`, metadata, 'flag'],
+    ...targets.map(t => [t.inspect, t.data, 'state', t.size]),
   ])
-  if (usage.rowsRead > 50_000 || usage.rowsWritten || usage.changes) throw Error('Unexpected D1 preflight usage')
-  if (sha(ledger.value) !== release.migrations_sha256 || sha(catalog.value) !== release.published_sha256) {
-    throw Error('Wrong published predecessor or migrations')
+  if (usage.rowsRead > 50_000 || usage.rowsWritten || usage.changes) {
+    throw Error('Unexpected D1 preflight usage, reconcile on primary')
   }
   if (shared.ok !== 1) throw Error('Missing or conflicting shared concept')
   if (other.ok !== 1) throw Error('Reserved namespace occupied')
+  if (sha(ledger.value) !== release.migrations_sha256 || sha(catalog.value) !== release.published_sha256) {
+    throw Error('Wrong published predecessor or migrations')
+  }
   if (state.every(t => t.ok === 1)) return { status: 'replay', receipt, usage }
-  if (!state.every(t => t.vacant === 1)) throw Error('Conflicting or incomplete release or receipt')
+  if (!state.every(t => t.vacant === 1)) throw Error('Conflicting or incomplete release or receipt, reconcile on primary')
   if (action === 'inspect') return { status: 'vacant', usage }
 
   // Only authenticated snapshot bytes are rebound. One atomic write batch,
@@ -123,7 +158,7 @@ async function execute(db, release, action, headroom, rows, concepts, receipt) {
   await batch([
     ...invariants,
     ...targets.map(t => [guard(t.empty)]),
-    ...targets.map(t => [t.insert, t.data]),
+    ...targets.map(t => [t.insert, t.data, 'insert', t.size]),
     ...targets.map(t => [guard(t.matches), t.data]),
     ...invariants,
   ])
