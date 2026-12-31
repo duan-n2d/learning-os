@@ -1,0 +1,213 @@
+chapters:
+  - id: foundations
+    title: Python, SQL and statistics
+    lessons:
+      - id: python-order-contract
+        title: Python contracts for incoming orders
+        minutes: 25
+        guide: >-
+          Start with Python 3.11+ and an empty file. Predict which receipts survive, run the lab, then explain how one changed amount turns a replay into a conflict.
+        concepts: [data/data-quality, data/idempotency]
+        resources:
+          - title: Reading and local lab
+            url: /library/data-ai-roadmap/python-order-contract
+      - id: sql-order-grain
+        title: SQL joins at the right grain
+        minutes: 25
+        guide: >-
+          Draw one line per order and mark every matching touch. Run the SQLite comparison and show why a distinct sum can erase real sales.
+        concepts: [data/sql-querying, data/star-schema]
+        resources:
+          - title: Reading and local lab
+            url: /library/data-ai-roadmap/sql-order-grain
+      - id: statistics-cohort-rates
+        title: Statistics for unequal cohorts
+        minutes: 25
+        guide: >-
+          Compute the pooled repeat rate on paper. Check the interval widths, then explain what you would ask before comparing two channels.
+        concepts: [ai/evaluation, data/semantic-layer]
+        resources:
+          - title: Reading and local lab
+            url: /library/data-ai-roadmap/statistics-cohort-rates
+  - id: pipelines
+    title: Spark, Kafka, CDC and dbt orchestration
+    lessons:
+      - id: spark-partial-totals
+        title: Spark partitions and partial totals
+        minutes: 25
+        guide: >-
+          Sketch the rows moving between two partitions. Reduce the local summaries and change the split to test whether the average survives.
+        concepts: [data/data-quality, data/streaming]
+        resources:
+          - title: Reading and local lab
+            url: /library/data-ai-roadmap/spark-partial-totals
+      - id: kafka-cdc-replay
+        title: Kafka offsets and CDC versions
+        minutes: 25
+        guide: >-
+          Trace offsets separately from order versions. Replay the batch twice, then explain which state must survive a crash after a delete.
+        concepts: [data/kafka, data/cdc, data/idempotency]
+        resources:
+          - title: Reading and local lab
+            url: /library/data-ai-roadmap/kafka-cdc-replay
+      - id: dbt-recovery
+        title: Orchestrating a tested dbt build
+        minutes: 25
+        guide: >-
+          Draw the dbt dependency graph, locate the quality gate and simulate a failed run. Prove the previous report survives and the corrected retry converges.
+        concepts: [data/orchestration, data/data-quality]
+        resources:
+          - title: Reading and local lab
+            url: /library/data-ai-roadmap/dbt-recovery
+  - id: lakehouse
+    title: Lakehouse tables and semantic metrics
+    lessons:
+      - id: lakehouse-grain
+        title: Lakehouse layers and order history
+        minutes: 25
+        guide: >-
+          Mark the key in each layer. Build Gold from the current order state, then move one sale to a different day and reconcile both days.
+        concepts: [data/lakehouse, data/parquet]
+        resources:
+          - title: Reading and local lab
+            url: /library/data-ai-roadmap/lakehouse-grain
+      - id: iceberg-delta-versions
+        title: Reading Iceberg and Delta snapshots
+        minutes: 25
+        guide: >-
+          List files visible to a pinned reader. Simulate a rewrite and an abandoned file, then describe how to reproduce the earlier report.
+        concepts: [data/iceberg, data/delta-lake, data/lakehouse]
+        resources:
+          - title: Reading and local lab
+            url: /library/data-ai-roadmap/iceberg-delta-versions
+      - id: semantic-repeat-rate
+        title: A semantic contract for repeat buyers
+        minutes: 25
+        guide: >-
+          Write the v1 eligibility rule before counting. Trace a canceled order, an immature buyer and a boundary repeat, then test the empty slice.
+        concepts: [data/semantic-layer, data/sql-querying]
+        resources:
+          - title: Reading and local lab
+            url: /library/data-ai-roadmap/semantic-repeat-rate
+  - id: exploration
+    title: EDA, feature engineering and clustering
+    lessons:
+      - id: eda-missingness
+        title: EDA when measurements disappear
+        minutes: 25
+        guide: >-
+          Sketch distributions for both feeds. Reconcile observed and missing counts, compare center estimates and write a question for the feed owner.
+        concepts: [data/data-quality, ai/data-leakage]
+        resources:
+          - title: Reading and local lab
+            url: /library/data-ai-roadmap/eda-missingness
+      - id: asof-features
+        title: Building features as of a decision
+        minutes: 25
+        guide: >-
+          Draw an event clock and an availability clock. Rebuild the purchase feature at three decision times, then explain why a later correction stays hidden.
+        concepts: [ai/data-leakage, data/cdc]
+        resources:
+          - title: Reading and local lab
+            url: /library/data-ai-roadmap/asof-features
+      - id: cluster-distances
+        title: Clustering buyers with comparable units
+        minutes: 25
+        guide: >-
+          Assign each buyer by hand, recompute the centers and repeat with scaled values. Describe the segment that changed without guessing a motive.
+        concepts: [ai/evaluation, ai/data-leakage]
+        resources:
+          - title: Reading and local lab
+            url: /library/data-ai-roadmap/cluster-distances
+  - id: prediction
+    title: Prediction, evaluation and MLOps
+    lessons:
+      - id: prediction-baseline
+        title: Forecasting repeat purchases with a baseline
+        minutes: 25
+        guide: >-
+          Freeze a training cutoff and label the eligible rows. Compare two probability forecasts on later buyers and test an unseen segment.
+        concepts: [ai/data-leakage, ai/evaluation]
+        resources:
+          - title: Reading and local lab
+            url: /library/data-ai-roadmap/prediction-baseline
+      - id: threshold-cost
+        title: Choosing a decision threshold
+        minutes: 25
+        guide: >-
+          Prepare two confusion matrices, price both types of error and enforce the review limit. Explain when you would revisit the decision.
+        concepts: [ai/evaluation, ai/responsible-ai]
+        resources:
+          - title: Reading and local lab
+            url: /library/data-ai-roadmap/threshold-cost
+      - id: mlops-parity
+        title: MLOps checks before promotion
+        minutes: 25
+        guide: >-
+          Compare offline and serving transformations on identical orders. Try a mismatched release, inspect the first failed check and rehearse rollback on paper.
+        concepts: [ai/evaluation, data/data-quality]
+        resources:
+          - title: Reading and local lab
+            url: /library/data-ai-roadmap/mlops-parity
+  - id: retrieval
+    title: NLP, embeddings, vector search and RAG
+    lessons:
+      - id: nlp-bilingual
+        title: NLP for bilingual search
+        minutes: 25
+        guide: >-
+          Collect the two spellings in the lab, compare code points and build a bilingual glossary. Check that different words still remain distinct.
+        concepts: [ai/embeddings, ai/rag]
+        resources:
+          - title: Reading and local lab
+            url: /library/data-ai-roadmap/nlp-bilingual
+      - id: embedding-ranking
+        title: Embedding geometry and vector ranking
+        minutes: 25
+        guide: >-
+          Predict the top result under two scores. Compute the rankings, test the zero vector and document which dimensions your toy index can represent.
+        concepts: [ai/embeddings, ai/vector-search]
+        resources:
+          - title: Reading and local lab
+            url: /library/data-ai-roadmap/embedding-ranking
+      - id: rag-evidence
+        title: RAG with verifiable evidence
+        minutes: 25
+        guide: >-
+          Trace retrieval and generation separately. Test a stale passage and a missing answer, then record whether the cited evidence really supports the response.
+        concepts: [ai/rag, ai/vector-search, ai/prompt-injection]
+        resources:
+          - title: Reading and local lab
+            url: /library/data-ai-roadmap/rag-evidence
+  - id: agents
+    title: AI agents, MCP, multi-agent review and LLMOps
+    lessons:
+      - id: mcp-read-tool
+        title: An agent with a read-only MCP tool
+        minutes: 25
+        guide: >-
+          Trace the host, client and server roles. Validate a metric request against the local contract, then prove a fabricated tool cannot trigger a call.
+        concepts: [ai/agents, ai/mcp, ai/tool-calling]
+        resources:
+          - title: Reading and local lab
+            url: /library/data-ai-roadmap/mcp-read-tool
+      - id: multi-agent-review
+        title: Multi-agent review without a vote
+        minutes: 25
+        guide: >-
+          Write the evidence each role may read. Challenge an incorrect draft, simulate a disagreement and identify the exact point where a human must decide.
+        concepts: [ai/agents, ai/structured-output, ai/responsible-ai]
+        resources:
+          - title: Reading and local lab
+            url: /library/data-ai-roadmap/multi-agent-review
+      - id: llmops-regression
+        title: LLMOps release decisions from traces
+        minutes: 25
+        guide: >-
+          Run the fixed cases against two trace sets and explain the release hold. Use the SignalLake proposal to identify the evidence a reviewer would need next.
+        concepts: [ai/llmops, ai/llm-observability, ai/evaluation]
+        resources:
+          - title: Reading and local lab
+            url: /library/data-ai-roadmap/llmops-regression
+          - title: SignalLake capstone proposal
+            url: /library/data-ai-roadmap/signallake-blueprint

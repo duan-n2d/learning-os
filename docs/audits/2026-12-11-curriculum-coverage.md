@@ -5,6 +5,7 @@ Báo cáo kiểm kê từ nội dung trong Git. Các tỷ lệ dưới đây **k
 | Track | Bài có guide | Bài nối thực hành | Bài nối domain kiểm tra | Câu có giải thích | Câu gắn concept | Bài học từng bước | Bài đọc |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | AI Engineer · Ứng dụng LLM bằng Python (`ai-eng`) | 90/90 | 90/90 | 90/90 | 351/351 | 351/351 | 30 | 52 |
+| Data & AI Roadmap (`data-ai-roadmap`) | 21/21 | 21/21 | 0/21 | 0/0 | 0/0 | 0 | 22 |
 | Data engineering nền tảng (`data-eng`) | 47/47 | 47/47 | 47/47 | 280/280 | 280/280 | 8 | 65 |
 | Databricks Data Engineer Associate (`databricks-de`) | 19/19 | 19/19 | 19/19 | 131/131 | 0/131 | 5 | 12 |
 | Tiếng Đức A1–A2 (Goethe A2) (`de`) | 29/29 | 29/29 | 28/29 | 333/333 | 3/333 | 174 | 47 |
@@ -22,6 +23,12 @@ Báo cáo kiểm kê từ nội dung trong Git. Các tỷ lệ dưới đây **k
 Bậc bài đọc ghi nhận: advanced, beginner, intermediate; 315 thẻ, 350 câu khách quan, 1 câu viết.
 
 - Cấu trúc cơ bản đã có; cần kiểm thử nội dung, độ khó và khả năng vận dụng với người học thật.
+
+### Data & AI Roadmap (`data-ai-roadmap`)
+
+Bậc bài đọc ghi nhận: advanced, beginner, intermediate; 0 thẻ, 0 câu khách quan, 0 câu viết.
+
+- 21 bài path chưa nối tới domain câu hỏi có sẵn; kiểm tra xem bài nào cần bài thực hành thay cho quiz.
 
 ### Data engineering nền tảng (`data-eng`)
 
