@@ -5,6 +5,7 @@ import json
 import math
 import re
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 import yaml
 from PIL import Image, ImageDraw, ImageFont
@@ -57,6 +58,7 @@ def lesson_data(root):
                        'title': a['title'], 'level': a['level'], 'minutes': a['minutes'], 'summary': a['summary'],
                        'steps': len(a['steps']), 'step': 0, 'done': False, 'started': False,
                        'learn': a['learn'], 'diagram': a['diagram'], 'stepList': a['steps'],
+                       'concepts': [item if isinstance(item, str) else item['id'] for item in a.get('concepts', [])],
                        'check': a['check'], 'checked': [], 'quiz_score': None, 'prev': None, 'next': None,
                        'source_sha256': a['source_sha256']})
     return result
@@ -88,17 +90,24 @@ def main():
     parser.add_argument('--only', help='Optional slug filter for debugging; final audit must omit this')
     parser.add_argument('--motion-only', action='store_true', help='Check animation for the selected lessons; no static screenshots')
     parser.add_argument('--no-screenshots', action='store_true', help='Run every render check without writing additional images')
+    parser.add_argument('--all-dark-steps', action='store_true', help='Render every dark-mode step instead of only the final step')
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     root = Path(__file__).resolve().parents[1]
     lessons = lesson_data(root)
     by_id = {a['id']: a for a in lessons}
+    concept_titles = {}
+    for path in (root.parents[1] / 'concepts').rglob('*.yaml'):
+        concept = yaml.safe_load(path.read_text(encoding='utf-8'))
+        concept_titles[concept['id']] = concept.get('title', concept['id'])
     errors, rows, api_calls = [], [], []
     settings = {'theme': 'light'}
 
     def route_api(route):
         request = route.request
-        path = request.url.split('/api', 1)[1].split('?', 1)[0]
+        parsed = urlsplit(request.url)
+        path = parsed.path.split('/api', 1)[1]
+        query = parse_qs(parsed.query)
         api_calls.append({'method': request.method, 'path': path})
         if path == '/settings':
             payload = {'theme': settings['theme']}
@@ -109,7 +118,9 @@ def main():
         elif path.startswith('/learn/'):
             payload = by_id[path.removeprefix('/learn/')]
         elif path == '/learning/content':
-            payload = {'concepts': [], 'resources': []}
+            lesson = by_id[query.get('id', [''])[0]]
+            concepts = [{'id': cid, 'title': concept_titles.get(cid, cid)} for cid in lesson['concepts']]
+            payload = {'concepts': concepts, 'resources': []}
         else:
             payload = []
         route.fulfill(status=200, content_type='application/json', body=json.dumps(payload, ensure_ascii=False))
@@ -121,7 +132,7 @@ def main():
             layouts = [] if args.motion_only else [
                 ('desktop', {'width': 1440, 'height': 1000}, 'light', True),
                 ('mobile', {'width': 390, 'height': 844}, 'light', True),
-                ('dark', {'width': 1440, 'height': 1000}, 'dark', False),
+                ('dark', {'width': 1440, 'height': 1000}, 'dark', args.all_dark_steps),
             ]
             for label, viewport, theme, all_steps in layouts:
                 settings['theme'] = theme
@@ -213,6 +224,7 @@ def main():
             browser.close()
     report = {'browser': browser_version, 'base_url': args.base_url, 'lessons': len(selected),
               'mode': 'motion-only' if args.motion_only else 'render-and-motion',
+              'all_dark_steps': args.all_dark_steps,
               'source_sha256': {a['slug']: a['source_sha256'] for a in selected},
               'api_source': 'Current YAML served by browser route interception; actual React/CSS/SVG, no D1 writes',
               'states': rows, 'animations': animations, 'page_errors': errors, 'api_calls': api_calls,

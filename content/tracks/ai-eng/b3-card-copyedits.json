@@ -1,0 +1,42 @@
+{
+  "ai-llm-rag":{
+    "15":{"example":"Use compatible query/document encoders; do not mix vectors merely because both have 1024 dimensions. (Dùng encoder tương thích; không trộn chỉ vì đều có1024 chiều.)"},
+    "20":{"back":"Theo tài liệu Anthropic đọc ngày2026-12-04, hãng không cung cấp embedding model riêng và hướng dẫn dùng nhà cung cấp khác. Đây là thông tin danh mục có thể đổi, không là năng lực nền tảng bất biến."},
+    "28":{"back":"Giới hạn index khác giới hạn lưu kiểu dữ liệu và phụ thuộc type/version. README đã đối chiếu nêu HNSW vector tới2000, halfvec tới4000 chiều; không áp số này cho mọi backend hoặc bản cài."},
+    "40":{"example":"With c=60, rank 1 contributes 1/61 and rank 2 contributes 1/62. (Với c=60, hạng1 cộng1/61 và hạng2 cộng1/62.)"},
+    "44":{"review":"Tách oracle relevance với exact neighbors; ít nhất một hit chưa có nghĩa lấy đủ mọi bằng chứng."},
+    "45":{"review":"Nêu mẫu số và cách xử lý thiếu k; precision giảm chưa chắc làm câu trả lời sai."},
+    "48":{"back":"Cơ chế tạo/kiểm đầu ra theo cấu trúc được API/validator hỗ trợ; strict schema, JSON mode và tool choice có thể khác semantics. Vẫn kiểm finish/refusal, nghiệp vụ và nguồn, không chỉ parse JSON.","review":"Không đồng nhất ép tool với bảo đảm input schema, hoặc JSON mode với strict schema."},
+    "50":{"review":"Sửa định nghĩa chỉ nói index cũ; thêm các đường dẫn xuất và lỗi cache."},
+    "51":{"review":"Sửa khẳng định vector search luôn trả k; threshold/reranker không tự bảo đảm abstention đúng."},
+    "53":{"review":"Không mặc định sync/governance tự động; tài liệu Databricks hiện không hỗ trợ row/column permissions ở index."},
+    "54":{"review":"Giữ bản đồ kỹ năng; kinh nghiệm dữ liệu không thay mọi cổng chất lượng model."}
+  },
+  "ai-rag-data":{
+    "1":{"example":"Use tenant and source ID together when locating a policy. (Dùng tenant cùng source ID khi tìm chính sách.)","review":"Thêm namespace và quy tắc identity; cùng tên không có nghĩa cùng nguồn."},
+    "2":{"example":"Keep content version v2 separate from authorization policy p3. (Tách content version v2 khỏi policy quyền p3.)","review":"Phân biệt các loại version, không dùng một trường để đại diện mọi thay đổi."},
+    "3":{"example":"Cite source A, version v2, chunk c7 rather than an unversioned chunk number. (Trích nguồn A, version v2, chunk c7 thay vì số chunk không có version.)","review":"Bổ sung collision, rechunk và provenance; số thứ tự chunk không luôn là identity ổn định."},
+    "4":{"example":"Mark source A as failed when parsing fails instead of listing it as fully indexed. (Đánh nguồn A là failed khi parse lỗi, không coi đã index đủ.)","review":"Manifest không chỉ là danh sách file; phân biệt đang xử lý, hoàn tất và lỗi."},
+    "5":{"example":"An older upsert must not resurrect a newer tombstoned source. (Upsert cũ không được làm sống lại nguồn đã có tombstone mới hơn.)","review":"Làm rõ thứ tự event; tombstone khác việc xóa dữ liệu vật lý."},
+    "6":{"example":"Check source text, vectors, response cache and exports against the deletion manifest. (Kiểm text nguồn, vector, cache và export theo manifest xóa.)","review":"Một truy vấn search không đủ chứng minh đã xóa; ghi rõ scope và retention/backup."},
+    "7":{"example":"A query-only cache key must not return tenant B's answer to tenant A. (Cache key chỉ có query không được trả đáp án của B cho A.)","review":"Kiểm toàn bộ đường đọc và ca cache sai tenant; không bắt buộc storage vật lý riêng mỗi tenant."},
+    "8":{"example":"Changing a request argument to tenant B must not expand tenant A's scope. (Đổi argument sang tenant B không được mở rộng quyền của A.)","review":"Tách auth filter với filter nghiệp vụ tùy ý; kiểm cả allow và deny ở backend."},
+    "9":{"example":"An extracted string saying public must not override the source access policy. (Chuỗi public được trích không được ghi đè policy quyền của nguồn.)","review":"Kiểm nguồn metadata, không coi JSON hợp lệ là nguồn quyền đáng tin."},
+    "10":{"example":"Two queries can both hit while each retrieves only one of two required sources. (Hai query đều hit dù mỗi query chỉ lấy một trong hai nguồn cần.)","review":"Đơn vị hit là query; khác recall đầy đủ và chất lượng generation."},
+    "11":{"example":"Pin a snapshot for evaluation without restoring revoked permissions. (Cố định snapshot eval nhưng không khôi phục quyền đã thu hồi.)","review":"Snapshot không là bản sao đủ toàn hệ hoặc quyền đọc lịch sử vĩnh viễn."},
+    "12":{"example":"A same-sized vector from an incompatible encoder must trigger migration or rejection. (Vector cùng chiều từ encoder không tương thích cần migration hoặc từ chối.)","review":"Kiểm hợp đồng runtime; cùng họ hoặc cùng chiều chưa chứng minh cùng không gian."},
+    "13":{"example":"Do not merge private and public records solely because their text hashes match. (Không gộp bản private/public chỉ vì hash text giống nhau.)","review":"Quy tắc khử trùng phải giữ identity và quyền, tránh gộp nhầm version/tenant."},
+    "14":{"example":"Cite the permitted current canonical version and retain the alias mapping. (Trích bản canonical hiện hành được phép và giữ mapping alias.)","review":"Thêm tiêu chí chọn, quyền và lineage; canonical không tự là oracle đúng."},
+    "15":{"example":"A paragraph about refunds does not support an invented refund percentage. (Đoạn về hoàn tiền không hỗ trợ tỷ lệ hoàn tiền bị bịa.)","review":"Tách link tài liệu với evidence cho claim và quyền tại thời điểm đọc."},
+    "16":{"example":"Measure candidate recall before blaming the reranker for a missing source. (Đo recall của pool trước khi quy reranker làm thiếu nguồn.)","review":"Nêu vị trí đo recall; không thêm nguồn ngoài quyền sau bước chọn."},
+    "17":{"example":"A larger rerank pool can exceed the latency budget even when the final top-k is unchanged. (Pool rerank lớn có thể vượt latency dù top-k cuối không đổi.)","review":"Thêm đơn vị tài nguyên và trade-off; output nhỏ chưa có nghĩa work nhỏ."},
+    "18":{"example":"Keep the exception clause with the policy amount when packing context. (Giữ điều khoản ngoại lệ cùng số tiền chính sách khi đóng gói context.)","review":"Giữ ID chưa đủ; kiểm span, điều kiện, coverage và budget output."},
+    "19":{"example":"Verify that a table value remains attached to its row and column headers. (Kiểm giá trị bảng còn gắn đúng header dòng/cột.)","review":"Kiểm tính trung thành và giới hạn format; một parser không tự đọc đúng mọi PDF."},
+    "20":{"example":"An unreadable document must not be served from a partially committed index entry. (Tài liệu không đọc được không được phục vụ từ entry index chưa commit đủ.)","review":"Thêm trạng thái lỗi và guard serving; quarantine không chỉ là thư mục chứa file."},
+    "21":{"example":"After policy v2 commits, test that cached v1 answers cannot bypass freshness checks. (Sau khi v2 commit, kiểm đáp án cache v1 không vượt được guard độ mới.)","review":"Phân biệt test với SLA; kiểm đường cache, update và delete."},
+    "22":{"example":"Compare the same query/source manifest before and after a parser change. (So cùng manifest query/nguồn trước và sau khi đổi parser.)","review":"Chốt thiết kế đo và baseline; không quy nhân quả chỉ từ số tổng."},
+    "23":{"example":"A system that rejects every query must fail the answerable control cases. (Hệ từ chối mọi câu phải fail các ca đối chứng có đáp án.)","review":"Tách phương pháp đo với hành vi no-answer; chặn hết không được coi là đạt."},
+    "24":{"example":"Rollback must not restore a deleted source or a revoked permission. (Rollback không được khôi phục nguồn đã xóa hoặc quyền đã thu hồi.)","review":"Giữ lifecycle/quyền hiện hành; quay lại bản cũ không tự là an toàn."},
+    "25":{"example":"Two supported claims out of three give claim coverage 2/3 under an unweighted rubric. (Hai claim được hỗ trợ trong ba claim cho coverage2/3 theo rubric không trọng số.)","review":"Ghi đơn vị claim và weight; không đếm URL thay evidence hoặc lẫn với document recall."}
+  }
+}

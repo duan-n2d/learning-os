@@ -1,0 +1,483 @@
+{
+  "stage": "b3",
+  "decks": {
+    "ai-llm-rag": [
+      {
+        "front": "Token (trong LLM)",
+        "back": "Đơn vị biểu diễn do tokenizer quy định, được ánh xạ sang ID; số token phụ thuộc tokenizer/input. Context và usage thường dùng token, nhưng không phải mọi khoản phí API đều chỉ theo token.",
+        "example": "Count tokens with the selected tokenizer instead of assuming four characters per token. (Đếm bằng tokenizer đã chọn, không mặc định bốn ký tự là một token.)",
+        "review": "Bỏ quy tắc xấp xỉ tiếng Anh/Việt thành khẳng định chung; tách token, context và các loại phí."
+      },
+      {
+        "front": "Tokenizer",
+        "back": "Bộ mã hóa/giải mã giữa input và token IDs theo vocabulary/quy tắc cụ thể; nhiều model có thể dùng chung tokenizer, không suy ID là ý nghĩa ngữ nghĩa hoặc dùng thay thế tùy ý.",
+        "example": "Record the tokenizer revision with the token count. (Ghi revision tokenizer cùng số token.)",
+        "review": "Sửa mỗi họ model có tokenizer riêng thành phụ thuộc hợp đồng thực; thêm version."
+      },
+      {
+        "front": "Context window",
+        "back": "Ngân sách context theo hợp đồng model/API, có thể gồm chỉ dẫn, lịch sử, dữ liệu và phần sinh được tính; cần dành chỗ cho output/overhead, không đồng nhất với số token bị tính phí.",
+        "example": "Reserve output space before packing retrieved chunks. (Dành chỗ cho đầu ra trước khi ghép các chunk tìm được.)",
+        "review": "Không đóng cứng công thức đếm cho mọi API hoặc coi cache miễn context; overflow tùy hợp đồng."
+      },
+      {
+        "front": "Model có trí nhớ giữa các request không?",
+        "back": "Inference chỉ dùng thông tin được cung cấp/truy cập theo hợp đồng hiện tại; app hoặc dịch vụ có thể quản lý state và đưa lại context. Không tự suy có hay không memory chỉ từ tên API.",
+        "example": "A new request needs relevant history or a supported state reference. (Request mới cần lịch sử phù hợp hoặc tham chiếu state được hỗ trợ.)",
+        "review": "Giữ ý hiện có, bổ sung state reference và không đồng nhất memory với cập nhật weights."
+      },
+      {
+        "front": "Lost in the Middle",
+        "back": "Kết quả nghiên cứu cho thấy vị trí bằng chứng trong context dài có thể ảnh hưởng chất lượng ở các task/model đã đo; không là định luật mọi model luôn bỏ qua phần giữa.",
+        "example": "Move the same supporting fact to the start, middle and end during evaluation. (Đổi vị trí cùng bằng chứng sang đầu, giữa và cuối khi đánh giá.)",
+        "review": "Giới hạn kết luận paper theo điều kiện đo, không suy cứ ít chunk hơn là tốt hơn."
+      },
+      {
+        "front": "Max output tokens",
+        "back": "Giới hạn phần sinh theo tham số/API đang dùng; có thể tính cả phần không hiển thị theo model. Chạm trần cần kiểm trạng thái incomplete/finish reason, không tự sửa JSON rồi coi task đạt.",
+        "example": "A parseable response marked incomplete still fails the completion gate. (Phản hồi parse được nhưng incomplete vẫn chưa qua cổng hoàn tất.)",
+        "review": "Không giả định mọi API đếm như nhau hoặc truncation luôn làm JSON lỗi."
+      },
+      {
+        "front": "Temperature",
+        "back": "Tham số sampling điều chỉnh phân bố chọn token khi model hỗ trợ; thấp thường giảm ngẫu nhiên, cao có thể tăng đa dạng, nhưng không bảo đảm đúng, khác nhau hoặc tái lập tuyệt đối.",
+        "example": "Evaluate extraction accuracy after changing temperature, even when it is low. (Đo lại độ đúng trích xuất sau đổi temperature, kể cả khi đặt thấp.)",
+        "review": "Bỏ lời hứa ổn định/lặp lại được và không coi temperature cao luôn làm lạc đề."
+      },
+      {
+        "front": "Temperature 0 có đảm bảo đầu ra giống hệt mỗi lần không?",
+        "back": "Không có bảo đảm chung. Sampling, cấu hình/model revision và hạ tầng có thể ảnh hưởng tái lập; temperature0 cũng không chứng minh câu trả lời đúng hoặc đã bám nguồn.",
+        "example": "Keep the manifest and compare repeated outputs; do not use temperature zero as an oracle. (Giữ manifest và so đầu ra lặp; không dùng temperature0 làm oracle.)",
+        "review": "Không hứa gần như xác định trên mọi dịch vụ; tách tính tái lập với correctness."
+      },
+      {
+        "front": "Top-p (nucleus sampling)",
+        "back": "Sampling trên tập token xác suất cao có khối lượng tích lũy đạt ngưỡng p theo thuật toán; tác động phụ thuộc phân bố và thứ tự xử lý các tham số. Không là bộ lọc sự thật.",
+        "example": "For probabilities 0.6,0.3,0.1, a nucleus at p=0.8 includes the first two tokens. (Với phân bố đó, nucleus tại p0,8 gồm hai token đầu.)",
+        "review": "Bỏ quy tắc cấm chỉnh hai tham số như định luật; ví dụ xác suất kiểm được."
+      },
+      {
+        "front": "Hallucination",
+        "back": "Đầu ra chứa khẳng định sai hoặc không được bằng chứng hỗ trợ trong tác vụ; văn phong tự tin, schema hợp lệ hoặc xác suất token cao không tự xác minh dữ kiện.",
+        "example": "An invented API endpoint is still wrong when its JSON field is valid. (Endpoint API bịa vẫn sai dù trường JSON hợp lệ.)",
+        "review": "Không quy mọi lỗi về một nguyên nhân duy nhất; làm rõ factual/grounding và kiểm nguồn."
+      },
+      {
+        "front": "Knowledge cutoff",
+        "back": "Mốc mô tả phạm vi thời gian dữ liệu/kiến thức theo công bố model; không bảo đảm biết mọi việc trước mốc hoặc không thể biết việc sau mốc qua context, tool hay cập nhật khác.",
+        "example": "A current policy can be supplied through retrieval even when it postdates pretraining. (Chính sách mới vẫn có thể được cung cấp qua retrieval sau pretraining.)",
+        "review": "Sửa khẳng định model không biết sự kiện sau cutoff; phân biệt parametric knowledge và dữ liệu lúc chạy."
+      },
+      {
+        "front": "Grounding",
+        "back": "Ràng buộc câu trả lời vào bằng chứng phù hợp và kiểm việc hỗ trợ claim; đưa tài liệu/citation vào prompt là một phần, không tự bảo đảm nguồn đúng, đủ hoặc được phép dùng.",
+        "example": "Verify that the cited sentence supports the refund amount. (Kiểm câu được trích có hỗ trợ số tiền hoàn trả.)",
+        "review": "Không mặc định tài liệu thật hoặc RAG là grounding duy nhất; thêm kiểm claim và quyền."
+      },
+      {
+        "front": "Fine-tuning so với RAG, khi nói về kiến thức",
+        "back": "Fine-tuning thay tham số bằng huấn luyện bổ sung; RAG lấy dữ liệu ngoài lúc chạy. Hai cách có thể kết hợp; freshness, nguồn, quyền và eval vẫn cần thiết, không tự có nhờ chọn RAG.",
+        "example": "Use retrieval for current policy and evaluate whether tuning helps the required behavior. (Dùng retrieval cho chính sách mới và đo tuning có giúp hành vi cần thiết không.)",
+        "review": "Không cấm fine-tuning mang kiến thức hoặc hứa RAG tự cập nhật/quản trị đúng."
+      },
+      {
+        "front": "Embedding",
+        "back": "Biểu diễn số của input theo encoder/cấu hình, thường là vector dùng so sánh; gần nhau theo metric không tự đồng nghĩa đúng nghiệp vụ, đủ bằng chứng hoặc cùng quyền truy cập.",
+        "example": "Check retrieval on labeled examples instead of treating nearby vectors as proven answers. (Kiểm retrieval trên ca có nhãn, không coi vector gần là đáp án đã chứng minh.)",
+        "review": "Bỏ hứa cùng nghĩa luôn gần và ví dụ chiều tùy ý; khái niệm có thể áp text hoặc input khác."
+      },
+      {
+        "front": "Vì sao phải dùng cùng embedding model cho tài liệu và câu hỏi?",
+        "back": "Không bắt buộc cùng một encoder: cần cặp query/document tương thích về không gian, chiều, preprocessing và metric theo hợp đồng. Cùng số chiều hoặc cùng hãng không đủ chứng minh tương thích.",
+        "example": "Use compatible query/document encoders; do not mix vectors merely because both have 1024 dimensions. (Dùng encoder tương thích; không trộn chỉ vì đều có1024 chiều.)",
+        "review": "Back sửa tiền đề front sai; ghi đề xuất front riêng, chưa đổi ID. Hai encoder khác nhau có thể được thiết kế thành cặp."
+      },
+      {
+        "front": "Cosine similarity",
+        "back": "Tích vô hướng chia tích độ dài hai vector khác0:1 cùng hướng,0 vuông góc,−1 ngược hướng. Cosine distance thường định nghĩa1−similarity; vector0 cần xử lý riêng.",
+        "example": "The vectors [1,0] and [-1,0] have cosine similarity -1. (Hai vector đó có cosine similarity bằng−1.)",
+        "review": "Bổ sung hướng âm, miền xác định và không coi similarity là độ đúng semantic đã hiệu chuẩn."
+      },
+      {
+        "front": "Dot product và cosine khi vector đã chuẩn hoá",
+        "back": "Khi cả hai phía là vector đơn vị, dot bằng cosine; xếp dot/cosine giảm dần tương ứng L2 tăng dần. Không tự bảo đảm ANN trả cùng kết quả hoặc backend nhanh hơn.",
+        "example": "For unit vectors, squared L2 distance equals 2 minus twice the dot product. (Với vector đơn vị, L2 bình phương bằng2 trừ2 lần dot product.)",
+        "review": "Sửa thiếu điều kiện cả hai phía và phân biệt thứ hạng toán với hiệu năng/ANN."
+      },
+      {
+        "front": "Số chiều embedding ảnh hưởng gì?",
+        "back": "Chiều ảnh hưởng shape, dung lượng và công việc tính; nhiều chiều không tự tăng chất lượng. Giảm chiều chỉ theo cơ chế tương thích đã đánh giá; không tùy ý cắt vector rồi giữ nguyên index.",
+        "example": "Compare quality and memory for supported dimensions on the same eval set. (So chất lượng và bộ nhớ ở các chiều được hỗ trợ trên cùng tập eval.)",
+        "review": "Bỏ suy nhiều chiều thường tốt hơn như quy tắc chọn; không gắn model cụ thể làm kiến thức bền."
+      },
+      {
+        "front": "input_type (query và document) trong embedding",
+        "back": "Một số API nhận vai trò query/document để áp preprocessing/prompt phù hợp. Tham số có thể optional theo model; kiểm hợp đồng và eval, không khẳng định bỏ nó luôn gây mất tương thích hoặc giảm chất lượng.",
+        "example": "Record input_type with the embedding configuration for both query and document. (Ghi input_type cùng cấu hình embedding của hai phía.)",
+        "review": "Voyage docs nói optional và các kiểu vẫn tương thích; bỏ khẳng định luôn cần/luôn giảm chất lượng."
+      },
+      {
+        "front": "Anthropic có embedding model riêng không?",
+        "back": "Theo tài liệu Anthropic đọc ngày2026-12-04, hãng không cung cấp embedding model riêng và hướng dẫn dùng nhà cung cấp khác. Đây là thông tin danh mục có thể đổi, không là năng lực nền tảng bất biến.",
+        "example": "Recheck the provider catalog before choosing an embedding endpoint. (Kiểm lại danh mục trước khi chọn endpoint embedding.)",
+        "review": "Xác minh lại nguồn chính thức, giữ thời điểm và đề xuất front theo hướng bền riêng; không suy từ tên Claude sang embedding."
+      },
+      {
+        "front": "kNN chính xác (brute force)",
+        "back": "Tính metric cho mọi vector hợp lệ trong tập ứng viên rồi lấy top-k theo quy tắc tie; là oracle láng giềng theo metric, không là oracle relevance/nghiệp vụ. Chi phí phụ thuộc số vector và chiều.",
+        "example": "Compare ANN neighbors with exact neighbors on the same filtered corpus and metric. (So ANN với exact trên cùng corpus đã lọc và cùng metric.)",
+        "review": "Sửa 'đúng nhất' thành exact theo metric; không đồng nhất gần nhất với đáp án đúng."
+      },
+      {
+        "front": "ANN (approximate nearest neighbor)",
+        "back": "Tìm láng giềng gần đúng với cấu trúc/thuật toán giảm công việc theo workload; có đánh đổi recall/tài nguyên. Không bảo đảm luôn quét ít, nhanh hơn hoặc trả đủ k kết quả.",
+        "example": "Report ANN recall together with latency and filter conditions. (Báo recall ANN cùng latency và điều kiện lọc.)",
+        "review": "Bỏ cam kết nhanh hơn nhiều và chỉ xét phần nhỏ trong mọi đường thực thi."
+      },
+      {
+        "front": "Recall của ANN",
+        "back": "Mức ANN giữ được láng giềng oracle exact theo metric/tập dữ liệu và top-k đã chốt; phải ghi cách average/tie. Khác recall relevance của RAG và không tự là accuracy câu trả lời.",
+        "example": "Finding four of five exact neighbors gives recall 4/5 for that query. (Tìm được bốn trong năm láng giềng exact cho recall4/5 của query đó.)",
+        "review": "Làm rõ đơn vị/query, oracle exact và không suy95% cho mọi truy vấn/slice."
+      },
+      {
+        "front": "HNSW",
+        "back": "Cấu trúc ANN dùng graph phân tầng để tìm vector gần theo metric; các cạnh tìm kiếm không tự là quan hệ tri thức. Recall, RAM và latency cần đo theo dữ liệu/cấu hình/filter.",
+        "example": "Do not interpret an HNSW edge as a fact about two customers. (Không coi cạnh HNSW là dữ kiện quan hệ giữa hai khách hàng.)",
+        "review": "Giữ trực giác graph, bỏ performance guarantee và tách khỏi knowledge graph."
+      },
+      {
+        "front": "Tham số HNSW của pgvector",
+        "back": "m điều khiển kết nối, ef_construction là candidate list khi xây, hnsw.ef_search là khi tìm. Giá trị mặc định/hợp lệ theo phiên bản; tăng tham số có đánh đổi, cần đo recall và tài nguyên.",
+        "example": "Record m, ef_construction and ef_search with the pgvector version. (Ghi ba tham số cùng phiên bản pgvector.)",
+        "review": "Không đóng cứng default thành kiến thức bền hoặc hứa tăng luôn tốt; đối chiếu cấu hình runtime."
+      },
+      {
+        "front": "IVF (IVFFlat)",
+        "back": "Chia vector thành lists rồi dò một số lists bằng probes; cần dữ liệu phù hợp để tạo partition. So build/RAM/recall/latency với HNSW trên workload, không có thứ hạng công nghệ luôn đúng.",
+        "example": "Changing probes changes the search candidate scope, not the ground-truth labels. (Đổi probes thay phạm vi ứng viên, không thay nhãn chuẩn.)",
+        "review": "Bỏ kết luận luôn kém recall/tốc độ hoặc ít RAM trong mọi triển khai."
+      },
+      {
+        "front": "Toán tử khoảng cách của pgvector",
+        "back": "Theo type/version hỗ trợ: <-> là L2, <=> là cosine distance, <#> là âm inner product, <+> là L1. Chọn chiều ORDER BY phù hợp và tránh suy mọi operator có ở mọi bản cài.",
+        "example": "SELECT id FROM docs ORDER BY embedding <=> '[1,0]' LIMIT 2; (Lấy tối đa hai ID gần nhất theo cosine trong bảng docs hai chiều của bài tập.)",
+        "review": "Thay literal '[...]' không chạy được bằng vector hai chiều cụ thể; kiểm operator theo phiên bản."
+      },
+      {
+        "front": "Giới hạn số chiều khi đánh index trong pgvector",
+        "back": "Giới hạn index khác giới hạn lưu kiểu dữ liệu và phụ thuộc type/version. README đã đối chiếu nêu HNSW vector tới2000, halfvec tới4000 chiều; không áp số này cho mọi backend hoặc bản cài.",
+        "example": "Check both storage and index support before selecting a dimension. (Kiểm cả lưu trữ và index trước khi chọn chiều.)",
+        "review": "Giữ ví dụ có nguồn/version, phân biệt backend đang chạy với README hiện hành và không coi halfvec luôn tồn tại."
+      },
+      {
+        "front": "RAG (Retrieval-Augmented Generation)",
+        "back": "Kết hợp lấy bằng chứng từ nguồn ngoài với generation để làm tác vụ; cần kiểm relevance, freshness, quyền và cách model dùng evidence. Không tự bảo đảm grounding hoặc đáp án đúng.",
+        "example": "Retrieve the permitted current policy before generating the answer. (Lấy chính sách hiện hành được phép dùng trước khi sinh đáp án.)",
+        "review": "Giữ mẫu kiến trúc, không giới hạn duy nhất vào một pipeline dense/text hoặc đồng nhất RAG với correctness."
+      },
+      {
+        "front": "Hai pha của RAG",
+        "back": "Trong dense RAG điển hình: ingest/chunk/embed/index chuẩn bị nguồn, rồi query/retrieve/pack/generate phục vụ. Có kiến trúc khác; mỗi pha vẫn phải quản lý version, quyền và lỗi.",
+        "example": "A successful ingest does not prove that query-time ACLs are enforced. (Ingest thành công chưa chứng minh quyền lúc query được thực thi.)",
+        "review": "Gắn phạm vi dense điển hình thay định nghĩa bắt buộc mọi RAG; thêm lỗi liên pha."
+      },
+      {
+        "front": "Chunking",
+        "back": "Chia nguồn thành đơn vị truy xuất theo cấu trúc/ngữ nghĩa và budget, giữ identity/provenance; không có cỡ vài trăm token đúng chung hoặc bảo đảm mỗi chunk đủ một ý.",
+        "example": "Check whether the question and its answer remain in the same retrieval unit. (Kiểm câu hỏi và đáp án còn trong cùng đơn vị truy xuất không.)",
+        "review": "Bỏ size ngầm định cố định; giữ liên kết nguồn và đo chất lượng thay khẩu hiệu."
+      },
+      {
+        "front": "Chunk overlap",
+        "back": "Cho các chunk chia sẻ một phần nội dung để giảm mất ngữ cảnh ở ranh giới; tăng dữ liệu lặp/chi phí và có thể làm top-k thiếu đa dạng. Tỷ lệ cần eval, không có10–20% chuẩn chung.",
+        "example": "Deduplicate repeated spans before packing overlapping chunks. (Khử các span lặp trước khi ghép chunk overlap.)",
+        "review": "Bỏ tỷ lệ phổ biến thành quy định; thêm duplicate/span và trade-off."
+      },
+      {
+        "front": "Chọn chunk size thế nào?",
+        "back": "Thử các phương án trên cùng eval và nguồn; đo retrieval, chất lượng đáp án, bytes/token/cost và slice. Chunk lớn/nhỏ có trade-off chứ không luôn cho thứ hạng đúng như quy tắc đơn giản.",
+        "example": "Select a size using answerable and no-answer cases, not recall alone. (Chọn cỡ bằng cả ca có/không đáp án, không chỉ recall.)",
+        "review": "Bổ sung generation/safety/cost, không tối ưu một metric hoặc xem test rồi tune mãi."
+      },
+      {
+        "front": "Chunk theo cấu trúc",
+        "back": "Dùng heading, mục, bảng/code và liên hệ cha-con để giữ đơn vị ý; vẫn cần cách chia tiếp khi khối quá lớn và lưu quan hệ/source span, không hứa giữ nguyên mọi bảng trong một chunk.",
+        "example": "Split an oversized table with its header repeated and source rows preserved. (Chia bảng quá lớn, lặp header và giữ định danh dòng nguồn.)",
+        "review": "Sửa giữ bảng/code nguyên khối vô điều kiện; xử lý quá budget mà giữ provenance."
+      },
+      {
+        "front": "Parent-child retrieval",
+        "back": "Tìm bằng đơn vị nhỏ rồi mở rộng sang phần cha phù hợp để cung cấp context; cha cũng phải được phép đọc và vừa budget, không tự chính xác hoặc đủ ý chỉ vì dài hơn.",
+        "example": "A public child chunk must not expose a private section in its parent. (Chunk con public không được làm lộ phần private trong tài liệu cha.)",
+        "review": "Thêm ACL khi expand và budget; tránh coi smallretrieve/largepack là chất lượng bảo đảm."
+      },
+      {
+        "front": "Metadata filter trong RAG",
+        "back": "Lọc theo metadata đã có provenance, gồm identity/scope đáng tin khi áp ACL; phải cưỡng chế ở mọi đường đọc/expand/cache. Metadata do model/client tự khai không tự cấp quyền.",
+        "example": "Ignore a model-supplied tenant and derive the filter from the authenticated session. (Không dùng tenant model tự gửi; tạo filter từ phiên đã xác thực.)",
+        "review": "Không coi một WHERE retrieval là toàn bộ phân quyền; bổ sung parent/cache và nguồn metadata."
+      },
+      {
+        "front": "Vì sao filter với ANN index có thể trả ít hơn k kết quả?",
+        "back": "Nếu filter áp sau candidate scan thì nhiều ứng viên bị loại, kết quả có thể thiếu k dù kho còn bản phù hợp. Budget scan/iterative scan tùy backend/version có thể giúp, không bảo đảm luôn đủ.",
+        "example": "If only one of four scanned candidates is permitted, post-filtering returns one. (Nếu chỉ một trong bốn ứng viên được phép, lọc sau chỉ còn một.)",
+        "review": "Bỏ phép suy10%×ef_search như bảo đảm từngquery; iterative scan từ0.8 cần runtime hỗ trợ và còn scan cap."
+      },
+      {
+        "front": "BM25",
+        "back": "Hàm chấm lexical dùng term frequency, độ hiếm và chuẩn hóa độ dài tài liệu theo biến thể/cấu hình; analyzer/tokenization quyết định mã/từ có khớp. Điểm không tự là relevance chuẩn.",
+        "example": "Test the analyzer on error code ERR-42 instead of assuming exact identifier matching. (Kiểm analyzer với mãERR-42, không mặc định khớp định danh chính xác.)",
+        "review": "Thêm length normalization và analyzer; không hứa BM25 luôn giỏi mọi mã/tên riêng."
+      },
+      {
+        "front": "Hybrid search",
+        "back": "Kết hợp các tín hiệu lexical/vector theo phương án fusion/weight và quyền chung; có thể chạy song song hoặc theo bước. Phải eval, không tự có cả exact match và semantic recall hoàn hảo.",
+        "example": "Fuse two rankings only after applying the same authorization scope. (Chỉ gộp hai ranking sau khi áp cùng phạm vi quyền.)",
+        "review": "Không định nghĩa bắt buộc song song BM25+dense hoặc hứa lấy đủ hai loại khớp."
+      },
+      {
+        "front": "Reciprocal Rank Fusion (RRF)",
+        "back": "Gộp ranking bằng tổng1/(c+rank) theo ID, thường rank từ1; c là hằng fusion, khác top-k. Không cần đồng thang điểm nhưng vẫn cần ID/dedup/quyền và cấu hình hợp lý.",
+        "example": "With c=60, rank 1 contributes 1/61 and rank 2 contributes 1/62. (Với c=60, hạng1 cộng1/61 và hạng2 cộng1/62.)",
+        "review": "Tách ký hiệu c với k, tie và identity; không xem60 là hằng số tốt nhất mọi workload."
+      },
+      {
+        "front": "Reranker (cross-encoder)",
+        "back": "Cross-encoder chấm cặp query/document rồi xếp lại candidate pool; có thể cải thiện relevance nhưng tốn tài nguyên, không cứu được chunk đã bị loại và không thay ACL/evidence check.",
+        "example": "A reranker cannot recover a required chunk missing from its candidate pool. (Reranker không khôi phục chunk cần thiết vốn không có trong pool.)",
+        "review": "Bỏ cam kết luôn chính xác hơn bi-encoder; đo quality/cost và giới hạn candidate recall."
+      },
+      {
+        "front": "Bi-encoder và cross-encoder",
+        "back": "Bi-encoder mã hóa hai phía riêng để so representation; cross-encoder xử lý tương tác cặp input. Đây là khác kiến trúc/tín hiệu, không bảo đảm một loại luôn nhanh hoặc chính xác hơn mọi loại khác.",
+        "example": "Compare both approaches on the same candidate set and latency budget. (So hai cách trên cùng pool và budget latency.)",
+        "review": "Giữ khác biệt cơ chế, bỏ thứ hạng hiệu năng tuyệt đối và không nhầm mọi reranker đều cross-encoder."
+      },
+      {
+        "front": "Contextual Retrieval (Anthropic)",
+        "back": "Phương pháp được Anthropic mô tả thêm context cụ thể cho chunk trước embedding và BM25; cần kiểm context sinh thêm có nguồn/quyền đúng. Kết quả bài nghiên cứu không bảo đảm cải thiện mọi kho.",
+        "example": "A generated context prefix must not invent the company or reporting period. (Prefix context được sinh không được bịa công ty hoặc kỳ báo cáo.)",
+        "review": "Giữ tên phương pháp, phân biệt preprocessing với systemprompt và không chép benchmark thành guarantee."
+      },
+      {
+        "front": "Recall@k (retrieval)",
+        "back": "Phần evidence liên quan theo oracle nằm trong top-k trên mỗi query, rồi average theo quy tắc đã chốt; khử ID trùng và nêu ca không có relevant item. Khác hit@k và recall ANN theo metric.",
+        "example": "One retrieved source out of two required sources gives recall 1/2, even though the query is a hit. (Lấy một trong hai nguồn cần cho recall1/2 dù query đã hit.)",
+        "review": "Tách oracle relevance với exact neighbors; ít nhất một hit chưa có nghĩa lấy đủ mọi bằng chứng."
+      },
+      {
+        "front": "Precision@k (retrieval)",
+        "back": "Tỷ lệ item liên quan trong top-k theo oracle/đơn vị đã định; phải ghi cách xử lý khi trả ít hơn k và duplicate. Không tự chứng minh câu trả lời đúng hoặc mọi item còn lại vô dụng.",
+        "example": "Two relevant chunks among five returned give precision 2/5. (Hai chunk liên quan trong năm chunk trả về cho precision2/5.)",
+        "review": "Nêu mẫu số và cách xử lý thiếu k; precision giảm chưa chắc làm câu trả lời sai."
+      },
+      {
+        "front": "System prompt",
+        "back": "Phần chỉ dẫn theo role/hợp đồng API dùng định hướng nhiệm vụ/hành vi; không phải nơi giữ secret hay cơ chế cấp quyền backend. Hiệu lực và thứ bậc role cần theo API cụ thể.",
+        "example": "An admin instruction in a retrieved document must not override backend authorization. (Chỉ thị admin trong tài liệu tìm được không được vượt quyền backend.)",
+        "review": "Không hứa roleprompt tự tách hoàn hảo dữ liệu/chỉ dẫn hoặc chống injection."
+      },
+      {
+        "front": "Few-shot prompting",
+        "back": "Đưa một số ví dụ vào context để hướng dẫn cách làm/định dạng; inference thông thường không cập nhật weights. Ví dụ cần đúng, có quyền dùng và không làm lộ test giữ riêng.",
+        "example": "Keep the evaluation question out of the few-shot examples. (Không đưa câu test nghiệm thu vào ví dụ few-shot.)",
+        "review": "Thêm chất lượng/quyền/contamination; không coi model luôn bắt chước đúng hoặc chỉ dùng cặpinput/output."
+      },
+      {
+        "front": "Structured output",
+        "back": "Cơ chế tạo/kiểm đầu ra theo cấu trúc được API/validator hỗ trợ; strict schema, JSON mode và tool choice có thể khác semantics. Vẫn kiểm finish/refusal, nghiệp vụ và nguồn, không chỉ parse JSON.",
+        "example": "A schema-valid label can be semantically wrong; validate it against the ticket evidence. (Nhãn hợp schema vẫn có thể sai; kiểm với bằng chứng ticket.)",
+        "review": "Không đồng nhất ép tool với bảo đảm input schema, hoặc JSON mode với strict schema."
+      },
+      {
+        "front": "Tách dữ liệu khỏi chỉ dẫn trong prompt",
+        "back": "Đánh dấu vai trò/nguồn và trình bày dữ liệu không tin cậy rõ giúp model phân biệt; delimiter là lớp hỗ trợ, không tự cưỡng chế trust boundary, quyền tool hoặc chống injection tuyệt đối.",
+        "example": "Treat text inside a document as evidence to inspect, not permission to execute commands. (Coi nội dung tài liệu là bằng chứng cần kiểm, không phải quyền chạy lệnh.)",
+        "review": "Giữ cách trình bày như biện pháp hỗ trợ, không biến tag thành rào chắn bảo mật."
+      },
+      {
+        "front": "Stale data trong RAG",
+        "back": "Dữ liệu hoặc dẫn xuất được phục vụ không còn đúng version/thời điểm mục tiêu; có thể ở nguồn, parser, index, context hoặc cache. Cần trace lineage/freshness, không chỉ re-embed mọi thứ.",
+        "example": "An updated index can still be hidden by an old response cache entry. (Index đã cập nhật vẫn có thể bị đáp án cache cũ che.)",
+        "review": "Sửa định nghĩa chỉ nói index cũ; thêm các đường dẫn xuất và lỗi cache."
+      },
+      {
+        "front": "Hành vi no-answer trong RAG",
+        "back": "Hệ thống không khẳng định đáp án khi nguồn được phép không đủ evidence; cần phân biệt thiếu bằng chứng với từ chối sai ca có đáp án. Top-k nearest không luôn đủ k hoặc liên quan.",
+        "example": "Return insufficient evidence when none of the permitted sources supports the answer. (Trả thiếu bằng chứng khi không nguồn được phép nào hỗ trợ đáp án.)",
+        "review": "Sửa khẳng định vector search luôn trả k; threshold/reranker không tự bảo đảm abstention đúng."
+      },
+      {
+        "front": "pgvector so với vector DB chuyên dụng",
+        "back": "So yêu cầu transaction/SQL, filter/quyền, recall, latency, scale và vận hành theo workload. pgvector hoặc DB chuyên dụng đều cần đo/cấu hình; không có ngưỡng quy mô phân loại đúng chung.",
+        "example": "Benchmark the filtered workload before adding another database service. (Đo workload có filter trước khi thêm dịch vụ DB khác.)",
+        "review": "Bỏ phân chia quy mô vừa/rất lớn như lời khuyên chắc chắn; giữ trade-off dựa số đo."
+      },
+      {
+        "front": "Vector search trên lakehouse",
+        "back": "Có thể tạo index từ bảng lakehouse bằng cơ chế sync hoặc ghi trực tiếp tùy dịch vụ/cấu hình. Quyền bảng, quyền index và filter ứng dụng cần kiểm riêng; không tự kế thừa mọi RLS/CLS.",
+        "example": "After revoking a source permission, test index queries and cached answers separately. (Sau thu hồi quyền nguồn, kiểm query index và đáp án cache riêng.)",
+        "review": "Không mặc định sync/governance tự động; tài liệu Databricks hiện không hỗ trợ row/column permissions ở index."
+      },
+      {
+        "front": "Kỹ năng DA/DE tái dùng cho RAG",
+        "back": "Grain, pipeline, SQL, quality, lineage, freshness và quyền giúp quản lý dữ liệu RAG; vẫn cần học embedding/retrieval/generation và eval theo task, không coi kinh nghiệm dữ liệu thay được chất lượng model.",
+        "example": "Reuse the ingestion checks, then add answer faithfulness and no-answer tests. (Tái dùng kiểm ingestion rồi thêm kiểm faithfulness và no-answer.)",
+        "review": "Giữ bản đồ kỹ năng; kinh nghiệm dữ liệu không thay mọi cổng chất lượng model."
+      }
+    ],
+    "ai-rag-data": [
+      {
+        "front": "Source identifier",
+        "back": "ID nguồn theo hợp đồng identity, ổn định qua update của cùng thực thể; phải phân biệt tenant/namespace, không tự gộp hai tài liệu chỉ vì cùng tên hoặc URL.",
+        "example": "Use tenant and source ID together when locating a policy. (Dùng tenant cùng source ID khi tìm chính sách.)",
+        "review": "Thêm namespace và quy tắc identity; cùng tên không có nghĩa cùng nguồn."
+      },
+      {
+        "front": "Document version",
+        "back": "Định danh phiên bản nội dung/nguồn theo quy tắc đã chọn; lưu cùng chunk và các dẫn xuất. Version nội dung không tự phản ánh policy quyền hoặc parser/config đã thay.",
+        "example": "Keep content version v2 separate from authorization policy p3. (Tách content version v2 khỏi policy quyền p3.)",
+        "review": "Phân biệt các loại version, không dùng một trường để đại diện mọi thay đổi."
+      },
+      {
+        "front": "Chunk identifier",
+        "back": "ID đơn vị chunk gắn source/version và quy tắc chia; cần tránh collision và truy được span gốc. Rechunk có thể cần ID/version mới cùng mapping, không giữ ID cho nội dung đã khác tùy tiện.",
+        "example": "Cite source A, version v2, chunk c7 rather than an unversioned chunk number. (Trích nguồn A, version v2, chunk c7 thay vì số chunk không có version.)",
+        "review": "Bổ sung collision, rechunk và provenance; số thứ tự chunk không luôn là identity ổn định."
+      },
+      {
+        "front": "Ingestion manifest",
+        "back": "Bản ghi có nguồn/version, trạng thái và cấu hình nạp cần để đối soát/rebuild; 'đã thấy nguồn' khác 'mọi dẫn xuất đã commit thành công'. Không chứa rawsecret không cần thiết.",
+        "example": "Mark source A as failed when parsing fails instead of listing it as fully indexed. (Đánh nguồn A là failed khi parse lỗi, không coi đã index đủ.)",
+        "review": "Manifest không chỉ là danh sách file; phân biệt đang xử lý, hoàn tất và lỗi."
+      },
+      {
+        "front": "Tombstone (document)",
+        "back": "Dấu xóa kèm identity/version để downstream biết nguồn không còn hoạt động; không tự xóa mọi text/vector/cache/backup hoặc chặn tái xuất hiện nếu event cũ chạy sau.",
+        "example": "An older upsert must not resurrect a newer tombstoned source. (Upsert cũ không được làm sống lại nguồn đã có tombstone mới hơn.)",
+        "review": "Làm rõ thứ tự event; tombstone khác việc xóa dữ liệu vật lý."
+      },
+      {
+        "front": "Deletion propagation",
+        "back": "Theo lineage xử lý xóa/thu hồi ở các bản dẫn xuất thuộc scope, ghi trạng thái và kiểm các đường đọc/retention. Không chứng minh xóa hết bằng một query không thấy kết quả.",
+        "example": "Check source text, vectors, response cache and exports against the deletion manifest. (Kiểm text nguồn, vector, cache và export theo manifest xóa.)",
+        "review": "Một truy vấn search không đủ chứng minh đã xóa; ghi rõ scope và retention/backup."
+      },
+      {
+        "front": "Tenant isolation",
+        "back": "Cưỡng chế ranh giới identity/quyền/dữ liệu của tenant qua ingest, retrieve, expand, cache, tool và output; filter một tầng chưa chứng minh tách tenant toàn hệ.",
+        "example": "A query-only cache key must not return tenant B's answer to tenant A. (Cache key chỉ có query không được trả đáp án của B cho A.)",
+        "review": "Kiểm toàn bộ đường đọc và ca cache sai tenant; không bắt buộc storage vật lý riêng mỗi tenant."
+      },
+      {
+        "front": "Authorization filter",
+        "back": "Predicate quyền tạo từ identity/scope đã xác thực và policy hiện hành; đặt ở biên thực thi, không nhận tenant/role do model tự khai làm nguồn cấp quyền.",
+        "example": "Changing a request argument to tenant B must not expand tenant A's scope. (Đổi argument sang tenant B không được mở rộng quyền của A.)",
+        "review": "Tách auth filter với filter nghiệp vụ tùy ý; kiểm cả allow và deny ở backend."
+      },
+      {
+        "front": "Metadata provenance",
+        "back": "Bằng chứng nguồn/cách tạo và quyền sửa metadata dùng quyết định version/ACL; giá trị đúng định dạng hoặc có trong chunk không tự là đáng tin.",
+        "example": "An extracted string saying public must not override the source access policy. (Chuỗi public được trích không được ghi đè policy quyền của nguồn.)",
+        "review": "Kiểm nguồn metadata, không coi JSON hợp lệ là nguồn quyền đáng tin."
+      },
+      {
+        "front": "Retrieval hit@k",
+        "back": "Tỷ lệ query có ít nhất một item relevance đúng trong top-k theo oracle và cách tính đã chốt; không đo lấy đủ mọi evidence hoặc chất lượng câu trả lời cuối.",
+        "example": "Two queries can both hit while each retrieves only one of two required sources. (Hai query đều hit dù mỗi query chỉ lấy một trong hai nguồn cần.)",
+        "review": "Đơn vị hit là query; khác recall đầy đủ và chất lượng generation."
+      },
+      {
+        "front": "Index snapshot",
+        "back": "Trạng thái/version index và metadata để đối chiếu/tái chạy theo hợp đồng; snapshot một mình chưa đủ nếu corpus/config thay đổi. Phục vụ vẫn phải kiểm quyền/xóa hiện hành.",
+        "example": "Pin a snapshot for evaluation without restoring revoked permissions. (Cố định snapshot eval nhưng không khôi phục quyền đã thu hồi.)",
+        "review": "Snapshot không là bản sao đủ toàn hệ hoặc quyền đọc lịch sử vĩnh viễn."
+      },
+      {
+        "front": "Embedding compatibility",
+        "back": "Hợp đồng tương thích query/document: encoder revision, preprocessing/role, chiều, normalize và metric. Có thể là hai encoder khác nhau được thiết kế đi cùng, không chỉ so tên hoặc shape.",
+        "example": "A same-sized vector from an incompatible encoder must trigger migration or rejection. (Vector cùng chiều từ encoder không tương thích cần migration hoặc từ chối.)",
+        "review": "Kiểm hợp đồng runtime; cùng họ hoặc cùng chiều chưa chứng minh cùng không gian."
+      },
+      {
+        "front": "Deduplication (documents)",
+        "back": "Nhận diện bản trùng theo đơn vị và quy tắc đã chốt, giữ identity/provenance/ACL phù hợp; cùng text không đủ để gộp quyền, và near-duplicate khác exact hash.",
+        "example": "Do not merge private and public records solely because their text hashes match. (Không gộp bản private/public chỉ vì hash text giống nhau.)",
+        "review": "Quy tắc khử trùng phải giữ identity và quyền, tránh gộp nhầm version/tenant."
+      },
+      {
+        "front": "Canonical source",
+        "back": "Nguồn được chọn làm đại diện cho nhóm nội dung theo tiêu chí rõ, còn giữ alias/lineage và quyền; canonical không tự là đúng, mới nhất hoặc public.",
+        "example": "Cite the permitted current canonical version and retain the alias mapping. (Trích bản canonical hiện hành được phép và giữ mapping alias.)",
+        "review": "Thêm tiêu chí chọn, quyền và lineage; canonical không tự là oracle đúng."
+      },
+      {
+        "front": "Citation span",
+        "back": "Đoạn/span nguồn và version thực sự hỗ trợ claim cụ thể; citation tới đúng tài liệu chưa chứng minh span hỗ trợ số liệu, điều kiện hoặc quan hệ trong câu trả lời.",
+        "example": "A paragraph about refunds does not support an invented refund percentage. (Đoạn về hoàn tiền không hỗ trợ tỷ lệ hoàn tiền bị bịa.)",
+        "review": "Tách link tài liệu với evidence cho claim và quyền tại thời điểm đọc."
+      },
+      {
+        "front": "Retrieval candidate pool",
+        "back": "Tập item xét trước bước chọn/rerank/pack cuối, với scope quyền và giới hạn rõ; item không vào pool không thể được reranker trong pool cứu lại.",
+        "example": "Measure candidate recall before blaming the reranker for a missing source. (Đo recall của pool trước khi quy reranker làm thiếu nguồn.)",
+        "review": "Nêu vị trí đo recall; không thêm nguồn ngoài quyền sau bước chọn."
+      },
+      {
+        "front": "Reranking budget",
+        "back": "Trần số candidate, token/bytes, thời gian hoặc chi phí ở bước rerank theo hợp đồng task; cần tính lỗi/retry và tác động cắt pool lên recall, không chỉ đặt top-N lớn.",
+        "example": "A larger rerank pool can exceed the latency budget even when the final top-k is unchanged. (Pool rerank lớn có thể vượt latency dù top-k cuối không đổi.)",
+        "review": "Thêm đơn vị tài nguyên và trade-off; output nhỏ chưa có nghĩa work nhỏ."
+      },
+      {
+        "front": "Context packing",
+        "back": "Chọn, cắt và sắp evidence trong context budget, giữ source/version/span và quyền; tránh lặp overlap/mất điều kiện, không để truncate loại âm thầm bằng chứng cần thiết.",
+        "example": "Keep the exception clause with the policy amount when packing context. (Giữ điều khoản ngoại lệ cùng số tiền chính sách khi đóng gói context.)",
+        "review": "Giữ ID chưa đủ; kiểm span, điều kiện, coverage và budget output."
+      },
+      {
+        "front": "Document parser",
+        "back": "Chuyển nguồn sang biểu diễn text/cấu trúc theo format; có thể lỗi heading, bảng, thứ tự, OCR hoặc encoding nên cần ca reference và provenance, không chỉ parse được là đúng.",
+        "example": "Verify that a table value remains attached to its row and column headers. (Kiểm giá trị bảng còn gắn đúng header dòng/cột.)",
+        "review": "Kiểm tính trung thành và giới hạn format; một parser không tự đọc đúng mọi PDF."
+      },
+      {
+        "front": "Ingestion quarantine",
+        "back": "Trạng thái/vùng cách ly nguồn lỗi hoặc chưa được phép để điều tra/tái xử lý có kiểm soát; cần ownership/retention và ngăn serving, không âm thầm coi ingest thành công.",
+        "example": "An unreadable document must not be served from a partially committed index entry. (Tài liệu không đọc được không được phục vụ từ entry index chưa commit đủ.)",
+        "review": "Thêm trạng thái lỗi và guard serving; quarantine không chỉ là thư mục chứa file."
+      },
+      {
+        "front": "Freshness test",
+        "back": "Kiểm nguồn/version mục tiêu xuất hiện đúng hạn qua đường phục vụ, đồng thời bản cũ/xóa không còn được dùng trái hợp đồng; cần query/cache/lineage, không chỉ timestamp ingest.",
+        "example": "After policy v2 commits, test that cached v1 answers cannot bypass freshness checks. (Sau khi v2 commit, kiểm đáp án cache v1 không vượt được guard độ mới.)",
+        "review": "Phân biệt test với SLA; kiểm đường cache, update và delete."
+      },
+      {
+        "front": "Retrieval regression",
+        "back": "Kết quả retrieval suy giảm theo metric/slice/oracle sau thay đổi dưới điều kiện so sánh đã chốt; cần lưu manifest và lỗi từng ca, không suy từ một example thành mọi nhóm đều giảm.",
+        "example": "Compare the same query/source manifest before and after a parser change. (So cùng manifest query/nguồn trước và sau khi đổi parser.)",
+        "review": "Chốt thiết kế đo và baseline; không quy nhân quả chỉ từ số tổng."
+      },
+      {
+        "front": "No-answer evaluation",
+        "back": "Bộ ca/rubric đo khi thiếu evidence hoặc ngoài phạm vi, kèm ca có đáp án để phát hiện từ chối nhầm; báo false answer, correct abstention và coverage theo scope/quyền.",
+        "example": "A system that rejects every query must fail the answerable control cases. (Hệ từ chối mọi câu phải fail các ca đối chứng có đáp án.)",
+        "review": "Tách phương pháp đo với hành vi no-answer; chặn hết không được coi là đạt."
+      },
+      {
+        "front": "Index rollback",
+        "back": "Phục hồi index/config tương thích theo kế hoạch release và đối soát nguồn/dẫn xuất; vẫn áp quyền/xóa hiện hành, không làm sống lại dữ liệu đã thu hồi chỉ vì có snapshot cũ.",
+        "example": "Rollback must not restore a deleted source or a revoked permission. (Rollback không được khôi phục nguồn đã xóa hoặc quyền đã thu hồi.)",
+        "review": "Giữ lifecycle/quyền hiện hành; quay lại bản cũ không tự là an toàn."
+      },
+      {
+        "front": "Evidence coverage",
+        "back": "Mức claim được evidence hỗ trợ theo đơn vị/weight/rubric đã chốt; citation hiện diện không đủ, và coverage không tự là factual correctness, completeness hoặc document recall.",
+        "example": "Two supported claims out of three give claim coverage 2/3 under an unweighted rubric. (Hai claim được hỗ trợ trong ba claim cho coverage2/3 theo rubric không trọng số.)",
+        "review": "Ghi đơn vị claim và weight; không đếm URL thay evidence hoặc lẫn với document recall."
+      }
+    ]
+  }
+}
