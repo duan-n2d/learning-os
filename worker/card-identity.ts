@@ -16,6 +16,8 @@ export const activeGeneratedMistakePredicate = `NOT (c.source='mistake' AND EXIS
 export const activeCardIdentityPredicate = `(${retiredSeedCardPredicate}) AND (${activeGeneratedMistakePredicate})`
 
 export async function assertCardNotRetired(env: Env, id: string) {
+  const revision = await env.DB.prepare('SELECT 1 FROM card_revision_activation WHERE predecessor_id=?1').bind(id).first()
+  if (revision) throw new HttpError(409, 'This historical card is archived; its review history is retained.')
   if (id.startsWith('m_')) {
     const retiredMistake = await env.DB.prepare(`SELECT 1 FROM cards c WHERE c.id=?1 AND NOT (${activeGeneratedMistakePredicate})`).bind(id).first()
     if (retiredMistake) throw new HttpError(409, 'This historical mistake card is archived; its review history is retained.')
