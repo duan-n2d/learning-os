@@ -11,8 +11,8 @@ tags: [a1, số, ngày, giờ, thông báo]
 # Số không chỉ là đọc một dãy từ
 
 Mục tiêu: lấy đúng ngày, giờ bắt đầu/kết thúc và hạn đăng ký từ một thông báo.
-Nếu viết đúng từ nhưng đến sai buổi, nhiệm vụ vẫn chưa hoàn thành. Ôn deck
-fr-nombres; các mục mang tag a2 là mở rộng, không bắt thuộc toàn bộ ngay ở A1.
+Nếu viết đúng từ nhưng đến sai buổi, nhiệm vụ vẫn chưa hoàn thành. Học kèm
+bộ thẻ số, ngày, giờ; các số từ 70 trở lên có thể để sang A2.
 
 ## 1. Những số cần trước
 
@@ -57,8 +57,8 @@ hai hệ; không suy hai hệ cho phép bỏ mọi gạch. Nguồn:
 - 100 = cent, 1000 = mille. Mille không thêm s trong các mẫu số đếm thông thường.
 
 Không gọi các cách đếm vùng như septante là sai ở mọi nơi; trong bài và câu hỏi
-ghi rõ “tiếng Pháp ở Pháp”, dùng hệ vừa nêu. Biến thể vùng không phải lỗi thiếu
-dấu, và cũng không lý do tự chấp nhận mọi chuỗi giống gần đúng.
+ghi rõ “tiếng Pháp ở Pháp”, dùng hệ vừa nêu. Septante (70)
+dùng ở Bỉ và Thuỵ Sĩ.
 
 ## 3. Ngày: thứ không phải ngày trong tháng
 
@@ -67,8 +67,8 @@ Các ngày trong tuần: *lundi, mardi, mercredi, jeudi, vendredi, samedi, diman
 
 | Câu | Dịch | Ý cần giữ |
 |---|---|---|
-| L’atelier a lieu samedi. | Buổi học diễn ra thứ bảy. | Một buổi theo ngữ cảnh |
-| L’atelier a lieu le samedi. | Buổi học diễn ra vào các thứ bảy. | Mẫu lịch lặp, nếu ngữ cảnh xác nhận |
+| L’atelier a lieu samedi. | Buổi học diễn ra thứ bảy này. | Một buổi theo ngữ cảnh |
+| L’atelier a lieu le samedi. | Thứ bảy nào cũng có buổi học. | Lịch lặp lại hằng tuần |
 | L’atelier a lieu le 20 février. | Buổi học diễn ra ngày 20 tháng 2. | Ngày cụ thể |
 | L’atelier a lieu le samedi 20 février 2027. | Buổi học ngày thứ bảy 20/02/2027. | Đủ thứ, ngày, năm |
 
@@ -81,4 +81,4 @@ khác dùng số đếm như *le deux mars*. Không viết *le deuxième mars* c
 trong mẫu ngày thông thường. Xem thẻ ngày tháng để ôn từng cụm cùng ví dụ.
 
 
-Tiếp tục [A1: đọc giờ, notice và kiểm thông tin có giới hạn](/library/fr/heures-notice-et-pratique-a1); giữ nháp trước khi xem lời giải.
+Tiếp tục [A1: đọc giờ và thông báo](/library/fr/heures-notice-et-pratique-a1).

@@ -1,7 +1,6 @@
 ---
-title: 'A2: viết theo nhiệm vụ và lên lượt luyện có phản hồi'
-summary: Ôn cách đọc và bốn loại đầu ra ở phần trước. Phần này tiếp việc viết, luyện nghe/nói ngoài app và lịch ôn; giữ
-  giới hạn bằng chứng của từng kỹ năng.
+title: 'A2: viết theo nhiệm vụ và luyện có phản hồi'
+summary: "Cách viết đúng yêu cầu đề, luyện nghe và nói, và một lịch ôn trong tuần."
 category: Chiến lược
 level: A2
 minutes: 12
@@ -14,9 +13,9 @@ tags:
 - phần tiếp nối
 ---
 
-# A2: viết theo nhiệm vụ và lên lượt luyện có phản hồi
+# A2: viết theo nhiệm vụ và luyện có phản hồi
 
-Ôn cách đọc và bốn loại đầu ra ở phần trước. Phần này tiếp việc viết, luyện nghe/nói ngoài app và lịch ôn; giữ giới hạn bằng chứng của từng kỹ năng.
+Cách viết đúng yêu cầu đề, luyện nghe và nói, và một lịch ôn trong tuần.
 
 Chuẩn bị: đọc [phần cơ sở](/library/fr/delf-a2-strategie).
 

@@ -1,7 +1,6 @@
 ---
 title: Venir de, phủ định và ba trạng thái của nhiệm vụ
-summary: Đọc aller+infinitif và être en train de ở phần trước. Phần này thêm việc vừa làm, phủ định/đại từ và bài
-  đối chiếu ba trạng thái; giữ cùng mốc khi chọn cách nói.
+summary: "Nói việc vừa xong với venir de, đặt phủ định và đại từ đúng chỗ, so ba trạng thái của một việc."
 category: Ngữ pháp
 level: A2
 minutes: 12
@@ -16,7 +15,7 @@ tags:
 
 # Venir de, phủ định và ba trạng thái của nhiệm vụ
 
-Đọc aller+infinitif và être en train de ở phần trước. Phần này thêm việc vừa làm, phủ định/đại từ và bài đối chiếu ba trạng thái; giữ cùng mốc khi chọn cách nói.
+Nói việc vừa xong với venir de, đặt phủ định và đại từ đúng chỗ, so ba trạng thái của một việc.
 
 Chuẩn bị: đọc [phần cơ sở](/library/fr/futur-proche).
 

@@ -1,7 +1,6 @@
 ---
 title: 'Passé composé A2: hòa hợp, phủ định và thực hành'
-summary: Đọc công thức và chọn trợ động từ ở phần trước. Phần này tiếp ba vùng hòa hợp, phủ định/câu hỏi và lời giải; không
-  thêm e/s chỉ vì thấy être hoặc chủ ngữ số nhiều.
+summary: "Hoà hợp phân từ, phủ định, câu hỏi ở passé composé và bài tập có lời giải."
 category: Ngữ pháp
 level: A2
 minutes: 12
@@ -17,7 +16,7 @@ tags:
 
 # Passé composé A2: hòa hợp, phủ định và thực hành
 
-Đọc công thức và chọn trợ động từ ở phần trước. Phần này tiếp ba vùng hòa hợp, phủ định/câu hỏi và lời giải; không thêm e/s chỉ vì thấy être hoặc chủ ngữ số nhiều.
+Hoà hợp phân từ, phủ định, câu hỏi ở passé composé và bài tập có lời giải.
 
 Chuẩn bị: đọc [phần cơ sở](/library/fr/passe-compose).
 

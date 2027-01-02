@@ -1,7 +1,6 @@
 ---
 title: 'A1: pouvoir, vouloir và nguyên mẫu theo nhiệm vụ'
-summary: Đọc finir và attendre ở phần trước. Phần này thêm pouvoir/vouloir với nguyên mẫu rồi viết lời nhắn; không
-  chia cả hai động từ chỉ vì cùng nằm trong một câu.
+summary: "Dùng pouvoir, vouloir với nguyên mẫu, rồi viết một lời nhắn ngắn."
 category: Ngữ pháp nền tảng
 level: A1
 minutes: 12
@@ -16,7 +15,7 @@ tags:
 
 # A1: pouvoir, vouloir và nguyên mẫu theo nhiệm vụ
 
-Đọc finir và attendre ở phần trước. Phần này thêm pouvoir/vouloir với nguyên mẫu rồi viết lời nhắn; không chia cả hai động từ chỉ vì cùng nằm trong một câu.
+Dùng pouvoir, vouloir với nguyên mẫu, rồi viết một lời nhắn ngắn.
 
 Chuẩn bị: đọc [phần cơ sở](/library/fr/present-ir-re-verbes-frequents).
 
@@ -45,7 +44,7 @@ không phải hiện tại của vouloir. Nếu dùng như cụm đã học thì
 
 ## 4. Thông điệp ngắn dùng đúng chức năng
 
-Ví dụ gốc, không phải thông tin thật của người học:
+Ví dụ:
 
 > Bonjour Nora. Je peux venir samedi, mais je finis mon travail à dix heures.
 > Est-ce que je peux arriver à dix heures et demie ? J’attends votre réponse.
@@ -53,8 +52,8 @@ Ví dụ gốc, không phải thông tin thật của người học:
 
 Dịch: chào Nora. Tôi có thể đến thứ bảy nhưng xong việc lúc 10 giờ. Tôi có thể đến
 10 giờ rưỡi không? Tôi chờ phản hồi của bạn. Câu hỏi xin phép không khẳng định
-người tổ chức đã đồng ý. Không biến *je peux* về khả năng của người viết thành
-bằng chứng buổi học cho phép đến muộn.
+người tổ chức đã đồng ý: *je peux* chỉ nói người viết
+đến được, chưa nói buổi học cho phép đến muộn.
 
 So *Je finis à dix heures* (Tôi xong lúc 10 giờ) với *Je peux finir à dix heures*
 (Tôi có thể xong lúc 10 giờ): câu sau nêu khả năng, không giữ nguyên độ chắc chắn.
@@ -74,7 +73,6 @@ Chia hoặc sửa theo chủ ngữ và ý:
 Đáp án: **choisissons**, **finit**, **Je peux venir samedi**, **Nous prenons le bus**,
 **giữ nguyên câu 5**, **veulent**. Giải thích: -iss- của mẫu choisir; finit theo
 elle; nguyên mẫu sau peux; gốc pren- ở nous; attendez đúng vous; veulent theo ils.
-Không sửa một câu đúng chỉ để hoàn thành quota lỗi.
 
 Đầu ra: viết bốn câu nêu thời gian hoàn thành, việc đang chờ, khả năng tham gia và
 điều muốn hỏi. Có hai chủ ngữ khác nhau, một mẫu -ir, một -re và một modal + nguyên

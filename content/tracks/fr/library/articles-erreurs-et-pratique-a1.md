@@ -1,7 +1,6 @@
 ---
 title: 'Mạo từ A1: sửa lỗi và chọn theo tình huống'
-summary: Ôn các nhóm mạo từ và cách kết hợp ở phần trước. Phần này dùng lỗi, ngữ cảnh buổi học và lời giải để kiểm
-  nghĩa trước khi chọn dạng.
+summary: "Các lỗi mạo từ hay gặp, cách chọn theo tình huống và bài tập có lời giải."
 category: Ngữ pháp
 level: A1
 minutes: 12
@@ -14,7 +13,7 @@ tags:
 
 # Mạo từ A1: sửa lỗi và chọn theo tình huống
 
-Ôn các nhóm mạo từ và cách kết hợp ở phần trước. Phần này dùng lỗi, ngữ cảnh buổi học và lời giải để kiểm nghĩa trước khi chọn dạng.
+Các lỗi mạo từ hay gặp, cách chọn theo tình huống và bài tập có lời giải.
 
 Chuẩn bị: đọc [phần cơ sở](/library/fr/articles-definis-indefinis-partitifs).
 
@@ -33,11 +32,11 @@ Chuẩn bị: đọc [phần cơ sở](/library/fr/articles-definis-indefinis-pa
 3. J'adore ___ cinéma. (le)
 4. Il y a ___ gâteaux sur la table. (des)
 
-Đáp án: 1. de; 2. de l'; 3. le; 4. des. Làm tiếp các câu trong mục Grammar của app để nhớ lâu.
+Đáp án: 1. de; 2. de l'; 3. le; 4. des.
 
 ## Kiểm nghĩa trước khi chọn: tình huống tại buổi học
 
-Nora chuẩn bị một buổi học. Các ví dụ do tác giả đặt, không trích một thông báo thật:
+Nora chuẩn bị một buổi học. Xem các câu sau:
 
 1. *Il y a un carnet sur une table. Le carnet est bleu.* — Có một cuốn sổ trên một
    cái bàn. Cuốn sổ ấy màu xanh. Lần sau người đọc nhận diện được sổ nên dùng le.
@@ -54,8 +53,8 @@ Phạm vi phủ định, tương phản và être được đối theo
 [OQLF: de trong câu phủ định](https://vitrinelinguistique.oqlf.gouv.qc.ca/23514/la-grammaire/les-determinants/determinants-indefinis/de-dans-une-phrase-negative).
 Không suy từ quy tắc ngắn rằng mọi câu có pas un đều sai.
 
-L’ không lộ giống: l’école là giống cái, l’hôtel giống đực. H muet cho phép rút gọn;
-h aspiré ngăn rút gọn: le haricot (đậu), không l’haricot, dù không phát âm /h/.
+Nhìn l’ không biết được giống: l’école là giống cái, l’hôtel giống đực. Trước h câm
+phải rút gọn; h aspiré ngăn rút gọn: le haricot (đậu), không l’haricot, dù không phát âm /h/.
 Tra mục từ thay vì đoán chỉ từ chữ h. Nguồn:
 [OQLF: élision](https://vitrinelinguistique.oqlf.gouv.qc.ca/21737/lorthographe/elision-et-apostrophe/elision-obligatoire).
 

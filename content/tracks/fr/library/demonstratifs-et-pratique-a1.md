@@ -1,7 +1,6 @@
 ---
 title: 'A1: ce, cet, cette, ces và thực hành trong buổi học'
-summary: Ôn sở hữu theo người sở hữu và danh từ ở phần trước. Phần này học cách chỉ đối tượng, rồi đối sở hữu/chỉ
-  định bằng tình huống; chọn theo nhiệm vụ câu thay vì nghĩa dịch rời.
+summary: "Dùng ce, cet, cette, ces để chỉ đồ vật, rồi luyện cùng từ sở hữu."
 category: Ngữ pháp nền tảng
 level: A1
 minutes: 12
@@ -16,7 +15,7 @@ tags:
 
 # A1: ce, cet, cette, ces và thực hành trong buổi học
 
-Ôn sở hữu theo người sở hữu và danh từ ở phần trước. Phần này học cách chỉ đối tượng, rồi đối sở hữu/chỉ định bằng tình huống; chọn theo nhiệm vụ câu thay vì nghĩa dịch rời.
+Dùng ce, cet, cette, ces để chỉ đồ vật, rồi luyện cùng từ sở hữu.
 
 Chuẩn bị: đọc [phần cơ sở](/library/fr/possessifs-demonstratifs-a1).
 

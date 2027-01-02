@@ -1,7 +1,6 @@
 ---
 title: 'COD/COI A2: phân từ và bài tự kiểm có lời giải'
-summary: Đọc cấu trúc động từ và vị trí đại từ ở phần trước. Phần này kiểm hòa hợp phân từ và câu có ngữ cảnh; không
-  thấy lui/leur rồi tự thêm dấu giống/số.
+summary: "Khi nào phân từ hoà hợp với đại từ đứng trước, và bài tập thay danh từ bằng đại từ."
 category: Ngữ pháp
 level: A2
 minutes: 12
@@ -16,7 +15,7 @@ tags:
 
 # COD/COI A2: phân từ và bài tự kiểm có lời giải
 
-Đọc cấu trúc động từ và vị trí đại từ ở phần trước. Phần này kiểm hòa hợp phân từ và câu có ngữ cảnh; không thấy lui/leur rồi tự thêm dấu giống/số.
+Khi nào phân từ hoà hợp với đại từ đứng trước, và bài tập thay danh từ bằng đại từ.
 
 Chuẩn bị: đọc [phần cơ sở](/library/fr/pronoms-cod-coi).
 

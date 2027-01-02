@@ -1,7 +1,6 @@
 ---
-title: 'A1: đọc giờ, notice và kiểm thông tin có giới hạn'
-summary: Đọc số và ngày ở phần trước. Phần này áp dụng vào giờ, khoảng thời gian và notice Atelier dùng xuyên dự
-  án; giữ thông tin tiếng Pháp làm nguồn khi tự thử.
+title: 'A1: đọc giờ và thông báo'
+summary: "Nói giờ, tính khoảng thời gian và đọc thông báo buổi học dùng trong các dự án."
 category: Ngôn ngữ thực hành
 level: A1
 minutes: 12
@@ -15,9 +14,9 @@ tags:
 - phần tiếp nối
 ---
 
-# A1: đọc giờ, notice và kiểm thông tin có giới hạn
+# A1: đọc giờ và thông báo
 
-Đọc số và ngày ở phần trước. Phần này áp dụng vào giờ, khoảng thời gian và notice Atelier dùng xuyên dự án; giữ thông tin tiếng Pháp làm nguồn khi tự thử.
+Nói giờ, tính khoảng thời gian và đọc thông báo buổi học dùng trong các dự án.
 
 Chuẩn bị: đọc [phần cơ sở](/library/fr/nombres-dates-heures-a1).
 
@@ -43,9 +42,9 @@ demi. Tránh lấy chữ “kém” rồi trừ từ giờ đang nhìn nhầm: o
 quay về 10:45, không phải 11:45. Mẫu số 24 giờ thường đọc trực tiếp số phút:
 *dix-sept heures quarante-cinq* — 17:45.
 
-## 5. Đọc một thông báo có giới hạn rõ
+## 5. Đọc một thông báo
 
-Thông báo gốc giả định:
+Thông báo mẫu:
 
 > Atelier du quartier. Samedi 20 février 2027, de 10 h à 12 h.
 > Salle 2, maison de quartier. Atelier gratuit.
@@ -53,8 +52,7 @@ Thông báo gốc giả định:
 > Contactez Nora par courriel.
 
 Dịch: buổi học khu phố, thứ bảy 20/02/2027, 10–12 giờ, phòng 2 tại nhà sinh hoạt
-khu phố, miễn phí. Đăng ký trước 15/02, mang sổ, liên hệ Nora qua email. Thứ bảy
-và ngày đã được đối lịch; đây không phải thông báo một sự kiện thật.
+khu phố, miễn phí. Đăng ký trước 15/02, mang sổ, liên hệ Nora qua email.
 
 *Avant le 15 février* không phải “đến hết ngày 15”. Nếu cần giờ cắt chính xác hoặc
 muốn gửi trong ngày 15, hỏi Nora, không tự thêm hạn 23:59. Thông báo cũng không
@@ -71,9 +69,8 @@ nói số chỗ, thang máy, chỗ để xe hoặc địa chỉ email cụ thể
 
 Đáp án: **hai giờ** từ 10 tới 12; **có**; **không**, avant không xác nhận một giờ
 cắt trong ngày 15; **Il est dix heures**; **vingt et un** hoặc **vingt-et-un**.
-Trong câu text, chỉ các biến thể đúng được liệt kê mới được so khớp trực tiếp;
-không tự bỏ dấu phụ hoặc gạch nối để làm đáp án dễ đỗ.
+Khi gõ đáp án, nhớ viết đủ dấu phụ và gạch nối.
 
-Đầu ra: ghi ngày, giờ bắt đầu, giờ kết thúc, độ dài và hạn từ notice; viết hai
+Đầu ra: ghi ngày, giờ bắt đầu, giờ kết thúc, độ dài và hạn từ thông báo; viết hai
 câu xác nhận và một câu hỏi về điều còn thiếu, kèm dịch Việt. Lưu cùng email đăng
-ký ở lab A1 để tiếp tục project A2. Nếu sai phép đổi giờ, sửa trước khi thêm từ mới.
+ký của dự án A1 để dùng tiếp ở A2. Nếu sai phép đổi giờ, sửa trước khi thêm từ mới.

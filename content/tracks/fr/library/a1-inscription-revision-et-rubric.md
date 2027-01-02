@@ -1,7 +1,6 @@
 ---
-title: 'A1: sửa lời đăng ký và tự chấm bằng bằng chứng'
-summary: Đọc đề và thử viết ở phần trước. Phần này giữ toàn bộ ví dụ sửa và rubric; đối chiếu bài của bạn sau nháp, không
-  dùng mẫu thay sản phẩm.
+title: 'A1: sửa lời đăng ký và tự chấm'
+summary: "Ví dụ sửa một bản nháp và bảng tự chấm. Chỉ đọc sau khi bạn đã tự viết lời đăng ký."
 category: Mốc bậc và dự án
 level: A1
 minutes: 12
@@ -15,9 +14,9 @@ tags:
 - phần tiếp nối
 ---
 
-# A1: sửa lời đăng ký và tự chấm bằng bằng chứng
+# A1: sửa lời đăng ký và tự chấm
 
-Đọc đề và thử viết ở phần trước. Phần này giữ toàn bộ ví dụ sửa và rubric; đối chiếu bài của bạn sau nháp, không dùng mẫu thay sản phẩm.
+Ví dụ sửa một bản nháp và bảng tự chấm. Chỉ đọc sau khi bạn đã tự viết lời đăng ký.
 
 Chuẩn bị: đọc [phần cơ sở](/library/fr/a1-inscription-et-message-lab).
 
