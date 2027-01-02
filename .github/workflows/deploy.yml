@@ -14,6 +14,10 @@ on:
         description: 'Publish only the additive System Design curriculum'
         type: boolean
         default: false
+      seed_roadmap:
+        description: 'Publish only the Data & AI Roadmap (prints a D1 rollback point first)'
+        type: boolean
+        default: false
       seed_lesson_chat:
         description: 'Publish only Goethe, IELTS, DELF and HSK step lessons'
         type: boolean
@@ -42,6 +46,8 @@ jobs:
           python3 tests/seed-write-budget.py "$RUNNER_TEMP/seed-replay.sql"
           node scripts/seed.mjs --emit-sql "$RUNNER_TEMP/sysdesign-seed.sql" --sysdesign-only
           python3 tests/sysdesign-seed-scope.py "$RUNNER_TEMP/seed-replay.sql" "$RUNNER_TEMP/sysdesign-seed.sql"
+          node scripts/seed.mjs --emit-sql "$RUNNER_TEMP/roadmap-seed.sql" --roadmap-only
+          python3 tests/roadmap-seed-scope.py "$RUNNER_TEMP/seed-replay.sql" "$RUNNER_TEMP/roadmap-seed.sql"
       - run: python3 tests/question-retirement.py
       - run: npm run build
 
@@ -84,6 +90,16 @@ jobs:
           node scripts/seed.mjs --emit-sql "$RUNNER_TEMP/lesson-chat-seed.sql" --lesson-chat-only
           npx wrangler d1 execute learning_os --remote --file "$RUNNER_TEMP/lesson-chat-seed.sql" --yes > "$RUNNER_TEMP/lesson-chat-seed.log" 2>&1 || { tail -n 20 "$RUNNER_TEMP/lesson-chat-seed.log"; exit 1; }
           tail -n 12 "$RUNNER_TEMP/lesson-chat-seed.log"
+      - name: Record the D1 rollback point before publishing the Data & AI Roadmap
+        if: steps.gate.outputs.run == 'true' && github.event_name == 'workflow_dispatch' && inputs.seed_roadmap && !inputs.seed_content
+        run: npx wrangler d1 time-travel info learning_os
+      - name: Publish only the Data & AI Roadmap
+        if: steps.gate.outputs.run == 'true' && github.event_name == 'workflow_dispatch' && inputs.seed_roadmap && !inputs.seed_content
+        run: |
+          node scripts/seed.mjs --emit-sql "$RUNNER_TEMP/roadmap-seed.sql" --roadmap-only
+          npx wrangler d1 execute learning_os --remote --file "$RUNNER_TEMP/roadmap-seed.sql" --yes > "$RUNNER_TEMP/roadmap-seed.log" 2>&1 || { tail -n 20 "$RUNNER_TEMP/roadmap-seed.log"; exit 1; }
+          tail -n 12 "$RUNNER_TEMP/roadmap-seed.log"
+          npx wrangler d1 execute learning_os --remote --command "SELECT (SELECT count(*) FROM chapters WHERE track_id='data-ai-roadmap') AS chapters, (SELECT count(*) FROM lessons WHERE track_id='data-ai-roadmap') AS lessons, (SELECT count(*) FROM articles WHERE track_id='data-ai-roadmap') AS articles"
       - name: Detect an explicit System Design content release
         if: steps.gate.outputs.run == 'true' && !inputs.seed_content
         id: sysdesign-release
