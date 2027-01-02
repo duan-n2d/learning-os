@@ -1,6 +1,22 @@
 # Data & AI Roadmap operator gate
 
-**Production HOLD. Local evidence only. Do not merge or publish.** The [publisher](../scripts/data-ai-roadmap/publish.mjs) has no protected runner, trusted host identity or attestation of the actual D1 binding. Independent authenticated backup and account-wide quota authorities are unimplemented. A supplied descriptor, signer fingerprint, backup digest and headroom numbers cannot establish those facts. The tests use disposable Workerd D1 and synthetic evidence. There is no remote client, command-line write mode, Worker route, deploy job, release marker trigger or production signature here. The gate rejects the key from the separate [PR34 rehearsal](data-ai-roadmap-local.md).
+## Chosen publish route
+
+The signed gate described below was never connected to production. This app has one owner, so the roadmap is published the way System Design was, with a scoped seed.
+
+1. Merge to `main`. This deploys the Worker and does **not** publish the roadmap. A full remote seed skips it too.
+2. Run **Check and deploy** on `main` with only `seed_roadmap` ticked. It prints a D1 Time Travel bookmark, adds the track, and prints the row counts: 7 chapters, 21 lessons, 22 articles.
+3. Open a lesson and an article in the app.
+
+[The scope test](../tests/roadmap-seed-scope.py) runs in CI on existing content and learner rows. It checks that publishing adds 153 rows, changes none, and writes nothing when repeated. Later edits to the roadmap use the same input and update rows in place.
+
+To undo, run `npx wrangler d1 time-travel restore learning_os --bookmark=<bookmark>` within 7 days (Free plan). It rewinds the **whole** database, including anything studied since, so use it soon after a bad publish.
+
+This route has no independent signature or target attestation. It relies on access to the GitHub repository and its Cloudflare token.
+
+## Signed gate (reference, not in use)
+
+**Local evidence only. Do not connect this gate to production as is.** The [publisher](../scripts/data-ai-roadmap/publish.mjs) has no protected runner, trusted host identity or attestation of the actual D1 binding. Independent authenticated backup and account-wide quota authorities are unimplemented. A supplied descriptor, signer fingerprint, backup digest and headroom numbers cannot establish those facts. The tests use disposable Workerd D1 and synthetic evidence. There is no remote client, command-line write mode, Worker route, deploy job, release marker trigger or production signature here. The gate rejects the key from the separate [PR34 rehearsal](data-ai-roadmap-local.md).
 
 ## Fixed release
 
