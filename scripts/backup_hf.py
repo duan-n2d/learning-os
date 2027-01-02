@@ -2,7 +2,7 @@
 
 Env: APP_URL, APP_TOKEN, HF_TOKEN, HF_DATASET (owner/name).
 Each run writes backups/YYYY-MM-DD.json and refreshes latest.json.
-Restore: POST the file's JSON to {APP_URL}/api/import.
+Restore: POST the file's JSON to /api/import on an app with an empty, migrated database.
 """
 
 import datetime as dt

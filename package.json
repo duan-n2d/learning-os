@@ -7,6 +7,7 @@
     "dev": "node -e \"require('fs').mkdirSync('dist',{recursive:true})\" && concurrently -k -n api,web \"wrangler dev --env local --port 8787\" \"vite\"",
     "dev:remote-ai": "wrangler dev --port 8787",
     "build": "vite build",
+    "test:backup": "node --test tests/backup-restore.test.mjs",
     "typecheck": "tsc -p tsconfig.worker.json && tsc -p tsconfig.app.json",
     "db:migrate:local": "wrangler d1 migrations apply learning_os --local --env local",
     "db:migrate:remote": "wrangler d1 migrations apply learning_os --remote",

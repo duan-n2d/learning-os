@@ -2,6 +2,7 @@ import { assertCardNotRetired, activeCardIdentityPredicate } from './card-identi
 import { assessmentApi } from './assessment'
 import { Hono } from 'hono'
 import type { Card, ConceptSummary, DeckSummary, DomainStat, ExamBlueprint, Track, TrackDetail, TrackSummary, BankQuestion } from '../shared/types'
+import { exportBackup, importBackup } from './backup'
 import { aiStatus, saveOrder, saveProvider, testProvider, explain, generateCards, generateQuestions, validateQuestion, type TrackCtx } from './ai'
 import { checkAnswer, createExam, essayAttempts, getExam, listExams, regradeEssay, saveAnswer, submitExam } from './exam'
 import { planApi } from './plan'
@@ -568,42 +569,9 @@ app.put('/settings', async (c) => {
   return c.json(await getSettings(c.env))
 })
 
-const TABLES = ['tracks', 'decks', 'cards', 'card_state', 'review_log', 'questions', 'exams', 'exam_answers', 'chapters', 'lessons', 'lesson_progress', 'focus_sessions', 'notes', 'weekly_reflections', 'goals', 'imports', 'articles', 'article_progress', 'learn_lessons', 'learn_progress', 'chat_threads', 'chat_messages', 'chat_rate_limits', 'chat_feedback', 'settings', 'concepts', 'concept_edges', 'content_concepts', 'concept_name_keys', 'knowledge_sources', 'knowledge_revisions', 'knowledge_chunks', 'brain_runs', 'knowledge_import_jobs', 'knowledge_vector_jobs', 'knowledge_vector_ids', 'knowledge_link_proposals', 'knowledge_concept_links', 'knowledge_concept_edges', 'knowledge_safety'] as const
+app.get('/export', async (c) => c.json({ version: 1, exported_at: new Date().toISOString(), tables: await exportBackup(c.env.DB) }))
 
-app.get('/export', async (c) => {
-  const out: Record<string, unknown[]> = {}
-  for (const t of TABLES) {
-    // Encrypted AI keys never leave the database, so backups stay key-free.
-    const where = t === 'settings' ? " WHERE key NOT LIKE 'ai_key_%'" : ''
-    out[t] = (await c.env.DB.prepare(`SELECT * FROM ${t}${where}`).all()).results
-  }
-  return c.json({ version: 1, exported_at: new Date().toISOString(), tables: out })
-})
-
-app.post('/import', async (c) => {
-  const b = await body<{ tables?: Record<string, Record<string, unknown>[]> }>(c)
-  if (!b.tables) throw new HttpError(400, 'File không đúng định dạng xuất của learning-os (thiếu "tables").')
-  // Backup JSON is caller supplied: imported audit rows cannot authorize content.
-  // Imported source/chunk changes must be reviewed again under the current policy.
-  const policyRequired = c.env.KNOWLEDGE_CONTENT_POLICY !== 'off'
-  if (policyRequired && ['knowledge_sources', 'knowledge_revisions', 'knowledge_chunks', 'knowledge_safety'].some((t) => (b.tables?.[t]?.length ?? 0) > 0)) await c.env.DB.prepare('DELETE FROM knowledge_safety').run()
-  let rows = 0
-  for (const t of TABLES) {
-    if (policyRequired && t === 'knowledge_safety') continue
-    const list = (b.tables[t] ?? []).filter((r) => t !== 'settings' || !String(r.key).startsWith('ai_key_'))
-    for (let i = 0; i < list.length; i += 50) {
-      const stmts = list.slice(i, i + 50).map((r) => {
-        const cols = Object.keys(r).filter((k) => /^[a-z_]+$/.test(k))
-        return c.env.DB.prepare(`INSERT OR REPLACE INTO ${t} (${cols.join(',')}) VALUES (${cols.map((_, j) => `?${j + 1}`).join(',')})`).bind(
-          ...cols.map((k) => r[k] as string | number | null),
-        )
-      })
-      if (stmts.length) await c.env.DB.batch(stmts)
-      rows += stmts.length
-    }
-  }
-  return c.json({ rows })
-})
+app.post('/import', async (c) => c.json(await importBackup(c.env.DB, await body(c), c.env.KNOWLEDGE_CONTENT_POLICY !== 'off')))
 
 export { app }
 export default {
