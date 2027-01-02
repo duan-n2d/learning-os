@@ -16,7 +16,10 @@ from huggingface_hub import HfApi
 
 def main() -> int:
     url = os.environ["APP_URL"].rstrip("/") + "/api/export"
-    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {os.environ['APP_TOKEN']}"})
+    req = urllib.request.Request(url, headers={
+        "Authorization": f"Bearer {os.environ['APP_TOKEN']}",
+        "User-Agent": "learning-os-backup",  # Cloudflare rejects the default Python-urllib agent (error 1010).
+    })
     with urllib.request.urlopen(req, timeout=120) as r:
         data = json.load(r)
 

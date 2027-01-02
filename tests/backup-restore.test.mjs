@@ -80,7 +80,7 @@ test('a full-size backup restores every row, then refuses to replace it', async 
   // A key set up on the target before restoring is not learner data and must survive.
   await db.prepare("INSERT INTO settings (key, value) VALUES ('ai_key_groq', 'target')").run()
   const restored = await call('import', { ...backup, tables: { ...tables, settings: [...tables.settings, { key: 'ai_key_groq', value: 'forged' }] } })
-  assert.deepEqual(restored, { status: 200, json: { rows: size(tables), missing_tables: [] } })
+  assert.deepEqual(restored, { status: 200, json: { rows: size(tables), missing_tables: [], semantic_reset: false } })
   assert.equal((await db.prepare("SELECT value FROM settings WHERE key = 'ai_key_groq'").first()).value, 'target')
 
   const again = await call('export')
