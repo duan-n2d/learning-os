@@ -37,7 +37,7 @@ thu phí thành viên. Muốn tham gia, gửi tên cho Mai trước thứ Sáu, 
 nêu số người được tham gia. 
 
 Tự trả lời bằng bằng chứng trong câu: địa điểm, ngày lặp hằng tuần, giờ kết thúc,
-đồ cần mang, phí. Nếu hỏi “nhóm tối đa20 người đúng không?”, bạn chưa có bằng
+đồ cần mang, phí. Nếu hỏi “nhóm tối đa 20 người đúng không?”, bạn chưa có bằng
 chứng cho giới hạn đó. Phân biệt điều văn bản phủ định với điều nó không nói;
 không dùng hiểu biết ngoài bài để lấp chỗ trống.
 

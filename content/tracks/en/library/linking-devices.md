@@ -1,6 +1,6 @@
 ---
 title: Từ nối và liên kết ý trong bài viết
-summary: "Cách dùng từ nối chỉ bổ sung, đối lập, nguyên nhân, kết quả, ví dụ; tránh lạm dụng theo quan hệ ý vàreference rõ."
+summary: "Cách dùng từ nối chỉ bổ sung, đối lập, nguyên nhân, kết quả, ví dụ; tránh lạm dụng theo quan hệ ý và reference rõ."
 category: Chiến lược
 level: 6.0-7.5
 minutes: 8
@@ -22,7 +22,7 @@ tags: [từ nối, cohesion, coherence, Writing]
 | Nhượng bộ | Although, Even though, Despite, In spite of, Admittedly | Although the cost is high, the scheme is worthwhile. (Mặc dù chi phí cao, kế hoạch vẫn đáng giá.) |
 | Nguyên nhân | because, since, as, due to, owing to | Flights were cancelled due to fog. (Chuyến bay bị huỷ do sương mù.) |
 | Kết quả | Therefore, Consequently, As a result, Thus | Wages rose; as a result, spending increased. (Lương tăng, do đó chi tiêu tăng.) |
-| Ví dụ | For example, For instance, such as, A case in point is | The pack includes several items, such as a notice and a worksheet. (Gói gồm vài mục, ví dụ thông báo vàphiếu bài tập.) |
+| Ví dụ | For example, For instance, such as, A case in point is | The pack includes several items, such as a notice and a worksheet. (Gói gồm vài mục, ví dụ thông báo và phiếu bài tập.) |
 | Kết luận | In conclusion, To sum up, Overall | Overall, the benefits outweigh the costs. (Nhìn chung lợi ích vượt chi phí.) |
 
 ## Ngữ pháp của từ nối

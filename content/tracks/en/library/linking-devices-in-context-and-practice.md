@@ -23,7 +23,7 @@ Bài này tiếp nối nhóm chức năng của linking devices. Trước khi th
 Điểm cohesion cao đến từ các cách khác:
 
 - **Đại từ và từ chỉ định**: *this, these, such, the latter, the former*. *Many people lose jobs. **This** leads to...* (Nhiều người mất việc. Điều này dẫn đến...)
-- **Từ/cụm thay thế**: giữ nghĩa,độ mạnh vàđối tượng; crucial/essential/vital không thay important tự do. Lặp từ khóa đúng đôi khi rõ hơn một synonym sai.
+- **Từ/cụm thay thế**: giữ nghĩa, độ mạnh và đối tượng; crucial/essential/vital không thay important tự do. Lặp từ khóa đúng đôi khi rõ hơn một synonym sai.
 - **Danh từ khái quát**: *this trend, this issue, such measures*.
 - **Câu chủ đề/chức năng đoạn** rõ ràng; không bắt ý chính ở câu đầu trong mọi kiểu đoạn.
 
@@ -35,7 +35,7 @@ Một đoạn thân bài tốt: câu chủ đề → giải thích → ví dụ 
 
 > A vocabulary log could help members organise review. Each entry would keep a word and an original example together. For instance, a learner could compare dependent with dependable. This comparison would focus attention on a distinction in meaning, rather than merely repeating a translation.
 >
-> (Nhật ký từ có thể giúp thành viên tổ chức ôn. Mỗi mục giữ từ vàví dụ riêng cùng chỗ. Chẳng hạn, người học có thể so dependent với dependable. Phép so này tập trung vào khác biệt nghĩa, thay vì chỉ lặp bản dịch.)
+> (Nhật ký từ có thể giúp thành viên tổ chức ôn. Mỗi mục giữ từ và ví dụ riêng cùng chỗ. Chẳng hạn, người học có thể so dependent với dependable. Phép so này tập trung vào khác biệt nghĩa, thay vì chỉ lặp bản dịch.)
 
 Đây là đề xuất minh họa của người viết, không kết quả tăng điểm đã đo. This comparison
 có antecedent rõ là phép so hai từ; không dùng this mơ hồ cho cả một danh sách sự việc.
@@ -49,11 +49,11 @@ lúc, chưa đủ để nối thành một việc gây ra việc kia.
 - Luyện bằng deck "Từ nối và cụm Writing Task 2" và xem [cấu trúc Task 2](/library/en/writing-task2-structure).
 
 
-## Sửa dấu câu vàquan hệ ý
+## Sửa dấu câu và quan hệ ý
 
 1. “The room is small, however, it is quiet.”→“The room is small; however, it is quiet.”
    hoặc tách hai câu. However không thay but thành liên từ nối chỉ bằng dấu phẩy.
-2. “The room, however, is quiet.” có thể đúng khi however làphần chen giữa với dấu
+2. “The room, however, is quiet.” có thể đúng khi however là phần chen giữa với dấu
    phẩy hai bên. Không có quy tắc chỉ được đặt however đầu câu.
 3. “The club needs fewer printed sheets; therefore, Mai likes grammar.” sai logic:
    hai ý không có hệ quả được giải thích. Dấu chấm phẩy đúng không chữa quan hệ ý sai.

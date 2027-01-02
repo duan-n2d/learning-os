@@ -15,20 +15,20 @@ tags: [b4, task2, discussion, perspective]
 > others think that working with a partner is more useful. Discuss both views and
 > give your own opinion. Write at least 250 words.
 
-Dịch: thảo luận quan điểm ưu tiên học cá nhân vàquan điểm làm việc với bạn học hữu ích hơn,
-rồi nêuý bạn. Đề giả định do Tác giảđặt, không báo cáo một khảo sát xãhội đã thực hiện.
-Ba việc làview A, view B, opinion; chỉ nói ý bạn hoặc liệt kê mỗi bên một câu chưa đủ.
+Dịch: thảo luận quan điểm ưu tiên học cá nhân và quan điểm làm việc với bạn học hữu ích hơn,
+rồi nêu ý bạn. Đề giả định do Tác giả đặt, không báo cáo một khảo sát xã hội đã thực hiện.
+Ba việc là view A, view B, opinion; chỉ nói ý bạn hoặc liệt kê mỗi bên một câu chưa đủ.
 
 ## Từ mô tả phía khác đến đánh giá
 
-Nêu một lý do tốt màngười theo mỗi view có thể đưa ra, không dựng phía đối lập quáyếu
-đểdễ bác. Individual study cho chuẩn bị theo tốcđộ riêng và kiểm hiểu; pair work cho
-thử diễnđạt và nhận câu hỏi. Ý bài mẫu làkết hợp theo trình tự, chứ không “cả haiđều tốt”
+Nêu một lý do tốt mà người theo mỗi view có thể đưa ra, không dựng phía đối lập quá yếu
+để dễ bác. Individual study cho chuẩn bị theo tốc độ riêng và kiểm hiểu; pair work cho
+thử diễn đạt và nhận câu hỏi. Ý bài mẫu là kết hợp theo trình tự, chứ không “cả hai đều tốt”
 rồi dừng. Người viết phải giải thích vì sao trình tự ấy giải quyết điểm yếu từng cách.
 
-Có thể dùng bốn đoạn: mởnêuhai views vàý bạn; thân 1 giải thích A; thân 2 giải thích B, cân nhắc
+Có thể dùng bốn đoạn: mở nêu hai views và ý bạn; thân 1 giải thích A; thân 2 giải thích B, cân nhắc
 cách kết hợp; kết chốt đánh giá. Không cần buộc mỗi thân 100 từ hoặc đặt một câu
-*In my opinion* trong mọi câu. Xem lại nguồnRiversideB2 đểthấy cáchoạtđộng có thể
+*In my opinion* trong mọi câu. Xem lại nguồn Riverside B2 để thấy các hoạt động có thể
 xếp trong một buổi, nhưng lịch đó không tự chứng minh hiệu quả học.
 
 ## Bài mẫu
@@ -62,8 +62,8 @@ xếp trong một buổi, nhưng lịch đó không tự chứng minh hiệu qu�
 > each activity chosen for a specific purpose instead of assuming that one format
 > should occupy every part of a lesson.
 
-Dịch ý: independentstudy cho tốcđộ và suy nghĩ riêng, có thể kiểm ngày/nghĩa trước khi
-chia sẻ; nhưng ghi chép đúng không bảođảm giao tiếp rõ. Pair work tạo nhu cầu trao đổi
+Dịch ý: independent study cho tốc độ và suy nghĩ riêng, có thể kiểm ngày/nghĩa trước khi
+chia sẻ; nhưng ghi chép đúng không bảo đảm giao tiếp rõ. Pair work tạo nhu cầu trao đổi
 và hỏi lại, nhưng Peer feedback có thể sai hoặc một người lấn át. Tác giả chọn chuẩn bị
 cá nhân rồi trao đổi có mục đích, có hướng dẫn và giáo viên, không loại một phía.
 
@@ -77,14 +77,14 @@ chức năng từng cách và nêu lựa chọn, tránh lặp đề mà không �
 2. “Peer feedback is always correct.” Sửa mà giữ được ý có lợi của trao đổi.
 3. “Both are good” có đủ là opinion được phát triển không?
 
-Đáp án:1. chưa thảo luận viewindividual study;2.“A partner can identify unclear meaning,
+Đáp án: 1. chưa thảo luận view individual study; 2.“A partner can identify unclear meaning,
 but feedback still needs checking.” (Bạn học có thể chỉ chỗ chưa rõ, nhưng vẫn cần
-kiểm phản hồi.)3.đó chỉlà phán đoán ngắn, cần nêu vai trò/điều kiện hoặc lý do kết hợp.
+kiểm phản hồi.)3. đó chỉ là phán đoán ngắn, cần nêu vai trò/điều kiện hoặc lý do kết hợp.
 
 ## Bài thực hành
 
-Viết ít nhất250 từ, đánh dấu câu giải thích A, câu giải thích B và câu đánh giá riêng.
+Viết ít nhất 250 từ, đánh dấu câu giải thích A, câu giải thích B và câu đánh giá riêng.
 Nộp dàn ý, bảng bốn claim có giới hạn và bản sửa. Tự chấm rubric bốn nhóm như
 [bài Opinion](/library/en/b4-task2-opinion), đạt≥6/8 không mục 0; không dùng điểm làm band.
 Nếu kẹt, viết bằng tiếng Việt một lý do mạnh của mỗi phía, rồi chọn giải pháp tổ chức của bạn.
-Không chỉdùng however để che việc bỏ qua một view.
+Không chỉ dùng however để che việc bỏ qua một view.

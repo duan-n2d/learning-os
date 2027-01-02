@@ -27,11 +27,11 @@ Dùng claim và hai đoạn mẫu trong [B3: từ phản hồi đến lập lu�
 5. Viết lại “We understood the limitation only after reading the whole paragraph”
    bắt đầu bằng Only after, rồi nói vế nào đảo.
 
-Đáp án:1. không, thêm chắc chắn,đổi outcome vàmở rộng đối tượng;2. Not Given: không đo
-không có nghĩa chắc điểm không tăng, nhưng chưa biết;3. chưa được khẳng định triển
-khai, câu là giả định/đề xuất;4.“Eight respondents said that review was easier.”
+Đáp án: 1. không, thêm chắc chắn, đổi outcome và mở rộng đối tượng; 2. Not Given: không đo
+không có nghĩa chắc điểm không tăng, nhưng chưa biết; 3. chưa được khẳng định triển
+khai, câu là giả định/đề xuất; 4.“Eight respondents said that review was easier.”
 (Tám người trả lời nói việc ôn dễ hơn.) Thêm fictional khi dẫn ví dụ này ra ngoài
-bài;5.“Only after reading the whole paragraph did we understand the limitation.”
+bài; 5.“Only after reading the whole paragraph did we understand the limitation.”
 (Chỉ sau khi đọc toàn đoạn chúng tôi mới hiểu giới hạn.) Đảo mệnh đề chính;*understand*
 về nguyên mẫu sau did.
 
@@ -49,7 +49,7 @@ với ví dụ không bịa nghiên cứu; tổ chức hai đoạn và tham chi�
 Gate 20 câu/30 phút ≥14/20; hai checkpoint 10 câu/15 phút ≥7/10. Form chọn thủ công theo ID
 trong assessment-map.md; đây là điểm nội bộ, không là IELTS band.
 
-Nếu kẹt: tóm A/B/C bằng lời Việt; gạch modal vàđối tượng; giữ một điểm mạnh vàmột
+Nếu kẹt: tóm A/B/C bằng lời Việt; gạch modal và đối tượng; giữ một điểm mạnh và một
 hạn chế; viết hai câu đơn đúng cho mỗi ý trước khi ghép. Chưa đạt đọc thì ôn
 matching-headings và lab B2; chưa đạt ngữ pháp thì ôn conditionals,
 b3-inversion-and-reporting-lab; chưa đạt từ thì ôn deck theo nhóm lỗi. Tổng thực

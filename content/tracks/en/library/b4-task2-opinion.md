@@ -18,7 +18,7 @@ tags: [b4, task2, opinion, argument]
 Đề gốc do tác giả đặt. Dịch: người lớn nên ghi nhật ký từ trong mọi khóa ngôn ngữ;
 bạn đồng ý đến mức nào? Trọng tâm là should/every course, không chỉ liệt kê lợi ích học
 từ vựng. Dùng đoạn và claim log B3 làm đầu vào, nhưng cần mở/kết và lập trường xuyên suốt.
-Không coi đây là bài mẫu band7 hoặc nghiên cứu đã chạy.
+Không coi đây là bài mẫu band 7 hoặc nghiên cứu đã chạy.
 
 ## Chốt lập trường trước khi chọn cấu trúc
 

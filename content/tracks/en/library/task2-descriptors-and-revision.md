@@ -69,6 +69,6 @@ Thêm nhiều linking words không chữa được thiếu phần đề. Trướ
 lựa chọn bản giấy). Sau đó giải thích vì sao giải pháp nhắm đúng vấn đề và giới hạn
 thực hiện. Đây là ví dụ lập luận giả định, không phải chương trình đã thử và chứng minh hiệu quả.
 
-Đối chiếu [IELTS: hiểu prompt Task2](https://ielts.org/news-and-insights/ielts-writing-task-2-how-to-understand-ielts-question-prompts).
+Đối chiếu [IELTS: hiểu prompt Task 2](https://ielts.org/news-and-insights/ielts-writing-task-2-how-to-understand-ielts-question-prompts).
 Các bài chuyên dạng B4 bổ sung prompt, bài mẫu và rubric riêng; không thay chúng bằng
 bảng dàn ý tổng quan ở đây.
