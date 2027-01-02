@@ -2207,3 +2207,18 @@ test('restoring a D1 backup does not restore external vector readiness or cloud 
     assert.ok(target.sent.length>0,'opting in again queues a rebuild')
   }
 })
+
+test('new cards follow the learning path, then decks outside it, and carry their extra examples',async()=>{
+  const f=assessmentFixture(),db=f.DB.db
+  // Created first and first by name, but outside the path: this is what used to come up first.
+  const deck=(id,at)=>db.prepare("INSERT INTO decks(id,track_id,name,source,created_at) VALUES(?,'scope-test',?,'seed',?)").run(id,id,at)
+  deck('a-adjectives',1);deck('b-late',2);deck('z-first',3)
+  const card=(id,d,pos,extra=null)=>db.prepare("INSERT INTO cards(id,deck_id,front,back,position,source,created_at,extra) VALUES(?,?,?,'x',?,'seed',1,?)").run(id,d,id,pos,extra)
+  card('adj','a-adjectives',0);card('late','b-late',0);card('hello-2','z-first',1);card('hello-1','z-first',0,JSON.stringify({use:'chào',literal:'từng chữ',examples:['Hallo! (Chào!)'],junk:1}))
+  const lesson=(id,pos,d)=>db.prepare("INSERT INTO lessons(id,chapter_id,track_id,position,title,deck_id) VALUES(?,'chapter','scope-test',?,?,?)").run(id,pos,id,d)
+  lesson('l2',2,'z-first');lesson('l3',3,'b-late');lesson('l4',4,'z-first')
+  const {cards}=await buildQueue(f.env,{track:'scope-test',limit:20,extraNew:20})
+  assert.deepEqual(cards.map(c=>c.id),['hello-1','hello-2','late','adj'])
+  assert.deepEqual(cards[0].extra,{use:'chào',literal:'từng chữ',examples:['Hallo! (Chào!)']})
+  assert.equal(cards[1].extra,null)
+})

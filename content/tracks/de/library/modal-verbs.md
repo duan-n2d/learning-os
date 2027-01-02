@@ -35,7 +35,7 @@ Sáu cột können/müssen/wollen/sollen/dürfen/mögen là **Präsens Indikativ
 | können | có khả năng, có thể | *Ich kann Auto fahren.* (Tôi biết lái xe.) *Kannst du mir helfen?* (Bạn giúp tôi được không?) |
 | müssen | phải, bắt buộc | *Ich muss arbeiten.* (Tôi phải làm việc.) |
 | wollen | muốn, có ý định | *Er will Arzt werden.* (Anh ấy muốn thành bác sĩ.) |
-| sollen | nên, được yêu cầu, bị bảo | *Ich soll um drei anrufen.* (Tôi được dặn gọi lúc ba giờ.) |
+| sollen | phải (theo lời người khác dặn, yêu cầu) | *Ich soll um drei anrufen.* (Tôi được dặn gọi lúc ba giờ.) |
 | dürfen | được phép | *Hier darf man nicht rauchen.* (Ở đây không được hút thuốc.) |
 | mögen | thích | *Ich mag Pizza.* (Tôi thích pizza.) |
 | möchten | muốn (lịch sự) | *Ich möchte einen Kaffee.* (Tôi muốn một cà phê.) |
@@ -45,8 +45,8 @@ Sáu cột können/müssen/wollen/sollen/dürfen/mögen là **Präsens Indikativ
 ## Vị trí trong câu
 
 Trong câu trần thuật cơ bản, modal ở ô 2 theo **thành phần**, nguyên mẫu ở khung phải; không phải mọi câu đều đặt modal ở chữ thứ hai:
-- *Ich muss heute lange arbeiten.* (Hôm nay tôi phải làm việc lâu.)
-- *Heute muss ich lange arbeiten.* (Hôm nay tôi phải làm việc lâu.)
+- *Ich muss heute lange arbeiten.* (Hôm nay tôi phải làm việc nhiều giờ.)
+- *Heute muss ich lange arbeiten.* (Hôm nay tôi phải làm việc nhiều giờ.)
 - *Kannst du morgen kommen?* (Mai bạn đến được không? Câu hỏi Ja/Nein: modalverb đứng đầu)
 - *Was möchten Sie trinken?* (Ông/bà muốn uống gì? Từ hỏi + modalverb + chủ ngữ + nguyên mẫu)
 

@@ -52,7 +52,7 @@ Trong nghĩa thời gian hoặc cụm cố định, mỗi giới từ có cách 
 | Nơi chốn | Dùng | Ví dụ |
 |---|---|---|
 | Thành phố, nước (không mạo từ) | **nach** (đi), **in** (ở) | *Ich fahre nach Berlin. Ich wohne in Berlin.* (Tôi đi Berlin. Tôi sống ở Berlin.) |
-| Người, cơ quan | **zu** (đi), **bei** (ở) | *Ich gehe zum Arzt. Ich bin beim Arzt.* (Tôi đến bác sĩ. Tôi đang ở chỗ bác sĩ.) |
+| Người, cơ quan | **zu** (đi), **bei** (ở) | *Ich gehe zum Arzt. Ich bin beim Arzt.* (Tôi đi khám bác sĩ. Tôi đang ở chỗ bác sĩ.) |
 | Nhà | **nach Hause** (về), **zu Hause** (ở) | *Ich gehe nach Hause. Ich bin zu Hause.* (Tôi về nhà. Tôi ở nhà.) |
 | Địa điểm có mạo từ | **in** + Akk. (đi), **in** + Dat. (ở) | *Ich gehe ins Kino. Ich bin im Kino.* (Tôi đi vào rạp/xem phim. Tôi ở trong rạp.) |
 

@@ -2,11 +2,11 @@ import { useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router'
 import { isLessonSearchTrack, lessonSearchCourse, lessonStepHref, supportsLessonChat, type LessonSearchTrack, type LessonStepHit } from '../../shared/lesson-chat'
 import { CurrentLessonChat } from '../lib/lesson-chat'
-import type { LearnLesson, LearnSummary } from '../../shared/types'
+import type { LearnLesson, LearnStep, LearnSummary } from '../../shared/types'
 import { PracticeEvidence } from '../components/PracticeEvidence'
 import { Card, Page, PageHeader } from '../components/Page'
 import { Diagram, visibleAt } from '../components/Diagram'
-import { Failure, Loading, Markdown } from '../components/bits'
+import { Failure, Loading, Markdown, SpeakBtn } from '../components/bits'
 import { api, errMsg } from '../lib/api'
 import { useApi, useTitle } from '../lib/hooks'
 import { ContentConnections } from '../components/LearningLinks'
@@ -231,6 +231,39 @@ export function LearnScreen() {
 
 // ---------------------------------------------------------------- lesson player
 
+/** Letters to tap and sentences to hear, each with its meaning. */
+function Hearable({ step, lang }: { step: LearnStep; lang: string }) {
+  return (
+    <>
+      {step.sounds && (
+        <div className="article-pronunciation__samples hearable">
+          {step.sounds.map((s) => (
+            <SpeakBtn key={s.text} className="article-pronunciation__sample" text={s.say ?? s.text} lang={lang}>
+              <strong lang={lang}>{s.text}</strong>
+              {s.reading && <span className="small">{s.reading}</span>}
+              <span className="small muted">{s.vi}</span>
+            </SpeakBtn>
+          ))}
+        </div>
+      )}
+      {step.examples && (
+        <ol className="hearable hearable__list" aria-label="Ví dụ">
+          {step.examples.map((x) => (
+            <li key={x.text}>
+              <p>
+                <strong lang={lang}>{x.text}</strong> <SpeakBtn text={x.say ?? x.text} lang={lang} />
+              </p>
+              {x.reading && <p className="small">{x.reading}</p>}
+              <p>{x.vi}</p>
+              {x.literal && <p className="small muted">Từng chữ: {x.literal}</p>}
+            </li>
+          ))}
+        </ol>
+      )}
+    </>
+  )
+}
+
 export function LessonScreen() {
   const { track, slug } = useParams()
   const location = useLocation()
@@ -361,86 +394,91 @@ export function LessonScreen() {
   const show = visibleAt(lesson.stepList, nodes, idx)
   const score = Object.keys(picked).length === lesson.check.length ? lesson.check.filter((c, i) => picked[i] === c.answer).length : null
 
-  const rail = (
-    <>
-      <Card className="stepcard">
-        {!quizStage ? (
-          <>
-            <div className="stepcard__top">
-              <span className="small muted">
-                Bước {idx + 1}/{n}
-              </span>
-              {cur.tag && <span className={`tagchip tagchip--${cur.tag}`}>{TAG[cur.tag] ?? cur.tag}</span>}
-            </div>
-            <h2 className="stepcard__title">{cur.title}</h2>
-            <Markdown text={cur.body} className="prose stepcard__body" />
-            {cur.key && (
-              <aside className="keyidea">
-                <span className="keyidea__label">Ý chính</span>
-                <p>{cur.key}</p>
-              </aside>
-            )}
-            {chatStepTitle && (
-              <button type="button" className="btn btn--quiet" onClick={() => window.dispatchEvent(new Event('open-chat'))}>
-                Hỏi AI về bước này
-              </button>
-            )}
-          </>
-        ) : (
-          <>
-            <div className="stepcard__top">
-              <span className="small muted">Kiểm tra nhanh</span>
-              {score != null && (
-                <span className="tagchip tagchip--recap">
-                  {score}/{lesson.check.length}
-                </span>
-              )}
-            </div>
-            {lesson.check.map((c, qi) => (
-              <div className="miniq" key={qi}>
-                <p>
-                  <strong>
-                    {qi + 1}. {c.q}
-                  </strong>
-                </p>
-                <div className="quiz-options">
-                  {c.options.map((o, oi) => {
-                    const done = picked[qi] != null
-                    const cls = done ? (oi === c.answer ? ' quiz-opt--ok' : oi === picked[qi] ? ' quiz-opt--bad' : '') : ''
-                    return (
-                      <button key={oi} type="button" className={'quiz-opt' + cls} disabled={done} onClick={() => setPicked((p) => ({ ...p, [qi]: oi }))}>
-                        {o}
-                      </button>
-                    )
-                  })}
-                </div>
-                {picked[qi] != null && c.why && <p className="small muted">{c.why}</p>}
-              </div>
-            ))}
-          </>
-        )}
-        <div className="stepcard__nav">
-          <button type="button" className="btn" onClick={() => go(step - 1)} disabled={step === 0}>
-            Quay lại
-          </button>
-          {step < last ? (
-            <button type="button" className="btn btn--primary" onClick={() => go(step + 1)}>
-              {step + 1 < n ? `Tiếp: ${lesson.stepList[step + 1].title}` : 'Kiểm tra nhanh'}
-            </button>
-          ) : (
-            <button type="button" className="btn btn--primary" onClick={() => void finish()} disabled={saving || (hasQuiz && score == null)}>
-              {saving ? 'Đang lưu…' : saved ? 'Đã lưu ✓' : lesson.done ? 'Lưu lại' : 'Hoàn thành bài'}
+  // With a diagram the explanation sits beside it. Without one it leads, so a phone shows it before the examples.
+  const stepCard = (
+    <Card className="stepcard">
+      {!quizStage ? (
+        <>
+          <div className="stepcard__top">
+            <span className="small muted">
+              Bước {idx + 1}/{n}
+            </span>
+            {cur.tag && <span className={`tagchip tagchip--${cur.tag}`}>{TAG[cur.tag] ?? cur.tag}</span>}
+          </div>
+          <h2 className="stepcard__title">{cur.title}</h2>
+          <Markdown text={cur.body} className="prose stepcard__body" />
+          {cur.key && (
+            <aside className="keyidea">
+              <span className="keyidea__label">Ý chính</span>
+              <p>{cur.key}</p>
+            </aside>
+          )}
+          {chatStepTitle && (
+            <button type="button" className="btn btn--quiet" onClick={() => window.dispatchEvent(new Event('open-chat'))}>
+              Hỏi AI về bước này
             </button>
           )}
-        </div>
-        {saveErr && (
-          <p className="red ui" role="alert">
-            Chưa lưu được: {saveErr} Bấm lại để thử lần nữa.
-          </p>
+        </>
+      ) : (
+        <>
+          <div className="stepcard__top">
+            <span className="small muted">Kiểm tra nhanh</span>
+            {score != null && (
+              <span className="tagchip tagchip--recap">
+                {score}/{lesson.check.length}
+              </span>
+            )}
+          </div>
+          {lesson.check.map((c, qi) => (
+            <div className="miniq" key={qi}>
+              <p>
+                <strong>
+                  {qi + 1}. {c.q}
+                </strong>
+              </p>
+              <div className="quiz-options">
+                {c.options.map((o, oi) => {
+                  const done = picked[qi] != null
+                  const cls = done ? (oi === c.answer ? ' quiz-opt--ok' : oi === picked[qi] ? ' quiz-opt--bad' : '') : ''
+                  return (
+                    <button key={oi} type="button" className={'quiz-opt' + cls} disabled={done} onClick={() => setPicked((p) => ({ ...p, [qi]: oi }))}>
+                      {o}
+                    </button>
+                  )
+                })}
+              </div>
+              {picked[qi] != null && c.why && <p className="small muted">{c.why}</p>}
+            </div>
+          ))}
+        </>
+      )}
+      <div className="stepcard__nav">
+        <button type="button" className="btn" onClick={() => go(step - 1)} disabled={step === 0}>
+          Quay lại
+        </button>
+        {step < last ? (
+          <button type="button" className="btn btn--primary" onClick={() => go(step + 1)}>
+            {step + 1 < n ? `Tiếp: ${lesson.stepList[step + 1].title}` : 'Kiểm tra nhanh'}
+          </button>
+        ) : (
+          <button type="button" className="btn btn--primary" onClick={() => void finish()} disabled={saving || (hasQuiz && score == null)}>
+            {saving ? 'Đang lưu…' : saved ? 'Đã lưu ✓' : lesson.done ? 'Lưu lại' : 'Hoàn thành bài'}
+          </button>
         )}
-        {quizStage && hasQuiz && score == null && <p className="small muted">Trả lời hết các câu để lưu kết quả kiểm tra nhanh.</p>}
-        <p className="small muted kbd">← → đổi bước · R chạy lại</p>
-      </Card>
+      </div>
+      {saveErr && (
+        <p className="red ui" role="alert">
+          Chưa lưu được: {saveErr} Bấm lại để thử lần nữa.
+        </p>
+      )}
+      {quizStage && hasQuiz && score == null && <p className="small muted">Trả lời hết các câu để lưu kết quả kiểm tra nhanh.</p>}
+      <p className="small muted kbd">← → đổi bước · R chạy lại</p>
+    </Card>
+  )
+
+  const rail = (
+    <>
+      {lesson.diagram && stepCard}
 
       {lesson.learn.length > 0 && (
         <Card>
@@ -505,26 +543,30 @@ export function LessonScreen() {
         <button type="button" className="btn" onClick={() => { setPicked({}); setStep(n) }}>Làm lại kiểm tra nhanh</button>
       </Card>}
 
-      <section className="stage" aria-label="Sơ đồ">
-        {lesson.diagram ? (
-          <Diagram key={replay} nodes={nodes} edges={lesson.diagram.edges} show={show} flow={cur.flow} focus={cur.focus} label={`Sơ đồ: ${cur.title}`} />
-        ) : (
-          <div className="stage__empty muted">Bài này không có sơ đồ.</div>
-        )}
-        {cur.note && <p className="stage__note small">{cur.note}</p>}
-        <div className="stage__tools">
-          <button
-            type="button"
-            className="btn btn--quiet"
-            onClick={() => {
-              setReplay((x) => x + 1)
-              go(0)
-            }}
-          >
-            Chạy lại từ đầu
-          </button>
-        </div>
-      </section>
+      {!lesson.diagram && stepCard}
+      {(lesson.diagram || !quizStage) && (
+        <section className={'stage' + (lesson.diagram ? '' : ' stage--plain')} aria-label={lesson.diagram ? 'Sơ đồ' : 'Ví dụ'}>
+          {lesson.diagram ? (
+            <Diagram key={replay} nodes={nodes} edges={lesson.diagram.edges} show={show} flow={cur.flow} focus={cur.focus} label={`Sơ đồ: ${cur.title}`} />
+          ) : (
+            !cur.examples && !cur.sounds && <div className="stage__empty muted">Bài này không có sơ đồ.</div>
+          )}
+          <Hearable step={cur} lang={lesson.track_id} />
+          {cur.note && <p className="stage__note small">{cur.note}</p>}
+          <div className="stage__tools">
+            <button
+              type="button"
+              className="btn btn--quiet"
+              onClick={() => {
+                setReplay((x) => x + 1)
+                go(0)
+              }}
+            >
+              Chạy lại từ đầu
+            </button>
+          </div>
+        </section>
+      )}
 
       <ol className="stepbar" aria-label="Các bước">
         {lesson.stepList.map((s, i) => (

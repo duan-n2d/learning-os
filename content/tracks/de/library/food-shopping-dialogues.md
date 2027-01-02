@@ -57,4 +57,4 @@ Lời giải: *Ich hätte gern einen Salat, ein Brötchen und eine Flasche Wasse
 
 **B. Cửa hàng:** hồ sơ mới cần áo trắng, cỡ L. Viết một câu hỏi có hàng, một câu xin thử và một câu hỏi giá. Mẫu: *Haben Sie das T-Shirt in Weiß und in Größe L? Darf ich es anprobieren? Wie viel kostet es?* (Có áo phông màu trắng cỡ L không? Tôi thử được không? Giá bao nhiêu?) Giá theo thẻ giả là **20 €**, không phải 18 € của áo xanh.
 
-Tự kiểm bốn mục: đúng nhu cầu; đúng lượng/cỡ/màu; đại từ quy chiếu rõ; không tự thêm điều nhân viên chưa xác nhận. Nếu sai mạo từ, ôn Akkusativ; nếu sai cỡ, gạch dữ kiện trước khi viết lại. Đọc to các lượt hội thoại để luyện, nhưng tự đọc không phải bằng chứng đã được chấm phát âm.
+Tự kiểm bốn mục: đúng nhu cầu; đúng lượng/cỡ/màu; đại từ quy chiếu rõ; không tự thêm điều nhân viên chưa xác nhận. Nếu sai mạo từ, ôn Akkusativ; nếu sai cỡ, gạch dữ kiện trước khi viết lại. Đọc to các lượt hội thoại để luyện; nếu có thể, nhờ người khác nghe và sửa phát âm.

@@ -23,7 +23,7 @@ Câu thứ nhất nghĩa là “Tôi không biết ai đã đưa sách cho Lea�
 
 Tự kiểm: biết Lan đã viết tin nhắn, chưa biết Lan gửi tin nhắn cho ai. Chọn wer hay wem và hoàn thành *Ich weiß nicht, ___ Lan die Nachricht geschickt hat.* Đối chiếu: **wem**, vì người gửi đã biết là Lan; điều còn thiếu là người nhận. Viết wer ở đây sẽ chuyển Lan thành người nhận trong một câu khác, không giữ dữ kiện. Nếu chỉ chưa biết có gửi hay không, mới dùng ob. Nếu kẹt, ghi ba vai bằng tiếng Việt rồi quay lại câu Đức.
 
-Phần này chỉ luyện các mẫu viết với động từ tách ở Präsens và Perfekt đơn. Không khái quát thứ tự vừa học sang mọi cụm Perfekt có modal hoặc mọi kiểu mệnh đề phức. Dành thêm khoảng ba phút; phần tự tạo câu mới có thể làm ở phiên thực hành riêng.
+Phần này chỉ luyện các mẫu viết với động từ tách ở Präsens và Perfekt đơn. Không khái quát thứ tự vừa học sang mọi cụm Perfekt có modal hoặc mọi kiểu mệnh đề phức.
 
 ## Thực hành: báo lịch cho nhóm
 

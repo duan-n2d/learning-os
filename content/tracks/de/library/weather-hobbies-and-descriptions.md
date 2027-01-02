@@ -31,7 +31,7 @@ Không coi “tháng Bảy” tự động đồng nghĩa nóng hoặc “mùa �
 
 *Ich lese gern.* (Tôi thích đọc.) *Lan fährt gern Rad.* (Lan thích đạp xe.) *Gern* là trạng từ, không tự chia theo ngôi; động từ *lese/fährt* mới đổi theo chủ ngữ. Trong hai câu chính mẫu, gern nằm sau động từ chia, nhưng đó không phải lệnh cấm mọi vị trí khác.
 
-*Ich trinke lieber Tee als Kaffee.* (Tôi thích trà hơn cà phê.) *Am liebsten höre ich Musik.* (Tôi thích nhất là nghe nhạc.) Nhóm so sánh này là **gern → lieber → am liebsten**. Không tạo *gerner*. Khi *am liebsten* lên đầu, *höre* vẫn ở vị trí2 và *ich* đứng sau.
+*Ich trinke lieber Tee als Kaffee.* (Tôi thích trà hơn cà phê.) *Am liebsten höre ich Musik.* (Tôi thích nhất là nghe nhạc.) Nhóm so sánh này là **gern → lieber → am liebsten**. Không tạo *gerner*. Khi *am liebsten* lên đầu, *höre* vẫn ở vị trí 2 và *ich* đứng sau.
 
 *Rad fahren* (đạp xe), *spazieren gehen* (đi dạo), *Musik hören* (nghe nhạc), *Gitarre spielen* (chơi ghi-ta) là các cụm khác nhau. Không dùng cùng một động từ “chơi” cho tất cả theo tiếng Việt: *Ich spiele Gitarre*, nhưng *Ich fahre Rad*. *Ich gehe schwimmen* (tôi đi bơi) không có nghĩa biết bơi hay bơi giỏi; muốn nói năng lực, dùng *Ich kann schwimmen* (tôi biết bơi).
 
@@ -57,7 +57,7 @@ Từ đối lập không luôn dịch một-một cho mọi danh từ. *Eine sch
 
 ## Bài đổi dữ kiện
 
-Đổi bảng: thứ Bảy mưa, chủ nhật nắng. Lan chỉ rảnh thứ Bảy 10:00–11:00; chủ nhật bận cả khung14:00–16:00. Lan vẫn không muốn đi dạo dưới mưa, có thể nghe nhạc ở nhà.
+Đổi bảng: thứ Bảy mưa, chủ nhật nắng. Lan chỉ rảnh thứ Bảy 10:00–11:00; chủ nhật bận cả khung 14:00–16:00. Lan vẫn không muốn đi dạo dưới mưa, có thể nghe nhạc ở nhà.
 
 1. Có thể dùng nguyên lời kể “thứ Bảy đi dạo, chủ nhật ở nhà nghe nhạc” làm lịch rảnh của Lan không?
 2. Viết ba câu có lựa chọn phù hợp thời tiết và khung rảnh; không bắt buộc nghĩ ra một hoạt động ngoài dữ kiện.
@@ -65,4 +65,4 @@ Từ đối lập không luôn dịch một-một cho mọi danh từ. *Eine sch
 
 Lời giải: **không**; thứ Bảy mưa trái điều kiện đi dạo, còn chủ nhật không có khung rảnh đã cho. Mẫu: *Am Samstag regnet es. Ich bleibe zu Hause und höre Musik. Am Sonntag habe ich keine Zeit.* (Thứ Bảy trời mưa. Tôi ở nhà nghe nhạc. Chủ nhật tôi không có thời gian.) Câu ghép với und giữ hai phần đã học, không đưa Nebensatz mới.
 
-Chọn **zu laut** vì âm lượng vượt mức phù hợp cho việc học, không chỉ mô tả cường độ cao. Tự kiểm bốn mục: thời tiết; giờ rảnh; hoạt động thuộc hồ sơ; ý nghĩa tính từ. Những từ gần nghĩa như freundlich/nett hoặc leicht/einfach vẫn có từ đích riêng; đừng xóa chúng như bản sao chỉ vì cùng một bản dịch ngắn.
+Chọn **zu laut** vì âm lượng vượt mức phù hợp cho việc học, không chỉ mô tả cường độ cao. Tự kiểm bốn mục: thời tiết; giờ rảnh; hoạt động thuộc hồ sơ; ý nghĩa tính từ. Những từ gần nghĩa như freundlich/nett hoặc leicht/einfach có bản dịch ngắn giống nhau nhưng cách dùng khác nhau, nên hãy học từng từ cùng câu ví dụ.

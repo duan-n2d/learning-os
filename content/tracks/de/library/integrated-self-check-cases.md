@@ -27,7 +27,7 @@ Chọn cụm phù hợp hoặc dịch phần được hỏi. Dùng ngữ cảnh 
 19. Kann ich die Unterlagen abholen? Dịch ý **abholen** trong câu. (Tôi có thể … giấy tờ không?)
 20. Bitte bestätigen Sie mir den Termin. Đây là yêu cầu **xác nhận lịch / hủy lịch**? (Xin bà … lịch hẹn cho tôi.)
 
-Với câu 11–15 và 17, khi ôn lại hãy đọc cả mạo từ trong cụm đúng. Nếu đọc được dịch nhưng không dùng được, tạo một câu yêu cầu theo mẫu đã học; không chép lại toàn bộ bài library về tình huống.
+Với câu 11–15 và 17, khi ôn lại hãy đọc cả mạo từ trong cụm đúng. Nếu hiểu nghĩa nhưng chưa dùng được, hãy tự viết một câu theo mẫu đã học.
 
 ## Câu 21–30: cùng một thông báo, nhiều loại thông tin
 
@@ -37,7 +37,7 @@ Văn bản giả F:
 
 Dịch: Thứ Ba lớp bắt đầu lúc 17:15 và kết thúc lúc 18:45. Lớp diễn ra ở phòng 8. Văn phòng mở thứ Ba lúc 10 giờ. Xin đăng ký chậm nhất thứ Hai 16 giờ. Sách khóa học giá 12 euro. Đăng ký không cần đặt hẹn. Lớp không bị hủy. Lý do đổi sang phòng mới không được nêu ở đây.
 
-*Sich anmelden* là đăng ký; *stattfinden* là diễn ra; *ausfallen* trong ngữ cảnh này là bị hủy/không diễn ra. Đáp án phải dựa vào F, không lấy giờ của bài đọc bậc 5. Câu hỏi thời lượng cần cả mốc đầu và cuối, không lấy giờ mở văn phòng làm giờ lớp.
+*Sich anmelden* là đăng ký; *stattfinden* là diễn ra; *ausfallen* trong ngữ cảnh này là bị hủy/không diễn ra. Đáp án phải dựa vào văn bản F. Câu hỏi thời lượng cần cả mốc đầu và cuối, không lấy giờ mở văn phòng làm giờ lớp.
 
 21. Lớp học vào thứ mấy?
 22. Lớp bắt đầu lúc nào?

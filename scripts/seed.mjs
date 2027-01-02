@@ -22,8 +22,12 @@ const sysdesignOnly = process.argv.includes('--sysdesign-only')
 // Same scope rules for the Data & AI Roadmap, which a full remote seed leaves out.
 const ROADMAP = 'data-ai-roadmap'
 const roadmapOnly = process.argv.includes('--roadmap-only')
-if ([sysdesignOnly, lessonChatOnly, roadmapOnly].filter(Boolean).length > 1) throw Error('Choose exactly one scoped seed mode')
-const scopedTrack = sysdesignOnly ? 'sysdesign' : roadmapOnly ? ROADMAP : null
+// The same additive scope for any one track: --track-only de
+const trackAt = process.argv.indexOf('--track-only')
+const trackOnly = trackAt >= 0 ? String(process.argv[trackAt + 1] ?? '') : null
+if (trackOnly != null && !/^[a-z0-9-]+$/.test(trackOnly.replace(/^--.*/, ''))) throw Error('--track-only requires a track id')
+if ([sysdesignOnly, lessonChatOnly, roadmapOnly, trackOnly != null].filter(Boolean).length > 1) throw Error('Choose exactly one scoped seed mode')
+const scopedTrack = sysdesignOnly ? 'sysdesign' : roadmapOnly ? ROADMAP : trackOnly
 let currentTrack = null
 const trackRanges = new Map(), scopedConcepts = new Set(), conceptUpserts = new Map()
 
@@ -42,6 +46,9 @@ const seenIdentityKeys = new Set()
 
 const errors = []
 const err = (file, msg) => errors.push(`${file}: ${msg}`)
+/** Text a lesson step can play aloud. Absent keys stay absent, so older lessons keep their exact stored payload. */
+const hearable = (st) => Object.fromEntries(['examples', 'sounds'].filter((k) => Array.isArray(st[k])).map((k) => [k,
+  st[k].map((x) => Object.fromEntries(['text', 'vi', 'literal', 'reading', 'say'].filter((f) => x?.[f] != null).map((f) => [f, String(x[f])])))]))
 const hash = (...parts) => createHash('sha1').update(parts.join('\u0000')).digest('hex').slice(0, 16)
 const q = (v) => (v == null ? 'NULL' : typeof v === 'number' ? String(v) : `'${String(v).replace(/'/g, "''")}'`)
 const yamlFiles = (dir) => (existsSync(dir) ? readdirSync(dir).filter((f) => /\.ya?ml$/.test(f)).sort() : [])
@@ -294,6 +301,11 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
       for (const id of st.show ?? []) if (!nodeIds.has(id)) err(where, `show: unknown node ${id}`)
       for (const id of st.focus ?? []) if (!nodeIds.has(id)) err(where, `focus: unknown node ${id}`)
       for (const id of st.flow ?? []) if (!edgeIds.has(id)) err(where, `flow: unknown edge ${id}`)
+      for (const k of ['examples', 'sounds']) {
+        if (st[k] == null) continue
+        if (!Array.isArray(st[k]) || !st[k].length) { err(where, `${k} must be a non-empty list`); continue }
+        for (const x of st[k]) if (!x?.text || !x?.vi) err(where, `${k}: every entry needs text and vi`)
+      }
     })
     const check = Array.isArray(L.check) ? L.check : []
     check.forEach((c, i) => {
@@ -306,7 +318,7 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
     const data = {
       learn: Array.isArray(L.learn) ? L.learn.map(String) : [],
       diagram: nodes.length ? { nodes, edges } : null,
-      steps: steps.map((st) => ({ title: String(st.title), tag: st.tag ?? null, body: String(st.body), key: st.key ?? null, note: st.note ?? null, show: st.show ?? null, flow: st.flow ?? [], focus: st.focus ?? [] })),
+      steps: steps.map((st) => ({ title: String(st.title), tag: st.tag ?? null, body: String(st.body), key: st.key ?? null, note: st.note ?? null, show: st.show ?? null, flow: st.flow ?? [], focus: st.focus ?? [], ...hearable(st) })),
       check: check.map((c) => ({ q: String(c.q), options: c.options.map(String), answer: c.answer, why: c.why ?? '' })),
     }
     for (const l of JSON.stringify(data).matchAll(/\]\(\/library\/([a-z0-9-]+\/[a-z0-9-]+)(?:#[^)]*)?\)/g)) linkChecks.push({ where: file, target: l[1] })

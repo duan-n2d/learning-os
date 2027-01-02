@@ -10,7 +10,7 @@ tags: [danh từ, giống, số nhiều, mạo từ]
 
 # der, die, das và số nhiều
 
-Mỗi danh từ tiếng Đức có một **giống**: giống đực (**der**), giống cái (**die**) hoặc giống trung (**das**). Ở **Nominativ và Akkusativ**, mạo từ xác định số nhiều là **die**; Dativ dùng den, không phải mọi cách đều die. Giống không phải lúc nào cũng khớp với nghĩa (*das Mädchen* (cô gái) là cô gái nhưng giống trung), vì vậy hãy học mỗi danh từ **cùng mạo từ và dạng số nhiều**: *der Tisch, die Tische* (bàn, những cái bàn).
+Mỗi danh từ tiếng Đức có một **giống**: giống đực (**der**), giống cái (**die**) hoặc giống trung (**das**). Ở **Nominativ và Akkusativ**, mạo từ xác định số nhiều là **die**; Dativ dùng den, không phải mọi cách đều die. Giống không phải lúc nào cũng khớp với nghĩa (*das Mädchen* nghĩa là cô gái nhưng lại là giống trung), vì vậy hãy học mỗi danh từ **cùng mạo từ và dạng số nhiều**: *der Tisch, die Tische* (bàn, những cái bàn).
 
 ## Mạo từ xác định và không xác định (Nominativ)
 

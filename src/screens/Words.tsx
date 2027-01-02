@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import type { WordBatch, WordCard, WordExtra, WordLookupResult } from '../../shared/types'
 import { lookupContexts } from '../../shared/language-lookup'
 import { Card, Page, PageHeader } from '../components/Page'
-import { Failure, InlineError, Loading, Markdown, speak } from '../components/bits'
+import { ChunkNotes, Failure, InlineError, Loading, Markdown, SpeakBtn, spoken } from '../components/bits'
 import { api, errMsg } from '../lib/api'
 import { useTitle } from '../lib/hooks'
 
@@ -38,8 +38,6 @@ const shuffle = <T,>(a: T[]): T[] => {
 }
 
 /** The target-language part of "sentence (bản dịch)", for the speech engine. */
-const spoken = (s: string) => s.split(/\s*[(（]/)[0].trim()
-
 function ipaLang(lang: string) {
   return lang.startsWith('zh') ? 'zh-Latn-pinyin' : `${lang.slice(0, 2)}-fonipa`
 }
@@ -83,7 +81,7 @@ function Chips({ label, items }: { label: string; items?: string[] }) {
   )
 }
 
-function Extra({ x }: { x: WordExtra }) {
+function Extra({ x, lang }: { x: WordExtra; lang: string }) {
   return (
     <div className="word__extra">
       {x.def_en && (
@@ -100,32 +98,9 @@ function Extra({ x }: { x: WordExtra }) {
       <Chips label="Đồng nghĩa" items={x.synonyms} />
       <Chips label="Trái nghĩa" items={x.antonyms} />
       <Chips label="Cùng họ từ" items={x.family} />
-      {x.examples?.map((e) => (
-        <p className="example" key={e}>
-          {e}
-        </p>
-      ))}
+      <ChunkNotes extra={x} lang={lang} />
       {x.tip && <p className="word__tip">Mẹo nhớ: {x.tip}</p>}
     </div>
-  )
-}
-
-function SpeakBtn({ text, lang, label = 'Nghe' }: { text: string; lang: string; label?: string }) {
-  const [missing, setMissing] = useState(false)
-  return (
-    <>
-    <button
-      type="button"
-      className="btn btn--quiet word__speak"
-      aria-label={`${label}: ${text}`}
-      onClick={() => {
-        setMissing(!speak(text, lang))
-      }}
-    >
-      {label}
-    </button>
-    {missing && <span className="small muted" role="status">Chưa có giọng đọc cục bộ.</span>}
-    </>
   )
 }
 
@@ -329,7 +304,7 @@ export function WordsScreen() {
                         {w.example} <SpeakBtn text={spoken(w.example)} lang={w.lang} label="Nghe câu" />
                       </p>
                     )}
-                    {w.extra && <Extra x={w.extra} />}
+                    {w.extra && <Extra x={w.extra} lang={w.lang} />}
                   </article>
                 ))}
               </div>

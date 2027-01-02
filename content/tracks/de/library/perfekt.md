@@ -34,7 +34,7 @@ tags: [Perfekt, Partizip II, haben, sein]
 | Tiền tố không tách | **không có ge-** | bezahlen → bezahlt; verstehen → verstanden; besuchen → besucht |
 | Đuôi -ieren | **không có ge-** | telefonieren → telefoniert; studieren → studiert |
 
-Các dạng bất quy tắc cần **học cùng từ và kiểm từ điển**, tốt nhất theo bộ ba: *gehen – ging – ist gegangen*. Deck de-verbs-50 giữ tên cũ nhưng hiện có 55 thẻ; dùng trường dạng động từ để ôn, không suy số trong tên là số thẻ thực.
+Các dạng bất quy tắc cần **học cùng từ và kiểm từ điển**, tốt nhất theo bộ ba: *gehen – ging – ist gegangen*. Bộ thẻ động từ thường dùng có ghi sẵn các dạng này để bạn ôn.
 
 ## haben hay sein?
 

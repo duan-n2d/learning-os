@@ -30,7 +30,7 @@ Cả A1 và A2 có bốn kỹ năng:
 | A1 Start Deutsch 1 | khoảng 20 phút | 25 phút | 20 phút | nhóm, 15 phút |
 | A2 | khoảng 30 phút | 30 phút | 30 phút | cặp, 15 phút |
 
-Tổng ba phần thi viết lần lượt 65 và 90 phút. Đây là thời lượng thông thường; trường hợp hỗ trợ đặc biệt theo quy định riêng. Dùng [quy định A1](https://www.goethe.de/pro/relaunch/prf/de/Durchfuehrungsbestimmungen_A1_Start_Deutsch_1.pdf) và [quy định A2](https://www.goethe.de/pro/relaunch/prf/de/Durchfuehrungsbestimmungen_A2.pdf), không lấy đồng hồ mock của ứng dụng thay thời gian thi thật.
+Tổng ba phần thi viết lần lượt 65 và 90 phút. Đây là thời lượng thông thường; trường hợp hỗ trợ đặc biệt theo quy định riêng. Dùng [quy định A1](https://www.goethe.de/pro/relaunch/prf/de/Durchfuehrungsbestimmungen_A1_Start_Deutsch_1.pdf) và [quy định A2](https://www.goethe.de/pro/relaunch/prf/de/Durchfuehrungsbestimmungen_A2.pdf)để biết thời gian thi thật.
 
 ## Điểm đạt
 

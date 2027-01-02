@@ -2,7 +2,7 @@
 title: Đọc văn bản ngắn và trả lời bằng bằng chứng
 summary: Phân biệt dữ kiện đúng, bị bác bỏ và chưa được nêu qua thông báo, email đề nghị lịch và hướng dẫn nhận giấy tờ tự biên soạn.
 category: Kỹ năng
-level: A 2
+level: A2
 minutes: 16
 order: 35
 tags: [Lesen, đọc dữ kiện, chưa nêu, lịch]
@@ -18,7 +18,7 @@ Chuẩn bị: mốc giờ, phủ định, câu hỏi và mệnh đề phụ đã
 
 Ví dụ: thông báo ghi “văn phòng mở từ 9 đến 12 giờ”. Nhận định “văn phòng mở lúc 10 giờ” được hỗ trợ; nhận định “văn phòng mở lúc 8 giờ” trái khung giờ đã cho. Còn câu “nhân viên bắt đầu làm lúc 8 giờ” chưa được biết vì giờ làm của nhân viên và giờ mở cửa là hai dữ kiện khác nhau. Không dùng điều ta cho là hợp lý trong đời thật để thay câu nguồn.
 
-Ba nhãn ở bài là công cụ tự kiểm cách đọc; không khẳng định đề Goethe dùng đúng ba lựa chọn này. Khi làm một bài thi hoặc bài trong ứng dụng, tuân theo lựa chọn và yêu cầu thực tế của bài đó.
+Ba nhãn ở bài là công cụ tự kiểm cách đọc; không khẳng định đề Goethe dùng đúng ba lựa chọn này. Khi làm bài thi, hãy theo đúng lựa chọn và yêu cầu của đề.
 
 ## Cách làm trước khi nhìn đáp án
 
@@ -26,9 +26,9 @@ Ba nhãn ở bài là công cụ tự kiểm cách đọc; không khẳng địn
 
 Không suy nghề nghiệp từ tên người, nguyên nhân từ kết quả hoặc một lịch đã được xác nhận từ một lời đề nghị. Với câu hỏi cần con số, ghi cả đối tượng của số: giờ học, giờ văn phòng hay hạn trả lời. Một số đọc đúng nhưng gán sai vai vẫn là trả lời sai.
 
-## Chuẩn bị trước bộ đọc G–N: nhận diện phần bổ nghĩa
+## Nhận diện phần bổ nghĩa cho danh từ
 
-Đọc phần này trước bộ G–N trong ngân hàng. Mục tiêu chỉ là nhận diện một mẫu câu quan hệ với **die** làm chủ ngữ và vài cụm từ; chưa yêu cầu viết toàn bộ bảng đại từ quan hệ theo các cách. Dành thêm khoảng 4 phút trong phiên đọc; thời lượng bài tăng từ 12 lên 16 phút. Phần làm câu hỏi có thể tiếp tục ở phiên thực hành, không coi 25 phút của lesson là đã gồm mọi câu trong ngân hàng.
+Phần này chỉ tập nhận ra một mẫu câu quan hệ với **die** làm chủ ngữ và vài cụm từ hay gặp khi đọc. Bạn chưa cần viết được toàn bộ bảng đại từ quan hệ.
 
 ### Die thay cho danh từ nào?
 
@@ -52,7 +52,7 @@ Các cụm là mẫu để nhận nghĩa khi đọc, không phải hướng dẫ
 
 Đọc *Eine Nachricht kommt, die einen Termin nennt.* (Có một tin nhắn nêu một cuộc hẹn.) Trước khi xem đáp án, trả lời ba việc: **die** thay danh từ nào; đâu là động từ chia của phần bổ nghĩa; có thể viết lại thành hai câu chính thế nào?
 
-Đối chiếu: die thay **eine Nachricht**; động từ phần bổ nghĩa là **nennt**. Hai câu: *Eine Nachricht kommt. Die Nachricht nennt einen Termin.* (Có một tin nhắn. Tin đó nêu một cuộc hẹn.) *Kommt* thuộc câu chính, không phải động từ chia của phần sau dấu phẩy. Nếu nhầm, gạch danh từ trước dấu phẩy và tìm động từ ở cuối phần bổ nghĩa; chưa cần tạo thêm câu phức khác để vượt mốc.
+Đối chiếu: die thay **eine Nachricht**; động từ phần bổ nghĩa là **nennt**. Hai câu: *Eine Nachricht kommt. Die Nachricht nennt einen Termin.* (Có một tin nhắn. Tin đó nêu một cuộc hẹn.) *Kommt* thuộc câu chính, không phải động từ chia của phần sau dấu phẩy. Nếu nhầm, gạch danh từ trước dấu phẩy và tìm động từ ở cuối phần bổ nghĩa; chưa cần tự viết câu phức như vậy.
 
 ## Văn bản A: thay đổi lịch lớp
 
@@ -99,7 +99,7 @@ Dịch: Văn phòng khóa học mở thứ Sáu từ 9 đến 12 giờ. Nhận g
 
 | Câu | Kết luận | Căn cứ và chỗ dễ nhầm |
 |---:|---|---|
-| 1 | Sai | Lớp bắt đầu 10 giờ;8 giờ là giáo vụ mở cửa. |
+| 1 | Sai | Lớp bắt đầu 10 giờ; 8 giờ là giáo vụ mở cửa. |
 | 2 | Đúng | *bleibt Raum 2*: vẫn phòng 2. |
 | 3 | Chưa nêu | Không có nguyên nhân đổi giờ; chưa có dữ kiện máy sưởi. |
 | 4 | Đúng | *am Donnerstag um 14 Uhr*. |

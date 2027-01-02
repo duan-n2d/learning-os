@@ -36,9 +36,9 @@ Tổng các chặng là **31 phút**. Xuất phát 08:10 và giả sử không c
 
 ## Đọc thông tin tàu theo từng cột
 
-Bảng giả: *Zug nach Neustadt: Abfahrt 08:50, Gleis 2, Bahnsteig B.* (Tàu đi Neustadt: khởi hành 08:50, đường tàu số 2, sân đón khách B.)
+Bảng giả: *Zug nach Neustadt: Abfahrt 08:50, Gleis 2, Bahnsteig B.* (Tàu đi Neustadt: khởi hành 08:50, đường tàu số 2, sân ga B.)
 
-*Das Gleis* là đường tàu có ray hoặc số hiệu đường tàu, số nhiều *die Gleise*. *Der Bahnsteig* là sân đón khách, số nhiều *die Bahnsteige*. Trong lời nói thực tế có thể quy chiếu nơi lên tàu qua số Gleis, nhưng khi đọc dữ kiện không gộp hai cột thành một. *Von welchem Gleis fährt der Zug ab?* (Tàu khởi hành từ đường tàu số mấy?) hỏi cột Gleis, không hỏi giờ.
+*Das Gleis* là đường tàu có ray hoặc số hiệu đường tàu, số nhiều *die Gleise*. *Der Bahnsteig* là sân ga, số nhiều *die Bahnsteige*. Trong lời nói thực tế có thể quy chiếu nơi lên tàu qua số Gleis, nhưng khi đọc dữ kiện không gộp hai cột thành một. *Von welchem Gleis fährt der Zug ab?* (Tàu khởi hành từ đường tàu số mấy?) hỏi cột Gleis, không hỏi giờ.
 
 *Die Abfahrt* (khởi hành) khác *die Ankunft* (đến nơi). *Der Zug hat zwölf Minuten Verspätung.* (Tàu chậm 12 phút.) Phải biết chậm của phương tiện nào; nếu xe buýt chậm, không tự dời giờ tàu theo nó.
 

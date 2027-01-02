@@ -14,9 +14,11 @@ tags:
 
 # Phiếu tự kiểm tích hợp và sửa hồ sơ Lan
 
-Dùng sau bậc 5, khi đã học câu, cách, động từ, tình huống và viết theo người nhận. Đây là phiếu nội bộ tự biên soạn, không phải đề Goethe hoặc phép quy đổi CEFR. Phần đọc không thay nghe; điền đúng câu không chứng minh nói tương tác tốt. Chọn một lần làm mới, không xem đáp án trước rồi ghi là kết quả lần đầu.## Cách làm và ghi kết quả
+Dùng khi đã học câu, cách, động từ, tình huống và viết theo người nhận. Phiếu này giúp bạn tìm chỗ cần ôn, không phải đề thi Goethe; nghe và nói cần luyện riêng. Làm hết rồi mới xem đáp án, để kết quả lần đầu là kết quả thật.
 
-Làm 30 câu trong 45 phút ở phiên thực hành riêng; 15 phút đọc bài hiển thị trong thư viện không bao gồm 45 phút làm. Mỗi câu 1 điểm, tổng 30; phần câu nhiều dữ kiện chỉ được điểm khi đủ các dữ kiện được hỏi. Đạt phần kiểm từ 21/30, tương đương 70%; mốc cuối còn yêu cầu sản phẩm viết và nhật ký sửa, không qua chỉ bằng điểm này.
+## Cách làm và ghi kết quả
+
+Dành riêng 45 phút để làm 30 câu. Mỗi câu 1 điểm, tổng 30; phần câu nhiều dữ kiện chỉ được điểm khi đủ các dữ kiện được hỏi. Đạt phần kiểm từ 21/30, tương đương 70%; sau đó còn phần viết và nhật ký sửa.
 
 Ghi câu trả lời, thời gian thực dùng và một dấu nếu đang đoán. Đối chiếu sau khi kết thúc; giữ điểm lần đầu và lần làm lại riêng. Không xóa câu sai để thay một con số đẹp hơn. Nếu hết giờ, ghi số câu còn trống; không tính câu làm ngoài giờ vào điểm lần đầu.
 
@@ -35,6 +37,6 @@ Chọn một dạng hoặc viết câu theo yêu cầu. Những câu tiếng Đ�
 9. Lan ___ am Bahnhof angekommen. Chọn **ist / hat**. (Lan đã đến ga.)
 10. Hoàn thành đúng thứ tự: Ich komme später, weil ___. Dùng **ich / heute / arbeite**. (Tôi đến muộn hơn vì hôm nay tôi làm việc.)
 
-Không chỉ ghi số lựa chọn rồi học thuộc vị trí. Sau khi chấm, nêu một căn cứ cho mỗi lỗi: chủ ngữ, cách, giới từ, động từ chia hay dạng nguyên mẫu/phân từ. Các câu này kiểm mẫu đã học; chưa yêu cầu học thêm cấu trúc mới trước mốc cuối.
+Không chỉ ghi số lựa chọn rồi học thuộc vị trí. Sau khi chấm, nêu một căn cứ cho mỗi lỗi: chủ ngữ, cách, giới từ, động từ chia hay dạng nguyên mẫu/phân từ. Các câu này chỉ kiểm mẫu đã học.
 
 Đọc tiếp [Câu 11–30: từ trong tình huống và đọc thông báo](/library/de/integrated-self-check-cases) để làm tiếp phần tự kiểm.

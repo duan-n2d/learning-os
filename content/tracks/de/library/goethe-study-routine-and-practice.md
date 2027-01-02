@@ -1,7 +1,7 @@
 ---
 title: Vòng ôn tám tuần và tự kiểm tiến độ học tiếng Đức
-summary: Vòng ôn tám tuần và tự kiểm tiến độ học tiếng Đức. Học phần trước trước khi
-  thực hành.
+summary: Vòng ôn tám tuần và tự kiểm tiến độ học tiếng Đức. Nên đọc bài kế hoạch
+  ôn thi Goethe trước.
 category: Chiến lược
 level: A1-A2
 minutes: 9
@@ -29,9 +29,9 @@ Kế hoạch tám tuần dưới đây là **một vòng ôn mẫu**, phù hợp
 | 3 | Câu và trật tự từ | [Vị trí động từ](/library/de/verb-position), [động từ tách](/library/de/separable-verbs) |
 | 4 | Cách và giới từ | [Nominativ/Akkusativ/Dativ](/library/de/cases-overview), [giới từ](/library/de/prepositions) |
 | 5 | Modalverb và phủ định | [Modalverb](/library/de/modal-verbs), [nicht/kein](/library/de/negation) |
-| 6 | Perfekt | [Perfekt](/library/de/perfekt), [Präteritum](/library/de/praeteritum-sein-haben-modal); deck de-verbs-50 hiện có 55 thẻ |
+| 6 | Perfekt | [Perfekt](/library/de/perfekt), [Präteritum](/library/de/praeteritum-sein-haben-modal); bộ thẻ động từ thường dùng |
 | 7 | Mệnh đề phụ, tính từ | [weil/dass/wenn](/library/de/subordinate-clauses), [đuôi tính từ](/library/de/adjective-endings) |
-| 8 | Ôn và thử năng lực | Quiz nội bộ để tìm lỗi; làm mẫu chính thức theo từng kỹ năng, viết bài mới và nhờ phản hồi nói/viết |
+| 8 | Ôn và thử năng lực | Làm câu trắc nghiệm để tìm lỗi; làm mẫu chính thức theo từng kỹ năng, viết bài mới và nhờ phản hồi nói/viết |
 
 ## Thói quen hằng ngày
 
@@ -54,14 +54,14 @@ Kế hoạch tám tuần dưới đây là **một vòng ôn mẫu**, phù hợp
 - Bỏ qua phần nghe vì cảm thấy khó. Hãy bắt đầu bằng tốc độ chậm và lặp lại nhiều lần.
 - Không đọc kỹ yêu cầu của đề viết, quên một ý.
 
-## Dùng ứng dụng này
+## Trắc nghiệm chỉ đo được một phần
 
-Mock 30 câu/45 phút trong ứng dụng là bài đo nội bộ theo cấu hình track, không mô phỏng đủ thời lượng hoặc bốn kỹ năng Goethe. Ba đề essay có rubric giúp tự sửa; điểm trắc nghiệm không chấm phát âm, tương tác nói hoặc toàn bộ chất lượng viết. Dùng mẫu có audio và bạn luyện nói ngoài app để đánh giá những phần ấy. Mỗi phiên path khoảng 25 phút để giữ nhịp; thời gian thực hành ngoài phiên phải ghi riêng, không gọi 29 phiên là toàn bộ công sức đạt A2.
+Bài thi thử trắc nghiệm giúp tìm lỗi từ vựng, ngữ pháp và đọc, nhưng không thay đề Goethe đủ bốn kỹ năng. Điểm trắc nghiệm không cho biết bạn phát âm, nói chuyện hay viết tốt đến đâu. Hãy nghe các bài mẫu có audio, luyện nói với bạn học và nhờ người khác đọc bài viết của bạn.
 
 ## Thực hành: chọn việc cần ôn từ bằng chứng
 
-Nhật ký giả của Nam có hai kết quả A2 để tập đọc quy định, không phải điểm ứng dụng: lần một viết tổng hợp 48/75, nói 12/25; lần hai 46/75 và 16/25. Lần một tổng 60 vẫn thiếu ngưỡng nói; lần hai vượt hai ngưỡng và tổng 62. Đừng lấy một quiz ngữ pháp 80% bù cho kỹ năng nói chưa được đo.
+Nhật ký giả của Nam có hai kết quả A2 để tập đọc quy định: lần một viết tổng hợp 48/75, nói 12/25; lần hai 46/75 và 16/25. Lần một tổng 60 vẫn thiếu ngưỡng nói; lần hai vượt hai ngưỡng và tổng 62. Đừng lấy một quiz ngữ pháp 80% bù cho kỹ năng nói chưa được đo.
 
 Lập tuần ôn 5 ngày × 45 phút = 225 phút: mỗi ngày đọc quy tắc 10, nghe/nói với nguồn và bạn luyện 15, tự viết 10, sửa bài 10. Ghi tách 50 phút học với 175 phút thực hành/sửa trong tuần; đây là cách phân loại cho lịch này, không quy đổi thành giờ tín chỉ. Sau tuần, so hai bài mới có cùng loại nhiệm vụ, ghi số ý đủ và lỗi gây khó hiểu, không chỉ so số câu đã làm.
 
-Nếu kẹt ở nghe/nói, mở mẫu chính thức có audio/video thay vì làm thêm trắc nghiệm ngữ pháp. Trước ngày thi, đọc lại hướng dẫn/đăng ký tại trung tâm; không dùng một bài viết trong kho để quyết định yêu cầu giấy tờ hay điều kiện thi lại.
+Nếu kẹt ở nghe/nói, mở mẫu chính thức có audio/video thay vì làm thêm trắc nghiệm ngữ pháp. Trước ngày thi, đọc lại hướng dẫn/đăng ký tại trung tâm; yêu cầu giấy tờ và điều kiện thi lại phải xem ở thông báo của trung tâm.

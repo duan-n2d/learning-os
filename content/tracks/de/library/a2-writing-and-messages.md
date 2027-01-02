@@ -10,7 +10,7 @@ tags: [Schreiben, SMS, email, register, tự kiểm]
 
 # Viết A2 theo người nhận
 
-Chuẩn bị: biết câu hỏi/lời nhờ, thời gian, phủ định và [mệnh đề phụ](/library/de/subordinate-clauses). Dùng [bài learn viết A2](/learn/de/schreiben-a2-vorlagen) để xem từng bước. Bài này luyện chọn thông tin và sửa một bản nháp. Các hồ sơ là tình huống giả để đổi dữ kiện và luyện lại.
+Chuẩn bị: biết câu hỏi/lời nhờ, thời gian, phủ định và [mệnh đề phụ](/library/de/subordinate-clauses). Dùng [bài học viết A2](/learn/de/schreiben-a2-vorlagen) để xem từng bước. Bài này luyện chọn thông tin và sửa một bản nháp. Các hồ sơ là tình huống giả để đổi dữ kiện và luyện lại.
 
 ## Đọc nhiệm vụ trước khi chọn câu mẫu
 

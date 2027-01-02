@@ -17,7 +17,7 @@ Chuẩn bị: biết câu V2, động từ tách, modal và Perfekt. Bài này l
 | Liên từ | Nghĩa | Ví dụ |
 |---|---|---|
 | weil | bởi vì | *Ich bleibe zu Hause, weil ich krank bin.* (Tôi ở nhà vì tôi ốm.) |
-| dass | rằng | *Ich glaube, dass er morgen kommt.* (Tôi tin rằng mai anh ấy đến.) |
+| dass | rằng | *Ich glaube, dass er morgen kommt.* (Tôi nghĩ mai anh ấy sẽ đến.) |
 | wenn | nếu; mỗi khi | *Wenn es regnet, bleibe ich zu Hause.* (Nếu trời mưa tôi ở nhà.) |
 | ob | liệu có | *Ich weiß nicht, ob er Zeit hat.* (Tôi không biết liệu anh ấy có thời gian không.) |
 | als | khi (mốc hoặc giai đoạn xác định trong quá khứ) | *Als ich Kind war, wohnte ich auf dem Land.* (Khi còn là trẻ con, tôi sống ở nông thôn.) |

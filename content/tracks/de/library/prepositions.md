@@ -34,10 +34,10 @@ Nhớ theo cụm **aus, bei, mit, nach, seit, von, zu** (và gegenüber).
 | aus | từ trong ra, từ nước | *Sie kommt aus Vietnam.* (Cô ấy đến từ Việt Nam.) |
 | bei | ở chỗ, tại | *Ich arbeite bei einer Bank.* (Tôi làm ở một ngân hàng.) |
 | mit | với, bằng | *Ich fahre mit dem Bus.* (Tôi đi bằng xe buýt.) |
-| nach | sau; đến (nước, thành phố) | *Nach dem Kurs gehe ich nach Hause.* (Sau khóa học tôi về nhà.) |
+| nach | sau; đến (nước, thành phố) | *Nach dem Kurs gehe ich nach Hause.* (Sau giờ học tôi về nhà.) |
 | seit | từ (đến nay) | *Ich lerne seit einem Jahr Deutsch.* (Tôi học tiếng Đức được một năm.) |
 | von | từ, của | *Das ist ein Brief von meiner Mutter.* (Đây là thư của mẹ tôi.) |
-| zu | đến (người, nơi) | *Ich gehe zum Arzt.* (Tôi đi đến bác sĩ.) |
+| zu | đến (người, nơi) | *Ich gehe zum Arzt.* (Tôi đi khám bác sĩ.) |
 | gegenüber | đối diện | *Die Bank ist gegenüber dem Bahnhof.* (Ngân hàng đối diện nhà ga.) |
 
 ## Dạng rút gọn

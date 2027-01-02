@@ -26,3 +26,9 @@ export async function assertCardNotRetired(env: Env, id: string) {
   const card = await env.DB.prepare('SELECT source FROM cards WHERE id=?1').bind(id).first<{ source: string }>()
   if (card?.source === 'seed') throw new HttpError(409, `Thẻ này đã được lưu trữ để giữ lịch sử. Học thẻ chuẩn ${mapping.canonical_id}; không gộp hoặc đặt lại lịch ôn cũ.`)
 }
+
+/** New cards follow the learning path: a deck comes up at the first lesson that uses it, decks outside the path last. */
+export const DECK_ORDER_JOIN = `LEFT JOIN (
+           SELECT l.deck_id, min(ch.position * 1000 + l.position) AS pos
+           FROM lessons l JOIN chapters ch ON ch.id = l.chapter_id WHERE l.deck_id IS NOT NULL GROUP BY l.deck_id
+         ) o ON o.deck_id = d.id`
