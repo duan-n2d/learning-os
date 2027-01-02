@@ -12,7 +12,7 @@ tags: [lakeflow, dlt, expectations, cdc]
 
 ## Ý tưởng
 
-Thay vì viết từng bước ETL và tự quản lý thứ tự chạy, checkpoint, retry, bạn **khai báo** các dataset và kết quả mong muốn; pipeline tự suy ra đồ thị phụ thuộc, quản lý hạ tầng và xử lý incremental. Sản phẩm này trước đây tên là Delta Live Tables (DLT); khái niệm tương tự, cú pháp Python hiện dùng module `pyspark.pipelines` (thường import là `dp`). Tên và cú pháp có thể thay đổi theo bản phát hành, nên hãy tra tài liệu hiện hành.
+Thay vì viết từng bước ETL và tự quản lý thứ tự chạy, checkpoint, retry, bạn **khai báo** các dataset và kết quả mong muốn; pipeline tự suy ra đồ thị phụ thuộc, quản lý hạ tầng và xử lý incremental. Sản phẩm này trước đây tên là Delta Live Tables (DLT); tài liệu mới của Databricks gọi là Lakeflow pipelines, xây trên Apache Spark Declarative Pipelines; khái niệm tương tự, cú pháp Python hiện dùng module `pyspark.pipelines` (thường import là `dp`). Tên và cú pháp có thể thay đổi theo bản phát hành, nên hãy tra tài liệu hiện hành.
 
 ## Hai loại dataset chính
 

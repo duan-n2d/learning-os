@@ -93,8 +93,9 @@ questions:
   - Phải dừng toàn bộ consumer
   - Registry sẽ tự xoá schema cũ
   answer: 0
-  explanation: Thêm trường có default/nullable là thay đổi tương thích. Đổi tên/xoá/đổi kiểu mới thường vi
-    phạm.
+  explanation: Trường mới có default là thay đổi tương thích. Schema mới đọc được dữ liệu cũ nhờ giá trị default,
+    còn consumer cũ bỏ qua trường nó không biết. Chế độ BACKWARD vẫn cho phép xoá trường, nhưng đổi kiểu không
+    tương thích sẽ bị từ chối; đổi tên mà không có alias hoặc default cũng bị từ chối.
 - type: single
   difficulty: 3
   stem: Flink ghi vào Kafka với exactly-once. Consumer phía sau cần cấu hình gì để không thấy dữ liệu chưa
@@ -212,7 +213,7 @@ questions:
   difficulty: 2
   stem: 'Bậc 3: event delete version3 tới trước create version1 của cùng key. Cách xử lý đúng là gì?'
   options:
-  - Giữ tombstone version3 và bỏ tác động create cũ
+  - Giữ tombstone version 3 và bỏ tác động create cũ
   - Xóa cả version rồi insert lại vì key không còn
   - Dùng processing time để create cũ thắng
   - Đổi key create thành key mới
@@ -254,8 +255,8 @@ questions:
   stem: 'Bậc 3: cursor API luôn lặp cùng giá trị, có nên ghi checkpoint hoàn tất không?'
   options:
   - Không; báo lỗi vòng cursor và giữ phạm vi đã commit rõ
-  - Có vì đã nhận một HTTP200
-  - Có nếu trang có ít hơn100 dòng
+  - Có vì đã nhận một HTTP 200
+  - Có nếu trang có ít hơn 100 dòng
   - Có nếu tăng retry vô hạn
   answer: 0
   explanation: Kết thúc giả có thể che thiếu dữ liệu. Tôn trọng contract phân trang và commit.
@@ -296,7 +297,7 @@ questions:
   options:
   - Áp policy lỗi, không coi đó là dataset thành công
   - Nạp data:null như một order
-  - Chỉ kiểm status200 rồi ghi checkpoint
+  - Chỉ kiểm status 200 rồi ghi checkpoint
   - Coi errors là chú thích không ảnh hưởng
   answer: 0
   explanation: HTTP status không đủ để quyết định contract GraphQL; dữ liệu thiếu cần xử lý rõ.

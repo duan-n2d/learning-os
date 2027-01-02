@@ -8,7 +8,7 @@ summary: Theo dõi đường đi của một order event từ producer qua parti
 learn:
   - Phân biệt topic, partition, offset và consumer group
   - Hiểu key quyết định partition và ordering theo entity
-  - Biết lúc nào consumer commit offset và vì sao có thể replay
+  - Biết lúc nào consumer commit offset và vì sao có thể replay (đọc lại dữ liệu cũ)
 diagram:
   nodes:
     - { id: app, label: Producer app, kind: user, x: 8, y: 30 }
@@ -23,7 +23,7 @@ diagram:
     - { id: e3, from: topic, to: p1 }
     - { id: e4, from: p0, to: consumer, label: "offset 42" }
     - { id: e5, from: p1, to: consumer, label: "offset 19" }
-    - { id: e6, from: consumer, to: sink, label: "process then commit" }
+    - { id: e6, from: consumer, to: sink, label: "ghi kết quả" }
 steps:
   - title: Producer gửi event có key
     tag: idea
@@ -37,21 +37,23 @@ steps:
     tag: how
     body: |
       Topic là tên logic; dữ liệu thực tế nằm trong các partition. Mỗi partition có log và offset riêng, nên hai partition không có thứ tự chung.
-    note: "other keys: nhánh tới Partition 1 biểu diễn các key khác."
+    note: "Nhánh tới Partition 1 biểu diễn các key khác."
     show: [app, topic, p0, p1]
     flow: [e2, e3]
     focus: [p0, p1]
   - title: Consumer đọc theo offset
     tag: how
     body: |
-      Consumer đọc tuần tự trong partition được assign cho nó. Offset là vị trí đã đọc, không phải bản sao của payload và không bị xoá sau khi đọc.
+      Consumer đọc tuần tự trong partition được assign cho nó. Offset là số thứ tự của một record trong partition, không phải bản sao của payload. Khi consumer **commit offset**, nó báo cho Kafka vị trí cần đọc tiếp theo: xử lý xong record 42 thì commit 43. Record không bị xoá sau khi đọc.
     show: [app, topic, p0, p1, consumer]
     flow: [e4, e5]
     focus: [consumer]
   - title: Ghi sink rồi mới commit
     tag: tradeoff
     body: |
-      Với at-least-once, consumer nên hoàn tất side effect ở sink rồi mới commit offset. Nếu crash trước commit, event có thể được đọc lại; sink vì thế cần idempotent.
+      **Sink** là nơi nhận kết quả, ví dụ một database. Với **at-least-once** (mỗi event được xử lý ít nhất một lần, có thể lặp), consumer hoàn tất **side effect** (thay đổi ra bên ngoài, như ghi một dòng vào sink) rồi mới commit offset về Kafka, không phải về sink.
+
+      Nếu crash trước commit, event có thể được đọc lại. Vì thế sink cần **idempotent**: ghi lại cùng một event thì kết quả vẫn như ghi một lần.
     key: Xử lý lại an toàn thường tốt hơn commit sớm rồi mất dữ liệu.
     show: [app, topic, p0, p1, consumer, sink]
     flow: [e6]
@@ -59,7 +61,7 @@ steps:
   - title: Replay là một năng lực thiết kế
     tag: recap
     body: |
-      Vì Kafka giữ log theo retention, ta có thể reset offset và replay một khoảng dữ liệu. Replay phải có phạm vi, audit và chiến lược chống duplicate ở sink.
+      Kafka giữ log theo **retention** (thời hạn hoặc dung lượng lưu, hết hạn mới xoá). Trong thời hạn đó, ta có thể đưa offset về vị trí cũ để **replay**, tức là đọc và xử lý lại một khoảng dữ liệu. Replay phải có phạm vi, audit và chiến lược chống duplicate ở sink.
     show: [app, topic, p0, p1, consumer, sink]
     flow: [e4, e6]
     focus: [topic, consumer]

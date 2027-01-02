@@ -33,7 +33,7 @@ Auto Loader là nguồn streaming có tên `cloudFiles`. Nó phát hiện file m
 Điểm cần nhớ:
 
 - `schemaLocation` lưu schema đã suy luận và lịch sử evolution; `checkpointLocation` lưu tiến độ stream.
-- Hai chế độ phát hiện file: **directory listing** (mặc định, đơn giản) và **file notification** (`cloudFiles.useNotifications`, dùng sự kiện cloud, hợp thư mục rất lớn).
+- Hai chế độ phát hiện file: **directory listing** (mặc định, đơn giản) và **file notification** (`cloudFiles.useNotifications`, dùng sự kiện cloud, hợp thư mục rất lớn). Databricks hiện khuyến nghị file notification kết hợp file events cho phần lớn workload.
 - `trigger(availableNow=True)` xử lý hết file hiện có rồi dừng, thích hợp để chạy theo lịch Job và tiết kiệm chi phí. Bỏ trigger thì stream chạy liên tục.
 
 ## Schema inference và evolution

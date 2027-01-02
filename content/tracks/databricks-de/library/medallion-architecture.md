@@ -67,7 +67,7 @@ Có hai cách phổ biến:
 1. **Catalog theo môi trường, schema theo lớp**: `prod.bronze`, `prod.silver`, `prod.gold`.
 2. **Catalog theo lớp hoặc theo domain**: `bronze.sales`, `silver.sales`, `gold.sales`.
 
-Quyền được cấp theo lớp: engineer ghi bronze/silver, analyst chỉ có `SELECT` trên gold. Nhờ quyền kế thừa, `GRANT SELECT ON SCHEMA prod.gold` là đủ cho cả bảng tương lai.
+Quyền được cấp theo lớp: engineer ghi bronze/silver, analyst chỉ có `SELECT` trên gold. Nhờ quyền kế thừa, chỉ cần `GRANT SELECT ON SCHEMA prod.gold` một lần cho cả bảng tạo sau này. Analyst vẫn cần thêm `USE CATALOG` trên `prod` và `USE SCHEMA` trên `prod.gold`.
 
 ## Quyết định thiết kế
 

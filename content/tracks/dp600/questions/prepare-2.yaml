@@ -25,11 +25,11 @@ questions:
     stem: "Bạn cần nạp nhanh hàng trăm file Parquet từ ADLS Gen2 vào bảng staging trong Warehouse. Lệnh phù hợp nhất?"
     options:
       - "COPY INTO"
-      - "BULK INSERT"
+      - "CREATE TABLE ... AS CLONE OF"
       - "INSERT INTO ... VALUES theo từng file"
       - "SELECT INTO #temp"
     answer: 0
-    explanation: "COPY INTO là đường nạp bulk chính vào Warehouse. BULK LOAD không dùng được; INSERT VALUES chậm; #temp không phải bảng đích."
+    explanation: "COPY INTO là lệnh nạp file hàng loạt chính vào Warehouse. CREATE TABLE ... AS CLONE OF chỉ nhân bản bảng đã có trong Warehouse, không đọc file; INSERT ... VALUES từng dòng thì chậm; #temp chỉ là bảng tạm của phiên, không phải bảng staging đích."
   - type: single
     difficulty: 2
     stem: "Trong Fabric Warehouse bạn tạo PRIMARY KEY trên bảng dim_customer. Điều đúng?"

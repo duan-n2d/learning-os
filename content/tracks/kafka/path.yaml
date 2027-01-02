@@ -86,7 +86,7 @@ chapters:
         title: ksqlDB, Flink và Spark Structured Streaming
         minutes: 25
         guide: |
-          Chọn ksqlDB cho một phép filter/aggregate đơn giản và Flink hoặc Spark Structured Streaming cho một pipeline có state.
+          Chọn ksqlDB khi logic viết gọn bằng SQL trên topic Kafka: filter không cần state, còn aggregate đã có state. Chọn Flink hoặc Spark Structured Streaming khi state lớn, logic phức tạp hoặc cần nhiều nguồn và đích.
           So sánh windowing, watermarking, late data, join và checkpoint.
         resources:
           - title: Apache Flink, Kafka connector
@@ -109,7 +109,7 @@ chapters:
           - title: Apache Kafka, Message delivery guarantees
             url: https://kafka.apache.org/documentation/#semantics
           - title: Confluent, Dead Letter Queue
-            url: https://docs.confluent.io/platform/current/kafka-connect/concepts.html#dead-letter-queue
+            url: https://docs.confluent.io/platform/current/connect/index.html#dead-letter-queue
         domain: reliability
       - id: kafka-lakehouse
         title: Kafka với Iceberg, Hudi và Delta Lake
@@ -142,7 +142,7 @@ chapters:
         title: "Portfolio: PostgreSQL đến S3 real-time analytics"
         minutes: 25
         guide: |
-          Hoàn thiện dự án: PostgreSQL orders → Debezium → Kafka → Schema Registry → Flink/ksqlDB → S3 Parquet.
+          Hoàn thiện dự án: PostgreSQL orders → Debezium → Kafka → Flink/ksqlDB → S3 Parquet. Schema Registry đứng bên cạnh: Debezium và Flink/ksqlDB hỏi nó để đăng ký hoặc lấy schema, dữ liệu không chảy qua nó.
           Tính tổng doanh thu theo tumbling window 5 phút, query kết quả bằng DuckDB hoặc Athena, rồi ghi lại các giới hạn và failure modes của pipeline.
         resources:
           - title: Confluent Developer, Kafka tutorials
