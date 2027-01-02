@@ -1,6 +1,6 @@
 ---
 title: Ôn từ vựng theo vai, góc nhìn và trạng thái hành động
-summary: Bốn cặp động từ phải/ngữ cảnh đầu tiên, kèm ví dụ và câu tự kiểm.
+summary: Bốn cặp động từ dễ nhầm đầu tiên, kèm ngữ cảnh, ví dụ và câu tự kiểm.
 category: Thực hành
 level: A1-A2
 minutes: 8
@@ -9,20 +9,17 @@ tags:
 - từ dễ nhầm
 - góc nhìn
 - tự sửa
-- B6 nội bộ
 ---
 
 
 # Ôn từ vựng theo vai, góc nhìn và trạng thái hành động
 
-Đọc sau các chặng câu, cách, tình huống và kể quá khứ. B6 là bậc ôn nội bộ, không
-phải cấp CEFR mới. Mục tiêu là sửa một bản ghi sai nghĩa dù câu có thể đúng ngữ
+Đọc bài này sau khi đã học câu, cách, tình huống và kể quá khứ. Mục tiêu là sửa một bản ghi sai nghĩa dù câu có thể đúng ngữ
 pháp: ai làm gì, với ai, nhìn từ đâu và hành động đã đi tới bước nào. Không đoán
 kết quả chỉ vì thấy một động từ quen.
 
-Phiên học mới dành 18 phút đọc và đối chiếu, khoảng 7 phút làm phần tự kiểm.
-Viết lại hội thoại hoặc thu âm luyện với bạn học thuộc giờ thực hành riêng;
-không tính thêm các việc đó vào cùng phiên 25 phút.
+Đọc và đối chiếu trước, rồi làm phần tự kiểm. Khi có thêm thời gian, hãy viết lại
+hội thoại hoặc thu âm và luyện với bạn học.
 
 ## 1. Người phục vụ và khách: gọi đúng vai trong tình huống
 

@@ -63,6 +63,6 @@ Hồ sơ mới: thứ Sáu làm 08:00–12:00, rảnh 13:30–15:00. Hai đề n
 2. Chọn đề nghị còn lại và nhắc lại ngày/giờ để xác nhận.
 3. Đổi câu *Mein Bein tut weh* thành số nhiều và thêm “từ hôm qua”; không tự thêm tên bệnh.
 
-Lời giải có thể là: *Um elf Uhr habe ich leider keine Zeit. Ich arbeite von acht bis zwölf Uhr.* (Tiếc là lúc 11 giờ tôi không có thời gian. Tôi làm từ 8 đến 12 giờ.) *Freitag um vierzehn Uhr passt. Ist der Termin bestätigt?* (Thứ Sáu lúc 14 giờ phù hợp. Cuộc hẹn đã được xác nhận chưa?) Giờ14:00 phù hợp khoảng rảnh; trạng thái vẫn phụ thuộc câu trả lời tiếp theo.
+Lời giải có thể là: *Um elf Uhr habe ich leider keine Zeit. Ich arbeite von acht bis zwölf Uhr.* (Tiếc là lúc 11 giờ tôi không có thời gian. Tôi làm từ 8 đến 12 giờ.) *Freitag um vierzehn Uhr passt. Ist der Termin bestätigt?* (Thứ Sáu lúc 14 giờ phù hợp. Cuộc hẹn đã được xác nhận chưa?) Giờ 14:00 phù hợp khoảng rảnh; trạng thái vẫn phụ thuộc câu trả lời tiếp theo.
 
 Câu số nhiều: *Meine Beine tun seit gestern weh.* (Chân tôi đau từ hôm qua.) Tự kiểm: đúng thứ/giờ; lý do không mâu thuẫn; phân biệt đề nghị với xác nhận; *tut/tun* theo chủ ngữ. Nếu lỗi thuộc lịch, quay lại bài số–giờ; nếu lỗi thuộc khung hoặc cách, ôn các bài tương ứng trước khi luyện tốc độ nói.

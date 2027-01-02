@@ -60,7 +60,7 @@ Mẫu cố định để đọc lịch: *am Montag um neun Uhr* (vào thứ Hai 
 
 Dữ kiện giả: lớp của Lan vào thứ Hai, bắt đầu **09:15**, kết thúc **10:45**. Lan phải đến trước giờ bắt đầu **10 phút**. Đầu ra là một dòng lịch và một câu nhắc việc.
 
-*Montag: Kurs 09:15–10:45; Ankunft 09:05.* (Thứ Hai: lớp 09:15–10:45; đến nơi 09:05.) *Der Kurs beginnt um neun Uhr fünfzehn.* (Lớp bắt đầu lúc 9 giờ 15.) Thời lượng là 90 phút, không phải 1 giờ 30 theo phép trừ số thập phân. Nếu câu tự viết đổi thứ Hai thành thứ Ba, dù ngữ pháp đúng, vẫn chưa đạt nhiệm vụ giữ dữ kiện.
+*Montag: Kurs 09:15–10:45; Ankunft 09:05.* (Thứ Hai: lớp 09:15–10:45; đến nơi 09:05.) *Der Kurs beginnt um neun Uhr fünfzehn.* (Lớp bắt đầu lúc 9 giờ 15.) Thời lượng là 90 phút, tức 1 giờ 30 phút. Nếu câu tự viết đổi thứ Hai thành thứ Ba, dù ngữ pháp đúng, vẫn chưa đạt nhiệm vụ giữ dữ kiện.
 
 ## Tự làm trước khi mở lời giải
 

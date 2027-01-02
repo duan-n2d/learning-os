@@ -61,6 +61,7 @@ export interface Card {
 }
 
 export interface ReviewCard extends Card {
+  extra: WordExtra | null
   track_id: string
   track_name: string
   lang: string | null
@@ -383,6 +384,10 @@ export interface WordExtra {
   antonyms?: string[]
   family?: string[]
   tip?: string
+  /** Word-for-word meaning, only where it differs from what a Vietnamese speaker would say. */
+  literal?: string
+  /** The situation the chunk belongs to. */
+  use?: string
 }
 
 export interface WordCard extends Card {
@@ -431,6 +436,15 @@ export interface LearnEdge {
   to: string
   label?: string
 }
+/** Something the learner can hear: a letter, a word, a chunk or a sentence. */
+export interface LearnExample {
+  text: string
+  vi: string
+  literal?: string
+  reading?: string
+  /** What the device voice reads when it differs from `text`. */
+  say?: string
+}
 export interface LearnStep {
   title: string
   tag: string | null
@@ -440,6 +454,10 @@ export interface LearnStep {
   show: string[] | null
   flow: string[]
   focus: string[]
+  /** Full examples with a translation. */
+  examples?: LearnExample[]
+  /** Letters or single words shown as a grid to tap and hear. */
+  sounds?: LearnExample[]
 }
 export interface LearnCheck {
   q: string

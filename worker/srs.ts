@@ -1,4 +1,5 @@
-import { assertCardNotRetired, activeCardIdentityPredicate } from './card-identity'
+import { DECK_ORDER_JOIN, assertCardNotRetired, activeCardIdentityPredicate } from './card-identity'
+import { cleanExtra } from './card-extra'
 import { DefaultScheduler, Rating } from 'ts-fsrs'
 import type { ReviewCard } from '../shared/types'
 import { type Env, HttpError, dayStart, getSettings, parseJson } from './util'
@@ -54,9 +55,10 @@ interface QueueRow {
   fsrs: string | null
   due: number | null
   state: number | null
+  extra: string | null
 }
 
-const CARD_COLS = `c.id, c.deck_id, c.front, c.back, c.reading, c.han_viet, c.example, c.tags, c.source, c.suspended,
+const CARD_COLS = `c.id, c.deck_id, c.front, c.back, c.reading, c.han_viet, c.example, c.tags, c.source, c.suspended, c.extra,
   d.track_id, t.name AS track_name, t.lang`
 
 export async function newStudiedToday(env: Env): Promise<number> {
@@ -100,9 +102,10 @@ export async function buildQueue(env: Env, opts: { track?: string; deck?: string
     const r = await env.DB.prepare(
       `SELECT * FROM (
          SELECT ${CARD_COLS}, NULL AS fsrs, NULL AS due, NULL AS state,
-           ROW_NUMBER() OVER (PARTITION BY d.track_id ORDER BY (c.source = 'mistake') DESC, d.created_at, d.id, c.position, c.created_at) AS rn,
+           ROW_NUMBER() OVER (PARTITION BY d.track_id ORDER BY (c.source = 'mistake') DESC, o.pos IS NULL, o.pos, d.created_at, d.id, c.position, c.created_at) AS rn,
            (c.source = 'mistake') AS is_mistake
          FROM cards c JOIN decks d ON d.id = c.deck_id JOIN tracks t ON t.id = d.track_id
+         ${DECK_ORDER_JOIN}
          LEFT JOIN card_state cs ON cs.card_id = c.id
          WHERE c.suspended = 0 AND ${activeCardIdentityPredicate} AND cs.card_id IS NULL AND ?1 >= 0 ${filter}
        ) ORDER BY is_mistake DESC, rn, track_id LIMIT ?3`,
@@ -141,6 +144,7 @@ export async function buildQueue(env: Env, opts: { track?: string; deck?: string
       track_id: r.track_id,
       track_name: r.track_name,
       lang: r.lang,
+      extra: cleanExtra(parseJson<unknown>(r.extra, null)),
       preview: previewOf(s, card, nowDate),
     }
   })

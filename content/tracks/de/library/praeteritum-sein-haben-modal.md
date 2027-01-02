@@ -63,6 +63,6 @@ Mẹo cho các dạng đang học: **Umlaut biến mất** (können → konnte, 
 - *Gestern konnte ich nicht kommen, weil ich arbeiten musste.* (Hôm qua tôi không đến được vì phải làm việc.)
 - *Als Kind durfte ich nicht lange fernsehen.* (Hồi nhỏ tôi không được xem tivi lâu.)
 - *Wir wollten ins Kino gehen, aber der Film war ausverkauft.* (Chúng tôi muốn đi xem phim nhưng đã hết vé.)
-- *Der Arzt sagte, ich sollte mehr schlafen.* (Bác sĩ nói tôi nên ngủ nhiều hơn.)
+- *Der Arzt sagte, ich sollte mehr schlafen.* (Bác sĩ dặn tôi phải ngủ nhiều hơn.)
 
 Đọc tiếp: [Chọn thì quá khứ và giải thích đổi lịch](/library/de/past-tense-choice-and-practice).

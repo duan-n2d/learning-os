@@ -61,7 +61,7 @@ giữ giờ chưa biết; **noch nicht gefunden** giữ việc chưa tìm thấy
 là học tiếng Đức, còn **unterrichte Vietnamesisch** là dạy tiếng Việt. Bản sửa
 phải giữ hai ngôn ngữ ở đúng hai hoạt động, không chỉ bỏ phần sai về tiếng Đức.
 
-Checklist trước khi làm ngân hàng B6:
+Tự kiểm trước khi làm câu hỏi luyện tập:
 
 - Tôi gắn mỗi hành động với đúng người và đối tượng/ngôn ngữ của nó.
 - Tôi phân biệt một quá trình đang làm với kết quả được báo rõ.
@@ -72,7 +72,7 @@ Checklist trước khi làm ngân hàng B6:
 
 Nếu sai, quay về đúng mục trong bài, ghi “bản nháp → bản sửa → cụm làm căn cứ”,
 rồi tự tạo một lượt hội thoại khác. Đừng làm lại ngay cùng câu và lấy việc nhớ
-đáp án làm bằng chứng đã hiểu. Bài ôn này không đo phát âm hoặc tương tác nói;
-phần đó cần thực hành có audio/người đối thoại và phản hồi phù hợp.
+đáp án làm bằng chứng đã hiểu. Phát âm và nói chuyện cần luyện riêng
+với audio hoặc người đối thoại.
 
 Quay lại [bài chính](/library/de/b6-vocabulary-perspective-and-process) hoặc [các cặp động từ tiếp theo](/library/de/b6-vocabulary-perspective-and-process-roles).

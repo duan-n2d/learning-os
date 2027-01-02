@@ -1,7 +1,7 @@
 ---
 title: Chọn dass, wenn, als, ob và nối ý theo ngữ cảnh
-summary: Chọn dass, wenn, als, ob và nối ý theo ngữ cảnh. Học phần trước trước khi
-  thực hành.
+summary: Chọn dass, wenn, als, ob và nối ý theo ngữ cảnh. Nên đọc bài mệnh đề phụ
+  trước.
 category: Ngữ pháp
 level: A2
 minutes: 13

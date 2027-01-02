@@ -35,7 +35,7 @@ Không phải cứ thấy und là đổi động từ sang số nhiều: *Die Mu
 
 Tự kiểm trước khi xem đáp án: (1) *Der Bruder und die Schwester ___ Deutsch.* Dùng lernen. (2) *Die Schwester ___ Tee und Kaffee.* Dùng kaufen. Viết lại câu (1) thành hai câu riêng và giải thích vì sao không đổi câu (2) sang số nhiều.
 
-Đối chiếu: (1) **lernen**; *Der Bruder lernt Deutsch. Die Schwester lernt Deutsch.* (Anh/em trai học tiếng Đức. Chị/em gái học tiếng Đức.) (2) **kauft**; chỉ người chị/em gái mua trà và cà phê. Nếu sai, gạch dưới toàn bộ chủ ngữ rồi mới chọn đuôi. Đây là mẫu phối hợp hai chủ thể bằng und; chưa khái quát sang mọi cấu trúc nối khác hoặc các thành ngữ đặc biệt. Dành thêm khoảng hai phút cho phần chuẩn bị này.
+Đối chiếu: (1) **lernen**; *Der Bruder lernt Deutsch. Die Schwester lernt Deutsch.* (Anh/em trai học tiếng Đức. Chị/em gái học tiếng Đức.) (2) **kauft**; chỉ người chị/em gái mua trà và cà phê. Nếu sai, gạch dưới toàn bộ chủ ngữ rồi mới chọn đuôi. Đây là mẫu phối hợp hai chủ thể bằng und; chưa khái quát sang mọi cấu trúc nối khác hoặc các thành ngữ đặc biệt.
 
 ## Gốc cần nguyên âm đệm và gốc có âm xát
 
@@ -52,7 +52,7 @@ Một số động từ bất quy tắc đổi nguyên âm **chỉ ở du và er
 | e → i | sprechen, geben, nehmen, helfen, treffen | sprichst, gibst | spricht, gibt |
 | e → ie | sehen, lesen | siehst, liest | sieht, liest |
 
-Chú ý **nehmen**: du nimmst, er nimmt (có thêm đổi phụ âm). **Essen**: du isst, er isst. Ví dụ: *Er liest ein Buch.* (Anh ấy đọc một cuốn sách.) *Du fährst nach Hause.* (Bạn đi xe về nhà.) *Sie spricht gut Deutsch.* (Cô ấy nói tiếng Đức tốt.) Nguyên âm của ngôi ich, wir, sie/Sie giữ nguyên.
+Chú ý **nehmen**: du nimmst, er nimmt (có thêm đổi phụ âm). **Essen**: du isst, er isst. Ví dụ: *Er liest ein Buch.* (Anh ấy đọc một cuốn sách.) *Du fährst nach Hause.* (Bạn đi xe về nhà.) *Sie spricht gut Deutsch.* (Cô ấy nói tiếng Đức tốt.) Nguyên âm của ngôi ich, wir, ihr, sie/Sie giữ nguyên.
 
 ## sein (thì, là, ở)
 

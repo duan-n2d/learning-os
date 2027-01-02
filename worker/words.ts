@@ -1,4 +1,5 @@
-import { activeCardIdentityPredicate } from './card-identity'
+import { DECK_ORDER_JOIN, activeCardIdentityPredicate } from './card-identity'
+import { cleanExtra } from './card-extra'
 import { Hono } from 'hono'
 import type { WordBatch, WordCard, WordExtra, WordLookupResult } from '../shared/types'
 import { lookupContexts, targetLanguage } from '../shared/language-lookup'
@@ -41,33 +42,6 @@ const COLS = `c.id, c.deck_id, c.front, c.back, c.reading, c.han_viet, c.example
 // Vocabulary only: grammar, sentence-pattern and linking-word decks are not "words".
 const WORDS_ONLY = `t.lang IS NOT NULL AND c.suspended = 0 AND c.source != 'mistake' AND d.source != 'mistake'
   AND d.id NOT LIKE '%grammar%' AND d.id NOT LIKE '%pattern%' AND d.id NOT LIKE '%linking%' AND d.id NOT LIKE '%confusing%'`
-
-const list = (a: unknown, max: number, len: number): string[] =>
-  Array.isArray(a)
-    ? a
-        .filter((s): s is string => typeof s === 'string' && !!s.trim())
-        .map((s) => s.trim().slice(0, len))
-        .slice(0, max)
-    : []
-
-/** Keep only known fields with sane sizes; null when nothing useful is left. */
-export function cleanExtra(x: unknown): WordExtra | null {
-  if (!x || typeof x !== 'object') return null
-  const o = x as Record<string, unknown>
-  const out: WordExtra = {}
-  const s = (v: unknown, n: number) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, n) : undefined)
-  const pos = s(o.pos, 40)
-  const def_en = s(o.def_en, 300)
-  const tip = s(o.tip, 300)
-  if (pos) out.pos = pos
-  if (def_en) out.def_en = def_en
-  if (tip) out.tip = tip
-  for (const k of ['examples', 'collocations', 'synonyms', 'antonyms', 'family'] as const) {
-    const v = list(o[k], k === 'examples' ? 3 : 8, k === 'examples' ? 300 : 120)
-    if (v.length) out[k] = v
-  }
-  return Object.keys(out).length ? out : null
-}
 
 const toWord = (r: Row, kind: 'due' | 'new'): WordCard => ({
   id: r.id,
@@ -130,8 +104,9 @@ wordsApi.get('/words', async (c) => {
     const fresh = await env.DB.prepare(
       `SELECT * FROM (
          SELECT ${COLS},
-           ROW_NUMBER() OVER (PARTITION BY d.track_id ORDER BY d.created_at, d.id, c.position, c.created_at) AS rn
+           ROW_NUMBER() OVER (PARTITION BY d.track_id ORDER BY o.pos IS NULL, o.pos, d.created_at, d.id, c.position, c.created_at) AS rn
          FROM cards c JOIN decks d ON d.id = c.deck_id JOIN tracks t ON t.id = d.track_id
+         ${DECK_ORDER_JOIN}
          LEFT JOIN card_state cs ON cs.card_id = c.id
          WHERE ${WORDS_ONLY} AND cs.card_id IS NULL AND ?1 >= 0 ${tf}
        ) WHERE rn <= 60 ORDER BY RANDOM() LIMIT ?3`,

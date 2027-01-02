@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { Row } from './Page'
+import type { WordExtra } from '../../shared/types'
 import { renderMarkdown } from '../lib/markdown'
 import { getToken } from '../lib/api'
 import { speechLang } from '../lib/speech'
@@ -111,6 +112,37 @@ export function HanBoxes({ text, size = 'lg' }: { text: string; size?: 'lg' | 's
     </span>
   )
 }
+
+/** Plays one word, chunk or sentence with the device voice. */
+export function SpeakBtn({ text, lang, label = 'Nghe', className = 'btn btn--quiet word__speak', children }: { text: string; lang: string; label?: string; className?: string; children?: ReactNode }) {
+  const [missing, setMissing] = useState(false)
+  return (
+    <>
+      <button type="button" className={className} aria-label={`${label}: ${text}`} onClick={() => setMissing(!speak(text, lang))}>
+        {children ?? label}
+      </button>
+      {missing && <span className="small muted" role="status">Chưa có giọng đọc cục bộ.</span>}
+    </>
+  )
+}
+
+/** When a chunk is used, what it says word for word, and further examples to hear. */
+export function ChunkNotes({ extra, lang }: { extra: WordExtra; lang: string | null }) {
+  return (
+    <>
+      {extra.use && <p className="ui">Dùng khi: {extra.use}</p>}
+      {extra.literal && <p className="ui muted">Từng chữ: {extra.literal}</p>}
+      {extra.examples?.map((e) => (
+        <p className="example" key={e}>
+          {e} {lang && <SpeakBtn text={spoken(e)} lang={lang} label="Nghe câu" />}
+        </p>
+      ))}
+    </>
+  )
+}
+
+/** "Guten Tag! (Xin chào!)" → "Guten Tag!" */
+export const spoken = (s: string) => s.split(/\s*[(（]/)[0].trim()
 
 /** Speak text with the browser's TTS. Returns false when unavailable. */
 const cardSpeechOwner = Symbol('card-speech')

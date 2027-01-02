@@ -20,7 +20,7 @@ Bài này nối tiếp [Nominativ, Akkusativ, Dativ với bảng mạo từ](/li
 
 ## Khi nào dùng Dativ
 
-1. Sau giới từ **mit, nach, bei, aus, von, zu, seit, gegenüber**: *mit dem Bus* (bằng xe buýt), *bei der Arbeit* (ở chỗ làm), *zum Arzt* (đến bác sĩ). Dù zum Arzt nói hướng đến, zu vẫn dùng Dativ; quy tắc Wo/Wohin không áp cho mọi giới từ.
+1. Sau giới từ **mit, nach, bei, aus, von, zu, seit, gegenüber**: *mit dem Bus* (bằng xe buýt), *bei der Arbeit* (ở chỗ làm), *zum Arzt* (đi khám bác sĩ). Dù zum Arzt nói hướng đến, zu vẫn dùng Dativ; quy tắc Wo/Wohin không áp cho mọi giới từ.
 2. Sau động từ đi với Dativ: **helfen, gefallen, gehören, danken, schmecken, antworten, zuhören**: *Das Essen schmeckt mir.* (Món ăn hợp khẩu vị tôi.) *Das Buch gehört meinem Bruder.* (Sách thuộc về anh/em trai tôi.) Không phải mọi Dativ đều là người nhận một vật.
 3. Tân ngữ gián tiếp (người nhận) của **geben, schenken, zeigen, schicken, sagen**: *Ich schicke meiner Mutter eine Karte.* (Tôi gửi mẹ một tấm thiệp.) Vật được gửi là Akkusativ, người nhận là Dativ; đừng đổi vật thành Nominativ chỉ vì câu có Dativ.
 4. Giới từ hai chiều khi chỉ **vị trí** (Wo?): *Ich bin in der Stadt.* (Tôi ở trong thành phố.)
@@ -48,4 +48,4 @@ Trong tình huống giả, cô nhân viên đưa một bưu kiện cho một kh�
 
 Đổi người nhận thành mẹ: *Die Mitarbeiterin gibt der Mutter das Paket.* (Nhân viên nữ đưa bưu kiện cho người mẹ.) Đổi vật thành một lá thư: *Die Mitarbeiterin gibt der Mutter einen Brief.* (Nhân viên nữ đưa người mẹ một lá thư.) Hỏi riêng *Wem?* (Cho ai?) và *Was?* (Cái gì?) rồi đánh dấu mạo từ, không quyết định cách chỉ bằng thứ tự đứng.
 
-Tự kiểm ba câu có người nhận Dativ và vật Akkusativ; chủ ngữ vẫn Nominativ. Nếu chưa học danh từ nhóm n, dùng mẫu dem Mann (người đàn ông) trước rồi quay lại khách hàng. Đây là luyện cấu trúc, không phải quy trình giao nhận pháp lý hay dữ liệu khách thật.
+Tự kiểm ba câu có người nhận Dativ và vật Akkusativ; chủ ngữ vẫn Nominativ. Nếu chưa học danh từ nhóm n, dùng mẫu dem Mann (người đàn ông) trước rồi quay lại khách hàng.

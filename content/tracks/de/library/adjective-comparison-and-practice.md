@@ -1,7 +1,7 @@
 ---
 title: Không mạo từ, so sánh và thực hành đuôi tính từ
-summary: Không mạo từ, so sánh và thực hành đuôi tính từ. Học phần trước trước khi
-  thực hành.
+summary: Không mạo từ, so sánh và thực hành đuôi tính từ. Nên đọc bài đuôi tính từ
+  trước.
 category: Ngữ pháp
 level: A2
 minutes: 9

@@ -47,6 +47,6 @@ Chỉ mở sau khi làm phần câu hỏi. Ghi lại lỗi theo nhóm, rồi san
 | 29 | Không; fällt nicht aus | Có phủ định; không được bỏ nicht. |
 | 30 | Chưa nêu lịch thứ Tư | Chỉ có giờ mở văn phòng trong thông báo, không có lịch riêng thứ Tư. |
 
-Chấp nhận cách nói tương đương nếu giữ nghĩa. Câu 6/10 cần đúng khung và động từ; không trừ điểm chỉ vì khác kiểu dấu ngoặc. Đây là hướng dẫn tự chấm, không khẳng định ứng dụng tự hiểu mọi câu trả lời tự do.
+Chấp nhận cách nói tương đương nếu giữ nghĩa. Câu 6/10 cần đúng khung và động từ; không trừ điểm chỉ vì khác kiểu dấu ngoặc.
 
-Quay lại [đáp án và chỗ cần sửa](/library/de/integrated-self-check-answer-key) để xem lại nguyên nhân lỗi.
+Quay lại [phiếu tự kiểm](/library/de/integrated-self-check) để làm lại những câu đã sai.

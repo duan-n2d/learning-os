@@ -43,7 +43,7 @@ Từ hỏi thường gặp: **wer** (ai), **was** (gì), **wo** (ở đâu), **w
 
 Khi có **động từ khuyết thiếu, trợ động từ Perfekt hoặc động từ tách**, động từ chia ở vị trí 2 và phần động từ còn lại đóng **khung phải** trong các mẫu cơ bản. Sau khung vẫn có thể có thành phần bổ sung, nên “cuối” không luôn là từ cuối cùng tuyệt đối. Hai phần tạo thành "khung" ôm lấy câu.
 
-- *Ich muss heute lange arbeiten.* (Hôm nay tôi phải làm việc lâu.) Modalverb vị trí 2, nguyên mẫu cuối.
+- *Ich muss heute lange arbeiten.* (Hôm nay tôi phải làm việc nhiều giờ.) Modalverb vị trí 2, nguyên mẫu cuối.
 - *Ich habe gestern Pizza gegessen.* (Hôm qua tôi đã ăn pizza.) Hilfsverb vị trí 2, Partizip II cuối.
 - *Der Zug kommt um acht Uhr an.* (Tàu đến lúc tám giờ.) Phần gốc vị trí 2, tiền tố cuối.
 

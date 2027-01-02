@@ -23,8 +23,8 @@ Giống của danh từ ghép theo **từ cuối cùng**: *der Kühlschrank* (de
 
 ## Số nhiều phụ thuộc nghĩa và cách dùng
 
-- Thường dùng như danh từ khối/tập hợp ở nghĩa cơ bản: *das Obst* (trái cây), *die Milch* (sữa), *der Reis* (gạo), *das Wetter* (thời tiết). Không từ đó kết luận mọi nghĩa chuyên biệt đều cấm số nhiều. *die Polizei* (cảnh sát) thường là tập hợp; nghĩa nhiều cơ quan có dạng *Polizeien*, nên bỏ khỏi danh sách “không bao giờ có số nhiều”.
-- Những từ số nhiều cần học ở đây: *die Eltern* (bố mẹ), *die Ferien* (kỳ nghỉ), *die Leute* (mọi người). Với nghĩa anh chị em nói chung, *die Geschwister* dùng số nhiều; từ điển còn có dạng số ít chuyên biệt/vùng, không dùng chữ “chỉ” cho mọi nghĩa.
+- Thường dùng như danh từ khối/tập hợp ở nghĩa cơ bản: *das Obst* (trái cây), *die Milch* (sữa), *der Reis* (gạo), *das Wetter* (thời tiết). Một số từ trong nhóm này vẫn có số nhiều ở nghĩa riêng. *die Polizei* (cảnh sát) thường dùng số ít để chỉ cả lực lượng; khi nói nhiều cơ quan cảnh sát thì có dạng *die Polizeien*.
+- Những từ số nhiều cần học ở đây: *die Eltern* (bố mẹ), *die Ferien* (kỳ nghỉ), *die Leute* (mọi người). *die Geschwister* (anh chị em) hầu như luôn dùng ở số nhiều.
 
 ## Mẹo học
 

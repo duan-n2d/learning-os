@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import type { ReviewCard, TrackSummary } from '../../shared/types'
 import { Page, Row } from '../components/Page'
-import { Failure, HanBoxes, InlineError, Loading, Markdown, speak } from '../components/bits'
+import { Failure, HanBoxes, InlineError, Loading, Markdown, SpeakBtn, speak, spoken, ChunkNotes } from '../components/bits'
 import { api, errMsg } from '../lib/api'
 import { useApi, useTitle } from '../lib/hooks'
 import { contentLang, isAllHan, untilText } from '../lib/format'
@@ -236,9 +236,10 @@ export function ReviewScreen() {
               {card.han_viet && <p className="ui">Âm Hán Việt: {card.han_viet}</p>}
               {card.example && (
                 <p className="example" lang={lang}>
-                  {card.example}
+                  {card.example} {card.lang && <SpeakBtn text={spoken(card.example)} lang={card.lang} label="Nghe câu" />}
                 </p>
               )}
+              {card.extra && <ChunkNotes extra={card.extra} lang={card.lang} />}
               <div className="inline">
                 {card.lang && (
                   <button

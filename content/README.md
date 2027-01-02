@@ -199,5 +199,25 @@ check:                          # optional end-of-lesson quiz, 2-4 questions
     why: Giải thích ngắn.
 ```
 
+A step can also carry things to hear. They replace the diagram when a lesson has none:
+
+```yaml
+    examples:                   # sentences: text + vi, optional literal (word for word) and reading (IPA, pinyin)
+      - { text: "Ich komme aus Hue.", vi: "Quê tôi ở Huế.", literal: "tôi đến từ Huế" }
+    sounds:                     # letters or words in a grid to tap; `say` is what the voice reads if it differs
+      - { text: "W", reading: "/veː/", vi: "vê – Wasser" }
+```
+
+### Beginner stage ("Bắt đầu từ số 0")
+
+Chapter `Bắt đầu từ số 0` is for a learner who knows nothing yet. Its lessons use `order` from -50 so they come first. `node scripts/content-quality.mjs --check` enforces the countable rules:
+
+- Order: first phrases, alphabet, sounds, then one sentence pattern at a time. Use only words and grammar already met, or translate them on the spot.
+- One point per step, at least two realistic examples each, every example with its natural Vietnamese meaning.
+- Teach chunks, not single words. Give the word-for-word meaning only where it differs from what a Vietnamese speaker would say.
+- Cards live in `<track>-start` decks. `example` holds the first example, `extra.examples` the others, `extra.use` the situation and `extra.literal` the word-for-word meaning.
+
+New cards come up in path order: a deck starts at the first path lesson whose `deck:` names it.
+
 Node `kind` (colours the node): `user`, `client`, `server`, `service`, `lb`, `cache`, `db`, `queue`, `storage`, `cdn`, `cloud`, `generic`. Keep labels under about 18 characters. A lesson links to a library article with `[text](/library/<track>/<slug>)`.
 Quality bar: every step must change something on the diagram (a new node, a new flow or a new focus); do not repeat the same picture for two steps; no filler; facts must be correct.
