@@ -16,22 +16,22 @@ tags: [b4, task2, problems, solutions]
 > Write at least 250 words.
 
 Dịch: nhiều người lớn khó dự lớp thường xuyên; việc này có thể gây vấn đề gì, và biện
-pháp nào giúp họ tiếp tục học? Đây làpremise của đề giả định, không một kết quả khảo
-sát đã chạy. Câu đầu không tự hỏi *whydotheymissclasses*. Nếu cảthân 1 chỉ giải thích
-bận việc/đi xa, bạn đã trả lời causes thay vìproblems caused trong câu hỏi này.
+pháp nào giúp họ tiếp tục học? Đây là premise của đề giả định, không một kết quả khảo
+sát đã chạy. Câu đầu không tự hỏi *why do they miss classes*. Nếu cả thân 1 chỉ giải thích
+bận việc/đi xa, bạn đã trả lời causes thay vì problems caused trong câu hỏi này.
 
 ## Lập bảng cặp trước khi viết
 
 | Vấn đề có thể phát sinh | Cơ chế cần giải thích | Biện pháp nhắm đúng vấn đề |
 |---|---|---|
-| Mất mạch bài | Không rõ phần mới nối bài trước, khó hỏi khi quay lại | Recap ngắn, kèmví dụ và cách hỏi phần chưa hiểu |
-| Ít cơhội nhận phản hồi/giao tiếp | Chỉ đọc tài liệu chưa cóngười kiểm nghĩa | Check-in/đổi một đoạn ngắn với tutor hoặc bạn học |
+| Mất mạch bài | Không rõ phần mới nối bài trước, khó hỏi khi quay lại | Recap ngắn, kèm ví dụ và cách hỏi phần chưa hiểu |
+| Ít cơ hội nhận phản hồi/giao tiếp | Chỉ đọc tài liệu chưa có người kiểm nghĩa | Check-in/đổi một đoạn ngắn với tutor hoặc bạn học |
 
 Không dùng “the government should spend more money” cho mọi vấn đề mà không nói tiền
-phục vụ hànhđộng nào. Biện pháp nên cóngười thực hiện, cách làm và giới hạn: thời
-gian của tutor, người không cóthiết bị, quá nhiều việc bù. Có thể chia một thân cho
+phục vụ hành động nào. Biện pháp nên có người thực hiện, cách làm và giới hạn: thời
+gian của tutor, người không có thiết bị, quá nhiều việc bù. Có thể chia một thân cho
 vấn đề và một thân cho biện pháp, hoặc mỗi thân là cặp problem → response. Bài mẫu dùng
-cách thứ nhất nhưng ghép lại bằng từkhóa mạch học/phản hồi.
+cách thứ nhất nhưng ghép lại bằng từ khóa mạch học/phản hồi.
 
 ## Bài mẫu
 
@@ -64,28 +64,28 @@ cách thứ nhất nhưng ghép lại bằng từkhóa mạch học/phản hồi
 > those problems while keeping the additional workload manageable.
 
 Dịch ý: mất buổi có thể làm đứt mạch nội dung và giảm trao đổi; không suy mọi người
-vắng đều thất bại. Recap ngắn cho điểm bắtđầu, một ví dụ, một bài nhỏ; giấy khi thiếu
-truy cập số. Check-in hẹp theo lịch đểcóphản hồi, không hứa hỗ trợ vô hạn.
+vắng đều thất bại. Recap ngắn cho điểm bắt đầu, một ví dụ, một bài nhỏ; giấy khi thiếu
+truy cập số. Check-in hẹp theo lịch để có phản hồi, không hứa hỗ trợ vô hạn.
 
-Bài mẫu có hai biện pháp khác chức năng: recap nhắm continuity, exchange nhắmfeedback.
-*Would target* là đề xuất có cơ chế, không báo hiệu quả đã đo. *Could graduallydiscourage*
-nêu khả năng, không kết luận vắng mặt tựđộng làm mấtđộng lực ởmọi người.
+Bài mẫu có hai biện pháp khác chức năng: recap nhắm continuity, exchange nhắm feedback.
+*Would target* là đề xuất có cơ chế, không báo hiệu quả đã đo. *Could gradually discourage*
+nêu khả năng, không kết luận vắng mặt tự động làm mất động lực ở mọi người.
 
 ## Bài sửa và đáp án
 
-1. Nháp dành150 từ cho “they are busy with work” rồi chuyển ngay Kết bài. Thiếu phần nào?
-2. Vấn đề làthiếu feedback nhưng giải pháp chỉgửi thêm50 trang bài đọc. Đãnhắm đúngchưa?
-3. “Recaps will guarantee that nobody leaves the course.” Giới hạn claim thếnào?
+1. Nháp dành 150 từ cho “they are busy with work” rồi chuyển ngay Kết bài. Thiếu phần nào?
+2. Vấn đề là thiếu feedback nhưng giải pháp chỉ gửi thêm 50 trang bài đọc. Đã nhắm đúng chưa?
+3. “Recaps will guarantee that nobody leaves the course.” Giới hạn claim thế nào?
 
-Đáp án:1. cần nêu problems caused và measures theođề, không chỉcauses of absence;
-2. chưa, một mình bàiđọc không cungcấp trao đổi kiểm lỗi; thêm một check-in có mục đích;
+Đáp án: 1. cần nêu problems caused và measures theo đề, không chỉ causes of absence;
+2. chưa, một mình bài đọc không cung cấp trao đổi kiểm lỗi; thêm một check-in có mục đích;
 3.“A short recap could give returning learners a clear starting point.” Nêu outcome hẹp,
-không bảođảm mọi người tiếp tục hoặc điểm tăng.
+không bảo đảm mọi người tiếp tục hoặc điểm tăng.
 
 ## Bài thực hành
 
 Viết 250 từ trở lên, kèm bảng hai cặp problem → measure và lý do ghép. Đánh dấu người thực
-hiện, nguồn lực và một giới hạn. Tự rà đủhai phần đề, không nhầmcauses/consequences,
-biện pháp giải quyết đúngvấnđề, không bịa số liệu, ý đi theo logic. Dùng rubric 4 nhóm
+hiện, nguồn lực và một giới hạn. Tự rà đủ hai phần đề, không nhầm causes/consequences,
+biện pháp giải quyết đúng vấn đề, không bịa số liệu, ý đi theo logic. Dùng rubric 4 nhóm
 trong [Opinion](/library/en/b4-task2-opinion), mục tiêu≥6/8 không mục 0. Nếu kẹt, viết
-mỗi vấn đề bằng một câu “Missing X can lead to Y”, rồi hỏi biệnpháp nào thay đổi chínhY.
+mỗi vấn đề bằng một câu “Missing X can lead to Y”, rồi hỏi biện pháp nào thay đổi chính Y.

@@ -37,7 +37,7 @@ Bài này tiếp nối khung Task 1. Dùng số liệu trong đề để chọn 
 Trong ví dụ giả định, tỷ lệ tăng từ 20% lên 35%: chênh lệch 35 − 20 = 15 **điểm phần trăm**;
 mức tăng tương đối là (35 − 20) / 20 × 100 = 75%. Vì thế “rose by 15%” không mô tả cùng
 mức thay đổi với “rose from 20% to 35%”. Ghi from/to thường tránh nhập nhằng.
-Nếu số lượng tăng20→35 người thì tăng15 người, không15 điểm phần trăm.
+Nếu số lượng tăng 20→35 người thì tăng 15 người, không 15 điểm phần trăm.
 
 Từ level off nói xu hướng tiến đến đi ngang; remain stable nói tương đối ổn định.
 Không thay hai cụm như tương đương hoàn toàn khi đồ thị trước đó không có xu hướng.
@@ -46,30 +46,30 @@ Steadily là đều đặn, không chỉ nghĩa tổng thể có tăng; cần xe
 ## Tự kiểm bằng bảng nhỏ có đáp án
 
 Bảng giả định về tỷ lệ dùng thư viện số: nhóm A 20% năm 2020 → 35% năm 2025; nhóm B 40% → 45%.
-Overview hợp dữ kiện:“Both groups recorded increases, and B remained higher.”
+Overview hợp dữ kiện: “Both groups recorded increases, and B remained higher.”
 (Cả hai nhóm đều tăng, và B vẫn cao hơn.) Với chỉ hai mốc, không tự thêm steadily
-hoặcmọi năm đều tăng. Chi tiết:“A rose by 15 percentage points, compared with 5 for B.”
-(A tăng15 điểm phần trăm, so với5 ở B.)
+hoặc mọi năm đều tăng. Chi tiết: “A rose by 15 percentage points, compared with 5 for B.”
+(A tăng 15 điểm phần trăm, so với 5 ở B.)
 
-Bài sửa:“A rose by 15%, so the new app caused a dramatic improvement.” Có hai lỗi:
+Bài sửa: “A rose by 15%, so the new app caused a dramatic improvement.” Có hai lỗi:
 by 15% sai loại chênh lệch; so/app caused thêm nguyên nhân không có trong bảng.
-Sửa:“A rose from 20% to 35%.” Bảng không cung cấp lý do để nối nhân quả.
+Sửa: “A rose from 20% to 35%.” Bảng không cung cấp lý do để nối nhân quả.
 
 Đối chiếu [IELTS Writing descriptors](https://ielts.org/cdn/ielts-guides/ielts-writing-band-descriptors.pdf)
 và[format Writing](https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-writing).
-Khung đoạn/thời gian ở trên là chiến lược luyện;đề vàdữ liệu cụ thể quyết định
+Khung đoạn/thời gian ở trên là chiến lược luyện; đề và dữ liệu cụ thể quyết định
 cách nhóm. Các bài riêng cho line/bar/pie/table/process/map được bổ sung trong B4,
 không coi bảng tên dạng bài này là đủ các bài luyện từng dạng.
 
 
 ## Bài thực hành riêng theo dạng
 
-- [Line graph](/library/en/b4-task1-line): xu hướng, thứ hạng vàđiểm phần trăm.
-- [Bar chart](/library/en/b4-task1-bar): nhóm,đổi thứ hạng vàtỷ trọng hành trình.
-- [Pie chart](/library/en/b4-task1-pie): cơ cấu, tổng100% vàmẫu số.
-- [Table](/library/en/b4-task1-table): phân bổ giờ, kiểm tổng vàbaseline0.
-- [Process](/library/en/b4-task1-process): năm giai đoạn,đầu/cuối vàvai bị động.
-- [Map](/library/en/b4-task1-map): thay thế, di chuyển, giữ nguyên vàhướng.
+- [Line graph](/library/en/b4-task1-line): xu hướng, thứ hạng và điểm phần trăm.
+- [Bar chart](/library/en/b4-task1-bar): nhóm, đổi thứ hạng và tỷ trọng hành trình.
+- [Pie chart](/library/en/b4-task1-pie): cơ cấu, tổng 100% và mẫu số.
+- [Table](/library/en/b4-task1-table): phân bổ giờ, kiểm tổng và baseline0.
+- [Process](/library/en/b4-task1-process): năm giai đoạn, đầu/cuối và vai bị động.
+- [Map](/library/en/b4-task1-map): thay thế, di chuyển, giữ nguyên và hướng.
 
 Mỗi bài có hình/dữ liệu giả định gốc, bài mẫu đủ 150 từ và bài sửa có đáp án. Đây không
-làđề IELTS chính thức hoặcchứng nhận band; dùng portfoliođể so bản nháp/bản sửa.
+là đề IELTS chính thức hoặc chứng nhận band; dùng portfolio để so bản nháp/bản sửa.

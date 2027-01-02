@@ -14,19 +14,19 @@ tags: [b4, task2, two-part, evaluation]
 > More adults are choosing to study languages online. Why might this be happening?
 > Do you consider this a positive or a negative development? Write at least 250 words.
 
-Dịch: ngày càng nhiều người lớn chọn học ngôn ngữ trực tuyến; vì sao có thể nhưvậy, và bạn
-đánh giá thay đổi làtích cực haytiêu cực? Xu hướng ởcâu đầu làpremise của đề gốc do Tác giả
-đặt, không tỷ lệ thực tế đãxácminh. Không tự đưa “80% người lớn” hoặc nghiên cứu chưa có.
+Dịch: ngày càng nhiều người lớn chọn học ngôn ngữ trực tuyến; vì sao có thể như vậy, và bạn
+đánh giá thay đổi là tích cực hay tiêu cực? Xu hướng ở câu đầu là premise của đề gốc do Tác giả
+đặt, không tỷ lệ thực tế đã xác minh. Không tự đưa “80% người lớn” hoặc nghiên cứu chưa có.
 
 ## Tách hai nhiệm vụ trước khi lập dàn ý
 
-Câu1 cần reasons: thời gian/đi lại, khả năng chọn lớp/tutor. Câu2 cầnjudgment: đánh giá
-chủ yếu tích cực haytiêu cực, với lý do và giới hạn. Không chỉliệt kê nguyên nhân ở cả hai
-thân, không đổi câu2 thành “how to promote online learning” khi đề chưa hỏi biệnpháp.
+Câu 1 cần reasons: thời gian/đi lại, khả năng chọn lớp/tutor. Câu 2 cần judgment: đánh giá
+chủ yếu tích cực hay tiêu cực, với lý do và giới hạn. Không chỉ liệt kê nguyên nhân ở cả hai
+thân, không đổi câu 2 thành “how to promote online learning” khi đề chưa hỏi biện pháp.
 
-Bài mẫu chọn mostlypositive vìkhả năng tham gia, mặc dù không phùhợpmọi người và
-không tự hiệu quảchỉ nhờ công nghệ. Có thể cóđánh giá khác miễn nhất quán và được phát triển.
-“Positive” không bắt buộc nghĩa không cóbấtkỳ bất lợi nào; qualifiedjudgment phải nêu
+Bài mẫu chọn mostly positive vì khả năng tham gia, mặc dù không phù hợp mọi người và
+không tự hiệu quả chỉ nhờ công nghệ. Có thể có đánh giá khác miễn nhất quán và được phát triển.
+“Positive” không bắt buộc nghĩa không có bất kỳ bất lợi nào; qualifiedjudgment phải nêu
 rõ đâu là ý chính, đâu là điều kiện/giới hạn.
 
 ## Bài mẫu
@@ -58,29 +58,29 @@ rõ đâu là ý chính, đâu là điều kiện/giới hạn.
 > needs to support communication and remain accessible rather than being treated as
 > an automatic improvement for everyone.
 
-Dịch ý: lý do gồm dễsắp xếp lịch, không đi lại và chọnkhóa phùhợp. Đánh giá chủ yếu
-tích cực vìmở cơhội tham gia, nhưngđường truyền, nơi nói và thiết kế tươngtác quantrọng.
-Online không tựđộng hơn mọi lớptrực tiếp. Ví dụ workplacecourse làminh họa một
-nhu cầu, không báo một đơn vị đào tạo đãcungcấp hoặc đạt kết quảđo.
+Dịch ý: lý do gồm dễ sắp xếp lịch, không đi lại và chọn khóa phù hợp. Đánh giá chủ yếu
+tích cực vì mở cơ hội tham gia, nhưng đường truyền, nơi nói và thiết kế tương tác quan trọng.
+Online không tự động hơn mọi lớp trực tiếp. Ví dụ workplace course là minh họa một
+nhu cầu, không báo một đơn vị đào tạo đã cung cấp hoặc đạt kết quả đo.
 
-Intro trả lời cả hai nhiệm vụ. Thân 1 giải thích lựa chọn; thân 2 đánh giá lợiích và giới hạn.
-Kết tổnghợp reasonvàjudgment, không thêm luậnđiểm mới chưa phát triển. Chúýcan,
-somecourses và may: giới hạn được gắn vàomộtcơ chế cụ thể, chứ không chỉrải modal đểnéýkiến.
+Intro trả lời cả hai nhiệm vụ. Thân 1 giải thích lựa chọn; thân 2 đánh giá lợi ích và giới hạn.
+Kết tổng hợp reason và judgment, không thêm luận điểm mới chưa phát triển. Chú ý can,
+some courses và may: giới hạn được gắn vào một cơ chế cụ thể, chứ không chỉ rải modal để né ý kiến.
 
 ## Bài sửa có đáp án
 
-1. Thân 1 nói thuậnlợilịch, thân 2 nói không đi lại, kết “There are many reasons”. Thiếu gì?
-2. “It is positive because online is good” đãphát triển quan điểm chưa?
+1. Thân 1 nói thuận lợi lịch, thân 2 nói không đi lại, kết “There are many reasons”. Thiếu gì?
+2. “It is positive because online is good” đã phát triển quan điểm chưa?
 3. Cần bắt buộc một đoạn giải pháp của chính phủ không?
 
-Đáp án:1. chưa đánh giá positive/negative;2. chưa, lặpýbằngtừkhác, cầnnêu giá trị cụ thể
-nhưmởcơhộihọc và giới hạn;3. không, đềhỏi reasonsvàjudgment, có thể nêuđiều kiện nhưng
-không đểbài giải pháp chiếmmất phần trả lời.
+Đáp án: 1. chưa đánh giá positive/negative; 2. chưa, lặp ý bằng từ khác, cần nêu giá trị cụ thể
+như mở cơ hội học và giới hạn; 3. không, đề hỏi reasons và judgment, có thể nêu điều kiện nhưng
+không để bài giải pháp chiếm mất phần trả lời.
 
 ## Tự luyện
 
-Viết250 từ trở lên, đánh dấuRcho câu giải thích nguyên nhân vàJcho câu đánh giá. Lập
-checklist hai phần đề; đảm bảomỗi phần có lý do/ví dụ, cả bài có quan điểm rõ. Dùng rubric
+Viết 250 từ trở lên, đánh dấu R cho câu giải thích nguyên nhân và J cho câu đánh giá. Lập
+checklist hai phần đề; đảm bảo mỗi phần có lý do/ví dụ, cả bài có quan điểm rõ. Dùng rubric
 [Task 2 Opinion](/library/en/b4-task2-opinion),≥6/8 không mục 0; không quy đổi band. Nếu
 kẹt, viết bằng tiếng Việt hai câu “Người ta chọn vì...” và“Tôi đánh giá...vì...”, rồi phát triển
-chúng thay vìthêm nhiều linkingwords cho một phần còntrống.
+chúng thay vì thêm nhiều linking words cho một phần còn trống.

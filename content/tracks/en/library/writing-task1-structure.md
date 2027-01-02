@@ -11,7 +11,7 @@ tags: [Writing, Task 1, biểu đồ, overview]
 
 # Cấu trúc Writing Task 1
 
-Task 1 (Academic) thường được khuyên dành **khoảng20 phút trong tổng60 phút Writing** để viết **ít nhất 150 từ** mô tả biểu đồ, bảng, quy trình hoặc bản đồ. Bài chỉ chiếm một phần ba điểm Writing, nên không nên ngồi quá 20 phút. Bạn không đưa ý kiến cá nhân, chỉ **báo cáo** những gì nhìn thấy.
+Task 1 (Academic) thường được khuyên dành **khoảng 20 phút trong tổng 60 phút Writing** để viết **ít nhất 150 từ** mô tả biểu đồ, bảng, quy trình hoặc bản đồ. Bài chỉ chiếm một phần ba điểm Writing, nên không nên ngồi quá 20 phút. Bạn không đưa ý kiến cá nhân, chỉ **báo cáo** những gì nhìn thấy.
 
 ## Bốn tiêu chí chấm
 

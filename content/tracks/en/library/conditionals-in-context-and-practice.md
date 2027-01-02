@@ -53,9 +53,9 @@ chỉ thêm hedge không biến một dự đoán chưa có nguồn thành kết
 4. “If Mai has time tomorrow, she will review it.” Chuyển sang Should + subject + V
    mà giữ là một khả năng tương lai, không biến thành quá khứ trái thực.
 
-Đáp án:1. had saved / would have (điều kiện quá khứ→kết quả hiện tại);2. were /
-would have submitted (đặc tính mang tính hiện tại/lâu dài→kết quả quá khứ);3. không,
-will có thể chỉ sự sẵn lòng ở ngữ cảnh đã nêu;4.“Should Mai have time tomorrow,
+Đáp án: 1. had saved / would have (điều kiện quá khứ→kết quả hiện tại); 2. were /
+would have submitted (đặc tính mang tính hiện tại/lâu dài→kết quả quá khứ); 3. không,
+will có thể chỉ sự sẵn lòng ở ngữ cảnh đã nêu; 4.“Should Mai have time tomorrow,
 she will review it.” (Nếu Mai có thời gian ngày mai, cô ấy sẽ rà bài.) Should ở
 đây là điều kiện dè dặt, không có nghĩa Mai có nghĩa vụ rảnh.
 
