@@ -10,7 +10,7 @@ tags: [过, kinh nghiệm, 没, 了]
 
 # Trợ từ 过: kinh nghiệm đã từng
 
-Khi bạn muốn nói "đã từng làm gì" (trải nghiệm trước mốc đang nói đến, không phải lời hứa chuyện đó sẽ không lặp lại), dùng **động từ + 过 (guo)**. Đây là một điểm ngữ pháp rất hữu ích khi giới thiệu bản thân hoặc kể chuyện du lịch.
+Khi bạn muốn nói "đã từng làm gì" (một trải nghiệm có trước lúc đang nói), dùng **động từ + 过 (guo)**. Đây là một điểm ngữ pháp rất hữu ích khi giới thiệu bản thân hoặc kể chuyện du lịch.
 
 ## 1. Cấu trúc
 
@@ -74,16 +74,16 @@ Xem thêm bài về [了](/library/zh/le-particle).
 
 ## 7. Lưu ý về nghĩa
 
-- Chọn theo ý muốn kể: bữa ăn đã diễn ra có thể nói 我吃饭了。 Wǒ chī fàn le. (Tôi ăn cơm rồi.) Trải nghiệm món mới dùng 我吃过饺子。 Wǒ chīguo jiǎozi. (Tôi từng ăn sủi cảo.) Không cấm 过 chỉ vì động từ là ăn.
-- 住过 thường kể một giai đoạn cư trú như kinh nghiệm đã qua; không đủ để suy toàn bộ địa chỉ hiện tại hoặc tương lai. Có thể kể từng sống rồi chuyển về: 我以前在北京住过三年，去年又搬回来了。 Wǒ yǐqián zài Běijīng zhùguo sān nián, qùnián yòu bān huílai le. (Trước đây tôi từng sống ở Bắc Kinh ba năm, năm ngoái lại chuyển về.)
+- Chọn theo ý muốn kể. Nói về bữa ăn vừa rồi: 我吃饭了。 Wǒ chī fàn le. (Tôi ăn cơm rồi.) Nói về trải nghiệm một món ăn: 我吃过饺子。 Wǒ chīguo jiǎozi. (Tôi từng ăn sủi cảo.)
+- 住过 kể rằng bạn từng sống ở đâu đó, thường là một giai đoạn đã qua: 我以前在北京住过三年，去年又搬回来了。 Wǒ yǐqián zài Běijīng zhùguo sān nián, qùnián yòu bān huílai le. (Trước đây tôi từng sống ở Bắc Kinh ba năm, năm ngoái lại chuyển về.)
 
 ## Lỗi thường gặp
 
 - Dùng 不 thay 没: 我不吃过 (sai), phải là 我没吃过.
 - Quên giữ 过 khi phủ định.
-- Cấm 过 chỉ vì thấy 昨天/去年. 我去年去过北京。 Wǒ qùnián qùguo Běijīng. (Năm ngoái tôi từng đến Bắc Kinh.) nêu kinh nghiệm trong một khoảng xác định. Chọn 了 khi muốn kể lượt đi cụ thể, không chọn chỉ bằng việc câu có năm/tháng.
+- Tưởng rằng có 昨天/去年 thì không được dùng 过. Câu này vẫn đúng: 我去年去过北京。 Wǒ qùnián qùguo Běijīng. (Năm ngoái tôi từng đến Bắc Kinh.) Dùng 过 khi nêu kinh nghiệm, dùng 了 khi kể một chuyến đi cụ thể.
 - Đặt số lần trước 过: 我去两次过 (sai), phải là 我去过两次.
 
 ## Tự kiểm theo tình huống
 
-Viết hai câu giới thiệu: một trải nghiệm đã có, một trải nghiệm chưa có. Mẫu giả định: 我吃过饺子，没吃过北京烤鸭。 Wǒ chīguo jiǎozi, méi chīguo Běijīng kǎoyā. (Tôi từng ăn sủi cảo, chưa từng ăn vịt quay Bắc Kinh.) Tự chấm: dùng 过 sau động từ, giữ 过 khi phủ định, nói rõ món ăn. Có thể đổi món theo trải nghiệm thật; không tự nhận một kinh nghiệm chưa có. Nếu kể riêng bữa hôm qua, quay lại so 了/过 theo trọng tâm câu.
+Viết hai câu về mình: một việc đã từng làm, một việc chưa từng làm. Câu mẫu: 我吃过饺子，没吃过北京烤鸭。 Wǒ chīguo jiǎozi, méi chīguo Běijīng kǎoyā. (Tôi từng ăn sủi cảo, chưa từng ăn vịt quay Bắc Kinh.) Đổi món ăn theo trải nghiệm của bạn, rồi kiểm tra: 过 đứng ngay sau động từ chưa, câu phủ định còn giữ 过 không. Nếu kể riêng bữa ăn hôm qua thì dùng 了.

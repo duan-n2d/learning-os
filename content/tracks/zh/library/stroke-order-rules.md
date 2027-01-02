@@ -56,7 +56,7 @@ Nhiều nét còn kết hợp với nhau, ví dụ ngang gập móc, sổ gập.
 
 ### Quy tắc 6: Giữa trước, hai bên sau (先中间后两边)
 
-- 小 xiǎo (nhỏ): sổ giữa trước, rồi hai chấm hai bên.
+- 小 xiǎo (nhỏ): sổ móc ở giữa trước, rồi nét bên trái, nét bên phải.
 - 水 shuǐ (nước): sổ móc giữa trước, rồi các nét hai bên.
 
 ### Quy tắc 7: Vào nhà rồi mới đóng cửa (先进后关)
@@ -69,7 +69,7 @@ Chữ có khung bao kín (囗) thì viết khung trái, trên, phải trước; 
 ## 3. Một số ngoại lệ cần nhớ
 
 - Chữ có khung bao ba mặt mở xuống (như 月, 同) thì viết phần ngoài trước.
-- Chữ có nét chấm: chấm ở trên cùng thường viết trước (六), chấm ở góc phải viết sau (太: viết 大 rồi chấm cuối).
+- Chữ có nét chấm: chấm ở trên cùng thường viết trước (六), chấm ở phía dưới hoặc góc trên bên phải viết sau cùng (太: viết 大 rồi chấm; 我: chấm cuối).
 - Nét xuyên qua chữ thường viết cuối: 中 zhōng (giữa): khung 口 rồi nét sổ xuyên qua; 女 nǚ: viết các nét theo thứ tự chuẩn: phẩy chấm, phẩy, ngang.
 - Bộ **辶** (sước) viết sau phần còn lại: 这 zhè (này), 过 guò (qua).
 
@@ -82,10 +82,10 @@ Chữ có khung bao kín (囗) thì viết khung trái, trên, phải trước; 
 
 ## 5. Ví dụ luyện tập
 
-- 我 wǒ (tôi): phẩy, ngang, sổ móc, hất, phẩy, chấm (lưu ý nét hất ở bên trái).
-- 你 nǐ (bạn).
-- 好 hǎo (tốt).
-- 学习 xuéxí (học tập).
+- 我 wǒ (tôi), 7 nét: phẩy, ngang, sổ móc, hất, xiên móc, phẩy, chấm (nét hất ở bên trái, nét xiên móc dài ở bên phải).
+- 你 nǐ (bạn), 7 nét: viết 亻 (phẩy, sổ), rồi 尔 (phẩy, ngang móc, sổ móc, chấm trái, chấm phải).
+- 好 hǎo (tốt), 6 nét: viết 女 (phẩy chấm, phẩy, ngang), rồi 子 (ngang phẩy, móc cong, ngang).
+- 学习 xuéxí (học tập): 学 có 8 nét, 习 có 3 nét.
 
 ## Lỗi thường gặp
 

@@ -36,10 +36,10 @@ Tiếng Trung phân biệt **b / p**, **d / t**, **g / k**, **j / q**, **zh / ch
 
 ### Những âm người Việt dễ sai
 
-- **zh, ch, sh, r**: đầu lưỡi cong lên chạm hoặc gần ngạc cứng. Gần với "tr, ch, s, r" trong cách phát âm miền Bắc nhưng lưỡi cong hơn. Ví dụ: 老师 lǎoshī (giáo viên), 吃 chī (ăn), 中国 Zhōngguó (Trung Quốc), 人 rén (người).
+- **zh, ch, sh, r**: đầu lưỡi cong lên chạm hoặc gần ngạc cứng. Để dễ hình dung: zh, sh, r gần với "tr, s, r" cong lưỡi trong giọng miền Trung và miền Nam; ch giống zh nhưng bật hơi mạnh. Giọng miền Bắc thường đọc tr như ch, s như x, nên không dùng làm mẫu được. Ví dụ: 老师 lǎoshī (giáo viên), 吃 chī (ăn), 中国 Zhōngguó (Trung Quốc), 人 rén (người).
 - **z, c, s**: đầu lưỡi thẳng chạm răng. Ví dụ: 在 zài (ở), 菜 cài (rau), 四 sì (bốn).
 - **j, q, x**: mặt lưỡi áp ngạc, môi dẹt. Ví dụ: 几 jǐ (mấy), 七 qī (bảy), 谢谢 xièxie (cảm ơn).
-- **h**: xát mạnh ở cuống họng, gần "kh" hơn "h" tiếng Việt. Ví dụ: 好 hǎo (tốt).
+- **h**: xát nhẹ ở cuống lưỡi, giống "kh" đọc nhẹ hơn là "h" tiếng Việt. Ví dụ: 好 hǎo (tốt).
 
 ## 2. Vận mẫu
 

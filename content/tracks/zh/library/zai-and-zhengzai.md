@@ -50,7 +50,7 @@ Khi câu có cả địa điểm và hành động đang diễn ra, dùng hai ch
 
 ## 4. 正在 và 正
 
-**正在** nhấn mạnh hành động đang diễn ra ngay lúc nói; **正** dùng được riêng: 他正吃饭 (anh ấy đang ăn). Cả ba đều dùng được:
+**正在** nhấn mạnh hành động đang diễn ra ngay lúc nói; **正** thường đi cùng 呢: 他正吃饭呢。 Tā zhèng chī fàn ne. (Anh ấy đang ăn cơm.) Ba câu sau đều dùng được:
 
 - 他在开会。 (đang họp)
 - 他正在开会。 (đang họp ngay lúc này)
@@ -80,7 +80,7 @@ Không dùng 不在 để phủ định "đang": 我不在看电视 là sai (ngh
 |---|---|
 | 在 + V | đang làm |
 | V + 着 | trạng thái đang kéo dài: 门开着 (cửa đang mở) |
-| V + 了 | đã làm xong: 他吃了饭 |
+| V + 了 | đã làm xong: 他吃了一碗面条 (anh ấy đã ăn một bát mì) |
 
 Lưu ý với "đang" trong tiếng Việt, tiếng Trung thường không bắt buộc dùng 在 khi ngữ cảnh đã rõ: 你吃什么？ vừa có thể là "bạn ăn gì" vừa là "bạn đang ăn gì" tuỳ ngữ cảnh.
 

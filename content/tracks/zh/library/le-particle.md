@@ -41,7 +41,7 @@ Câu hỏi thường gặp:
 
 ## 3. 要…了: sắp xảy ra
 
-**要/快要/就要 + động từ + 了** diễn tả việc sắp xảy ra:
+**要/快要/就要 + động từ + 了** diễn tả việc sắp xảy ra. Với giờ giấc, dùng **快 + giờ + 了**:
 
 - 火车要开了。 Huǒchē yào kāi le. (Tàu sắp chạy rồi.)
 - 快十二点了。 Kuài shí'èr diǎn le. (Sắp mười hai giờ rồi.)
@@ -67,7 +67,7 @@ Nói **我没去了** là sai. Khi muốn nói "không còn nữa" mới dùng �
 | | 了 | 过 |
 |---|---|---|
 | Ý nghĩa | hoàn thành | từng trải qua |
-| Ví dụ | 我吃了北京烤鸭 (tôi đã ăn vịt quay) | 我吃过北京烤鸭 (tôi từng ăn vịt quay) |
+| Ví dụ | 我昨天吃了北京烤鸭 (hôm qua tôi đã ăn vịt quay) | 我吃过北京烤鸭 (tôi từng ăn vịt quay) |
 | Phủ định | 没吃 | 没吃过 |
 
 ## 7. Mẹo nhớ

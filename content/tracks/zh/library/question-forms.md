@@ -46,7 +46,7 @@ Câu này **không thêm 吗**. Với 有 thì phủ định là 没有; với �
 1. **Hỏi lại** ("còn … thì sao?"): 我很好，你呢？ Wǒ hěn hǎo, nǐ ne? (Tôi khoẻ, còn bạn?)
 2. **Hỏi nơi chốn** (đối tượng ở đâu): 我的书呢？ Wǒ de shū ne? (Sách của tôi đâu rồi?)
 
-呢 cũng dùng để làm giọng nói tiến hành mềm mại: 他在看电视呢。 Xem [在 và 正在](/library/zh/zai-and-zhengzai).
+呢 cũng đứng cuối câu nói việc đang diễn ra: 他在看电视呢。 Tā zài kàn diànshì ne. (Anh ấy đang xem tivi.) Xem [在 và 正在](/library/zh/zai-and-zhengzai).
 
 ## 5. Câu hỏi lựa chọn với 还是
 
