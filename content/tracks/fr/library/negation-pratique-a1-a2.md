@@ -1,7 +1,6 @@
 ---
 title: 'Phủ định: sửa lỗi và giữ phạm vi thông tin'
-summary: Đọc các cấu trúc và phạm vi A1/A2 ở phần trước. Phần này dùng lỗi và tình huống buổi học để kiểm thời gian, lượng
-  và điều nguồn chưa nói; không chỉ thêm ne…pas.
+summary: "Sửa lỗi phủ định và chọn đúng pas, plus, jamais, pas encore theo ý."
 category: Ngữ pháp
 level: A1
 minutes: 12
@@ -13,7 +12,7 @@ tags:
 
 # Phủ định: sửa lỗi và giữ phạm vi thông tin
 
-Đọc các cấu trúc và phạm vi A1/A2 ở phần trước. Phần này dùng lỗi và tình huống buổi học để kiểm thời gian, lượng và điều nguồn chưa nói; không chỉ thêm ne…pas.
+Sửa lỗi phủ định và chọn đúng pas, plus, jamais, pas encore theo ý.
 
 Chuẩn bị: đọc [phần cơ sở](/library/fr/negation).
 
@@ -34,13 +33,13 @@ Chuyển sang phủ định:
 
 ## Không chỉ thêm chữ: chọn đúng thời gian và phạm vi
 
-Ví dụ tự đặt về buổi học:
+Ví dụ về buổi học:
 
 | Câu | Dịch | Ý khác nhau |
 |---|---|---|
 | Nora ne vient pas aujourd’hui. | Nora không đến hôm nay. | Phủ định việc hôm nay |
-| Nora ne vient plus le samedi. | Nora không còn đến thứ bảy nữa. | Trước đây có, nay không |
-| Nora ne vient jamais le dimanche. | Nora không bao giờ đến chủ nhật. | Tần suất bằng không trong phạm vi nói |
+| Nora ne vient plus le samedi. | Nora không còn đến vào các thứ bảy nữa. | Trước đây có, nay không |
+| Nora ne vient jamais le dimanche. | Nora không bao giờ đến vào chủ nhật. | Tần suất bằng không trong phạm vi nói |
 | Nora n’est pas encore arrivée. | Nora chưa đến. | Chưa xảy ra, không khẳng định không bao giờ |
 
 Personne và rien còn có thể làm chủ ngữ: *Personne ne répond* (Không ai trả lời),
@@ -48,7 +47,7 @@ Personne và rien còn có thể làm chủ ngữ: *Personne ne répond* (Không
 Ở bậc này dùng mẫu văn viết có ne; cách bỏ ne trong hội thoại không biến thành
 mẫu viết mặc định. Các cách dùng ne riêng thuộc mức sau.
 
-So hai câu trả lời gốc:
+So hai câu trả lời:
 
 - *Tu ne viens pas ? — Si, je viens.* — Bạn không đến à? — Có chứ, tôi đến.
 - *Tu ne viens pas ? — Non, je ne viens pas.* — Bạn không đến à? — Không, tôi không đến.
@@ -64,6 +63,6 @@ So hai câu trả lời gốc:
 
 Đáp án: **pas encore**, **Personne**, **plus**, **que**. Câu 4 là hạn định “chỉ”,
 không có nghĩa tôi không có sổ. Viết thêm hai cặp khẳng định/phủ định về buổi học,
-dịch cả hai và chỉ rõ nghĩa bị đổi. Nếu dùng pas/plus/jamais như đồng nghĩa, ôn bảng.
+dịch cả hai và chỉ rõ nghĩa bị đổi. Nếu còn lẫn pas, plus, jamais, xem lại bảng.
 Nguồn:
 [OQLF: hệ thống phủ định](https://vitrinelinguistique.oqlf.gouv.qc.ca/23905/la-syntaxe/la-negation-et-la-restriction/generalites-sur-la-negation).

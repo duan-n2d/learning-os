@@ -25,7 +25,7 @@ Không có quy tắc tuyệt đối, nên hãy học **danh từ cùng mạo t�
 | Thường là giống cái | Ví dụ |
 |---|---|
 | -tion, -sion | la station, la décision |
-| -té, -ée (đa số) | la liberté, l'année (ngoại lệ: le café) |
+| -té, -ée (đa số) | la liberté, l'année (ngoại lệ: le café, l'été, le musée, le lycée) |
 | -ette, -ure, -ance, -ence | la serviette, la voiture, la chance, la patience |
 | -ie | la pharmacie, la boulangerie |
 
@@ -83,7 +83,7 @@ Tính từ đã tận cùng -e (jeune, rouge, triste, facile) giữ nguyên ở 
 - Ma sœur est grande et brune. (Chị tôi cao và tóc nâu.)
 - Mes amis sont français. (Bạn tôi là người Pháp.)
 - J'ai acheté de nouvelles chaussures. (Tôi đã mua giày mới.)
-- C’est un très bel immeuble. (Đó là một toà nhà cũ rất đẹp.)
+- C’est un très bel immeuble. (Đó là một toà nhà rất đẹp.)
 
 
-Tiếp tục [Giống và số: sửa lỗi, vị trí tính từ và tự kiểm](/library/fr/genre-nombre-pratique-a1); giữ nháp trước khi xem lời giải.
+Tiếp tục [Giống và số: sửa lỗi, vị trí tính từ và tự kiểm](/library/fr/genre-nombre-pratique-a1).

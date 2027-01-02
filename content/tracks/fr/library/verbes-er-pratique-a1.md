@@ -1,7 +1,6 @@
 ---
 title: 'Động từ -er A1: từ bảng chia đến lời nhắn và tự sửa'
-summary: Đọc bảng chia, biến thể và các phần mở rộng đã đánh dấu ở bài trước. Phần này giữ ví dụ sửa/lời giải để
-  bạn tạo câu riêng; không chép bảng như bằng chứng đã vận dụng.
+summary: "Dùng động từ -er trong lời nhắn, sửa lỗi chính tả và làm bài tập có lời giải."
 category: Ngữ pháp
 level: A1
 minutes: 12
@@ -15,7 +14,7 @@ tags:
 
 # Động từ -er A1: từ bảng chia đến lời nhắn và tự sửa
 
-Đọc bảng chia, biến thể và các phần mở rộng đã đánh dấu ở bài trước. Phần này giữ ví dụ sửa/lời giải để bạn tạo câu riêng; không chép bảng như bằng chứng đã vận dụng.
+Dùng động từ -er trong lời nhắn, sửa lỗi chính tả và làm bài tập có lời giải.
 
 Chuẩn bị: đọc [phần cơ sở](/library/fr/verbes-er).
 
@@ -43,7 +42,7 @@ arrives à dix heures ?* — Bạn đến 10 giờ phải không? Khi viết, -s
 dù arrives và arrive có thể cùng cách đọc.
 
 Đừng đổi mọi dạng hiện tại thành “đang”: *Je travaille le samedi* là thói quen
-“Tôi làm việc vào thứ bảy”; *Je travaille maintenant* là “Tôi đang làm bây giờ”.
+“Thứ bảy nào tôi cũng làm việc”; *Je travaille maintenant* là “Tôi đang làm bây giờ”.
 Hiện tại tiếng Pháp cần được hiểu cùng trạng ngữ và ngữ cảnh.
 
 ## Bài sửa có đáp án và lý do
@@ -60,4 +59,4 @@ voyageons giữ âm /ʒ/). Không tự đổi ç thành c vì “nous dùng gố
 
 Đầu ra: viết bốn câu về thói quen và hai câu phân công chuẩn bị buổi học, có ít
 nhất hai chủ ngữ khác nhau. Đối từng chủ ngữ với đuôi, kiểm một biến thể chính tả,
-đọc rồi lưu bản thu ngoài app. Câu đúng trên giấy chưa chứng minh phát âm đuôi đúng.
+rồi đọc to và thu âm để nghe lại phần đuôi động từ.

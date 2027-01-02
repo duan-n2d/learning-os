@@ -1,7 +1,6 @@
 ---
 title: 'Giới từ nơi chốn: sửa lỗi và chỉ nơi bằng ngữ cảnh'
-summary: Đọc quy tắc nơi chốn và chỉ đường ở phần trước. Phần này giữ các lỗi, bài tập và tình huống để người nhận
-  tìm đúng nơi; không suy giới từ chỉ từ một bản dịch tiếng Việt.
+summary: "Sửa lỗi giới từ nơi chốn và chỉ chỗ để người khác tìm đúng nơi."
 category: Ngữ pháp
 level: A1
 minutes: 12
@@ -15,7 +14,7 @@ tags:
 
 # Giới từ nơi chốn: sửa lỗi và chỉ nơi bằng ngữ cảnh
 
-Đọc quy tắc nơi chốn và chỉ đường ở phần trước. Phần này giữ các lỗi, bài tập và tình huống để người nhận tìm đúng nơi; không suy giới từ chỉ từ một bản dịch tiếng Việt.
+Sửa lỗi giới từ nơi chốn và chỉ chỗ để người khác tìm đúng nơi.
 
 Chuẩn bị: đọc [phần cơ sở](/library/fr/prepositions-de-lieu).
 

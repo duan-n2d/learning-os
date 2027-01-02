@@ -1,7 +1,6 @@
 ---
 title: 'Mệnh lệnh A2: vị trí đại từ và tự kiểm'
-summary: Đọc ba ngôi và phủ định mệnh lệnh ở phần trước. Phần này tiếp đại từ, vas-y và va en acheter, rồi kiểm bằng
-  câu có nghĩa; không đảo vị trí theo một mẹo chung.
+summary: "Đặt đại từ trong câu mệnh lệnh, phân biệt vas-y với va en acheter, và bài tập có lời giải."
 category: Ngữ pháp
 level: A2
 minutes: 12
@@ -16,7 +15,7 @@ tags:
 
 # Mệnh lệnh A2: vị trí đại từ và tự kiểm
 
-Đọc ba ngôi và phủ định mệnh lệnh ở phần trước. Phần này tiếp đại từ, vas-y và va en acheter, rồi kiểm bằng câu có nghĩa; không đảo vị trí theo một mẹo chung.
+Đặt đại từ trong câu mệnh lệnh, phân biệt vas-y với va en acheter, và bài tập có lời giải.
 
 Chuẩn bị: đọc [phần cơ sở](/library/fr/imperatif).
 

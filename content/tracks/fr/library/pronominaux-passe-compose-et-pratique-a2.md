@@ -1,7 +1,6 @@
 ---
-title: 'Động từ pronominal A2: passé composé và nhật ký'
-summary: Đọc đại từ đi với chủ ngữ và vị trí trong câu ở phần trước. Phần này tiếp passé composé/hòa hợp và nhật
-  ký buổi học; chọn theo vai của đại từ, không tự hòa hợp mọi động từ.
+title: 'Động từ phản thân A2: passé composé và nhật ký'
+summary: "Chia động từ phản thân ở passé composé, khi nào phân từ thay đổi, và bài tập nhật ký."
 category: Ngữ pháp
 level: A2
 minutes: 12
@@ -14,9 +13,9 @@ tags:
 - phần tiếp nối
 ---
 
-# Động từ pronominal A2: passé composé và nhật ký
+# Động từ phản thân A2: passé composé và nhật ký
 
-Đọc đại từ đi với chủ ngữ và vị trí trong câu ở phần trước. Phần này tiếp passé composé/hòa hợp và nhật ký buổi học; chọn theo vai của đại từ, không tự hòa hợp mọi động từ.
+Chia động từ phản thân ở passé composé, khi nào phân từ thay đổi, và bài tập nhật ký.
 
 Chuẩn bị: đọc [phần cơ sở](/library/fr/verbes-pronominaux-a2).
 

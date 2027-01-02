@@ -12,18 +12,16 @@ concepts: [fr/liaison-rules]
 # Phát âm: nhìn chữ, nghe mẫu, rồi kiểm bản thu
 
 Sau bài này, bạn cần phân biệt một phụ âm vốn đã đọc với phụ âm chỉ xuất hiện do
-liaison, nhận diện một số âm mũi và thử đọc theo nhóm nghĩa. Không có mẹo chữ viết
-nào tự chứng minh bạn đã nghe/nói được. App có nút đọc thẻ bằng giọng tổng hợp của
-trình duyệt nếu thiết bị hỗ trợ; đó không phải bản thu giám khảo hay chức năng
-ghi âm/chấm giọng. Giữ bản thu của bạn ngoài app và đối với mẫu đáng tin.
+liaison, nhận diện một số âm mũi và thử đọc theo nhóm nghĩa. Hãy nghe
+mẫu của người bản ngữ, tự thu âm giọng mình rồi so hai bản.
 
 ## 1. Chữ cuối không phải lúc nào cũng là âm cuối
 
 So *petit* /pə.ti/ (nhỏ) với *petite* /pə.tit/ (dạng cái): t cuối trong petit không
 đọc khi đứng riêng, nhưng có trong petite. *Avec* /a.vɛk/ (với), *chef* /ʃɛf/ (đầu
-bếp) lại có phụ âm cuối đọc được. Mẹo CaReFuL không phải luật: *clef* có thể đọc
-/kle/, *tabac* /ta.ba/ không đọc c cuối. Học IPA cùng mục từ, không tự thêm hoặc
-xóa mọi phụ âm có cùng chữ cái.
+bếp) lại có phụ âm cuối đọc được. Bốn chữ c, r, f, l ở cuối từ hay được đọc
+(avec, bonjour, chef, avril), nhưng đây chỉ là mẹo: *clef* (chìa khoá) đọc /kle/,
+*tabac* (thuốc lá) đọc /ta.ba/. Gặp từ mới, hãy xem phiên âm.
 
 Trong mẫu parler, *parle/parles/parlent* đều /paʁl/. Cả *il parle* và *ils parlent*
 có thể đọc /il paʁl/: nghe riêng cụm chưa đủ xác định số. Trái lại *ils ont*
@@ -44,9 +42,9 @@ không phải mọi câu hỏi đều bắt buộc lên: dạng có từ để h
 | /ɛ̃/ | vin /vɛ̃/, pain /pɛ̃/ | rượu vang; bánh mì |
 | /œ̃/ ở các giọng còn phân biệt | un /œ̃/, lundi /lœ̃.di/ | một; thứ hai |
 
-Nhiều giọng ở Pháp gộp /œ̃/ với /ɛ̃/; không gọi mọi người dùng biến thể ấy là đọc
-sai. Khi học fr-FR, chọn một mẫu nghe nhất quán nhưng hiểu rằng có biến thể vùng.
-Không có ánh xạ một-một từ các vần tiếng Việt “ang/ong/ăng” sang âm mũi Pháp.
+Nhiều giọng ở Pháp gộp /œ̃/ với /ɛ̃/; cả hai cách đều
+đúng. Hãy chọn một giọng mẫu và theo giọng đó cho quen.
+Các vần tiếng Việt “ang/ong/ăng” không trùng hẳn với âm mũi tiếng Pháp.
 Đừng cố đọc thêm /n/ hoặc /ŋ/ để làm dấu mũi.
 
 So *bon* /bɔ̃/ với *bonne* /bɔn/ (tốt, dạng cái): nguyên âm và phụ âm khác nhau.
@@ -55,7 +53,7 @@ chữ n/m luôn làm nguyên âm trước nó thành âm mũi. So đúng từ v�
 
 **Vin và vain thường cùng /vɛ̃/**: đây là cặp đồng âm, không dùng làm bài tập phân
 biệt hai âm. Để luyện tương phản, dùng *vin* /vɛ̃/, *vent* /vɑ̃/, *vont* /vɔ̃/.
-Phân biệt nghĩa của từ đồng âm cần ngữ cảnh, không một khác biệt âm do ta tự bịa.
+Phân biệt nghĩa của từ đồng âm phải dựa vào ngữ cảnh.
 
 ## 3. Những tương phản cần nghe và thử nói
 
@@ -72,4 +70,4 @@ nhờ người nghe kiểm độ dễ hiểu. Các so sánh ch với “x”, gn
 gần đúng; không chứng minh hai hệ âm của mọi giọng Việt/Pháp trùng nhau.
 
 
-Tiếp tục [A1: liaison, enchaînement và lượt luyện có giới hạn](/library/fr/liaison-enchainement-et-pratique-a1); giữ nháp trước khi xem lời giải.
+Tiếp tục [A1: liaison, enchaînement và lượt luyện có giới hạn](/library/fr/liaison-enchainement-et-pratique-a1).

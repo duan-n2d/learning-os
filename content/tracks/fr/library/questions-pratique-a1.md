@@ -1,7 +1,6 @@
 ---
 title: 'Câu hỏi A1: hỏi đúng thông tin thiếu và tự sửa'
-summary: Đọc các mẫu câu hỏi và phần mở rộng có đánh dấu ở bài trước. Phần này dùng lỗi và lời nhắn thực tế để hỏi
-  đúng điều còn thiếu; rồi đối đáp án và lý do.
+summary: "Sửa lỗi câu hỏi và viết lời nhắn hỏi đúng điều còn thiếu."
 category: Ngữ pháp
 level: A1
 minutes: 12
@@ -14,7 +13,7 @@ tags:
 
 # Câu hỏi A1: hỏi đúng thông tin thiếu và tự sửa
 
-Đọc các mẫu câu hỏi và phần mở rộng có đánh dấu ở bài trước. Phần này dùng lỗi và lời nhắn thực tế để hỏi đúng điều còn thiếu; rồi đối đáp án và lý do.
+Sửa lỗi câu hỏi và viết lời nhắn hỏi đúng điều còn thiếu.
 
 Chuẩn bị: đọc [phần cơ sở](/library/fr/questions).
 
