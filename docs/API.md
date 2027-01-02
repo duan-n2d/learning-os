@@ -96,7 +96,8 @@ Weeks start on Monday in the learner's time zone (`TZ_OFFSET_MIN`, default UTC+7
 | POST | `/ai/providers/:id/test` | `AiTestResult`: one short test call |
 | PUT | `/ai/order` `{order: string[]}` | Provider try order |
 | GET/PUT | `/settings` | `Settings` (`new_per_day`, `session_minutes`, `theme`, `desired_retention`) |
-| GET/POST | `/export`, `/import` | Full backup / restore (AI keys excluded) |
+| GET | `/export` | Full backup from one snapshot (AI keys and `ai_log` excluded) |
+| POST | `/import` | Restores a backup into an **empty**, migrated database in one transaction. `{rows, missing_tables}`; `409` and no writes if any table already has rows |
 
 ## Library (reading articles)
 | Method | Path | Returns |

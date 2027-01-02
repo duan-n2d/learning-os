@@ -60,6 +60,7 @@ class D1 {
     let bindings = []
     const params = () => Object.fromEntries(bindings.map((v, i) => [`?${i + 1}`, v]))
     return {
+      reads: /^SELECT\b/i.test(sql),
       bind(...args) { bindings = args; return this },
       async all() { return { results: db.prepare(sql).all(params()) } },
       async first() { return db.prepare(sql).get(params()) ?? null },
@@ -68,7 +69,7 @@ class D1 {
   }
   async batch(statements) {
     this.db.exec('BEGIN')
-    try { const out = []; for (const s of statements) out.push(await s.run()); this.db.exec('COMMIT'); return out }
+    try { const out = []; for (const s of statements) out.push(await (s.reads ? s.all() : s.run())); this.db.exec('COMMIT'); return out }
     catch (e) { this.db.exec('ROLLBACK'); throw e }
   }
 }
@@ -268,13 +269,19 @@ test('backup imports cannot forge review audits or bless malicious derived chunk
   const audit=f.DB.db.prepare('SELECT * FROM knowledge_safety').get()
   const chunk=f.DB.db.prepare('SELECT * FROM knowledge_chunks').get()
   const env={...f.env,...model.extra}
-  const response=await application.request('http://test/api/import',{method:'POST',headers:{authorization:'Bearer '+env.APP_TOKEN,'content-type':'application/json'},body:JSON.stringify({tables:{knowledge_chunks:[{...chunk,body:'BLOCKED_FIXTURE injected chunk'}],knowledge_safety:[audit]}})},env)
-  assert.equal(response.status,200)
-  assert.equal(f.DB.db.prepare('SELECT count(*) n FROM knowledge_safety').get().n,0)
-  assert.deepEqual(await searchKnowledge(env,'BLOCKED_FIXTURE',null,{semantic:false}),[])
-  assert.equal((await f.request(`/knowledge/sources/${saved.id}/safety`,{revision:1,receipt:approval.receipt},'POST',model.extra)).status,200)
+  const backup=await (await application.request('http://test/api/export',{headers:{authorization:'Bearer '+env.APP_TOKEN}},env)).json()
+  backup.tables.knowledge_chunks=[{...chunk,body:'BLOCKED_FIXTURE injected chunk'}]
+  backup.tables.knowledge_safety=[audit]
+  const restore=DB=>application.request('http://test/api/import',{method:'POST',headers:{authorization:'Bearer '+env.APP_TOKEN,'content-type':'application/json'},body:JSON.stringify(backup)},{...env,DB})
+  assert.equal((await restore(f.DB)).status,409)
   assert.equal(f.DB.db.prepare('SELECT body FROM knowledge_chunks').get().body,doc.body)
-  assert.equal(f.DB.db.prepare('SELECT count(*) n FROM knowledge_revisions').get().n,1)
+  const target=fixture()
+  assert.equal((await restore(target.DB)).status,200)
+  assert.equal(target.DB.db.prepare('SELECT count(*) n FROM knowledge_safety').get().n,0)
+  assert.deepEqual(await searchKnowledge({...env,DB:target.DB},'BLOCKED_FIXTURE',null,{semantic:false}),[])
+  assert.equal((await target.request(`/knowledge/sources/${saved.id}/safety`,{revision:1,receipt:approval.receipt},'POST',model.extra)).status,200)
+  assert.equal(target.DB.db.prepare('SELECT body FROM knowledge_chunks').get().body,doc.body)
+  assert.equal(target.DB.db.prepare('SELECT count(*) n FROM knowledge_revisions').get().n,1)
 })
 
 test('concept labels resolve aliases, validate exact quoted evidence and reject duplicate/invalid graph assertions', async () => {
@@ -457,12 +464,12 @@ test('agent learning/review tools carry cited resources into saved runs; graph b
   const req=async(path,body)=>{const r=await application.request('http://test/api'+path,{method:body===undefined?'GET':'POST',headers:{authorization:'Bearer graph-backup','content-type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)})},env);return {status:r.status,json:await r.json()}}
   const backup=await req('/export')
   assert.equal(backup.status,200);assert.ok(backup.json.tables.concept_name_keys.length>0)
-  for(let i=0;i<2;i++){
-    assert.equal((await req('/import',backup.json)).status,200)
-    assert.equal(f.DB.db.prepare('SELECT count(*) n FROM knowledge_concept_links').get().n,3)
-    assert.equal(f.DB.db.prepare('SELECT count(*) n FROM knowledge_concept_edges').get().n,2)
-    assert.deepEqual(f.DB.db.prepare('PRAGMA foreign_key_check').all(),[])
-  }
+  assert.equal((await req('/import',backup.json)).status,409)
+  env.DB=fixture().DB
+  assert.equal((await req('/import',backup.json)).status,200)
+  assert.equal(env.DB.db.prepare('SELECT count(*) n FROM knowledge_concept_links').get().n,3)
+  assert.equal(env.DB.db.prepare('SELECT count(*) n FROM knowledge_concept_edges').get().n,2)
+  assert.deepEqual(env.DB.db.prepare('PRAGMA foreign_key_check').all(),[])
 })
 
 test('versioned source lifecycle: dedup, optimistic lock, search replacement, historic body, deletion', async () => {
@@ -526,14 +533,15 @@ test('main API enforces auth; export/restore includes sources, versions, search 
   assert.equal(backup.json.tables.knowledge_revisions.length,1)
   assert.equal(backup.json.tables.knowledge_import_jobs[0].body,'Staged draft text')
   assert.ok(!JSON.stringify(backup.json).includes('private-key'))
-  // Restore into the same DB twice to exercise FTS trigger behavior under replacement.
-  for (let i=0;i<2;i++) {
-    assert.equal((await req('/import',backup.json)).status,200)
-    assert.equal((await req('/knowledge/search?q=restore')).json.length,1)
-    assert.deepEqual(DB.db.prepare('PRAGMA foreign_key_check').all(),[])
-    assert.equal(DB.db.prepare('SELECT body FROM knowledge_import_jobs').get().body,'Staged draft text')
-    DB.db.exec("INSERT INTO knowledge_fts(knowledge_fts,rank) VALUES ('integrity-check',1)")
-  }
+  assert.equal((await req('/import',backup.json)).status,409)
+  // A fresh target rebuilds the search index through the chunk triggers.
+  const target=fixture().DB
+  env.DB=target
+  assert.equal((await req('/import',backup.json)).status,200)
+  assert.equal((await req('/knowledge/search?q=restore')).json.length,1)
+  assert.deepEqual(target.db.prepare('PRAGMA foreign_key_check').all(),[])
+  assert.equal(target.db.prepare('SELECT body FROM knowledge_import_jobs').get().body,'Staged draft text')
+  target.db.exec("INSERT INTO knowledge_fts(knowledge_fts,rank) VALUES ('integrity-check',1)")
 })
 
 test('pagination returns all sources once even with shared timestamps; invalid cursor fails', async () => {

@@ -105,7 +105,7 @@ Cloudflare Access có thể thêm lớp kiểm soát bên ngoài. Worker hiện 
 ### Backup sang Hugging Face (tuỳ chọn)
 Đặt repository variable `BACKUP_ENABLED=true` và secrets `APP_URL`, `APP_TOKEN`, `HF_TOKEN` (quyền write), `HF_DATASET` (vd `ten-ban/learning-os-backup`).
 Workflow [backup.yml](.github/workflows/backup.yml) chạy mỗi thứ Hai 03:00 giờ Việt Nam, tạo dataset **private** nếu chưa có và từ chối upload nếu dataset đang public.
-Khôi phục: gửi file JSON tới `POST /api/import`.
+Khôi phục: gửi file JSON tới `POST /api/import` của app nối với D1 **mới, trống**, đã chạy đủ migration và chưa seed. Lệnh ghi toàn bộ hoặc không ghi gì, và từ chối cơ sở dữ liệu đã có dữ liệu. Muốn lùi lại thay đổi lỗi trên cơ sở dữ liệu đang dùng, hãy dùng [D1 Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/). Backup cũ chưa có bài tự luyện sẽ báo trong `missing_tables`.
 
 ### Key nhà cung cấp AI
 Mở **Cài đặt**, cấu hình key/model của provider được hỗ trợ, bấm **Kiểm tra**. Link đăng ký nằm trong màn hình này. Workers AI dùng binding của Worker thay key provider nhập trên trình duyệt.

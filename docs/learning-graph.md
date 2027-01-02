@@ -16,7 +16,7 @@ Migration `0015_knowledge_graph.sql` adds proposal, approved source-link, source
 
 Personal sources and curriculum resources retain their original IDs. Current sources are joined to the current revision before following personal links. Selected-track retrieval includes general personal sources and that track only. Saved agent runs keep `[K...]` personal evidence and `[L...]` learning evidence snapshots, while resource URLs open the current curriculum reader (or the cited personal-source revision). Concept coverage depends on curated content annotations and reviewed personal links; this is not an automatically complete graph of every card/paragraph.
 
-JSON export/import includes the concept registry, curated edges/content mappings, new-concept name keys, proposal records and approved links/edges. Repeated restore is tested with foreign-key integrity checks. SQL export still requires the SQLite-only compatibility option documented in [second-brain.md](second-brain.md).
+JSON export/import includes the concept registry, curated edges/content mappings, new-concept name keys, proposal records and approved links/edges. Restore into an empty database is tested with foreign-key integrity checks. SQL export still requires the SQLite-only compatibility option documented in [second-brain.md](second-brain.md).
 
 ## Verification
 

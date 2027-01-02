@@ -107,7 +107,7 @@ Free models are renamed and retired often. When AI calls fail, check `GET /api/a
 ### Backup to Hugging Face (optional)
 Set the repository variable `BACKUP_ENABLED=true` and the secrets `APP_URL`, `APP_TOKEN`, `HF_TOKEN` (write access) and `HF_DATASET` (e.g. `your-name/learning-os-backup`).
 [backup.yml](.github/workflows/backup.yml) runs every Monday at 03:00 Vietnam time, creates the dataset as **private** if it doesn't exist, and refuses to upload if the dataset is public.
-Restore by posting the JSON file to `POST /api/import`.
+Restore by posting the JSON file to `POST /api/import` on an app connected to a **new, empty** D1 database with all migrations applied and no seed. The import is all or nothing and refuses a database that already has data. To undo a bad change in the live database, use [D1 Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/) instead. Backups made before practice answers were included list them under `missing_tables` in the response.
 
 ## Adding content
 Write YAML and Markdown under `content/tracks/<track>/` (decks, questions, path, library, learn and month plans), with shared concepts under `content/concepts/`. Run `npm run validate` and `npm run content:check`, then test locally with `npm run seed:local`.
