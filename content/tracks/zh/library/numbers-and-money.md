@@ -77,10 +77,12 @@ Cách nói:
 ## 6. Hỏi giá
 
 - 这个多少钱？ Zhège duōshao qián? (Cái này bao nhiêu tiền?)
-- 一斤苹果多少钱？ Yì jīn píngguǒ duōshao qián? (Một cân táo bao nhiêu tiền?)
-- 五块钱一斤。 Wǔ kuài qián yì jīn. (Năm tệ một cân.)
+- 一斤苹果多少钱？ Yì jīn píngguǒ duōshao qián? (Nửa cân táo bao nhiêu tiền?)
+- 五块钱一斤。 Wǔ kuài qián yì jīn. (Năm tệ nửa cân, tức 10 tệ một cân Việt Nam.)
 - 太贵了，便宜一点儿吧。 Tài guì le, piányi yìdiǎnr ba. (Đắt quá, rẻ một chút đi.)
 - 可以便宜一点儿吗？ Kěyǐ piányi yìdiǎnr ma? (Có thể bớt một chút được không?)
+
+**Chú ý**: 斤 (jīn) ở Trung Quốc đại lục là 500 g, chỉ bằng nửa cân Việt Nam. Muốn mua 1 kg thì nói 两斤 (liǎng jīn) hoặc 一公斤 (yì gōngjīn).
 
 Dùng **多少** (không dùng 几) khi hỏi giá vì tiền thường là số lớn. Xem thêm [dạng câu hỏi](/library/zh/question-forms).
 
@@ -93,7 +95,8 @@ Dùng **多少** (không dùng 几) khi hỏi giá vì tiền thường là số
 | 卖 mài | bán |
 | 贵 guì | đắt |
 | 便宜 piányi | rẻ |
-| 斤 jīn | cân (500 g) |
+| 斤 jīn | nửa cân (500 g) |
+| 公斤 gōngjīn | cân, kilôgam (1 kg) |
 | 一共 yígòng | tổng cộng |
 | 找钱 zhǎo qián | trả tiền thừa |
 

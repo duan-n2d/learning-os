@@ -73,7 +73,7 @@ Các từ như 次, 遍, 趟 đứng sau động từ để đếm số lần: �
 1. Học danh từ cùng lượng từ như một cụm: 一杯茶, 一本书, 一条鱼.
 2. Nhớ hình dạng gợi ý: 张 cho vật phẳng, 条 cho vật dài, 把 cho vật có cán.
 3. Với mỗi lượng từ mới, nhớ ít nhất ba danh từ điển hình.
-4. Luyện nói to: số + lượng từ + danh từ + động từ, ví dụ 我想买三本书。
+4. Luyện nói to cả câu: động từ + số + lượng từ + danh từ, ví dụ 我想买三本书。 Wǒ xiǎng mǎi sān běn shū. (Tôi muốn mua ba quyển sách.)
 
 ## 5. Ví dụ trong câu
 

@@ -22,7 +22,7 @@ Câu chữ 把 là cấu trúc đặc trưng của tiếng Trung, thường gặ
 - Bổ ngữ xu hướng: 来, 去, 进去...
 - 了
 - Số lượng: 一下, 一遍
-- Giới từ chỉ nơi chốn: 在, 到, 给
+- Giới từ + nơi chốn hoặc người nhận: 在, 到, 给
 
 ## 2. Ví dụ
 

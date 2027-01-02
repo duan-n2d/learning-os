@@ -18,13 +18,13 @@ Tiếng Trung phổ thông có **bốn thanh** và một **thanh nhẹ** (khinh 
 | Thanh | Ký hiệu | Đường nét | Ví dụ |
 |---|---|---|---|
 | 1 | ā | cao, bằng, kéo dài | 妈 mā (mẹ) |
-| 2 | á | đi lên, như hỏi "hả?" | 麻 má (tê, gai) |
+| 2 | á | đi lên, gần giống thanh sắc | 麻 má (tê, gai) |
 | 3 | ǎ | xuống thấp rồi lên nhẹ | 马 mǎ (ngựa) |
 | 4 | à | rơi nhanh từ cao xuống | 骂 mà (mắng) |
 
-Dùng thang cao độ năm bậc để hình dung:thanh1 thường minh họa bằng55,thanh2 bằng35,thanh3 đọc tách riêng bằng214,thanh4 bằng51. Đây là mô hình tương đối,không phải tần số cố định cho mọi người nói hoặc mọi vị trí trong câu.
+Sách thường ghi độ cao bằng thang năm bậc (1 thấp nhất, 5 cao nhất): thanh 1 là 55, thanh 2 là 35, thanh 3 đọc riêng là 214, thanh 4 là 51. Đây là độ cao tương đối, mỗi người nói cao thấp khác nhau.
 
-Không đổi máy móc tên thanh tiếng Việt sang thanh Trung:đặc điểm cao độ,độ dài và cách phát âm khác nhau. Đặc biệt,không lấy thanh nặng làm mẫu bắt buộc cho thanh4. Nghe cặp từ và đối chiếu cách đọc sẽ hữu ích hơn đoán từ tên dấu.
+So với tiếng Việt chỉ để dễ hình dung: thanh 2 gần thanh sắc, thanh 1 gần thanh ngang nhưng cao hơn. Thanh 4 rơi từ cao xuống thấp, không phải thanh nặng (thanh nặng ngắn và bị chặn lại). Hãy nghe và nhắc lại theo cặp từ thay vì đoán từ tên dấu.
 
 ## 2. Thanh nhẹ
 
@@ -38,9 +38,9 @@ Khi hai thanh 3 đứng liền nhau, chữ đầu đọc thành thanh 2. Pinyin 
 
 - 你好 nǐ hǎo → đọc ní hǎo (xin chào).
 - 水果 shuǐguǒ → đọc shuíguǒ (hoa quả).
-- 我很好 wǒ hěn hǎo có ba thanh3:không đổi máy móc mọi chuỗi thành2+2+3. Nhóm nhịp và nhấn có ảnh hưởng;âm đầu có thể giữ phần thấp trước nhóm 很好 đọc hén hǎo,hoặc nghe gần2+2+3 khi nối theo cách khác. Luyện hai thanh trước,rồi nghe câu trong ngữ cảnh thay vì chấm mọi chuỗi bằng một đường thanh duy nhất.
+- 我很好 wǒ hěn hǎo (tôi khoẻ) có ba thanh 3 liền nhau. Thường đọc 我 thấp, rồi 很好 thành hén hǎo; khi nói nhanh có thể nghe thành wó hén hǎo. Hãy luyện chắc hai thanh 3 trước, rồi nghe cả câu.
 
-Thanh3 trước thanh1/2/4 trong lời nói liền thường chỉ có phần thấp,không cần đi lên đầy đủ:老师 lǎoshī (giáo viên),好吃 hǎochī (ngon). Với khinh thanh,cần nghe từ cụ thể;không từ một hình dấu mà ép mọi vị trí đọc giống khi tách riêng.
+Thanh 3 đứng trước thanh 1, 2, 4 thường chỉ đọc phần thấp, không đi lên: 老师 lǎoshī (giáo viên), 好吃 hǎochī (ngon). Trước thanh nhẹ cũng thường đọc thấp như vậy: 我们 wǒmen (chúng tôi).
 
 ### Biến điệu của 不
 
@@ -59,14 +59,14 @@ Trước thanh 1, 2, 3 vẫn đọc bù: 不吃 bù chī (không ăn), 不来 b�
 - Trước thanh 4: đọc yí. Ví dụ 一个 yí ge (một cái), 一样 yíyàng (giống nhau).
 - Trước thanh 1, 2, 3: đọc yì. Ví dụ 一天 yì tiān (một ngày), 一年 yì nián (một năm), 一起 yìqǐ (cùng nhau), 一点儿 yìdiǎnr (một chút).
 
-Các ví dụ ở mục biến điệu trên ghi **cách đọc để luyện**. Trong chính tả pinyin,一/不 thường giữ nguyên điệu;dạy ngữ âm có thể ghi biến điệu và cần nói rõ mục đích. Không kết luận yī/bù trong dạng ghi từ điển là sai chỉ vì khi nói nghe yí/yì/bú. 一 trong số thứ tự như 第一 dì-yī (thứ nhất) giữ thanh1.
+Các ví dụ trên ghi **cách đọc thực tế** để bạn luyện. Từ điển thường vẫn ghi thanh gốc yī và bù, nên thấy hai cách ghi khác nhau cũng đừng lo: khi nói, hãy đổi thanh theo quy tắc. Trong số thứ tự như 第一 dì-yī (thứ nhất), 一 giữ thanh 1.
 
 ## 4. Cặp từ chỉ khác thanh điệu
 
 - 买 mǎi (mua) và 卖 mài (bán).
 - 水 shuǐ (nước) và 睡 shuì (ngủ).
 - 问 wèn (hỏi) và 文 wén (văn).
-- 四 sì (bốn) và 十 shí (mười).
+- 十 shí (mười) và 是 shì (là).
 
 Khi học từ mới, luôn học pinyin cùng thanh điệu và đọc to, đừng chỉ nhận mặt chữ.
 

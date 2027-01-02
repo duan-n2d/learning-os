@@ -41,7 +41,7 @@ Bộ thủ (部首) là thành phần dùng để sắp xếp chữ trong từ �
 - 艹 (cỏ): 茶 chá, 药 yào, 花 huā.
 - 钅 (kim loại): 钱 qián, 银 yín.
 
-Hãy xem bộ thẻ "Bộ thủ thường gặp" (zh-radicals) để ôn 38 bộ phổ biến cùng tên Hán Việt. Khi gặp chữ lạ, tách thành các phần: nếu thấy bộ 氵 thì thử đoán liên quan nước hoặc chất lỏng. Cách viết từng chữ xem ở bài [thứ tự nét](/library/zh/stroke-order-rules).
+Hãy xem bộ thẻ "Bộ thủ thường gặp" (zh-radicals) để ôn 36 bộ phổ biến cùng tên Hán Việt. Khi gặp chữ lạ, tách thành các phần: nếu thấy bộ 氵 thì thử đoán liên quan nước hoặc chất lỏng. Cách viết từng chữ xem ở bài [thứ tự nét](/library/zh/stroke-order-rules).
 
 ## 3. Giản thể và phồn thể
 
@@ -69,7 +69,7 @@ Rất nhiều từ HSK có âm Hán Việt gần như tương ứng 1-1. Chỉ c
 Những từ mà âm Hán Việt đã đổi nghĩa trong tiếng Việt hiện đại hoặc ngược lại:
 
 - **便宜 piányi** (tiện nghi): trong tiếng Trung nghĩa là **rẻ**, không phải "tiện lợi". Tiện lợi là 方便 fāngbiàn.
-- **东西 dōngxi** (đông tây): nghĩa là **đồ vật**; chữ đồng âm 东西 dōng xī chỉ phương hướng đông tây.
+- **东西 dōngxi** (đông tây): nghĩa là **đồ vật** (chữ 西 đọc nhẹ). Cũng hai chữ này nhưng đọc dōngxī thì nghĩa là hướng đông và tây.
 - **工作 gōngzuò** (công tác): nghĩa là **làm việc, công việc**, dùng rất hằng ngày.
 - **大家 dàjiā** (đại gia): nghĩa là **mọi người**, không phải "người giàu".
 - **汽车 qìchē** (khí xa): nghĩa là **ô tô**, không phải "xe hơi nước" theo nghĩa đen.
