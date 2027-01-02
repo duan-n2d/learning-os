@@ -19,9 +19,13 @@ const lessonChatSql = []
 // Additive curriculum release: full source validation, but no global pruning,
 // retirements, or other-track writes when publishing the System Design track.
 const sysdesignOnly = process.argv.includes('--sysdesign-only')
-if (sysdesignOnly && lessonChatOnly) throw Error('Choose exactly one scoped seed mode')
-let currentTrack = null, sysdesignRange = null
-const sysdesignConcepts = new Set(), conceptUpserts = new Map()
+// Same scope rules for the Data & AI Roadmap, which a full remote seed leaves out.
+const ROADMAP = 'data-ai-roadmap'
+const roadmapOnly = process.argv.includes('--roadmap-only')
+if ([sysdesignOnly, lessonChatOnly, roadmapOnly].filter(Boolean).length > 1) throw Error('Choose exactly one scoped seed mode')
+const scopedTrack = sysdesignOnly ? 'sysdesign' : roadmapOnly ? ROADMAP : null
+let currentTrack = null
+const trackRanges = new Map(), scopedConcepts = new Set(), conceptUpserts = new Map()
 
 if (emitAt >= 0 && (!process.argv[emitAt + 1] || process.argv[emitAt + 1].startsWith('--'))) throw Error('--emit-sql requires an output path')
 const mode = emitAt >= 0 ? 'emit' : process.argv.includes('--remote') ? 'remote' : process.argv.includes('--local') ? 'local' : 'check'
@@ -66,7 +70,7 @@ const retainedQuestionLinks = questionRetirements.length
 
 const relations = { content_concepts: new Map(), concept_edges: new Map() }
 function seedRelation(table, values) {
-  if (table === 'content_concepts' && currentTrack === 'sysdesign') sysdesignConcepts.add(values[2])
+  if (table === 'content_concepts' && scopedTrack && currentTrack === scopedTrack) scopedConcepts.add(values[2])
   const cols = table === 'content_concepts' ? ['content_type','content_id','concept_id','role'] : ['from_id','to_id','type','position']
   const key = JSON.stringify(values.slice(0, 3)), existing = relations[table].get(key)
   if (existing) { if (JSON.stringify(existing) !== JSON.stringify(values)) throw Error(`Conflicting seed relation: ${table} ${key}`); return }
@@ -471,7 +475,7 @@ for (const dir of existsSync(TRACKS) ? readdirSync(TRACKS, { withFileTypes: true
       nQuestions++
     })
   }
-  if (currentTrack === 'sysdesign') sysdesignRange = [trackSqlStart, sql.length]
+  trackRanges.set(currentTrack, [trackSqlStart, sql.length])
   currentTrack = null
 }
 
@@ -532,14 +536,19 @@ if (errors.length) {
 }
 if (mode === 'check') process.exit(0)
 if (lessonChatOnly && !lessonChatSql.length) throw Error('No supported exam step lessons in the seed')
-if (sysdesignOnly && !sysdesignRange) throw Error('System Design track is missing')
-const statements = sysdesignOnly
+if (scopedTrack && !trackRanges.has(scopedTrack)) throw Error('Track is missing: ' + scopedTrack)
+const statements = scopedTrack
   ? [
-      ...[...sysdesignConcepts].sort().map(id => conceptUpserts.get(id)),
-      ...sql.slice(...sysdesignRange).filter(statement => statement.startsWith('INSERT INTO ')),
+      ...[...scopedConcepts].sort().map(id => conceptUpserts.get(id)),
+      ...sql.slice(...trackRanges.get(scopedTrack)).filter(statement => statement.startsWith('INSERT INTO ')),
     ]
-  : lessonChatOnly ? lessonChatSql : sql
-if (sysdesignOnly) console.log('Scope: ' + statements.length + ' additive System Design upserts (including referenced concepts; no deletion or retirement).')
+  : lessonChatOnly ? lessonChatSql : [...sql]
+if (mode === 'remote' && !scopedTrack && !lessonChatOnly && trackRanges.has(ROADMAP)) {
+  const [start, end] = trackRanges.get(ROADMAP)
+  statements.splice(start, end - start)
+  console.log('Skipped ' + ROADMAP + ': publish it with --roadmap-only.')
+}
+if (scopedTrack) console.log('Scope: ' + statements.length + ' additive ' + scopedTrack + ' upserts (including referenced concepts; no deletion or retirement).')
 if (lessonChatOnly) console.log('Scope: ' + statements.length + ' Goethe, IELTS, DELF and HSK step lessons.')
 if (mode === 'emit') { writeFileSync(process.argv[emitAt + 1], statements.join('\n') + '\n'); console.log('SQL generated only; no database was contacted.'); process.exit(0) }
 
