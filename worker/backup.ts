@@ -12,6 +12,11 @@ const MAX_CHUNK_BYTES = 1_800_000
 
 // Encrypted AI keys never leave the database, so backups stay key-free.
 const where = (t: Table) => (t === 'settings' ? " WHERE key NOT LIKE 'ai_key_%'" : '')
+
+// Vectorize sits outside D1, so a restored database has no matching vectors. Index
+// state and the cloud consent behind it start over; the owner opts in again to rebuild.
+const SEMANTIC_TABLES: readonly Table[] = ['knowledge_vector_jobs', 'knowledge_vector_ids']
+const SEMANTIC_SETTINGS = ['knowledge_semantic_enabled', 'knowledge_semantic_applied']
 const isObject = (v: unknown): v is Row => typeof v === 'object' && v !== null && !Array.isArray(v)
 
 /** One batch is one transaction, so no child row can outrun its parent between reads. */
@@ -33,11 +38,13 @@ export async function importBackup(db: D1Database, input: unknown, policyRequire
   // so a writer that slipped in after the check below aborts the whole batch.
   const statements = [db.prepare(`INSERT INTO settings (key, value) SELECT '__restore_guard__', NULL WHERE ${BACKUP_TABLES.map(occupied).join(' OR ')}`)]
   let rows = 0
+  let semanticReset = false
   for (const t of BACKUP_TABLES) {
     const list = tables[t] ?? []
     if (!Array.isArray(list)) throw new HttpError(400, `Dữ liệu bảng ${t} không hợp lệ. Chưa ghi dữ liệu nào.`)
     // Backup JSON is caller supplied: imported audit rows cannot authorize content.
     if (policyRequired && t === 'knowledge_safety') continue
+    if (SEMANTIC_TABLES.includes(t)) { semanticReset ||= list.length > 0; continue }
     for (const { columns, json, count } of chunks(t, list)) {
       statements.push(db.prepare(`INSERT INTO ${t} (${columns.join(',')}) SELECT ${columns.map((c) => `value ->> '$.${c}'`).join(',')} FROM json_each(?1)`).bind(json))
       rows += count
@@ -50,7 +57,7 @@ export async function importBackup(db: D1Database, input: unknown, policyRequire
 
   await db.batch(statements)
   // Exports made before practice_attempts and track_plans were included cannot bring them back.
-  return { rows, missing_tables: BACKUP_TABLES.filter((t) => !(t in tables)) }
+  return { rows, missing_tables: BACKUP_TABLES.filter((t) => !(t in tables)), semantic_reset: semanticReset }
 }
 
 /** Split rows into JSON arrays that fit one bound value and share the same columns. */
@@ -62,7 +69,7 @@ function* chunks(t: Table, list: unknown[]) {
   const flush = () => ({ columns, json: `[${parts.join(',')}]`, count: parts.length })
   for (const row of list) {
     if (!isObject(row)) throw new HttpError(400, `Dữ liệu bảng ${t} không hợp lệ. Chưa ghi dữ liệu nào.`)
-    if (t === 'settings' && String(row.key).startsWith('ai_key_')) continue
+    if (t === 'settings' && (String(row.key).startsWith('ai_key_') || SEMANTIC_SETTINGS.includes(String(row.key)))) continue
     const keys = Object.keys(row)
     if (!keys.length || keys.some((k) => !/^[a-z_]+$/.test(k) || (typeof row[k] === 'object' && row[k] !== null))) {
       throw new HttpError(400, `Dữ liệu bảng ${t} không hợp lệ. Chưa ghi dữ liệu nào.`)
