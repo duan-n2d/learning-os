@@ -95,7 +95,7 @@ Join stream với bảng tĩnh (lookup) rất phổ biến; phía tĩnh được
 ## Lỗi hay gặp
 
 - Hai stream dùng chung một checkpoint.
-- Quên `checkpointLocation` ở sink không phải table (hoặc kỳ vọng restart mà không có checkpoint).
+- Quên `checkpointLocation` khi ghi stream: không có checkpoint thì stream không thể chạy tiếp từ chỗ dừng.
 - Aggregation theo thời gian không có watermark, khiến state phình to.
 - Dùng `collect()` hoặc `count()` trên streaming DataFrame (không hợp lệ).
 

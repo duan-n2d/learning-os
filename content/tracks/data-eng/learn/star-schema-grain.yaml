@@ -84,9 +84,11 @@ steps:
   note: fact_sales, grain = 1 order line
 - title: Số đo nằm trong fact
   tag: how
-  body: 'Fact chứa các số đo có thể cộng được ở đúng grain đó: `quantity`, `net_amount`, `discount_amount`.
+  body: 'Fact chứa các số đo ở đúng grain đó, như `quantity`, `net_amount`, `discount_amount`, cùng các
+    khoá ngoại trỏ tới dimension. Mô tả dạng chữ, như tên sản phẩm, thường đặt ở dimension.
 
-    Thêm vào đó là các khoá ngoại trỏ tới dimension. Đừng đưa mô tả dạng chữ vào fact.
+    Có ngoại lệ: không phải số đo nào cũng cộng được theo mọi chiều (ví dụ số dư tài khoản), có fact không
+    có số đo nào, và mã đơn hàng có thể nằm ngay trong fact.
 
     '
   show:
@@ -99,9 +101,9 @@ steps:
   note: dim_product cho biết "bán cái gì"
 - title: Thêm dim_date
   tag: how
-  body: Fact có số đo đúng grain như quantity và net_amount, cùng khóa tới dimension. Không phải mọi measure
-    đều cộng được theo mọi chiều; factless fact còn không có measure số. Một số thuộc tính mô tả hoặc degenerate
-    dimension có thể nằm trong fact theo thiết kế, nên không coi cột dạng chữ là sai tuyệt đối.
+  body: dim_date là lựa chọn phổ biến khi cần lịch tài chính, tuần, ngày lễ và nhãn dùng chung. Nó không bắt
+    buộc trong mọi model, và không mặc định nhanh hơn biểu thức ngày trên mọi engine. Hãy chốt múi giờ và
+    ngày nghiệp vụ, rồi kiểm tra mỗi khóa ngày chỉ khớp đúng một dòng.
   show:
   - fact
   - dprod
@@ -112,9 +114,10 @@ steps:
   - ddate
 - title: Thêm customer và store
   tag: how
-  body: dim_date là lựa chọn phổ biến khi cần lịch tài chính, tuần, ngày lễ và nhãn dùng chung. Nó không bắt
-    buộc trong mọi model, và không mặc định nhanh hơn biểu thức ngày trên mọi engine. Xác định timezone/ngày
-    nghiệp vụ và test cardinality join một dòng ngày cho mỗi khóa.
+  body: Trong ví dụ này, mỗi order line có đúng một customer, store, product và date. Dimension không phải
+    lúc nào cũng nhỏ hoặc bắt buộc có surrogate key (khóa do kho dữ liệu tự sinh). Nếu có khách chưa xác
+    định hoặc dimension lưu nhiều phiên bản (SCD2), cần nêu quy tắc khóa và kiểm tra mỗi dòng fact chỉ khớp
+    một phiên bản.
   show:
   - fact
   - dprod
@@ -129,9 +132,9 @@ steps:
   - dstore
 - title: Star join phục vụ BI
   tag: how
-  body: Trong ví dụ này, mỗi order line có một customer, store, product và date theo contract. Dimension không
-    phải lúc nào cũng nhỏ hoặc bắt buộc có surrogate key; với unknown member hoặc SCD2 cần nêu quy tắc khóa
-    và test đúng một phiên bản khớp fact.
+  body: Join fact với các dimension cần thiết, ví dụ để nhóm doanh thu theo tháng và nhóm sản phẩm. Truy vấn
+    dễ hiểu vì grain, số đo và quan hệ giữa các bảng đều rõ. Tốc độ còn phụ thuộc engine, kích thước, statistics
+    và cách sắp xếp dữ liệu; hình dạng star không tự làm mọi truy vấn nhanh.
   show:
   - fact
   - dprod
@@ -145,9 +148,14 @@ steps:
   - bi
 - title: Lỗi kinh điển, trộn grain
   tag: tradeoff
-  body: Join fact với các dimension cần thiết để nhóm doanh thu theo tháng/nhóm sản phẩm. Tính dễ hiểu đến
-    từ grain, metric và cardinality rõ; tốc độ còn phụ thuộc engine, kích thước, statistics và layout. Không
-    khẳng định mọi star join đều được tối ưu tốt chỉ nhờ hình dạng.
+  body: 'Trộn grain là đặt số đo của cả đơn hàng vào bảng có grain order line. Ví dụ: đơn A có 3 order line
+    và `shipping_fee` là 30.000 đồng. Nếu chép phí này vào cả 3 dòng, `SUM(shipping_fee)` ra 90.000, gấp 3
+    lần số thật.
+
+    Cách sửa: để `shipping_fee` trong một bảng fact riêng có grain **một dòng = một đơn hàng**; hoặc chia
+    phí cho các dòng theo quy tắc rõ ràng, ví dụ 10.000 mỗi dòng, để tổng vẫn là 30.000.
+
+    '
   key: Mỗi số đo phải đúng với grain của bảng chứa nó.
   focus:
   - fact

@@ -17,7 +17,7 @@ cards:
     tags: [kafka, partitioning]
   - front: "Consumer group là gì?"
     back: "Một nhóm consumer cùng chia sẻ việc đọc một topic. Trong một group, một partition chỉ được gán cho tối đa một consumer tại một thời điểm."
-    example: "Tăng consumer trong group chỉ tăng throughput khi topic còn partition chưa được phân công."
+    example: "Topic có 3 partition: thêm consumer thứ hai và thứ ba thì partition được chia lại; consumer thứ tư không được gán partition nào."
     tags: [kafka, consumers]
   - front: "Consumer lag đo điều gì?"
     back: "Khoảng cách giữa log end offset và offset consumer đã commit. Lag tăng liên tục thường cho thấy tốc độ xử lý thấp hơn tốc độ sản xuất hoặc consumer đang lỗi."
@@ -60,7 +60,7 @@ cards:
     example: "Không nên chỉ dựa vào JSON tự do nếu nhiều team cùng tiêu thụ topic."
     tags: [kafka, schema]
   - front: "Backward compatibility nghĩa là gì?"
-    back: "Consumer dùng schema mới có thể đọc dữ liệu được ghi bằng schema cũ. Thêm field có default thường an toàn hơn xoá hoặc đổi kiểu field."
+    back: "Consumer dùng schema mới có thể đọc dữ liệu được ghi bằng schema cũ. Được phép thêm field có default và xoá field; đổi kiểu field thì thường không tương thích. Khi xoá field, rủi ro nằm ở consumer cũ đọc dữ liệu mới, tức là chiều forward."
     example: "Consumer mới đọc event cũ và điền default cho field currency."
     tags: [kafka, schema]
   - front: "Tại sao event_id cần có trong event?"

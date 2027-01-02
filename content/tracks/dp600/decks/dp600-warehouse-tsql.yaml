@@ -9,7 +9,7 @@ cards:
   - front: "Mức cô lập (isolation level) của Warehouse"
     back: "Chỉ snapshot isolation; không SET TRANSACTION ISOLATION LEVEL."
   - front: "Những thứ KHÔNG hỗ trợ trong Warehouse (theo T-SQL surface area)"
-    back: "Triggers, synonyms, materialized views, recursive queries, CREATE USER, SET ROWCOUNT, FOR XML, multi-column stats tạo tay, vector type; BULK LOAD không dùng (bcp là preview)."
+    back: "Triggers, synonyms, materialized views, recursive queries, CREATE USER, SET ROWCOUNT, FOR XML, multi-column stats tạo tay, vector type, BULK LOAD (bcp là preview). Lệnh BULK INSERT thì dùng được, nhưng nên ưu tiên COPY INTO."
   - front: "Những thứ ĐÃ hỗ trợ trong Warehouse"
     back: "Tables, views, stored procedures, functions, MERGE, TRUNCATE TABLE, #temp tables theo session, identity columns, CTE (nested CTE là preview), GROUP BY ALL, QUALIFY."
   - front: "PRIMARY KEY, UNIQUE, FOREIGN KEY trong Warehouse"

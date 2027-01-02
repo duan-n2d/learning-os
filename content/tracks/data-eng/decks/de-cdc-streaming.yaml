@@ -32,7 +32,7 @@ cards:
   - cdc
 - front: Tombstone event trong Kafka và Debezium
   back: Sau event delete (op=d), Debezium có thể phát thêm một message cùng key với value=null. Với topic
-    bật log compaction, tombstone cho phép Kafka xoá hẳn key đó ở lần compaction sau.
+    bật log compaction, compaction xoá các bản cũ của key đó; bản thân tombstone còn được giữ thêm theo `delete.retention.ms` (mặc định 24 giờ) để consumer kịp thấy, rồi mới bị xoá.
   tags:
   - streaming
   - cdc

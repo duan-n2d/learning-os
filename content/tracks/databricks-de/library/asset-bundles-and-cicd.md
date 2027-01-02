@@ -12,7 +12,7 @@ tags: [asset bundles, cicd, git, cli]
 
 ## Vì sao cần bundle
 
-Tạo job bằng giao diện thì khó review, khó nhân bản sang môi trường khác và dễ lệch cấu hình. **Databricks Asset Bundles (DABs)** là cách infrastructure-as-code của Databricks: bạn mô tả job, pipeline, notebook và cấu hình bằng YAML cùng mã nguồn, lưu trong Git, rồi deploy bằng Databricks CLI.
+Tạo job bằng giao diện thì khó review, khó nhân bản sang môi trường khác và dễ lệch cấu hình. **Databricks Asset Bundles (DABs)**, nay có tên chính thức là **Declarative Automation Bundles**, là cách infrastructure-as-code của Databricks: bạn mô tả job, pipeline, notebook và cấu hình bằng YAML cùng mã nguồn, lưu trong Git, rồi deploy bằng Databricks CLI.
 
 ## Cấu trúc một bundle
 
@@ -50,7 +50,7 @@ resources:
       tasks:
         - task_key: ingest
           notebook_task:
-            notebook_path: ../src/ingest.py
+            notebook_path: ./src/ingest.py
             base_parameters:
               catalog: ${var.catalog}
 
@@ -71,7 +71,7 @@ targets:
       service_principal_name: "00000000-0000-0000-0000-000000000000"
 ```
 
-Host và id trong ví dụ chỉ là minh hoạ. Chế độ `development` thêm tiền tố tên người dùng cho tài nguyên và tạm dừng schedule để thử nghiệm an toàn; `production` yêu cầu cấu hình chặt như `run_as` và vị trí root cố định.
+Host và id trong ví dụ chỉ là minh hoạ. Đường dẫn notebook tính từ file YAML chứa nó: trong `databricks.yml` viết `./src/ingest.py`, còn nếu chuyển job sang `resources/daily_job.yml` thì viết `../src/ingest.py`. Chế độ `development` thêm tiền tố tên người dùng cho tài nguyên và tạm dừng schedule để thử nghiệm an toàn; `production` yêu cầu cấu hình chặt như `run_as` và vị trí root cố định.
 
 ## Lệnh CLI
 

@@ -1,6 +1,6 @@
 ---
 title: Chiến lược thi DP-600 và kế hoạch 4 tuần
-summary: Cấu trúc đề, trọng số domain, cách đọc câu hỏi tình huống, quản lý thời gian và lịch học 4 tuần cho kỳ thi ngày 26/12/2026.
+summary: Cấu trúc đề, trọng số domain, cách đọc câu hỏi tình huống, quản lý thời gian và lịch học 4 tuần.
 category: Chiến lược thi
 level: beginner
 minutes: 9
@@ -10,7 +10,7 @@ tags: [exam, strategy, study plan, dp-600]
 
 # Chiến lược thi DP-600 và kế hoạch 4 tuần
 
-## Thông tin kỳ thi (đã đối chiếu với Microsoft Learn)
+## Thông tin kỳ thi
 
 | Mục | Nội dung |
 | --- | --- |

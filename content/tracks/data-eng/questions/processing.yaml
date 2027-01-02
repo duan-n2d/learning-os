@@ -492,7 +492,7 @@ questions:
   - Chỉ kiểm plan có BroadcastHashJoin
   - Chỉ kiểm SparkSession khởi tạo được
   answer: 1
-  explanation: Engine chạy đúng kế hoạch không chứng minh input mới; B2 paid17000 đã stale sau correction order
+  explanation: Engine chạy đúng kế hoạch không chứng minh input mới; B2 paid 17000 đã stale sau correction order
     B3.
 - type: single
   difficulty: 3
@@ -617,7 +617,7 @@ questions:
   - Không cần lọc vì chỉ là tài liệu
   - Trước khi nội dung trái quyền tới model/đầu ra retrieval; lab lọc trước scoring
   answer: 3
-  explanation: Không cho tài liệu cấm vào context để tránh rò dữ liệu; lọc sau topk còn có thể giảm recall
+  explanation: Không cho tài liệu cấm vào context để tránh rò dữ liệu; lọc sau top-k còn có thể giảm recall
     trong scope.
 - type: single
   difficulty: 2
@@ -646,10 +646,10 @@ questions:
   options:
   - 0.036 USD chứng minh tổng vận hành bằng số đó
   - 0.018 USD vì chỉ tính input
-  - 0.036USD, là kịch bản giả định chứ chưa là usage/giá thật
+  - 0.036 USD, là kịch bản giả định chứ chưa là usage/giá thật
   - 36 USD và đó là hóa đơn thật
   answer: 2
-  explanation: Mỗi request0.001+0.0008=0.0018;20là0.036, chưa compute/query/retrieval và usage thật.
+  explanation: Mỗi request tốn 0.001 + 0.0008 = 0.0018 USD; 20 request là 0.036 USD, chưa compute/query/retrieval và usage thật.
 - type: single
   difficulty: 3
   stem: 'Bậc 5: Có24latency đã sắp tăng. p95 nearest-rank lấy phần tử thứ mấy theo đánh số1?'
@@ -659,7 +659,7 @@ questions:
   - 1 vì request đầu thường cold
   - 23, vì ceil(0.95×24)=23
   answer: 3
-  explanation: Phải nêu estimator và denominator; vài mẫu local không làSLAproduction.
+  explanation: Phải nêu estimator và denominator; vài mẫu local không là SLA production.
 - type: single
   difficulty: 3
   stem: 'Bậc 5: Một LLM judge cho điểm cao nhưng khách bị lộ tài liệu ngoài quyền. Có được bù bằng điểm chất
@@ -680,14 +680,14 @@ questions:
   - Đủ vì mọi thành phần cùng một ứng dụng
   - Đủ nếu source code SQL không đổi
   answer: 1
-  explanation: Thay thành phần nào cần đánh giá hành vi ảnh hưởng; SQLcorrectness không kiểm retrieval.
+  explanation: Thay thành phần nào cần đánh giá hành vi ảnh hưởng; SQL đúng không kiểm retrieval.
 - type: single
   difficulty: 3
   stem: 'Bậc 5: Provider call0/token billed0 trong lab, nhưng Python dùng CPU máy cá nhân. Báo cáo nào đúng?'
   options:
   - Có thể suy chi phí cloud từ p50 local
   - Chỉ tính token nên CPU không bao giờ là chi phí
-  - Provider charge0; chi phí local/điện/nhân sự chưa đo, không tuyên bố tổng bằng0
+  - Provider charge 0; chi phí local/điện/nhân sự chưa đo, không tuyên bố tổng bằng 0
   - Tổng vận hành chắc chắn miễn phí
   answer: 2
   explanation: Phân biệt khoản đo được với khoản chưa đo; cost model theo kiến trúc thực tế.

@@ -34,7 +34,7 @@ Fabric Warehouse là kho dữ liệu T-SQL lưu Delta Parquet trong OneLake, eng
 
 - Trigger, synonym, materialized view, recursive query.
 - `CREATE USER`, `SET ROWCOUNT`, `SET TRANSACTION ISOLATION LEVEL`, `FOR XML`.
-- `BULK LOAD` (bcp là preview), thống kê nhiều cột tạo tay, kiểu `vector`.
+- `BULK LOAD` (bcp là preview), thống kê nhiều cột tạo tay, kiểu `vector`. Riêng lệnh `BULK INSERT` vẫn dùng được để tương thích với code cũ; code mới nên dùng `COPY INTO`.
 
 ## Ràng buộc: NOT ENFORCED
 

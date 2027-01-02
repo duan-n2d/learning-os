@@ -29,7 +29,8 @@ questions:
   - SELECT * FROM customer_updates WHERE updated_at = (SELECT MAX(updated_at) FROM customer_updates)
   answer: 2
   explanation: ROW_NUMBER theo từng customer_id, sắp giảm dần theo updated_at, lấy rn = 1. GROUP BY thêm
-    name sẽ trả nhiều dòng nếu name thay đổi; phương án cuối chỉ lấy bản ghi mới nhất của TOÀN bảng.
+    name sẽ trả nhiều dòng nếu name thay đổi; so với MAX(updated_at) của cả bảng thì chỉ giữ bản ghi mới nhất
+    của TOÀN bảng, không phải của từng khách.
 - type: single
   difficulty: 3
   stem: 'SELECT c.id FROM customers c
@@ -597,7 +598,7 @@ questions:
   options:
   - 1 và 2
   - 1 và 1
-  - 2 và1
+  - 2 và 1
   - 2 và 2
   answer: 2
   explanation: Order count khác distinct customer; cộng distinct giữa các nhóm có thể đếm lặp.
@@ -608,14 +609,14 @@ questions:
   - Mọi event tới 23:59 ngày 03
   - Chỉ event đúng 00:00 ngày 03
   - Theo timezone laptop dù contract ghi UTC
-  - Event trước00:00 UTC ngày03, không gồm đúng mốc bắt đầu ngày03
+  - Event trước 00:00 UTC ngày 03, không gồm đúng mốc bắt đầu ngày 03
   answer: 3
   explanation: End-exclusive tránh đếm hai lần ở các kỳ kế nhau; timestamp phải được chuẩn hóa theo contract.
 - type: single
   difficulty: 2
   stem: 'Bậc 5: Không có order paid trong kỳ. AVG(amount_cents) của registry B5 cho gì?'
   options:
-  - NULL; COUNT order là0
+  - NULL; COUNT order là 0
   - AVG bằng 0, chứng minh đã có order giá 0
   - AVG bằng 1 để tránh chia 0
   - Luôn là lỗi schema vì kỳ rỗng
@@ -637,7 +638,7 @@ questions:
   options:
   - 8000+3000 = 11000
   - 19000/2 vì có hai vùng
-  - (16000+3000)/(2+1), khoảng6333.33cents/order
+  - (16000+3000)/(2+1), khoảng 6333.33 cents/order
   - (8000+3000)/2 = 5500
   answer: 2
   explanation: Tổng ratio phải gộp numerator/denominator đúng grain, không average nhóm có weight khác
@@ -652,7 +653,7 @@ questions:
   - Không có lỗi vì mọi số đều đúng kiểu
   - Sai ngữ nghĩa predicate; cần expected results và contract kiểm riêng
   answer: 3
-  explanation: Query chạy thành công không chứng minh đúng metric; source current gồm1500refunded ngoài
+  explanation: Query chạy thành công không chứng minh đúng metric; source current gồm 1500 refunded ngoài
     paid.
 - type: single
   difficulty: 3

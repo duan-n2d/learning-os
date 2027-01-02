@@ -63,9 +63,8 @@ chapters:
 
       Tôi làm được: dừng HTTP khi quá số lần retry, quá byte hoặc cursor lặp.
 
-      Ôn deck de-foundation-tools; làm form B1-FOUNDATIONS trong assessment-map.md: 10 câu/12 phút, đạt
-      ít nhất 7/10. Chưa đạt: ôn workspace-git, python-records, http-files-api, contract-transaction theo
-      câu sai. Form là danh sách câu thủ công, app chưa tự lọc theo bậc.'
+      Ôn bộ thẻ của bài, rồi làm 10 câu luyện tập về chương này trong 12 phút, đạt ít nhất 7/10. Chưa đạt:
+      theo câu sai mà ôn lại bài về Git, hợp đồng đầu vào, HTTP hoặc ranh giới commit.'
     resources:
     - title: Bài giảng, ví dụ và bài thực hành
       url: /library/data-eng/b1-ingestion-and-transactions
@@ -169,7 +168,7 @@ chapters:
 
       Tôi làm được: giải thích một giới hạn của lab và một thay đổi cần có trước production.
 
-      Mốc kiến thức: form B1-GATE, 20 câu/25 phút, đạt ít nhất 14/20; đồng thời phải đạt mọi tiêu chí
+      Mốc kiến thức: 20 câu luyện tập của bậc 1 trong 25 phút, đạt ít nhất 14/20; đồng thời phải đạt mọi tiêu chí
       thực hành, điểm trắc nghiệm không bù cho mất dữ liệu hoặc sai tổng. Chưa đạt HTTP/contract: ôn http-files-api
       và contract-transaction; sai tổng/grain: ôn sql-select-aggregate và sql-join-grain; sai NULL/window:
       ôn null-subquery và window-functions.
@@ -203,8 +202,8 @@ chapters:
 
       Tôi làm được: đọc query plan mà không gọi nó là latency đã đo.
 
-      Ôn de-foundation-tools và các thẻ SQL đã học trong de-sql-spark; form B1-SQL: 10 câu/15 phút, đạt
-      ít nhất 7/10. Chưa đạt: ôn sql-select-aggregate, sql-join-grain, null-subquery, window-functions
+      Ôn de-foundation-tools và các thẻ SQL đã học trong de-sql-spark; làm 10 câu luyện tập về SQL trong
+      15 phút, đạt ít nhất 7/10. Chưa đạt: ôn sql-select-aggregate, sql-join-grain, null-subquery, window-functions
       theo câu sai.'
     resources:
     - title: Bài giảng, ví dụ và bài thực hành
@@ -267,7 +266,7 @@ chapters:
 
       Tôi làm được: phân biệt thuộc tính lịch sử với thuộc tính hiện tại.
 
-      Ôn các thẻ modeling trong de-core-concepts; form B2-MODELING: 10 câu/15 phút, đạt ≥7/10. Chưa đạt:
+      Ôn các thẻ modeling trong de-core-concepts; làm 10 câu luyện tập về mô hình hóa trong 15 phút, đạt ≥7/10. Chưa đạt:
       dimensional-basics nếu sai grain/phí; scd nếu sai khoảng/key/atomicity.'
     resources:
     - title: Lab có fixture, kết quả và giới hạn kiểm chứng
@@ -324,7 +323,7 @@ chapters:
     - data/lakehouse
     title: Delta Lake — transaction log, MERGE, VACUUM
     minutes: 25
-    guide: 'Chạy Delta-rs cục bộ trong lab: version0 có 5 dòng/paid17000, version1 có 6/17700; snapshot
+    guide: 'Chạy Delta-rs cục bộ trong lab: version 0 có 5 dòng, paid 17000; version 1 có 6 dòng, paid 17700; snapshot
       cũ không đổi. Probe chuỗi số được cast và not-money lỗi không commit. Không chạy VACUUM phá hủy;
       giải thích log/file/retention và giới hạn engine này so với Spark.'
     resources:
@@ -339,9 +338,9 @@ chapters:
   - id: iceberg
     title: Apache Iceberg — hidden partitioning
     minutes: 25
-    guide: 'Chạy PyIceberg với catalog SQLite và warehouse local: lưu hai snapshot ID khác nhau, old5/current6;
+    guide: 'Chạy PyIceberg với catalog SQLite và warehouse local: lưu hai snapshot ID khác nhau, bản cũ 5 dòng, bản hiện tại 6 dòng;
       thêm optional column, 6 giá trị NULL. Nêu catalog tìm trạng thái bảng như thế nào, tại sao snapshot
-      ID không mặc định là0/1. Đọc thêm hidden partition/partition evolution trong tài liệu, nhưng chưa
+      ID không mặc định là 0/1. Đọc thêm hidden partition/partition evolution trong tài liệu, nhưng chưa
       tuyên bố lab đã đo chúng.'
     resources:
     - title: Lab có fixture, kết quả và giới hạn kiểm chứng
@@ -367,7 +366,7 @@ chapters:
 
       Nghiệm thu: paid=17000, phí paid=1000; mỗi order khớp tổng dòng; đúng một dimension ở thời điểm
       sự kiện; gap/overlap bị phát hiện; rebuild hai lần không tăng dòng; lỗi giữa build giữ mart cũ.
-      Parquet/Avro/ORC bảo toàn 5 record; Delta/Iceberg old5/current6, paid current17700 sau thêm O099;
+      Parquet/Avro/ORC bảo toàn 5 record; Delta/Iceberg có bản cũ 5 dòng và bản hiện tại 6 dòng, paid hiện tại 17700 sau khi thêm O099;
       probe cast được giải thích.
 
       Tôi làm được: nêu grain/khóa từng bảng và không nhân measure khác grain.
@@ -382,7 +381,7 @@ chapters:
 
       Tôi làm được: lưu phiên bản dependency và giới hạn kiểm chứng.
 
-      Mốc kiến thức B2-GATE:20 câu/30 phút, ≥14/20 và mọi tiêu chí thực hành phải đạt. Chưa đạt modeling:
+      Mốc kiến thức bậc 2: 20 câu luyện tập trong 30 phút, ≥14/20 và mọi tiêu chí thực hành phải đạt. Chưa đạt modeling:
       ôn dimensional-basics/scd; storage: ôn parquet/avro-orc/delta-lake/iceberg. Không lấy điểm lý thuyết
       bù sai tổng hoặc mất fact.
 
@@ -407,7 +406,7 @@ chapters:
 
       Tôi làm được: phân biệt file format với giao thức commit bảng.
 
-      Tôi làm được: đọc Delta old5/current6 và kiểm paid17000/17700.
+      Tôi làm được: đọc Delta bản cũ 5 dòng, bản hiện tại 6 dòng và kiểm paid 17000/17700.
 
       Tôi làm được: giải thích vì sao engine có thể cast chuỗi số.
 
@@ -415,7 +414,7 @@ chapters:
 
       Tôi làm được: phân biệt metadata/log, data file và retention.
 
-      Ôn thẻ storage trong de-core-concepts; form B2-STORAGE: 10 câu/15 phút, đạt ≥7/10. Chưa đạt: ôn
+      Ôn thẻ storage trong de-core-concepts; làm 10 câu luyện tập về lưu trữ trong 15 phút, đạt ≥7/10. Chưa đạt: ôn
       parquet/avro-orc nếu sai roundtrip; delta-lake/iceberg nếu sai commit/snapshot/schema.'
     resources:
     - title: Lab có fixture, kết quả và giới hạn kiểm chứng
@@ -432,8 +431,8 @@ chapters:
   - id: incremental-replay
     title: Ingestion có tiến độ và khả năng phát lại
     minutes: 25
-    guide: Đọc lab B3 từ 5 order/6 line B2. Chạy trigger capture và nhận position3 trước1/2; kiểm prefix0
-      rồi3. Chạy dlt loopback API/DuckDB, replay, schema freeze và Iceberg có dedup nguồn tường minh.
+    guide: Đọc lab B3 từ 5 order/6 line B2. Chạy trigger capture và nhận position 3 trước 1 và 2; kiểm prefix 0
+      rồi 3. Chạy dlt loopback API/DuckDB, replay, schema freeze và Iceberg có dedup nguồn tường minh.
       Mỗi session tập trung một nhánh; thời gian setup và chạy phần mở rộng nằm trong giờ thực hành. Nêu
       giới hạn snapshot một phần và high-watermark chỉ tiến lên.
     resources:
@@ -480,7 +479,7 @@ chapters:
 
       Tôi làm được: phân biệt HTTP thành công với payload/contract đạt.
 
-      Ôn thẻ CDC đã học trong de-cdc-streaming. B3-INGESTION:10 câu/15 phút, ≥7/10. Chưa đạt: ôn incremental-replay
+      Ôn thẻ CDC đã học trong de-cdc-streaming. Làm 10 câu luyện tập về ingestion trong 15 phút, ≥7/10. Chưa đạt: ôn incremental-replay
       nếu sai tiến độ/API; cdc nếu sai version/delete/connector.'
     resources:
     - title: Bài giảng, lab và bằng chứng kiểm chứng
@@ -497,7 +496,7 @@ chapters:
   - id: airflow-dags
     title: Airflow — DAG, DAG run, data interval
     minutes: 25
-    guide: Đọc cú pháp decorator và dependency trước. Chạy DAG Airflow3.4 bằng WSL/POSIX theo README,
+    guide: Đọc cú pháp decorator và dependency trước. Chạy DAG Airflow 3.4 bằng WSL/POSIX theo README,
       không cài native Windows để giả tương đương. Kiểm 4 task success, capture thử 2 lần. XCom truyền
       path nhỏ, không connection/DataFrame. Nêu local path không tự thành shared storage cho worker phân
       tán.
@@ -537,7 +536,7 @@ chapters:
     title: dbt incremental models
     minutes: 25
     guide: 'Đọc Jinja ref/this/is_incremental và xem SQL compiled. Chạy b3_dbt.py: seed, run, test, replay
-      và full-refresh. Đối chiếu tất cả model rows, hai ngày16000/3000; không chỉ xem lệnh exit0. Hiểu
+      và full-refresh. Đối chiếu tất cả model rows, hai ngày 16000/3000; không chỉ xem lệnh exit 0. Hiểu
       strategy delete+insert/unique_key của adapter và watermark giả định nguồn đơn giản.'
     resources:
     - title: Bài giảng, lab và bằng chứng kiểm chứng
@@ -576,13 +575,13 @@ chapters:
       và orchestration trước publish. So cách nạp dlt, biến đổi dbt và điều phối Airflow bằng engine cục
       bộ. Không tự gọi mart line cũ là current khi thiếu correction feed.
 
-      Đầu vào:5 order B1 + mart6 line B2; 3 change trong b3_cdc.py. Đầu ra:4 mirror live + 1 tombstone,
-      prefix 3, paid19000; daily16000/3000, báo cáo task/model/schema cases và trạng thái stale của line
+      Đầu vào: 5 order B1 + mart 6 line B2; 3 change trong b3_cdc.py. Đầu ra: 4 mirror live + 1 tombstone,
+      prefix 3, paid 19000; daily 16000/3000, báo cáo task/model/schema cases và trạng thái stale của line
       mart cũ.
 
       Nghiệm thu: replay không thay kết quả; nhận seq3 trước giữ prefix 0; lỗi sink giữ data/progress
-      cũ; stale delete/create không thắngversion mới; quality sai giữpublished cũ. Airflowcapture thử
-      2 lần, qualityfailure chặnpublish; dbtincremental=full-refresh, snapshot 4/current 3; dlt freeze
+      cũ; delete/create đến muộn (stale) không thắng version mới; quality sai thì giữ bản published cũ.
+      Airflow capture thử 2 lần, quality failure chặn publish; kết quả dbt incremental = full-refresh, snapshot 4/current 3; dlt freeze
       chặn cột mới, Iceberg input unique. Ghi rõ trigger thật không phải Debezium đã chạy.
 
       Tôi làm được: giải thích position, version, offset và ranh giới commit của lab.
@@ -599,10 +598,10 @@ chapters:
 
       Tôi làm được: lưu phiên bản engine, lệnh chạy và giới hạn kiểm chứng.
 
-      B3-GATE:20 câu/30 phút, ≥14/20 cùng mọi tiêu chí thực hành. Sai CDC/API: ôn incremental-replay/cdc;
+      Mốc kiến thức: 20 câu luyện tập của bậc 3 trong 30 phút, ≥14/20 cùng mọi tiêu chí thực hành. Sai CDC/API: ôn incremental-replay/cdc;
       sai DAG/check: ôn airflow-dags/airflow-practices; sai dbt/time: ôn dbt-incremental/dbt-snapshots-tests.
 
-      Nếu kẹt: chạy test_b3_cdc.py trước, thử 1 event và 1 tombstone; tiếp theo testSQL/API, cuối cùng
+      Nếu kẹt: chạy test_b3_cdc.py trước, thử 1 event và 1 tombstone; tiếp theo test SQL/API, cuối cùng
       mới thêm framework. Bản tham chiếu không thay phần dự đoán kết quả và giải thích giới hạn của bạn.'
     resources:
     - title: Bài giảng, lab và bằng chứng kiểm chứng
@@ -617,7 +616,7 @@ chapters:
   - id: orchestration-checkpoint
     title: 'Mốc: Điều phối và cổng chất lượng'
     minutes: 25
-    guide: 'Tôi làm được: chỉ ra dependency và side effect của4 task.
+    guide: 'Tôi làm được: chỉ ra dependency và side effect của 4 task.
 
       Tôi làm được: retry lỗi capture tạm thời nhưng không retry vô hạn lỗi contract.
 
@@ -631,7 +630,7 @@ chapters:
 
       Tôi làm được: giữ bản đã công bố và phạm vi backfill an toàn.
 
-      Ôn de-quality-orchestration và các thẻ dbt đã học trong de-sql-spark. B3-ORCHESTRATION:10 câu/15
+      Ôn de-quality-orchestration và các thẻ dbt đã học trong de-sql-spark. Làm 10 câu luyện tập về điều phối và chất lượng trong 15
       phút, ≥7/10. Chưa đạt: ôn airflow-dags/airflow-practices nếu sai dependency/retry; dbt-incremental/dbt-snapshots-tests
       nếu sai model/history.'
     resources:
@@ -735,13 +734,13 @@ chapters:
   - id: processing-checkpoint
     title: 'Mốc: Spark, state và phục hồi'
     minutes: 25
-    guide: 'Tôi làm được: đối soát batch B3 paid19000 và hai market16000/3000.
+    guide: 'Tôi làm được: đối soát batch B3 paid 19000 và hai market 16000/3000.
 
       Tôi làm được: chỉ ra BroadcastHashJoin/Exchange trong plan thực, không suy benchmark từ fixture.
 
       Tôi làm được: phân biệt event time với processing time và trạng thái window chưa chốt.
 
-      Tôi làm được: tái hiện ba window100/200/300, một late event bị loại, window cuối còn mở.
+      Tôi làm được: tái hiện ba window 100/200/300, một late event bị loại, window cuối còn mở.
 
       Tôi làm được: đặt file nguyên vẹn vào input, giữ checkpoint và nguồn replay theo phạm vi.
 
@@ -750,7 +749,7 @@ chapters:
       Tôi làm được: đề xuất replay/batch reconciliation cho dữ liệu muộn ngoài watermark.
 
 
-      B4-PROC:10 câu/18 phút, ≥7/10; form1/4/5 theo assessment-map.md. Chưa đạt: ôn spark-shuffle/spark-tuning
+      Làm 10 câu luyện tập về xử lý dữ liệu trong 18 phút, ≥7/10. Chưa đạt: ôn spark-shuffle/spark-tuning
       nếu sai plan, streaming-watermark nếu sai state, exactly-once và lab B3 nếu sai replay. Nộp Spark
       JSON và dự đoán trước chạy.'
     resources:
@@ -768,7 +767,7 @@ chapters:
   - id: access-policy-lab
     title: Kiểm RLS/CLS với danh tính thực
     minutes: 25
-    guide: Chuẩn bị grant/revoke, session_user/current_user và owner trước khi chạy lab. Dùng lại4 current
+    guide: Chuẩn bị grant/revoke, session_user/current_user và owner trước khi chạy lab. Dùng lại 4 current
       orders của B3, gán sales market tổng hợp EU/APAC. Dự đoán allowed columns, email, SELECT *, sửa
       mapping và SET ROLE với Maria/Tuấn/nomap; rồi so bằng chứng kết nối PostgreSQL riêng. Giải thích
       owner trước/sau FORCE và superuser/BYPASSRLS. Không suy PostgreSQL đã kiểm IdP/Trino/storage.
@@ -820,13 +819,14 @@ chapters:
       xóa để consumer không đọc nhầm phiên bản. Chưa mở dịch vụ production.
 
 
-      Đầu vào:4 current orders paid19000 của B3;3+2 event delta của fixture window; các identity/preference
-      tổng hợp. Đầu ra:3 JSON Spark/PostgreSQL/privacy, matrix control/evidence và runbook late-data/permission/retention.
+      Đầu vào: 4 current orders, paid 19000 của B3; 3+2 event delta của fixture window; các identity/preference
+      tổng hợp. Đầu ra: 3 JSON Spark/PostgreSQL/privacy, matrix control/evidence và runbook late-data/permission/retention.
 
 
-      Nghiệm thu: batchEU16000/APAC3000;3window100/200/300 và1late dropped; cuối00:20 chưa chốt. Maria2/16000,Tuấn2/3000,nomap0/0;12
-      deniedchecks;owner4→0 với FORCE,bypass/admin4. Export1→0;Icebergcurrent2/historical4,filecũ còn
-      đọc được. SUM rỗng/NULL không bị báo nhầm;150+150 không được coi đúng từng order100+200. Replay
+      Nghiệm thu: batch EU 16000/APAC 3000; 3 window 100/200/300 và 1 event muộn bị loại; window cuối 00:20
+      chưa chốt. Maria thấy 2 đơn/16000, Tuấn 2 đơn/3000, nomap 0 đơn/0; 12 phép truy cập trái quyền bị từ chối;
+      owner từ 4 dòng còn 0 với FORCE, bypass/admin vẫn thấy 4. Export từ 1 còn 0; Iceberg hiện tại 2 dòng, snapshot cũ 4 dòng, file cũ còn
+      đọc được. SUM rỗng/NULL không bị báo nhầm; 150+150 không được coi là đúng với hai order 100+200. Replay
       B3 vẫn đạt, không tự cập nhật line mart khi thiếu correction feed.
 
 
@@ -843,7 +843,7 @@ chapters:
       Tôi làm được: giữ bản công bố cũ khi check lỗi và kiểm phục hồi trước mở lại.
 
 
-      B4-GATE:20 câu/35 phút, ≥14/20 cùng mọi tiêu chí thực hành, form2/8/10 trong assessment-map.md.
+      Mốc kiến thức: 20 câu luyện tập của bậc 4 trong 35 phút, ≥14/20 cùng mọi tiêu chí thực hành.
       Chưa đạt: sai plan/window ôn processing-checkpoint và bài tương ứng; sai quyền/xóa ôn governance-checkpoint;
       sai publish/replay quay lại b3-project. Nếu kẹt: chạy privacy SQLite/Iceberg trước, PostgreSQL riêng,
       cuối cùng Spark trên WSL; đọc expected output rồi dự đoán các negative case, không chỉ nộp log xanh.'
@@ -861,20 +861,20 @@ chapters:
     minutes: 25
     guide: 'Tôi làm được: phân biệt chứng nhận metadata với quyền truy cập dữ liệu.
 
-      Tôi làm được: tái hiện matrix RLS/CLS và12 truy cập trái quyền bị từ chối.
+      Tôi làm được: tái hiện matrix RLS/CLS và 12 truy cập trái quyền bị từ chối.
 
       Tôi làm được: giải thích FORCE áp cho owner nhưng không chặn superuser/BYPASSRLS.
 
       Tôi làm được: kiểm export không cho trạng thái preference thiếu/NULL/chưa duyệt theo policy lab.
 
-      Tôi làm được: chứng minh snapshot cũ còn4 dòng sau current DELETE còn2.
+      Tôi làm được: chứng minh snapshot cũ còn 4 dòng trong khi bảng hiện tại sau DELETE còn 2.
 
       Tôi làm được: phân loại backup/branch/index chưa kiểm thay vì tuyên bố xóa hoàn toàn.
 
       Tôi làm được: phát hiện tổng khớp nhưng key/value hoặc partition thiếu.
 
 
-      B4-GOV:10 câu/18 phút, ≥7/10; form1/4/5 theo assessment-map.md. Chưa đạt: ôn access-policy-lab cho
+      Làm 10 câu luyện tập về quyền và riêng tư trong 18 phút, ≥7/10. Chưa đạt: ôn access-policy-lab cho
       quyền, privacy-retention-lab cho PII/xóa, operations-evidence cho audit/quality.'
     resources:
     - title: Bài giảng và lab có kết quả đối chiếu
@@ -892,7 +892,7 @@ chapters:
     title: Metric có grain và phiên bản
     minutes: 25
     guide: 'Đọc semantic-layer trước khi dùng registry. Ghi bốn metric: paid revenue, paid orders, active
-      customers và AOV; nêu grain order, status paid, cents và event_time UTC. Tính tay Maria16000/2,Tuấn3000/1;
+      customers và AOV; nêu grain order, status paid, cents và event_time UTC. Tính tay Maria 16000/2, Tuấn 3000/1;
       giải thích vì sao không cộng distinct hoặc trung bình các AOV. Source B3 current, line mart B2 stale.'
     resources:
     - title: Bài giảng và lab thực thi
@@ -919,8 +919,8 @@ chapters:
     title: Kiểm định trước SQL, giới hạn trong engine
     minutes: 25
     guide: Baseline nhận typed request, không hiểu tiếng Việt và không gọi LLM. Thử metric mơ hồ, thiếu
-      kỳ, dimension lạ, field actor giả, region trái quyền; khẳng định không chạy SQL. Chạy7engine negative
-      cases cùng work/row limit. Đọc bài Text2SQL và shared sqlite-ticket-lab trước khi mở rộng adapter;
+      kỳ, dimension lạ, field actor giả, region trái quyền; khẳng định không chạy SQL. Chạy 7 trường hợp phải bị engine chặn
+      cùng work/row limit. Đọc bài Text2SQL và shared sqlite-ticket-lab trước khi mở rộng adapter;
       không chỉ kiểm từ SELECT.
     resources:
     - title: Bài giảng và lab thực thi
@@ -936,8 +936,8 @@ chapters:
     title: 'RAG: nguồn, quyền và bằng chứng'
     minutes: 25
     guide: 'Đọc rag-pipeline/project3 và shared retrieval/ACL lessons trong lab. Chạy lexical baseline
-      dùng lại ai-eng: Maria chỉ lấy metric-v1,HRbị loại trước scoring,nomap/no-match rỗng. Chưa gọi là
-      vector/generation benchmark. Lập bảng source version,expected passage,citation/claim,quyền và hành
+      dùng lại ai-eng: Maria chỉ lấy metric-v1, HR bị loại trước scoring, nomap/no-match rỗng. Chưa gọi là
+      vector/generation benchmark. Lập bảng source version, expected passage, citation/claim, quyền và hành
       vi update/delete; source thiếu thì abstain.'
     resources:
     - title: Bài giảng và lab thực thi
@@ -952,9 +952,9 @@ chapters:
     title: Trích xuất và tác dụng phụ cần ranh giới
     minutes: 25
     guide: Đọc project4 và ai-agents-for-data-work. Tái dùng shared structured-contracts-eval/workflow-recovery
-      thay vì viết lại khái niệm. Đề xuất schema invoice cùng source span,unknown/null,Decimal/cents,validation
+      thay vì viết lại khái niệm. Đề xuất schema invoice cùng source span, unknown/null, Decimal/cents, validation
       và review theo tác động; JSON đúng không chứng minh tiền đúng. Chỉ mở rộng OCR/LLM/CRM sau khi có
-      fixture,permission,idempotency và usage thật; mốc local chưa tuyên bố các tích hợp đó đã chạy.
+      fixture, permission, idempotency và usage thật; mốc local chưa tuyên bố các tích hợp đó đã chạy.
     resources:
     - title: Bài giảng và lab thực thi
       url: /library/data-eng/b5-eval-trace-cost-lab
@@ -967,9 +967,9 @@ chapters:
   - id: pipeline-eval-trace-cost
     title: Đánh giá, tracing và chi phí dự án trước
     minutes: 25
-    guide: Chạy run_b5.py trên publication B3. Đọc24case theo nhóm,7denied,cache/revocation,HTTP; trace
-      request/span/duration/outcome,kiểmcanary. Đọc p50/p95 đúng estimator/denominator. So provider calls0
-      với kịch bản20request0.036USD theo giá giả định; liệt kê khoản chưa đo. Thiết kế release gate và
+    guide: Chạy run_b5.py trên publication B3. Đọc 24 case theo nhóm, 7 case bị từ chối, cache/revocation, HTTP; trace
+      request/span/duration/outcome, kiểm canary. Đọc p50/p95 đúng estimator/denominator. So 0 lần gọi provider
+      với kịch bản 20 request hết 0.036 USD theo giá giả định; liệt kê khoản chưa đo. Thiết kế release gate và
       runbook, không gọi offline fixture là model accuracy.
     resources:
     - title: Bài giảng và lab thực thi
@@ -987,13 +987,16 @@ chapters:
       để né correction/stale. Tách rõ phần offline đã kiểm với mở rộng model/BI/cloud chưa kiểm.
 
 
-      Đầu vào:4currentordersB3,policyregionsB4,24fixturetypedrequests,corpusmetric/runbook nhỏ. Đầu ra:service-results.json,dashboard.html,cost-report.md,control/lineage/version
-      map,runbook và quyết định release.
+      Đầu vào: 4 current orders B3, policy regions B4, 24 typed request mẫu, corpus metric/runbook nhỏ.
+      Đầu ra: service-results.json, dashboard.html, cost-report.md, control/lineage/version
+      map, runbook và quyết định release.
 
 
-      Nghiệm thu:24/24 contract fixtures;Maria16000/Tuấn3000;AOV8000/3000,không lấy mean nhóm làm overall;7/7SQLblocked,work/rowcapđạt;12case
-      không answered không chạySQL. Cache đổi scope không hitentrycũ,thu hồi chặn trướclookup. Retrieval
-      không cóHR,tracekhôngchứacanary. Token/modelcalls0 được ghi đúng;scenario20=0.036USD giả định. B3replay/qualitygatevẫnđạt,B2linemartgiữstaleflag.
+      Nghiệm thu: 24/24 contract fixtures; Maria 16000/Tuấn 3000; AOV 8000/3000, không lấy trung bình các nhóm
+      làm AOV chung; 7/7 SQL trái phép bị chặn, work/row cap đạt; 12 case không được trả lời thì không chạy SQL.
+      Đổi scope thì cache không trả entry cũ, thu hồi quyền bị chặn trước lookup. Retrieval
+      không có HR, trace không chứa canary. Token/model calls bằng 0 được ghi đúng; kịch bản 20 request = 0.036 USD
+      theo giả định. B3 replay/quality gate vẫn đạt, B2 line mart giữ cờ stale.
 
 
       Tôi làm được: nối source/mirror/publication/service với đúng grain và version.
@@ -1009,11 +1012,11 @@ chapters:
       Tôi làm được: diễn tập thu hồi quyền, giữ published cũ và đường tắt AI an toàn.
 
 
-      B5-GATE:20câu/35phút,≥14/20 cùng mọi tiêu chí thực hành;form2/8/10 trong assessment-map.md. Sai
+      Mốc kiến thức: 20 câu luyện tập của bậc 5 trong 35 phút, ≥14/20 cùng mọi tiêu chí thực hành. Sai
       grain/SQL ôn semantic-contract/sql-serving-guard; sai ACL/cache ôn metric-api-cache/rag-serving-boundary;
-      sai eval/cost ôn pipeline-eval-trace-cost. Nếu kẹt: chạy B3CDC trước, gọi1metric khôngcache,thêm2identity,cuối
-      cùng mớitrace/RAG. Nộp dự đoán và giải thích hạn chế, không chỉ logxanh. Chốt kết quả ở serving-checkpoint
-      cuối chapter.'
+      sai eval/cost ôn pipeline-eval-trace-cost. Nếu kẹt: chạy B3 CDC trước, gọi 1 metric không cache, thêm 2 identity, cuối
+      cùng mới trace/RAG. Nộp dự đoán và giải thích hạn chế, không chỉ log xanh. Chốt kết quả ở bài mốc
+      cuối chương.'
     resources:
     - title: Bài giảng và lab thực thi
       url: /library/data-eng/b5-eval-trace-cost-lab
@@ -1034,18 +1037,18 @@ chapters:
 
       Tôi làm được: chặn field/context/region trái quyền trước SQL và trước cache.
 
-      Tôi làm được: kiểm parser/authorizer,read-only,work cap và row cap trong phạm viSQLite.
+      Tôi làm được: kiểm parser/authorizer, read-only, work cap và row cap trong phạm vi SQLite.
 
       Tôi làm được: giải thích lexical retrieval khác RAG generation/embedding eval.
 
-      Tôi làm được: đọc24case,tracecanary vàcostreport mà không vượt phạm vi bằng chứng.
+      Tôi làm được: đọc 24 case, trace canary và cost report mà không kết luận quá những gì đã đo.
 
-      Tôi làm được: tự chấm projectB5,giữstaleB2vàrunbookrelease/rollback.
+      Tôi làm được: tự chấm project B5, giữ cờ stale của B2 và runbook release/rollback.
 
 
-      B5-SERVE:10câu/18phút,≥7/10,form1/4/5. Chưa đạt: ôn lesson tương ứng semantic-contract,metric-api-cache,sql-serving-guard,rag-serving-boundary,extraction-review-boundary
-      hoặc pipeline-eval-trace-cost. Chapter kết thúc bằng checklist; mốc bậc/project được nghiệm thu
-      ngay trước checkpoint này với B5-GATE riêng20câu.'
+      Làm 10 câu luyện tập về phục vụ dữ liệu trong 18 phút, ≥7/10. Chưa đạt: ôn bài tương ứng semantic-contract,
+      metric-api-cache, sql-serving-guard, rag-serving-boundary, extraction-review-boundary
+      hoặc pipeline-eval-trace-cost.'
     resources:
     - title: Bài giảng và lab thực thi
       url: /library/data-eng/b5-eval-trace-cost-lab

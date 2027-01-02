@@ -14,7 +14,7 @@ tags: [exam, kế hoạch ôn, domain]
 
 Chứng chỉ Data Engineer Associate kiểm tra khả năng làm các việc cơ bản của một data engineer trên Databricks Data Intelligence Platform: nạp dữ liệu, biến đổi bằng Spark SQL hoặc PySpark, quản lý bảng Delta, chạy pipeline theo lịch và quản trị dữ liệu bằng Unity Catalog. Đề là trắc nghiệm gồm 45 câu tính điểm (có thể kèm thêm câu không tính điểm) trong 90 phút, lệ phí 200 USD, thi có giám sát và không được dùng tài liệu; chứng chỉ có hiệu lực 2 năm. Hãy đối chiếu số câu, thời gian và trọng số domain với [exam guide chính thức](https://www.databricks.com/learn/certification/data-engineer-associate) trước khi thi, vì Databricks cập nhật đề cương theo từng năm.
 
-Exam guide chính thức hiện chia thành bảy domain: Databricks Intelligence Platform (6%), Data Ingestion and Loading (21%), Data Transformation and Modeling (22%), Working with Lakeflow Jobs (16%), Implementing CI/CD (10%), Troubleshooting, Monitoring, and Optimization (10%), Governance and Security (15%). Blueprint trong app dùng đúng bảy domain này, với trọng số lấy từ exam guide chính thức:
+Exam guide chính thức hiện chia thành bảy domain: Databricks Intelligence Platform (6%), Data Ingestion and Loading (21%), Data Transformation and Modeling (22%), Working with Lakeflow Jobs (16%), Implementing CI/CD (10%), Troubleshooting, Monitoring, and Optimization (10%), Governance and Security (15%). Nội dung chính của từng domain:
 
 | Domain | Trọng số | Nội dung chính |
 |---|---|---|
